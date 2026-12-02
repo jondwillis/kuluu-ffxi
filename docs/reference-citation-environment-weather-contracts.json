@@ -1,0 +1,1212 @@
+{
+  "batch": "EN-C2",
+  "bead": "kuluu-next-dwfc.8",
+  "scope": "Environment cohort, batch EN-C2: all 48 indexed citations in kuluu-render/src vana_time.rs, weather.rs, weather_particles.rs, zone_clouds.rs, zone_doors.rs, zone_ffxi.wesl, zone_particles.rs, zone_point_lights.rs, zone_sfx.rs, zone_texture.rs and kuluu-render/tests rabbit_tester.rs, weat_canopy_fog.rs. EN-C1 covers the other environment files.",
+  "index": {
+    "path": "docs/reference-citation-audit.json",
+    "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+    "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+  },
+  "audit_head": "b08efcd2d62cb2d5eb41c3d6a371496816b9f3fe",
+  "sources": [
+    {
+      "path": "kuluu-render/src/vana_time.rs",
+      "indexed_sha256": "06afb0131266e47fdb6ff3ac22be9a8014748f0652c222136efd566665892d87",
+      "current_sha256": "21f03356f9a77eeba026b72cad734f2508edd3c7e2507de974b75e22e9ead9c3",
+      "citations": 8,
+      "drift": "File changed since the index snapshot. Moved: 185->189, 200->217, 222->239, 378->395."
+    },
+    {
+      "path": "kuluu-render/src/weather.rs",
+      "indexed_sha256": "2379317ad0eaec8cf23f3407ba7daed6d21475a5c2fd6c3e0276805f451c6095",
+      "current_sha256": "cc2ee88e6285f1a52e63299236b8ada65496faa313ad20edc1105e7fec9bc91b",
+      "citations": 8,
+      "drift": "File changed since the index snapshot. Moved: 45->47, 65->81, 209->222, 219->232, 263->289, 502->610, 637->745, 832->917."
+    },
+    {
+      "path": "kuluu-render/src/weather_particles.rs",
+      "indexed_sha256": "4fc2b641dc49468f2163f128bb2b1cd2d1c642469c1a99719d8ec6424db78451",
+      "current_sha256": "747ddac3846317f8cc41ae53c24b0bd34b16ec927cc461ffa29a3622ea2a5d09",
+      "citations": 3,
+      "drift": "File changed since the index snapshot. Moved: 43->37, 56->50. Removed: 19."
+    },
+    {
+      "path": "kuluu-render/src/zone_clouds.rs",
+      "indexed_sha256": "fa34acb3b4cf4a7b4ffa22fc2f7e019b7a663862d5c55543eade44ed736efc8b",
+      "current_sha256": "9e2419c41fcb30f2912b083a9ae4ff80f74ab01af65f38028c6c29574790a8e3",
+      "citations": 9,
+      "drift": "File changed since the index snapshot. Moved: 61->57, 117->89. Removed: 46, 84, 154, 463."
+    },
+    {
+      "path": "kuluu-render/src/zone_doors.rs",
+      "indexed_sha256": "f663c15a438df99bd8f847468bdf7bc03ffe14cbf2be0402719b19fe3c7dd417",
+      "current_sha256": "47beb229eed0fdb4c27b9e7901e1b309879a3f6b26ae4449bacda2e073d27a66",
+      "citations": 4,
+      "drift": "File changed since the index snapshot. Moved: 1009->1011."
+    },
+    {
+      "path": "kuluu-render/src/zone_ffxi.wesl",
+      "indexed_sha256": "dfe0f5ca5c4d0b8713eedfbb772ff179c83e845c18dff1aa0bb42d5bc2e4839e",
+      "current_sha256": "c3db35752588d8fe589e3de2c5344c29f1642dd49031f478999fda9a8b3fd381",
+      "citations": 4,
+      "drift": "File changed since the index snapshot. Moved: 244->255, 268->279, 291->302."
+    },
+    {
+      "path": "kuluu-render/src/zone_particles.rs",
+      "indexed_sha256": "30a9d2aa5fe2b342927cdea4c6f95c6eebf332e0966fb7048dd89eca65e47449",
+      "current_sha256": "b35b52852522d1d18f92fbe82fceb74d97d3d28c9357766b7e0f8431653ac610",
+      "citations": 2,
+      "drift": "File changed since the index snapshot. Moved: 21->24, 22->25."
+    },
+    {
+      "path": "kuluu-render/src/zone_point_lights.rs",
+      "indexed_sha256": "ef7791c762aacbf2db15d22f35790451135a899af270b6a42e399e8cfc987992",
+      "current_sha256": "8a0e23ecfc7af1b2f9b81e65c9ec1f763cc2cbc7e6e1267d10914266cbf3186a",
+      "citations": 1,
+      "drift": "File changed since the index snapshot. Moved: 175->217."
+    },
+    {
+      "path": "kuluu-render/src/zone_sfx.rs",
+      "indexed_sha256": "5b10818b6acfa558302bf500391a3d468c3cbecf9f8a52fe1d2aa7388bda08e2",
+      "current_sha256": "be0487f82f6a2cf233ed9303dc02075be45c64d7d4ddd84214c3708a53a6e115",
+      "citations": 3,
+      "drift": "File changed since the index snapshot. Cited lines in place."
+    },
+    {
+      "path": "kuluu-render/src/zone_texture.rs",
+      "indexed_sha256": "671affdd9be2b5bb3074eb4e48b5811d3889205f374692a00459acb023b991e2",
+      "current_sha256": "089e35831fcd42fc69fe3388bc0a0ef7cd10dc00a2003f9a812c83b29123ed40",
+      "citations": 4,
+      "drift": "File changed since the index snapshot. Moved: 318->371."
+    },
+    {
+      "path": "kuluu-render/tests/rabbit_tester.rs",
+      "indexed_sha256": "ae6168d292dc019005b33e8a92f644e18ce59c299c9948095ea6984506058f13",
+      "current_sha256": "f3c0e6df92a43a117f411288b0a57d9d893bde5d0d3c141275ae01e801a72400",
+      "citations": 1,
+      "drift": "File changed since the index snapshot. Cited lines in place."
+    },
+    {
+      "path": "kuluu-render/tests/weat_canopy_fog.rs",
+      "indexed_sha256": "e6f97f6649c9cd154d82728612bb1a8bc0cd9522745a829f5dc191446e959888",
+      "current_sha256": "e6f97f6649c9cd154d82728612bb1a8bc0cd9522745a829f5dc191446e959888",
+      "citations": 1,
+      "drift": "Unchanged since the index snapshot."
+    }
+  ],
+  "skipped": [],
+  "prior_audit_check": "UI-C5 (docs/reference-citation-weather-zone-contracts.json) covers only hud/weather_icon.rs and hud/zone_flash.rs; UI-C7 (docs/reference-citation-graphics-contracts.json) covers only graphics/settings.rs. Neither audits these files, so nothing is skipped. Reused: E-C vm/vm3 clock and door handlers, P-C4 0x77 weather operand (kuluu-next-dwfc.6.4), A-C2 auto-run start routine and flinch gate, and the UI-C5 day glyph order.",
+  "authority": "research/XIClient, research/xim and research/XiEvents keep attribution only. Claims rest on pinned static reading of build/reference-november at 4cb22de and on stored observation documents with recorded identities. DAT and wire layouts are interoperability contracts; offsets with no pinned reader stay unresolved. No recomp output is copied into Kuluu.",
+  "reference_identity": {
+    "november": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game": "30261102_0",
+      "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+      "profile": "static reads need no settings"
+    },
+    "stored_observations": "Scorecard rows and observation documents cited per entry keep their own host, build and settings identities. The recomp host mipmap patch (f_10039830_p_mipmap) is a host enhancement and is excluded from baseline claims."
+  },
+  "citations": [
+    {
+      "path": "kuluu-render/src/vana_time.rs",
+      "indexed_line": 65,
+      "line": 65,
+      "line_sha256": "2de236a42d05e8ee73cbfec0e9b7ed47f45c9526953122eff27aedca243f2e2f",
+      "current_line_sha256": "2de236a42d05e8ee73cbfec0e9b7ed47f45c9526953122eff27aedca243f2e2f",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Day element index order Fire, Ice, Wind, Earth, Lightning, Water, Light, Dark; the day orb sprite is DAY_ORB_BASE_INDEX + index.",
+      "disposition": "observed contract",
+      "evidence": "UI-C5 (docs/reference-citation-weather-zone-contracts.json) records the same eight-entry order for the compass day glyphs 0-7; the paired compass row is matched.",
+      "limits": "Orb art is Kuluu-owned; only the index order is a contract.",
+      "next_existing_work": [],
+      "scorecard_rows": [
+        "hud: Compass clock, day icon and day change"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/vana_time.rs",
+      "indexed_line": 111,
+      "line": 111,
+      "line_sha256": "0375a787b85acaa42f6a4debc5bf58140c3f545105a3f3c585282a76ae22eef3",
+      "current_line_sha256": "0375a787b85acaa42f6a4debc5bf58140c3f545105a3f3c585282a76ae22eef3",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "The Vana full-day fraction drives the clock-keyed tracks (lamps, sky, cloud colour).",
+      "disposition": "observed contract",
+      "evidence": "Particle interpreter 0x1004a980, op 0x3F at 0x1004d5ef samples the day fraction at 0x1065dccc (docs/sandoria-lamp-draw-observations-20261129.json); lamp on/off and Selbina sky timing are paired and matched (docs/vanatime-lamps-moon-sky-paired-observations-20261201.json).",
+      "limits": "Dusk and night brightness rows stay different for colour reasons, not timing.",
+      "next_existing_work": [
+        "kuluu-next-3ac9",
+        "kuluu-next-rq2o"
+      ],
+      "scorecard_rows": [
+        "world-render: South San d'Oria lamp switches on between 18:48 and 19:24 Vana (paired frames every 2 s)",
+        "world-render: South San d'Oria lamp fades out between 06:20 and 06:56 Vana (paired frames every 2 s)",
+        "world-render: Selbina sky colour at 06:00, 09:00 and 12:00 Vana (clear weather)"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/vana_time.rs",
+      "indexed_line": 120,
+      "line": 120,
+      "line_sha256": "1607d0465d156d7a3dcfbffe514446ff929f04c558612efe44916da022fd1958",
+      "current_line_sha256": "1607d0465d156d7a3dcfbffe514446ff929f04c558612efe44916da022fd1958",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Vana hour = floor of Vana seconds of day / 3600, from Earth seconds via the 25x clock.",
+      "disposition": "observed contract",
+      "evidence": "docs/server-clock-world-paired-observations-20261201.json: (now - 1009810800) x 25 mod 86400 matches the reference clock words at 0x1065DCD0 across paired ticks.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": [
+        "hud: Compass clock, day icon and day change"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/vana_time.rs",
+      "indexed_line": 139,
+      "line": 139,
+      "line_sha256": "754a3461dc21c82379ef4550a01a329ea11a36c39cf6d2a56c7281db9670452c",
+      "current_line_sha256": "754a3461dc21c82379ef4550a01a329ea11a36c39cf6d2a56c7281db9670452c",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "ClockHoldOrigin::Cutscene: an authored event clock hold sets hour and minute (0x77) or day and time (0xA9).",
+      "disposition": "observed contract",
+      "evidence": "0x77 0x100b8710 (funcs_012.c): reads work +1 (hour) and +3 (weather) through 0x100af4b0; hour 0xFF skips the clock path (0x100b8735); otherwise sets hold flag 0x1048988a, composes the current time (0x1018dac0, 0x1018d750, 0x1018d210), sets the hour (0x1018d520), sets minute 0 (push 0 into 0x1018d4d0 at 0x100b876e) and applies it (0x1018d7b0); width 5. 0xA9 0x100bab50: day = work +1 x 7 (0x1018d440), minute 30 (0x1018d4d0), width 3 (E-C vm and vm3 contracts). 0x78 0x100b87b0 and 0xC9 0x100b87e0 release through 0x1018daa0.",
+      "limits": "The weather operand of 0x77 is a separate mechanism (kuluu-next-dwfc.6.4).",
+      "next_existing_work": [
+        "kuluu-next-dwfc.6.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/vana_time.rs",
+      "indexed_line": 185,
+      "line": 189,
+      "line_sha256": "092753167858afb3afc942398729134afb7e7c8a2b00cb3e6c2666fb7a7cce76",
+      "current_line_sha256": "092753167858afb3afc942398729134afb7e7c8a2b00cb3e6c2666fb7a7cce76",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "freeze_at_hour_minute holds the clock at the authored hour on the current day.",
+      "disposition": "observed contract",
+      "evidence": "0x77 0x100b8710 (funcs_012.c): reads work +1 (hour) and +3 (weather) through 0x100af4b0; hour 0xFF skips the clock path (0x100b8735); otherwise sets hold flag 0x1048988a, composes the current time (0x1018dac0, 0x1018d750, 0x1018d210), sets the hour (0x1018d520), sets minute 0 (push 0 into 0x1018d4d0 at 0x100b876e) and applies it (0x1018d7b0); width 5. 0xA9 0x100bab50: day = work +1 x 7 (0x1018d440), minute 30 (0x1018d4d0), width 3 (E-C vm and vm3 contracts). 0x78 0x100b87b0 and 0xC9 0x100b87e0 release through 0x1018daa0. Kuluu ffxi-event vm.rs emits minute 0 and no hold for hour 0xFF, which matches.",
+      "limits": "The legacy 'SetMinute' wording is stale: 0x77 has no minute operand; the minute is always 0.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.6.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/vana_time.rs",
+      "indexed_line": 200,
+      "line": 217,
+      "line_sha256": "96e6e65a38ec931e5a1418b5a7218710bf833e77b85833be84dd12f6b789f5a6",
+      "current_line_sha256": "96e6e65a38ec931e5a1418b5a7218710bf833e77b85833be84dd12f6b789f5a6",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "freeze_at_day_hour_minute holds the clock at Vana day 7 x work[1], 00:30 (0xA9).",
+      "disposition": "observed contract",
+      "evidence": "0x77 0x100b8710 (funcs_012.c): reads work +1 (hour) and +3 (weather) through 0x100af4b0; hour 0xFF skips the clock path (0x100b8735); otherwise sets hold flag 0x1048988a, composes the current time (0x1018dac0, 0x1018d750, 0x1018d210), sets the hour (0x1018d520), sets minute 0 (push 0 into 0x1018d4d0 at 0x100b876e) and applies it (0x1018d7b0); width 5. 0xA9 0x100bab50: day = work +1 x 7 (0x1018d440), minute 30 (0x1018d4d0), width 3 (E-C vm and vm3 contracts). 0x78 0x100b87b0 and 0xC9 0x100b87e0 release through 0x1018daa0.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/vana_time.rs",
+      "indexed_line": 222,
+      "line": 239,
+      "line_sha256": "5d759696f8432c63f6b2b9c0145e4b1664b892397ca736c5077e3fa0e4886679",
+      "current_line_sha256": "5d759696f8432c63f6b2b9c0145e4b1664b892397ca736c5077e3fa0e4886679",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "thaw releases the hold so readers resume from the live clock (0x78).",
+      "disposition": "partial",
+      "evidence": "0x78 0x100b87b0 releases through 0x1018daa0 and always calls 0x100940f0, which restores the stored zone weather word 0x10487190 through 0x100940b0. 0xC9 0x100b87e0 releases the clock only. Kuluu thaw releases the clock for both and restores no weather.",
+      "limits": "The clock half matches; the weather restore is missing.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.6.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/vana_time.rs",
+      "indexed_line": 378,
+      "line": 395,
+      "line_sha256": "7d2abc60a8be2be353c13e56c21172f8f3b608502c40699c32666026d07438ac",
+      "current_line_sha256": "7d2abc60a8be2be353c13e56c21172f8f3b608502c40699c32666026d07438ac",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Test: Vana hour conversion from Earth seconds.",
+      "disposition": "observed contract",
+      "evidence": "As for line 120.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": [
+        "hud: Compass clock, day icon and day change"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/weather.rs",
+      "indexed_line": 45,
+      "line": 47,
+      "line_sha256": "d5da77dc914db5200252ab36e1875e01f6a71da6f8cc068c1ec8ebd362e9084f",
+      "current_line_sha256": "d5da77dc914db5200252ab36e1875e01f6a71da6f8cc068c1ec8ebd362e9084f",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "One interpolated 0x2F environment record per frame, blended from the bracketing keyframes and the weather transition weight.",
+      "disposition": "observed contract",
+      "evidence": "docs/weather-generator-transition-observations-20261129.json: s2c 0x057 handler 0x1009f3c0 (u32 StartTime +4, u16 weather +8, u16 offset +0xA); the environment records are blended byte by byte with the incoming weight; weight decreases by round(25 x max(dt,1)) per update.",
+      "limits": "Per-field blend rounding not paired.",
+      "next_existing_work": [
+        "kuluu-next-67jg"
+      ],
+      "scorecard_rows": [
+        "world-render: Weather change during play: transition between weathers"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/weather.rs",
+      "indexed_line": 65,
+      "line": 81,
+      "line_sha256": "ae1e1e407aaa61ce7ae004e1caf142fd2135419c8a10003f741755773ba9c89b",
+      "current_line_sha256": "ae1e1e407aaa61ce7ae004e1caf142fd2135419c8a10003f741755773ba9c89b",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "An area that ships no record for the current weather falls back one hop to 'suny'.",
+      "disposition": "partial",
+      "evidence": "The one-hop suny fallback is the observed unresolvable-tag rule in docs/weather-generator-transition-observations-20261129.json. Kuluu sample_for_area also falls back to any shipped type (by_type.values().next()), which has no pinned counterpart.",
+      "limits": "The any-type fallback is unverified.",
+      "next_existing_work": [
+        "kuluu-next-7m8.22"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/weather.rs",
+      "indexed_line": 209,
+      "line": 222,
+      "line_sha256": "1d7814400d7897729c8951b41776c3565fcf78f7c3c12bb08eb4bf619a11c6ea",
+      "current_line_sha256": "1d7814400d7897729c8951b41776c3565fcf78f7c3c12bb08eb4bf619a11c6ea",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "The 0x2F record carries distinct model (entity) and terrain light blocks.",
+      "disposition": "partial",
+      "evidence": "Pinned or observed fields: +0 bit 0 indoor, +12..+14 sun, +16..+18 moon, +20..+22 ambient bytes for op 0x90 (docs/particle-environment-light-op90-observations-20261129.json); +24..+26 fog colour and +88 equal to the logged FOGEND (docs/sandoria-lamp-draw-observations-20261129.json); +28/+32 entity and +60/+64 landscape fog ranges (kuluu-next-fk50.39 static spec, w22 doc).",
+      "limits": "Diffuse multipliers +36/+68 and the terrain light bytes have no pinned reader.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.8.3",
+        "kuluu-next-fk50.39"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/weather.rs",
+      "indexed_line": 219,
+      "line": 232,
+      "line_sha256": "af00112d14fccdeb526c909753c715502b1e087205fe5516a9a4329a999f4279",
+      "current_line_sha256": "af00112d14fccdeb526c909753c715502b1e087205fe5516a9a4329a999f4279",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A single time-blended model light crossfades sun to moon over minutes 355..365 and 1075..1085.",
+      "disposition": "partial",
+      "evidence": "Paired row: the reference swap at 18:00 is smooth and Kuluu steps (different, needs-fix). kuluu-next-fk50.15.5 records a reference 0.1-per-update direction blend.",
+      "limits": "The window and blend law are contradicted by the paired row.",
+      "next_existing_work": [
+        "kuluu-next-fk50.15.5"
+      ],
+      "scorecard_rows": [
+        "world-render: Scene light at 18:00 Vana: sun-to-moon swap is smooth in the reference, a step in Kuluu"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/weather.rs",
+      "indexed_line": 263,
+      "line": 289,
+      "line_sha256": "f0fb7d27cac1f8661941ccf1d28e01c8f9657d765c51e8c8d8fc98a104fd0b0f",
+      "current_line_sha256": "f0fb7d27cac1f8661941ccf1d28e01c8f9657d765c51e8c8d8fc98a104fd0b0f",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Ambient base from the record ambient palette entry at +52 and diffuse scale at +68.",
+      "disposition": "unresolved caller",
+      "evidence": "Entity ambient bytes +20..+22 are observed; no pinned reader was found for +52 or +68. Kuluu also applies weather_fx ambient_tint and brightness_mul, with no reference counterpart identified.",
+      "limits": "Offsets come from legacy research only.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.8.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/weather.rs",
+      "indexed_line": 502,
+      "line": 610,
+      "line_sha256": "5275989c48da58694a145c4b831e63867d450f3bafe096ff0d0e023283f9cca4",
+      "current_line_sha256": "5275989c48da58694a145c4b831e63867d450f3bafe096ff0d0e023283f9cca4",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Clear colour: sky palette[0] outdoors, record background colour at +76 indoors (SetBackColor).",
+      "disposition": "unresolved caller",
+      "evidence": "No pinned reader for record +76 and no captured D3D Clear colour were found.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.8.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/weather.rs",
+      "indexed_line": 637,
+      "line": 745,
+      "line_sha256": "739bb1fb0ef11ca0cc68eb386a3273f15cebdd128103262d71418525b06fc45a",
+      "current_line_sha256": "739bb1fb0ef11ca0cc68eb386a3273f15cebdd128103262d71418525b06fc45a",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "ambient_landscape is the record terrain ambient term.",
+      "disposition": "unresolved caller",
+      "evidence": "As for line 263.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.8.3"
+      ],
+      "scorecard_rows": [
+        "world-render: Night street lamps and distance haze in Northern San d'Oria"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/weather.rs",
+      "indexed_line": 832,
+      "line": 917,
+      "line_sha256": "84cf93fa1f818cbc33744b2a62ed94627f2ad339753127e3491bbce7f2efd70b",
+      "current_line_sha256": "84cf93fa1f818cbc33744b2a62ed94627f2ad339753127e3491bbce7f2efd70b",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Test: indoors uses the record background colour as the clear colour.",
+      "disposition": "unresolved caller",
+      "evidence": "As for line 502.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.8.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/weather_particles.rs",
+      "indexed_line": 19,
+      "line": null,
+      "line_sha256": "43b2d5ea3dc3694cace16a2d8c97f190d205eecbd0a2fe68e92f30e62ed9c54e",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "(Removed) Weather sheet count scale 0.3.",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed line removed; the rule moved to kuluu-render particle_sim.rs emission_count: trunc(count x 0.3) + 1 for weather containers. docs/particle-weather-sheet-population-observations-20261129.json records trunc(count x density x 0.3) + 1 with an inclusive loop and a period of 35 + rand(10).",
+      "limits": "Kuluu has no density factor; the baseline density value is not recorded here.",
+      "next_existing_work": [
+        "kuluu-next-fk50.84"
+      ],
+      "scorecard_rows": [
+        "world-render: Weather particles: rain (forced)",
+        "world-render: Weather particles: snow and Blizzards"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/weather_particles.rs",
+      "indexed_line": 43,
+      "line": 37,
+      "line_sha256": "a290ff426f41e9c34027e5e02ac89e16d4bc4ee616b8df210687084e8b733a07",
+      "current_line_sha256": "a290ff426f41e9c34027e5e02ac89e16d4bc4ee616b8df210687084e8b733a07",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Weather activation takes every Generator under weat/<tag> whose flags have 0x1000 (auto-run).",
+      "disposition": "observed contract",
+      "evidence": "docs/weather-generator-transition-observations-20261129.json: activation tests bit 0x1000; generators with the camera-link bit 0x04000000 are skipped under the shelter flag.",
+      "limits": "Kuluu's is_precipitation partition (life > 0, not sun/moon, not cld1/cld2) is a Kuluu module split, not a reference rule.",
+      "next_existing_work": [],
+      "scorecard_rows": [
+        "world-render: Weather particles: rain (forced)",
+        "world-render: Weather particles: snow and Blizzards",
+        "world-render: Squall: dark cloud sky after a weather change"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/weather_particles.rs",
+      "indexed_line": 56,
+      "line": 50,
+      "line_sha256": "5f20e4dcc102148edb4aea82ead189fef924c18dd838a3fe09724c2fa6f78fe0",
+      "current_line_sha256": "5f20e4dcc102148edb4aea82ead189fef924c18dd838a3fe09724c2fa6f78fe0",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "The weat/<tag> container walk visits every nested container, not just direct children.",
+      "disposition": "unresolved caller",
+      "evidence": "No pinned trace of the container search recursion was made in this batch; the activation doc names the container but not the walk depth.",
+      "limits": "Nested generators (weat/rain/hamo/kawa) depend on this rule.",
+      "next_existing_work": [
+        "kuluu-next-7m8.22"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_clouds.rs",
+      "indexed_line": 21,
+      "line": 21,
+      "line_sha256": "24d2bf556610c60278a635d4fec971ef31adddbf92020658016a4a476c76bba9",
+      "current_line_sha256": "24d2bf556610c60278a635d4fec971ef31adddbf92020658016a4a476c76bba9",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Cloud texture-coordinate velocities advance per rendered frame (RETAIL_FPS 30).",
+      "disposition": "unresolved caller",
+      "evidence": "The pinned UV-translate op and its frame-delta unit in interpreter 0x1004a980 were not traced.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.8.6"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_clouds.rs",
+      "indexed_line": 27,
+      "line": 27,
+      "line_sha256": "01952586c11134322527ba8a2931355d39380f541924fcd96bf629d53a85da14",
+      "current_line_sha256": "01952586c11134322527ba8a2931355d39380f541924fcd96bf629d53a85da14",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Weather sky generators come from weat/<type>/.",
+      "disposition": "observed contract",
+      "evidence": "docs/weather-generator-transition-observations-20261129.json activation container weat/<tag>.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": [
+        "world-render: Squall: dark cloud sky after a weather change",
+        "world-render: Weather change during play: transition between weathers"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/zone_clouds.rs",
+      "indexed_line": 32,
+      "line": 32,
+      "line_sha256": "6f40072e0d70d66c8fb719c248abf6c4bf1701dfc9a298968feefd98ad220467",
+      "current_line_sha256": "6f40072e0d70d66c8fb719c248abf6c4bf1701dfc9a298968feefd98ad220467",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "The authored 0x0F canopy scale sizes the canopy; Kuluu pushes the rim to SKYBOX_RADIUS - 100.",
+      "disposition": "partial",
+      "evidence": "0x0F is the generator quad scale (DAT interoperability field). The rim push is a Kuluu depth adaptation with no reference counterpart.",
+      "limits": "Rim placement is a Kuluu presentation choice, not observed.",
+      "next_existing_work": [
+        "kuluu-next-3ac9"
+      ],
+      "scorecard_rows": [
+        "world-render: Selbina sky colour at 06:00, 09:00 and 12:00 Vana (clear weather)"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/zone_clouds.rs",
+      "indexed_line": 46,
+      "line": null,
+      "line_sha256": "0cf80bf9cda1b83928d8684b8789a29ee1be5bb4db57c3db0e3eb9ca5a01aed5",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "(Removed) weat/<type> canopies cross-fade over 3.33 s.",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed line removed. Successor kuluu-render weather_transition.rs: D = s2c 0x057 offset x 2.4 s, which matches the reference weight law in docs/weather-generator-transition-observations-20261129.json.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-67jg"
+      ],
+      "scorecard_rows": [
+        "world-render: Weather change during play: transition between weathers"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/zone_clouds.rs",
+      "indexed_line": 61,
+      "line": 57,
+      "line_sha256": "326f2928b298d5942224e492c04908d2308442be32f4b9ab18feca63582ae828",
+      "current_line_sha256": "326f2928b298d5942224e492c04908d2308442be32f4b9ab18feca63582ae828",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Cloud and sun mesh RGB and alpha follow 0x19 clock keyframe tracks (kcr1/kcg1/kcb1, ksr1..) sampled at the day fraction.",
+      "disposition": "observed contract",
+      "evidence": "Clock-track op 0x3F (as for vana_time.rs:111); Selbina sky rows at 06/09/12 and 23/05 are matched.",
+      "limits": "Dusk and night brightness differ for other reasons.",
+      "next_existing_work": [
+        "kuluu-next-3ac9",
+        "kuluu-next-rq2o",
+        "kuluu-next-fk50.94"
+      ],
+      "scorecard_rows": [
+        "world-render: Selbina sky colour at 06:00, 09:00 and 12:00 Vana (clear weather)",
+        "world-render: Selbina dusk (17:20-17:50) sky and scene brightness",
+        "world-render: Selbina night sky brightness at 19:00, 21:00, 00:00 and 03:00 Vana"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/zone_clouds.rs",
+      "indexed_line": 84,
+      "line": null,
+      "line_sha256": "07b3b6d26c11521c5fa2bfc7910b6e668bd4f6ca913a5d755fe3898421b7898c",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "(Removed) Camera-relative canopy base offsets cld1 [0,0,0] / cld2 [0,30,0].",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed line removed; offsets now come from the parsed generator.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_clouds.rs",
+      "indexed_line": 117,
+      "line": 89,
+      "line_sha256": "12e512990736a460cdb2d201bf8b1bc47f97a7402a4ee752f0d4adfa1936de4b",
+      "current_line_sha256": "12e512990736a460cdb2d201bf8b1bc47f97a7402a4ee752f0d4adfa1936de4b",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "UV-translate wind velocity is per rendered frame.",
+      "disposition": "unresolved caller",
+      "evidence": "As for line 21.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.8.6"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_clouds.rs",
+      "indexed_line": 154,
+      "line": null,
+      "line_sha256": "d1b3e330e64227c5a74ecba80bafbe77b7ef877327c24b8fddc8fcc19105e680",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "(Removed) Missing weather falls back to suny.",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed line removed; successor weather.rs weather_type_preference (see weather.rs:81).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_clouds.rs",
+      "indexed_line": 463,
+      "line": null,
+      "line_sha256": "dcf6025bb7845f08ab2bdad6be215268fe0d5cc6836bf245fd6c5a920f21559b",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "(Removed) A same-DAT weather cross-fades; a DAT change despawns.",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed line removed. Reference removes outgoing generators when their weight ends; a zone-in transition with D = 0 destroys all objects (0x10095127..0x10095235), consistent with the successor.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": [
+        "world-render: Weather change during play: transition between weathers"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/zone_doors.rs",
+      "indexed_line": 150,
+      "line": 150,
+      "line_sha256": "978406ae56763cbf26dbd4b930b0e70c3cda01b7e88e2eaff122a32fc8b94bef",
+      "current_line_sha256": "978406ae56763cbf26dbd4b930b0e70c3cda01b7e88e2eaff122a32fc8b94bef",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Event door state is the last StatusEvent written by 0x4C/0x4D/0x4F, kept apart from the server animation byte.",
+      "disposition": "partial",
+      "evidence": "0x4C 0x100b6950 writes 8, 0x4D 0x100b6a00 writes 9, 0x4F 0x100b69b0 writes work +1 + 0x12, all to entity +0x174 unless entity +0x120 bit 0x4 (E-C3 docs/reference-citation-events-vm-contracts.json). Kuluu animates only 8 and 9, does not model the +0x120 gate and clears the state on CutsceneEnded, ZoneChanged or Disconnected.",
+      "limits": "The +0x174 consumer for doors and the post-event lifetime are untraced.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.8.5",
+        "kuluu-next-dwfc.3.6",
+        "kuluu-next-f6s0.31.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_doors.rs",
+      "indexed_line": 563,
+      "line": 563,
+      "line_sha256": "3e045f85bfdeac3e726b100a6ba3147d5b9b1e4dd5377e204ffca6dd2d57841e",
+      "current_line_sha256": "3e045f85bfdeac3e726b100a6ba3147d5b9b1e4dd5377e204ffca6dd2d57841e",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "trigger_event_doors applies the authored event door state.",
+      "disposition": "partial",
+      "evidence": "0x4C 0x100b6950 writes 8, 0x4D 0x100b6a00 writes 9, 0x4F 0x100b69b0 writes work +1 + 0x12, all to entity +0x174 unless entity +0x120 bit 0x4 (E-C3 docs/reference-citation-events-vm-contracts.json). Kuluu animates only 8 and 9, does not model the +0x120 gate and clears the state on CutsceneEnded, ZoneChanged or Disconnected.",
+      "limits": "The +0x174 consumer for doors and the post-event lifetime are untraced.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.8.5",
+        "kuluu-next-dwfc.3.6",
+        "kuluu-next-f6s0.31.2"
+      ],
+      "scorecard_rows": [
+        "world-render: Door opens, shows the far side and closes after about 7 seconds"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/zone_doors.rs",
+      "indexed_line": 606,
+      "line": 606,
+      "line_sha256": "bef9153e7ffe192f1840df96e9b1712e2ab979035d65e5a25acaf641494c4c4e",
+      "current_line_sha256": "bef9153e7ffe192f1840df96e9b1712e2ab979035d65e5a25acaf641494c4c4e",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "A Mount cue with a mount id names a mount, not a door state.",
+      "disposition": "partial",
+      "evidence": "0x4C 0x100b6950 writes 8, 0x4D 0x100b6a00 writes 9, 0x4F 0x100b69b0 writes work +1 + 0x12, all to entity +0x174 unless entity +0x120 bit 0x4 (E-C3 docs/reference-citation-events-vm-contracts.json). Kuluu animates only 8 and 9, does not model the +0x120 gate and clears the state on CutsceneEnded, ZoneChanged or Disconnected.",
+      "limits": "The +0x174 consumer for doors and the post-event lifetime are untraced.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.8.5",
+        "kuluu-next-dwfc.3.6",
+        "kuluu-next-f6s0.31.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_doors.rs",
+      "indexed_line": 1009,
+      "line": 1011,
+      "line_sha256": "5ec012e816ae735ca023b232ed0e7927df4b8b342d16e3565c0c39009077a82b",
+      "current_line_sha256": "5ec012e816ae735ca023b232ed0e7927df4b8b342d16e3565c0c39009077a82b",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Test: event cues swing the door and dedup on the same state.",
+      "disposition": "partial",
+      "evidence": "0x4C 0x100b6950 writes 8, 0x4D 0x100b6a00 writes 9, 0x4F 0x100b69b0 writes work +1 + 0x12, all to entity +0x174 unless entity +0x120 bit 0x4 (E-C3 docs/reference-citation-events-vm-contracts.json). Kuluu animates only 8 and 9, does not model the +0x120 gate and clears the state on CutsceneEnded, ZoneChanged or Disconnected.",
+      "limits": "The +0x174 consumer for doors and the post-event lifetime are untraced.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.8.5",
+        "kuluu-next-dwfc.3.6",
+        "kuluu-next-f6s0.31.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_ffxi.wesl",
+      "indexed_line": 19,
+      "line": 19,
+      "line_sha256": "77672ba61458bc5f75c05d34bd573879f92d5cbe93b17cc3900dca50bacffc32",
+      "current_line_sha256": "77672ba61458bc5f75c05d34bd573879f92d5cbe93b17cc3900dca50bacffc32",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Zone draws use fixed-function vertex colour; the lit vertex term is saturated as a D3DCOLOR before the texture stages.",
+      "disposition": "partial",
+      "evidence": "docs/texture-alpha-upload-observations-20261129.json: zone stage 0 MODULATE2X colour, MODULATE4X alpha, CURRENT = vertex diffuse. docs/sandoria-lamp-draw-observations-20261129.json: zone chunks also take up to 4 point lights.",
+      "limits": "Lighting state per draw class (lamp light in stored-byte space) is open.",
+      "next_existing_work": [
+        "kuluu-next-45l.4",
+        "kuluu-next-fk50.39"
+      ],
+      "scorecard_rows": [
+        "world-render: Night street lamps and distance haze in Northern San d'Oria"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/zone_ffxi.wesl",
+      "indexed_line": 244,
+      "line": 255,
+      "line_sha256": "c786aa4b671a407509c220dcba8cb125e4759e5582e3ff5b6082d79e3d27462a",
+      "current_line_sha256": "c786aa4b671a407509c220dcba8cb125e4759e5582e3ff5b6082d79e3d27462a",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Fragment alpha = 4 x vertex alpha x texel alpha.",
+      "disposition": "partial",
+      "evidence": "docs/texture-alpha-upload-observations-20261129.json: sat(4 x Ta x Da); ALPHAFUNC GREATER, ALPHAREF 0x60 for '_' models; bit 31 of the piece vertex-count word blends with no z write. DXT inside tolerance.",
+      "limits": "Palettized textures may still receive doubled alpha twice.",
+      "next_existing_work": [
+        "kuluu-next-y6mp.2"
+      ],
+      "scorecard_rows": [
+        "world-render: Harbour water colour, opacity and surface ripple texture scale"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/zone_ffxi.wesl",
+      "indexed_line": 268,
+      "line": 279,
+      "line_sha256": "e55914009ed3dffb1bbe2cbcdde59aff8cab05e832e742524e1ccb8a824999c4",
+      "current_line_sha256": "e55914009ed3dffb1bbe2cbcdde59aff8cab05e832e742524e1ccb8a824999c4",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "The time-of-day colour is a setter folded over the lit texel; the colour multiplier scales the emitted alpha.",
+      "disposition": "partial",
+      "evidence": "Op 0x90 light factor and TEXTUREFACTOR evidence in docs/particle-environment-light-op90-observations-20261129.json.",
+      "limits": "The alpha-multiplier rule is not pinned.",
+      "next_existing_work": [
+        "kuluu-next-45l.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_ffxi.wesl",
+      "indexed_line": 291,
+      "line": 302,
+      "line_sha256": "df8da6eced45b73170eeefc91a305ac2d795ef5ac965e99a0ecc5725d0ce6937",
+      "current_line_sha256": "df8da6eced45b73170eeefc91a305ac2d795ef5ac965e99a0ecc5725d0ce6937",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Fog is a per-generator render state; the weat sky layers clear it.",
+      "disposition": "partial",
+      "evidence": "Halo sprites log FOGENABLE 0 (docs/sandoria-lamp-draw-observations-20261129.json) and fog ends vary per draw class (docs/survey-485f-w22-fog-lights-lock-observations-20261201.json).",
+      "limits": "The generator bit that selects fog was not located.",
+      "next_existing_work": [
+        "kuluu-next-fk50.95"
+      ],
+      "scorecard_rows": [
+        "world-render: Night street lamps and distance haze in Northern San d'Oria"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/zone_particles.rs",
+      "indexed_line": 21,
+      "line": 24,
+      "line_sha256": "492e931282430b47679ee8fc2112c58f4127c35b2cffa9c74b9c875b76771db0",
+      "current_line_sha256": "492e931282430b47679ee8fc2112c58f4127c35b2cffa9c74b9c875b76771db0",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Zone statics are the auto-run generators started at zone load (InitWeather).",
+      "disposition": "unresolved caller",
+      "evidence": "docs/port-water-draw-observations-20261129.json: header word +0x68 = 0x1000 on all four auto-run zone statics observed. The zone-load start site was not traced.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-7m8.22"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_particles.rs",
+      "indexed_line": 22,
+      "line": 25,
+      "line_sha256": "02cbbd8b61cefdeede420dbe10cfeae9fc7f75d504407413e5afb247966fee8b",
+      "current_line_sha256": "02cbbd8b61cefdeede420dbe10cfeae9fc7f75d504407413e5afb247966fee8b",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "A zone static is a generator whose auto-run bit is set.",
+      "disposition": "partial",
+      "evidence": "As for line 21; the bit is the same 0x1000 the weather activation tests.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-7m8.22"
+      ],
+      "scorecard_rows": [
+        "world-render: Harbour water colour, opacity and surface ripple texture scale"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/zone_point_lights.rs",
+      "indexed_line": 175,
+      "line": 217,
+      "line_sha256": "cda0ca140c3490d46ed1a22abeef3994e8743f5386e1dd8888c611fb5a7a9dab",
+      "current_line_sha256": "cda0ca140c3490d46ed1a22abeef3994e8743f5386e1dd8888c611fb5a7a9dab",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Terrain chunks bind up to 4 point lights by authored LightID; a 'c' prefix marks actor-only lights.",
+      "disposition": "partial",
+      "evidence": "Light table of 256 records at 0x10633200, stride 0x70; register 0x10179be0, update 0x10179b00; per-object selection 0x1017e5d0..0x1017e63b; zone chunks use at most 4 lights; colour/128, range from op 0x58, Atten2 = 1/13 (sandoria-lamp and w22 docs).",
+      "limits": "LightID binding and the 'c' prefix rule are not pinned.",
+      "next_existing_work": [
+        "kuluu-next-45l.2",
+        "kuluu-next-45l.4",
+        "kuluu-next-fk50.39"
+      ],
+      "scorecard_rows": [
+        "world-render: Night street lamps and distance haze in Northern San d'Oria"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/zone_sfx.rs",
+      "indexed_line": 29,
+      "line": 29,
+      "line_sha256": "9941b2ae3826d1879b8c0c4f7469104cde616c3c9a1b21cf60e726137952d726",
+      "current_line_sha256": "9941b2ae3826d1879b8c0c4f7469104cde616c3c9a1b21cf60e726137952d726",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Calc3D: a sound element past its far distance stops and restarts when back in range.",
+      "disposition": "unresolved caller",
+      "evidence": "The pinned sound-element update was not traced.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-zm81"
+      ],
+      "scorecard_rows": [
+        "audio: Zone change: ambient bed sound effect for the new zone"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/zone_sfx.rs",
+      "indexed_line": 54,
+      "line": 54,
+      "line_sha256": "fd545b2f75ea773a2cfdb54dd36acbd6356387b2590af7bd37b42e16b09b734b",
+      "current_line_sha256": "fd545b2f75ea773a2cfdb54dd36acbd6356387b2590af7bd37b42e16b09b734b",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Weather sound generators exist only while their weather is active.",
+      "disposition": "observed contract",
+      "evidence": "docs/weather-generator-transition-observations-20261129.json: activation and end-of-transition removal cover sound generators; the paired weather sound row is matched.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": [
+        "audio: Weather ambient sounds (rain, squall, wind, gales, thunder, thunderstorms, snow)"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/zone_sfx.rs",
+      "indexed_line": 191,
+      "line": 191,
+      "line_sha256": "12a876c0e6663b0b067376dcc88835bf18d0f9bb2f316dc34098fdfdd3870e6b",
+      "current_line_sha256": "12a876c0e6663b0b067376dcc88835bf18d0f9bb2f316dc34098fdfdd3870e6b",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Actor auto-run generators start when the model is ready.",
+      "disposition": "observed contract",
+      "evidence": "docs/actor-auto-run-generator-observations-20261129.json: start routine 0x10085060 called from 0x100cf210, 0x100c4290 and 0x100d1450 (reused from A-C2).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_texture.rs",
+      "indexed_line": 23,
+      "line": 23,
+      "line_sha256": "995792faf7026ff5147fb2f3452a9343da06d4ed7cd1d9c5e1087bc8bdf70166",
+      "current_line_sha256": "995792faf7026ff5147fb2f3452a9343da06d4ed7cd1d9c5e1087bc8bdf70166",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Zone textures upload only mip 0 (bilinear, no mips); mips are an option.",
+      "disposition": "partial",
+      "evidence": "f_10039830 (funcs_003.c): 0x10039850 calls 0x100155d0, which returns config byte +0xB of [0x10457aac]; 0x10039855..0x10039864 store level count 2 when that byte is 1, else 1, at +0x2A. The recomp host variant f_10039830_p_mipmap (--patches mipmap) writes 6, a host enhancement. Levels above 0 are box-filtered (filter 5); 1 level below 32 px (texture-alpha-upload doc).",
+      "limits": "Baseline config byte value unknown; the 'mip 0 only' claim is contradicted when the byte is 1.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.8.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_texture.rs",
+      "indexed_line": 25,
+      "line": 25,
+      "line_sha256": "c4df27f44b8f80a3b7548b188a337877d66aae65f554cea336f5a4e88d7033b3",
+      "current_line_sha256": "c4df27f44b8f80a3b7548b188a337877d66aae65f554cea336f5a4e88d7033b3",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "A single level is pixel-faithful.",
+      "disposition": "partial",
+      "evidence": "f_10039830 (funcs_003.c): 0x10039850 calls 0x100155d0, which returns config byte +0xB of [0x10457aac]; 0x10039855..0x10039864 store level count 2 when that byte is 1, else 1, at +0x2A. The recomp host variant f_10039830_p_mipmap (--patches mipmap) writes 6, a host enhancement. Levels above 0 are box-filtered (filter 5); 1 level below 32 px (texture-alpha-upload doc).",
+      "limits": "As for line 23.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.8.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_texture.rs",
+      "indexed_line": 45,
+      "line": 45,
+      "line_sha256": "d3ca4aa0cefb3fbac4da10bfc434c34a3339601fb6e6461d10abc2167c6e9531",
+      "current_line_sha256": "d3ca4aa0cefb3fbac4da10bfc434c34a3339601fb6e6461d10abc2167c6e9531",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "RGB is never modified; no colour-bleed pass.",
+      "disposition": "observed contract",
+      "evidence": "The pinned upload copies palette colour unchanged (0x10039e84..0x1003a3df, texture-alpha-upload doc).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/zone_texture.rs",
+      "indexed_line": 318,
+      "line": 371,
+      "line_sha256": "c0eb74c95afd5d3d2facc0dac16ec614e651a528218bf369ea2f3dbdf62f2560",
+      "current_line_sha256": "c0eb74c95afd5d3d2facc0dac16ec614e651a528218bf369ea2f3dbdf62f2560",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Test: a transparent texel keeps its RGB.",
+      "disposition": "observed contract",
+      "evidence": "As for line 45.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/tests/rabbit_tester.rs",
+      "indexed_line": 14,
+      "line": 14,
+      "line_sha256": "b9550a430d70ac6ddf410891ac4507ce26c4807d7b8546e6f23648ab41bd1894",
+      "current_line_sha256": "b9550a430d70ac6ddf410891ac4507ce26c4807d7b8546e6f23648ab41bd1894",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Rarab and HumeM DAT facts (routines ati0..2, no bti0) and the ati0 flinch fallback.",
+      "disposition": "partial",
+      "evidence": "The DAT listings are interoperability facts the test reads from retail files. The flinch admission rule is pinned at f_100cdd60 (A-C2 docs/reference-citation-actors-render-contracts.json) and differs from the legacy XIM rule.",
+      "limits": "The ati0 fallback itself is not pinned.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/tests/weat_canopy_fog.rs",
+      "indexed_line": 51,
+      "line": 51,
+      "line_sha256": "5dd1504b60489fd18d2c6ba1997a1225f9ee99cb39b58e32fe7100477f5a095c",
+      "current_line_sha256": "5dd1504b60489fd18d2c6ba1997a1225f9ee99cb39b58e32fe7100477f5a095c",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Fog is gated by a per-generator bit: cld1 never fogged, cld2 overcast fogged.",
+      "disposition": "partial",
+      "evidence": "As for zone_ffxi.wesl:302.",
+      "limits": "The generator bit was not located.",
+      "next_existing_work": [
+        "kuluu-next-fk50.95"
+      ],
+      "scorecard_rows": []
+    }
+  ],
+  "disposition_counts": {
+    "observed contract": 15,
+    "partial": 19,
+    "unresolved caller": 9,
+    "host-only/enhancement": 0,
+    "stale/drifted": 5
+  },
+  "native_contracts": {
+    "event_clock": {
+      "handlers": {
+        "0x77": "0x100b8710",
+        "0x78": "0x100b87b0",
+        "0xA9": "0x100bab50",
+        "0xC9": "0x100b87e0"
+      },
+      "rule": "0x77: hour work +1, 0xFF skips; minute forced 0 (0x100b876e); weather work +3 sets 0x1048988b and calls 0x100940b0. 0xA9: day = 7 x work +1 at 00:30. 0x78 releases and restores the zone weather (0x100940f0); 0xC9 releases only.",
+      "kuluu": "ffxi-event vm.rs and kuluu-render cutscene.rs/vana_time.rs match the clock half; the weather operand and 0x78 restore are kuluu-next-dwfc.6.4."
+    },
+    "vana_clock": {
+      "rule": "Vana seconds = (unix - 1009810800) x 25 mod 86400; day fraction at 0x1065dccc feeds clock-track op 0x3F (0x1004d5ef in interpreter 0x1004a980).",
+      "kuluu": "Matches; lamp and sky timing rows matched."
+    },
+    "weather_transition": {
+      "packet": "s2c 0x057 handler 0x1009f3c0: u32 StartTime +4, u16 weather +8, u16 offset +0xA",
+      "rule": "Weight decreases by round(25 x max(dt,1)); records blend byte by byte; outgoing generators removed at transition end; zone-in D = 0 destroys all objects (0x10095127..0x10095235); unresolvable tag falls back one hop to suny.",
+      "kuluu": "weather_transition.rs D = offset x 2.4 s matches; weather.rs adds an any-type fallback with no counterpart."
+    },
+    "env_record": {
+      "observed": {
+        "+0 bit 0": "indoor",
+        "+12..+14": "entity sun bytes",
+        "+16..+18": "entity moon bytes",
+        "+20..+22": "entity ambient bytes",
+        "+24..+26": "fog colour",
+        "+28/+32": "entity fog range",
+        "+60/+64": "landscape fog range",
+        "+88": "equals logged FOGEND"
+      },
+      "unread": {
+        "+36": "entity diffuse multiplier (Kuluu)",
+        "+52": "terrain ambient palette (Kuluu)",
+        "+68": "landscape diffuse multiplier (Kuluu)",
+        "+76": "indoor clear colour (Kuluu)",
+        "+80": "fog offset (Kuluu)"
+      },
+      "owner": "kuluu-next-dwfc.8.3"
+    },
+    "weather_generators": {
+      "rule": "Activation takes Generators under weat/<tag> with flag 0x1000; camera-link 0x04000000 skipped under shelter; sheet count trunc(count x density x 0.3) + 1, period 35 + rand(10).",
+      "open": "Container walk depth (kuluu-next-7m8.22); density baseline value."
+    },
+    "zone_texture": {
+      "routine": "f_10039830 (funcs_003.c)",
+      "getter": "0x100155d0 -> byte [0x10457aac]+0xB",
+      "rule": "level count 2 when the byte is 1, else 1 (stored at +0x2A); box filter above level 0; 1 level below 32 px; palette colour copied unchanged",
+      "host_patch": "--patches mipmap writes 6 levels",
+      "owner": "kuluu-next-dwfc.8.4"
+    },
+    "zone_mmb_alpha": {
+      "rule": "sat(4 x Ta x Da); ALPHAFUNC GREATER, ALPHAREF 0x60 for '_' models; '#' CLAMP; vertex-count bit 31 blends without z write; stage 0 MODULATE2X colour, MODULATE4X alpha",
+      "open": "Palettized double doubling (kuluu-next-y6mp.2)"
+    },
+    "door_status": {
+      "handlers": {
+        "0x4C": "0x100b6950 -> 8",
+        "0x4D": "0x100b6a00 -> 9",
+        "0x4F": "0x100b69b0 -> work+0x12",
+        "0x8E": "0x100b6980 -> 45",
+        "0x8F": "0x100b6a30 -> 46"
+      },
+      "gate": "skip when entity +0x120 bit 0x4",
+      "target": "entity +0x174",
+      "open": "Door consumer, gate source and persistence (kuluu-next-dwfc.8.5)"
+    },
+    "point_lights": {
+      "table": "256 x 0x70 at 0x10633200",
+      "register": "0x10179be0",
+      "update": "0x10179b00",
+      "selection": "0x1017e5d0..0x1017e63b",
+      "rule": "zone chunks at most 4 lights; colour/128; range op 0x58; Atten2 1/13"
+    }
+  },
+  "comparison": "No firm new contradiction warrants a needs-fix bug in this batch. Kuluu matches the event clock hold (hour, forced minute 0, 0xFF skip, 0xA9 day x 7 at 00:30), the Vana clock, the weather transition law, weather generator activation, the zone texture RGB copy and the actor auto-run start. Known differences stay with their owners: 0x77 weather operand and 0x78 restore (kuluu-next-dwfc.6.4), sun-to-moon swap (kuluu-next-fk50.15.5), per-draw fog (kuluu-next-fk50.95), palettized alpha (kuluu-next-y6mp.2), lamp light space (kuluu-next-45l.4). New open mechanisms: 0x2F record fields and clear colour (dwfc.8.3), mip level count (dwfc.8.4, may contradict the 'mip 0 only' claim), event door status (dwfc.8.5) and cloud UV time base (dwfc.8.6).",
+  "architecture": "Clock state stays in kuluu-render vana_time.rs VanaClock with cutscene.rs as the event cue consumer; no boundary change. Environment sampling and its consumers stay in weather.rs WeatherPlugin pending kuluu-next-7m8.22; record layout stays in ffxi-dat weather.rs. Weather particles, clouds, zone statics and sound generators keep their plugins (WeatherParticles, ZoneClouds, ZoneParticles, ZoneSfx). Door event state stays in zone_doors.rs. Texture mips stay behind TextureQuality selected through graphics/settings.rs texture_filtering (fk50.56); a 2-level chain, if the baseline needs it, belongs to the Reference profile and longer chains stay enhancements. Point lights split per kuluu-next-45l.2.",
+  "beads": {
+    "created": [
+      {
+        "id": "kuluu-next-dwfc.8.3",
+        "type": "task",
+        "priority": 3,
+        "title": "Weather 0x2F record: verify diffuse multipliers, terrain ambient and the clear colour against the pinned reader"
+      },
+      {
+        "id": "kuluu-next-dwfc.8.4",
+        "type": "task",
+        "priority": 3,
+        "title": "Zone texture mips: establish the baseline mip-level config byte and match the 1-or-2 level chain"
+      },
+      {
+        "id": "kuluu-next-dwfc.8.5",
+        "type": "task",
+        "priority": 3,
+        "title": "Event-authored door StatusEvent: establish which values animate, the render-bit gate and how long the state persists"
+      },
+      {
+        "id": "kuluu-next-dwfc.8.6",
+        "type": "task",
+        "priority": 3,
+        "title": "Cloud canopy UV scroll: establish the reference time base and pair the drift speed"
+      }
+    ],
+    "linked": [
+      "kuluu-next-dwfc.6.4",
+      "kuluu-next-dwfc.3.6",
+      "kuluu-next-fk50.15.5",
+      "kuluu-next-fk50.39",
+      "kuluu-next-fk50.95",
+      "kuluu-next-fk50.84",
+      "kuluu-next-y6mp.2",
+      "kuluu-next-45l.2",
+      "kuluu-next-45l.4",
+      "kuluu-next-67jg",
+      "kuluu-next-7m8.22",
+      "kuluu-next-3ac9",
+      "kuluu-next-rq2o",
+      "kuluu-next-fk50.94",
+      "kuluu-next-f6s0.31.2",
+      "kuluu-next-zm81",
+      "kuluu-next-dwfc.7.4"
+    ],
+    "comments": [
+      "kuluu-next-dwfc.6.4 (0x77 forces minute 0; Kuluu's clock half matches, vana_time.rs thaw lacks the 0x78 weather restore)"
+    ]
+  },
+  "scorecard_observations": [
+    {
+      "row": "world-render: Night sky and ground tone",
+      "concern": "Matched on 2026-11-13 (ref-sh23/nat-sh23, Selbina, no Bead) while the later Selbina night brightness row is different (kuluu-next-rq2o). The old row predates many sky changes; re-trial it in the world-render batch or narrow its scope."
+    },
+    {
+      "row": "world-render: Night sky and ground brightness outdoors",
+      "concern": "Matched on 2026-11-13 with no Bead and no scenario location; same tension with the rq2o row. Re-trial with a recorded scenario."
+    },
+    {
+      "row": "world-render: Door opens, shows the far side and closes after about 7 seconds",
+      "concern": "Matched on 2026-11-13 (Kuluu fdc14906) for a server-driven door only. It does not cover event-authored door status (0x4C/0x4D/0x4F), so it says nothing about zone_doors.rs event state."
+    },
+    {
+      "row": "world-render: Weather change during play: transition between weathers",
+      "concern": "Matched for the sand storm transition, but kuluu-next-67jg (lens flare, tint, fog and star dome over the transition) is open; the row scope is narrower than its title."
+    }
+  ],
+  "missing_rows": [
+    "world-render/events: event-authored door open and close (0x4C/0x4D) and the door state after the event ends - kuluu-next-dwfc.8.5",
+    "world-render/events: cutscene with an authored 0x77 weather operand, and weather after 0x78 - kuluu-next-dwfc.6.4",
+    "world-render: Mog House and indoor background (clear) colour - kuluu-next-dwfc.8.3",
+    "world-render: zone texture distance shimmer and sharpness on the baseline profile (mip level count) - kuluu-next-dwfc.8.4",
+    "world-render: weather cloud canopy drift speed over 10 s - kuluu-next-dwfc.8.6",
+    "world-render: scene light at 06:00 Vana (moon-to-sun swap) - kuluu-next-fk50.15.5",
+    "world-render: overcast cld2 fogged and clear cld1 unfogged at distance - kuluu-next-fk50.95"
+  ],
+  "evidence_sha256": {
+    "docs/reference-citation-weather-zone-contracts.json": "1c0dd22f775d27937e08576a62410b25117b584d94a33404a8e29cec5d38a172",
+    "docs/reference-citation-graphics-contracts.json": "e558aed7fecb13e85a7dfbbd7e79d048e85a999269e9fe673c2b36511134b197",
+    "docs/reference-citation-events-vm-contracts.json": "cf76aba643fae78d6dcab31875aeb9fff32c9dc09ce82b0acfe9652407e580d9",
+    "docs/reference-citation-events-vm3-contracts.json": "3ff7d7ee8607847521fe972008759582497faa9ffd491fe2fa0b20eff899f04a",
+    "docs/reference-citation-protocol-snapshot-contracts.json": "bd3f35b87b8c3bd9b999ff8c0541bed09497029f29b9d16736cf20539cafa989",
+    "docs/reference-citation-actors-render-contracts.json": "748fe27c9d3a11268291facc8ee98564793f16c02b171c4778c5ee34322a4601",
+    "docs/server-clock-world-paired-observations-20261201.json": "4fdb14b04113d3be8fccd9793e58313281196261d122d844563501bfc6614489",
+    "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json": "56f7b51c5742bc78d3d453e0b2de416a91843a6c56d129c82bfe395320ad13b6",
+    "docs/weather-generator-transition-observations-20261129.json": "5eac10cf5ad2e5aa0ecd5f06e9821f12618a14afafb111ac82268fae06bbb380",
+    "docs/particle-weather-sheet-population-observations-20261129.json": "9479177deff9aca3a80935ed1a8bcec7e4fbd130bcaec1228fbc499538ba01b4",
+    "docs/particle-environment-light-op90-observations-20261129.json": "2878b12013e9a2a221e76a17e481f0de146f464ba811fe41d745baac3c483a19",
+    "docs/texture-alpha-upload-observations-20261129.json": "f6a7ba6378d80fad3a45165a4d4c7c3064cf188a65408f323f49ec718bc7d07f",
+    "docs/sandoria-lamp-draw-observations-20261129.json": "36a0f78a21f94a7eb3a65da8a3fd036008cdc96a28ab4407ade18261a8479075",
+    "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json": "1e67968306d148b756f89be81a3a5808df5ecc2ac8371ebc10e03ccbba80df7b",
+    "docs/port-water-draw-observations-20261129.json": "d36840ff1e72246be24d6fa6cea1117c338bc8987af1a95032e9c7e49230a5d2",
+    "docs/actor-auto-run-generator-observations-20261129.json": "9ba4eadc4cc54881ba377c6486514f6a96877fc10a31a2922afbe545945dc27c",
+    "docs/parity-scorecard.json": "3e86eeaf5d849a95596655a5f8edd1ad1fd3baf0f4a5107abf094a3743f3d285"
+  },
+  "open_questions": {
+    "Q1 env record": "Which pinned reader uses record +36, +52, +68, +76 and +80, and what is the D3D Clear colour indoors and outdoors (kuluu-next-dwfc.8.3).",
+    "Q2 mip byte": "Which config option writes [0x10457aac]+0xB and its baseline value (kuluu-next-dwfc.8.4).",
+    "Q3 door status": "Which code reads entity +0x174 for doors, what sets +0x120 bit 0x4, and how long an event value persists (kuluu-next-dwfc.8.5).",
+    "Q4 cloud scroll": "The frame-delta unit of the UV-translate op (kuluu-next-dwfc.8.6).",
+    "Q5 container walk": "Whether the weat/<tag> generator search recurses into nested containers (kuluu-next-7m8.22).",
+    "Q6 zone statics": "The zone-load site that starts auto-run zone statics (kuluu-next-7m8.22).",
+    "Q7 fog bit": "The per-generator flag that clears FOGENABLE (kuluu-next-fk50.95).",
+    "Q8 sound far stop": "Whether a sound element stops and restarts at its far distance (kuluu-next-zm81).",
+    "Q9 weather_fx": "Whether the ambient_tint and brightness_mul modifiers are identity in the Reference profile (kuluu-next-dwfc.8.3)."
+  },
+  "coverage_exit": "All 48 indexed citations in the 12 EN-C2 files have a disposition, a current line hash or a removal record, and an owner where work remains. dwfc.8 stays open for EN-C1 and its children.",
+  "priority": "kuluu-next-dwfc.6.4 first: it is a filed bug with handler evidence and touches the clock code audited here. Then kuluu-next-dwfc.8.4 (one static trace may show a baseline contradiction), kuluu-next-dwfc.8.3, kuluu-next-fk50.15.5 and kuluu-next-dwfc.8.5; kuluu-next-dwfc.8.6 last.",
+  "subsequent_batch": "None in EN-C2. When implementing Beads touch these files, correct stale comments: vana_time.rs:139/189 'SetMinute', zone_texture.rs:23/25 'XIM uploads only mip 0', and the legacy research citations replaced by the pinned handlers above.",
+  "resource_use": "Desk only. No client, server or trial account lease. Static reads of generated/all funcs_003.c (f_10039830, 0x100155d0) and funcs_012.c (0x100b8710), and stored observation documents."
+}
