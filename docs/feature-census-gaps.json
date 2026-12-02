@@ -12738,14 +12738,17 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private, two or more characters",
-   "state": "open 2026-11-29",
+   "state": "open 2026-12-01: leader pass matched (scorecard row Trust dismissal on leader pass); battlefield, Mog House and refusal lines not yet observed",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream despawns trusts on these triggers; refusal lines 265/266 are in ROM/27/76.DAT. The existing gap names only zoning and party growth.",
    "triage": {
     "fixture_group": "job-combat-gm",
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
     "provider": "reachable (two leased characters on xi-trial; checked 2026-12-01 survey-e1c4): LSB trust summon/release and party leader commands are present; battlefield entry needs a staged BCNM orb or GM !addkeyitem."
-   }
+   },
+   "related_rows": [
+    "trust: Trust dismissal on leader pass"
+   ]
   },
   {
    "family": "chat",
