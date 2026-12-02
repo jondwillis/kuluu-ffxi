@@ -4501,14 +4501,14 @@
   },
   {
    "family": "content",
-   "scenario": "Abyssea: visitant time HUD, lights and Atma",
+   "scenario": "Abyssea: light tier lines and visitant exit countdown lines",
    "basis": "docs/feature-census-battle-messages.json battle-message.expedition",
    "existing_row": "content: Abyssea entry (Cavernous Maw): maw line and warp menu",
    "reachability": "LSB upstream: visitant warnings (effects/visitant.lua), /heal time and lights lines (effects/healing.lua -> abyssea.lua displayTimeRemaining/displayAbysseaLights), per-kill light tier lines, Atma_Infusionist event 2003, Conflux Surveyor event 2001; stage with !addabytime, !addlights, !addallatma.",
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-02",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "partial: /server/scripts/globals/abyssea.lua, globals/abyssea/atma.lua, effects/atma.lua, commands/addallatma.lua; entry row already matched.",
@@ -4543,12 +4543,11 @@
    },
    "evidence": "content: Abyssea entry (Cavernous Maw) is entry only. | h7 2026-12-01: Rows cover chat lines only.",
    "scorecard_rows": [
-    "transport: Geomagnetic Fount: format the key-item name in the attunement line",
-    "status: Status icons with countdown appear for ailments and enhancements",
     "content: Abyssea: per-kill light tier lines (!addlights)",
-    "npc: NPC dialogue line text and continue marker"
+    "content: Abyssea: visitant exit countdown lines (Exiting in N minutes/seconds)"
    ],
-   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The eventtim timer opens only through event 0xB4 sub 0x0A (0x100b0dfc -> 0x1012d900); no Abyssea or Dynamis bytecode uses it, so visitant time is server text or status. Atma uses Infusionist event 2003 with generic paged menus."
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The eventtim timer opens only through event 0xB4 sub 0x0A (0x100b0dfc -> 0x1012d900); no Abyssea or Dynamis bytecode uses it, so visitant time is server text or status. Atma uses Infusionist event 2003 with generic paged menus.",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4 split (census residual rule): narrowed from 'Abyssea: visitant time HUD, lights and Atma' to the paired part; residual branches are new gaps."
   },
   {
    "family": "content",
@@ -4960,14 +4959,14 @@
   },
   {
    "family": "content",
-   "scenario": "Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus",
+   "scenario": "Nyzul Isle entry and floor 1 transfer lines, and Salvage instance entry",
    "basis": "Square Enix June 10, 2025 update describes renewed Limbus battle content that permits multiple players: https://www.playonline.com/pcd/topics/ff11us/2506/development.html. Retail lead only; pinned scenario unverified.",
    "existing_row": null,
    "reachability": "split (LSB upstream 76de4fbc, checked 2026-11-29): Nyzul (!instance 7704) and Salvage (!instance 7300, plus Arrapago/Bhaflau/Silver Sea Remnants) reachable; Einherjar implemented but EINHERJAR_ENABLED=false (runtime flip needed); Limbus no-provider (no battlefields, no NPCs).",
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-02",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "partial: zones Nyzul_Isle, Zhayolm/Arrapago/Silver_Sea_Remnants, Hazhalm_Testing_Grounds, Apollyon, Temenos exist; globals/nyzul.lua, salvage.lua, einherjar/. Renewed multi-player Limbus unverified.",
@@ -4984,11 +4983,10 @@
    "scorecard_rows": [
     "content: Nyzul Isle instance entry (!instance 7704): start lines",
     "content: Nyzul Isle: Rune of Transfer floor 1 transfer lines",
-    "content: Salvage instance entry (!instance 7300, Zhayolm Remnants): no extra event error lines",
-    "instances: Instance entry (!instance 6900, Leujaoam Cleansing): zone load and start lines",
-    "npc: Event choice menu placement above the chat log; log kept; no target box or marker"
+    "content: Salvage instance entry (!instance 7300, Zhayolm Remnants): no extra event error lines"
    ],
-   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: No instance-specific client handler: zone text, generic events, trades and zone change. Einherjar lock recipe on kuluu-next-f6s0.27 (bundle kuluu-next-4y3c); renewed Limbus has no provider."
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: No instance-specific client handler: zone text, generic events, trades and zone change. Einherjar lock recipe on kuluu-next-f6s0.27 (bundle kuluu-next-4y3c); renewed Limbus has no provider.",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4 split (census residual rule): narrowed from 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' to the paired part; residual branches are new gaps."
   },
   {
    "family": "content",
@@ -7866,14 +7864,14 @@
   },
   {
    "family": "trust",
-   "scenario": "Trust automatic dismissal on zone or when the party grows",
+   "scenario": "Trust automatic dismissal on zoning",
    "basis": "docs/feature-census-system-messages.json message.trust",
    "existing_row": "trust: Trust /refa all farewell and Solo party title",
    "reachability": "reachable; LSB despawns trusts on zone-out, disband, member removal, a PC joining, leader pass, battlefield and Mog House entry",
    "owner_bead": "kuluu-next-f6s0.51",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-02",
    "triage": {
     "fixture_group": "job-combat-gm",
     "reachable_on_xi_trial": "yes.",
@@ -7885,10 +7883,10 @@
    },
    "evidence": "trust: Trust /refa all farewell covers explicit dismissal only. | h7 2026-12-01: Rows cover two of three triggers.",
    "scorecard_rows": [
-    "trust: Trust dismissal on zoning",
-    "trust: Trust dismissal on leader pass"
+    "trust: Trust dismissal on zoning"
    ],
-   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: Growth dismissal uses the same despawn plus party-list update as the matched triggers; refusals arrive as sysmes 265/266 through 0x009. No client-side trust check exists. LSB refuses invites while a trust is out, so growth cannot be staged."
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: Growth dismissal uses the same despawn plus party-list update as the matched triggers; refusals arrive as sysmes 265/266 through 0x009. No client-side trust check exists. LSB refuses invites while a trust is out, so growth cannot be staged.",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4 split (census residual rule): narrowed from 'Trust automatic dismissal on zone or when the party grows' to the paired part; residual branches are new gaps."
   },
   {
    "family": "vendor",
@@ -14619,13 +14617,13 @@
   },
   {
    "family": "trust",
-   "scenario": "Trust dismissal on leader pass, battlefield entry and Mog House entry, and the alter-ego-present invite refusal lines",
+   "scenario": "Trust dismissal on leader pass",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
    "owner_bead": "kuluu-next-f6s0.51",
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private, two or more characters",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-02",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream despawns trusts on these triggers; refusal lines 265/266 are in ROM/27/76.DAT. The existing gap names only zoning and party growth. | h7 2026-12-01: The state note already says so.",
    "triage": {
@@ -14638,11 +14636,10 @@
     "trust: Trust dismissal on leader pass"
    ],
    "scorecard_rows": [
-    "trust: Trust dismissal on zoning",
-    "trust: Trust dismissal on leader pass",
-    "party: Level Sync system messages 235-238 (synthetic 0x009)"
+    "trust: Trust dismissal on leader pass"
    ],
-   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The server despawns trusts at battlefield and Mog House entry; the client shows normal party and entity removal. Lines 265/266 come from ROM/27/76.DAT through the same 0x009 mode as 235-238."
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The server despawns trusts at battlefield and Mog House entry; the client shows normal party and entity removal. Lines 265/266 come from ROM/27/76.DAT through the same 0x009 mode as 235-238.",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4 split (census residual rule): narrowed from 'Trust dismissal on leader pass, battlefield entry and Mog House entry, and the alter-ego-present invite refusal lines' to the paired part; residual branches are new gaps."
   },
   {
    "family": "chat",
@@ -16512,6 +16509,126 @@
    "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
    "scenario": "Scheduler timing: routine and skeleton timing at 120 FPS in both clients",
    "reason": "The reference needs a non-baseline host frame option for 120 FPS; record the option and compare a timed routine and the swing."
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Visitant status icon and remaining-time display",
+   "owner_bead": "kuluu-next-f6s0.27.71",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "content: content: Abyssea: per-kill light tier lines (!addlights)",
+   "basis": "Residual of census gap 218 'Abyssea: visitant time HUD, lights and Atma' (split 2026-12-02 survey-e1c4)",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable",
+    "discovered": "2026-12-02 survey-e1c4 split"
+   }
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Atma infusion and Atma lines",
+   "owner_bead": "kuluu-next-f6s0.27.48",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "content: content: Abyssea: per-kill light tier lines (!addlights)",
+   "basis": "Residual of census gap 218 'Abyssea: visitant time HUD, lights and Atma' (split 2026-12-02 survey-e1c4)",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable",
+    "discovered": "2026-12-02 survey-e1c4 split"
+   }
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: floor objective display and floors beyond floor 1",
+   "owner_bead": "kuluu-next-f6s0.27.72",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
+   "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-e1c4 split"
+   }
+  },
+  {
+   "family": "content",
+   "scenario": "Salvage: instance HUD, cells and floor progress beyond entry",
+   "owner_bead": "kuluu-next-f6s0.27.73",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
+   "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-e1c4 split"
+   }
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus: instance entry, time limit and floor progress, including renewed multi-player Limbus",
+   "owner_bead": "kuluu-next-f6s0.27.74",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
+   "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-e1c4 split"
+   }
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust automatic dismissal when another player joins the party",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "trust: trust: Trust dismissal on zoning",
+   "basis": "Residual of census gap 333 'Trust automatic dismissal on zone or when the party grows' (split 2026-12-02 survey-e1c4)",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "reachable",
+    "discovered": "2026-12-02 survey-e1c4 split"
+   }
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust dismissal on battlefield entry and Mog House entry",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "trust: trust: Trust dismissal on leader pass",
+   "basis": "Residual of census gap 567 'Trust dismissal on leader pass, battlefield entry and Mog House entry, and the alter-ego-present invite refusal lines' (split 2026-12-02 survey-e1c4)",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-e1c4 split"
+   }
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust: party invite refusal lines while alter egos are present",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "trust: trust: Trust dismissal on leader pass",
+   "basis": "Residual of census gap 567 'Trust dismissal on leader pass, battlefield entry and Mog House entry, and the alter-ego-present invite refusal lines' (split 2026-12-02 survey-e1c4)",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-e1c4 split"
+   }
   }
  ]
 }
