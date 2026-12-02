@@ -8800,7 +8800,7 @@
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static research docs/orvail-odyssey-segment-research-20261202.md (df519358); number input yxn4.7, segment balance kuluu-next-f6s0.27.10.1, blank-row ids kuluu-next-yxn4.69; exchange trial kuluu-next-f6s0.28.14.1; Sheol award line 7249 not producible on LSB 73e01519",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Otherworldly Vortex or Pilgrim Moogle actor or script on the trial server (Swirling_Vortex.lua files are Al'Taieu/CoP vortexes, unrelated).",
@@ -8822,7 +8822,8 @@
     "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: jo28 currency-mog-segments-0x118. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
    },
    "evidence": "Square Enix May 10, 2021 update https://forum.square-enix.com/ffxi/threads/58129; Rabao fid 6667.",
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Rabao ??? 17789079 events 2000-2010, menu 2001 (12176, 12208, 12274, 12275), explanation 2006 (12209/12210); 12280 award line is server zone text; balance from 0x118. Fixtures currency-mog-segments-0x118, battle-msg-824-moogle-segments. Missing row for the segment menu and award line."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Rabao ??? 17789079 events 2000-2010, menu 2001 (12176, 12208, 12274, 12275), explanation 2006 (12209/12210); 12280 award line is server zone text; balance from 0x118. Fixtures currency-mog-segments-0x118, battle-msg-824-moogle-segments. Missing row for the segment menu and award line.",
+   "observation_2026_12_02": "survey-e1c4-zz22 static 2026-12-02 via Kuluu event VM on retail bytecode; not observed in the reference yet."
   },
   {
    "family": "content",
@@ -12907,7 +12908,7 @@
    "owner_bead": "kuluu-next-f6s0.28.14",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "partial: static research docs/orvail-odyssey-segment-research-20261202.md (df519358); blank-row menu ids kuluu-next-yxn4.69; paired trial kuluu-next-f6s0.28.14.1 (9mxi)",
    "evidence": "Pinned resource identifies Shabi actor 17826177 and event 5300. A zero-parameter synthetic trial reached a final line in both clients, but local provider assigns that actor ID to Rewardox and packet/name source is unproven. No actor-bound purchase or hourly refusal is established. See kuluu-next-f6s0.28.14.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -12921,7 +12922,8 @@
     "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture shabi-talk-5300. Overlay has no reward, so purchase result and hourly refusal cannot score; dialogue 12782-12789 only. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 256 actor 17826177 event 5300, lines 12782-12789; the server chooses the hourly refusal."
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 256 actor 17826177 event 5300, lines 12782-12789; the server chooses the hourly refusal.",
+   "observation_2026_12_02": "survey-e1c4-zz22 static 2026-12-02 via Kuluu event VM on retail bytecode; not observed in the reference yet."
   },
   {
    "family": "content",
