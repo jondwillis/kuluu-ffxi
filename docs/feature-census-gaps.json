@@ -4175,7 +4175,8 @@
     "config: Config > Misc. 4: Term Filter On, Display Name Only and Off keep Off as the default and show the reference help lines",
     "config: Term Filter On without prohibited.txt prints the missing-file line and stays Off"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xce Off 0 (default)/On 1/Display Name Only 2. Loads prohibited.txt then allowed.txt from \\ffxiuser (UTF-8, <=0x23f0 bytes); on failure reverts to Off with the message. Filters incoming shout, yell and Assist J/E only, skips GM lines. On drops the line; DNO shows 'Name : ***This message has been deleted.***'. Recipe needs a host mounting guest C:\\ffxiuser with prohibited.txt='TERM'; shout, yell and say 'test TERM test'."
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xce Off 0 (default)/On 1/Display Name Only 2. Loads prohibited.txt then allowed.txt from \\ffxiuser (UTF-8, <=0x23f0 bytes); on failure reverts to Off with the message. Filters incoming shout, yell and Assist J/E only, skips GM lines. On drops the line; DNO shows 'Name : ***This message has been deleted.***'. Recipe needs a host mounting guest C:\\ffxiuser with prohibited.txt='TERM'; shout, yell and say 'test TERM test'.",
+   "observation_2026_12_02": "survey-e1c4-ye 2026-12-01: blocked on the reference side: \\ffxiuser/prohibited.txt is not mounted by the recomp VFS; adapter request kuluu-next-vxne.39."
   },
   {
    "family": "config",
@@ -10665,7 +10666,7 @@
    "confidence": "exists",
    "scenario": "Observer view of emote motions beyond /bow and /cheer",
    "reachability": "reachable: 0x05A relay",
-   "state": "partial: 2026-12-01 survey-485f-w17 observed 46 emotes with the reference character seen in Kuluu and the Kuluu character seen in the reference client (targeted form, profile and rear views); 33 match by gesture class, 6 show no motion in either, doubt, shocked, sulk, huh, hurray and slap differ; untargeted forms, frontal observer views, aim, bell, jobemote, jump and other races unobserved",
+   "state": "partial: 2026-12-01 survey-485f-w17 observed 46 emotes with the reference character seen in Kuluu and the Kuluu character seen in the reference client (targeted form, profile and rear views); 33 match by gesture class, 6 show no motion in either, doubt, shocked, sulk, huh, hurray and slap differ; untargeted forms matched (survey-e1c4-ye); frontal per-emote gesture class, aim, jobemote, jump and other races unobserved",
    "reason": "Only /bow and /cheer have observer-view evidence. Capture another player's view of the remaining gestures.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
    "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. | w9 2026-12-01: same split as the own-view sweep. Remaining: the quiet and unswept emotes. | h7 2026-12-01: Rows cover the observer view.",
@@ -10703,9 +10704,11 @@
     "communication: Emote motion for /smile, /stare, /doze, /grin, /muted and /dance (targeted form): no visible body motion",
     "communication: Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
     "communication: Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
-    "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm"
+    "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm",
+    "communication: Untargeted emotes seen by the other client, both roles, 3 yalms facing (bow, cheer, wave, doubt, shocked, sulk, huh, hurray, slap, clap, laugh, bell): body motion and log lines"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (/aim with a ranged weapon, /bell body motion); b (races, text forms). Normal-table codes 0x7a aim (item +0x2c, motion 0xe0+v) and 0x7c bell (param+0x68) skip the facing loop. Recipe under server:lock with an observer pair: equip a bow, /aim <t>, then /aim without a ranged weapon; equip Dream Bell, /bell C4; compare own and observer views."
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (/aim with a ranged weapon, /bell body motion); b (races, text forms). Normal-table codes 0x7a aim (item +0x2c, motion 0xe0+v) and 0x7c bell (param+0x68) skip the facing loop. Recipe under server:lock with an observer pair: equip a bow, /aim <t>, then /aim without a ranged weapon; equip Dream Bell, /bell C4; compare own and observer views.",
+   "observation_2026_12_02": "survey-e1c4-ye 2026-12-01: 12 untargeted emotes, both roles, matched for motion presence and log lines (artifacts/survey-e1c4-ye/sheets/). Open: frontal per-emote gesture class for doubt/shocked/sulk/huh/hurray/slap, aim, jobemote, jump, other races."
   },
   {
    "family": "communication",
@@ -13321,7 +13324,8 @@
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 6]: Lock server: inject s2c 0x11B Style Lock appearance (LSB has no writer; 0x11B is c2s mastery_display only). Observe wearer and second client. Evidence: No s2c 0x11B writer in LSB."
    },
-   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Style Lock option 0xbf: Normal 0 / Static 1. Writers: Misc. 3, /lockstyle, job change. Server push s2c 0x11B sets 0xbf from byte +4. Vendored LSB has no 0x11B writer, so check server capability first. Recipe: xi-survey under server:lock. Wearer Static with an alternate body, observer near; the server removes the worn body. Capture s2c 0x11B, Misc. 3 readback and both looks. Expect byte 0 to mean Normal with the real look shown; without 0x11B the lock stays Static."
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Style Lock option 0xbf: Normal 0 / Static 1. Writers: Misc. 3, /lockstyle, job change. Server push s2c 0x11B sets 0xbf from byte +4. Vendored LSB has no 0x11B writer, so check server capability first. Recipe: xi-survey under server:lock. Wearer Static with an alternate body, observer near; the server removes the worn body. Capture s2c 0x11B, Misc. 3 readback and both looks. Expect byte 0 to mean Normal with the real look shown; without 0x11B the lock stays Static.",
+   "observation_2026_12_02": "survey-e1c4-ye 2026-12-01: Static then /equip body Robe keeps the tunic for wearer and observer in both clients; /lockstyle off shows the Robe to the wearer in both, observer keeps the old look at capture in both (consistent with existing matched rows). Removal attack still open."
   },
   {
    "family": "chat",
