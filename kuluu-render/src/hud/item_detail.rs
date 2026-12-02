@@ -113,12 +113,13 @@ pub(crate) fn detail_rows(detail: &ItemDetail) -> Vec<String> {
     rows
 }
 
-/// Rows of the augment page of an item description: the equipment header
-/// that page 1 opens with, then the augment line. The reference page 2 of the
-/// Bronze Cap reads `[Head]All Races` over `HP+11 MP+16 Accuracy+4`.
-pub(crate) fn augment_page_rows(rows: &[String], line: String) -> Vec<String> {
+/// The second page keeps the equipment header above the instance-specific lines.
+pub(crate) fn augment_page_rows(
+    rows: &[String],
+    lines: impl IntoIterator<Item = String>,
+) -> Vec<String> {
     let mut out: Vec<String> = rows.iter().take(1).cloned().collect();
-    out.push(line);
+    out.extend(lines);
     out
 }
 
@@ -730,10 +731,10 @@ mod tests {
             "Lv.1 WAR".to_string(),
         ];
         assert_eq!(
-            augment_page_rows(&rows, "HP+11".into()),
+            augment_page_rows(&rows, ["HP+11".into()]),
             ["[Head]All Races", "HP+11"]
         );
-        assert_eq!(augment_page_rows(&[], "HP+11".into()), ["HP+11"]);
+        assert_eq!(augment_page_rows(&[], ["HP+11".into()]), ["HP+11"]);
     }
 
     #[test]
