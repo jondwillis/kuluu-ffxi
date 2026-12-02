@@ -11135,7 +11135,7 @@
    "confidence": "exists",
    "scenario": "Config > Chat Filters battle-message categories suppress their matching lines",
    "reachability": "reachable",
-   "state": "partial: survey-485f-w41 2026-12-02: reference hides the party member's hit lines with Attacks by party ON and the monster's hit lines on the party with Damage taken by party ON (Attacks evaded by party alone hides nothing seen); Kuluu with the same rows ON still shows partner hits and monster hits (kuluu-next-fljh); Kuluu as observer with Attacks by others and Attacks evaded by others ON still shows the other client's hit and monster lines; party miss, allies, foes, NPC, synthesis, lot and spam rows not reached | Earlier: partial: category list, System Lv. 1, Attacks/Missed by you (survey-485f-w23) and by-others/foes against monster lines (survey-e1c4-xw) scored 2026-12-01; by party miss, partner own miss, allies, NPC, synthesis, lot and spam categories open. survey-485f-w36 2026-12-02: you evade/damage rows and special started/effects rows scored different (Kuluu shows the lines, kuluu-next-fljh); reference hides the other client's hit and dodge lines with Attacks by others and Attacks evaded by others ON (Kuluu not run as observer); bit map confirmed for eight rows; party, allies, foes, NPC, alter ego, synthesis, lot and spam rows still open",
+   "state": "partial: survey-485f-w47 2026-12-02: reference observer hides the monster's misses on the partner with Attacks evaded by party ON, and Kuluu with rows 21+22 ON still shows them (different, kuluu-next-fljh); Missed attacks by party ON showed no partner miss on the reference, but no paired Kuluu sample had a partner miss; Attacks by foes + Missed attacks by foes ON do not hide monster misses on a party member (reference only); Lot results ON did not hide the party member's lot and obtain lines on the reference, and Kuluu showed no other-player lot line to compare; allies, NPC, synthesis, spam, alter ego and foes rows 30, 31, 34, 35 not reached | Earlier: partial: survey-485f-w41 2026-12-02: reference hides the party member's hit lines with Attacks by party ON and the monster's hit lines on the party with Damage taken by party ON (Attacks evaded by party alone hides nothing seen); Kuluu with the same rows ON still shows partner hits and monster hits (kuluu-next-fljh); Kuluu as observer with Attacks by others and Attacks evaded by others ON still shows the other client's hit and monster lines; party miss, allies, foes, NPC, synthesis, lot and spam rows not reached | Earlier: partial: category list, System Lv. 1, Attacks/Missed by you (survey-485f-w23) and by-others/foes against monster lines (survey-e1c4-xw) scored 2026-12-01; by party miss, partner own miss, allies, NPC, synthesis, lot and spam categories open. survey-485f-w36 2026-12-02: you evade/damage rows and special started/effects rows scored different (Kuluu shows the lines, kuluu-next-fljh); reference hides the other client's hit and dodge lines with Attacks by others and Attacks evaded by others ON (Kuluu not run as observer); bit map confirmed for eight rows; party, allies, foes, NPC, alter ego, synthesis, lot and spam rows still open",
    "reason": "The reference category list is recorded, but no category was toggled during a battle-message trial. Toggle representative categories and compare affected lines.",
    "residual_of": "Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, others, foes, NPCs) suppress their lines",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md says suppression was not observed. | h7 2026-12-01: Rows cover the list and one system level. | w23 2026-12-01: docs/chat-filter-retry-paired-observations-20261201.json",
@@ -11170,7 +11170,7 @@
    "confidence": "exists",
    "scenario": "Config > Misc. Damage Display and Effects matrix jointly control floating damage by relation",
    "reachability": "LSB upstream: combat with a party plus an outside player. Option 19 is Log 0 / Both 1 / Screen 2; the consumer 0x100ad8f0 combines with the relation test in 0x100ade80.",
-   "state": "partial: survey-485f-w41 2026-12-02: T5 (Party->monster ON, All effects OFF, Both) lit scene: partner hit popup shown on both clients; reference draws no hit spark in 16 sampled frames, Kuluu draws a purple burst on the party member when the monster hits it (Monster->party OFF), different; weapon-skill popup cells not reached (weapon skill list unusable on both clients) | Earlier: partial: w40 2026-12-02 (survey-485f-w40): D1 (Both, all rows OFF), D4 (Monster->you ON) and T7 (party member hits, Both) matched in both clients; T5 (Party->monster ON, observer) undecided, lines match but spark and popup gating not resolved in dark frames; WS and per-hit spark gating open. | Earlier: partial: w38 2026-12-02 (survey-485f-w38): cells D2 and D3 run in both clients with readbacks; D2 different (reference hides own battle lines with Screen, Kuluu prints them), D3 probable popup difference (reference no popup in 6 sampled frames); D4 and D1 not scored, T5, T7 party, WS and hit-spark gating open. Earlier: partial: Log, Both, Screen, T2, T3 (via chat filter row), T4 and T6 scored 2026-12-01 (survey-485f-w14, survey-e1c4-xu, xy); T5, T7 party, WS and hit-spark gating open | w35 2026-12-02: unreached.",
+   "state": "scored 2026-12-02 (survey-485f-w47): weapon-skill popup cells under Damage Display Both matched on both clients in both roles: You->monster (performer) and Party->monster (observer) OFF and ON keep the Combo popup, ON removes the Combo animation (two matched rows); with T5 hit sparks (w41, different) and the earlier Log/Both/Screen and T2-T7 rows, every relation cell now has a paired row | Earlier: partial: survey-485f-w41 2026-12-02: T5 (Party->monster ON, All effects OFF, Both) lit scene: partner hit popup shown on both clients; reference draws no hit spark in 16 sampled frames, Kuluu draws a purple burst on the party member when the monster hits it (Monster->party OFF), different; weapon-skill popup cells not reached (weapon skill list unusable on both clients) | Earlier: partial: w40 2026-12-02 (survey-485f-w40): D1 (Both, all rows OFF), D4 (Monster->you ON) and T7 (party member hits, Both) matched in both clients; T5 (Party->monster ON, observer) undecided, lines match but spark and popup gating not resolved in dark frames; WS and per-hit spark gating open. | Earlier: partial: w38 2026-12-02 (survey-485f-w38): cells D2 and D3 run in both clients with readbacks; D2 different (reference hides own battle lines with Screen, Kuluu prints them), D3 probable popup difference (reference no popup in 6 sampled frames); D4 and D1 not scored, T5, T7 party, WS and hit-spark gating open. Earlier: partial: Log, Both, Screen, T2, T3 (via chat filter row), T4 and T6 scored 2026-12-01 (survey-485f-w14, survey-e1c4-xu, xy); T5, T7 party, WS and hit-spark gating open | w35 2026-12-02: unreached.",
    "reason": "No paired row establishes Screen/Both floating-number output by source/target relation or its interaction with the Effects matrix. Add a paired row and compare each output mode and relation.",
    "residual_of": "Config > Effects: On-screen damage display matrix hides floating damage per relation",
    "related_rows": [
@@ -11192,12 +11192,14 @@
     "static_pass_h38": "2026-12-02 survey-485f-h38: Route xi-trial pair, group A step 2: h31 s4 cells D1-D4 on the hare; party half T5/T7 only with a second party member. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed."
    },
    "scorecard_rows": [
-    "config: Config > Misc.: On-screen damage display Log/Both/Screen choice",
+    "config: Config > Effects: Party->monster OFF and ON both keep a party member's weapon-skill damage popup for the observer under Damage Display Both; ON removes the weapon-skill animation",
+    "config: Config > Effects: You->monster OFF and ON both keep the performer's weapon-skill damage popup under Damage Display Both; ON removes the weapon-skill animation",
+    "config: Config > Effects: You->monster toggle does not gate damage popups or battle lines under Damage Display Both",
     "config: Config > Effects: source and target relation toggles suppress battle effects",
-    "config: Config > Misc.: Damage Display Screen shows popups and keeps hit, miss, critical and damage lines out of the rendered log",
     "config: Config > Misc.: Damage Display Log shows battle lines and no floating damage popups",
     "config: Config > Misc.: Damage Display Screen self Cure shows a recovery popup on the caster and no log line",
-    "config: Config > Effects: You->monster toggle does not gate damage popups or battle lines under Damage Display Both"
+    "config: Config > Misc.: Damage Display Screen shows popups and keeps hit, miss, critical and damage lines out of the rendered log",
+    "config: Config > Misc.: On-screen damage display Log/Both/Screen choice"
    ],
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Damage Display option 0x13: Log 0 / Both 1 / Screen 2, default 1. Its sole reader runs after the chat-filter gate; Effects 0x92 never gates popups or lines. Recipe: vxne.4.2 cells on the w9 hare. T2 Log: lines, no popup. T3 Both plus Attacks by you ON: neither. T4 Both plus You->monster: popup and line kept, spark gone. T6 Screen plus self Cure (id 7) and WS (id 185): popups, no lines. T7 party member hit: partner sees popup and line in Both.",
    "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): T2 Log: lines, no popups. T3 Both + chat filter Attacks by you OFF: own hit lines absent ~85 s (inferred, no positive control after). T4 Both + Effects You->monster OFF: popups and lines still show; Effects gates particles only. T6 Screen: no log lines; popups 'Miss!', self Cure '54' blue-white, '173' on the hare. WS cell not run (/ws refused after !changejob). Kuluu cells all open. | survey-e1c4-xy 2026-12-01 Kuluu half (artifacts/survey-e1c4-xy/kuluu/): T2 popup shows in Log; T3 own lines still print with Attacks by you ON (Kuluu ON = suppress; covered by row \"Chat Filters Attacks by you and Missed attacks by you ON hide new own attack lines during a fight\"); T4 popups and lines kept; T6 lines still print, self Cure line, no popup seen. Implementation Bead kuluu-next-vxne.38."
@@ -14833,7 +14835,7 @@
    "owner_bead": "kuluu-next-dwfc.7.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: keyboard eight-direction locked travel paired and matched 2026-12-02 (survey-485f-w48); keyboard diagonals land on the 45/135 boundaries, so the split needs analog travel at 30/60/120/150 deg, unreached | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
@@ -14850,13 +14852,16 @@
    "owner_bead": "kuluu-next-f6s0.45",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w48): town NPC and idle monster branches paired and matched (stop, about 0.55 s wait, pass through); contact distance refinement stays with f6s0.45 | Earlier: open",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "movement: Sustained 2 s hold into a town NPC (Tami): stop, about 0.55 s wait, then pass through",
+    "movement: Sustained 2.5 s hold into an idle field monster (West Ronfaure Tunnel Worm): stop, about 0.55 s wait, then pass through"
+   ]
   },
   {
    "family": "movement",
@@ -14867,13 +14872,16 @@
    "owner_bead": "kuluu-next-dwfc.7.6",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w48): A/D matched at about 120 deg/s; Q/E different needs-fix (reference does not turn in first person) | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "movement: First person: A and D turn the player at about 120 deg/s",
+    "movement: First person: Compact 2 Q and E do not turn the player"
+   ]
   },
   {
    "family": "movement",
@@ -14884,13 +14892,15 @@
    "owner_bead": "kuluu-next-dwfc.7.6",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w48): different needs-fix (reference smooth steer up to about 120 deg/s with kept heading; Kuluu 45 deg offset that reverts) | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "movement: Auto-run: holding A or D steers the run smoothly at up to about 120 deg/s and keeps the new heading after release"
+   ]
   },
   {
    "family": "movement",
@@ -14901,7 +14911,7 @@
    "owner_bead": "kuluu-next-dwfc.7.8",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: keyboard branch paired and matched 2026-12-02 (survey-485f-w48); stick branch unreached | Earlier: open",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local",
