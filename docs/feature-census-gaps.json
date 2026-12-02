@@ -8472,7 +8472,8 @@
      "restore": "Restore gil and char_vars; the NPC total re-randomises at respawn. Release the lock.",
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
      "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
-    }
+    },
+    "survey_2026_12_01_h5": "survey-485f-h5: gm-command fixture lucky-roll-mileon-staging (set [LuckyRoll]Rabao 399 on Mileon 17788987, clear char vars); bundle kuluu-next-9mxi."
    },
    "evidence": "docs/npc-minigames-paired-observations-20261201.json",
    "scorecard_rows": [
@@ -8505,7 +8506,8 @@
     "client_contract": "Messages 9606 and 9626-9629 in fid 6665; fee is area-specific (retail, SE 2007 update).",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (xi-trial publishes three Lower Jeuno Game Table NPCs but Game_Table.lua onTrigger is an empty TODO; both clients show nothing after Enter on the table, vr3-talk2; next route: synthetic provider event overlay on Game_Table (docs/synthetic-provider.md, registry gap already listed as event-overlay) replaying the original rules and table events from Lower Jeuno fid 6665 messages 9606 and 9626-9629; event ids still to be read from the pinned DAT; the synthetic server was not started)",
-    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.13; bundle kuluu-next-9mxi"
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.13; bundle kuluu-next-9mxi",
+    "survey_2026_12_01_h5": "survey-485f-h5: venture-roll-game-table-talk-10073-10075 now has 7 Talk and 3 update presets for all three tables (ROM/21/54.DAT blocks 155-157, one event each); fee, join and leave params stay probe_variant."
    },
    "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665."
   },
@@ -8528,7 +8530,8 @@
     "client_contract": "Pinned Lower Jeuno fid 6665 messages 9613 and 9627-9629 identify the actions; turn ownership is multiplayer server state. No LSB flow exists to read.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (same unimplemented Game_Table; turn ownership is multiplayer server state, so the synthetic provider needs a scripted two-participant table simulation or a recorded event-and-packet replay; not producible from one event; observation vr3-talk2 shows no response in either client)",
-    "survey_2026_12_01_r2": "route none; kuluu-next-f6s0.27.13; Requirement: multiplayer Venture Roll server state."
+    "survey_2026_12_01_r2": "route none; kuluu-next-f6s0.27.13; Requirement: multiplayer Venture Roll server state.",
+    "survey_2026_12_01_h5": "survey-485f-h5: still not-yet-producible; the Game Table actors carry one event each (10073-10075) so double up, hold and bust have no separate pinned event; turn ownership is multiplayer server state."
    },
    "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665."
   },
@@ -8975,7 +8978,8 @@
      "restore": "Restore chars.timecreated, char_points, char_vars and inventory from the before-dump.",
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
      "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
-    }
+    },
+    "survey_2026_12_01_h5": "survey-485f-h5: gm-command gobbie-box-staging-406-408 (key 8973 KEY_TRADE after SQL staging) plus Habitox, Bountibox and Mystrix preset overlays for trade events 800/801/812/814/815; tally-trade params are probe_variant."
    },
    "evidence": "artifacts/gobbie-box-568a/trial.json."
   },
@@ -9018,7 +9022,8 @@
      "restore": "Restore chars.timecreated, char_points, char_vars and inventory from the before-dump.",
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
      "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
-    }
+    },
+    "survey_2026_12_01_h5": "survey-485f-h5: image flow after gobbie-box-staging-406-408 (daily_tally 100, gobbieBoxHoldingItem, full bag); HOLDING_ITEM 799 preset in gobbie-habitox-presets-797-816."
    },
    "evidence": "docs/npc-minigames-paired-observations-20261201.json",
    "scorecard_rows": [
@@ -9068,7 +9073,8 @@
      "restore": "Restore chars.timecreated, char_points, char_vars and inventory from the before-dump.",
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
      "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
-    }
+    },
+    "survey_2026_12_01_h5": "survey-485f-h5: gm-command gobbie-box-daily-rollover-408 (!addtime across a Vana'diel midnight; UpdateDailyTallyPoints adds 10 and clears gobbieBoxUsed); campaign dials only by hide-flag preset, dates unknown."
    },
    "evidence": "artifacts/gobbie-box-568a/trial.json."
   },
@@ -11713,7 +11719,8 @@
     "kuluu_state": "absent beyond generic event dialog",
     "client_contract": "Pinned dialogue 12782-12789 (earlier comment) covers offer, selection, confirmation and substituted-item repeat. The hourly limit is a retail lead only.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.14; bundle kuluu-next-9mxi"
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.14; bundle kuluu-next-9mxi",
+    "survey_2026_12_01_h5": "survey-485f-h5: shabi-talk-5300 has 7 Talk presets and 3 update presets; ROM9/5/53.DAT Shabi has event 5300 only; purchase params and hourly refusal are probe_variant."
    }
   },
   {
@@ -11872,7 +11879,8 @@
     "provider": "reachable-with-staging",
     "kuluu_state": "present: shop window in kuluu-render/src/hud/shop.rs; provider-only gap",
     "client_contract": "The shop window is generic UI. Retail stock and price need a retail source (Nov 10 2026 update thread, already linked in the Bead).",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_h5": "survey-485f-h5: event-overlay stinknix-shop-20070-20071 keeps the image shop, adds a probe row (synC item, synPrice) and presets for events 20070 and 20071 (ROM/21/54.DAT); Celestite id and retail stock undecoded."
    }
   },
   {
@@ -12031,7 +12039,8 @@
     "kuluu_state": "absent beyond generic event path",
     "client_contract": "Only the retail campaign page https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html. Reward event id and params are undecoded.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.17; bundle kuluu-next-9mxi"
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.17; bundle kuluu-next-9mxi",
+    "survey_2026_12_01_h5": "survey-485f-h5: erudite-moogle-talk-3637-3638 has 8 Talk and 3 update presets (events 3637 and 3638 only in ROM/21/39.DAT block 354); balance and reward slots are probe_variant."
    }
   },
   {
@@ -12439,7 +12448,8 @@
     "kuluu_state": "absent",
     "client_contract": "Only the retail lead https://forum.square-enix.com/ffxi/threads/63276-September-10-2025-%28JST%29-Version-Update?p=669718.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.22; bundle kuluu-next-9mxi"
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.22; bundle kuluu-next-9mxi",
+    "survey_2026_12_01_h5": "survey-485f-h5: ancestry-moogle-talk-479-480 has 7 presets using the image race-change layout as input; the actor block holds events 479 and 480 only, so the inspection event is not separately identified."
    }
   },
   {
