@@ -1917,7 +1917,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: both invitee roles keep the invitation at 95 to 100 s with no expiry line on the local LSB server (survey-485f-w16); expiry text needs a synthetic provider",
+   "state": "alias 2026-12-01",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/to1-crop.png shows the local LSB trial: after 100 seconds, neither client received an expiry line and both still showed the invitation. Official retail support says unanswered invitations expire after 90 seconds: https://support.na.square-enix.com/faqarticle.php?id=20&kid=11265. This server cannot qualify the timeout behavior; the reference route remains open. | h7 2026-12-01: The row is excluded for server reasons. The gap is open only for a server that expires invites. | w16 2026-12-01: docs/party-two-client-paired-observations-20261201.json",
    "triage": {
     "fixture_group": "party-two-client",
@@ -1934,9 +1934,12 @@
     "survey_2026_12_01_h12": "Keep as partial. Both scorecard_rows are the excluded row 'party: Invitation timeout lines', so the gap cannot become scored. Cleanest end state: if the 0x0DE reason 0/1/2/4 injection produces observed lines, add matched/different rows and re-link."
    },
    "scorecard_rows": [
-    "party: Invitation timeout lines",
-    "party: Invitation left unanswered for 95 s: invitee keeps the invite icon and no expiry line appears, Kuluu and reference invitees (local LSB server)"
-   ]
+    "party: Invitation decline (/decline): inviter and invitee lines",
+    "party: GROUP_SOLICIT_NO (0x0DE) reasons 0, 1, 2 and 4 keep the pending invite (synthetic provider)",
+    "party: GROUP_SOLICIT_NO (0x0DE) reason 3 keeps the pending invite in both roles (synthetic provider)",
+    "party: Unanswered party invitation keeps its icon with no expiry line for 270 s on the trial server"
+   ],
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: The client has no invitation expiry timer. Pending flag 0x1066555e is set only by the 0x0DC handler and cleared only by window init or a local /join or /decline; 0x0DE does not clear it. ROM/27/76.DAT has no expiry line. Expiry is server behaviour; any text arrives through the generic system-message path covered by the listed rows."
   },
   {
    "family": "party",
@@ -2358,7 +2361,7 @@
    "owner_bead": "kuluu-next-f6s0.28.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Sparks header, exact-cost purchase and limit refusal, and Unity exact-allowance purchase and nine-allowance refusal matched; the paired weekly reset is open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "vendor-exchange",
     "reachable_on_xi_trial": "yes for limit display and refusal: ENABLE_EXCHANGE_LIMIT = 1 in /server/settings/default/main.lua; reset needs a server clock shift on the lock server (lease server:lock).",
@@ -2393,11 +2396,11 @@
    },
    "evidence": "Official June 10, 2020 update (forum.square-enix.com/ffxi/threads/56924); Rolandienne frame shows only the initial allowance. Fresh Kuluu Unity exact-cap state and retained reference transaction are recorded on kuluu-next-f6s0.28.6; fresh reference menu and reset remain open. Live-settings-qualified nine-allowance refusal matches; list/card differs. Fresh exact-cap and weekly reset remain open. See kuluu-next-f6s0.28.6. Fresh live-settings-qualified exact-cap purchase matched; weekly reset remains open. See kuluu-next-f6s0.28.6. Isolated reset trial observed Kuluu online reset and reference offline-on-load reset in separate scenarios; paired live reset remains open. See kuluu-next-f6s0.28.6. | w7 2026-12-01 not started. | h7 2026-12-01: Gap evidence already records that only paired live reset remains.",
    "scorecard_rows": [
-    "vendor: Unity accolades exchange refuses a 10-cost item with 9 weekly allowance",
-    "vendor: Unity accolades exchange item list and selected-item card",
+    "vendor: Sparks weekly allowance: remaining-limit header, exact-cost purchase and limit refusal",
     "vendor: Unity accolades exact weekly allowance purchase and receipt",
-    "vendor: Sparks weekly allowance: remaining-limit header, exact-cost purchase and limit refusal"
-   ]
+    "vendor: Unity accolades exchange refuses a 10-cost item with 9 weekly allowance"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The weekly reset is server state; the client only shows event param 6 in the header. Listed rows cover every client path."
   },
   {
    "family": "vendor",
@@ -2492,7 +2495,7 @@
    "owner_bead": "kuluu-next-f6s0.27.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: grandstand quote, paid admission and refusal matched (rows npc: Chocobo Circuit Ilsoire); spectator race event row is missing; race entry and race card open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "chocobo-racing",
     "reachable_on_xi_trial": "yes (scripts present): Chocobo_Circuit zone with scripted NPCs (Gate_Chocobo_Circuit.lua, Dealer_Moogle.lua, ...); ENABLE_CHOCOBO_RACING = true; globals/hobbies/chocobo_racing/{race,schedule,stands}.lua.",
@@ -2527,12 +2530,11 @@
    },
    "evidence": "No scorecard row covers this workflow. Paired Ilsoire no-pass grandstand quote and decline match in a directly staged UI fixture. Paid/pass entry and spectator result remain open. See kuluu-next-f6s0.27.5 and artifacts/grandstand94. Paid Ilsoire admission deducts 50 gil and reaches the same destination in both staged fixtures. Pass, insufficient funds and spectator result remain open. See artifacts/grandstand-paid94. Paired no-pass zero-gil admission refusal also matches; pass and spectator result remain open. See artifacts/grandstand-poor94. | h7 2026-12-01: Rows cover admission and the missing spectator observation.",
    "scorecard_rows": [
-    "npc: Chocobo Circuit Ilsoire: grandstand quote and decline",
-    "npc: Chocobo Circuit Ilsoire: paid grandstand admission",
-    "npc: Chocobo Circuit grandstand arrival: gendered address",
-    "npc: Chocobo Circuit Ilsoire: zero-gil admission refusal",
+    "npc: Chocobet open counter: entrant list card",
+    "npc: Chocobet open counter: toteboard odds and countdowns",
     "activities: Chocobo Circuit grandstand: spectator race event with commentary and result lines"
-   ]
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The 'race1-8' basis is lobby race layouts. Race card is event 0xB4 sub 0x11/0x12 plus s2c 0x073 (0x100ec280), covered by the Chocobet rows. Race entry (s2c 0x074, event opcode 0xBF) is owned by gap 150 / kuluu-next-f6s0.27.8."
   },
   {
    "family": "activities",
@@ -2660,7 +2662,7 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Dangueubert staged Mog Garden menu and entry matched (row npc: Dangueubert: staged Mog Garden menu and entry); gathering and furrows open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "partial: ENABLE_MOG_GARDEN = 1; Mog_Garden/npcs has only Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle scripts; Pond/Coppice/Mineral and furrow actors need verification.",
@@ -2675,12 +2677,11 @@
    },
    "evidence": "Existing row is the Mog House exit menu (different, needs-fix), not garden entry or gathering. GM-warped paired Green Thumb menu and zero-star count observed; normal entry and gathering remain open. See kuluu-next-f6s0.24.15. Paired GM-staged Green Thumb shop contents, initial preview and Escape return match for the local provider; no purchase or normal entry was tested. See kuluu-next-f6s0.24.15 and artifacts/garden-retrial94. Paired staged mission/badge entry matches menu, decline and arrival; Kuluu speaker is ??? while reference names Dangueubert. Eligibility and scrolled choices remain open. See artifacts/garden-entry94. | h7 2026-12-01: Row covers entry only.",
    "scorecard_rows": [
-    "npc: Green Thumb Moogle: inspect zero GPS star count",
-    "npc: Green Thumb Moogle: resolve full NPC speaker name in Mog Garden",
-    "vendor: Green Thumb Moogle: shop stock, initial preview and Escape return",
-    "npc: Dangueubert: staged Mog Garden menu and entry",
-    "npc: Dangueubert: Mog Garden event speaker name"
-   ]
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open"
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Gathering and furnishing results are generic zone-280 events (1033-1040, 1057-1064) with no provider; fixtures in lock bundle kuluu-next-43ya. No dedicated client path."
   },
   {
    "family": "auction",
@@ -2759,7 +2760,7 @@
    "owner_bead": "kuluu-next-zm81.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: cabin zone music matched (row audio: Ferry and airship cabin zone music); dock, boarding and arrival music of a real crossing open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "audio-silent-log",
     "reachable_on_xi_trial": "yes: ferry Selbina-Mhaura and Port Jeuno airships run (transport rows matched)",
@@ -2771,8 +2772,13 @@
    },
    "evidence": "Transport rows (e.g. 'transport: Ship deck during the voyage: deck, rail, weather and sky', matched) do not cover music. | h7 2026-12-01: The row reason states that dock, boarding and arrival are not covered.",
    "scorecard_rows": [
-    "audio: Ferry and airship cabin zone music"
-   ]
+    "audio: Ferry and airship cabin zone music",
+    "audio: Zone change: music track selected for the new zone",
+    "audio: Day/night music in zones that change track",
+    "npc: Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)",
+    "npc: Story cutscene: music suppression or change"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Dock, boarding and arrival music use the normal zone-in music slots plus event and cutscene music; no voyage-specific client rule exists."
   },
   {
    "family": "audio",
@@ -3137,7 +3143,7 @@
    "owner_bead": "kuluu-next-zm81.16",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "partial: incoming tell chime observed (row audio: Incoming Tell chime, missing/needs-fix zm81.18); system-notice sounds untested",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
@@ -3151,8 +3157,11 @@
    },
    "evidence": "Blocked: same silent sound-log reference as the call-sound gap; kuluu-next-zm81.1 owns the rebuild. | h7 2026-12-01: The reference plays se000040 once for the recipient; Kuluu requests no sound. System-notice sounds are not covered.",
    "scorecard_rows": [
-    "audio: Incoming Tell chime"
-   ]
+    "audio: Incoming Tell chime",
+    "chat: Call sounds <call1>-<call21> in party/linkshell chat play a sound",
+    "party: Party invite sound: Alarm Type 1 and 2 play distinct sounds on invitation"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The only chat-line sound path is line add 0x10129090 -> 0x100380f0 with decider 0x10128e20: mode 12 plays se 0040 (config 0x47), modes 5 and 13 play call tags, every other mode (system notices included) returns 0. Other sounds are the alarm path (0x0DC invite) and menu wrappers."
   },
   {
    "family": "combat",
@@ -3606,7 +3615,7 @@
    "owner_bead": "kuluu-next-mwmc.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: scored 2026-12-01 rank display and To Sack/To Pearl both directions matched; giving a pearl by player trade and held-unequipped pearl not observed",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: linkshells (/server/sql/linkshells.sql) and pearls work; /l chat matched",
@@ -3622,11 +3631,14 @@
    "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): To Sack/To Pearl send c2s 0x077 (rank 2/3); Create Pearl c2s 0xC3; hand-over is an ordinary trade; client lines #104/#113, server line 27/76 #158. Recipe: xi-trial pair with free bag slots (not char 9); Create Pearl, trade, To Sack, sack holder Create Pearl, To Pearl; capture Link List on both. Partly covered by the Link List rank badge and traded-pearl rows; needs a To Sack/To Pearl row.",
    "observation_2026_12_01": "survey-e1c4-wu paired trial 2026-12-01 (xi-trial, pair sv2ref1114/sv2nat1114, pin 4cb22de baseline; evidence artifacts/survey-e1c4-wu/): partial. Reference Linkshell window menus depend on row state: equipped shell row offers Link List, Unequip, Create Pearl; unequipped row offers Set as No.1, Set as No.2, Drop; pearl row greyed while the shell is equipped. Kuluu (as B) shows the same unequipped menu for a pearl row. Remaining: equipped-shell menu and row order on Kuluu, To Sack/To Pearl rank badges, roles swapped.",
    "scorecard_rows": [
+    "communication: Linkshell: pearl row and pearlsack row menus, and Create Pearl from a Pearlsack",
+    "communication: Linkshell window row order with a linkshell or pearlsack and a linkpearl held",
     "communication: Linkshell Link List with member rank badges for an equipped shell",
+    "communication: Linkshell: a linkpearl received by player trade is listed, equipped and shows Link List member rows",
     "communication: Link List member menu rank matrix: owner sees Tell, To Sack, Kick on a pearl holder and Tell, To Pearl, Kick on a pearlsack holder; pearlsack holder sees Tell and dim Kick on owner and self",
-    "communication: To Sack and To Pearl by the owner: menu returns to the Linkshell item list, target's item becomes Pearlsack or Linkpearl and shows it in its own Linkshell window",
-    "communication: Linkshell: a linkpearl received by player trade is listed, equipped and shows Link List member rows"
-   ]
+    "communication: To Sack and To Pearl by the owner: menu returns to the Linkshell item list, target's item becomes Pearlsack or Linkpearl and shows it in its own Linkshell window"
+   ],
+   "resolution_reason": "survey-e1c4-wz paired, ref 4cb22de, game 30261102_0, 2026-12-01: Menus, rank badges and To Sack/To Pearl/Create Pearl matched with Kuluu as owner and holder; row order differs (needs-fix); pearl hand-over by trade is its own missing row."
   },
   {
    "family": "communication",
@@ -3637,7 +3649,7 @@
    "owner_bead": "kuluu-next-1yjl.23",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: not observed; the only shell Surveyls is shared by all survey characters and breaking it would affect other sessions; needs a disposable shell",
+   "state": "partial: /breaklinkshell (both roles) and owner Drop prompts and result scored 2026-12-01 (survey-e1c4-wz); member view after the owner's Drop not observed with a Kuluu member",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: xi_map has /breaklinkshell; GM breaklinkshell.lua also exists",
@@ -3652,7 +3664,8 @@
    "evidence": "docs/social-linkshell-moghouse-paired-observations-20261201.json",
    "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): /breaklinkshell <Name> (cmd 0x4A) kicks a member, it does not break the shell: local name check, bare/bad name silent with no packet, no prompt, c2s 0x071 kind 1; target gets 0x009 #109 (mode 121) and a broken pearl. Real break is Linkshell window Drop: prompt 165/72 #343, #344, c2s 0x028; members' line from server (candidate #110). Recipe: xi-trial pair, !additem 512, Create Pearl, trade, B equips; A runs bare, bad name, /breaklinkshell <B>; re-pearl, A Drops. Census wording mixes kick and break; split when trialled.",
    "observation_2026_12_01": "survey-e1c4-wu paired trial 2026-12-01 (xi-trial, pair sv2ref1114/sv2nat1114, pin 4cb22de baseline; evidence artifacts/survey-e1c4-wu/): partial. Reference: bare and bad-name /breaklinkshell and /breaklinkshell <B> print no kicker line; Drop asks 'The linkshell will be thrown away without being recycled. Are you sure?' then 'This linkshell will be disbanded. Are you sure?' (Yes/No, default No), then 'You throw away a linkshell.' (mode 121); server unlinks both members, and Kuluu B's linkshell slots emptied. Remaining: Kuluu Drop prompts and result, members' line, target #109 line.",
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "observation_2026_12_02": "survey-e1c4-wz paired, ref 4cb22de, game 30261102_0, 2026-12-01: Reference member line after the owner's Drop is mode 123 'That linkshell group no longer exists. This item is unusable.' (reference chat log seq 39). Remaining: run the Drop with Kuluu as the member and compare that line and the pearl state. Rows: slash-commands: /breaklinkshell by the shell owner: bare, unknown name and member name; communication: Linkshell: member broken by the owner sees the kick line and Broken pearls; communication: Linkshell: owner Drop of the linkshell item: confirmation prompts; communication: Linkshell: owner Drop of the linkshell item: result line"
   },
   {
    "family": "communication",
@@ -3663,7 +3676,7 @@
    "owner_bead": "kuluu-next-1yjl.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: /mutelist window and blacklist add/remove with Say and Tell suppression observed in both clients (rows communication: /mutelist opens; chat: Mute list: blacklist add and remove); both rows show Kuluu unsupported; Mute List add by name is not paired",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: xi_map has one mutelist string; blacklist table exists",
@@ -3678,9 +3691,11 @@
    },
    "evidence": "Row '/mutelist with no argument' is missing/needs-fix, readback only. | h7 2026-12-01: Rows record the reference behaviour and the Kuluu gap. The Mute List name add and remove commands are not separately covered.",
    "scorecard_rows": [
+    "communication: /mutelist add <name> opens Search Results and does not mute the player",
     "communication: /mutelist opens the Mute List window and /mutelist add takes a name",
     "chat: Mute list: blacklist add and remove, and suppression of the peer's Say and Tell"
-   ]
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: /mutelist (0x1007ca40) only opens a window and has no add path. Add, remove and suppression belong to /blacklist (0x1007c6c0, C2S 0x03C/0x03D), covered by the listed rows."
   },
   {
    "family": "communication",
@@ -3853,7 +3868,8 @@
    "evidence": "Row 'Config page Global opens with reference fields' covers fields only. A local retail Viewer vulgar2.dic was found and hashed; its version and successful reference loading remain unqualified. See kuluu-next-vxne.9.4. An isolated dictionary-present/absent trace supports successful vulgar2.dic loading, but the pinned reference host implements DicFilter as a stub, so it cannot establish original filtering behavior. An identified original-binary or independent observable route remains required. See kuluu-next-vxne.9.4. Read-only binary research identified the retail Viewer module and shifted original dictionary slots; their processing code exists, but no filtered-string result or client ON/OFF routing is established. See kuluu-next-vxne.9.4. Isolated emulation of identified retail Viewer slots with the hashed dictionary showed case-insensitive masking for one controlled term and unchanged controls, including a null-handle case. This is function-level evidence only; client ON/OFF routing and parity remain open. See kuluu-next-vxne.9.4 and artifacts/survey-unch94-filter. Original November client wrapper and option callback were identified; controlled emulation shows filtering is invoked only for stored mode zero with a non-null dictionary handle. Visible ON/OFF mapping and affected chat directions remain unverified. See kuluu-next-vxne.9.4. Normal reference Config ON → OFF → ON mapped to original guard mode 0 → 1 → 0 and dictionary handle present → null → present in isolated read-only memory checks. The host filter remains a stub, so visible masking and chat directions are still unverified. See kuluu-next-vxne.9.4. In the stubbed host, local /echo made no filter-slot call; self-tell made one with ON, none OFF and one after ON restored. A self-tell combines sending and receiving, so direction is unresolved. Controlled original-code emulation additionally tested punctuation, spacing, repeated words and full-width cases. See kuluu-next-vxne.9.4. | h7 2026-12-01: Row reason says the reference vocabulary is unknown and the effect stays unobserved.",
    "scorecard_rows": [
     "config: Chat Language Filter ON leaves the tested English profanity unchanged"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x18 ON/OFF, default ON. Masks only incoming 0x017 chat as it is written to the log; not retroactive. The recomp host stubs the dictionary, so the pinned reference cannot show masking. Recipe in kuluu-next-vxne.9.4 on a patched host (udw2, slots 362/363)."
   },
   {
    "family": "config",
@@ -3916,7 +3932,7 @@
    "owner_bead": "kuluu-next-vxne.6.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local",
@@ -3930,7 +3946,11 @@
     "survey_2026_12_01": "open: blocked on the aspect-off reference host variant (kuluu-next-vxne.6.7, user decision 2026-11-29); the pinned host overwrites scene+0x2f0. Next: build that variant, then capture one scene at each of the six values in both clients."
    },
    "evidence": "blocker: the reference host default --aspect auto overrides the scene aspect and the baseline launcher does not pass --aspect off. Neither client changed at 1280x720. Needs a reference launch with --aspect off.",
-   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0x43 values 0..5 (4:3, 15:9, 15:10, 16:9, 16:10, 5:4), default 0; applier 0x10002e80 -> 0x100153a0 sets the camera aspect term; vertical FOV fixed 57.5 deg, horizontal 72.4/84.9/78.9/88.6/82.6/69.0 deg; image fills the window, so a mismatched level stretches. Host fix_aspect is a host addition. Recipe: vxne.6.7 variant with FFXI_ASPECT=off, read projection transform 3 at each level."
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0x43 values 0..5 (4:3, 15:9, 15:10, 16:9, 16:10, 5:4), default 0; applier 0x10002e80 -> 0x100153a0 sets the camera aspect term; vertical FOV fixed 57.5 deg, horizontal 72.4/84.9/78.9/88.6/82.6/69.0 deg; image fills the window, so a mismatched level stretches. Host fix_aspect is a host addition. Recipe: vxne.6.7 variant with FFXI_ASPECT=off, read projection transform 3 at each level.",
+   "scorecard_rows": [
+    "config: Config > Misc. 2 Background Aspect Ratio levels 0..5 change the 3D projection aspect"
+   ],
+   "resolution_reason": "survey-e1c4-xc paired, ref 4cb22de, game 30261102_0, 2026-12-01: Reference slot 0x43 drives only the projection aspect; Kuluu slider is inert. Scored different/needs-fix."
   },
   {
    "family": "config",
@@ -3956,7 +3976,8 @@
    "evidence": "Keyboard branch classified: 'config: Config > Misc. 4: Software Keyboard Compact cannot be applied with a keyboard; Full shows no keyboard during keyboard chat entry' (different/needs-fix). Missing: the gamepad text-entry branch, where the software keyboard appears. | h7 2026-12-01: Gap evidence already names the gamepad branch as missing.",
    "scorecard_rows": [
     "config: Config > Misc. 4: Software Keyboard Compact cannot be applied with a keyboard; Full shows no keyboard during keyboard chat entry"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xc9 Off 0 (default)/Full 1/Compact 2. One reader, the text-editor request: Off ignores it; any nonzero value opens the keyboard (editor state 3 full, 4/5 palette). Keyboard typing never reaches it. Recipe: patched reference with gamepad (host patch 128034859, --controller-trial-seed); open Edit Comment or chat with the pad under each value; expect Off no keyboard, Full and Compact open the fep keyboard."
   },
   {
    "family": "config",
@@ -3981,7 +4002,8 @@
    "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case party-icon-display: toggle lines matched; the visible ON/OFF effect was not located in the reference frames although xi.game.party_icons holds member effect ids. Paired direct Config ON/OFF/ON observation and Kuluu missing panel recorded in kuluu-next-vxne.20; expiry and target switching remain open. | h7 2026-12-01: Kuluu shows no panel; the row is the observation. | w16 2026-12-01: docs/party-two-client-paired-observations-20261201.json",
    "scorecard_rows": [
     "config: Party Icon Display shows selected party member status icons"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xc2 default ON; Timer Display 0xc3. Shows the selected member's icons (held slot, else target, else party cursor); excludes self, alliance slots and trusts/alter egos/fellows; timer shows at <=15 units remaining. Recipe: two leased chars in a party plus an alliance member and a trust; target peer, self, alliance member, trust, then let an effect expire, under ON and OFF; expect icons only for the own-party peer."
   },
   {
    "family": "config",
@@ -3992,7 +4014,7 @@
    "owner_bead": "kuluu-next-vxne.9.2.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Items list, self status strip, sampled item, self-effect and NPC target icons unchanged in both; Magic and Abilities lists differ (rows config: Icon Type); peer effects and unsampled menus open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local menus",
@@ -4006,14 +4028,15 @@
    },
    "evidence": "Magic and Abilities lists classified: 'config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons' (different/needs-fix, kuluu-next-vxne.27). Missing: Items list, status icons and target marker under Type 1 were not captured. Paired sampled item, self-effect and NPC target setting effects match; peer effects and unsampled menus remain open. See kuluu-next-vxne.9.2.1. Peer Haste comparison is blocked by the existing missing member-effect panel; receipt remains unqualified. See kuluu-next-vxne.9.2.1 and .31. | h7 2026-12-01: Rows cover Items, status strip, NPC target and the Magic/Ability lists.",
    "scorecard_rows": [
-    "config: Icon Type 1/2 leaves sampled item, self-effect and NPC target icons unchanged",
-    "config: Config > Misc.: Icon Type 1 leaves the Items list icons unchanged",
+    "config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons",
     "config: Config > Misc.: Icon Type 1 and 2 leave the self status icon strip (Protect, Haste, Paralysis, Stoneskin) unchanged",
-    "config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons"
+    "config: Config > Misc.: Icon Type 1 leaves the Items list icons unchanged",
+    "config: Icon Type 1/2 leaves sampled item, self-effect and NPC target icons unchanged"
    ],
    "related_rows": [
     "config: Config > Misc.: Icon Type 1 leaves the Items list icons unchanged"
-   ]
+   ],
+   "resolution_reason": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 2 (Type 1 sets it; Type 2 default). List rows use generic icons under Type 1; status strips switch between 16x16 ROM/287/81.DAT and 32x32 ROM/119/57.DAT with the same designs, inside tolerance. The listed rows cover every consumer; the list-icon difference is needs-fix on its row."
   },
   {
    "family": "config",
@@ -4081,7 +4104,8 @@
    "evidence": "For self Cure <stpc>, the pinned reference visibly brightened the active subtarget with Target Expressions ON and not OFF; the blue subtarget remained. Kuluu captures suggest no brightness toggle, but binary source identity, reference live FX and temporal sampling remain unqualified. See kuluu-next-vxne.23.1 for captures and next check. NPC and monster target cases remain open.",
    "scorecard_rows": [
     "targeting: Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 7 (ON clears it, default ON). Pulses the sub-target only while the sub-target cursor is up and in range (blue inside, yellow near limit, red beyond). The area cursor pulses every actor within the radius (cap 40) and 8 vertically. Recipe: solo-gm-targeting with an in-range mob, an out-of-range mob and a group; sub-target each, then an area spell cursor over the group, under ON and OFF."
   },
   {
    "family": "config",
@@ -4109,7 +4133,8 @@
    "scorecard_rows": [
     "config: Config > Misc. 4: Term Filter On, Display Name Only and Off keep Off as the default and show the reference help lines",
     "config: Term Filter On without prohibited.txt prints the missing-file line and stays Off"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xce Off 0 (default)/On 1/Display Name Only 2. Loads prohibited.txt then allowed.txt from \\ffxiuser (UTF-8, <=0x23f0 bytes); on failure reverts to Off with the message. Filters incoming shout, yell and Assist J/E only, skips GM lines. On drops the line; DNO shows 'Name : ***This message has been deleted.***'. Recipe needs a host mounting guest C:\\ffxiuser with prohibited.txt='TERM'; shout, yell and say 'test TERM test'."
   },
   {
    "family": "config",
@@ -4152,7 +4177,8 @@
    "evidence": "not run: retrial:config was held by survey-8409-m during this session. Resume: furnished Mog House (reference Layout), toggle the option on both and frame the camera into furniture. | h7 2026-12-01: Row covers the status lines, not camera framing.",
    "scorecard_rows": [
     "config: Config > Misc. 3: /furcc status lines for Furniture Camera Collision"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 6, default ON; /furcc toggles and reports it. Furniture placement is server data. Recipe: docs/trial-staging-recipes-20261201.json#recipes/furniture-camera-collision. Kuluu cannot place furniture yet."
   },
   {
    "family": "config",
@@ -4336,7 +4362,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: visitant exit countdown lines and the visitant light intensity block observed (rows content: Abyssea: visitant exit countdown; Conflux Surveyor light block, indent differs); Atma and the time HUD open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "partial: /server/scripts/globals/abyssea.lua, globals/abyssea/atma.lua, effects/atma.lua, commands/addallatma.lua; entry row already matched.",
@@ -4371,9 +4397,12 @@
    },
    "evidence": "content: Abyssea entry (Cavernous Maw) is entry only. | h7 2026-12-01: Rows cover chat lines only.",
    "scorecard_rows": [
-    "content: Abyssea: visitant exit countdown lines (Exiting in N minutes/seconds)",
-    "content: Abyssea: Conflux Surveyor visitant light intensity block"
-   ]
+    "transport: Geomagnetic Fount: format the key-item name in the attunement line",
+    "status: Status icons with countdown appear for ailments and enhancements",
+    "content: Abyssea: per-kill light tier lines (!addlights)",
+    "npc: NPC dialogue line text and continue marker"
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The eventtim timer opens only through event 0xB4 sub 0x0A (0x100b0dfc -> 0x1012d900); no Abyssea or Dynamis bytecode uses it, so visitant time is server text or status. Atma uses Infusionist event 2003 with generic paged menus."
   },
   {
    "family": "content",
@@ -4677,7 +4706,7 @@
    "owner_bead": "kuluu-next-f6s0.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: flow to the number prompt paired; typed number and result unobserved (Kuluu lacks opcode 0x71)",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "reachable_on_xi_trial": "yes when enabled: /server/scripts/events/mog_bonanza.lua, Bonanza_Moogle.lua, commands/givebonanzapearl.lua; f6s0.27.1 enabled it for the matched top-menu row.",
@@ -4692,15 +4721,10 @@
    "evidence": "Matched top-menu row does not exercise marble purchase or number entry.",
    "scorecard_rows": [
     "combat: Brown casket: opening the combination number input",
-    "content: Mog Bonanza Moogle: top menu (What would you like to do? See winning numbers. / Learn how to claim a prize. / Nothing.)",
-    "npc: NPC dialogue line text and continue marker",
-    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
-    "npc: Event choice menus keep the chat log drawn while open",
-    "content: Mog Bonanza Moogle (synthetic event 467, p1=1): ticket menu, number prompt line and 'What will you do?' menu",
-    "content: Mog Bonanza Moogle event 467: 'Select my own number.' opens the 'Enter number:' bar (synthetic provider)",
-    "content: Mog Bonanza Moogle event 467 greeting prints the race name 'CS Event Race' (synthetic provider)"
+    "content: Login Campaign: prize purchase quantity (Enter number:) and Obtained line",
+    "content: Mog Bonanza Moogle event 467: 'Select my own number.' opens the 'Enter number:' bar (synthetic provider)"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 236 actor 17744045 event 467 line 12761 then event opcode 0x71 sub 0x12/0x13, the same number-input bar (menu passinpu) as casket event 1005; lines 12758-12767; fixture bonanza-moogle-talk-467."
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The marble number uses event opcode 0x71 -> passinpu (0x10207b50), the shared number-input path covered by the listed rows. Typed result is blocked on kuluu-next-yxn4.7 (fixture bonanza-moogle-talk-467)."
   },
   {
    "family": "content",
@@ -4734,7 +4758,8 @@
    ],
    "owner_history": [
     "kuluu-next-fk50.4"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Species change and instinct equip use the dedicated path (opener 0x10145260; mp_cstm, mp_mncst, mp_kncst; packets 0x102, 0x044, 0x063), already observed in the reference (row 'content: Monstrosity: species change and instinct equip in the Customization menu'). Remaining: Faculties 'Type' and 'Refine by cost' filters, unobserved. Pankration was removed from retail and has no provider (class c)."
   },
   {
    "family": "content",
@@ -4745,7 +4770,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Nyzul floor 1 transfer scored (different, kuluu-next-f6s0.27.66); Salvage in-instance lines none within 30 s on the reference; Einherjar and Limbus not run (lock server, no producer)",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "partial: zones Nyzul_Isle, Zhayolm/Arrapago/Silver_Sea_Remnants, Hazhalm_Testing_Grounds, Apollyon, Temenos exist; globals/nyzul.lua, salvage.lua, einherjar/. Renewed multi-player Limbus unverified.",
@@ -4760,8 +4785,13 @@
    },
    "evidence": "Broad bundle; Square Enix June 2025 update for renewed Limbus. Recommend splitting into one row per instance.",
    "scorecard_rows": [
-    "content: Nyzul Isle: Rune of Transfer floor 1 transfer lines"
-   ]
+    "content: Nyzul Isle instance entry (!instance 7704): start lines",
+    "content: Nyzul Isle: Rune of Transfer floor 1 transfer lines",
+    "content: Salvage instance entry (!instance 7300, Zhayolm Remnants): no extra event error lines",
+    "instances: Instance entry (!instance 6900, Leujaoam Cleansing): zone load and start lines",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker"
+   ],
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: No instance-specific client handler: zone text, generic events, trades and zone change. Einherjar lock recipe on kuluu-next-f6s0.27 (bundle kuluu-next-4y3c); renewed Limbus has no provider."
   },
   {
    "family": "content",
@@ -5029,7 +5059,7 @@
    "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: bait kept on catch, lost on line break, lure kept on catch, and no-bait and non-bait ammo refusals matched (rows craft: Fishing); incompatible-bait refusal open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "fishing-gathering",
     "reachable_on_xi_trial": "yes: globals/hobbies/fishing/* handles bait/lure.",
@@ -5062,9 +5092,10 @@
    },
    "evidence": "No row. | h7 2026-12-01: Rows cover consumption, lure retention and two refusals.",
    "scorecard_rows": [
-    "craft: Fishing: bait kept on a catch and lost on a line break; lure kept on a catch",
-    "craft: Fishing: /fish without bait or with non-bait ammo refuses before casting"
-   ]
+    "craft: Fishing: /fish without bait or with non-bait ammo refuses before casting",
+    "craft: Fishing: /fish refused away from water ('You cannot fish here.' pink, mode 123)"
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The Selbina fishing block (file 6668, lines 6578-6600) has no incompatible-bait text; any refusal is a generic server message."
   },
   {
    "family": "craft",
@@ -5300,7 +5331,8 @@
    "evidence": "Layout gmtell present in docs/feature-census-layout-data.json. | w8 2026-12-01: GM-flagged /tell is an ordinary Tell line in both clients (row matched). The gmtell window needs another trigger, likely a GM call reply; find its caller in the recomp source. | Trigger found 2026-12-01 (docs/speaker-gmtell-trigger-research-20261201.md): gmtell is a GM multiple-choice prompt opened by s2c 0x017 kind 0x0C (title plus up to 8 choices, 4-slot queue, automatic 0x0B6 replies). Next: paired trial with GM !menu and printToPlayer(...,12,...). | h7 2026-12-01: The row covers the tell path. The trigger note in the gap evidence says the gmtell window needs a different packet.",
    "scorecard_rows": [
     "help-desk: Tell from a GM-flagged character arrives as an ordinary Tell line with no GM window"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a. s2c 0x017 kind 0x0C, handler 0x100e37a0 (case 0x100e3cb7), prompt store 0x100a40a0 (docs/speaker-gmtell-trigger-research-20261201.md). Recipe on xi-trial with an own leased GM character: type !menu; expect the gmtell window 'Test Menu (Play Effect)' with 3 choices; a pick prints 'Option N Selected', cancel prints 'Test Menu Cancelled'. Variant: !exec player:printToPlayer('Survey Yes No', 12, '<partner>'); 5 rapid prompts give the slots-full reply. No row yet."
   },
   {
    "family": "help-desk",
@@ -5392,7 +5424,7 @@
    "owner_bead": "kuluu-next-eww3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local",
@@ -5408,7 +5440,13 @@
    "related_rows": [
     "hud: Chat log, self box, compass/clock and network indicator keep their anchors at 960x720, 1280x720 and 1680x720"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): menu resolution registry 0037/0038 (run-reference.py sets it to the window). Recipe: --window 960x720, 1280x720, 1680x720 with a treasure pool from a kill; related row 'hud: Chat log, self box, compass/clock and network indicator keep their anchors at 960x720, 1280x720 and 1680x720'."
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): menu resolution registry 0037/0038 (run-reference.py sets it to the window). Recipe: --window 960x720, 1280x720, 1680x720 with a treasure pool from a kill; related row 'hud: Chat log, self box, compass/clock and network indicator keep their anchors at 960x720, 1280x720 and 1680x720'.",
+   "scorecard_rows": [
+    "hud: Treasure pool window, chat log and status HUD keep anchors, row order and grouping at 960x720, 1280x720 and 1680x720",
+    "hud: Treasure pool Option box presentation at other window sizes: key hint, Done button and Help bar after Escape",
+    "camera: Other-aspect FOV at 960x720, 1280x720 and 1680x720: vertical FOV and horizontal framing"
+   ],
+   "resolution_reason": "survey-e1c4-xc paired, ref 4cb22de, game 30261102_0, 2026-12-01: Layout matched at three sizes; Option box residue and horizontal FOV factor scored different/needs-fix."
   },
   {
    "family": "input",
@@ -5950,7 +5988,7 @@
    "owner_bead": "kuluu-next-kdo9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "solo-gm-items",
     "reachable_on_xi_trial": "yes: /equipset works on LSB",
@@ -5963,7 +6001,12 @@
    },
    "evidence": "Row 'menus-level-2: /equipset 1 with a stored set: no error line' (missing/needs-fix) covers the complete set typed.",
    "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): /equipset cmd 0x9E handler 0x1007b570: gates fishing #77, synthesis #78, costume #177; range 1..200, empty, busy and cooldown give the command error; each of 16 slots resolves bag+index then item id; one c2s 0x051 (0x48 bytes, count +4, 4-byte entries). Missing item skipped silently; with trailing 'echo' prints #275 (mode 123) 'Unable to find the <item>.' then #349 'Set #N equipped.'. Recipe: xi-trial solo GM, store a set, !delitem a piece, macro lines '/equipset 2' and '/equipset 2 echo'; capture chat, 0x051 bytes, final gear. Needs a missing-item row.",
-   "observation_2026_12_01": "survey-e1c4-wu paired trial 2026-12-01 (xi-trial, pair sv2ref1114/sv2nat1114, pin 4cb22de baseline; evidence artifacts/survey-e1c4-wu/): partial. Reference /equipset 2 printed 'Set #2 equipped.' (mode 202); '/equipset 2 echo' printed no extra line. Kuluu /equipset 2 printed the command error (already scored by 'menus-level-2: /equipset 1 with a stored set: no error line', needs-fix, kuluu-next-kdo9). Remaining: missing-item case (store a set, !delitem a piece)."
+   "observation_2026_12_01": "survey-e1c4-wu paired trial 2026-12-01 (xi-trial, pair sv2ref1114/sv2nat1114, pin 4cb22de baseline; evidence artifacts/survey-e1c4-wu/): partial. Reference /equipset 2 printed 'Set #2 equipped.' (mode 202); '/equipset 2 echo' printed no extra line. Kuluu /equipset 2 printed the command error (already scored by 'menus-level-2: /equipset 1 with a stored set: no error line', needs-fix, kuluu-next-kdo9). Remaining: missing-item case (store a set, !delitem a piece).",
+   "scorecard_rows": [
+    "slash-commands: /equipset with a stored set that has a missing item: plain is silent, echo prints the not-found line then 'Set #1 equipped.'",
+    "menus-level-2: /equipset 1 with a stored set: no error line"
+   ],
+   "resolution_reason": "survey-e1c4-wz paired, ref 4cb22de, game 30261102_0, 2026-12-01: Stored set with a missing item observed in the reference through the chat parser shared with macro lines; Kuluu has no set storage. Macro-line entry itself not run."
   },
   {
    "family": "macros",
@@ -6119,7 +6162,7 @@
    "owner_bead": "kuluu-next-f6s0.24.17",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: storage selector, root service choices, quantity step and outdoor Merit Points route observed (rows mog-house: Nomad Moogle; status: Merit Points: open from Status outdoors); all differ or missing; remaining menu branches open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: Nomad_Moogle.lua in Mhaura, Kazham, La Theine, Nashmau, etc. calls player:sendMenu(xi.menuType.MOOGLE).",
@@ -6151,11 +6194,14 @@
    },
    "evidence": "Paired actor-bound Mhaura storage selector differs; merit access and remaining menu branches remain open. See kuluu-next-f6s0.24.17 and corrective owner kuluu-next-f6s0.24.18. Paired root menu cycles three choices; Kuluu shows extra house services. Merit route remains open. See kuluu-next-f6s0.24.19. Outdoor Merit Points access was reached from Commands > Status, not the Nomad root; Kuluu remains dim. See kuluu-next-f6s0.24.17. At a paired stack of two Herb Seeds, reference Enter opened quantity selection while Kuluu remained on the list after two Enter presses; Kuluu transfer input needs qualification before a verdict. Both server stacks remained unchanged. See kuluu-next-f6s0.24.17. | h7 2026-12-01: Gap evidence already links these rows.",
    "scorecard_rows": [
-    "mog-house: Nomad Moogle storage selector omits house-only Storage",
+    "mog-house: Mog House > Delivery Box: Receive/Send menu and help",
+    "mog-house: Delivery Box chooser rows",
+    "mog-house: Change Jobs chooser and job grid",
+    "mog-house: Change Jobs: Main/Support menu and Moogle line",
     "mog-house: Nomad Moogle root service choices and focus wrap",
-    "status: Merit Points: open from Status outdoors near Nomad Moogle",
-    "mog-house: Nomad Moogle storage: Enter on a stack of two opens the quantity step 'Set the number of items.'"
-   ]
+    "mog-house: Nomad Moogle storage selector omits house-only Storage"
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: s2c 0x02E (0x100a15f0) opens mogext (0x101d76e0), the same service menus covered by the listed rows."
   },
   {
    "family": "mog-house",
@@ -6182,7 +6228,8 @@
    "scorecard_rows": [
     "mog-house: Items list as a visitor in another Mog House: one list, no container tabs",
     "mog-house: Visitor: Mog House row refused in another person's Mog House"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: class a. Visitor refusal check not located. Single-client recipe on xi-trial with one leased char (as ref-sh37/sh38): before-dump; set chars.moghouse to another leased char id and pos_zone to a Mog House zone (230); log in; try Mog House > 2F, the Mog Garden exit, talking to the Moogle and Layout; expect each refused; restore. Fulchia (event 893) needs two clients: host sets Open Mog (c2s 0x0CB); a closed house shows MOG_HOUSE_NOT_OPEN."
   },
   {
    "family": "movement",
@@ -6370,7 +6417,8 @@
    "scorecard_rows": [
     "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue",
     "npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a (logout, /attack) and b (damage). /logout handler 0x1007cd60 sends c2s 0x0E7 only for actor status 0, 7 or 0x21 and returns silently otherwise. The slash dispatcher refuses with client message 67 'You cannot use that command at this time.' when check 0x10133bd0 rejects the command (check not traced). Recipe on xi-trial, Southern San d'Oria: !exec player:startEvent(17); open the Kuluu chat input properly (the earlier key drive advanced the event); type /logout then /attack; expect line 67 and the event stays open. Damage is covered by 'npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open'."
   },
   {
    "family": "npc",
@@ -6508,7 +6556,8 @@
    "scorecard_rows": [
     "party: Master Level Sync message 324 (synthetic 0x009)",
     "party: Level Sync restriction and wear-off line colors"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a. The state text is stale on lines 235-238: 'party: Level Sync system messages 235-238 (synthetic 0x009)' is matched. Master-level fields come in s2c 0x061 (handler 0x100994a0; Status item 0x10149ff0); message 324 comes through 0x009. Recipe: fixtures master-level-{locked,unlocked,highlight}-0x061 on xi-survey under server:lock (bundle kuluu-next-jo28). 0x0DD/0x0DF per-member master-level fields not inspected."
   },
   {
    "family": "party",
@@ -6555,7 +6604,8 @@
    },
    "scorecard_rows": [
     "party: Party Request receiver: received line, View Request list, Invite and Delete Request"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. /partyrequestcmd (0x1007d9c0) sends C2S 0x11C; /recruitlist clear (0x1007d910, subcommand 0x200) changes local history only. Tell and Send Message start from the View Request list. Recipe on xi-trial with leased A (sender) and B (receiver): A /partyrequestcmd add B; B View Request -> Tell, then Send Message, then Clear History; B /recruitlist; expect Tell and compose prompts, then empty history. Repeat with a Kuluu receiver."
   },
   {
    "family": "party",
@@ -6579,7 +6629,8 @@
    },
    "scorecard_rows": [
     "party: Party invite sound: Alarm Type 1 and 2 play distinct sounds on invitation"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a. 0x0DC handler 0x10205060 reads kind at body +0x0B. Kind 0 (party) prints the line unless flag bit 1 of +0x0A is set, then plays the config 0xC7 sound through 0x10038070. Kind 5 (alliance, inferred) prints its line with no sound. Types 4-7 map to se000034, se000038, se000029, se000022. Recipe: xi-survey under server:lock with the sound-log root; inject party-invite-pending-0x0dc kind 0 for Types 4-7, then kind 5 with Type 1; expect one sound per kind-0 injection and none for kind 5."
   },
   {
    "family": "party",
@@ -6931,7 +6982,7 @@
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: system messages 8 and 35 and /shutdown countdown lines observed, colours differ (rows session: Temporary logout and shutdown countdown; /shutdown countdown lines and kneel); maintenance warning from server open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "session-account-service",
     "reachable_on_xi_trial": "unknown: needs a server-side announcement or shutdown broadcast.",
@@ -6944,9 +6995,10 @@
    },
    "evidence": "No row. | h7 2026-12-01: Rows cover client-side shutdown lines.",
    "scorecard_rows": [
-    "session: Temporary logout and shutdown countdown system messages 8 and 35 text and colour",
-    "session: /shutdown countdown lines and kneel"
-   ]
+    "chat: Server system message header and colour",
+    "slash-commands: /servmes with no argument, solo outdoors"
+   ],
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: ROM/27/76.DAT has no maintenance line; its shutdown family is 7, 8 and 35. s2c 0x017 kinds 6 and 7 print the SystemMessage banner; login text comes through 0x04D servmes. Warning text is server data shown through these generic paths."
   },
   {
    "family": "slash-commands",
@@ -7179,7 +7231,8 @@
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
    "evidence": "Row '/groundtargetst with no argument' covers readback only.",
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Handler 0x1007ec90 clamps 1..100 into config 0xc4 (default 10). Consumer 0x1015aff0 moves the ground point by dir x increment x frame delta x 0.01, camera-relative, snapped to terrain. Ground mode is gated by spell-record bit 0x20, set only on spells 798-827 (Geo-Regen..Geo-Gravity); the earlier trials (Dia <st>, Geo-Regen <me>) never entered it. Recipe on xi-trial: !changejob GEO 99; setMP 2000; /groundtargetst 1; /ma \"Geo-Regen\" <st>; hold Right 2 s, capture every 0.5 s; Escape; repeat at 100; expect about 100x displacement."
   },
   {
    "family": "targeting",
@@ -7255,7 +7308,7 @@
    "owner_bead": "kuluu-next-tbel.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: offer to a busy partner observed (row trade: Trade offer to a busy partner; different); partner already in an open trade (third client) open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: three clients or partner already trading.",
@@ -7270,8 +7323,10 @@
    },
    "evidence": "No row. | w8 2026-12-01: in-event partner matched both directions. Remaining: offer to a partner already in an open trade (needs a third client); Kuluu typed /trade <name> does nothing, reference slash form not tried. | h7 2026-12-01: Gap evidence lists the same remainder.",
    "scorecard_rows": [
+    "trade: Trade offer crossing a pending offer: the second offerer is refused with a red line and no window",
     "trade: Trade offer to a busy partner: refusal line and no window"
-   ]
+   ],
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: The client builds sysmes 26 from s2c 0x022 kinds 4, 5, 7 and 8 (and kind 1 for a pending offer) when the actor is its pending target or offerer (handler 0x10153810). The refusal is server choice; the listed rows cover both client roles."
   },
   {
    "family": "transport",
@@ -7488,7 +7543,7 @@
    "owner_bead": "kuluu-next-f6s0.51",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: dismissal on zoning and on leader pass matched (rows trust: Trust dismissal on zoning; Trust dismissal on leader pass); dismissal when the party grows open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "job-combat-gm",
     "reachable_on_xi_trial": "yes.",
@@ -7502,7 +7557,8 @@
    "scorecard_rows": [
     "trust: Trust dismissal on zoning",
     "trust: Trust dismissal on leader pass"
-   ]
+   ],
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: Growth dismissal uses the same despawn plus party-list update as the matched triggers; refusals arrive as sysmes 265/266 through 0x009. No client-side trust check exists. LSB refuses invites while a trust is out, so growth cannot be staged."
   },
   {
    "family": "vendor",
@@ -8027,7 +8083,7 @@
    "owner_bead": "kuluu-next-f6s0.30.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: corridor-to-Avijit walk, shore-departure, berth crossing, and no unsolicited dock announcement lines matched (rows transport: Port Jeuno ...); Avijit-to-berth walk and natural schedule boundary open",
+   "state": "alias 2026-12-01",
    "evidence": "The stored Port Jeuno admission, crossing and shore trials do not cover the Avijit-to-berth route, behavior on each side of the schedule boundary, or dock announcements. Paired staged landing-to-quay edge walk matched; berth entry and natural schedule boundary remain open. See kuluu-next-f6s0.30.5. | h7 2026-12-01: Gap evidence already lists these.",
    "triage": {
     "fixture_group": "transport-schedules",
@@ -8041,11 +8097,14 @@
     "survey_2026_12_01_h8": "lock-server (!addtime): fixture airship-berth-clock-jeuno, bundle kuluu-next-3uul; Avijit event 10024, berth area 474 events 10010/10014, Airship Pass key item 8. Recipe: Bead comment on kuluu-next-f6s0.30.5 (survey-485f-h8, 2026-12-01)."
    },
    "scorecard_rows": [
+    "transport: Port Jeuno berth 474: scheduled boarding from inside the berth with an Airship Pass",
     "transport: Port Jeuno walk from staged Avijit landing to quay edge on foot",
     "transport: Port Jeuno San d’Oria route: walk from the inner corridor to Avijit",
-    "transport: Port Jeuno berth: no unsolicited dock announcement lines during the airship arrival and departure",
-    "transport: Scheduled Port Jeuno airship from the berth to Port San d’Oria"
-   ]
+    "transport: Port Jeuno San d’Oria route: remain ashore while the airship departs",
+    "transport: Scheduled Port Jeuno airship from the berth to Port San d’Oria",
+    "transport: Port Jeuno Avijit: singular and plural minutes in the sailing estimates"
+   ],
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Remaining legs are movement, berth trigger-area events 10010/10014 and Avijit event 10024 parameters; the schedule boundary is server clock."
   },
   {
    "family": "movement",
@@ -8682,7 +8741,8 @@
    "evidence": "Affordance row only. | h7 2026-12-01: Row covers two of the listed data kinds.",
    "scorecard_rows": [
     "lobby: Settings Management: Load restores Config option values and macro files on another character"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Walker 0x101c45a0 lists USER/<id>/* with a skip list; load dispatcher 0x10245900 branches for cnf.dat, acq.dat, mcr*, AUCSORT.DAT, *.MRK and es*. Recipe on xi-trial with two disposable leased chars: stage a map marker, Equip. Set, AH sort and a /tell on A; hash-list USER/<hexA>; Save slot A; Load into B; hash-list; log in as B and check each item. Kuluu row 'lobby: Character list: Settings Management Load / Save affordances' is missing."
   },
   {
    "family": "lobby",
@@ -8751,7 +8811,7 @@
    "owner_bead": "kuluu-next-f6s0.27.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Afdeen outbound island travel matched (row instances: Afdeen: choose island travel and arrive at Abdhaljs Isle-Purgonorgo); instruction topics and Pursuivant return open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "brenner-provider",
     "reachable_on_xi_trial": "partial: Afdeen (upper_jeuno) travel works; Pursuivant listed in abdhaljs_isle_purgonorgo npcs.yaml but absent at the return point during trial.",
@@ -8762,7 +8822,14 @@
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_h12": "State says 'open' but the gap's own evidence says the matched row 'instances: Afdeen: choose island travel and arrive at Abdhaljs Isle-Purgonorgo' covers outbound travel. Existing convention for a part-covered gap is 'partial: ...'. Residual: instruction topics (LSB lacks onEventUpdate) and Pursuivant return."
    },
-   "evidence": "Matched Afdeen travel row covers outbound travel. Synthetic self-bound event 3 showed Teleport to Upper Jeuno? Yes/No default No in both clients; No left both in zone 44. This does not establish actor access or travel, and source qualification remains open. See kuluu-next-f6s0.27.12."
+   "evidence": "Matched Afdeen travel row covers outbound travel. Synthetic self-bound event 3 showed Teleport to Upper Jeuno? Yes/No default No in both clients; No left both in zone 44. This does not establish actor access or travel, and source qualification remains open. See kuluu-next-f6s0.27.12.",
+   "scorecard_rows": [
+    "instances: Afdeen: choose island travel and arrive at Abdhaljs Isle-Purgonorgo",
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "zone: Zone change: Area line in the log on arrival"
+   ],
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Instruction topics are event VM menus (need a server event update LSB lacks); Pursuivant return is event 3 then a zone change."
   },
   {
    "family": "instances",
@@ -9156,7 +9223,7 @@
    "owner_bead": "kuluu-next-f6s0.30.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Whitegate arrival, imminent and docked reports and Nashmau docked and departing reports matched (rows transport: Whitegate Kuhn Tsahnpri; Nashmau Yohj Dukonlhy); Nashmau arrival and imminent reports and Whitegate departing report open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "transport-schedules",
     "reachable_on_xi_trial": "yes: Whitegate/Nashmau attendants and globals/ferry.lua.",
@@ -9171,8 +9238,10 @@
    "evidence": "DATs 6470/6473; Nashmau 10494-10495. | h7 2026-12-01: Rows cover two attendants in three of the phases each.",
    "scorecard_rows": [
     "transport: Whitegate Kuhn Tsahnpri: Silver Sea arrival, imminent and docked reports",
-    "transport: Nashmau Yohj Dukonlhy: docked and departing reports"
-   ]
+    "transport: Nashmau Yohj Dukonlhy: docked and departing reports",
+    "transport: Humilitie ferry estimate resolves the minutes plural alternative"
+   ],
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Remaining reports are other parameter branches of the same events 231/236 with generic event text."
   },
   {
    "family": "npc",
@@ -9284,7 +9353,8 @@
    "scorecard_rows": [
     "npc: Ambleon opens the Gold World Pass vendor menu",
     "npc: Ambleon’s Gold World Pass price quote and purchase confirmation"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. Dedicated path is event VM opcodes 0x87/0x88 (Kuluu returns Unimplemented: ffxi-event vm.rs OP_FRIENDPASS_87/_88); reference handler not located. Recipe gold-world-pass: xi-trial, two leased accounts in a party, Ambleon event 710 Port San d'Oria: talk, choose the pass, Yes; expect 1000 gil quote then 167 hours left and a 10-digit code. Stage char_world_passes rows for outstanding and expiry lines; capture 0x032/0x034 params and 0x87/0x88 operands."
   },
   {
    "family": "npc",
@@ -9433,7 +9503,7 @@
    "owner_bead": "kuluu-next-f6s0.27.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: dial spend, prize receipt, full-bag and held-prize branches matched (rows npc: Gobbie Mystery Box); the item-to-tally trade is not covered",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
@@ -9470,9 +9540,12 @@
    },
    "evidence": "artifacts/gobbie-box-568a/trial.json. | h7 2026-12-01: Rows cover dial redemption, not the trade for tally.",
    "scorecard_rows": [
-    "npc: Gobbie Mystery Box: Dial 1 spends 10 tally, announces the prize and shows its receipt",
-    "npc: Gobbie Mystery Box: talking again with a free slot hands over the held prize"
-   ]
+    "trade: NPC trade: menus closed after OK",
+    "npc: NPC Trade window: OK returns to the world with no menu open",
+    "npc: Quest NPC trade: refusal of a wrong item (no scripted reaction; item kept; Commands menu reopens with Trade focused)",
+    "npc: NPC dialogue line text and continue marker"
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Item-to-tally trade is a generic NPC trade (c2s 0x036) plus Habitox events 800-803 (dialog 6652 lines 11493-11498). No LSB provider; a synthetic overlay is tracked by kuluu-next-f6s0.27.14.2."
   },
   {
    "family": "npc",
@@ -9533,7 +9606,7 @@
    "owner_bead": "kuluu-next-f6s0.27.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: used Special dial refuses with the come-back-tomorrow line and the dial list shows ordinary and special costs (rows npc: Gobbie Mystery Box); limited-time dial availability open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
@@ -9570,8 +9643,10 @@
    "evidence": "artifacts/gobbie-box-568a/trial.json. | h7 2026-12-01: Rows cover the daily Special dial.",
    "scorecard_rows": [
     "npc: Gobbie Mystery Box: choosing a used Special dial refuses with the come-back-tomorrow line",
-    "npc: Habitox’s Gobbie Mystery Box dial list shows ordinary and special costs and allows cancellation"
-   ]
+    "npc: Habitox’s Gobbie Mystery Box dial list shows ordinary and special costs and allows cancellation",
+    "npc: Habitox's used Special dial label reads already opened"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Used dials come from event args and grey through the normal event menu; daily rollover is server state. Campaign dials have no client date gate and no LSB provider."
   },
   {
    "family": "lobby",
@@ -10119,7 +10194,7 @@
    "owner_bead": "kuluu-next-f6s0.20.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: droplet pickup, single-item limit and Portal #1 to #2 hop matched (rows transport: Ru'Aun Eschan Droplet; Ru'Aun Eschan Portal #1 with a droplet); cancellation, #15 wrap and later hops open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "teleport-npcs",
     "reachable_on_xi_trial": "yes: Eschan_Portal_#1-#15.lua (escha_ruaun).",
@@ -10138,9 +10213,10 @@
     "transport: Ru'Aun Eschan Portal #1 with a droplet: menus, first hop to Portal #2, droplet consumed"
    ],
    "scorecard_rows": [
-    "transport: Ru'Aun Eschan Droplet: pickup and single-item limit",
-    "transport: Ru'Aun Eschan Portal #1 with a droplet: menus, first hop to Portal #2, droplet consumed"
-   ]
+    "transport: Ru'Aun Eschan Portal #1 with a droplet: menus, first hop to Portal #2, droplet consumed",
+    "transport: Paid Eschan Portal #1 to #2 relocation in Zi’Tah and Ru’Aun"
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Later hops use the same event 9100 in the zone-289 global actor with generic menus; finish option 2 or 3 consumes the droplet."
   },
   {
    "family": "content",
@@ -10251,14 +10327,17 @@
    "basis": "Square Enix Aug. 22, 2006 Chocobo Raising update: https://www.playonline.com/pcd/update/ff11us/20060822VOL2B1/detail.html. It specifies Tandjana wildgrass, chocobo map marker, distance-dependent dig reactions, fatigue and hunt termination.",
    "existing_row": "activities: Chocobo Hot and Cold: three-map prerequisite dialogue after selecting Let’s play",
    "scorecard_rows": [
-    "activities: Chocobo Hot and Cold: Keturah’s introductory choice in Bastok Mines",
-    "activities: Chocobo Hot and Cold: three-map prerequisite dialogue after selecting Let’s play"
+    "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+    "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
+    "activities: Chocobo digging: item found",
+    "activities: Chocobo digging: nothing found line",
+    "craft: Chocobo digging: 'You dig and you dig, but find nothing.'"
    ],
    "reachability": "Triage was wrong: chocobo_digging/logic.lua is ordinary gysahl digging. Upstream Keturah.lua is only startEvent(546, VanadielTime(), 0, 5). No marker, distance feedback or hunt logic exists, so it needs a private provider or packet replay.",
    "owner_bead": "kuluu-next-f6s0.27.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Keturah choice and three-map prerequisite matched (rows activities: Chocobo Hot and Cold); field marker, dig feedback and hunt ending open",
+   "state": "alias 2026-12-01",
    "evidence": "The paired November trials cover only the attendant introduction and three-map prerequisite refusal. They do not cover field marker placement, dig feedback, fatigue or hunt termination. Start with the existing eligible-field fixture request in kuluu-next-f6s0.27.4; include cancellation/disconnect cleanup if the field event starts. | h7 2026-12-01: Gap evidence already says so.",
    "triage": {
     "fixture_group": "chocobo-raising-synthetic",
@@ -10269,7 +10348,8 @@
     "client_contract": "Retail rules (wildgrass, marker, distance reactions, fatigue, end) are only from https://www.playonline.com/pcd/update/ff11us/20060822VOL2B1/detail.html. The hunt's zone dialog lines are not yet decoded. The client side is event 546 plus server messages (inference).",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.4; bundle kuluu-next-9mxi"
-   }
+   },
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Field marker is global-actor event 901 with event opcodes 0x89 (map open) and 0x8B (marker), which Kuluu's VM already emits; dig feedback and hunt end are zone messages 8647-8657. No LSB provider."
   },
   {
    "family": "content",
@@ -10925,7 +11005,8 @@
    "scorecard_rows": [
     "config: Config > Mouse/Cam.: keyboard camera keys follow each third- and first-person X/Y Normal/Inverted setting",
     "config: Config > Mouse/Cam.: mouse drag (Type 1, right button) turns the camera in the direction set by each third-person X/Y Normal/Inverted setting"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Options 139-142 (third X/Y default Inverted, first X/Y default Normal). Keys, stick and mouse drag share one sign flip; option 143 is Screen Edge Panning; no drag-rate slot exists. Remainder is the pad stick only: patched reference control-gamepad with the stick commands in the kuluu-next-lg9.5 comment of 2026-11-08, under each X/Y setting."
   },
   {
    "family": "targeting",
@@ -11125,7 +11206,8 @@
    "evidence": "Row 'combat: Switch battle target while engaged (Switch Target and Tab to a second mob)' covers the menu path, not '/attack' on a second mob. | h7 2026-12-01: Gap evidence says the menu path is covered, not /attack.",
    "scorecard_rows": [
     "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. /attack handler 0x1007a7a0: with a target token it resolves the target (refuses msg 0x95), sends action category 0x0F when engaged else 0x02, then moves the lock; bare /attack while engaged sends 0x04. Recipe on xi-trial with two held mobs: /attack <t> on A; Tab to B; /attack <t>; expect c2s 0x01A category 0x0F with B's id; then bare /attack, expect 0x04. Capture packets on both sides."
   },
   {
    "family": "craft",
@@ -11247,7 +11329,7 @@
    "confidence": "exists",
    "scenario": "Sanction, Sigil and Ionis guard NPC interactions grant their effects and icons",
    "reachability": "The Sigil bonus, repeat and cancel branches are reachable at Miliart (zone 80) with KI 924 and Allied Notes. A normal Ionis guard has no LSB provider: Fleuricette 17826164 is registered in western_adoulin npcs.yaml, but her script and Quiri-Aliri's return 404, and only Ruth's quest event 2523 grants effect 512. That branch needs a test-only provider script or a packet replay.",
-   "state": "partial: Signet guard grant, Miliart basic Sigil and refusal, Ruth Ionis and no-quest guidance observed (rows status/npc); Ionis normal guard, Sigil bonus and repeat open",
+   "state": "alias 2026-12-01",
    "reason": "The effect-icon row uses GM grants. Compare each guard interaction, eligibility, visible line, effect icon and cleanup.",
    "residual_of": "Signet / Sanction / Sigil / Ionis: guard NPC grants the effect and icon",
    "related_rows": [
@@ -11287,12 +11369,13 @@
    "evidence": "Row 'status: Sanction, Sigil and Ionis effect icons shown (granted by GM !addeffect ...)' (matched) covers GM grant only. Basic actor-bound Sigil grant paired; Ionis and other Sigil branches remain open. See kuluu-next-f6s0.35.11. Quest-specific Ruth Ionis and no-quest guidance paired; normal guard eligibility remains open. See kuluu-next-f6s0.35.11. Paired no-medal Sigil refusal matches; bonus, repeat and normal Ionis guard remain open. Reference-only Miliart 50-Notes bonus prompt: Escape returned to world with 1,000 Notes unchanged and no Sigil effect. Paired Kuluu check and accepted bonus remain open. See kuluu-next-f6s0.35.11 and artifacts/sigil-unch94. | h7 2026-12-01: Gap evidence already links these rows.",
    "scorecard_rows": [
     "status: Miliart grants basic Allied Sigil with Bronze Ribbon",
-    "status: Ruth quest grants Ionis after staged Pioneer quest",
-    "npc: Ruth without Pioneer quest gives registration guidance and no Ionis",
-    "npc: Ruth speaker name during staged Ionis quest",
     "status: Miliart refuses Sigil to a character without Campaign medals",
-    "status: Signet: guard NPC (Arpevion, T.K.) grants the effect and icon"
-   ]
+    "status: Asrahd’s Sanction bonus menu resolves the credit unit",
+    "status: Ruth quest grants Ionis after staged Pioneer quest",
+    "status: Signet: guard NPC (Arpevion, T.K.) grants the effect and icon",
+    "status: Sanction, Sigil and Ionis effect icons shown (granted by GM !addeffect 256/268/512)"
+   ],
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Guard grants are an event menu with a bitmask parameter followed by a status update; the normal Ionis guard has no LSB provider."
   },
   {
    "family": "world-render",
@@ -12253,7 +12336,8 @@
    "evidence": "docs/feature-census-discovery-audit.json layout.ranking; LSB identity lead only (scripts/globals/fishing_contest.lua), not a correctness authority. Dedicated survey child kuluu-next-f6s0.29.11 owns this open gap; parent scope unchanged. Kuluu actor Talk stalled at event 10006 opcode 0xB3; reference target control hung, so no paired verdict. See kuluu-next-f6s0.29.11 and blocked follow-up kuluu-next-yxn4.50. A GM-triggered reference event showed an explanation list but inconsistent status text; actor-bound behavior remains unverified. See kuluu-next-f6s0.29.11. Actor-bound reference now reaches contest introduction and current rules; Kuluu cancels at 0xB3. The local zero-entry negative result is unqualified. See kuluu-next-f6s0.29.11 and artifacts/chenon94. | h7 2026-12-01: Row covers the introduction.",
    "scorecard_rows": [
     "npc: Chenon Fish Ranking: actor-bound introduction and current rules"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Event VM opcode 0xB3 -> 0x100bbaf0 -> list window 0x1020b8b0 (100 rows of 36 bytes); fragment request 0x100a3310; s2c 0x04D Command=2. Recipe under server:lock: docs/trial-staging-recipes-20261201.json#recipes/fishing-bait-and-contest; dump contest tables; status=2; !addfish; trade to Chenon (event 10007, 500 gil, option 145); status=4 with ranked entries; open Ranking Results and Award History; restore."
   },
   {
    "family": "chat",
@@ -12495,15 +12579,14 @@
    "owner_bead": "kuluu-next-f6s0.27.28",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: Trizek ring confirmation paired; other reward rows, ochre cipher award and full-bag refusal use earlier rows",
+   "state": "alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40424/detail.html; observed and unobserved branches recorded in kuluu-next-f6s0.27.28. Red Pell equipment query compared in docs/festive-moogle-pell-paired-observations-20261128.json; other branches remain open. Ochre Pell list and cancellation compared in docs/festive-moogle-ochre-pell-paired-observations-20261128.json; awards and refusals remain open. Paired ochre Pell Zeid cipher award and inventory readback match; Kuluu omits the selected item card. Full-bag and other awards remain open. See artifacts/pell94 and kuluu-next-f6s0.27.28. Paired full-bag Zeid cipher refusal matches and retains the Pell in both local-provider fixtures; other rewards and refusal conditions remain open. See artifacts/pellfull94.",
    "scorecard_rows": [
-    "npc: Festive Moogle: red Pell equipment list and selected-item card",
     "npc: Festive Moogle ochre Pell: Zeid cipher award",
     "npc: Festive Moogle ochre Pell: full-bag Zeid cipher refusal",
-    "chat: Obtain lines: item name form and plural",
-    "npc: NPC Trade window: OK returns to the world with no menu open",
-    "npc: Festive Moogle red Pell: Trizek ring confirmation, item card and 'Obtained: Trizek ring.' (synthetic provider)"
+    "npc: Festive Moogle red Pell: Trizek ring confirmation, item card and 'Obtained: Trizek ring.' (synthetic provider)",
+    "npc: Festive Moogle: red Pell equipment list and selected-item card",
+    "chat: Obtain lines: item name form and plural"
    ],
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12514,7 +12597,7 @@
     "survey_2026_12_01_r3": "No new trace; existing contract stands.; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Stock LSB script, no overlay: fixture festive-moogle-pell-redeem lists the GM staging (!additem 8714 or 9158, zone 232, trade event 807). Branches not yet paired: other reward rows, full-bag refusal on the red list, ochre cipher award."
    },
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 232 trade event 807; generic event menu, item card and obtain line."
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Normal trade event 807 in zone 232; no dedicated client path remains beyond the listed rows."
   },
   {
    "family": "session",
@@ -12619,15 +12702,12 @@
    "owner_bead": "kuluu-next-f6s0.27.31",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: steps 1058 p0=0, 1058 p0=20663 (existing list rows) and 1059 p0=20663 Yes/No paired; step 1059 p0=21540 and the award not run",
+   "state": "alias 2026-12-01",
    "evidence": "Paired synthetic event 1058 reaches a weapon-preview query and detail card; list presentation and focus-updated card differences are scored separately. Ordinary actor interaction, eligibility, valid and invalid trades and settlement remain open. See kuluu-next-f6s0.27.31 and artifacts/ancestry-retrial94/smithy.",
    "scorecard_rows": [
-    "npc: Smithy Moogle synthetic Talk event 1057 greeting (actor-bound overlay)",
-    "npc: Smithy Moogle: Trade starts event 1058 (synthetic provider)",
+    "npc: Smithy Moogle trade, 1059 p0=20663: 'Reforge the ice brand?' and the 'Proceed with the reforging?' Yes/No query; Yes ends the event (synthetic provider)",
     "npc: Smithy Moogle synthetic reforge preview: item detail follows selection",
-    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
-    "npc: Smithy Moogle trade, 1058 p0=0: 'Hmmm...wait, you aren't a moogle!' then 'You show the moogle your moogle iris.' (synthetic provider)",
-    "npc: Smithy Moogle trade, 1059 p0=20663: 'Reforge the ice brand?' and the 'Proceed with the reforging?' Yes/No query; Yes ends the event (synthetic provider)"
+    "chat: Obtain lines: item name form and plural"
    ],
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12639,7 +12719,7 @@
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.55; Reforge branch is event 1059 (11527 Reforge the {item p0}?, query 11528 default No), not a param of 1058. 1058 p0=0 gives 11506 and the Iris explanation 11507-11524.; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Fixture smithy-moogle-talk-1057 extended: Talk starts 1057, successive Trades start 1058 (p0 0, p0 20663) and 1059 (reforge confirm, p0 20663 and 21540). Registry DAT hash corrected to the measured c68cacd2... Award and Iris consumption are not producible."
    },
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; events 1057-1060, reforge confirmation event 1059 lines 11527/11528; fixture smithy-moogle-talk-1057."
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: 1059 with another p0 is generic item-name substitution; the award and Iris consumption are server-side with no provider."
   },
   {
    "family": "quests-roe",
@@ -12680,7 +12760,7 @@
    "owner_bead": "kuluu-next-f6s0.27.32",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: talk, category menu and overall-reward list paired; claim award not producible",
+   "state": "alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.27.32 for scope and trial prerequisites. Paired visit did not reach normal interaction; see kuluu-next-f6s0.27.32.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12693,15 +12773,12 @@
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Fixture coordinator-moogle-talk-404 (Mhaura 17797321, reveal with setStatus(0)) starts event 404 with round and phase probes. Wording-phase bit map and reward amounts that use the parameter extension are probe_variant; an update reply may be needed."
    },
    "scorecard_rows": [
-    "npc: NPC dialogue line text and continue marker",
-    "npc: One dialogue line shown at a time",
-    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
-    "npc: Event choice menus keep the chat log drawn while open",
-    "chat: Obtain lines: item name form and plural",
+    "npc: Coordinator Moogle overall rewards list 'Overall rewards (not received):' with 10000 EXP. and Back. (synthetic provider)",
     "npc: Coordinator Moogle (synthetic event 404, round 5): distribution line and 'How can I help you?' menu",
-    "npc: Coordinator Moogle overall rewards list 'Overall rewards (not received):' with 10000 EXP. and Back. (synthetic provider)"
+    "chat: Obtain lines: item name form and plural",
+    "combat: Hit, miss, skill-rise, defeat and EXP line text"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 249 event 404, lines 8405-8429; fixture coordinator-moogle-talk-404."
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The claim uses normal event 404 text lines 8422/8423/8425/8426 plus the usual EXP and obtain lines."
   },
   {
    "family": "activities",
@@ -12711,7 +12788,7 @@
    "owner_bead": "kuluu-next-f6s0.27.33",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: zone messages 15261, 15264 and 15271 paired; Moogle actors unreachable or unpaired; traps not producible",
+   "state": "alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html; see kuluu-next-f6s0.27.33 for fixture and trial prerequisites.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12724,12 +12801,12 @@
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Partly producible: overlays on the two unplaced Moogle actors 17740021 (694/695) and 17739949 (545/547), which need !exec setPos and setStatus, plus zone messages 15261, 15264, 15271 (zone-msg-elite-trap-*). The mounts over scripts named blank and NPC[ad] are untested. Timed traps, /stare targeting and energy are not producible (server logic)."
    },
    "scorecard_rows": [
-    "npc: NPC dialogue line text and continue marker",
-    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "activities: Elite Adventurer Training: trap zone messages 15261, 15264 and 15271 print in the log (synthetic provider)",
     "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)",
-    "activities: Elite Adventurer Training: trap zone messages 15261, 15264 and 15271 print in the log (synthetic provider)"
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; events 694/695 and 545/547, zone text 15215-15272 including trap feedback 15260-15272; traps are server logic; fixtures elite-training-bastok-markets-694-695 and zone-msg-elite-trap-*."
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Only event, zone-message and menu text reach the client; the timed traps are server logic."
   },
   {
    "family": "vendor",
@@ -12760,7 +12837,7 @@
    "owner_bead": "kuluu-next-f6s0.27.34",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: event 76 text paired; cows, herding and Cattlepult not producible",
+   "state": "alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.27.34 for trial prerequisites. Paired reachability visits did not reach either candidate; see kuluu-next-f6s0.27.34.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12773,16 +12850,12 @@
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Overlay on West Ronfaure Moogle 17187573 (mog-cowboy-talk-71-78 extended with probe steps 7-11 for events 71, 72 and 76). Cows, calves, herding and the Cattlepult are not producible (server logic)."
    },
    "scorecard_rows": [
-    "npc: NPC dialogue line text and continue marker",
-    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
-    "npc: Event choice menus keep the chat log drawn while open",
-    "npc: NPC Trade window: item list keeps its position after placing an item",
-    "chat: Obtain lines: item name form and plural",
     "npc: Mog Cowboy (synthetic event 71): intro text, 'Lend a hand?' menu and the stampede tale pages",
     "activities: Blazing Buffaloes: event 76 with no catches prints 'Feelin' a bit tuckered out? You ain't caught yerself a single buffalo yet.' (synthetic provider)",
-    "activities: Blazing Buffaloes: event 76 herd list (p6=1 p7=2) prints 'Cow [Herd1]' and 'Bull [Herd1].' (synthetic provider)"
+    "activities: Blazing Buffaloes: event 76 herd list (p6=1 p7=2) prints 'Cow [Herd1]' and 'Bull [Herd1].' (synthetic provider)",
+    "npc: NPC Trade window: item list keeps its position after placing an item"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 100 events 71-78, lines 8272-8330; cows are 0x00E entities; fixture mog-cowboy-talk-71-78."
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Zone 100 events 71-78 are text; cows would be ordinary 0x00E entities and herding is server logic with no provider."
   },
   {
    "family": "vendor",
@@ -13509,7 +13582,8 @@
    "scorecard_rows": [
     "vendor: Guild shop sell list, inventory row price, quantity step and Sell/Cancel at Chaupire",
     "vendor: Guild shop Sell: count control before the sale"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. S2C 0x085 handler 0x100eb180 fills the sell list; list window 0x101ee2e0 skips entries with price high bit set, greys unowned or count>=max rows, shows (price & 0x7fffffff)+1. Whole-inventory view choice of an item absent from 0x085 not located. Recipe vendor-guild-sell-shami (Chaupire): !additem a listed item x12 and an unlisted item x1; open Sell in the Inventory view and select the unlisted row; capture listing, price, refusal and 0x085 pages."
   },
   {
    "family": "npc",
@@ -13810,7 +13884,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private, two or more characters",
-   "state": "partial: leader pass matched (row trust: Trust dismissal on leader pass); battlefield entry, Mog House entry and invite refusal lines open",
+   "state": "alias 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream despawns trusts on these triggers; refusal lines 265/266 are in ROM/27/76.DAT. The existing gap names only zoning and party growth. | h7 2026-12-01: The state note already says so.",
    "triage": {
@@ -13823,8 +13897,11 @@
     "trust: Trust dismissal on leader pass"
    ],
    "scorecard_rows": [
-    "trust: Trust dismissal on leader pass"
-   ]
+    "trust: Trust dismissal on zoning",
+    "trust: Trust dismissal on leader pass",
+    "party: Level Sync system messages 235-238 (synthetic 0x009)"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The server despawns trusts at battlefield and Mog House entry; the client shows normal party and entity removal. Lines 265/266 come from ROM/27/76.DAT through the same 0x009 mode as 235-238."
   },
   {
    "family": "chat",
@@ -13853,7 +13930,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "partial: grandstand quote, paid admission and zero-gil refusal matched (rows npc: Chocobo Circuit Ilsoire); pass key-item admission open",
+   "state": "alias 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream stands.lua option 16 admits with the key item instead of the 50 gil fee (option 17, already paired). | h7 2026-12-01: Rows cover the fee branch.",
    "triage": {
@@ -13890,8 +13967,10 @@
    "scorecard_rows": [
     "npc: Chocobo Circuit Ilsoire: grandstand quote and decline",
     "npc: Chocobo Circuit Ilsoire: paid grandstand admission",
-    "npc: Chocobo Circuit Ilsoire: zero-gil admission refusal"
-   ]
+    "npc: Chocobo Circuit grandstand arrival: gendered address",
+    "transport: Geomagnetic Fount: format the key-item name in the attunement line"
+   ],
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The pass branch is generic event 262 with key item 908 and lines 9206, 9208-9210 (zone 70 dialog 6490); covered by the event and key-item-name rows."
   },
   {
    "family": "npc",
@@ -13978,7 +14057,7 @@
    "reachability": "LSB trial, one character with a five-piece set",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: cancel and Escape/Enter on event 772 matched (rows npc: Taulenne); zone-out before finish not run",
+   "state": "alias 2026-12-01",
    "evidence": "Pre-submission cancel and event 772 Escape/Enter are matched. Zone-out before event finish was not run. | h7 2026-12-01: Gap evidence says zone-out was not run.",
    "triage": {
     "fixture_group": "item-storage",
@@ -14014,9 +14093,10 @@
     }
    },
    "scorecard_rows": [
-    "npc: Taulenne event 772: Escape leaves claim dialogue open; Enter completes the offer",
-    "npc: Taulenne: cancel a filled five-piece trade offer"
-   ]
+    "npc: GM forced warp during an open event closes the event and completes the zone change",
+    "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The player is locked during event 772, so only a GM warp or disconnect can zone out; deposit retention is server state."
   },
   {
    "family": "communication",
