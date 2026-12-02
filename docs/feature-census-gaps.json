@@ -6289,7 +6289,8 @@
     "mog-house: Visit NPC dialog offers 'Visit the Mog House of a party member' and a host list when a party member's Mog House is open",
     "mog-house: Open Mog: Mog House menu row flips to Close Mog with help text and Layout greys while the house is open"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: class a. Visitor refusal check not located. Single-client recipe on xi-trial with one leased char (as ref-sh37/sh38): before-dump; set chars.moghouse to another leased char id and pos_zone to a Mog House zone (230); log in; try Mog House > 2F, the Mog Garden exit, talking to the Moogle and Layout; expect each refused; restore. Fulchia (event 893) needs two clients: host sets Open Mog (c2s 0x0CB); a closed house shows MOG_HOUSE_NOT_OPEN."
+   "static_triage_2026_12_01": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: class a. Visitor refusal check not located. Single-client recipe on xi-trial with one leased char (as ref-sh37/sh38): before-dump; set chars.moghouse to another leased char id and pos_zone to a Mog House zone (230); log in; try Mog House > 2F, the Mog Garden exit, talking to the Moogle and Layout; expect each refused; restore. Fulchia (event 893) needs two clients: host sets Open Mog (c2s 0x0CB); a closed house shows MOG_HOUSE_NOT_OPEN.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xl: visitor via chars.moghouse: reference Mog House row dim with refusal help; Kuluu opens the full Mog Menu and Layout. Existing row reason updated (kuluu-next-q9fn). Kuluu visitor door and Close Mog expulsion still open."
   },
   {
    "family": "movement",
@@ -8815,7 +8816,7 @@
    "owner_bead": "kuluu-next-f6s0.32.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Load restores Config option values and macro files on another character (row lobby: Settings Management: Load); equipment sets, map markers, tell history and auction sort open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "lobby-roster",
     "reachable_on_xi_trial": "yes for local data on disposable characters.",
@@ -8831,7 +8832,8 @@
    "scorecard_rows": [
     "lobby: Settings Management: Load restores Config option values and macro files on another character"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Walker 0x101c45a0 lists USER/<id>/* with a skip list; load dispatcher 0x10245900 branches for cnf.dat, acq.dat, mcr*, AUCSORT.DAT, *.MRK and es*. Recipe on xi-trial with two disposable leased chars: stage a map marker, Equip. Set, AH sort and a /tell on A; hash-list USER/<hexA>; Save slot A; Load into B; hash-list; log in as B and check each item. Kuluu row 'lobby: Character list: Settings Management Load / Save affordances' is missing."
+   "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Walker 0x101c45a0 lists USER/<id>/* with a skip list; load dispatcher 0x10245900 branches for cnf.dat, acq.dat, mcr*, AUCSORT.DAT, *.MRK and es*. Recipe on xi-trial with two disposable leased chars: stage a map marker, Equip. Set, AH sort and a /tell on A; hash-list USER/<hexA>; Save slot A; Load into B; hash-list; log in as B and check each item. Kuluu row 'lobby: Character list: Settings Management Load / Save affordances' is missing.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xl: reference Slot A round trip restored the portable set (AUCSORT, acq, cnf, es*, mcr*, *.MRK) and not tell history; row 'lobby: Settings Management Save/Load round trip restores the portable file set' different, kuluu-next-7m8.27.13. Reference Save needs PlayOnlineViewer/pub/home00/open/ContentsData/FinalFantasyXI/ beside the install, else 'Unable to save settings file.' (host detail)."
   },
   {
    "family": "lobby",

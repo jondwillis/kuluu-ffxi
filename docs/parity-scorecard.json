@@ -7702,7 +7702,7 @@
    "bead": "kuluu-next-q9fn",
    "evidence": "Survey trials ref-sh38 and nat-sh38, 2026-11-13; pair n5 (kuluu-next-zdd.37); reconfirmed with a real visit through Open Mog and the visit NPC: docs/social-visitor-lsbreak-paired-observations-20261201.json A1 A2, ref V7-V9, kuluu X5k X6k; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 minimal-ui 30 FPS baseline menus; chars Surveyref/Surveynat, Southern San d'Oria, xi-trial, 2026-12-01, survey-485f-w24; frames under artifacts/survey-485f/w24/",
    "reason_class": "needs-fix",
-   "reason": "The reference draws the Mog House row dim and Enter opens nothing and prints no line for a visitor (earlier trial recorded help 'You cannot open the Mog House menu while in another person's Mog House.'); Kuluu draws the row normally with help '- : page' and opens the full owner menu (Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel).",
+   "reason": "The reference draws the Mog House row dim and Enter opens nothing and prints no line for a visitor (earlier trial recorded help 'You cannot open the Mog House menu while in another person's Mog House.'); Kuluu draws the row normally with help '- : page' and opens the full owner menu (Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel). 2026-12-01 survey-e1c4-xl (artifacts/survey-e1c4-xl/): reference row dim with help 'You cannot open the Mog House menu while in another person's Mog House.'; Kuluu row not dim, opens the full Mog Menu (Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel), and Layout opens the Mog Layout menu for a visitor.",
    "identity": "november"
   },
   {
@@ -8261,7 +8261,7 @@
    "bead": "kuluu-next-f6s0.32.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png; docs/lobby-roster-observations-20261122.json",
    "reason_class": "needs-fix",
-   "reason": "The reference roster offered Load and Save under Settings Management. Those controls were absent from the tested Kuluu roster.",
+   "reason": "The reference roster offered Load and Save under Settings Management. Those controls were absent from the tested Kuluu roster. 2026-12-01 survey-e1c4-xl: Kuluu source now has Settings Management Slots A-D (kuluu/src/settings_backup.rs, kuluu-next-7m8.27.5 closed); the rendered UI was not driven, so the row awaits a Kuluu capture before its status changes.",
    "identity": "november"
   },
   {
@@ -21718,6 +21718,16 @@
    "evidence": "artifacts/survey-e1c4-xk/ (summary.json, ref/, kul/kul.log); 2026-12-01 survey-e1c4-xk pair sv3, reference pin 4cb22de, game 30261102_0, baseline, xi-trial, Beaucedine Glacier GEO 99 fixture. reference packet_out hook log and Kuluu map_packet opcode=26 trace",
    "reason_class": "needs-fix",
    "reason": "Reference 0x01A: /attack <t> not engaged sends category 0x02; /attack <t> while engaged sends 0x0F (switch) on the same target; bare /attack while engaged sends 0x04 (disengage) and status goes to 0. Kuluu sends 0x02 in all three cases (slash_commands.rs resolves the current target and calls Engage). Needs-fix: wrong action category.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management Save/Load round trip restores the portable file set",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.13",
+   "evidence": "artifacts/survey-e1c4-xl/ (summary.json, ref/*.png); 2026-12-01 survey-e1c4-xl, reference pin 4cb22de, game 30261102_0, baseline, xi-trial pair sv5. Kuluu side from kuluu/src/settings_backup.rs source.",
+   "reason_class": "needs-fix",
+   "reason": "Reference Slot A round trip restores AUCSORT.DAT, acq.dat, cnf.dat, es*.dat, mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl and *.MRK exactly, and leaves tell*, ffxiusr.msg, gst, timestamp.dat and other .dat files unchanged. Kuluu's slot manifest omits macro metadata (mcr.sys), auction sort, acquisition list and equipment sets. Needs-fix: incomplete restore set. Kuluu UI behaviour is unobserved.",
    "identity": "november"
   }
  ]
