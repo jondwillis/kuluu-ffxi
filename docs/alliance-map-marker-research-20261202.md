@@ -1,0 +1,148 @@
+# Alliance and party markers on the Map and Compass (research, 2026-12-02)
+
+Actor `survey-e1c4-zz42`. Census gap 98, family `map`. Owner Bead `kuluu-next-rvly.5`.
+Scenario: "Map: allied-party member position on full Map and minimap".
+Static research only. No client was launched. No lease was taken.
+
+## Sources
+
+- Reference: `reference/xi-on-anything` at `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`.
+  Build `2026-11-02`, game `30261102_0`, image base `0x10000000`.
+- Method: the generated C in `generated/all/funcs_*.c` was read as a disassembly listing.
+  Tables were read from `generated/FFXiMain.unpacked.dll`.
+  No generated code is copied here. Kuluu must not transcribe it. Addresses apply to this pin only.
+- Kuluu: tree `c8133cf1`.
+- Earlier evidence: `docs/alliance-three-client-paired-observations-20261201.json` row `ref-map`.
+  The reference Map showed a subject label and two small dots. Own-party and allied dots could not be told apart.
+- Earlier evidence: `docs/two-client-party-filter-paired-observations-20261128.json` case `map-same-party`.
+  The reference Compass showed a pink own-party dot. It turned blue after the member left.
+- `docs/conflict-nameplate-colour-research-20261202.md` gives the actor flag bits used below.
+
+## Findings: the full Map
+
+### F1. The map window owns the dots
+
+- The map window object is the global at `0x10664a40`. Its menu names are `menu    map0`, `mapv2`, `mapv3`, `mapframe`.
+- The window keeps 40 marker slots.
+  - Sprite entries start at object `+0x174`. Stride is `0x20` bytes.
+  - Name and position records start at object `+0x6d8`. Stride is `0x16` bytes.
+  - Slots 0..19 are player map markers. The constructor `0x101f9630` sets their kind to 3 (first ten) and 4 (second ten).
+  - Slots from 20 up hold party and alliance dots.
+- Each dot entry stores a kind byte at entry `+2`, a pixel x at `+6`, a pixel y at `+8`, and a size word `0x10` at `+0xa`.
+- The adder is `0x101fa720`. Its arguments are pixel x, pixel y, a name pointer and a same-party flag.
+  - Flag set: kind 5. It raises counter `+0x10e`. Search starts at slot 20.
+  - Flag clear: kind 6. It raises counter `+0x10f`. Search starts after the own-party slots.
+    A helper at `0x10204730` supplies a count. Without it the start is slot 25.
+    Using a slot from index 30 up sets byte `+0xa48`.
+  - It skips a name that is already in a slot. The two data sources below therefore do not double a dot.
+  - It stops at slot 40.
+- Own-party dot = kind 5. Allied-party dot = kind 6. The window gives the two a different kind, so the art can differ.
+  The sprite art is in the menu resource. Its colour was not read statically.
+
+### F2. Which members get a dot
+
+- The member list is the group list that the client fills from s2c 0x0C8 and 0x0DD.
+  - Base object is the global at `0x104e0f48`. Records are `0x70` bytes. Each list holds 20 records.
+  - Record `+0x14` is the member id. `+0x18` is the actor index. `+0x2e` is the zone id. `+2` is the name. `+0x34` is the GAttr dword.
+  - GAttr bits 0..1 are PartyNo. The local PartyNo sits at `+0x97f8` and in the local record.
+- Accessor `0x100e8cc0(selector)` starts a walk. `0x100e8db0` returns the next member.
+  - Selector 0: only members whose PartyNo equals the local PartyNo.
+  - Selector 5: every record of the same list. It includes all alliance parties.
+- The Map uses selector 5. An allied member therefore gets a dot, as an own-party member does.
+- The same-party flag is true when the member PartyNo equals the local PartyNo.
+
+### F3. Two data sources, one filter
+
+1. Local actors, `0x101f93c0`. It walks selector 5.
+   For each member it takes the actor from the actor table at `0x10481ca0`.
+   It needs a loaded draw object at actor `+0xa0`. It reads the actor position.
+   It calls the placer `0x101f94d0`.
+   `0x101fb060` calls the walker on a map refresh command.
+2. Server positions. On open, `0x101fa680` calls `0x100f0800`. That sends a request with client opcode 0x0D2.
+   The reply is s2c 0x0A0, handler `0x100f07b0`. It calls the placer `0x101f94d0` for each position.
+   The reply carries: member id at 0x04, zone word at 0x08, floats x, y, z at 0x0C, 0x10, 0x14.
+   Offsets include the packet header. The request runs once per open (guard byte `+0xa45`).
+   This path covers allies who are not loaded as actors.
+
+Filters in the placer `0x101f94d0`, in order:
+
+1. The map object and the position source must exist.
+2. Skip the local player (id equals the local id at `[0x104e0f48]+0x3c440`).
+3. The zone word must equal the current zone (`+0x3c400`).
+4. The member position must resolve to the same map region as the shown map.
+   `0x101827a0` casts into zone collision from 10 units above the point and returns a region index.
+   `0x101f8a40` finds the map row by zone and region. Rows are 14 bytes at `0x103832b8`.
+   A different floor or sub-area gives no dot.
+5. The member must be in the alliance list (selector 5). Else no dot.
+6. There is no distance limit and no height limit in this function.
+
+Pixel position: `0x101f8b80` scales world x and z by the row scale and adds the row offset. It negates the second axis.
+It ignores world y.
+
+### F4. Not on the Map
+
+- No dot code was found for NPCs, monsters, pets, other players or the target.
+  The only callers of the region lookup and the dot adder are the map window functions at `0x101f8xxx..0x101fcxxx`.
+  This is a negative result from callers of `0x101827a0`, `0x101f8b80` and `0x101f94d0`. It is not proof.
+- The marker cycle `0x101fc380` steps through four pages (field `+0x106`).
+  Page 2 needs a non-zero `+0x10e` or `+0x10f`. Page 3 needs `+0xa48`. Page meaning is open.
+
+## Findings: the Compass (minimap)
+
+- Not located. Callers of the region lookup are all map window code.
+  The Compass menu name `menu    compass` sits in a localised name table at `0x1038b9c8`.
+  The code that draws Compass dots was not found in this pass.
+- The earlier live row shows a pink own-party dot that turns blue after leaving. That fits a name-colour row.
+  The nameplate rows are in `docs/conflict-nameplate-colour-research-20261202.md` F1. Row 1 is party. Row 0 is white.
+- Alliance behaviour on the Compass is unknown. Do not copy the Map rule to it.
+
+## Kuluu today
+
+- The Map and the minimap share `sync_marker_layer` in `kuluu-render/src/minimap/overlay.rs`.
+  The Map caller is `kuluu-render/src/hud/map_screen.rs`.
+- Category `Party` is the set of ids in `snapshot.party`. Alliance rows are not told apart from own-party rows.
+- The fill is the nameplate colour. Fallback is pale blue. Dot size is 9 px. Self is 13 px.
+- Dots come only from spawned world entities. A member that is not loaded draws nothing.
+
+## Differences
+
+| Id | Reference (static) | Kuluu | Reason class |
+| --- | --- | --- | --- |
+| M1 | Own-party and allied dots have kind 5 and 6 | One `Party` category, one colour | `undecided` until a probe reads the art |
+| M2 | Allies out of actor range get a dot from s2c 0x0A0 after c2s 0x0D2 | No request, no 0x0A0 decode, no dot | `needs-fix` |
+| M3 | Dot only when the member position is in the shown map region | Any position inside the image box | `needs-fix` |
+| M4 | Dot only when the zone word equals the current zone | Not checked | `needs-fix` |
+| M5 | Map shows only party and alliance dots, plus markers | `Vanilla` mask is Self and Party. Other kinds need the radar option | matches the static result |
+| M6 | Server positions are one snapshot per open | Per-frame live positions | `undecided`, needs timing trial |
+| M7 | Compass alliance rule | Same overlay as the Map | `undecided`, rule not found |
+
+## Live probe
+
+Use `xi.memory.read_*` through the control port `lua` command. Read only. See `reference/xi-on-anything/host/addons/lua_xi.c`.
+Check the address translation in that file before the first read.
+Verify the baseline profile first.
+
+1. Window: `W = read_uint32(0x10664a40)`. Zero means the Map is closed.
+2. For slot `i` in 20..39:
+   - Used flag: `read_uint8(W + 0x6d8 + 0x16*i + 0x10)`. Value 1 means used.
+   - Name: `read_string(W + 0x6d8 + 0x16*i)`.
+   - Kind: `read_uint8(W + 0x174 + 0x20*i + 2)`. Expect 5 for own party and 6 for an allied party.
+   - Pixel x, y: `read_int16(W + 0x174 + 0x20*i + 6)` and `+ 8`. Size: `+ 0xa`.
+3. Counters: `read_uint8(W + 0x10e)` own-party dots. `read_uint8(W + 0x10f)` allied dots. `read_uint8(W + 0xa48)` overflow flag.
+4. Membership truth: record `R = 0x104e0f48 deref + 0x57d8 + 0x70*k` for list 0. Read name `R+2`, id `R+0x14`, GAttr `R+0x34 & 3`.
+   Compare the PartyNo with the local value at `[0x104e0f48] + 0x97f8 & 3`.
+5. Pair the numbers with a frame crop of each dot at 3x zoom, so colour and shape are visible.
+   The kind byte settles which dot is allied even when the pixels are alike.
+
+Record the offsets above as unverified until one run matches the on-screen dots.
+Do the same reads with two members of one party and one ally. Then move the ally to another floor, and zone away.
+
+Staging: `docs/alliance-three-client-paired-observations-20261201.json` (SQL partyid and allianceid staging, zone 230).
+Place the ally in the same map region, then in another region, then out of actor range.
+
+## Open
+
+- Compass dot code and its alliance rule.
+- Sprite art for kinds 5 and 6, and the page meaning at `+0x106`.
+- The count helper `0x10204730` that sets the first allied slot.
+- Whether the 0x0A0 reply repeats while the Map stays open.
