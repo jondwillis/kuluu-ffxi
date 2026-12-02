@@ -1,0 +1,138 @@
+{
+ "title": "Text expander codes 0x80 mode 1, 0xAB/0xAC and sibling Ru'Lude Ballista lines, paired observations (survey-e1c4-zz58)",
+ "date": "2026-12-02",
+ "worker": "survey-e1c4-zz58",
+ "beads": [
+  "kuluu-next-yxn4.79",
+  "kuluu-next-yxn4.77"
+ ],
+ "source_doc": "docs/text-expander-code-trigger-lines-20261202.md",
+ "identities": {
+  "host": "JonathaMini8044 (Mac mini, macOS Metal), local timezone PST (UTC-8)",
+  "game": "build/game-installs/30261102_0 (reference/baseline.json; FFXiMain.dll sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb)",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "local_changes": "none observed (submodule app)",
+   "app": "reference/xi-on-anything/build/Final Fantasy XI.app",
+   "profile": "scripts/run-reference.py --reference-profile baseline --accept-agreement, 1280x720 windowed, default audio dummy; control port 54300 (leased); launch dir reference/xi-on-anything/build/milestone-evidence/launches/baseline-975z3o3n (settings not independently re-inspected beyond launcher baseline)",
+   "credentials": "survey3-ref-login.json, character Surveythrr (charid 13)"
+  },
+  "kuluu": {
+   "executable": "target/idx-pool-1/debug/kuluu (leased build dir, not rebuilt; mtime 2026-12-02 09:14)",
+   "binary_sha256": "df1163de8020f9d6db9c9766dd77ffda61c99e8be16b2c2e1485fd17f3f8dd62",
+   "source_commit": "unknown for binary (built before this session); repo HEAD at session start c41f06dd",
+   "profile": "scripts/run-client.py default minimal-ui Reference Minimum 30 FPS, key-drive 127.0.0.1:54372",
+   "credentials": "survey3-nat-login.json, character Surveythrn (charid 14)"
+  },
+  "server": "xi-trial (image 3177d4f6aeff), leased pair accounts sv3ref1114/sv3nat1114, both GM level 5",
+  "chat_capture": "reference: xi_mcp chat_log (raw text, trailing '1' is the log's control-byte rendering of 7f 31 00 07, not visible in frames) plus screenshots; Kuluu: screenshots of the chat log (no text getter)",
+  "artifacts": "artifacts/zz58/ (uncommitted): r-*.png reference frames, k-*.png Kuluu frames, ref-s1.txt, before-dump.sql, final-dump.sql, restore.sql"
+ },
+ "fixture": {
+  "staging": "UPDATE chars to zone 5 near Zebada (-306,-42.137,-568); !exec setCharVar('[ENM]ZephyrFan', 786433351) on both (VanadielTime read as 786425851 at 20:30 UTC; value = +7500 s = Earth 2026-12-02 20:42:31 UTC = 12:42:31 PST); no Zephyr Fan key item; !pos to Ru'Lude (243) 2.4,-5,67.4 for High Wind. Kuluu char also took Zebada event 14 once (gained Cotton Pouch).",
+  "restoration": "UPDATE chars (zone/prevzone/rot/xyz/boundary) back to before-dump values, DELETE of the added [ENM]ZephyrFan char_vars rows, added char_inventory rows (936, 4150, 1779) and stale accounts_sessions row for accid 1011. Verified by diff of before/final dumps: only play time, last-save timestamps, recast/effect timestamps, history counters and hp/mp stats drift."
+ },
+ "rows": [
+  {
+   "id": "textexp-80-mode1-item-obtained",
+   "family": "chat",
+   "scenario": "GM !additem 936 and 4150 in Uleguerand Range; log line uses code 0x80 mode 1 (ITEM_OBTAINED)",
+   "reference": [
+    "Obtained: Chunk of rock salt.",
+    "Obtained: Flask of eye drops."
+   ],
+   "kuluu": [
+    "Obtained: Chunk of rock salt.",
+    "Obtained: Flask of eye drops."
+   ],
+   "status": "matched",
+   "note": "Item names keep lower-case interior words; capital only on the first letter. Item name coloured green in both."
+  },
+  {
+   "id": "textexp-80-mode1-keyitem",
+   "family": "chat",
+   "scenario": "GM !addkeyitem / !delkeyitem ZEPHYR_FAN and MAP_OF_THE_ULEGUERAND_RANGE",
+   "reference": [
+    "Obtained key item: Zephyr fan.",
+    "Lost key item: Zephyr fan.",
+    "Obtained key item: Map of the Uleguerand Range.",
+    "Lost key item: Map of the Uleguerand Range."
+   ],
+   "kuluu": [
+    "Obtained key item: Zephyr fan.",
+    "Lost key item: Zephyr fan.",
+    "Obtained key item: Map of the Uleguerand Range.",
+    "Lost key item: Map of the Uleguerand Range."
+   ],
+   "status": "matched",
+   "note": "Reference prints DAT casing ('Zephyr fan', not 'Zephyr Fan'); Kuluu agrees. Key item name coloured blue-violet in both. Modes 2-4 not exercised (no stock trigger)."
+  },
+  {
+   "id": "textexp-ab-ac-zebada-7410",
+   "family": "chat",
+   "scenario": "Zebada, Uleguerand Range, event 15 with [ENM]ZephyrFan=786433351, entry 7410",
+   "reference": [
+    "Zebada : Hm? You want to go back to Bearclaw Pinnacle? I don't know why you would. There's nothing to see there now.",
+    "Zebada : That beast probably won't come out of its cave until 1518/2/6 22:42 (2026, Dec. 2 12:42:31 Earth time), if it even comes out at all!",
+    "Zebada : Of course, if you're not going there for fun, but for \"business,\" then you probably don't need my help to get in anyway!"
+   ],
+   "kuluu": [
+    "(same first and third lines)",
+    "Zebada : That beast probably won't come out of its cave until  ( Earth time), if it even comes out at all!"
+   ],
+   "status": "different",
+   "reason": "Kuluu emits nothing for 7F AC and 7F AB, leaving 'until  ( Earth time)'.",
+   "observed_formats": {
+    "AC": "Vana'diel date/time: <year>/<month>/<day> <hh>:<mm> (1518/2/6 22:42), no seconds, no month name",
+    "AB": "Earth: <year>, <Mon.> <day> <hh>:<mm>:<ss> (2026, Dec. 2 12:42:31), abbreviated English month with period, no zero padding of day, 24-hour clock with zero-padded minutes and seconds, parameter T + 1009810800 converted to HOST LOCAL time (PST here; UTC value was 20:42:31)",
+    "unresolved": "AB timezone is local-time, not fixed JST/UTC; month abbreviation list (Sept./May forms) and day zero-padding for days under 10 untested beyond Dec. 2; AC month/day padding and whether the number is the Vana month index for months over 9 untested."
+   },
+   "proposed_reason_class": "needs-fix",
+   "mechanism_bead": "kuluu-next-yxn4.77",
+   "frames": [
+    "r-z2.png",
+    "k-z3.png"
+   ]
+  },
+  {
+   "id": "textexp-ru-lude-high-wind-event164",
+   "family": "chat",
+   "scenario": "High Wind, Ru'Lude Gardens, talk with no chevron state (event 164). Entry 11997 (AB/AC E[6]) NOT reached",
+   "reference": [
+    "High Wind : Just a moment. I need to see your ...",
+    "High Wind : I'm sorry, but you will need  to get in."
+   ],
+   "kuluu": [
+    "High Wind : Just a moment. I need to see your None...",
+    "High Wind : I'm sorry, but you will need {KeyItemArticled:7} to get in."
+   ],
+   "status": "different",
+   "reason": "Without state the reference prints an empty expansion where the item/key-item reference is absent. Kuluu prints the literal word 'None' for the item-name code and the raw token {KeyItemArticled:7} for the key-item-with-article code (0x7F code not expanded, shown in green/red highlight).",
+   "proposed_reason_class": "needs-fix",
+   "mechanism_bead": "kuluu-next-yxn4.77 (shared expander); a separate Bead for the key item article code and absent-item expansion is suggested because neither is a 0xAB/AC or 0x80 code",
+   "frames": [
+    "r-hw2.png",
+    "k-hw2.png"
+   ]
+  },
+  {
+   "id": "textexp-ab-ac-ru-lude-11997",
+   "family": "chat",
+   "scenario": "Ru'Lude chevron line (entry 11997)",
+   "status": "missing",
+   "reason": "Needs the player to hold a Ballista chevron and the right menu path; not reachable with no state. Not staged.",
+   "proposed_reason_class": "undecided",
+   "mechanism_bead": "kuluu-next-yxn4.77"
+  }
+ ],
+ "unreached": [
+  "0x80 modes 2-4 (no stock trigger)",
+  "Ru'Lude entry 11997 (needs chevron state)",
+  "0xA4-0xA8 date fields (no stock trigger)",
+  "Morangeart 11511 (needs COP progress)"
+ ],
+ "observations_outside_scope": [
+  "Kuluu key-drive Enter with a talkable target talks to the target instead of opening chat; '/' then Backspace opens the chat line.",
+  "Kuluu Zebada event 14 showed '[mister/lady]' unexpanded gender token (reference not paired)."
+ ]
+}
