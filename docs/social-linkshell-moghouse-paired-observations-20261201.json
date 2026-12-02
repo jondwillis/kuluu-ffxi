@@ -1,0 +1,67 @@
+{
+ "date": "2026-12-01",
+ "worker": "survey-485f-w19",
+ "scope": "two-client-social: linkshell pearlsack and rank display, giving a pearl (kuluu-next-mwmc.6); Mog House visitor permissions (kuluu-next-f6s0.24)",
+ "identities": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "launcher baseline (--reference-profile baseline), 1280x720, muted; effective-settings not re-inspected beyond launcher defaults",
+  "kuluu": "target/debug/kuluu sha256 prefix 93eb7a8c, repo 43899303, --menu-profile baseline --graphics-profile minimal-ui 30 FPS, Compact2 keys",
+  "host": "MacBookPro.lan (Apple M1 Max); server xi-trial",
+  "pair": "jwref1102/jwnat1102 (one pair only; second acquire returned the same pair), so trials are cross reference<->Kuluu"
+ },
+ "fixture": {
+  "staging": "Offline SQL on chars 7 and 8 only: both to zone 230; item 513 (Linkshell, ls 5 Surveyls) in slot 20 equipped slot 16 on the owner; item 515 (Linkpearl) on the member; roles swapped for run 2.",
+  "restore": "fixture.py restore of artifacts/survey-485f/w19/fixture/before.sql (taken before staging); diff of before.sql and after.sql (comments stripped) empty; both accounts released.",
+  "chars_original": "char 7 zone 107, char 8 zone 234, no linkshell items"
+ },
+ "cases": {
+  "A1_kuluu_owner_reference_pearl_holder": {
+   "inputs": "Kuluu char 8 owns equipped Linkshell; reference char 7 wears Linkpearl. Kuluu: - , Linkshell row, Enter, Enter (Link List), Down x2 to Shadecheck, Enter, Down, Enter (To Sack); later same path with To Pearl.",
+   "kuluu": [
+    "Commands Linkshell row enabled, white (k1)",
+    "Linkshell window lists 'Linkshell Surveyls' with shell icon, help 'Select a Linkshell, Pearlsack, or Linkpearl.' (k4)",
+    "Item menu Link List, Unequip, Create Pearl (k5)",
+    "Link List rows: item icon, [JOB/SUB]Race, rank badge 1, name, short zone; same-zone rows show no zone (k6)",
+    "Member menu for a Linkpearl holder: Tell, To Sack, Kick; help 'Send a chat message directly to this member.' (k7)",
+    "After To Sack the menu returns to the Linkshell item list, cursor on first row (k8); DB item of char 7 became 514 with ls 5; after To Pearl member menu showed Tell, To Pearl, Kick with a pearlsack icon on the row and DB item returned to 515 (k9)"
+   ],
+   "reference_target_view": "Reference as target after Kuluu To Sack: Linkshell window lists 'Pearlsack Surveyls' (r3); Link List shows pearlsack icon on own row (r5); own row menu Tell, Kick (r6).",
+   "result": "matched in information, order, grouping and wire effect (item 514/515 by DB)."
+  },
+  "A2_reference_owner_kuluu_pearl_holder": {
+   "inputs": "Reference char 7 owns Linkshell, Kuluu char 8 wears Linkpearl. Kuluu opens its window first (Linkpearl, menu Link List, Unequip; s1, s2). Reference: - , Linkshell, Enter, Enter, Down x3 to Shadenative, Enter, Down, Enter (To Sack, s10, s11).",
+   "kuluu": [
+    "Own Linkshell window then reads 'Pearlsack Surveyls' with pearlsack icon, in green as equipped (s14)",
+    "Link List rank icons: shell on owner row, pearlsack icon on own row (s16, s17)",
+    "Pearlsack holder selecting the Linkshell holder or self: Tell and dim Kick (grey italic, s16, s17; pixel check against enabled Kick in k7)"
+   ],
+   "reference": [
+    "Pearlsack holder rows Tell, Kick (r6); dim state recorded in docs/linkshell-rank-change-observations-20261123.json"
+   ],
+   "result": "matched. Kick dim colour was not measured in the reference this session; the 2026-11-23 reference matrix applies."
+  },
+  "A3_linkpearl_by_trade": "not observed: Trade UI was not driven. Linkshell row with equipped shell or pearl is enabled and lists items in this Kuluu build; a held but unequipped pearl received by trade stays unverified.",
+  "A4_breaklinkshell": "not observed: the only shell, 5 Surveyls, is shared by every survey character, so GM !breaklinkshell or dropping the main shell would break it for other sessions.",
+  "B_visitor_permissions": {
+   "result": "not reached",
+   "attempts": [
+    "Both clients in zone 230, party formed with /pcmd add and /join (works only while both are outside; Kuluu needed '/pcmd leave' first because it kept a one-member party).",
+    "Host reference staged by SQL into its own Mog House (chars.moghouse=7, zone 230 at 0,0,0; loaded as 'Mog House 1F' with Moogle). Invitation from the Mog House host to the outside Kuluu character produced no invite line on Kuluu; Kuluu's '/pcmd add Shadecheck' reached nothing on the reference. A /join then printed 'That request cannot be processed.'",
+    "Host logout drops the party (reference shows Solo after relogin; Kuluu kept its own one-member party).",
+    "Reference walking: !pos 159.5 -2 160 and a held Up key moved nothing toward the Mog House door in the unfocused reference window, so the door could not be entered while in party."
+   ],
+   "cause": "Party formation across the Mog House instance boundary and unfocused-window walking; Visit NPC Fulchia (event 893 path in Southern San d'Oria) was never triggered. Kuluu-side visitor flow therefore has no paired outcome; existing rows 'Items list as a visitor' and 'Visitor: Mog House row refused' stand.",
+   "next": "Retry with the host entering by the door while a focused reference window or a GM zone-line walk is available, or collect the host-open state with the Kuluu host and the reference as visitor."
+  },
+  "side_observations": [
+   "Kuluu Linkshell row with an equipped shell is no longer grey in this build (prior bead mwmc.6 trace of 2026-11-28 recorded grey with chat_sources InitializedZero; now chat_sources show the shell in slot 0). Evidence k1, k4, chat_sources query before k1.",
+   "Reference accidental logout: with the Commands cursor remembered on Linkshell, a Down x9 sequence wrapped to Logout. Reference menu cursor memory must be accounted for in key scripts."
+  ]
+ },
+ "cleanup": {
+  "processes": "Kuluu and reference shut down (/shutdown, SIGTERM); no w19 client processes left",
+  "leases": "account:jwref1102, account:jwnat1102, reference-port:54319, kuluu-keydrive-port:55319 released"
+ },
+ "artifacts": "artifacts/survey-485f/w19/{kuluu,ref,fixture}/ (not tracked)"
+}
