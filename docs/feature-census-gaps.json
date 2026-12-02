@@ -6431,7 +6431,8 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial staging recipe allegiance-nameplates: !setallegiance 1..6 on A in an open zone, do not zone afterwards (allegiance resets on load/zone). B observes nameplate colour; for A's own 0x037 trigger an update (e.g. /anon toggle). Evidence: LSB setAllegiance writes BallistaFlg/BallistaTeam in 0x00D and 0x037 with UPDATE_HP|UPDATE_NAME; memory only."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial staging recipe allegiance-nameplates: !setallegiance 1..6 on A in an open zone, do not zone afterwards (allegiance resets on load/zone). B observes nameplate colour; for A's own 0x037 trigger an update (e.g. /anon toggle). Evidence: LSB setAllegiance writes BallistaFlg/BallistaTeam in 0x00D and 0x037 with UPDATE_HP|UPDATE_NAME; memory only.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x1008db40 reads the ncol table 0x104e2d50 (loader 0x1011dd40) by actor allegiance from s2c 0x00D (0x10099ae0) and 0x037 (0x1009d0f0). !setallegiance paired trial."
   },
@@ -6648,7 +6649,8 @@
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-jo28"
     },
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 6]: Lock server: synthetic master-level-*-0x061 fixtures for Master Level Sync notifications. Status rows for master levels are excluded already. Evidence: synthetic_provider fixtures master-level-*."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 6]: Lock server: synthetic master-level-*-0x061 fixtures for Master Level Sync notifications. Status rows for master levels are excluded already. Evidence: synthetic_provider fixtures master-level-*.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved. Message 324 and lines 235-238 already match, so earlier state text about 235-238 is stale. Open: the display of the 0x0DD/0x0DF master-level bytes (party.rs ignores them)."
    },
    "scorecard_rows": [
     "party: Master Level Sync message 324 (synthetic 0x009)",
@@ -7172,7 +7174,8 @@
      "lock_bundle": "kuluu-next-ak76"
     },
     "survey_2026_12_01_h12": "Keep open. Only cover is excluded row 'status: Master Levels and Trust Ascension pages with the unlocks', which cannot score the gap. Existing Bead kuluu-next-f6s0.27.2.5 already cites this census gap and injects s2c 0x08F; use it as owner (it covers equipment/slots; Faith Points and Celestite remain unreachable until a provider).",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the 0x08F synthetic fixtures in bundle kuluu-next-ak76. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h12: only the excluded row 'status: Master Levels and Trust Ascension pages with the unlocks' is related; it cannot score the gap. Owner injects s2c 0x08F."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the 0x08F synthetic fixtures in bundle kuluu-next-ak76. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h12: only the excluded row 'status: Master Levels and Trust Ascension pages with the unlocks' is related; it cannot score the gap. Owner injects s2c 0x08F.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "owner_history": [
     "kuluu-next-f6s0.27.2"
@@ -9863,7 +9866,8 @@
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Presets set race/name/personality bits in p7; update menu 7 is answered with p6 = level | style << 8 (synU 1-3). The combat-style acknowledgement may need synUA 1. Hide masks p1/p2 are undecoded. Live paired trial pending.",
     "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.15.",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya fellow fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya fellow fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "evidence": "Texts cited in basis.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): zone 231 events 779-781, dialog 6651; fixture rendezvous-point-talk-779-781 (bundle kuluu-next-43ya). The fellow layout has no client reference."
@@ -9890,7 +9894,8 @@
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Same overlay; the Appearances row leads to query 13951 and 13965. Selection lists beyond 13965 are untraced. Live paired trial pending.",
     "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.15.",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya fellow fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya fellow fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "evidence": "Texts cited in basis.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same events as the combat-style gap; fixture rendezvous-point-talk-779-781 (bundle kuluu-next-43ya)."
@@ -11912,7 +11917,8 @@
     "survey_2026_12_01_h3": "Synthetic provider fixture ajahkeem-fellow-points-10104-10106 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlay on Ajahkeem (17772771, zone 243) with Talk 10105/10104/10106 presets, price reply via synU, and a char_points.fellow_point SQL seed for the Currencies row. Earning is not simulated and the price-slot mapping is a probe. Live paired trial pending.",
     "survey_2026_12_01_h12": "Keep open. The 'content: Adventuring Fellow' row is excluded, so it is not coverage, and the gap's 'reason' marks the retail feature lead as unverified for the pinned client. Owner refined to kuluu-next-f6s0.27.51 (synthetic Ajahkeem overlay, which names this gap; exchange half only; earning is not simulated).",
     "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.51.",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya Fellow Points fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya Fellow Points fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "owner_history": [
     "kuluu-next-f6s0.27.2"
@@ -11943,7 +11949,8 @@
     "static_triage_2026_12_01": "case d. Absent from the client: no Allied Tag refusal and no fellow-summon refusal string in any ROM DAT or in the DLL (the item-use send path was not traced). Present: unlock line 8386 'You can now summon your adventuring fellow to certain areas of past Vana'diel!' in dialog file 6518 (zone 98), used by an event of actor 17179412 (event DAT 5918, events 109/110/113); party-size refusal 9187 in dialog file 6664. Summon and refusal are server decisions on signal pearl use; the refusal message id is not knowable from the client. Needed: a retail capture of the refusal, or a provider choice of message for a 0x00E fellow spawn fixture. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl",
     "survey_2026_12_01_h12": "Keep open with owner kuluu-next-f6s0.27.2. Only cover is the excluded row 'content: Adventuring Fellow'. Triage says no fellow-specific refusal string exists and the reason class is undecided; do not exclude: the signal-pearl summon path exists in the pinned DATs, so a summoned-fellow packet replay is the route.",
     "survey_2026_12_01_h15": "New member kuluu-next-f6s0.27.2.7 in bundle kuluu-next-43ya. Event overlay cannot produce it (pearl item use).",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the refusal half: the refusal is a server decision on pearl item use. The summon half stays with kuluu-next-f6s0.27.2.7. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15: an event overlay cannot produce it (pearl item use). No dedicated client refusal string was found; the refusal arrives as a generic server message. Related row 'content: Adventuring Fellow' is excluded. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed)."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the refusal half: the refusal is a server decision on pearl item use. The summon half stays with kuluu-next-f6s0.27.2.7. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15: an event overlay cannot produce it (pearl item use). No dedicated client refusal string was found; the refusal arrives as a generic server message. Related row 'content: Adventuring Fellow' is excluded. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed).",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved. The refusal half has no client string or provider (exclusion candidate for that half only). The summon half stays in scope through an injected 0x00E spawn."
    },
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class d. No fellow-summon or Allied Tag refusal string in any DAT or the DLL; summon is signal-pearl item use and the fellow is a generic 0x00E entity; unlock line 8386 in dialog file 6518. Refusal and summon are server decisions; no-provider. Needs a retail capture of the refusal message id or a 0x00E fellow-spawn fixture choice (Bead kuluu-next-f6s0.27.2.7)."
   },
@@ -12321,7 +12328,8 @@
      "lock_bundle": "kuluu-next-ak76"
     },
     "survey_2026_12_01_h12": "Keep open. Existing_row is the excluded 'Master Levels and Trust Ascension pages' row, not coverage. Reachability shows 0x08E points and c2s 0x0C1 validate paths exist, so this is closer to reachable-with-staging than the sibling gap; refresh reachability at the next trial.",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-ak76 0x08E fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h12: 0x08E points and c2s 0x0C1 validate paths exist."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-ak76 0x08E fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h12: 0x08E points and c2s 0x0C1 validate paths exist.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same handlers and layouts; fixture trust-ascension-points-0x08e; bundle kuluu-next-ak76."
   },
@@ -14261,7 +14269,8 @@
      "recipe": "kuluu-next-f6s0.27.2.6 (new trial Bead, tracked by lock bundle kuluu-next-ak76): pair, !setallegiance 2 both, A /checks B, fill UniqNo/ActIndex, inject, capture, !setallegiance 1."
     },
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6.",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the Ballista check-window fixture in bundle kuluu-next-ak76. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6. Related excluded rows: 'content: Ballista registration'."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the Ballista check-window fixture in bundle kuluu-next-ak76. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6. Related excluded rows: 'content: Ballista registration'.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a. 0x0C9 handler 0x100e5c30 stores u32@0x2C, ChevronFlags bit0 (u8@0x30) and BallistaFlags u16@0x32 for the Check window draw; bit1 with nonzero MesNo (u32@0x34) prints MesNo with five params via shared printer 0x100a1ab0. LSB 0x0C9 hard-codes these to 0: no-provider. Recipe: Bead kuluu-next-f6s0.27.2.6: !setallegiance 2 both, A /check B, inject ballista-0x0c9-general-chevrons with UniqNo/ActIndex filled, capture. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): 0x0C9 handler 0x100e5c30 drops records unless UniqNo/ActIndex match the pending check. ChevronCount u32@44, byte 48 bit0 icon, u16@50 target allegiance; draw 0x10135380 replaces the linkshell line with icon + 'x <count>' when both allegiances are 2..6. Byte 48 bit1 with MesNo prints 76.DAT 219 'Chevrons earned'. Entry 227 is server-sent. Kuluu equip_inspect.rs stops at offset 40 and check_view.rs has no chevron row."
   },
