@@ -22741,6 +22741,35 @@
    "evidence": "docs/weapon-effect-scope-paired-observations-20261202.json scenarios C-off-draw-sheathe (survey-e1c4-zj, 3d78a369)",
    "reason": "Both clients draw and sheathe with no effect. Kuluu draws no weapon effect at all, so this does not test gating; the ON rows carry that.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Style Lock Static: wearer removes the locked body then the main weapon; observer and wearer keep the locked look, reference wearer seen by Kuluu and Kuluu wearer seen by reference",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.25",
+   "evidence": "docs/party-style-lock-emote-observer-paired-observations-20261202.json cases A1a A1b",
+   "reason": "Both roles show the lock kept after removal.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Style Lock: Kuluu Config Misc. 3 initial value for a character stored Static",
+   "status": "different",
+   "bead": "kuluu-next-vxne.40",
+   "evidence": "docs/party-style-lock-emote-observer-paired-observations-20261202.json case A2; reference side w33",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows Static for a stored-Static character; Kuluu shows Normal on first open.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer frontal view of /hurray from a reference performer: reference arm gesture, Kuluu observer shows a seated performer",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/party-style-lock-emote-observer-paired-observations-20261202.json case B1 (Ba_hurray_ref frames)",
+   "reason_class": "needs-fix",
+   "reason": "Same class split as the existing own/observer /huh /hurray row, now seen in the reference-performer, Kuluu-observer direction.",
+   "identity": "november"
   }
  ]
 }
