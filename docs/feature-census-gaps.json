@@ -2554,7 +2554,7 @@
    "owner_bead": "kuluu-next-f6s0.27.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static research only (282a936a); paired trial kuluu-next-f6s0.27.6.1 open",
    "triage": {
     "fixture_group": "chocobo-racing",
     "reachable_on_xi_trial": "yes (scripts present): globals/hobbies/chocobo_racing/betting.lua, toteboard.lua, chocobucks.lua; ENABLE_CHOCOBO_RACING = true.",
@@ -2595,7 +2595,8 @@
     "npc: Chocobet open counter: entrant list card",
     "npc: Chocobet open counter: toteboard odds and countdowns"
    ],
-   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): event opcode 0xB4 sub 0x0F/0x10 opens/closes layout chocobor (0x1020aa40/0x1020aae0), sub 0x11/0x12 racecard; c2s 0x09B kind 1 and s2c 0x073 reply (0x100ec280). Clerks 17064070-17064094 zone 70 events 212-337. Ticket purchase and redeem are event dialogue. Related rows: Chocobet open counter menu, entrant list card, toteboard odds. Needs a 0x073 fixture: kuluu-next-f6s0.27.8.1 (bundle kuluu-next-9mxi). | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): Clerks 17064070-17064094 run one event (212..337) holding both windows: B4 11 opens the racecard, B4 0F the odds board, operands Work_Zone[9]/[7]. c2s 0x09B (Param, Kind 1 board/2 racecard). s2c 0x073 (0x100ec280) Ident u32@8 race/grade, 28 u16 odds in quinella order with 4 colour tiers; headers ROM/97/38.DAT 100-102. Opcode 0xBF reads s2c 0x069, not 0x074. Fixture hex chocobet-odds-0x073 on kuluu-next-f6s0.27.8.1; stage an event overlay on clerk 17064070 event 212 and inject after the window opens. Kuluu has no 0x073/0x074 decode and skips B4 0F/10/11/12."
+   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): event opcode 0xB4 sub 0x0F/0x10 opens/closes layout chocobor (0x1020aa40/0x1020aae0), sub 0x11/0x12 racecard; c2s 0x09B kind 1 and s2c 0x073 reply (0x100ec280). Clerks 17064070-17064094 zone 70 events 212-337. Ticket purchase and redeem are event dialogue. Related rows: Chocobet open counter menu, entrant list card, toteboard odds. Needs a 0x073 fixture: kuluu-next-f6s0.27.8.1 (bundle kuluu-next-9mxi). | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): Clerks 17064070-17064094 run one event (212..337) holding both windows: B4 11 opens the racecard, B4 0F the odds board, operands Work_Zone[9]/[7]. c2s 0x09B (Param, Kind 1 board/2 racecard). s2c 0x073 (0x100ec280) Ident u32@8 race/grade, 28 u16 odds in quinella order with 4 colour tiers; headers ROM/97/38.DAT 100-102. Opcode 0xBF reads s2c 0x069, not 0x074. Fixture hex chocobet-odds-0x073 on kuluu-next-f6s0.27.8.1; stage an event overlay on clerk 17064070 event 212 and inject after the window opens. Kuluu has no 0x073/0x074 decode and skips B4 0F/10/11/12.",
+   "observation_2026_12_02": "survey-e1c4-zp static research docs/chocobet-research-20261202.md (282a936a): event 212 menu/purchase and 221 redeem decoded; Kuluu stops at the quill numeric input 0x71/0x11 (owner yxn4.7); paired trial kuluu-next-f6s0.27.6.1 (lock); no rows until paired"
   },
   {
    "family": "activities",
