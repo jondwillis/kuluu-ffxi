@@ -18,6 +18,7 @@
   },
   "kinds": {
     "event-overlay": "A Lua NPC script bind-mounted over a missing script path. It starts the original event id on the published actor, with zero or minimal parameters and no invented text.",
+    "mob-overlay": "A Lua mob-script overlay bind-mounted over a missing or generic mob script under /server/scripts/zones/<Zone>/mobs. A GM spawns the mob with !mobhere <id>; the script makes it cast or use one ability on the nearest player so the client draws generic 0x00E spawn and 0x028 action packets. It shows client presentation only, not the rules of the content.",
     "packet-injection": "A packet recipe (opcode, size, field offsets, values, layout source). The tool encodes it into packets/<fixture>.bin; the player under test types !inject synthetic/<fixture>.bin in each client.",
     "event-overlay+packet-injection": "Both mechanisms in one scenario.",
     "not-yet-producible": "No fixture can be written yet; the reason names the missing research or the server-side mechanism outside the map server.",
@@ -13475,6 +13476,182 @@
       "trials": [],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "campaign-physician-jugner-s-17113422",
+      "kind": "mob-overlay",
+      "census_gaps": [
+        "Campaign battle: physician NPCs heal and enhance nearby allied troops"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.61.1",
+      "zone": {
+        "id": 82,
+        "name": "Jugner_Forest_[S]"
+      },
+      "actor": {
+        "id": 17113422,
+        "name": "Goblin Field Doctor",
+        "script": "Goblin_Field_Doctor",
+        "source": "image /server/data/zones/jugner_forest_s/mobs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/campaign-physician-jugner-s-17113422/Goblin_Field_Doctor.lua",
+        "mount": "/server/scripts/zones/Jugner_Forest_[S]/mobs/Goblin_Field_Doctor.lua"
+      },
+      "actions": [
+        "spell 4 CURE_IV",
+        "spell 46 PROTECT_IV",
+        "spell 57 HASTE"
+      ],
+      "layout_source": "Generic s2c 0x00E spawn and 0x028 action packets of an ordinary LSB mob casting spells. Spell ids 4, 46 and 57 come from xi.magic.spell in image /server/scripts/enum/magic.lua (CURE_IV, PROTECT_IV, HASTE), image 3177d4f6 (digest in registry server.image), read through the xi-trial map container by survey-485f-h16 on 2026-12-02.",
+      "staging": {
+        "zone": 82,
+        "note": "No stored stand position. Use !zone then !mobhere; the mob comes to the GM."
+      },
+      "limits": "The mob is a Jugner Forest [S] goblin, not a Campaign physician NPC. No Allied Forces data, troop AI or healing choice exists. The player is the only target, so no heal on a troop is drawn. The image has no script for this mob (listing 2026-12-02), so the mount adds a file.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "recipe": [
+        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-4y3c (stages every registry overlay, starts xi-survey, probes login)",
+        "Both clients: !zone 82",
+        "Either client: !despawnmob 17113422 (ignore 'not spawned'), then !mobhere 17113422. The mob moves to the commanding GM and onMobSpawn starts the cycle",
+        "The first step is castSpell 4 on the nearest player. If a passive mob draws no cast, record that result; the fallback is !mobskill <id> <mob id> with a mob_skills row.",
+        "Capture the log and the action animation in each client for the first cycle (8 s per step, 12 steps), then !despawnmob 17113422",
+        "python3 scripts/synthetic_provider.py lock release (resets the database and removes the overlays)"
+      ]
+    },
+    {
+      "id": "campaign-general-east-ronfaure-s-17109673",
+      "kind": "mob-overlay",
+      "census_gaps": [
+        "Campaign battle: Allied Forces generals use their unique abilities"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.61.1",
+      "zone": {
+        "id": 81,
+        "name": "East_Ronfaure_[S]"
+      },
+      "actor": {
+        "id": 17109673,
+        "name": "Achtelle",
+        "script": "Achtelle",
+        "source": "image /server/data/zones/east_ronfaure_s/mobs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/campaign-general-east-ronfaure-s-17109673/Achtelle.lua",
+        "mount": "/server/scripts/zones/East_Ronfaure_[S]/mobs/Achtelle.lua"
+      },
+      "actions": [
+        "skill 1737 vorpal_blade",
+        "skill 1735 javelin_throw"
+      ],
+      "layout_source": "Generic s2c 0x00E spawn and 0x028 action packets of an ordinary LSB mob. No pinned-DAT layout is read: ability ids come from the image database table mob_skills (rows 1737, 1735) and spell ids from image /server/scripts/enum/magic.lua (xi.magic.spell). Verified present in registry server.image digest 3177d4f6 on 2026-12-02 by survey-485f-h16 (read-only listing through the xi-trial map container).",
+      "staging": {
+        "zone": 81,
+        "note": "No stored stand position. Use !zone then !mobhere; the mob comes to the GM."
+      },
+      "limits": "Achtelle is a level 1 elvaan scripted mob of East Ronfaure [S], not an Allied Forces general. The two abilities are generic mob_skills rows that the mob has no skill list for (skill_list_id 145 has no rows), so any action drawn shows the generic 0x028 path, not unique general abilities.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "recipe": [
+        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-4y3c (stages every registry overlay, starts xi-survey, probes login)",
+        "Both clients: !zone 81",
+        "Either client: !despawnmob 17109673 (ignore 'not spawned'), then !mobhere 17109673. The mob moves to the commanding GM and onMobSpawn starts the cycle",
+        "Check that the first action animates and prints its message line in both clients. The fallback is !mobskill <id> <mob id> with a mob_skills row.",
+        "Capture the log and the action animation in each client for the first cycle (8 s per step, 12 steps), then !despawnmob 17109673",
+        "python3 scripts/synthetic_provider.py lock release (resets the database and removes the overlays)"
+      ]
+    },
+    {
+      "id": "besieged-level12-mamool-ja-savant-17043472",
+      "kind": "mob-overlay",
+      "census_gaps": [
+        "Besieged: encounter Level 12 beastmen and their visible battle feedback"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.61.1",
+      "zone": {
+        "id": 65,
+        "name": "Mamook"
+      },
+      "actor": {
+        "id": 17043472,
+        "name": "Mamool Ja Savant",
+        "script": "Mamool_Ja_Savant",
+        "source": "image /server/data/zones/mamook/mobs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/besieged-level12-mamool-ja-savant-17043472/Mamool_Ja_Savant.lua",
+        "mount": "/server/scripts/zones/Mamook/mobs/Mamool_Ja_Savant.lua"
+      },
+      "actions": [
+        "skill 1923 firespit",
+        "skill 1925 stave_toss",
+        "skill 1921 forceful_blow"
+      ],
+      "layout_source": "Generic s2c 0x00E spawn and 0x028 action packets of an ordinary LSB mob. No pinned-DAT layout is read: ability ids come from the image database table mob_skills (rows 1921, 1923, 1925) and spell ids from image /server/scripts/enum/magic.lua (xi.magic.spell). Verified present in registry server.image digest 3177d4f6 on 2026-12-02 by survey-485f-h16 (read-only listing through the xi-trial map container).",
+      "staging": {
+        "zone": 65,
+        "note": "No stored stand position. Use !zone then !mobhere; the mob comes to the GM."
+      },
+      "limits": "The Mamool Ja Savant is a level 74-75 Mamook mob, not a Besieged Level 12 attacker. The overlay does not call setMobLevel and applies no Besieged rule. Skills 1921, 1923 and 1925 belong to its skill list 177; the image Savant script is empty, so the mount replaces an empty file.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "recipe": [
+        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-4y3c (stages every registry overlay, starts xi-survey, probes login)",
+        "Both clients: !zone 65",
+        "Either client: !despawnmob 17043472 (ignore 'not spawned'), then !mobhere 17043472. The mob moves to the commanding GM and onMobSpawn starts the cycle",
+        "Check that the first action animates and prints its message line in both clients. The fallback is !mobskill <id> <mob id> with a mob_skills row.",
+        "Capture the log and the action animation in each client for the first cycle (8 s per step, 12 steps), then !despawnmob 17043472",
+        "python3 scripts/synthetic_provider.py lock release (resets the database and removes the overlays)"
+      ]
+    },
+    {
+      "id": "limbus-nm-temenos-agoge-16929222",
+      "kind": "mob-overlay",
+      "census_gaps": [
+        "Limbus: encounter notorious monsters and receive battle feedback"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.61.1",
+      "zone": {
+        "id": 37,
+        "name": "Temenos"
+      },
+      "actor": {
+        "id": 16929222,
+        "name": "Agoge",
+        "script": "Agoge",
+        "source": "image /server/data/zones/temenos/mobs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/limbus-nm-temenos-agoge-16929222/Agoge.lua",
+        "mount": "/server/scripts/zones/Temenos/mobs/Agoge.lua"
+      },
+      "actions": [
+        "skill 2 shoulder_tackle",
+        "skill 3 one_inch_punch"
+      ],
+      "layout_source": "Generic s2c 0x00E spawn and 0x028 action packets of an ordinary LSB mob. No pinned-DAT layout is read: ability ids come from the image database table mob_skills (rows 2, 3) and spell ids from image /server/scripts/enum/magic.lua (xi.magic.spell). Verified present in registry server.image digest 3177d4f6 on 2026-12-02 by survey-485f-h16 (read-only listing through the xi-trial map container).",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          60.0,
+          128
+        ],
+        "note": "Stand position of the 2026-11-29 Temenos trials. The mob comes to the GM with !mobhere."
+      },
+      "limits": "Agoge is a notorious-typed fomor in the Temenos spawn table. The overlay does not model the chamber, wave, timer or reward. It has no skill list, so rows 2 and 3 are generic hand-to-hand mob skills. The image has no script for Agoge, so the mount adds a file.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "recipe": [
+        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-4y3c (stages every registry overlay, starts xi-survey, probes login)",
+        "Both clients: !zone 37",
+        "Either client: !despawnmob 16929222 (ignore 'not spawned'), then !mobhere 16929222. The mob moves to the commanding GM and onMobSpawn starts the cycle",
+        "Check that the first action animates and prints its message line in both clients. The fallback is !mobskill <id> <mob id> with a mob_skills row.",
+        "Capture the log and the action animation in each client for the first cycle (8 s per step, 12 steps), then !despawnmob 16929222",
+        "python3 scripts/synthetic_provider.py lock release (resets the database and removes the overlays)"
+      ]
     }
   ],
   "gaps": [
@@ -13942,17 +14119,19 @@
       "scenario": "Campaign battle: physician NPCs heal and enhance nearby allied troops",
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27",
-      "fixture_group": "unsupported-content-provider",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Needs campaign NPC actors and action packets; no static contract."
+      "fixture_group": "mob-overlay-synthetic",
+      "fixture_kind": "mob-overlay",
+      "fixture": "campaign-physician-jugner-s-17113422",
+      "route": "GM spawns the overlay mob with !mobhere; its Lua script casts or uses one generic ability on the nearest player so each client draws 0x00E spawn and 0x028 action packets. Stand-in actor and ability ids only; no content rules (kuluu-next-f6s0.27.61.1)."
     },
     {
       "scenario": "Campaign battle: Allied Forces generals use their unique abilities",
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27",
-      "fixture_group": "unsupported-content-provider",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Needs campaign NPC actors and action packets; no static contract."
+      "fixture_group": "mob-overlay-synthetic",
+      "fixture_kind": "mob-overlay",
+      "fixture": "campaign-general-east-ronfaure-s-17109673",
+      "route": "GM spawns the overlay mob with !mobhere; its Lua script casts or uses one generic ability on the nearest player so each client draws 0x00E spawn and 0x028 action packets. Stand-in actor and ability ids only; no content rules (kuluu-next-f6s0.27.61.1)."
     },
     {
       "scenario": "Al Zahbi crowd: render active characters without the former display cap",
@@ -13975,9 +14154,10 @@
       "scenario": "Besieged: encounter Level 12 beastmen and their visible battle feedback",
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27",
-      "fixture_group": "unsupported-content-provider",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Needs mob actors with battle feedback; ordinary action packets, no static contract."
+      "fixture_group": "mob-overlay-synthetic",
+      "fixture_kind": "mob-overlay",
+      "fixture": "besieged-level12-mamool-ja-savant-17043472",
+      "route": "GM spawns the overlay mob with !mobhere; its Lua script casts or uses one generic ability on the nearest player so each client draws 0x00E spawn and 0x028 action packets. Stand-in actor and ability ids only; no content rules (kuluu-next-f6s0.27.61.1)."
     },
     {
       "scenario": "Dynamis-Divergence: enter the shared area through the solo entrance",
@@ -14212,9 +14392,10 @@
       "scenario": "Limbus: encounter notorious monsters and receive battle feedback",
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27.42",
-      "fixture_group": "unsupported-content-provider",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Needs mob spawns with generic action packets."
+      "fixture_group": "mob-overlay-synthetic",
+      "fixture_kind": "mob-overlay",
+      "fixture": "limbus-nm-temenos-agoge-16929222",
+      "route": "GM spawns the overlay mob with !mobhere; its Lua script casts or uses one generic ability on the nearest player so each client draws 0x00E spawn and 0x028 action packets. Stand-in actor and ability ids only; no content rules (kuluu-next-f6s0.27.61.1)."
     },
     {
       "scenario": "Limbus: inspect and open matter treasure chests under different tally states",

@@ -729,6 +729,76 @@ class TransportAndEinherjarFixtures(unittest.TestCase):
         self.assertEqual(item['staging']['zone'], 78)
 
 
+class MobOverlayFixtures(unittest.TestCase):
+    """Mob-script overlays of kuluu-next-f6s0.27.61.1 (survey-485f-h16)."""
+
+    GAPS = {
+        'campaign-physician-jugner-s-17113422': 'Campaign battle: physician NPCs heal and enhance nearby allied troops',
+        'campaign-general-east-ronfaure-s-17109673': 'Campaign battle: Allied Forces generals use their unique abilities',
+        'besieged-level12-mamool-ja-savant-17043472': 'Besieged: encounter Level 12 beastmen and their visible battle feedback',
+        'limbus-nm-temenos-agoge-16929222': 'Limbus: encounter notorious monsters and receive battle feedback',
+    }
+
+    def items(self):
+        registry = provider.load_registry()
+        return registry, {f['id']: f for f in registry['fixtures'] if f['kind'] == 'mob-overlay'}
+
+    def test_kind_is_declared_and_fixtures_are_labelled(self):
+        registry, items = self.items()
+        self.assertIn('mob-overlay', registry['kinds'])
+        self.assertEqual(set(items), set(self.GAPS))
+        for fixture_id, item in items.items():
+            self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+            self.assertEqual(item['lock_bundle'], 'kuluu-next-4y3c')
+            self.assertEqual(item['census_gaps'], [self.GAPS[fixture_id]])
+            self.assertTrue(item['limits'] and item['layout_source'] and item['recipe'])
+
+    def test_gaps_route_to_the_fixtures_with_exact_census_strings(self):
+        registry, items = self.items()
+        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        scenarios = {g['scenario'] for g in census['gaps']}
+        by_scenario = {g['scenario']: g for g in registry['gaps']}
+        for fixture_id, scenario in self.GAPS.items():
+            self.assertIn(scenario, scenarios)
+            self.assertEqual(by_scenario[scenario]['fixture_kind'], 'mob-overlay')
+            self.assertEqual(by_scenario[scenario]['fixture'], fixture_id)
+            self.assertNotIn('reason', by_scenario[scenario])
+
+    def test_mounts_are_mob_scripts_of_the_fixture_zone_and_actor(self):
+        _, items = self.items()
+        for item in items.values():
+            mount = item['overlay']['mount']
+            zone = item['zone']['name']
+            self.assertEqual(mount, f"/server/scripts/zones/{zone}/mobs/{item['actor']['script']}.lua")
+            self.assertEqual(item['staging']['zone'], item['zone']['id'])
+            # Mob ids carry the zone id in bits 12 and up: 0x1000000 | zone << 12 | index.
+            self.assertEqual((item['actor']['id'] >> 12) & 0x3FF, item['zone']['id'], item['id'])
+            self.assertTrue(any(f"!mobhere {item['actor']['id']}" in step for step in item['recipe']))
+
+    def test_overlay_steps_match_the_registry_actions(self):
+        _, items = self.items()
+        for item in items.values():
+            text = (provider.PROVIDER / item['overlay']['file']).read_text()
+            self.assertIn('Not LSB-produced behaviour', text)
+            self.assertIn(str(item['actor']['id']), text)
+            steps = re.findall(r"\{ '(spell|skill)', (\d+) \}", text)
+            self.assertEqual([f'{kind} {number}' for kind, number in steps],
+                             [' '.join(a.split()[:2]) for a in item['actions']], item['id'])
+            for hook in ('onMobSpawn', 'castSpell', 'useMobAbility', 'NO_AGGRO'):
+                self.assertIn(hook, text)
+
+    def test_stage_mounts_mob_overlays_read_only(self):
+        registry = provider.load_registry()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(provider, 'STAGE', Path(tmp)), \
+                mock.patch.object(provider, 'read_env', return_value={'XI_SURVEY_HOST': '127.0.0.1'}), \
+                mock.patch.object(provider, 'shim_image_lines', return_value=([], [])):
+            provider.stage(registry)
+            compose = (Path(tmp) / 'overlays.compose.yaml').read_text()
+            for item in self.items()[1].values():
+                self.assertIn(f"{item['overlay']['mount']}:ro", compose)
+                self.assertTrue((Path(tmp) / 'overlays' / item['id'] / f"{item['actor']['script']}.lua").is_file())
+
+
 class ShimFixtures(unittest.TestCase):
     """Region Info and lobby shims (kuluu-next-f6s0.27.65 and kuluu-next-f6s0.32.3.1, survey-485f-h2)."""
 
