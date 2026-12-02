@@ -1427,10 +1427,15 @@ pub enum ResolvedCue {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MapOp {
     /// Open the Map on zone `map_id`; `tutorial` is retail's help-flag operand.
-    Open { map_id: u16, tutorial: bool },
+    Open {
+        map_id: u16,
+        submap: Option<i16>,
+        tutorial: bool,
+    },
     /// Place a named marker at milli-unit coordinates on zone `map_id`'s map.
     Marker {
         map_id: u16,
+        slot: u16,
         x_milli: i32,
         y_milli: i32,
         label: String,
@@ -1637,14 +1642,20 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
                 fade_frames,
             }
         }
-        EventCue::MapOpen { map_id, tutorial } => {
+        EventCue::MapOpen {
+            map_id,
+            submap,
+            tutorial,
+        } => {
             return ResolvedCue::Map(MapOp::Open {
                 map_id: map_id as u16,
+                submap,
                 tutorial,
             })
         }
         EventCue::MapMarker {
             map_id,
+            slot,
             x_milli,
             y_milli,
             name,
@@ -1658,6 +1669,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
                 .to_string();
             return ResolvedCue::Map(MapOp::Marker {
                 map_id: map_id as u16,
+                slot,
                 x_milli,
                 y_milli,
                 label,
@@ -1828,14 +1840,24 @@ impl CutsceneScope {
             }
             ResolvedCue::Map(op) => {
                 let ev = match op {
-                    MapOp::Open { map_id, tutorial } => AgentEvent::MapOpen { map_id, tutorial },
+                    MapOp::Open {
+                        map_id,
+                        submap,
+                        tutorial,
+                    } => AgentEvent::MapOpen {
+                        map_id,
+                        submap,
+                        tutorial,
+                    },
                     MapOp::Marker {
                         map_id,
+                        slot,
                         x_milli,
                         y_milli,
                         label,
                     } => AgentEvent::MapMarkerPlaced {
                         map_id,
+                        slot: Some(slot),
                         x_milli,
                         y_milli,
                         label,

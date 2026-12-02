@@ -562,8 +562,10 @@ const SET_CLOCK_DATE_DAY_OFS: usize = 1;
 const SET_CLOCK_DATE_MINUTE: u8 = 30;
 const SET_CLOCK_DATE_HOUR: u32 = 0;
 const MAP_OPEN_ID_OFS: usize = 1; // 0x00C8
-const MAP_OPEN_TUTORIAL_OFS: usize = 5; // 0x00C8, LOBYTE is the bool
+const MAP_OPEN_SUBMAP_OFS: usize = 3;
+const MAP_OPEN_TUTORIAL_OFS: usize = 5;
 const MAP_MARKER_ID_OFS: usize = 1; // 0x008B
+const MAP_MARKER_SLOT_OFS: usize = 3;
 const MAP_MARKER_X_OFS: usize = 5; // 0x008B
 const MAP_MARKER_Y_OFS: usize = 7; // 0x008B
 const MAP_MARKER_NAME_OFS: usize = 9; // 0x008B, 16 bytes
@@ -2869,7 +2871,8 @@ impl EventVm {
                 OP_MAP_TUTORIAL => {
                     self.cues.push(EventCue::MapOpen {
                         map_id: self.getworkofs(MAP_OPEN_ID_OFS, 0),
-                        tutorial: self.getworkofs(MAP_OPEN_TUTORIAL_OFS, 0) & 1 != 0,
+                        submap: Some(self.getworkofs(MAP_OPEN_SUBMAP_OFS, 0) as i16),
+                        tutorial: self.getworkofs(MAP_OPEN_TUTORIAL_OFS, 0) as u16 != 0,
                     });
                     self.advance(op);
                 }
@@ -2889,6 +2892,7 @@ impl EventVm {
                     }
                     self.cues.push(EventCue::MapMarker {
                         map_id: self.getworkofs(MAP_MARKER_ID_OFS, 0),
+                        slot: self.getworkofs(MAP_MARKER_SLOT_OFS, 0) as u16,
                         x_milli: self.getworkofs(MAP_MARKER_X_OFS, 0),
                         y_milli: self.getworkofs(MAP_MARKER_Y_OFS, 0),
                         name,
@@ -2900,6 +2904,7 @@ impl EventVm {
                 OP_OPEN_MAP => {
                     self.cues.push(EventCue::MapOpen {
                         map_id: self.getworkofs(OPEN_MAP_ID_OFS, 0),
+                        submap: None,
                         tutorial: false,
                     });
                     self.advance(op);
@@ -6777,8 +6782,6 @@ mod tests {
         }
     }
 
-    /// `OP_MAP_TUTORIAL`'s three work operands resolve through the References
-    /// store; only the LOBYTE of the third is the tutorial flag.
     #[test]
     fn map_tutorial_opcode_resolves_its_work_operands() {
         let mut ops = vec![OP_MAP_TUTORIAL];
@@ -6786,9 +6789,10 @@ mod tests {
             ops.extend_from_slice(&sel.to_le_bytes());
         }
         assert_eq!(
-            cues_of(OP_MAP_TUTORIAL, &ops[1..], vec![0, 230, 0, 7]),
+            cues_of(OP_MAP_TUTORIAL, &ops[1..], vec![0, 230, 3, 0x100]),
             [EventCue::MapOpen {
                 map_id: 230,
+                submap: Some(3),
                 tutorial: true
             }]
         );
@@ -6809,10 +6813,11 @@ mod tests {
             cues_of(
                 OP_MAP_MARKER,
                 &ops[1..],
-                vec![0, 230, 0, (-10264i32) as u32, (-363i32) as u32]
+                vec![0, 230, 7, (-10264i32) as u32, (-363i32) as u32]
             ),
             [EventCue::MapMarker {
                 map_id: 230,
+                slot: 7,
                 x_milli: -10264,
                 y_milli: -363,
                 name: *b"Ailevia\0\0\0\0\0\0\0\0\0",
@@ -6830,10 +6835,11 @@ mod tests {
             cues_of(
                 OP_MAP_MARKER,
                 &ops2[1..],
-                vec![0, 230, 0, (-10264i32) as u32, (-363i32) as u32]
+                vec![0, 230, 7, (-10264i32) as u32, (-363i32) as u32]
             ),
             [EventCue::MapMarker {
                 map_id: 230,
+                slot: 7,
                 x_milli: -10264,
                 y_milli: -363,
                 name: *b"some name\0\0\0\0\0\0\0",
@@ -6849,6 +6855,7 @@ mod tests {
             cues_of(OP_OPEN_MAP, &REF1, vec![0, 230]),
             [EventCue::MapOpen {
                 map_id: 230,
+                submap: None,
                 tutorial: false
             }]
         );
@@ -7096,6 +7103,7 @@ mod tests {
         assert!(
             cues.contains(&EventCue::MapOpen {
                 map_id: 230,
+                submap: Some(0),
                 tutorial: true
             }),
             "the beat opens the map before its line"

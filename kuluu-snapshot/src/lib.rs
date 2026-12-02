@@ -183,7 +183,8 @@ pub use self_chat::*;
 // v98: SelfChatSources.unity_chat_preference - the s2c 0x061 Unity chat setting.
 // v99: CutsceneCue::ActorMove.spatial - opcode 0x5A three-axis travel.
 // v100: CutsceneCue::ActorTransform - the event NPC current work transform.
-pub const PROTOCOL_VERSION: u32 = 100;
+// v101: Event map openers carry an authored submap and placed markers carry their slot.
+pub const PROTOCOL_VERSION: u32 = 101;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2846,16 +2847,13 @@ pub enum ViewerEvent {
         volume: u8,
     },
 
-    /// Event script 0xC8 MAP_TUTORIAL: open the Map screen on zone `map_id`.
-    /// research/XiEvents/OpCodes/0x00C8.md
+    /// Open a zone map without an authored submap.
     MapOpen {
         map_id: u16,
         tutorial: bool,
     },
 
-    /// Event script 0x8B MAP_MARKER: place a named marker at milli-unit
-    /// coordinates on zone `map_id`'s map.
-    /// research/XiEvents/OpCodes/0x008B.md
+    /// A named marker from a recording that did not carry the authored slot.
     MapMarkerPlaced {
         map_id: u16,
         x_milli: i32,
@@ -3005,6 +3003,19 @@ pub enum ViewerEvent {
     /// The server refused the zone-line request. Its 0x065 reset arrives as
     /// [`ViewerEvent::SelfRepositioned`]; the hold ends and the scene fades back.
     ZoneLineRefused,
+
+    MapOpenOnSubmap {
+        map_id: u16,
+        submap: i16,
+        tutorial: bool,
+    },
+    MapMarkerInSlot {
+        map_id: u16,
+        slot: u16,
+        x_milli: i32,
+        y_milli: i32,
+        label: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -3145,6 +3156,46 @@ pub enum ClientFrame {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn event_map_v100_and_authored_postcard_records_roundtrip() {
+        use super::ViewerEvent;
+
+        let legacy_open = [10, 0xea, 1, 1];
+        let legacy_marker = [11, 0xea, 1, 0, 0, 4, b'A', b'r', b'v', b'a'];
+        assert!(matches!(
+            postcard::from_bytes::<ViewerEvent>(&legacy_open).unwrap(),
+            ViewerEvent::MapOpen {
+                map_id: 234,
+                tutorial: true
+            }
+        ));
+        assert!(matches!(
+            postcard::from_bytes::<ViewerEvent>(&legacy_marker).unwrap(),
+            ViewerEvent::MapMarkerPlaced { map_id: 234, x_milli: 0, y_milli: 0, label } if label == "Arva"
+        ));
+        for event in [
+            ViewerEvent::MapOpenOnSubmap {
+                map_id: 234,
+                submap: -1,
+                tutorial: true,
+            },
+            ViewerEvent::MapMarkerInSlot {
+                map_id: 234,
+                slot: 0,
+                x_milli: -40211,
+                y_milli: -8110,
+                label: "Arva".into(),
+            },
+        ] {
+            let bytes = postcard::to_allocvec(&event).unwrap();
+            let decoded: ViewerEvent = postcard::from_bytes(&bytes).unwrap();
+            assert_eq!(
+                serde_json::to_value(decoded).unwrap(),
+                serde_json::to_value(event).unwrap()
+            );
+        }
+    }
 
     #[test]
     fn legacy_clock_hold_cue_uses_hour_only_defaults() {
@@ -3636,7 +3687,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 100;
+        const VERSION: u32 = 101;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

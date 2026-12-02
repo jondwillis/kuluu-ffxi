@@ -4728,17 +4728,19 @@ pub enum AgentEvent {
         volume: u8,
     },
 
-    /// Event script 0xC8 MAP_TUTORIAL (research/XiEvents/OpCodes/0x00C8.md):
-    /// open the Map screen on zone `map_id`.
+    /// Open a zone map. Older events and zone-only openers omit the submap.
     MapOpen {
         map_id: u16,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        submap: Option<i16>,
         tutorial: bool,
     },
 
-    /// Event script 0x8B MAP_MARKER (research/XiEvents/OpCodes/0x008B.md):
-    /// place a named marker at milli-unit coordinates on zone `map_id`'s map.
+    /// Place a named event marker. Older recordings omit the authored slot.
     MapMarkerPlaced {
         map_id: u16,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        slot: Option<u16>,
         x_milli: i32,
         y_milli: i32,
         label: String,
