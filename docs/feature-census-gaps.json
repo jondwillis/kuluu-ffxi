@@ -15993,6 +15993,108 @@
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "craft",
+   "scenario": "Facing-water heading sweep and refusal precedence over missing gear",
+   "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: basis is the Selbina transect only",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-f6s0.29.3",
+   "priority": "P4",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "craft",
+   "scenario": "Hook delay timing from s2c 0x037 (u16 timer at +0x4A on entry to status 0x32 or 0x38)",
+   "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: P-C1 static note reads a u16; Kuluu reads a u8",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-dwfc.2.3",
+   "priority": "P4",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "craft",
+   "scenario": "Fight scoring, warning and timeout on the November pin (4cb22de, game 30261102_0)",
+   "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: fight arithmetic evidence is October identity (feca21f0, game f2245d1c)",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-dwfc.2.2",
+   "priority": "P4",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "craft",
+   "scenario": "Bite label when no hook-size message arrives",
+   "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: reference label for a missing hook-size message is not observed",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-f6s0.29.3",
+   "priority": "P4",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "craft",
+   "scenario": "Release delay after the fight resolves (3.25 s) with packet timestamps",
+   "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: kuluu-session/src/fishing.rs 3.25 s delay has no identified caller",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "priority": "P4",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cleanup at zone change, logoff and disconnect in every phase",
+   "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: cleanup ownership per phase is not observed",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-dqg",
+   "priority": "P4",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
+   },
+   "scorecard_rows": []
   }
  ]
 }

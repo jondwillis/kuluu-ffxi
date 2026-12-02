@@ -6343,7 +6343,8 @@
    "status": "matched",
    "bead": null,
    "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pairs f27-f32; both print \"You didn't catch anything.\"",
-   "identity": "november"
+   "identity": "november",
+   "reason": " | FI-C1 2026-12-02: scope is the chat lines only."
   },
   {
    "family": "vendor",
@@ -7246,7 +7247,7 @@
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "On the Selbina transect at z −44.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions.",
+   "reason": "On the Selbina transect at z −44.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix.",
    "identity": "november"
   },
   {
@@ -7256,7 +7257,7 @@
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "While waiting for a bite the reference showed the actor fishing without a panel. Kuluu added a waiting panel with key hints.",
+   "reason": "While waiting for a bite the reference showed the actor fishing without a panel. Kuluu added a waiting panel with key hints. | FI-C1 2026-12-02: the panel moved to FishingPresentationPlugin in 052d081b; re-trial with the f6s0.29.3 fix.",
    "identity": "november"
   },
   {
@@ -14004,7 +14005,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.29",
    "evidence": "artifacts/parity-survey-e366t/b21 (mon-ref.log, mon2-nat.log, ref1/crab.png, nat1/nreel0.png)",
-   "reason": "Carpenters' Landing (zone 2, !pos -179.2 -1.2 -131.6), Composite Fishing Rod (17381) with Little Worm, fishing skill 100. Both clients: 'Something clamps onto your line ferociously!', 'You have a good feeling about this one!', Enter, then 'Surveyx caught a monster!' and a hostile mob (Triangle Crab in the reference, Clipper in Kuluu) spawns at the angler and attacks; both print battle lines. The Willow rod (small catches only) never yields it: 'terrible feeling' hooks end in 'You lost your catch. Whatever caught the hook was too large to catch with this rod.' Selbina has no fishing_mob rows, which is why the 38 earlier Selbina casts never hooked one. Colours not compared. Side difference: at the zone-in position Kuluu answered /fish with 'You cannot fish here.' where the reference allowed it; after walking about 3 units forward Kuluu cast normally (location check, kuluu-next-f6s0.29.3).",
+   "reason": "Carpenters' Landing (zone 2, !pos -179.2 -1.2 -131.6), Composite Fishing Rod (17381) with Little Worm, fishing skill 100. Both clients: 'Something clamps onto your line ferociously!', 'You have a good feeling about this one!', Enter, then 'Surveyx caught a monster!' and a hostile mob (Triangle Crab in the reference, Clipper in Kuluu) spawns at the angler and attacks; both print battle lines. The Willow rod (small catches only) never yields it: 'terrible feeling' hooks end in 'You lost your catch. Whatever caught the hook was too large to catch with this rod.' Selbina has no fishing_mob rows, which is why the 38 earlier Selbina casts never hooked one. Colours not compared. Side difference: at the zone-in position Kuluu answered /fish with 'You cannot fish here.' where the reference allowed it; after walking about 3 units forward Kuluu cast normally (location check, kuluu-next-f6s0.29.3). | FI-C1 2026-12-02: scope is message order only; the spawned mob differed (Triangle Crab vs Clipper) and the Willow rod never hooked one.",
    "identity": "november"
   },
   {
