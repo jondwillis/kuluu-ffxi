@@ -22486,6 +22486,77 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu gives Tell and Party a three-way cycle and Yell ON/Hold/OFF. Wrong choice sets change behaviour; fix.",
    "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby refusal at login (codes 331, 332, 208, 201): FFXI-3xxx code line and ROM sentence with a single OK",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows 'Login failed' with a diagnostic sentence and 'Back to login'. Information and wording differ.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby refusal at login with an unknown code (250): code line only",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows a diagnostic sentence, not the bare FFXI-3250 line.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby socket dropped after 0x26: FFXI-3101 'Transmission error with lobby server.' box",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows 'Login failed' with a socket-read diagnostic.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby refusal at character select (208, 206, 305, 308): ROM sentence under the FFXI code line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "needs-fix",
+   "reason": "Code line matches; Kuluu prints the raw 'lobby select: server refused ...' sentence instead of the ROM text.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby refusal at character select code 332 shows the FFXI-3332 box",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "needs-fix",
+   "reason": "One clean Kuluu run showed no box and stayed on the character list; repeat in re-trial.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby refusal at character select: OK returns to the title menu with Select Character highlighted",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu returns to the character list instead of the title menu.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby refusal at login: after OK the reference exits the app; Kuluu returns to its login form",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
+   "reason_class": "intentional",
+   "reason": "Kuluu's login form stands in for the PlayOnline viewer that the reference returns to by exiting; returning there keeps the same outcome without an app exit.",
+   "identity": "november",
+   "intent": "port-addition"
   }
  ]
 }
