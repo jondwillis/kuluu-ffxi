@@ -24369,6 +24369,42 @@
    "reason_class": "needs-fix",
    "reason": "Reference observer prints 'Lobbyrtwo[PortJeuno]: text'; Kuluu observer prints '[Lobbyrtwo] : text'.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Code 7F 80 mode 1: item obtained line (\"Obtained: Chunk of rock salt.\") capitalisation and colour",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.79",
+   "evidence": "docs/text-expander-code-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Code 7F 80 mode 1: key item obtained and lost lines keep DAT casing (\"Obtained key item: Zephyr fan.\")",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.79",
+   "evidence": "docs/text-expander-code-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Codes 7F AB/AC: Zebada (Uleguerand Range) ENM timer line with Vana'diel and Earth date strings",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.77",
+   "evidence": "docs/text-expander-code-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints \"until 1518/2/6 22:42 (2026, Dec. 2 12:42:31 Earth time)\" with Earth time in host local time; Kuluu expands neither code and prints \"until  ( Earth time)\"."
+  },
+  {
+   "family": "chat",
+   "scenario": "High Wind (Ru'Lude Gardens event 164) without chevron state: key item expansions are empty",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.81",
+   "evidence": "docs/text-expander-code-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints both key item expansions as empty strings; Kuluu prints \"None\" and a raw {KeyItemArticled:7} token."
   }
  ]
 }

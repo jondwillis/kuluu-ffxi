@@ -15643,8 +15643,10 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "partial: 2026-12-02 survey-e1c4 (zz58 b4823090): AB/AC Zebada line paired (different, needs-fix); A4-A8 have no stock trigger (synthetic packet needed); Ru'Lude 11997 needs chevron state",
+   "scorecard_rows": [
+    "chat: Codes 7F AB/AC: Zebada (Uleguerand Range) ENM timer line with Vana'diel and Earth date strings"
+   ],
    "family": "chat",
    "scenario": "Zone dialog date, Earth time and Vana'diel time strings (codes 7F A4-A8, AB, AC)",
    "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
@@ -15655,7 +15657,7 @@
     "provider": "client-local",
     "discovered": "2026-12-02 survey-e1c4-zz53"
    },
-   "observation_2026_12_02": "2026-12-02 survey-e1c4 (zz55, static, docs/text-expander-code-trigger-lines-20261202.md): 0xAB/0xAC stock trigger Zebada zone 5 event 15 entry 7410 with char var [ENM]ZephyrFan; paired trial dispatched zz58; 0xA4-0xA8 only in debug/Legion text, no stock trigger."
+   "observation_2026_12_02": "2026-12-02 survey-e1c4 (zz55, static, docs/text-expander-code-trigger-lines-20261202.md): 0xAB/0xAC stock trigger Zebada zone 5 event 15 entry 7410 with char var [ENM]ZephyrFan; paired trial dispatched zz58; 0xA4-0xA8 only in debug/Legion text, no stock trigger. | 2026-12-02 survey-e1c4: docs/text-expander-code-paired-observations-20261202.json formats: AC year/month/day hh:mm; AB \"2026, Dec. 2 12:42:31\" (abbreviated month with period, unpadded day, 24 h, host local time). Untested: day<10 padding, Sept./May abbreviations."
   },
   {
    "confidence": "exists",
