@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-02",
+  "bead": "kuluu-next-7m8.13.1.1",
+  "game": "30261102_0",
+  "server": "xi-trial",
+  "zone": 230,
+  "reference": {
+    "host": "MacBook Pro",
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline-98koxfky",
+    "verified_fx_controls": 36
+  },
+  "kuluu": {
+    "host": "Mac mini",
+    "source": "d4077330",
+    "executable_sha256": "20400f5a4818154674943505d360f8bb78587d35dd848e7879a090dc2d439387",
+    "menu": "baseline",
+    "graphics": "Reference Minimum, 30 FPS, 1280x720",
+    "keyboard": "Standard (Full)"
+  },
+  "fixture": "Two nearby players in Southern San d’Oria took turns selling twelve Fire Crystals at three gil each. Each buyer targeted the other player and opened Check from Commands.",
+  "method": "Both adapters held Numpad8 and Numpad2 for 0.5 seconds each. Each pair below gives horizontal displacement in yalms, forward then backward. Each client retained the recorded mode during the holds.",
+  "displacement_yalms": {
+    "world": {
+      "reference": [
+        2.74,
+        2.74
+      ],
+      "kuluu": [
+        2.5,
+        2.42
+      ]
+    },
+    "commands": {
+      "reference": [
+        2.73,
+        2.74
+      ],
+      "kuluu": [
+        2.58,
+        2.5
+      ]
+    },
+    "check": {
+      "reference": [
+        2.73,
+        2.73
+      ],
+      "kuluu": [
+        2.58,
+        2.33
+      ]
+    },
+    "bazaar": {
+      "reference": [
+        2.73,
+        2.74
+      ],
+      "kuluu": [
+        2.5,
+        2.5
+      ]
+    },
+    "manual-check": {
+      "reference": [
+        2.75,
+        2.73
+      ],
+      "kuluu": [
+        2.5,
+        2.42
+      ]
+    },
+    "manual-commands": {
+      "reference": [
+        2.72,
+        2.74
+      ],
+      "kuluu": [
+        2.42,
+        2.5
+      ]
+    },
+    "manual-world": {
+      "reference": [
+        2.75,
+        2.74
+      ],
+      "kuluu": [
+        2.5,
+        2.5
+      ]
+    },
+    "server-check": {
+      "reference": [
+        2.74,
+        2.74
+      ],
+      "kuluu": [
+        2.5,
+        2.5
+      ]
+    },
+    "server-commands": {
+      "reference": [
+        2.74,
+        2.73
+      ],
+      "kuluu": [
+        2.67,
+        2.5
+      ]
+    },
+    "server-world": {
+      "reference": [
+        2.75,
+        2.74
+      ],
+      "kuluu": [
+        2.58,
+        2.33
+      ]
+    }
+  },
+  "manual_close": "Escape returned from Bazaar to Check, then Commands, then World. Each transition took one Escape.",
+  "seller_close": "The seller opened Bazaar > Set Prices. The buyer returned to Check, then pressed Escape twice to reach Commands and World.",
+  "arrows": "Up from View Wares selected Back. Moving right to Waist, down to View Wares and up selected Waist again. The character stayed in place.",
+  "direct_check": "On the reference, canceling a direct /check returned to World. The Kuluu caller regression covers this path.",
+  "captures": "artifacts/implement-d353-bazaar/ on the trial hosts. Frame prefixes include ref-manual-, ref-server-, k-final-manual-, k-final-server-, ref-wa-trace-, ref-wa-column and k-final-arrow."
+}

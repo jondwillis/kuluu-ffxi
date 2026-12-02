@@ -5837,9 +5837,9 @@
    "scenario": "Check window: placement and cursor start row",
    "status": "different",
    "bead": "kuluu-next-3bnz",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3bnz)",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3bnz); docs/bazaar-movement-paired-20261202.json and paired frames under artifacts/implement-d353-bazaar/",
    "reason_class": "needs-fix",
-   "reason": "Reference Check window sits at the upper left with the cursor on 'View Wares'; Kuluu centres it and starts the cursor on 'Main' with a 'Main: -' line.",
+   "reason": "Both clients start on View Wares for a listed player. The reference places Check at the upper left. Kuluu centers the grid.",
    "identity": "november"
   },
   {
@@ -13913,12 +13913,11 @@
   {
    "family": "bazaar",
    "scenario": "Movement input during and after browsing another player's Bazaar",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.13.1.1",
-   "evidence": "artifacts/parity-survey-e366/g12 (r1, n1, rmove.py, nq.py); Bead comment 2026-11-17 survey-e366j",
-   "reason": "Reference never blocks movement: numpad8 moved the character in World, action menu, Check, Bazaar window, after Esc to Check, after Esc to action menu/World, and in Check after the seller closed the browsed bazaar (fall-back target Check, same as Kuluu). Kuluu blocks movement in Check and Bazaar and after the server close (Check) until Esc returns to World. Reference keys came from the control adapter, not real keyboard focus.",
-   "reason_class": "needs-fix",
-   "identity": "november-instrumented-audio"
+   "evidence": "docs/bazaar-movement-paired-20261202.json and paired frames under artifacts/implement-d353-bazaar/",
+   "reason": "Both players walked in World, Commands, Check and Bazaar with held movement keys. Manual and seller-driven closure returned to Check, Commands and World. Arrow navigation moved focus while the player stood still.",
+   "identity": "november"
   },
   {
    "family": "movement",
