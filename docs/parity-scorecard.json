@@ -22783,6 +22783,52 @@
    "evidence": "docs/sun-flare-water-paired-observations-20261202.json scenarios sun-a (survey-e1c4-yy, cc2b43f9; reference glare overlay camera+0x324 = (0,0,0,128))",
    "reason": "Both clients hide the sun behind the cloud layer with no flare; the reference overlay reads no glare. Says nothing about glare strength when the sun is visible.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: All effects during battle with You->monster ON keeps a spell target effect idle and removes it while engaged",
+   "status": "different",
+   "bead": "kuluu-next-vxne.4.4",
+   "evidence": "docs/config-effects-scope-party-damage-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference removes the Banish target effect once Status is 1; Kuluu keeps it because EffectFilter reads self bt_target_id, which stays 0 on engage.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: You->monster ON with All effects OFF removes a spell target effect idle and engaged; both rows OFF keeps it",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.4",
+   "evidence": "docs/config-effects-scope-party-damage-paired-observations-20261202.json",
+   "reason": "Both clients: removed idle and engaged with You->monster ON, shown with all rows OFF.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Damage Display Both with all Effects rows OFF shows popups, battle lines and hit sparks",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.26",
+   "evidence": "docs/config-effects-scope-party-damage-paired-observations-20261202.json",
+   "reason": "Both clients show popups, own and hare lines and hit sparks.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: Monster->you ON keeps the hare's hit popups and lines under Damage Display Both",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.26",
+   "evidence": "docs/config-effects-scope-party-damage-paired-observations-20261202.json",
+   "reason": "Both clients keep popups and hare hit lines; no hare hit spark in sampled frames.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Damage Display Both shows a party member's hit popups and lines to the other client",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.26",
+   "evidence": "docs/config-effects-scope-party-damage-paired-observations-20261202.json",
+   "reason": "Reference shows partner hit lines and a Miss popup; Kuluu shows partner hit popups, Miss and lines.",
+   "identity": "november"
   }
  ]
 }
