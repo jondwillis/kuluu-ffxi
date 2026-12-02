@@ -1,0 +1,188 @@
+{
+ "schema": "kuluu.chat-filters-paired-observations/1",
+ "date": "2026-12-02",
+ "actor": "survey-485f-w36",
+ "bead": "kuluu-next-1yjl.20",
+ "identities": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain.dll sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, run-reference.py --reference-profile baseline --accept-agreement (launch baseline-kvrj4kbk, live_verified false in manifest), 1280x720, audio no-device, control port 55437 (leased)",
+  "kuluu": "target/idx-survey-w35/debug/kuluu (built by survey-485f-w35 at 01:23 on 2026-12-02 from main ca9ac92e; the main worktree had uncommitted map_screen.rs, minimap/retail.rs and text_input/event_map.rs edits of other sessions, none in Config or chat code) sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc, not rebuilt; run-client.py --menu-profile baseline --graphics-profile minimal-ui --fps-cap 30, key drive 127.0.0.1:55438 (leased), 2560x1440 capture. Kuluu was relaunched once (first process exited without error output; relaunch waited about 15 min for host capacity)",
+  "server": "xi-trial",
+  "pair": "sv8ref1128/sv8nat1128; Lobbyrone (charid 26, reference) and Lobbykone (charid 28, Kuluu), gmlevel 5, both moved to South Gustaberg (107) near (572,-325) and (584,-328) for the fights"
+ },
+ "fixture": {
+  "saved": "artifacts/survey-485f/w36/fixture/chars-before.txt (chars 26/28 columns zone, prevzone, position, chatfilters, gmlevel; pos_rot not saved)",
+  "restore": "single-column UPDATE of pos_zone, pos_prevzone, pos_x/y/z and chatfilters_1/2 (0 and 1638400); verified by SELECT; accounts_sessions empty for both",
+  "mobs": "Huge Hornet 17215497 and Tunnel Worm 17215503 got setUnkillable, DEF+300 and EVA+100 (hornet five times, worm twice); cleaned with delMod, setUnkillable(false), moved to (534,0.764,-322). The in-memory server mods are not persisted.",
+  "notes": "The reference exited at the end (a key batch reached Log Out or Shut Down in the main menu after a menu-cursor misread) and earlier logged out once during a /logout countdown test; both relogged or ended normally.",
+  "trace_files": "artifacts/survey-485f/w36/{fight_*,cast_*,obs_ref_*,r4_*}.json hold the reference chat_log extracts cited by file name"
+ },
+ "cases": {
+  "R0_list": {
+   "census_gap": "Config > Chat Filters channel rows and Window 1/Window 2 routing lists",
+   "rows": [
+    "config: Config > Chat Filters: list of Say/Tell/Party/Linkshell/Linkshell 2/Assist J/Assist E/Unity/Emotes/Shout/Yell rows with OFF/ON/Hold state per row",
+    "config: Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, foes, others, NPCs; synthesis, lot, campaign, spam, alter ego, System Lv. 1-3) list"
+   ],
+   "inputs": "main menu (-), Config, Chat Filters; first screen, then Down 13 times per capture to System Lv. 3, extra Downs for the end clamp, 60 Ups for the top clamp",
+   "frames": {
+    "kuluu_list": "artifacts/survey-485f/w36/kuluu/r0_montage.png (r0_cf_s0..s4, r0_cf_end)",
+    "kuluu_clamp_and_cycle": "artifacts/survey-485f/w36/kuluu/r0_cycle.png",
+    "reference_list": "artifacts/survey-485f/w36/ref/r0_ref_mont.png (r0_ref_s0..s4, r0_ref_end)",
+    "stored_reference": "artifacts/vxne2-spec/chat-filters.json"
+   },
+   "result": "List presentation matches: 55 rows in the same order and groups (11 channel rows, you/party/allies/foes/others six rows each, NPCs four, synthesis, lot, campaign, two spam rows, job emote, alter egos, System Lv. 1-3), same labels, Tell sound mark, Assist J/Assist E ON and Yell ON defaults on a fresh Kuluu fixture, cursor clamps at both ends. The Enter cycle differs, see R0_cycle.",
+   "status": "different"
+  },
+  "R0_cycle": {
+   "census_gap": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
+   "inputs": "Enter pressed once on each of the 55 rows per pass, three passes, frames after each pass with the cursor on the last row of the block (rows 1-14, 12-26, 27-40, 41-55)",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w36/ref/cyc_r1_14_mont.png",
+     "artifacts/survey-485f/w36/ref/cyc_r12_26_mont.png",
+     "artifacts/survey-485f/w36/ref/cyc_r27_40_mont.png",
+     "artifacts/survey-485f/w36/ref/cyc_r41_55_mont.png",
+     "artifacts/survey-485f/w36/ref/g_tell_mont.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w36/kuluu/cyc_k1_14_mont.png",
+     "artifacts/survey-485f/w36/kuluu/cyc_k12_26_mont.png",
+     "artifacts/survey-485f/w36/kuluu/cyc_k41_55_mont.png",
+     "artifacts/survey-485f/w36/kuluu/g_ktell_mont.png"
+    ]
+   },
+   "reference_choice_sets": {
+    "OFF_ON_Hold": [
+     "Say",
+     "Emotes",
+     "Shout",
+     "Assist J",
+     "Assist E",
+     "Messages from alter egos"
+    ],
+    "OFF_Hold": [
+     "Tell",
+     "Party",
+     "Linkshell",
+     "Linkshell 2",
+     "Unity"
+    ],
+    "OFF_ON": [
+     "Yell",
+     "all battle rows (rows 12-45)",
+     "Others' synthesis and fishing results",
+     "Lot results",
+     "Campaign-Related Data",
+     "Tell messages deemed spam",
+     "Shout/Yell messages deemed spam",
+     "Job-specific emote",
+     "System Lv. 1",
+     "System Lv. 2",
+     "System Lv. 3"
+    ]
+   },
+   "kuluu": "All 55 rows cycle OFF, ON, Hold (Tell shown OFF ON Hold OFF ON in g_ktell_mont.png; battle rows OFF/ON/Hold in cyc_k12_26_mont.png; rows 41-55 in cyc_k41_55_mont.png).",
+   "caveat": "Yell's two-state set is inferred from the pass sequence ON, OFF, ON, OFF (frames cyc_r1_14_mont.png); a screenshot lags a capture on the reference, so each pass frame was taken after a 1.5 s wait.",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.64"
+  },
+  "R0_wire": {
+   "census_gap": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
+   "inputs": "Say OFF -> ON -> Hold -> OFF with the page closed (Escape) after each step; SQL read of chars.chatfilters_1/2 about 2 s later",
+   "reference": {
+    "ON": "1 / 1638400",
+    "Hold": "0 / 1638400",
+    "OFF": "0 / 1638400"
+   },
+   "kuluu": {
+    "ON": "1 / 1638400",
+    "Hold": "0 / 1638400",
+    "OFF": "0 / 1638400"
+   },
+   "frames": [
+    "artifacts/survey-485f/w36/ref/r1_say_on.png",
+    "artifacts/survey-485f/w36/ref/r1_say_hold.png",
+    "artifacts/survey-485f/w36/ref/r1_say_off.png",
+    "artifacts/survey-485f/w36/kuluu/r1k_wire_hold.png",
+    "artifacts/survey-485f/w36/kuluu/r1k_wire_off.png",
+    "artifacts/survey-485f/w36/kuluu/r1k_wire_on.png"
+   ],
+   "result": "Matched for Say. Hold is OFF on the wire on both clients.",
+   "status": "matched"
+  },
+  "R0_bit_census": {
+   "census_gap": "Config > Chat Filters battle-message categories suppress their matching lines",
+   "reference": {
+    "row12_special_started_you": "B4",
+    "row13_special_effects_you": "B5",
+    "row16_attacks_you_evade": "B8",
+    "row17_damage_you_take": "B9",
+    "row26_attacks_by_allies": "B19",
+    "row38_attacks_by_others": "B28",
+    "row39_missed_attacks_by_others": "B29",
+    "row40_attacks_evaded_by_others": "C0",
+    "Emotes_plus_Shout": "B1 and B3 together (order not separated)",
+    "Tell_Party_Linkshell_Linkshell2_Unity_at_Hold": "no bit (Hold is OFF on the wire; ON is not selectable)"
+   },
+   "sql_states": {
+    "all_battle_ON_except_rows_12_13_26_40": "chatfilters_1 1073217472, chatfilters_2 1613822",
+    "reset": "0 / 1572864 (Assist J and Assist E ON, Yell OFF)",
+    "rows_16_17": "768 / 1572864",
+    "rows_12_13_16_17": "816 / 1572864",
+    "plus_rows_38_40": "268436272 / 1572865"
+   },
+   "kuluu": {
+    "rows_16_17_ON": "chatfilters_1/2 stay 0 / 1638400 (ks_dmg frames)",
+    "rows_12_13_ON": "unchanged"
+   },
+   "result": "Reference battle rows send their bits and the eight rows tested match the h25 selector map. Kuluu sends nothing for battle rows.",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.65"
+  },
+  "R1_received_say": {
+   "census_gap": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
+   "inputs": "Reference Say ON, Hold, OFF in turn (SQL 1, 0, 0); Kuluu client sends '/s KSAY_<state>' after each step; chat_log read on the reference",
+   "result": "The reference prints the other client's Say line in all three states. The Kuluu receiver was not repeated; w23 recorded the same on both clients (docs/chat-filter-retry-paired-observations-20261201.json).",
+   "status": "matched (reference side only, Kuluu not re-run)"
+  },
+  "R2a_you_damage_evade": {
+   "census_gap": "Config > Chat Filters battle-message categories suppress their matching lines",
+   "inputs": "Hornet 17215497 with DEF+300 EVA+100 NO_MOVE next to the reference player, engage via !exec player:engage, 25 s, rows OFF; then rows 16 and 17 ON (Attacks you evade, Damage you take); Kuluu rows 16 and 17 ON with the Tunnel Worm 17215503",
+   "reference_all_OFF": "modes 20 (own hit), 21 (own miss), 28 (hornet hit on you), 29 (hornet miss) all print (fight_ref_allOFF.json)",
+   "reference_rows_16_17_ON": "modes 28 and 29 absent, modes 20 and 21 still print (fight_ref_B_dmgEvadeYou.json)",
+   "reference_all_battle_ON": "no hit or miss line at all (fight_ref_A.json: chat_log shows only command echoes while the hornet fell to 3 hpp)",
+   "kuluu_rows_16_17_ON": "own lines print: 'Lobbykone scores a critical hit!', 'The Tunnel Worm takes N points of damage.', 'Lobbykone dodges the attack.' (kuluu/kf_C_mont.png); the evade line is not hidden",
+   "caveat": "A Kuluu fight started from a truncated command was invalid; the first Kuluu montage (kf_B_mont.png) shows the reference character's lines (Huge Hornet vs Lobbyrone) as third-party text and is not used for scoring.",
+   "frames": [
+    "artifacts/survey-485f/w36/ref/dbg6a.png",
+    "artifacts/survey-485f/w36/kuluu/kf_C_mont.png",
+    "artifacts/survey-485f/w36/kuluu/ks_dmg_c.png"
+   ],
+   "status": "different",
+   "bead": "kuluu-next-fljh"
+  },
+  "R2b_special_started_effects": {
+   "census_gap": "Config > Chat Filters battle-message categories suppress their matching lines",
+   "inputs": "/ma \"Cure II\" <me> twice, 9 s apart, rows 12 and 13 OFF then ON",
+   "reference_OFF": "'Lobbyrone starts casting Cure II on Lobbyrone.' (mode 52), 'Lobbyrone casts Cure II. / Lobbyrone recovers 0 HP.' (mode 31) (cast_ref_rows12_13_OFF.json)",
+   "reference_ON": "both lines hidden; 'Unable to cast spells at this time.' (mode 122) still prints (cast_ref_rows12_13_ON.json)",
+   "kuluu_ON": "'Lobbykone starts casting Cure II on Lobbykone.', 'Lobbykone casts Cure II.', 'Lobbykone recovers 0 HP.' print (kuluu/kc_cast_mont.png; rows shown ON in ks_12_13_c.png)",
+   "status": "different",
+   "bead": "kuluu-next-fljh"
+  },
+  "R2c_others": {
+   "census_gap": "Config > Chat Filters battle-message categories suppress their matching lines",
+   "inputs": "The Kuluu character fights the Tunnel Worm; the reference observes. Rows 38 (Attacks by others) and 40 (Attacks evaded by others) OFF then ON on the reference",
+   "reference_OFF": "observer sees mode 40 'Lobbykone scores a critical hit! / The Tunnel Worm takes N points of damage.' (32 lines) and mode 41 'Lobbykone dodges the attack.' (7)",
+   "reference_ON": "hit and dodge lines hidden; 'Lobbykone misses the Tunnel Worm.' (mode 41, Missed attacks by others OFF) stays (obs_ref_D.json)",
+   "kuluu": "not run as an observer with these rows; row left out of the scorecard patch",
+   "status": "observed on the reference only"
+  },
+  "not_observed": {
+   "R3_log_routing": "not run (menu navigation on both clients consumed the budget)",
+   "R4_system_lv_lot": "!messagestandard and !messagebasic printed nothing in the reference log at System Lv. 0 (r4_ref_lv0.json, r4b); a /logout countdown capture showed no 'Executing logout' line within 4 s and an earlier longer wait logged the reference out. Word A bits 11-12 are not stored in chars.chatfilters columns. Lot results, synthesis, spam, alter egos, party, allies, foes and NPC categories, Kuluu as observer for the others rows.",
+   "login_restore": "Reference relog showed rows 12 and 13 ON and Yell OFF from the server words. Kuluu relaunched with chatfilters_1=1 and Yell cleared showed Say OFF and Yell ON (single observation, g_ktell frames)."
+  }
+ }
+}
