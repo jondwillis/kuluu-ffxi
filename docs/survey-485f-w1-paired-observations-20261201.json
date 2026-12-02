@@ -1,0 +1,149 @@
+{
+ "survey": "survey-485f-w1",
+ "date": "2026-12-02",
+ "identity": {
+  "host": "MacBookPro.lan (M1 Max, macOS 27)",
+  "trial_server": "xi-trial shared LSB, West Ronfaure, 2026-12-01..02",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "runtime": "0.2.40",
+   "game": "30261102_0",
+   "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "profile": "baseline",
+   "window": "1280x720",
+   "accounts": "svref1111 Surveyref (char 9); svnat1111 Surveynat (char 10) as a second reference client for the chat control"
+  },
+  "kuluu": {
+   "binary": "target/debug/kuluu",
+   "sha256": "c1cb93a11eff382cd07ce979d4469b13c075893605c606c0687f0aed2eb6d9be",
+   "repo_head": "8cb8919f (binary built earlier, not rebuilt)",
+   "graphics": "minimal-ui 30 FPS, menu profile baseline",
+   "window": "2560x1440 captures (logical 1280x720 at 2x)"
+  }
+ },
+ "fixture": {
+  "files": "artifacts/survey-485f/w1/fixture/{before.sql,stage.sql,restore.sql,after.sql}",
+  "staging": "Chars 9 and 10, location 0 slots 1-16 identical: Wind Crystal x12, Slice of Hare Meat x3, Bronze Cap, Bottle of Lethe Water, Wind Crystal x7, Potion x5, Bomb Arm, Antidote x2, Serving of Salmon Eggs x6, Bronze Harness, Leather Gloves, Bronze Leggings, Ether x3, Strip of Meat Jerky x2, Leather Bandana, Earth Crystal; char_equip cleared; char 10 moved to zone 100 at char 9 position.",
+  "restore": "Verified: child tables byte-identical to before.sql; chars rows identical except play time, last-login and zone-change timestamps."
+ },
+ "items_target_menu": {
+  "bead": "kuluu-next-zdd.41",
+  "inputs": [
+   "Launch both clients to West Ronfaure",
+   "target self (F1) > Enter > Items (5th row, Down x4, Enter)",
+   "hostile: GM !pos next to Forest Hare/Carrion Worm, /targetbnpc, Enter > Items (5th row)",
+   "root: Minus key (reference) > Items (4th row)"
+  ],
+  "reference": {
+   "self": {
+    "frame": "artifacts/survey-485f/w1/ref/02_self_items.png",
+    "header": "Items 10/16",
+    "help": "Select an item.",
+    "rows": [
+     "Wind Crystal 12",
+     "Hare Meat 3",
+     "Lethe Water",
+     "Wind Crystal 7",
+     "Potion",
+     "Antidote",
+     "Salmon Eggs 6",
+     "Ether",
+     "Meat Jerky 2",
+     "Earth Crystal"
+    ],
+    "menu_rows": [
+     "Chat",
+     "Magic",
+     "Abilities",
+     "Trust",
+     "Items",
+     "Trade",
+     "Check"
+    ]
+   },
+   "hostile_carrion_worm": {
+    "frame": "artifacts/survey-485f/w1/ref/04_mob_items.png",
+    "menu_frame": "ref/03_mob_menu.png",
+    "menu_rows": [
+     "Attack",
+     "Magic",
+     "Abilities",
+     "Trust",
+     "Items",
+     "Check"
+    ],
+    "header": "Items 10/16",
+    "rows": "identical to self"
+   },
+   "party_member": "w3 observation (artifacts/survey-aabd/w3, not on this host): Items 10/16, same ten rows",
+   "root": {
+    "frame": "artifacts/survey-485f/w1/ref/06_root_items.png",
+    "header": "Items 16/30",
+    "rows": "all 16 items incl. Bronze Cap, Bomb Arm, armor; scrollbar; Options box (Sort, Auto, Manual, Recycle Bin)"
+   }
+  },
+  "kuluu": {
+   "self": {
+    "frame": "artifacts/survey-485f/w1/kuluu/02_self_items.png",
+    "header": "Items 10/16",
+    "rows": "same ten rows and order; names long form"
+   },
+   "hostile_forest_hare": {
+    "frame": "artifacts/survey-485f/w1/kuluu/04_mob_items.png",
+    "header": "Items 10/16",
+    "rows": "same as self"
+   },
+   "root": "not captured (Minus/- opened the second Commands page on this build; key path unresolved)"
+  },
+  "conclusion": "Rule: the list shows items usable (item_usable, any valid-target kind; Lethe Water, enemy-only, is listed for self) over carried item count; independent of target kind (self, party member, hostile). Duplicates across slots kept; non-usable gear excluded. Kuluu matches rows, order, counter and help. Remaining difference: item name form (kuluu-next-zdd.114). Not observed: empty filtered result, more than ten rows, party-member target on Kuluu.",
+  "names_bead": "kuluu-next-zdd.114"
+ },
+ "chat_sender_name": {
+  "bead": "kuluu-next-zdd.96",
+  "inputs": [
+   "form party (Surveyref /pcmd add; Surveynat /join)",
+   "Kuluu /p plain line, /s line, /p <call1> line on reference receiver",
+   "control: second reference client as Surveynat sends /p line to reference receiver Surveyref",
+   "also: reference invitation system message on the second client"
+  ],
+  "observations": {
+   "kuluu_sender": [
+    "seq 10 mode 13 '(urveynat plain kuluu line'",
+    "seq 11 mode 9 'urveynat: say kuluu line'",
+    "seq 12 mode 13 '(urveynat <call1> kuluu call'"
+   ],
+   "reference_sender_control": [
+    "seq 13 mode 13 '(urveynat refB party line' (second reference client as Surveynat to reference receiver)",
+    "on the second client: 'urveyrefinvites you to join a party.' (name 'Surveyref' printed as 'urveyref')"
+   ],
+   "own_lines": "The sender's own echo is full: '(Surveyref) plain ref line' mode 5, '(Surveynat) refB party line'.",
+   "files": [
+    "artifacts/survey-485f/w1/ref/chat_log_refA.json",
+    "artifacts/survey-485f/w1/ref/11_chat.png",
+    "artifacts/survey-485f/w1/ref/12_refB_lines.png"
+   ]
+  },
+  "conclusion": "The dropped first letter appears for lines from a reference sender and in a server system message, so it is independent of Kuluu's outbound 0x0B5 (static: kind at 4, text at 6). The cause is the reference display or the server relay for every sender name; plain lines and <call1> lines behave the same. Classified reference-defect/server; no Kuluu change. The sender's closing parenthesis and the space before 'invites' are also missing, consistent with a one-byte shift in how the name is read. Not determined: raw s2c 0x017 bytes (no packet capture path) and whether a non-S initial drops too."
+ },
+ "party_panel": {
+  "bead": "kuluu-next-zdd.85 (feeds kuluu-next-8nu9)",
+  "frames": [
+   "ref/00_start.png (solo)",
+   "ref/10_party.png and ref/10_party_crop.png (leader view)",
+   "ref/12_refB_panel.png and 12_refB_panel_crop.png (member view)",
+   "kuluu/10_party.png and kuluu/10_party_crop.png (member view)",
+   "earlier solo Kuluu frame kuluu/01_self_menu.png"
+  ],
+  "findings": [
+   "Name truncation: both clients cut names at seven letters plus ellipsis ('Surveyr...', 'Surveyn...') in solo and in a party: matched.",
+   "Row order: both list the viewing character first, the other member second: matched (the earlier note of a different order was wrong; checked from both reference perspectives).",
+   "Leader marker: yellow dot at the left of the leader row, on the lower row when the viewer is not leader, in both: matched.",
+   "Row height: reference panel about 7.5% of window height with row pitch about 2.95%; Kuluu panel about 10.1% with row pitch about 4.9% (measured on crops, same 1280x720 logical layout). Panel width about 8.7% in both. Kuluu rows are about 1.65x the reference pitch: different, needs-fix.",
+   "Not re-run: pending invite, leader transfer, breakup (covered by November witnesses or open)."
+  ],
+  "conclusion": "Truncation, order and marker match on current builds; row and panel height still differ, so the row stays different with a narrower reason."
+ },
+ "not_done": [
+  "kuluu-next-zdd.108 (combat chat modes) and kuluu-next-zdd.102 not started: time spent on the three requests and a reference-slot queue (about 15 minutes for the control client)."
+ ]
+}
