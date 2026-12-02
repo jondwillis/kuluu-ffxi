@@ -16349,7 +16349,7 @@
    "scenario": "Unity: Igsli greeting resolves the player-gender alternative",
    "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/ | corroborated by docs/yxn4-41-gender-retrial-observations-20261202.json (survey-e1c4-zz68, Kuluu f07cd481, artifacts/zz68/)",
    "identity": "november",
    "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
   },
@@ -17449,7 +17449,7 @@
    "scenario": "Rumoie's tour farewell resolves the player-gender alternative (milord)",
    "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/ | corroborated by docs/yxn4-41-gender-retrial-observations-20261202.json (survey-e1c4-zz68, Kuluu f07cd481, artifacts/zz68/)",
    "identity": "november",
    "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
   },
@@ -17458,7 +17458,7 @@
    "scenario": "Namonutice fame level 9 dialogue resolves the player-gender alternative",
    "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/ | corroborated by docs/yxn4-41-gender-retrial-observations-20261202.json (survey-e1c4-zz68, Kuluu f07cd481, artifacts/zz68/)",
    "identity": "november",
    "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
   },
