@@ -1,0 +1,232 @@
+{
+ "bead_actor": "survey-485f-h6",
+ "identities": {
+  "recomp": "build/reference-november 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (generated C read as evidence only; reference/xi-on-anything/generated is the stale 2026-09-03 build and was not used)",
+  "reference_pin": "4cb22de",
+  "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "ffximain_image_base": "0x10000000",
+  "function_ranges": "reference/xi-on-anything/meta/FFXiMain.2026-11-02.meta.json",
+  "game": "30261102_0",
+  "dat_root": "build/game-installs/30261102_0",
+  "lsb": "vendor/server 73e015192696e3208d0e3af46215db8fc79fb49c (read with git show HEAD:<path>; sparse worktree)",
+  "host": "MacBookPro, jw main worktree, static only (no client or server launched)",
+  "date": "2026-12-01"
+ },
+ "question": "How does the pinned reference client decide to show seasonal town decorations and event NPCs (Sunbreeze Festival, Doll Festival, flower viewing, Starlight Celebration, Harvest Festival, Egg Hunt)? Candidates: client clock/date check, 0x00A/0x05F field, per-NPC 0x00E status or model.",
+ "method": "Static trace of the pinned recomp (addresses are locators only), pinned zone NPC-name DATs read by a scratch reader, and LSB event scripts and zone NPC YAML. No Kuluu source, registry, client or server was changed or launched.",
+ "conclusion": {
+  "gate_type": "server-driven per-NPC entity presence (s2c 0x00E spawn/update and despawn)",
+  "summary": [
+   "The reference client has no calendar or date gate for decorations. It draws an event NPC or decoration only after the server sends a 0x00E for that actor, and it removes it on a 0x00E despawn.",
+   "The client clock is replaced by server time in 0x00A. Local wall-clock reads serve only a per-second frame-rate measure and the debug log timestamp.",
+   "No 0x00A field is a seasonal or event-decoration mask. Weather, music, map and event fields are stored, but none selects decorations.",
+   "Retail zone NPC lists carry permanent blank-name decoration actors and named event NPCs. The server enables them per actor; LSB keeps them at status Disappear by default and sends no 0x00E until status becomes Normal or Update.",
+   "Decoration actors use name_prefix 32 or 34 (bit 7 clear), so the 0x077 hidden-actor list does not gate them.",
+   "Event music is a separate server-driven channel: 0x00A MusicNum at zone-in and s2c 0x05F at run time."
+  ],
+  "rejected_candidates": {
+   "client_date_check": "rejected: no game-code calendar read; see evidence.client_clock",
+   "0x00A_flag": "rejected: handler f_100fae40 copies no event mask; LSB 0x00a_login layout has none either",
+   "0x05F": "music only (handler 0x100999f0); it changes the BGM slot, not entity visibility",
+   "weather_or_event_bit": "rejected: 0x00A weather 0x68-0x76 and EventNo/Num/Para/Mode are zone-in event and weather state only",
+   "per_npc_0x00E": "accepted: entity slot creation at 0x1009b5ba on first 0x00E; model from body+0x30"
+  }
+ },
+ "evidence": {
+  "s2c_0x00A_handler": {
+   "function": "f_100fae40 (0x100fae40-0x100fb790, generated funcs_016.c)",
+   "observations": [
+    "0x100faffa calls 0x100dc150(pkt+0x38, pkt+0x34): sets the client clock from server ntTime.",
+    "Copies zone, Ex 0x100, ZoneSubNo 0x9c/0x9e, EventNo/Num/Para/Mode, weather 0x68-0x76, MapNumber 0x42, Myroom 0xa8/0xaa, SubMapNumber 0x60, Ship 0x78/0x7c, MusicNum 0x56 x5 (ctx+0x40e34), GrapIDTbl 0x44 (ctx+0x40e46), Dancer 0xb0, ConfData 0xf4 and PosHead flag bits into the global context at [0x104e0f48].",
+    "No field is read as a seasonal, festival or decoration selector."
+   ],
+   "lsb_layout": "src/map/packets/s2c/0x00a_login.h/.cpp: same offsets, no event mask"
+  },
+  "zone_init_handler_table": {
+   "function": "f_10094190 (0x10094190-0x10095372, funcs_010.c)",
+   "observations": [
+    "Consumes the stored 0x00A music, map and weather fields at 0x10095127-0x10095235.",
+    "Registers world packet handlers from 0x10094430 (push handler; push opcode; call 0x100fc4f0): 0x0D->0x10099ae0, 0x0E->0x1009b550, 0x5F->0x100999f0, 0x57->0x1009f3c0, 0x77->0x10098f30, 0x67/0x68->0x1009cee0."
+   ]
+  },
+  "s2c_0x00E_handler": {
+   "function": "f_1009b550 (0x1009b550-0x1009ce86)",
+   "observations": [
+    "Creates the entity slot in table 0x10481ca0[ActIndex] on first receipt (store at 0x1009b5ba).",
+    "Reads the model/look block at body+0x30 (standard model = u16 at 0x32).",
+    "Writes Flags7 bit 23 from byte 0x27 bit 7 at 0x1009c3fb-0x1009c424 (hidden-actor gate, see docs/actor-auto-run-generator-observations-20261129.json).",
+    "Other writers of 0x10481ca0 (0x10094947 zone init clear, 0x10099b33 0x0D, 0x100ab1ff/0x100ab3af/0x100ab5db, 0x100c3f0f, 0x1023ca61, 0x102444c9) were located but not traced. This survey found no path that creates town NPC actors from the zone NPC-name DAT; a trial with an unspawned decoration id can confirm absence."
+   ]
+  },
+  "client_clock": {
+   "imports": {
+    "GetLocalTime": "0x1032a19c",
+    "GetSystemTime": "0x1032a280",
+    "GetTimeZoneInformation": "0x1032a284"
+   },
+   "observations": [
+    "Only game-code GetLocalTime call: 0x10012ce4 in f_10011a00, comparing wSecond for a per-second frame-rate count.",
+    "CRT time() 0x10316531 callers: 0x100d834b (log timestamp with localtime 0x103163d1, c:\\ffxilog\\ffxiwin.log) and 0x100dbe32 in clock init 0x100dbe50 (seeds struct 0x10493f68).",
+    "Clock getters 0x100dc060/0x100dc080/0x100dc090/0x100dc120; the clock is overwritten by 0x100dc150 (callers 0x100faffa in 0x00A and 0x10103316) and adjusted by 0x100dc1b0 (caller 0x100fbe78).",
+    "86400-constant sites 0x10103db0 (seconds-of-day helper beside week helpers 0x10103d60/0x10103d80/0x10103da0) and 0x1018d9cf (sky/time-of-day) are time-of-day math, not date checks."
+   ]
+  },
+  "s2c_0x077": {
+   "handler": "0x10098f30; list 0x10481ab0; gate 0x100cd040",
+   "relevance": "Gates only actors with 0x00E byte 0x27 bit 7. All decoration actors listed below have name_prefix 32 or 34, so they bypass it."
+  },
+  "lsb_spawn_filter": "src/map/zone_entities.cpp:1025 SpawnNPCs sends an NPC only while status is Normal or Update and in range; leaving that state removes it from the spawn list and sends a 0x00E despawn. Default NPC status is Disappear (src/map/data/datasets/zones/npcs/dataset.cpp:43 kDefaultStatus)."
+ },
+ "dat_cross_check": {
+  "reader": "32-byte records (28-byte name, u32 id) in the zone NPC-name list, file id = zone + 6720 resolved via FTABLE/VTABLE (layout per ffxi-dat/src/npc_names.rs); scratch script outside Git",
+  "zones": {
+   "230 Southern San d'Oria": {
+    "dat": "ROM/27/39.DAT (file id 6950)",
+    "blank_name_ranges": [
+     "17719648-17719653",
+     "17719698-17719702",
+     "17719705-17719711",
+     "17719765-17719801",
+     "17719824-17719828",
+     "17719838-17719911"
+    ],
+    "event_npcs": {
+     "Eggsperiment R/A/B/I/T": "17719712-17719717",
+     "Valentione Single": "17719656-17719659"
+    }
+   },
+   "231 Northern San d'Oria": {
+    "dat": "ROM/27/40.DAT (file id 6951)",
+    "blank_name_ranges": [
+     "17723681-17723700",
+     "17723703-17723707",
+     "17723716-17723719",
+     "17723724-17723752",
+     "17723774-17723778",
+     "17723785-17723805"
+    ],
+    "event_npcs": {
+     "Prince Yahiko": 17723721,
+     "Princess Amdina": 17723722,
+     "Eggsperiment B/U/N/Y": "17723708-17723712",
+     "Mumor": [
+      17723755,
+      17723767
+     ],
+     "Uka Totlihn": 17723756,
+     "Tango/Bongo/Fandango": "17723763-17723765"
+    }
+   }
+  },
+  "finding": "The retail DAT reserves ids and names for decorations and event NPCs year-round. Presence in the DAT does not spawn them; the server must send 0x00E."
+ },
+ "lsb_decoration_actors": {
+  "source": "data/zones/<zone>/npcs.yaml at LSB 73e0151926; blank-name, standard-model actors with no status line (default Disappear)",
+  "families": {
+   "starlight_trees": {
+    "models": "1240-1248",
+    "examples": {
+     "southern_san_doria": "1245 x31 17719881-17719911",
+     "port_bastok": "1242 x26 17744129-17744154",
+     "windurst_waters": "1248 x20 17752515-17752534"
+    },
+    "event": "Starlight Celebration (confirmed: LSB starlight_celebration.lua looks 0x0000DD04/DA04/D904/DB04/DC04/E004 at the same positions)"
+   },
+   "starlight_paired_variant": {
+    "models": "1268-1287",
+    "examples": {
+     "southern_san_doria": "1275 x31 17719771-17719801 (same positions as 1245)",
+     "port_bastok": "1273 x26",
+     "windurst_waters": "1286 x20"
+    },
+    "event": "unidentified; same placements as the Starlight trees (candidate: alternate Starlight stage)"
+   },
+   "egg_hunt": {
+    "models": "1387-1392",
+    "examples": {
+     "southern_san_doria": "1387 x6 17719705-17719710, 1390 x6 17719765-17719770",
+     "bastok_markets": "1388 x6, 1391 x6",
+     "windurst_waters": "1389 x4, 1392 x4"
+    },
+    "event": "Egg Hunt (confirmed: LSB egg_hunt looks 0x00006B05/6C05/6D05)"
+   },
+   "nation_set_724_737": {
+    "models": "724-737",
+    "examples": {
+     "northern_san_doria": "731 x6, 732 x10",
+     "port_bastok": "725 x8, 726 x8",
+     "windurst_waters": "727 x13, 728 x13",
+     "southern_san_doria": "737 x4"
+    },
+    "event": "unidentified (candidates: Sunbreeze, Doll Festival or flower viewing)"
+   },
+   "doll_area_1304_1305": {
+    "models": "1304, 1305",
+    "examples": {
+     "northern_san_doria": "17723724-17723731 next to Prince Yahiko/Princess Amdina",
+     "bastok_markets": "17740076-17740091"
+    },
+    "event": "unidentified (candidate: Doll Festival, by id adjacency only)"
+   },
+   "moogle_stands_758_759": {
+    "models": "758, 759",
+    "examples": {
+     "southern_san_doria": "17719699-17719702",
+     "port_bastok": "17744061-17744065"
+    },
+    "event": "unidentified seasonal stand set present in every nation"
+   }
+  }
+ },
+ "per_event": {
+  "starlight_celebration": {
+   "gate": "per-NPC 0x00E spawn of decoration actors plus 0x05F music 239 in Jeuno",
+   "enabling_server_bytes": "0x00E for each tree actor with status byte Normal and look 0x0000DD04 (model 1245) etc.; 0x05F music slot 0/1 = 239 in Upper/Lower/Port Jeuno",
+   "lsb_route": "scripts/events/starlight_celebration.lua: enableCheck JstMonth()==12; zone:insertDynamicEntity per tree (dynamic targid) then setStatus(NORMAL); disable sets INVISIBLE",
+   "smallest_fixture": "Lock-server event overlay: GetNPCByID(17719881):setStatus(xi.status.NORMAL) (one SSD tree, model 1245 at -277.910,-3.500,78.470); restore with setStatus(xi.status.DISAPPEAR). Packet-injection alternative: one 0x00E with model 1245 at that position."
+  },
+  "egg_hunt": {
+   "gate": "per-NPC 0x00E spawn of moogle, decorations and Eggsperiment helpers",
+   "enabling_server_bytes": "0x00E with look 0x00006B05 (model 1387) in San d'Oria, 6C05 Bastok, 6D05 Windurst",
+   "lsb_route": "scripts/events/egg_hunt_egg-stravaganza.lua: JST 6-17 April; ERA_* flags in settings main.lua EGG_HUNT select rewards",
+   "smallest_fixture": "GetNPCByID(17719705):setStatus(xi.status.NORMAL) in zone 230 (model 1387); restore DISAPPEAR."
+  },
+  "harvest_festival": {
+   "gate": "server-side trade handlers and per-NPC spawn; no client gate",
+   "enabling_server_bytes": "none specific to the client; costumed NPCs, if shown, arrive as ordinary 0x00E",
+   "lsb_route": "scripts/globals/harvest_festivals.lua (HALLOWEEN_2005=1 and October 20 - November 1 or HALLOWEEN_YEAR_ROUND); trade logic only, no decoration script",
+   "smallest_fixture": "Settings overlay HALLOWEEN_2005=1, HALLOWEEN_YEAR_ROUND=1 on the lock server, then a trade to an existing handler NPC. Decoration actors are unidentified."
+  },
+  "sunbreeze_festival": {
+   "gate": "per-NPC 0x00E (same mechanism; no client gate exists to choose otherwise)",
+   "enabling_server_bytes": "0x00E status Normal for Mumor 17723755, Uka Totlihn 17723756, Tango/Bongo/Fandango 17723763-17723765 and the unidentified decoration actors",
+   "lsb_route": "none (no Sunbreeze event script at 73e0151926)",
+   "smallest_fixture": "GetNPCByID(17723755):setStatus(xi.status.NORMAL) in Northern San d'Oria; restore its YAML status. Decoration ids need visual identification first (see open_questions)."
+  },
+  "doll_festival": {
+   "gate": "per-NPC 0x00E",
+   "enabling_server_bytes": "0x00E status Normal for Prince Yahiko 17723721 and Princess Amdina 17723722 (default Disappear) and candidate decoration actors 17723724-17723731 (models 1304/1305)",
+   "lsb_route": "none (named NPC scripts only, no event script)",
+   "smallest_fixture": "GetNPCByID(17723721):setStatus(xi.status.NORMAL) in zone 231; restore DISAPPEAR."
+  },
+  "flower_viewing": {
+   "gate": "per-NPC 0x00E",
+   "enabling_server_bytes": "0x00E status Normal for the decoration actors; ids unidentified",
+   "lsb_route": "none",
+   "smallest_fixture": "Enable one candidate from the unidentified families (models 724-737) and identify the model visually in a reference trial."
+  }
+ },
+ "kuluu_implication": {
+  "needs_date_gate": false,
+  "existing_coverage": [
+   "kuluu-session/src/session/mod.rs:1577-1581 spawns and despawns CHAR_NPC actors from 0x00E (PosHead::is_entity_despawn).",
+   "kuluu-session/src/state.rs:616 keeps the 0x077 list and hides gated actors.",
+   "No Kuluu path spawns town NPC actors from the DAT NPC-name list."
+  ],
+  "new_bead": "none created: Kuluu already follows the same gate. Paired rendering of the decoration models stays with the census rows under kuluu-next-f6s0.27.1."
+ },
+ "open_questions": [
+  "Map models 724-737, 1268-1287, 1293-1305, 758/759 and 2959 to events by enabling one actor each in a reference trial.",
+  "Confirm reference handling of a 0x00E with status byte 3 (Invisible) if a provider ever sends one; LSB itself despawns instead."
+ ]
+}
