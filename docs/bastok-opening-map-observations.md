@@ -35,7 +35,11 @@ The November event DAT is `ROM/21/43.DAT`, SHA-256 `abd18df934dc22485ee31f41357e
 
 The next instruction, `0x8B` at `0x662`, names Arva. Its four resolved operands are 234, 0, −40211 and −8110. They select the zone and marker slot, then give east and north coordinates in thousandths of a world unit.
 
-November's marker setter uses the active map record. The map opener first searches the requested zone and submap, then tries submap zero in that zone. The marker setter skips its position write when the active record index is negative. In this event the marker replaces category 1, slot 0. The open map then focuses that slot's stored position. Repeated labels need not identify the same slot.
+November's marker setter uses the active map record. The map opener first searches the requested zone and submap, then tries submap zero in that zone. A marker on the same open event map keeps its submap. A marker naming another zone requests that zone's record. With no open event map, the client selects the marker's zone temporarily, writes the marker and closes the temporary map.
+
+The marker setter skips its position and activation writes when the active record index is negative. The name setter still writes the label to that slot. An inactive slot stays inactive. An active slot keeps its previous position. Names hold up to 15 bytes before the terminating zero.
+
+In the opening event, the marker replaces category 1, slot 0. The open map passes that slot's stored position to the view-position routine. Repeated labels need not identify the same slot.
 
 For a map record with nonzero signed scale byte `d`, the width is `2560 / abs(d)` world units. Scale each authored coordinate by 0.001 to obtain world units. Use the following calculation on the 512-unit map sheet. Here `trunc` rounds toward zero.
 
@@ -49,25 +53,31 @@ sheet_y  = marker_y - record.y_offset
 
 Bastok Mines record 143 has scale byte 4 and offsets (−272, −208). Arva's stored point is (−31, +5). Its top-left-relative position on the map sheet is **(241, 213)**, or **(0.470703125, 0.416015625)** in normalized coordinates.
 
-The image is `menumap/m_234_00`, file ID 5481, `ROM/18/64.DAT`, SHA-256 `d6766bf5ebd52db7a7c8179816dd92f8ac83af2d95e372799108d6e9d141df0d`. Its dimensions are 512 × 512. Kuluu's continuous projection at commit `9c0d6bd5` gives (240.3312, 201.012) for the same operands.
+The image is `menumap/m_234_00`, file ID 5481, `ROM/18/64.DAT`, SHA-256 `d6766bf5ebd52db7a7c8179816dd92f8ac83af2d95e372799108d6e9d141df0d`. Its dimensions are 512 × 512. The image flag is `0xB1`. A 32-bit compression-level word follows the 57-byte header. Its value is 10 in this map. The palette begins at byte 61 and the indices follow 256 four-byte entries.
+
+Kuluu at commit `9c0d6bd5` reads the palette at byte 57, shifting its color table by one entry and its image by four texels. Its continuous projection gives (240.3312, 201.012) for the same event operands.
 
 ### Visible position
 
-Seven background patches located the decoded map sheet independently in each settled frame. The fit maximized mean normalized grayscale correlation using bilinear sampling and independent horizontal and vertical scale. Both frames were measured at 1280 × 720.
+Seven background patches located each client's decoded map sheet independently in its settled frame. The reference fit used the palette at byte 61. The Kuluu comparison used its decoder's byte 57. The fit maximized mean normalized grayscale correlation using bilinear sampling and independent horizontal and vertical scale. Both frames were measured at 1280 × 720.
 
 | Measured position | Reference | Kuluu at `9c0d6bd5` |
 |---|---|---|
-| Screenshot pixels per sheet pixel, horizontal and vertical | 4.375, 4.374 | 4.350, 4.353 |
-| Screen position of each client's logical Arva point | 486.6, 359.2 | 506.8, 361.7 |
-| Mean patch correlation | 0.850 | 0.842 |
+| Screenshot pixels per sheet pixel, horizontal and vertical | 4.375, 4.373 | 4.350, 4.353 |
+| Screen position of each client's logical Arva point | 504.1, 359.1 | 506.8, 361.7 |
+| Mean patch correlation | 0.851 | 0.842 |
 
-The reference's bright green Arva glyph centers near (502.6, 363.3). The measured displacement from its logical point is about (+16, +4) screenshot pixels. The map focus and the glyph center therefore require separate comparisons. The glyph's drawing origin and viewport clamping remain unverified.
+The base view sets its horizontal anchor to the viewport width times 200/512, truncated toward zero. The vertical anchor is half the viewport height. Event-map setup repeats the horizontal calculation and uses the midpoint of the available vertical bounds. A full 1280 × 720 viewport therefore starts at (500, 360).
+
+The reference's bright green Arva glyph centers near (502.6, 363.3), about (−1.5, +4.2) screenshot pixels from the fitted sheet point. The marker drawing path rounds the zoomed position and centers the sprite using its frame bounds when marker flag 0x10 is clear. Its bright core can differ from the sprite's geometric center. The viewport clamp in this capture remains unverified.
 
 ### Original executable evidence
 
 The inspected November unpacked DLL has SHA-256 `9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869`. Its dispatcher at `0x100bc280` identifies the tutorial and marker handlers at `0x100b9370` and `0x100b9490`. Map initialization at `0x101fb1e0` selects the table record with `0x101f8a40`.
 
 The placement path at `0x101fa360` uses `0x101f8b80` for quantization. Scale lookup occurs at `0x101f8bd0`. Conversion at `0x1031326c` explicitly selects truncation. The sheet conversion at `0x101f8b00` subtracts the two record offsets. On the open-map path, `0x101fa3f0` reads the stored coordinates and passes them to the view-position routine at `0x101f0f60`.
+
+The marker naming routine is `0x101fa440`. The marker draw routine at `0x101efd80` applies projection, zoom and sprite frame bounds. The anchor calculations are at `0x101ef87c` and `0x101fb485`. The original raw-image loader at `0x1001da3f` reads the kind-3 compression level and advances past the word. The `0x91` image path starts its payload immediately after the header. See [the November texture upload observations](texture-alpha-upload-observations-20261129.json).
 
 ## Ordinary player map at two positions
 

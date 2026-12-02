@@ -114,8 +114,14 @@ fn parse_graphic_inner(bytes: &[u8], icon: bool) -> Result<Option<(GraphicImage,
 
     match flag {
         GraphicFlag::Bitmap | GraphicFlag::AlphaBitmap => {
+            let offset = if flag == GraphicFlag::AlphaBitmap {
+                crate::texture::EXTENDED_BITMAP_PAYLOAD_OFFSET
+            } else {
+                crate::texture::BITMAP_PAYLOAD_OFFSET
+            };
+            let payload = &bytes[offset..];
             let (rgba, consumed) = if bit_count == 32 {
-                decode_packed_bgra32(&bytes[57..], width_u, height_u, top_down, compression)?
+                decode_packed_bgra32(payload, width_u, height_u, top_down, compression)?
             } else {
                 let alpha = if icon {
                     PaletteAlpha::HalfScaled
@@ -125,7 +131,7 @@ fn parse_graphic_inner(bytes: &[u8], icon: bool) -> Result<Option<(GraphicImage,
                     PaletteAlpha::Opaque
                 };
                 decode_paletted_bitmap(
-                    &bytes[57..],
+                    payload,
                     width_u,
                     height_u,
                     bit_count,
@@ -143,7 +149,7 @@ fn parse_graphic_inner(bytes: &[u8], icon: bool) -> Result<Option<(GraphicImage,
                     height: height_u,
                     rgba,
                 },
-                57 + consumed,
+                offset + consumed,
             )))
         }
         GraphicFlag::Dxt => {
@@ -450,6 +456,13 @@ mod tests {
 
         assert_eq!(&img.rgba[8..12], &[0xFF, 0x00, 0x00, 0xFF]);
         assert_eq!(&img.rgba[12..16], &[0x00, 0x00, 0xFF, 0x00]);
+
+        bytes[0] = 0xB1;
+        bytes.splice(57..57, 10u32.to_le_bytes());
+        let (extended, consumed) = parse_graphic(&bytes).unwrap().unwrap();
+        assert_eq!(consumed, bytes.len());
+        assert_eq!(extended.rgba, img.rgba);
+        assert!(parse_graphic(&bytes[..bytes.len() - 1]).is_err());
     }
 
     #[test]
@@ -519,15 +532,17 @@ mod tests {
         bytes.extend_from_slice(&0u32.to_le_bytes());
         bytes.extend_from_slice(&0u32.to_le_bytes());
 
+        bytes.extend_from_slice(&10u32.to_le_bytes());
         let mut palette = vec![0u8; 256 * 4];
         palette[0] = 0xFF;
         bytes.extend_from_slice(&palette);
         bytes.extend_from_slice(&[0u8; 8]);
 
-        let (img, _) = parse_graphic(&bytes)
+        let (img, consumed) = parse_graphic(&bytes)
             .unwrap()
             .expect("8bpp graphic with used_colors=0 decodes as 256-color");
         assert_eq!((img.width, img.height), (2, 2));
+        assert_eq!(consumed, bytes.len());
         assert_eq!(&img.rgba[0..3], &[0, 0, 255]);
     }
 

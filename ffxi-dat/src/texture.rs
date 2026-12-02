@@ -189,7 +189,8 @@ mod imginfo {
 
     pub(super) const PIXELS_OFF: usize = PALETTE_OFF + PALETTE_LEN;
 
-    // research/xim TextureSection.kt read — 0xB1 reads one extra header word before the payload.
+    // Kind 3 stores its compression level before the raw image payload.
+    // See docs/texture-alpha-upload-observations-20261129.json.
     pub(super) const EXT_HEADER_WORD: usize = 4;
 
     pub(super) const PALETTE_OFF_EXT: usize = PALETTE_OFF + EXT_HEADER_WORD;
@@ -198,6 +199,9 @@ mod imginfo {
 }
 
 pub use imginfo::FLG_DXT;
+
+pub(crate) const BITMAP_PAYLOAD_OFFSET: usize = imginfo::PALETTE_OFF;
+pub(crate) const EXTENDED_BITMAP_PAYLOAD_OFFSET: usize = imginfo::PALETTE_OFF_EXT;
 
 #[derive(Debug, thiserror::Error)]
 pub enum TextureError {
