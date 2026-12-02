@@ -4917,7 +4917,7 @@
    "owner_bead": "kuluu-next-f6s0.27.64",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "partial: static research only (2293a0bb); paired fixture trial in lock bundle kuluu-next-jo28",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Pilgrim Moogle/Otherworldly Vortex, Ruspix or Gama-Shama scripts; Zurim.lua (Norg) only redemption.",
@@ -4943,7 +4943,8 @@
     "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: jo28 0x075 objective fixtures. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
    },
    "evidence": "Pinned build has the currencies: ROM/165/75.DAT help 1041-1042 (Domain Points, NPC Zurim), 1086 (Gallimaufry, Sortie, NPCs Ruspix/Gama-Shama), 1087 (Moogle Segments, Pilgrim Moogle); labels ROM/165/77.DAT 513-514, 518-519. No \"gauge\" artefact identified. Overlaps gaps 101-103 (Odyssey) and 134 (Domain Invasion).",
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x075 (0x10098e90) is the only gauge path; ROM/333/16 has only Objectives and Phase 1-6 titles, none for Odyssey, Sortie or DI. Odyssey/Sortie use of 0x075 is inference; a live 0x075 capture decides it. Fixtures objective-*, di-*; bundle kuluu-next-jo28."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x075 (0x10098e90) is the only gauge path; ROM/333/16 has only Objectives and Phase 1-6 titles, none for Odyssey, Sortie or DI. Odyssey/Sortie use of 0x075 is inference; a live 0x075 capture decides it. Fixtures objective-*, di-*; bundle kuluu-next-jo28.",
+   "observation_2026_12_02": "survey-e1c4-zv static research docs/content-gauges-research-20261202.md (2293a0bb): no Odyssey/Sortie/DI-specific gauge in the pin; gauges are shared 0x075 countdown/rows/scoreboard/fence plus 0x118 balances; owners ucg3.18, ucg3.20, kuluu-next-ucg3.20.1; paired recipe in lock bundle kuluu-next-jo28; whether retail sends 0x075 in Sheol/Sortie stays open (no provider)"
   },
   {
    "family": "content",
