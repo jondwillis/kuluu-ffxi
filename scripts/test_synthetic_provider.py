@@ -407,6 +407,26 @@ class ContentFixtures(unittest.TestCase):
                            'shabi-talk-5300', 'mog-tablet-0x00e-spawn-17187553'):
             self.assertTrue(provider.fixture(registry, fixture_id).get('probe_variant'), fixture_id)
 
+    def test_title_announcement_0x027_fields(self):
+        # kuluu-next-ce2h: zone 230 lines 8990/8994 from Moozo-Koozo 17719498 (ActIndex 202).
+        shown = self.packet('title-announce-0x027-8994')
+        hidden = self.packet('title-announce-0x027-8994-hidden')
+        plain = self.packet('title-announce-0x027-8990')
+        for packet in (shown, hidden, plain):
+            self.assertEqual(len(packet), 112)
+            self.assertEqual(packet[0] | (packet[1] & 1) << 8, 0x027)
+            self.assertEqual(int.from_bytes(packet[4:8], 'little'), 17719498)
+            self.assertEqual(int.from_bytes(packet[8:10], 'little'), 17719498 - 0x1000000 - 230 * 0x1000)
+        self.assertEqual((int.from_bytes(shown[10:12], 'little'), shown[14]), (8994, 1))
+        self.assertEqual((int.from_bytes(hidden[10:12], 'little'), hidden[14]), (0x8000 | 8994, 0))
+        self.assertEqual((int.from_bytes(plain[10:12], 'little'), plain[16:]), (8990, bytes(96)))
+        for packet in (shown, hidden):
+            self.assertEqual(int.from_bytes(packet[16:20], 'little'), 45)
+            self.assertEqual(packet[32:42], b'Bardprobe\0')
+        gap, = (g for g in provider.load_registry()['gaps'] if g['scenario'].startswith('NPC title selection: nearby'))
+        self.assertEqual(gap['fixtures'][1:], ['title-announce-0x027-8990', 'title-announce-0x027-8994',
+                                               'title-announce-0x027-8994-hidden'])
+
     def test_michaela_overlay_has_trade_handler(self):
         text = (provider.PROVIDER / 'fixtures/michaela-talk-404-405/Michaela.lua').read_text()
         self.assertIn('entity.onTrade', text)
