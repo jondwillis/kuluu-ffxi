@@ -4139,7 +4139,7 @@
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 7 (ON clears it, default ON). Pulses the sub-target only while the sub-target cursor is up and in range (blue inside, yellow near limit, red beyond). The area cursor pulses every actor within the radius (cap 40) and 8 vertically. Recipe: solo-gm-targeting with an in-range mob, an out-of-range mob and a group; sub-target each, then an area spell cursor over the group, under ON and OFF.",
    "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: reference OFF still pulsed the <stnpc> body across 6 frames; existing row reason updated. Next: clean ON/OFF frame diff on the same target and camera, then the Kuluu OFF capture.",
-   "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): Reference ON frames x_on_00..09.png and x_on_sheet.png; OFF and Kuluu not captured; the xk 'OFF still pulses' finding stays unconfirmed."
+   "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): Reference ON frames x_on_00..09.png and x_on_sheet.png; OFF and Kuluu not captured; the xk 'OFF still pulses' finding stays unconfirmed. | survey-e1c4-xy 2026-12-01 Kuluu mob sub-target ON/OFF (artifacts/survey-e1c4-xy/kuluu/xon_*, xoff_*): no difference; reference clean OFF diff still open."
   },
   {
    "family": "config",
@@ -10855,7 +10855,7 @@
    "confidence": "exists",
    "scenario": "Config > Misc. Damage Display and Effects matrix jointly control floating damage by relation",
    "reachability": "LSB upstream: combat with a party plus an outside player. Option 19 is Log 0 / Both 1 / Screen 2; the consumer 0x100ad8f0 combines with the relation test in 0x100ade80.",
-   "state": "partial: Screen mode melee own and incoming hit/miss paired 2026-12-01 survey-485f-w14 (different); Log and Both from w9; T2, T3, T4, T5, T6 and T7 not collected",
+   "state": "partial: Log, Both, Screen, T2, T3 (via chat filter row), T4 and T6 scored 2026-12-01 (survey-485f-w14, survey-e1c4-xu, xy); T5, T7 party, WS and hit-spark gating open",
    "reason": "No paired row establishes Screen/Both floating-number output by source/target relation or its interaction with the Effects matrix. Add a paired row and compare each output mode and relation.",
    "residual_of": "Config > Effects: On-screen damage display matrix hides floating damage per relation",
    "related_rows": [
@@ -10877,10 +10877,13 @@
    "scorecard_rows": [
     "config: Config > Misc.: On-screen damage display Log/Both/Screen choice",
     "config: Config > Effects: source and target relation toggles suppress battle effects",
-    "config: Config > Misc.: Damage Display Screen shows popups and keeps hit, miss, critical and damage lines out of the rendered log"
+    "config: Config > Misc.: Damage Display Screen shows popups and keeps hit, miss, critical and damage lines out of the rendered log",
+    "config: Config > Misc.: Damage Display Log shows battle lines and no floating damage popups",
+    "config: Config > Misc.: Damage Display Screen self Cure shows a recovery popup on the caster and no log line",
+    "config: Config > Effects: You->monster toggle does not gate damage popups or battle lines under Damage Display Both"
    ],
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Damage Display option 0x13: Log 0 / Both 1 / Screen 2, default 1. Its sole reader runs after the chat-filter gate; Effects 0x92 never gates popups or lines. Recipe: vxne.4.2 cells on the w9 hare. T2 Log: lines, no popup. T3 Both plus Attacks by you ON: neither. T4 Both plus You->monster: popup and line kept, spark gone. T6 Screen plus self Cure (id 7) and WS (id 185): popups, no lines. T7 party member hit: partner sees popup and line in Both.",
-   "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): T2 Log: lines, no popups. T3 Both + chat filter Attacks by you OFF: own hit lines absent ~85 s (inferred, no positive control after). T4 Both + Effects You->monster OFF: popups and lines still show; Effects gates particles only. T6 Screen: no log lines; popups 'Miss!', self Cure '54' blue-white, '173' on the hare. WS cell not run (/ws refused after !changejob). Kuluu cells all open."
+   "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): T2 Log: lines, no popups. T3 Both + chat filter Attacks by you OFF: own hit lines absent ~85 s (inferred, no positive control after). T4 Both + Effects You->monster OFF: popups and lines still show; Effects gates particles only. T6 Screen: no log lines; popups 'Miss!', self Cure '54' blue-white, '173' on the hare. WS cell not run (/ws refused after !changejob). Kuluu cells all open. | survey-e1c4-xy 2026-12-01 Kuluu half (artifacts/survey-e1c4-xy/kuluu/): T2 popup shows in Log; T3 own lines still print with Attacks by you ON (Kuluu ON = suppress; covered by row \"Chat Filters Attacks by you and Missed attacks by you ON hide new own attack lines during a fight\"); T4 popups and lines kept; T6 lines still print, self Cure line, no popup seen. Implementation Bead kuluu-next-vxne.38."
   },
   {
    "family": "config",

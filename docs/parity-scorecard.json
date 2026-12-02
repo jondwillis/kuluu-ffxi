@@ -20985,9 +20985,9 @@
    "scenario": "Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged",
    "status": "different",
    "bead": "kuluu-next-vxne.23.1",
-   "evidence": "docs/survey-485f-w7-targeting-paired-observations-20261201.json case target_expressions",
+   "evidence": "docs/survey-485f-w7-targeting-paired-observations-20261201.json case target_expressions | survey-e1c4-xy 2026-12-01 Kuluu mob ON/OFF artifacts/survey-e1c4-xy/kuluu/xon_*.png, xoff_*.png",
    "reason_class": "needs-fix",
-   "reason": "Reference model brightness pulses for an <stnpc> cursor target ON and is flat OFF; Kuluu shows no pulse for the <stpc> self cursor in either state. 2026-12-01 survey-e1c4-xk: with the option OFF (verified by the underline) the reference <stnpc> target body still alternated brightness across 6 frames, so the OFF half is contested and needs a clean frame comparison. Kuluu stores Switch::TargetEffects but has no render consumer. Status stays different: Kuluu has no pulse ON.",
+   "reason": "Reference model brightness pulses for an <stnpc> cursor target ON and is flat OFF; Kuluu shows no pulse for the <stpc> self cursor in either state. 2026-12-01 survey-e1c4-xk: with the option OFF (verified by the underline) the reference <stnpc> target body still alternated brightness across 6 frames, so the OFF half is contested and needs a clean frame comparison. Kuluu stores Switch::TargetEffects but has no render consumer. Status stays different: Kuluu has no pulse ON. | 2026-12-01 survey-e1c4-xy: Kuluu shows no ON/OFF difference on a mob sub-target (no consumer); reference clean OFF diff still missing.",
    "identity": "november"
   },
   {
@@ -21105,10 +21105,10 @@
    "family": "config",
    "scenario": "Config > Misc.: Damage Display Screen shows popups and keeps hit, miss, critical and damage lines out of the rendered log",
    "status": "different",
-   "bead": "kuluu-next-vxne.9.1",
-   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0, --reference-profile baseline (launch-generated, live_verified false), 1280x720, host MacBookPro, control port 54411; Kuluu /Users/jon/src/kuluu/target/debug/kuluu (existing build, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture, key-drive 127.0.0.1:55411; 2026-12-01; pair svref1111/svnat1111 chars Surveyref(9, SMN99/WHM49)/Surveynat(10, THF99/WHM49), West Ronfaure (100), unkillable Forest Hare fixture (!exec setPos/NO_MOVE/setUnkillable on mob 17187090; Kuluu fought the same mob after mob 17187093 was not visible to Kuluu); server xi-trial; frames artifacts/survey-485f/w14/ref/m7.png (Misc. page Screen set), ref/t1b_00..23.png (incoming hit popup '2' with no battle line in the rendered log; ref/t1b_06.png), ref/t1b.log.json; artifacts/survey-485f/w14/kuluu/km6.png (Misc. page Screen set), kuluu/t1e_00..19.png (popups '20'/Miss with rendered log lines; kuluu/t1e_19.png)",
+   "bead": "kuluu-next-vxne.38",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0, --reference-profile baseline (launch-generated, live_verified false), 1280x720, host MacBookPro, control port 54411; Kuluu /Users/jon/src/kuluu/target/debug/kuluu (existing build, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture, key-drive 127.0.0.1:55411; 2026-12-01; pair svref1111/svnat1111 chars Surveyref(9, SMN99/WHM49)/Surveynat(10, THF99/WHM49), West Ronfaure (100), unkillable Forest Hare fixture (!exec setPos/NO_MOVE/setUnkillable on mob 17187090; Kuluu fought the same mob after mob 17187093 was not visible to Kuluu); server xi-trial; frames artifacts/survey-485f/w14/ref/m7.png (Misc. page Screen set), ref/t1b_00..23.png (incoming hit popup '2' with no battle line in the rendered log; ref/t1b_06.png), ref/t1b.log.json; artifacts/survey-485f/w14/kuluu/km6.png (Misc. page Screen set), kuluu/t1e_00..19.png (popups '20'/Miss with rendered log lines; kuluu/t1e_19.png) | survey-e1c4-xy 2026-12-01 Kuluu artifacts/survey-e1c4-xy/kuluu/t6_sheet.png, t6cure_sheet.png",
    "reason_class": "needs-fix",
-   "reason": "With Damage Display Screen on both clients and melee against an unkillable Forest Hare, the reference shows floating damage popups and the log window only lists skill-up lines (no 'hits ... for N points', 'misses', 'scores a critical hit' or 'takes N points' lines). Kuluu shows the popups and still prints every hit, miss, critical and damage line. Log and Both modes, other relations, spells and weapon skills were not re-collected. The reference chat_log API was scored only against rendered frames.",
+   "reason": "With Damage Display Screen on both clients and melee against an unkillable Forest Hare, the reference shows floating damage popups and the log window only lists skill-up lines (no 'hits ... for N points', 'misses', 'scores a critical hit' or 'takes N points' lines). Kuluu shows the popups and still prints every hit, miss, critical and damage line. Log and Both modes, other relations, spells and weapon skills were not re-collected. The reference chat_log API was scored only against rendered frames. | 2026-12-01 survey-e1c4-xy: Kuluu Screen still prints hit, miss and critical lines and \"recovers 54 HP.\"; implementation Bead kuluu-next-vxne.38.",
    "identity": "november"
   },
   {
@@ -21836,6 +21836,36 @@
    "reason_class": "needs-fix",
    "reason": "Reference pose-change fraction for the idle NPC is 1.00 at Max, 0.74 at Level 2, 0.51 at Level 1 and 0.49 at Min, and the local player stays at every frame. Kuluu animation_frame_rate is only a field in kuluu-render/src/hud/config_page/pages/misc2.rs with no consumer, so other actors stay at 1.00 at every level. Live Kuluu capture at Min not taken (no consumer found statically).",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc.: Damage Display Log shows battle lines and no floating damage popups",
+   "status": "different",
+   "bead": "kuluu-next-vxne.38",
+   "reason_class": "needs-fix",
+   "reason": "Reference Log mode prints hit/miss lines with no popups (xu T2). Kuluu Log also spawns a damage popup (\"19\", t2_sheet frame 5). Kuluu ignores the mode.",
+   "evidence": "reference artifacts/survey-e1c4-xu/ T2; Kuluu artifacts/survey-e1c4-xy/kuluu/t2_sheet.png, t2_00..15; pin 4cb22de, game 30261102_0"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc.: Damage Display Screen self Cure shows a recovery popup on the caster and no log line",
+   "status": "different",
+   "bead": "kuluu-next-vxne.38",
+   "reason_class": "needs-fix",
+   "reason": "Reference Screen mode shows a blue-white \"54\" popup on the caster and no recovery line (xu T6). Kuluu prints \"Surveytwon recovers 54 HP.\" and no popup was seen in 24 frames at 0.5 s.",
+   "evidence": "reference artifacts/survey-e1c4-xu/ T6; Kuluu artifacts/survey-e1c4-xy/kuluu/t6cure_sheet.png"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Effects: You->monster toggle does not gate damage popups or battle lines under Damage Display Both",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.26",
+   "reason_class": null,
+   "reason": "Reference shows popups and lines with You->monster OFF (xu T4). Kuluu shows popups and lines with it OFF (default, t2/t3) and ON (t4). Hit-spark gating is not covered by this row.",
+   "evidence": "reference artifacts/survey-e1c4-xu/ T4; Kuluu artifacts/survey-e1c4-xy/kuluu/t4_sheet.png, t2_sheet.png"
   }
  ]
 }
