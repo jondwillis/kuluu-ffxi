@@ -9333,7 +9333,7 @@
    "bead": "kuluu-next-f6s0.37.3",
    "evidence": "artifacts/parity-survey-61fc/w2/pairs/tl-05.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu covers about 65 percent of the reference distance and turns less.",
+   "reason": "Kuluu covers about 65 percent of the reference distance and turns less. A-C3 (docs/reference-citation-actors-walker-contracts.json) found the reference side step is 1/16 yalm per tick (f_100a8000), which predicts 5.625 y in 1.5 s and fits the reference 5.58 y. Kuluu uses the same constant, so the shortfall lies in tick accumulation, direction choice or arc heading.",
    "identity": "november"
   },
   {
@@ -13883,7 +13883,7 @@
    "scenario": "Walk through a town NPC",
    "status": "matched",
    "bead": "kuluu-next-qsxo",
-   "reason": "Within tolerance: re-trial 2026-11-23 after a6040406. Kuluu stops at Aaveleon and holds across repeated short holds, as the reference does; it stops 0.91 yd short against the reference 0.61-0.66 yd (contact size refinement in kuluu-next-f6s0.45).",
+   "reason": "Within tolerance: re-trial 2026-11-23 after a6040406. Kuluu stops at Aaveleon and holds across repeated short holds, as the reference does; it stops 0.91 yd short against the reference 0.61-0.66 yd (contact size refinement in kuluu-next-f6s0.45). The paired result is a stop with short holds (300 ms), not a pass-through. The sustained-hold case after the 30-tick contact budget is a separate open census gap (f6s0.45).",
    "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mv-n1.json mv-n3.json reference, mv-n2.json Kuluu); Kuluu a6040406 artifacts/qsxo-c7a1/after/a1-end.png and position traces",
    "identity": "november"
   },
@@ -13892,7 +13892,7 @@
    "scenario": "Walk through an idle monster",
    "status": "matched",
    "bead": "kuluu-next-qsxo",
-   "reason": "Within tolerance: re-trial 2026-11-23 after a6040406. Kuluu stops 0.92 yd short of the idle hare (reference 0.75 yd) and holds across further steps, as the reference does (contact size refinement in kuluu-next-f6s0.45).",
+   "reason": "Within tolerance: re-trial 2026-11-23 after a6040406. Kuluu stops 0.92 yd short of the idle hare (reference 0.75 yd) and holds across further steps, as the reference does (contact size refinement in kuluu-next-f6s0.45). The paired result is a stop with short holds (300 ms), not a pass-through. The sustained-hold case after the 30-tick contact budget is a separate open census gap (f6s0.45).",
    "evidence": "artifacts/parity-survey-e366/g1/notes.md, walk-idle5.json, walk-idle3.json, nwalk-idle1.json, nwalk-idle2.json; reference pin 4cb22de game 30261102_0 baseline; Kuluu target/survey-61fc/kuluu-1642; Kuluu a6040406 artifacts/qsxo-c7a1/after/m1-end.png and position traces",
    "identity": "november"
   },
@@ -13901,7 +13901,7 @@
    "scenario": "Walk through the engaged monster",
    "status": "matched",
    "bead": "kuluu-next-qsxo",
-   "reason": "Engaged unkillable NO_MOVE Scarab Beetle: reference stops 0.92 yd short and stays (2 runs); Kuluu stops 0.83 yd short and stays (2 runs). Within 0.1 yd.",
+   "reason": "Engaged unkillable NO_MOVE Scarab Beetle: reference stops 0.92 yd short and stays (2 runs); Kuluu stops 0.83 yd short and stays (2 runs). Within 0.1 yd. The paired result is a stop with short holds (300 ms), not a pass-through. The sustained-hold case after the 30-tick contact budget is a separate open census gap (f6s0.45).",
    "evidence": "artifacts/parity-survey-e366/g5/walk-ref-eng.json (reference, transcribed), walk-nat-eng2.json and walk-nat-eng3.json (Kuluu, numpad8); r1/eng2end.png, r1/eng2end-state.json, n1/eng3end.png; ref pin 4cb22de baseline game 30261102_0; Kuluu fb8477ec sha256 ef934db5133b5609",
    "identity": "november"
   },

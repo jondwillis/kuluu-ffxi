@@ -14798,6 +14798,91 @@
     "discovered": "2026-12-02 survey-485f-h60 (A-C1)"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "movement",
+   "scenario": "Sustained hold (over 0.5 s) into an NPC or monster after the 30-tick contact budget runs out",
+   "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: reference f_100a8770 blocks with a 30-tick budget and drops the move; existing Walk through rows used 300 ms holds",
+   "existing_row": null,
+   "reachability": "Solo: hold W into a town NPC and an idle field monster for 2 s in both clients; sample position and capture frames",
+   "owner_bead": "kuluu-next-f6s0.45",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "movement",
+   "scenario": "First-person Q/E and A/D turn rate",
+   "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: input.rs:182 claims the 2 deg/tick steer rate; a second rate near 94 deg/s exists at 0x100a692a; the Q and E row is third person only",
+   "existing_row": null,
+   "reachability": "Solo: enter first person, hold Q, E, A and D for 1 s each; measure heading change in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.6",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "movement",
+   "scenario": "A/D steering while auto-run is active",
+   "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: auto-run steer is 2 deg/tick in the reference (f_100a8000 family)",
+   "existing_row": null,
+   "reachability": "Solo: start auto-run with R, hold A then D for 1 s; measure heading change in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.6",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "movement",
+   "scenario": "Movement keys and stick held during an event or dialog do not move the player",
+   "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: the reference input gate during events is not traced (dwfc.7.8)",
+   "existing_row": null,
+   "reachability": "Solo: talk to a town NPC, hold W and the stick during the dialog and after it closes; record position in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.8",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "combat",
+   "scenario": "Self knockback: movement lock and displacement on the knocked-back player",
+   "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: the consumer of server packet 0x028 knockback for the local player is not located (dwfc.7.7)",
+   "existing_row": null,
+   "reachability": "Lock server or a field mob with a knockback move against the player; capture position and input response in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.7",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "lock-server",
+    "provider": "lock-server",
+    "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
+   },
+   "scorecard_rows": []
   }
  ]
 }
