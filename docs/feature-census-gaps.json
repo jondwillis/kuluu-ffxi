@@ -6418,7 +6418,7 @@
    "owner_bead": "kuluu-next-f6s0.24",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Kuluu visitor door and host Close Mog expulsion paired 2026-12-02 (zz39 dbfc8b78); role swap (Kuluu host Open/Close Mog with a reference visitor) open on kuluu-next-f6s0.24",
+   "state": "scored 2026-12-02",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: two leased accounts; Open Mog via Mog House menu.",
@@ -6439,10 +6439,14 @@
     "mog-house: Visit NPC dialog offers 'Visit the Mog House of a party member' and a host list when a party member's Mog House is open",
     "mog-house: Open Mog: Mog House menu row flips to Close Mog with help text and Layout greys while the house is open",
     "mog-house: Visitor exit door menu: Stay, 'Leave Mog House.', dimmed Change floors and Select an area",
-    "mog-house: Host Close Mog expels the visitor to the outdoor point they entered from"
+    "mog-house: Host Close Mog expels the visitor to the outdoor point they entered from",
+    "mog-house: Kuluu host Open Mog: label flips to Close Mog with its help line and Layout dims",
+    "mog-house: Reference visitor enters a Kuluu host Open Mog House through Fulchia; host sees the visitor actor and nameplate",
+    "mog-house: Kuluu host Close Mog expels a reference visitor to beside Fulchia (157.579,163.164) with no extra line",
+    "mog-house: Visitor leaves through the door while the Kuluu host stays; host keeps Close Mog"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: class a. Visitor refusal check not located. Single-client recipe on xi-trial with one leased char (as ref-sh37/sh38): before-dump; set chars.moghouse to another leased char id and pos_zone to a Mog House zone (230); log in; try Mog House > 2F, the Mog Garden exit, talking to the Moogle and Layout; expect each refused; restore. Fulchia (event 893) needs two clients: host sets Open Mog (c2s 0x0CB); a closed house shows MOG_HOUSE_NOT_OPEN.",
-   "observation_2026_12_02": "2026-12-01 survey-e1c4-xl: visitor via chars.moghouse: reference Mog House row dim with refusal help; Kuluu opens the full Mog Menu and Layout. Existing row reason updated (kuluu-next-q9fn). Kuluu visitor door and Close Mog expulsion still open. | 2026-12-02 survey-e1c4: visitor door menu needs-fix kuluu-next-f6s0.24.22; Close Mog expulsion matched"
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xl: visitor via chars.moghouse: reference Mog House row dim with refusal help; Kuluu opens the full Mog Menu and Layout. Existing row reason updated (kuluu-next-q9fn). Kuluu visitor door and Close Mog expulsion still open. | 2026-12-02 survey-e1c4: visitor door menu needs-fix kuluu-next-f6s0.24.22; Close Mog expulsion matched | 2026-12-02 survey-e1c4: role swap paired (zz57 e5ac4184, docs/mog-house-host-role-swap-paired-observations-20261202.json), all four matched; both roles now scored. Visitor furniture view and host zone-out with a visitor inside split to a new gap."
   },
   {
    "family": "movement",
@@ -15601,7 +15605,8 @@
     "fixture_group": "solo-town",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-e1c4-zz53"
-   }
+   },
+   "observation_2026_12_02": "2026-12-02 survey-e1c4 (zz55, static, docs/text-expander-code-trigger-lines-20261202.md): no stock trigger; 24 entries shaped 7F 93 <literal> (e.g. zone 101 entry 11011); name arg comes from message context, needs a custom packet (synthetic provider)."
   },
   {
    "confidence": "exists",
@@ -15649,7 +15654,8 @@
     "fixture_group": "solo-town",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-e1c4-zz53"
-   }
+   },
+   "observation_2026_12_02": "2026-12-02 survey-e1c4 (zz55, static, docs/text-expander-code-trigger-lines-20261202.md): 0xAB/0xAC stock trigger Zebada zone 5 event 15 entry 7410 with char var [ENM]ZephyrFan; paired trial dispatched zz58; 0xA4-0xA8 only in debug/Legion text, no stock trigger."
   },
   {
    "confidence": "exists",
@@ -15665,7 +15671,8 @@
     "fixture_group": "solo-town",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-e1c4-zz53"
-   }
+   },
+   "observation_2026_12_02": "2026-12-02 survey-e1c4 (zz55, static, docs/text-expander-code-trigger-lines-20261202.md): only zone-dialog entry is Mog Garden 7592 GIL: with no trigger; route is basic messages 129/565 by custom packet."
   },
   {
    "family": "world-render",
@@ -15783,6 +15790,31 @@
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h69 (FM-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Open Mog visit: visitor sees the host furniture layout; host zones out or logs out while a visitor is inside",
+   "basis": "zz57 e5ac4184 unreached branches (docs/mog-house-host-role-swap-paired-observations-20261202.json); room was empty and host exit not run",
+   "reachability": "LSB upstream 2026-11-29: host sets Open Mog (c2s 0x0CB), party member talks to a visit NPC (Hildith, event 488, finish option = host char id; moghouse.lua visitNpcOnEventFinish). Server refuses visitor Mog1F/Mog2F/MogGarden exits (0x05e_maprect.cpp), ignores the Moogle, locks layout while open, and shows MOG_HOUSE_NOT_OPEN for a closed house.",
+   "owner_bead": "kuluu-next-f6s0.24",
+   "priority": 3,
+   "confidence": "medium",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "reachable_on_xi_trial": "yes: two leased accounts; Open Mog via Mog House menu.",
+    "staging": "Owner sets Open Mog; visitor enters and tries each restricted row.",
+    "kuluu_state": "absent: kuluu-render/src/mog_house.rs says guest rules are unobserved; kuluu-session/src/local_menu.rs has no visitor state",
+    "provider": "reachable",
+    "client_contract": "Visitor-side menu rows, furniture visibility and refusal message ids are not observable from LSB and have no reference capture. Host side is documented in docs/mog-house-services-observations.json.",
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_xh": "blocked: not attempted; needs Mog House staging.",
+    "survey_2026_12_01_xh2": "blocked: not attempted in run 2 (time spent on the earlier items); needs Mog House staging.",
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 5]: Kuluu side only (visit option missing). Trial: A opens Mog House to visitors; B uses Mog House entrance visit option. Reference covered by w24 Mog House visitor observations. Evidence: survey-485f-w24 commit 81e37690.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial two-client social]: Group G step 5: Kuluu visit option missing; run Kuluu as host only until it exists. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
+    "discovered": "2026-12-02 survey-e1c4 (zz57)"
    },
    "scorecard_rows": []
   }

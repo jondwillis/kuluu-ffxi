@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-02",
+  "worker": "survey-e1c4-zz57",
+  "scope": "Census gap 282 (kuluu-next-f6s0.24, f6s0.24.20): role swap. Kuluu is the Mog House host, the reference client is the visitor entering through Fulchia's 'Visit the Mog House of a party member' row.",
+  "identities": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "reference_profile": "launcher baseline (run-reference.py --reference-profile baseline --accept-agreement, --reference-root reference/xi-on-anything), 1280x720, muted, control port 54457, profile manifest build/milestone-evidence/launches/baseline-kuyxzte2/runtime/reference-profile.json; no addons beyond the control addon",
+    "kuluu": "target/idx-pool-3/debug/kuluu md5 ec391e15ce68fbf97d3e0b9d17d10d61 (built 2026-12-02 05:25, prebuilt, not rebuilt), repo HEAD cefdec83 at launch, run-client.py --menu-profile baseline, Minimum graphics 30 FPS, key-drive port 55457",
+    "host": "MacBookPro.lan; server xi-trial (shared)",
+    "pair": "Shadecheck char 7 (reference, visitor, account jwref1102) and Shadenative char 8 (Kuluu, host, account jwnat1102); both zone 230"
+  },
+  "fixture": {
+    "staging": "UPDATE chars SET pos_zone=230, pos_x/y/z=0 for chars 7 and 8 (logged out). Party formed outside in Southern San d'Oria: reference '/pcmd add Shadenative'; the Kuluu agent-socket chat line '/join' was sent as Say text, so the join was typed in the Kuluu chat line (Enter, text, Enter), after which accounts_parties showed both in party 7 (reference partyflag 4). Host entered by GM '!pos 162.8 -2 163' plus holding A; chars.moghouse for the host became 8. Both chars have char_stats.mhflag 0 on the reference side (visitor); the Kuluu host mhflag became 167.",
+    "restore": "scratchpad/zz57/before.sql (md5 decff41fdb6108682156c33a754f089d, scripts/trial-staging/dump.sh) restored with gen_restore.py output (chars by UPDATE only; charid tables DELETE+INSERT). The forced Kuluu exit left an accounts_sessions row for accid 1005, deleted explicitly. A dump after restore diffed empty against before.sql (comments stripped)."
+  },
+  "cases": {
+    "S1_kuluu_host_toggles_open_mog": {
+      "inputs": "Kuluu host in own Mog House 1F: Tab to the Moogle, Enter, Down x5 to Open Mog, Enter.",
+      "kuluu_observation": "Help line 'Open your Mog House to party and alliance members.' on Open Mog (s1b). After Enter the label reads Close Mog with help 'Close your Mog House to visitors.' and the Layout row is dimmed (s1c). accounts_parties partyflag of the host changed 0 -> 512. The menu cursor is remembered: reopening the Moogle menu starts on the last used row.",
+      "reference_observation": "Cited from docs/social-visitor-lsbreak-paired-observations-20261201.json A2 (reference host H5 H7 H8): label flips to Close Mog and Layout dims; docs/mog-house-visitor-door-paired-observations-20261202.json zz39. Not re-run in this session (stored evidence applies: same pin, game, baseline profile).",
+      "frames": "artifacts/zz57/kuluu/s1a.png s1b.png s1c.png",
+      "suggested_status": "matched",
+      "proposed_row": "mog-house.host.open-mog-toggle"
+    },
+    "S2_reference_visitor_enters_kuluu_open_mog": {
+      "inputs": "Reference visitor targeted Fulchia (index 27), Enter x2: 'What do you wish to do?' with rows Nothing in particular / Ask for an explanation of Mog Houses / Visit the Mog House of a party member (v2). Down x2, Enter: 'Whose Mog House will you visit?' Never mind / Shadenative (v3). Down, Enter, then Enter on 'Fulchia : This way, please.'",
+      "reference_observation": "The Visit row was present because the Kuluu host's party flag was 512 (open). Arrival in 'Mog House 1F' after about 12 s (v7), '=== Area: Mog House 1F ===' line, visitor at 0,0 facing the fireplace, the Moogle visible with nameplate and targetable (Tab selects it), host actor listed by the reference with entity index 1026 and its walk (y 0 -> 4.67) mirrored. Room had no furniture (empty fixture). Reference chat showed no extra line besides 'Fulchia : This way, please.' and the Area line.",
+      "kuluu_observation": "The visitor actor Shadecheck appeared in the host's room at the origin with a party-coloured nameplate and its armoured model (hk2); after the host walked 1.5 s forward the host and visitor were separate and the visitor stayed at the origin (hk3). The host menu still opens normally with a visitor inside (c1, c3). No chat line was printed on the host for the visit.",
+      "frames": "artifacts/zz57/ref/v1..v8.png artifacts/zz57/kuluu/hk1.png hk2.png hk3.png",
+      "suggested_status": "matched",
+      "proposed_row": "mog-house.host.visitor-enters-open-mog",
+      "notes": "Furniture visibility for a visitor was not observed (empty room). The reference entity list showed a stale outdoor 'Shadenative' actor at 162.46,165.99 immediately after the host entered its house; it was not re-checked later, so it is not scored."
+    },
+    "S3_kuluu_host_close_mog_with_reference_visitor_inside": {
+      "inputs": "Reference visitor inside (stood still at the origin). Kuluu host reopened the Moogle menu (cursor remembered on Close Mog; a first pass opened Gardening by mistake and Escape returned), cursor on Close Mog (c3), Enter at 10:31:58.",
+      "reference_observation": "About 1 s after Enter the reference zone-out begins (state without zone for ~2 s, 'Downloading data...' in cr6); by ~5 s the reference visitor stands in Southern San d'Oria at x157.579 y163.164 (two units beside Fulchia). The reference chat gains one line '=== Area: Southern San d'Oria ===' and no other message (log seq 22). Party link persists (partyflag 4 on the reference).",
+      "kuluu_observation": "Host label returns to Open Mog with help 'Open your Mog House to party and alliance members.' (cc1), the visitor actor is gone from the room, no chat line, host partyflag 512 -> 0.",
+      "matches_reference_host_case": "Same arrival point as the reference-host Close Mog expulsion of a reference visitor (w24 A1/A2: 157.579,163.164) and the zz39 Kuluu visitor expelled by a reference host.",
+      "frames": "artifacts/zz57/ref/cr1.png cr3.png cr6.png c2r.png artifacts/zz57/kuluu/c1.png c3.png cc1.png",
+      "suggested_status": "matched",
+      "proposed_row": "mog-house.host.close-mog-expels-visitor"
+    },
+    "S4_reference_visitor_leaves_while_kuluu_host_stays": {
+      "inputs": "Host reopened Open Mog (partyflag 512), reference visited again by Fulchia, walked with numpad2 for 3.5 s to y -7.78, Tab on the door (target box 'Door: Back to Town'), Enter.",
+      "reference_observation": "Enter on the door opens a Moogle prompt 'Moogle: Heading outside, kupo?' with Yes/No (default No), not the visitor menu 'Which area do you want to exit to?' of w24. This visitor has mhflag 0, so the multi-row menu may require a fixture with unlocked areas; this was not tested. Enter on No closes it with no line. Left then Enter on Yes: about 4.5 s later the visitor is at 157.579,163.164 in Southern San d'Oria; chars.moghouse of the visitor returned to 0.",
+      "kuluu_observation": "The host stays in its room, the visitor actor leaves, the host menu still shows Close Mog (open state unchanged, partyflag stays 512), no chat line (y2k).",
+      "frames": "artifacts/zz57/ref/d0..d3.png y0.png y1.png y2.png artifacts/zz57/kuluu/l0k.png y2k.png",
+      "suggested_status": "matched",
+      "proposed_row": "mog-house.host.visitor-leave-keeps-open",
+      "notes": "Door prompt wording differs from w24's visitor menu by fixture (mhflag 0 versus a fuller character). That is a reference-side fixture difference, not a Kuluu difference, since Kuluu is the host here."
+    }
+  },
+  "unreached": [
+    "Furniture visibility for a visitor (room empty).",
+    "Kuluu host zoning out or logging out while a reference visitor is inside.",
+    "Reference visitor with unlocked areas/mhflag set, to reconcile the 'Heading outside, kupo?' prompt with the w24 visitor menu.",
+    "Kuluu agent-socket Chat sends '/join' as Say text (slash commands must be typed in the chat line); not a Mog House difference."
+  ],
+  "cleanup": {
+    "processes": "Reference ended by /shutdown (PID 27211 exited). Kuluu was stopped by SIGTERM on PID 25972 (forced, stale accounts_sessions row for accid 1005 deleted by hand).",
+    "leases": "released with scripts/lease.py release --all under BEADS_ACTOR=survey-e1c4-zz57"
+  }
+}

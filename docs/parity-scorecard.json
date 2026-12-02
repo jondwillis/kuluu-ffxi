@@ -24259,6 +24259,66 @@
    "reason_class": "needs-fix",
    "reason": "Reference observer with row 22 ON printed no monster miss on the partner over two fights; Kuluu observer with rows 21 and 22 ON still printed 'The Wild Sheep misses Surveysixr'.",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Port San d’Oria flat wall: oblique contact (rot 215) slide heading held after the slide",
+   "status": "different",
+   "bead": "kuluu-next-0cy.9",
+   "evidence": "docs/landed-checks-0cy9-zdd3217-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both slide to the same side with similar peak (ref -63.5, Kuluu -66.8 in 1/256 turn); the reference rests holding the slid heading (-49.5) while Kuluu relaxes to its free heading (-38.8). One run per client."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Mage 16/0: Quick Commands > Magic lists only set spells; root Blue Magic lists the server-sent spells",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.32.17",
+   "evidence": "docs/landed-checks-0cy9-zdd3217-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic list first view: row count and scrollbar",
+   "status": "different",
+   "bead": "kuluu-next-zdd.32.39",
+   "evidence": "docs/landed-checks-0cy9-zdd3217-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows 11 rows and a scrollbar; Kuluu shows 10 rows and no scrollbar, so the overflow cue is missing."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host Open Mog: label flips to Close Mog with its help line and Layout dims",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-role-swap-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Reference visitor enters a Kuluu host Open Mog House through Fulchia; host sees the visitor actor and nameplate",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-role-swap-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host Close Mog expels a reference visitor to beside Fulchia (157.579,163.164) with no extra line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-role-swap-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visitor leaves through the door while the Kuluu host stays; host keeps Close Mog",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-role-swap-paired-observations-20261202.json",
+   "identity": "november"
   }
  ]
 }
