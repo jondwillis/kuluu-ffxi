@@ -251,7 +251,7 @@ entity.onEventUpdate = function(player, csid, option, npc)
             price = tribPrice(lv(player, 'vsTrib'))
             sv(player, 'vsTrib', lv(player, 'vsTrib') + 1)
         else
-            local bit = 2 ^ (sub + 1)
+            local bit = 2 ^ sub  -- L10 bit k hides key item row k+1 (docs/dremi-query-menu-mask-research-20261202.md)
             if math.floor(lv(player, 'vsKi') / bit) % 2 == 0 then
                 sv(player, 'vsKi', lv(player, 'vsKi') + bit)
             end

@@ -24110,7 +24110,7 @@
    "evidence": "docs/9mxi-lock-bundle-paired-observations-3-20261202.json dremi eligible",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Same overlay for both clients: reference shows 8 rows without an area-blessing row; Kuluu adds 'Check area blessings.' as row 2, so the client choice mask differs."
+   "reason": "Same overlay for both clients: reference shows 8 rows without the area-blessing row because gate X27 persisted from earlier 9700 runs in the session-global extension work table; Kuluu zeroes work per event and shows 9 rows (docs/dremi-query-menu-mask-research-20261202.md). The persistence is original executable behaviour, so Kuluu should match it."
   }
  ]
 }
