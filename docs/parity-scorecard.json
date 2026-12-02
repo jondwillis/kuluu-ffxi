@@ -24923,6 +24923,22 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints '/logout: requested (30s LeaveGame timer; movement or /logout off cancels)' in the Mog House; the reference prints nothing. Kuluu's logout status text treats the Mog House like the field (kuluu-next-vtci drops the native status lines)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mog House indoor lighting on the rug floor",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.53",
+   "evidence": "docs/solo-town-config-input-paired-observations-20261202.json H1_mog_house_lighting",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Chateau d'Oraguille indoor floor lighting",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.53",
+   "evidence": "docs/solo-town-config-input-paired-observations-20261202.json H2_indoor_zone_lighting_chateau_doraguille",
+   "identity": "november"
   }
  ]
 }

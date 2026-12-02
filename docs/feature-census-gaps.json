@@ -15047,7 +15047,7 @@
    "owner_bead": "kuluu-next-fk50.53",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: scored 2026-12-02 (survey-485f-w53): Mog House and Chateau d'Oraguille floor shading paired and matched; the indoor bit itself was not read | Earlier: open",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local",
