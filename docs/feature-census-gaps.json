@@ -9292,7 +9292,7 @@
    "owner_bead": "kuluu-next-f6s0.27.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static research only (49948dfe); paired trial kuluu-next-f6s0.27.13.6 open",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "no: Game_Table.lua onTrigger is \"-- TODO: Implement Venture Roll\".",
@@ -9309,7 +9309,8 @@
     "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 9mxi hold step C. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
    },
    "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665.",
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: events 10073-10075, dialog 9606-9634. Fixture venture-roll-game-table-talk-10073-10075. Missing row for the rules and join/leave flow."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: events 10073-10075, dialog 9606-9634. Fixture venture-roll-game-table-talk-10073-10075. Missing row for the rules and join/leave flow.",
+   "observation_2026_12_02": "survey-e1c4-zz6 static research docs/venture-roll-research-20261202.md (49948dfe): one 4592-byte event for all tables, fee is param p2, state in 0x05C p0-p7, seat names via 0x05D; generic event path only; tables in 8 more zones; Beads kuluu-next-f6s0.27.13.2 kuluu-next-f6s0.27.13.3 kuluu-next-f6s0.27.13.4 kuluu-next-f6s0.27.13.5 kuluu-next-f6s0.27.13.6 (bundle 9mxi)"
   },
   {
    "family": "content",
