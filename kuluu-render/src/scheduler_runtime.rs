@@ -4125,8 +4125,8 @@ pub fn dispatch_cutscene_motion(
 /// transform.
 #[derive(Resource, Debug, Default)]
 pub struct CutsceneActorState {
-    /// Server id -> (goal in world units, speed in world units per second).
-    walks: HashMap<u32, (Vec3, f32)>,
+    /// Server id -> walk (goal in world units, speed in world units per second).
+    walks: HashMap<u32, CutsceneWalk>,
     touched: std::collections::HashSet<u32>,
     /// Server ids hidden by a running cutscene's EVENT_HIDE cue; cleared at CutsceneEnded.
     hidden: std::collections::HashSet<u32>,
@@ -4146,6 +4146,37 @@ pub struct CutsceneActorState {
 #[derive(Component, Debug, Default)]
 pub struct CutsceneHidden;
 
+/// One pending cutscene walk. `spatial` is opcode 0x5A travel: height advances with
+/// the planar step and arrival measures three axes; otherwise height snaps to the goal.
+#[derive(Debug, Clone, Copy)]
+struct CutsceneWalk {
+    goal: Vec3,
+    speed: f32,
+    spatial: bool,
+}
+
+/// Advance `pos` one step toward `walk`. Returns the new position, the planar offset the
+/// actor faces, and whether the walk arrived.
+fn step_cutscene_walk(pos: Vec3, walk: CutsceneWalk, dt: f32) -> (Vec3, f32, f32, bool) {
+    let dx = walk.goal.x - pos.x;
+    let dz = walk.goal.z - pos.z;
+    let dy = if walk.spatial {
+        walk.goal.y - pos.y
+    } else {
+        0.0
+    };
+    let dist = dx.hypot(dz).hypot(dy);
+    if dist <= f32::EPSILON {
+        return (Vec3::new(pos.x, walk.goal.y, pos.z), dx, dz, true);
+    }
+    let travel = (walk.speed * dt).min(dist);
+    let mut next = pos + Vec3::new(dx, dy, dz) / dist * travel;
+    if !walk.spatial || travel >= dist {
+        next.y = walk.goal.y;
+    }
+    (next, dx, dz, travel >= dist)
+}
+
 impl CutsceneActorState {
     pub fn is_touched(&self, id: u32) -> bool {
         self.touched.contains(&id)
@@ -4155,9 +4186,16 @@ impl CutsceneActorState {
         self.touched.insert(id);
     }
 
-    pub fn begin_walk(&mut self, id: u32, goal: Vec3, speed: f32) {
+    pub fn begin_walk(&mut self, id: u32, goal: Vec3, speed: f32, spatial: bool) {
         self.touch(id);
-        self.walks.insert(id, (goal, speed));
+        self.walks.insert(
+            id,
+            CutsceneWalk {
+                goal,
+                speed,
+                spatial,
+            },
+        );
     }
 
     pub fn hide(&mut self, id: u32) {
@@ -4302,13 +4340,14 @@ pub fn apply_cutscene_actor_cues(
                 y,
                 z,
                 speed,
+                spatial,
                 ..
             } => {
                 let Some(id) = moved(actor) else {
                     continue;
                 };
                 let speed = speed as f32 * EVENT_SPEED_SCALE;
-                state.begin_walk(id, event_to_world(x, y, z), speed);
+                state.begin_walk(id, event_to_world(x, y, z), speed, spatial);
                 tracing::debug!(
                     target: "kuluu_render::scheduler_runtime",
                     id,
@@ -4513,7 +4552,7 @@ pub fn advance_cutscene_walks(
     }
     let dt = time.delta_secs();
     let mut arrived = Vec::new();
-    for (&id, &(goal, speed)) in state.walks.iter() {
+    for (&id, &walk) in state.walks.iter() {
         let Some(&entity) = tracked.by_id.get(&id) else {
             arrived.push(id);
             continue;
@@ -4521,19 +4560,12 @@ pub fn advance_cutscene_walks(
         let Ok(mut t) = q_xform.get_mut(entity) else {
             continue;
         };
-        let dx = goal.x - t.translation.x;
-        let dz = goal.z - t.translation.z;
-        let dist = (dx * dx + dz * dz).sqrt();
-        if dist <= f32::EPSILON {
-            arrived.push(id);
-            continue;
+        let (next, dx, dz, done) = step_cutscene_walk(t.translation, walk, dt);
+        t.translation = next;
+        if dx != 0.0 || dz != 0.0 {
+            t.rotation = look_at_rotation(dx, dz);
         }
-        let travel = (speed * dt).min(dist);
-        t.translation.x += dx / dist * travel;
-        t.translation.z += dz / dist * travel;
-        t.translation.y = goal.y;
-        t.rotation = look_at_rotation(dx, dz);
-        if travel >= dist {
+        if done {
             arrived.push(id);
         }
     }
@@ -11490,7 +11522,14 @@ mod tests {
         app.world_mut()
             .resource_mut::<CutsceneActorState>()
             .walks
-            .insert(NPC, (goal, 1.0));
+            .insert(
+                NPC,
+                CutsceneWalk {
+                    goal,
+                    speed: 1.0,
+                    spatial: false,
+                },
+            );
         app.world_mut()
             .resource_mut::<Time>()
             .advance_by(std::time::Duration::from_millis(100));
@@ -11500,6 +11539,26 @@ mod tests {
         let forward = t.rotation * Vec3::X;
         let to_goal = (goal - t.translation).normalize();
         assert!(forward.dot(to_goal) > 0.999, "forward {forward:?}");
+    }
+
+    /// Opcode 0x5A walks advance height with the planar step; 0x1F snaps it.
+    #[test]
+    fn spatial_walk_advances_height_and_snap_walk_does_not() {
+        let goal = Vec3::new(3.0, 4.0, 0.0);
+        let walk = |spatial| CutsceneWalk {
+            goal,
+            speed: 1.0,
+            spatial,
+        };
+        let (p, _, _, done) = step_cutscene_walk(Vec3::ZERO, walk(true), 1.0);
+        assert!(!done);
+        assert!((p - Vec3::new(0.6, 0.8, 0.0)).length() < 1e-5, "{p:?}");
+        let (p, _, _, done) = step_cutscene_walk(Vec3::ZERO, walk(false), 1.0);
+        assert!(!done);
+        assert!((p - Vec3::new(1.0, 4.0, 0.0)).length() < 1e-5, "{p:?}");
+        let (p, _, _, done) = step_cutscene_walk(Vec3::ZERO, walk(true), 10.0);
+        assert!(done);
+        assert_eq!(p, goal);
     }
 
     fn push_hide(app: &mut App, target: kuluu_snapshot::CutsceneActor, hide: bool) {

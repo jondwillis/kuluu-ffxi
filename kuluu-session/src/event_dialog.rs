@@ -1548,6 +1548,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             actor: target,
             goal,
             speed,
+            spatial,
         } => CutsceneCue::ActorMove {
             actor: actor(target),
             x: goal.x,
@@ -1555,6 +1556,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             z: goal.z,
             heading: goal.heading,
             speed,
+            spatial,
         },
         EventCue::ActorPlace {
             actor: target,
@@ -2960,7 +2962,13 @@ fn arm_move_holds(
             }
             continue;
         }
-        let EventCue::ActorMove { actor, goal, speed } = *cue else {
+        let EventCue::ActorMove {
+            actor,
+            goal,
+            speed,
+            spatial,
+        } = *cue
+        else {
             continue;
         };
         let Some(server_id) = resolve(actor) else {
@@ -2993,7 +3001,13 @@ fn arm_move_holds(
         let dx = (goal.x - current.x) as f32;
         let dz = (goal.z - current.z) as f32;
         let yalms_per_sec = speed as f32 * ffxi_event::vm::scene::EVENT_SPEED_SCALE;
-        let units = dx.hypot(dz) / (yalms_per_sec * ffxi_event::vm::scene::EVENT_COORD_UNITS)
+        let dy = if spatial {
+            (goal.y - current.y) as f32
+        } else {
+            0.0
+        };
+        let units = dx.hypot(dz).hypot(dy)
+            / (yalms_per_sec * ffxi_event::vm::scene::EVENT_COORD_UNITS)
             * WAIT_UNITS_PER_SEC;
         tracing::debug!(
             target: "kuluu_session::event_dialog",
@@ -3443,11 +3457,48 @@ pub(crate) mod tests {
                 actor,
                 goal: at(2.0),
                 speed: SPEED,
+                spatial: false,
             },
         ];
         arm_move_holds(&mut runner, &cues, &mut positions, NPC);
         assert_eq!(runner.move_units_remaining(), 2.0 * WAIT_UNITS_PER_SEC);
         assert_eq!(positions[&NPC], at(2.0));
+    }
+
+    /// A 0x5A cue measures the hold over three axes; a 0x1F cue stays planar.
+    #[test]
+    fn a_spatial_move_hold_includes_vertical_travel() {
+        use ffxi_event::vm::scene::{EventPosition, EVENT_COORD_UNITS};
+        const SPEED: i32 = 10;
+        let yalm = EVENT_COORD_UNITS as i32;
+        let goal = EventPosition {
+            x: 3 * yalm,
+            y: 4 * yalm,
+            z: 0,
+            heading: 0,
+        };
+        let from = EventPosition::default();
+        let hold = |spatial| {
+            let block = ffxi_dat::event_dat::EventBlock {
+                actor: NPC,
+                event_ids: vec![1],
+                event_offsets: vec![0],
+                references: vec![],
+                event_data: vec![0x21],
+            };
+            let mut runner = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
+            let mut positions = std::collections::HashMap::from([(NPC, from)]);
+            let cues = [EventCue::ActorMove {
+                actor: ActorLookup(NPC),
+                goal,
+                speed: SPEED,
+                spatial,
+            }];
+            arm_move_holds(&mut runner, &cues, &mut positions, NPC);
+            runner.move_units_remaining()
+        };
+        assert_eq!(hold(false), 3.0 * WAIT_UNITS_PER_SEC);
+        assert_eq!(hold(true), 5.0 * WAIT_UNITS_PER_SEC);
     }
 
     /// A miniature fishing block: offsets relative to a base, mirroring the

@@ -349,3 +349,18 @@ fn code_move2_hold_lasts_for_the_vertical_share_of_the_travel() {
     let (spatial, _) = player_move_after_one_tick(OP_CODE_MOVE2);
     assert!(spatial.scene_move_units() > planar.scene_move_units());
 }
+
+#[test]
+fn nonplayer_move_cue_carries_the_opcode_travel_mode() {
+    for (op, spatial) in [(OP_MOVE, false), (OP_CODE_MOVE2, true)] {
+        let data = vec![op, 0, 1, 0x80, 2, 0x80, 2, 0x80, OP_YIELD_FOREVER];
+        let mut vm = controller(block(ACTOR, data, vec![0], vec![100, 10000, 0]), vec![]);
+        assert_eq!(vm.step(), StepResult::Waiting);
+        let cues = vm.take_cues();
+        assert!(
+            cues.iter()
+                .any(|c| matches!(c, EventCue::ActorMove { spatial: s, .. } if *s == spatial)),
+            "{op:#x}: {cues:?}"
+        );
+    }
+}

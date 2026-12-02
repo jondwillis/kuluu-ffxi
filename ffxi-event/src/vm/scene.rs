@@ -1094,9 +1094,10 @@ impl EventVm {
         }) {
             self.message_publications.extend(messages);
             self.scene_actions.extend(actions);
-            self.cues.extend(cues.into_iter().map(|cue| {
-                cue.resolve_event_actor(ActorLookup(block.actor))
-            }));
+            self.cues.extend(
+                cues.into_iter()
+                    .map(|cue| cue.resolve_event_actor(ActorLookup(block.actor))),
+            );
         }
     }
 
@@ -1284,6 +1285,7 @@ impl EventVm {
                         actor: ActorLookup::EVENT_ENTITY,
                         goal,
                         speed,
+                        spatial: op == OP_CODE_MOVE2,
                     });
                     self.advance(op);
                 } else if self.byte_at(1) == 1 {
