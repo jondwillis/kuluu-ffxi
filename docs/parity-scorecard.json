@@ -20944,6 +20944,26 @@
    "reason_class": "needs-fix",
    "reason": "Reference as MON in the Feretory: Main Menu (minus key) lists Status, Customization, Magic, Items, Synthesis, Abilities, Party, Trade, Search, Linkshell, Region Info, Map. Customization offers Species, Faculties, Naming with a 12-slot instinct grid and Cost x/109. Choosing Lapinion changes the model, nameplate and party box (A.M. La...), stats and MP at once; equipping Rabbit instinct I shows 'HP+2% AGI+5 Attack+10, Cost:2', cost 2/109 and AGI +5. Kuluu keeps the human model and name, and the same menu key opened no Customization window. 0x102/0x044/0x063 were not captured (no packet hook run); Kuluu has no 0x102 sender (see the f6s0.27.23 note).",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Auto-Disconnect: mouse motion and wheel do not reset the idle timer; key, click and pad input do",
+   "status": "different",
+   "bead": "kuluu-next-vxne.36",
+   "evidence": "original polcore.dll Viewer 1.18.00n (unpacked SHA-256 a92c9aa7..8f6b) and FFXiMain.retail.dll d809ebe3..8e7d48fb, game 30261102_0, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2; static research and Unicorn emulation by survey-485f-h11 2026-12-01 (spec in Bead comments on kuluu-next-vxne.9.5/9.4); Kuluu side from source read of main @ HEAD 2026-12-01 (kuluu/src/view_native/idle_disconnect.rs accept_input; chat_language_filter stored in kuluu-render/src/hud/config_page/pages/global.rs with no mask consumer). Pinned reference port stubs gamecore slots 1148 and 362/363 (reference-defect), so live paired trial waits on kuluu-next-udw2.",
+   "reason_class": "needs-fix",
+   "reason": "Original rule counts buffered key events (press or release), joystick events and left/right/middle button presses only. Kuluu also resets on cursor motion and wheel and ignores key releases. Bead kuluu-next-vxne.36.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Language Filter ON masks profanity in received chat bodies with the sender name intact",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.37",
+   "evidence": "original polcore.dll Viewer 1.18.00n (unpacked SHA-256 a92c9aa7..8f6b) and FFXiMain.retail.dll d809ebe3..8e7d48fb, game 30261102_0, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2; static research and Unicorn emulation by survey-485f-h11 2026-12-01 (spec in Bead comments on kuluu-next-vxne.9.5/9.4); Kuluu side from source read of main @ HEAD 2026-12-01 (kuluu/src/view_native/idle_disconnect.rs accept_input; chat_language_filter stored in kuluu-render/src/hud/config_page/pages/global.rs with no mask consumer). Pinned reference port stubs gamecore slots 1148 and 362/363 (reference-defect), so live paired trial waits on kuluu-next-udw2.",
+   "reason_class": "needs-fix",
+   "reason": "The original client masks vulgar2.dic terms at log-write time for chat modes 0,1,3,4,5,8,26,27,33-35 (body) and 13-16,28 (whole line). Kuluu stores the option but applies no mask. Bead kuluu-next-vxne.37.",
+   "identity": "november"
   }
  ]
 }
