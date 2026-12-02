@@ -11514,7 +11514,7 @@
    "confidence": "exists",
    "scenario": "Third-person and first-person camera motion under each X/Y Normal/Inverted setting",
    "reachability": "Client-local. Options 139-142 (third X/Y, first X/Y); mouse handler 0x10126050 reads 139/140/141 plus 143. Pair camera yaw/pitch deltas per setting in an open area.",
-   "state": "partial: keyboard and mouse-drag direction scored 2026-12-01 (survey-485f-w2); gamepad stick direction and drag rate per pixel open",
+   "state": "partial: keyboard and mouse-drag direction scored 2026-12-01 (survey-485f-w2); gamepad stick direction scored 2026-12-02 (survey-485f-w64, both-axes Normal and Inverted in third and first person, mixed X/Y not run); drag rate per pixel open | Earlier: partial: keyboard and mouse-drag direction scored 2026-12-01 (survey-485f-w2); gamepad stick direction and drag rate per pixel open",
    "reason": "Page fields and test consumers are recorded, but no live paired input trial covers inverted axes. Compare each axis in both camera modes at matched input cadence.",
    "residual_of": "Config > Mouse/Cam.: X Axis and Y Axis inversion for camera and first-person control",
    "related_rows": [
@@ -11538,7 +11538,15 @@
    "evidence": "Row 'config: Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields' (different/needs-fix) says the effect is not yet paired live.",
    "scorecard_rows": [
     "config: Config > Mouse/Cam.: keyboard camera keys follow each third- and first-person X/Y Normal/Inverted setting",
-    "config: Config > Mouse/Cam.: mouse drag (Type 1, right button) turns the camera in the direction set by each third-person X/Y Normal/Inverted setting"
+    "config: Config > Mouse/Cam.: mouse drag (Type 1, right button) turns the camera in the direction set by each third-person X/Y Normal/Inverted setting",
+    "input: Gamepad right stick direction follows the third-person X/Y Normal and Inverted setting",
+    "input: Gamepad right stick direction follows the first-person X/Y Normal and Inverted setting",
+    "input: Gamepad right stick full-deflection orbit rate in third person",
+    "input: Gamepad right stick small deflection (0.25 and 0.30) does not turn the third-person camera",
+    "input: Gamepad right stick diagonal 0.30 per axis does not move the third-person camera",
+    "input: Gamepad right stick turn rate above the dead zone is linear in deflection without renormalization",
+    "input: Camera keys held together with the right stick",
+    "input: Gamepad first-person glance limit and return when the right stick is released"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Options 139-142 (third X/Y default Inverted, first X/Y default Normal). Keys, stick and mouse drag share one sign flip; option 143 is Screen Edge Panning; no drag-rate slot exists. Remainder is the pad stick only: patched reference control-gamepad with the stick commands in the kuluu-next-lg9.5 comment of 2026-11-08, under each X/Y setting.",
    "observation_2026_12_02": "survey-e1c4-zc static docs/virtual-gamepad-trial-route-20261202.md: stick dead zone per axis |v|<42 of 127, no rescale; keys count only when both stick axes are 0; 139/140 (third) and 141/142 (first) negate stick X/Y; Kuluu uses radial 0.20 rescaled, sums keys and stick. Rows wait for the p3ap pad trial."
@@ -13053,7 +13061,7 @@
    "owner_bead": "kuluu-next-6fme",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static rule and Kuluu comparison recorded (rows on 6fme.1); live envelope with a connected pad, 0x5F action list and sequence-track source open",
+   "state": "partial: static rule and Kuluu comparison recorded (rows on 6fme.1); melee hits and kill paired 2026-12-02 (survey-485f-w64, zero motor output in both); weapon skill, spell and force-feedback-off comparison open (no nonzero source reached) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); live envelope with a connected pad, 0x5F action list and sequence-track source open",
    "triage": {
     "fixture_group": "gamepad",
     "reachable_on_xi_trial": "yes: any zone; weapon skills and large spells on a training mob. Host forwarding of XInputSetState is unverified.",
@@ -13071,7 +13079,8 @@
    "scorecard_rows": [
     "input: controller vibration output scale and summing",
     "input: chat call tags pulse the controller",
-    "input: Config > Effects Screen shaking filter also stops controller vibration"
+    "input: Config > Effects Screen shaking filter also stops controller vibration",
+    "input: Controller motors stay still during melee hits given and taken and a kill on a field mob"
    ],
    "observation_2026_12_02": "survey-e1c4-yh static research docs/controller-vibration-research-20261202.md; setting is padmode000 field 2 (no in-game row, default on); host forwards via SDL_RumbleGamepad; live needs a pad (poll guest 0x10456de0). | survey-e1c4-zc: rumble witness is input_rumble behind FFXI_RUMBLELOG (route on p3ap); Kuluu readback needs wuti."
   },
