@@ -59,15 +59,17 @@ python3 scripts/synthetic_provider.py lock acquire --ttl 4h --note <bead>   # qu
 python3 scripts/synthetic_provider.py creds survey3-ref-login.json "$PWD/build/synthetic-provider/creds/ref.json"
 python3 scripts/synthetic_provider.py creds survey3-nat-login.json "$PWD/build/synthetic-provider/creds/nat.json"
 python3 scripts/synthetic_provider.py place Surveythrr smithy-moogle-talk-1057   # character must be offline
-XI_CONTROL_PORT=<leased> python3 scripts/run-reference.py --reference-root reference/xi-on-anything \
+XI_CONTROL_PORT=<leased> python3 scripts/run-reference.py \
   --reference-profile baseline --accept-agreement --credentials "$PWD/build/synthetic-provider/creds/ref.json" \
   --character Surveythrr --server-ports 59431,59430,59001
-python3 scripts/run-client.py --menu-profile baseline --credentials "$PWD/build/synthetic-provider/creds/nat.json" \
+FFXI_KEY_DRIVE=127.0.0.1:<leased> python3 scripts/run-client.py --menu-profile baseline --credentials "$PWD/build/synthetic-provider/creds/nat.json" \
   --character Surveythrn --server-ports 59431,59430,59001,59002
 python3 scripts/synthetic_provider.py inject-command std-message-324-master-level-sync   # type the printed line in each client
 python3 scripts/synthetic_provider.py lock release   # reset the database, stop, free the lease
 ```
 
+`run-reference.py` uses the pinned build from `reference/baseline.json`. Do not pass `--reference-root reference/xi-on-anything`; that DLL does not match the pin.
+`FFXI_KEY_DRIVE` sets the Kuluu key-drive port; lease it as `kuluu-keydrive-port:<port>`.
 Use `--menu-profile baseline` for Kuluu. The default enhanced profile draws event text in the centred panel, which is an enhancement.
 `sql "<statement>"` runs SQL on the private database only. Use it for fixture state, never on `xi-trial`.
 Shut both clients down before `place`; the server overwrites the position at logout.
@@ -108,7 +110,8 @@ The packet goes only to the character who types the command. Two-client scenario
 
 - 2026-11-30 batch 3: Smithy trade 1058, Curator Moogle 1061, 0x00D remote look, 0x017 chat, 0x02A zone messages, 0x0E6 Ballista. Frames in `artifacts/synthetic-provider-wj/`.
   Drive notes: chat commands in Kuluu need `/` then Backspace before the text; `scripts/event_dat_blocks.py` lists event ids per actor;
-  `!zone <id>` and `!pos x y z` move a character without a relaunch. The reference died twice with SIGBUS during chat injections.
+  `!zone <id>` and `!pos x y z <zone>` move a character without a relaunch. `!pos x y z` without the zone id did not move it in zone 103 on 2026-12-01.
+  The reference died twice with SIGBUS during chat injections.
 
 - 2026-12-01 batch 4 (survey-c8a2-ww): Ru'Aun first touch, Reisenjima tenth Ingress and Ethereal Droplet, Trisvain 3002, Rendezvous Point 779-781, Port Jeuno zone-in 324, Shami's Coffer 451.
   Frames are under `artifacts/synthetic-provider-ww/`. Rows are in `docs/synthetic-provider-paired-observations-20261201b.json`.

@@ -131,7 +131,8 @@ def compose(*args, check=True, capture=False):
     env.update(read_env())
     env['XI_SURVEY_ROOT'] = str(STAGE)
     env['XI_SURVEY_HOST'] = survey_host()
-    command = ['docker', 'compose', '-p', PROJECT, '-f', str(COMPOSE)]
+    # Quiet progress keeps the checksum and probe lines readable; errors still reach stderr.
+    command = ['docker', 'compose', '--progress', 'quiet', '-p', PROJECT, '-f', str(COMPOSE)]
     override = STAGE / 'overlays.compose.yaml'
     if override.exists():
         command += ['-f', str(override)]
