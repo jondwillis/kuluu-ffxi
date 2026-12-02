@@ -148,8 +148,8 @@ The client does not range-check the objective byte. Objective 29..48 selects ent
 
 1. Which detail sources reach the dispatcher. Map item sources 2 and 3 of `0x1013eb90` and the third call site to concrete windows (own inventory, bazaar, check, trade, delivery).
 2. Page arrow rule. Confirm that the down arrow and page 2 appear only when the token text is nonempty. Stage 4 with objective 0 is the test case.
-3. Page 2 header. Kuluu's augment page keeps the first equipment header row (Bronze Cap `[Head]All Races`). Confirm whether the Escutcheon page 2 keeps a header row too. The survey listed only the three token lines.
-4. Summary placement. Confirm the summary line position relative to `DEF`, the job line and the description, from a stored or new frame.
+3. The stored S1 and S3 frames show `All Races` above the token lines on page 2. Both pages retain the Aug, Rare and Ex badges.
+4. The stored S1 frame shows `<Craftsmanship: 83.33%>` after the job line. It is right-aligned beside the continuation arrow.
 5. Other packet carriers. Only 0x020 is observed. Check whether bazaar, check and trade item packets carry the same 24 bytes into this builder.
 6. Status values. LSB comments mention status values 3, 4 and 8. The client only tests for nonzero. Confirm no other client consumer reads byte 4.
 7. File id provenance. The entries were matched by content scan and by recomp string indices. The constructor-side file id of the two string tables was not traced. A language-relative id table near `0x101b90d5` (base `0xd982`) is the likely route.
