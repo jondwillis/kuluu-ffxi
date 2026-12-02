@@ -1,0 +1,84 @@
+{
+ "date": "2026-12-01",
+ "worker": "survey-485f-w24",
+ "scope": "two-client: Mog House visitor flow with Open Mog both directions (kuluu-next-f6s0.24, f6s0.24.20) and disposable-linkshell break by owner Drop both directions (kuluu-next-mwmc.6, kuluu-next-1yjl.23)",
+ "identities": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "launcher baseline (--reference-profile baseline), 1280x720, muted, control port 54424; effective settings not re-inspected beyond launcher defaults; no addons beyond the control addon",
+  "kuluu": "target/debug/kuluu sha256 prefix a626c108 (built 2026-12-01 17:13), repo HEAD ae242722 at launch, --menu-profile baseline, run-client.py minimal-ui 30 FPS, FFXI_KEY_DRIVE 127.0.0.1:55424",
+  "host": "MacBookPro.lan (Apple M1 Max); server xi-trial",
+  "pair": "svref1111 / Surveyref char 9 (reference) and svnat1111 / Surveynat char 10 (Kuluu); only one pair was free (others held by other sessions), so every trial is reference<->Kuluu, run in both role assignments"
+ },
+ "fixture": {
+  "staging": "Offline SQL on chars 9 and 10: both to zone 230 position 0 (zone-in places them at 159.5,-2,161); inventory items in bag slots 26-30 moved to the Mog Safe location 1 (slot+20) to free bag slots; GM !additem 512 on both; shells created in game; pearls by GM !givels. moghouse=char id was set by the server during Mog House entry.",
+  "restore": "fixture.py restore of artifacts/survey-485f/w24/fixture/before.sql (taken before staging); dump after restore diffed empty against before.sql (comments stripped). Disposable shells Wlsr (id 20) and Wlsn (id 21) were created and broken by the trial and their linkshells rows deleted; shell, pearlsack and pearl items of both characters are gone after restore. accounts_parties rows for both characters were 0 after restore. Shared shell Surveyls (id 5) and ls (id 7) untouched.",
+  "chars_original": "char 9 zone 100 prevzone 107, char 10 zone 234 prevzone 230; moghouse 0 both"
+ },
+ "inputs_note": "Reference input: control-port keys (numpad2/numpad8 hold for walking, tab, enter, escape, minus), target by entity index, chat_send for slash and GM lines, SDL text via artifacts/parity-survey-61fc/g1/rtext.py. The reference window stayed unfocused; numpad keys moved the character, so the w19 focus problem did not recur (Up/Down arrow keys do not move it, numpad does). Kuluu input: FFXI_KEY_DRIVE JSON lines (key down/up held W/A/S/D, text, screenshot); GM line typed in chat.",
+ "A_visitor_open_mog": {
+  "party_formation": "Both characters stood outside in Southern San d'Oria. Reference '/pcmd add Surveynat', Kuluu '/join': accounts_parties shows both in one party. This worked. The host then entered its Mog House through the door (reference: numpad4/numpad2 walk onto the door menu, Kuluu host: GM !pos 162.8 -2 163 then held A key). The party survived the Mog House zone change and the Open Mog change (partyflag of the reference host 4 -> 516).",
+  "A1_kuluu_host_reference_visitor": {
+   "host_steps": "Kuluu host in own Mog House 1F: Tab to Moogle, Enter, Down x5 to Open Mog, Enter. Label flipped to 'Close Mog', help 'Close your Mog House to visitors.', Layout row greyed (A4k, A5k, K5 vs kuluu D3k).",
+   "visitor_steps": "Reference visitor walks to Fulchia (event 893): 'What do you wish to do?' rows Nothing in particular / Ask for an explanation of Mog Houses / Visit the Mog House of a party member (V1, V2). Visit row gives 'Whose Mog House will you visit?' Never mind / Surveynat (V3). Choosing Surveynat plus Enter enters Surveynat's Mog House 1F (V4, V5, 'Fulchia : This way, please.' then '=== Area: Mog House 1F ===').",
+   "visitor_restrictions_observed": [
+    "Moogle: nameplate 'Moogle' visible, targetable by index; Enter opens no menu and prints no line (V6; r8 in the first pass).",
+    "Commands menu: the 'Mog House' row at the bottom is drawn dim olive (V7); cursor goes on it; Enter opens nothing and prints no chat line (V8, V9). The help line text for the dim row was not captured this run; docs/parity-scorecard.json row 'Visitor: Mog House row refused' records 'You cannot open the Mog House menu while in another person's Mog House.' from 2026-11-13.",
+    "Items window as a visitor: one list, 26/30, same rows as outside, no container tabs (V10, V11).",
+    "Door (Tab to the door, Enter): menu 'Which area do you want to exit to?' rows 'Stay in your room.', 'Leave Mog House.', 'Change floors.' (dim), 'Select an area to exit to.' (V15, V16). The select-area list shows Southern San d'Oria., Northern San d'Oria., Port San d'Oria. and Mog Garden. (purple, dim) (V17). Enter on Mog Garden prints 'You have not met one or more requirements needed to enter Mog Gardens.' (V18). It is not shown whether a host without the Mog Garden quest sees the same text.",
+    "Leave Mog House as visitor: reference arrives outdoors at x157.579 y163.164 (two units from Fulchia, not at the door 159.5,160) in about 6 s (r18, r21).",
+    "Close Mog by the Kuluu host while the reference visitor is inside: the reference visitor ends in Southern San d'Oria at the same Fulchia point 157.579,163.164 (C1r). A press of Escape on the open door menu came a moment before, so the expulsion is attributed to Close Mog with medium confidence."
+   ],
+   "visitor_allowed": "Items list, Status and the other Commands rows, Linkshell, Party, chat; Tab target of the host; door menu with exit to town or Leave Mog House."
+  },
+  "A2_reference_host_kuluu_visitor": {
+   "host_steps": "Reference host entered the room by the door (numpad4), Tab, Enter, Down x5, Enter on Open Mog: label flips to Close Mog and Layout dims (H5 H7 H8).",
+   "visitor_steps": "Kuluu visitor at Fulchia (GM !pos 158.5 -2 163, /target Fulchia, Enter): the dialog lists only Nothing in particular and Ask for an explanation of Mog Houses (W1k W2k W3k). The Visit row never appeared with the host open (partyflag 516), so the visitor was moved with GM !exec player:visitMogHouse(9, Fulchia) (X1k).",
+   "kuluu_visitor_restrictions": [
+    "Commands 'Mog House' row is drawn like every other row (white) with no dim state, help '- : page' (X5k).",
+    "Enter on it opens the owner's full Mog House menu: Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel (dim) with help 'Check all items in your Mog Safe and other storage systems.' (X6k).",
+    "'/target Moogle' then Enter opened no menu (Y1k); the target step itself was not confirmed.",
+    "Door, exit menu and Leave Mog House as a visitor not observed: the Kuluu door cannot be reached by Tab (existing row Mog House door)."
+   ]
+  },
+  "frames": {
+   "reference": "artifacts/survey-485f/w24/ref/ V1..V18 (visitor), H4..H8 (reference host Open Mog), C1r (after Kuluu Close Mog), s* r* (staging)",
+   "kuluu": "artifacts/survey-485f/w24/kuluu/ W1k W2k W3k (Fulchia dialog), X1k..X6k (visitor), A4k A5k (host), C1k"
+  },
+  "not_observed": [
+   "Invite from inside a Mog House (w19 failure not retried; party was formed outside first).",
+   "Kuluu visitor leaving by door, Close Mog expulsion seen from a Kuluu visitor, reference host Close Mog, host zoning while visitors are inside.",
+   "Furniture visibility and Layout for visitors (rooms were empty).",
+   "Remodel, Gardening and Storage rows for a reference visitor beyond the dim top row (the row opens nothing).",
+   "Hildith (Bastok Markets) variant; only Southern San d'Oria Fulchia was used."
+  ]
+ },
+ "B_linkshell_break": {
+  "fixture": "Disposable shells only. Reference: GM !additem 512, Use from the Linkshell window, name Wlsr (id 20), Kuluu got a pearlsack by GM !givels Wlsr Surveynat. Kuluu: !additem 512, Link naming dialog name Wlsn (id 21), reference got a pearlsack by !givels Wlsn Surveyref.",
+  "B1_reference_owner_drops_shell_kuluu_member": {
+   "inputs": "Reference Linkshell window, shell row Wlsr, Enter, Drop (Down x2, Enter), first prompt Enter on Yes, second prompt 'This linkshell will be disbanded. Are you sure?' (rp9) left to Yes, Enter.",
+   "reference_owner": "Line 'You throw away a linkshell.' (mode 121) appears and the shell row leaves the Linkshell window (rp10); the other shell Surveyls keeps its rows. linkshells.broken = 1 for Wlsr; shell item removed from the owner's bag.",
+   "kuluu_member": "Without any input on the Kuluu side its chat prints 'That linkshell group no longer exists. This item is unusable.' in pink (error colour) and its Linkshell window lists 'Pearlsack Broken' (kp4). Pearlsack item stays in the bag (DB item 514).",
+   "result": "matched: same text, same Broken state, same item survival."
+  },
+  "B2_kuluu_owner_drops_shell_reference_member": {
+   "inputs": "Kuluu Linkshell window, shell row Wlsn, Enter, Down x2 to Drop, Enter, Left to Yes, Enter (kd3 kd4 kd5).",
+   "kuluu_owner": "One prompt 'Dispose of this item?' Yes/No, no second prompt (kd4). Line 'You throw away a linkshell.' and the window shows only 'Pearlsack Broken' (kd6). Shell item gone.",
+   "reference_member": "Reference chat printed '{That linkshell group no longer exists.' and 'This item is unusable.' (mode 123, text begins with a control byte) with no input; its window rows: Linkshell Surveyls, Linkpearl Broken, Pearlsack Broken (rd2).",
+   "result": "matched on member line, Broken rows and item survival; owner prompts differ from the reference as scored in the existing prompts row."
+  },
+  "B3_break_commands": "Reference '/breaklinkshell' and '/breaklinkshell Nobody' print nothing and add no chat lines (rbl1). Kuluu prints '/breaklinkshell: not supported yet' (kbl1). Same as existing rows by survey-e1c4-wz.",
+  "not_observed": [
+   "GM !breaklinkshell on a named shell with members (owner Drop already breaks it on the server; the GM route was not run).",
+   "Member pearl (not pearlsack) after break: both members held pearlsacks from !givels.",
+   "A pearl Use on a broken shell after the break (first-pass reference line 'That linkshell group no longer exists' occurred when Enter was pressed on a broken pearl in a Mog House too; same text).",
+   "Packets not captured."
+  ]
+ },
+ "cleanup": {
+  "processes": "Both clients ended by /shutdown; no owned client processes remained (pgrep clean).",
+  "database": "fixture restore verified empty diff; broken disposable shells deleted.",
+  "leases": "released at end of run (account:svref1111, account:svnat1111, reference-port:54424, kuluu-keydrive-port:55424).",
+  "beads": "kuluu-next-mwmc.8 filed; comments on f6s0.24, f6s0.24.20, q9fn, mwmc.6, 1yjl.23."
+ }
+}
