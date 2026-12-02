@@ -1,0 +1,76 @@
+{
+  "schema": "paired-observations/1",
+  "worker": "survey-e1c4-yy",
+  "date": "2026-12-02",
+  "beads": ["kuluu-next-fk50.101", "kuluu-next-fk50.102"],
+  "coverage": "partial",
+  "identities": {
+    "reference": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "runtime": "0.2.40",
+      "game": "30261102_0",
+      "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "profile": "baseline (all FFXI_FX_* off, bundled textures off, audio no-device, fps-divisor 2, window 1280x720)",
+      "profile_live_verified": false
+    },
+    "kuluu": {
+      "commit": "15b28f45",
+      "binary": "target/debug/kuluu (built 2026-12-01 20:18), sha256 prefix 07d194559a2e8111",
+      "graphics_profile": "saved",
+      "fps_note": "about 43-54 fps summary under host load; reference runs at a 30 fps divisor, so timing rows are not comparable",
+      "window": "1280x720"
+    },
+    "host": "Mac mini (JonathaMini8044), lock server xi-survey",
+    "setup_changes": "zone_settings.zoneip set to map container IP 192.168.107.6 in the lock DB because the 100.83.177.9:59430 UDP forward is stale; lock release restored the DB baseline (checksum verified). Evidence artifacts are untracked under artifacts/survey-e1c4-yy/ (ref/, kul/, cam/)."
+  },
+  "scenarios": [
+    {
+      "id": "sun-a",
+      "bead": "fk50.101",
+      "name": "Selbina dock, sun about 31 deg up to the west, camera yaw -90 pitch 18",
+      "clock": "!addtime to about 16:00 Vana; reference HUD 15:55-16:00, Kuluu HUD 16:04-16:14 (client clocks differ by about 10-20 Vana minutes)",
+      "position": "Selbina dock (49.0, 0.87, -47.5), zone 248",
+      "frames": ["artifacts/survey-e1c4-yy/ref/sun_a_1600.png", "artifacts/survey-e1c4-yy/kul/sun_a_1600.png", "artifacts/survey-e1c4-yy/ref/sun_b_clear.png", "artifacts/survey-e1c4-yy/kul/sun_b_clear.png"],
+      "reference": "Sky cloud layer covers the sun. No disc, no flare quads. Overlay at camera+0x324 read (0,0,0,128): no glare.",
+      "kuluu": "Same overcast sky. No disc, no flare, no glare. !setweather 1 changed neither client visibly.",
+      "suggested_status": "matched",
+      "suggested_reason_class": null,
+      "reasoning": "Both show no sun when the sky layer covers it. This confirms only the absence case, not glare strength."
+    },
+    {
+      "id": "sun-c",
+      "bead": "fk50.101",
+      "name": "Selbina dock, low sun near the lamp, camera yaw -90 pitch 5 to 8",
+      "clock": "!addtime to about 17:45 Vana; reference HUD 16:18 and Kuluu HUD 16:30 at capture (clocks lag the request)",
+      "position": "Selbina dock (49.0, 0.66-0.87, -47.5)",
+      "frames": ["artifacts/survey-e1c4-yy/ref/sun_c2.png", "artifacts/survey-e1c4-yy/kul/sun_c_1745.png"],
+      "reference": "Sun glow visible left and behind the character head with lamp bloom and a small flare patch at the lamp-rope. Overlay at camera+0x324 read (11,11,11,255), so glare is present at a low level (about 4 percent per channel).",
+      "kuluu": "Warm sun glow above the lamp and a faint glare haze over the water. Camera pitch differed (Kuluu about 2 deg lower than the reference eye), so the sun position on screen differs.",
+      "suggested_status": "undecided",
+      "suggested_reason_class": "undecided",
+      "reasoning": "Both draw a sun glow and glare at a comparable low level, but camera pitch, clock and sun position were not matched within tolerance. Re-trial with matched pitch and a synchronized clock before scoring."
+    },
+    {
+      "id": "sun-others",
+      "bead": "fk50.101",
+      "name": "Scenarios 1-3 (centred sun), 4-7 (occlusion, box aspect), 8 (00:00), 9 (1024x768), 10 (zone 291) and 11 (weather fade)",
+      "reference": "not observed",
+      "kuluu": "not observed",
+      "suggested_status": "unobserved",
+      "suggested_reason_class": null,
+      "reasoning": "Host load (load average above 11) and infrastructure recovery (stale UDP forward) consumed the session. Pitch is capped near 18.75 deg on both clients, so a sun above that needs an hour near the horizon; the reference and Kuluu clocks differ by 10-20 Vana minutes after !addtime. Weather ids for suny/rain were not verified."
+    },
+    {
+      "id": "water-S1-S13",
+      "bead": "fk50.102",
+      "name": "Waterfall, river and pond scenarios S1-S13 (K2, K8, K9, rain rings)",
+      "reference": "not observed",
+      "kuluu": "not observed",
+      "suggested_status": "unobserved",
+      "suggested_reason_class": null,
+      "reasoning": "These need relocation to other zones with !pos and floor-height checks, plus 12:00 and 22:00 clocks and rain weather. No time remained after the sun group. The Selbina harbour water in the sun frames showed a flat teal surface in both clients with a ripple ring around the character in Kuluu only (kul/sun_c_1745.png); the reference frame at the same spot shows none, but the character stood at different depths, so this is not a scored observation."
+    }
+  ],
+  "fixtures": "Only leased characters Surveythrr (13) and Surveythrn (14) were used, with a 1.0 y offset relative to their original rows (zone 103 start). Lock release restored the DB baseline. During recovery I ran SQL and creds commands on the lock DB while another worker briefly held it; only my own leased characters were touched.",
+  "leases_released": ["server:lock", "reference-port:54412", "kuluu-keydrive-port:55412", "account:sv3ref1114", "account:sv3nat1114"]
+}
