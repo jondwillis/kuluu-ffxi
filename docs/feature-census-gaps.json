@@ -3687,7 +3687,8 @@
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (controls matched for shout; incoming tell format differs, row 'chat: Incoming tell format' kuluu-next-iaz9; reference SIGBUS on Attr 0x0C/0xFC/0xFE filed as kuluu-next-axig, so the spam marker is still unknown and the Config spam rows were not toggled. Next: resolve kuluu-next-axig, then inject the marker with the spam rows ON and OFF in both clients)",
     "survey_2026_12_01_xh": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture.",
-    "survey_2026_12_01_xh2": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture."
+    "survey_2026_12_01_xh2": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture.",
+    "static_triage_2026_12_01": "case a. The client decides spam itself. s2c 0x017 handler 0x100e37a0 sends kinds 1, 0x1A, 0x22 and 0x23 to matcher 0x100da5e0 when config 0xCE is 1 (drop) or 2 (replace with category 9 message 0x159). The matcher compares sender and text with the local files prohibited.txt and allowed.txt. No Attr bit marks spam; Tell (kind 3) is never matched. Recipe (lock server, bundle kuluu-next-ak76): 1) put prohibited.txt with the token kuluuspamprobe in the client user-data folder; 2) set the Shout/Yell spam row to 1 and read it back; 3) inject chat-shout-control, chat-shout-spam-rule-match, chat-tell-spam-rule-match; 4) repeat with the row at 2 and at 0. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl"
    },
    "evidence": "Rows 'Config page Chat Filters opens with reference fields' (matched) and the Chat Filters list rows (missing/needs-fix) cover fields only."
   },
@@ -7715,7 +7716,8 @@
     "kuluu_state": "absent (generic event path only, kuluu-session/src/event_dialog.rs)",
     "provider": "no-provider",
     "client_contract": "Server-authoritative: the order text and event ids come from the event, and the client only renders them (existing replay evidence). Radius and eligibility are server-side (inference from the Bead's design).",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_triage_2026_12_01": "case b. Southern San d'Oria event DAT file 6050, actor 17719379 (Faulpie): entry event 3581 with events 3576 and 3582 on the shared selector; dialog file 6650 entries 16584-16589 (branch map in docs/escutcheon-proximity-observations-20261122.json). The pinned client has no Escutcheon-specific opcode or radius check; on-site synthesis uses the generic synthesis packets and the server decides the radius. Covering rows: 'craft: Crafting Escutcheon: qualified proximity reminder message and continuation', 'craft: Forced Escutcheon assignment replay names West Ronfaure'. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl"
    },
    "evidence": "Matched proximity reminder row covers replayed text only."
   },
@@ -8754,7 +8756,8 @@
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (same unimplemented Game_Table; turn ownership is multiplayer server state, so the synthetic provider needs a scripted two-participant table simulation or a recorded event-and-packet replay; not producible from one event; observation vr3-talk2 shows no response in either client)",
     "survey_2026_12_01_r2": "route none; kuluu-next-f6s0.27.13; Requirement: multiplayer Venture Roll server state.",
-    "survey_2026_12_01_h5": "survey-485f-h5: still not-yet-producible; the Game Table actors carry one event each (10073-10075) so double up, hold and bust have no separate pinned event; turn ownership is multiplayer server state."
+    "survey_2026_12_01_h5": "survey-485f-h5: still not-yet-producible; the Game Table actors carry one event each (10073-10075) so double up, hold and bust have no separate pinned event; turn ownership is multiplayer server state.",
+    "static_triage_2026_12_01": "case b. Lower Jeuno event DAT file 6065 blocks 155-157, actors 17780925-17780927, one event each (10073, 10074, 10075). Each event holds every Venture Roll line of dialog file 6665 (9606-9608, 9610-9623, 9625-9634): roll 9611, 'Double up?' 9612, double up 9613, bust 9614, hold fast 9615, complete 9616, results 9617-9621. The whole game runs inside one event per table; server event updates (0x05C) drive the turns. No separate opcode. Covering rows: 'npc: NPC dialogue line text and continue marker', 'npc: Event choice menu placement above the chat log; log kept; no target box or marker', 'npc: Lucky Roll: Play states the roll and the shared running total'. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl"
    },
    "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665."
   },
@@ -11359,7 +11362,8 @@
     "client_contract": "No fellow-specific refusal string exists in pinned DATs; summon is via the signal pearl item (fellow rescue lines ROM/24/88.DAT 8050-8109); refusal is likely a generic item-use failure. Reason class undecided.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01_r3": "spec and recipe in the owner Bead comment of 2026-12-01",
-    "survey_2026_12_01_h3": "Stays not-yet-producible. Summon is signal-pearl item use plus a summoned-fellow entity on the map server, not an NPC event, so a Lua overlay cannot produce it. Smallest alternative: a 0x00E fellow spawn packet recipe (layout from the pinned reader) plus !setallegiance staging for the Allied Tag refusal; no refusal text exists in the pinned DATs."
+    "survey_2026_12_01_h3": "Stays not-yet-producible. Summon is signal-pearl item use plus a summoned-fellow entity on the map server, not an NPC event, so a Lua overlay cannot produce it. Smallest alternative: a 0x00E fellow spawn packet recipe (layout from the pinned reader) plus !setallegiance staging for the Allied Tag refusal; no refusal text exists in the pinned DATs.",
+    "static_triage_2026_12_01": "case d. Absent from the client: no Allied Tag refusal and no fellow-summon refusal string in any ROM DAT or in the DLL (the item-use send path was not traced). Present: unlock line 8386 'You can now summon your adventuring fellow to certain areas of past Vana'diel!' in dialog file 6518 (zone 98), used by an event of actor 17179412 (event DAT 5918, events 109/110/113); party-size refusal 9187 in dialog file 6664. Summon and refusal are server decisions on signal pearl use; the refusal message id is not knowable from the client. Needed: a retail capture of the refusal, or a provider choice of message for a 0x00E fellow spawn fixture. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl"
    }
   },
   {
@@ -11549,7 +11553,8 @@
     "provider": "packet-injection (crowd provider)",
     "client_contract": "The official note says only 'the elimination of the character display limit in Al Zahbi' (playonline.com/ff11eu/topics/backnumber/202508/development.html), without saying client or server. The only known client limit is the Character Models Displayed counter (25-50). Whether the 2026-11-02 binary exempts zone 48 is unchecked, because the counter address is unknown.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_r2": "route b; kuluu-next-fk50.44"
+    "survey_2026_12_01_r2": "route b; kuluu-next-fk50.44",
+    "static_triage_2026_12_01": "case c for a client-side Al Zahbi exemption. Config 0x3C (Character Models Displayed, 25-50, menu handler 0x1019bfe0) has one reader, 0x10082d70, which resets the per-pass counter [0x1048b500] and limit [0x1048b504]. The only consumer, 0x100cbde0 (0x100ccd3c-0x100ccd92), exempts actors only by per-actor flags and links; no zone id is compared. The retail change is server-side. Visible crowd membership is covered by gap 'Config > Misc. Character Models Displayed threshold changes named crowd membership'. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl"
    }
   },
   {
@@ -11642,7 +11647,8 @@
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open: blocker no Dynamis-Divergence zone or script in the deployed LSB tree. Next: synthetic provider with a zone and entrance fixture, or packet injection of the entry event.",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27",
-    "survey_2026_12_01_h8": "not producible: only IDs.lua and Zone.lua in LSB 73e01519; entrance NPC and event id unknown; next evidence is the pinned DAT entrance. Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01)."
+    "survey_2026_12_01_h8": "not producible: only IDs.lua and Zone.lua in LSB 73e01519; entrance NPC and event id unknown; next evidence is the pinned DAT entrance. Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01).",
+    "static_triage_2026_12_01": "case b. One entrance event per city, each a 688-byte block whose menu is 'Enter D. <city> (Shared)?': zone 230 actor 17720015 event 3636 (dialog 6650: 16695 menu, 16696 about sharing, 16704 proceed, 16705 decline); zone 234 actor 17736064 event 691 (6654: 16728, 16737); zone 239 actor 17756500 event 581 (6659: 10936, 10945); zone 243 actor 17772869 event 10299 (6663: 16036, 16045). Entry then follows the generic zone change. Covering rows: 'npc: Event choice menu placement above the chat log; log kept; no target box or marker', 'npc: NPC dialogue line text and continue marker', 'zone: Zone change: Area line in the log on arrival'. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl"
    }
   },
   {
@@ -12181,7 +12187,8 @@
     "client_contract": "Retail behaviour only from the SE September 2026 announcement. The client-visible effect would be an item-obtained message at relog or zone.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01_r3": "No client event; only the standard item-obtained message after zone-in or relog. Stays not-yet-producible.; spec and recipe in the owner Bead comment of 2026-12-01",
-    "survey_2026_12_01_h4": "No fixture. Only the standard item-obtained message would be visible after a zone-in or relog and there is no LSB hook; staying not-yet-producible. Smallest alternative: !additem on a relogged character shows the same message but does not exercise the deferral, so it would not score this row."
+    "survey_2026_12_01_h4": "No fixture. Only the standard item-obtained message would be visible after a zone-in or relog and there is no LSB hook; staying not-yet-producible. Smallest alternative: !additem on a relogged character shows the same message but does not exercise the deferral, so it would not score this row.",
+    "static_triage_2026_12_01": "case c. No support-gift string in any ROM DAT or in the DLL, so the client holds no gift-specific text or menu. Delivery and its deferral are server decisions; the client shows only the generic obtain line. Covering rows: 'items: Obtain line item name form (Warp ring)', 'chat: Obtain lines: item name form and plural', 'items: Obtain an item with a full bag and a partial stack: refusal line'. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl"
    }
   },
   {
