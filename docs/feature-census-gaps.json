@@ -15827,7 +15827,7 @@
    "owner_bead": "kuluu-next-f6s0.24",
    "priority": 3,
    "confidence": "medium",
-   "state": "open",
+   "state": "partial: 2026-12-02 survey-e1c4 (zz59 782a2a5e): furniture confirmed on existing row (db1t); host zone-out and logout expel a Kuluu visitor to beside Fulchia, but the reference visitor side is not observed, so no paired row yet",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: two leased accounts; Open Mog via Mog House menu.",
@@ -15842,7 +15842,10 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial two-client social]: Group G step 5: Kuluu visit option missing; run Kuluu as host only until it exists. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
     "discovered": "2026-12-02 survey-e1c4 (zz57)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "mog-house: Visitor in another player's Open Mog sees the owner's placed furniture"
+   ],
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: docs/mog-house-visitor-furniture-host-exit-paired-observations-20261202.json run A only (reference host, Kuluu visitor); run B (Kuluu host, reference visitor) time-boxed out under load 12-17."
   },
   {
    "family": "world-render",

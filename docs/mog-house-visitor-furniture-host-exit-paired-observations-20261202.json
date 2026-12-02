@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-02",
+  "worker": "survey-e1c4-zz59",
+  "scope": "Census gap 282 (kuluu-next-f6s0.24): visitor sees host furniture layout; host zones out or logs out while a visitor is inside. Run A only (reference host, Kuluu visitor).",
+  "identities": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0 (build/game-installs/30261102_0)",
+    "reference_profile": "launcher baseline, muted, no-device audio; control port 54459",
+    "kuluu": "target/idx-pool-3/debug/kuluu md5 ec391e15ce68fbf97d3e0b9d17d10d61 (built 2026-12-02 05:25), repo HEAD c64bb936, Minimum graphics 30 FPS, key-drive port 54460",
+    "host": "MacBookPro.lan; server xi-trial",
+    "pair": "Surveythrr char 13 (reference, host) and Surveythrn char 14 (Kuluu, visitor); both zone 230, party formed outside"
+  },
+  "fixture": {
+    "staging": "Host char 13 got three placed furniture rows in char_inventory location 1 by SQL on the leased characters only: slot 12 wardrobe (item 124), slot 13 oak table (item 24), slot 14 bookshelf (item 77), flag 0x40 = placed on 1F, with col/row extras. Slots 2, 4, 10, 11 had their extra bytes zeroed. char_stats.mhflag for char 13 set to 167 (1F) so the host enters 1F. Kuluu visit used the GM route: /target Fulchia typed in chat, then agent chat !exec player:visitMogHouse(13, target). Kuluu has no Fulchia visit row (bead mwmc.8). Host Open Mog was already on (partyflag 512).",
+    "restore": "Restored from artifacts/zz59/db/restore.sql (generated from before.sql, md5 67733bb76a6dc14eec5adf7b49534b8a) by UPDATE/INSERT; accounts_sessions rows for 1010/1011 deleted. A fresh dump (artifacts/zz59/db/after.sql) has zero diff lines against before.sql; mhflag back to 231 for char 13.",
+    "artifacts": "artifacts/zz59/{db,ref,kuluu} (uncommitted)"
+  },
+  "cases": {
+    "F1_visitor_sees_host_furniture_reference_host_kuluu_visitor": {
+      "inputs": "Reference host entered its Mog House 1F with the three placed items. Kuluu visitor entered by the GM route and was rotated through four camera yaws (-1.57, 0, 1.57, 3.14) in the room.",
+      "reference_observation": "The reference host room lists three entities named Furniture beside the Moogle and Door, and draws the wardrobe, table and bookshelf at their placed spots (frames ref h3, h4, h7, g3, g4). Furniture blocks walking and camera.",
+      "kuluu_observation": "The Kuluu visitor was in the host room (DB moghouse=13 for both) but no furniture is drawn from any of four yaws (frames kuluu b6, b7_yaw*, f1). The room is empty apart from the base room mesh.",
+      "suggested_status": "different",
+      "reason_class": "needs-fix",
+      "owning_mechanism": "Mog House furniture entity rendering (host furniture NPC entities, plus the owner's own room), owner bead kuluu-next-f6s0.24",
+      "proposed_row": "mog-house.visitor.host-furniture-layout"
+    },
+    "F2_kuluu_host_reference_visitor_furniture": {
+      "status": "unreached",
+      "why": "Reference client was shut down when stopping for the first fixture fix, and a relaunch hit host load 12-17 (reference slot wait over 3 min). Run B was time-boxed out. Kuluu host cannot place furniture itself, so the useful pair is the server layout sent to a reference visitor."
+    },
+    "X1_host_zone_out_with_visitor_inside": {
+      "inputs": "Reference host used the door menu and chose to leave (Enter on the exit row) with the Kuluu visitor inside.",
+      "reference_observation": "Host log: Area changes Mog House 1F to Southern San d'Oria. Server log: Zoning from zone 230 to zone 230 for Surveythrr at 18:57:54.",
+      "kuluu_observation": "Both DB rows moghouse went 13 to 0 within about 15 s; the Kuluu visitor was expelled to Southern San d'Oria at 157.579, 163.164, heading 212, status in_zone, stayed in game and party-linked (frames kuluu e1-e10). No expulsion message was captured in the Kuluu log. The reference has no visitor-side counterpart here, so the host-exit outcome is observed from the Kuluu side only.",
+      "suggested_status": "matched",
+      "reason_class": "n/a",
+      "proposed_row": "mog-house.visitor.host-zone-out-expels",
+      "caveat": "Expulsion text and exact delay not measured; the arrival point equals the door-leave point. The reference visitor side of this case was not run (Run B)."
+    },
+    "X2_host_logout_with_visitor_inside": {
+      "inputs": "Reference host typed /logout inside its Mog House with the Kuluu visitor inside.",
+      "kuluu_observation": "Host logout was immediate (reference to lobby, accounts_sessions for 1010 dropped to 0 in about 2 s). The Kuluu visitor row moghouse went 13 to 0 at the same 2 s sample and the visitor stood in Southern San d'Oria; the party was dropped by the host logout (visitor had to be re-invited). Frames kuluu l1-l14, l4 after logout.",
+      "suggested_status": "matched",
+      "reason_class": "n/a",
+      "proposed_row": "mog-house.visitor.host-logout-expels",
+      "caveat": "Kuluu-visitor side only; reference-visitor side not run."
+    }
+  },
+  "unreached": [
+    "Run B: Kuluu host with reference visitor (furniture drawn by the reference, and host zone-out or logout with a reference visitor inside).",
+    "Expulsion chat text and timing for the visitor on both exits."
+  ],
+  "cleanup": {
+    "processes": "Kuluu stopped by PID 37385 and the reference game by PID 49305 (kill by PID, no pkill -f).",
+    "leases": "released with scripts/lease.py release --all under BEADS_ACTOR=survey-e1c4-zz59"
+  }
+}
