@@ -7447,7 +7447,7 @@
    "owner_bead": "kuluu-next-f6s0.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: paired 2026-12-02 (gts-1..6, 8..11 scored); slope snap gts-12, increment change while open gts-7, persistence gts-13 open",
+   "state": "partial: paired 2026-12-02 (survey-485f-w42): gts-13 persistence scored (reference persists, Kuluu does not) and gts-7 scored on Kuluu; slope snap gts-12 still open (no slope reached, marker legible only as a large ring) | Earlier: partial: paired 2026-12-02 (gts-1..6, 8..11 scored); slope snap gts-12, increment change while open gts-7, persistence gts-13 open",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "reachable_on_xi_trial": "yes: ground-target spells (e.g. GEO Geo-spells) via !changejob GEO 99",
@@ -12667,7 +12667,7 @@
    "owner_bead": "kuluu-next-lg9.18",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: in-frame sprite scored 2026-12-01; OS arrow visibility and hide-on-keyboard not paired",
+   "state": "partial: paired 2026-12-02 (survey-485f-w42): hide-on-keyboard, hide windows, snap glide, hover ring, drags, scroll grip and lobby pointer observed on the reference by injected SDL events and internal capture; Kuluu draws no sprite in any state; OS arrow visibility not observable on either client (internal capture omits it, desktop unusable), focus loss and item drag not run | Earlier: partial: in-frame sprite scored 2026-12-01; OS arrow visibility and hide-on-keyboard not paired",
    "triage": {
     "fixture_group": "mouse-pointer",
     "reachable_on_xi_trial": "yes: any zone",

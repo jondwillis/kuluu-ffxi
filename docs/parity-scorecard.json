@@ -23432,6 +23432,86 @@
    "bead": "kuluu-next-vxne.24",
    "evidence": "docs/furniture-camera-collision-followup-paired-observations-20261202.json cases a and c",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer hidden after keyboard input until the next pointer motion",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P3",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the sprite on a key press and shows it on motion; Kuluu has no sprite.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer glides to the focused menu row after a menu closes",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P4",
+   "reason_class": "needs-fix",
+   "reason": "Reference sprite crosses the screen over several frames to the focused row; Kuluu has no pointer motion.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer hidden by Hide Windows (Scroll Lock) even while moving",
+   "status": "missing",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P5",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides HUD and sprite; Kuluu side not driven (key-drive cannot name ScrollLock), code hides the HUD only.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer during camera and left drags: tinted rotated arrow along the drag",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json cases P6 P7",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows a blue rotated arrow; Kuluu shows none and walks on left drag.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer over a scroll-bar grip: up/down double arrow",
+   "status": "missing",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P8",
+   "reason_class": "needs-fix",
+   "reason": "Reference only; Kuluu has no pointer sprite.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer drawn on the character lobby screens",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case P11",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws sprite and ring at the lobby.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst increment persists across a clean logout and relaunch",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.10",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case gts-13",
+   "reason_class": "needs-fix",
+   "reason": "Reference kept 37 in cnf.dat 0x2BC and after relaunch; Kuluu printed 10. Kuluu was closed by window close, not a menu Log Out; re-check with a menu logout when implementing kuluu-next-f6s0.37.10.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst typed while the sub-target cursor is open",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/pointer-groundtargetst-paired-observations-20261202.json case gts-7",
+   "reason_class": "needs-fix",
+   "reason": "Reference rejects with text 123 and keeps the cursor; Kuluu opens a command menu, no message, cursor dismissed. Increment unchanged in both.",
+   "identity": "november"
   }
  ]
 }
