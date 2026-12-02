@@ -4340,7 +4340,8 @@
     "provider": "reachable",
     "client_contract": "The objective is part of the start line: Leujaoam Sanctum ROM4/1/14.DAT 7468 'Commencing <name>! Objective: Remove all threats', then 7528 time-to-complete, 7529 mission failed (zone text via messageSpecial). Remaining-time warnings are zone text from globals/instance.lua; whether retail also shows the 0x075 cnttime box for Assault is unverified. Assault point rows are in the currencies menu.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open: rewards need a Runic Portal registration (kuluu-next-f6s0.20.3); not run here. Route: register through the Runic Portal then complete the objective and choose Yes at the Rune of Release."
+    "survey_2026_12_01": "open: rewards need a Runic Portal registration (kuluu-next-f6s0.20.3); not run here. Route: register through the Runic Portal then complete the objective and choose Yes at the Rune of Release.",
+    "survey_2026_12_01_h8": "xi-trial: !addkeyitem 762 and 1866, !exec player:addAssault(1), !instance 6900, expect text 7468 then 7528; !exec setProgress(15), Rune of Release event 100 option 1; restore char rows. Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01)."
    },
    "evidence": "The register existing_row \"instances: Assault start lines\" names no current scorecard row (stale link; the 61fc w4 comment routed it to kuluu-next-yxn4.4). Matched instance-entry evidence covers zone load and start lines only. | h7 2026-12-01: The state note already says rewards need a Runic Portal registration.",
    "scorecard_rows": [
@@ -4604,7 +4605,8 @@
     "provider": "reachable",
     "client_contract": "s2c 0x044 MON carries Species u16 and EquippedInstincts[12]; the change is requested from the client Equipment window via c2s 0x102 (upstream 0x102_extended_job.cpp:54, 251; monstrosity.cpp changeSpecies l.643, instinct limit checks). Pankration matches have no contract that can be established.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "partial: Teyrnon menus matched, monster form differs (fk50.4); species change and instinct equip are client 0x102 requests from the Equipment window (no Kuluu sender) and Pankration has no found server flow. Next: drive the reference Equipment window by control keys and capture 0x102/0x044/0x063; Kuluu pairing needs fk50.4 plus a 0x102 sender. Comment added to kuluu-next-f6s0.27.23."
+    "survey_2026_12_01": "partial: Teyrnon menus matched, monster form differs (fk50.4); species change and instinct equip are client 0x102 requests from the Equipment window (no Kuluu sender) and Pankration has no found server flow. Next: drive the reference Equipment window by control keys and capture 0x102/0x044/0x063; Kuluu pairing needs fk50.4 plus a 0x102 sender. Comment added to kuluu-next-f6s0.27.23.",
+    "survey_2026_12_01_h8": "xi-trial (reference side): !addallmonstrosity or !monunlock, Feretory Equipment window 0x102/0x044/0x063, !addcurrency infamy and Teyrnon event 7; Pankration not producible; Kuluu has no 0x102 sender. Recipe: Bead comment on kuluu-next-f6s0.27.23 (survey-485f-h8, 2026-12-01)."
    },
    "evidence": "Monstrosity species and instincts remain open in kuluu-next-f6s0.27.23; Pankration remains open separately in kuluu-next-f6s0.27.24. Existing appearance issue kuluu-next-fk50.4 covers monster form only. Soultrapper success is separately scored under combat.",
    "scorecard_rows": [
@@ -4637,7 +4639,8 @@
     "client_contract": "Nyzul/Salvage floor, objective and time lines are zone text from zones/*/instances/*.lua (WELCOME_TO_FLOOR, OBJECTIVE_TEXT_OFFSET, TIME_TO_COMPLETE); LSB sends no 0x075 countdown for these instances. Einherjar entry uses gate _260 events 2/3. Renewed multi-player Limbus has no provider.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "split_recommended": "Nyzul and Salvage reachable, Einherjar behind EINHERJAR_ENABLED, Limbus no provider",
-    "survey_2026_12_01": "partial: Nyzul and Salvage entry scored by survey-c8a2-ws. Einherjar (EINHERJAR_ENABLED false) and Limbus (no entry scripts) are not reachable with GM commands. Next: synthetic provider (docs/synthetic-provider.md) with an EINHERJAR_ENABLED overlay and a Limbus entry fixture. Comment added to kuluu-next-f6s0.27."
+    "survey_2026_12_01": "partial: Nyzul and Salvage entry scored by survey-c8a2-ws. Einherjar (EINHERJAR_ENABLED false) and Limbus (no entry scripts) are not reachable with GM commands. Next: synthetic provider (docs/synthetic-provider.md) with an EINHERJAR_ENABLED overlay and a Limbus entry fixture. Comment added to kuluu-next-f6s0.27.",
+    "survey_2026_12_01_h8": "split: Nyzul !instance 7704 and Salvage !instance 7300/7400/7500/7600 are xi-trial; Einherjar is lock-server (fixture einherjar-runtime-enable, bundle kuluu-next-4y3c); Limbus not producible. Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01)."
    },
    "evidence": "Broad bundle; Square Enix June 2025 update for renewed Limbus. Recommend splitting into one row per instance."
   },
@@ -7773,7 +7776,8 @@
     "provider": "reachable",
     "client_contract": "Event 10024 param 0 is seconds, floor(2.4 * ((VanadielHour mod 6) * 60 + minute)). Boarding is pass-gated and tied to the docked window. The C++ caller and the dock-announcement text ids were not read.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)"
+    "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)",
+    "survey_2026_12_01_h8": "lock-server (!addtime): fixture airship-berth-clock-jeuno, bundle kuluu-next-3uul; Avijit event 10024, berth area 474 events 10010/10014, Airship Pass key item 8. Recipe: Bead comment on kuluu-next-f6s0.30.5 (survey-485f-h8, 2026-12-01)."
    },
    "scorecard_rows": [
     "transport: Port Jeuno walk from staged Avijit landing to quay edge on foot",
@@ -8768,7 +8772,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "Texts are zone 232 strings 7928-7929, Port Bastok 7238-7239 and Port Windurst 3574-3576 (existing evidence). Whether the unit comes from the event param or the text is the open comparison.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)"
+    "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)",
+    "survey_2026_12_01_h8": "lock-server (!addtime): fixture transport-timekeeper-clock, bundle kuluu-next-3uul; Bodaway 45, Bruno 364, Majjih 261, Shey 303, Kameel 193, Martin 628, Louis 763, Nazar 703 (Port Bastok and Kazham scripts exist in LSB 73e01519). Recipe: Bead comment on kuluu-next-f6s0.30.6 (survey-485f-h8, 2026-12-01)."
    }
   },
   {
@@ -8789,7 +8794,8 @@
     "provider": "reachable",
     "client_contract": "Text DATs 6470/6473 and Nashmau 10494-10495 are the client text (existing evidence). The ship-timekeeper variant uses messageSpecial with earthMins = ceil(diff/25) and the arriving wording when diff is under 30 Vana'diel minutes.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)"
+    "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)",
+    "survey_2026_12_01_h8": "lock-server (!addtime): fixture transport-timekeeper-clock, bundle kuluu-next-3uul; Kuhn 236, Baya 232, Yohj 231, Dieh 231, Humilitie 231; Silver Sea samples 04:45, 05:30, 07:50, 10:00. Recipe: Bead comment on kuluu-next-f6s0.30.6 (survey-485f-h8, 2026-12-01)."
    },
    "evidence": "DATs 6470/6473; Nashmau 10494-10495. | h7 2026-12-01: Rows cover two attendants in three of the phases each.",
    "scorecard_rows": [
@@ -11255,7 +11261,8 @@
     "client_contract": "Pinned events 404/405 with text rows 9841-9857: free stands, stand choice, details, engraving confirmation; a trophy is handed in with its matching stand (from the Bead notes).",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "partial 2026-12-01 run 4: Michaela 404/405 paired, difference found (needs-fix kuluu-next-1p9h). The trophy combine itself is not reachable by Talk or startEvent; it needs trophy items traded to Michaela.",
-    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.19; bundle kuluu-next-9mxi"
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.19; bundle kuluu-next-9mxi",
+    "survey_2026_12_01_h8": "not producible: Michaela has no script in the image and item_basic has no race-trophy rows; fixture michaela-talk-404-405 covers Talk 404/405 only. Recipe: Bead comment on kuluu-next-f6s0.27.19 (survey-485f-h8, 2026-12-01)."
    },
    "scorecard_rows": [
     "npc: Michaela synthetic event 404 greeting and main choices",
@@ -11374,7 +11381,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "Reservation event 2 and entry event 3 at Entry Gate _260 carry mercenary rank, KO-expel minutes, re-entry hours, chamber menu mask and lamp item ids; refusals are zone text (REQUIREMENTS_UNMET, ENTRY_PROHIBITED, CHAMBER_OCCUPIED, GLOWING_LAMP_OBTAINED).",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open: blocker EINHERJAR_ENABLED defaults to false and /server/settings has no override; _260 gate ignores trades. Next: synthetic provider overlay enabling Einherjar, with a Smoldering Lamp, level 60+ and ToAU Immortal Sentries completed."
+    "survey_2026_12_01": "open: blocker EINHERJAR_ENABLED defaults to false and /server/settings has no override; _260 gate ignores trades. Next: synthetic provider overlay enabling Einherjar, with a Smoldering Lamp, level 60+ and ToAU Immortal Sentries completed.",
+    "survey_2026_12_01_h8": "lock-server: fixture einherjar-runtime-enable, bundle kuluu-next-4y3c; !exec xi.einherjar.settings.EINHERJAR_ENABLED = true, level 60+, !addmission and !completemission toau immortal_sentries, !additem 5413, trade at _260 (events 2 then 3). Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01)."
    }
   },
   {
@@ -11489,7 +11497,8 @@
     "client_contract": "Not established statically.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open: blocker no Dynamis-Divergence zone or script in the deployed LSB tree. Next: synthetic provider with a zone and entrance fixture, or packet injection of the entry event.",
-    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27"
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27",
+    "survey_2026_12_01_h8": "not producible: only IDs.lua and Zone.lua in LSB 73e01519; entrance NPC and event id unknown; next evidence is the pinned DAT entrance. Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01)."
    }
   },
   {
@@ -11513,7 +11522,8 @@
     "client_contract": "Not established; the reward predicate is server-side.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open: blocker only the mission id exists; no mission, battlefield or reward script. Next: synthetic provider fixture with a battlefield script; the reward predicate is server-side.",
-    "survey_2026_12_01_r2": "route c; kuluu-next-f6s0.27; Alias to the scored treasure-pool rows; the mission-gated predicate has no client counterpart."
+    "survey_2026_12_01_r2": "route c; kuluu-next-f6s0.27; Alias to the scored treasure-pool rows; the mission-gated predicate has no client counterpart.",
+    "survey_2026_12_01_h8": "not producible, alias: only mission enum 224 exists; no mission, battlefield or reward script; reward predicate is server-side. Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01)."
    },
    "scorecard_rows": [
     "combat: Treasure pool: obtain, requirements and lost lines",
@@ -12909,7 +12919,8 @@
     "kuluu_state": "partial: generic event and battlefield path; 0x075 countdown absent (ucg3.4)",
     "client_contract": "Generic battlefield entry and exit events ('Leave the battlefield?'), countdown via s2c 0x075, delayToExit 4 s after the coffer opens (upstream aman_trove_mars.lua).",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open: blocker deployed battlefield.lua lists Trove 24/25 as Incomplete, no battlefield scripts, no ENABLE_AMAN_TROVE. Next: synthetic provider with upstream aman_trove scripts overlaid. Comment added to kuluu-next-f6s0.27.22."
+    "survey_2026_12_01": "open: blocker deployed battlefield.lua lists Trove 24/25 as Incomplete, no battlefield scripts, no ENABLE_AMAN_TROVE. Next: synthetic provider with upstream aman_trove scripts overlaid. Comment added to kuluu-next-f6s0.27.22.",
+    "survey_2026_12_01_h8": "not producible on the pinned image: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum, no Trove text ids; needs a derived image on a newer LSB tree. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01)."
    }
   },
   {
@@ -12928,7 +12939,8 @@
     "kuluu_state": "partial: zone dialog, actor model and animation, and treasure pool exist; mid-life model swap and the vanish animation are unverified",
     "client_contract": "Tier lines are zone dialog messageSpecial ids 7989-7992, matching pinned ROM/24/76.DAT; chest open uses entity animation OPEN_CRATE_GLOW, vanish uses STATUS_DISAPPEAR at 15 s with despawn at 18 s; rewards via the treasure pool (addTreasure). Audio and colour are unobserved.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open: same blocker as entry; next the synthetic provider overlay and paired capture of messageSpecial 7989-7992, OPEN_CRATE_GLOW and the vanish animation."
+    "survey_2026_12_01": "open: same blocker as entry; next the synthetic provider overlay and paired capture of messageSpecial 7989-7992, OPEN_CRATE_GLOW and the vanish animation.",
+    "survey_2026_12_01_h8": "not producible on the pinned image: same blockers as entry; tier lines 7989-7992 recorded for the derived-image run. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01)."
    }
   },
   {
@@ -13080,7 +13092,8 @@
     "survey_2026_12_01": "open: blocker Greyson is registered in lower_jeuno/npcs.yaml but Lower_Jeuno/npcs has no Greyson.lua, so no event runs. Next: synthetic provider overlay with the upstream Greyson.lua (events 20082-20085).",
     "provider": "event-overlay",
     "staging": "Lock server event overlay that attaches an onTrigger/onTrade script for Greyson (events 20082-20085), plus staged orbs/vouchers on the leased character.",
-    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.22; bundle kuluu-next-9mxi"
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.22; bundle kuluu-next-9mxi",
+    "survey_2026_12_01_h8": "not producible beyond event start: fixture greyson-talk-20082-20085 (bundle kuluu-next-9mxi) starts 20082-20085; the orb and voucher exchange needs the upstream Greyson.lua and Trove globals. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01)."
    }
   },
   {
