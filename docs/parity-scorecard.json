@@ -23360,6 +23360,56 @@
    "bead": "kuluu-next-f6s0.26.3",
    "evidence": "docs/alliance-kick-leader-paired-observations-20261202.json (commit 5d3ee526, xi-trial, pin 4cb22de, game 30261102_0, Kuluu idx-pool-2 sha 43e9e315)",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass inviter must wait for the invitee to claim the milestone item first",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario inviter-friend-first-40",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's inviter 40th-day choice menu lists Let me think, Guide beret, mandragora beret and item list I",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario inviter-40-choice-pick-and-intro",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's invitee 40th-day choice menu lists Let me think, Sprout beret and item list I",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario invitee-40-choice-pick",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon refuses a Gold World Pass item when the inventory is full",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario inventory-full-refusal",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's 70th-day item list shows the swimsuit pair names for the character's race",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.67",
+   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario day-70-menu",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'a ..' for both race-specific swimsuit rows (items 14450, 15408); reference shows Hume gilet and pair of Hume trunks. Other rows match in order."
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon blocks the inviter's milestone choice until the invitee has claimed it",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario inviter-70-gate",
+   "identity": "november"
   }
  ]
 }

@@ -9674,7 +9674,7 @@
    "owner_bead": "kuluu-next-f6s0.32.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: claim gate, inviter and invitee 40th-day menus, inventory-full refusal scored 2026-12-02 (survey-e1c4-zz16); day-70 swimsuit names needs-fix (yxn4.67); invitee 1st-day grant, repeat 40th-day refusal, 365 same-role line, 100th-day menu and invite-limit/party-changed/days-left refusals open on kuluu-next-f6s0.32.5",
    "triage": {
     "fixture_group": "gold-world-pass",
     "reachable_on_xi_trial": "partial: Ambleon.lua; milestone dates need SQL-staged recruitment dates.",
@@ -9711,7 +9711,16 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial SQL-staged pair]: Group B step 1: recipe gold-world-pass, milestones 0/40/70/100/365 in separate passes with dump restore between. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Matched two-person-party requirement row covers the refusal only.",
-   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Ambleon 17727573 zone 232 event 710, dialog 6652 lines 6753-6766. No fixture covers the reward branches; a provider overlay of event 710 params is needed."
+   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Ambleon 17727573 zone 232 event 710, dialog 6652 lines 6753-6766. No fixture covers the reward branches; a provider overlay of event 710 params is needed.",
+   "scorecard_rows": [
+    "npc: Ambleon's Gold World Pass inviter must wait for the invitee to claim the milestone item first",
+    "npc: Ambleon's inviter 40th-day choice menu lists Let me think, Guide beret, mandragora beret and item list I",
+    "npc: Ambleon's invitee 40th-day choice menu lists Let me think, Sprout beret and item list I",
+    "npc: Ambleon refuses a Gold World Pass item when the inventory is full",
+    "npc: Ambleon's 70th-day item list shows the swimsuit pair names for the character's race",
+    "npc: Ambleon blocks the inviter's milestone choice until the invitee has claimed it"
+   ],
+   "observation_2026_12_02": "survey-e1c4-zz16 xi-trial 2026-12-02 (pin 4cb22de): docs/gold-world-pass-rewards-paired-observations-20261202.json; 5 matched rows, 1 needs-fix; reference-only text recorded for the invitee 1st-day grant (12 copper vouchers + Echad ring) and the repeat refusal."
   },
   {
    "family": "chat",
