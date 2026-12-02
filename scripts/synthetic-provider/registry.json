@@ -16121,13 +16121,13 @@
           }
         ]
       },
-      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: s2c 0x073 handler 0x100ec280 (72 bytes; copies packet bytes 4..71 to client state +0x3c088 and calls the board callback 0x1020ab40 when one is registered). u32@8 Ident: bits 0-17 race number, bits 18-31 grade (selects the race-name string); u16@0x10..0x47 Odds[28] in quinella pair order 1-2..1-8, 2-3..2-8, ..., 7-8. Tier colours from table 0x1033c41c. Strings ROM/97/38.DAT 100-102, ROM/165/74.DAT 186-187. Layout lead: vendor/server packet class 0x073_chocobo_toteboard (no sender in the vendored tree).",
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: s2c 0x073 handler 0x100ec280 (72 bytes; copies packet bytes 4..71 to client state +0x3c088 and calls the board callback 0x1020ab40 when one is registered). u32@8 Ident: bits 0-17 race number, bits 18-31 grade (selects the race-name string); u16@0x10..0x47 Odds[28] in quinella pair order 1-2..1-8, 2-3..2-8, ..., 7-8. Tier colours from table 0x1033c41c. Strings ROM/97/38.DAT 100-102, ROM/165/74.DAT 186-187. Layout lead: vendor/server packet class 0x073_chocobo_toteboard. LSB 73e01519 (the lock image revision) answers these requests itself: src/map/packets/c2s/0x09b_chocobo_race_req.cpp sends 0x073 for kind 1 and 0x074 modes 1-4 for kind 2 from xi.chocoboRacing.onRaceRequest (scripts/globals/hobbies/chocobo_racing/toteboard.lua); every clerk and the five grandstand toteboards (Olorinda..Urbano, events 333-337) have stock scripts, ENABLE_CHOCOBO_RACING = true. Checked by survey-485f-h88 2026-12-02 in vendor/server git HEAD (the earlier 'no sender' note read a sparse checkout).",
       "values_note": "Race 42, grade 1. Odds span the four colour tiers: below 200, 200-999, 1000-2999, 3000 and above. Arbitrary trial values, not retail odds.",
       "staging": {
         "zone": 70,
-        "note": "Needs the clerk overlay chocobet-clerk-talk-212. Talk to the clerk, choose menu choice 2 (odds board), then inject after the board opens: `inject-command chocobet-odds-0x073 --delay 15` (type the line, then choose 2 within 15 s). The board sends c2s 0x09B kind 1 and re-sends it on its refresh countdown (10/15/30 s); LSB does not answer, so the injected packet stays until the next 0x073."
+        "note": "Stock route needs no overlay: Talk to any counter (or a grandstand toteboard, events 333-337) and open the odds board; LSB answers the client's 0x09B kind 1 with its own 0x073 (odds 50000 on pairs with no bet). To show the four colour tiers, inject this packet after the board opens: `inject-command chocobet-odds-0x073 --delay 15`, type the line, then open the board within 15 s. The board re-sends 0x09B on its refresh countdown (10/15/30 s) and LSB answers again, so the injected values last until that refresh."
       },
-      "limits": "Client response only. No betting state. Grade-name table file, whether the board clears odds on refresh and the menu text before choice 1/2 are unresolved.",
+      "limits": "Client response only. No betting state. Grade-name table file, whether the board clears odds on refresh and the menu text before choice 1/2 are unresolved. The next LSB 0x073 replaces the injected values.",
       "expected_reference": "Header '<grade 1 race name> (Race No. 42)', 'Betting ends in (10:00)' counting down, 28 odds in pair order coloured by the four tiers (0x80509050, 0x80808080, 0x80909040, 0x80804020).",
       "cleanup": "None. The client keeps the data until the next packet of the same kind or until it zones.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
@@ -16179,11 +16179,11 @@
           }
         ]
       },
-      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: s2c 0x074 handler 0x100ec2d0 (180 bytes). byte@0x10 Mode, byte@0x11 start index n, u16@0x12 ParamSize (not read). Mode 1 clears the 276-byte block and stores u32@0x14 and u32@0x18; mode 2 stores 8 x 12-byte entrant records at index n; mode 3 stores 8 x {u32 pad; char Name[16]}; mode 4 stores u32@4, u32@8, u16@0x0C, sets a flag and calls the racecard callback 0x1020aee0. Racecard window open 0x1020aea0, row draw 0x1020af30. Layout lead: vendor/server packet class 0x074_chocobo_list. CORRECTION: opcode 0xBF (event 210) reads s2c 0x069, not 0x074; this packet feeds the racecard (event opcode B4 11).",
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: s2c 0x074 handler 0x100ec2d0 (180 bytes). byte@0x10 Mode, byte@0x11 start index n, u16@0x12 ParamSize (not read). Mode 1 clears the 276-byte block and stores u32@0x14 and u32@0x18; mode 2 stores 8 x 12-byte entrant records at index n; mode 3 stores 8 x {u32 pad; char Name[16]}; mode 4 stores u32@4, u32@8, u16@0x0C, sets a flag and calls the racecard callback 0x1020aee0. Racecard window open 0x1020aea0, row draw 0x1020af30. Layout lead: vendor/server packet class 0x074_chocobo_list. LSB 73e01519 (the lock image revision) answers these requests itself: src/map/packets/c2s/0x09b_chocobo_race_req.cpp sends 0x073 for kind 1 and 0x074 modes 1-4 for kind 2 from xi.chocoboRacing.onRaceRequest (scripts/globals/hobbies/chocobo_racing/toteboard.lua); every clerk and the five grandstand toteboards (Olorinda..Urbano, events 333-337) have stock scripts, ENABLE_CHOCOBO_RACING = true. Checked by survey-485f-h88 2026-12-02 in vendor/server git HEAD (the earlier 'no sender' note read a sparse checkout). CORRECTION: opcode 0xBF (event 210) reads s2c 0x069, not 0x074; this packet feeds the racecard (event opcode B4 11).",
       "values_note": "Clears the 276-byte block and stores two race parameters. Inject first. Meaning of the parameters is unresolved.",
       "staging": {
         "zone": 70,
-        "note": "Needs the clerk overlay chocobet-clerk-talk-212 (event 212, params p5=600, p7=0). Choose menu choice 1 (racecard) before the timers fire. The racecard draws only from its reply callback, so inject on two GM timers after the window is open: `inject-command cr074-race cr074-ent --delay T`, then `inject-command cr074-name cr074-end --delay T+1`. Each line stays within the 136-byte GM limit."
+        "note": "Stock route needs no overlay: open the racecard from a counter; LSB answers 0x09B kind 2 with 0x074 modes 1-4 for the posted race. For the coded probe rows, inject on two GM timers after the racecard opens: `inject-command cr074-race cr074-ent --delay T`, then `inject-command cr074-name cr074-end --delay T+1`. Each line stays within the 136-byte GM limit."
       },
       "limits": "Stored only; no output until mode 4. No race state.",
       "expected_reference": "No visible output until cr074-end.",
@@ -16231,11 +16231,11 @@
           }
         ]
       },
-      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: s2c 0x074 handler 0x100ec2d0 (180 bytes). byte@0x10 Mode, byte@0x11 start index n, u16@0x12 ParamSize (not read). Mode 1 clears the 276-byte block and stores u32@0x14 and u32@0x18; mode 2 stores 8 x 12-byte entrant records at index n; mode 3 stores 8 x {u32 pad; char Name[16]}; mode 4 stores u32@4, u32@8, u16@0x0C, sets a flag and calls the racecard callback 0x1020aee0. Racecard window open 0x1020aea0, row draw 0x1020af30. Layout lead: vendor/server packet class 0x074_chocobo_list. CORRECTION: opcode 0xBF (event 210) reads s2c 0x069, not 0x074; this packet feeds the racecard (event opcode B4 11).",
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: s2c 0x074 handler 0x100ec2d0 (180 bytes). byte@0x10 Mode, byte@0x11 start index n, u16@0x12 ParamSize (not read). Mode 1 clears the 276-byte block and stores u32@0x14 and u32@0x18; mode 2 stores 8 x 12-byte entrant records at index n; mode 3 stores 8 x {u32 pad; char Name[16]}; mode 4 stores u32@4, u32@8, u16@0x0C, sets a flag and calls the racecard callback 0x1020aee0. Racecard window open 0x1020aea0, row draw 0x1020af30. Layout lead: vendor/server packet class 0x074_chocobo_list. LSB 73e01519 (the lock image revision) answers these requests itself: src/map/packets/c2s/0x09b_chocobo_race_req.cpp sends 0x073 for kind 1 and 0x074 modes 1-4 for kind 2 from xi.chocoboRacing.onRaceRequest (scripts/globals/hobbies/chocobo_racing/toteboard.lua); every clerk and the five grandstand toteboards (Olorinda..Urbano, events 333-337) have stock scripts, ENABLE_CHOCOBO_RACING = true. Checked by survey-485f-h88 2026-12-02 in vendor/server git HEAD (the earlier 'no sender' note read a sparse checkout). CORRECTION: opcode 0xBF (event 210) reads s2c 0x069, not 0x074; this packet feeds the racecard (event opcode B4 11).",
       "values_note": "Entrant i has dword0 i+1; the four rating bytes use rotating 3-bit codes (value<<5) and dword8 carries distinct codes per field so a drawn string names its source. Not retail values.",
       "staging": {
         "zone": 70,
-        "note": "Needs the clerk overlay chocobet-clerk-talk-212 (event 212, params p5=600, p7=0). Choose menu choice 1 (racecard) before the timers fire. The racecard draws only from its reply callback, so inject on two GM timers after the window is open: `inject-command cr074-race cr074-ent --delay T`, then `inject-command cr074-name cr074-end --delay T+1`. Each line stays within the 136-byte GM limit."
+        "note": "Stock route needs no overlay: open the racecard from a counter; LSB answers 0x09B kind 2 with 0x074 modes 1-4 for the posted race. For the coded probe rows, inject on two GM timers after the racecard opens: `inject-command cr074-race cr074-ent --delay T`, then `inject-command cr074-name cr074-end --delay T+1`. Each line stays within the 136-byte GM limit."
       },
       "limits": "Stored only; no output until mode 4. No race state.",
       "expected_reference": "No visible output until cr074-end.",
@@ -16283,11 +16283,11 @@
           }
         ]
       },
-      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: s2c 0x074 handler 0x100ec2d0 (180 bytes). byte@0x10 Mode, byte@0x11 start index n, u16@0x12 ParamSize (not read). Mode 1 clears the 276-byte block and stores u32@0x14 and u32@0x18; mode 2 stores 8 x 12-byte entrant records at index n; mode 3 stores 8 x {u32 pad; char Name[16]}; mode 4 stores u32@4, u32@8, u16@0x0C, sets a flag and calls the racecard callback 0x1020aee0. Racecard window open 0x1020aea0, row draw 0x1020af30. Layout lead: vendor/server packet class 0x074_chocobo_list. CORRECTION: opcode 0xBF (event 210) reads s2c 0x069, not 0x074; this packet feeds the racecard (event opcode B4 11).",
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: s2c 0x074 handler 0x100ec2d0 (180 bytes). byte@0x10 Mode, byte@0x11 start index n, u16@0x12 ParamSize (not read). Mode 1 clears the 276-byte block and stores u32@0x14 and u32@0x18; mode 2 stores 8 x 12-byte entrant records at index n; mode 3 stores 8 x {u32 pad; char Name[16]}; mode 4 stores u32@4, u32@8, u16@0x0C, sets a flag and calls the racecard callback 0x1020aee0. Racecard window open 0x1020aea0, row draw 0x1020af30. Layout lead: vendor/server packet class 0x074_chocobo_list. LSB 73e01519 (the lock image revision) answers these requests itself: src/map/packets/c2s/0x09b_chocobo_race_req.cpp sends 0x073 for kind 1 and 0x074 modes 1-4 for kind 2 from xi.chocoboRacing.onRaceRequest (scripts/globals/hobbies/chocobo_racing/toteboard.lua); every clerk and the five grandstand toteboards (Olorinda..Urbano, events 333-337) have stock scripts, ENABLE_CHOCOBO_RACING = true. Checked by survey-485f-h88 2026-12-02 in vendor/server git HEAD (the earlier 'no sender' note read a sparse checkout). CORRECTION: opcode 0xBF (event 210) reads s2c 0x069, not 0x074; this packet feeds the racecard (event opcode B4 11).",
       "values_note": "Names Probe1..Probe8, NUL padded to 16 bytes, each preceded by a zero u32.",
       "staging": {
         "zone": 70,
-        "note": "Needs the clerk overlay chocobet-clerk-talk-212 (event 212, params p5=600, p7=0). Choose menu choice 1 (racecard) before the timers fire. The racecard draws only from its reply callback, so inject on two GM timers after the window is open: `inject-command cr074-race cr074-ent --delay T`, then `inject-command cr074-name cr074-end --delay T+1`. Each line stays within the 136-byte GM limit."
+        "note": "Stock route needs no overlay: open the racecard from a counter; LSB answers 0x09B kind 2 with 0x074 modes 1-4 for the posted race. For the coded probe rows, inject on two GM timers after the racecard opens: `inject-command cr074-race cr074-ent --delay T`, then `inject-command cr074-name cr074-end --delay T+1`. Each line stays within the 136-byte GM limit."
       },
       "limits": "Stored only; no output until mode 4. No race state.",
       "expected_reference": "No visible output until cr074-end.",
@@ -16317,11 +16317,11 @@
           }
         ]
       },
-      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: s2c 0x074 handler 0x100ec2d0 (180 bytes). byte@0x10 Mode, byte@0x11 start index n, u16@0x12 ParamSize (not read). Mode 1 clears the 276-byte block and stores u32@0x14 and u32@0x18; mode 2 stores 8 x 12-byte entrant records at index n; mode 3 stores 8 x {u32 pad; char Name[16]}; mode 4 stores u32@4, u32@8, u16@0x0C, sets a flag and calls the racecard callback 0x1020aee0. Racecard window open 0x1020aea0, row draw 0x1020af30. Layout lead: vendor/server packet class 0x074_chocobo_list. CORRECTION: opcode 0xBF (event 210) reads s2c 0x069, not 0x074; this packet feeds the racecard (event opcode B4 11).",
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: s2c 0x074 handler 0x100ec2d0 (180 bytes). byte@0x10 Mode, byte@0x11 start index n, u16@0x12 ParamSize (not read). Mode 1 clears the 276-byte block and stores u32@0x14 and u32@0x18; mode 2 stores 8 x 12-byte entrant records at index n; mode 3 stores 8 x {u32 pad; char Name[16]}; mode 4 stores u32@4, u32@8, u16@0x0C, sets a flag and calls the racecard callback 0x1020aee0. Racecard window open 0x1020aea0, row draw 0x1020af30. Layout lead: vendor/server packet class 0x074_chocobo_list. LSB 73e01519 (the lock image revision) answers these requests itself: src/map/packets/c2s/0x09b_chocobo_race_req.cpp sends 0x073 for kind 1 and 0x074 modes 1-4 for kind 2 from xi.chocoboRacing.onRaceRequest (scripts/globals/hobbies/chocobo_racing/toteboard.lua); every clerk and the five grandstand toteboards (Olorinda..Urbano, events 333-337) have stock scripts, ENABLE_CHOCOBO_RACING = true. Checked by survey-485f-h88 2026-12-02 in vendor/server git HEAD (the earlier 'no sender' note read a sparse checkout). CORRECTION: opcode 0xBF (event 210) reads s2c 0x069, not 0x074; this packet feeds the racecard (event opcode B4 11).",
       "values_note": "Rest of the body is zero. Meaning of u32@4, u32@8 and u16@0x0C is unresolved; zero is the base case.",
       "staging": {
         "zone": 70,
-        "note": "Needs the clerk overlay chocobet-clerk-talk-212 (event 212, params p5=600, p7=0). Choose menu choice 1 (racecard) before the timers fire. The racecard draws only from its reply callback, so inject on two GM timers after the window is open: `inject-command cr074-race cr074-ent --delay T`, then `inject-command cr074-name cr074-end --delay T+1`. Each line stays within the 136-byte GM limit."
+        "note": "Stock route needs no overlay: open the racecard from a counter; LSB answers 0x09B kind 2 with 0x074 modes 1-4 for the posted race. For the coded probe rows, inject on two GM timers after the racecard opens: `inject-command cr074-race cr074-ent --delay T`, then `inject-command cr074-name cr074-end --delay T+1`. Each line stays within the 136-byte GM limit."
       },
       "limits": "Triggers the racecard callback, which draws the card from the stored race, entrant and name data. No race state.",
       "expected_reference": "Racecard rows 'Probe1'..'Probe8' with the coded rating fields (entrant order 1-8).",
@@ -16634,11 +16634,11 @@
         "mount": "/server/scripts/zones/Chocobo_Circuit/npcs/Cadwyn.lua"
       },
       "events": {
-        "trigger": "210 with all-zero parameters on every Talk (NPC as event actor)",
+        "trigger": "Stock LSB counter by default. With local var synRace nonzero, Talk starts 210 with all-zero parameters (NPC as event actor).",
         "params": "all zero; p1 bits 18-23 (grade, meaning unknown) stay 0",
-        "update": "Update of event 210 is answered with p7 = -5 by default, or the value of local var synR7 (-6 for the negative control)."
+        "update": "Probe only: update of event 210 is answered with p7 = -5 by default, or the value of local var synR7 (-6 for the negative control)."
       },
-      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-yb 2026-12-01, docs/chocobo-racing-0x069-research-20261201.md (Staging, event 210 path): event 210 in block 0 sets Work_Zone[9] = -4, polls with SENDTAG and ends on p7 = -5 (race) or -6 (dialog 9053). The overlay API is updateEvent with parameter 7, as in bonanza-moogle-talk-467. Confirm the script name Cadwyn against the lock image's npcs.yaml.",
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-yb 2026-12-01, docs/chocobo-racing-0x069-research-20261201.md (Staging, event 210 path): event 210 in block 0 sets Work_Zone[9] = -4, polls with SENDTAG and ends on p7 = -5 (race) or -6 (dialog 9053). The overlay API is updateEvent with parameter 7, as in bonanza-moogle-talk-467. Confirm the script name Cadwyn against the lock image's npcs.yaml. LSB 73e01519 (the lock image revision) answers these requests itself: src/map/packets/c2s/0x09b_chocobo_race_req.cpp sends 0x073 for kind 1 and 0x074 modes 1-4 for kind 2 from xi.chocoboRacing.onRaceRequest (scripts/globals/hobbies/chocobo_racing/toteboard.lua); every clerk and the five grandstand toteboards (Olorinda..Urbano, events 333-337) have stock scripts, ENABLE_CHOCOBO_RACING = true. Checked by survey-485f-h88 2026-12-02 in vendor/server git HEAD (the earlier 'no sender' note read a sparse checkout). The stock race broadcast (scripts/globals/hobbies/chocobo_racing/broadcast.lua, announcements.lua slot second 359) starts event 210 for each player in the grandstand box x -125..-5, y -20..-9, z -145..-98 who is not in an event, sends 0x069 through sendChocoboRace and answers the intro/half/payout updates with p7 = -5. The overlay delegates to the stock counter functions unless synRace is set.",
       "staging": {
         "zone": 70,
         "pos": [
@@ -16647,15 +16647,17 @@
           -423.0,
           127
         ],
-        "note": "About 2 yalms from Cadwyn on its facing side. Inject the six cr069-* packets (cr069-end last), then Talk to Cadwyn. For the player as event actor use `!exec player:startEvent(210,0,0,0,0,0,0,0,0)` instead; the update then goes to the zone script, which this overlay does not replace. Negative control: `!exec player:setLocalVar('synR7', -6)` before Talk. Cadwyn must not share the mount with chocobet-clerk-talk-212 (Laujaquetemps)."
+        "note": "About 2 yalms from Cadwyn on its facing side. Probe: set synRace 1, inject the six cr069-* packets (cr069-end last), then Talk to Cadwyn. Negative control: also `!exec player:setLocalVar('synR7', -6)` before Talk. Stock route (no probe): stand in the grandstand before 359 s into a 900 s slot, out of any event. Cadwyn must not share the mount with chocobet-clerk-talk-212 (Laujaquetemps)."
       },
       "expected_reference": "Positive (-5): dialog 9055 'One moment please while entries are confirmed with CRA headquarters.', then the race scene: eight chocobos, clear weather, 32 sections, Race Start cut-in at section 0, Speed Apple cut-in at section 10, straining animation at section 20, finish order 1-8. Negative (-6): dialog 9053 'I'm sorry. Things are a little confusing now with all these entries. Would you mind coming back a little later? Thank you.'",
-      "limits": "No race server state, no betting and no payout. With the NPC as event actor the block 0 event may not run (it runs for the zone/player actor); unconfirmed on the lock image. The player-actor update route needs a zone-script reply that no fixture provides yet.",
+      "limits": "Probe: no race server state, no betting and no payout. With the NPC as event actor the block 0 event may not run; the stock broadcast covers the player-actor route with LSB data.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "synR7 = -6 gives the negative control (dialog 9053, no 0x069 data needed). Another synR7 value is untested.",
+      "probe_variant": "synRace = 1 selects the probe. synR7 = -6 gives the negative control (dialog 9053, no 0x069 data needed). Another synR7 value is untested.",
       "trial_commands": [
+        "!exec player:setLocalVar('synRace', 1)",
         "!exec player:setLocalVar('synR7', -6)",
-        "!exec player:startEvent(210,0,0,0,0,0,0,0,0)"
+        "!exec player:startEvent(210,0,0,0,0,0,0,0,0)",
+        "!exec player:setLocalVar('synRace', 0)"
       ],
       "lock_bundle": "kuluu-next-9mxi"
     },
@@ -16984,10 +16986,10 @@
         "mount": "/server/scripts/zones/Chocobo_Circuit/npcs/Laujaquetemps.lua"
       },
       "events": {
-        "trigger": "212 on every Talk",
-        "params": "p5 = 600 (seconds until betting closes), p7 = 0 (board and race selector), all others zero"
+        "trigger": "Stock LSB counter event 212 by default. With local var synBoard nonzero, Talk starts 212 with p5 = 600 and all other parameters 0, and updates are not answered.",
+        "params": "probe only: p5 = 600 (seconds until betting closes), p7 = 0 (board and race selector), all others zero"
       },
-      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: clerk actors 17064070-17064094 each hold one event (212-215, 228, 267, 271 ... 324, 333-337) in ROM4/0/75.DAT zone 70. Choice Work_Zone[0]==1 runs B4 11 racecard (B4 12 closes); choice 2 runs B4 0F chocobor odds board (B4 10 closes). Work_Zone[9] and [7] are read only in the clerk event, so op1 = p7 and op2 = p5. A later s2c 0x05C update could rewrite them; unconfirmed live. Confirm the script name against the lock image's npcs.yaml.",
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: clerk actors 17064070-17064094 each hold one event (212-215, 228, 267, 271 ... 324, 333-337) in ROM4/0/75.DAT zone 70. Choice Work_Zone[0]==1 runs B4 11 racecard (B4 12 closes); choice 2 runs B4 0F chocobor odds board (B4 10 closes). Work_Zone[9] and [7] are read only in the clerk event, so op1 = p7 and op2 = p5. A later s2c 0x05C update could rewrite them; unconfirmed live. Confirm the script name against the lock image's npcs.yaml. LSB 73e01519 (the lock image revision) answers these requests itself: src/map/packets/c2s/0x09b_chocobo_race_req.cpp sends 0x073 for kind 1 and 0x074 modes 1-4 for kind 2 from xi.chocoboRacing.onRaceRequest (scripts/globals/hobbies/chocobo_racing/toteboard.lua); every clerk and the five grandstand toteboards (Olorinda..Urbano, events 333-337) have stock scripts, ENABLE_CHOCOBO_RACING = true. Checked by survey-485f-h88 2026-12-02 in vendor/server git HEAD (the earlier 'no sender' note read a sparse checkout). The overlay therefore delegates to the stock counter functions unless synBoard is set (fix of the earlier overlay, which masked the working counter on every lock hold).",
       "staging": {
         "zone": 70,
         "pos": [
@@ -16996,12 +16998,16 @@
           -428.0,
           130
         ],
-        "note": "About 2.4 yalms from the actor on its facing side; after a cross-zone !pos issue a second in-zone !pos to fix the height. Target Laujaquetemps and Talk, then choose 2 (odds board) or 1 (racecard) and inject chocobet-odds-0x073 or cr074-* on timers after the window opens."
+        "note": "About 2.4 yalms from the actor on its facing side; after a cross-zone !pos issue a second in-zone !pos to fix the height. Stock route: Talk, choose the odds board or racecard; LSB answers the client's 0x09B. Probe route: set synBoard 1, Talk, then choose 2 (odds board) or 1 (racecard) and inject chocobet-odds-0x073 or cr074-* on timers after the window opens."
       },
-      "limits": "No betting, tickets or race state. Menu text before choice 1/2 is unresolved.",
+      "limits": "Default: the stock LSB counter (betting, tickets, toteboard data). Probe: no betting, ticket, odds or race state. Menu text before choice 1/2 is unresolved.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "p5 = 600 and p7 = 0 are arbitrary base values. Another p7 selects another board or race; untested.",
-      "lock_bundle": "kuluu-next-9mxi"
+      "probe_variant": "synBoard = 1 selects the probe. p5 = 600 and p7 = 0 are arbitrary base values. Another p7 selects another board or race; untested.",
+      "lock_bundle": "kuluu-next-9mxi",
+      "trial_commands": [
+        "!exec player:setLocalVar('synBoard', 1)",
+        "!exec player:setLocalVar('synBoard', 0)"
+      ]
     },
     {
       "id": "vorseal-shiftrix-9700-9704",
@@ -22605,6 +22611,43 @@
         "Both clients: !additem 1065 1, !zone 261, then place and show the box (commands above), Talk, compare the opening motion and event end.",
         "python3 scripts/synthetic_provider.py lock release"
       ]
+    },
+    {
+      "id": "aman-trove-tier-lines-139",
+      "kind": "gm-command",
+      "census_gaps": [
+        "A.M.A.N. Trove: chest feedback, appearance, rewards and failure"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.22.1",
+      "zone": {
+        "id": 139,
+        "name": "Horlais Peak"
+      },
+      "commands": [
+        "!zone 139",
+        "!exec player:messageSpecial(7989)",
+        "!exec player:messageSpecial(7990)",
+        "!exec player:messageSpecial(7991)",
+        "!exec player:messageSpecial(7992)",
+        "!exec player:messageSpecial(7993, 5000)",
+        "!exec player:messageSpecial(7994) ... !exec player:messageSpecial(8001) (one per line)"
+      ],
+      "layout_source": "Zone 139 dialog table ROM/24/76.DAT (game 30261102_0, SHA256 794879f1b620f5b79edbdbdf0063519e734fdba6e7cc60282498f34bab90f7c3, decoded by survey-485f-h88 2026-12-02): 7989-7992 start with 1F 79 (chat mode 121) and end with 0E 00 then the prompt; 7993 holds one number slot (gil bonus); 7994-8001 are the hint and intuition lines. LSB CLuaBaseEntity messageSpecial sends the id as a zone message (s2c 0x02A) to the commanding character only (docs/aman-trove-research-20261202.md). Retail sends the tier line to every arena member from the chest open; that trigger and recipient set are not produced.",
+      "staging": {
+        "zone": 139,
+        "note": "Any position in Horlais Peak; the line resolves against the current zone's table, so the character must be in zone 139."
+      },
+      "limits": "Text only. No chest, Chest O'Plenty model swap, OPEN_CRATE_GLOW, vanish animation, treasure pool or battlefield. The 0E 00 size sound is in the line itself and plays only if the client honours it.",
+      "probe_variant": "7993 takes 5000 as an arbitrary trial value for the gil bonus number.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi",
+      "trials": [
+        {
+          "date": "2026-12-02",
+          "result": "survey-e1c4-zz21: both clients print 7989-7992 with the same text in mode 121; the reference control-port chat log keeps a stray 'y' from the 1F 79 prefix, the on-screen line is clean. 7993 (5000) and 7994-8001 print identically. Colour not value-compared. Record docs/9mxi-lock-bundle-paired-observations-20261202.json entries aman-tier-lines-7989-7992 and aman-hint-lines-7993-8001.",
+          "bead": "kuluu-next-f6s0.27.22.1"
+        }
+      ]
     }
   ],
   "gaps": [
@@ -23605,7 +23648,11 @@
       "owner_bead": "kuluu-next-f6s0.27.22",
       "fixture_group": "trial-instance-content",
       "fixture_kind": "not-yet-producible",
-      "reason": "The pinned image (LSB 73e01519) has no aman_trove script, no Mars or Venus Orb item enum and no Trove text ids in the Horlais Peak, Waughroon Shrine or Balga's Dais IDs.lua. An overlay alone cannot start it; it needs a derived image on a newer LSB tree."
+      "route": "Text half only: in zone 139 send the tier, gil-bonus and hint lines with !exec player:messageSpecial (fixture aman-trove-tier-lines-139, paired 2026-12-02 by survey-e1c4-zz21). Chest appearance, animation, rewards and failure stay not producible (reason).",
+      "reason": "The pinned image (LSB 73e01519) has no aman_trove script, no Mars or Venus Orb item enum and no Trove text ids in the Horlais Peak, Waughroon Shrine or Balga's Dais IDs.lua. An overlay alone cannot start it; it needs a derived image on a newer LSB tree.",
+      "also_fixtures": [
+        "aman-trove-tier-lines-139"
+      ]
     },
     {
       "scenario": "Valentine's Day: town decorations and Valentione NPCs appear when the server spawns them",
