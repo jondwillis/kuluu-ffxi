@@ -101,6 +101,17 @@ The Bastok Mines median and 90th-percentile channel errors were 1.23 and 2.59 sR
 Port Bastok measured 0.93 and 2.41 levels.
 These measurements cover one fixed camera and background.
 
+### December 2 paired trial
+
+The baseline reference above and Kuluu executable `3b4a6cb2548e850a04bdbf1d7c4dd12229201bbe95a721b6bae585fd3d1faf74` used game `30261102_0`.
+Compare `ref-map-settled-a.png` with `calibrated-event-{a,b}.png` in `artifacts/implement-d353-map/` at 1280 × 720.
+The reference and Kuluu scales both measured 4.375 horizontal pixels per texel.
+At sheet position (241, 213), the fitted screen coordinates were (504.1, 359.1) and (501.6, 361.5).
+Across both settled frames, median absolute RGB errors were 1.0, 1.0 and 1.8 levels out of 255.
+Both clients showed the Bastok Mines title, Arva marker and roster, and the dialogue history without the command menu.
+In Kuluu, the next line appeared while the map remained open. Dismissing the map revealed Gumbah again.
+The corresponding captures are `calibrated-event-after-line.png` and `calibrated-event-after-close.png`.
+
 ### Marker colors
 
 The November position and focus routines address slot `10 × category + index`. Arva occupies slot zero of category one. The event opens that green marker page. Its first roster dot and the dot beside Arva on the map both have light green bodies, dark rims and white highlights. Other roster dots on the page are dark green with smaller highlights.
