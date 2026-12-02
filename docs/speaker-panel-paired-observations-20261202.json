@@ -1,0 +1,165 @@
+{
+ "bead": "kuluu-next-0x8c.15",
+ "worker": "survey-e1c4-yn",
+ "date": "2026-12-02",
+ "identities": {
+  "reference_pin": "4cb22de",
+  "game": "30261102_0",
+  "kuluu_commit": "90a59d0d",
+  "kuluu_binary_sha256_prefix": "07d194559a2e8111",
+  "host": "JonathaMini8044.lan",
+  "manifest": "artifacts/survey-e1c4-yn/MANIFEST.txt",
+  "server": "xi-trial zone 231"
+ },
+ "method": "Two characters. A observes (reference run, then Kuluu run), B (reference Launchone) sends. A floods with own /echo lines on the reference (0.05-0.1 s spacing) and with typed /echo lines on Kuluu (about 1.5 s per line, so Kuluu flood timing is slower and partly before shot 1). B sends are throttled by the server under about 1.2 s apart and arrive 2-3 s late under host load.",
+ "note": "Frames live under artifacts/survey-e1c4-yn (not tracked in Git).",
+ "scenarios": {
+  "1_flood_promotion": {
+   "reference": "Say=Hold, max Resize Time, 12 emotes at 1.2 s. Held say appears in a bordered pinned row at the top of the log frame when it scrolls out of the full 10-row log (about t=18-19.5 s), replaces log rows so total height stays 10, same colour and sender format, expires about 36-37 s after arrival.",
+   "kuluu": "No panel at any time. Held say is an ordinary log row that scrolls away; log shows plain rows only.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-e1c4-yn/ref/s1-14.png",
+     "artifacts/survey-e1c4-yn/ref/s1-27.png",
+     "artifacts/survey-e1c4-yn/ref/s1-28.png",
+     "artifacts/survey-e1c4-yn/ref/s1_m.png",
+     "artifacts/survey-e1c4-yn/ref/s1_m2.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-e1c4-yn/kuluu/s1_m.png",
+     "artifacts/survey-e1c4-yn/kuluu/s1-08.png"
+    ]
+   },
+   "status": "different",
+   "reason_class": "needs-fix",
+   "caveat": "Kuluu say-vs-flood ordering confounded by slow Kuluu flood; absence of any pinned row holds for every frame."
+  },
+  "2_no_flood_control": {
+   "reference": "Single held say stays in the normal log over 47 s; no panel.",
+   "kuluu": "Held say appears as a normal log row at about 1.5 s; no panel. Log collapses to zero rows within about 5 s.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-e1c4-yn/ref/s2_m.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-e1c4-yn/kuluu/s2_m.png"
+    ]
+   },
+   "status": "different",
+   "reason_class": "needs-fix",
+   "caveat": "Panel absence matches; the idle log collapse speed differs (see scenario 9)."
+  },
+  "3_min_resize_time_lifetime": {
+   "reference": "Resize Time Min on Window 1: say MINT-A seen in log at t=3.36 s, 12 echoes follow; panel row pinned at the top from about t=4.6-5.0 s, still present at t=6.9 s, gone by t=7.4 s. Lifetime about 3-4 s from arrival, much shorter than the max setting.",
+   "kuluu": "Not run: no panel exists, so lifetime is not observable.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-e1c4-yn/ref/s3_m.png",
+     "artifacts/survey-e1c4-yn/ref/s3.json"
+    ],
+    "kuluu": []
+   },
+   "status": "different",
+   "reason_class": "needs-fix"
+  },
+  "4_more_than_8_held_cap": {
+   "reference": "10 held says then flood: panel caps at 4 rows, newest at bottom, oldest dropped (HELD07..HELD10 visible); log below shows 6 rows so total stays 10. Rows expire about 30-36 s after arrival, oldest first.",
+   "kuluu": "Not run: no panel. Behavior implied absent.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-e1c4-yn/ref/s4_m.png"
+    ],
+    "kuluu": []
+   },
+   "status": "different",
+   "reason_class": "needs-fix",
+   "caveat": "Static doc says 8 line cap; observed cap is 4 panel rows with max window 10. Unresolved reconciliation."
+  },
+  "5_shout_ls_colour": {
+   "reference": "Shout cycles OFF->ON->Hold->OFF like Say; Linkshell OFF->Hold->OFF; Tell OFF<->Hold. With Shout=Hold and Tell=Hold, shout renders white and tell lavender in the log; tell was promoted to a pinned panel row (frame s5-08) in its own colour. Shout panel row not captured (0.8 s cadence, short Min lifetime). Linkshell and Party colours not observed: Launchone has no linkshell or party.",
+   "kuluu": "Not run for lines. Chat filter pages cycle Shout OFF->ON->Hold->OFF (matches reference).",
+   "frames": {
+    "reference": [
+     "artifacts/survey-e1c4-yn/ref/s5_m.png",
+     "artifacts/survey-e1c4-yn/ref/ls_m.png",
+     "artifacts/survey-e1c4-yn/ref/cf4_l.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-e1c4-yn/kuluu/cyc_all.png"
+    ]
+   },
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "unobserved": "Shout panel colour, Linkshell and Party panel colour (no membership fixture)."
+  },
+  "6_full_log_mid_panel": {
+   "reference": "F alone (Log Window mode) leaves panel up. F then Enter (full-screen log) closes the panel; after Escape the normal log returns with no panel and the held line is gone from the log too, even with line time left.",
+   "kuluu": "Not run: no panel.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-e1c4-yn/ref/s6_m.png",
+     "artifacts/survey-e1c4-yn/ref/s6b_m.png"
+    ],
+    "kuluu": []
+   },
+   "status": "different",
+   "reason_class": "needs-fix"
+  },
+  "7_log2_splmsg2": {
+   "reference": "Not observed. Window 2 settings and log assignment were disturbed by a stray config navigation early in the trial and the session was not re-staged.",
+   "kuluu": "Not run.",
+   "frames": {
+    "reference": [],
+    "kuluu": []
+   },
+   "status": "missing",
+   "reason_class": "undecided",
+   "unobserved": "Log 2 / splmsg2 panel position, width, lifetime."
+  },
+  "8_enter_cycle": {
+   "reference": "Say OFF->ON->Hold->OFF; Tell, Party OFF<->Hold; Yell OFF<->ON; Shout and Say-class rows cycle with Hold; Linkshell OFF<->Hold.",
+   "kuluu": "Say, Tell, Party, Shout cycle OFF->ON->Hold->OFF; Yell cycles ON->Hold->OFF->ON. Tell, Party and Yell differ from reference (reference never offers ON for Tell/Party or Hold for Yell).",
+   "frames": {
+    "reference": [
+     "artifacts/survey-e1c4-yn/ref/cyc_all.png",
+     "artifacts/survey-e1c4-yn/ref/cyc_yell.png",
+     "artifacts/survey-e1c4-yn/ref/cf4_l.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-e1c4-yn/kuluu/cyc_all.png",
+     "artifacts/survey-e1c4-yn/kuluu/kc2_l.png"
+    ]
+   },
+   "status": "different",
+   "reason_class": "needs-fix"
+  },
+  "9_no_idle_shrink": {
+   "reference": "Without a panel the log shrinks from 10 to 7 rows over about 40-100 s after the last line. While a panel is up the log stayed at 10 rows (s1 frames 14-27). Min-Resize idle behavior not separable because panel life equals line time.",
+   "kuluu": "Log collapses to zero rows about 5 s after the last line (s2) and shrinks one row per few seconds during a flood idle (s1 frames 20-34).",
+   "frames": {
+    "reference": [
+     "artifacts/survey-e1c4-yn/ref/s0_idle.png",
+     "artifacts/survey-e1c4-yn/ref/s1_m.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-e1c4-yn/kuluu/s2_m.png",
+     "artifacts/survey-e1c4-yn/kuluu/s1_m.png"
+    ]
+   },
+   "status": "different",
+   "reason_class": "undecided",
+   "unobserved": "Shrink inhibition by a live panel at minimum Resize Time; Kuluu Resize Time defaults not compared."
+  }
+ },
+ "other_observations": {
+  "kuluu_chat_filters_defaults": "Kuluu list showed Assist J and Assist E ON; reference showed OFF. Defaults may differ by session state; not paired.",
+  "kuluu_key_names": "Kuluu key-drive rejects 'minus'; use '-' to open the menu."
+ },
+ "restore": {
+  "chars_3_4_5": "filters, settings, position restored; remaining diffs are playtime and recast timestamps, char_history counter; char_flags(4).disconnecting reset to 0",
+  "accounts_sessions_deleted": [
+   1001,
+   1002
+  ]
+ }
+}
