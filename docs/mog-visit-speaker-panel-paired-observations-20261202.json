@@ -1,0 +1,82 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-485f-w57",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline (run-reference.py --reference-profile baseline; no-device audio, no silent sound-log build so no audio capture)",
+   "control_port": 54571,
+   "window": "1280x720"
+  },
+  "kuluu": {
+   "main_commit": "fe313e89",
+   "exe": "target/idx-survey-w35/debug/kuluu",
+   "exe_sha256": "98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc",
+   "profile": "run-client.py minimal-ui 30 FPS, key-drive 55581",
+   "landed_since_fe313e89_touching_scenario": [
+    "a817c175",
+    "e36c3ff0",
+    "664d67ce (chat filters only)",
+    "none touches Mog House visit/furniture, Orchestrion or the speaker panel"
+   ]
+  },
+  "server": "xi-trial",
+  "host": "MacBookPro",
+  "date": "2026-12-02",
+  "worker": "survey-485f-w57",
+  "pair": "Surveytwor char 11 (reference, visitor/observer) and Surveytwon char 12 (Kuluu, host/sender), zone 230, one party (char 12 leader)"
+ },
+ "fixture": {
+  "changes": "char_inventory(12,1,7)=Orchestrion 426 with placed extra by SQL (host only); gmlevel already 5, level 99; char 12 already had Bed 2 and Pot 217 placed. Reference Chat Filters read only: Say ON, Tell Hold, Party Hold, Linkshell OFF, Linkshell 2 Hold, Assist J/E ON, Unity OFF, Emotes Hold, Shout ON, Yell OFF (not changed).",
+  "restore": "gen_restore.py restore.sql; after2.sql md5 6fb90999f616626771930b6356849d5f equals before.sql; accounts_sessions empty",
+  "dumps": "artifacts/survey-485f/w57/db/"
+ },
+ "cases": {
+  "A1_kuluu_host_reference_visitor_furniture": {
+   "inputs": "Kuluu host entered its Mog House on foot (!pos then hold A), Open Mog via Tab, Enter, Down x5, Enter (row flipped to Close Mog; partyflag 516). Reference visitor entered by GM visit command player:visitMogHouse(12, Fulchia).",
+   "reference_visitor": "Entity list shows three Furniture entities (indices 1021-1023) plus Moogle, Symphonic Curator and the host actor; the visitor frame draws the bed (ref/vr2.png).",
+   "kuluu_host": "Own room draws bed, pot and a tall furnishing at one yaw (kuluu/hy1.57.png); none in view at the default yaw. Orchestrion drawing not confirmed (placement cell guessed).",
+   "status": "matched for layout delivery (reference visitor sees a Kuluu host's server layout); the reference-host/Kuluu-visitor row stays different.",
+   "frames": [
+    "artifacts/survey-485f/w57/ref/v1.png",
+    "artifacts/survey-485f/w57/ref/vr2.png",
+    "artifacts/survey-485f/w57/kuluu/hy1.57.png",
+    "artifacts/survey-485f/w57/kuluu/h3.png"
+   ]
+  },
+  "A2_host_zone_out_visitor_inside": {
+   "inputs": "Kuluu host typed !zone 230 inside the open Mog House with the reference visitor inside.",
+   "observation": "Reference visitor ended in Southern San d'Oria at 157.579,163.164 (beside Fulchia) within one 2 s poll; its chat log gained only the Area line. DB moghouse 0 for both. Same outcome as door exit and /logout already scored.",
+   "status": "matched (GM zone-out variant)",
+   "frames": [
+    "artifacts/survey-485f/w57/ref/z1.png",
+    "artifacts/survey-485f/w57/kuluu/z1.png"
+   ]
+  },
+  "A3_orchestrion_selection": {
+   "kuluu_host": "With an Orchestrion row placed, Curator talk showed 'You may use one of the instruments in your Mog House to play a different tune.' then 'Play music from which instrument?' in the log but no instrument menu was drawn and input returned to world (kuluu/o4.png, o5.png). Earlier zz63 runs showed the list. Cause not isolated: the guessed extra layout may not register the Orchestrion server side, or Kuluu failed to draw the list. Unpaired.",
+   "reference_visitor": "Tab then Enter toward the Curator opened no menu (Tab did not target the Curator); ref/c1-c3.png. Visitor selection UI not observed.",
+   "music": "Kuluu host log: 0x05F slot 6 track 126 at entry. Reference visitor music not observable (no sound-log build).",
+   "status": "not paired"
+  },
+  "B_speaker_party": {
+   "inputs": "Reference Party=Hold (character default); log filled with 12 /echo lines; Kuluu sent '/p PARTYHELD one'; 12 more echoes at 0.5 s.",
+   "reference": "Held party line pinned as a bordered row at the top of the log frame: '(Surveytwon) PARTYHELD one' in cyan (RGB about 100,255,255); log below stays 10 rows (ref/b_f8.png). Panel frame is titled Window2 and the log Window1:Say. Panel gone about 6 s after the flood ended (ref/b_t3.png).",
+   "kuluu": "Not run as observer: Kuluu has no panel (existing needs-fix rows 0v2r.2).",
+   "status": "Party colour captured; Kuluu missing",
+   "frames": [
+    "artifacts/survey-485f/w57/ref/b_f8.png",
+    "artifacts/survey-485f/w57/ref/b_t3.png"
+   ]
+  },
+  "not_observed": [
+   "Reference visitor Orchestrion selection UI and music change",
+   "Reference host / Kuluu visitor swap (zz59 covered furniture, door, logout)",
+   "Linkshell panel",
+   "splmsg2 on a second log window; idle-shrink inhibition",
+   "Kuluu as Party=Hold observer",
+   "Host /logout with reference visitor (zz62 matched)"
+  ]
+ }
+}
