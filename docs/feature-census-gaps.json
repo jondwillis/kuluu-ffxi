@@ -1621,7 +1621,8 @@
     "provider": "reachable",
     "client_contract": "Not traced statically in this pass; the map party-dot code was not located within budget. Web search found no retail source for alliance dot style. The official manual covers F11/F12 alliance targeting only (rvly.5 comment).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Reuse alliance-three-client fixture (docs/alliance-three-client-paired-observations-20261201.json: SQL partyid/allianceid staging, headless Kuluu partners, zone 230). Place the ally >20 yalms away with !pos; open Map (full) and minimap; capture ally marker kind and radar dot on both clients. Evidence: Fixture before.sql artifacts/survey-e1c4/wb/fixture/before.sql; party-map rows exist only for own party."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Reuse alliance-three-client fixture (docs/alliance-three-client-paired-observations-20261201.json: SQL partyid/allianceid staging, headless Kuluu partners, zone 230). Place the ally >20 yalms away with !pos; open Map (full) and minimap; capture ally marker kind and radar dot on both clients. Evidence: Fixture before.sql artifacts/survey-e1c4/wb/fixture/before.sql; party-map rows exist only for own party.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [alliance three-client]: Group F runs 1-2: SQL-staged alliance, members more than 20 yalms apart, reference then Kuluu subject. Kuluu has no /acmd, so SQL staging is required; check that 0x0C8/0x0DD alliance rows reach PartyMember. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): map open 0x101fb060 -> 0x101f93c0 walks the full alliance list (world positions, skip self, same zone and map page); party marker kind 5, ally kind 6, one group of 10 party-first, overflow allies in a 4th group; snapshot at open (no refresh path found). Ally icon/colour and radar dot code unresolved. Recipe: xi-trial, three leased chars in a two-party alliance >20 yalms apart on an open street; open Map, cycle marker groups, Markers list; move ally and reopen; compare radar dots; leave and repeat. Existing map rows cover same-party only."
   },
@@ -2585,7 +2586,8 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 7]: Lock server: staging recipe chocobo-circuit-grandstand (docs/trial-staging-recipes-20261201.json) plus synthetic s2c 0x073 toteboard fixture via scripts/synthetic_provider.py; walk view odds -> purchase -> redeem at the Chocobet counter. Evidence: LSB has 0x073 toteboard writer; scorecard aliases exist only for 'npc: Chocobet open counter: first three menu options' (matched) and toteboard/entrant rows (f6s0.27.45/.46 missing); ticket purchase/redeem have no row."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 7]: Lock server: staging recipe chocobo-circuit-grandstand (docs/trial-staging-recipes-20261201.json) plus synthetic s2c 0x073 toteboard fixture via scripts/synthetic_provider.py; walk view odds -> purchase -> redeem at the Chocobet counter. Evidence: LSB has 0x073 toteboard writer; scorecard aliases exist only for 'npc: Chocobet open counter: first three menu options' (matched) and toteboard/entrant rows (f6s0.27.45/.46 missing); ticket purchase/redeem have no row.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock clock bundle kuluu-next-vw15]: Group C step 3: real 900 s race cycle needed for purchase and redeem; the odds screen alone can use the 0x073 fixture in 9mxi. Bead f6s0.27.6 now tracked by kuluu-next-vw15. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "No scorecard row covers this workflow. Paired open counter first three options match, but Kuluu omits the entrant card. The reference capture came from its control port; the nearby Kuluu character accounts for the visible other nameplate. Staged interior geometry was absent; wagering and settlement remain open. See kuluu-next-f6s0.27.45 and artifacts/chocobet-open94. Paired toteboard shows an odds matrix and countdowns in the reference but none in Kuluu; no wager or settlement was tested. See kuluu-next-f6s0.27.46 and artifacts/chocobet-tote94.",
    "scorecard_rows": [
@@ -2615,7 +2617,8 @@
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.8; bundle kuluu-next-9mxi",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: s2c 0x074 chocobo list fixture (f6s0.27.8.1) plus a Lua event overlay for Alangriche events 420-429 and 450; walk registration, Official and Private race menus. Evidence: LSB packet 0x074 exists; no race-registration script in LSB, so event overlay needed.",
-    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved."
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture alangriche-talk-420-429-450 plus cr074/cr069 fixtures; registration result has no provider, so capture dialogue and menus only. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8.",
    "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): registration is event dialogue (Alangriche 17063941 events 420-429/450, fixture alangriche-talk-420-429-450); the race uses s2c 0x074 (0x100ec2d0) read by event opcode 0xBF (0x100bbd80) in broadcast event 210. Needs a 0x074 fixture: kuluu-next-f6s0.27.8.1. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): s2c 0x074 (0x100ec2d0) racecard: Mode 1 reset/params, 2 entrant records, 3 names, 4 callback; fixtures cr074-race/-ent/-name/-end on kuluu-next-f6s0.27.8.1. Grade-name table and racecard strings unresolved."
@@ -2660,7 +2663,8 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 6]: Trial: staging recipe chocobo-raising-forget (docs/trial-staging-recipes-20261201.json); open stable, set care plan, advance a day with !addtime on a lock server only if growth is needed. Evidence: Recipe already recorded in the staging recipe file."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 6]: Trial: staging recipe chocobo-raising-forget (docs/trial-staging-recipes-20261201.json); open stable, set care plan, advance a day with !addtime on a lock server only if growth is needed. Evidence: Recipe already recorded in the staging recipe file.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial SQL-staged pair]: Group B step 5 (recipe chocobo-raising-forget, own zone launch in 230). No clock needed. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "No scorecard row covers this workflow.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): layouts chocobat/choconor/chocopc have no DLL reference; trainer Hantileon 17719570 zone 230 events 817, 821-831, 852; dialog 6650 care plan 10638/10788-10790, growth 10763/10939, hatch 11101, feeding 11846-11864. Partly covered by rows 'npc: Chocobo trainer Hantileon without a chocobo: trade-an-egg greeting' and 'transport: Chocobo stable debug menu header for an unnamed chocobo'; the care-plan and growth branches need a staged chocobo."
@@ -2810,7 +2814,8 @@
     "provider": "reachable",
     "client_contract": "Event opcodes 0x5C MUSIC (set slot song, optional start volume), 0x5D MUSICVOLUME, 0x9A MUSICREADWAIT (ffxi-event opcode_meta.rs:1378, vm.rs, cue.rs:409-417).",
     "static_pass": "2026-12-01 survey-485f-h18 (pinned DAT static linear decode, game 30261102_0; live paired trial still required); earlier: 2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial: !zone 231 then !cs 70; capture music track changes and dialog pacing with the h18 matched pacing table. Evidence: artifacts/survey-485f/h18/findings.json pacing table; !cs is GM-level available on leased chars."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial: !zone 231 then !cs 70; capture music track changes and dialog pacing with the h18 matched pacing table. Evidence: artifacts/survey-485f/h18/findings.json pacing table; !cs is GM-level available on leased chars.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial solo]: Group H: !cs 70/22/17/33 with the h18 pacing table; cs 104 day and night variants need !addtime (bundle kuluu-next-vw15 hold). Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "w18 2026-12-01: docs/cutscene-music-paired-observations-20261201.json",
    "owner_history": [
@@ -2931,7 +2936,8 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 6]: Trial: staging recipe mog-house-orchestrion. Note LSB moghouse.lua getAvailableMusic returns no songs when an Orchestrion is installed (Spinet/Nanaa paths only); use the Symphonic Curator event 30034 (GM accounts get songPacks 0xFFFFFFFF) to select a song; visitor hears it via moghouse.lua owner localVar Symphonic_Curator_Music and changeMusic slot 6. Orchestrion auto-play selection itself is an LSB limit: candidate partial exclusion (server content gap). Evidence: vendor/server scripts/globals/moghouse.lua:305, scripts/globals/symphonic_curator.lua:11-179."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 6]: Trial: staging recipe mog-house-orchestrion. Note LSB moghouse.lua getAvailableMusic returns no songs when an Orchestrion is installed (Spinet/Nanaa paths only); use the Symphonic Curator event 30034 (GM accounts get songPacks 0xFFFFFFFF) to select a song; visitor hears it via moghouse.lua owner localVar Symphonic_Curator_Music and changeMusic slot 6. Orchestrion auto-play selection itself is an LSB limit: candidate partial exclusion (server content gap). Evidence: vendor/server scripts/globals/moghouse.lua:305, scripts/globals/symphonic_curator.lua:11-179.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial two-client social]: Group G step 6: Symphonic Curator event 30034 picks the song; Orchestrion auto-play selection is a server content gap (LSB offers no songs when an Orchestrion is placed): partial exclusion candidate. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b (likely): 'Orchestrion' only in item text (ROM/176/109, ROM/178/48); no handler; music comes from server packets.",
@@ -3122,7 +3128,8 @@
     "survey_2026_12_01_wz": "stays open: xi-trial delivers no Assist text to a second reference or Kuluu client and prints no warning (case assist_delivery); needs a provider (docs/two-client-social-paired-observations-20261201.json)",
     "survey_2026_12_01_xh": "blocked: the receiver side needs a second reference client.",
     "survey_2026_12_01_xh2": "blocked: the receiver side needs a second reference client.",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial, Bastok Markets (zone 235, misc assist). For both chars: !completerecord 1448 <name>, then !zone 235 to re-zone (eligibility is computed at char construction). A sends /assistj and /assiste; B observes chat modes 220/222. Warnings: set char_flags muted bit for A and re-zone, then send (server answers 0x0B7). Alternative: lock-server injection of 0x017 types 34/35. Evidence: LSB aman.cpp and 0x0b5_chat_std.cpp drop Assist text silently unless zone misc assist, RoE 1448 complete, eligibility (mentor/charvar/returnee 48d/playtime<240h) and not muted. Explains the prior xi-trial no-delivery result."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial, Bastok Markets (zone 235, misc assist). For both chars: !completerecord 1448 <name>, then !zone 235 to re-zone (eligibility is computed at char construction). A sends /assistj and /assiste; B observes chat modes 220/222. Warnings: set char_flags muted bit for A and re-zone, then send (server answers 0x0B7). Alternative: lock-server injection of 0x017 types 34/35. Evidence: LSB aman.cpp and 0x0b5_chat_std.cpp drop Assist text silently unless zone misc assist, RoE 1448 complete, eligibility (mentor/charvar/returnee 48d/playtime<240h) and not muted. Explains the prior xi-trial no-delivery result.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial two-client social]: Group G step 4: !completerecord 1448, Bastok Markets, re-zone for eligibility, muted bit for the warning. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Rows '/assistj with no argument' and '/assiste ...' (matched) cover readback only. | h7 2026-12-01: Row reason lists delivery and moderation notices as unobserved.",
    "scorecard_rows": [
@@ -6006,7 +6013,8 @@
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (reference race list, Galka stats and single-world list observed; the control port cannot type text into the reference name or pass fields, and no second world exists; next route: focused-window text input (CUA or a key-window launch) for creation, char_world_passes row for a valid pass, synthetic multi-world lobby)",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: Reuse survey_2026_12_01 route: CUA key-window text input for creation; Gold World Pass via docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Needs focused-window text input for the reference name field and a second world; existing survey route stands.",
-    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lobby provider plus xi-trial]: Group A (lobby provider, loopback); recipes in artifacts/survey-485f/h28/spec.md; launch order in h39 group A. Pass rows use recipe gold-world-pass (group B). Creation on a second world is unreachable: 0x21 forwards to the one-world LSB; needs a provider that answers 0x21/0x22 for a fake world. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "lobby: Create Character first stage row covers race/gender stage only. Pinned error text ROM/165/70.DAT 8-9, 42-43 references Gold World Pass.",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: lobby 0x22 reads the pass at +0x50, 0x21 registers it, errors 316/317/339. Other races are reachable; a second world needs a multi-world lobby shim; the Pass needs a char_world_passes row."
@@ -6031,7 +6039,8 @@
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (character switch scored 2026-12-01 as 'lobby: Character list with several characters: Down changes the selection and the preview follows the selected character'; world switch needs a second lobby world; the reference world list shows only Nameless; next route: synthetic-provider multi-world fixture)",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Add a second world row on the lock server lobby, then pair the world switch. Character switch is already scored. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Character switch is already scored by two rows; world switch needs a second lobby world on the trial server.",
-    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lobby provider]: Group A (lobby provider, loopback); recipes in artifacts/survey-485f/h28/spec.md; launch order in h39 group A. World switch has no reference control (h28); record the per-row world name and exclude the switch only after the live run. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "16-slot grid row covers the grid only. | h7 2026-12-01: Rows cover character switching only.",
    "scorecard_rows": [
@@ -6061,7 +6070,8 @@
     "survey_2026_12_01": "open (LSB does not enforce accounts.expansions; no refusal path to compare; not re-run this session; next route: synthetic provider returning lobby errors 24 and 25)",
     "survey_2026_12_01_r2": "route b+c; kuluu-next-f6s0.32.3.1",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Follow kuluu-next-f6s0.32.3.1 (synthetic lobby expansion and update notice overlay). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r2 route b+c via kuluu-next-f6s0.32.3.1.",
-    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lobby provider]: Group A (lobby provider, loopback); recipes in artifacts/survey-485f/h28/spec.md; launch order in h39 group A. Banner masks and --select-error 214/215/331. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Not PlayOnline-only: FFXiMain message tables in the pinned build carry it — ROM/165/70.DAT errors 24 \"Expansion pack area not registered.\", 25 \"Expansion pack area not installed.\"; ROM/27/76.DAT 184-185 \"Unable to enter next area. Expansion pack not registered/installed.\" Keep open.",
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): lobby 0x04 error reply (f_10115ea0) shows FFXI-(code+3000) through table 0x10351988 and ROM/165/70.DAT: 214 'Expansion pack area not registered.' (24), 215 not installed (25), 331 data updated (55). Fixture lobby-error-select; sweep codes 214/215/331."
@@ -6341,7 +6351,8 @@
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_xh": "blocked: not attempted; needs Mog House staging.",
     "survey_2026_12_01_xh2": "blocked: not attempted in run 2 (time spent on the earlier items); needs Mog House staging.",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 5]: Kuluu side only (visit option missing). Trial: A opens Mog House to visitors; B uses Mog House entrance visit option. Reference covered by w24 Mog House visitor observations. Evidence: survey-485f-w24 commit 81e37690."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 5]: Kuluu side only (visit option missing). Trial: A opens Mog House to visitors; B uses Mog House entrance visit option. Reference covered by w24 Mog House visitor observations. Evidence: survey-485f-w24 commit 81e37690.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial two-client social]: Group G step 5: Kuluu visit option missing; run Kuluu as host only until it exists. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "docs/social-visitor-lsbreak-paired-observations-20261201.json",
    "scorecard_rows": [
@@ -6463,7 +6474,8 @@
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial staging recipe allegiance-nameplates: !setallegiance 1..6 on A in an open zone, do not zone afterwards (allegiance resets on load/zone). B observes nameplate colour; for A's own 0x037 trigger an update (e.g. /anon toggle). Evidence: LSB setAllegiance writes BallistaFlg/BallistaTeam in 0x00D and 0x037 with UPDATE_HP|UPDATE_NAME; memory only.",
-    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial SQL-staged pair]: Group B step 3: recipe allegiance-nameplates, n=2..6, restore allegiance 1, no zone change. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x1008db40 reads the ncol table 0x104e2d50 (loader 0x1011dd40) by actor allegiance from s2c 0x00D (0x10099ae0) and 0x037 (0x1009d0f0). !setallegiance paired trial."
   },
@@ -6641,7 +6653,8 @@
     "provider": "reachable",
     "client_contract": "The words leader, breakup, kick, leave, add, list, looter and delete sit together in FFXiMain.dll near 0x2f1xx (verified strings). LSB's alliance kick only removes a whole party, so the target must be a party leader.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial alliance-three-client fixture: alliance leader /acmd leader <other party leader>; then /acmd kick <party leader> (removes that party; with one party left the alliance dissolves). Evidence: LSB 0x071_group_strike.cpp alliance kind: only alliance leader passes."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial alliance-three-client fixture: alliance leader /acmd leader <other party leader>; then /acmd kick <party leader> (removes that party; with one party left the alliance dissolves). Evidence: LSB 0x071_group_strike.cpp alliance kind: only alliance leader passes.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [alliance three-client]: Group F runs 3-4: reference leader sends /acmd leader and /acmd kick; subject on each client. Kuluu cannot lead until Bead 1yjl.12. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "scorecard_rows": [
     "party: Party: '/acmd leader' hands the alliance leader mark to another party leader",
@@ -6681,7 +6694,8 @@
      "lock_bundle": "kuluu-next-jo28"
     },
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 6]: Lock server: synthetic master-level-*-0x061 fixtures for Master Level Sync notifications. Status rows for master levels are excluded already. Evidence: synthetic_provider fixtures master-level-*.",
-    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved. Message 324 and lines 235-238 already match, so earlier state text about 235-238 is stale. Open: the display of the 0x0DD/0x0DF master-level bytes (party.rs ignores them)."
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved. Message 324 and lines 235-238 already match, so earlier state text about 235-238 is stale. Open: the display of the 0x0DD/0x0DF master-level bytes (party.rs ignores them).",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-jo28 and ak76]: Fixtures std-message-324 and master-level-*-0x061 have lock_bundle None in the registry; run in the same hold as jo28 item 3. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "scorecard_rows": [
     "party: Master Level Sync message 324 (synthetic 0x009)",
@@ -6932,7 +6946,8 @@
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-yxn4.29; bundle kuluu-next-9mxi",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-9mxi NPC title event fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r2 route b, bundle kuluu-next-9mxi (event overlays).",
-    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved. Lines 8990/8994 come from s2c 0x027; fixtures title-announce-0x027-8990/-8994/-8994-hidden were added by kuluu-next-ce2h (d2502df5, survey-485f-h32), and are unobserved live."
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved. Lines 8990/8994 come from s2c 0x027; fixtures title-announce-0x027-8990/-8994/-8994-hidden were added by kuluu-next-ce2h (d2502df5, survey-485f-h32), and are unobserved live.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixtures title-npc-talk-674-675 and title-announce-0x027-*. Daily random branch is masked by the overlay: unreachable without a real title_changer handler across the JST rollover. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Matched title-changer row covers peer chat during a paid change.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Moozo-Koozo 17719498 events 674/675, fee menu 8988 includes 'Let the bard decide your title.'; announcement candidate 8994 is referenced only by Urbiolaine 17719643 event 3529; the daily random title is server state. Fixture title-npc-talk-674-675. Missing row for the random row and announcement."
@@ -7081,7 +7096,8 @@
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (CLIENT_VER, VER_LOCK, MAINT_MODE and LOGIN_LIMIT are read when xi_connect starts; changing them needs a restart of the shared xi-trial-connect, which other workers depend on, and the coordinator had to recreate it twice this session; reference-only incidental frames FFXI-3113 and FFXI-3101 recorded; next route: private compose project on its own ports or the xi-survey stack once its owner releases it)",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 1]: Loopback only, no shared server restart: scripts/lobby_provider.py --login-error N (answers 0x26) and --select-error N (answers 0x07) for codes such as 206, 208, 308, 331, 332. Observable: dialog FFXI-(code+3000) with text from ROM/165/70.DAT. Same codes on Kuluu. Evidence: docs/lobby-provider.md step 9; only incidental FFXI-3113/3101 reference frames exist (docs/lobby-session-paired-observations-20261201.json case login-errors-incidental).",
-    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lobby provider]: Group A (lobby provider, loopback); recipes in artifacts/survey-485f/h28/spec.md; launch order in h39 group A. --login-error 331/208/308/332/206. Real maintenance and server-full need a private LSB with MAINT_MODE and a gmlevel 0 account. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Pinned ROM/165/70.DAT 22-23 congestion lines, 34 world unavailable.",
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same lobby error path: 208 world congested (22), 206 area congested (23), 308 maintenance (34), 331 version (55). scripts/lobby_provider.py accepts --login-error N and --select-error N; sweep 206/208/308/331/332 paired.",
@@ -7206,7 +7222,8 @@
     },
     "survey_2026_12_01_h12": "Keep open. Only cover is excluded row 'status: Master Levels and Trust Ascension pages with the unlocks', which cannot score the gap. Existing Bead kuluu-next-f6s0.27.2.5 already cites this census gap and injects s2c 0x08F; use it as owner (it covers equipment/slots; Faith Points and Celestite remain unreachable until a provider).",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the 0x08F synthetic fixtures in bundle kuluu-next-ak76. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h12: only the excluded row 'status: Master Levels and Trust Ascension pages with the unlocks' is related; it cannot score the gap. Owner injects s2c 0x08F.",
-    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Fixtures 0x08F zero/probe/slots/celestite are in the bundle. Meaning of Kind stays unknown without a retail capture; injection can only show the fixture. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "owner_history": [
     "kuluu-next-f6s0.27.2"
@@ -7368,7 +7385,8 @@
     "client_contract": "docs/option-command-observations.json names the same setting 'subtarget_increment' (system messages 318/319). It is the step of the cursor opened by an <st> or ground-target action.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 2]: Trial: !changejob GEO 99; /groundtargetst 1; /ma \"Geo-Regen\" <st>; hold Right and record cursor step; repeat at /groundtargetst 100. Observable: ground target movement increment. Evidence: GM commands available on leased chars.",
-    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved."
+    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial solo]: Group H: !changejob GEO 99, increment 1/5/100, hold Right 1 s; Kuluu cursor missing (Bead f6s0.37.5). Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Row '/groundtargetst with no argument' covers readback only.",
    "scorecard_rows": [],
@@ -8303,7 +8321,8 @@
     "client_contract": "Facing is a low-pass (factor 0.765625) of the 30 Hz frame displacement, and it aims at the requested travel when the filtered step opposes it. Wall contact alternates penetrate and eject steps, and the reference zigzags one step per frame (kuluu-render/src/motion_facing.rs:3-11, fitted to reference traces; 0cy.9 survey-e366 note). Judge the convex case by rendered facing and visible path, not by raw position alternation.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial: walk into a round fountain or pillar (e.g. Southern San d'Oria fountain) at a shallow angle; record facing over time on both clients. Evidence: movement-wall fixture.",
-    "static_pass_h33": "2026-12-02 survey-485f-h33: launch group P (convex site finder kuluu-next-qi9c); recipe in artifacts/survey-485f/h33/spec.md. Reference gamepad input needs kuluu-next-p3ap. Source-derived and unobserved."
+    "static_pass_h33": "2026-12-02 survey-485f-h33: launch group P (convex site finder kuluu-next-qi9c); recipe in artifacts/survey-485f/h33/spec.md. Reference gamepad input needs kuluu-next-p3ap. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [client-local xi-trial]: Launch group P of h33 (site finder kuluu-next-qi9c). No server staging. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Blocker: not run; the Bead is assigned to survey-ad08 (comment only). | Needs the Port San d'Oria (zone 232) fountain basin coordinates; w5 found no site.",
    "static_triage_2026_12_01": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): class a. c2s 0x015 (builder 0x100983f0) sends the client-resolved position (bytes 4..0xC) and rotation byte 0x14; the server does not resolve collision, so slide and facing are client-owned. Collision resolver and facing code not located (the 0.765625 low-pass in Kuluu is a trace fit). Recipe: one leased character per client, same zone, start point and camera; find a convex obstacle (round fountain basin or pillar; scan the zone collision mesh if the Port San d'Oria basin is not found); run in ~30 deg to the tangent holding the key; record per-frame position and rendered facing. Expected: path follows the curve and facing turns smoothly with no 180 deg flip. Related needs-fix rows: 'movement: Run obliquely into a wall: slide and turn', 'movement: Run into a concave corner'."
@@ -8979,7 +8998,8 @@
     },
     "survey_2026_12_01_h12": "Keep open (no scorecard row at all; the excluded rows 'content: Ballista registration' and 'instances: PvP registration (Ballista, Brenner)' do not cover Scout). Reassign to the Bead that already holds the Scout line / no-Rook line observation: kuluu-next-f6s0.27.2.2. Not an alias of the match gap: the match gap does not name Scout/Sprint.",
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.2.",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [keep, lock, cost 10]: Skipped: already has static_pass_2026_12_01. Evidence: "
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [keep, lock, cost 10]: Skipped: already has static_pass_2026_12_01. Evidence: ",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Fixtures ballista-0x0e6-mode3-rook/-no-rook have lock_bundle None in the registry; Bead f6s0.27.2.2 is linked to ak76. No match engine, so synthetic only. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Jugner Forest ROM/24/41.DAT 7389-7390.",
    "owner_history": [
@@ -9049,7 +9069,8 @@
     },
     "survey_2026_12_01_h12": "Keep open, packet-injection. Owner refined to kuluu-next-f6s0.27.12.1 (inject s2c 0x0E6 mode 2 Flamme state), which the gap's own triage cites (survey_2026_12_01_r2).",
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.12.1.",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: Brenner synthetic fixtures (brenner-provider) for Flamme seize, burner lighting and Complete defense. Evidence: No LSB Brenner content."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: Brenner synthetic fixtures (brenner-provider) for Flamme seize, burner lighting and Complete defense. Evidence: No LSB Brenner content.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Registry fixtures brenner-0x0e6-mode2-* and zone-msg-brenner-44-74xx are in ak76; allegiance 5/6 then restore 1. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited.",
    "owner_history": [
@@ -9088,7 +9109,8 @@
     },
     "survey_2026_12_01_h12": "Keep open. Owner refined to kuluu-next-f6s0.27.12.1; the gap triage cites that Bead with route b+c. Text rows 7522-7523 are injectable; eligibility is server logic and stays unobservable until a provider exists.",
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.12.1.",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [exclude, lock, cost 9]: Eligibility is a server rule with no provider: exclusion candidate for eligibility. Text 7522-7523 can be injected on lock server. Evidence: No LSB Brenner content."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [exclude, lock, cost 9]: Eligibility is a server rule with no provider: exclusion candidate for eligibility. Text 7522-7523 can be injected on lock server. Evidence: No LSB Brenner content.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Text 7522/7523 inject. Eligibility is a server rule with no provider: exclusion candidate for that half only (port-addition) after the paired text row. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited.",
    "owner_history": [
@@ -9401,7 +9423,8 @@
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)",
     "survey_2026_12_01_h8": "lock-server (!addtime): fixture transport-timekeeper-clock, bundle kuluu-next-3uul; Bodaway 45, Bruno 364, Majjih 261, Shey 303, Kameel 193, Martin 628, Louis 763, Nazar 703 (Port Bastok and Kazham scripts exist in LSB 73e01519). Recipe: Bead comment on kuluu-next-f6s0.30.6 (survey-485f-h8, 2026-12-01).",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 5]: Lock server: !addtime and transport-timekeeper-clock fixture; talk to the airship attendants at each Vana'diel time window (remaining terminals, docked, imminent). Evidence: Requires server:lock lease for clock."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 5]: Lock server: !addtime and transport-timekeeper-clock fixture; talk to the airship attendants at each Vana'diel time window (remaining terminals, docked, imminent). Evidence: Requires server:lock lease for clock.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock clock bundle kuluu-next-vw15]: New static finding: attendant text is a pure function of event param 0 (Kuluu VM on the pinned DATs). Per-terminal phases differ, so the registry sample set 12/144/432/792/852 misses branches; spec lists per-terminal branch starts and sample params. Overlay with chosen param 0 needs no clock (ship movement does). Bead f6s0.30.6 now tracked by kuluu-next-vw15. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: the event VM builds arrive/depart '<h> (<m> minutes)' and 'soon' lines from seconds in param 0; terminals in kuluu-next-f6s0.30.6. Fixture transport-timekeeper-clock. Existing Port San d'Oria Louis rows cover the arrival branch only; depart and 'soon' branches need rows."
   },
@@ -9540,7 +9563,8 @@
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Staging recipe exists; 2 rows attached (Ambleon vendor menu and quote).",
-    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial SQL-staged pair]: Group B step 1 with the one-time-use creation row needing CUA key-window text input (kuluu-next-e4n2). Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Quote row missing/needs-fix. | h7 2026-12-01: Rows cover menu and quote only.",
    "scorecard_rows": [
@@ -9592,7 +9616,8 @@
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass (reward milestone steps). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Staging recipe exists.",
-    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial SQL-staged pair]: Group B step 1: recipe gold-world-pass, milestones 0/40/70/100/365 in separate passes with dump restore between. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Matched two-person-party requirement row covers the refusal only.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Ambleon 17727573 zone 232 event 710, dialog 6652 lines 6753-6766. No fixture covers the reward branches; a provider overlay of event 710 params is needed."
@@ -9644,7 +9669,8 @@
     "survey_2026_12_01_xh": "blocked: not attempted; Kuluu has no Auto-Translate picker.",
     "survey_2026_12_01_xh2": "blocked: same cause as the insert gap. The reference picker was not reachable and Kuluu has no picker.",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [keep, trial, cost 8]: Kuluu has no picker yet (3l5b owns it). Reference: !additem, put an item to AH and in battle; open Auto-Translate Items category. Keep until the picker lands. Evidence: Owner 3l5b.",
-    "static_pass_h33": "2026-12-02 survey-485f-h33: launch group I (Items category is the 200-slot item-info cache; Kuluu has no picker, 3l5b); recipe in artifacts/survey-485f/h33/spec.md. Reference gamepad input needs kuluu-next-p3ap. Source-derived and unobserved."
+    "static_pass_h33": "2026-12-02 survey-485f-h33: launch group I (Items category is the 200-slot item-info cache; Kuluu has no picker, 3l5b); recipe in artifacts/survey-485f/h33/spec.md. Reference gamepad input needs kuluu-next-p3ap. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial solo]: Group H: reference producer routes now; Kuluu waits for the picker (3l5b). Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): Auto-Translate Items category (token 0x07) is the 200-slot client item-info cache keyed by item id, filled whenever an item is displayed (inventory, AH, drops); duplicates skipped, full cache overwrites the oldest unused slot; slot order; hides '.'-prefixed names and ids 0xE000-0xFFFE; memory only. Recipe: fresh process each side; open category, view inventory, an AH item, a drop, reopen after each; >200 items for eviction. Kuluu has no picker.",
    "scorecard_rows": [
@@ -10132,7 +10158,8 @@
     "client_contract": "Server needs bell main weapon, note Param 6..0x1E; listener audio client-side via /bellsw.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_xh": "blocked: the trial server has no Dream Bell script, so no event can be raised.",
-    "survey_2026_12_01_xh2": "blocked: the trial server has no Dream Bell script, so no event can be raised."
+    "survey_2026_12_01_xh2": "blocked: the trial server has no Dream Bell script, so no event can be raised.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial two-client social]: Group G step 3: first confirm in the relay log that the bell packet reaches the observer, because no server handler was located. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Blocked: needs the silent sound-log reference (kuluu-next-zm81.1 rebuild) to show listener pitches with bell sounds on and off.",
    "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): /bellsw cmd 0x97 toggles config slot 0x99 bit 1 (set = on), prints 55648 #0xF4/#0xF5; 0x05A handler 0x100a06e0 has no emote-73 case; motion-script opcode 0xB3 plays the note only when the bit is set, so OFF silences the bell for performer and listener while motion and emote text play. Recipe: xi-trial pair with Dream Bell, /bell C4 with listener off/on then performer off; needs the zm81.1 sound log. Existing slash-commands row covers text only.",
@@ -10744,7 +10771,8 @@
     "survey_2026_12_01": "stays open: not attempted (docs/social-leftovers-paired-observations-20261201.json)",
     "survey_2026_12_01_xh": "partial: setup only. Observer emotes: cameras start inside the plaza geometry; both chars were separated with !pos but neither camera framed the other char (Kuluu h7 shows a wall). No emote motion frame was captured on either side. Next: use a zone with an open area, or !goto next to a char and turn the camera with the mouse driver.",
     "survey_2026_12_01_xh2": "partial: /dance1 observed on both sides and matches (row added). Other emotes of the sample were not captured. Next: repeat for the other 5 emotes with the same open-plain layout.",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial two chars: A equips a bow and uses /aim; other emotes. B observes. /bell owned by 1yjl.42. Evidence: two-client-social."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial two chars: A equips a bow and uses /aim; other emotes. B observes. /bell owned by 1yjl.42. Evidence: two-client-social.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial two-client social]: Group G step 2: /aim with a bow, /jobemote, /jump, six differing emotes frontal, one more race. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "scorecard_rows": [
     "communication: /angry: sampled own and observer motion",
@@ -12395,7 +12423,8 @@
     },
     "survey_2026_12_01_h12": "Keep open. Existing_row is the excluded 'Master Levels and Trust Ascension pages' row, not coverage. Reachability shows 0x08E points and c2s 0x0C1 validate paths exist, so this is closer to reachable-with-staging than the sibling gap; refresh reachability at the next trial.",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-ak76 0x08E fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h12: 0x08E points and c2s 0x0C1 validate paths exist.",
-    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: h29 recipe; follow-up 0x08E and 0x029 msg 828 fixtures are not yet registered. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same handlers and layouts; fixture trust-ascension-points-0x08e; bundle kuluu-next-ak76."
   },
@@ -12420,7 +12449,8 @@
     "client_contract": "The icon marks items deliverable to same-account, same-world characters, even Ex items (forum thread above). Whether flag 0x0010 is exactly that marker is inference.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 5]: Trial: two chars on one account; open delivery box and inventory; observe the deliverable marker on items with the right flags. Evidence: delivery-fixture.",
-    "static_pass_h33": "2026-12-02 survey-485f-h33: launch group I; recipe in artifacts/survey-485f/h33/spec.md. Reference gamepad input needs kuluu-next-p3ap. Source-derived and unobserved."
+    "static_pass_h33": "2026-12-02 survey-485f-h33: launch group I; recipe in artifacts/survey-485f/h33/spec.md. Reference gamepad input needs kuluu-next-p3ap. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [client-local xi-trial]: Launch group I of h33 (two same-account characters). Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: client item-detail badge (reference shows All-Rare-Ex); code address not found. Related rows: Level Sync equipment detail card badge order, 'items: Rare and Ex tags in the item description'."
   },
@@ -12530,7 +12560,8 @@
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "decision": "2026-11-29 user decision: baseline follows the pinned reference (OS arrow, visibility follows the game); the original animated cursor set is not baseline. Pair visibility only. | 2026-12-01 survey-aabd reconciliation: docs/pointer-hover-observations.md shows the pinned reference draws an in-frame game pointer sprite (arrow; ring over actors and UI; hidden during keyboard play). The static OS-arrow finding covers only the stubbed hardware .ani cursors. Under the 'follow the pinned reference' decision, the baseline target is the in-frame sprite; implementation owner kuluu-next-lg9.18. Still open: whether the host OS arrow is also visible (screencapture -C).",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 5]: screencapture -C for pointer visibility; reference stubs SetCursor, so pair visibility only (user decision). Evidence: Reference host stub.",
-    "static_pass_h33": "2026-12-02 survey-485f-h33: launch group P (Kuluu draws no in-frame pointer); recipe in artifacts/survey-485f/h33/spec.md. Reference gamepad input needs kuluu-next-p3ap. Source-derived and unobserved."
+    "static_pass_h33": "2026-12-02 survey-485f-h33: launch group P (Kuluu draws no in-frame pointer); recipe in artifacts/survey-485f/h33/spec.md. Reference gamepad input needs kuluu-next-p3ap. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial solo]: Group H: screencapture -C; pair OS arrow visibility only (reference stubs SetCursor). Launch group of h33. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Not run: needs both windows visible and an OS capture that includes the cursor (screencapture -C); the harness runs Kuluu hidden and control-port screenshots omit the OS pointer. | w9 2026-12-01 not run (shared desktop, real cursor). Conflict: docs/pointer-hover-observations.md (2026-11-30) records the reference drawing its own arrow sprite, while the 2026-11-29 user decision says the baseline follows the OS arrow; recheck before scoring. | survey-aabd 2026-12-01: conflict resolved in favour of observed reference behaviour; owner moved to kuluu-next-lg9.18. Paired Kuluu capture still needed to score.",
    "scorecard_rows": [
@@ -12630,7 +12661,8 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 7]: Lock server: staging recipe fishing-bait-and-contest plus 0x04D fishranking fixture; talk to Chenon for rules, entry, ranking and history. Evidence: LSB has 0x04D packet."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 7]: Lock server: staging recipe fishing-bait-and-contest plus 0x04D fishranking fixture; talk to Chenon for rules, entry, ranking and history. Evidence: LSB has 0x04D packet.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock clock/row bundle kuluu-next-vw15]: Group C step 4: global fishing_contest row forced to ACCEPTING; save and restore the row. Bead f6s0.29.11 now tracked by kuluu-next-vw15. Kuluu cancels event 10006, so every step is a Kuluu-missing row. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "docs/feature-census-discovery-audit.json layout.ranking; LSB identity lead only (scripts/globals/fishing_contest.lua), not a correctness authority. Dedicated survey child kuluu-next-f6s0.29.11 owns this open gap; parent scope unchanged. Kuluu actor Talk stalled at event 10006 opcode 0xB3; reference target control hung, so no paired verdict. See kuluu-next-f6s0.29.11 and blocked follow-up kuluu-next-yxn4.50. A GM-triggered reference event showed an explanation list but inconsistent status text; actor-bound behavior remains unverified. See kuluu-next-f6s0.29.11. Actor-bound reference now reaches contest introduction and current rules; Kuluu cancels at 0xB3. The local zero-entry negative result is unqualified. See kuluu-next-f6s0.29.11 and artifacts/chenon94. | h7 2026-12-01: Row covers the introduction.",
    "scorecard_rows": [
@@ -12656,7 +12688,8 @@
     "provider": "reachable",
     "client_contract": "Chat-display body f_10129090_body (funcs_020.c): when the line attribute byte (+0x2a) equals 2 the line goes to virtual slot 0x48 of the window objects at 0x1057938c (spoolmsg) and 0x10579390 (splmsg2); open f_10138260/f_10138300, close f_101382b0/f_10138350, and f_10163070 closes on fulllog; meaning of attribute 2 not decoded.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial: Config > Chat Filters Say Hold; hide or cover the log; A says; observe speaker windows on B. Evidence: chat-two-client."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial: Config > Chat Filters Say Hold; hide or cover the log; A says; observe speaker windows on B. Evidence: chat-two-client.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial two-client social]: Group G step 1, queued on kuluu-next-0x8c.15. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "docs/feature-census-discovery-audit.json layout.spoolmsg and layout.splmsg2. | w8 2026-12-01: no spoolmsg/splmsg2 window for Say, Shout or Tell with the log in the default bar or covered by the full log; the trigger is unknown. Next: find the layout's caller in the recomp source. | Trigger found 2026-12-01 (docs/speaker-gmtell-trigger-research-20261201.md): a line on a channel set to Hold in Config > Chat Filters opens spoolmsg (log 1) and splmsg2 (log 2). Next: paired trial with Say/Shout/Tell on Hold, partner speaks; restore the filters afterwards.",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: strings 0x10370954/0x10370968, windows 0x1057938c/0x10579390 used by chat display 0x10129090; trigger is a channel set to Hold in Chat Filters. Paired two-client trial on xi-trial.",
@@ -12682,7 +12715,8 @@
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (needs the reference POL stub FFXI_POL_HANDLES/FFXI_POL_CONTENTS; xi-trial lobby offers no handle data; not attempted this session)",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Keep open. Route: a stub stdio launcher supplying FFXI_POL_HANDLES/CONTENTS. Host redirection with --pol-status needs a small reference change, or a local DNS override to the lock server. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Reference running.md: --pol-status stdio with FFXI_POL_HANDLES (64 x 0x28 bytes) and FFXI_POL_CONTENTS (64 x 0x68 bytes) feeds handle data. That mode resolves the game hosts through DNS and does not redirect to --server, so it does not pair with xi-trial as documented.",
-    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lobby provider plus POL stub]: Unreachable now: needs Bead f6s0.32.1.1 stub launcher, proof that --pol-status stdio still reaches the lobby provider, and decoded handle/content record layouts (64x0x28, 64x0x68). Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "docs/feature-census-discovery-audit.json layout.hn* entries.",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: hn* layouts (hnhead 0x10376e74), funcs 0x10241200/0x102413f0, ROM/97/36 XISTRING 63-81. Reachable only through the reference --pol-status stub (FFXI_POL_HANDLES/CONTENTS)."
@@ -12762,7 +12796,8 @@
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.14; bundle kuluu-next-9mxi",
     "survey_2026_12_01_h5": "survey-485f-h5: shabi-talk-5300 has 7 Talk presets and 3 update presets; ROM9/5/53.DAT Shabi has event 5300 only; purchase params and hourly refusal are probe_variant.",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: Lua event overlay for Orvail (no LSB script); purchase box key then a second purchase within an hour for refusal. Evidence: No LSB script.",
-    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved."
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture shabi-talk-5300. Overlay has no reward, so purchase result and hourly refusal cannot score; dialogue 12782-12789 only. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 256 actor 17826177 event 5300, lines 12782-12789; the server chooses the hourly refusal."
   },
@@ -13063,7 +13098,8 @@
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-ak76"
     },
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 7]: Lock server: 0x110/0x111 synthetic fixtures for Vana'Bout objectives and Plaudits. Evidence: LSB packets 0x110 and 0x111 exist."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 7]: Lock server: 0x110/0x111 synthetic fixtures for Vana'Bout objectives and Plaudits. Evidence: LSB packets 0x110 and 0x111 exist.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Only the Plaudits row is producible (vanabout-plaudits-0x110, Bead f6s0.21.4.1). Objectives and rewards have no packet source: unreachable without a decoded DAT event path or retail capture. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x110/0x111 handlers, labels 520/521. Fixtures vanabout-plaudits-0x110, roe-plaudits-0x110*, roe-activelog-0x111-slots-43-62; bundle kuluu-next-ak76. Missing row for Vana'Bout plaudits and objectives. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): 0x110: Sparks u24@4, Deeds u16@8, Plaudits u16@0x0A; label 521 'Plaudits' and value draw in the RoE header every time; only 'Vana'Bout' string 520 and icon are gated by element id 5. Reuse roe-plaudits-0x110 / vanabout-plaudits-0x110 / -zero. Kuluu has no 0x110 decode or RoE window."
   },
@@ -13142,7 +13178,8 @@
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.17; bundle kuluu-next-9mxi",
     "survey_2026_12_01_h5": "survey-485f-h5: erudite-moogle-talk-3637-3638 has 8 Talk and 3 update presets (events 3637 and 3638 only in ROM/21/39.DAT block 354); balance and reward slots are probe_variant.",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: Lua event overlay for Erudite Moogle (no LSB script); retarget to actor 17719720. Evidence: No LSB script.",
-    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved. The fixture now starts events on actor 17719720 (kuluu-next-w7m7, eb864b99, survey-485f-h32). Unobserved live."
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved. The fixture now starts events on actor 17719720 (kuluu-next-w7m7, eb864b99, survey-485f-h32). Unobserved live.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture erudite-moogle-talk-3637-3638 on actor 17719720. Reward result not producible. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 230 actor 17719720 (nameless) event 3637 registration 16732-16745, event 3638 exchange 16746-16778. Fixture erudite-moogle-talk-3637-3638 targets 17719722, which has empty event code; retarget to 17719720."
   },
@@ -13192,7 +13229,8 @@
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.18; bundle kuluu-next-9mxi",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: Lua event overlay for Mog Cowboy (no LSB script). Evidence: No LSB script.",
-    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved."
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture mog-cowboy-talk-71-78 on a plain Moogle actor; award not producible. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 100 actor 17187573 events 71/72/76/78, menu 8329, prizes 8331-8339; 8325 probably server-sent.",
    "scorecard_rows": [
@@ -13607,7 +13645,8 @@
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.22; bundle kuluu-next-9mxi",
     "survey_2026_12_01_h5": "survey-485f-h5: ancestry-moogle-talk-479-480 has 7 presets using the image race-change layout as input; the actor block holds events 479 and 480 only, so the inspection event is not separately identified.",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse fixture ancestry-moogle-talk-479-480. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h5: ancestry-moogle-talk-479-480 has 7 presets. The inspection event is not separately identified.",
-    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved."
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture ancestry-moogle-talk-479-480 (7 presets). Inspection event is not separately identified; sweep presets and record which opens the inspection list. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: inspection inside events 832/479/579, lines 12254-12257, 12260, 12261; 12258/12259 (item list) probably server-sent. Live trial needed."
   },
@@ -13700,7 +13739,8 @@
      "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
     },
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: docs/trial-staging-recipes-20261201.json#recipes/race-change-ancestry (Port San d'Oria '!pos 75 -16 -119 232'). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Staging recipe race-change-ancestry exists.",
-    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial SQL-staged pair]: Group B step 2: recipe race-change-ancestry, cancel only, check map health first (watchdog crash 2026-12-01 16:23Z). Roster mark also by lobby provider race-change.json (group A). Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: event VM, zone 232 actor 17727687 (236: 17744239, 239: 17756513); ineligible events 833/480/580; full flow 832/479/579, menu 12233, lists 12237-12241, confirms 12250-12251; opcodes 0xB6 look-set, 0xAB, 0x46 camera, 0x5C song 107; previous look on the Previous Race actor (17727689). No row shows the preview; live trial needed."
   },
@@ -14187,7 +14227,8 @@
     "staging": "Lock server event overlay that attaches an onTrigger/onTrade script for Greyson (events 20082-20085), plus staged orbs/vouchers on the leased character.",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.22; bundle kuluu-next-9mxi",
     "survey_2026_12_01_h8": "not producible beyond event start: fixture greyson-talk-20082-20085 (bundle kuluu-next-9mxi) starts 20082-20085; the orb and voucher exchange needs the upstream Greyson.lua and Trove globals. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01).",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse fixture greyson-talk-20082-20085 for event start; the exchange half follows 558/559. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: greyson-talk-20082-20085 starts the events; the exchange needs upstream Greyson.lua."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse fixture greyson-talk-20082-20085 for event start; the exchange half follows 558/559. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: greyson-talk-20082-20085 starts the events; the exchange needs upstream Greyson.lua.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture greyson-talk-20082-20085 starts the events; exchange result not producible without a Greyson handler. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Lower Jeuno 17781000 events 20082-20085 (11039-11111). Fixture greyson-talk-20082-20085. Missing row for the Greyson voucher menu."
   },
@@ -14363,7 +14404,8 @@
     },
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6.",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the Ballista check-window fixture in bundle kuluu-next-ak76. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6. Related excluded rows: 'content: Ballista registration'.",
-    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Fixture ballista-0x0c9-general-chevrons has lock_bundle None (flags0 variant is in ak76); set it when the registry is next edited. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a. 0x0C9 handler 0x100e5c30 stores u32@0x2C, ChevronFlags bit0 (u8@0x30) and BallistaFlags u16@0x32 for the Check window draw; bit1 with nonzero MesNo (u32@0x34) prints MesNo with five params via shared printer 0x100a1ab0. LSB 0x0C9 hard-codes these to 0: no-provider. Recipe: Bead kuluu-next-f6s0.27.2.6: !setallegiance 2 both, A /check B, inject ballista-0x0c9-general-chevrons with UniqNo/ActIndex filled, capture. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): 0x0C9 handler 0x100e5c30 drops records unless UniqNo/ActIndex match the pending check. ChevronCount u32@44, byte 48 bit0 icon, u16@50 target allegiance; draw 0x10135380 replaces the linkshell line with icon + 'x <count>' when both allegiances are 2..6. Byte 48 bit1 with MesNo prints 76.DAT 219 'Chevrons earned'. Entry 227 is server-sent. Kuluu equip_inspect.rs stops at offset 40 and check_view.rs has no chevron row."
   },
@@ -14384,7 +14426,8 @@
     "kuluu_state": "Network percentage owner tracked by kuluu-next-ucg3.19.1 (startup) and ucg3.19.2 (silence).",
     "client_contract": "Sample both clients' network percentage at fixed intervals under 5%, 20% loss and 200 ms added delay, then recovery.",
     "static_pass": "2026-12-01 survey-aabd: triage added; trial not run.",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Isolated private backend plus a loopback UDP loss/delay proxy (survey-network61 method). Never impair xi-trial. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Rows cover baseline, zone loading and 18 s silence. Loss and delay need the private proxy."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Isolated private backend plus a loopback UDP loss/delay proxy (survey-network61 method). Never impair xi-trial. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Rows cover baseline, zone loading and 18 s silence. Loss and delay need the private proxy.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [private backend plus fault proxy]: Group I: scripts/fault_proxy.py loss 0.1/0.3/0.6, delay 500 ms, 18 s blackhole, same seed both clients; match location and session age first. Never on shared xi-trial. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "scorecard_rows": [
     "status: Network percentage response to 18-second downstream silence",
