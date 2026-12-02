@@ -1,0 +1,191 @@
+{
+ "beads": [
+  "kuluu-next-dwfc.7.1",
+  "kuluu-next-f6s0.45",
+  "kuluu-next-dwfc.7.6",
+  "kuluu-next-dwfc.7.8"
+ ],
+ "survey_actor": "survey-485f-w48",
+ "date": "2026-12-02",
+ "summary": "Paired keyboard trials for four movement census gaps. Locked-on eight-direction travel, sustained contact with a town NPC and an idle monster, first-person A/D turn and dialog movement gating match. First-person Q/E and A/D steering during auto-run differ.",
+ "identities": {
+  "host": "MacBookPro.lan",
+  "trial_server": "xi-trial via 127.0.0.1 ports 58430/58431/58001/58002",
+  "game": "30261102_0 (build/game-installs/30261102_0)",
+  "reference": {
+   "commit": "4cb22de",
+   "build": "build/reference-november",
+   "launch": "scripts/run-reference.py --reference-profile baseline",
+   "local_changes": "none"
+  },
+  "kuluu": {
+   "executable": "target/idx-survey-w35/debug/kuluu",
+   "source_commit": "fe313e89",
+   "sha256": "98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc",
+   "repo_head_at_write": "d5f93f49",
+   "commits_since_source_touching_movement_input": [
+    "c1894924 kuluu/src/view_native/input.rs: walking while checking a player or browsing a Bazaar (not exercised here)",
+    "44411c0a kuluu/src/view_native/input.rs: engaged Commands context through a typed attack target pick (not exercised here)",
+    "3ce0716c kuluu/src/view_native/key_drive.rs: raw mouse movement (verification connection only)",
+    "6b30b6e2 kuluu/src/view_native/key_drive.rs: motor requests on the verification connection (verification only)"
+   ],
+   "walker_commits_since_source": "none"
+  }
+ },
+ "settings": {
+  "reference": "baseline profile: --fps-divisor 2 (30 FPS), nameplates off, draw distance 1x1, lod game, cexi off, empty texture and DAT overrides; Compact 2 keyboard (W/A/S/D camera-relative, Q/E turn, V view, typed /lockon).",
+  "kuluu_compact2": "scripts/run-client.py minimal UI, fresh temporary HOME, first-run Compact 2 preset, Reference Minimum 30 FPS. Used for B (NPC), C and D.",
+  "kuluu_standard": "scripts/run-client.py --graphics-profile saved with HOME artifacts/survey-485f/w48/k/home: graphics/launcher/audio copied from artifacts/verification-runtime/native-ui-6z56_a1g (Reference Minimum 30 FPS) and keybinds.json {\"preset\": \"Standard\"}. Used for A and B (monster), because Compact 2 has no lock-on key (H is Heal; row 'Compact 2: H locks on ...' kuluu-next-n2df.14).",
+  "window": "1280x720 both clients",
+  "provenance": "no enhancements, texture packs, addons or overlays"
+ },
+ "fixture": {
+  "characters": "Surveyref charid 9 / acc 1006 (reference, account svref1111), Surveynat charid 10 / acc 1007 (Kuluu, account svnat1111)",
+  "before_dump": "artifacts/survey-485f/w48/fixture/before.sql",
+  "before_sha256": "e01d0e912eb0306eb89194c34e3e2401e2b13e121e59c59363a0b41429ff33a3",
+  "gm": "!pos and !zone on the two leased characters only. No mob or NPC was moved, spawned or changed.",
+  "incident": "Talking to Tami with Enter (reference) and startEvent(110) (Kuluu) flagged the Groceries quest (1,37), key item 152 and char var Quest[1][37]Prog. Undone with GM delQuest, delKeyItem and setCharVar while online.",
+  "restore": "single-column UPDATEs on chars pos_zone, pos_prevzone, pos_rot, pos_x, pos_y, pos_z and char_stats.mp; restored dump equals before.sql except playtime, timestamps, char_history counters and char_recast rows. Recorded with bd remember 2026-12-02-survey-485f-w48-fixture."
+ },
+ "method": "Reference poses come from a per-frame recorder in the reference process with raw captures at about 10 fps (tools rt.py, rseq.py). Kuluu poses come from the key-drive world_input poll at about 100 Hz with screenshots at about 10 fps (kt.py, kseq.py). The reference event clock reads 0.35-0.55 s late, so windows align on motion onset. Speeds are yalm per second; face is the facing angle in degrees counterclockwise from +x.",
+ "cases": {
+  "A_locked_on_directions": {
+   "bead": "kuluu-next-dwfc.7.1",
+   "census_gap": "Locked-on diagonal travel selects the motion sector the reference selects (45/135 degree split)",
+   "scenario": "Bastok Mines, start (56.6, -68.2) facing east, Tami about 6 yalm east, locked on Tami, each key or pair held 1.0 s from a reset.",
+   "reference": {
+    "W": "5.0 y/s toward the target",
+    "W+D / W+A": "5.0 y/s, travel 46-48 deg off facing, facing turns about 47 deg in 1 s while circling",
+    "D / A": "3.75 y/s, travel 91.6 deg off facing, facing turns 35 deg in 1 s",
+    "S+D / S+A": "3.7 y/s, travel 135.7 deg off facing, facing turns about 19 deg in 1 s",
+    "S": "1.67 y/s straight back",
+    "trials": [
+     "artifacts/survey-485f/w48/ref/A_ref_w",
+     "artifacts/survey-485f/w48/ref/A_ref_wd2",
+     "artifacts/survey-485f/w48/ref/A_ref_wa",
+     "artifacts/survey-485f/w48/ref/A_ref_d",
+     "artifacts/survey-485f/w48/ref/A_ref_a",
+     "artifacts/survey-485f/w48/ref/A_ref_sd",
+     "artifacts/survey-485f/w48/ref/A_ref_sa",
+     "artifacts/survey-485f/w48/ref/A_ref_s"
+    ]
+   },
+   "kuluu": {
+    "Numpad8": "4.96 y/s toward the target",
+    "8+6 / 8+4": "4.95 y/s, travel 45.5-49 deg off facing, facing 47.8 / -53.4 deg after 1 s",
+    "6 / 4": "3.71 y/s, travel 91.4 deg, facing 35.2 deg after 1 s",
+    "2+6 / 2+4": "3.7 y/s, travel 135.7-136 deg, facing 19.7 / -21.1 deg after 1 s",
+    "2": "1.65 y/s straight back",
+    "trials": [
+     "artifacts/survey-485f/w48/kuluu/A_kul_8",
+     "artifacts/survey-485f/w48/kuluu/A_kul_86",
+     "artifacts/survey-485f/w48/kuluu/A_kul_84",
+     "artifacts/survey-485f/w48/kuluu/A_kul_6",
+     "artifacts/survey-485f/w48/kuluu/A_kul_4",
+     "artifacts/survey-485f/w48/kuluu/A_kul_26",
+     "artifacts/survey-485f/w48/kuluu/A_kul_24",
+     "artifacts/survey-485f/w48/kuluu/A_kul_2"
+    ],
+    "lock_proof": "artifacts/survey-485f/w48/kuluu/A_lock.png"
+   },
+   "motion_frames": {
+    "sheet": "artifacts/survey-485f/w48/A_diag_crop.png",
+    "wd_detail": "artifacts/survey-485f/w48/A_wd_crop.png",
+    "observation": "At W+D both clients show the forward run with the body turned toward travel. At S+D both show the same side-step gait. By eye only."
+   },
+   "result": "matched for keyboard input: speed, travel angle and arc heading agree in all eight directions.",
+   "open": "Keyboard diagonals land at 46-48 and 135.7 deg, on the claimed sector boundaries. The 45/135 split against Kuluu's 76/139 bands needs travel angles between them, which need analog stick input. Unreached. The reference keeps the run motion at 46-48 deg off the bearing, which does not fit a strict 45 deg split on travel; the classifier input (travel, input vector or facing) stays unresolved."
+  },
+  "B_sustained_contact": {
+   "bead": "kuluu-next-f6s0.45",
+   "census_gap": "Sustained hold (over 0.5 s) into an NPC or monster after the 30-tick contact budget runs out",
+   "npc": {
+    "scenario": "Bastok Mines, Tami, hold forward 2.0 s from (56.6, -68.2) facing her.",
+    "reference": "stops 0.39 yalm short at x 62.23, stays still 0.546 s, then passes through at 5.0 y/s.",
+    "kuluu": "stops 1.0 yalm short at x 61.60, stays still about 0.5 s, then passes through at 5.0 y/s.",
+    "trials": [
+     "artifacts/survey-485f/w48/ref/B_ref_npc_w",
+     "artifacts/survey-485f/w48/kuluu/B_kul_npc_w"
+    ]
+   },
+   "monster": {
+    "scenario": "West Ronfaure, idle Tunnel Worm (level-appropriate, unclaimed, not touched by GM), start 4 yalm west of it facing east, hold forward 2.5 s. Mob position unchanged before and after each trial.",
+    "reference": "stops 0.60 yalm short, stays still 0.547 s, then passes through at 5.0 y/s.",
+    "kuluu": "stops 1.0 yalm short, stays still about 0.55-0.64 s (poll granularity 0.1 s), then passes through at 5.0 y/s.",
+    "trials": [
+     "artifacts/survey-485f/w48/ref/B_ref_mob_w2",
+     "artifacts/survey-485f/w48/kuluu/B_kul_mob_w"
+    ],
+    "first_reference_attempt": "artifacts/survey-485f/w48/ref/B_ref_mob_w (missed the worm laterally; not used)"
+   },
+   "auto_run_note": "Reference auto-run head-on into Tami pauses, then continues (ref/B_ref_auto_npc). Kuluu auto-run into Tami while steering also paused and continued (C_kul_auto trials). Not a controlled head-on pair.",
+   "result": "matched: both clients stop, wait about 0.55 s and pass through for an NPC and a monster. The contact distance differs (0.39-0.60 against 1.0 yalm); that is the contact-size refinement already owned by kuluu-next-f6s0.45."
+  },
+  "C_turn_rates": {
+   "bead": "kuluu-next-dwfc.7.6",
+   "first_person": {
+    "scenario": "Bastok Mines, V to first person, each key held 1.0 s.",
+    "reference": {
+     "A": "+106.8 deg in the 1.06 s window (about 120 deg/s after onset)",
+     "D": "-118.8 deg",
+     "Q": "0 deg",
+     "E": "0 deg"
+    },
+    "kuluu": {
+     "a": "+119.5 deg in 1.04 s",
+     "d": "-116.7 deg",
+     "q": "+119.5 deg",
+     "e": "-116.7 deg"
+    },
+    "trials": [
+     "artifacts/survey-485f/w48/ref/C_ref_fp_Q",
+     "artifacts/survey-485f/w48/ref/C_ref_fp_E",
+     "artifacts/survey-485f/w48/ref/C_ref_fp_A",
+     "artifacts/survey-485f/w48/ref/C_ref_fp_D",
+     "artifacts/survey-485f/w48/kuluu/C_kul_fp_q",
+     "artifacts/survey-485f/w48/kuluu/C_kul_fp_e",
+     "artifacts/survey-485f/w48/kuluu/C_kul_fp_a",
+     "artifacts/survey-485f/w48/kuluu/C_kul_fp_d"
+    ],
+    "third_person_control": "artifacts/survey-485f/w48/ref/C_ref_tp_Q (Q turns in third person, as row 'Q and E: turn in place rate')",
+    "result": "A/D matched. Q/E differ: the reference ignores Compact 2 Q/E in first person; Kuluu turns about 120 deg/s."
+   },
+   "auto_run_steer": {
+    "scenario": "Bastok Mines, W then R (auto-run), release W, hold A or D 1.0 s, release, R to stop.",
+    "reference": "Smooth steer: rate eases in to about 120 deg/s, about 105-111 deg in the 1 s hold, eases out after release, and the new heading is kept. Run speed stays about 4-5 y/s.",
+    "kuluu": "The travel direction snaps 45 deg toward the key at once, the camera follows at about 27 deg/s (57.7 / -66.1 deg in 1 s), and the heading snaps back 45 deg on release.",
+    "trials": [
+     "artifacts/survey-485f/w48/ref/C_ref_auto_A",
+     "artifacts/survey-485f/w48/ref/C_ref_auto_D",
+     "artifacts/survey-485f/w48/ref/C_ref_auto_AD",
+     "artifacts/survey-485f/w48/ref/C_ref_auto_AD2",
+     "artifacts/survey-485f/w48/ref/C_ref_auto_AD3",
+     "artifacts/survey-485f/w48/kuluu/C_kul_auto_A",
+     "artifacts/survey-485f/w48/kuluu/C_kul_auto_A2",
+     "artifacts/survey-485f/w48/kuluu/C_kul_auto_D",
+     "artifacts/survey-485f/w48/kuluu/C_kul_auto_AD"
+    ],
+    "unresolved": "In three reference trials, D pressed about 0.65 s after an A release ended auto-run: a fast turn, running while D was held, and a stop on release. D alone in auto-run does not do this. Kuluu keeps auto-running. The trigger is not isolated.",
+    "result": "different: the steering model differs (smooth rate with kept heading against a 45 deg offset that reverts)."
+   }
+  },
+  "D_dialog_gate": {
+   "bead": "kuluu-next-dwfc.7.8",
+   "census_gap": "Movement keys and stick held during an event or dialog do not move the player",
+   "scenario": "Bastok Mines, open the Tami dialog, hold W through the dialog, close it with Enter while W stays held.",
+   "reference": "No movement during the dialog (input held 1.7 s). After the closing Enter the player starts to run without a new press.",
+   "kuluu": "No movement during the dialog (input_mode dialog). After the closing Enter the player starts to run without a new press.",
+   "trials": [
+    "artifacts/survey-485f/w48/ref/D_ref_dialog_w",
+    "artifacts/survey-485f/w48/kuluu/D_kul_dialog_w"
+   ],
+   "result": "matched for keyboard. Stick input unreached (no gamepad driven in either client)."
+  }
+ },
+ "proposed_rows": "artifacts/survey-485f/w48/scorecard-patch.json (not applied)",
+ "stays_open": [
+  "Analog-stick travel between the keyboard diagonals for the locked-on motion sector split (dwfc.7.1)",
+  "Stick input during a dialog (dwfc.7.8)",
+  "Reference D-after-A auto-run stop trigger (dwfc.7.6)"
+ ]
+}

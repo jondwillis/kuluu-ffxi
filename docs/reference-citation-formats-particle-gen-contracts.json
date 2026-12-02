@@ -1,0 +1,2828 @@
+{
+ "batch": "FM-C2",
+ "bead": "kuluu-next-dwfc.5",
+ "scope": "Formats cohort, batch FM-C2: the first 151 indexed citations in ffxi-dat/src/particle_gen.rs (indexed lines 3-1924). FM-C1 covers the other ffxi-dat files; FM-C3 covers particle_gen.rs from indexed line 1929; FM-C4 covers scheduler.rs; FM-C5 covers pol1.rs onward.",
+ "index": {
+  "path": "docs/reference-citation-audit.json",
+  "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+  "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+ },
+ "audit_head": "d5f93f49ed8f1c0259ed8d09c36ab5992ace8156",
+ "sources": [
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_sha256": "3b6e34413766592a6d5986ee6e96a7dd07a1509952aadf97bac4e4b4b3c76a2d",
+   "current_sha256": "3a8a8be8b0c5073d82c183cd78be8dea161b9a982a9ddbca8f0337a7377d367d",
+   "citations": 151,
+   "drift": "Lines moved by 0 to +271. 147 indexed lines were found by line_sha256 with identical text; 4 were removed (651, 654, 887, 942) and their successors are recorded. Indexed 1820/1825/1830 share text and were placed by symbol at 2078/2083/2088."
+  }
+ ],
+ "skipped": [],
+ "prior_audit_check": "No other contracts document audits these particle_gen.rs lines. Reused by reference: FX-C1 (docs/reference-citation-effects-particle-contracts.json) handler tables, random helpers, element fields and creation/per-frame ops; FX-C2 (docs/reference-citation-effects-particle2-contracts.json) matched rows; FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) lookup 0x10052870 context; FM-C1 (051bd5b7, docs/reference-citation-formats-dat-contracts.json) open questions Q1-Q3; dwfc.4.3-4.13 Bead records. Nothing skipped.",
+ "authority": "research/xim, research/XIClient and research/xi-tools keep attribution only. Claims rest on pinned static reading of build/reference-november at 4cb22de (game 30261102_0), on stored observation documents with recorded identities, and on desk scans of the installed game 30261102_0 DATs. Generator DAT layouts and opcodes are interoperability contracts. No recomp output is copied into Kuluu.",
+ "reference_identity": {
+  "november": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+   "profile": "Static reads; no settings apply."
+  },
+  "stored_observations": "Each cited document records its own host, pin, game, settings and scenario.",
+  "dat_scans": {
+   "install": "build/game-installs/30261102_0 (49155 DAT files, 335702 kind-5 generators, 0 bad headers)",
+   "scripts": "artifacts/fmc2-survey/ (not committed; hashes under evidence_sha256)",
+   "example_dats": {
+    "ROM/0/123.DAT": "f9f26e6c5513eddc4d5070ab7c52c03ed51a922a5799935ad5617fb27adeee4d",
+    "ROM3/0/8.DAT": "f41858be17e63175a0dec02a4ae725c5852bbf88535dbd820eafb76723bcea41"
+   }
+  }
+ },
+ "citations": [
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 3,
+   "line": 3,
+   "line_sha256": "47067a9687cd2ae8e04b96b34affccffe0eb98ce7a490207e05a15a6af719e87",
+   "current_line_sha256": "47067a9687cd2ae8e04b96b34affccffe0eb98ce7a490207e05a15a6af719e87",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Generator chunk (kind 5) body layout: header words, four section offsets at body 0x70..0x7C (data at value - 0x10), op word = opcode | size_words<<8 | slot<<13, opcode 0 ends a section.",
+   "disposition": "observed contract",
+   "evidence": "Section defs at generator +0xE0..+0xEC (body 0x70 + 0x70) feed the sec1..sec4 interpreters (FX-C1 native_contracts generator_chains: tables 0x1004a814, 0x1005247c, 0x1004e03c, 0x1004e8b4). Installed DAT scan of game 30261102_0 (artifacts/fmc2-survey/genscan.py; 49155 files, 335702 generators): 0 bad headers; all four sections of every generator end on opcode 0.",
+   "limits": "Kuluu also stops on size_words 0; no shipped stream reaches it. The line's research/xim citation keeps attribution only.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 9,
+   "line": 9,
+   "line_sha256": "909c9336b4250d841eb7ccd4dd86012f96ff9c343233536ebaf34cffa1e36838",
+   "current_line_sha256": "909c9336b4250d841eb7ccd4dd86012f96ff9c343233536ebaf34cffa1e36838",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "body[0x00]/[0x02] u16 attach flags form the generator attach word.",
+   "disposition": "partial",
+   "evidence": "Attach word fields and fit factors are recorded by ptu4 placement work (fit code 0x10053e60 per particle_gen.rs:236). Camera-route modes 2/3/6/15 remain open.",
+   "limits": "Mode semantics outside this parser.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.1"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 13,
+   "line": 13,
+   "line_sha256": "6e7be6afaf0ba4769931875293b9b2310f8ca0c7a1d659cbe50789b3b521ebfa",
+   "current_line_sha256": "6e7be6afaf0ba4769931875293b9b2310f8ca0c7a1d659cbe50789b3b521ebfa",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "body[0x68] u32 flags: particle count in the low 9 bits.",
+   "disposition": "observed contract",
+   "evidence": "Body 0x68 lands on generator +0xD8; batched test 0x1004e470 reads +0xD8 bit 0x20000000. Count mask 0x1FF in both clients. Installed DAT scan of game 30261102_0 (artifacts/fmc2-survey/genscan.py; 49155 files, 335702 generators): 31 generators set count bit 8, so an 8-bit read would differ.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 77,
+   "line": 77,
+   "line_sha256": "b98f42f20d6ec5401ef3871ec95603bfab72d5a878b14e32f72c58784eec4bb6",
+   "current_line_sha256": "b98f42f20d6ec5401ef3871ec95603bfab72d5a878b14e32f72c58784eec4bb6",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Op word bits 13..18 are the per-element slot index.",
+   "disposition": "observed contract",
+   "evidence": "Helper 0x1004e490 returns ((w >> 13) & 0x3f) x 4; sec3 0x3C 0x1004d40a decodes the same bits inline.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 83,
+   "line": 83,
+   "line_sha256": "864001e36af61f8025caa904b5a58e40c7d261bdd2f89c37e07445e220e04c03",
+   "current_line_sha256": "864001e36af61f8025caa904b5a58e40c7d261bdd2f89c37e07445e220e04c03",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "op 0x01 kind byte (payload+29, record +0x21) is explicit data that selects the element class.",
+   "disposition": "observed contract",
+   "evidence": "Handler 0x10050d26 reads movsx byte [record+0x21], remaps 0x0B->0x1F, 0x0E->0x21, 0x1D->0x25 (0x10052704/0x100526f4) and switches on the result (0x10052754/0x1005271c). The resource link per kind is the loader link table (docs/particle-mesh-stage-tables-observations-20261129.json).",
+   "limits": "Kuluu accepts 10 kinds; 0x23/0x2C/0x5A/0x5C (23 shipped generators) hard-error.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 118,
+   "line": 118,
+   "line_sha256": "7880c2ca8172c16f9fd14150d33b49757c29c23ecf202f11de4d46510178aa08",
+   "current_line_sha256": "7880c2ca8172c16f9fd14150d33b49757c29c23ecf202f11de4d46510178aa08",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Kind 0x22 is a screen-space distortion element, not a mesh.",
+   "disposition": "partial",
+   "evidence": "Factory target 0x1005102e for kind 0x22; the loader link table resolves no resource for 0x22.",
+   "limits": "Draw behaviour of the 0x22 class not traced in this batch.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 123,
+   "line": 123,
+   "line_sha256": "d37828a60054a5ddfaa9713e15acb0a6f5076975fe7b7ff19de94e3f837cfcde",
+   "current_line_sha256": "d37828a60054a5ddfaa9713e15acb0a6f5076975fe7b7ff19de94e3f837cfcde",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Kind 0x3D creates a sound element named by the linked id.",
+   "disposition": "partial",
+   "evidence": "Factory target 0x1005111d for kind 0x3D; Kuluu routes it to the sound def parser.",
+   "limits": "Sound element playback not traced here.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 147,
+   "line": 147,
+   "line_sha256": "b91a7c6781d5df9ee9ea734aeef648088603a3a1fea4d4fcb66fdb5d8be62582",
+   "current_line_sha256": "b91a7c6781d5df9ee9ea734aeef648088603a3a1fea4d4fcb66fdb5d8be62582",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "StaticMesh and WeightedMesh bind a type-0x1F mesh; SpriteSheet binds a 0x21 sheet.",
+   "disposition": "stale/drifted",
+   "evidence": "Pinned remap sends kind 0x1D to resource type 0x25, not 0x1F; 0x0B -> 0x1F and 0x0E -> 0x21 hold. Kuluu's renderer already looks up 0x25 first (particle_sim.rs 5400-5445) with a 0x1F fallback that has no reference counterpart.",
+   "limits": "Comment text and the LinkedDataKind docs for WeightedMesh/LensFlare are stale.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.11",
+    "kuluu-next-dwfc.5.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 159,
+   "line": 159,
+   "line_sha256": "f50b83f4fe0d810d1fc495ce901662e4bded2365b41ec32959d60e602bb42f3c",
+   "current_line_sha256": "f50b83f4fe0d810d1fc495ce901662e4bded2365b41ec32959d60e602bb42f3c",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Attach type low nibble names the emission-origin frame.",
+   "disposition": "partial",
+   "evidence": "Attach placement is recorded by the ptu4 placement references; modes 2/3/6/15 open.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.1"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 240,
+   "line": 259,
+   "line_sha256": "6973b5cf0728a5db5108fb02318bb7b8c7e1c82bc2ab54e92503993fe73f1d6d",
+   "current_line_sha256": "6973b5cf0728a5db5108fb02318bb7b8c7e1c82bc2ab54e92503993fe73f1d6d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "op 0x01 payload+2 u16 render-state flags; bit 0x1000 ignores texture alpha.",
+   "disposition": "observed contract",
+   "evidence": "The shared op 0x01 tail stores the payload+0 dword into element +0x10C (0x100513ad), so payload+2 bit 0x1000 is element bit 28; mesh draw paths test bit 28 (0x1003e9a4, 0x10040346, 0x10041521; FM-C1 lists the same readers).",
+   "limits": "Resolves FM-C1 Q3 (writer of +0x10C).",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 243,
+   "line": 262,
+   "line_sha256": "916e78c1134085ca0276aa66d6a2c2b6f4ff79d45e06f0931b8b331068a6576d",
+   "current_line_sha256": "916e78c1134085ca0276aa66d6a2c2b6f4ff79d45e06f0931b8b331068a6576d",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Bit 28 selects the ignore-texture-alpha draw path.",
+   "disposition": "partial",
+   "evidence": "Readers of bit 28 located (0x1003e9a4/0x10040346/0x10041521); the texture stage settings they apply are not traced here.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 245,
+   "line": 264,
+   "line_sha256": "ce908a2eb3b4e7631ebe2fa996e5c2b8159981dd4404f214fe9b8786da4ae1a0",
+   "current_line_sha256": "ce908a2eb3b4e7631ebe2fa996e5c2b8159981dd4404f214fe9b8786da4ae1a0",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Render-state 0x0200 (element bit 25) turns fog off for the element.",
+   "disposition": "partial",
+   "evidence": "Element bit 25 tested at 0x10046faa and 0x1004713f (shr 0x19); writer 0x100513ad from payload+0.",
+   "limits": "Render-state effect owned by dwfc.8.2.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 247,
+   "line": 266,
+   "line_sha256": "65514dda558468764869caeac2b198f98a7a5e5f4f6ca611dfa3134843d021fc",
+   "current_line_sha256": "65514dda558468764869caeac2b198f98a7a5e5f4f6ca611dfa3134843d021fc",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Fog-disabled bit constant 0x0200.",
+   "disposition": "partial",
+   "evidence": "As index 11.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 253,
+   "line": 272,
+   "line_sha256": "9a6befab102163fe7d200abe40d62b1849f75ef9e5374932aafa5073e8d89627",
+   "current_line_sha256": "9a6befab102163fe7d200abe40d62b1849f75ef9e5374932aafa5073e8d89627",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Render-state 0x0040 pins the sort key; 0x0800 uses the depth key plus 400.",
+   "disposition": "partial",
+   "evidence": "Element bit 22 (render 0x0040) tested at 0x100450cf; sort key field +0x128 set by sec2 0x30 (0x10051d15). Low-priority bit 27 reader not located.",
+   "limits": "Sort formula not traced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 273,
+   "line": 292,
+   "line_sha256": "f6b6fd93b46fca79f9c2e0cc0864312481fc62e7c7f9288e3c8409b064fa8b7e",
+   "current_line_sha256": "f6b6fd93b46fca79f9c2e0cc0864312481fc62e7c7f9288e3c8409b064fa8b7e",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Render-state 0x0400 attaches the base position to the camera.",
+   "disposition": "observed contract",
+   "evidence": "0x100513fd tests payload+0 bit 0x04000000 and transforms the spawn base through the camera object (0x1006a540) and vtable [[0x1047e12c]]+0x18/+0x50.",
+   "limits": "Per-frame follow is a separate bit (index 16).",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 275,
+   "line": 294,
+   "line_sha256": "0f7cd986d74c58515c7c26226c1a42e21b9f40a80dfc4718c7ca08b2bc34c03e",
+   "current_line_sha256": "0f7cd986d74c58515c7c26226c1a42e21b9f40a80dfc4718c7ca08b2bc34c03e",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "StandardSetup dword high bits select specular and distortion element variants.",
+   "disposition": "partial",
+   "evidence": "The dword is element +0x10C (0x100513ad); the class choice comes from the kind byte switch, not from these bits. Specular/distortion readers not traced.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 280,
+   "line": 308,
+   "line_sha256": "fbde200756c948de05244e03b2e7745d4e4ef4cb333ff8419e37cf1a6750e91c",
+   "current_line_sha256": "fbde200756c948de05244e03b2e7745d4e4ef4cb333ff8419e37cf1a6750e91c",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Billboard bit 0x0004 follows the camera.",
+   "disposition": "partial",
+   "evidence": "Element bit 2 tested at 0x10045ebe and 0x10052a90.",
+   "limits": "Motion semantics owned by the billboard record.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 285,
+   "line": 313,
+   "line_sha256": "a320a07b31e2cd8dd60a3044231d41050e8b07f7067129d333a33ece7f19faf4",
+   "current_line_sha256": "a320a07b31e2cd8dd60a3044231d41050e8b07f7067129d333a33ece7f19faf4",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Billboard-type ladder over the same flag word.",
+   "disposition": "partial",
+   "evidence": "Mask 0x1C0 tested at 0x1004504f, 0x10045278, 0x10045d76, 0x10046250 on element +0x10C.",
+   "limits": "Ladder order per draw path not traced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 288,
+   "line": 316,
+   "line_sha256": "5b81762ca1e1d2fe073041e7c7ff4a61c3a355763f51778e3a4d5d3998f5dda1",
+   "current_line_sha256": "5b81762ca1e1d2fe073041e7c7ff4a61c3a355763f51778e3a4d5d3998f5dda1",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Camera billboard replaces the upper 3x3 with the view basis; axial meshes stay 3-D.",
+   "disposition": "partial",
+   "evidence": "Billboard readers as index 17.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 297,
+   "line": 325,
+   "line_sha256": "d9e692aee2f003a6bad66c76db179ad0591d67f0995900afa52f709a1384bdf3",
+   "current_line_sha256": "d9e692aee2f003a6bad66c76db179ad0591d67f0995900afa52f709a1384bdf3",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "BillBoardType enum.",
+   "disposition": "partial",
+   "evidence": "Billboard readers as index 17.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 329,
+   "line": 357,
+   "line_sha256": "9dc93b5fb59e35b0564fa282026028d956f3eee6b26ef0d76b6bce4e67222985",
+   "current_line_sha256": "9dc93b5fb59e35b0564fa282026028d956f3eee6b26ef0d76b6bce4e67222985",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "sec2 0x06/0x07 offset each element by a random direction at a random radius.",
+   "disposition": "partial",
+   "evidence": "0x06 0x10051ea4 (skipped when batched): r = payload+4 + ufrand(payload+0), direction from two frand(pi) angles through vtable [[0x1047e12c]]+0x58, polar axis X. 0x07 0x10051f53: same r and direction, then scale diagonal payload+8/+12/+16, then rotation (0, payload+24, payload+20). docs/particle-weather-sheet-population-observations-20261129.json spread_op_0x07 agrees.",
+   "limits": "Kuluu: 0x06 uses (rv + base) x u with polar axis Y; 0x07 omits the rotation (2952 shipped records nonzero). Generator +0x90 m00 divisor open.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 352,
+   "line": 381,
+   "line_sha256": "6764827269495ae232d8a4002d92a800006bc172197d3cad406b1874e0de9501",
+   "current_line_sha256": "6764827269495ae232d8a4002d92a800006bc172197d3cad406b1874e0de9501",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "The random radius wins; xim's base + variance x u^(1/3) is rejected.",
+   "disposition": "stale/drifted",
+   "evidence": "Pinned 0x06/0x07 radius is base + ufrand(variance), a uniform shell, not (variance + base) x u.",
+   "limits": "Needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 405,
+   "line": 452,
+   "line_sha256": "c816e1758d77608d22e5fccee1f4f865d6872a7fd42d3effc37da06794713fb9",
+   "current_line_sha256": "c816e1758d77608d22e5fccee1f4f865d6872a7fd42d3effc37da06794713fb9",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Resource body from byte 0x60 is copied to the generator at +0xC0; object offset X reads body X - 0x70.",
+   "disposition": "observed contract",
+   "evidence": "Section defs at +0xE0..+0xEC equal body 0x70..0x7C; flags at +0xD8 equal body 0x68 (batched test 0x1004e470). Fit factors at body 0x10/0x14 are read by 0x10053e60.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 411,
+   "line": 458,
+   "line_sha256": "580f24ddbcb6177a0b8b6222f39d429442c34bc0e0d1c78d72a98d96d6b2bc1f",
+   "current_line_sha256": "580f24ddbcb6177a0b8b6222f39d429442c34bc0e0d1c78d72a98d96d6b2bc1f",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Bytes 0x68/0x69 are views of one flags word.",
+   "disposition": "observed contract",
+   "evidence": "As index 22.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 413,
+   "line": 460,
+   "line_sha256": "358af4a8d86312d82f774127e02aed1a6b7192c42b5561677ca98eff1c7f5545",
+   "current_line_sha256": "358af4a8d86312d82f774127e02aed1a6b7192c42b5561677ca98eff1c7f5545",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Continuous and auto-run semantics.",
+   "disposition": "partial",
+   "evidence": "docs/actor-auto-run-generator-observations-20261129.json and docs/routine-auto-run-generator-observations-20261129.json record the 0x1000 auto-run and 0x400 continuous rules.",
+   "limits": "xim citation keeps attribution only.",
+   "next_existing_work": [
+    "kuluu-next-7m8.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 419,
+   "line": 471,
+   "line_sha256": "4a378c66b7afd194c8f23e6cf12f1b5f5a5652875686a5b02ff8c2fb7171a58b",
+   "current_line_sha256": "4a378c66b7afd194c8f23e6cf12f1b5f5a5652875686a5b02ff8c2fb7171a58b",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Flags bit 0x1000 is auto-run.",
+   "disposition": "observed contract",
+   "evidence": "docs/actor-auto-run-generator-observations-20261129.json: the directory walk starts generators with flags bit 0x1000.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 427,
+   "line": 479,
+   "line_sha256": "be4fc987712a045b610424533edaa069347e7681168419a3cd613bdca9eb66ab",
+   "current_line_sha256": "be4fc987712a045b610424533edaa069347e7681168419a3cd613bdca9eb66ab",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Eight elemental days and 12 moon-phase buckets index the 0x4E/0x4F colour tables and the 0x45 sheet frame.",
+   "disposition": "partial",
+   "evidence": "sec3 0x45 0x1004db92 (EN-C1 moon phase frame); sec3 0x4E 0x1004ddb6 and 0x4F 0x1004dbeb.",
+   "limits": "Modulate order open (FX-C2 Q3).",
+   "next_existing_work": [
+    "kuluu-next-f6s0.39.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 434,
+   "line": 488,
+   "line_sha256": "88d04fbae3c327ebeb623b176e655ee411eb6d7befcf8ec4881147c3b8e628b7",
+   "current_line_sha256": "88d04fbae3c327ebeb623b176e655ee411eb6d7befcf8ec4881147c3b8e628b7",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Five weighted-mesh weights.",
+   "disposition": "partial",
+   "evidence": "sec2 0x33..0x37 are five track ops (0x10050825/0x10050864/0x100507e6) with appliers sec3 0x1E..0x22.",
+   "limits": "Weight blend not traced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 479,
+   "line": 598,
+   "line_sha256": "696cdabc7e6e22ada27c22fc728142c48b67ad180827d2e7bed6a9a62e67ed18",
+   "current_line_sha256": "696cdabc7e6e22ada27c22fc728142c48b67ad180827d2e7bed6a9a62e67ed18",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "followCamera and cameraAttachedBasePosition place differently.",
+   "disposition": "partial",
+   "evidence": "Bit 0x04000000 transforms the spawn base once at creation (0x100513fd); bit 2 readers 0x10045ebe/0x10052a90 act per frame.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 514,
+   "line": 638,
+   "line_sha256": "333e95044aba6e98e1d293bd23ef87b96c0a4a148be0035db1cd91e6af1c8bda",
+   "current_line_sha256": "333e95044aba6e98e1d293bd23ef87b96c0a4a148be0035db1cd91e6af1c8bda",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x10 adds ufrand per scale axis; 0x11 adds one ufrand to all axes.",
+   "disposition": "observed contract",
+   "evidence": "0x10 0x10051bf2, 0x11 0x10051c32 (FX-C1 native_contracts creation_ops.scale).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 519,
+   "line": 643,
+   "line_sha256": "046d072be736280a790e649a9b1f9b575ce9d1238cbf437eef9edc4712a8a6eb",
+   "current_line_sha256": "046d072be736280a790e649a9b1f9b575ce9d1238cbf437eef9edc4712a8a6eb",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x10 per-axis scale variance.",
+   "disposition": "observed contract",
+   "evidence": "0x10051bf2 adds ufrand(payload) per axis.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 524,
+   "line": 648,
+   "line_sha256": "c389f44565b6c5418148b284f2ab3e058f5ca52734a4ec31639ff5fea0b52df0",
+   "current_line_sha256": "c389f44565b6c5418148b284f2ab3e058f5ca52734a4ec31639ff5fea0b52df0",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x17 adds an upward colour draw to the 0x16 base.",
+   "disposition": "partial",
+   "evidence": "0x17 reads bytes payload+4..+6 into R/G/B; alpha byte unread (FX-C2).",
+   "limits": "Kuluu float sum differs (integer, u8 wrap in the reference).",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 527,
+   "line": 651,
+   "line_sha256": "0e207bb39b709abc430dda8877593ff2a3d1660b85e0f8a43993fabff001cf1c",
+   "current_line_sha256": "0e207bb39b709abc430dda8877593ff2a3d1660b85e0f8a43993fabff001cf1c",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "No retail case for 0x17; xim mapping is the evidence.",
+   "disposition": "stale/drifted",
+   "evidence": "0x17 has a pinned handler (FX-C2 / dwfc.4.7).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 530,
+   "line": 659,
+   "line_sha256": "33787b0805e3bfbb85c9c63ff1420da6a8db2ea1e9479a6b9820eb2dfd703c91",
+   "current_line_sha256": "33787b0805e3bfbb85c9c63ff1420da6a8db2ea1e9479a6b9820eb2dfd703c91",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x19 sets four signed words in the slot; 'retail has no 0x19 case'.",
+   "disposition": "stale/drifted",
+   "evidence": "0x19 handler 0x10051e36 stores two dwords (four words) in the slot; the 'no case' claim is refuted.",
+   "limits": "Layout matches Kuluu.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 531,
+   "line": 660,
+   "line_sha256": "410e8fe9c9cffa03b0a21234e90dc0c6a26f902df62a73a5ca7bd16063143bdf",
+   "current_line_sha256": "410e8fe9c9cffa03b0a21234e90dc0c6a26f902df62a73a5ca7bd16063143bdf",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Retail has no 0x19 case; every shipped alpha channel is 0.",
+   "disposition": "stale/drifted",
+   "evidence": "Handler 0x10051e36 exists. Installed DAT scan of game 30261102_0 (artifacts/fmc2-survey/genscan.py; 49155 files, 335702 generators): 19_alpha_nonzero false in all 69426 records, so the alpha claim holds.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 535,
+   "line": 664,
+   "line_sha256": "0c5325e686fb8e94f5e6babd2432f2a9ab930e6d257b2e9a742bc317c8908720",
+   "current_line_sha256": "0c5325e686fb8e94f5e6babd2432f2a9ab930e6d257b2e9a742bc317c8908720",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x1A adds a per-channel variance to the 0x19 base.",
+   "disposition": "partial",
+   "evidence": "0x1A 0x10051e4f adds signed rand % s16 to words 0..2 only.",
+   "limits": "Kuluu draws round(unit x v) on four channels, one-sided.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 539,
+   "line": 668,
+   "line_sha256": "94c2d11b75a4465649ec72c06301c5302803a6e8530f4e74fd02619e621f3f3e",
+   "current_line_sha256": "94c2d11b75a4465649ec72c06301c5302803a6e8530f4e74fd02619e621f3f3e",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x0B applies the colour transform.",
+   "disposition": "partial",
+   "evidence": "0x0B 0x1004d808 -> 0x1003e500 (FX-C1 per_frame_ops.colour).",
+   "limits": "Kuluu drops sub-byte fractions differently.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 543,
+   "line": 672,
+   "line_sha256": "75e3f5348e4b005b31d0d28f54cc398accd31c922d9190f77210dd76326cb40b",
+   "current_line_sha256": "75e3f5348e4b005b31d0d28f54cc398accd31c922d9190f77210dd76326cb40b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x0C modifies the colour transform over life.",
+   "disposition": "partial",
+   "evidence": "0x0C 0x1004d822: word += trunc(m x dt_seconds).",
+   "limits": "Kuluu runs at twice the rate and floors.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 549,
+   "line": 678,
+   "line_sha256": "fa8e680fc95c4b73d77d71151985f90acfcf03f0bb07cafab0582a957950c3e5",
+   "current_line_sha256": "fa8e680fc95c4b73d77d71151985f90acfcf03f0bb07cafab0582a957950c3e5",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x03 adds frand per axis to the 0x02 velocity slot.",
+   "disposition": "observed contract",
+   "evidence": "0x03 0x100515ea; 0x02 0x1005159d copies three floats (slot zeroed when batched).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 553,
+   "line": 682,
+   "line_sha256": "158620cb3c794a80e9f6327afbfc8ec66143298fc2d2d9859915b675f5084134",
+   "current_line_sha256": "158620cb3c794a80e9f6327afbfc8ec66143298fc2d2d9859915b675f5084134",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x08 velocity = normalize(spawn offset) x speed.",
+   "disposition": "observed contract",
+   "evidence": "0x08 0x100522bb, skipped when batched.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 554,
+   "line": 683,
+   "line_sha256": "9f3ca77c23a052466ca40c1217c950d6a6a2e37ee47562e3b29710fd73add331",
+   "current_line_sha256": "9f3ca77c23a052466ca40c1217c950d6a6a2e37ee47562e3b29710fd73add331",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "sec2 0x08 normalizes position minus origin.",
+   "disposition": "observed contract",
+   "evidence": "As index 39.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 560,
+   "line": 689,
+   "line_sha256": "2f69232ab13c5b4b82f5499a7d097208e297dfac76ad418242c7a873b994cad6",
+   "current_line_sha256": "2f69232ab13c5b4b82f5499a7d097208e297dfac76ad418242c7a873b994cad6",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x41 scales the normalized offset by a random magnitude.",
+   "disposition": "observed contract",
+   "evidence": "0x41 0x1004f340.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 566,
+   "line": 695,
+   "line_sha256": "26c70049e7ef945b816c756ef195b693bb23ecca4aedcd8ed6f22020ab121f82",
+   "current_line_sha256": "26c70049e7ef945b816c756ef195b693bb23ecca4aedcd8ed6f22020ab121f82",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x67 float unused; retail has no 0x67 case.",
+   "disposition": "stale/drifted",
+   "evidence": "0x67 handler 0x1004f062: position += slot x remaining life, then the slot is negated. Kuluu applies that (particle_sim.rs:4102; FX-C2 matched).",
+   "limits": "Only the comment is stale.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 568,
+   "line": 697,
+   "line_sha256": "32e83ef238fba5e68f544d888581682fdf90b291e8833b719eb9b59a673cf958",
+   "current_line_sha256": "32e83ef238fba5e68f544d888581682fdf90b291e8833b719eb9b59a673cf958",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "xim's 0x67 mapping is the available evidence.",
+   "disposition": "stale/drifted",
+   "evidence": "As index 42.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 572,
+   "line": 701,
+   "line_sha256": "b37b3a60fa66bd07dc7615b67655654f56438877879b0ba9cd4c1018118fbe98",
+   "current_line_sha256": "b37b3a60fa66bd07dc7615b67655654f56438877879b0ba9cd4c1018118fbe98",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x02 integrates the velocity slot into position.",
+   "disposition": "observed contract",
+   "evidence": "0x02 0x1004d74b pos += frames x slot (FX-C1).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 578,
+   "line": 707,
+   "line_sha256": "72be48a396d84ab4224687fcb7a611d9bd6f27f5662f2a8fadefb6e84c1b8660",
+   "current_line_sha256": "72be48a396d84ab4224687fcb7a611d9bd6f27f5662f2a8fadefb6e84c1b8660",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x0A rotation variance; retail default is XICLIENT_CODE_MISSING.",
+   "disposition": "stale/drifted",
+   "evidence": "0x0A 0x1005164a: frand per axis, then wrap to [-pi, pi].",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 580,
+   "line": 709,
+   "line_sha256": "a173d0f52a5380d9b81ccd794b5495ff1f31d20f0ef6146d62868ee27ed49180",
+   "current_line_sha256": "a173d0f52a5380d9b81ccd794b5495ff1f31d20f0ef6146d62868ee27ed49180",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "xim's 0x0A mapping is the available evidence.",
+   "disposition": "stale/drifted",
+   "evidence": "As index 45.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 584,
+   "line": 713,
+   "line_sha256": "14ba962cf4f586f9a4e05f265919c4325bdbb80a7b3758d1847432a06924d72f",
+   "current_line_sha256": "14ba962cf4f586f9a4e05f265919c4325bdbb80a7b3758d1847432a06924d72f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x3B adds the increment times the emission count.",
+   "disposition": "observed contract",
+   "evidence": "0x3B 0x1005035b: rot = fmod(rot + counter x incr, 2 pi) - pi (FX-C1); FX-C2 matched Kuluu.",
+   "limits": "y-flip open (FX-C1 Q4).",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 587,
+   "line": 716,
+   "line_sha256": "89ed058cc5ea415f340fb22a5516af28ac7ac306685590c630e96a8814edd3f8",
+   "current_line_sha256": "89ed058cc5ea415f340fb22a5516af28ac7ac306685590c630e96a8814edd3f8",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Retail has no 0x3B case.",
+   "disposition": "stale/drifted",
+   "evidence": "Handler 0x1005035b exists.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 593,
+   "line": 722,
+   "line_sha256": "18081f07954061c6442020ef38986f73faef1666a7d753f0d90bb66790a7c744",
+   "current_line_sha256": "18081f07954061c6442020ef38986f73faef1666a7d753f0d90bb66790a7c744",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "sec2 0x1E blend byte selects the element blend.",
+   "disposition": "partial",
+   "evidence": "0x1E 0x10051d05 stores the u16 at element +0x16C.",
+   "limits": "Blend-to-render-state mapping not traced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 598,
+   "line": 727,
+   "line_sha256": "2d0de8fc214842b381141c46fc89717c70976657da7ba39ddd49a572faba3fde",
+   "current_line_sha256": "2d0de8fc214842b381141c46fc89717c70976657da7ba39ddd49a572faba3fde",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Ignore-texture-alpha selects the zero/one stage path.",
+   "disposition": "partial",
+   "evidence": "As index 10.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 611,
+   "line": 740,
+   "line_sha256": "0938bf90d02d8920120818fd3ea8d916e3844f32cdd1a5bf7f743a6907542b6d",
+   "current_line_sha256": "0938bf90d02d8920120818fd3ea8d916e3844f32cdd1a5bf7f743a6907542b6d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x30 sets the sort-key offset.",
+   "disposition": "observed contract",
+   "evidence": "0x30 0x10051d15 stores the dword at element +0x128.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 618,
+   "line": 747,
+   "line_sha256": "a9cdbe016471c3a365e1f1ad752f58ed02307cc40373d1c4cb8447e8570dad67",
+   "current_line_sha256": "a9cdbe016471c3a365e1f1ad752f58ed02307cc40373d1c4cb8447e8570dad67",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x72 param0 sets the same field as the sort offset.",
+   "disposition": "partial",
+   "evidence": "0x72 0x10051d23 first probes the generator +0x30 resource chain (0x1003b700, 0x1002c8f0) and only then reads payload+4.",
+   "limits": "Field written not traced; the comment's 'only param0' claim is unconfirmed.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 627,
+   "line": 756,
+   "line_sha256": "0d970bd9805a1fb16914c36dfd9ff7fec0b6061074c4d8d15a8e191bbd0e4d77",
+   "current_line_sha256": "0d970bd9805a1fb16914c36dfd9ff7fec0b6061074c4d8d15a8e191bbd0e4d77",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Position keyframe track key 0 is overridden by the spawn value.",
+   "disposition": "partial",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot.",
+   "limits": "Key-0 override not traced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 645,
+   "line": 781,
+   "line_sha256": "0efdcba104b0729b1a1f79ac83c4bda5ee7ed31771aab54530699654532423ab",
+   "current_line_sha256": "0efdcba104b0729b1a1f79ac83c4bda5ee7ed31771aab54530699654532423ab",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x2A..0x2C are colour R/G/B keyframe tracks.",
+   "disposition": "partial",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot. 0x2A 0x1005065f, 0x2B 0x10050697, 0x2C 0x100506cf.",
+   "limits": "Track evaluation owned by dwfc.4.6.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 651,
+   "line": null,
+   "line_sha256": "4e7a3ecd93dc0931cc0f83add4cd0616df23930a9fe18c82b7da489e0bee265e",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) sec2 0x2B colour G track note.",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed line removed. sec2 0x2B 0x10050697 with applier sec3 0x19 0x1004bcb6.",
+   "limits": "Successor carries the contract.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": [],
+   "successor": "color_g_track comment, particle_gen.rs:786-788 (sec3 0x19 updater)"
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 654,
+   "line": null,
+   "line_sha256": "4e7a3ecd93dc0931cc0f83add4cd0616df23930a9fe18c82b7da489e0bee265e",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) sec2 0x2C colour B track note.",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed line removed. sec2 0x2C 0x100506cf with applier sec3 0x1A 0x1004bd03.",
+   "limits": "Successor carries the contract.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": [],
+   "successor": "color_b_track comment, particle_gen.rs:789-791 (sec3 0x1A updater)"
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 657,
+   "line": 793,
+   "line_sha256": "33a91f7a9a8f23548b89175fe7d0f552baa734b335d249b4379d5c33ab0543a7",
+   "current_line_sha256": "33a91f7a9a8f23548b89175fe7d0f552baa734b335d249b4379d5c33ab0543a7",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x4E/0x4F modulate colour by day-of-week and moon phase.",
+   "disposition": "partial",
+   "evidence": "sec3 0x4E 0x1004ddb6 (10-word record), 0x4F 0x1004dbeb (14-word record).",
+   "limits": "Modulate order and alpha lane open.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.39.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 668,
+   "line": 804,
+   "line_sha256": "985de2893fb773795f6405cde6f773bc4bea65a73d98314733760a6c0d07df0c",
+   "current_line_sha256": "985de2893fb773795f6405cde6f773bc4bea65a73d98314733760a6c0d07df0c",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x60..0x63 time-of-day colour tracks.",
+   "disposition": "observed contract",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot. sec3 0x3C 0x1004d40a samples the slot with the clock [0x1065dccc] through 0x100547a0 or 0x10054500 (flags low nibble). FX-C2 matched the ToD clock curves.",
+   "limits": "Resolves FM-C1 Q1: binding is by slot index; shipped data always pairs 0x60..0x63 with 0x3C..0x3F.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 674,
+   "line": 819,
+   "line_sha256": "e1dbfd2b0a9d8506d05285f79a5c6c7480170f3697ec2f7c657e2db9d73c162d",
+   "current_line_sha256": "e1dbfd2b0a9d8506d05285f79a5c6c7480170f3697ec2f7c657e2db9d73c162d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x68 ToD volume track on sound generators.",
+   "disposition": "partial",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot. 0x68 0x10050451; applier sec3 0x43 0x1004d67b.",
+   "limits": "Sound gain path not traced.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 678,
+   "line": 823,
+   "line_sha256": "0f6b6d485c201101510f8e34eff9d5f1264a9f150a1284f0fa75ca69ae8b24b5",
+   "current_line_sha256": "0f6b6d485c201101510f8e34eff9d5f1264a9f150a1284f0fa75ca69ae8b24b5",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x45 picks the sprite-sheet frame from the moon phase.",
+   "disposition": "observed contract",
+   "evidence": "sec3 0x45 0x1004db92 (EN-C1 moon phase frame).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 682,
+   "line": 827,
+   "line_sha256": "ca044e8c8c488cf19b10459dc49f1bccb87f55b11da1a0ee3a83b9286eb88497",
+   "current_line_sha256": "ca044e8c8c488cf19b10459dc49f1bccb87f55b11da1a0ee3a83b9286eb88497",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Section 3 at body 0x78 holds the per-frame updaters.",
+   "disposition": "observed contract",
+   "evidence": "Def +0xE8, interpreter 0x1004a980, table 0x1004e03c (FX-C1).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 692,
+   "line": 837,
+   "line_sha256": "0f741398dc6a6ee61558fd8c38ab68b9b9fba7cf502ddc0be14510e6bdd30f17",
+   "current_line_sha256": "0f741398dc6a6ee61558fd8c38ab68b9b9fba7cf502ddc0be14510e6bdd30f17",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec1 0x0A generator cull.",
+   "disposition": "observed contract",
+   "evidence": "sec1 0x0A 0x100497ae (FX-C1).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 696,
+   "line": 841,
+   "line_sha256": "e0986533d6774154be3f94fbbaffd032fc0cd69663f90743ee50023aeb5e6917",
+   "current_line_sha256": "e0986533d6774154be3f94fbbaffd032fc0cd69663f90743ee50023aeb5e6917",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec1 0x11 association updater.",
+   "disposition": "observed contract",
+   "evidence": "sec1 0x11 0x1004a533; FX-C2 matched Kuluu.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 700,
+   "line": 850,
+   "line_sha256": "348377d9375f154d8932f12d9d06d0b96f8cb3d7689f5f9e7fbd81461850a6a2",
+   "current_line_sha256": "348377d9375f154d8932f12d9d06d0b96f8cb3d7689f5f9e7fbd81461850a6a2",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x8E foot-mark marker snaps the element to the actor on spawn.",
+   "disposition": "partial",
+   "evidence": "Handler 0x1004f76b (5 shipped records).",
+   "limits": "Body not traced.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 702,
+   "line": 852,
+   "line_sha256": "9517ad300ce9b6d6e01f18977d8ed6fb279dfc4ba49f5e72303d6b6a9d087cdf",
+   "current_line_sha256": "9517ad300ce9b6d6e01f18977d8ed6fb279dfc4ba49f5e72303d6b6a9d087cdf",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Foot-mark elements stop following the generator.",
+   "disposition": "partial",
+   "evidence": "As index 64.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 707,
+   "line": 857,
+   "line_sha256": "4e2003629a3c02744176337ac82bbe5500e7796c2e8e564ed366d59be62c1bec",
+   "current_line_sha256": "4e2003629a3c02744176337ac82bbe5500e7796c2e8e564ed366d59be62c1bec",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x3D oscillation setup allocates the slot.",
+   "disposition": "partial",
+   "evidence": "0x3D 0x1004f0eb stores theta = -atan2(dz, dx) of the spawn offset at slot +0xC (FX-C1).",
+   "limits": "The comment calls it no-data; the handler computes theta.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 713,
+   "line": 863,
+   "line_sha256": "a40f9f6d4e9178e716e06796acf648e1ab4ac15acdd2a2ee6c1117c89b8a7ebf",
+   "current_line_sha256": "a40f9f6d4e9178e716e06796acf648e1ab4ac15acdd2a2ee6c1117c89b8a7ebf",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x45 copies the parent position.",
+   "disposition": "partial",
+   "evidence": "0x45 0x1004f8e5.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 718,
+   "line": 868,
+   "line_sha256": "665f8c0e9fe81cf970ab5da7422de79a707441e62ffb6d08f0b6eb63423579cd",
+   "current_line_sha256": "665f8c0e9fe81cf970ab5da7422de79a707441e62ffb6d08f0b6eb63423579cd",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x46 copies the parent velocity.",
+   "disposition": "partial",
+   "evidence": "0x46 0x1004fc85.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 723,
+   "line": 873,
+   "line_sha256": "5197041a030d3831ad2636c177e2341cfbc40c8ee2ab50595f869fef5d89d0f8",
+   "current_line_sha256": "5197041a030d3831ad2636c177e2341cfbc40c8ee2ab50595f869fef5d89d0f8",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x44 spawns a child generator per element.",
+   "disposition": "partial",
+   "evidence": "0x44 0x1004ee4a (shared by 0x53 and 0x6A): resolve 0x100536c0, slot store, child +0xF8 = element (FX-C1).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 733,
+   "line": 883,
+   "line_sha256": "f273e4721815aefc88aa8fdd62f37742805465a7edd52a123b05376ff6fbd4e6",
+   "current_line_sha256": "f273e4721815aefc88aa8fdd62f37742805465a7edd52a123b05376ff6fbd4e6",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec4 0x01 emits a child at element expiry.",
+   "disposition": "observed contract",
+   "evidence": "sec4 0x01 0x1004e7e6; FX-C2 matched Kuluu.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 738,
+   "line": 888,
+   "line_sha256": "78e5b5cd596eebba7460d8f0d83bd268ff007829a09ed1b784e66bcfa3b56289",
+   "current_line_sha256": "78e5b5cd596eebba7460d8f0d83bd268ff007829a09ed1b784e66bcfa3b56289",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x25 moves the child to the parent position.",
+   "disposition": "partial",
+   "evidence": "sec3 0x25 0x1004b5d0.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 744,
+   "line": 894,
+   "line_sha256": "59342d37fa2c16e4b8f290409bbc88ebcfdfc4df71f8a5a74e521bf28ff20a35",
+   "current_line_sha256": "59342d37fa2c16e4b8f290409bbc88ebcfdfc4df71f8a5a74e521bf28ff20a35",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x46 is the 0x33 child updater at BillBoardType XYZ.",
+   "disposition": "partial",
+   "evidence": "sec3 0x33 and 0x46 share handler 0x1004b604.",
+   "limits": "Billboard difference is element data, not the handler.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 750,
+   "line": 900,
+   "line_sha256": "4e734bb21f5e85283b9223a235f257278ee0e036255a16d0eab00bcb7fac360b",
+   "current_line_sha256": "4e734bb21f5e85283b9223a235f257278ee0e036255a16d0eab00bcb7fac360b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x3E..0x40 oscillation amplitude = base + frand(var).",
+   "disposition": "observed contract",
+   "evidence": "0x3E 0x1004f2db, 0x3F 0x1004f2f5, 0x40 0x1004f311 (FX-C1).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 754,
+   "line": 904,
+   "line_sha256": "a75086f80cfe404e293cc97ef06876251f8c91126f491ad30dc21ef792355043",
+   "current_line_sha256": "a75086f80cfe404e293cc97ef06876251f8c91126f491ad30dc21ef792355043",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x40 X amplitude.",
+   "disposition": "observed contract",
+   "evidence": "As index 73.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 756,
+   "line": 906,
+   "line_sha256": "8e0593fdef0800d1aa5d612e38ba3c8a31193207ad6737542bc9d554b9d13bab",
+   "current_line_sha256": "8e0593fdef0800d1aa5d612e38ba3c8a31193207ad6737542bc9d554b9d13bab",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x3F Y amplitude.",
+   "disposition": "observed contract",
+   "evidence": "As index 73.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 760,
+   "line": 910,
+   "line_sha256": "cd7467f36121295ed157619ce1a11ede25c65bae553cab466a8efb212beb3f5e",
+   "current_line_sha256": "cd7467f36121295ed157619ce1a11ede25c65bae553cab466a8efb212beb3f5e",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "sec3 0x29 oscillation applier.",
+   "disposition": "partial",
+   "evidence": "0x29 0x1004c5d7: d = sin(age x p4 / 60 + p8) x A x frames (FX-C1).",
+   "limits": "Kuluu model differs.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 762,
+   "line": 912,
+   "line_sha256": "400a213e753535c086b99ec6b7a76d411a2698af4227cc3725602c6d02caf8d0",
+   "current_line_sha256": "400a213e753535c086b99ec6b7a76d411a2698af4227cc3725602c6d02caf8d0",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Oscillation applier payload2 has no effect.",
+   "disposition": "partial",
+   "evidence": "As index 76.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 765,
+   "line": 915,
+   "line_sha256": "fd22df913352a0428762daf5249afaff9377dfd088c67b0d9dbd61abfecce821",
+   "current_line_sha256": "fd22df913352a0428762daf5249afaff9377dfd088c67b0d9dbd61abfecce821",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x2B Z applier.",
+   "disposition": "partial",
+   "evidence": "0x2B 0x1004c671.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 768,
+   "line": 918,
+   "line_sha256": "6fff886d0ea75f8611d39112f9f570aa18f0dc9115465fe0c9d77cd1e4099f98",
+   "current_line_sha256": "6fff886d0ea75f8611d39112f9f570aa18f0dc9115465fe0c9d77cd1e4099f98",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x2A Y applier.",
+   "disposition": "partial",
+   "evidence": "0x2A 0x1004c633.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 775,
+   "line": 925,
+   "line_sha256": "e19bb5fb880fc361f8b66f31a6c6f7235f1a5f385e4716de5404f0518f3d1675",
+   "current_line_sha256": "e19bb5fb880fc361f8b66f31a6c6f7235f1a5f385e4716de5404f0518f3d1675",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x0B sets the spin that sec3 0x05 integrates.",
+   "disposition": "observed contract",
+   "evidence": "0x0B 0x10051771; sec3 0x05 0x1004d928.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 779,
+   "line": 929,
+   "line_sha256": "8863cfe152d626b6a205c9a52f92ebdc85f3983d9f75c8d990abe6b72a94500d",
+   "current_line_sha256": "8863cfe152d626b6a205c9a52f92ebdc85f3983d9f75c8d990abe6b72a94500d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x0C adds frand per axis to the spin.",
+   "disposition": "observed contract",
+   "evidence": "0x0C 0x1005179f.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 788,
+   "line": 938,
+   "line_sha256": "7b21d66997b511cf46f4fcc6ded45a2403d3a9f41ee45bb8a397953216ba2f2d",
+   "current_line_sha256": "7b21d66997b511cf46f4fcc6ded45a2403d3a9f41ee45bb8a397953216ba2f2d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x12 scale rate integrated by sec3 0x08.",
+   "disposition": "observed contract",
+   "evidence": "0x12 0x10051c6e; sec3 0x08 0x1004da39.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 794,
+   "line": 944,
+   "line_sha256": "60dfdc2fd1d875217a52b02355bb149311e1a5302c09d2af74edbfacc6e1222f",
+   "current_line_sha256": "60dfdc2fd1d875217a52b02355bb149311e1a5302c09d2af74edbfacc6e1222f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x13 adds frand per axis to the scale rate.",
+   "disposition": "observed contract",
+   "evidence": "0x13 0x10051c9c.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 811,
+   "line": 970,
+   "line_sha256": "891fb6b2a2589e11dc1a56e17ba5c7eaefd871f019de4ad3e169e07983a6fcae",
+   "current_line_sha256": "891fb6b2a2589e11dc1a56e17ba5c7eaefd871f019de4ad3e169e07983a6fcae",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x5A specular rotation Y track.",
+   "disposition": "partial",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot. 0x5A 0x1005091f; applier sec3 0x36 0x1004bdbe.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 819,
+   "line": 978,
+   "line_sha256": "5c5451d2f90326ab34e44f69ad2d9fc7e4bb78448683d3897e3db78f8473fe1b",
+   "current_line_sha256": "5c5451d2f90326ab34e44f69ad2d9fc7e4bb78448683d3897e3db78f8473fe1b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x82 camera-shake setup drives controller vibration.",
+   "disposition": "partial",
+   "evidence": "0x82 0x10050cd2 (6-word record, 6320 shipped); applier sec3 0x5F 0x1004c0d9.",
+   "limits": "Vibration output owned by the rumble work.",
+   "next_existing_work": [
+    "kuluu-next-6fme"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 824,
+   "line": 983,
+   "line_sha256": "abca4f9ddf39ea19f88cc05fb2bb3211481b631ecfc88fcc1c13e9eab6f78d59",
+   "current_line_sha256": "abca4f9ddf39ea19f88cc05fb2bb3211481b631ecfc88fcc1c13e9eab6f78d59",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x5F falls off with camera distance.",
+   "disposition": "partial",
+   "evidence": "sec3 0x5F 0x1004c0d9; 65 shipped records use 3 words, 6255 use 4.",
+   "limits": "Falloff not traced.",
+   "next_existing_work": [
+    "kuluu-next-6fme"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 832,
+   "line": 991,
+   "line_sha256": "febc7c4c4d54de05bd3c753a7f7aee4c361644b491ecd22fc7e6991d24c12d06",
+   "current_line_sha256": "febc7c4c4d54de05bd3c753a7f7aee4c361644b491ecd22fc7e6991d24c12d06",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "sec3 0x2E distance fade; the kill flag is 0 in every shipped DAT.",
+   "disposition": "stale/drifted",
+   "evidence": "0x2E 0x1004b052 (shared with 0x48): when alpha reaches 0 beyond far and payload+8 bit 0 is set, remaining life becomes 1.0, so the element expires and sec4 runs. artifacts/fmc2-survey/killscan.py: 103 shipped records set bit 0 (ROM9/6/116.DAT sb01..).",
+   "limits": "Needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.5",
+    "kuluu-next-fk50.71"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 833,
+   "line": 992,
+   "line_sha256": "e491a6131e331a92af42032587c9c486c70d4626e1774f87df7a82bf1dda8f86",
+   "current_line_sha256": "e491a6131e331a92af42032587c9c486c70d4626e1774f87df7a82bf1dda8f86",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Kuluu culls at zero alpha without killing.",
+   "disposition": "stale/drifted",
+   "evidence": "As index 87.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 838,
+   "line": 997,
+   "line_sha256": "584963d632293b7e481701d013bd99fa0c24430310455d795d35d53127992510",
+   "current_line_sha256": "584963d632293b7e481701d013bd99fa0c24430310455d795d35d53127992510",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "sec2 0x32 haze offset: only the second float is applied.",
+   "disposition": "observed contract",
+   "evidence": "0x32 0x10051b4b passes only payload+4 to vtable +0x34; payload+0 is unread (813 shipped records nonzero, no effect).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 840,
+   "line": 999,
+   "line_sha256": "8b2cc93347843dcf2e12e2c9fe27a1d5f55677a8f377f8b426c0adc439cda206",
+   "current_line_sha256": "8b2cc93347843dcf2e12e2c9fe27a1d5f55677a8f377f8b426c0adc439cda206",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "The haze offset translates the previous-frame transform.",
+   "disposition": "partial",
+   "evidence": "As index 89; the vtable +0x34 consumer is not traced.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 848,
+   "line": 1012,
+   "line_sha256": "68f5ef50855a239f6192cd0fe460cacd5d3828ed9caf887dd2360ba9b0a1802e",
+   "current_line_sha256": "68f5ef50855a239f6192cd0fe460cacd5d3828ed9caf887dd2360ba9b0a1802e",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x47 copies the parent rotation.",
+   "disposition": "partial",
+   "evidence": "0x47 0x1004fd62 copies parent +0xE0..+0xE8.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 853,
+   "line": 1017,
+   "line_sha256": "2f7e22d63752ab9f65d800ebff1bf830d1db1b4e315ea4dea791f2acd399a2c5",
+   "current_line_sha256": "2f7e22d63752ab9f65d800ebff1bf830d1db1b4e315ea4dea791f2acd399a2c5",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x48 copies the parent colour.",
+   "disposition": "partial",
+   "evidence": "0x48 0x1004fe57.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 858,
+   "line": 1022,
+   "line_sha256": "93a63d417075313e2b195b6a63c242e951c4ec9f62e4614d46d88ef44cd71c4f",
+   "current_line_sha256": "93a63d417075313e2b195b6a63c242e951c4ec9f62e4614d46d88ef44cd71c4f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x49 copies the parent scale.",
+   "disposition": "partial",
+   "evidence": "0x49 0x1004fd94.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 864,
+   "line": 1028,
+   "line_sha256": "439c7e048bc6c9aeea5025c15d552d71d6c3be3a022869cfaf78531021a20b8b",
+   "current_line_sha256": "439c7e048bc6c9aeea5025c15d552d71d6c3be3a022869cfaf78531021a20b8b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x69 dampener track overrides the 0x2C factor.",
+   "disposition": "partial",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot. 0x69 0x10050b27; sec3 0x44 0x1004bfdf samples it.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 869,
+   "line": 1033,
+   "line_sha256": "d9e63dd9d76ab94360e8105b8dc682f2f4c0b90e72952b8662b7945e6dd7b817",
+   "current_line_sha256": "d9e63dd9d76ab94360e8105b8dc682f2f4c0b90e72952b8662b7945e6dd7b817",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x44 samples the 0x69 track into the dampener factor.",
+   "disposition": "partial",
+   "evidence": "sec3 0x44 0x1004bfdf: zero when no track (FX-C1).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 873,
+   "line": 1037,
+   "line_sha256": "4d4b7d313b19587799fad1feed0864adfe5feee3c0779f5900162542f017ede7",
+   "current_line_sha256": "4d4b7d313b19587799fad1feed0864adfe5feee3c0779f5900162542f017ede7",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x2C dampens the velocity slot.",
+   "disposition": "observed contract",
+   "evidence": "0x2C 0x1004c6cb slot x pow(payload, frames) (FX-C1, matches Kuluu).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 877,
+   "line": 1041,
+   "line_sha256": "09490b5fd336b61b32070352da5af86625bc08c0a2561da744057f84c434fca2",
+   "current_line_sha256": "09490b5fd336b61b32070352da5af86625bc08c0a2561da744057f84c434fca2",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x26 rotates the velocity slot each frame.",
+   "disposition": "partial",
+   "evidence": "0x26 0x1004c555 (FX-C1).",
+   "limits": "Half-rate accumulation open.",
+   "next_existing_work": [
+    "kuluu-next-fk50.42"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 882,
+   "line": 1046,
+   "line_sha256": "c749a64616c9eb19ebfca0b726f1210201caabd475d2e68d2a3aa1118efec8ea",
+   "current_line_sha256": "c749a64616c9eb19ebfca0b726f1210201caabd475d2e68d2a3aa1118efec8ea",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x2F copies the element rotation into the velocity.",
+   "disposition": "partial",
+   "evidence": "0x2F 0x1004c48f: slot = R(element rotation) x (|slot|, 0, 0).",
+   "limits": "Side effect open.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 887,
+   "line": null,
+   "line_sha256": "4bfa79da03c599108f4f857b49a57d49f7220bd5b2f9f5b29a847cc1281c7e54",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) sec2 0x31 random velocity note.",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed line removed. 0x31 0x100517f4 adds one frand to all axes; the successor comment cites it.",
+   "limits": "Successor carries the contract.",
+   "next_existing_work": [],
+   "scorecard_rows": [],
+   "successor": "0x31 RandomVelocity comment, particle_gen.rs:1053-1059 (handler 0x100517f4)"
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 893,
+   "line": 1063,
+   "line_sha256": "a1fa299306fd57efff8bec3e10f0ff7365902e00757ead832b0120ff95963350",
+   "current_line_sha256": "a1fa299306fd57efff8bec3e10f0ff7365902e00757ead832b0120ff95963350",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x4E fixed-point position; retail's walk handles neither 0x4E nor 0x4F.",
+   "disposition": "stale/drifted",
+   "evidence": "Shared handler 0x1004eaba picks a point from the load-resolved list (rand % count for 0x4E, emission counter % count for 0x4F) and adds it to the element position. Kuluu never applies it (83 + 571 shipped).",
+   "limits": "Needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 895,
+   "line": 1065,
+   "line_sha256": "2bea43090b0b94780f24dba3f858b7bc7155cdca194fae232bd502bdef2ad32a",
+   "current_line_sha256": "2bea43090b0b94780f24dba3f858b7bc7155cdca194fae232bd502bdef2ad32a",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "The 0x4E id is kept for reconstruction only.",
+   "disposition": "stale/drifted",
+   "evidence": "As index 100.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 898,
+   "line": 1068,
+   "line_sha256": "350ba2ee1010cc2e269c778d42268ba9d60401d679c03147c4d3b3219058ddf9",
+   "current_line_sha256": "350ba2ee1010cc2e269c778d42268ba9d60401d679c03147c4d3b3219058ddf9",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "sec2 0x4F is the twin of 0x4E.",
+   "disposition": "stale/drifted",
+   "evidence": "Same handler 0x1004eaba; 0x4F selects by emission counter, 0x4E at random.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 899,
+   "line": 1069,
+   "line_sha256": "8b2b2bb8e6af60c6ad2bd3933c6cd77eb283b0c28606838d5a2856829f5a70d7",
+   "current_line_sha256": "8b2b2bb8e6af60c6ad2bd3933c6cd77eb283b0c28606838d5a2856829f5a70d7",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Second slot so a generator keeps both ids.",
+   "disposition": "stale/drifted",
+   "evidence": "As index 102.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 903,
+   "line": 1073,
+   "line_sha256": "c1fad810d631ceb31d666d6acaa3492ef4dee308552f89b3d3031dc753ec3033",
+   "current_line_sha256": "c1fad810d631ceb31d666d6acaa3492ef4dee308552f89b3d3031dc753ec3033",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "sec2 0x53 is the 0x44 child generator.",
+   "disposition": "observed contract",
+   "evidence": "sec2 0x44, 0x53 and 0x6A share handler 0x1004ee4a.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 904,
+   "line": 1074,
+   "line_sha256": "419a83239ddc6c70ac69d8d1bc78b3a50990f5349d01bbb64c29abb629584812",
+   "current_line_sha256": "419a83239ddc6c70ac69d8d1bc78b3a50990f5349d01bbb64c29abb629584812",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Same class for 0x44 and 0x53.",
+   "disposition": "observed contract",
+   "evidence": "As index 104.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 909,
+   "line": 1079,
+   "line_sha256": "a1eea8b2e4d7508a14f76af3d121ad47c1dceb298d976e6d2b2ce66320a9a912",
+   "current_line_sha256": "a1eea8b2e4d7508a14f76af3d121ad47c1dceb298d976e6d2b2ce66320a9a912",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x5B specular rotation Z track.",
+   "disposition": "partial",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot. 0x5B 0x1005094f; applier sec3 0x37 0x1004bddf.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 915,
+   "line": 1085,
+   "line_sha256": "7fb04b405f491e3be4143125d3a385f21e6c05016f875c19c0ff28d64fb2e1fe",
+   "current_line_sha256": "7fb04b405f491e3be4143125d3a385f21e6c05016f875c19c0ff28d64fb2e1fe",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x5F specular colour alpha track.",
+   "disposition": "partial",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot. 0x5F 0x10050a35; applier sec3 0x3B 0x1004bee7.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 921,
+   "line": 1091,
+   "line_sha256": "f99daf7c4dcc50f36aa05e3a9efa81b9e4c6671e821bcfee40a74787b8f043cb",
+   "current_line_sha256": "f99daf7c4dcc50f36aa05e3a9efa81b9e4c6671e821bcfee40a74787b8f043cb",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "sec2 0x79 is the same class as 0x47.",
+   "disposition": "stale/drifted",
+   "evidence": "0x79 0x1004fdc3 adds the parent rotation; 0x47 0x1004fd62 copies it.",
+   "limits": "135 shipped records.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 922,
+   "line": 1092,
+   "line_sha256": "3a12a88a531e50d543d95c52d017ba8bc8bba24ac07d5cc3ba83d11cbabc81f8",
+   "current_line_sha256": "3a12a88a531e50d543d95c52d017ba8bc8bba24ac07d5cc3ba83d11cbabc81f8",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "How does 0x79 differ from 0x47?",
+   "disposition": "stale/drifted",
+   "evidence": "As index 108.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 927,
+   "line": 1097,
+   "line_sha256": "225aa4a4978ff51000f95f6a45a201f020c24cb5783083363ea077f400a6130d",
+   "current_line_sha256": "225aa4a4978ff51000f95f6a45a201f020c24cb5783083363ea077f400a6130d",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "sec2 0x56 sets a batched flag.",
+   "disposition": "partial",
+   "evidence": "0x56 0x10051941 probes element capabilities 8/9/10 via vtable +0x30 and targets element +0x194.",
+   "limits": "Effect not traced; 13612 shipped.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 928,
+   "line": 1098,
+   "line_sha256": "592ffd4cedc03fe5962e94782de08d445172fed3ab0ad8d7fb2146fa8dbebdbb",
+   "current_line_sha256": "592ffd4cedc03fe5962e94782de08d445172fed3ab0ad8d7fb2146fa8dbebdbb",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x56 skips movement orientation.",
+   "disposition": "partial",
+   "evidence": "As index 110.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 930,
+   "line": 1100,
+   "line_sha256": "6e8aedfe2b68c55eebac9c2e9b37ed5e419c94735f28e2c9f8fdf29da27d6000",
+   "current_line_sha256": "6e8aedfe2b68c55eebac9c2e9b37ed5e419c94735f28e2c9f8fdf29da27d6000",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Retail's walk has no 0x56 case.",
+   "disposition": "stale/drifted",
+   "evidence": "Handler 0x10051941 exists.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 935,
+   "line": 1105,
+   "line_sha256": "d1bd6c3a010c889043a92b6e6721d73c43d2c8b0172ad19f0fb0f41e43ba53fd",
+   "current_line_sha256": "d1bd6c3a010c889043a92b6e6721d73c43d2c8b0172ad19f0fb0f41e43ba53fd",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x4A copies the parent tex-coord translate.",
+   "disposition": "partial",
+   "evidence": "0x4A 0x1004ff28.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 942,
+   "line": null,
+   "line_sha256": "160abf77d50f1ebcf84cd7adf50306ccae2e0ccf3296458e8e089e993b32a811",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) sec2 0x54 point-list note.",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed line removed. 0x54 0x1004ec99 (6 words, 672 shipped) with sec3 0x34 0x1004b459.",
+   "limits": "Successor carries the contract.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.7"
+   ],
+   "scorecard_rows": [],
+   "successor": "0x54 point_list fields, particle_gen.rs:1110-1112 (comment removed)"
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 950,
+   "line": 1115,
+   "line_sha256": "fbe47e297eab09e0c38cc9a646cf02e282f1d7de888943f2bc503551f84fda35",
+   "current_line_sha256": "fbe47e297eab09e0c38cc9a646cf02e282f1d7de888943f2bc503551f84fda35",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x51 velocity Y track.",
+   "disposition": "partial",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot. 0x51 0x1004e9c7.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 956,
+   "line": 1121,
+   "line_sha256": "808d91169a2ae8b2e5dfe85337bb43189b01fff44265da27a2cb44a54e4daf23",
+   "current_line_sha256": "808d91169a2ae8b2e5dfe85337bb43189b01fff44265da27a2cb44a54e4daf23",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x59 specular rotation X track.",
+   "disposition": "partial",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot. 0x59 0x100508ef.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 962,
+   "line": 1127,
+   "line_sha256": "edfe689d02c42f5a9fd9323ac24b7f5e60b95b4525c82822d76998a86399d677",
+   "current_line_sha256": "edfe689d02c42f5a9fd9323ac24b7f5e60b95b4525c82822d76998a86399d677",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x5D specular colour green track.",
+   "disposition": "partial",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot. 0x5D 0x100509cb.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 969,
+   "line": 1134,
+   "line_sha256": "09b40df4d0e6234162f5e2bf6ec0995d150a3bf5b5c835eef590c680ad7e5191",
+   "current_line_sha256": "09b40df4d0e6234162f5e2bf6ec0995d150a3bf5b5c835eef590c680ad7e5191",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x55 specular params layout.",
+   "disposition": "partial",
+   "evidence": "0x55 0x10051835 reads the vector at payload+0, the load-resolved pointer at payload+16 (link id at +12 unread), floats at +20/+24, colour bytes +28..+31 and flags +32; consistent with Kuluu.",
+   "limits": "Draw use not traced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 971,
+   "line": 1136,
+   "line_sha256": "1fe3873fa41b783a81a4feab02dce77cd79160e9cad68b4ae2c13b95c2406b09",
+   "current_line_sha256": "1fe3873fa41b783a81a4feab02dce77cd79160e9cad68b4ae2c13b95c2406b09",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "0x55 floats 10.0/30.0 have no visible effect.",
+   "disposition": "partial",
+   "evidence": "As index 118.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 983,
+   "line": 1148,
+   "line_sha256": "09c66693c6b949955154b866da9559d1c96593ec5b41776ec7963b25857998b0",
+   "current_line_sha256": "09c66693c6b949955154b866da9559d1c96593ec5b41776ec7963b25857998b0",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "sec1 0x04 rate and 0x0A cull.",
+   "disposition": "observed contract",
+   "evidence": "sec1 0x04 0x10049a10, 0x0A 0x100497ae (FX-C1); docs/item-use-rate-track-observations.json.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1040,
+   "line": 1232,
+   "line_sha256": "35942da4187ba3fb51401f7b68597117b07f7f0304b0d7ab77ece7914b56377a",
+   "current_line_sha256": "35942da4187ba3fb51401f7b68597117b07f7f0304b0d7ab77ece7914b56377a",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x1A constant.",
+   "disposition": "partial",
+   "evidence": "As index 35.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1044,
+   "line": 1236,
+   "line_sha256": "3ea23abbe0a4954e8068b2c5da28f3dcbc09cf8814320f0fb73ebbec90b85c88",
+   "current_line_sha256": "3ea23abbe0a4954e8068b2c5da28f3dcbc09cf8814320f0fb73ebbec90b85c88",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x21..0x23 position tracks read by sec3 0x0F..0x11.",
+   "disposition": "partial",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1054,
+   "line": 1249,
+   "line_sha256": "8df4aef1a47e2a19d74eb22d910bb956dae71f7b0abed2db58377edf140f1e90",
+   "current_line_sha256": "8df4aef1a47e2a19d74eb22d910bb956dae71f7b0abed2db58377edf140f1e90",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x33..0x37 weight tracks read by sec3 0x1E..0x22.",
+   "disposition": "partial",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1058,
+   "line": 1253,
+   "line_sha256": "ebaecccaad391ec879e2b6682924020178130813f64e10c097d3341704df0613",
+   "current_line_sha256": "ebaecccaad391ec879e2b6682924020178130813f64e10c097d3341704df0613",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x31 random velocity.",
+   "disposition": "observed contract",
+   "evidence": "0x31 0x100517f4: one frand to all axes.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1107,
+   "line": 1304,
+   "line_sha256": "50d5d50dd56c82633ef1ebf21a76e22a2e79df1442778d94a762fd2864d8c906",
+   "current_line_sha256": "50d5d50dd56c82633ef1ebf21a76e22a2e79df1442778d94a762fd2864d8c906",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x0F..0x11 position appliers.",
+   "disposition": "partial",
+   "evidence": "sec3 0x0F 0x1004b975, 0x10 0x1004b9e8, 0x11 0x1004ba40.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1111,
+   "line": 1308,
+   "line_sha256": "8a862d43eda2be4556c84a917dc210479d8e9338bebb0814a1279f04bc0c8708",
+   "current_line_sha256": "8a862d43eda2be4556c84a917dc210479d8e9338bebb0814a1279f04bc0c8708",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x1E..0x22 weight appliers.",
+   "disposition": "partial",
+   "evidence": "sec3 0x1E 0x1004cec3 .. 0x22 0x1004d1bb.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1120,
+   "line": 1317,
+   "line_sha256": "3a37f969a7b86eb18d0313680acdf0ab134319f95be01301f85f6ab538f24e69",
+   "current_line_sha256": "3a37f969a7b86eb18d0313680acdf0ab134319f95be01301f85f6ab538f24e69",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "sec3 0x2E opcode constant.",
+   "disposition": "partial",
+   "evidence": "As index 87.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1121,
+   "line": 1318,
+   "line_sha256": "843c8067432ca8d7045b535809661e854a50c341113ce7a9f1457b7639e73ffd",
+   "current_line_sha256": "843c8067432ca8d7045b535809661e854a50c341113ce7a9f1457b7639e73ffd",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x2E constant.",
+   "disposition": "partial",
+   "evidence": "As index 87.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1128,
+   "line": 1326,
+   "line_sha256": "cce22d77300fca40f0268fc48409f7bd82ac9ba1f4060cf05093aa1ab7819c05",
+   "current_line_sha256": "cce22d77300fca40f0268fc48409f7bd82ac9ba1f4060cf05093aa1ab7819c05",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "ToD volume track and applier.",
+   "disposition": "partial",
+   "evidence": "As index 59.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1134,
+   "line": 1337,
+   "line_sha256": "27266bd827ac7769624b06c564be22ac273a5a9d15ea77343e05a0fb7cc9c459",
+   "current_line_sha256": "27266bd827ac7769624b06c564be22ac273a5a9d15ea77343e05a0fb7cc9c459",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x46 child updater at XYZ billboard.",
+   "disposition": "partial",
+   "evidence": "As index 72.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1144,
+   "line": 1347,
+   "line_sha256": "22cfeebfbde7613efa54cf0dd4e773258a6af2bd6a92156f4364e506b72a60e6",
+   "current_line_sha256": "22cfeebfbde7613efa54cf0dd4e773258a6af2bd6a92156f4364e506b72a60e6",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "One parser per chunk; the kind selects consumers.",
+   "disposition": "host-only/enhancement",
+   "evidence": "Kuluu parser structure; no reference counterpart.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1453,
+   "line": 1691,
+   "line_sha256": "50fd1f70f5f582a1908b666622665edafe3dd05cf73a3bbc10cb02c352ae6408",
+   "current_line_sha256": "50fd1f70f5f582a1908b666622665edafe3dd05cf73a3bbc10cb02c352ae6408",
+   "historical_sources": [
+    "research/xi-tools"
+   ],
+   "contract": "Rotation moves only with a sec3 rotation updater.",
+   "disposition": "observed contract",
+   "evidence": "Rotation integrators are sec3 0x04 0x1004d8ce and 0x05 0x1004d928 (FX-C1).",
+   "limits": "xi-tools citation keeps attribution only.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1459,
+   "line": 1697,
+   "line_sha256": "fc8c3da850edeb75b448ea5d1b6c0510e7fed346715cab4e37239a140e34c040",
+   "current_line_sha256": "fc8c3da850edeb75b448ea5d1b6c0510e7fed346715cab4e37239a140e34c040",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Scale velocity moves only with sec3 0x08.",
+   "disposition": "observed contract",
+   "evidence": "sec3 0x08 0x1004da39 is the only scale slot integrator.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1469,
+   "line": 1707,
+   "line_sha256": "68300a15aefb64969804e0ab49f2e87caeb3dc0c6cae13471dc721d9c12b357e",
+   "current_line_sha256": "68300a15aefb64969804e0ab49f2e87caeb3dc0c6cae13471dc721d9c12b357e",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "One section walk for every kind.",
+   "disposition": "host-only/enhancement",
+   "evidence": "Kuluu parser structure.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1655,
+   "line": 1906,
+   "line_sha256": "a1cd603aa4879b02d2f75aef8d577c768441763e4fce705b12425bec56f721a8",
+   "current_line_sha256": "a1cd603aa4879b02d2f75aef8d577c768441763e4fce705b12425bec56f721a8",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Kind byte selects the def parser; unknown kinds hard-error.",
+   "disposition": "partial",
+   "evidence": "As index 4.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1758,
+   "line": 2016,
+   "line_sha256": "981a07017909954c95f443eed6d6e105eea7c7aeaded63e64061ee99f0b27df1",
+   "current_line_sha256": "981a07017909954c95f443eed6d6e105eea7c7aeaded63e64061ee99f0b27df1",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x13 variance binds to the scale velocity.",
+   "disposition": "observed contract",
+   "evidence": "As index 83.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1767,
+   "line": 2025,
+   "line_sha256": "b02968d56772f5a145e9523eb56c5d1c15eab403a4121cff4b0e6b00f6999fc1",
+   "current_line_sha256": "b02968d56772f5a145e9523eb56c5d1c15eab403a4121cff4b0e6b00f6999fc1",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x3B parse reads the increment.",
+   "disposition": "observed contract",
+   "evidence": "As index 47; 61128 shipped records, 4 words.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1820,
+   "line": 2078,
+   "line_sha256": "6f189b2c801f713b15a03e6bbfec1373b47cb5e7efede7beae7dc479055fb58b",
+   "current_line_sha256": "6f189b2c801f713b15a03e6bbfec1373b47cb5e7efede7beae7dc479055fb58b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x5A parse.",
+   "disposition": "partial",
+   "evidence": "As index 84.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1825,
+   "line": 2083,
+   "line_sha256": "6f189b2c801f713b15a03e6bbfec1373b47cb5e7efede7beae7dc479055fb58b",
+   "current_line_sha256": "6f189b2c801f713b15a03e6bbfec1373b47cb5e7efede7beae7dc479055fb58b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x5B parse.",
+   "disposition": "partial",
+   "evidence": "As index 106.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1830,
+   "line": 2088,
+   "line_sha256": "6f189b2c801f713b15a03e6bbfec1373b47cb5e7efede7beae7dc479055fb58b",
+   "current_line_sha256": "6f189b2c801f713b15a03e6bbfec1373b47cb5e7efede7beae7dc479055fb58b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x5F parse.",
+   "disposition": "partial",
+   "evidence": "As index 107.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1835,
+   "line": 2093,
+   "line_sha256": "0dfed3408c2b698897b84fda0b4b25d4d654a468af1184ff806e5a626c39bd06",
+   "current_line_sha256": "0dfed3408c2b698897b84fda0b4b25d4d654a468af1184ff806e5a626c39bd06",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x82 track id parse.",
+   "disposition": "partial",
+   "evidence": "As index 85.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-6fme"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1841,
+   "line": 2099,
+   "line_sha256": "3786aeded7fe27d8f49e97c66ba545535186bae39966f3c917ccfcce7a528b51",
+   "current_line_sha256": "3786aeded7fe27d8f49e97c66ba545535186bae39966f3c917ccfcce7a528b51",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x32 parse keeps only the second float.",
+   "disposition": "observed contract",
+   "evidence": "As index 89.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1846,
+   "line": 2105,
+   "line_sha256": "4cc5127f24da1c3b87465a311b911009b5b14a3cb03d440ae556593b53db94d0",
+   "current_line_sha256": "4cc5127f24da1c3b87465a311b911009b5b14a3cb03d440ae556593b53db94d0",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x33..0x37 parse reads the link id at payload+4.",
+   "disposition": "partial",
+   "evidence": "Creation handlers store the load-resolved pointer at payload+0 and the flags at payload+8 into the slot named by the op word (0x21 0x100504c1 and the 0x33..0x37 handlers 0x10050825/0x10050864/0x100507e6); the paired sec3 applier reads the slot named by its own op word. DAT scan (artifacts/fmc2-survey/slotpairscan.py) finds every shipped creation track op paired with its applier opcode on the same slot.",
+   "limits": "Load-time resolution of payload+4 into payload+0 not traced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1855,
+   "line": 2116,
+   "line_sha256": "d30cde234a89df65c0658b33c9310a2d2c72f5159a18d36dfdf621e723be6c88",
+   "current_line_sha256": "d30cde234a89df65c0658b33c9310a2d2c72f5159a18d36dfdf621e723be6c88",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x41 parse.",
+   "disposition": "observed contract",
+   "evidence": "As index 41.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1860,
+   "line": 2121,
+   "line_sha256": "ac9fe0d597f7dcf7019fd6bb55dedf572d3225446da2489aff187b9419b567d5",
+   "current_line_sha256": "ac9fe0d597f7dcf7019fd6bb55dedf572d3225446da2489aff187b9419b567d5",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x72 param0 shares the sort-offset field.",
+   "disposition": "partial",
+   "evidence": "As index 52.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1878,
+   "line": 2139,
+   "line_sha256": "211be4333495550e8ed5ae5885f9136d4246959e57802badeadf1bcbbc772629",
+   "current_line_sha256": "211be4333495550e8ed5ae5885f9136d4246959e57802badeadf1bcbbc772629",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x17 parse.",
+   "disposition": "partial",
+   "evidence": "As index 31.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1887,
+   "line": 2152,
+   "line_sha256": "1ce28dfe4fe4948b75ffe9496be209919e75bdf3361a1587395801c5c19798ed",
+   "current_line_sha256": "1ce28dfe4fe4948b75ffe9496be209919e75bdf3361a1587395801c5c19798ed",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x19 parse: four signed i16 to the slot.",
+   "disposition": "observed contract",
+   "evidence": "0x10051e36 stores two dwords to the slot.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1889,
+   "line": 2154,
+   "line_sha256": "fd5618dc0ec44f7ac0fef02f04ef77d96b2afb070a7e9f1142e8d6109eef9caf",
+   "current_line_sha256": "fd5618dc0ec44f7ac0fef02f04ef77d96b2afb070a7e9f1142e8d6109eef9caf",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "ElemGenerate has no 0x19 case.",
+   "disposition": "stale/drifted",
+   "evidence": "Handler 0x10051e36 exists.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1898,
+   "line": 2163,
+   "line_sha256": "a5cd3f028c033c62ad2532cd2b03c16d09a3d32a4df3d819c3b584c047ce1300",
+   "current_line_sha256": "a5cd3f028c033c62ad2532cd2b03c16d09a3d32a4df3d819c3b584c047ce1300",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x1A parse.",
+   "disposition": "partial",
+   "evidence": "As index 35.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/particle_gen.rs",
+   "indexed_line": 1924,
+   "line": 2195,
+   "line_sha256": "59aa590981a9814ae77e025c7d24f11c0b0a06170190307f5b2bdd5bbfdea7ed",
+   "current_line_sha256": "59aa590981a9814ae77e025c7d24f11c0b0a06170190307f5b2bdd5bbfdea7ed",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x2A track parse.",
+   "disposition": "partial",
+   "evidence": "As index 54.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  }
+ ],
+ "disposition_counts": {
+  "observed contract": 44,
+  "partial": 81,
+  "unresolved caller": 0,
+  "host-only/enhancement": 2,
+  "stale/drifted": 24
+ },
+ "native_contracts": {
+  "chunk": "16-byte chunk header; kind = v & 0x7f, size = ((v >> 7) & 0x7ffff) x 16 (v = header dword +4). Generator kind 5; the parsed body excludes the header.",
+  "header": {
+   "body_to_object": "Body from byte 0x60 is copied to generator +0xC0, so object offset X = body X + 0x70.",
+   "attach": "body 0x00/0x02 attach word; fit factors body 0x10/0x14 (0x10053e60).",
+   "rate": "body 0x64 variance and 0x66 period are s16 reads in the reference; no shipped value reaches 0x8000, so Kuluu's u16 reads give the same result.",
+   "flags": "body 0x68 = generator +0xD8: count mask 0x1FF (31 shipped generators set bit 8), continuous 0x400, auto-run 0x1000, batched 0x20000000 (0x1004e470).",
+   "sections": "body 0x70/0x74/0x78/0x7C = defs +0xE0..+0xEC (sec1..sec4); data at value - 0x10."
+  },
+  "op_word": "opcode = low byte; size_words = (w >> 8) & 0x1f; slot = (w >> 13) & 0x3f (0x1004e490 returns slot x 4). All 4 x 335702 shipped sections end on opcode 0.",
+  "tables": {
+   "sec1": "0x1004a814, index opcode - 4",
+   "sec2": "0x1005247c, index opcode - 1, 0x9e entries, dispatch 0x1004e91a, loop step 0x100523bf",
+   "sec3": "0x1004e03c, ops 1..0x6e, loop step 0x1004b87e",
+   "sec4": "0x1004e8b4, ops 1..6"
+  },
+  "op01_record": {
+   "size": "12 words in all 335702 shipped generators",
+   "payload+0": "u32 flags (billboard u16 low, render-state u16 high) stored to element +0x10C at 0x100513ad",
+   "payload+4": "load-time resource pointer slot: 0 in every shipped DAT (artifacts/fmc2-survey/op01linkscan.py); 0x10050d5c copies it, creation aborts when it is <= 1, and 0x100513b9 stores it at element +0x104",
+   "payload+8": "FourCC link name (the loader resolves it by kind; docs/particle-mesh-stage-tables-observations-20261129.json link table)",
+   "payload+16..+24": "base position to element +0x54..+0x5C (0x100513df..0x100513f0); flag 0x04000000 transforms it by the camera (0x100513fd)",
+   "record+0x20": "byte that sizes per-element slot storage (allocator 0x10052a60: class size + byte x 4); 38 distinct shipped values, all multiples of 4; host memory detail",
+   "record+0x21": "kind byte (remap 0x0B->0x1F, 0x0E->0x21, 0x1D->0x25)",
+   "record+0x22/+0x24": "s16 base life and s16 variance bound: remaining = total = base + unsigned rand % bound (0x10051469); 2 shipped generators have a negative base (ROM/0/123.DAT dis1, ROM3/0/8.DAT b164)"
+  },
+  "kinds": {
+   "factory": "index table 0x10052754, jump table 0x1005271c, default generic 0x1005117a (CMoElem ctor 0x10044890)",
+   "shipped": "0x0B x229495, 0x0E x57649, 0x47 x16289, 0x3D x15131, 0x57 x9725, 0x22 x3212, 0x1D x1762, 0x24 x1307, 0x39 x1097, 0x01 x12, 0x2C x8, 0x5A x7, 0x5C x7, 0x23 x1",
+   "targets": "0x01 0x10050dac, 0x1F 0x10050f8e, 0x21 0x10050e8a, 0x22 0x1005102e, 0x23 0x100510fc, 0x24 0x100510ab, 0x25 0x10050f3d, 0x39 0x1005115d, 0x3D 0x1005111d, 0x47 0x10050dda, 0x57 0x10050e66, 0x5A 0x10050f0a, 0x5C 0x10051082, 0x2C default"
+  },
+  "record_widths": "Shipped sizes match Kuluu's read widths: 0x1F 12 words; 0x55 10; 0x07 8 (Kuluu reads 20 of 28 payload bytes); 0x02/0x03/0x06/0x09 4; 0x19/0x1A/0x32/0x72 3; 0x08/0x16/0x17/0x18/0x30/0x41 2; 0x33..0x37 4; sec3 0x2E 4.",
+  "element_fields": {
+   "life": "+0x110 remaining, +0x114 total; aging 0x10044af7..0x10044b37: total 0 means no aging, else remaining -= frames and the element runs sec4 (0x1004e720) and dies when remaining <= 1.0",
+   "alpha_factor": "+0x138",
+   "blend": "+0x16C (sec2 0x1E)",
+   "sort_key": "+0x128 (sec2 0x30)",
+   "flags": "+0x10C (op 0x01 payload+0)",
+   "resource": "+0x104 (op 0x01 payload+4)"
+  },
+  "spread": {
+   "0x06": "0x10051ea4, skipped when batched: r = payload+4 + ufrand(payload+0), direction from two frand(pi) angles, polar axis X",
+   "0x07": "0x10051f53: same r and direction, scale diagonal payload+8/+12/+16, then rotation (0, payload+24, payload+20)",
+   "0x1F": "0x10052081 same transform chain; azimuth s16 + 1 over the counter; camera flag byte payload+36 bit 0; tilt payload+28/+32",
+   "divisor": "0x06, 0x07 and 0x1F divide matrix m00 by generator +0x90 when it is nonzero; +0x90 is written by the association recompute 0x10053d27/0x10053f13"
+  },
+  "kill_flag": "sec3 0x2E/0x48 0x1004b052: alpha factor 0 beyond far plus payload+8 bit 0 sets remaining = 1.0 (95747 shipped 0x2E records: 103 value 1, 14 value 0x80000000)",
+  "tracks": "Creation track ops store payload+0 (load-resolved pointer) and payload+8 (flags) into their op-word slot; the matching sec3 applier reads the slot named by its own op word. Every shipped creation track op (0x21..0x23, 0x2A..0x2C, 0x33..0x37, 0x5A, 0x5F, 0x60..0x66, 0x68, 0x69) shares its slot with its applier (artifacts/fmc2-survey/slotpairscan.py).",
+  "point_list": "sec2 0x4E/0x4F 0x1004eaba: point index = rand % count (0x4E) or emission counter % count (0x4F); point added to element position, optionally transformed (payload+8 bit 0)",
+  "shared_handlers": "sec2 0x44 = 0x53 = 0x6A (0x1004ee4a); sec2 0x4E = 0x4F (0x1004eaba); sec3 0x33 = 0x46 (0x1004b604); sec3 0x2E = 0x48 (0x1004b052); sec2 0x47 copies parent rotation (0x1004fd62) while 0x79 adds it (0x1004fdc3)"
+ },
+ "comparison": "Kuluu's parser matches the generator header, section walk, op word, op 0x01 position/flags/kind fields, record widths, the 0x1F transform, the 0x32/0x55 layouts and the creation track slot pairing on shipped data. FM-C1 Q2 is settled: payload+4 is a load-time pointer slot that is 0 in every DAT, so reading the FourCC at payload+8 is correct. FM-C1 Q1 is settled for shipped data: binding is by slot index and every creation track op pairs with its own applier. FM-C1 Q3 is settled: 0x100513ad stores payload+0 at element +0x10C. Five behaviour differences are filed: negative base life (dwfc.5.3), 0x06 radius and axis plus 0x07 rotation (dwfc.5.4), the 0x2E kill flag (dwfc.5.5), rejected kinds 0x23/0x2C/0x5A/0x5C (dwfc.5.6), and the unapplied 0x4E/0x4F point selection with the 0x56 marker (dwfc.5.7). 24 citations are stale: 4 lines were removed, and the 'no retail case' notes for 0x0A, 0x17, 0x19, 0x3B, 0x4E/0x4F, 0x56 and 0x67 are refuted by pinned handlers. Also stale: 0x79 is not 0x47, WeightedMesh resolves 0x25, the 0x2E kill flag is nonzero in 103 records, and the 0x06/0x07 radius rule is wrong.",
+ "architecture": "The parser stays in ffxi-dat particle_gen.rs (Bevy-independent). Consumers are kuluu-render ParticleSimPlugin and SchedulerRuntimePlugin. No boundary change is needed: each Bead corrects parse fields or spawn arithmetic inside the current owners. The scheduler consumer split remains kuluu-next-7m8.24. Baseline profile only.",
+ "beads": {
+  "created": [
+   {
+    "id": "kuluu-next-dwfc.5.3",
+    "type": "bug",
+    "priority": 3,
+    "title": "Particles: sec2 0x01 base life is read as u16; a negative s16 life lives ~32788 frames instead of expiring on the first update"
+   },
+   {
+    "id": "kuluu-next-dwfc.5.4",
+    "type": "bug",
+    "priority": 3,
+    "title": "Particles: sec2 0x06/0x07 spawn spread differs from handlers 0x10051EA4/0x10051F53 (0x06 radius rule and polar axis, 0x07 authored rotation)"
+   },
+   {
+    "id": "kuluu-next-dwfc.5.5",
+    "type": "bug",
+    "priority": 3,
+    "title": "Particles: sec3 0x2E kill bit is dropped; 103 shipped records end the element beyond the far distance"
+   },
+   {
+    "id": "kuluu-next-dwfc.5.6",
+    "type": "task",
+    "priority": 3,
+    "title": "Particles: generator kinds 0x23/0x2C/0x5A/0x5C (23 shipped generators) are rejected by Kuluu's parser; record their element classes"
+   },
+   {
+    "id": "kuluu-next-dwfc.5.7",
+    "type": "bug",
+    "priority": 3,
+    "title": "Particles: sec2 0x4E/0x4F point-list spawn selection is parsed but never applied (654 shipped records)"
+   }
+  ],
+  "linked": [
+   "kuluu-next-dwfc.4.3",
+   "kuluu-next-dwfc.4.4",
+   "kuluu-next-dwfc.4.5",
+   "kuluu-next-dwfc.4.6",
+   "kuluu-next-dwfc.4.7",
+   "kuluu-next-dwfc.4.9",
+   "kuluu-next-dwfc.4.10",
+   "kuluu-next-dwfc.4.11",
+   "kuluu-next-dwfc.5.1",
+   "kuluu-next-dwfc.8.2",
+   "kuluu-next-fk50.42",
+   "kuluu-next-fk50.71",
+   "kuluu-next-f6s0.39.4",
+   "kuluu-next-6fme",
+   "kuluu-next-7m8.24"
+  ],
+  "comments": [
+   "kuluu-next-dwfc.4.11",
+   "kuluu-next-dwfc.4.5",
+   "kuluu-next-dwfc.5.7",
+   "kuluu-next-dwfc.5"
+  ]
+ },
+ "scorecard_observations": [
+  {
+   "row": "combat: Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)",
+   "concern": "Matched, but ROM/0/27.DAT carries kind 0x5C generators dam0/dam1/cur0/cur1/mis0/mis1 that Kuluu's parser rejects. If the reference draws numbers through them, Kuluu's match comes from another path; recheck motion and timing (kuluu-next-dwfc.5.6)."
+  },
+  {
+   "row": "world-render: Weather particles: rain (forced)",
+   "concern": "Matched, but 2952 shipped 0x07 records author a rotation Kuluu ignores and 1837 0x06 records have a base radius. Confirm the forced-rain generators use neither before relying on the row (kuluu-next-dwfc.5.4)."
+  }
+ ],
+ "missing_rows": [
+  "Element past the far distance with the sec3 0x2E kill bit set (ROM9/6/116.DAT sb01..sb04): expires and runs sec4 versus held at zero alpha (kuluu-next-dwfc.5.5).",
+  "Tilted 0x07 spread ring from ROM9/0/13.DAT (gw33, c2al or d1bl), paired with saved graphics (kuluu-next-dwfc.5.4).",
+  "An effect with a 0x4F point-list generator: elements cycle the points versus spawning at the origin (kuluu-next-dwfc.5.7).",
+  "Negative-life generator ROM/0/123.DAT dis1 or ROM3/0/8.DAT b164: elements vanish at once versus persist (kuluu-next-dwfc.5.3)."
+ ],
+ "evidence_sha256": {
+  "docs/reference-citation-effects-particle-contracts.json": "ce30b8a7ae8f9985a341d9966c3a1ea6196679f1c0fd6b8d6d295994f96e9d8a",
+  "docs/reference-citation-effects-particle2-contracts.json": "a37936ebabfb9fcebf5b122c05a3fe28aa7fe2dac558c513ee9ad75ed17937c2",
+  "docs/reference-citation-effects-scheduler-contracts.json": "b4861db86a6db207842b34e56599f700ab3c1a4e02ba7f895a622a3c74b8bf9b",
+  "docs/reference-citation-formats-dat-contracts.json (051bd5b7)": "b540989d33c07fb722a00cd33316ad5095b6b1e1c26dd10d651735cca275ddb1",
+  "docs/particle-mesh-stage-tables-observations-20261129.json": "0af586ba8c8add60ee27cdde80cc5d20f14759b31d2983a9d723ec7e939a54fc",
+  "docs/particle-mesh-lookup-order-observations-20261129.json": "bf0b70a65548a38102e4ae00d83882755d22b98e268ede9e3c297b0243a26e6a",
+  "docs/particle-weather-sheet-population-observations-20261129.json": "9479177deff9aca3a80935ed1a8bcec7e4fbd130bcaec1228fbc499538ba01b4",
+  "docs/item-use-particle-lifetime-observations.json": "6a2fa40a7930f44addef7665cd39cc63e1c13db95464b923df11ab18f4941f52",
+  "docs/item-use-rate-track-observations.json": "531ced108c1c5b6f5e0d300dc0fa3525d46a4aef459117a496851b7bf752ea6b",
+  "docs/routine-auto-run-generator-observations-20261129.json": "92506f3b83918b1b0dc8aefb7bd3f9d4df3f3351df787e4b6079dc22f3773685",
+  "docs/actor-auto-run-generator-observations-20261129.json": "9ba4eadc4cc54881ba377c6486514f6a96877fc10a31a2922afbe545945dc27c",
+  "kuluu-render/src/particle_sim.rs": "1dfa552621f4469e3db1b3cdf07476f72bd31eb7a48f1d858ba274afab215725",
+  "artifacts/fmc2-survey/genscan.py": "97fdd1b3aab64a133eea2b461fd39a7ffa27df06332fbce5566dc463b84c8ed4",
+  "artifacts/fmc2-survey/genscan-30261102_0.json": "1d1cd583a58552ad242284d0424a9d24f0b52444f678c95917c48f6af51dd0ce",
+  "artifacts/fmc2-survey/lifescan.py": "04f6dbdbb4f096267acb3111c241575dc13e674c46924e30b63170e17354f7f7",
+  "artifacts/fmc2-survey/lifescan-30261102_0.json": "fc9c3ecd9a992127aa43f0e397a712e2c0bc4e2931443d8aff109804505d33cc",
+  "artifacts/fmc2-survey/shapescan.py": "89420de59fbd19bf11906b4b51bcbd07643d8f77b28bb66fec28221fe2c022d7",
+  "artifacts/fmc2-survey/shapescan-30261102_0.json": "76e74739a3e415e04ca03a84127ce7157f3912a19254fb6c375346fbbd96c706",
+  "artifacts/fmc2-survey/killscan.py": "87e9e23978b3b6d76fdfd9bfbb7a4c09cc60c6ebb3b1a95bfbb4195dc17d4071",
+  "artifacts/fmc2-survey/killscan-30261102_0.json": "cb2641e30f092f1a6cb446855a575604998db7583400a1cf413fdf2b0bfa6124",
+  "artifacts/fmc2-survey/op01linkscan.py": "e0329732f0d3cf3692d7b61ce6e9c2bd9ae5c6664dfe1fd46c408e62002b4c28",
+  "artifacts/fmc2-survey/op01linkscan-30261102_0.txt": "87e0bbd3a8c9c9c42ffe4905a395afa7157e4910fbbad2a596900252d378f03d",
+  "artifacts/fmc2-survey/slotpairscan.py": "850f2080d45e9bc01fd5be29e0a8afe673200703b59a5c897f88f6efe9a1b1dc",
+  "artifacts/fmc2-survey/slotpairscan-30261102_0.txt": "d762e4be6b455b229e8602d808d5ff1ec00caa9eca7fb82ef665487974d28b64",
+  "build/game-installs/30261102_0/ROM/0/123.DAT": "f9f26e6c5513eddc4d5070ab7c52c03ed51a922a5799935ad5617fb27adeee4d",
+  "build/game-installs/30261102_0/ROM3/0/8.DAT": "f41858be17e63175a0dec02a4ae725c5852bbf88535dbd820eafb76723bcea41"
+ },
+ "open_questions": {
+  "Q1": "Generator +0x90 divides spread matrix m00 for 0x06/0x07/0x1F when nonzero. Which effects set it, and is it observable (kuluu-next-dwfc.5.4)?",
+  "Q2": "Loader writer that resolves the FourCC at op 0x01 payload+8 and the track link ids at payload+4 into the payload+4 / payload+0 pointer slots (inferred from all-zero file values; writer not traced).",
+  "Q3": "sec2 0x55 load-resolved pointer at payload+16 and its draw use (kuluu-next-dwfc.4.9).",
+  "Q4": "sec2 0x56 effect on element +0x194 (kuluu-next-dwfc.5.7).",
+  "Q5": "Header float at body 0x60 (source window) belongs to FM-C3 lines; not checked here.",
+  "Q6": "Draw semantics of render-state bits 22/27/28 and the billboard ladder (kuluu-next-dwfc.4.9, kuluu-next-dwfc.4.10, kuluu-next-dwfc.8.2)."
+ },
+ "coverage_exit": "All 151 indexed citations in the FM-C2 range have a disposition, a current line hash or a removal record with a successor, and an owner where work remains. dwfc.5 stays open for FM-C3, FM-C4 and FM-C5.",
+ "priority": "kuluu-next-dwfc.5.5 and kuluu-next-dwfc.5.3 first (small parse fixes with clear handler rules), then kuluu-next-dwfc.5.4 (spread; settle Q1 or record it as a limit), kuluu-next-dwfc.5.7, and kuluu-next-dwfc.5.6 (research before code).",
+ "subsequent_batch": "FM-C3: particle_gen.rs from indexed line 1929. FM-C4: scheduler.rs. FM-C5: pol1.rs onward. When implementing Beads touch particle_gen.rs, replace research/xim citations with the pinned handlers above and correct the stale 'no retail case' comments (0x0A, 0x17, 0x19, 0x3B, 0x4E/0x4F, 0x56, 0x67), the 0x79 class note, the WeightedMesh/LensFlare link notes and the 0x2E kill-flag note.",
+ "resource_use": "Desk only. No client, server or trial account lease. Static reads of build/reference-november/generated/all instruction comments and a local disassembler over the unpacked DLL; read-only scans of the installed game DATs. Scan scripts and outputs stay under artifacts/ and are not committed."
+}
