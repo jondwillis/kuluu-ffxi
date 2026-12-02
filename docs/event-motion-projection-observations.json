@@ -212,7 +212,8 @@
       "advance_cutscene_walks advances that walk independently using the render host clock."
     ],
     "evidence_limit": "These are source-audit findings. No new native rendered or packet reproduction was executed in this research session.",
-    "followup": "kuluu-next-f6s0.18.11.8.2.1"
+    "followup": "kuluu-next-f6s0.18.11.8.2.1",
+    "superseded_by": "05e99ce4 (merged ac83d03c): the ffxi-event scene scheduler owns NPC walk progress and publishes reached positions as ActorTransform cues; arm_move_holds, CutsceneWalk and advance_cutscene_walks are removed. The owners above describe acb54f6d only."
   },
   "architecture": {
     "controller": "One pure event controller owns selected-task goals and current actor transforms.",
