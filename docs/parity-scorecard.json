@@ -25295,6 +25295,32 @@
    "reason_class": "needs-fix",
    "reason": "Reference refuses (pink, mode 123) and fishing ends normally; Kuluu sends the logout and returns to character select about 8 s later.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mog House outside-mesh background clear colour",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.3",
+   "evidence": "docs/indoor-orchestrion-recipe-paired-observations-20261202.json A1",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Indoor zone (Chateau d'Oraguille) outside-mesh background clear colour",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.3",
+   "evidence": "docs/indoor-orchestrion-recipe-paired-observations-20261202.json A2",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Symphonic Curator song list: rows per window and Next page paging",
+   "status": "different",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/indoor-orchestrion-recipe-paired-observations-20261202.json B_orchestrion",
+   "reason_class": "needs-fix",
+   "reason": "Reference scrolls the Change to what song list three rows at a time ending in Next page; Kuluu draws 15 rows in one window.",
+   "identity": "november"
   }
  ]
 }
