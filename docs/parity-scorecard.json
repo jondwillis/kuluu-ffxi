@@ -20772,6 +20772,14 @@
    "identity": "november",
    "evidence": "docs/server-clock-world-paired-observations-20261201.json fov_difference; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7)",
    "reason": "The reference frame is about 1.25x narrower (estimated vertical FOV 47-48 deg against Kuluu 57.5 deg), so fixed scenery is framed larger. The estimate is uncalibrated, and calibration is the Bead's first step."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: mouse drag (Type 1, right button) turns the camera in the direction set by each third-person X/Y Normal/Inverted setting",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/survey-485f-w2-config-paired-observations-20261201.json case camera-axis-mouse-drag",
+   "identity": "november"
   }
  ]
 }
