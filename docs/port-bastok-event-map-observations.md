@@ -16,3 +16,9 @@ Six patches fit the reference sheet at 4.3748 × 4.3752 screen pixels per texel,
 Gwinar’s authored point projects to (504.3, 360.3). The first roster slot is empty; the fourth is lit and labeled Gwinar.
 Kuluu build `4b8fe5e3` drew the entire sheet at 2.4999 × 1.4061 pixels per texel and origin (0.77, 0.23), with correlation 0.998.
 Its roster showed Arva from the live zone. Both images were measured at 1280 × 720 equivalent.
+
+A fixed-scene Kuluu GPU replay exercised both installed sheets with the production event map and roster systems.
+The replay used the uncovered reference frame as the camera background and the original event marker records as input.
+On Port Bastok, Gwinar projected to (501.3, 361.7), and the fourth roster slot showed his name.
+The Port Bastok map interior had median and 90th-percentile absolute sRGB errors of 0.93 and 2.41 levels against the reference blend model.
+This replay covers sheet placement and composition for that camera. The live event transitions require a separate trial.
