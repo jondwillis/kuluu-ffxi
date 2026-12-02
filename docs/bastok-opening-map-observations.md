@@ -28,3 +28,13 @@ The Kuluu capture retained a centered Gumbah dialogue panel at both 2 and 4.5 se
 | 852, 205, 205, 50 | Ore Street label | 21, 56 |
 
 Both settled frame pairs yielded the same displacements. Each comparison minimized mean absolute grayscale difference after contrast normalization within each patch. These measurements describe this scenario at the recorded resolution.
+
+## Ordinary player map at two positions
+
+A separate trial opened the player map without key item 386, then acquired the item and reopened the map. Both clients showed the missing-map screen before acquisition. Both then showed the Bastok map at K-8.
+
+Move from world X/Z (117, −68) to (97, −58), with height approximately 1. Close and reopen the map after moving. At 1280 × 720, three reference landmarks stayed at the same horizontal position and moved 35 pixels down. The same Kuluu landmarks moved 34–35 pixels right and 40 pixels down.
+
+Kuluu showed the same displacement when the opening event preceded map acquisition. These measurements establish the discrepancy for the recorded first-open paths. They do not identify its cause.
+
+The reference used baseline launch `baseline-0wqgxo8n` with all 36 FX settings verified. The Kuluu executable SHA-256 was `7e525e97eb724df6fbc0bb55b6ead954004d976e2bc5a232575da371890541d3`. Its 2560 × 1440 captures were resampled to 1280 × 720 for comparison.
