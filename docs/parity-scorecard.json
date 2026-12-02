@@ -22137,6 +22137,16 @@
    "reason_class": null,
    "reason": "Same setting in both clients: the monster-misses-you line shows only in Window 2; own hit, critical, damage taken and defeat lines stay in Window 1.",
    "evidence": "reference survey-e1c4-yd artifacts/survey-e1c4-yd/ref/gall.png; Kuluu survey-e1c4-xw artifacts/survey-e1c4-xw/kuluu/eall.png"
+  },
+  {
+   "family": "communication",
+   "identity": "november",
+   "scenario": "Untargeted emotes seen by the other client, both roles, 3 yalms facing (bow, cheer, wave, doubt, shocked, sulk, huh, hurray, slap, clap, laugh, bell): body motion and log lines",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "reason_class": null,
+   "reason": "Both clients show a body or arm motion for each untargeted emote on the actor, in both roles, and print the same actor and observer lines. Contact sheets reviewed by the coordinator. Gesture-class detail for doubt, shocked, sulk, huh, hurray and slap stays with the targeted-form rows.",
+   "evidence": "survey-e1c4-ye 2026-12-01, pin 4cb22de, game 30261102_0, xi-trial zone 230; artifacts/survey-e1c4-ye/sheets/*.png, s1/ frames and timing.jsonl; Kuluu 4ddfe821 Minimum 30 FPS"
   }
  ]
 }

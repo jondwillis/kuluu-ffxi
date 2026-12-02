@@ -128,5 +128,171 @@
   "kuluu-next-f6s0.27.2",
   "kuluu-next-vxne.20",
   "kuluu-next-8s0"
- ]
+ ],
+ "w33": {
+  "actor": "survey-485f-w33",
+  "date": "2026-12-01",
+  "identities": {
+   "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "submodule_status": "clean",
+    "game": "30261102_0; FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "run-reference.py --reference-profile baseline --accept-agreement (no --sound, default no-device audio), 1280x720, control port 54300",
+    "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-rdbdls65/runtime/reference-profile.json (live_verified false; control addon only, no overrides, empty texture/DAT directory; not re-read key by key)",
+    "character": "Shadecheck (char 7, GM 5, account jwref1102)",
+    "local_changes": "none to the reference pin; host adapters only"
+   },
+   "kuluu": {
+    "binary": "target/debug/kuluu sha256 99a9334abf0e21ea7ec6802b1e9423d0ce5ac839fb3b0f629b559c34256a0041 (built by another session, not rebuilt)",
+    "repo_head": "943662a0b9c086fa5e89380a8e3827020453c613",
+    "local_changes": "working tree had uncommitted edits by another session in kuluu-render/src/particle_sim.rs, zone_particles.rs and a zone_particles/ directory; the executable was not built by this session, so its exact source is unconfirmed",
+    "settings": "run-client.py --menu-profile baseline --graphics-profile minimal-ui (Reference Minimum, 30 FPS), muted, 2560x1440 captures resized to 1280x720, key-drive 127.0.0.1:55300",
+    "character": "Shadenative (char 8, GM 5, account jwnat1102)"
+   },
+   "host": "MacBookPro.lan (Darwin 27), both clients launched without a capacity wait",
+   "server": "xi-trial (local LSB); both chars moved by GM !zone 230 to Southern San d'Oria beside each other; two chars of other sessions (Surveyfour, Surveyfoun) walked into frames and are not part of the fixture",
+   "leases": [
+    "account:jwref1102",
+    "account:jwnat1102",
+    "reference-port:54300",
+    "active:survey-485f-w33"
+   ]
+  },
+  "fixture": {
+   "snapshot": "artifacts/survey-485f/w33/fixture/before.sql (all charid tables for chars 7 and 8; private, untracked)",
+   "starting_state": "char 7 isstylelocked=1 (reference Config showed Static underlined on first open), char 8 isstylelocked=0 (Kuluu showed Normal); char 7 body Hume Tunic 12631 equipped, char 8 no char_equip rows; both owned a Hume Tunic in inventory slot 3",
+   "staging": "GM !zone 230, !additem 12600 (Robe) on both, !addeffect 40 and 43 (3000 s) and 33 (32 to 40 s), /pcmd add Shadenative and /join, /pcmd breakup, /decline",
+   "restore": "After both clients exited and accounts_sessions held no row for chars 7 and 8: single-column UPDATEs on chars pos_zone/pos_prevzone/pos_rot/pos_x/pos_y/pos_z, DELETE char_effects for both chars, UPDATE char_history.joined_parties, char_recast.time and char_style columns (artifacts/survey-485f/w33/fixture/restore1.sql). A fresh dump after2.sql equals before.sql in every table except chars last_logout, lastupdate and playtime. In-game: reference Style Lock set back to Static and confirmed by /lockstyle ('Style lock mode is enabled.'), Kuluu left Normal, Robe removed by !delitem, char 8 body unequipped, Shadecheck tunic re-equipped. Remembered as 2026-12-01-survey-485f-w33-fixture."
+  },
+  "methods": {
+   "reference_input": "Control-port keys for menus ('-' opens, right flips to page 2, Config row, Misc. 3 page), chat_send for slash and GM lines, keys f2 for the peer target, screenshot via the control adapter.",
+   "kuluu_input": "Key-drive with {key,down:true}/{key,up:true} pairs for menus (a bare tap did not open the menu), cmd() for slash lines, key f2, {screenshot}. Kuluu screenshots lag the key input by 2 to 3 s; frames were taken after a wait.",
+   "layout": "Each client had both characters in frame, so one frame pair shows the wearer view of the local client and the observer view of the other character in both directions at once.",
+   "tool_notes": "Config menu rows are one row off after a fresh Down x6 in both clients; the cursor was checked on the help line before each Enter."
+  },
+  "cases": {
+   "style_lock_alternate_body_both_directions": {
+    "owner_bead": "kuluu-next-vxne.25",
+    "inputs": [
+     "both Config > Misc. 3 > Style Lock Normal (reference line 'Style lock mode disabled.')",
+     "both /equip body Robe (e1)",
+     "both Config Style Lock Static (reference line 'Style lock mode enabled.') (e2)",
+     "both /equip body \"Hume Tunic\" under Static; DB shows slot 3 (tunic) in char_equip body for both (e3)",
+     "both Config Style Lock Normal (reference line 'Style lock mode disabled.') (e4)"
+    ],
+    "frames": {
+     "e1_robe": [
+      "artifacts/survey-485f/w33/ref/e1_robe.png",
+      "artifacts/survey-485f/w33/kuluu/e1_robe.png"
+     ],
+     "e2_static_robe": [
+      "artifacts/survey-485f/w33/ref/e2_static_robe.png",
+      "artifacts/survey-485f/w33/kuluu/e2_static_robe.png"
+     ],
+     "e3_static_tunic": [
+      "artifacts/survey-485f/w33/ref/e3_static_tunic.png",
+      "artifacts/survey-485f/w33/kuluu/e3_static_tunic.png"
+     ],
+     "e4_normal_tunic": [
+      "artifacts/survey-485f/w33/ref/e4_normal_tunic.png",
+      "artifacts/survey-485f/w33/kuluu/e4_normal_tunic.png"
+     ]
+    },
+    "reference": {
+     "e1": "Normal, equip Robe: wearer (Shadecheck) and observer view of Shadenative both show the Robe.",
+     "e2": "Static selected with Robe worn: both Robe.",
+     "e3": "Static, tunic equipped (server slot says tunic, 'Equipment changed.'): wearer keeps the Robe look; the observer view of the other wearer also keeps the Robe.",
+     "e4": "Normal selected: wearer shows the tunic at once; the observer view still shows the Robe for the other wearer."
+    },
+    "kuluu": {
+     "e1": "Same as the reference in both roles.",
+     "e2": "Same.",
+     "e3": "Same: wearer Shadenative keeps the Robe, observer view of Shadecheck keeps the Robe.",
+     "e4": "Same: wearer shows the tunic, observer view of Shadecheck still shows the Robe."
+    },
+    "outcome": "matched in both directions (wearer view and observer view of each client, one frame pair per step)",
+    "unobserved": "Kuluu Misc. 3 initial value for a character stored Static (Shadenative stored Normal, so Kuluu Normal at open is expected); equipment-removal attack; automatic unlock on job change (earlier cases); observer refresh after a later zone change; Kuluu server chat lines were not in the frames (lines matched in earlier docs)."
+   },
+   "party_icon_display_peer_panel": {
+    "owner_bead": "kuluu-next-vxne.20",
+    "inputs": [
+     "ref /pcmd add Shadenative, Kuluu /join (p1)",
+     "GM !addeffect 40 1 3000 and !addeffect 43 1 3000 on both chars",
+     "F2 on the peer in both clients (p2)",
+     "Config > Misc. 3 Party Icon Display OFF in both, help 'Hide party member status icons.' in both; targets dropped by the menu escapes; F2 again (p3, p3_off_tgt)",
+     "Config ON again in both, F2 (p4)",
+     "!addeffect 33 1 40/32/34 (Haste) on both with F2 on the peer; frames every 0.8 to 1.3 s from 11 to 36 s (p5, p6, p7)"
+    ],
+    "frames": [
+     "artifacts/survey-485f/w33/ref/p1_party.png",
+     "artifacts/survey-485f/w33/kuluu/p1_party.png",
+     "artifacts/survey-485f/w33/ref/p2_on.png",
+     "artifacts/survey-485f/w33/kuluu/p2_on.png",
+     "artifacts/survey-485f/w33/ref/p3_off.png",
+     "artifacts/survey-485f/w33/kuluu/p3_off.png",
+     "artifacts/survey-485f/w33/ref/p3_off_tgt.png",
+     "artifacts/survey-485f/w33/kuluu/p3_off_tgt.png",
+     "artifacts/survey-485f/w33/ref/p4_on_restored.png",
+     "artifacts/survey-485f/w33/kuluu/p4_on_restored.png",
+     "artifacts/survey-485f/w33/ref/p6_0.png",
+     "artifacts/survey-485f/w33/kuluu/p6_0.png",
+     "artifacts/survey-485f/w33/ref/p7_0.png",
+     "artifacts/survey-485f/w33/ref/p7_6.png",
+     "artifacts/survey-485f/w33/kuluu/p7_6.png"
+    ],
+    "reference": {
+     "on": "Selecting the peer with F2 shows a lower-left panel with the peer name and the peer's effect icons (Protect, Refresh; Haste while active). direct party_icons(0) returned 40,43.",
+     "off": "With the target held and OFF set, the panel is gone; the Target bar and party list stay; the self strip keeps its icons.",
+     "on_again": "ON restores the panel.",
+     "timer": "Peer icons show no timer digits in the panel at about 14, 12, 9 and 6 s remaining on the peer's Haste (p6_4 to p6_7, p7_0 to p7_6). The reference self strip was not cropped in these frames."
+    },
+    "kuluu": {
+     "on": "No icon panel: a name-only label (Shadecheck) at the lower left under the party list after F2. Self strip shows the icons and countdown (28, 17, 14 s for Haste).",
+     "off": "The name-only label stays; the Config page and help lines match the reference.",
+     "on_again": "Name label only.",
+     "timer": "No peer icons, so no peer timer. The Kuluu self strip counts Haste down (19, 17, 14 s then 14, 11, 9, 6 s in p6 and p7)."
+    },
+    "outcome": "different (panel and icons missing); the reference shows no peer timer digits, so a Kuluu panel needs none. Alliance peer and trust not repeated here (trust covered by survey-e1c4-xx)."
+   },
+   "party_invite_sound_kuluu_half": {
+    "owner_bead": "kuluu-next-8s0",
+    "inputs": [
+     "ref /pcmd breakup, Kuluu /decline from an earlier invite",
+     "ref /pcmd add Shadenative while Kuluu is solo (i1_kuluu_invitee)",
+     "Kuluu Party > Alarm Type, Enter (a6, a7)",
+     "reference Party > Alarm Type, Enter (r2)"
+    ],
+    "frames": [
+     "artifacts/survey-485f/w33/kuluu/i1_kuluu_invitee.png",
+     "artifacts/survey-485f/w33/kuluu/a6.png",
+     "artifacts/survey-485f/w33/kuluu/a7.png",
+     "artifacts/survey-485f/w33/ref/r2.png"
+    ],
+    "reference": "Alarm Type row Enter opens a vertical list OFF, 1 to 7 with the cursor on OFF and the help line 'Turn off audio alerts for party invitations (default).' Reference sound ids for Off and 1 to 7 were observed earlier with the silent sound-log reference (docs/social-sounds-paired-observations-20261201.json, w6 and w26); this reference build has no sound log, so no id was captured here.",
+    "kuluu": "The invitation arrived (invite dot beside Solo) and artifacts/survey-485f/w33/kuluu.log has no 'sfx requested' line for it, matching the default Off. The Alarm Type row accepts Enter but opens no list, so no non-Off selection can be made and no invite sound can be heard; Kuluu has no consumer for AgentEvent::PartyInvitation.",
+    "outcome": "different for selection (no Off/1-7 list); Off silence consistent with the earlier matched row; Types 1 to 7 and alliance stay unobserved in Kuluu because the list is missing.",
+    "method_reuse": "Reference sound ids reused from w6 and w26 (same pin and game; audio build with FFXI_SOUND_LOG). Kuluu half uses the audio::sfx log as in w26."
+   }
+  },
+  "proposed_rows": [
+   "config: Style Lock Static keeps the Robe look on wearer and observer after the tunic is equipped; Normal shows the tunic to the wearer only (matched, both directions)",
+   "config: Party Icon Display ON/OFF/ON with a held peer target: reference shows, hides and restores the peer icon panel; Kuluu shows a name label only (different, needs-fix, kuluu-next-vxne.31)",
+   "config: Party Icon Display peer panel draws no timer digits on peer icons with 14 to 6 s left (reference); Kuluu has no peer icons (different, needs-fix, kuluu-next-vxne.31)",
+   "party: Party > Alarm Type opens a list Off and 1 to 7 (different, needs-fix, kuluu-next-8s0)"
+  ],
+  "not_reached": [
+   "Alliance peer panel (needs four characters)",
+   "Equipment-removal attack",
+   "Party invite sounds 1 to 7 and alliance in Kuluu (no list, no consumer)",
+   "Reference sound ids in this session (no sound-log build)",
+   "Kuluu Style Lock initial value for a stored Static character"
+  ],
+  "beads_created": [],
+  "beads_updated": [
+   "kuluu-next-vxne.25",
+   "kuluu-next-vxne.20",
+   "kuluu-next-vxne.31",
+   "kuluu-next-8s0"
+  ]
+ }
 }

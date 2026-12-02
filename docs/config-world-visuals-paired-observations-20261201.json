@@ -1,122 +1,80 @@
 {
- "title": "Config world visuals: Weapon Effect and Footstep Effects paired attempts",
+ "bead": "survey-485f-w32",
  "date": "2026-12-01",
- "actor": "survey-c8a2-xc",
- "identities": {
-  "host": "Mac mini JonathaMini8044",
+ "scope": "Paired/semi-paired trials for config-world-visuals gaps: Screen shaking, All effects during battle scope, Weapon Effect.",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
   "reference": {
    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "profile": "baseline, 1280x720, XI_REFERENCE_ROOT=reference/xi-on-anything, launch dir build/milestone-evidence/launches/baseline-k9gapduv, control port 54371, account sv2ref1114, char Surveytwor (11)",
-   "live_verified": false
+   "profile": "scripts/run-reference.py baseline profile, accept-agreement, default window (1280x720 captures), control port 55433 (leased), no local reference changes"
   },
   "kuluu": {
-   "exe": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
-   "sha256_prefix": "3167e954a066e1dc",
-   "commit": "22d82199",
-   "launch": "run-client.py --menu-profile baseline --graphics-profile saved, hidden window, key-drive 9661, account sv2nat1114, char Surveytwon (12)"
-  }
+   "executable": "target/debug/kuluu sha256 e8620cbeb655f4c2 (mtime Dec 1 17:13, existing build not rebuilt; repo HEAD at launch 3100c893, later 4ddfe821)",
+   "profile": "scripts/run-client.py minimal-ui Reference Minimum 30 FPS, key-drive 127.0.0.1:55434, 2560x1440 captures"
+  },
+  "server": "xi-trial (shared, no clock change)",
+  "pair": "sv2ref1114/sv2nat1114: Surveytwor (char 11, reference), Surveytwon (char 12, Kuluu)"
  },
  "fixture": {
-  "snapshot": "artifacts/survey-c8a2/xc/fixture/before.sql (chars 11,12 charid tables)",
-  "mutations": "!additem 21077 (Mjollnir) and /equip main on both WHM99 chars; !zone 111 and !pos in Beaucedine Glacier; Footstep and Weapon Effect settings were not toggled",
-  "restoration": "fixture/restore.sql applied after the second session (after3.sql matches before.sql for every non-chars table); chars position and moghouse restored. chars.zones (visited-zone bitmap, 0-based column 29; the earlier 'titles' guess was wrong) was not restored: it only gained bits for zones visited (111, 72, 54). Kuluu Footstep Effects toggled OFF then back ON; reference Footstep OFF is launch-local and ended with the client. Both clients shut down."
+  "zone": "West Ronfaure (100) near (-400,-17.03,-214)",
+  "setup": "!changejob BLM 99 / WHM 99 / MNK 99, spells 219 (Comet), 210 (Quake), 23 (Dia) via !addspell, MP refilled with !exec player:setMP(player:getMaxMP()) player:resetRecasts(). !restore does not refill MP and !mp targets the current target (it set the hare's MP once). Natural Forest Hares 17187090 (reference) and 17187093 (Kuluu) moved next to the player with !exec setPos, NO_MOVE mob mod and setUnkillable, same precedent as survey-485f-w9. Night time, so Kuluu frames are dark.",
+  "restore": "fixture/before.sql dump (chars, char_jobs, char_spells, char_inventory, char_equip, char_stats and all charid tables) saved before any change; chars restored by column UPDATE from fixture_restore_sql.py, children by DELETE/REPLACE. See restore note in the Bead comment.",
+  "files": "artifacts/survey-485f/w32/{ref,kuluu,fixture}"
  },
- "method_notes": [
-  "Kuluu key-drive serves one peer at a time: a hold on one connection blocks a screenshot on another, so frames taken during a run need one connection (drv/krun.py).",
-  "!pos x y z zone: the fourth argument is the zone, not rotation; 0 sends the character to an unknown zone.",
-  "Client y is LSB z and client z is LSB y (height).",
-  "Chat bang lines in Kuluu: key '/', backspace, text, enter (drv/kline.py).",
-  "Kuluu stalls key input for about 25 s after a zone change; wait before moving.",
-  "Kuluu and the reference saw each other's character when both stood in one zone."
- ],
  "cases": [
   {
-   "id": "footstep-on-snow-running",
-   "gap": "world-render: Footstep Effects: footprints on snow and ripples in shallow water",
-   "inputs": "Both clients Footstep Effects ON (saved default, not changed). Beaucedine Glacier (111), run east on snow with numpad8 for 4.5 s from (-215, 294), back-to-back screenshots while running; reference and Kuluu run sequentially so each sees only its own runner.",
-   "reference": "Frames b-on-2..5 (tilted camera) show small white snow puffs with a dark centre behind the runner at footfalls (ref/b-on-sheet.png, ref/on2-run-crop.png). Frames with the default camera (ref/c-on-sheet.png) show no puffs; dark ground patches are static terrain texture in both clients.",
-   "kuluu": "Default-camera running frames (kuluu/c-on-sheet.png, c-on-k-2-crop.png) show only the static terrain patches and shadow; no white puff or footprint behind the runner. Not captured at the reference's tilted camera.",
-   "outcome": "ON half only: the reference draws a transient white puff behind a runner on snow in some frames; Kuluu showed none in the frames captured. Not scored: camera differs between the frames, and the OFF half (reference Footstep OFF, same run) was not captured, so the puff is not yet attributed to the setting.",
-   "frames": [
-    "artifacts/survey-c8a2/xc/ref/b-on-sheet.png",
-    "artifacts/survey-c8a2/xc/ref/on2-run-crop.png",
-    "artifacts/survey-c8a2/xc/ref/c-on-sheet.png",
-    "artifacts/survey-c8a2/xc/kuluu/c-on-sheet.png",
-    "artifacts/survey-c8a2/xc/kuluu/c-on-k-2-crop.png"
-   ]
+   "id": "screen-shaking",
+   "gap": "Config > Effects: Screen shaking toggle controls the screen-shake effect",
+   "reference": {
+    "ui": "Effects list: row 18 (17 downs from the top). Default shows OFF (shake enabled per the static survey, bit clear); Enter shows ON (shake suppressed). Frames ref/m6, m7, n3.",
+    "comet": "Comet (BLM 99, spell 219) on the hare: Screen shaking row OFF, shake enabled (ra_on3_44..75), and row ON, shake suppressed (ra_off_44..69). The impact shows full screen colour sweeps (red/orange, purple, pink) that cover the whole view in both states, so frame to frame shift cannot be measured. Tree-patch block matching (artifacts/survey-485f/w32/shift.py) finds zero shift before and after the flash in both states and saturated mismatch during it.",
+    "quake": "Quake (spell 210): suppress (rq_sup_34..47) and shake enabled (rq_shk_46..63). Sampling at about 6 frames per second showed no frame shift beyond 1 px outside the effect frames in either state.",
+    "result": "No visible reference screen shake could be isolated at this sampling rate for either spell. ON and OFF are not distinguishable in the captured frames. A fast, short shake between frames is not excluded."
+   },
+   "kuluu": {
+    "source": "kuluu-render/src/effect_filter.rs states 'Screen shaking: Kuluu draws no screen shake'; the setting has no consumer. Kuluu capture of Comet/Quake not taken.",
+    "result": "not captured"
+   },
+   "status": "unresolved: reference shake not isolated; row left out of the scorecard patch"
+  },
+  {
+   "id": "all-effects-scope",
+   "gap": "Config > Effects: All effects during battle toggle scope",
+   "reference": {
+    "settings": "All effects during battle ON and You -> monster ON (Effects rows 1 and 3, keys: Enter, Down, Down, Enter).",
+    "idle": "Dia on a Forest Hare (spell 23) while status 0: the target-side sparkle burst stays (rd_base_26..32 filters off, rd_idle_20..32 filters on). Own damage popup stays.",
+    "engaged": "After /attack on the hare (player status 1): the same Dia shows no target-side sparkle (rd_eng_20..32). Dia lands: damage popup '3' and log line appear.",
+    "control": "All effects ON, You -> monster OFF, engaged: Dia sparkle present (rd_eng_ctl_22..32). This isolates the scope: All effects during battle limits the filter to the engaged state; it does not hide anything by itself.",
+    "result": "Reference: idle keeps the effect, engaged removes it, All effects alone removes nothing."
+   },
+   "kuluu": {
+    "ui": "Kuluu Effects page rows and order match the reference for the first 14 rows; Kuluu adds a Graphics row on the Config page (not part of this row). Config reached with '-' then Left then Config row then Enter twice (cursor memory per page).",
+    "attempt": "Self Cure (<me>) after /target Forest Hare and /attack <t> with All effects and You -> you ON: self cast effect displayed in full (kc_eng_*). Engaged state of the Kuluu player could not be verified (log said 'Unable to see the Forest Hare', no self-status readback, weapon not drawn), and the Dia on hare was not visible because the hare was out of view at night.",
+    "result": "not conclusive; no paired Kuluu result"
+   },
+   "status": "half observed: reference result recorded; Kuluu half open"
   },
   {
    "id": "weapon-effect",
-   "gap": "world-render: Relic/Empyrean weapon glow (Weapon Effect)",
-   "inputs": "Mjollnir (21077) equipped on both; sheathed in Beaucedine Glacier. Not engaged.",
-   "outcome": "Not run to engagement. The deployed trial DB has mob rows only for instance zones (mob_groups zone ids 34 36 44 55 56 60 63 64 66 69 73 74 75 76 77 86 93 129 133 154 165 170 183 189 206 210 259 264 271 287); Beaucedine, West Ronfaure and the others have none. Reference game_entities in Beaucedine, zone 72 and zone 54 listed only players and NPCs, and !spawnmob answered 'Invalid mob ID' for ids 17002521 and 17092824. Weapon Effect was not toggled. Sheathed Mjollnir with Weapon Effect ON (default) shows no visible glow in either client (artifacts/survey-c8a2/xc/ref/eq1.png, kuluu/eq1.png)."
-  },
-  {
-   "id": "footstep-on-snow-matched-tilt",
-   "gap": "Config > Misc. 2: Footstep Effects ON/OFF changes footprints and shallow-water ripples",
-   "inputs": "Beaucedine Glacier (111). Each client alone runs east on snow with numpad8 for 4.5 s from (-215,294) after !pos; camera tilted with one 500 ms Down hold after the zone-in (Kuluu chase_pitch read 0.868 in the OFF run and 0.880 in the final ON run); six back-to-back screenshots per run. Order: reference ON, Kuluu ON (first at default tilt, then at 0.88), reference Footstep OFF via Config > Misc. 2, Kuluu OFF, Kuluu ON again.",
-   "reference": "ON: white footprint puffs trail behind the runner in all six frames (ref/e-on-sheet.png). OFF: no puffs, only static ground patches and the shadow (ref/e-off-sheet.png).",
-   "kuluu": "ON at chase_pitch 0.88: no puffs (kuluu/g-on-sheet.png). OFF at 0.868: no puffs (kuluu/e-off-sheet.png). ON and OFF look the same. Earlier ON frames at default tilt (kuluu/c-on-sheet.png, f-on-sheet.png) also show none.",
-   "outcome": "different: the reference gates visible footprint puffs on the setting; Kuluu draws none and ignores it.",
-   "caveats": "Reference ON ran at game time about 16:28 and OFF at about 18:05, so lighting differs. Kuluu ON and OFF ran at about 19:50 to 19:58 and were not lit like the reference. Reference tilt is not readable, so it is matched only by the same Down key hold (Kuluu chase_pitch 0.868 after that hold). Shallow water and walking were not tried.",
-   "frames": [
-    "artifacts/survey-c8a2/xc/footstep-on-ref-kuluu-off-ref.png",
-    "artifacts/survey-c8a2/xc/ref/e-on-sheet.png",
-    "artifacts/survey-c8a2/xc/ref/e-off-sheet.png",
-    "artifacts/survey-c8a2/xc/kuluu/g-on-sheet.png",
-    "artifacts/survey-c8a2/xc/kuluu/e-off-sheet.png"
-   ]
+   "gap": "Config > Misc. 3: Weapon Effect ON/OFF changes weapon glow during idle and action visuals",
+   "reference": {
+    "items": "Spharai 75 (18264) and Spharai 99 (19746) via !additem and !exec player:equipItem, MNK 99, engaged (status 1, hand-to-hand drawn). Frames w_on_idle_0..7 and w_on2_0..5.",
+    "result": "No particle or glow on either claw model in the baseline Minimum capture with Weapon Effect ON (default). With no effect to gate, ON/OFF was not exercised.",
+    "not_tried": "Excalibur 75 (18276), Mandau 99 (19747), Conqueror 99 (19819), weapon-skill frames, OFF toggle."
+   },
+   "kuluu": {
+    "source": "Only kuluu-render/src/hud/config_page/pages/misc3.rs mentions weapon_effect; no consumer.",
+    "result": "not captured"
+   },
+   "status": "unresolved: no visible glow candidate found; row left out of the scorecard patch"
   }
  ],
- "proposed_rows": [
-  {
-   "family": "config",
-   "scenario": "Config > Misc. 2: Footstep Effects ON shows white footprint puffs behind a runner on snow and OFF removes them",
-   "status": "different",
-   "evidence": "docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-matched-tilt; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile launch dir baseline-k9gapduv (second launch of 2026-12-01, same profile), 1280x720; Kuluu build 22d82199 exe sha256 3167e954a066e1dc, minimal-ui not used (graphics saved, menu baseline, hidden window); Footstep Effects toggled in Config > Misc. 2 in both clients",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws white footprint puffs behind a running character on snow with Footstep Effects ON and none with OFF. Kuluu draws none in either state.",
-   "identity": "november",
-   "bead": "kuluu-next-vxne.6.8"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Footstep Effects: footprint puffs on snow behind a running character",
-   "status": "different",
-   "evidence": "docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-matched-tilt; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile launch dir baseline-k9gapduv (second launch of 2026-12-01, same profile), 1280x720; Kuluu build 22d82199 exe sha256 3167e954a066e1dc, minimal-ui not used (graphics saved, menu baseline, hidden window); Footstep Effects toggled in Config > Misc. 2 in both clients",
-   "reason_class": "needs-fix",
-   "reason": "The reference leaves white footprint puffs on Beaucedine snow while running; Kuluu leaves none.",
-   "identity": "november",
-   "bead": "kuluu-next-vxne.6.8"
-  }
+ "tooling_notes": [
+  "Reference control: target by rc.call('target',{'index':N}) then '/attack <t>'. '/attack <stnpc>' enters sub-target mode and must be cleared with Escape. State 'target' always shows the same sentinel index.",
+  "Reference menu path: '-' opens Commands, Left flips to page 2 (cursor remembered on Config), Enter, Enter opens the last Config page. Effects list cursor starts at the top and has no wrap.",
+  "Kuluu key-drive: key '-' opens Commands 1/2 (not 'minus' or 'numpadsubtract'); Enter alone targets the nearest mob. Typed chat commands submit with their own Enter; an extra Enter opens the Commands menu. Chat lines are cut at 127 bytes. Screenshot requests return at once and write files late; one key-drive connection at a time.",
+  "Kuluu chase camera can wedge against trees (view inside the character); the key-drive camera request did not move it."
  ],
- "gap_states": {
-  "Config > Misc. 3: Weapon Effect ON/OFF changes weapon glow during idle and action visuals": "open: blocked on staging. The trial DB has no mob rows outside instance zones and !spawnmob rejects ids from other zones, so no drawn-weapon state can be reached. Next route: add a field mob to the trial DB (mob_groups, mob_spawn_points, mob_pools for zone 111) which needs a map restart owned by the coordinator, or an instance that spawns mobs (Nyzul, Ilrusi assault); then run ON, OFF, OFF-while-drawn.",
-  "Config > Misc. 2: Footstep Effects ON/OFF changes footprints and shallow-water ripples": {
-   "state": "scored 2026-12-01",
-   "scorecard_rows": [
-    "config: Config > Misc. 2: Footstep Effects ON shows white footprint puffs behind a runner on snow and OFF removes them"
-   ],
-   "note": "snow footprints only (different, needs-fix kuluu-next-vxne.6.8); shallow-water ripples while moving not observed and stay open under vdua."
-  },
-  "Footstep Effects: footprints on snow and ripples in shallow water": {
-   "state": "scored 2026-12-01",
-   "scorecard_rows": [
-    "world-render: Footstep Effects: footprint puffs on snow behind a running character"
-   ],
-   "note": "snow half scored; shallow-water ripple while walking not tried (next: find walkable shallow water, e.g. a zone-edge pond, compare standing ripple row against a walk)."
-  },
-  "Relic/Empyrean weapon glow (Weapon Effect)": "open: same blocker as the Config Weapon Effect gap; sheathed Mjollnir shows no visible glow in either client."
- },
- "beads": {
-  "commented": [
-   "kuluu-next-vxne.6.6",
-   "kuluu-next-vdua",
-   "kuluu-next-vxne.6.5"
-  ],
-  "created": [
-   "kuluu-next-vxne.6.8"
-  ]
- }
+ "cleanup": "Both clients shut down with /shutdown; Effects settings returned to all OFF on both clients."
 }

@@ -1044,7 +1044,8 @@
    "evidence": "w22 2026-12-01: docs/survey-485f-w22-fog-lights-lock-observations-20261201.json cases clipping_plane_fog_end, per_area_fog_classes",
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Clipping Plane option 0x3e range 0-25, default 25. Its listener sets scale (v+25)*0.02, and one reader scales zone fog near and far. Class a. The slider needs Enter first to enter edit mode, then Left/Right step it live and Enter/Esc commit; w20 probably skipped Enter. Recipe: xi-trial, West Ronfaure -400,-17.03,-214, heading 0. Misc. 2 > Clipping: Enter, Left x25, Enter. Expect far trees between the trunks to vanish, as in the stored 2026-11-20 reference; Right x25 restores. The halving above env distance 500 is an inference.",
    "triage": {
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 2]: Lease a trial char; !zone 100 then !pos -400 -17.03 -214 (West Ronfaure, heading 0, tree line ahead). Config > Misc. 2 > Clipping Plane: Enter (enter slider edit), Left x25, Enter. Capture before/after; observable: distant trees and terrain cull nearer. Character Models half covered by gap 466 recipe. Evidence: Existing row 'config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider' (different, vxne.6) covers the control only, not the renderer effect. Control port: no config getter, so record slider position by key count; Config list remembers last page."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 2]: Lease a trial char; !zone 100 then !pos -400 -17.03 -214 (West Ronfaure, heading 0, tree line ahead). Config > Misc. 2 > Clipping Plane: Enter (enter slider edit), Left x25, Enter. Capture before/after; observable: distant trees and terrain cull nearer. Character Models half covered by gap 466 recipe. Evidence: Existing row 'config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider' (different, vxne.6) covers the control only, not the renderer effect. Control port: no config getter, so record slider position by key count; Config list remembers last page.",
+    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved."
    }
   },
   {
@@ -3811,9 +3812,9 @@
    "owner_bead": "kuluu-next-vxne.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the You->you plus All effects scope on a self Cure out of battle is paired (row config: Config > Effects: You->you and All effects during battle scope; different); in-battle scope open",
+   "state": "partial: the You->you plus All effects scope on a self Cure out of battle is paired (row config: Config > Effects: You->you and All effects during battle scope on a self Cure out of battle; different); w32 2026-12-01 reference in-battle half observed (All effects + You->monster ON: Dia on a hare keeps its target sparkle while idle, loses it when engaged; All effects alone keeps it engaged); Kuluu in-battle half not conclusive (engaged state unverified, hare out of view); no new row",
    "reason": "The pinned binary handlers 0x10199940/0x10199960 and 0x10199a50 update the settings word; the effect admission consumer at 0x100ADEE0 checks the sixteen relation bits. The first All-effects bit has no live paired scope observation. Exercise it with relation rows both on and off, then compare admitted effects in both clients.",
-   "evidence": "Reference game 30261102_0, FFXiMain SHA256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; docs/config-field-consumer-trials-20261120.json; kuluu-next-vxne.4 comment 01a1fae4. Binary control-flow evidence only; no paired live All-effects trial. | h7 2026-12-01: The row records out-of-battle behaviour. The gap names in-battle scope.",
+   "evidence": "Reference game 30261102_0, FFXiMain SHA256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; docs/config-field-consumer-trials-20261120.json; kuluu-next-vxne.4 comment 01a1fae4. | h7 2026-12-01: The row records out-of-battle behaviour. The gap names in-battle scope. | docs/config-world-visuals-paired-observations-20261201.json",
    "related_rows": [
     "config: Config > Effects: source and target relation toggles suppress battle effects"
    ],
@@ -4175,7 +4176,8 @@
     "config: Config > Misc. 4: Term Filter On, Display Name Only and Off keep Off as the default and show the reference help lines",
     "config: Term Filter On without prohibited.txt prints the missing-file line and stays Off"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xce Off 0 (default)/On 1/Display Name Only 2. Loads prohibited.txt then allowed.txt from \\ffxiuser (UTF-8, <=0x23f0 bytes); on failure reverts to Off with the message. Filters incoming shout, yell and Assist J/E only, skips GM lines. On drops the line; DNO shows 'Name : ***This message has been deleted.***'. Recipe needs a host mounting guest C:\\ffxiuser with prohibited.txt='TERM'; shout, yell and say 'test TERM test'."
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xce Off 0 (default)/On 1/Display Name Only 2. Loads prohibited.txt then allowed.txt from \\ffxiuser (UTF-8, <=0x23f0 bytes); on failure reverts to Off with the message. Filters incoming shout, yell and Assist J/E only, skips GM lines. On drops the line; DNO shows 'Name : ***This message has been deleted.***'. Recipe needs a host mounting guest C:\\ffxiuser with prohibited.txt='TERM'; shout, yell and say 'test TERM test'.",
+   "observation_2026_12_02": "survey-e1c4-ye 2026-12-01: blocked on the reference side: \\ffxiuser/prohibited.txt is not mounted by the recomp VFS; adapter request kuluu-next-vxne.39."
   },
   {
    "family": "config",
@@ -4285,7 +4287,7 @@
    "owner_bead": "kuluu-next-vxne.6.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open; w32 2026-12-01: reference Spharai 75 and 99 drawn (MNK 99, engaged) showed no glow or particle with Weapon Effect ON in the baseline Minimum capture, so nothing to gate; Excalibur 75, Mandau 99, Conqueror 99 and weapon-skill frames not tried; Kuluu has no consumer (source); not scored",
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: weapons with glow need relic/empyrean items via !additem",
@@ -4320,10 +4322,11 @@
     "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity (clients queued 1807 s, exit 75). Staging now possible: GM '!mobhere' pulls a field mob; leased pair needs gmlevel 5. See docs/fishing-visuals-paired-observations-20261201.json method_notes.",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial: staging recipe relic-weapon-glow plus !mobhere; Config > Misc. 3 > Weapon Effect ON/OFF; capture idle and weapon-skill visuals. Evidence: Staging recipe exists."
    },
-   "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'.",
+   "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'. | docs/config-world-visuals-paired-observations-20261201.json",
    "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0xbe 0=ON (default) 1=OFF gates start of main, sub and separate weapon effects in the drawn state for all actors; OFF clears the pending start bit, so OFF->ON does not restart the glow until re-equip, redraw or zone. Recipe: relic-glow recipe plus OFF while drawn, ON after OFF without re-equip, and another player's weapon.",
    "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: not observed; zone 230 has no mobs and a !fafnir spawn killed a bystander. Needs xi-survey under server:lock, or an outdoor zone with a weak mob, both chars given a glowing weapon (Spharai staged on the reference char only).",
-   "observation_2026_12_02": "survey-e1c4-ya 2026-12-01 lock trial: MNK 99 Spharai (18264, 19746) drawn and engaged in the reference shows no visible glow with Weapon Effect ON; Config toggle not driven; dynamic mob spawned at level 255 (set minLevel/maxLevel first). Next: a mythic/empyrean weapon with visible glow."
+   "observation_2026_12_02": "survey-e1c4-ya 2026-12-01 lock trial: MNK 99 Spharai (18264, 19746) drawn and engaged in the reference shows no visible glow with Weapon Effect ON; Config toggle not driven; dynamic mob spawned at level 255 (set minLevel/maxLevel first). Next: a mythic/empyrean weapon with visible glow.",
+   "scorecard_rows": []
   },
   {
    "family": "config",
@@ -4390,7 +4393,8 @@
    "evidence": "docs/config-distance-pitch-paired-observations-20261201.json case edge_pitch_and_focus_return",
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Shared camera integrator: yaw 0.0279244 rad/tick, eye rise 0.1066667/tick. Reference pitch is already stored (docs/screen-edge-implementation-20261127.json fresh_normal_observation, +-0.21333/frame at 2 ticks), so the pitch rate needs only a Kuluu eye-unit capture. Focus-return resume is class a and needs a pointer adapter or a CGEvent warp with foreground focus. Hold the right edge, focus out 2 s, focus in without moving, read yaw 2 s, then move 1 px and read again.",
    "triage": {
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [alias, trial, cost 2]: Partial alias. Remaining: Kuluu eye-unit pitch capture only. Focus-return case needs a pointer; reference control port has no pointer command (would need CUA/host pointer). Evidence: Matched row covers ON/OFF behavior."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [alias, trial, cost 2]: Partial alias. Remaining: Kuluu eye-unit pitch capture only. Focus-return case needs a pointer; reference control port has no pointer command (would need CUA/host pointer). Evidence: Matched row covers ON/OFF behavior.",
+    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved."
    }
   },
   {
@@ -6427,7 +6431,8 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial staging recipe allegiance-nameplates: !setallegiance 1..6 on A in an open zone, do not zone afterwards (allegiance resets on load/zone). B observes nameplate colour; for A's own 0x037 trigger an update (e.g. /anon toggle). Evidence: LSB setAllegiance writes BallistaFlg/BallistaTeam in 0x00D and 0x037 with UPDATE_HP|UPDATE_NAME; memory only."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial staging recipe allegiance-nameplates: !setallegiance 1..6 on A in an open zone, do not zone afterwards (allegiance resets on load/zone). B observes nameplate colour; for A's own 0x037 trigger an update (e.g. /anon toggle). Evidence: LSB setAllegiance writes BallistaFlg/BallistaTeam in 0x00D and 0x037 with UPDATE_HP|UPDATE_NAME; memory only.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x1008db40 reads the ncol table 0x104e2d50 (loader 0x1011dd40) by actor allegiance from s2c 0x00D (0x10099ae0) and 0x037 (0x1009d0f0). !setallegiance paired trial."
   },
@@ -6644,7 +6649,8 @@
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-jo28"
     },
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 6]: Lock server: synthetic master-level-*-0x061 fixtures for Master Level Sync notifications. Status rows for master levels are excluded already. Evidence: synthetic_provider fixtures master-level-*."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 6]: Lock server: synthetic master-level-*-0x061 fixtures for Master Level Sync notifications. Status rows for master levels are excluded already. Evidence: synthetic_provider fixtures master-level-*.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved. Message 324 and lines 235-238 already match, so earlier state text about 235-238 is stale. Open: the display of the 0x0DD/0x0DF master-level bytes (party.rs ignores them)."
    },
    "scorecard_rows": [
     "party: Master Level Sync message 324 (synthetic 0x009)",
@@ -7168,7 +7174,8 @@
      "lock_bundle": "kuluu-next-ak76"
     },
     "survey_2026_12_01_h12": "Keep open. Only cover is excluded row 'status: Master Levels and Trust Ascension pages with the unlocks', which cannot score the gap. Existing Bead kuluu-next-f6s0.27.2.5 already cites this census gap and injects s2c 0x08F; use it as owner (it covers equipment/slots; Faith Points and Celestite remain unreachable until a provider).",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the 0x08F synthetic fixtures in bundle kuluu-next-ak76. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h12: only the excluded row 'status: Master Levels and Trust Ascension pages with the unlocks' is related; it cannot score the gap. Owner injects s2c 0x08F."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the 0x08F synthetic fixtures in bundle kuluu-next-ak76. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h12: only the excluded row 'status: Master Levels and Trust Ascension pages with the unlocks' is related; it cannot score the gap. Owner injects s2c 0x08F.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "owner_history": [
     "kuluu-next-f6s0.27.2"
@@ -7329,7 +7336,8 @@
     "provider": "client-local",
     "client_contract": "docs/option-command-observations.json names the same setting 'subtarget_increment' (system messages 318/319). It is the step of the cursor opened by an <st> or ground-target action.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 2]: Trial: !changejob GEO 99; /groundtargetst 1; /ma \"Geo-Regen\" <st>; hold Right and record cursor step; repeat at /groundtargetst 100. Observable: ground target movement increment. Evidence: GM commands available on leased chars."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 2]: Trial: !changejob GEO 99; /groundtargetst 1; /ma \"Geo-Regen\" <st>; hold Right and record cursor step; repeat at /groundtargetst 100. Observable: ground target movement increment. Evidence: GM commands available on leased chars.",
+    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved."
    },
    "evidence": "Row '/groundtargetst with no argument' covers readback only.",
    "scorecard_rows": [],
@@ -9858,7 +9866,8 @@
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Presets set race/name/personality bits in p7; update menu 7 is answered with p6 = level | style << 8 (synU 1-3). The combat-style acknowledgement may need synUA 1. Hide masks p1/p2 are undecoded. Live paired trial pending.",
     "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.15.",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya fellow fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya fellow fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "evidence": "Texts cited in basis.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): zone 231 events 779-781, dialog 6651; fixture rendezvous-point-talk-779-781 (bundle kuluu-next-43ya). The fellow layout has no client reference."
@@ -9885,7 +9894,8 @@
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Same overlay; the Appearances row leads to query 13951 and 13965. Selection lists beyond 13965 are untraced. Live paired trial pending.",
     "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.15.",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya fellow fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya fellow fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "evidence": "Texts cited in basis.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same events as the combat-style gap; fixture rendezvous-point-talk-779-781 (bundle kuluu-next-43ya)."
@@ -10665,7 +10675,7 @@
    "confidence": "exists",
    "scenario": "Observer view of emote motions beyond /bow and /cheer",
    "reachability": "reachable: 0x05A relay",
-   "state": "partial: 2026-12-01 survey-485f-w17 observed 46 emotes with the reference character seen in Kuluu and the Kuluu character seen in the reference client (targeted form, profile and rear views); 33 match by gesture class, 6 show no motion in either, doubt, shocked, sulk, huh, hurray and slap differ; untargeted forms, frontal observer views, aim, bell, jobemote, jump and other races unobserved",
+   "state": "partial: 2026-12-01 survey-485f-w17 observed 46 emotes with the reference character seen in Kuluu and the Kuluu character seen in the reference client (targeted form, profile and rear views); 33 match by gesture class, 6 show no motion in either, doubt, shocked, sulk, huh, hurray and slap differ; untargeted forms matched (survey-e1c4-ye); frontal per-emote gesture class, aim, jobemote, jump and other races unobserved",
    "reason": "Only /bow and /cheer have observer-view evidence. Capture another player's view of the remaining gestures.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
    "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. | w9 2026-12-01: same split as the own-view sweep. Remaining: the quiet and unswept emotes. | h7 2026-12-01: Rows cover the observer view.",
@@ -10703,9 +10713,11 @@
     "communication: Emote motion for /smile, /stare, /doze, /grin, /muted and /dance (targeted form): no visible body motion",
     "communication: Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
     "communication: Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
-    "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm"
+    "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm",
+    "communication: Untargeted emotes seen by the other client, both roles, 3 yalms facing (bow, cheer, wave, doubt, shocked, sulk, huh, hurray, slap, clap, laugh, bell): body motion and log lines"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (/aim with a ranged weapon, /bell body motion); b (races, text forms). Normal-table codes 0x7a aim (item +0x2c, motion 0xe0+v) and 0x7c bell (param+0x68) skip the facing loop. Recipe under server:lock with an observer pair: equip a bow, /aim <t>, then /aim without a ranged weapon; equip Dream Bell, /bell C4; compare own and observer views."
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (/aim with a ranged weapon, /bell body motion); b (races, text forms). Normal-table codes 0x7a aim (item +0x2c, motion 0xe0+v) and 0x7c bell (param+0x68) skip the facing loop. Recipe under server:lock with an observer pair: equip a bow, /aim <t>, then /aim without a ranged weapon; equip Dream Bell, /bell C4; compare own and observer views.",
+   "observation_2026_12_02": "survey-e1c4-ye 2026-12-01: 12 untargeted emotes, both roles, matched for motion presence and log lines (artifacts/survey-e1c4-ye/sheets/). Open: frontal per-emote gesture class for doubt/shocked/sulk/huh/hurray/slap, aim, jobemote, jump, other races."
   },
   {
    "family": "communication",
@@ -11140,7 +11152,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "The setting ranges 25-50 in steps of 1. A per-pass counter is compared with the threshold on one model branch; some actors at or above it are exempt and other branches bypass it (docs/config-field-consumer-trials-20261120.json, vxne.15). Which actor classes count and the drop order are unknown; getConfig in the 2026-11-02 generated code is 0x10194e20.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 6]: Needs a crowd above 26 actors: Lower Jeuno NPC area plus !spawnmob/!mobhere additions. Config > Misc. Character Models Displayed slider steps; record which actors drop. Evidence: crowd-fixture."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 6]: Needs a crowd above 26 actors: Lower Jeuno NPC area plus !spawnmob/!mobhere additions. Config > Misc. Character Models Displayed slider steps; record which actors drop. Evidence: crowd-fixture.",
+    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved."
    },
    "scorecard_rows": [
     "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
@@ -11818,8 +11831,8 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB upstream: needs a repeatable screen-shaking mob TP move. Bit 17 of option 146 is checked at 0x100adf70.",
-   "state": "open 2026-11-27",
-   "evidence": "Reference game 30261102_0, FFXiMain SHA256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; docs/config-field-consumer-trials-20261120.json; kuluu-next-vxne.4 comment 01a1fae4. Binary control-flow evidence only; action and paired Kuluu result remain open.",
+   "state": "open 2026-11-27; w32 2026-12-01: reference Comet and Quake captured with the Screen shaking row OFF and ON (about 6 frames per second); no frame shift could be isolated in either state (Comet covers the screen with colour sweeps); Kuluu draws no screen shake by source and was not captured; not scored, confounded by sampling rate",
+   "evidence": "Reference game 30261102_0, FFXiMain SHA256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; docs/config-field-consumer-trials-20261120.json; kuluu-next-vxne.4 comment 01a1fae4. Binary control-flow evidence only; action and paired Kuluu result remain open. | docs/config-world-visuals-paired-observations-20261201.json",
    "related_rows": [
     "config: Config > Effects: source and target relation toggles suppress battle effects"
    ],
@@ -11837,7 +11850,8 @@
     "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity; still needs a repeatable screen-shaking trigger.",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial: !changejob BLM 99; !addspell 219 (Comet); cast near the camera on a mob; Config > Effects Screen shaking ON/OFF; capture frames. Evidence: config-world-visuals."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0x92 bit 17 (set = suppress, default shake ON); effect opcode 0x5F (0x1004c0d9) strength = curve x scale x distance falloff (owner to camera, full inside inner radius, linear to zero at outer); also feeds controller vibration; only 4-dword commands with nonzero third parameter shake the camera; ignored while 0x10087070(0) (likely event override, unconfirmed). Recipe: Comet (spell 219) near the camera, ON/OFF, with and without gamepad, and inside an event."
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0x92 bit 17 (set = suppress, default shake ON); effect opcode 0x5F (0x1004c0d9) strength = curve x scale x distance falloff (owner to camera, full inside inner radius, linear to zero at outer); also feeds controller vibration; only 4-dword commands with nonzero third parameter shake the camera; ignored while 0x10087070(0) (likely event override, unconfirmed). Recipe: Comet (spell 219) near the camera, ON/OFF, with and without gamepad, and inside an event.",
+   "scorecard_rows": []
   },
   {
    "family": "audio",
@@ -11903,7 +11917,8 @@
     "survey_2026_12_01_h3": "Synthetic provider fixture ajahkeem-fellow-points-10104-10106 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlay on Ajahkeem (17772771, zone 243) with Talk 10105/10104/10106 presets, price reply via synU, and a char_points.fellow_point SQL seed for the Currencies row. Earning is not simulated and the price-slot mapping is a probe. Live paired trial pending.",
     "survey_2026_12_01_h12": "Keep open. The 'content: Adventuring Fellow' row is excluded, so it is not coverage, and the gap's 'reason' marks the retail feature lead as unverified for the pinned client. Owner refined to kuluu-next-f6s0.27.51 (synthetic Ajahkeem overlay, which names this gap; exchange half only; earning is not simulated).",
     "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.51.",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya Fellow Points fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya Fellow Points fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "owner_history": [
     "kuluu-next-f6s0.27.2"
@@ -11934,7 +11949,8 @@
     "static_triage_2026_12_01": "case d. Absent from the client: no Allied Tag refusal and no fellow-summon refusal string in any ROM DAT or in the DLL (the item-use send path was not traced). Present: unlock line 8386 'You can now summon your adventuring fellow to certain areas of past Vana'diel!' in dialog file 6518 (zone 98), used by an event of actor 17179412 (event DAT 5918, events 109/110/113); party-size refusal 9187 in dialog file 6664. Summon and refusal are server decisions on signal pearl use; the refusal message id is not knowable from the client. Needed: a retail capture of the refusal, or a provider choice of message for a 0x00E fellow spawn fixture. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl",
     "survey_2026_12_01_h12": "Keep open with owner kuluu-next-f6s0.27.2. Only cover is the excluded row 'content: Adventuring Fellow'. Triage says no fellow-specific refusal string exists and the reason class is undecided; do not exclude: the signal-pearl summon path exists in the pinned DATs, so a summoned-fellow packet replay is the route.",
     "survey_2026_12_01_h15": "New member kuluu-next-f6s0.27.2.7 in bundle kuluu-next-43ya. Event overlay cannot produce it (pearl item use).",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the refusal half: the refusal is a server decision on pearl item use. The summon half stays with kuluu-next-f6s0.27.2.7. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15: an event overlay cannot produce it (pearl item use). No dedicated client refusal string was found; the refusal arrives as a generic server message. Related row 'content: Adventuring Fellow' is excluded. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed)."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the refusal half: the refusal is a server decision on pearl item use. The summon half stays with kuluu-next-f6s0.27.2.7. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15: an event overlay cannot produce it (pearl item use). No dedicated client refusal string was found; the refusal arrives as a generic server message. Related row 'content: Adventuring Fellow' is excluded. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed).",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved. The refusal half has no client string or provider (exclusion candidate for that half only). The summon half stays in scope through an injected 0x00E spawn."
    },
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class d. No fellow-summon or Allied Tag refusal string in any DAT or the DLL; summon is signal-pearl item use and the fellow is a generic 0x00E entity; unlock line 8386 in dialog file 6518. Refusal and summon are server decisions; no-provider. Needs a retail capture of the refusal message id or a 0x00E fellow-spawn fixture choice (Bead kuluu-next-f6s0.27.2.7)."
   },
@@ -12312,7 +12328,8 @@
      "lock_bundle": "kuluu-next-ak76"
     },
     "survey_2026_12_01_h12": "Keep open. Existing_row is the excluded 'Master Levels and Trust Ascension pages' row, not coverage. Reachability shows 0x08E points and c2s 0x0C1 validate paths exist, so this is closer to reachable-with-staging than the sibling gap; refresh reachability at the next trial.",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-ak76 0x08E fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h12: 0x08E points and c2s 0x0C1 validate paths exist."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-ak76 0x08E fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h12: 0x08E points and c2s 0x0C1 validate paths exist.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same handlers and layouts; fixture trust-ascension-points-0x08e; bundle kuluu-next-ak76."
   },
@@ -13321,7 +13338,8 @@
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 6]: Lock server: inject s2c 0x11B Style Lock appearance (LSB has no writer; 0x11B is c2s mastery_display only). Observe wearer and second client. Evidence: No s2c 0x11B writer in LSB."
    },
-   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Style Lock option 0xbf: Normal 0 / Static 1. Writers: Misc. 3, /lockstyle, job change. Server push s2c 0x11B sets 0xbf from byte +4. Vendored LSB has no 0x11B writer, so check server capability first. Recipe: xi-survey under server:lock. Wearer Static with an alternate body, observer near; the server removes the worn body. Capture s2c 0x11B, Misc. 3 readback and both looks. Expect byte 0 to mean Normal with the real look shown; without 0x11B the lock stays Static."
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Style Lock option 0xbf: Normal 0 / Static 1. Writers: Misc. 3, /lockstyle, job change. Server push s2c 0x11B sets 0xbf from byte +4. Vendored LSB has no 0x11B writer, so check server capability first. Recipe: xi-survey under server:lock. Wearer Static with an alternate body, observer near; the server removes the worn body. Capture s2c 0x11B, Misc. 3 readback and both looks. Expect byte 0 to mean Normal with the real look shown; without 0x11B the lock stays Static.",
+   "observation_2026_12_02": "survey-e1c4-ye 2026-12-01: Static then /equip body Robe keeps the tunic for wearer and observer in both clients; /lockstyle off shows the Robe to the wearer in both, observer keeps the old look at capture in both (consistent with existing matched rows). Removal attack still open."
   },
   {
    "family": "chat",
@@ -14251,7 +14269,8 @@
      "recipe": "kuluu-next-f6s0.27.2.6 (new trial Bead, tracked by lock bundle kuluu-next-ak76): pair, !setallegiance 2 both, A /checks B, fill UniqNo/ActIndex, inject, capture, !setallegiance 1."
     },
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6.",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the Ballista check-window fixture in bundle kuluu-next-ak76. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6. Related excluded rows: 'content: Ballista registration'."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the Ballista check-window fixture in bundle kuluu-next-ak76. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6. Related excluded rows: 'content: Ballista registration'.",
+    "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a. 0x0C9 handler 0x100e5c30 stores u32@0x2C, ChevronFlags bit0 (u8@0x30) and BallistaFlags u16@0x32 for the Check window draw; bit1 with nonzero MesNo (u32@0x34) prints MesNo with five params via shared printer 0x100a1ab0. LSB 0x0C9 hard-codes these to 0: no-provider. Recipe: Bead kuluu-next-f6s0.27.2.6: !setallegiance 2 both, A /check B, inject ballista-0x0c9-general-chevrons with UniqNo/ActIndex filled, capture. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): 0x0C9 handler 0x100e5c30 drops records unless UniqNo/ActIndex match the pending check. ChevronCount u32@44, byte 48 bit0 icon, u16@50 target allegiance; draw 0x10135380 replaces the linkshell line with icon + 'x <count>' when both allegiances are 2..6. Byte 48 bit1 with MesNo prints 76.DAT 219 'Chevrons earned'. Entry 227 is server-sent. Kuluu equip_inspect.rs stops at offset 40 and check_view.rs has no chevron row."
   },
