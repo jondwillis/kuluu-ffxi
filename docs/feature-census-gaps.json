@@ -3193,7 +3193,7 @@
    "scenario": "Capture image: tool use, success and failure lines",
    "basis": "docs/feature-census-battle-messages.json battle-message.capture-image",
    "existing_row": null,
-   "reachability": "unknown (LSB support unverified)",
+   "reachability": "reachable-with-staging: !additem Soultrapper and Blank Soul Plate (items/soultrapper.lua exists); GM staging, no lock bundle needed",
    "owner_bead": "kuluu-next-f6s0.38",
    "priority": 3,
    "confidence": "verify existence",
@@ -3202,7 +3202,8 @@
     "fixture_group": "solo-combat-gm",
     "reachable_on_xi_trial": "yes: /server/scripts/items/soultrapper.lua exists",
     "staging": "'!additem' Soultrapper and Blank Soul Plate, equip; '/item \"Soultrapper\" <t>' on a mob; record use, success and failure lines.",
-    "kuluu_state": "None found: grep Soultrapper/soul_plate returned nothing."
+    "kuluu_state": "None found: grep Soultrapper/soul_plate returned nothing.",
+    "survey_2026_12_01_h15": "Owner kuluu-next-f6s0.38; implementation bug kuluu-next-1yjl.45."
    },
    "evidence": "docs/solo-combat-paired-observations-20261128.json cases n01-n02",
    "scorecard_rows": [
@@ -3555,7 +3556,7 @@
    "scenario": "Friend List: add a friend, request prompt and online state display",
    "basis": "docs/feature-census-menu-data.json menu-data.pol-social; docs/feature-census-layout-data.json flistmai, friend, olstat",
    "existing_row": "communication: Communication submenu: rows (the reference has only Friend List and Emote List)",
-   "reachability": "no-provider on LSB: c2s 0x01B is World Pass, not a friend list; Friend List is a PlayOnline service. Needs a synthetic POL fixture. Stays open because the client views and the Online Stat. chooser are observable offline",
+   "reachability": "no-provider (PlayOnline friend service; no LSB packet). No feasible route beyond offline views",
    "owner_bead": "kuluu-next-gw6l",
    "priority": 3,
    "confidence": "exists",
@@ -3568,7 +3569,8 @@
     "provider": "no-provider",
     "client_contract": "System lines 118-122 (ROM/27/76.DAT, verified) are the online status Online/Away/Busy/Invisible and the change-failed line. The service protocol is not in LSB.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_wz": "stays open: no add control or friend service without PlayOnline (case friend_list) (docs/two-client-social-paired-observations-20261201.json)"
+    "survey_2026_12_01_wz": "stays open: no add control or friend service without PlayOnline (case friend_list) (docs/two-client-social-paired-observations-20261201.json)",
+    "survey_2026_12_01_h15": "Keep open; see survey 2026-12-01 wz. Observable parts are the client views and Online Status chooser (kuluu-next-zdd.102 populated To List needs a POL reply source)."
    },
    "evidence": "Friend List rows (To List empty state, Messages header, Online Stat. chooser) are missing/needs-fix; adding a friend is not covered. | docs/two-client-social-paired-observations-20261201.json case friend_list.",
    "reason": "Split by survey-d4e1. Add a friend and the request prompt are PlayOnline services: the pinned reference Friend List menu has only To List, Messages and Online Stat., with no add control, and no local server provides the service. The online state part is scored as the separate gap 'Friend List: online state chooser and empty To List'."
@@ -3673,7 +3675,7 @@
    "scenario": "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages",
    "basis": "docs/feature-census-october-config-chat.json (messages deemed spam)",
    "existing_row": "config: Config page Chat Filters opens with reference fields",
-   "reachability": "no-provider: LSB has no spam classifier; needs packet replay with the spam-flag marker",
+   "reachability": "synthetic-provider (packet-injection): fixtures chat-shout-control, chat-shout-attr-fe, chat-tell-control, chat-tell-attr-fe",
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
@@ -3683,12 +3685,13 @@
     "reachable_on_xi_trial": "unknown: spam flags are server-set",
     "staging": "Two leased characters; Config > Chat Filters spam rows ON/OFF; send repeated shouts/tells; observe suppression.",
     "kuluu_state": "partial",
-    "provider": "no-provider",
+    "provider": "synthetic-provider",
     "client_contract": "Bits 11/12 of word2; flags originate from retail server; client suppression unobserved.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (controls matched for shout; incoming tell format differs, row 'chat: Incoming tell format' kuluu-next-iaz9; reference SIGBUS on Attr 0x0C/0xFC/0xFE filed as kuluu-next-axig, so the spam marker is still unknown and the Config spam rows were not toggled. Next: resolve kuluu-next-axig, then inject the marker with the spam rows ON and OFF in both clients)",
     "survey_2026_12_01_xh": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture.",
-    "survey_2026_12_01_xh2": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture."
+    "survey_2026_12_01_xh2": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture.",
+    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-1yjl.20. Marker unknown until kuluu-next-axig (reference SIGBUS on Attr 0x0C/0xFC/0xFE) is resolved."
    },
    "evidence": "Rows 'Config page Chat Filters opens with reference fields' (matched) and the Chat Filters list rows (missing/needs-fix) cover fields only."
   },
@@ -4359,7 +4362,7 @@
    "scenario": "Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
    "basis": "docs/feature-census-menu-data.json menu-data.ballista; docs/feature-census-battle-messages.json battle-message.pvp",
    "existing_row": "instances: PvP registration (Ballista, Brenner)",
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): s2c 0x0E6 BALLISTA modes 2 (scoreboard) and 3 (scout) declared but 'TODO: Unimplemented'; c2s 0x01A Ballista actions unimplemented; no match engine. Needs a 0x0E6 packet-replay fixture.",
+   "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode1, -mode2-scoreboard, !setallegiance 2; HUD only, no match engine",
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
@@ -4369,12 +4372,13 @@
     "reachable_on_xi_trial": "no: LSB has enum/brenner.lua only; no Ballista/Conflict match engine; scorecard row instances: PvP registration (Ballista, Brenner) is excluded for provider reachability.",
     "staging": "Requires a provider that runs a Ballista match.",
     "kuluu_state": "absent: no 0x0E6 decoder; nameplate allegiance bytes decoded (kuluu-render/src/nameplate_color.rs)",
-    "provider": "no-provider",
+    "provider": "synthetic-provider",
     "client_contract": "Match state reaches the client through s2c 0x0E6 mode 2 {PetraCount, Score[3], Scoreboard[2], MatchPoints[3], MatchSet, Flammes, FlammeFlg} (lsb packets/s2c/0x0e6_ballista.h) and char-update Flags3.BallistaTeam/BallistaInfo. Text: battle msgs ROM/27/72.DAT 65, 124 Gate Breach, 133 Petra steal, 399 Petras vanish; system ROM/27/76.DAT 209-217 Petra/Gate Breach/recovery/camp, 219 'Chevrons earned', 227 'checks your Ballista data'. 0x0C9 inspect carries BallistaChevronCount/Flags.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)",
     "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): 0x0E6 needs u16@4 low 6 bits = 1 (the 2026-11-30 fixtures had 0); mode 2 only stores values and the scoreboard HUD draws while own allegiance is 2..0x63 and not 0x28..0x2B. Fixture ballista-0x0e6-mode2-scoreboard corrected to 129 with !setallegiance 2 staging; trial kuluu-next-f6s0.27.2.2, implementation kuluu-next-f6s0.27.2.4.",
-    "survey_2026_12_01_h12": "Why open: the only cover is existing_row 'instances: PvP registration (Ballista, Brenner)', which has status excluded and no reason_class. census_errors accepts scored/alias links only to matched rows or different/missing rows with reason_class needs-fix or intentional, so an excluded row is not coverage. A gap-level 'excluded' would need to be a census exclusion (misdescribed, duplicate, host-only, absent from pinned client); a missing provider is not that, and AGENTS.md says missing evidence is a task to collect. Disposition: keep open, no-provider, packet-injection route. Owner refined from the umbrella .27.2 to the 0x0E6 observation Bead .27.2.2 (already open; implementation Beads .27.2.3/.27.2.4 wait on it). Same treatment applies to Conflict (shares this gap and the nameplate gap)."
+    "survey_2026_12_01_h12": "Why open: the only cover is existing_row 'instances: PvP registration (Ballista, Brenner)', which has status excluded and no reason_class. census_errors accepts scored/alias links only to matched rows or different/missing rows with reason_class needs-fix or intentional, so an excluded row is not coverage. A gap-level 'excluded' would need to be a census exclusion (misdescribed, duplicate, host-only, absent from pinned client); a missing provider is not that, and AGENTS.md says missing evidence is a task to collect. Disposition: keep open, no-provider, packet-injection route. Owner refined from the umbrella .27.2 to the 0x0E6 observation Bead .27.2.2 (already open; implementation Beads .27.2.3/.27.2.4 wait on it). Same treatment applies to Conflict (shares this gap and the nameplate gap).",
+    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.2."
    },
    "evidence": "Feature exists in the pinned client (Jugner Forest messages 7389-7390 per gap 108; Square Enix Ballista guide https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict).",
    "owner_history": [
@@ -6150,7 +6154,7 @@
    "scenario": "Adventuring Fellow: interaction menu and dismissal",
    "basis": "docs/feature-census-menu-data.json menu-data.fellow",
    "existing_row": "content: Adventuring Fellow",
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): fellow_entity.cpp and fellowutils.cpp are stubs, TYPE_FELLOW spawn commented out, Mixed_Signals.lua.todo; needs fellow-entity packet replay.",
+   "reachability": "no-provider; no feasible route: pinned client has no path that opens the field fellow menu (static trace survey-e1c4-wi)",
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
@@ -6168,7 +6172,8 @@
      "trial_recipe": "No packet trial. Follow-up: identify Status menu item 12 fe_main (0x1014a2e3/0x1014cb40; fe_equip/fe_inven at 0x10117360), and search pinned zone event DATs for a fellow event that shows help 626/627.",
      "no_fixture_reason": "Pinned client 4cb22de1: ROM/0/1.DAT has a menu resource \"fellow\" (help ids 626, 360, 359, 26, 38, 627), but FFXiMain.dll has no \"fellow\" string, menu opener 0x10161d30 needs a name, and main-menu dispatch 0x1014fd80 has no fellow item. No client path opens it from a 0x00E entity; retail likely uses a server event script (unverified). Needs a fellow event provider or a retail capture.",
      "by": "survey-e1c4-wc"
-    }
+    },
+    "survey_2026_12_01_h15": "Keep excluded; revisit only if a fellow entity packet reader is found (kuluu-next-f6s0.27.2.7 traces the 0x00E fellow branch)."
    },
    "evidence": "Pinned help ROM/165/75.DAT 626 \"Talk to fellow.\", 627 \"Disband with fellow.\"; 752 Fellow Points currency (NPC Ajahkeem).",
    "reason": "Excluded 2026-12-01 (survey-e1c4, static trace survey-e1c4-wi, commit d44b9654, docs/synthetic-provider.md \"Static traces (survey-e1c4-wi)\"): the pinned client (reference 4cb22de, game 30261102_0) has no path that opens the field fellow menu or dismissal. The 6-row \"fellow\" layout (ROM/119/51.DAT offset 0x2904a8, help 626/360/359/26/38/627) has no ASCII or UTF-16 literal in the packed or unpacked DLL, no generated-C immediate and no event-DAT reference; Status item 12 fe_main (0x1014cb40) is Trust Ascension, not a fellow menu. With no reference counterpart, the menu is outside the baseline profile (AGENTS.md). Fellow talk text exists only in Rendezvous Point zone events (fixture rendezvous-point-talk-779-781); Fellow Points, summon and exchange stay open as gaps 488 and 489. Reopen if a later pinned build or a retail capture shows a client path."
@@ -6204,7 +6209,7 @@
    "scenario": "Event text entry (string input) in an event",
    "basis": "docs/feature-census-events.json unverified (quantity/string entry); docs/feature-census-layout-data.json passinpu",
    "existing_row": null,
-   "reachability": "unknown (LSB support unverified)",
+   "reachability": "reachable-with-staging: Chululu (Lower Jeuno) event 199 in quests/jeuno/Rubbish_Day.lua takes a typed name",
    "owner_bead": "kuluu-next-yxn4",
    "priority": 3,
    "confidence": "verify existence",
@@ -6213,7 +6218,8 @@
     "fixture_group": "event-dialogue",
     "reachable_on_xi_trial": "yes: /server/scripts/quests/jeuno/Rubbish_Day.lua — Chululu (Lower Jeuno) event 199 compatibility reading takes a typed partner name (type(option) == \"string\"); replies for empty, Chululu, Kurou-Morou and nearby player.",
     "staging": "Talk to Chululu in Lower Jeuno; enter empty, \"Chululu\", a nearby second character and an absent name; cancel entry.",
-    "kuluu_state": "Event text entry not wired: event_dialog.rs sets text_entry false; only the local Deliveries recipient uses text entry (kuluu-session/src/local_menu.rs:961, kuluu-render/src/hud/dialog.rs:555)."
+    "kuluu_state": "Event text entry not wired: event_dialog.rs sets text_entry false; only the local Deliveries recipient uses text entry (kuluu-session/src/local_menu.rs:961, kuluu-render/src/hud/dialog.rs:555).",
+    "survey_2026_12_01_h15": "Owner kuluu-next-yxn4; client work kuluu-next-yxn4.48 (opcode 0x71 string input); reference typing needs kuluu-next-e4n2 (control port text entry)."
    },
    "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json (v00-v11)",
    "scorecard_rows": [
@@ -7179,7 +7185,7 @@
    "scenario": "Runic Portal / Assault staging teleport",
    "basis": "knowledge of the retail client",
    "existing_row": null,
-   "reachability": "unknown (LSB support unverified)",
+   "reachability": "reachable-with-staging: Whitegate Runic_Portal.lua plus Assault orders; resolve published actor first",
    "owner_bead": "kuluu-next-f6s0.20.3",
    "priority": 3,
    "confidence": "exists",
@@ -7188,7 +7194,8 @@
     "fixture_group": "teleport-npcs",
     "reachable_on_xi_trial": "yes: Runic_Portal.lua in Aht_Urhgan_Whitegate and staging zones; globals/teleports.lua.",
     "staging": "Assault orders + runic portal KI; travel to staging.",
-    "kuluu_state": "Transport: kuluu-render/src/transport.rs, kuluu-session/src/session/event_transport.rs and event_transport/contracts.rs, plus the generic event path."
+    "kuluu_state": "Transport: kuluu-render/src/transport.rs, kuluu-session/src/session/event_transport.rs and event_transport/contracts.rs, plus the generic event path.",
+    "survey_2026_12_01_h15": "Member kuluu-next-f6s0.20.3 (held by survey-uncharted95); no lock bundle needed."
    },
    "evidence": "Permit holder travel to the Azouph Isle staging point paired end to end. The Assault-orders event (120) branch was not exercised and belongs to Assault entry. docs/transport-paired-observations-20261128.json",
    "scorecard_rows": [
@@ -8404,7 +8411,7 @@
    "scenario": "Ballista: Scout, Sprint and Rook location with and without a Petra",
    "basis": "Square Enix Ballista rules https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict and Jugner Forest English messages 7389–7390, ROM/24/41.DAT (30261102_0).",
    "existing_row": null,
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): Scout answer is 0x0E6 mode 3 {RookUniqueNo, RookPosition, RookDistance} which is unimplemented; no Petra or match engine.",
+   "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode3-rook, -mode3-no-rook",
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
@@ -8414,11 +8421,12 @@
     "reachable_on_xi_trial": "no: no Ballista match engine.",
     "staging": "Running Ballista match with Petra and Rook.",
     "kuluu_state": "absent",
-    "provider": "no-provider",
+    "provider": "synthetic-provider",
     "client_contract": "Jugner Forest text 7389/7390 toggles Scout vs Sprint availability on Petra possession; help ROM/165/75.DAT 596-598. Scout returns Rook identity, position and distance in 0x0E6 mode 3; system ROM/27/76.DAT 209-210 refuse actions with/without a Petra.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): mode 3 prints 'The nearest Rook is <round(d*0.914)>[Ym], dir: <16-point compass>.' (ROM/165/73.DAT 57, 81.DAT 8-23) for nonzero RookUniqueNo, else 'There are no Rooks nearby.' (72.DAT 223). Fixtures ballista-0x0e6-mode3-rook (193) and -mode3-no-rook; trial kuluu-next-f6s0.27.2.2, implementation kuluu-next-f6s0.27.2.3.",
-    "survey_2026_12_01_h12": "Keep open (no scorecard row at all; the excluded rows 'content: Ballista registration' and 'instances: PvP registration (Ballista, Brenner)' do not cover Scout). Reassign to the Bead that already holds the Scout line / no-Rook line observation: kuluu-next-f6s0.27.2.2. Not an alias of the match gap: the match gap does not name Scout/Sprint."
+    "survey_2026_12_01_h12": "Keep open (no scorecard row at all; the excluded rows 'content: Ballista registration' and 'instances: PvP registration (Ballista, Brenner)' do not cover Scout). Reassign to the Bead that already holds the Scout line / no-Rook line observation: kuluu-next-f6s0.27.2.2. Not an alias of the match gap: the match gap does not name Scout/Sprint.",
+    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.2."
    },
    "evidence": "Jugner Forest ROM/24/41.DAT 7389-7390.",
    "owner_history": [
@@ -8452,7 +8460,7 @@
    "scenario": "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring",
    "basis": "Square Enix February 2006 Brenner rules https://www.playonline.com/pcd/update/ff11us/20060221ALyQT2/detail.html and 30261102_0 Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT. Messages 7440, 7468–7478, 7482 and 7567–7568 cover the capture and timer.",
    "existing_row": null,
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no match controller; 0x0E6 Flammes/FlammeFlg fields declared but unimplemented.",
+   "reachability": "synthetic-provider (packet-injection): fixtures brenner-0x0e6-mode2-flammes, -flammes-team0/1, zone-msg-brenner-44-74xx",
    "owner_bead": "kuluu-next-f6s0.27.12.1",
    "priority": 3,
    "confidence": "exists",
@@ -8478,7 +8486,8 @@
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-ak76"
     },
-    "survey_2026_12_01_h12": "Keep open, packet-injection. Owner refined to kuluu-next-f6s0.27.12.1 (inject s2c 0x0E6 mode 2 Flamme state), which the gap's own triage cites (survey_2026_12_01_r2)."
+    "survey_2026_12_01_h12": "Keep open, packet-injection. Owner refined to kuluu-next-f6s0.27.12.1 (inject s2c 0x0E6 mode 2 Flamme state), which the gap's own triage cites (survey_2026_12_01_r2).",
+    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.12.1."
    },
    "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited.",
    "owner_history": [
@@ -8490,7 +8499,7 @@
    "scenario": "Brenner: switch repair by Petra and observe burner repair eligibility",
    "basis": "Square Enix February 2006 Brenner rules https://www.playonline.com/pcd/update/ff11us/20060221ALyQT2/detail.html and 30261102_0 Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT. Messages 7522–7523 confirm both rule values.",
    "existing_row": null,
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no match controller or burner repair logic.",
+   "reachability": "synthetic-provider (packet-injection): fixtures zone-msg-brenner-44-7522/7523 and brenner-0x0e6 flammes; eligibility logic is server-side and not reproduced",
    "owner_bead": "kuluu-next-f6s0.27.12.1",
    "priority": 3,
    "confidence": "exists",
@@ -8514,7 +8523,8 @@
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-ak76"
     },
-    "survey_2026_12_01_h12": "Keep open. Owner refined to kuluu-next-f6s0.27.12.1; the gap triage cites that Bead with route b+c. Text rows 7522-7523 are injectable; eligibility is server logic and stays unobservable until a provider exists."
+    "survey_2026_12_01_h12": "Keep open. Owner refined to kuluu-next-f6s0.27.12.1; the gap triage cites that Bead with route b+c. Text rows 7522-7523 are injectable; eligibility is server logic and stays unobservable until a provider exists.",
+    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.12.1."
    },
    "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited.",
    "owner_history": [
@@ -9287,7 +9297,7 @@
    "scenario": "Adventuring Fellow: choose a combat style and ask the fellow to report its level and style",
    "basis": "https://www.playonline.com/pcd/update/ff11us/20051011YY3BV1/detail.html. November Northern San d’Oria text 13630 and 13645.",
    "existing_row": null,
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no Rendezvous Point script and no fellow state; needs packet replay of N. San d'Oria fellow events.",
+   "reachability": "synthetic-provider (event-overlay): fixture rendezvous-point-talk-779-781",
    "owner_bead": "kuluu-next-f6s0.27.15",
    "priority": 3,
    "confidence": "exists",
@@ -9301,7 +9311,8 @@
     "client_contract": "Zone 231 event 779: 13948 top menu, 13950 battle menu; level/style row sends an update (option bits 0-7 menu 7, 8-23 sub) and prints 13671-13682 with p6 level and style word; styles 13744-13755, query 13645, ack 13756-13767. Field menu 13630 is not used by this block.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01",
-    "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Presets set race/name/personality bits in p7; update menu 7 is answered with p6 = level | style << 8 (synU 1-3). The combat-style acknowledgement may need synUA 1. Hide masks p1/p2 are undecoded. Live paired trial pending."
+    "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Presets set race/name/personality bits in p7; update menu 7 is answered with p6 = level | style << 8 (synU 1-3). The combat-style acknowledgement may need synUA 1. Hide masks p1/p2 are undecoded. Live paired trial pending.",
+    "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.15."
    },
    "evidence": "Texts cited in basis."
   },
@@ -9310,7 +9321,7 @@
    "scenario": "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point",
    "basis": "https://www.playonline.com/pcd/update/ff11us/20051213fMt7e1/detail.html. November Northern San d’Oria text 13951 and 13965.",
    "existing_row": null,
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no Rendezvous Point script or saved fellow appearance.",
+   "reachability": "synthetic-provider (event-overlay): fixture rendezvous-point-talk-779-781",
    "owner_bead": "kuluu-next-f6s0.27.15",
    "priority": 3,
    "confidence": "exists",
@@ -9325,7 +9336,8 @@
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01": "open (779-781 observed, needs-fix kuluu-next-yxn4.60; the event that opens the headwear page, zone text 13951/13965, is not identified) (docs/synthetic-provider-paired-observations-20261201b.json)",
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01",
-    "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Same overlay; the Appearances row leads to query 13951 and 13965. Selection lists beyond 13965 are untraced. Live paired trial pending."
+    "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Same overlay; the Appearances row leads to query 13951 and 13965. Selection lists beyond 13965 are untraced. Live paired trial pending.",
+    "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.15."
    },
    "evidence": "Texts cited in basis."
   },
@@ -11237,7 +11249,7 @@
    "scenario": "Adventuring Fellow: earn Fellow Points and exchange them for fellow items",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "existing_row": null,
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): char_points.fellow_point stored and sent in 0x113, but no script earns or spends it.",
+   "reachability": "synthetic-provider (event-overlay + packet-injection): fixtures ajahkeem-fellow-points-10104-10106 and currency-fellow-points-0x113; earning not simulated",
    "owner_bead": "kuluu-next-f6s0.27.51",
    "priority": 3,
    "confidence": "exists",
@@ -11262,7 +11274,8 @@
      "lock_bundle": "kuluu-next-43ya"
     },
     "survey_2026_12_01_h3": "Synthetic provider fixture ajahkeem-fellow-points-10104-10106 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlay on Ajahkeem (17772771, zone 243) with Talk 10105/10104/10106 presets, price reply via synU, and a char_points.fellow_point SQL seed for the Currencies row. Earning is not simulated and the price-slot mapping is a probe. Live paired trial pending.",
-    "survey_2026_12_01_h12": "Keep open. The 'content: Adventuring Fellow' row is excluded, so it is not coverage, and the gap's 'reason' marks the retail feature lead as unverified for the pinned client. Owner refined to kuluu-next-f6s0.27.51 (synthetic Ajahkeem overlay, which names this gap; exchange half only; earning is not simulated)."
+    "survey_2026_12_01_h12": "Keep open. The 'content: Adventuring Fellow' row is excluded, so it is not coverage, and the gap's 'reason' marks the retail feature lead as unverified for the pinned client. Owner refined to kuluu-next-f6s0.27.51 (synthetic Ajahkeem overlay, which names this gap; exchange half only; earning is not simulated).",
+    "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.51."
    },
    "owner_history": [
     "kuluu-next-f6s0.27.2"
@@ -11273,7 +11286,7 @@
    "scenario": "Adventuring Fellow: summon in eligible past areas and refuse while under Allied Tag",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "existing_row": null,
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no fellow summon; Allied Tag refusal untestable.",
+   "reachability": "synthetic-provider (packet-injection): 0x00E fellow spawn recipe plus !setallegiance staging for Allied Tag; not yet a fixture",
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
@@ -11290,7 +11303,8 @@
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01_r3": "spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Stays not-yet-producible. Summon is signal-pearl item use plus a summoned-fellow entity on the map server, not an NPC event, so a Lua overlay cannot produce it. Smallest alternative: a 0x00E fellow spawn packet recipe (layout from the pinned reader) plus !setallegiance staging for the Allied Tag refusal; no refusal text exists in the pinned DATs.",
-    "survey_2026_12_01_h12": "Keep open with owner kuluu-next-f6s0.27.2. Only cover is the excluded row 'content: Adventuring Fellow'. Triage says no fellow-specific refusal string exists and the reason class is undecided; do not exclude: the signal-pearl summon path exists in the pinned DATs, so a summoned-fellow packet replay is the route."
+    "survey_2026_12_01_h12": "Keep open with owner kuluu-next-f6s0.27.2. Only cover is the excluded row 'content: Adventuring Fellow'. Triage says no fellow-specific refusal string exists and the reason class is undecided; do not exclude: the signal-pearl summon path exists in the pinned DATs, so a summoned-fellow packet replay is the route.",
+    "survey_2026_12_01_h15": "New member kuluu-next-f6s0.27.2.7 in bundle kuluu-next-43ya. Event overlay cannot produce it (pearl item use)."
    }
   },
   {
@@ -11373,7 +11387,7 @@
    "scenario": "Campaign battle: physician NPCs heal and enhance nearby allied troops",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "existing_row": null,
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no Campaign battle engine or troop actors.",
+   "reachability": "synthetic-provider (mob-overlay): GM-spawned mob script drives generic 0x028 action; likely alias of generic NPC action rows",
    "owner_bead": "kuluu-next-f6s0.27.61",
    "priority": 3,
    "confidence": "exists",
@@ -11385,10 +11399,11 @@
     "reachable_on_xi_trial": "no: no Campaign battle engine identified.",
     "staging": "Campaign provider.",
     "kuluu_state": "absent",
-    "provider": "no-provider",
+    "provider": "synthetic-provider",
     "client_contract": "Unobserved; would arrive as ordinary actor and action packets. No static contract identified.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): no campaign-specific s2c handler beyond 0x071; candidate alias of generic NPC action presentation rows; disposition proposal: proposed-alias (confirm in trial)"
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): no campaign-specific s2c handler beyond 0x071; candidate alias of generic NPC action presentation rows; disposition proposal: proposed-alias (confirm in trial)",
+    "survey_2026_12_01_h15": "New member kuluu-next-f6s0.27.61.1 in bundle kuluu-next-4y3c."
    }
   },
   {
@@ -11396,7 +11411,7 @@
    "scenario": "Campaign battle: Allied Forces generals use their unique abilities",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "existing_row": null,
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no Campaign battle engine or general actors.",
+   "reachability": "synthetic-provider (mob-overlay): GM-spawned mob script uses an ability; likely alias of generic NPC action rows",
    "owner_bead": "kuluu-next-f6s0.27.61",
    "priority": 3,
    "confidence": "exists",
@@ -11408,10 +11423,11 @@
     "reachable_on_xi_trial": "no: no Campaign battle engine identified.",
     "staging": "Campaign provider.",
     "kuluu_state": "absent",
-    "provider": "no-provider",
+    "provider": "synthetic-provider",
     "client_contract": "Unobserved; would arrive as ordinary actor and action packets. No static contract identified.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): as physicians; generic 0x028 action path; disposition proposal: proposed-alias (confirm in trial)"
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): as physicians; generic 0x028 action path; disposition proposal: proposed-alias (confirm in trial)",
+    "survey_2026_12_01_h15": "New member kuluu-next-f6s0.27.61.1 in bundle kuluu-next-4y3c."
    }
   },
   {
@@ -11511,7 +11527,7 @@
    "scenario": "Besieged: encounter Level 12 beastmen and their visible battle feedback",
    "basis": "Square Enix Aug. 12, 2025 version update: https://www.playonline.com/ff11eu/topics/backnumber/202508/development.html. Retail lead only; verify the pinned build.",
    "existing_row": null,
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no Besieged battle spawns; besieged_system.cpp level getters return 0.",
+   "reachability": "synthetic-provider (packet-serve + mob-overlay): besieged-0x05e-region-info for the level field; battle feedback by mob overlay",
    "owner_bead": "kuluu-next-f6s0.27.60",
    "priority": 3,
    "confidence": "exists",
@@ -11523,10 +11539,11 @@
     "reachable_on_xi_trial": "no: no Besieged battle engine.",
     "staging": "Besieged provider.",
     "kuluu_state": "absent",
-    "provider": "no-provider",
+    "provider": "synthetic-provider",
     "client_contract": "Unobserved; would arrive as ordinary actor/action packets. No static contract.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): level is a 4-bit 0x05E overview field; battle feedback via generic actor/action packets; needs server-side source"
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): level is a 4-bit 0x05E overview field; battle feedback via generic actor/action packets; needs server-side source",
+    "survey_2026_12_01_h15": "Bundle kuluu-next-4y3c members kuluu-next-f6s0.27.65 (in progress, other session) and kuluu-next-f6s0.27.61.1."
    }
   },
   {
@@ -12106,7 +12123,7 @@
    "family": "vendor",
    "scenario": "Shami: crest exchange for a Phobos Orb",
    "basis": "Official campaign announcement and trial-server source leads; not pinned executable behavior",
-   "reachability": "unknown; qualify pinned event and trial provider",
+   "reachability": "reachable-with-staging: Port Jeuno Shami.lua maps Phobos Orb (event 11, option 10, 30 crests); seed crests with GM commands",
    "owner_bead": "kuluu-next-f6s0.28.16",
    "priority": 4,
    "confidence": "verify existence",
@@ -12120,7 +12137,10 @@
     "vendor: Shami: purchase Phobos Orb for 30 Kindred Crests",
     "vendor: Shami: Deimos Orb selection item card",
     "vendor: Shami: refuse Phobos Orb with full inventory"
-   ]
+   ],
+   "triage": {
+    "survey_2026_12_01_h15": "Owner kuluu-next-f6s0.28.16; no lock bundle needed."
+   }
   },
   {
    "family": "content",
@@ -12758,7 +12778,7 @@
    "family": "content",
    "scenario": "Limbus furnace: craft and reinforce equipment with area units and matter",
    "basis": "Official September 2025 version update: https://forum.square-enix.com/ffxi/threads/63276-September-10-2025-%28JST%29-Version-Update",
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no furnace NPC script or battlefields in Temenos/Apollyon; synthetic !cs 1033 only.",
+   "reachability": "synthetic-provider (event-overlay): fixture limbus-furnace-temenos-1033-1039; units via 0x118",
    "owner_bead": "kuluu-next-f6s0.27.40",
    "priority": 3,
    "confidence": "exists",
@@ -12766,17 +12786,18 @@
    "evidence": "Paired synthetic Temenos event 1033 with zero arguments: reference showed 0 Temenos Units and empty item names; Kuluu displayed literal parameter markers on a binary with unrecorded source identity. Both presented Proceed? Yes/No, default No, and No closed. No ordinary furnace transaction was observed. See kuluu-next-f6s0.27.40 and artifacts/ancestry-retrial94/limbus. Qualify valid parameters and a current source-proven Kuluu build before deciding a row. A later nonzero synthetic probe rendered both item names and 42 in both clients, but only the reference showed an output item card. The tested Kuluu source remains unqualified, and the parameters are not an actual recipe. See kuluu-next-f6s0.27.40.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
-    "provider": "no-provider",
+    "provider": "synthetic-provider",
     "kuluu_state": "partial: generic event text; item card missing on unqualified binary (kuluu-next-f6s0.27.40)",
     "client_contract": "Furnace events Temenos 1033-1039 and Apollyon 132-145 (Bead); line 'Fusing your <item> with N Temenos Units to create <item>' then Proceed? Yes/No default No; reference shows an output item card. Units arrive in 0x118.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_h15": "Bundle kuluu-next-4y3c member kuluu-next-f6s0.27.40 (held by survey-uncharted95)."
    }
   },
   {
    "family": "content",
    "scenario": "Limbus: encounter notorious monsters and receive battle feedback",
    "basis": "Official September 2025 version update: https://forum.square-enix.com/ffxi/threads/63276-September-10-2025-%28JST%29-Version-Update",
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no encounter rotation; only mobs/Temenos_Meeble.lua; GM-spawned generic NM possible but not the feature.",
+   "reachability": "synthetic-provider (mob-overlay): GM-spawned NM script for generic actor/action feedback; Temenos 7287-7291 text static",
    "owner_bead": "kuluu-next-f6s0.27.42",
    "priority": 3,
    "confidence": "exists",
@@ -12784,17 +12805,18 @@
    "evidence": "Official discovery lead only. Reference and Kuluu behavior and fixture prerequisites remain unobserved. Pinned zone dialogue describes 22 player-data-derived NM types, four appearing per Earth day, and delayed coffer influence. This is authored text, not observed spawn, timing or reward behavior. See kuluu-next-f6s0.27.42.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
-    "provider": "no-provider",
+    "provider": "synthetic-provider",
     "kuluu_state": "partial: generic combat paths",
     "client_contract": "Pinned dialog (Temenos 7287-7291, Apollyon 7295-7299) describes 22 types, four per Earth day; spawn and battle feedback use generic actor/action packets.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_h15": "New member kuluu-next-f6s0.27.61.1 in bundle kuluu-next-4y3c; owner kuluu-next-f6s0.27.42."
    }
   },
   {
    "family": "content",
    "scenario": "Limbus: inspect and open matter treasure chests under different tally states",
    "basis": "Official September 2025 version update: https://forum.square-enix.com/ffxi/threads/63276-September-10-2025-%28JST%29-Version-Update",
-   "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no coffer, operator or tally scripts; synthetic !cs 1027 dispatch only.",
+   "reachability": "synthetic-provider (event-overlay): fixtures limbus-coffer-temenos-1027..1030, limbus-coffer-apollyon-124-127",
    "owner_bead": "kuluu-next-f6s0.27.41",
    "priority": 3,
    "confidence": "exists",
@@ -12802,10 +12824,11 @@
    "evidence": "Official discovery lead only. Reference and Kuluu behavior and fixture prerequisites remain unobserved. Local YAML registers four model-969 coffers in each zone; pinned DAT actor blocks identify candidate event ranges 1027–1030 and 124–127. Their purpose and relation to matter are not established. See kuluu-next-f6s0.27.41 for resource hashes. Pinned zone text describes unlocking coffers and delayed notorious-monster tally effects; operator blocks reference those entries. The eight coffer event bodies share an open motion and do not directly reference those text IDs. No live menu, eligibility or reward path is established. See kuluu-next-f6s0.27.41. A synthetic event 1027 emitted an open-motion cue in Kuluu, but sampled frames missed the transition in both clients; no animation parity or matter/reward verdict is supported. See kuluu-next-f6s0.27.41.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
-    "provider": "no-provider",
+    "provider": "synthetic-provider",
     "kuluu_state": "partial: event motion cue dispatched (Kuluu events.jsonl per Bead)",
     "client_contract": "Coffer events 1027-1030 / 124-127 share an open-motion body; tally text is reached from operator events (Bead). Reward and refusal unobserved.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_h15": "Bundle kuluu-next-4y3c member kuluu-next-f6s0.27.41 (held by survey-uncharted95)."
    }
   },
   {
@@ -13298,14 +13321,15 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
-   "reachability": "unknown (LSB support unverified)",
+   "reachability": "synthetic-provider (packet-injection): fixture ballista-0x0c9-general-chevrons",
    "state": "open 2026-11-29",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "The 0x0C9 inspect packet carries BallistaChevronCount/Flags (LSB header) and ROM/27/76.DAT 227 holds the line; no provider qualified.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
-    "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): 0x0C9 general record BallistaFlags u16@0x32 in 2..6 shows a chevron icon and 'x <BallistaChevronCount u32@0x2C>' in the check window; ChevronFlags bit0 adds a second icon, bit1 prints MesNo u32@0x34 with five params (likely 76.DAT 219). Fixture ballista-0x0c9-general-chevrons; recipe in kuluu-next-f6s0.27.2 comment 2026-12-01."
+    "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): 0x0C9 general record BallistaFlags u16@0x32 in 2..6 shows a chevron icon and 'x <BallistaChevronCount u32@0x2C>' in the check window; ChevronFlags bit0 adds a second icon, bit1 prints MesNo u32@0x34 with five params (likely 76.DAT 219). Fixture ballista-0x0c9-general-chevrons; recipe in kuluu-next-f6s0.27.2 comment 2026-12-01.",
+    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6."
    }
   },
   {
