@@ -94,7 +94,7 @@ LOCAL_DISK_FLOOR_GIB = 5.0
 SHARED_MAP = 'xi-trial-map-1'
 # A second map server holds about 2.8 GiB. The floor adds the other services and headroom for the VM.
 MEMORY_FLOOR_GIB = 4.5
-FORWARDED_COMMANDS = {'lock', 'stage', 'seed', 'up', 'stop', 'down', 'status', 'sql', 'place', 'shim'}
+FORWARDED_COMMANDS = {'lock', 'stage', 'seed', 'up', 'stop', 'down', 'status', 'sql', 'place', 'shim', 'render'}
 DEFAULT_SSH = '100.83.177.9'
 DEFAULT_CLONE = '/Volumes/Kuluu/src/kuluu'
 BASELINE_DIR = STAGE / 'baseline'
@@ -127,19 +127,23 @@ def encode_packet(recipe):
         raise ValueError(f'bad size {size} or opcode {opcode:#x}')
     data = bytearray(size)
     struct.pack_into('<H', data, 0, opcode | (size // 4) << 9)
-    formats = {'u8': '<B', 'u16': '<H', 'i16': '<h', 'u32': '<I', 'i32': '<i', 'f32': '<f'}
     for field in recipe['fields']:
         offset = field['offset']
-        if field['type'] == 'cstr':
-            raw = field['value'].encode('ascii') + b'\0'
-        elif field['type'] == 'bytes':
-            raw = bytes.fromhex(field['value'])
-        else:
-            raw = struct.pack(formats[field['type']], field['value'])
+        raw = field_bytes(field)
         if offset < 4 or offset + len(raw) > size:
             raise ValueError(f"field {field['name']} does not fit in {size} bytes")
         data[offset:offset + len(raw)] = raw
     return bytes(data)
+
+
+def field_bytes(field):
+    """Encode the value of one recipe field."""
+    if field['type'] == 'cstr':
+        return field['value'].encode('ascii') + b'\0'
+    if field['type'] == 'bytes':
+        return bytes.fromhex(field['value'])
+    formats = {'u8': '<B', 'u16': '<H', 'i16': '<h', 'u32': '<I', 'i32': '<i', 'f32': '<f'}
+    return struct.pack(formats[field['type']], field['value'])
 
 
 def injection_file(packet):
@@ -437,17 +441,76 @@ def parse_patch(text):
     return offset, kind, float(value) if kind == 'f32' else int(value, 0)
 
 
-def render_packet(recipe, patches):
+def parse_bit(text):
+    """Parse OFFSET:BIT=0|1 into (offset, bit, value)."""
+    try:
+        place, value = text.split('=', 1)
+        offset, bit = (int(part, 0) for part in place.split(':', 1))
+        value = int(value, 0)
+    except ValueError:
+        raise SystemExit(f'bad --bit {text!r}; use OFFSET:BIT=0|1, for example 0x2e:0=1')
+    if not 0 <= bit <= 7 or value not in (0, 1):
+        raise SystemExit(f'bad --bit {text!r}; BIT is 0..7 and the value is 0 or 1')
+    return offset, bit, value
+
+
+def parse_base(text, recipe):
+    """Decode a captured packet in hex and check that it has the opcode of the recipe.
+
+    The size comes from the header word, so trailing bytes past the packet are dropped.
+    """
+    try:
+        data = bytes.fromhex(''.join(text.split()))
+    except ValueError:
+        raise SystemExit('--base is not hex')
+    if len(data) < 4:
+        raise SystemExit('--base is shorter than a packet header')
+    word = int.from_bytes(data[0:2], 'little')
+    opcode, size = word & 0x1FF, (word >> 9) * 4
+    if opcode != int(recipe['opcode'], 16):
+        raise SystemExit(f"--base has opcode {opcode:#05x}, the fixture has {recipe['opcode']}")
+    if size < 4 or size > len(data):
+        raise SystemExit(f'--base header size {size} does not match {len(data)} captured bytes')
+    return data[:size]
+
+
+def overlay_probe_fields(data, recipe):
+    """Write the recipe fields marked "probe" onto a captured packet.
+
+    A field with "mask" changes only the masked bits and keeps the captured value of the others.
+    """
+    for field in recipe['fields']:
+        if not field.get('probe'):
+            continue
+        offset, raw = field['offset'], field_bytes(field)
+        if offset < 4 or offset + len(raw) > len(data):
+            raise SystemExit(f"probe field {field['name']} does not fit in the {len(data)}-byte capture")
+        if 'mask' in field:
+            mask = field['mask'].to_bytes(len(raw), 'little')
+            raw = bytes(old & ~m & 0xFF | new & m for old, new, m in zip(data[offset:offset + len(raw)], raw, mask))
+        data[offset:offset + len(raw)] = raw
+
+
+def render_packet(recipe, patches, base=None, bits=()):
     """Encode a fixture recipe, then overwrite fields at run time.
 
     A static fixture cannot hold ids that the server assigns at login. This patches the encoded bytes.
+    With `base`, a captured packet replaces the encoded recipe and only the probe fields of the recipe apply.
     """
-    data = bytearray(encode_packet(recipe))
+    if base is None:
+        data = bytearray(encode_packet(recipe))
+    else:
+        data = bytearray(base)
+        overlay_probe_fields(data, recipe)
     for offset, kind, value in patches:
         raw = struct.pack(PATCH_FORMATS[kind], value)
         if offset < 4 or offset + len(raw) > len(data):
             raise SystemExit(f'--set at {offset} does not fit in {len(data)} bytes')
         data[offset:offset + len(raw)] = raw
+    for offset, bit, value in bits:
+        if not 4 <= offset < len(data):
+            raise SystemExit(f'--bit at {offset} does not fit in {len(data)} bytes')
+        data[offset] = data[offset] & ~(1 << bit) & 0xFF | value << bit
     return bytes(data)
 
 
@@ -475,7 +538,8 @@ def cmd_render(args):
             raise SystemExit('--id and --index go together')
         pos = tuple(args.pos) if args.pos else None
         patches = self_patches(args.id, args.index, pos, args.dir) + patches
-    packet = render_packet(item['packet'], patches)
+    base = parse_base(args.base, item['packet']) if args.base else None
+    packet = render_packet(item['packet'], patches, base, [parse_bit(text) for text in args.bit])
     name = args.name or f"{item['id']}-rendered"
     out = Path(args.out) if args.out else STAGE / 'packets' / f'{name}.bin'
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -1223,6 +1287,8 @@ def main():
     render.add_argument('--pos', type=float, nargs=3, metavar=('X', 'Y', 'Z'), help='live position for the Position block')
     render.add_argument('--dir', type=lambda v: int(v, 0), default=0, help='direction byte at offset 11')
     render.add_argument('--set', action='append', default=[], help='OFFSET:TYPE=VALUE patch, repeatable')
+    render.add_argument('--bit', action='append', default=[], help='OFFSET:BIT=0|1 single-bit patch, repeatable')
+    render.add_argument('--base', help='captured packet in hex; replaces the recipe, then probe fields and patches apply')
     render.add_argument('--name', help='output name under the staged packet directory (default FIXTURE-rendered)')
     render.add_argument('--out', help='write to this absolute path instead')
     render.set_defaults(func=cmd_render)

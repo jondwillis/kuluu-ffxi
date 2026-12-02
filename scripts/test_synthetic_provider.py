@@ -1148,6 +1148,45 @@ class RenderFixtures(unittest.TestCase):
         clear = provider.encode_packet(provider.fixture(registry, 'ballista-0x067-flammeflg-remote-clear')['packet'])
         self.assertEqual(int.from_bytes(clear[20:24], 'little'), 0)
 
+    def test_0x037_gate_breach_fallback_layout(self):
+        registry = provider.load_registry()
+        recipe = provider.fixture(registry, 'ballista-0x037-self-gatebreach-on-team3')['packet']
+        data = provider.render_packet(recipe, [provider.parse_patch('0x24:u32=0x1000e')])
+        self.assertEqual(int.from_bytes(data[0:2], 'little'), 0x037 | (96 // 4) << 9)
+        self.assertEqual(data[4:36], b'\xff' * 32)
+        self.assertEqual(int.from_bytes(data[0x24:0x28], 'little'), 0x1000e)
+        self.assertEqual(data[0x2E] & 1, 1)
+        self.assertEqual(int.from_bytes(data[0x34:0x38], 'little') >> 21 & 0xFF, 3)
+        off = provider.encode_packet(provider.fixture(registry, 'ballista-0x037-self-gatebreach-off-team3')['packet'])
+        on5 = provider.encode_packet(provider.fixture(registry, 'ballista-0x037-self-gatebreach-on-team5')['packet'])
+        self.assertEqual(off[0x2E] & 1, 0)
+        self.assertEqual(int.from_bytes(on5[0x34:0x38], 'little') >> 21 & 0xFF, 5)
+
+    def test_base_capture_keeps_other_bits_and_applies_probe_fields(self):
+        recipe = provider.fixture(provider.load_registry(), 'ballista-0x037-self-gatebreach-on-team5')['packet']
+        capture = bytearray(96)
+        capture[0:2] = (0x037 | 24 << 9).to_bytes(2, 'little')
+        capture[0x2E] = 0xA6
+        capture[0x34:0x38] = (0x80000000 | 1 << 21 | 0x1234).to_bytes(4, 'little')
+        capture[0x24:0x28] = (7).to_bytes(4, 'little')
+        base = provider.parse_base(capture.hex() + '0000', recipe)
+        self.assertEqual(len(base), 96)
+        data = provider.render_packet(recipe, [provider.parse_patch('0x24:u32=9')], base)
+        self.assertEqual(data[0x2E], 0xA7)
+        self.assertEqual(int.from_bytes(data[0x34:0x38], 'little'), 0x80000000 | 5 << 21 | 0x1234)
+        self.assertEqual(int.from_bytes(data[0x24:0x28], 'little'), 9)
+        self.assertEqual(data[4:8], bytes(4), 'recipe fields without probe must not overwrite the capture')
+        with self.assertRaises(SystemExit):
+            provider.parse_base('0d00' + '00' * 94, recipe)
+
+    def test_bit_patch_sets_and_clears_one_bit(self):
+        recipe = {'opcode': '0x037', 'size': 8, 'fields': [{'offset': 5, 'type': 'u8', 'name': 'x', 'value': 0xF0}]}
+        data = provider.render_packet(recipe, [], bits=[provider.parse_bit('5:0=1'), provider.parse_bit('5:7=0')])
+        self.assertEqual(data[5], 0x71)
+        for bad in ('5:8=1', '5:0=2', '5=1'):
+            with self.assertRaises(SystemExit):
+                provider.parse_bit(bad)
+
     def test_patch_rejects_bad_spec_and_overflow(self):
         with self.assertRaises(SystemExit):
             provider.parse_patch('4=1')
