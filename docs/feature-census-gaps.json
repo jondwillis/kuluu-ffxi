@@ -1037,11 +1037,11 @@
    "owner_bead": "kuluu-next-ctw2.3",
    "priority": 2,
    "confidence": "exists",
-   "state": "scored 2026-11-27",
+   "state": "partial: rows and order paired 2026-12-01 (survey-485f-w20); visible effect at min and max not observed because no slider value readback exists in the baseline reference control surface",
    "scorecard_rows": [
     "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
    ],
-   "evidence": "docs/config-field-consumer-trials-20261120.json."
+   "evidence": "docs/config-distance-pitch-paired-observations-20261201.json"
   },
   {
    "family": "config",
@@ -4293,11 +4293,11 @@
    "owner_bead": "kuluu-next-vxne.21",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-11-27",
+   "state": "partial: yaw matched; top and bottom pitch rates and focus-return resume not observed on the reference (no pointer command on the pinned control port; survey-485f-w20 2026-12-01)",
    "scorecard_rows": [
     "config: Config > Mouse/Cam.: Screen Edge Panning ON/OFF behavior"
    ],
-   "evidence": "Paired setting and camera behavior: artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png); artifacts/vxne.7-c7a1/ comparison files; docs/mouse-cam-view-and-mouse-control-observations.json."
+   "evidence": "docs/config-distance-pitch-paired-observations-20261201.json case edge_pitch_and_focus_return"
   },
   {
    "family": "config",

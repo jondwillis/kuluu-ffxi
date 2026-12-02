@@ -11135,9 +11135,9 @@
    "scenario": "Weather indicator for rain, snow and thunder",
    "status": "different",
    "bead": "kuluu-next-f6s0.39.1",
-   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png",
+   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png; re-observed 2026-12-01 survey-485f-w20 in Pashhow Marshlands rain: docs/config-distance-pitch-paired-observations-20261201.json case weather_chip; ref 4cb22de baseline, game 30261102_0, Kuluu main 244b903f saved profile; frames artifacts/survey-485f/w20/ref/z109r.png, kuluu/z109k.png",
    "reason_class": "needs-fix",
-   "reason": "Reference draws a small weather icon above the compass with no text; Kuluu draws a bordered chip with an icon and the word 'Rain', 'Snow' or 'Thunder' right of the clock.",
+   "reason": "Reference draws only a small rain icon above the compass. Kuluu draws a bordered chip with the word Rain right of the clock. Same difference as Auroras in Nyzul, so the chip is general, not zone specific.",
    "identity": "november"
   },
   {
@@ -12243,9 +12243,9 @@
    "scenario": "Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider",
    "status": "different",
    "bead": "kuluu-next-vxne.6",
-   "evidence": "docs/config-field-consumer-trials-20261120.json",
+   "evidence": "docs/config-field-consumer-trials-20261120.json; 2026-12-01 survey-485f-w20 paired page check: docs/config-distance-pitch-paired-observations-20261201.json cases config_option_rows, clipping_visible_effect, models_displayed_membership",
    "reason_class": "needs-fix",
-   "reason": "Both pages offer the controls. The original’s 26 clipping positions scale actor and world distances from 0.50 to 1.00. Its model threshold ranges from 25 to 50. Kuluu stores both settings without renderer consumers. Named crowd membership remains open.",
+   "reason": "Both pages offer the controls. The original's 26 clipping positions scale actor and world distances from 0.50 to 1.00. Its model threshold ranges from 25 to 50. Kuluu stores both settings without renderer consumers. 2026-12-01 re-check: page row order matches on both clients; slider value is not drawn on the reference, and key-driven Left and Right showed no scene change in West Ronfaure or rainy Pashhow, so the visible effect and crowd membership stay unobserved. Needs the instrumented observer root (vxne.15).",
    "identity": "november"
   },
   {
@@ -21301,6 +21301,15 @@
    "evidence": "docs/emote-motion-paired-observations-20261201.json; sheets artifacts/survey-485f/w17/sheets/<emote>.png; sheets slap; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json), --reference-profile baseline launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 built from main at 43899303 plus uncommitted work of other sessions, minimal-ui Reference Minimum 30 FPS, menu-profile baseline, Compact2 keybinds, 2560x1440 capture; 2026-12-01 to 12-02; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16); server xi-trial; reference control port 54417, Kuluu key-drive 127.0.0.1:55417",
    "reason_class": "needs-fix",
    "reason": "The reference character shows no arm motion for targeted /slap in own view across 3.2 s and the reference client shows none on the Kuluu character; Kuluu extends an arm at 0.4-1.2 s in own view and as observer. The reference may need a further condition (range or an engaged target); question for the user: match the reference no-motion result, or keep the Kuluu arm as an addition? Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference). Decision (survey-485f, 2026-12-01): needs-fix. The baseline profile follows the observed reference, and no reference evidence supports the arm motion. Retrial at contact range and in untargeted form before implementation; if the reference then gestures, update this row.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "No weather indicator in clear weather",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39.1",
+   "evidence": "docs/config-distance-pitch-paired-observations-20261201.json case weather_chip; West Ronfaure sunny, ref/zc.png and kuluu/k0.png under artifacts/survey-485f/w20/",
+   "reason": "Neither client shows a weather icon or chip in sunny weather.",
    "identity": "november"
   }
  ]
