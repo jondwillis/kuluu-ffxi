@@ -1259,11 +1259,13 @@ fn slot_unselectable(lock_flg: u8) -> bool {
 /// Whether a sub-packet is the server's refusal of a zone-line request. The
 /// map server answers a denied 0x05E with system message 2 ("You could not
 /// enter the next area.", one of the five identical ROM entries 0-4) and a
-/// 0x065 position reset. That pair answers the request, so the MAPRECT
-/// watchdog must not later report it as silently dropped.
+/// 0x065 position reset. Message 138 ("You cannot enter the next area while
+/// mounted.") refuses a mounted crossing the same way. Either answers the
+/// request, so the MAPRECT watchdog must not later report it as dropped.
 fn is_zone_change_denial(sub: &framing::SubPacket<'_>) -> bool {
     sub.opcode == ffxi_proto::map::s2c::SYSTEMMES
-        && decode::SystemMessage::decode(sub.data).is_ok_and(|m| m.message_id <= 4)
+        && decode::SystemMessage::decode(sub.data)
+            .is_ok_and(|m| m.message_id <= 4 || m.message_id == 138)
 }
 
 fn handle_sub_packet(
@@ -5844,24 +5846,13 @@ async fn keepalive_loop(
 
                 if let Some((sent_at, line_id)) = pending_maprect {
                     if sent_at.elapsed() > std::time::Duration::from_secs(3) {
+                        // Diagnostic only: retail prints no chat line here.
                         tracing::warn!(
                             line_id,
                             elapsed_ms = sent_at.elapsed().as_millis() as u64,
-                            "MAPRECT watchdog: server silently dropped zone change",
+                            "MAPRECT watchdog: no server response; a pending server \
+                             event may block 0x05E",
                         );
-                        let _ = event_tx.send(AgentEvent::ChatLine {
-                            line: ChatLine {
-                                spans: Vec::new(),
-                                channel: ChatChannel::System,
-                                sender: "<client>".into(),
-                                text: format!(
-                                    "Zone change for line {line_id} silently dropped \
-                                     (no server response in 3s). A pending server event \
-                                     blocks 0x05E — /endevent or /release to clear it."
-                                ),
-                                server_ts: 0,
-                            },
-                        });
                         pending_maprect = None;
                     }
                 }
@@ -6310,8 +6301,10 @@ async fn keepalive_loop(
                                     });
                                     reconnect_addr = Some(new_addr);
 
+                                    // The crossing is answered; the watchdog must not
+                                    // fire while the reconnect is pending.
                                     reconnect_via_zoneline =
-                                        pending_maprect.map(|(_, line_id)| line_id);
+                                        pending_maprect.take().map(|(_, line_id)| line_id);
                                 } else {
                                     let flavor = if last_reqlogout_shutdown {
                                         "server shutdown"
