@@ -23046,6 +23046,54 @@
    "reason": "Kuluu stalls at event opcode 0xCC after 'Stalk prey' and shows no zone list; the reference shows the zone list.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: remote nameplate team colour for allegiance 2..6",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.11",
+   "evidence": "docs/conflict-nameplate-paired-observations-20261202.json (97f90558, survey-e1c4-zz7; ref 4cb22de baseline, Kuluu target/idx-pool-1/debug/kuluu sha256 a834ab95, chars 17/18, xi-trial, !setallegiance staging) remote 2..6",
+   "reason": "Both clients show red, blue, yellow-green, blue and green for 2..6 (hue compared by eye).",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: default allegiance 1 nameplate",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.11",
+   "evidence": "docs/conflict-nameplate-paired-observations-20261202.json (97f90558, survey-e1c4-zz7; ref 4cb22de baseline, Kuluu target/idx-pool-1/debug/kuluu sha256 a834ab95, chars 17/18, xi-trial, !setallegiance staging) allegiance 1",
+   "reason": "Both show a white name with the '?' marker.",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: nation crest glyph on team nameplates",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.10",
+   "evidence": "docs/conflict-nameplate-paired-observations-20261202.json (97f90558, survey-e1c4-zz7; ref 4cb22de baseline, Kuluu target/idx-pool-1/debug/kuluu sha256 a834ab95, chars 17/18, xi-trial, !setallegiance staging) remote 2..6 glyph",
+   "reason": "The reference draws a crest on every team plate (2..6); Kuluu keeps the '?' marker (D8 crest half).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: party member with a team allegiance takes the party colour",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.9",
+   "evidence": "docs/conflict-nameplate-paired-observations-20261202.json (97f90558, survey-e1c4-zz7; ref 4cb22de baseline, Kuluu target/idx-pool-1/debug/kuluu sha256 a834ab95, chars 17/18, xi-trial, !setallegiance staging) party step",
+   "reason": "Reference remote party member name turns cyan-white and keeps the crest; Kuluu keeps team red (D2).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: own nameplate colour under allegiance 2..6",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.8",
+   "evidence": "docs/conflict-nameplate-paired-observations-20261202.json (97f90558, survey-e1c4-zz7; ref 4cb22de baseline, Kuluu target/idx-pool-1/debug/kuluu sha256 a834ab95, chars 17/18, xi-trial, !setallegiance staging) self 2..6",
+   "reason": "The reference self plate shows a different team colour from the staged value (2 blue, 3 yellow, 4 blue, 5 green, 6 blue), so it reads its own allegiance from another source than the remote plate; Kuluu shows the staged colour. Byte source (0x037 0x34..0x39 or 0x00D 0x29/0x32) still to be logged.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

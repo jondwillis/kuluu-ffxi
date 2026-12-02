@@ -6478,7 +6478,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research only (e24f2703); paired trial kuluu-next-f6s0.27.2.11 open",
+   "state": "partial: xi-trial colour rows paired 97f90558; seeking, GM, target window and lock-server 0x00D/BallistaInfo steps open on kuluu-next-f6s0.27.2.11",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "reachable_on_xi_trial": "partial: Ballista/Brenner registration is excluded (no scripts); !setallegiance exists in /server/scripts/commands and may set the team allegiance",
@@ -6512,7 +6512,14 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial SQL-staged pair]: Group B step 3: recipe allegiance-nameplates, n=2..6, restore allegiance 1, no zone change. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x1008db40 reads the ncol table 0x104e2d50 (loader 0x1011dd40) by actor allegiance from s2c 0x00D (0x10099ae0) and 0x037 (0x1009d0f0). !setallegiance paired trial.",
-   "observation_2026_12_02": "survey-e1c4-zw static research docs/conflict-nameplate-colour-research-20261202.md (e24f2703): colour selector precedence, team rows 18..22, marker glyphs; 0x0E6 does not feed name colour; Kuluu differs D1-D10; Beads kuluu-next-f6s0.27.2.8 kuluu-next-f6s0.27.2.9 kuluu-next-f6s0.27.2.10, trial kuluu-next-f6s0.27.2.11; recipe reset corrected to !setallegiance 1"
+   "observation_2026_12_02": "survey-e1c4-zw static research docs/conflict-nameplate-colour-research-20261202.md (e24f2703): colour selector precedence, team rows 18..22, marker glyphs; 0x0E6 does not feed name colour; Kuluu differs D1-D10; Beads kuluu-next-f6s0.27.2.8 kuluu-next-f6s0.27.2.9 kuluu-next-f6s0.27.2.10, trial kuluu-next-f6s0.27.2.11; recipe reset corrected to !setallegiance 1 | survey-e1c4-zz7 paired 97f90558: team colours and default matched; crest, party colour and own-plate colour differ (needs-fix); seeking glyph, GM precedence (D1), target-window colour, value 7 (D6) and synthetic 0x00D/BallistaInfo steps remain",
+   "scorecard_rows": [
+    "nameplate: Conflict: remote nameplate team colour for allegiance 2..6",
+    "nameplate: Conflict: default allegiance 1 nameplate",
+    "nameplate: Conflict: nation crest glyph on team nameplates",
+    "nameplate: Conflict: party member with a team allegiance takes the party colour",
+    "nameplate: Conflict: own nameplate colour under allegiance 2..6"
+   ]
   },
   {
    "family": "nameplate",
