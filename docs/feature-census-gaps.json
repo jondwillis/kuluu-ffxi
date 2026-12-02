@@ -3992,7 +3992,7 @@
    "owner_bead": "kuluu-next-vxne.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: reference panel ON/OFF via /statusparty re-observed 2026-12-01 (survey-485f-w16), Kuluu panel still missing (kuluu-next-vxne.31); expiry, sub-target and alliance controls open",
+   "state": "partial: reference ON/OFF, self-target and wear-off scored 2026-12-01 (survey-e1c4-xh); low-time timer text, trust and alliance peers, and Kuluu OFF state open",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: parties form on the trial server",
@@ -4007,7 +4007,8 @@
    "scorecard_rows": [
     "config: Party Icon Display shows selected party member status icons"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xc2 default ON; Timer Display 0xc3. Shows the selected member's icons (held slot, else target, else party cursor); excludes self, alliance slots and trusts/alter egos/fellows; timer shows at <=15 units remaining. Recipe: two leased chars in a party plus an alliance member and a trust; target peer, self, alliance member, trust, then let an effect expire, under ON and OFF; expect icons only for the own-party peer."
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xc2 default ON; Timer Display 0xc3. Shows the selected member's icons (held slot, else target, else party cursor); excludes self, alliance slots and trusts/alter egos/fellows; timer shows at <=15 units remaining. Recipe: two leased chars in a party plus an alliance member and a trust; target peer, self, alliance member, trust, then let an effect expire, under ON and OFF; expect icons only for the own-party peer.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xh: row 'config: Party Icon Display: /statusparty off/on lines...' different, kuluu-next-vxne.31."
   },
   {
    "family": "config",
@@ -6597,7 +6598,7 @@
    "owner_bead": "kuluu-next-1yjl.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Party Request receiver list observed (row party: Party Request receiver); creating and clearing requests open",
+   "state": "scored 2026-12-01",
    "evidence": "The paired command sweep covers only the bare /partyrequestcmd response and party-menu row labels. It does not cover /recruit request submission, /recruitlist history, View Request actions, accept/delete, or history clearing. Official feature flow: https://forum.square-enix.com/ffxi/threads/48564-Sep-16-2015-%28JST%29-Version-Update. | w8 2026-12-01: reference refuses a request to a solo player with red mode-123 'You were unable to make a request to join.' from the command and from the Link menu. Clear History, Tell and Send Message need a second reference as receiver (Kuluu cannot send). | h7 2026-12-01: Row covers the receiving side.",
    "related_rows": [
     "party: Party submenu rows not leader / solo: Seek Party, Find Member, Request, View Request, Autogroup, Languages",
@@ -6619,7 +6620,8 @@
    "scorecard_rows": [
     "party: Party Request receiver: received line, View Request list, Invite and Delete Request"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. /partyrequestcmd (0x1007d9c0) sends C2S 0x11C; /recruitlist clear (0x1007d910, subcommand 0x200) changes local history only. Tell and Send Message start from the View Request list. Recipe on xi-trial with leased A (sender) and B (receiver): A /partyrequestcmd add B; B View Request -> Tell, then Send Message, then Clear History; B /recruitlist; expect Tell and compose prompts, then empty history. Repeat with a Kuluu receiver."
+   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. /partyrequestcmd (0x1007d9c0) sends C2S 0x11C; /recruitlist clear (0x1007d910, subcommand 0x200) changes local history only. Tell and Send Message start from the View Request list. Recipe on xi-trial with leased A (sender) and B (receiver): A /partyrequestcmd add B; B View Request -> Tell, then Send Message, then Clear History; B /recruitlist; expect Tell and compose prompts, then empty history. Repeat with a Kuluu receiver.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xh: sender line, View Request options, Tell, Send Message, Clear History and /recruitlist scored (row party: Party Request sender line...). Invite and Delete Request stay on row 'party: Party Request receiver: received line, View Request list, Invite and Delete Request' (kuluu-next-1yjl.12.1)."
   },
   {
    "family": "party",
@@ -9332,7 +9334,7 @@
    "owner_bead": "kuluu-next-f6s0.32.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Ambleon service menu and the two-person-party requirement matched; the price quote and purchase confirmation are missing in Kuluu (rows npc: Ambleon); issuance, inspection and expiry open",
+   "state": "partial: outstanding-pass inspection, expired-row quote and issuance scored 2026-12-01 (survey-e1c4-xh); one-time use at character creation and Kuluu no-pass branch open",
    "triage": {
     "fixture_group": "gold-world-pass",
     "reachable_on_xi_trial": "yes: Ambleon.lua (Port San d'Oria).",
@@ -9370,7 +9372,8 @@
     "npc: Ambleon opens the Gold World Pass vendor menu",
     "npc: Ambleon’s Gold World Pass price quote and purchase confirmation"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. Dedicated path is event VM opcodes 0x87/0x88 (Kuluu returns Unimplemented: ffxi-event vm.rs OP_FRIENDPASS_87/_88); reference handler not located. Recipe gold-world-pass: xi-trial, two leased accounts in a party, Ambleon event 710 Port San d'Oria: talk, choose the pass, Yes; expect 1000 gil quote then 167 hours left and a 10-digit code. Stage char_world_passes rows for outstanding and expiry lines; capture 0x032/0x034 params and 0x87/0x88 operands."
+   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. Dedicated path is event VM opcodes 0x87/0x88 (Kuluu returns Unimplemented: ffxi-event vm.rs OP_FRIENDPASS_87/_88); reference handler not located. Recipe gold-world-pass: xi-trial, two leased accounts in a party, Ambleon event 710 Port San d'Oria: talk, choose the pass, Yes; expect 1000 gil quote then 167 hours left and a 10-digit code. Stage char_world_passes rows for outstanding and expiry lines; capture 0x032/0x034 params and 0x87/0x88 operands.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xh: row 'npc: Gold World Pass purchase with an outstanding pass...' different, kuluu-next-yxn4.65 (opcode 0x87). Recipe fix: code base 9000000000 overflows char_world_passes.code (int unsigned); use 3000000000 + charid*100."
   },
   {
    "family": "npc",

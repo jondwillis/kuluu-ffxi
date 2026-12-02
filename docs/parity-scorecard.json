@@ -14852,11 +14852,11 @@
    "family": "npc",
    "scenario": "Ambleon’s Gold World Pass price quote and purchase confirmation",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.32.5",
+   "bead": "kuluu-next-yxn4.65",
    "evidence": "artifacts/gold-recruit-568a/trial.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The reference quotes 1,000 gil, opens Yes/No and accepts No. Kuluu cancels event 710 at opcode 0x87 before showing the quote."
+   "reason": "The reference quotes 1,000 gil, opens Yes/No and accepts No. Kuluu cancels event 710 at opcode 0x87 before showing the quote. 2026-12-01 survey-e1c4-xh: Kuluu stalls at event opcode 0x87 (offset 60) after 'Purchase'; owner kuluu-next-yxn4.65 under f6s0.32.5."
   },
   {
    "family": "npc",
@@ -21555,6 +21555,36 @@
    "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
    "reason_class": "needs-fix",
    "reason": "The reference opens the chat line over event 17 and prints 'You cannot use that command at this time.' for each; Kuluu cannot open the chat line in Dialog mode (Enter advances the event) and agent-socket commands print nothing.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party Request sender line, View Request options (Tell, Send Message, Clear History) and /recruitlist",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12",
+   "evidence": "artifacts/survey-e1c4-xh/ (summary.json); 2026-12-01 survey-e1c4-xh pair sv2, reference pin 4cb22de, game 30261102_0, baseline, xi-trial. ref/b1-b11.png, kul/k7-k12.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference: '/partyrequestcmd add X' prints 'You have made a request to join X's party.' (mode 135). View Request > Enter opens Options: Tell, Clear History, Delete Request, Send Message, Invite. Tell prefills '/tell X '. Send Message asks 'Friend's Name:X', then prints red 'Failed to send. (19)' on this server. Clear History asks 'Really reset request history?' (default No); Yes prints 'All requests to join have been deleted.' /recruitlist then shows 'Search Results [0]', '0 people found in all known areas.' Kuluu prints 'not supported yet' for /partyrequestcmd and /recruitlist and has no options menu. Needs-fix: reference feature absent.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Party Icon Display: /statusparty off/on lines, self-target has no panel, and wear-off drops the peer panel icon",
+   "status": "different",
+   "bead": "kuluu-next-vxne.31",
+   "evidence": "artifacts/survey-e1c4-xh/ (summary.json); 2026-12-01 survey-e1c4-xh pair sv2, reference pin 4cb22de, game 30261102_0, baseline, xi-trial. ref/c1-c12.png, kul/m1-m4.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference: targeting a party peer with Protect or Regen opens a lower-left panel with the name and status icons; targeting self shows no panel. '/statusparty off' prints 'Party member status icons are disabled.' and removes the panel; on prints '... enabled.' At expiry 'X's Protect effect wears off.' (mode 191) and the icon drops. Kuluu shows a lower-left name label with no icons, and /statusparty did not change it (sent as a tell because a target was set). Needs-fix: icons and the command are missing.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gold World Pass purchase with an outstanding pass: pass code, uses left and hours remaining",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.65",
+   "evidence": "artifacts/survey-e1c4-xh/ (summary.json); 2026-12-01 survey-e1c4-xh pair sv2, reference pin 4cb22de, game 30261102_0, baseline, xi-trial. ref/g1-g33.png, kul/n5-n7.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference (Ambleon, event 710): with an outstanding pass, Purchase prints 'Your World Pass is: \"3000001103\"', 'Number of uses left: 0', 'Pass becomes invalid in: 143 hours (Earth time)'. An expired pass row is ignored and the 1000 gil quote and Yes/No follow; Yes issues a 10-digit code, uses left 1, 167 hours. Kuluu renders the dialog and menu, then prints 'Cutscene error: event 710 in zone 232 stalled at 0x87 (offset 60, unsupported opcode); cancelled.' Needs-fix: event interpreter gap.",
    "identity": "november"
   }
  ]
