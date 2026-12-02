@@ -146,3 +146,139 @@ Place the ally in the same map region, then in another region, then out of actor
 - Sprite art for kinds 5 and 6, and the page meaning at `+0x106`.
 - The count helper `0x10204730` that sets the first allied slot.
 - Whether the 0x0A0 reply repeats while the Map stays open.
+
+## Compass (follow-up, same day)
+
+Static research only. Same pin, same method. Addresses apply to this pin.
+
+### C1. Where the code is
+
+- The Compass object is the global at `0x1066803c` (size `0x3c`). Constructor `0x102204c0`.
+- The per-frame draw is `0x102219c0`. The tick wrapper `0x102203a0` jumps to it.
+  It runs only when the object exists and `0x1015f2b0` on `0x106229f0` does not return 1.
+- The sprite elements come from the menu resource `menu    compass` (group 3, resource slot 1 at `0x10668044`).
+  Accessor `0x10222300(slot, element)`. The draw uses elements 0..5.
+  Elements 0 to 4 are the rose ring and the four cardinal labels. Element 5 is the actor dot.
+- All actor dots use the same sprite (element 5). Only the tint differs.
+- The dots draw only when `0x100ad7c0` is true. That needs the in-game byte `0x104840f3` set.
+  It also needs a zone word (`[0x104e0f0f48]+0x40e2c`, 1-based) that a 228-entry jump table allows.
+  The zones that the table rejects were not listed. The clock still draws when it is false.
+
+### C2. Which actors it draws
+
+- It does not use the group list. It scans the actor table `0x10481ca0`, index 0 to `0x8ff`.
+- For each actor it skips:
+  1. The local actor index (`0x1048712a`).
+  2. A null slot.
+  3. An actor that fails `0x10098210(actor, 0)`. That test needs actor type byte `+0xee` in {0, 1, 2, 6, 7, 8}.
+     It rejects actors with `+0x120` bits `0x4000`, `0x8000` or `0x40000`, and other states.
+  4. An actor whose draw object (`+0xa0`) has the hidden bit (`+0xb2` sign) or `+0xb3` bit 0.
+  5. An actor whose flag word `+0x1d0` is zero.
+- The target is not tested here. The loop has no target branch. There is no target dot in this loop.
+- Own and allied members are not split. The party test is `flags & 0xc` (bit 4 party, bit 8 alliance).
+  Own party and alliance members get the same tint.
+  Bit 8 comes from selector 5, which is the whole alliance. So an ally gets the party tint as an own-party member does.
+
+### C3. Tint rule (first match wins)
+
+The word is passed as `alpha << 24 | tint`. Neutral is `0x808080`, so the sprite looks like a x2 modulate.
+The byte order of the tint was not settled statically.
+
+| Order | Test on `+0x1d0` | Tint |
+| --- | --- | --- |
+| 1 | bit 0 (PC) and word `+0x210` is zero, party or alliance bits (`& 0xc`) set | `0x3060e0` |
+| 1 | same, but no party or alliance bit | `0x0040f0` |
+| 2 | bit `0x100` (pet or charmed) | `0x30d000` |
+| 3 | bit 1 (NPC) | skip if actor state `+0x170` is `0x31`, else `0xb040` |
+| 4 | anything else (monsters) | skip unless Compass byte `+0x2f` is set. `0x206060` if `+0x170` is 2 or 3, else `0x808080` |
+
+- The existing live row agrees in kind: party pink, plain PC blue, NPC green, mob red.
+  A neutral tint on the sprite shows its own colour, so the sprite is probably red. This is an inference.
+- A PC with word `+0x210` non-zero falls through to rows 2 to 4. The field meaning is open.
+
+### C4. Range and fade
+
+- Position: the actor and the local player positions come from the entity at `0x1047e7b0`.
+  The offset is rotated by the camera heading and scaled by `[+0x30] * [+0x24] * 0.4`.
+  The world z axis is negated (constant `-1.0`).
+- Range gate: horizontal distance `D = sqrt(dx^2 + dz^2)`. Draw only when `D <= [+0x34]`.
+- Vertical gate: draw only when `|dy| <= 4.0`.
+- Horizontal fade: full alpha `[+0x20]` while `D <= [+0x38]`. Then alpha falls linearly to 0 at `[+0x34]`.
+- Vertical fade: no fade up to `|dy| = 2.0`. Then alpha falls linearly, `t = (|dy| - 2) * 0.5`, to 0 at 4.0.
+- Defaults: constructor sets range 32.0, fade start 16.0, scale 1.0, mob byte 0.
+- The setter `0x10220480(range, scale, mobFlag)` sets `+0x34 = range`, `+0x38 = range * 0.5`, `+0x30 = scale`, `+0x2f = mobFlag`.
+  Its caller `0x10220570` picks `range = 36.0 * 0.8 = 28.8` and `scale = 0.8`.
+  It uses `36.0` and `1.0` instead when one of two zone bytes equals 13 (`[0x104867f0]`, `[0x104867f2]`).
+  The mob flag is 1 when `[0x104867f0]` is one of 6, 9, 11, 13, 15, 16.
+  It is also 1 when `[0x104867f3]` is non-zero and `[0x104867f2]` is one of that set.
+  The caller `0x10220937` runs when `[0x104869d4]` bit 0 is set. The meaning of the four bytes is open.
+- So the live range is 28.8 yalms (fade from 14.4) in most areas, and 36 yalms (fade from 18) in areas marked 13.
+  Kuluu uses 20.0 yalms with no fade.
+
+### C5. After the actor loop
+
+- The tracked-target block uses `0x100f9610`. It reads the record at `[0x104e0f48]+0x3af48` (type 1 = tracked entity).
+  It draws one animated sprite at the offset to the tracked position, clamped by direction to the rose radius.
+  It adds the tracked name from `0x1008a8e0`. This matches Kuluu's tracked dot.
+  The other type draws a second marker from `0x10220640`. Its meaning is open.
+- This is the Widescan/tracking path, not the target. It has nothing to do with allies.
+
+### C6. Does the Compass use the 0x0A0 snapshot?
+
+No. The 0x0A0 callback pointer (`[base+0x1c794]`) is set only by `0x100f0800`. Its only caller is the Map (`0x101fa680`).
+The Compass draws only actors that are loaded in the actor table. An ally outside actor range has no Compass dot.
+
+### C7. M6: does 0x0A0 repeat while the Map is open?
+
+- The request `0x101fa680` is guarded by byte `+0xa45`. It sends once, then sets the guard.
+- The reset `0x101fa620(arg)` clears the dots and counters. It sets the guard to 1 when `arg` is zero, so no request follows.
+  Callers: the walker `0x101f93c0`, two rebuild paths (`0x101f9890`, `0x101f98aa`), and the open path `0x101fbb60`.
+- Callers of the request:
+  - The page-select handler (`0x101f931c`) when the page word `+0x106` is 2 or more.
+  - The next-page and previous-page commands (`0x101fd7ff`, `0x101fd834`).
+- So the client asks once per reset, and only when the player pages to the party pages.
+  It does not poll.
+- The reply handler `0x100f07b0` does not clear the callback. It calls it for every 0x0A0 packet that arrives.
+  The server may send one packet per member. Repeat packets are not needed from the client.
+- The pages are: page 0 (flag `+0xa46`) and page 1 are user markers.
+  Page 2 shows slots 20..29 and needs `+0x10e` or `+0x10f`. Page 3 shows slots 30..39 and needs `+0xa48`.
+  So kind 5 and kind 6 dots live on the marker list pages 2 and 3. They draw on the Map picture only while those pages show.
+  This page rule is read from the page-step code. The draw gate itself was not read.
+
+### C8. The allied slot-start helper `0x10204730`
+
+- It returns the constant `0x10665548`. That is a cached party table (three parties of up to six members).
+  The table is filled by `0x10204190`. Its init is `0x102035c0`.
+- Byte `+0x13` of that object is the member count of the first cached party (index 0).
+  Bytes `+0x14` and `+0x15` count the other two.
+- The adder `0x101fa720` starts a kind 6 dot at slot `0x13 + count`. It falls back to slot 25 when the party window object `[0x10665560]` is zero.
+- A kind 5 dot starts at slot 20.
+- Whether index 0 is always the local party was not proven.
+
+### C9. Kuluu Compass differences
+
+| Id | Reference (static) | Kuluu | Reason class |
+| --- | --- | --- | --- |
+| K1 | Range 28.8 yalms (36 in areas marked 13), linear fade from half range | 20 yalms, no fade | `needs-fix` |
+| K2 | Vertical gate 4 yalms, fade from 2 | No vertical gate seen | `needs-fix` |
+| K3 | One sprite, tinted. Alpha from fade | Coloured round dots, fixed alpha | `undecided` |
+| K4 | Party tint for party or alliance members | Party tint for ids in `snapshot.party` | matches if alliance rows are in `snapshot.party` (not checked) |
+| K5 | Mobs show only when the zone-byte flag is set | Mobs show when `enemies_visible` | `undecided` |
+| K6 | Dots hidden by `0x100ad7c0` zone table | Not checked | `undecided` |
+| K7 | Pets and charmed actors use bit `0x100`, order before NPC | Pet kind only | `undecided` |
+| K8 | No target dot, no allied split, no 0x0A0 use | Same | matches |
+
+### C10. Probe for the Compass (read only)
+
+- Object: `C = read_uint32(0x1066803c)`. Read `float32` at `C+0x34` (range), `C+0x38` (fade start), `C+0x30` (scale), `C+0x20` (alpha as uint32), and `uint8` at `C+0x2f` (mob flag).
+- Zone bytes: `uint8` at `0x104867f0`, `0x104867f2`, `0x104867f3`, and `0x104869d4`.
+- Per actor `k`: `A = read_uint32(0x10481ca0 + 4*k)`. Read `uint32` at `A+0x1d0`.
+  Check `& 0xc` for the party tint. Compare an own-party member and an ally. Both must show the same bits.
+- Pair each read with a crop of the Compass at 3x. Read the tint from the pixel, not from the table.
+- Do the three-client staging from the Map section, and move the ally across 14, 20 and 30 yalms.
+
+### Open after the follow-up
+
+- The byte order of the tint. The sprite colour of element 5.
+- The zone list that `0x100ad7c0` rejects. The meaning of the four zone bytes and of word `+0x210`.
+- Whether Kuluu's `snapshot.party` holds alliance rows in a live alliance.
