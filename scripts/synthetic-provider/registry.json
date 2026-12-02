@@ -22488,6 +22488,123 @@
       ],
       "cleanup": "!exec player:setLocalVar('synS',0) and synU 0; the lock release resets the database.",
       "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "odyssey-sheol-segment-award-7249",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Odyssey: collect the additional Mog Segment award at the Otherworldly Vortex"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.10",
+      "commands": [
+        "python3 scripts/synthetic_provider.py sql \"DESCRIBE instance_list\"   # confirm the columns first; the INSERT below assumes names that are not verified",
+        "python3 scripts/synthetic_provider.py sql \"INSERT INTO instance_list (instanceid, instance_name, instance_zone, ..., overlay_id) VALUES (<free id>, 'synthetic_sheol_a', 298, ..., 1019)\"   # fill the other NOT NULL columns from DESCRIBE; overlay_id 1019 selects Sheol A (dialog file id 68530)",
+        "python3 scripts/synthetic_provider.py sql \"SELECT instanceid, overlay_id FROM instance_list WHERE overlay_id = 1019\"   # note the id",
+        "!zone 298 (Walk of Echoes [P1]; use 279 [P2] as the alternative)",
+        "!instance <instanceid>   # reload into the instance so the 0x00A carries ZoneSubNo 1019",
+        "!exec player:messageSpecial(7249, 50, 1234)   # Num0 award 50, Num1 total 1234; arbitrary trial values",
+        "Optional: !exec player:messageBasic(824, 0, 50) (battle-msg-824-moogle-segments) first, to compare the order of the two lines"
+      ],
+      "layout_source": "Reference pin xi-on-anything 4cb22de, game 30261102_0 (FFXiMain sha256 d809ebe3...), static research survey-e1c4-zz79 in docs/retail-only-candidates-research-zz79-20261202.md. 0x00A zone init f_100aed00 maps ZoneSubNo 1000-1299 to table n = ZoneSubNo + 1000; dialog loader f_100ae1e0 maps n 1000-1999 to file id n - 1000 + 57945, so ZoneSubNo 1019 gives file id 68530 (ROM/363/103) and 1025 gives 68536 (ROM/364/114). LSB sends ZoneSubNo from instance_list.overlay_id (0x00a_login.cpp:158). Table 68530 index 7249 reads 'You receive {Num:0} moogle segment{Plural:0}[/s] for a total of {Num:1}.' (68531-68535 carry the same index). Entries 0-7231 equal Walk of Echoes [P1] 298 (file id 85633) and [P2] 279 (file id 85614), so the Sheol tables overlay those two zones. Message call: LSB CLuaBaseEntity::messageSpecial (s2c 0x02A with Num0 and Num1 as parameters), as used by the paired runs in docs/synthetic-provider.md. Fallback: !inject of a 0x02A file (bundle kuluu-next-ak76).",
+      "values_note": "Award 50 and total 1234 are arbitrary trial values. Retail award amounts, whether the extra award is a second 7249 line or a larger Num0, and its order against battle message 824 are not known.",
+      "staging": {
+        "zone": 298,
+        "note": "Walk of Echoes [P1]. Any open spot; the line needs no actor. Zone 279 [P2] is the alternative if the instance load fails."
+      },
+      "limits": "Text only: no battle, vortex actor, award trigger or balance change. Unverified: (1) whether LSB loads an instance in zone 298 or 279 (the image zone.yaml lacks the instanced type, and no instance script is supplied here), so the 0x00A may carry ZoneSubNo 0 and the line then resolves against the base table (entry 7249 there is not the Sheol line); (2) whether 0x02A resolves 7249 against the n = 2019 table (read from the 0x00A handler statically, not observed). Check the 7249 text on the reference first; if it shows the wrong line, report the route as blocked, not as a client difference.",
+      "probe_variant": "Gaol overlay id 1025 (odyssey-gaol-amplifier-line-7259) is the same route. The retail trigger and values need one retail Sheol run (0x02A/0x029 order, 0x118 balance).",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "recipe": [
+        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-4y3c",
+        "Run the commands in order on the character (offline for the SQL). Both clients type the !instance and !exec lines.",
+        "Compare the 7249 line in both clients (parameter substitution, plural form, advance behaviour).",
+        "python3 scripts/synthetic_provider.py lock release"
+      ]
+    },
+    {
+      "id": "odyssey-gaol-amplifier-line-7259",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Odyssey: qualify for the next enhanced amplifier after three consecutive reinforcement-point battles"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.10",
+      "commands": [
+        "python3 scripts/synthetic_provider.py sql \"DESCRIBE instance_list\"   # confirm the columns first",
+        "python3 scripts/synthetic_provider.py sql \"INSERT INTO instance_list (instanceid, instance_name, instance_zone, ..., overlay_id) VALUES (<free id>, 'synthetic_gaol', 298, ..., 1025)\"   # overlay_id 1025 selects the Gaol table (dialog file id 68536)",
+        "!zone 298 then !instance <instanceid> (zone 279 is the alternative)",
+        "!exec player:messageSpecial(7259, 6608, 0)   # Choice1 0: 'You will be able to receive more RP if you use <article> Moogle Amp.'",
+        "!exec player:messageSpecial(7259, 6608, 1)   # Choice1 1: 'You now receive more RP because you used <article> Moogle Amp.'",
+        "Optional: !exec player:messageSpecial(7253, 50, 500) for the RP line (Choice2 picks the NM name; the parameter slots are not mapped)"
+      ],
+      "layout_source": "Reference pin xi-on-anything 4cb22de, game 30261102_0 (FFXiMain sha256 d809ebe3...), static research survey-e1c4-zz79 in docs/retail-only-candidates-research-zz79-20261202.md. 0x00A zone init f_100aed00 maps ZoneSubNo 1000-1299 to table n = ZoneSubNo + 1000; dialog loader f_100ae1e0 maps n 1000-1999 to file id n - 1000 + 57945, so ZoneSubNo 1019 gives file id 68530 (ROM/363/103) and 1025 gives 68536 (ROM/364/114). LSB sends ZoneSubNo from instance_list.overlay_id (0x00a_login.cpp:158). Gaol table 68536 index 7259 reads '{Choice:1}[You will be able to receive more RP if you use/You now receive more RP because you used] {ItemArticle:0} {Item:0}.' Item 6608 'Moogle Amp.' is 'Increases certain rewards earned within Odyssey.' (item description). Which messageSpecial argument slot feeds Choice1 and Item0 is read from the line layout, not observed; try the swapped order if the Item name is wrong. Message call as in odyssey-sheol-segment-award-7249.",
+      "values_note": "Item 6608 is the observed amplifier. The enhanced amplifier item id is unknown, so only the line wording is paired, not the three-battle rule.",
+      "staging": {
+        "zone": 298,
+        "note": "Walk of Echoes [P1]. No actor is needed."
+      },
+      "limits": "Text only: the three-consecutive-battle counter, the next amplifier item id and the qualification rule have no data source and need a retail capture (three Gaol RP battles, every 0x02A after each). Same unverified points as odyssey-sheol-segment-award-7249: LSB instance load in zone 298 or 279, and 0x02A resolution against the n = 2025 table. Choice and Item slot order in messageSpecial is unverified.",
+      "probe_variant": "Choice1 0 and 1, and item 6608 against a second item id, are separate runs.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "recipe": [
+        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-4y3c (bundle with odyssey-sheol-segment-award-7249; reuse its instance row, changing overlay_id to 1025 with an UPDATE)",
+        "Run the commands in order; read the wording of both Choice1 branches in each client.",
+        "python3 scripts/synthetic_provider.py lock release"
+      ]
+    },
+    {
+      "id": "adoulin-nm-box-ceizak-5005",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Adoulin notorious monsters: reward-box eligibility, opening and expiry"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.27",
+      "zone": {
+        "id": 261,
+        "name": "Ceizak Battlegrounds"
+      },
+      "actor": {
+        "id": 17846757,
+        "name": "Treasure Box",
+        "script": "NPC[1e5]",
+        "source": "vendor/server data/zones/ceizak_battlegrounds/npcs.yaml (actor lead only; model 50, position 0,-9.999,0, no script in the image per survey-e1c4-zz79)"
+      },
+      "overlay": {
+        "file": "fixtures/adoulin-nm-box-ceizak-5005/NPC[1e5].lua",
+        "mount": "/server/scripts/zones/Ceizak_Battlegrounds/npcs/NPC[1e5].lua"
+      },
+      "events": {
+        "trigger": "5005 on Talk (zero parameters); synE and synP0..synP7 override",
+        "params": "all zero; the 25-byte event reads no parameters"
+      },
+      "layout_source": "Ceizak Treasure Box actor 17846757 event 5005 in ROM9/5/58.DAT (file id 84735 + 261 - 256 + ... per docs/retail-only-candidates-research-zz79-20261202.md table; 25-byte event: open schedulor motion on the target, a wait, an unlock, end; no text). Sibling boxes: zone 260 actor 17842679 (5005, ROM9/5/57), 262 actors 17850874-17850875 (5005, 5006, ROM9/5/59), 263 actor 17854939 (5004, ROM9/5/60), 265 actor 17863372 (5006, ROM9/5/62), 266 actor 17867135 (5005, ROM9/5/63), 267 actor 17871174 (5005, ROM9/5/64). Item 1065 'Orvail Box Key' exists in item_basic (rare, ex). Reference pin 4cb22de, game 30261102_0, static research survey-e1c4-zz79.",
+      "staging": {
+        "zone": 261,
+        "pos": [
+          0.0,
+          -9.999,
+          0.0,
+          64
+        ],
+        "note": "The box sits at the origin. Prefer placing it beside the character: !exec GetNPCByID(17846757):setPos(x, y, z, 0) then !exec GetNPCByID(17846757):setStatus(0), with x y z about 2.5 yalms from the character. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the box and Talk."
+      },
+      "limits": "Opening motion only. No key check, eligibility, reward, obtain message or despawn. Retail-only: the box model id, reward contents and message, and the expiry timing need one retail NM kill, key trade, open and timeout (0x00E, 0x0D2/0x0D3, 0x02A). Mount over script NPC[1e5] is untested against the image; Talk to a box in a sibling zone is the fallback.",
+      "probe_variant": "Whether the actor needs setStatus(0) beyond the position move, whether the event accepts a key trade, and which sibling event (5004-5006) fits each zone are unverified. A generic 'It won't open.' (7072) line is the only box text in the zone table.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi",
+      "commands": [
+        "!additem 1065 1   # Orvail Box Key (the key row; the image has no box logic to consume it)",
+        "!zone 261",
+        "!exec GetNPCByID(17846757):setPos(<x>, <y>, <z>, 0)   # place the box beside the character",
+        "!exec GetNPCByID(17846757):setStatus(0)   # show it",
+        "Target the box and Talk (event 5005)"
+      ],
+      "recipe": [
+        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-9mxi (stages every registry overlay)",
+        "Both clients: !additem 1065 1, !zone 261, then place and show the box (commands above), Talk, compare the opening motion and event end.",
+        "python3 scripts/synthetic_provider.py lock release"
+      ]
     }
   ],
   "gaps": [
@@ -22816,13 +22933,17 @@
       "owner_bead": "kuluu-next-f6s0.27.10",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "event-overlay+packet-injection",
-      "route": "Award event unidentified; 0x118 currencies_2 can show the balance. Battle message 824 (ROM/27/72.DAT, 'gains N moogle segments') can be sent with !exec player:messageBasic (battle-msg-824-moogle-segments); the Sheol dialog line 7249 needs a Sheol zone, which LSB lacks.",
+      "route": "Award event unidentified; 0x118 currencies_2 can show the balance. Battle message 824 (ROM/27/72.DAT, 'gains N moogle segments') can be sent with !exec player:messageBasic (battle-msg-824-moogle-segments); the Sheol dialog line 7249 needs a Sheol zone, which LSB lacks. Sheol line 7249 (odyssey-sheol-segment-award-7249): instance_list row with overlay_id 1019, !instance, then !exec player:messageSpecial(7249, award, total); LSB instance load in zone 298 or 279 is unverified.",
       "trial_fixtures": [
         "currency-mog-segments-0x118",
         "battle-msg-824-moogle-segments",
-        "rabao-segment-exchange-2001"
+        "rabao-segment-exchange-2001",
+        "odyssey-sheol-segment-award-7249"
       ],
-      "fixture": "currency-mog-segments-0x118"
+      "fixture": "currency-mog-segments-0x118",
+      "also_fixtures": [
+        "odyssey-sheol-segment-award-7249"
+      ]
     },
     {
       "scenario": "Odyssey: purchase and use a Moogle Amplifier and observe reinforcement points from one Gaol foray",
@@ -22837,8 +22958,9 @@
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27.10",
       "fixture_group": "unsupported-content-provider",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Server-owned qualification line; message id unidentified."
+      "fixture_kind": "gm-command",
+      "route": "Same instance route with overlay_id 1025 (Gaol table 68536), then !exec player:messageSpecial(7259, 6608, choice). Text only; the three-battle rule and next amplifier item stay retail-only.",
+      "fixture": "odyssey-gaol-amplifier-line-7259"
     },
     {
       "scenario": "Ballista: Scout, Sprint and Rook location with and without a Petra",
@@ -23118,8 +23240,9 @@
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27.27",
       "fixture_group": "unsupported-content-provider",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Box model, event and text resources unidentified."
+      "fixture_kind": "event-overlay",
+      "route": "!additem 1065, place the Ceizak box actor 17846757 with !exec setPos and setStatus(0), Talk starts event 5005. Opening motion only; eligibility, reward and expiry stay retail-only.",
+      "fixture": "adoulin-nm-box-ceizak-5005"
     },
     {
       "scenario": "Phantom Gems Box: daily eligible selection and claim",
