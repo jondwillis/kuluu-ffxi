@@ -12253,7 +12253,7 @@
    "bead": "kuluu-next-vxne.6",
    "evidence": "docs/config-field-consumer-trials-20261120.json; docs/config-distance-pitch-paired-observations-20261201.json; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case B_clipping_models",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-02 (w35 binary): page rows and slider defaults match; Character Models Displayed has the 25 to 50 range. Clipping Plane still has no visible effect in Kuluu (distant trees stay at minimum; the reference removes far trees per the 2026-11-20 trial) and Character Models Displayed has no consumer. Crowd membership still unobserved.",
+   "reason": "Re-trial 2026-12-02 (w35 binary): page rows and slider defaults match; Character Models Displayed has the 25 to 50 range. Clipping Plane still has no visible effect in Kuluu (distant trees stay at minimum; the reference removes far trees per the 2026-11-20 trial) and Character Models Displayed has no consumer. Crowd membership still unobserved. | zz74 2026-12-02 (docs/config-clipping-models-paired-observations-zz74-20261202.json check clipping-distance (survey-e1c4-zz74, 2980723d; xi-trial, pin 4cb22de1 baseline, game 30261102_0, Kuluu f07cd481 at 7a078a82, graphics profile saved; frames artifacts/zz74/)): reference clipping response is smooth from 25 down (no 25-to-24 jump), forest gone from about 12, fog only at 0. The Kuluu slider thumb and horizon did not move under key-drive Left taps or holds; a mouse-drag or ClippingPlane readout re-trial must separate a slider input defect from a driver limit. Models-displayed limit still unobserved.",
    "identity": "november"
   },
   {
@@ -25218,6 +25218,16 @@
    "reason_class": "needs-fix",
    "reason": "Static comparison against reference loaders 0x100AE1E0/0x100AEB80/0x100AED00: ids 0..999 agree; every id from 1000 (installed 1000, 1001, 2000-2032) maps to non-dialog files in Kuluu, and Kuluu treats EventNum2 as a zone-table redirect. Not reachable on xi-trial; paired check by injected 0x034 with EventNum2=1 (lock bundle ak76).",
    "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/localsettings distance <n> sets the draw distance (option 0x3e) with no chat reply",
+   "status": "different",
+   "bead": "kuluu-next-vxne.41",
+   "evidence": "docs/config-clipping-models-paired-observations-zz74-20261202.json check draw-distance slash command (survey-e1c4-zz74, 2980723d; xi-trial, pin 4cb22de1 baseline, game 30261102_0, Kuluu f07cd481 at 7a078a82, graphics profile saved; frames artifacts/zz74/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference applies the value silently and the East Ronfaure horizon thins to fog near 0. Kuluu treats /localsettings as an unsupported bare command and the horizon does not change."
   }
  ]
 }
