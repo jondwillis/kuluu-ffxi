@@ -17187,8 +17187,11 @@
    "owner_bead": "kuluu-next-0v2r",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "partial: 2026-12-02 survey-f8a8-w1: reference Linkshell=Hold, three floods at default Resize Time (0.3 s and 1.2 s spacing) show no pinned panel row; Kuluu has no panel; colour not captured, retry at maximum Resize Time (docs/speaker-panel-linkshell-paired-observations-20261202.json) | Earlier: open",
-   "reason": "Retry the Linkshell Hold flood at maximum Resize Time and record the panel colour on both clients.",
+   "state": "scored 2026-12-02 (survey-f8a8-w1): reference pins a held Linkshell line in the linkshell colour at maximum Resize Time; Kuluu shows no panel (row Speaker panel: a held Linkshell line, needs-fix, kuluu-next-0v2r.2; docs/speaker-panel-linkshell-paired-observations-20261202.json)",
+   "reason": "Reference pins the held Linkshell line at maximum Resize Time; Kuluu has no panel.",
+   "scorecard_rows": [
+    "chat: Speaker panel: a held Linkshell line is pinned as a bordered top row in the linkshell colour once the log is full (Resize Time maximum)"
+   ],
    "residual_of": "chat: Speaker message windows: Tell and Party held-line panels",
    "triage": {
     "fixture_group": "chat-two-client",

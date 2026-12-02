@@ -14,14 +14,19 @@
  "method": "Reference Config > Chat Filters Linkshell row set to Hold. Kuluu sends '/l LSHELD-N'. After the line shows in the reference chat_log, the reference floods own /echo lines (0.3 s spacing, then 1.2 s spacing) and a frame is taken every 1.5 s. Frames live under artifacts/survey-f8a8-w1 (not tracked in Git).",
  "scenarios": {
   "linkshell_hold_flood": {
-   "reference": "Three attempts (LSHELD-1 flood timed before arrival; LSHELD-2 13 echoes at 0.3 s; LSHELD-3 13 echoes at 1.2 s). The held linkshell line scrolled out of the 10-row log and no pinned panel row appeared at the default Resize Time. The Say Hold panel seen in docs/speaker-panel-paired-observations-20261202.json used maximum Resize Time.",
-   "kuluu": "No panel exists (known needs-fix, kuluu-next-0v2r.2)."
+   "reference": "Linkshell=Hold, Window 1 Resize Time at maximum (Config > Windows > Window 1 slider; Enter on the slider then Right). The held '[1]<Surveyfoun> LSHELD-4' line stays pinned as a bordered row at the top of the log frame after it scrolls out of the full 10-row log, pale linkshell colour, same format as the log row; it stayed through the last frame (about 10 s). Earlier three attempts at the default (minimum) Resize Time showed none because the flood lasted longer than the panel lifetime.",
+   "kuluu": "Reference /l KLS-1 with Kuluu Linkshell=Hold (default Resize Time), 14 typed echoes: the held line scrolls out and no pinned row appears in any of 18 frames. Kuluu has no panel (needs-fix, kuluu-next-0v2r.2)."
   }
  },
  "unresolved": [
-  "Linkshell Hold panel colour not captured: retry with maximum Resize Time and 1.2 s spacing, and re-read the Config row before the flood.",
   "splmsg2 on a second log window not attempted.",
-  "Idle shrink not attempted."
+  "Idle shrink of the panel not timed on the reference.",
+  "Config OFF/ON/Hold per channel, battle categories and System Lv 1-3 not run this session."
  ],
- "restore": "See worker handoff."
+ "restore": "Chars 15 and 16 restored to saved zone, position, chatfilters and gmlevel; reference Linkshell row left at Hold in Config until shutdown only (settings live in chars table chatfilters).",
+ "other_observations": {
+  "log_settings_lists": "Config > Log > Window 1 > Chat, For Self, For Others and System show the same rows, labels and order on both clients (Chat 13 rows Say..Yell; For Self 6 you; For Others 6 others; System Battle Messages, Calls for help, Basic system messages), all default OFF/ON the same. The reference list frame keeps a fixed 10-row height; Kuluu fits the frame to its rows.",
+  "reactive_sizing": "Reference Window 1 defaults: Reactive window sizing ON, Maximum lines 10, Minimum lines 0; the log bar grows with lines on both clients.",
+  "kuluu_tell_dot": "Kuluu Chat Filters list shows a red dot after Tell; reference does not (unpaired)."
+ }
 }
