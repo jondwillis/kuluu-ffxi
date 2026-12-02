@@ -1,0 +1,115 @@
+{
+  "bead": "kuluu-next-vxne.26, kuluu-next-1yjl.20",
+  "date": "2026-12-02",
+  "worker": "survey-485f-w47",
+  "scope": "Two partial census gaps: Damage Display x Effects weapon-skill popup cells (You->monster on the performer, Party->monster on the observer, Damage Display Both, each client in each role) and Chat Filters battle-message categories (party miss, foes and lot rows)",
+  "identity": {
+    "host": "MacBookPro.lan",
+    "game": "30261102_0",
+    "reference": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "profile": "run-reference.py baseline (profile manifests baseline-9t43ph1o, then baseline-3wt09b9d after a restart), empty overrides, 0 texture replacements, audio no-device, control port 54471, 1280x720, no local changes"
+    },
+    "kuluu": {
+      "executable": "target/idx-survey-w35/debug/kuluu",
+      "sha256": "98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc",
+      "commit": "fe313e8903a4fa09321fab743f6caa189b60d28b",
+      "profile": "run-client.py --menu-profile baseline minimal-ui (Reference Minimum, 30 FPS, UI Scale 1.0, isolated settings), key drive 127.0.0.1:55471",
+      "main_drift": "origin/kuluu-main since fe313e89 touches Chat Filters in 664d67ce (server chat filter words, 1yjl.65) and e36c3ff0 (choice cycle, 1yjl.64). Neither closes kuluu-next-fljh, which is still open. No later commit names combat popups, weapon skills or the Effects matrix."
+    },
+    "settings": "Other Config options at launch defaults. Reference readback by xi.memory option 0x92 (Effects bitmask: You->monster bit 2, Party->monster bit 10) and option 0x13 (Damage Display, 1 = Both). Kuluu readback by Config page screenshots.",
+    "server": "xi-trial",
+    "pair": "sv6ref1114/sv6nat1114: Surveysixr (char 20, reference) and Surveysixn (char 21, Kuluu). Both gmlevel 5 in the before dump; !changejob MNK 99 and !capallskills for the trials (dump job SMN99/WHM, restored).",
+    "scenario": "East Ronfaure (101), both characters in one party. Normal field mobs (Scarab Beetle, Forest Hare, Wild Sheep, Carrion Worm, Mesmerizer) fought in normal play; GM setPos only on the leased characters. Weapon skill Combo after !exec player:setTP(3000). In-memory ATT -3000 and ACC -300 mods on the leased characters for some runs; removed or cleared by relogin."
+  },
+  "fixture": {
+    "before": "artifacts/survey-485f/w47/fixture/before.sql (sha256 prefix 75967efe)",
+    "restore": "chars by UPDATE from scripts/fixture_restore_sql.py character_update_from_dump (no DELETE or REPLACE on chars); child tables DELETE then INSERT from before.sql via scripts/trial-staging/gen_restore.py",
+    "after": "artifacts/survey-485f/w47/fixture/after.sql byte identical to before.sql (diff 0 lines)",
+    "note": "Files under artifacts are not committed. Both clients shut down with /shutdown before the restore; accounts_sessions empty for 1016/1017; accounts_parties empty."
+  },
+  "light": "Server clock around 4:50 to 5:00 (dawn) for the weapon-skill cells; frames are readable. Chat-filter cases use reference line readback, with Kuluu screenshots for the Kuluu observer.",
+  "cases": {
+    "A-ws-you-monster-off": {
+      "census_gap": "Config > Misc. Damage Display and Effects matrix jointly control floating damage by relation",
+      "setting": "Damage Display Both; Effects all rows OFF on the performer",
+      "reference_performer": "wsA_r_off: Combo on a Scarab Beetle, damage popup '28' at ref f011. wsA_r_off2: Combo 198 kill; the Combo animation and the popup are both drawn.",
+      "kuluu_performer": "wsA_k_off: Combo pillars and popup '52' at kuluu f005-f006 (Mesmerizer kill). wsA_k_off2: Forest Hare survived Combo 102; pillars and popup drawn.",
+      "frames": "artifacts/survey-485f/w47/ref/wsA_r_off*/, artifacts/survey-485f/w47/kuluu/wsA_k_off*/, *_lines.json",
+      "result": "Both clients show the performer's weapon-skill popup and the Combo animation with You->monster OFF.",
+      "status": "matched"
+    },
+    "A-ws-you-monster-on": {
+      "census_gap": "Config > Misc. Damage Display and Effects matrix jointly control floating damage by relation",
+      "setting": "Damage Display Both; Effects You->monster ON only (reference opt 0x92 = 4; Kuluu kuluu/kn_f11.png)",
+      "reference_performer": "wsA_r_on: Combo 160 on a Scarab Beetle (killing blow; the defeat line came before 'uses Combo'). Popup '160' at ref f011-f012, no Combo pillars.",
+      "kuluu_performer": "wsA_k_on2 (ZOFF 1.2): Forest Hare survived Combo 165. Popup '165' at kuluu f012-f014, no Combo pillars. An earlier run, wsA_k_on, hid the '203' popup behind the character's head.",
+      "result": "Both clients keep the weapon-skill damage popup and remove the weapon-skill animation with You->monster ON.",
+      "caveat": "The reference ON sample was a killing blow; the Kuluu ON sample was not.",
+      "status": "matched"
+    },
+    "A-ws-party-monster-off": {
+      "census_gap": "Config > Misc. Damage Display and Effects matrix jointly control floating damage by relation",
+      "setting": "Damage Display Both; Effects all rows OFF on the observer",
+      "reference_observer": "wsA_k_off2 (Kuluu performs): Combo pillars at ref f001, popup '102' at ref f006. The reference camera was framed with /target <bt> and /lockon.",
+      "kuluu_observer": "wsA_r_off2 (reference performs): Combo pillars at kuluu f005, popup '198' at kuluu f009-f011, 'Miss!' popups on the monster's swings.",
+      "result": "Both observers show the party member's weapon-skill popup and animation with Party->monster OFF.",
+      "status": "matched"
+    },
+    "A-ws-party-monster-on": {
+      "census_gap": "Config > Misc. Damage Display and Effects matrix jointly control floating damage by relation",
+      "setting": "Damage Display Both; Effects Party->monster ON only (reference opt 0x92 = 1024, ref/eff_party_mon_on.png; Kuluu kuluu/kn_e11.png)",
+      "reference_observer": "wsA_k_on (Kuluu performs Combo 203 on a Forest Hare): popup '203' at ref f007-f008, no Combo pillars.",
+      "kuluu_observer": "wsA_r_on (reference performs Combo 160): popup '160' at kuluu f008-f009, no Combo pillars.",
+      "result": "Both observers keep the party member's weapon-skill popup and remove the animation with Party->monster ON.",
+      "caveat": "The Kuluu observer sample was the reference's killing blow.",
+      "status": "matched"
+    },
+    "A-kuluu-ws-battle-state": {
+      "observation": "Kuluu answered /ws with 'You can only use that command during battle' after a server-side GM player:engage, although the server had engaged the character. After a Kuluu /attack <t>, /ws worked. The reference accepted /ws after a server-side engage.",
+      "status": "undecided",
+      "note": "Single setup observation, not a paired row; reported on kuluu-next-vxne.26 for triage."
+    },
+    "B-party-miss-row21": {
+      "census_gap": "Config > Chat Filters battle-message categories suppress their matching lines",
+      "reference_observer": "Rows OFF: 'Surveysixn misses the Scarab Beetle.' printed (mode 26). Row 21 'Missed attacks by party' ON (ref/cf_row21_on.png): 21 battle lines over a Wild Sheep fight with partner hits (mode 25) and monster misses on the partner (mode 33), but no partner miss line (miss21on_lines.json). The partner's hit count suggests misses occurred, but the server log was not read.",
+      "status": "reference only; Kuluu observer with row 21 ON in B-kuluu-observer-rows21-22"
+    },
+    "B-party-evade-row22": {
+      "census_gap": "Config > Chat Filters battle-message categories suppress their matching lines",
+      "reference_observer": "Row 21 OFF, row 22 'Attacks evaded by party' ON (ref/cf_row21off_22on.png): Forest Hare and Scarab Beetle fights printed partner hits and no 'The X misses Surveysixn' line (row22on_lines.json). The sample is short (two fights, five partner hits).",
+      "status": "reference only"
+    },
+    "B-kuluu-observer-rows21-22": {
+      "census_gap": "Config > Chat Filters battle-message categories suppress their matching lines",
+      "setting": "Kuluu Missed attacks by party and Attacks evaded by party ON; the reference performs (two Wild Sheep fights)",
+      "reference_log": "kobs2122_lines.json: the reference performer's own log has 'The Wild Sheep misses Surveysixr.' (mode 29) six times",
+      "kuluu_observer": "Kuluu still printed 'The Wild Sheep misses Surveysixr' (kuluu/kobs2122/ frames). On the reference, row 22 ON hides that line for the observing party member (B-party-evade-row22).",
+      "status": "different",
+      "bead": "kuluu-next-fljh"
+    },
+    "B-foes-rows32-33": {
+      "census_gap": "Config > Chat Filters battle-message categories suppress their matching lines",
+      "reference_observer": "Row 22 OFF, rows 32+33 'Attacks by foes' and 'Missed attacks by foes' ON (ref/cf_22off_32_33on.png): 'The Forest Hare misses Surveysixn.' (mode 33) still printed (foes3233_lines.json). Monster swings at a party member go through the party rows, not the foes rows.",
+      "kuluu": "Kuluu performer frames only (kuluu/foes3233/); Kuluu was not run as an observer with the foes rows ON.",
+      "status": "reference only; consistent with the earlier matched row 'Chat Filters Attacks by others, Missed attacks by others and Missed attacks by foes ON do not hide monster lines against another player'"
+    },
+    "B-lot-row47": {
+      "census_gap": "Config > Chat Filters battle-message categories suppress their matching lines",
+      "reference_observer": "Row 47 'Lot results' ON (ref/cf_row47_on.png): the party member's lot and obtain lines still printed (ref/lot_ref_obs_on1.png, lot_ref_obs_on2.png; OFF in lot_ref_obs_off1.png).",
+      "kuluu_observer": "Kuluu with Lot results ON (kuluu/k_lot_on.png) never showed another player's lot line in the staged pool (lot_k_obs_on1.png, lot_k_obs_on_pass1.png, lot_k_after2.png).",
+      "status": "not paired: the Kuluu side shows no line to compare"
+    },
+    "B-unreached": "Allies, NPC, synthesis, spam and alter ego rows, and foes rows 30, 31, 34 and 35, were not reached. Foes lines against a non-party player were not staged."
+  },
+  "tooling_notes": [
+    "Reference Effects state is readable at xi.memory option 0x92 and commits as soon as the row is toggled.",
+    "Reference observer framing: /target <bt> then /lockon before the partner's weapon skill.",
+    "Kuluu Commands menu pages with '-' pressed twice; 'right' does not page.",
+    "Kuluu needs a client-side /attack <t> with the mob in front (setPos rot 128) before /ws; send /ws about 2 s after /attack so auto-attacks do not kill the mob first.",
+    "The reference crashed (SIGBUS) once after a chat line of about 230 characters. Keep GM /exec lines short.",
+    "One Kuluu instance was force-exited and relaunched. Its frames are not used.",
+    "Helper scripts are under artifacts/survey-485f/w47/tools (not committed)."
+  ],
+  "cleanup": "Effects rows all OFF on both clients (reference opt 0x92 = 0, opt 0x13 = 1), ATT and ACC mods removed or cleared by relogin, party disbanded, both clients shut down with /shutdown, fixture restored and verified byte identical, account sessions empty."
+}
