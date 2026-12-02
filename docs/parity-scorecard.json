@@ -12063,11 +12063,11 @@
    "family": "config",
    "scenario": "Config > Chat Filters: list of Say/Tell/Party/Linkshell/Linkshell 2/Assist J/Assist E/Unity/Emotes/Shout/Yell rows with OFF/ON/Hold state per row",
    "status": "different",
-   "bead": "kuluu-next-1yjl.64",
-   "evidence": "docs/chat-filters-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (baseline-kvrj4kbk), Kuluu main ca9ac92e binary sha256 98ed9689 (built by w35, minimal-ui 30 FPS baseline menus); chars Lobbyrone/Lobbykone, South Gustaberg, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w36/",
+   "bead": "kuluu-next-1yjl.70",
+   "evidence": "docs/chat-filter-option-words.md; survey-485f/w36, November 4cb22de, game 30261102_0, baseline-kvrj4kbk. Kuluu 16b2cfea, e36c3ff0 row choices on the 664d67ce verification checkout, Reference Minimum 30 FPS, Southern San d’Oria char12, artifacts/implement-d353-filter/choice-pass-*.png.",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Order, labels, groups, defaults (Assist J, Assist E, Yell ON) and clamps match. The OFF/ON/Hold cycle differs: the reference gives Tell, Party, Linkshell, Linkshell 2 and Unity OFF/Hold only, Yell OFF/ON only, and Say, Emotes, Shout, Assist J and Assist E OFF/ON/Hold; Kuluu cycles every row OFF/ON/Hold. Fix is the per-row choice set table in kuluu-next-1yjl.64."
+   "reason": "Order, grouping, defaults and all three passes of channel state labels agree. The reference Tell note alternates on every second confirmation. Kuluu draws a constant mark."
   },
   {
    "family": "config",
@@ -12083,11 +12083,11 @@
    "family": "config",
    "scenario": "Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, foes, others, NPCs; synthesis, lot, campaign, spam, alter ego, System Lv. 1-3) list",
    "status": "different",
-   "bead": "kuluu-next-1yjl.64",
-   "evidence": "docs/chat-filters-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (baseline-kvrj4kbk), Kuluu main ca9ac92e binary sha256 98ed9689 (built by w35, minimal-ui 30 FPS baseline menus); chars Lobbyrone/Lobbykone, South Gustaberg, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w36/",
+   "bead": "kuluu-next-1yjl.48",
+   "evidence": "docs/chat-filter-option-words.md; survey-485f/w36, November 4cb22de, game 30261102_0, baseline-kvrj4kbk. Kuluu 16b2cfea, e36c3ff0 row choices on the 664d67ce verification checkout, Reference Minimum 30 FPS, Southern San d’Oria char12, artifacts/implement-d353-filter/choice-pass-*.png.",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The 44 category rows match in order, grouping and labels. Every battle, synthesis, lot, campaign, spam, job emote and System Lv. row cycles OFF/ON only in the reference (alter egos OFF/ON/Hold); Kuluu adds Hold to all of them. Suppression is scored separately (kuluu-next-fljh)."
+   "reason": "All 44 labels and their offered choices agree. The second pass ends with all three System Lv rows ON on the reference and OFF on Kuluu. The reference links these rows to one threshold."
   },
   {
    "family": "config",
@@ -22484,11 +22484,10 @@
   {
    "family": "config",
    "scenario": "Config > Chat Filters per-row choice sets: Say and Shout OFF/ON/Hold, Tell, Party and Linkshell OFF/Hold, Yell OFF/ON",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.64",
-   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S8 ref/cyc_all, cyc_yell, ls_m; Kuluu kuluu/cyc_all, kc2_l",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu gives Tell and Party a three-way cycle and Yell ON/Hold/OFF. Wrong choice sets change behaviour; fix.",
+   "evidence": "docs/chat-filter-option-words.md; survey-485f/w36, November 4cb22de, game 30261102_0, baseline-kvrj4kbk. Kuluu 16b2cfea, e36c3ff0 row choices on the 664d67ce verification checkout, Reference Minimum 30 FPS, Southern San d’Oria char12, artifacts/implement-d353-filter/choice-pass-*.png.",
+   "reason": "Three complete Enter passes covered the 55 rows. Each offered text state follows the observed per-row sequence. The Tell note and linked System Lv thresholds have independent observations.",
    "identity": "november"
   },
   {
@@ -22573,11 +22572,10 @@
   {
    "family": "config",
    "scenario": "Config > Chat Filters per-row choice sets: Linkshell 2 and Unity OFF/Hold, Emotes, Assist J, Assist E and alter egos OFF/ON/Hold, every battle row, synthesis, lot, campaign, spam, job emote and System Lv. OFF/ON",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.64",
-   "evidence": "docs/chat-filters-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (baseline-kvrj4kbk), Kuluu main ca9ac92e binary sha256 98ed9689 (built by w35, minimal-ui 30 FPS baseline menus); chars Lobbyrone/Lobbykone, South Gustaberg, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w36/",
-   "reason_class": "needs-fix",
-   "reason": "Three Enter passes per row on both clients. Reference sets as stated; Kuluu cycles all 55 rows OFF/ON/Hold. Extends the Say, Shout, Tell, Party, Linkshell and Yell row of survey-e1c4-yn.",
+   "evidence": "docs/chat-filter-option-words.md; survey-485f/w36, November 4cb22de, game 30261102_0, baseline-kvrj4kbk. Kuluu 16b2cfea, e36c3ff0 row choices on the 664d67ce verification checkout, Reference Minimum 30 FPS, Southern San d’Oria char12, artifacts/implement-d353-filter/choice-pass-*.png.",
+   "reason": "Three complete Enter passes covered the 55 rows. Each offered text state follows the observed per-row sequence. The Tell note and linked System Lv thresholds have independent observations.",
    "identity": "november"
   },
   {
