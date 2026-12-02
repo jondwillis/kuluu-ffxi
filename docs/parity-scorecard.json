@@ -15758,12 +15758,10 @@
   {
    "family": "communication",
    "scenario": "Check window on a linkshell member shows the linkshell name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.7",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case check_player; frames artifacts/survey-8409-e/cases/baz-stale-sellerwin/k.png, artifacts/survey-8409-e/cases/baz2-r-check/r.png (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
-   "identity": "november",
-   "reason": "Reference shows the linkshell icon and 'Surveyls'. Kuluu shows 'Linkshell: 0rKKul4d7' (also '8rKKul4d7').",
-   "reason_class": "needs-fix"
+   "evidence": "docs/linkshell-name-encoding-20261202.md Paired Check re-trial: live Surveytwor Check on the November baseline and Kuluu 80e58823; production Check plugin offscreen at d5ad3ea5 confirms final crest tint from the same item, name and colour.",
+   "identity": "november"
   },
   {
    "family": "communication",

@@ -168,3 +168,25 @@ It also takes LSB's decoder alphabet (digits) instead of the reference alphabet.
 
 - The reference was not run for this document. The draw order and tint come from static reading of the draw routine.
 - The stale-buffer branch (packed byte 0 is 0 with nonzero ItemNo) was not exercised.
+
+## Paired Check re-trial
+
+On 2026-12-02, both MacBook clients used game `30261102_0`. The reference used the November baseline above.
+Surveytwor (charid 11) wore item 513 in zone 230. Its packed name decoded to `Surveyls`.
+The database snapshot contained colour `0xf777`. The Check reply therefore supplied RGB (147, 147, 147).
+
+- Reference Check on Surveytwor showed a gold shell followed by `Surveyls`, immediately below View Wares.
+  Frame: `artifacts/implement-d353-bazaar/ref-wa-trace-0.png`.
+- Surveytwon (charid 12) targeted Surveytwor and opened Check from Commands.
+  Kuluu `80e58823`, Minimum graphics, received 0x0CA and both 0x0C9 replies.
+  Its settled frame showed the same shell and name in the same row. The first rendition was too dark.
+  Frame: `artifacts/implement-d353-shell/kuluu-check-before-tint.png`.
+- The shared map relay then stopped delivering zone packets. The final tint check used the production Check plugin offscreen.
+  It decoded the target's recorded item, packed name and colour from a reconstructed GENERAL body.
+  It loaded the item icon from the same November DAT. The 1280×720 frame shows the gold shell and plain name below View Wares.
+  Frame: `artifacts/implement-d353-shell/offline-check.png`.
+- At 16×16, the crest's red-channel 80th percentile, 95th percentile and maximum were 161, 211 and 255.
+  Reference values were 161, 205 and 255. The final renderer applies twice the supplied colour, with neutral alpha fully opaque.
+  Kuluu source: `d5ad3ea5`. Stable native executable SHA-256: `4bd5038cebe84daf71b48bab6461f3ec5abb70a9c74daa44cfc37e500b0f8c2f`.
+
+The live pair establishes the target, routing, name and row placement. The offscreen comparison covers the final tint adjustment.
