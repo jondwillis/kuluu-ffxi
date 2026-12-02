@@ -15601,7 +15601,8 @@
     "fixture_group": "solo-town",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-e1c4-zz53"
-   }
+   },
+   "observation_2026_12_02": "2026-12-02 survey-e1c4 (zz55, static, docs/text-expander-code-trigger-lines-20261202.md): no stock trigger; 24 entries shaped 7F 93 <literal> (e.g. zone 101 entry 11011); name arg comes from message context, needs a custom packet (synthetic provider)."
   },
   {
    "confidence": "exists",
@@ -15649,7 +15650,8 @@
     "fixture_group": "solo-town",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-e1c4-zz53"
-   }
+   },
+   "observation_2026_12_02": "2026-12-02 survey-e1c4 (zz55, static, docs/text-expander-code-trigger-lines-20261202.md): 0xAB/0xAC stock trigger Zebada zone 5 event 15 entry 7410 with char var [ENM]ZephyrFan; paired trial dispatched zz58; 0xA4-0xA8 only in debug/Legion text, no stock trigger."
   },
   {
    "confidence": "exists",
@@ -15665,7 +15667,8 @@
     "fixture_group": "solo-town",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-e1c4-zz53"
-   }
+   },
+   "observation_2026_12_02": "2026-12-02 survey-e1c4 (zz55, static, docs/text-expander-code-trigger-lines-20261202.md): only zone-dialog entry is Mog Garden 7592 GIL: with no trigger; route is basic messages 129/565 by custom packet."
   },
   {
    "family": "world-render",
