@@ -586,20 +586,12 @@ pub fn merge_dir(keyboard: i32, pad: f32) -> i32 {
     }
 }
 
-/// Modes that plant the character: an NPC dialog or a shop/box/counter screen
-/// owns them until it closes. `Chat` is deliberately absent -- retail keeps
-/// auto-run going while the input line is focused. `Auction` is absent too:
-/// the reference walks with the auction window open and closes the window
-/// once the player leaves its range.
+fn mode_blocks_walking(mode: &InputMode) -> bool {
+    matches!(mode, InputMode::Dialog(_) | InputMode::DeliveryBox | InputMode::Shop)
+}
+
 pub fn mode_cancels_autorun(mode: &InputMode) -> bool {
-    matches!(
-        mode,
-        InputMode::Dialog(_)
-            | InputMode::DeliveryBox
-            | InputMode::Check
-            | InputMode::Bazaar
-            | InputMode::Shop
-    )
+    mode_blocks_walking(mode) || matches!(mode, InputMode::Check | InputMode::Bazaar)
 }
 
 /// The window or chat line a pressed compact-keyboard chord opens, built from
@@ -1375,6 +1367,8 @@ pub fn dispatch_movement_system(
     if mode_cancels_autorun(&mode) {
         autorun.phantom_forward = false;
         autorun.strafe_held_since = None;
+    }
+    if mode_blocks_walking(&mode) {
         return;
     }
 
@@ -6403,6 +6397,15 @@ mod tests {
             assert!(mode_cancels_autorun(&mode), "{mode:?}");
             assert!(!mode_swallows_keys(&mode), "{mode:?}");
         }
+    }
+
+    #[test]
+    fn check_and_bazaar_leave_manual_movement_keys_live() {
+        for mode in [InputMode::Check, InputMode::Bazaar] {
+            assert!(!mode_blocks_walking(&mode));
+            assert!(!mode_swallows_keys(&mode));
+        }
+        assert!(mode_blocks_walking(&InputMode::Shop));
     }
 
     #[test]

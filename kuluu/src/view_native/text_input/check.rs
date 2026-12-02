@@ -136,8 +136,7 @@ pub(super) fn handle_check_key(
     }
 
     if bindings.matches_logical(Action::NavCancel, key) {
-        check.close();
-        return Some(InputMode::World);
+        return Some(check.cancel());
     }
 
     if !bindings.matches_logical(Action::NavConfirm, key) {
@@ -244,4 +243,25 @@ fn push_purchase_prompt(
         scene_state,
         kuluu_render::hud::bazaar_view::purchase_prompt(&name, buy.quantity, buy.total_gil),
     );
+}
+
+
+#[cfg(test)]
+mod check_return_tests {
+    use super::*;
+    use kuluu_render::input_mode::MenuStack;
+
+    #[test]
+    fn check_returns_to_its_caller_once() {
+        let mut check = CheckTarget::default();
+        let caller = MenuStack::root();
+        check.open_from_commands(14, true, &caller);
+        assert!(matches!(check.cancel(), InputMode::Menu(_)));
+        assert!(!check.open);
+        assert!(matches!(check.cancel(), InputMode::World));
+
+        check.open_from_commands(14, true, &caller);
+        check.open(14, true);
+        assert!(matches!(check.cancel(), InputMode::World));
+    }
 }
