@@ -59,6 +59,12 @@ Kuluu at commit `9c0d6bd5` reads the palette at byte 57, shifting its color tabl
 
 ### Visible position
 
+An event-map open for a nonnegative zone uses mode 1. The common initializer reads ordinary saved zoom from slot `0x8A`. Mode 1 then sets both current and target zoom. Its multiplier is 1.0 for a valid record without a map key item, and 1.75 for every other valid record. Bastok Mines requires key item 386. At 1280 pixels wide, each sheet pixel therefore occupies 1280/512 × 1.75 = 4.375 screen pixels.
+
+The record lookup at `0x101f8a90` returns `0x180` for signed byte 6 equal to zero or positive with an unrecognized high nibble in byte 4. Kuluu represents this result as `ZoneMapRecord.key_item == None`. A negative byte 6 returns `0x17F` and selects 1.75. Mode 1 applies this test at `0x101fb53f`.
+
+If both the requested record and floor zero are missing, mode 1 closes the map before assigning either zoom. The event-open wrapper at `0x100b2570` skips initialization for the same mode and zone when the requested submap matches its cached request or is negative. This preserves the current zoom. The comparison uses the requested submap, including when its first lookup fell back to floor zero.
+
 Seven background patches located each client's decoded map sheet independently in its settled frame. The reference fit used the palette at byte 61. The Kuluu comparison used its decoder's byte 57. The fit maximized mean normalized grayscale correlation using bilinear sampling and independent horizontal and vertical scale. Both frames were measured at 1280 × 720.
 
 | Measured position | Reference | Kuluu at `9c0d6bd5` |

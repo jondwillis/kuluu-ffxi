@@ -1660,13 +1660,13 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             y_milli,
             name,
         } => {
-            // The 16-byte field is NUL-padded; retail's underscore rewrite
-            // already happened in the VM.
-            // research/XiEvents/OpCodes/0x008B.md
-            let label = String::from_utf8_lossy(&name)
-                .trim_end_matches('\0')
-                .trim()
-                .to_string();
+            // The map reserves the last byte for its terminator.
+            let display_bytes = &name[..name.len() - 1];
+            let end = display_bytes
+                .iter()
+                .position(|&b| b == 0)
+                .unwrap_or(display_bytes.len());
+            let label = String::from_utf8_lossy(&display_bytes[..end]).into_owned();
             return ResolvedCue::Map(MapOp::Marker {
                 map_id: map_id as u16,
                 slot,
@@ -6149,6 +6149,26 @@ pub(crate) mod tests {
 
         let events = drain(&mut rx);
         assert_eq!(camera_locks(&events), vec![true, false], "{events:?}");
+    }
+
+    #[test]
+    fn map_marker_label_keeps_fifteen_bytes_or_stops_at_the_first_nul() {
+        for (name, expected) in [
+            (*b"0123456789abcdef", "0123456789abcde"),
+            (*b" A  \0after label", " A  "),
+        ] {
+            let cue = EventCue::MapMarker {
+                map_id: 234,
+                slot: 0,
+                x_milli: -40211,
+                y_milli: -8110,
+                name,
+            };
+            let ResolvedCue::Map(MapOp::Marker { label, .. }) = resolve_cue(cue, 0, 234, 0) else {
+                panic!("expected the marker cue");
+            };
+            assert_eq!(label, expected);
+        }
     }
 
     /// 0x20 carries no actor: the flag write crosses the boundary as-is.
