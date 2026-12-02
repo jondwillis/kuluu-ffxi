@@ -21407,6 +21407,76 @@
    "reason_class": "needs-fix",
    "reason": "Reference slot 0x43 levels 0..5 = 4:3, 15:9, 15:10, 16:9, 16:10, 5:4 change only the 3D projection aspect (level ratio x 0.948); the image stretches to the window and the UI is untouched. Kuluu offers the slider with matching labels but it is inert: world framing is identical at levels 0, 3 and 5.",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: pearl row and pearlsack row menus, and Create Pearl from a Pearlsack",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.6",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; ref/r2-ls2.png, kul/k-ls2.png",
+   "reason_class": null,
+   "reason": "Equipped shell: Link List, Unequip, Create Pearl; pearl: Link List, Unequip; pearlsack: Link List, Unequip, Create Pearl in both clients. Create Pearl from a sack is accepted for a Kuluu holder (new pearl created).",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell window row order with a linkshell or pearlsack and a linkpearl held",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.6",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; ref/r-cp1.png, ref/r2-cp1.png, kul/k-cp3.png",
+   "reason_class": "needs-fix",
+   "reason": "The reference lists the shell or sack above the pearl; Kuluu lists the Linkpearl (slot 5) above the Linkshell (slot 9), apparently in inventory-slot order. Baseline must order shell or sack before pearl; the exact reference sort key (item type or equipped-first) is open on the Bead.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/breaklinkshell by the shell owner: bare, unknown name and member name",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; kul/k-bl1.png; reference chat log",
+   "reason_class": "needs-fix",
+   "reason": "The reference is silent for bare and unknown names and sends c2s 0x071 for a member name, printing no kicker line. Kuluu prints '/breaklinkshell: not supported yet' for all three.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: member broken by the owner sees the kick line and Broken pearls",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; kul/k2-kick1.png, kul/k2-kick4.png",
+   "reason_class": null,
+   "reason": "The Kuluu target prints 'You have been kicked out of the linkshell group.' and its pearls show Broken, as in the reference; server data shows the pearl unequipped.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: owner Drop of the linkshell item: confirmation prompts",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; kul/k-dr6.png; reference frame rd5.png from survey-e1c4-wu",
+   "reason_class": "needs-fix",
+   "reason": "The reference asks 'The linkshell will be thrown away without being recycled. Are you sure?' then 'This linkshell will be disbanded. Are you sure?', both default No. Kuluu asks one generic 'Dispose of this item?' prompt.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell: owner Drop of the linkshell item: result line",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; kul/k-dr7.png",
+   "reason_class": null,
+   "reason": "'You throw away a linkshell.' in both clients; the server marks the shell broken.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equipset with a stored set that has a missing item: plain is silent, echo prints the not-found line then 'Set #1 equipped.'",
+   "status": "missing",
+   "bead": "kuluu-next-kdo9",
+   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; ref es-noecho-missing.txt, ref/r-uc1.png, kul/k-es-echo.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference plain /equipset 1 prints nothing; with echo it prints \"Unable to find the Judge's bow.\" (mode 123) then 'Set #1 equipped.' (mode 202); an empty set with echo prints only 'Set #2 equipped.'. Kuluu has no set storage and prints '...A command error occurred.' for every case.",
+   "identity": "november"
   }
  ]
 }
