@@ -4589,7 +4589,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: S4-S10 text and token rows paired 2026-12-02 (zz36 35e17b9b); Gate Breach ON (self 0x037 fixtures rendered from a captured 0x037; the self 0x00D route resets the actor), remote Flamme glyph (0x067 FlammeFlg) and 0x053 messages 219/227 now reachable with the render tool, trial pending in kuluu-next-ak76; Scout/Sprint/Petra location cases open",
+   "state": "partial: S4-S10 text and token rows paired 2026-12-02 (zz36 35e17b9b); Gate Breach ON/OFF/suppressed paired 2026-12-02 (survey-lock1, docs/ak76-lock1-paired-observations-20261202.json G1: reference follows self 0x037, Kuluu token unimplemented); 0x053 messages 219/227 carrier unidentified; Petra-held Sprint gate needs a character with Sprint (kuluu-next-f6s0.27.2.15); Scout/Sprint/Petra location cases open",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: LSB has enum/brenner.lua only; no Ballista/Conflict match engine; scorecard row instances: PvP registration (Ballista, Brenner) is excluded for provider reachability.",
@@ -6574,7 +6574,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: xi-trial colour rows paired 97f90558; seeking, GM, target window and lock-server 0x00D/BallistaInfo steps open on kuluu-next-f6s0.27.2.11",
+   "state": "partial: xi-trial colour rows paired 97f90558; lock-server steps paired 2026-12-02 (survey-lock1 G2/G3: FlammeFlg glyph, BallistaInfo 0..7, codes 0x20/0x21/0x28/7, seeking: all different except 7). Open: GM flag precedence, target-window colour, minimap colour, codes 0x22..0x27 and 0x29..0x2B, NPC allegiance",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "reachable_on_xi_trial": "partial: Ballista/Brenner registration is excluded (no scripts); !setallegiance exists in /server/scripts/commands and may set the team allegiance",

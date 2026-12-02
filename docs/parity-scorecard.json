@@ -25677,6 +25677,75 @@
    "reason_class": "needs-fix",
    "reason": "Reference sky patch decorrelates faster (normalized correlation 0.10 at 4.0 s) than Kuluu (0.36). Kuluu advances cloud UV per rendered frame at 30 FPS; the reference time base is not traced, so the rate gap is unquantified.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Conflict: <gatebreach> chat token ON and OFF after a self 0x037 with Gate Breach (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.13",
+   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints OFF, ON, OFF following byte 0x2E bit 0 of the injected 0x037; Kuluu prints the literal token."
+  },
+  {
+   "family": "chat",
+   "scenario": "Conflict: <gatebreach> token suppressed under allegiance 5 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.13",
+   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference leaves the literal token under allegiance 5 although the bit is set; Kuluu leaves it for every state."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: FlammeFlg Flamme-holder glyph on a remote plate via 0x067 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.14",
+   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference swaps the BallistaInfo 6 or 7 glyph for the Flamme glyph on set and restores it on clear; Kuluu shows no change."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: remote plate glyph and colour per BallistaInfo 1..7 under allegiance 6 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.10",
+   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference glyph and name colour vary with BallistaInfo (blue, red, yellow-green, green); Kuluu shows the same green griffon for every value."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: remote plate for allegiance codes 0x20, 0x21 and 0x28 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.11",
+   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "0x20 and 0x28: reference red/magenta glyph and plain white; Kuluu green griffon and blue wolf glyph. 0x21 both red but the glyphs differ."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: remote plate for allegiance value 7 keeps the previous plain plate (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.11",
+   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason": "Both show the plain white name without a glyph."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict: seeking flag with allegiance 2 on a remote plate (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.11",
+   "evidence": "docs/ak76-lock1-paired-observations-20261202.json (survey-lock1, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the team crest and the seeking icon with a red name; Kuluu shows only the seeking icon with a magenta name."
   }
  ]
 }
