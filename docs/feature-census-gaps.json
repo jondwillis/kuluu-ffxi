@@ -11570,7 +11570,7 @@
    "confidence": "exists",
    "scenario": "Spell casting animation and aura for remaining magic schools",
    "reachability": "LSB upstream (checked 2026-11-29): !addallspells plus a low mob. Blue magic needs set_blue_spells staging (kuluu-next-xfr0). Align capture start to the cast-start packet.",
-   "state": "partial: scored 2026-12-01 divine (Banish), enfeebling (Paralyze), ninjutsu (Katon: Ichi) and blue (Sandspin) matched; dark (Drain) differs in the resolution burst; summoning, songs, geomancy, enhancing, healing and black magic were earlier rows. Not observed: other ninjutsu, self-targeted blue spells, other enfeebling spells, saved-profile timing pair",
+   "state": "scored 2026-12-01 (all remaining schools paired by survey-485f-w28; per-spell variants stay with kuluu-next-ptu4). Earlier: partial: scored 2026-12-01 divine (Banish), enfeebling (Paralyze), ninjutsu (Katon: Ichi) and blue (Sandspin) matched; dark (Drain) differs in the resolution burst; summoning, songs, geomancy, enhancing, healing and black magic were earlier rows. Not observed: other ninjutsu, self-targeted blue spells, other enfeebling spells, saved-profile timing pair",
    "reason": "Cure, Stone, and Utsusemi are sampled. Identify remaining player-visible magic schools and compare cast motion and aura for each.",
    "residual_of": "Spell casting animation and casting aura per magic school",
    "related_rows": [
