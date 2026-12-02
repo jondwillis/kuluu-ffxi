@@ -4333,7 +4333,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: objectives lines, remaining-time warnings and completion matched (row content: Assault: objectives display and remaining-time warnings); Leujaoam rewards open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "yes: /server/scripts/assaults/*, prior !instance 6900 Leujaoam Cleansing entry was paired.",
@@ -4347,7 +4347,8 @@
    },
    "evidence": "The register existing_row \"instances: Assault start lines\" names no current scorecard row (stale link; the 61fc w4 comment routed it to kuluu-next-yxn4.4). Matched instance-entry evidence covers zone load and start lines only. | h7 2026-12-01: The state note already says rewards need a Runic Portal registration.",
    "scorecard_rows": [
-    "content: Assault: objectives display and remaining-time warnings (Leujaoam Cleansing)"
+    "content: Assault: objectives display and remaining-time warnings (Leujaoam Cleansing)",
+    "content: Assault: Ancient Lockbox loot and Rune of Release Yes awards assault points"
    ]
   },
   {
@@ -4602,7 +4603,7 @@
    "owner_bead": "kuluu-next-f6s0.27.23",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: species change and instinct equip observed on the reference only (Kuluu lacks the Customization window); Pankration not producible",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "partial: ENABLE_MONSTROSITY = 1; commands/monstrosity.lua, addallmonstrosity.lua; Feretory zone and Teyrnon.lua. Pankration participation unverified.",
@@ -4620,7 +4621,8 @@
     "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
     "combat: Capture image with an equipped Soultrapper",
     "content: Pankration: Zandjarl two-jetton item list and selected-item card",
-    "content: Pankration: buy a Soultrapper for two jettons with inventory space"
+    "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+    "content: Monstrosity: species change and instinct equip in the Customization menu"
    ],
    "owner_history": [
     "kuluu-next-fk50.4"
@@ -4635,7 +4637,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: Nyzul floor 1 transfer scored (different, kuluu-next-f6s0.27.66); Salvage in-instance lines none within 30 s on the reference; Einherjar and Limbus not run (lock server, no producer)",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "partial: zones Nyzul_Isle, Zhayolm/Arrapago/Silver_Sea_Remnants, Hazhalm_Testing_Grounds, Apollyon, Temenos exist; globals/nyzul.lua, salvage.lua, einherjar/. Renewed multi-player Limbus unverified.",
@@ -4648,7 +4650,10 @@
     "survey_2026_12_01": "partial: Nyzul and Salvage entry scored by survey-c8a2-ws. Einherjar (EINHERJAR_ENABLED false) and Limbus (no entry scripts) are not reachable with GM commands. Next: synthetic provider (docs/synthetic-provider.md) with an EINHERJAR_ENABLED overlay and a Limbus entry fixture. Comment added to kuluu-next-f6s0.27.",
     "survey_2026_12_01_h8": "split: Nyzul !instance 7704 and Salvage !instance 7300/7400/7500/7600 are xi-trial; Einherjar is lock-server (fixture einherjar-runtime-enable, bundle kuluu-next-4y3c); Limbus not producible. Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01)."
    },
-   "evidence": "Broad bundle; Square Enix June 2025 update for renewed Limbus. Recommend splitting into one row per instance."
+   "evidence": "Broad bundle; Square Enix June 2025 update for renewed Limbus. Recommend splitting into one row per instance.",
+   "scorecard_rows": [
+    "content: Nyzul Isle: Rune of Transfer floor 1 transfer lines"
+   ]
   },
   {
    "family": "content",

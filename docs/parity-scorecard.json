@@ -20915,6 +20915,35 @@
    "reason_class": "needs-fix",
    "reason": "Reference: '/s ' then Tab opens the category list (1/44), Enter then Enter inserts '/s {All right!}'; one Backspace gives '/s All right' (braces and '!' removed) and Enter sends it as plain 'Surveytwor : All right'; typing 'ok' after a fresh token and sending shows '{All right!}ok' with green and red braces. Kuluu Tab opens no picker ('Say> /s _' unchanged), so neither the insert nor the Backspace edit exists (kuluu-next-3l5b). Kuluu draws the received braces like the reference.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Assault: Ancient Lockbox loot and Rune of Release Yes awards assault points",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-485f/w8/ref/r2.png, r4.png, r6.png, artifacts/survey-485f/w8/kuluu/k4.png, k5b.png, k6.png",
+   "reason": "!addkeyitem 762 and 1866, !exec player:addAssault(1), !instance 6900, setProgress(15), !pos beside the lockbox then Enter, then the Rune of Release Yes. Both clients print 'Surveyxxx obtains a ??? ring!', 'You find a remedy in the Ancient Lockbox.' / 'obtains a remedy.' lines (item set is random: reference ring + 2 remedy, Kuluu remedy + hi-potion +3 + ring), the 'Leave Leujaoam Sanctum?' prompt, and 'You gain 1650 Assault points!' before the exit to Caedarva Mire. Points were not read in the currencies menu on either client.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: Rune of Transfer floor 1 transfer lines",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.66",
+   "evidence": "artifacts/survey-485f/w8/ref/n6.png, n7.png, n11.png, n12.png, artifacts/survey-485f/w8/kuluu/nk4.png, nk6.png, nk7.png",
+   "reason_class": "needs-fix",
+   "reason": "Runic disc issue lines, 'Select a floor.' (None, 1) and 'Travel to Floor 1?' (cursor on No) match. On arrival the reference prints 'Transfer complete. Welcome to Floor 1.' then the objective; Kuluu prints 'Data up to and including Floor 1 has been recorded on your Zeruhn report.' then the objective and omits the Welcome line. Single trial per client.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: species change and instinct equip in the Customization menu",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.23",
+   "evidence": "artifacts/survey-485f/w8/ref/m2.png, m3.png, m4.png, m6.png, m8.png, m9.png, artifacts/survey-485f/w8/kuluu/mk2.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference as MON in the Feretory: Main Menu (minus key) lists Status, Customization, Magic, Items, Synthesis, Abilities, Party, Trade, Search, Linkshell, Region Info, Map. Customization offers Species, Faculties, Naming with a 12-slot instinct grid and Cost x/109. Choosing Lapinion changes the model, nameplate and party box (A.M. La...), stats and MP at once; equipping Rabbit instinct I shows 'HP+2% AGI+5 Attack+10, Cost:2', cost 2/109 and AGI +5. Kuluu keeps the human model and name, and the same menu key opened no Customization window. 0x102/0x044/0x063 were not captured (no packet hook run); Kuluu has no 0x102 sender (see the f6s0.27.23 note).",
+   "identity": "november"
   }
  ]
 }
