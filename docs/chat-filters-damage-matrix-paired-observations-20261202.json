@@ -1,0 +1,101 @@
+{
+ "bead": "kuluu-next-1yjl.20, kuluu-next-vxne.26",
+ "date": "2026-12-02",
+ "worker": "survey-485f-w41",
+ "scope": "Remaining branches of four partial census gaps: Chat Filters channel choices (Linkshell, Yell, Unity), battle-message categories (party, others), System Lv. 3 and lot lines, Damage Display x Effects cell T5 and weapon-skill popups",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "profile": "run-reference.py baseline, control port 55435, 1280x720, audio no-device, no local changes"
+  },
+  "kuluu": {
+   "executable": "target/idx-survey-w35/debug/kuluu",
+   "sha256": "98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc",
+   "commit": "fe313e8903a4fa09321fab743f6caa189b60d28b",
+   "profile": "run-client.py --menu-profile baseline minimal-ui 30 FPS, key drive 127.0.0.1:55436",
+   "main_drift": "origin/kuluu-main since fe313e89 touches Chat Filters: 664d67ce (restore server chat filter words, 1yjl.65) and e36c3ff0 (cycle only supported choices, 1yjl.64); both postdate this binary, so Kuluu rows here describe the older cycle and wire behavior. No later commit touches effect_filter or combat_popup."
+  },
+  "settings": "Other Config options at launch defaults. Effects readback on the reference by xi.memory option 0x92 and Damage Display 0x13; Kuluu by Config page screenshots.",
+  "server": "xi-trial",
+  "pair": "jwref1102/jwnat1102, Shadecheck (7, reference, WHM99; WAR99 after !changejob for the weapon-skill attempt) and Shadenative (8, Kuluu, COR99), gmlevel already 5 in the before dump",
+  "scenario": "South Gustaberg (107) near (584,-328); both characters in one party for B/D and one linkshell 'ls' (GM !givels ls, equipped through Commands > Equip linkshell on both); Tunnel Worm 17215504 NO_MOVE, NO_AGGRO, unkillable"
+ },
+ "fixture": {
+  "before": "artifacts/survey-485f/w41/fixture/before.sql",
+  "restore": "single-column UPDATE of chars via scripts/fixture_restore_sql.py; child tables DELETE then INSERT from before.sql",
+  "after": "artifacts/survey-485f/w41/fixture/after.sql equal to before.sql (diff 0 lines)",
+  "note": "Files under artifacts are not committed. Both clients shut down normally before the restore; accounts_sessions empty."
+ },
+ "light": "Server clock ran 16:47 (dusk) to 22:00 early, then daytime 7:45 to 11:16 for the T5 trials; the T5 frames are lit. The B and A trials ran at dusk or night and used chat text only.",
+ "cases": {
+  "A-linkshell": {
+   "census_gap": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
+   "reference_observer": "Linkshell row pressed four times from OFF with a Kuluu /l line sent in each state: all four lines printed ([1]<hadenative ls_test_N>, modes 14)",
+   "kuluu_observer": "Kuluu Linkshell row showed OFF, ON, Hold, OFF; the reference /l line (mode shown as the linkshell line) printed in each state",
+   "frames": "artifacts/survey-485f/w41/ref/ref_ls_*.png, artifacts/survey-485f/w41/kuluu/k_ls_mont.png",
+   "result": "matched for line visibility: both clients print the line in every state. Kuluu's three-choice cycle on a two-choice row remains the 1yjl.64 difference (fixed after this binary)",
+   "status": "matched"
+  },
+  "A-yell-unity": {
+   "result": "not reached: /yell answered 'You cannot use that command in this area.' in South Gustaberg; /u answered 'You are not participating in Unity chat.' on the reference. Shout (/sh) printed on the sender only. Hold seconds per resize level not run."
+  },
+  "B-party-rows": {
+   "census_gap": "Config > Chat Filters battle-message categories suppress their matching lines",
+   "reference_observer": {
+    "all rows OFF": "partner hits (mode 25), partner crit and monster hits on the partner (mode 32) and misses (33) print",
+    "rows 20+21 ON (Attacks by party, Missed attacks by party)": "partner hit lines gone, monster hit and miss lines remain (fight_B1_rows20_21_lines.json)",
+    "rows 22+23 ON (Attacks evaded by party, Damage taken by party)": "monster hit/miss lines gone, partner hit lines remain (C2b_rows22_23)",
+    "row 22 only ON": "monster hit lines still print, so Damage taken by party hides mode 32; a single sample",
+    "not seen": "partner miss lines (mode 26) did not occur in the Missed-by-party sample"
+   },
+   "kuluu": {
+    "rows 20-23 ON": "Kuluu observer still shows 'Shadecheck hits the Tunnel Worm for 24 points of damage.', 'The Tunnel Worm hits/misses Shadenative' and 'Shadecheck takes N points of damage' (mont_D1_k_rows20_23.png)"
+   },
+   "files": "artifacts/survey-485f/w41/fight_*_lines.json, kuluu/mont_D1_k_rows20_23.png, ref/r_rows*.png",
+   "status": "different",
+   "bead": "kuluu-next-fljh"
+  },
+  "B-others-kuluu-observer": {
+   "kuluu": "Config shows Attacks by others ON, Missed by others OFF, Attacks evaded by others ON (kuluu/k_rows38_40.png); a second run with the other client fighting (not in party) still printed 'Shadecheck hits the Tunnel Worm for N points of damage.' and the monster's lines (kuluu/mont_D2b_k_others38_40.png)",
+   "reference": "w36 recorded the hit and dodge lines hidden with the same rows ON (docs/chat-filters-paired-observations-20261202.json R2c)",
+   "status": "different",
+   "bead": "kuluu-next-fljh",
+   "note": "first D2 run was invalid: Kuluu had been left in a position with no mob in view"
+  },
+  "B-unreached": "allies, foes, NPC, synthesis, lot and spam rows",
+  "C-system-lv3-lot": {
+   "census_gap": "Config > Chat Filters: System Lv. 1-3 (Bazaar notices, Countdowns), lot results and others' synthesis/fishing results filters",
+   "result": "/countdown 3 produced no reference output (no such command; the census notes the DLL has no /countdown string). GM !addtreasure 4096 (with and without a dropper NPC id) printed the GM message on both clients but no treasure-pool box or lot lines appeared, and /lot printed nothing. Lot results and countdown lines are not reached; System Lv. 3 filtering not tested.",
+   "frames": "artifacts/survey-485f/w41/ref/t1.png, ref/t2.png",
+   "status": "unreached"
+  },
+  "D-T5": {
+   "census_gap": "Config > Misc. Damage Display and Effects matrix jointly control floating damage by relation",
+   "reference_observer": {
+    "readback": "0x92=0x20400 (All effects OFF, You->monster OFF, Party->monster ON), 0x13=1 (Both)",
+    "result": "partner hit popup '25' above the worm in 1 of 16 sampled frames (40 captured at about 0.35 s); no hit spark on the worm or partner in the 16 sampled frames; partner hit line printed",
+    "frames": "artifacts/survey-485f/w41/ref/sheet_T5_r.png, ref/T5_r_02_crop.png"
+   },
+   "kuluu_observer": {
+    "config": "Effects page screenshot kuluu/kfxT5b_c.png: All OFF, You->monster OFF, Party->monster ON; Damage Display Both (default underline, km0.png)",
+    "result": "partner hit popup '24' for four consecutive sampled frames; a purple burst on the party member while the monster hits it (chat shows 'The Tunnel Worm hits Shadecheck for 0 points of damage'), 3 of 16 frames",
+    "frames": "artifacts/survey-485f/w41/kuluu/sheet_T5_k.png"
+   },
+   "result": "popups present in both; spark differs once (Kuluu burst on the party member during a monster hit with Monster->party OFF and All OFF; none in the reference). One trial each, the camera and fight timing differ, so the spark difference is provisional.",
+   "status": "different",
+   "bead": "kuluu-next-vxne.26"
+  },
+  "D-ws-popup": {
+   "result": "not reached. The reference answered 'Shadecheck cannot use that weapon ability' for Fast Blade, Combo, Raging Fists and Spirits Within after !addallweaponskills, !capallskills and !changejob 1 99 (the equip of an Onion Sword by GM never produced a char_equip row). Kuluu /ws answered 'You can only use that command during battle.' while the worm was attacking. !tp 3000 sets the target's TP (the worm used skills), player:setTP(3000) is the way for the player."
+  }
+ },
+ "tooling_notes": [
+  "Command to give a linkshell pearl: !givels ls <name> needs an existing linkshells row; equip it with Commands > Equip linkshell (reference and Kuluu menus match for this path).",
+  "GM !tp acts on the target, not the caller; use !exec player:setTP(n).",
+  "Reference engage via GM took 1 to 6 s; Kuluu engage arrives about the same.",
+  "Helper scripts are under artifacts/survey-485f/w41/ (not committed)."
+ ],
+ "cleanup": "Party disbanded, both clients shut down with /shutdown, fixture restored and verified equal, account sessions empty."
+}
