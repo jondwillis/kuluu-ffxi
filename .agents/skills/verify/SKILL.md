@@ -267,6 +267,11 @@ Defaults are 30 fps and JPEG quality 0.6. Output is `DIR/<label>/fNNNNNN.jpg`, `
 Each frame has `t_mono` (host uptime seconds, one clock for all windows) and `t_wall`.
 The summary shows achieved fps and the largest gap per window. Read it before you trust frame timing.
 SCK sends no frames while a window is static, so a still scene gives fewer frames.
+Kuluu windows record the same way as the reference: a 2026-12-02 trial of a debug client (plain and `KULUU_WINDOW_HIDDEN=1`, in zone) gave 35.8 fps with a 31 to 43 ms largest gap and real frames.
+Solid white frames did not reproduce. Likely causes are an ambiguous owner name, a locked display, or a client that is not rendering yet.
+Several Kuluu sessions run on one host, so target one client by `pid:N` or the window id from `--list`, not `kuluu`. An owner name that matches many windows prints a warning and takes the largest.
+After each capture the script samples the frames and prints `WARNING ... blank` when they are flat or white. Its `capture.json` has a `blank_check` entry per window. Do not use blank frames as timing evidence.
+If the check fires, confirm the client is in zone, then retry. The fallback is key-drive `{"screenshot":"frame.png"}` at about 5 fps, which gives no 33 ms resolution.
 Use one script run for all windows. Concurrent helper processes hang.
 Stop with SIGINT or SIGTERM. Frames take about 30 MB for two windows at 10 s and scale 0.5. Delete scratch captures.
 The first run compiles the Swift helper to `~/.cache/kuluu-capture`.

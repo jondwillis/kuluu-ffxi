@@ -8,9 +8,9 @@ List windows with --list. A target is a window id, pid:N, or an owner name.
 """
 import argparse, json, os, signal, subprocess, sys, time
 
-import Quartz
 
 def list_windows():
+    import Quartz
     opts = Quartz.kCGWindowListOptionAll | Quartz.kCGWindowListExcludeDesktopElements
     out = []
     for w in Quartz.CGWindowListCopyWindowInfo(opts, Quartz.kCGNullWindowID) or []:
@@ -35,7 +35,33 @@ def resolve(spec):
         hit = [w for w in wins if spec.lower() in w["owner"].lower() and w["onscreen"]]
     if not hit:
         sys.exit(f"no window matches {spec!r}")
+    if len(hit) > 1:
+        print(f"warning: {spec!r} matches {len(hit)} windows {[(w['id'], w['pid']) for w in hit]}; "
+              "using the largest. Pass the window id or pid:N to target one client.", file=sys.stderr)
     return max(hit, key=lambda w: w["w"] * w["h"])
+
+
+def blank_report(files, samples=8):
+    """Sample JPEGs and count blank ones: near-uniform (luma range under 4) or near-white (mean over 250).
+
+    Returns None when Pillow is missing. A window that SCK captured while it was not rendering
+    (locked display, window asleep, wrong window) gives such frames; see docs in the verify skill.
+    """
+    try:
+        from PIL import Image, ImageStat
+    except ImportError:
+        return None
+    if not files:
+        return {"sampled": 0, "blank": 0}
+    step = max(1, len(files) // samples)
+    picked = files[::step]
+    blank = 0
+    for f in picked:
+        im = Image.open(f).convert("L")
+        lo, hi = im.getextrema()
+        if hi - lo < 4 or ImageStat.Stat(im).mean[0] > 250:
+            blank += 1
+    return {"sampled": len(picked), "blank": blank}
 
 
 def helper_binary():
@@ -100,6 +126,7 @@ def main():
                          "window_size": [win["w"], win["h"]], "frame_size": t["frame_size"], "frame_count": len(fr),
                          "achieved_fps": (len(fr) - 1) / span if span else 0,
                          "max_gap_s": max((y["t_mono"] - x["t_mono"] for x, y in zip(fr, fr[1:])), default=0),
+                         "blank_check": blank_report([os.path.join(a.out, label, x["file"]) for x in fr]),
                          "frames": fr}
     doc = {"host_clock": "t_mono is host uptime seconds (same clock as time.monotonic on macOS); t_wall is receive time", "start_wall": t_wall0,
            "target_fps": a.fps, "requested_fps": a.fps * 1.25, "seconds": a.seconds, "jpeg_quality": a.quality, "scale": a.scale,
@@ -108,6 +135,10 @@ def main():
     for l, r in result.items():
         print(f'{l}: window {r["window_id"]} {r["owner"]} frames={r["frame_count"]} '
               f'fps={r["achieved_fps"]:.1f} max_gap={r["max_gap_s"]*1000:.0f}ms')
+        bc = r["blank_check"]
+        if bc and bc["blank"]:
+            print(f'{l}: WARNING {bc["blank"]}/{bc["sampled"]} sampled frames are blank; '
+                  "check the window id, display lock, and that the client renders (see verify skill)")
 
 
 if __name__ == "__main__":
