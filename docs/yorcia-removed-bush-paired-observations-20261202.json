@@ -1,0 +1,508 @@
+{
+ "bead": "kuluu-next-fk50.45",
+ "gap": 496,
+ "survey_actor": "survey-e1c4-zz49",
+ "date": "2026-12-02",
+ "zone": {
+  "id": 263,
+  "name": "Yorcia Weald"
+ },
+ "summary": "No former bush site is recoverable: the installed zone data post-dates the 12 Aug 2025 removal and both clients read the same DAT. A generic paired straight-line traversal was run through three sites at bush-tree models (yok_bs_tr*), plus a rock control. Movement differs at sites A and P and is undecided at Q. The control K matches. Camera obstruction differs in how far the camera is pulled in. These sites are not proven former bush sites.",
+ "identities": {
+  "host": "JonathaMini8044.lan",
+  "kuluu_commit": "5615788b7ce1c3a2eae34411ec80c8af1af06763",
+  "kuluu_local_changes": "none to tracked files (untracked .kuluu-lock, scratchpad/)",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_local_changes": "none (git status clean)",
+  "game_install": "build/game-installs/30261102_0",
+  "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "zone_dat": {
+   "file_id": 83898,
+   "path": "ROM9/0/10.DAT",
+   "install_path": "build/game-installs/30261102_0/ROM9/0/10.DAT",
+   "sha256": "2715cac412261c9cb268ff86e7907e83fd88499955474e408046f11eb097be8b",
+   "length": 12422544,
+   "mmb_placements": 7688,
+   "note": "Both clients read this one DAT. How each client builds collision from it was not compared here."
+  },
+  "dumps": [
+   "artifacts/zz49/mmb263.tsv",
+   "artifacts/zz49/mmb263.ident",
+   "artifacts/zz49/mmb_vertical_collision_near.json",
+   "artifacts/zz49/route_summary.json"
+  ]
+ },
+ "settings": {
+  "reference": "run-reference baseline profile (manifest reference/xi-on-anything/build/milestone-evidence/launches/baseline-o42_ky8j/runtime/reference-profile.json), 1280x720, audio no-device, character Shadecheck (charid 7), control port 54300",
+  "kuluu": "run-client --graphics-profile saved, 1280x720 hidden window, debug build target/idx-pool-3, character Shadenative (charid 8), key-drive 127.0.0.1:54391",
+  "caveats": [
+   "Saved graphics settings were not compared field by field with the reference baseline. Frame brightness differs (Kuluu darker).",
+   "Game clock differed (reference 23:15 vs Kuluu 6:30 on the P frames). Lighting is not comparable.",
+   "Reference camera readback is an eye vector; Kuluu is a chase yaw, pitch and distance. They are not the same quantity."
+  ]
+ },
+ "scenario": {
+  "staging": "Characters set to zone 263 by SQL, then GM !pos x y z 263 to the route start (leased trial characters only). W held along +x with the default camera (yaw -1.571 in Kuluu after zoning), pose sampled continuously during the key hold, then released. Two repetitions per site per client. The control K runs over open ground.",
+  "pose_axes": "x, y (LSB z), z (height; up is negative in the pose). Sites are defined by the nearest MMB placement."
+ },
+ "sites": {
+  "A": {
+   "start_x": -510.0,
+   "line_y": -33.62,
+   "end_x": -479.0,
+   "hold_s": 7.0,
+   "placements": [
+    "yok_bs_tr07 (-499.15,-33.57)",
+    "yok_bs_tr06 (-487.16,-33.62)",
+    "yok_bs_tr08 (-487.75,-35.13)"
+   ],
+   "frames_x": [
+    -510.0,
+    -499.15,
+    -487.16
+   ],
+   "runs": {
+    "ref0": {
+     "n": 222,
+     "start": [
+      -510.0,
+      -33.62,
+      0.09
+     ],
+     "end": [
+      -479.27,
+      -46.68,
+      0.13
+     ],
+     "dx": 30.73,
+     "max_off_line": 13.06,
+     "passes": {
+      "-499.15": [
+       2.41,
+       -3.56
+      ],
+      "-487.16": [
+       4.93,
+       -7.75
+      ]
+     }
+    },
+    "ref1": {
+     "n": 224,
+     "start": [
+      -510.0,
+      -33.62,
+      0.09
+     ],
+     "end": [
+      -479.26,
+      -46.59,
+      0.13
+     ],
+     "dx": 30.74,
+     "max_off_line": 12.97,
+     "passes": {
+      "-499.15": [
+       2.42,
+       -3.5
+      ],
+      "-487.16": [
+       4.94,
+       -7.64
+      ]
+     }
+    },
+    "kul0": {
+     "n": 366,
+     "start": [
+      -510.0,
+      -33.62,
+      0.09
+     ],
+     "end": [
+      -488.06,
+      -38.62,
+      -0.09
+     ],
+     "dx": 21.94,
+     "max_off_line": 5.0,
+     "passes": {
+      "-499.15": [
+       2.31,
+       -2.1
+      ]
+     }
+    },
+    "kul1": {
+     "n": 368,
+     "start": [
+      -510.0,
+      -33.62,
+      0.09
+     ],
+     "end": [
+      -487.89,
+      -38.62,
+      -0.15
+     ],
+     "dx": 22.11,
+     "max_off_line": 5.0,
+     "passes": {
+      "-499.15": [
+       2.29,
+       -2.1
+      ]
+     }
+    }
+   }
+  },
+  "P": {
+   "start_x": -517.5,
+   "line_y": -38.33,
+   "end_x": -503.5,
+   "hold_s": 6.0,
+   "placements": [
+    "yok_bs_tr08 (-503.5,-38.33)",
+    "yok_ob_rot00 (-509.23,-39.19)",
+    "yok_ob_rot00 (-500.67,-40.0)",
+    "yok_bs_tr09 (-518.58,-35.77)"
+   ],
+   "frames_x": [
+    -517.5,
+    -503.5
+   ],
+   "runs": {
+    "ref0": {
+     "n": 193,
+     "start": [
+      -517.3,
+      -38.74,
+      0.0
+     ],
+     "end": [
+      -505.8,
+      -33.25,
+      0.17
+     ],
+     "dx": 11.5,
+     "max_off_line": 5.31,
+     "passes": {}
+    },
+    "ref1": {
+     "n": 197,
+     "start": [
+      -517.3,
+      -38.74,
+      0.0
+     ],
+     "end": [
+      -505.8,
+      -33.25,
+      0.16
+     ],
+     "dx": 11.5,
+     "max_off_line": 5.31,
+     "passes": {}
+    },
+    "kul0": {
+     "n": 278,
+     "start": [
+      -517.3,
+      -38.74,
+      -0.0
+     ],
+     "end": [
+      -486.57,
+      -39.84,
+      -0.39
+     ],
+     "dx": 30.73,
+     "max_off_line": 1.51,
+     "passes": {
+      "-503.5": [
+       2.69,
+       -0.92
+      ]
+     }
+    },
+    "kul1": {
+     "n": 380,
+     "start": [
+      -517.3,
+      -38.74,
+      -0.0
+     ],
+     "end": [
+      -487.0,
+      -42.01,
+      0.15
+     ],
+     "dx": 30.3,
+     "max_off_line": 3.68,
+     "passes": {
+      "-503.5": [
+       2.73,
+       -2.08
+      ]
+     }
+    }
+   }
+  },
+  "Q": {
+   "start_x": -481.0,
+   "line_y": -67.69,
+   "end_x": -467.27,
+   "hold_s": 6.0,
+   "placements": [
+    "yok_bs_tr07 (-467.27,-67.69)",
+    "yok_bs_tr08 (-474.24,-64.28)",
+    "yok_ytr01 (-464.65,-65.14)"
+   ],
+   "frames_x": [
+    -481.0,
+    -467.27
+   ],
+   "runs": {
+    "ref0": {
+     "n": 193,
+     "start": [
+      -481.0,
+      -67.69,
+      0.4
+     ],
+     "end": [
+      -466.12,
+      -77.08,
+      -0.35
+     ],
+     "dx": 14.88,
+     "max_off_line": 9.39,
+     "passes": {
+      "-467.27": [
+       4.71,
+       -5.77
+      ]
+     }
+    },
+    "ref1": {
+     "n": 195,
+     "start": [
+      -481.0,
+      -67.69,
+      0.4
+     ],
+     "end": [
+      -466.32,
+      -77.12,
+      -0.34
+     ],
+     "dx": 14.68,
+     "max_off_line": 9.46,
+     "passes": {
+      "-467.27": [
+       4.7,
+       -5.7
+      ]
+     }
+    },
+    "kul0": {
+     "n": 345,
+     "start": [
+      -481.0,
+      -67.69,
+      0.4
+     ],
+     "end": [
+      -466.99,
+      -73.56,
+      -0.0
+     ],
+     "dx": 14.01,
+     "max_off_line": 5.87,
+     "passes": {
+      "-467.27": [
+       5.98,
+       -5.75
+      ]
+     }
+    },
+    "kul1": {
+     "n": 370,
+     "start": [
+      -481.0,
+      -67.69,
+      0.4
+     ],
+     "end": [
+      -466.98,
+      -73.64,
+      0.04
+     ],
+     "dx": 14.02,
+     "max_off_line": 5.95,
+     "passes": {
+      "-467.27": [
+       5.96,
+       -5.74
+      ]
+     }
+    }
+   }
+  },
+  "K": {
+   "start_x": -102.0,
+   "line_y": -241.46,
+   "end_x": -88.46,
+   "hold_s": 5.0,
+   "placements": [
+    "yok_rock03 (-88.46,-241.46)",
+    "_yok_thic05 (-95.56,-240.55)",
+    "_yok_thic06 (-91.51,-239.96)"
+   ],
+   "frames_x": [
+    -102.0,
+    -94.0
+   ],
+   "control": true,
+   "runs": {
+    "ref0": {
+     "n": 168,
+     "start": [
+      -102.0,
+      -241.46,
+      0.43
+     ],
+     "end": [
+      -90.52,
+      -239.29,
+      0.0
+     ],
+     "dx": 11.48,
+     "max_off_line": 2.18,
+     "passes": {}
+    },
+    "ref1": {
+     "n": 168,
+     "start": [
+      -102.0,
+      -241.46,
+      0.43
+     ],
+     "end": [
+      -90.49,
+      -239.43,
+      0.0
+     ],
+     "dx": 11.51,
+     "max_off_line": 2.18,
+     "passes": {}
+    },
+    "kul0": {
+     "n": 339,
+     "start": [
+      -102.0,
+      -241.46,
+      0.43
+     ],
+     "end": [
+      -90.58,
+      -239.34,
+      -0.0
+     ],
+     "dx": 11.42,
+     "max_off_line": 2.19,
+     "passes": {}
+    },
+    "kul1": {
+     "n": 339,
+     "start": [
+      -102.0,
+      -241.46,
+      0.43
+     ],
+     "end": [
+      -90.42,
+      -239.35,
+      -0.0
+     ],
+     "dx": 11.58,
+     "max_off_line": 2.19,
+     "passes": {}
+    }
+   }
+  }
+ },
+ "movement_results": {
+  "A": "Both clients deflect at about x=-499. The reference slides on and ends at (-479.3,-46.7) with 13.1 units peak off-line, passing x=-487.16 at 4.9 s. Kuluu stops at about (-488.0,-38.6) with 5.0 peak off-line and never passes x=-487.16. Both repeat within 0.2 units. Different.",
+  "P": "The reference is blocked: it ends at (-505.8,-33.25) after 6 s and never reaches x=-503.5 on the line (5.3 units off-line). Kuluu walks through, passes x=-503.5 at 2.7 s and ends at (-486.6 to -487.0, -39.8 to -42.0) with 30.3 to 30.7 units of travel. Two repeats each. Different. Nearby placements: yok_bs_tr08 and two yok_ob_rot00 models.",
+  "Q": "Both clients are blocked near x=-466 to -467. The reference slides to (-466.1,-77.1) (9.4 off-line), reaching x=-467.27 at 4.7 s. Kuluu slides to (-467.0,-73.6) (5.9 off-line), reaching x=-467.27 at 6.0 s. The slide differs by 3.5 units in y.",
+  "K": "Control. Reference ends (-90.5,-239.3), Kuluu ends (-90.6,-239.3) within 0.1 units, travel 11.4 to 11.6 units. Matches."
+ },
+ "visibility_results": {
+  "method": "Frames at fixed positions with an unchanged chase camera, one per client per point. Camera readbacks are in artifacts/zz49/ref/*_log.json and artifacts/zz49/kul/*_log.json.",
+  "A": "Frames at x=-510,-499.15,-487.16 in both clients. The character is visible in both. The reference pulls the eye 1.0 unit closer at x=-499.15 (offset -3.0 vs -4.0). Kuluu pitch changes at that point (0.359 to 0.04). Both cameras react to the obstacle.",
+  "P": "At x=-503.5 the reference eye offset is -3.0 and root clutter fills the foreground. Kuluu shows the character from the nominal distance. The character is visible in both. At x=-517.5 Kuluu pitch becomes 0.0 and yaw -1.669.",
+  "Q": "At x=-467.27 the reference camera sits 0.77 units behind the character and a dark trunk dominates the frame. Kuluu keeps the character in view at a larger distance with pitch -0.296. Both are obstructed by the tree. The pull-in differs.",
+  "K": "Control frames show no obstruction in either client.",
+  "frames": "artifacts/zz49/ref/*.png and artifacts/zz49/kuluu/*.png"
+ },
+ "fixture": {
+  "characters": "charid 7 Shadecheck and charid 8 Shadenative",
+  "restore": "UPDATE-only restore from artifacts/zz49/before.sql. Readback matched: char 7 zone 107 prev 232 pos 579.000/0.764/-305.000; char 8 zone 234 prev 69 pos 0/0/0; moghouse 0 for both."
+ },
+ "proposed_rows": [
+  {
+   "family": "movement",
+   "scenario": "Yorcia Weald site P (yok_bs_tr08 at -503.5,-38.33): walk +x along y=-38.33",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reasoning": "Reference is blocked and Kuluu passes in two repeats each. Same DAT. Kuluu lacks a blocker the reference enforces, or the reference blocks on a model Kuluu skips."
+  },
+  {
+   "family": "movement",
+   "scenario": "Yorcia Weald site A (yok_bs_tr06/07/08 at x -487 to -499, y -33.6): walk +x along y=-33.62",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reasoning": "Both deflect, but the slide path and stop point differ by 9 units. Kuluu stops, the reference slides on."
+  },
+  {
+   "family": "movement",
+   "scenario": "Yorcia Weald site Q (yok_bs_tr07 at -467.27,-67.69): walk +x along y=-67.69",
+   "status": "different",
+   "reason_class": "undecided",
+   "reasoning": "Both are blocked near x=-466.5. The slide differs by 3.5 units and arrival time differs by 1.3 s. A tolerance call and a third repeat are needed."
+  },
+  {
+   "family": "movement",
+   "scenario": "Yorcia Weald control K (yok_rock03 corridor at y=-241.46)",
+   "status": "matched",
+   "reason_class": null,
+   "reasoning": "Two repeats per client end within 0.1 units."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Yorcia Weald camera obstruction near bush-tree models (A, P, Q)",
+   "status": "different",
+   "reason_class": "undecided",
+   "reasoning": "Both cameras react to the obstacles, but the pull-in distance and pitch differ. Lighting and clock confound the frames. Needs a matched clock and a common camera readback."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Yorcia Weald former removed-bush sites (August 2025 removal)",
+   "status": "unobserved",
+   "reason_class": "undecided",
+   "reasoning": "No former site is recoverable. Only the post-update install exists. The generic traversal above is the closest available check."
+  }
+ ],
+ "differing_mechanisms_worth_needs_fix_beads": [
+  "Collision blocker at yok_bs_tr08 and yok_ob_rot00 near (-503.5,-38.33): reference blocks, Kuluu passes.",
+  "Slide and stop behavior at A (-488,-38.6): Kuluu stops where the reference slides along the obstacle.",
+  "Chase camera collision pull-in distance near trunks."
+ ],
+ "stays_open": [
+  "Former bush sites (unrecoverable from installed data)",
+  "Q tolerance call",
+  "Camera comparison with matched game clock and graphics settings",
+  "Cause of the P blocker difference (collision data versus runtime rule)"
+ ]
+}
