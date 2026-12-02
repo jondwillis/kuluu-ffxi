@@ -312,6 +312,7 @@ pub fn update_dialog_panel_system(
     state: Res<SceneState>,
     mode: Res<InputMode>,
     scope: Option<Res<CentredDialogScope>>,
+    map: Option<Res<super::map_screen::MapScreenState>>,
     hud_hidden: Option<Res<crate::hud_hide::HudHidden>>,
     house_menu: Option<Res<MogHouseMenuOwned>>,
     raw_frames: Option<Res<RawEventFrameDiagnostics>>,
@@ -322,7 +323,8 @@ pub fn update_dialog_panel_system(
     let hud_changed = hud_hidden
         .as_ref()
         .is_some_and(|hidden| hidden.is_changed());
-    if !state.is_changed() && !mode.is_changed() && !hud_changed {
+    let map_changed = map.as_ref().is_some_and(|map| map.is_changed());
+    if !state.is_changed() && !mode.is_changed() && !hud_changed && !map_changed {
         return;
     }
 
@@ -335,8 +337,10 @@ pub fn update_dialog_panel_system(
     // the generic dialog panel so a settling Mog-menu frame can't double-render.
     let scope = scope.map(|scope| *scope).unwrap_or_default();
     let hud_hidden = hud_hidden.is_some_and(|hidden| hidden.any());
+    let event_map_open = super::map_screen::map_open(&mode) && map.is_some_and(|map| map.event_view);
     let dialog = snap.dialog.as_ref().filter(|dialog| {
-        snap.delivery_box.is_none()
+        !event_map_open
+            && snap.delivery_box.is_none()
             && scope.presents(dialog, hud_hidden)
             && !mog_house_menu_frame(dialog, house_menu.as_deref(), hud_hidden)
             && (raw_frames.is_some() || !undecoded_frame(dialog))
@@ -931,6 +935,23 @@ mod tests {
             assert!(row_displays(app.world_mut())
                 .iter()
                 .all(|d| *d == Display::None));
+        }
+
+        #[test]
+        fn event_map_hides_the_centred_frame_until_dismissed() {
+            let mut app = app_with_panel();
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(narration_frame());
+            let mut stack = crate::input_mode::MenuStack::root();
+            stack.push(crate::input_mode::MenuKind::Map);
+            app.insert_resource(InputMode::Menu(stack));
+            let mut map = crate::hud::map_screen::MapScreenState::default();
+            map.enter_event_view();
+            app.insert_resource(map);
+            run_draw(&mut app);
+            assert_eq!(panel_display(app.world_mut()), Display::None);
+            app.insert_resource(InputMode::World);
+            run_draw(&mut app);
+            assert_eq!(panel_display(app.world_mut()), Display::Flex);
         }
 
         #[test]
