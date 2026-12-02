@@ -2828,9 +2828,228 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "No nearby announcement packet and no daily selection state.",
+      "limits": "No daily selection state. The announcement lines 8990/8994 come from the title-announce-0x027-* packet fixtures.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Whether \"param 7\" counts from 0 or 1 is unrecorded, so both parameter indices 7 and 6 (0-based) carry the bit in separate steps.",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "title-announce-0x027-8990",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "NPC title selection: nearby announcement and daily random selection"
+      ],
+      "owner_bead": "kuluu-next-yxn4.29",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x027",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK2",
+        "size": 112,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (Moozo-Koozo)",
+            "value": 17719498
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 202
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNum (bit 15 hides the speaker)",
+            "value": 8990
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Type (0 = chat mode 0x8E)",
+            "value": 0
+          },
+          {
+            "offset": 14,
+            "type": "u8",
+            "name": "Flags (bit 0: speaker name from UniqueNo)",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "s2c 0x027 GP_SERV_COMMAND_TALKNUMWORK2, 112 bytes: UniqueNo u32 @4, ActIndex u16 @8, MesNum u16 @10, Type u16 @12, Flags u8 @14, Num1[4] i32 @16, String1[32] @32, String2[16] @64, Num2[8] i32 @80. Client use read from the 0x027 handler (recomp pin 4cb22de1, game 30261102_0) by survey-485f-h32 on 2026-12-02 for kuluu-next-ce2h: the low 15 bits of MesNum select the zone dialog entry; Num1 fills number slots 0-3 and Num2 slots 4-7; String1 fills string slot 0 (the <1c 00> code) for the duration of the message; MesNum bit 15 suppresses the speaker prefix; with bit 15 clear, Flags bit 0 takes the speaker name from the UniqueNo entity, otherwise String1 is the speaker. LSB vendor/server/src/map/packets/s2c/0x027_talknumwork2.h is a layout lead only. Text: Southern San d'Oria dialog ROM/25/39.DAT (game 30261102_0) entries 8990 (no parameters) and 8994 (title code on number slot 0, then <1c 00>). Events 674/675 of Moozo-Koozo 17719498 (ROM/21/39.DAT block 138) do not reference 8990 or 8994, and only 0x027 carries both a number and a string, so the announcement is a server message.",
+      "values_note": "MesNum 8990 with the speaker shown and named from the Moozo-Koozo entity. No parameters.",
+      "probe_variant": "Whether retail sends 8990 as 0x027 or as the parameterless 0x036, to the payer only or to nearby players, is unobserved; the client draws the same line either way.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          83.91,
+          -0.011,
+          117.566,
+          29
+        ],
+        "note": "Run in the zone 230 visit of kuluu-next-9mxi right after title-npc-talk-674-675, with Moozo-Koozo 17719498 spawned in each client. Type the printed !inject line in the payer client and in a second observer client; each client sees only its own injection."
+      },
+      "expected_reference": "'Moozo-Koozo : This starving artist, your gil feeds / Now tell me of your mighty deeds!' (8990) in the chat log.",
+      "cleanup": "None.",
+      "limits": "Text only. No payment, title change or server broadcast.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "title-announce-0x027-8994",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "NPC title selection: nearby announcement and daily random selection"
+      ],
+      "owner_bead": "kuluu-next-yxn4.29",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x027",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK2",
+        "size": 112,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (Moozo-Koozo)",
+            "value": 17719498
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 202
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNum (bit 15 hides the speaker)",
+            "value": 8994
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Type (0 = chat mode 0x8E)",
+            "value": 0
+          },
+          {
+            "offset": 14,
+            "type": "u8",
+            "name": "Flags (bit 0: speaker name from UniqueNo)",
+            "value": 1
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "Num1[0] (title id)",
+            "value": 45
+          },
+          {
+            "offset": 32,
+            "type": "cstr",
+            "name": "String1 (player name)",
+            "value": "Bardprobe"
+          }
+        ]
+      },
+      "layout_source": "s2c 0x027 GP_SERV_COMMAND_TALKNUMWORK2, 112 bytes: UniqueNo u32 @4, ActIndex u16 @8, MesNum u16 @10, Type u16 @12, Flags u8 @14, Num1[4] i32 @16, String1[32] @32, String2[16] @64, Num2[8] i32 @80. Client use read from the 0x027 handler (recomp pin 4cb22de1, game 30261102_0) by survey-485f-h32 on 2026-12-02 for kuluu-next-ce2h: the low 15 bits of MesNum select the zone dialog entry; Num1 fills number slots 0-3 and Num2 slots 4-7; String1 fills string slot 0 (the <1c 00> code) for the duration of the message; MesNum bit 15 suppresses the speaker prefix; with bit 15 clear, Flags bit 0 takes the speaker name from the UniqueNo entity, otherwise String1 is the speaker. LSB vendor/server/src/map/packets/s2c/0x027_talknumwork2.h is a layout lead only. Text: Southern San d'Oria dialog ROM/25/39.DAT (game 30261102_0) entries 8990 (no parameters) and 8994 (title code on number slot 0, then <1c 00>). Events 674/675 of Moozo-Koozo 17719498 (ROM/21/39.DAT block 138) do not reference 8990 or 8994, and only 0x027 carries both a number and a string, so the announcement is a server message.",
+      "values_note": "MesNum 8994, speaker shown from the entity. Num1[0] = 45 is the title published in Profile by docs/npc-title-selection-observations-20261122.json; String1 'Bardprobe' stands in for the payer's name.",
+      "probe_variant": "The real server's Type, sender flag and recipient set are unobserved; title-announce-0x027-8994-hidden checks the same parameters without the speaker lookup.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          83.91,
+          -0.011,
+          117.566,
+          29
+        ],
+        "note": "Run in the zone 230 visit of kuluu-next-9mxi right after title-npc-talk-674-675, with Moozo-Koozo 17719498 spawned in each client. Type the printed !inject line in the payer client and in a second observer client; each client sees only its own injection."
+      },
+      "expected_reference": "'Moozo-Koozo : <title 45>, a hero of our time! / The name of Bardprobe throughout the world will chime' (8994) in the chat log.",
+      "cleanup": "None.",
+      "limits": "Text only. No title change, daily random choice or server broadcast; the daily choice is server state.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "title-announce-0x027-8994-hidden",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "NPC title selection: nearby announcement and daily random selection"
+      ],
+      "owner_bead": "kuluu-next-yxn4.29",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x027",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK2",
+        "size": 112,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (Moozo-Koozo)",
+            "value": 17719498
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 202
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNum (bit 15 hides the speaker)",
+            "value": 41762
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Type (0 = chat mode 0x8E)",
+            "value": 0
+          },
+          {
+            "offset": 14,
+            "type": "u8",
+            "name": "Flags (bit 0: speaker name from UniqueNo)",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "Num1[0] (title id)",
+            "value": 45
+          },
+          {
+            "offset": 32,
+            "type": "cstr",
+            "name": "String1 (player name)",
+            "value": "Bardprobe"
+          }
+        ]
+      },
+      "layout_source": "s2c 0x027 GP_SERV_COMMAND_TALKNUMWORK2, 112 bytes: UniqueNo u32 @4, ActIndex u16 @8, MesNum u16 @10, Type u16 @12, Flags u8 @14, Num1[4] i32 @16, String1[32] @32, String2[16] @64, Num2[8] i32 @80. Client use read from the 0x027 handler (recomp pin 4cb22de1, game 30261102_0) by survey-485f-h32 on 2026-12-02 for kuluu-next-ce2h: the low 15 bits of MesNum select the zone dialog entry; Num1 fills number slots 0-3 and Num2 slots 4-7; String1 fills string slot 0 (the <1c 00> code) for the duration of the message; MesNum bit 15 suppresses the speaker prefix; with bit 15 clear, Flags bit 0 takes the speaker name from the UniqueNo entity, otherwise String1 is the speaker. LSB vendor/server/src/map/packets/s2c/0x027_talknumwork2.h is a layout lead only. Text: Southern San d'Oria dialog ROM/25/39.DAT (game 30261102_0) entries 8990 (no parameters) and 8994 (title code on number slot 0, then <1c 00>). Events 674/675 of Moozo-Koozo 17719498 (ROM/21/39.DAT block 138) do not reference 8990 or 8994, and only 0x027 carries both a number and a string, so the announcement is a server message.",
+      "values_note": "As title-announce-0x027-8994 with MesNum bit 15 set and Flags 0, so no speaker prefix is drawn.",
+      "probe_variant": "Speaker-free control for the title code and <1c 00> substitution.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          83.91,
+          -0.011,
+          117.566,
+          29
+        ],
+        "note": "Run in the zone 230 visit of kuluu-next-9mxi right after title-npc-talk-674-675, with Moozo-Koozo 17719498 spawned in each client. Type the printed !inject line in the payer client and in a second observer client; each client sees only its own injection."
+      },
+      "expected_reference": "'<title 45>, a hero of our time! / The name of Bardprobe throughout the world will chime' (8994) with no speaker prefix.",
+      "cleanup": "None.",
+      "limits": "Text only.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-9mxi"
     },
     {
@@ -14926,9 +15145,14 @@
       "family": "npc",
       "owner_bead": "kuluu-next-yxn4.29",
       "fixture_group": "event-dialogue",
-      "fixture_kind": "event-overlay",
-      "fixture": "title-npc-talk-674-675",
-      "route": "Overlay on Moozo-Koozo cycling events 674 and 675 with bit 31 set and clear in the candidate parameter slot."
+      "fixture_kind": "event-overlay+packet-injection",
+      "route": "Overlay on Moozo-Koozo cycling events 674 and 675 with bit 31 set and clear in the candidate parameter slot; then s2c 0x027 injections of zone 230 lines 8990 and 8994 (title id in Num1[0], name in String1) in the payer and an observer client.",
+      "fixtures": [
+        "title-npc-talk-674-675",
+        "title-announce-0x027-8990",
+        "title-announce-0x027-8994",
+        "title-announce-0x027-8994-hidden"
+      ]
     },
     {
       "scenario": "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion",
