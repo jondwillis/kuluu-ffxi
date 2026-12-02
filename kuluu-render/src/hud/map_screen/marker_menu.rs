@@ -125,7 +125,9 @@ pub(in crate::hud) fn update_map_marker_menu(
             node.display = arrow_display;
         }
     }
-    let zone = scene_state.snapshot.zone_id.unwrap_or(0);
+    let zone = map_state
+        .displayed_zone(scene_state.snapshot.zone_id)
+        .unwrap_or(0);
     let want = markers_open
         .then(|| slot_menu_list(&map_state, &map_markers.slots(zone)))
         .flatten();

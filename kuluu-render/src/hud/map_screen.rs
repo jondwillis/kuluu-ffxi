@@ -64,12 +64,12 @@ impl Plugin for MapScreenPresentationPlugin {
                 Update,
                 (
                     load_viewed_map,
-                    update_map_view,
-                    update_map_screen_image,
+                    update_map_view.after(load_viewed_map),
+                    update_map_screen_image.after(update_map_view),
                     update_map_screen_markers
                         .after(crate::hud::widescan_tracking::WideScanTrackingSet),
                     update_map_widescan_dots.after(update_map_view),
-                    update_map_placed_markers,
+                    update_map_placed_markers.after(update_map_view),
                     update_map_self_marker,
                     animate_map_self_marker,
                     update_map_panel,
@@ -490,13 +490,17 @@ impl MapScreenState {
         }
     }
 
+    fn displayed_zone(&self, live_zone: Option<u16>) -> Option<u16> {
+        self.viewed.map(|(zone, _)| zone).or(live_zone)
+    }
+
     /// Name of the zone whose map is shown, for the help bar.
     pub fn viewed_zone_name(
         &self,
         live_zone: Option<u16>,
         resolver: &ZoneNameResolver,
     ) -> Option<String> {
-        let zone = self.viewed.map(|(zone, _)| zone).or(live_zone)?;
+        let zone = self.displayed_zone(live_zone)?;
         (resolver.0)(zone).map(|name| name.replace('_', " "))
     }
 
@@ -564,24 +568,31 @@ pub(crate) fn update_map_view(
         return;
     }
     let live_zone = scene_state.snapshot.zone_id.unwrap_or(0);
-    if map_state.viewed_override(live_zone).is_some() {
-        // Change Map preview: show the viewed map whole against its own AABB.
-        map_view.visible_aabb = viewed.aabb;
-        map_view.full_aabb = viewed.aabb;
+    let foreign = map_state.viewed_override(live_zone);
+    let full = if foreign.is_some() {
+        viewed.aabb
+    } else {
+        minimap_state.active_aabb(*minimap_mode)
+    };
+    map_view.full_aabb = full;
+    if foreign.is_some() && !map_state.event_view {
+        map_view.visible_aabb = full;
         return;
     }
-    let Some(full) = minimap_state.active_aabb(*minimap_mode) else {
+    let Some(full) = full else {
         map_view.visible_aabb = None;
-        map_view.full_aabb = None;
         return;
     };
-    let focus = map_state.focus.unwrap_or_else(|| {
-        q_self
-            .single()
-            .ok()
-            .map(|t| Vec2::new(t.translation.x, t.translation.z))
-            .unwrap_or_else(|| (full.min + full.max) * 0.5)
-    });
+    let focus = map_state
+        .focus
+        .or_else(|| {
+            if foreign.is_some() {
+                return None;
+            }
+            let player = q_self.single().ok()?;
+            Some(Vec2::new(player.translation.x, player.translation.z))
+        })
+        .unwrap_or((full.min + full.max) * 0.5);
     let aspect = q_root
         .single()
         .ok()
@@ -594,7 +605,6 @@ pub(crate) fn update_map_view(
         map_state.focus = Some(held);
     }
     map_view.visible_aabb = Some(visible);
-    map_view.full_aabb = Some(full);
 }
 
 /// Map-screen dot store, disjoint from the minimap widget's `MinimapDots`; both
@@ -1402,23 +1412,19 @@ pub(crate) fn update_map_screen_image(
         image_node.color.set_alpha(image_alpha);
     }
     let live_zone = scene_state.snapshot.zone_id.unwrap_or(0);
-    // Change Map preview: show the whole foreign map, unzoomed.
-    let (image, placement) = if map_state.viewed_override(live_zone).is_some() {
-        (
-            viewed
-                .image
-                .clone()
-                .unwrap_or(bevy::image::TRANSPARENT_IMAGE_HANDLE),
-            MapImagePlacement::FILL,
-        )
+    let image = if map_state.viewed_override(live_zone).is_some() {
+        viewed
+            .image
+            .clone()
+            .unwrap_or(bevy::image::TRANSPARENT_IMAGE_HANDLE)
     } else {
-        let placement = map_view
-            .visible_aabb
-            .zip(state.active_aabb(*minimap_mode))
-            .and_then(|(visible, full)| MapImagePlacement::of(full, visible))
-            .unwrap_or(MapImagePlacement::FILL);
-        (state.active_image(*minimap_mode), placement)
+        state.active_image(*minimap_mode)
     };
+    let placement = map_view
+        .full_aabb
+        .zip(map_view.visible_aabb)
+        .and_then(|(full, visible)| MapImagePlacement::of(full, visible))
+        .unwrap_or(MapImagePlacement::FILL);
     if image_node.image != image {
         image_node.image = image;
     }
@@ -1746,14 +1752,13 @@ fn set_overlay_marker(node: &mut Mut<Node>, uv: Option<Vec2>) {
 }
 
 /// Position the placed-marker dots (and their labels) from `MapMarkers` for the
-/// live zone, using the same visible AABB as the entity overlay so both align.
+/// displayed zone, using the same visible AABB as its map sheet.
 #[allow(clippy::type_complexity)]
 pub(crate) fn update_map_placed_markers(
     mode: Res<InputMode>,
     map_state: Res<MapScreenState>,
     scene_state: Res<SceneState>,
     map_markers: Res<MapMarkers>,
-    viewed: Res<ViewedMap>,
     map_view: Res<MapView>,
     mut dot_q: Query<(&MapPlacedMarker, &mut Node), Without<MapPlacedLabel>>,
     mut label_q: Query<(&MapPlacedLabel, &mut Text)>,
@@ -1766,12 +1771,10 @@ pub(crate) fn update_map_placed_markers(
         }
         return;
     }
-    let live_zone = scene_state.snapshot.zone_id.unwrap_or(0);
-    // Change Map preview shows the viewed zone's own markers against its AABB.
-    let (zone, aabb) = match map_state.viewed_override(live_zone) {
-        Some((z, _)) => (z, viewed.aabb),
-        None => (live_zone, map_view.visible_aabb),
-    };
+    let zone = map_state
+        .displayed_zone(scene_state.snapshot.zone_id)
+        .unwrap_or(0);
+    let aabb = map_view.visible_aabb;
     let markers = map_markers.slots(zone);
 
     for (dot, mut node) in dot_q.iter_mut() {
@@ -1864,7 +1867,7 @@ pub(super) fn update_map_panel(
     let shown = open && map_state.mode != MapSubMode::Command;
     let snap = &scene_state.snapshot;
     let want = shown.then(|| {
-        let slots = map_markers.slots(snap.zone_id.unwrap_or(0));
+        let slots = map_markers.slots(map_state.displayed_zone(snap.zone_id).unwrap_or(0));
         let rows = panel_rows(&map_state, snap, &slots, &catalog);
         let visible = visible_rows(map_state.mode);
         panel_list(
