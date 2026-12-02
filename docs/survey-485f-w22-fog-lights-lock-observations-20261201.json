@@ -1,0 +1,74 @@
+{
+ "schema_version": 1,
+ "survey": "survey-485f-w22",
+ "date": "2026-12-01",
+ "beads": [
+  "kuluu-next-8nbt",
+  "kuluu-next-fk50.39",
+  "kuluu-next-7nw4",
+  "kuluu-next-fk50.68"
+ ],
+ "identity": {
+  "host": "MacBookPro.lan (clients); lock server xi-survey (synthetic provider), one server:lock hold, database restored on release",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_build": "isolated clone /Users/jon/src-aux/xi-ref-fog (cp of build/reference-november) with one local change: runtime/portable/d3d8.c cap_draw prints per-draw FOGENABLE/FOGTABLEMODE/FOGSTART/FOGEND/FOGCOLOR and the enabled light count and types; diff artifacts/survey-485f/w22/fog-light-draw-log.patch (observation only, not committed). Launched with scripts/run-reference.py --reference-root <clone> --reference-profile baseline (launch baseline-fisc2zy2, live_verified false; FX env all 0, fps_divisor 2, draw-distance 1x1, lod game, empty texture and DAT overrides, 1280x720) and FFXI_DRAWLOG.",
+  "kuluu": "target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, includes the Clipping Plane consumer), --graphics-profile saved --menu-profile baseline; window 2560x1600 saved settings and tree shadows on, NOT matched to the reference 1280x720 or the baseline, so Kuluu frames compare coarse haze only",
+  "characters": "Surveyfour (ref) / Surveyfoun (Kuluu), accounts sv4ref1114/sv4nat1114",
+  "leases": [
+   "server:lock",
+   "account:sv4ref1114",
+   "account:sv4nat1114",
+   "reference-port:54422",
+   "kuluu-keydrive-port:55422"
+  ],
+  "all_released": true
+ },
+ "vana_time_method": "!addtime 60 then 1770 brought the server to 11:35; clients take server time only at zone-in, so each !pos re-zoned. Vana time runs about 1 minute per 2.4 s real; HUD times below are the client clock.",
+ "frames_dir": "artifacts/survey-485f/w22/ (ref/, kuluu/, pairs/, drawlog/; local only). Logs add 'fogst en <FOGENABLE> tbl <table mode> start <s> end <e> col <argb> nl <n> [<light types>]' to each 3D draw (light type 1 point, 3 directional).",
+ "cases": {
+  "clipping_plane_fog_end": {
+   "bead": "kuluu-next-fk50.39",
+   "zone": "West Ronfaure (100) at (-128,-62,200) after a manual camera raise",
+   "inputs": "Config > Misc. 2 > Clipping Plane slider driven with Left/Right keys (menu: minus, Right, 6 Down, Enter; Config list remembers its last page; Enter twice to enter the fields).",
+   "reference_observed": {
+    "position_25 (default)": "FOGSTART 0, FOGEND 378.27 at 14:5x, 302.0 at 17:xx dusk overcast (draw_log r_p25, cl_p25)",
+    "position_24": "FOGEND 380.7 against about 389 at the same moment (one step is 0.98)",
+    "position_13": "FOGEND 229.52 = 0.76 x 302.0 at 18:5x (r_p0 log after Left x12 from 25; the 12-step request from the earlier call did not register, see notes)",
+    "position_12": "FOGEND 282.2 against base about 380 = 0.74 (cl_p12, 13:5x-14:3x)",
+    "position_0": "FOGEND 193.87 against base about 387.7 = 0.50 (cl_p0, 13:2x)",
+    "colour": "FOGCOLOR varies only with the clock (0x5b646c at 12:xx ... 0x4f4b48 at 17:xx), not with the slider",
+    "fog_table": "FOGTABLEMODE 3 (LINEAR) on all fogged 3D draws; FOGSTART always 0",
+    "conclusion": "Clipping Plane scales fog end linearly by k = (v + 25) / 50, start stays 0, colour unchanged. The scale is the same one-step 0.02 for every position, so the slider has 26 positions. No visible half-step or clamp was met in this zone."
+   },
+   "kuluu_observed": "Slider at Min in Kuluu (build a626c108) visibly hazes the far hill and far buildings; between 25 and 13 Kuluu frames are near identical, like the reference. Kuluu exposes no fog readback, so numbers are unmeasured. Frames: pairs/clipping_sheet_r_p25_p12_p0.png (reference left, Kuluu right; clocks reference 18:14, 18:36, 18:55, Kuluu 17:5x-18:5x within one minute of each).",
+   "status": "partial: reference formula observed numerically; Kuluu half qualitative only"
+  },
+  "per_area_fog_classes": {
+   "bead": "kuluu-next-fk50.39",
+   "observed": "Northern San d'Oria (231) at 19:27 night, slider at position 13: fogged 3D draws in ONE frame carry two or three different FOGEND values: 300.96 (zone chunks and actors), 229.52 and 172.72 (zone chunks). Actor draws (return addresses 1002e74b/1002e78a) fog with 300.96 in the plaza (371 draws) and with both 300.96 and 229.52 near the gate. 300.96 equals 0.76 x 396; 229.52 equals 0.76 x 302; 172.72 equals 0.76 x 227.3. In West Ronfaure all fogged draws shared one end. The earlier 'FOGEND 302 at frame end' reading in the sandoria-lamp doc is one of these values, not an unexplained pass.",
+   "kuluu": "WeatherPlugin applies one camera-wide landscape fog to every mesh; no per-area or per-actor split exists (static source reading, kuluu-render/src/weather.rs zone_distance_fog).",
+   "logs": "drawlog/l1.txt, l2.txt, l3.txt, l4.txt (lights.py classifies)"
+  },
+  "light_counts": {
+   "bead": "kuluu-next-fk50.39",
+   "observed": "About 6,000 fogged 3D draws over 7 logs (zone 100 gate field at dusk, zone 100 gate tunnel at night, zone 231 plaza and gate at night): the maximum enabled light count per draw is 4. Zone chunks use up to 4 lights, e.g. '3311' (two directional, two point) 14-35 draws per frame and '3333', '333', '331'. Actor draws (stack 1002e74b) carried only directional lights ('3' or '33') in every frame, never a point light, although the character stood near wall lamps. Maximum point lights seen on one chunk: 2.",
+   "limits": "No pose with three or more point lights near one chunk was found; the 4-point-light cap on zone chunks and the single point light for actors remain unconfirmed by trial. Actor-versus-zone classification uses the return addresses of the draw. Kuluu light counts were not captured (no Kuluu readback; camera inside the character at the lamp poses)."
+  },
+  "port_water_7nw4": {
+   "status": "not run",
+   "observed": "Pose Port San d'Oria (-12,-2,-42) 232 draws black in both clients at night 20:46 and 23:45 (pairs/w1.png, w2.png); the dock H-8 position is not recorded, and !addtime 2150 moved only to 23:44, so no day pair. Nothing scored."
+  },
+  "particle_0x49_fk50_68": {
+   "status": "not run",
+   "observed": "Needs a melee hit9 or Attohwa dkrs ring fixture; not staged in this hold."
+  }
+ },
+ "notes": [
+  "The reference slider step from the earlier p12 call did not register (the menu cursor was not in the fields); the position was read back from fog end, so every Clipping Plane number above comes from the log, not the key count.",
+  "Menu navigation changed the isolated reference profile's Gamepad page once (Right pressed three times on the Select/Confirm row, which showed LB); the profile is private and was not reused.",
+  "Reference frames show two characters overlapping at the same spot because both accounts were placed there; the second is the Kuluu character.",
+  "A broad pkill was refused by the permission classifier; both clients were ended by their own pids."
+ ]
+}
