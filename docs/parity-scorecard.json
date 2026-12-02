@@ -22206,6 +22206,36 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu prints '/assistj: not supported yet' and sends nothing; the reference sends and the other client receives the line. Server gate: mentor flag, RoE record 1448, assist-flag zone, not muted, eligibility at zone-in (mode 121 notice).",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "input: controller vibration output scale and summing",
+   "status": "different",
+   "bead": "kuluu-next-6fme.1",
+   "evidence": "Static: docs/controller-vibration-research-20261202.md sections 2-4 and Kuluu comparison (survey-e1c4-yh, pin 4cb22de, game 30261102_0; Kuluu kuluu-render/src/rumble.rs at 7744e2d0). Live envelope pending a connected pad.",
+   "reason_class": "needs-fix",
+   "reason": "Reference sums all effect sources, doubles, zeroes below 10, caps at 256, peaks at 61% motor speed and applies channel gain; Kuluu peaks at 100%, caps before distance, uses a 0.01 dead zone, ignores gain and lets the last source win. Strength and feel differ beyond tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "input: chat call tags pulse the controller",
+   "status": "missing",
+   "bead": "kuluu-next-6fme.1",
+   "evidence": "Static: docs/controller-vibration-research-20261202.md sections 2-4 and Kuluu comparison (survey-e1c4-yh, pin 4cb22de, game 30261102_0; Kuluu kuluu-render/src/rumble.rs at 7744e2d0). Live envelope pending a connected pad.",
+   "reason_class": "needs-fix",
+   "reason": "Reference <call>/<callN> and near <ncallN> start a 2 s two-burst pulse at about 29%; Kuluu has no call-tag vibration.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "input: Config > Effects Screen shaking filter also stops controller vibration",
+   "status": "different",
+   "bead": "kuluu-next-6fme.1",
+   "evidence": "Static: docs/controller-vibration-research-20261202.md sections 2-4 and Kuluu comparison (survey-e1c4-yh, pin 4cb22de, game 30261102_0; Kuluu kuluu-render/src/rumble.rs at 7744e2d0). Live envelope pending a connected pad.",
+   "reason_class": "needs-fix",
+   "reason": "Reference skips effect vibration when Screen shaking is filtered; Kuluu rumble ignores the filter.",
+   "identity": "november"
   }
  ]
 }

@@ -12656,7 +12656,7 @@
    "owner_bead": "kuluu-next-6fme",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static rule and Kuluu comparison recorded (rows on 6fme.1); live envelope with a connected pad, 0x5F action list and sequence-track source open",
    "triage": {
     "fixture_group": "gamepad",
     "reachable_on_xi_trial": "yes: any zone; weapon skills and large spells on a training mob. Host forwarding of XInputSetState is unverified.",
@@ -12668,7 +12668,13 @@
     "static_pass_h20": "survey-485f-h20 2026-12-01 [keep, trial, cost 10]: Needs an XInput pad on the host. Keep. Evidence: No pad."
    },
    "evidence": "docs/feature-census-discovery-audit.json native.ViewerCorePlugin.rumble::RumblePlugin.",
-   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: XInputSetState pushed at 0x10008e48 (0x10008e10), per-frame 0x10007ae0 -> 0x10008ed0; the host forwards it only in XInput mode."
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: XInputSetState pushed at 0x10008e48 (0x10008e10), per-frame 0x10007ae0 -> 0x10008ed0; the host forwards it only in XInput mode.",
+   "scorecard_rows": [
+    "input: controller vibration output scale and summing",
+    "input: chat call tags pulse the controller",
+    "input: Config > Effects Screen shaking filter also stops controller vibration"
+   ],
+   "observation_2026_12_02": "survey-e1c4-yh static research docs/controller-vibration-research-20261202.md; setting is padmode000 field 2 (no in-game row, default on); host forwards via SDL_RumbleGamepad; live needs a pad (poll guest 0x10456de0)."
   },
   {
    "family": "vendor",
