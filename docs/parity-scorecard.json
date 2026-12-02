@@ -4365,13 +4365,11 @@
   {
    "family": "targeting",
    "scenario": "Nameplate lettering drawn from owned scalable art at about 0.9:1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.1",
-   "evidence": "User report with native screenshot, 2026-11-12 (kuluu-next-zqlo.1)",
-   "reason_class": "intentional",
-   "intent": "remaster-presentation",
-   "reason": "Kuluu draws nameplate lettering from an owned vector face instead of the reference letter cells. User direction 2026-11-12 (bd memory presentation-parity-owned-art, Bead kuluu-next-zqlo.1, AGENTS.md owned-asset rule). The Bead's paired geometry acceptance is still open.",
-   "identity": "kuluu-only"
+   "evidence": "artifacts/nameplate-c9e1/paired.json and docs/nameplate-owned-font-observations.json (reference 4cb22de baseline ref6/ref8, game 30261102_0; Kuluu eee4e693, --menu-profile baseline); kuluu-next-zqlo.1 close reason",
+   "reason": "Presentation difference inside tolerance, so matched (AGENTS.md). At 1280 Ken/Voidwatch Officer/Atmacite Refiner widths differ +2%/-7%/-0.8%, head gaps 6/7/5 vs 7/8/4 px, centres within 1 px, sharp edges at 1280 and 2560; at 2560 Ken width +5%, gap inside measurement uncertainty. Lettering comes from the owned vector face. Rescored by survey-485f 2026-12-02 after UI-C8 audit. Earlier (intentional, remaster-presentation): Kuluu draws nameplate lettering from an owned vector face instead of the reference letter cells. User direction 2026-11-12 (bd memory presentation-parity-owned-art, Bead kuluu-next-zqlo.1, AGENTS.md owned-asset rule). The Bead's paired geometry acceptance is still open.",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
