@@ -1,0 +1,99 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-485f-w59",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline (run-reference.py --reference-profile baseline), 1280x720, no-device audio (no sound capture)",
+   "control_ports": [
+    54591,
+    54592
+   ]
+  },
+  "kuluu": {
+   "main_commit": "58f18444",
+   "exe": "target/idx-survey-w55/debug/kuluu",
+   "exe_sha256": "9954448019f22af61282a6ffed75a4ad01df55e85bb4d8544f573f2ad742e9f0",
+   "profile": "run-client.py minimal-ui 30 FPS, key-drive 55591",
+   "landed_since_58f18444_touching_scenario": [
+    "f1355dda area-line zone names (chat text only)",
+    "e8937912 chat date/time codes",
+    "fce35a5d battle chat filter",
+    "none touches Mog House furniture, Orchestrion, Curator menu or zone clear colour"
+   ]
+  },
+  "server": "xi-trial",
+  "host": "MacBookPro",
+  "pair": "Shadecheck char 7 (reference) and Shadenative char 8 (Kuluu), zone 230, both gmlevel 5 with GM visibility off (Curator listed only the Orchestrion)"
+ },
+ "fixture": {
+  "changes": "GM !additem 426 on both chars; item moved to Mog Safe and placed through the reference Layout menu on both houses (Kuluu has no placement UI: kuluu-session/src/local_menu.rs only sends an empty 0x0FA on leaving Layout; char 8 was placed by briefly logging the reference in as char 8 with the Kuluu client down). Orchestrion placed extra 004000000000020010.. (char 7) and ..0012.. (char 8). Side effects: key item Moghancement: Lightning on char 7, Remodel quest intro event on char 7.",
+  "restore": "gen_restore.py restore.sql; fresh dump md5 1cdcfebe774f4ea2544f3c765762ffaa equals before.sql; accounts_sessions empty",
+  "dumps": "artifacts/survey-485f/w59/db/"
+ },
+ "cases": {
+  "A1_mog_house_clear_colour": {
+   "inputs": "Own Mog House 1F (zone 230). GM !pos outside the room mesh (reference 14 -1 14, Kuluu 60 -1 60); the camera then sees only the clear colour.",
+   "reference": "pixels (0,0,0) at four sampled points (ref/v3.png)",
+   "kuluu": "pixels (0,0,0) at sampled points (kuluu/v1.png)",
+   "status": "matched",
+   "frames": [
+    "artifacts/survey-485f/w59/ref/v3.png",
+    "artifacts/survey-485f/w59/kuluu/v1.png"
+   ],
+   "note": "The earlier note that the open background is unreachable in enclosed rooms is overcome by !pos outside the mesh. Reference first !pos 60 -1 60 did not move the player (frame unchanged)."
+  },
+  "A2_indoor_town_clear_colour": {
+   "inputs": "Chateau d'Oraguille (zone 233, indoor), !pos 150 0 150 outside the mesh, default camera.",
+   "reference": "clear colour at x 15% y 50% = (171,183,188); sky cloud band above (ref/x1.png)",
+   "kuluu": "same point (171,181,187); cloud band above (kuluu/x1.png)",
+   "status": "matched",
+   "frames": [
+    "artifacts/survey-485f/w59/ref/x1.png",
+    "artifacts/survey-485f/w59/kuluu/x1.png"
+   ],
+   "note": "Difference of 2 in two channels; inside tolerance. Outdoor clear colour not covered here."
+  },
+  "B_orchestrion": {
+   "kuluu": "With the Orchestrion placed (via the reference Layout menu) Kuluu shows the full flow: Select an instrument (None for now / Orchestrion), Change to what song? list, Select this song? (cursor on No), Yes sends 0x05F slot 6 track 108 twice (event end and zone work) and the chat line 'Play music from which instrument?'. w57 'no list' was a fixture defect, not a Kuluu defect (Kuluu b2.png draws the list).",
+   "reference": "Same instrument list, song list, confirm prompt; Yes accepted, event ended, no music change line.",
+   "difference": "Song list window: reference shows 3 rows at a time (Don't change at all, Track: Mog House, Track: Vana'diel March, then ??? rows and a Next page row, scrolled in 3-row steps, list ends Next page after about 12 rows scrolled); Kuluu draws 15 rows in one tall window (b5.png). Locked songs show ??? in both.",
+   "gm": "GM visibility off in both: only the Orchestrion listed (reference); same in Kuluu.",
+   "music_observation": "Kuluu log 0x05F slot 6 track 108 'Vana'diel March'; reference sound not captured (no sound-log build).",
+   "frames": [
+    "artifacts/survey-485f/w59/ref/c3.png",
+    "artifacts/survey-485f/w59/ref/c4.png",
+    "artifacts/survey-485f/w59/ref/lst1.png",
+    "artifacts/survey-485f/w59/ref/c5.png",
+    "artifacts/survey-485f/w59/kuluu/b2.png",
+    "artifacts/survey-485f/w59/kuluu/b5.png",
+    "artifacts/survey-485f/w59/kuluu/b6.png"
+   ],
+   "status": "matched for instrument list, confirm and track; different for song-list paging"
+  },
+  "B_placement_difference": {
+   "observation": "Reference Layout view places furniture (red outline invalid, Enter on a valid cell, extra written on leaving); Kuluu cannot place or move furniture: Layout only sends an empty 0x0FA. Kuluu does draw an installed Orchestrion (kuluu/o1.png).",
+   "status": "different (Kuluu lacks placement)"
+  },
+  "C_guild_recipe_0x8C": {
+   "inputs": "Zone 230 both clients at Orechiniel (-181.29, 5.17). Kipopo (-191.05, 12.285) was reached by the reference only for targeting; its event was not driven.",
+   "reference": "Orechiniel: single dialog 'Are you blind, boy? Can you not see that I am busy with an important order? Now off with you!' then the event ends.",
+   "kuluu": "Same line and dialog box with Enter to continue; event ends (cutscene session closed ScriptEnded).",
+   "status": "matched for Orechiniel; 0x8C sub 0 NOT reached",
+   "unreached_cause": "Orechiniel and Kipopo are Leathercraft image-support NPCs (server scripts Orechiniel.lua/Kipopo.lua call oldImageSupport*), not recipe-advice NPCs, so their events do not use opcode 0x8C. Kuluu stall point not observed. Next route: guild NPCs of the Leathercraft guild whose DAT events hold 0x8C (Faulpie, Alivatand, Wolden-Bolden stand beside them) or Al Zahbi/Whitegate guild NPCs per docs/event-vm-opcodes-spell-keys-static-research-20261202.md.",
+   "frames": [
+    "artifacts/survey-485f/w59/ref/h6.png",
+    "artifacts/survey-485f/w59/kuluu/h3.png"
+   ]
+  },
+  "D_event_door": {
+   "status": "unreached",
+   "cause": "No event-door route identified without moving shared NPCs or advancing quest or mission state; the session spent its budget on A to C. Bead dwfc.8.5 stays open."
+  },
+  "other_observations": [
+   "Reference char 7: first Enter on the Mog menu opened the Remodel intro event ('It all began with a raindrop'), after which the menu showed Remodel dimmed; the Kuluu char showed Remodel undimmed. Cause unproven (menu cursor memory vs quest state).",
+   "Kuluu tab cycle did not select Kipopo in 30 presses while the reference list contained him."
+  ]
+ }
+}
