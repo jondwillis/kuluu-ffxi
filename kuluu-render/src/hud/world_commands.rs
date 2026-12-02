@@ -473,7 +473,7 @@ pub(super) fn panes(
     providers: Option<&MenuProviders>,
     details: Option<&ChatModeDetails>,
 ) -> Option<[Option<PaneView>; PANES]> {
-    let InputMode::Menu(stack) = mode else {
+    let InputMode::Menu(stack) = mode.menu_presentation() else {
         return None;
     };
     let providers = providers?;

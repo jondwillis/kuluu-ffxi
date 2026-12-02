@@ -1,5 +1,6 @@
 use bevy::prelude::{App, Plugin, Resource};
 use ffxi_dat::spell_info::MagicType;
+use ffxi_vocab::valid_target::TargetFlags;
 use kuluu_render::Preset;
 use kuluu_snapshot::{Entity as WireEntity, Vec3 as WireVec3};
 
@@ -28,6 +29,7 @@ const TARGET_TOKEN_OPEN: char = '<';
 const TARGET_TOKEN_CLOSE: char = '>';
 const SELF_TARGET_TOKEN: &str = "<me>";
 const CURRENT_TARGET_TOKEN: &str = "<t>";
+const STNPC_FLAGS: TargetFlags = TargetFlags(TargetFlags::NPC | TargetFlags::ENEMY);
 
 /// Party and alliance target tokens, in the one index space the client keeps
 /// them in: `<p0>`..`<p5>` are the player's own party, then the two alliance
@@ -57,13 +59,7 @@ const SUB_TARGET_TOKENS: &[(&str, Option<u16>)] = &[
                 | ffxi_vocab::valid_target::TargetFlags::PLAYER,
         ),
     ),
-    (
-        "<stnpc>",
-        Some(
-            ffxi_vocab::valid_target::TargetFlags::NPC
-                | ffxi_vocab::valid_target::TargetFlags::ENEMY,
-        ),
-    ),
+    ("<stnpc>", Some(STNPC_FLAGS.0)),
     (
         "<stpt>",
         Some(
@@ -3382,6 +3378,12 @@ fn parse_attack(c: &SlashCtx) -> SlashOutcome {
     let engaged = c.facts.attack_stance || c.battle_target.is_some();
     if c.rest == "off" || (engaged && c.rest.is_empty()) {
         return SlashOutcome::Command(AgentCommand::Cancel);
+    }
+    if engaged && c.rest.eq_ignore_ascii_case("<stnpc>") {
+        return SlashOutcome::OpenSubTarget {
+            action: kuluu_render::input_mode::SubTargetAction::TypedAttack,
+            narrow: Some(STNPC_FLAGS),
+        };
     }
     let target = match c.rest {
         "on" => resolve_action_target("", c.entities, c.self_pos, c.current_target),
@@ -7291,6 +7293,13 @@ pub(crate) mod tests {
                     },
                 )
             };
+            assert!(matches!(
+                parse("/attack <STNPC>", Some(42)),
+                SlashOutcome::OpenSubTarget {
+                    action: kuluu_render::input_mode::SubTargetAction::TypedAttack,
+                    narrow: Some(_),
+                }
+            ));
             assert!(matches!(
                 parse("/attack <T>", Some(42)),
                 SlashOutcome::Command(AgentCommand::Action {
