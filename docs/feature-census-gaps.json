@@ -4422,7 +4422,8 @@
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract: 0x05E Besieged block via pending Region Info request only; Imperial Standing 0x113; non-zero state not injectable; LSB zero state observable"
    },
-   "evidence": "Square Enix May/Aug 2025 updates (cited in basis) establish the morale gauge; layout data beseige1/2, imperial."
+   "evidence": "Square Enix May/Aug 2025 updates (cited in basis) establish the morale gauge; layout data beseige1/2, imperial.",
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a+c: 0x05E (0x100998a0, callback 0x101e96c0) fills Region Info layouts beseige1/beseige2 (stronghold levels, forces bar vs 200, mirrors, prisoners); attack and end messages are zone text (zone 48 7773-7816, zones 51/52 7453/7643, 7454/7644); Imperial Standing from 0x113. No morale string or battle-HUD layout exists in this build, so those parts have no reference counterpart. Related row 'menus-level-2: Region Info > Besieged map and status panel'. Fixtures besieged-0x05e-region-info, zone-msg-besieged-48-*; bundle kuluu-next-4y3c."
   },
   {
    "family": "content",
@@ -4622,7 +4623,8 @@
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract established: s2c 0x0AD bitsets (handler 0x100e6290), picker via event opcode 0x71/0x20; provider: synthetic (0x0AD inject + candidate overlay)"
    },
-   "evidence": "Help strings ROM/165/75.DAT 676-679 (rune filter, select voucher/rune, incompatibility) exist in the pinned build."
+   "evidence": "Help strings ROM/165/75.DAT 676-679 (rune filter, select voucher/rune, incompatibility) exist in the pinned build.",
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x0AD (0x100e6290), layouts prvdungp/prvdunsi, event opcode 0x71 sub 0x20 (0x100b93e0). Picker: Lower Jeuno Shopfront 17780944 event 20001 (operands 0x1002-0x1008, confirm 9767-9781), Duplidocs 17780947-957 events 20008-20029. Fixture maze-picker-chatnachoq-20030 probably targets the wrong actor. No row exists; bundle kuluu-next-4y3c."
   },
   {
    "family": "content",
@@ -4748,7 +4750,8 @@
      "lock_bundle": "kuluu-next-jo28"
     }
    },
-   "evidence": "Pinned build has the currencies: ROM/165/75.DAT help 1041-1042 (Domain Points, NPC Zurim), 1086 (Gallimaufry, Sortie, NPCs Ruspix/Gama-Shama), 1087 (Moogle Segments, Pilgrim Moogle); labels ROM/165/77.DAT 513-514, 518-519. No \"gauge\" artefact identified. Overlaps gaps 101-103 (Odyssey) and 134 (Domain Invasion)."
+   "evidence": "Pinned build has the currencies: ROM/165/75.DAT help 1041-1042 (Domain Points, NPC Zurim), 1086 (Gallimaufry, Sortie, NPCs Ruspix/Gama-Shama), 1087 (Moogle Segments, Pilgrim Moogle); labels ROM/165/77.DAT 513-514, 518-519. No \"gauge\" artefact identified. Overlaps gaps 101-103 (Odyssey) and 134 (Domain Invasion).",
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x075 (0x10098e90) is the only gauge path; ROM/333/16 has only Objectives and Phase 1-6 titles, none for Odyssey, Sortie or DI. Odyssey/Sortie use of 0x075 is inference; a live 0x075 capture decides it. Fixtures objective-*, di-*; bundle kuluu-next-jo28."
   },
   {
    "family": "content",
@@ -6350,7 +6353,8 @@
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "partial: repeat greeting paired and matched (Najjar); disabled answer rows not found (docs/events-quests-paired-observations-20261201.json)"
    },
-   "evidence": "No row."
+   "evidence": "No row.",
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b+d: repeat greeting matches 'npc: Najjar: first talk story pages and shorter repeat talk'. Whether masked menu rows are greyed or hidden is undecided; a static read of the event-menu row mask or a masked-menu trial (Moozo-Koozo fee rows) decides it."
   },
   {
    "family": "party",
@@ -6678,7 +6682,8 @@
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-yxn4.29; bundle kuluu-next-9mxi"
    },
-   "evidence": "Matched title-changer row covers peer chat during a paid change."
+   "evidence": "Matched title-changer row covers peer chat during a paid change.",
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Moozo-Koozo 17719498 events 674/675, fee menu 8988 includes 'Let the bard decide your title.'; announcement candidate 8994 is referenced only by Urbiolaine 17719643 event 3529; the daily random title is server state. Fixture title-npc-talk-674-675. Missing row for the random row and announcement."
   },
   {
    "family": "quests-roe",
@@ -6739,7 +6744,7 @@
    "owner_bead": "kuluu-next-f6s0.21",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "quest-progression",
     "reachable_on_xi_trial": "partial: Unity in LSB (globals/unity.lua); ranking depends on server tally.",
@@ -6774,7 +6779,13 @@
      "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
     }
    },
-   "evidence": "Member menu row covers rows only."
+   "evidence": "Member menu row covers rows only.",
+   "scorecard_rows": [
+    "status: Status > Unity > Ranking Info: Ranking Results and Partial Ranking Results lists",
+    "social: Status > Unity > Unity Info: Unity chat Active/Inactive setting",
+    "status: Status > Unity submenu and points box"
+   ],
+   "resolution_reason": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): 0x063 (0x10099270) and 0x110 (0x10099070), layout ranking; labels 77.DAT 395-453, 75.DAT 885-892 (888/889 member search). Search results are a server reply drawn by the same ranking path."
   },
   {
    "family": "session",
@@ -8393,7 +8404,8 @@
      "lock_bundle": "kuluu-next-jo28"
     }
    },
-   "evidence": "Square Enix May 10, 2021 update https://forum.square-enix.com/ffxi/threads/58129; Rabao fid 6667."
+   "evidence": "Square Enix May 10, 2021 update https://forum.square-enix.com/ffxi/threads/58129; Rabao fid 6667.",
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Rabao ??? 17789079 events 2000-2010, menu 2001 (12176, 12208, 12274, 12275), explanation 2006 (12209/12210); 12280 award line is server zone text; balance from 0x118. Fixtures currency-mog-segments-0x118, battle-msg-824-moogle-segments. Missing row for the segment menu and award line."
   },
   {
    "family": "content",
@@ -8883,7 +8895,8 @@
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.13; bundle kuluu-next-9mxi",
     "survey_2026_12_01_h5": "survey-485f-h5: venture-roll-game-table-talk-10073-10075 now has 7 Talk and 3 update presets for all three tables (ROM/21/54.DAT blocks 155-157, one event each); fee, join and leave params stay probe_variant."
    },
-   "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665."
+   "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665.",
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: events 10073-10075, dialog 9606-9634. Fixture venture-roll-game-table-talk-10073-10075. Missing row for the rules and join/leave flow."
   },
   {
    "family": "content",
@@ -9054,7 +9067,8 @@
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)",
     "survey_2026_12_01_h8": "lock-server (!addtime): fixture transport-timekeeper-clock, bundle kuluu-next-3uul; Bodaway 45, Bruno 364, Majjih 261, Shey 303, Kameel 193, Martin 628, Louis 763, Nazar 703 (Port Bastok and Kazham scripts exist in LSB 73e01519). Recipe: Bead comment on kuluu-next-f6s0.30.6 (survey-485f-h8, 2026-12-01)."
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: the event VM builds arrive/depart '<h> (<m> minutes)' and 'soon' lines from seconds in param 0; terminals in kuluu-next-f6s0.30.6. Fixture transport-timekeeper-clock. Existing Port San d'Oria Louis rows cover the arrival branch only; depart and 'soon' branches need rows."
   },
   {
    "family": "transport",
@@ -11723,7 +11737,8 @@
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open: blocker EINHERJAR_ENABLED defaults to false and /server/settings has no override; _260 gate ignores trades. Next: synthetic provider overlay enabling Einherjar, with a Smoldering Lamp, level 60+ and ToAU Immortal Sentries completed.",
     "survey_2026_12_01_h8": "lock-server: fixture einherjar-runtime-enable, bundle kuluu-next-4y3c; !exec xi.einherjar.settings.EINHERJAR_ENABLED = true, level 60+, !addmission and !completemission toau immortal_sentries, !additem 5413, trade at _260 (events 2 then 3). Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01)."
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 78 Entry Gate 17097343 event 2 (chamber menu 8054-8056, rules 8086-8116); zone actor 2147483632 event 3 (entry 8057-8059, refusals 8069/8073/8081). Fixture einherjar-runtime-enable. Missing row for the chamber menu and refusals."
   },
   {
    "family": "world-render",
@@ -11818,7 +11833,8 @@
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): level is a 4-bit 0x05E overview field; battle feedback via generic actor/action packets; needs server-side source",
     "survey_2026_12_01_h15": "Bundle kuluu-next-4y3c members kuluu-next-f6s0.27.65 (in progress, other session) and kuluu-next-f6s0.27.61.1."
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Region Info level is an unclamped 4-bit '%d' (12 needs no special case); combat is generic 0x00E/0x028. Missing row: 'Level 12 forces shown in Region Info'. Fixture besieged-level12-mamool-ja-savant-17043472."
   },
   {
    "family": "content",
@@ -12335,7 +12351,7 @@
    "owner_bead": "kuluu-next-f6s0.21.3",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "https://forum.square-enix.com/ffxi/threads/64115-May-11-2026-%28JST%29-Version-Update; observed and unobserved branches recorded in kuluu-next-f6s0.21.3.",
    "triage": {
     "fixture_group": "quest-progression",
@@ -12354,7 +12370,11 @@
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-ak76"
     }
-   }
+   },
+   "scorecard_rows": [
+    "quests-roe: Records of Eminence > Current list with count"
+   ],
+   "resolution_reason": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): 0x111 (0x100990e0) slots 43-62 fill the same Current list; fixtures roe-activelog-0x111-development-slot42 and -empty (bundle kuluu-next-ak76)."
   },
   {
    "family": "npc",
@@ -12527,7 +12547,8 @@
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-ak76"
     }
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x110/0x111 handlers, labels 520/521. Fixtures vanabout-plaudits-0x110, roe-plaudits-0x110*, roe-activelog-0x111-slots-43-62; bundle kuluu-next-ak76. Missing row for Vana'Bout plaudits and objectives."
   },
   {
    "family": "npc",
@@ -13421,7 +13442,8 @@
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open: blocker deployed battlefield.lua lists Trove 24/25 as Incomplete, no battlefield scripts, no ENABLE_AMAN_TROVE. Next: synthetic provider with upstream aman_trove scripts overlaid. Comment added to kuluu-next-f6s0.27.22.",
     "survey_2026_12_01_h8": "not producible on the pinned image: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum, no Trove text ids; needs a derived image on a newer LSB tree. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01)."
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: generic battlefield events; countdown via 0x075. Not producible: LSB 73e01519 has no aman_trove scripts."
   },
   {
    "family": "content",
@@ -13441,7 +13463,8 @@
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open: same blocker as entry; next the synthetic provider overlay and paired capture of messageSpecial 7989-7992, OPEN_CRATE_GLOW and the vanish animation.",
     "survey_2026_12_01_h8": "not producible on the pinned image: same blockers as entry; tier lines 7989-7992 recorded for the derived-image run. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01)."
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Horlais (139) zone text 7989-8000 (chest, gil, hint lines) is server text in no event. Not producible on LSB 73e01519."
   },
   {
    "family": "chat",
@@ -13553,7 +13576,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "open 2026-11-29",
+   "state": "alias 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream GM command !besieged cs <stronghold> <start|win|loss> plays Al Zahbi events 5-13 with music 142; confirm the deployed image carries it.",
    "triage": {
@@ -13573,7 +13596,12 @@
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-4y3c"
     }
-   }
+   },
+   "scorecard_rows": [
+    "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)",
+    "npc: Story cutscene: music suppression or change"
+   ],
+   "resolution_reason": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): zone 48 event DAT events 5-13 on generic cast actors; music through 0x05F (0x100999f0). Fixtures besieged-cutscenes-alzahbi, music-0x05f-*."
   },
   {
    "family": "npc",
@@ -13594,7 +13622,8 @@
     "staging": "Lock server event overlay that attaches an onTrigger/onTrade script for Greyson (events 20082-20085), plus staged orbs/vouchers on the leased character.",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.22; bundle kuluu-next-9mxi",
     "survey_2026_12_01_h8": "not producible beyond event start: fixture greyson-talk-20082-20085 (bundle kuluu-next-9mxi) starts 20082-20085; the orb and voucher exchange needs the upstream Greyson.lua and Trove globals. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01)."
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Lower Jeuno 17781000 events 20082-20085 (11039-11111). Fixture greyson-talk-20082-20085. Missing row for the Greyson voucher menu."
   },
   {
    "family": "status",
