@@ -3096,7 +3096,8 @@
    "evidence": "Rows '/assistj with no argument' and '/assiste ...' (matched) cover readback only. | h7 2026-12-01: Row reason lists delivery and moderation notices as unobserved.",
    "scorecard_rows": [
     "chat: /assistj and /assiste sender echo 'Name(J) : text' and 'Name(E) : text'"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-wy static recomp research (pin 4cb22de, game 30261102_0): class a. Received Assist J/E lines use chat modes 220/222 (local echo 219/221); shape: optional icon, optional rank icon (two packet bytes, clamped), name, '(J)'/'(E)', ' : ', text. Spam filter (config slot 0xCE) and blacklist apply; blacklist skipped when packet byte 5 bit 0 is set; no auto-translate conversion. Line colours for modes 219-222 not traced. Recipe: inject client-local s2c 0x017 types 34/35 with rank bytes 0/0, 1/3, 9/9; record colour, rank icon, tag, leading icon. Owner kuluu-next-1yjl.35."
   },
   {
    "family": "chat",
@@ -13961,7 +13962,8 @@
    "scorecard_rows": [
     "status: Network percentage response to 18-second downstream silence",
     "status: Network percentage during settled no-input baseline"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-wy static recomp research (pin 4cb22de, game 30261102_0): class a. The percentage tracks only time since the last received packet, checked about once a second; a 3 s tick (slower at low FPS) subtracts 6 when 10 s or more passed without a packet, otherwise adds 12; clamped 0..100. Partial loss or delay never lowers it while any packet arrives within 10 s. Every map connection resets to 100; the first tick can show 94. The extra drop at a silence end comes from the first packet counting the whole gap as its age. Recipe (fault_proxy.py): 30% drop stays 100; 25 s silence holds ~10 s, falls 6 per ~3 s, recovers 12 per ~3 s; zone change resets to 100 or 94 once. Owner kuluu-next-ucg3.19."
   },
   {
    "family": "npc",
