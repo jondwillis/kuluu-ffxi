@@ -48,6 +48,9 @@ A chord without `down` or `up` taps its key and modifiers across input updates.
 Modifiers accept `ctrl`, `alt`, `shift`, and `super`, or their `_left` and `_right` variants.
 Duplicate modifiers and invalid names are rejected. Hold and release chords on the same connection.
 The virtual pad must connect before its button or axis requests.
+A camera request `{"camera":{"pitch":0.2,"yaw":1.5}}` sets the chase rig angles in radians. Either field may be alone.
+Kuluu clamps pitch to the chase range. Read the result back as `camera.chase_pitch` and `camera.chase_yaw` in `world_input`.
+Holding the Up or Down arrow key through key-drive remains the fallback.
 Buttons use finite values from zero through one. Axes use finite values from minus one through one.
 Stick wire coordinates follow SDL: negative X is left and negative Y is up.
 Kuluu converts stick Y to Bevy's opposite sign. Keep input active across complete frames.
