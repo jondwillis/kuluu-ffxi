@@ -408,6 +408,15 @@ impl MapZoom {
         self.0
     }
 
+    /// Per-character map magnification uses thousandths of the window-fit scale.
+    pub fn from_thousandths(value: u16) -> Self {
+        Self((f32::from(value) / 1000.0).clamp(Self::MIN, Self::MAX))
+    }
+
+    pub fn thousandths(self) -> u16 {
+        (self.0 * 1000.0).round() as u16
+    }
+
     /// The whole map in the window.
     pub fn fit() -> Self {
         Self(Self::MIN)

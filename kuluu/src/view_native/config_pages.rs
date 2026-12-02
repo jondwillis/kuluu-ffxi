@@ -634,7 +634,14 @@ impl ConfigStoreRes {
 }
 
 /// Loads the character's values on login or switch, then saves each change.
-pub(super) fn sync_config_store(scene: Res<SceneState>, mut res: ResMut<ConfigStoreRes>) {
+pub(super) fn sync_config_store(
+    scene: Res<SceneState>,
+    mut res: ResMut<ConfigStoreRes>,
+    map: Option<ResMut<kuluu_render::hud::map_screen::MapScreenState>>,
+    mode: Option<Res<InputMode>>,
+) {
+    use crate::config_store::MAP_ZOOM;
+    use kuluu_render::hud::map_screen::{map_open, MapZoom};
     let Some(id) = scene.snapshot.self_char_id else {
         return;
     };
@@ -661,7 +668,33 @@ pub(super) fn sync_config_store(scene: Res<SceneState>, mut res: ResMut<ConfigSt
                 res.loaded = StoreLoad::Failed(id);
             }
         }
+        if let Some(mut map) = map {
+            let zoom = res
+                .values
+                .get(&MAP_ZOOM)
+                .copied()
+                .map(MapZoom::from_thousandths)
+                .unwrap_or_default();
+            if let Some(ordinary) = &mut map.zoom_before_event {
+                *ordinary = zoom;
+            } else {
+                map.zoom = zoom;
+            }
+        }
         return;
+    }
+    // The reference saves the player's magnification when the ordinary map closes.
+    if let Some(map) = map.filter(|map| !map.event_view && mode.is_some_and(|m| !map_open(&m))) {
+        let value = map.zoom.thousandths();
+        if value
+            != res
+                .values
+                .get(&MAP_ZOOM)
+                .copied()
+                .unwrap_or_else(|| MapZoom::default().thousandths())
+        {
+            res.values.insert(MAP_ZOOM, value);
+        }
     }
     if res.loaded != StoreLoad::Loaded(id) || res.values == res.saved {
         return;
