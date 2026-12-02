@@ -1,0 +1,81 @@
+{
+ "identities": {
+  "date": "2026-12-02",
+  "worker": "survey-e1c4-zz67",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-9mxi",
+  "server": "lock server xi-survey (Docker, OrbStack); label: synthetic provider (not LSB-produced behaviour)",
+  "game_hash": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, baseline profile (build/milestone-evidence/launches/baseline-nqw9qknx/runtime/reference-profile.json), 1280x720, control port 54365",
+  "kuluu": "target/idx-pool-1/debug/kuluu sha256 98bd1ece671b1bdfe288350829667464e4fc9ffbefc7d62a9b49e6f925476929 (existing build, not rebuilt), repo HEAD 80472147, run-client.py --executable, Minimum graphics 30 FPS, key-drive port 54465, agent socket",
+  "characters": "reference Surveyref (id 9), Kuluu Surveynat (id 10); original rows zone 234 at (117.000, 0.994, -70.600) and (118.751, 0.867, -70.600), saved in artifacts/zz67/before-chars.txt",
+  "fixture_changes": "zone_settings.zoneip set to 192.168.107.4 (all rows) for UDP on this host; restored by lock release. Characters staged with GM !zone 230 and !pos 26.0 2.1 -5.1 for the Erudite Moogle. No fixture file edits.",
+  "evidence_dir": "artifacts/zz67/ (uncommitted): ref/*.png, kuluu/*.png, kuluu/events.jsonl",
+  "limits": "Reached trial 1 (reference side only) and trial 2 (both clients, synS 7 only). Trials 3 to 6 not run."
+ },
+ "scenarios": [
+  {
+   "id": "vanabout-row-unlock-quests-window",
+   "member_bead": "kuluu-next-f6s0.21.4.2",
+   "inputs": "Recipe in docs/vanabout-row-unlock-research-20261202.md on Surveyref in Southern San d'Oria. Main menu key '-', Quests, RoE, Vana'Bout list; detail view; prompts; live rebuild after state change.",
+   "reference": "Quests > RoE opens a Vana'Bout list in a top-left window. 7 rows visible at once, each with a progress bar and count (1/3, 2/1, 3/1 and so on up to 1/80 and 6/1000). Colours differ per row state (pink top row, cyan and white rows, round marker icons). The cursor defaulted to 'Current', not to Vana'Bout. Frames ref/m1-r..m4-r, q1-r..q15-r.",
+   "kuluu": "Kuluu has no Quests or RoE window, so there is no Vana'Bout list to compare. Kuluu main menu was captured in kuluu/mm1-k..mm3-k.",
+   "suggested_status": "missing",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Reference contradicts two static predictions: default cursor on Current when the row is enabled, and 7 visible rows (not 8). synthetic provider (not LSB-produced behaviour).",
+   "proposed_rows": [
+    "window: Quests > RoE Vana'Bout list (missing, needs-fix)",
+    "content: Vana'Bout row progress counts and colours (missing, needs-fix)",
+    "behavior: RoE cursor default Current (missing, needs-fix)"
+   ],
+   "frames": [
+    "ref/m1-r.png",
+    "ref/m2-r.png",
+    "ref/m3-r.png",
+    "ref/m4-r.png",
+    "ref/q1-r.png",
+    "ref/q8-r.png",
+    "ref/q15-r.png",
+    "kuluu/mm1-k.png"
+   ]
+  },
+  {
+   "id": "erudite-moogle-exchange-menu-list-confirm",
+   "member_bead": "kuluu-next-f6s0.28.17.1",
+   "inputs": "Zone 230, Erudite Moogle actor 17719720 index 424, overlay erudite-moogle-talk-3637-3638, !exec player:setLocalVar('synS',7). Target, Talk, 'I want to view/purchase prizes.', third row (pungent powder), Enter, then Escape. Reference: control port keys and target. Kuluu: agent Talk action and key-drive.",
+   "reference": "Main question 'Ask about which? (100 pt.)' with 4 choices in a bottom-left window. Prize list 'Purchase which? (100 pt.)' in a bottom-left window with a hover item-description pane above it; 12 rows. Selecting pungent powder x 12 shows chat line 'Purchase 12 pinches of pungent powder for 10 points?' (item name highlighted) and a menu 'Purchase 0 ? (100 pt.)' with 'Yes. (Cost: 0 pt.)' and 'No.' (cursor on No). Frames ref/e4-r, e6-r, e7-r.",
+   "kuluu": "Same 4 choices (default first row) in a bottom-left window. Prize list is a centred window titled 'blank' with 11 prize rows plus 'Back.' and no item-description pane. Confirm shows the same chat line (plain, no highlight) and the menu 'Purchase 0 .?' with 'Yes. (Cost: 0 pt.)' and 'No.' (default No); title stays 'blank'. nums payload carries 12,0 quantity. Frames kuluu/e3-k, e4-k, e6-k; events.jsonl.",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Both clients show the 'Purchase 0' menu with zero quantity, so the reference behaves the same (possible reference defect or fixture limit G3; not a Kuluu-only gap). Kuluu '.?' versus reference '?' text differs by one dot. Row-count difference (12 vs 11 plus Back) not resolved: reference Back row not confirmed. Window title 'blank' on Kuluu is the unresolved NPC name. synS presets 8 to 11 (insufficient points, stars, refusals) not run. synthetic provider (not LSB-produced behaviour).",
+   "proposed_rows": [
+    "content: Erudite Moogle main question and choices (matched)",
+    "layout: prize list placement and hover item-description pane (different, undecided; ties to menu placement beads)",
+    "content: purchase confirm 'Purchase 0 ?' menu with zero quantity (matched in mechanism; text '.?' differs, needs-fix)",
+    "content: confirm chat line item highlight (different, needs-fix)",
+    "content: dialog window title 'blank' (different, needs-fix)"
+   ],
+   "frames": [
+    "ref/e4-r.png",
+    "ref/e6-r.png",
+    "ref/e7-r.png",
+    "kuluu/e3-k.png",
+    "kuluu/e4-k.png",
+    "kuluu/e6-k.png"
+   ]
+  }
+ ],
+ "not_run": [
+  "kuluu-next-f6s0.27.15.2 Rendezvous Point fellow menus",
+  "kuluu-next-f6s0.27.13.6 Venture Roll",
+  "kuluu-next-f6s0.18.54 remaining items",
+  "kuluu-next-f6s0.28.14.1 leads",
+  "Erudite Moogle synS 6, 8, 9, 10, 11",
+  "Kuluu Vana'Bout (no Quests window)"
+ ],
+ "open_questions_answered": [
+  "Reference Vana'Bout cursor defaults to Current",
+  "Reference shows 7 Vana'Bout rows",
+  "Reference also shows 'Purchase 0 ?' (G3 is not Kuluu-only)"
+ ]
+}
