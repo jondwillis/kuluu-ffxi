@@ -1,0 +1,116 @@
+{
+  "schema": "parity-paired-observations/1",
+  "date": "2026-12-01",
+  "actor": "survey-485f-w8",
+  "bead": "kuluu-next-f6s0.27",
+  "identities": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0 (FFXiMain d809ebe33301)",
+    "reference_profile": "baseline via scripts/run-reference.py --reference-profile baseline, control port 54380",
+    "kuluu": "target/debug/kuluu (existing build, main 282275d5), scripts/run-client.py --menu-profile baseline, KULUU_WINDOW_HIDDEN=1, Minimum graphics 30 FPS",
+    "server": "xi-trial LSB 73e01519 via docker context xi-trial",
+    "host": "MacBookPro (load 5-10 on 10 CPUs; reference zone loads took up to 2 minutes)",
+    "actor": "survey-485f-w8"
+  },
+  "fixture": {
+    "pair": "sv4ref1114 char 15 Surveyfour (reference), sv4nat1114 char 16 Surveyfoun (Kuluu), gmlevel 5, MNK-class lvl 99",
+    "staging": "!addkeyitem 762 1866, !exec player:addAssault(1), !instance 6900/7704/7300, setProgress(15), !pos within instance, !addallmonstrosity, !pos into Feretory 285",
+    "restore": "artifacts/survey-485f/w8/fixture/before.sql (sha256 7e3e013030c97f431cb031367cabdba1bd197bbb64646137037fd3a3e40c6e2e); restore.sql applied after sessions cleared; after.sql equals before.sql (cmp IDENTICAL).",
+    "incidents": "First pair svref1111/svnat1111: a stale reference process of another owner already held svref1111's session, my launch had no control port (cannot listen: address in use) and I ended only my own process (pid 41306), then switched to the sv4 pair. No other process was touched."
+  },
+  "event_dat_check": {
+    "method": "scripts/event_dat_blocks.py on the pinned install, locating each zone's event DAT through VTABLE/FTABLE with ffxi-dat's file id formula (zone + 5820 below 256, zone + 84735 from 256).",
+    "findings": "Feretory (285, ROM/306/56.DAT) holds Teyrnon actor 17944595 with events 7 and 2, so the matched Teyrnon event 7 recipe id is valid. Zones 61-70, 72-79 (Leujaoam 69, Nyzul 77, Salvage 72-76, Einherjar 78) and 256 have no event-DAT entry in VTABLE, and no other event DAT carries actors of those zones. Event 100 (Rune of Release) and 94 (Rune of Transfer) therefore cannot be matched to a DAT block, yet the reference runs both menus live; the client must serve these query events without a zone event DAT. The ids stay valid as observed behavior, not as DAT-derived ids."
+  },
+  "cases": [
+    {
+      "id": "assault-rewards",
+      "reference": "Entry lines 'Commencing Leujaoam Cleansing! / Objective: Remove all threats', '30 minutes' line; lockbox, Rune prompt and points as in the row.",
+      "kuluu": "Same lines; also 'Creating instance' and key item lines visible on both."
+    },
+    {
+      "id": "nyzul-floor1",
+      "reference": "see row",
+      "kuluu": "see row"
+    },
+    {
+      "id": "salvage-in-instance",
+      "reference": "!instance 7300: 'Creating instance: 7300' and Area line only; no floor or time lines in 30 s. !instance is refused inside another instance ('not safe to use this command while inside an instance').",
+      "kuluu": "not rerun (entry already scored different, kuluu-next-f6s0.27.47)"
+    },
+    {
+      "id": "monstrosity-customization",
+      "reference": "see row",
+      "kuluu": "see row"
+    }
+  ],
+  "side_observations": [
+    "Kuluu shows a weather chip ('Auroras') beside the clock in Nyzul; the reference frames show no chip. Unscored.",
+    "Kuluu printed 'You have undertaken the timed record 0.' after a Feretory !pos (reference prints the named Records of Eminence challenge line on zone-in elsewhere). Unscored, unpaired zone.",
+    "Reference chat_log drops or mangles name-bearing lines (kuluu-next-gug5); scoring used frames for those."
+  ],
+  "not_run": [
+    "Einherjar and Limbus (lock server, skipped by instruction)",
+    "Dynamis-Divergence, Orb's Radiance (not producible)",
+    "Pankration (not producible)",
+    "Salvage floors past entry (no lines observed)"
+  ],
+  "proposed_rows": [
+    {
+      "family": "content",
+      "scenario": "Assault: Ancient Lockbox loot and Rune of Release Yes awards assault points",
+      "status": "matched",
+      "bead": "kuluu-next-f6s0.27",
+      "evidence": "artifacts/survey-485f/w8/ref/r2.png, r4.png, r6.png, artifacts/survey-485f/w8/kuluu/k4.png, k5b.png, k6.png",
+      "reason": "!addkeyitem 762 and 1866, !exec player:addAssault(1), !instance 6900, setProgress(15), !pos beside the lockbox then Enter, then the Rune of Release Yes. Both clients print 'Surveyxxx obtains a ??? ring!', 'You find a remedy in the Ancient Lockbox.' / 'obtains a remedy.' lines (item set is random: reference ring + 2 remedy, Kuluu remedy + hi-potion +3 + ring), the 'Leave Leujaoam Sanctum?' prompt, and 'You gain 1650 Assault points!' before the exit to Caedarva Mire. Points were not read in the currencies menu on either client.",
+      "identity": "november"
+    },
+    {
+      "family": "content",
+      "scenario": "Nyzul Isle: Rune of Transfer floor 1 transfer lines",
+      "status": "different",
+      "bead": "kuluu-next-f6s0.27.66",
+      "evidence": "artifacts/survey-485f/w8/ref/n6.png, n7.png, n11.png, n12.png, artifacts/survey-485f/w8/kuluu/nk4.png, nk6.png, nk7.png",
+      "reason_class": "needs-fix",
+      "reason": "Runic disc issue lines, 'Select a floor.' (None, 1) and 'Travel to Floor 1?' (cursor on No) match. On arrival the reference prints 'Transfer complete. Welcome to Floor 1.' then the objective; Kuluu prints 'Data up to and including Floor 1 has been recorded on your Zeruhn report.' then the objective and omits the Welcome line. Single trial per client.",
+      "identity": "november"
+    },
+    {
+      "family": "content",
+      "scenario": "Monstrosity: species change and instinct equip in the Customization menu",
+      "status": "different",
+      "bead": "kuluu-next-f6s0.27.23",
+      "evidence": "artifacts/survey-485f/w8/ref/m2.png, m3.png, m4.png, m6.png, m8.png, m9.png, artifacts/survey-485f/w8/kuluu/mk2.png",
+      "reason_class": "needs-fix",
+      "reason": "Reference as MON in the Feretory: Main Menu (minus key) lists Status, Customization, Magic, Items, Synthesis, Abilities, Party, Trade, Search, Linkshell, Region Info, Map. Customization offers Species, Faculties, Naming with a 12-slot instinct grid and Cost x/109. Choosing Lapinion changes the model, nameplate and party box (A.M. La...), stats and MP at once; equipping Rabbit instinct I shows 'HP+2% AGI+5 Attack+10, Cost:2', cost 2/109 and AGI +5. Kuluu keeps the human model and name, and the same menu key opened no Customization window. 0x102/0x044/0x063 were not captured (no packet hook run); Kuluu has no 0x102 sender (see the f6s0.27.23 note).",
+      "identity": "november"
+    }
+  ],
+  "gap_states": [
+    {
+      "census_gap": "Assault: objectives display, time remaining and Leujaoam rewards",
+      "state": "scored 2026-12-01",
+      "scorecard_rows": [
+        "content: Assault: Ancient Lockbox loot and Rune of Release Yes awards assault points"
+      ]
+    },
+    {
+      "census_gap": "Monstrosity: species change, instincts and Pankration participation",
+      "state": "partial: species change and instinct equip observed on the reference only (Kuluu lacks the Customization window); Pankration not producible",
+      "scorecard_rows": [
+        "content: Monstrosity: species change and instinct equip in the Customization menu"
+      ]
+    },
+    {
+      "census_gap": "Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus",
+      "state": "partial: Nyzul floor 1 transfer scored (different, kuluu-next-f6s0.27.66); Salvage in-instance lines none within 30 s on the reference; Einherjar and Limbus not run (lock server, no producer)",
+      "scorecard_rows": [
+        "content: Nyzul Isle: Rune of Transfer floor 1 transfer lines"
+      ]
+    }
+  ],
+  "beads": [
+    "kuluu-next-f6s0.27.66 (new)",
+    "kuluu-next-f6s0.27.23 (existing owner for Customization)"
+  ]
+}

@@ -11,8 +11,8 @@ use ffxi_dat::weather::WeatherTypeId;
 use kuluu_snapshot::Vec3 as WireVec3;
 
 use crate::audio::{
-    sfx_attenuation_calc3d, AudioMuteState, BgmSlots, PcmAudio, SfxCache, ATTACHED_VERTICAL_WEIGHT,
-    UNATTACHED_VERTICAL_WEIGHT,
+    se_mixer, sfx_attenuation_calc3d, AudioMuteState, BgmSlots, PcmAudio, SfxCache,
+    ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT,
 };
 use crate::camera::OperatorCamera;
 use crate::components::InGameEntity;
@@ -386,7 +386,11 @@ fn update_zone_sfx(
         let gain = if mute.sfx {
             0.0
         } else {
-            sfx_attenuation_calc3d(eye, origin, em.near, em.far, vertical_weight) * mute.sfx_gain()
+            // The SE mixer indexes the falloff through the reference curve. Beds stay centred
+            // and in front: their pan and behind-camera factor are unobserved.
+            let falloff = sfx_attenuation_calc3d(eye, origin, em.near, em.far, vertical_weight);
+            let index = se_mixer::volume_index(1.0, falloff, false, mute.effects);
+            se_mixer::index_amplitude(index, se_mixer::CENTRE_PAN) * mute.master
         };
 
         if em.loops {

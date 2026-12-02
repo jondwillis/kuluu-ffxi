@@ -1,0 +1,68 @@
+{
+ "survey": "survey-485f-w7",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "date": "2026-12-01",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "profile": "baseline 1280x720",
+   "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-hdl6gxvk/runtime/reference-profile.json",
+   "account": "jwref1102 Shadecheck char 7 (WHM 99)",
+   "control_port": 54370
+  },
+  "kuluu": {
+   "source_head": "ea67c2ce741919a894a1bb05b29ff3971d33a535",
+   "executable": "target/debug/kuluu",
+   "sha256": "a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08",
+   "note": "binary mtime 2026-12-01 17:13; HEAD identity of the binary not independently proven",
+   "graphics": "saved profile with explicit 30 FPS Off/Vanilla settings (artifacts/survey-485f/w7/k/home), keybinds preset Standard, window hidden, internal screenshots 2560x1440",
+   "account": "jwnat1102 Shadenative char 8 (low level)",
+   "keydrive_port": 55370
+  },
+  "fixture": "chars 7 and 8 snapshotted with artifacts/survey-485f/w7/fixture (32 tables), staged to West Ronfaure -432 -50.238 368, restored exactly (PASS 32 tables) after both accounts logged out"
+ },
+ "cases": {
+  "autorun_target_lock": {
+   "bead": "kuluu-next-3clu",
+   "reference": "Numpad8 held 0.4 s, Numpad7 tapped (auto-run), release; then lock key 'multiply' (NumpadMultiply). Two valid runs (ref-lockmul on Forest Hare 63, ref-lockmul3 on Forest Hare 65): Locked indicator shown, position kept advancing (run1 -420.6,367.3 -> -425.3,359.4 in 1.9 s with heading turning to 2.18 rad toward the hare; run3 -419.1 -> -412.6 in 1.84 s), Numpad2 stopped it. A run with a stale target (ref-lockmul2) showed no Locked panel and is not used.",
+   "kuluu": "Standard keybind preset, Tab-selected Carrion Worm, same inputs with H as lock: Locked indicator shown, position kept advancing (-416.8,368 -> -410.1,360.6) and heading turned to 34/256 toward the target, Numpad2 stopped it.",
+   "verdict": "matched on outcome: auto-run continues and heading turns to the locked target in both. Lock keys differ by design of the layout (reference NumpadMultiply; Kuluu H); Kuluu NumpadMultiply binding not observed. Target actors differed (hare vs worm, both hostile mobs).",
+   "files": [
+    "artifacts/survey-485f/w7/ref-lockmul.json",
+    "artifacts/survey-485f/w7/ref-lockmul3.json",
+    "artifacts/survey-485f/w7/kul-lockh.json",
+    "artifacts/survey-485f/w7/frames/*-lock.png"
+   ]
+  },
+  "target_expressions": {
+   "bead": "kuluu-next-vxne.23 (+ .23.1)",
+   "reference": "/targetcharaeffect on|off (bare toggles; default ON). With an <stnpc> cursor ('/ma \"Dia\" <stnpc>') the sub-targeted actor body luminance pulses periodically ON (Aaveleon NPC body region range 16.0 and 15.6 over two ON runs, hare region 3.3) and stays flat OFF (0.63 and 0.31). The blue arrow animation is identical ON and OFF (range 8.2). Hard target on an NPC (Tab-style target, Locked) shows no model pulse ON vs OFF (range 1.1 vs 0.14).",
+   "kuluu": "'/ma \"Cure\" <stpc>' self cursor, torso region over 14 captures each: ON 0.18 and 0.13, OFF 0.24: no pulse in any state. <stnpc> on a Carrion Worm showed only the red hard-target arrow and no blue sub-target arrow, worm model not visible, so no NPC/mob verdict beyond that.",
+   "verdict": "different: pulse missing in Kuluu for the sub-target actor. Existing bead kuluu-next-vxne.23.1 owns it; extended with NPC and mob reference evidence.",
+   "limits": "Config > Misc. 3 field was not driven; the slash command shares the option. Kuluu captures about 0.5 s apart, so a fast pulse could alias; 14 flat frames per state make that unlikely. Reference NPC/mob only; reference self case is in vxne.23.1.",
+   "files": [
+    "artifacts/survey-485f/w7/frames/stnpc-on",
+    "stnpc-off",
+    "sthare-on",
+    "sthare-off",
+    "self-on",
+    "self-off",
+    "stnpc-cmp.png",
+    "sthare-cmp.png"
+   ]
+  },
+  "groundtargetst": {
+   "bead": "kuluu-next-f6s0.37",
+   "result": "unobserved effect. Reference readbacks 'Subtarget movement increment has been set to 1/50/10.' With '/ma \"Dia\" <st>' the cursor starts on self; numpad4/6/8/2, arrows and Tab give the same arrow movement at increments 1 and 50 (blue arrow x after three Right presses 702/697 vs 808/808 mid steps), and the camera also turns, so no increment effect was separable. No ground-target action was found. Kuluu half not run.",
+   "files": []
+  },
+  "pointer": {
+   "bead": "kuluu-next-lg9.18",
+   "reference": "SDL mouse-move events (artifacts/ref-3cb8/pointer/driver/mouse.py without the OS warp): brown arrow sprite over ground, white ring plus arrow over own character, in the internal capture (frames/pt-cmp.png).",
+   "kuluu": "key-drive cursor [300,640] and [640,420] over ground and own character: internal screenshots (frames/ptr-cmp.png) contain no pointer sprite. Window was hidden, so OS arrow visibility over the window is unobserved on both sides.",
+   "verdict": "different: Kuluu draws no in-frame pointer. Matches kuluu-next-lg9.18 as needs-fix."
+  }
+ }
+}
