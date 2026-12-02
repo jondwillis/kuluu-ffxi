@@ -25843,6 +25843,44 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "'obtains 1,500 gil.' matches; the 7592 line prints '(F)NextIdx: 77' instead of 'GIL:1,500 gil'."
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone texts 7468, 7469 and 7480 under allegiance 5 (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock3-paired-observations-20261202.json B1 (survey-lock3, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone text 7440 match-start line keeps the word \"opposing\" (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock3-paired-observations-20261202.json B1 (survey-lock3, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'The match has begun! Capture the opposing team's Flamme!'; Kuluu prints 'Capture team's Flamme!' with the word dropped (a dialog code or selector branch is not expanded)."
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone texts 7470 and 7484 keep the leading name placeholder spaces (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock3-paired-observations-20261202.json B1 (survey-lock3, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference lines begin with two spaces ('  Flammen-Brenner has been destroyed!', '  will claim victory in 0 minutes, 0 seconds.'); Kuluu strips them. Zero-argument placeholder expansion width differs."
+  },
+  {
+   "family": "instances",
+   "scenario": "Check window: Ballista chevron chat line (mode 121) after 0x0C9 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.6",
+   "evidence": "docs/ak76-lock3-paired-observations-20261202.json B2 (survey-lock3, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the Chevrons earned line (lock2 control chat_log). Kuluu, with the chat log visible and the 0x0C9 packet received, printed only the title line 'Surveythrr's title: New Adventurer'; no chevron line."
   }
  ]
 }

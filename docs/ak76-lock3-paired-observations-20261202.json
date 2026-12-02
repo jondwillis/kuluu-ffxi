@@ -1,0 +1,58 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "date": "2026-12-02",
+ "actor": "survey-lock3",
+ "identities": {
+  "host": "MacBookPro (relay to Mac mini xi-survey)",
+  "game": "30261102_0",
+  "reference_commit": "4cb22de1 baseline profile",
+  "kuluu": "target/debug/kuluu (Dec 2 12:35 build), --menu-profile baseline, minimal-ui",
+  "server": "xi-survey lock hold survey-lock3, label: synthetic provider (not LSB-produced behaviour); injected packets, not retail",
+  "accounts": "xssv3ref1114 Surveythrr (reference), xssv3nat1114 Surveythrn (Kuluu)",
+  "zones": "103, 44, 101"
+ },
+ "deviations": [
+  "Two clients only; no remote character, so 0x0C9 was checked on each other's character.",
+  "Reference chat_log appends a '1' to every mode 142 line; it is not on the Kuluu screen and is ignored.",
+  "Kuluu chat history cannot scroll (PageUp has no effect), so earlier lines were re-injected two at a time and captured."
+ ],
+ "scenarios": [
+  {
+   "id": "B1",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "scenario": "!zone 44, !setallegiance 5 on both, inject zone-msg-brenner-44-{7440,7468,7469,7470,7480,7484,7522,7523,7586,7488}",
+   "reference": "control chat_log (artifacts/ak76-lock3/ref_brenner_chat.json): 7440 'The match has begun! Capture the opposing team's Flamme!'; 7468 'The Flamme is not lit.'; 7469 'You cannot capture the Flamme.'; 7470 '  Flammen-Brenner has been destroyed! The Flamme can now be captured.'; 7480 'You have entered the battle zone.'; 7484 '  will claim victory in 0 minutes, 0 seconds.'; 7522/7523 repair disallowed/allowed; 7586 option text; 7488 'Match Over! Final Score: 3 vs 1 It's a draw!'",
+   "kuluu": "Frames artifacts/ak76-lock3/k_brenner_text.png and c_7440/7469/7480.png. 7468, 7469, 7480, 7522, 7523, 7586, 7488 match. 7440 prints 'Capture team's Flamme!' (word 'opposing' missing). 7470 and 7484 lose the two leading spaces.",
+   "status": "matched for 7468/7469/7480 (and the existing 7488/7522/7523/7586 row); different for 7440, 7470, 7484",
+   "reason_class": "needs-fix"
+  },
+  {
+   "id": "B2",
+   "bead": "kuluu-next-f6s0.27.2.6",
+   "scenario": "0x0C9 chevrons rendered for the other client's character, timer-armed, then /check <name> in Kuluu with the chat log visible",
+   "kuluu": "Check window opened; log shows two 0x0c9 sub-packets received; chat shows only 'Surveythrr's title: New Adventurer'. No chevron chat line and no chevron row (artifacts/ak76-lock3/k_chev.png).",
+   "reference": "lock2 C1: Chevrons earned line mode 121 and the chevron row.",
+   "status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "id": "B3",
+   "bead": "kuluu-next-bobe",
+   "scenario": "Target header icon for BallistaInfo 0-7: split per census completion audit",
+   "status": "The paired part (lock2 B1: reference '?' for 0-5, wyvern shield 6, griffon shield 7; Kuluu no shield) is scored on row 'hud: Conflict: Target window header icon for remote BallistaInfo 0-7'. Away/anon/mentor/GM/NPC/self precedence is a residual gap."
+  },
+  {
+   "id": "B4",
+   "bead": "kuluu-next-yxn4.73 / k8bx / f6s0.27.36",
+   "scenario": "Fixture zone-msg-dialog-7f93-string-101-11011 (new, 0x8000+11011, String[32] at offset 30) in zone 101; also zone-msg-brenner-44-7472 in zone 44 and zone-msg-mog-tablet-discovery-22/restored-23 in zone 103",
+   "reference": "No chat line for any of them (control chat_log).",
+   "kuluu": "No chat line.",
+   "status": "not paired: the fixtures do not deliver a visible line in either client",
+   "notes": "Likely a speaker or string argument layout the reference needs. Residual gap needs kuluu-next-k8bx."
+  }
+ ],
+ "not_run": [
+  "f6s0.27.2.5 (needs Mog House and Trust Ascension menu), vxne.20.1, fk50.46.x (Temenos zone 37), f6s0.27.2.15 (Sprint), Kuluu Brenner zone texts 7471-7479, 7481-7483, 7602"
+ ],
+ "cleanup": "Both clients closed; lock release restored the baseline (checksum verified); accounts sv3ref1114 and sv3nat1114 and the active lease released. reference-port:54700 shows as held by survey-19ec (not released by this session)."
+}
