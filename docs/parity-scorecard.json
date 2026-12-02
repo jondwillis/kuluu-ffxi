@@ -25667,6 +25667,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference accepts /aj and /ae, echoes 'Name(J) : text' (219/221) and the other reference prints it as mode 220/222 in blue. Kuluu has no Assist send path, so the pair is missing.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cloud layer drift speed at a matched sky view (West Ronfaure, 4 s decorrelation)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.6",
+   "evidence": "docs/outdoor-sky-cloud-drift-paired-observations-20261202.json#cases.sky_patch_decorrelation (ref 4cb22de baseline, game 30261102_0, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "Reference sky patch decorrelates faster (normalized correlation 0.10 at 4.0 s) than Kuluu (0.36). Kuluu advances cloud UV per rendered frame at 30 FPS; the reference time base is not traced, so the rate gap is unquantified.",
+   "identity": "november"
   }
  ]
 }
