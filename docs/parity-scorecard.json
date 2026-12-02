@@ -21477,6 +21477,25 @@
    "reason_class": "needs-fix",
    "reason": "Reference plain /equipset 1 prints nothing; with echo it prints \"Unable to find the Judge's bow.\" (mode 123) then 'Set #1 equipped.' (mode 202); an empty set with echo prints only 'Set #2 equipped.'. Kuluu has no set storage and prints '...A command error occurred.' for every case.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters Say and Shout OFF keep the other player's and own Say/Shout lines in the single log window",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-filter-retry-paired-observations-20261201.json case C_say_shout_off_hold; ref 4cb22de1 game 30261102_0 baseline, Kuluu exe a626c108 (repo 465f7921) minimal-ui 30 FPS; chars Shadecheck/Shadenative, South Gustaberg, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w23/",
+   "reason": "Both clients print all four lines in the OFF, Hold and ON states with state readbacks on both. Matches the earlier ON/Hold rows: no receive-side channel suppression. Held-line release and Yell/Linkshell/Unity OFF not observed.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters Attacks by you and Missed attacks by you ON hide new own attack lines during a fight",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-filter-retry-paired-observations-20261201.json case A_battle_categories; ref 4cb22de1 game 30261102_0 baseline, Kuluu exe a626c108 (repo 465f7921) minimal-ui 30 FPS; chars Shadecheck/Shadenative, South Gustaberg, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w23/",
+   "reason_class": "needs-fix",
+   "reason": "Reference stops printing own hit and miss lines after both rows are ON while monster lines continue. Kuluu keeps printing own hit, miss, critical and damage lines with both rows ON. Other categories not toggled.",
+   "identity": "november"
   }
  ]
 }
