@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-02",
+  "worker": "survey-485f-w45",
+  "scope": "Paired trials for three census gaps: Config > Log Window 1/2 routing (kuluu-next-1yjl.20), Home Point set bind effect appearance and timing (kuluu-next-f6s0.20), and Config > Misc. 3 Weapon Effect ON/OFF with Fermion Sword 20694 on WAR 99 (kuluu-next-vxne.6.5). Reference and Kuluu ran one at a time.",
+  "identities": {
+    "host": "MacBookPro.lan; server xi-trial",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_build": "build/reference-november",
+    "game": "30261102_0",
+    "reference_profile": "launcher baseline; launches baseline-0_1ogalm (C) and baseline-5zneiuy1 (H, A); live_verified False on both; control port 54351",
+    "kuluu": "target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc, built from main fe313e89; run-client.py --menu-profile baseline, Minimum graphics 30 FPS, key-drive port 55351, hidden window, 2560x1440 capture",
+    "kuluu_drift_note": "Commits after fe313e89 that touch the observed surfaces: log routing 664d67ce, e36c3ff0; Check d4077330, fec2d8c5, 80e58823, c1894924; engaged menus 844be61e, e3c80fba, 44411c0a; other 6b30b6e2, 9ac3f751. Re-trial rows if those commits change routing or weapon visuals.",
+    "pair": "sv2ref1114 Surveytwor char 11 (reference), sv2nat1114 Surveytwon char 12 (Kuluu)",
+    "frames": "artifacts/survey-485f/w45/ref and artifacts/survey-485f/w45/kuluu (not in Git)"
+  },
+  "fixture": {
+    "dump": "Charid 11/12 rows dumped first (before.sql sha256 aa17d3df140e8afe1dfddc9fb3eeaaafa280238124fee4677d35101a0c60ef88).",
+    "staging": "gmlevel raised by single-column UPDATE. GM !pos/!exec only on chars 11/12. Char 12 changed to WAR 99 with !changejob; both chars equipped Fermion Sword 20694 with /equip main \"Fermion Sword\". Reference Surveytwor set its home point at the Bastok Markets crystal.",
+    "restore": "Single-column UPDATEs on chars (no DELETE or REPLACE on chars); other charid tables restored from the dump. after.sql sha256 equals before.sql. Recorded with bd remember key 2026-12-02-survey-485f-w45-fixture.",
+    "mobs": "No shared mob was moved, spawned or modified. Kuluu drew the weapon by server engage of Forest Hare 17187108 (targid 292) from about 10 yalms; the hare was not touched."
+  },
+  "cases": {
+    "C0_default_routing": {
+      "inputs": "Default Log settings, Multi-window Vertical. Each client sent a say, /wave, /echo, /clock, a <me> /check and /fight with no target.",
+      "reference_observation": "Window 2: say (mode 1), '<me> waves.' (mode 7), '<me> examines you.' (mode 208). Window 1: echo (mode 206), /clock Vana'diel/Earth lines (mode 140 x2), 'You can only use that command during battle.' (mode 123). Frames ref/B0_a.png, ref/B0_b.png, ref/B0_lines.json.",
+      "kuluu_observation": "Say and wave in Window 2; echo and the command error in Window 1. '<me> examines you.' in Window 1. /clock output differs (covered by kuluu-next-1yjl.2). Frames kuluu/B0_*.png.",
+      "result": "say/emote/echo/error routing matched; examine line different (needs-fix)."
+    },
+    "C1_window2_say_off": {
+      "inputs": "Config > Log > Window 2: Say OFF, then repeat the inputs.",
+      "reference_observation": "All say lines disappear from Window 2, including earlier history. Other lines are unchanged. ref/E1_*.",
+      "kuluu_observation": "Same: says hidden including history. kuluu/E1_*.",
+      "result": "matched"
+    },
+    "C2_window2_emotes_off_say_restored": {
+      "inputs": "Window 2: Say ON again, Emotes OFF, then repeat.",
+      "reference_observation": "Emote lines hidden including history; says return. The examine line (mode 208) also leaves Window 2. ref/E2_*.",
+      "kuluu_observation": "Emotes hidden including history; says return. Kuluu examine line stays in Window 1 and does not follow the Emotes row. kuluu/E2_*.",
+      "result": "matched for say/emote; examine follows from C0 difference."
+    },
+    "C3_window1_basic_off": {
+      "inputs": "Window 1: Basic OFF, then repeat.",
+      "reference_observation": "The /clock lines (mode 140) are hidden. Echo and errors stay. ref/E3_*.",
+      "kuluu_observation": "Kuluu produces no mode-140 /clock line, so the Basic row cannot be tested. kuluu/E3_*.",
+      "result": "different (blocked by kuluu-next-1yjl.2)"
+    },
+    "C4_window2_basic_on": {
+      "inputs": "Window 2: Basic ON (reference only).",
+      "reference_observation": "Reference frames ref/E4_*; recorded for later pairing.",
+      "kuluu_observation": "not run",
+      "result": "unpaired"
+    },
+    "C5_window1_battle_off": {
+      "inputs": "Window 1: Battle Messages OFF, then repeat.",
+      "reference_observation": "Echo and the command error stay in Window 1. ref/E5_*.",
+      "kuluu_observation": "Same. kuluu/E5_*.",
+      "result": "matched"
+    },
+    "H1_set_home_point_bind_effect": {
+      "inputs": "Bastok Markets crystal at (-344,-10,-155), character at (-340,-10,-151). Talk to crystal, 'Set this as your home point.', confirm Yes. Reference burst: rburst.py at about 5 fps from the confirm Enter (t0).",
+      "reference_observation": "Menu 'What will you do?' with 'Travel to another home point.' / 'Set this as your home point.' / 'Other settings.'; confirm 'Set this as current home point?' defaults to No. 'Home point set!' (mode 142). Blue vertical streaks rise around the character from about 0.64 s to 1.18 s. White orbs drift outward and up from about 0.82 s to 1.87 s, spreading to about 2x body width, gone by 2.05 s. A light wash brightens the area. No distinct crystal-side effect seen. ref/H_r0-5.png, ref/Hburst/f000-f039.png, send_log.json.",
+      "kuluu_observation": "'Home point set!' at about +0.3 s. Streaks from about +0.45 s to +1.25 s; orbs from about +0.75 s to +1.55 s, staying closer to the body. Same blue streak plus white orb composition. No distinct crystal-side effect seen. kuluu/H0-3.png, kuluu/Hburst.",
+      "result": "matched for appearance and coarse timing under Minimum graphics 30 FPS. Residuals inside tolerance: orb spread radius and lifetime slightly smaller in Kuluu; reference camera closer. Saved-profile timing, sound and packet order remain for kuluu-next-f6s0.20.18."
+    },
+    "A1_weapon_effect_on_drawn": {
+      "inputs": "WAR 99 with Fermion Sword 20694, Weapon Effect ON (default). Reference drawn with !exec player:setAnimation(1) in Bastok Markets. Kuluu drawn by server engage in West Ronfaure (setAnimation(1) does not draw in Kuluu).",
+      "reference_observation": "Drawn sword shows a large white wing-shaped blade with a soft pale halo, held through the idle sway frames (A_on2_seq0-5). Sheathed: hilt and purple blade stub at the hip, no white blade. ref/A_on1_*, A_sheathed_on, A_on2_*.",
+      "kuluu_observation": "Hilt only. No blade effect or glow. kuluu/A_k_on_e0-2.",
+      "result": "different (needs-fix, kuluu-next-vxne.6.9)"
+    },
+    "A2_weapon_effect_off_drawn": {
+      "inputs": "Sheathe, set Config > Misc. 3 > Weapon Effect OFF, then draw again (reference setAnimation(0)/(1); Kuluu disengage and re-engage). The mid-draw toggle case was not run.",
+      "reference_observation": "Only the hilt is drawn; the white blade is gone. ref/A_m0-m8 (menu), A_off_0-2.",
+      "kuluu_observation": "Hilt only. kuluu/A_km0-km8, A_k_off_f0-2.",
+      "result": "matched"
+    },
+    "A3_weapon_effect_on_again": {
+      "inputs": "Sheathe, set Weapon Effect ON again, then draw again.",
+      "reference_observation": "White blade returns. ref/A_on2_0-3.",
+      "kuluu_observation": "Hilt only. kuluu/A_k_on2_0-2.",
+      "result": "different (same cause as A1)"
+    },
+    "A_incidental_server_animation_draw": {
+      "inputs": "!exec player:setAnimation(1) with no battle target.",
+      "reference_observation": "Weapon drawn; engaged Commands menu shown.",
+      "kuluu_observation": "Server reports animation 1, but Kuluu does not draw (Bastok Markets and West Ronfaure). kuluu/A_k_on1-3.",
+      "result": "different; GM-only path, recorded on kuluu-next-vxne.6.5, no Bead filed."
+    }
+  },
+  "open_cases": [
+    "C4 Window 2 Basic ON: Kuluu half not run.",
+    "C3 Window 1 Basic OFF: untestable in Kuluu until /clock emits mode-140 lines (kuluu-next-1yjl.2).",
+    "H1: saved-profile 60/30 FPS timing, sound, c2s 0x05B packet order and 90+ frame burst not collected (kuluu-next-f6s0.20.18).",
+    "H1: crystal-side bind effect not distinguishable in either client at this camera.",
+    "A: Fast Blade weapon-skill case with Weapon Effect ON/OFF not reached (needs a real battle target).",
+    "A: Weapon Effect toggled while already drawn (the 'takes effect at the next draw' row) not re-trialled; the draw flash onset was not separated at the screenshot rate used."
+  ],
+  "cleanup": {
+    "processes": "Reference pid 68666 exited; Kuluu pid 95732 exited by /shutdown. accounts_sessions empty for chars 11/12. A stale reference pid 64046 belongs to another session and was left alone.",
+    "leases": "account:sv2ref1114, account:sv2nat1114, reference-port:54351, kuluu-keydrive-port:55351, build:target/idx-survey-w35 released under BEADS_ACTOR=survey-485f-w45."
+  }
+}
