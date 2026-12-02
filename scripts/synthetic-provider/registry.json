@@ -5011,6 +5011,207 @@
       ]
     },
     {
+      "id": "rabao-segment-exchange-2001",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Odyssey: collect the additional Mog Segment award at the Otherworldly Vortex"
+      ],
+      "owner_bead": "kuluu-next-f6s0.28.14.1",
+      "zone": {
+        "id": 247,
+        "name": "Rabao"
+      },
+      "actor": {
+        "id": 17789079,
+        "name": "???",
+        "script": "qm5",
+        "source": "vendor/server data/zones/rabao/npcs.yaml (actor lead only; script name qm5 from that file)"
+      },
+      "overlay": {
+        "file": "fixtures/rabao-segment-exchange-2001/qm5.lua",
+        "mount": "/server/scripts/zones/Rabao/npcs/qm5.lua"
+      },
+      "events": {
+        "trigger": "Talk starts event 2001 (menu 12176) with zero parameters; synS 2 starts event 2006 (explanation 12209/12210 probe); synS/synE free probe.",
+        "params": "Talk parameters are zero probes; the research identifies none.",
+        "update": "Option (end_para) 11, the Mog Segment exchange row, is answered with synU: updateEvent(balance, flag1..flag5, 0, 0). Flags 1 = row visible. synUA 1 answers every option. synU 99 sends synU0..synU7."
+      },
+      "layout_source": "Rabao ??? 17789079 events 2000-2010 in ROM2/13/46.DAT block 124, dialog ROM2/18/52.DAT (game 30261102_0); reply layout (num[0] balance, num[1..5] row flags) and exchange end_para 11 from docs/orvail-odyssey-segment-research-20261202.md (survey-e1c4-zz22), gap 368 section. Row-to-flag order is not verified.",
+      "staging": {
+        "zone": 247,
+        "pos": [
+          3.0,
+          8.0,
+          117.5,
+          64
+        ],
+        "note": "About 2.5 yalms from the actor at the npcs.yaml position [3,8,120]; the facing side is a guess. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "No purchase reply, key item grant, item grant, segment deduction or number input result. The client number input (0x71 sub 0x13) stalls in Kuluu until kuluu-next-yxn4.7 lands, so the amplifier quantity step is reachable only in the reference.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Which flag slot hides which exchange row is untested: flag 1 is assumed to be the key item row (row 0). No purchase update reply is known: the research identifies the quantity confirm lines 12212/12213 but not the option code or reply the script expects after them. Unknown: reply to the confirm, whether the key item row has a cap, the retail Talk parameters.",
+      "lock_bundle": "kuluu-next-9mxi",
+      "script_name_note": "The actor script name qm5 is the npcs.yaml script field of the published data. The vendored tree has no zones/Rabao/npcs scripts, so whether the image already ships npcs/qm5.lua cannot be decided offline; qm5 is the most likely mount. If the image ships it, the mount replaces it. Check the image once before the lock trial.",
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "2001 zero params (segment menu)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "qm5": 2001
+            }
+          },
+          {
+            "n": 2,
+            "name": "2006 zero params (explanation, 12209/12210 probe)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "qm5": 2006
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "balance 0, all rows visible",
+            "p": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "balance 1500 (one amplifier), all rows visible",
+            "p": [
+              1500,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "balance 3000, all rows visible",
+            "p": [
+              3000,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 4,
+            "name": "balance 150000 (amplifier cap 99), all rows visible",
+            "p": [
+              150000,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 5,
+            "name": "balance 0, flag 1 clear (key item row hidden probe)",
+            "p": [
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 6,
+            "name": "balance 1500, flag 1 clear",
+            "p": [
+              1500,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 7,
+            "name": "balance 3000, flag 1 clear",
+            "p": [
+              3000,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 8,
+            "name": "balance 150000, flag 1 clear",
+            "p": [
+              150000,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> rabao-segment-exchange-2001",
+        "!exec player:setLocalVar('synU',2) (balance 1500, all rows) before Talk; synU 1 = 0, 3 = 3000, 4 = 150000; synU 5..8 repeat the four balances with flag 1 clear (key item row hidden probe)",
+        "Talk to the ??? actor (event 2001), choose the Mog Segment exchange row (end_para 11), read the 12208 menu balance and rows; choose the Moogle Amp. row and read the 12211 cap (expected min(floor(balance / 1500), 99))",
+        "!exec player:setLocalVar('synU',0) sends no reply; synUA 1 answers every option as a probe for the purchase confirm"
+      ]
+    },
+    {
       "id": "erudite-moogle-talk-3637-3638",
       "kind": "event-overlay",
       "census_gaps": [
@@ -16844,7 +17045,8 @@
       "route": "Award event unidentified; 0x118 currencies_2 can show the balance. Battle message 824 (ROM/27/72.DAT, 'gains N moogle segments') can be sent with !exec player:messageBasic (battle-msg-824-moogle-segments); the Sheol dialog line 7249 needs a Sheol zone, which LSB lacks.",
       "trial_fixtures": [
         "currency-mog-segments-0x118",
-        "battle-msg-824-moogle-segments"
+        "battle-msg-824-moogle-segments",
+        "rabao-segment-exchange-2001"
       ],
       "fixture": "currency-mog-segments-0x118"
     },

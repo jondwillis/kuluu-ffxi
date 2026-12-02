@@ -643,10 +643,11 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
 
     IDS = ('shabi-talk-5300', 'erudite-moogle-talk-3637-3638', 'ancestry-moogle-talk-479-480',
            'venture-roll-game-table-talk-10073-10075', 'gobbie-habitox-presets-797-816',
-           'gobbie-bountibox-presets-6000-6014', 'gobbie-mystrix-presets-4000-4014', 'stinknix-shop-20070-20071')
+           'gobbie-bountibox-presets-6000-6014', 'gobbie-mystrix-presets-4000-4014', 'stinknix-shop-20070-20071',
+           'rabao-segment-exchange-2001')
     STAGING = ('gobbie-box-staging-406-408', 'gobbie-box-daily-rollover-408', 'lucky-roll-mileon-staging')
     DATS = {256: 'ROM9/5/53.DAT', 230: 'ROM/21/39.DAT', 236: 'ROM/21/45.DAT', 245: 'ROM/21/54.DAT',
-            232: 'ROM/21/41.DAT', 234: 'ROM/21/43.DAT'}
+            232: 'ROM/21/41.DAT', 234: 'ROM/21/43.DAT', 247: 'ROM2/13/46.DAT'}
     test_gap_routes_point_at_fixtures = None
     test_rendezvous_overlay_keeps_the_cycling_default_and_replies_to_menu_7 = None
     test_overlays_run_in_a_mock_player = None
