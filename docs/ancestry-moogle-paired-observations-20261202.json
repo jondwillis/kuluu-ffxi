@@ -1,0 +1,314 @@
+{
+  "actor": "survey-e1c4-zm",
+  "date": "2026-12-02",
+  "beads": [
+    "kuluu-next-f6s0.32.7.1",
+    "kuluu-next-f6s0.28.22"
+  ],
+  "identities": {
+    "host": "JonathaMini8044.lan (Mac mini)",
+    "game": "30261102_0 (2026-11-02), FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "profile": "baseline (launch dir reference/xi-on-anything/build/milestone-evidence/launches/baseline-toy9c3zk), fps-divisor 2, nameplates off, FX flags 0, empty texture and DAT overrides",
+      "character": "Surveyfivr (charid 17, account sv5ref1114)",
+      "control_port": 54300
+    },
+    "kuluu": {
+      "commit_at_launch": "f696abba",
+      "exe": "target/idx-pool-3/debug/kuluu built with scripts/cargo.py --features native-window",
+      "exe_sha256": "7d34d9d08c35936a7eccb3fcfd321540f255bbf76e3f22c75cedf26991242e92",
+      "settings": "run-client.py minimal-ui profile: Reference Minimum graphics, 30 FPS, menu-profile baseline",
+      "character": "Surveyfivn (charid 18, account sv5nat1114)",
+      "keydrive_port": 54433
+    },
+    "server": "xi-trial LSB, GM commands !racechange and !pos on leased characters only",
+    "fixture_backup": "artifacts/survey-e1c4-zm/db/before.sql (sha256 5039303c915dadb1591f6996ca749d1f87a44393895b846e3c9a958c6dd1ca7a)"
+  },
+  "deviations": [
+    "run-reference.py used --reference-root /Volumes/Kuluu/src/kuluu/reference/xi-on-anything because the default build/reference-november is missing.",
+    "First Kuluu launch used target/idx-pool-1, which worker zx owns. The coordinator told me to stop; I killed only my own run-client and client processes (it was waiting on the capacity gate and never reached the game), then built target/idx-pool-3 under my lease and used that for every Kuluu capture.",
+    "The idx-pool-3 build was first attempted while another session had a transient compile error in kuluu-session; the retry succeeded. The tree had no tracked local changes at launch.",
+    "Reference menu cancel (Escape) was not resolved: Escape in the face submenu did not close it in the reference host (frame ref/n-esc2.png).",
+    "The 833 cooldown inspection (12254 to 12256) was not run: the reference run took the time budget and Kuluu cannot reach event 832/833 menus anyway.",
+    "Option-2 look words and the option-3 server list (12258 to 12261) are unobserved: they need the synthetic provider and its lock server (xi-survey), which implement-d353-f8 held.",
+    "c2s 0x5B option packets and actual free-camera motion were not captured.",
+    "Reference zone 232 renders no geometry or NPC models in frames before the scene (ref/a-zone232*.png), while Kuluu renders the Ancestry Moogle hall; the map 744 scene renders in the reference. Not scored.",
+    "Kuluu camera sits about 1.4x closer than the reference, so Kuluu frames show a close-up of the character.",
+    "before.sql was a plain mysqldump, not trial-staging format, so the fixture restore used a custom DELETE/INSERT script plus an UPDATE of chars from a scratch table (dropped)."
+  ],
+  "scenarios": [
+    {
+      "id": "entry-832-welcome",
+      "inputs": "Tab-target Ancestry Moogle (id 17727687, index 199, zone 232), Enter x4, after !racechange on the leased character and !pos 75 -16 -119 232",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zm/ref/b-talk1.png",
+          "artifacts/survey-e1c4-zm/ref/b-talk4.png",
+          "artifacts/survey-e1c4-zm/ref/b-scene2.png"
+        ],
+        "text": "Ancestry Moogle: Welcome to the Race Change service, kupo! / You have 13 more days to use this service, kupo. / Careful though! If your service period expires while you're still making changes, you'll lose any changes you've made! / Also, as a general rule, we are unable to guarantee service in the event of any unexpected issues such as network problems. Therefore, it's wise to make your changes with plenty of time to spare, kupo! Then fade and map 744 scene."
+      },
+      "kuluu": {
+        "frames": [
+          "artifacts/survey-e1c4-zm/kul/b-talk1.png",
+          "artifacts/survey-e1c4-zm/kul/b-talk4.png",
+          "artifacts/survey-e1c4-zm/kul/b-scene2.png"
+        ],
+        "text": "Same four lines, same wording and order, then a black fade; the scene never loads: Kuluu stops event 832 at the 0xB6 opcode (offset 3168, unsupported) and cancels it: 'Cutscene error: event 832 in zone 232 stalled at 0xB6 (offset 3168, unsupported opcode); cancelled.' No menu, preview, camera or scene appears."
+      },
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Dialog text matches; the post-dialog scene and menu are missing."
+    },
+    {
+      "id": "menu-main-12233",
+      "inputs": "after dialog, main menu",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zm/ref/c-race-menu.png",
+          "artifacts/survey-e1c4-zm/ref/c-menu-after-race.png"
+        ],
+        "text": "Prompt 'Choose your character's race and gender.' with Hume (male) (race before change), Hume (female), Elvaan (male)... Main menu rows with markers and cursor memory."
+      },
+      "kuluu": {
+        "observed": "not reachable",
+        "frames": [
+          "artifacts/survey-e1c4-zm/kul/b-scene2.png"
+        ],
+        "text": "Kuluu stops event 832 at the 0xB6 opcode (offset 3168, unsupported) and cancels it: 'Cutscene error: event 832 in zone 232 stalled at 0xB6 (offset 3168, unsupported opcode); cancelled.' No menu, preview, camera or scene appears."
+      },
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Kuluu cannot reach this state because of the 0xB6 stall (spec section 10 mechanism 1)."
+    },
+    {
+      "id": "race-submenu-preview",
+      "inputs": "pick race rows",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zm/ref/c-race-elvm.png",
+          "artifacts/survey-e1c4-zm/ref/c-race-tarum.png",
+          "artifacts/survey-e1c4-zm/ref/c-race-mithra.png",
+          "artifacts/survey-e1c4-zm/ref/c-race-galka.png"
+        ],
+        "text": "Preview model swaps to the chosen race and a Previous Race ghost appears."
+      },
+      "kuluu": {
+        "observed": "not reachable",
+        "frames": [
+          "artifacts/survey-e1c4-zm/kul/b-scene2.png"
+        ],
+        "text": "Kuluu stops event 832 at the 0xB6 opcode (offset 3168, unsupported) and cancels it: 'Cutscene error: event 832 in zone 232 stalled at 0xB6 (offset 3168, unsupported opcode); cancelled.' No menu, preview, camera or scene appears."
+      },
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Kuluu cannot reach this state because of the 0xB6 stall (spec section 10 mechanism 1)."
+    },
+    {
+      "id": "face-hair-submenus",
+      "inputs": "face and hair rows",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zm/ref/d-face-menu.png",
+          "artifacts/survey-e1c4-zm/ref/d-face3.png",
+          "artifacts/survey-e1c4-zm/ref/e-hair-menu.png",
+          "artifacts/survey-e1c4-zm/ref/e-hairB.png"
+        ],
+        "text": "Prompt 'Choose your character's face type.' with Face type 1 (face before change), Face type 2 with a Selected marker; hair color rows; preview updates."
+      },
+      "kuluu": {
+        "observed": "not reachable",
+        "frames": [
+          "artifacts/survey-e1c4-zm/kul/b-scene2.png"
+        ],
+        "text": "Kuluu stops event 832 at the 0xB6 opcode (offset 3168, unsupported) and cancels it: 'Cutscene error: event 832 in zone 232 stalled at 0xB6 (offset 3168, unsupported opcode); cancelled.' No menu, preview, camera or scene appears."
+      },
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Kuluu cannot reach this state because of the 0xB6 stall (spec section 10 mechanism 1)."
+    },
+    {
+      "id": "size-submenu",
+      "inputs": "size rows",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zm/ref/e-size-menu.png",
+          "artifacts/survey-e1c4-zm/ref/e-size-small.png",
+          "artifacts/survey-e1c4-zm/ref/e-size-large.png"
+        ],
+        "text": "Preview scale changes per size row."
+      },
+      "kuluu": {
+        "observed": "not reachable",
+        "frames": [
+          "artifacts/survey-e1c4-zm/kul/b-scene2.png"
+        ],
+        "text": "Kuluu stops event 832 at the 0xB6 opcode (offset 3168, unsupported) and cancels it: 'Cutscene error: event 832 in zone 232 stalled at 0xB6 (offset 3168, unsupported opcode); cancelled.' No menu, preview, camera or scene appears."
+      },
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Kuluu cannot reach this state because of the 0xB6 stall (spec section 10 mechanism 1)."
+    },
+    {
+      "id": "camera-toggle",
+      "inputs": "camera row on and off",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zm/ref/f-cam-on-1.png",
+          "artifacts/survey-e1c4-zm/ref/f-cam-on-2.png",
+          "artifacts/survey-e1c4-zm/ref/f-cam-off.png"
+        ],
+        "text": "Hint 12234, then offset free camera, toggle back."
+      },
+      "kuluu": {
+        "observed": "not reachable",
+        "frames": [
+          "artifacts/survey-e1c4-zm/kul/b-scene2.png"
+        ],
+        "text": "Kuluu stops event 832 at the 0xB6 opcode (offset 3168, unsupported) and cancels it: 'Cutscene error: event 832 in zone 232 stalled at 0xB6 (offset 3168, unsupported opcode); cancelled.' No menu, preview, camera or scene appears."
+      },
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Actual camera movement was not exercised in the reference either."
+    },
+    {
+      "id": "display-settings-12241",
+      "inputs": "display row: translucent, hide, overlap, side",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zm/ref/g-disp-menu.png",
+          "artifacts/survey-e1c4-zm/ref/g-disp-translucent.png",
+          "artifacts/survey-e1c4-zm/ref/g-disp-old.png",
+          "artifacts/survey-e1c4-zm/ref/g-disp-overlap.png",
+          "artifacts/survey-e1c4-zm/ref/g-disp-side.png"
+        ],
+        "text": "Previous Race ghost changes between translucent, hidden, overlapped and side by side."
+      },
+      "kuluu": {
+        "observed": "not reachable",
+        "frames": [
+          "artifacts/survey-e1c4-zm/kul/b-scene2.png"
+        ],
+        "text": "Kuluu stops event 832 at the 0xB6 opcode (offset 3168, unsupported) and cancels it: 'Cutscene error: event 832 in zone 232 stalled at 0xB6 (offset 3168, unsupported opcode); cancelled.' No menu, preview, camera or scene appears."
+      },
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Kuluu cannot reach this state because of the 0xB6 stall (spec section 10 mechanism 1)."
+    },
+    {
+      "id": "confirm-declined-12250-12251",
+      "inputs": "confirm rows, No at 12250 and at 12251",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zm/ref/h-confirm5.png",
+          "artifacts/survey-e1c4-zm/ref/h-no-12250.png",
+          "artifacts/survey-e1c4-zm/ref/i-yes-12250-q12251.png",
+          "artifacts/survey-e1c4-zm/ref/i-no-12251.png"
+        ],
+        "text": "12250 'Change your character to this appearance?' Yes/No with Race (after change), Face type, Hair color, Size lines; No returns to the main menu; Yes shows 12251 and No there returns. Yes at 12251 was never chosen."
+      },
+      "kuluu": {
+        "observed": "not reachable",
+        "frames": [
+          "artifacts/survey-e1c4-zm/kul/b-scene2.png"
+        ],
+        "text": "Kuluu stops event 832 at the 0xB6 opcode (offset 3168, unsupported) and cancels it: 'Cutscene error: event 832 in zone 232 stalled at 0xB6 (offset 3168, unsupported opcode); cancelled.' No menu, preview, camera or scene appears."
+      },
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Kuluu cannot reach this state because of the 0xB6 stall (spec section 10 mechanism 1)."
+    },
+    {
+      "id": "exit-with-edits-12235-12236",
+      "inputs": "exit row after edits, No then Yes",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zm/ref/j-exit-edits.png",
+          "artifacts/survey-e1c4-zm/ref/j-q12236.png",
+          "artifacts/survey-e1c4-zm/ref/j-no-12236.png",
+          "artifacts/survey-e1c4-zm/ref/k-exit-t1.png",
+          "artifacts/survey-e1c4-zm/ref/k-exit-t8.png"
+        ],
+        "text": "12236 'Are you finished making changes?' Yes/No, with text 'You will lose your character's current appearance. Are you sure you want to exit the process?'; No returns; Yes restores the look and reloads the zone."
+      },
+      "kuluu": {
+        "observed": "not reachable",
+        "frames": [
+          "artifacts/survey-e1c4-zm/kul/b-scene2.png"
+        ],
+        "text": "Kuluu stops event 832 at the 0xB6 opcode (offset 3168, unsupported) and cancels it: 'Cutscene error: event 832 in zone 232 stalled at 0xB6 (offset 3168, unsupported opcode); cancelled.' No menu, preview, camera or scene appears."
+      },
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Kuluu cannot reach this state because of the 0xB6 stall (spec section 10 mechanism 1)."
+    },
+    {
+      "id": "exit-no-edits",
+      "inputs": "exit row with no edits",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zm/ref/m-noedit-cursor-exit.png",
+          "artifacts/survey-e1c4-zm/ref/m-noedit-t1.png",
+          "artifacts/survey-e1c4-zm/ref/m-noedit-t3.png"
+        ],
+        "text": "Exit goes straight out with no confirm."
+      },
+      "kuluu": {
+        "observed": "not reachable",
+        "frames": [
+          "artifacts/survey-e1c4-zm/kul/b-scene2.png"
+        ],
+        "text": "Kuluu stops event 832 at the 0xB6 opcode (offset 3168, unsupported) and cancels it: 'Cutscene error: event 832 in zone 232 stalled at 0xB6 (offset 3168, unsupported opcode); cancelled.' No menu, preview, camera or scene appears."
+      },
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Kuluu cannot reach this state because of the 0xB6 stall (spec section 10 mechanism 1)."
+    },
+    {
+      "id": "menu-cancel-escape",
+      "inputs": "Escape in the face submenu",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zm/ref/n-esc-sub.png",
+          "artifacts/survey-e1c4-zm/ref/n-esc2.png"
+        ],
+        "text": "Escape did not close the submenu in the reference host; unresolved."
+      },
+      "kuluu": {
+        "observed": "not reachable",
+        "text": "Kuluu stops event 832 at the 0xB6 opcode (offset 3168, unsupported) and cancels it: 'Cutscene error: event 832 in zone 232 stalled at 0xB6 (offset 3168, unsupported opcode); cancelled.' No menu, preview, camera or scene appears."
+      },
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Reference result is unresolved; keep the row open for a reference retry with a different cancel key."
+    },
+    {
+      "id": "eligibility-seconds-zero-833",
+      "inputs": "833 not-eligible and 832 with seconds = 0",
+      "reference": "unobserved",
+      "kuluu": "unobserved",
+      "suggested_status": "different",
+      "suggested_reason_class": "undecided",
+      "notes": "Not run. Kuluu stalls on 832 at 0xB6 only past the eligibility check, so the no-service lines may work."
+    },
+    {
+      "id": "inspection-12254-12256",
+      "inputs": "833 cooldown prompt, No",
+      "reference": "unobserved",
+      "kuluu": "unobserved",
+      "suggested_status": "different",
+      "suggested_reason_class": "undecided",
+      "notes": "Not run."
+    },
+    {
+      "id": "inspection-yes-list",
+      "inputs": "833 Yes, option 3 round trip, server list 12258-12261",
+      "reference": "unobserved",
+      "kuluu": "unobserved",
+      "suggested_status": "different",
+      "suggested_reason_class": "undecided",
+      "notes": "Needs synthetic provider; lock server held by implement-d353-f8."
+    }
+  ]
+}
