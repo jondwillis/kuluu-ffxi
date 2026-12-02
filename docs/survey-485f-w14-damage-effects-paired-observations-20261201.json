@@ -1,0 +1,45 @@
+{
+ "title": "Damage Display Screen paired observation, melee on unkillable hare (survey-485f-w14)",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w14",
+ "beads": [
+  "kuluu-next-vxne.9.1",
+  "kuluu-next-vxne.26",
+  "kuluu-next-vxne.4.2"
+ ],
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "run-reference.py --reference-profile baseline --accept-agreement, 1280x720, port 54411, live_verified false",
+   "host": "MacBookPro.lan"
+  },
+  "kuluu": {
+   "executable": "target/debug/kuluu (existing build)",
+   "profile": "run-client.py --menu-profile baseline, minimal-ui 30 FPS, key drive 127.0.0.1:55411"
+  },
+  "server": "xi-trial (shared)",
+  "accounts": "svref1111/svnat1111, chars Surveyref (9), Surveynat (10)"
+ },
+ "cases": [
+  {
+   "id": "T1-screen-auto-attack",
+   "settings": "Damage Display Screen on both (reference Misc. page frame ref/m7.png, Kuluu kuluu/km6.png); Effects defaults",
+   "reference": "Rendered log shows only skill-up lines. Incoming hare hit gives popup '2' above the player with hit spark (ref/t1b_06.png); no battle lines (ref/t1b.log.json lists only the evasion line). Own miss popups were not sampled (no own hit or miss was visible in 24 frames).",
+   "kuluu": "Popups '20', '27', '21' and 'Miss!' appear, and the log lists 'hits the Forest Hare for N points', 'scores a critical hit!', 'The Forest Hare takes N points', 'The Forest Hare misses' (kuluu/t1e_19.png, kuluu/t1k_15.png).",
+   "outcome": "different, needs-fix, kuluu-next-vxne.9.1"
+  },
+  {
+   "id": "T2-T7",
+   "outcome": "not collected",
+   "reason": "Time went to fixture staging: Kuluu did not see mob 17187093 after zone changes, Tab picked other targets, both hares coincided in view, and the two characters saw each other's fight lines. Kuluu key-drive chat '/ma Cure <me>' did not cast and the characters carry mp 0. The Chat Filters 'your attacks' row and the Effects page were not navigated."
+  }
+ ],
+ "findings": [
+  "Two characters in one zone: each client logs the other character's battle lines (as 'Surveyref hits the Forest Hare'); run one fight at a time or place the pairs far apart.",
+  "The fixture hare must be re-placed after any !zone: mob 17187093 reset to its home position (-582,-163) after a zone change. GM !exec lines are limited to 127 bytes by the server; split setPos, setMobMod, setUnkillable and setHP into separate lines. '!pos x y z N' takes a fourth argument as a zone id, not rotation.",
+  "Kuluu saw the hare only when mob 17187090 was moved next to Kuluu; the reference saw it at the same place. Reference menu path: '-', right (page 2), Config is four Up from Log Out then Enter, Misc. is five Down, Damage Display row first.",
+  "Kuluu Misc. page defaults Character Information to Show; the reference baseline showed Hide in this run. Not scored."
+ ],
+ "fixture_restore": "artifacts/survey-485f/w14/fixture/before.sql saved before mutation (all char* tables for charids 9, 10); after the clients ended and accounts_sessions cleared, restore.sql reapplied it and a sorted row comparison of before and after INSERT lines is identical (sha1 78b287ad4f9b79896e25d0988bccbd94a685e758). Reference ended by lease.py clear, Kuluu by kill; no reference /quit exists."
+}
