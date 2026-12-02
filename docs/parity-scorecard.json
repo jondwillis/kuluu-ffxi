@@ -20833,19 +20833,8 @@
    "scenario": "Lines sent from Kuluu show the full sender name to other players",
    "status": "matched",
    "bead": "kuluu-next-zdd.96",
-   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json chat_sender_name; artifacts/survey-485f/w1/ref/chat_log_refA.json: a Kuluu line and a line from a second reference client both print '(urveynat ...' on a reference receiver, so Kuluu's outbound chat matches a reference sender's effect.",
+   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json chat_sender_name; artifacts/survey-485f/w1/ref/chat_log_refA.json: a Kuluu line and a line from a second reference client both print '(urveynat ...' on a reference receiver, so Kuluu's outbound chat matches a reference sender's effect. The dropped first letter in chat_log text is a reference-host decoder artifact (kuluu-next-zdd.115, kuluu-next-gug5); rendered frame artifacts/survey-485f/w1/ref/11_chat.png shows full names.",
    "identity": "november"
-  },
-  {
-   "family": "chat",
-   "scenario": "Reference prints other players' names with the first letter dropped",
-   "status": "different",
-   "bead": "kuluu-next-zdd.96",
-   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json chat_sender_name; party, say and <call1> lines and an invitation message on reference receivers",
-   "reason_class": "intentional",
-   "reason": "The drop occurs for reference-sent lines and server messages, not for the sender's own echo; it looks like a name-read defect in the reference display or relay. Kuluu prints full names (reference-defect). Cause (raw 0x017 bytes) not determined. Cause check: kuluu-next-zdd.115.",
-   "identity": "november",
-   "intent": "reference-defect"
   }
  ]
 }
