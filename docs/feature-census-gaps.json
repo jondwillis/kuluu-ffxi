@@ -1037,7 +1037,7 @@
    "owner_bead": "kuluu-next-ctw2.3",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: rows and order paired 2026-12-01 (survey-485f-w20); Clipping Plane effect read from the reference draw log 2026-12-01 (survey-485f-w22): fog end scales by (v+25)/50, start 0, colour unchanged; Kuluu a626c108 consumes the slider and hazes far terrain at Min, but its fog has no readback and per-area fog is not split; Character Models Displayed unobserved",
+   "state": "partial: 2026-12-02 (survey-485f-w37) reference slider is live and read back (0x3e 25/13/0) but the dusk fog change was below clock drift, inconclusive; Models Displayed crowd not run. Earlier: partial: rows and order paired 2026-12-01 (survey-485f-w20); Clipping Plane effect read from the reference draw log 2026-12-01 (survey-485f-w22): fog end scales by (v+25)/50, start 0, colour unchanged; Kuluu a626c108 consumes the slider and hazes far terrain at Min, but its fog has no readback and per-area fog is not split; Character Models Displayed unobserved",
    "scorecard_rows": [
     "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
    ],
@@ -4150,7 +4150,7 @@
    "owner_bead": "kuluu-next-vxne.23",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-01",
+   "state": "scored 2026-12-01 | scored 2026-12-02 (survey-485f-w37): sub-target model pulse ON, flat OFF, absent in Kuluu; Config page toggle UI and area cursor not observed. Earlier: scored 2026-12-01",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "reachable_on_xi_trial": "yes: any target",
@@ -4416,7 +4416,7 @@
    "owner_bead": "kuluu-next-vxne.21",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: yaw matched; top and bottom pitch rates and focus-return resume not observed on the reference (no pointer command on the pinned control port; survey-485f-w20 2026-12-01)",
+   "state": "partial: 2026-12-02 (survey-485f-w37) an unfocused Kuluu client does not pan under key-drive cursor events, so eye-unit pitch was not observed; reference pitch and focus-return not run. Earlier: partial: yaw matched; top and bottom pitch rates and focus-return resume not observed on the reference (no pointer command on the pinned control port; survey-485f-w20 2026-12-01)",
    "scorecard_rows": [
     "config: Config > Mouse/Cam.: Screen Edge Panning ON/OFF behavior"
    ],
@@ -7379,7 +7379,7 @@
    "owner_bead": "kuluu-next-f6s0.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Geo-Regen <st> ground cursor scored 2026-12-01 (survey-e1c4-xk, Kuluu missing); increment effect on cursor movement, Geo-Poison enemy variant and terrain following open",
+   "state": "partial: reference binding and increment independence observed 2026-12-02 (survey-485f-w37); Kuluu has no cursor; confirm packet, Geo-Poison and terrain following open. Earlier: partial: Geo-Regen <st> ground cursor scored 2026-12-01 (survey-e1c4-xk, Kuluu missing); increment effect on cursor movement, Geo-Poison enemy variant and terrain following open",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "reachable_on_xi_trial": "yes: ground-target spells (e.g. GEO Geo-spells) via !changejob GEO 99",
@@ -11226,7 +11226,7 @@
    "confidence": "exists",
    "scenario": "Config > Misc. Character Models Displayed threshold changes named crowd membership",
    "reachability": "LSB caps the PC spawn list at 32 within 45 yalms (zone_entities.cpp CHARACTER_SYNC_LIMIT_MAX, checked 2026-11-29), and the trial pool has about 15 accounts. A crowd of more than 26 identifiable bodies needs about 6 characters with 5 Trusts each (only if Trusts count) or a synthetic 0x00D spawn replay.",
-   "state": "partial: slider observed (row config: Clipping Plane slider; Character Models Displayed slider; different); named crowd membership effect open",
+   "state": "partial: 2026-12-02 (survey-485f-w37) probe corrected to the live addresses (counter 0x1048b500, limit 0x1048b504), counter 4 with limit 50 in a 16-entity scene; no 26-body crowd staged. Earlier: partial: slider observed (row config: Clipping Plane slider; Character Models Displayed slider; different); named crowd membership effect open",
    "reason": "The classified row establishes threshold ranges and missing renderer consumers. Compare named crowd inclusion and exclusion at multiple thresholds.",
    "residual_of": "Config > Misc.: Clipping Plane and Character Models Displayed change draw distance and how many characters are drawn",
    "related_rows": [

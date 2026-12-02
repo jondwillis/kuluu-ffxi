@@ -20983,9 +20983,9 @@
    "scenario": "Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged",
    "status": "different",
    "bead": "kuluu-next-vxne.23.1",
-   "evidence": "docs/survey-485f-w7-targeting-paired-observations-20261201.json case target_expressions | survey-e1c4-xy 2026-12-01 Kuluu mob ON/OFF artifacts/survey-e1c4-xy/kuluu/xon_*.png, xoff_*.png | survey-e1c4-yd 2026-12-01 reference same-camera ON/OFF artifacts/survey-e1c4-yd/ref/y_on_*, y_off_*",
+   "evidence": "docs/config-targeting-paired-observations-20261202.json case A_target_expressions; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689 (repo 84bbd676) saved profile with explicit Reference Minimum 30 FPS settings; chars Banktrial (reference) and Readability (Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w37/",
    "reason_class": "needs-fix",
-   "reason": "Reference model brightness pulses for an <stnpc> cursor target ON and is flat OFF; Kuluu shows no pulse for the <stpc> self cursor in either state. 2026-12-01 survey-e1c4-xk: with the option OFF (verified by the underline) the reference <stnpc> target body still alternated brightness across 6 frames, so the OFF half is contested and needs a clean frame comparison. Kuluu stores Switch::TargetEffects but has no render consumer. Status stays different: Kuluu has no pulse ON. | 2026-12-01 survey-e1c4-xy: Kuluu shows no ON/OFF difference on a mob sub-target (no consumer); reference clean OFF diff still missing. | 2026-12-01 survey-e1c4-yd: reference OFF stops the pulse (worm body crop R constant 68 over 10 frames; ON 109-129), resolving the earlier \"OFF still pulses\" doubt. Kuluu has no Target Expressions consumer.",
+   "reason": "Needs-fix. Reference model brightness oscillates with period about 0.72 s and about 7 percent amplitude (hare crop 81.6 to 87.8; self 92.2 to 107.9) while an <stnpc> or <stpc> cursor is up with the option ON, and is flat OFF (80.2 +/- 0.2) and on a Tab hard target. Bit 7 of option 0x99 is set OFF. The target name label alternates in both states, so the earlier 'OFF still pulses' report was the label. Kuluu draws the arrow and Target box but no model pulse in either state.",
    "identity": "november"
   },
   {
@@ -21701,9 +21701,9 @@
    "scenario": "/groundtargetst ground cursor for /ma \"Geo-Regen\" <st>",
    "status": "missing",
    "bead": "kuluu-next-f6s0.37.5",
-   "evidence": "artifacts/survey-e1c4-xk/ (summary.json, ref/, kul/kul.log); 2026-12-01 survey-e1c4-xk pair sv3, reference pin 4cb22de, game 30261102_0, baseline, xi-trial, Beaucedine Glacier GEO 99 fixture. ref/ ground cursor frames at /groundtargetst 1 and 100",
+   "evidence": "docs/config-targeting-paired-observations-20261202.json case B_groundtargetst; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689 (repo 84bbd676) saved profile with explicit Reference Minimum 30 FPS settings; chars Banktrial (reference) and Readability (Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w37/",
    "reason_class": "needs-fix",
-   "reason": "Reference opens a ground-target cursor for /ma \"Geo-Regen\" <st> at /groundtargetst 1 and 100. Kuluu shows no ground cursor and sends no packet. Needs-fix: reference feature absent. The effect of the increment on cursor movement was not reproduced; the move binding is unresolved.",
+   "reason": "Needs-fix: reference feature absent. Reference cursor moves with the Up and Down arrows along the view axis; Left and Right rotate the camera; Escape cancels. The movement did not depend on /groundtargetst (1, 10, 50 and 100 gave identical trajectories). Kuluu prints '...A command error occurred.' for /ma \"Geo-Regen\" <st>, shows no cursor, and Up pitches the camera.",
    "identity": "november"
   },
   {
