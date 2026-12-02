@@ -25513,6 +25513,48 @@
    "identity": "november"
   },
   {
+   "family": "party",
+   "scenario": "Party invite to a player who has an alter ego out or a leftover one-member party: 'You cannot invite that person at this time.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.51",
+   "evidence": "docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0) gap 672; frames artifacts/zz81/",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party invite sent by a leader with an alter ego out: reference refuses with 'You are not authorized to perform that action.'",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.51.1",
+   "evidence": "docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0) gap 672; frames artifacts/zz81/",
+   "identity": "november",
+   "reason": "The reference prints the refusal and sends no invite; Kuluu sends the invite and the target receives it. Packet order not captured yet. The Kuluu 'While inviting a party member, you must wait...' line on a following trust cast versus reference 'Unable to cast spells at this time.' is unconfirmed (key-injection artefact suspected) and not scored."
+  },
+  {
+   "family": "content",
+   "scenario": "Odin showText lines 8012-8030 and 8032-8047 with 'Odin : ' prefix: text, order, say channel, mode 142 and about 6 s cadence (synthetic provider, timer-driven, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-sparkle-lock-paired-observations-zz80-20261202.json (zz80, 89ccd6ff) proposed_rows[0]; artifacts/zz80/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Odin's Chamber 8031 countdown '10...' to '1...' at one line per second, mode 142, no speaker (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-sparkle-lock-paired-observations-zz80-20261202.json (zz80, 89ccd6ff) proposed_rows[1]; artifacts/zz80/ref/odin10-r.png",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar event 18 feather picker options 1, 2 and 4-9 (key items 882, 883, 885-890): 8053 transform line with key item name and article (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.3",
+   "evidence": "docs/einherjar-sparkle-lock-paired-observations-zz80-20261202.json (zz80, 89ccd6ff) proposed_rows[3..10]; artifacts/zz80/ref/pick*-r.png, artifacts/zz80/kuluu/pick*-n.png",
+   "identity": "november"
+  },
+  {
    "family": "input",
    "scenario": "Gamepad right stick direction follows the third-person X/Y Normal and Inverted setting",
    "status": "matched",

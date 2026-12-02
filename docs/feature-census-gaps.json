@@ -15549,11 +15549,13 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "partial 2026-12-02 (survey-e1c4-zz71): quiz lines and fallback Odin lines scored; Odin NPC speaker route 8012-8047 blocked (no actor after setStatus(0)); next try spawn() before setStatus or stand at the NPC after zone-in. | Earlier: open",
+   "state": "scored 2026-12-02 (survey-e1c4-zz80): all lines 8012-8053 paired; Earlier: partial 2026-12-02 (survey-e1c4-zz71): quiz lines and fallback Odin lines scored; Odin NPC speaker route 8012-8047 blocked (no actor after setStatus(0)); next try spawn() before setStatus or stand at the NPC after zone-in. | Earlier: open",
    "scorecard_rows": [
     "content: Einherjar feather quiz lines 8048/8049 and Odin line 8030: two-space indent after the line break in the mode 142 chat line (synthetic provider, not LSB-produced behaviour)",
     "content: Einherjar feather quiz preset 3: two-row 'My name...' menu; 'I do not know.' sends option 0 and ends with no message (synthetic provider, not LSB-produced behaviour)",
-    "content: Odin's Chamber lines 8030, 8031 (countdown 10) and 8012 sent as messageSpecial: text and log mode 142, no speaker name (synthetic provider, not LSB-produced behaviour)"
+    "content: Odin's Chamber lines 8030, 8031 (countdown 10) and 8012 sent as messageSpecial: text and log mode 142, no speaker name (synthetic provider, not LSB-produced behaviour)",
+    "content: Odin showText lines 8012-8030 and 8032-8047 with 'Odin : ' prefix: text, order, say channel, mode 142 and about 6 s cadence (synthetic provider, timer-driven, not LSB-produced behaviour)",
+    "content: Odin's Chamber 8031 countdown '10...' to '1...' at one line per second, mode 142, no speaker (synthetic provider, not LSB-produced behaviour)"
    ],
    "family": "content",
    "scenario": "Einherjar feather quiz and Odin's Chamber lines (8012-8053)",
@@ -15565,7 +15567,7 @@
     "provider": "event-overlay",
     "discovered": "2026-12-02 survey-e1c4-zz47"
    },
-   "observation_2026_12_02": "zz64 static: quiz lines ready (qm2 presets 1-3); Odin lines probe einherjar-odin-lines-17097270 (17097270 is an NPC). Key item names Bead kuluu-next-f6s0.27.69.3. | zz71 lock hold (docs/einherjar-lock-paired-observations-zz71-20261202.json, b23a8d21) | zz75 (docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718)): not reached. Resume: spawn()/setStatus(0) NPC 17097270 before zoning into 78, then showText 8012-8047 and 8031 countdown."
+   "observation_2026_12_02": "zz64 static: quiz lines ready (qm2 presets 1-3); Odin lines probe einherjar-odin-lines-17097270 (17097270 is an NPC). Key item names Bead kuluu-next-f6s0.27.69.3. | zz71 lock hold (docs/einherjar-lock-paired-observations-zz71-20261202.json, b23a8d21) | zz75 (docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718)): not reached. Resume: spawn()/setStatus(0) NPC 17097270 before zoning into 78, then showText 8012-8047 and 8031 countdown. | zz80 (docs/einherjar-sparkle-lock-paired-observations-zz80-20261202.json (zz80, 89ccd6ff)): Odin lines paired via server exec timer chain (reference could not Talk to Odin). Not scored: Kuluu /targetnpc selects death-pose Odin index 566; reference control-port 'target 566' did not, and that check may not mirror in-game targeting. Resume: reference in-game target key cycle on index 566 (flags 1179), then score under targeting."
   },
   {
    "family": "world-render",
@@ -15661,7 +15663,7 @@
     "provider": "synthetic-provider",
     "discovered": "2026-12-02 survey-e1c4-zz50"
    },
-   "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6) | zz75 (docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718)): reference sparkle stays at 29.1 yalms (zone 37 walls stop further walking); 30-yalm test, Kuluu half, !addtime and 1336 timing not run. Resume: open area or marker placed so the player ends beyond 30 yalms."
+   "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6) | zz75 (docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718)): reference sparkle stays at 29.1 yalms (zone 37 walls stop further walking); 30-yalm test, Kuluu half, !addtime and 1336 timing not run. Resume: open area or marker placed so the player ends beyond 30 yalms. | zz80 (docs/einherjar-sparkle-lock-paired-observations-zz80-20261202.json (zz80, 89ccd6ff)): not reached. Zone 37 walls stop the player at 29.1 yalms. Resume: inject a marker 0x00E in an open zone (UniqueNo 0x1000000+zone*4096+index, e.g. zone 102 index 0x7F2, model 2423 at offset 50) on each client, walk away and record the vanish distance; then !addtime for 1336 timing."
   },
   {
    "confidence": "exists",
@@ -16564,7 +16566,8 @@
     "fixture_group": "trial-instance-content",
     "provider": "reachable",
     "discovered": "2026-12-02 survey-e1c4 split"
-   }
+   },
+   "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): reference half only: arrival lines, hidden 5-minute window, no Visitant icon before stones; Surveyor index 614 asks for traverser stones. Staged !addallatma, KI 1439-1441, 1271-1272, cruor. Resume: trade stones at the Surveyor (target by entity index), record icon and timer on both clients."
   },
   {
    "family": "content",
@@ -16579,7 +16582,8 @@
     "fixture_group": "trial-instance-content",
     "provider": "reachable",
     "discovered": "2026-12-02 survey-e1c4 split"
-   }
+   },
+   "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): Atma Infusionist index 616 located; menu not reached. Resume after the Visitant step."
   },
   {
    "family": "content",
@@ -16639,7 +16643,8 @@
     "fixture_group": "job-combat-gm",
     "provider": "reachable",
     "discovered": "2026-12-02 survey-e1c4 split"
-   }
+   },
+   "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): unreachable on xi-trial; joining a trust-holding party is refused, so no dismissal on join happens; after /refa all the party forms. Resume: a third client, or a server that lets a PC join a trust-holding party."
   },
   {
    "family": "trust",
@@ -16654,7 +16659,8 @@
     "fixture_group": "job-combat-gm",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-e1c4 split"
-   }
+   },
+   "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): trusts cannot be called in Bastok Markets, so none can be out at a city Mog House door; battlefield entry not attempted. Resume: outdoor BCNM with item grant or GM battlefield start; a Mog House door in a zone that allows trusts."
   },
   {
    "family": "trust",
@@ -16662,14 +16668,18 @@
    "owner_bead": "kuluu-next-f6s0.51",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02",
    "residual_of": "trust: trust: Trust dismissal on leader pass",
    "basis": "Residual of census gap 567 'Trust dismissal on leader pass, battlefield entry and Mog House entry, and the alter-ego-present invite refusal lines' (split 2026-12-02 survey-e1c4)",
    "triage": {
     "fixture_group": "job-combat-gm",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-e1c4 split"
-   }
+   },
+   "scorecard_rows": [
+    "party: Party invite to a player who has an alter ego out or a leftover one-member party: 'You cannot invite that person at this time.'",
+    "party: Party invite sent by a leader with an alter ego out: reference refuses with 'You are not authorized to perform that action.'"
+   ]
   },
   {
    "family": "nameplate",
