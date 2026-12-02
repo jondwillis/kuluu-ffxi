@@ -1,0 +1,44 @@
+{
+  "bead": "kuluu-next-f6s0.27.71",
+  "worker": "survey-f8a8-w5",
+  "date": "2026-12-02",
+  "identities": {
+    "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile (live_verified false)",
+    "kuluu": "target/idx-pool-2/debug/kuluu sha256 f07cd4814655...",
+    "host": "JonathaMini8044",
+    "server": "xi-trial (LSB)",
+    "characters": "Surveytwor 11 (reference), Surveytwon 12 (Kuluu), accounts sv2ref1114/sv2nat1114"
+  },
+  "fixture": "Abyssea - La Theine (132) at the Conflux Surveyor; !addallatma, cruor, traverser stones key items staged. Restored from artifacts/w5/fixture/before.sql by UPDATE; dump readback identical except recast/effect/history timestamps.",
+  "ordered_inputs": [
+    "zone change then !pos into 132",
+    "target Conflux Surveyor (reference /target, Kuluu Tab to index 614)",
+    "Enter Surveyor, Request visitant status, 1: 30 min., Confirm"
+  ],
+  "frames": {
+    "reference": [
+      "artifacts/w5/ref/f3.png"
+    ],
+    "kuluu": [
+      "artifacts/w5/kuluu/h4.png",
+      "artifacts/w5/kuluu/h5.png",
+      "artifacts/w5/kuluu/h7.png"
+    ]
+  },
+  "rows": [
+    {
+      "gap": "Abyssea: Visitant status icon and remaining-time display",
+      "status": "partial",
+      "reference": "Surveyor line names 'traverser stones' as a highlighted item; after Confirm the Visitant icon appears and 'Visitant Light Intensity' plus 3 light rows print in the chat window.",
+      "kuluu": "Same flow reaches the confirm window and prints the same Visitant Light Intensity rows. Item word missing in the Surveyor line. Log is the single-line bar, not the chat window.",
+      "reason_class": "needs-fix",
+      "bead": "kuluu-next-f6s0.27.75",
+      "unpaired": "Kuluu Visitant icon not confirmed in frames; status-window timer and /heal on line not paired. The reference quit before these were captured."
+    },
+    {
+      "gap": "Abyssea: Atma infusion and Atma lines",
+      "status": "not run",
+      "reasoning": "Reference client exited at 14:59 before the Atma Infusionist (index 616) menu was opened. Remains open."
+    }
+  ]
+}
