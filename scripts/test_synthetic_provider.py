@@ -1354,5 +1354,88 @@ class WaitMap(unittest.TestCase):
         self.assertEqual(seen[0][:4], ['docker', 'logs', '--since', '2026-01-01T00:00:00Z'])
 
 
+class RacecardFixtures(unittest.TestCase):
+    """s2c 0x069 racecard fixtures and the event 210 overlay (docs/chocobo-racing-0x069-research-20261201.md)."""
+
+    DOC = ROOT / 'docs/chocobo-racing-0x069-research-20261201.md'
+    IDS = ['cr069-race', 'cr069-choco', 'cr069-sec0', 'cr069-sec1', 'cr069-result', 'cr069-end']
+
+    def encode(self, fixture_id):
+        return provider.encode_packet(provider.fixture(provider.load_registry(), fixture_id)['packet'])
+
+    def doc_hex(self, name):
+        text = self.DOC.read_text()
+        match = re.search(name + r' data \(192 bytes\):\n\n```\n(.*?)```', text, re.S)
+        return bytes.fromhex(match.group(1).replace('\n', ''))
+
+    def test_every_packet_is_200_bytes_with_the_doc_header(self):
+        for fixture_id in self.IDS:
+            packet = self.encode(fixture_id)
+            self.assertEqual((len(packet), packet[:2]), (200, bytes.fromhex('6964')), fixture_id)
+            self.assertEqual(packet[2:4], bytes(2), fixture_id)
+
+    def test_mode_index_length_match_the_doc_table(self):
+        expected = {'cr069-race': (1, 0, 8), 'cr069-choco': (2, 0, 96), 'cr069-sec0': (3, 0, 192),
+                    'cr069-sec1': (3, 16, 192), 'cr069-result': (4, 0, 4), 'cr069-end': (5, 0, 0)}
+        for fixture_id, (mode, index, length) in expected.items():
+            packet = self.encode(fixture_id)
+            self.assertEqual((packet[4], packet[5], int.from_bytes(packet[6:8], 'little')),
+                             (mode, index, length), fixture_id)
+
+    def test_data_matches_the_doc(self):
+        self.assertEqual(self.encode('cr069-race')[8:16], (8).to_bytes(4, 'little') + (0x80000000).to_bytes(4, 'little'))
+        self.assertEqual(self.encode('cr069-choco')[8:104], bytes.fromhex('000000006060606000000000') * 8)
+        self.assertEqual(self.encode('cr069-sec0')[8:200], self.doc_hex('cr069-sec0'))
+        self.assertEqual(self.encode('cr069-sec1')[8:200], self.doc_hex('cr069-sec1'))
+        self.assertEqual(self.encode('cr069-result')[8:12], bytes.fromhex('21436587'))
+        self.assertEqual(self.encode('cr069-end')[8:], bytes(192))
+
+    def test_sections_carry_positions_and_triggers(self):
+        sections = self.encode('cr069-sec0')[8:] + self.encode('cr069-sec1')[8:]
+        rows = [sections[i:i + 12] for i in range(0, len(sections), 12)]
+        self.assertEqual(len(rows), 32)
+        positions = bytes.fromhex('df9b5713')
+        self.assertEqual(rows[0], bytes(4) + positions + bytes.fromhex('00000020'))
+        for number, row in enumerate(rows[1:], 1):
+            self.assertEqual(row[:8], positions * 2, number)
+        triggers = {n: row[8:] for n, row in enumerate(rows) if row[8:] != bytes(4)}
+        self.assertEqual(triggers, {0: bytes.fromhex('00000020'), 10: bytes.fromhex('01010001'),
+                                    20: bytes.fromhex('80800000')})
+
+    def test_overlay_is_registered_and_answers_the_update(self):
+        item = provider.fixture(provider.load_registry(), 'cr069-event-210-update')
+        self.assertEqual(item['kind'], 'event-overlay')
+        self.assertEqual(item['zone']['id'], 70)
+        self.assertNotIn('Laujaquetemps', item['overlay']['mount'])
+        text = (provider.PROVIDER / item['overlay']['file']).read_text()
+        self.assertIn('player:startEvent(210, 0, 0, 0, 0, 0, 0, 0, 0)', text)
+        self.assertIn('player:updateEvent(0, 0, 0, 0, 0, 0, 0, reply)', text)
+        self.assertIn('reply = -5', text)
+        self.assertIn("'synR7'", text)
+        self.assertTrue(item['probe_variant'] and item['trial_commands'])
+
+    def test_metadata_and_staging(self):
+        registry = provider.load_registry()
+        for fixture_id in self.IDS + ['cr069-event-210-update']:
+            item = provider.fixture(registry, fixture_id)
+            self.assertIn('4cb22de1', item['layout_source'], fixture_id)
+            self.assertIn('30261102_0', item['layout_source'], fixture_id)
+            self.assertIn('chocobo-racing-0x069-research-20261201.md', item['layout_source'], fixture_id)
+            self.assertIn('9055', item['expected_reference'], fixture_id)
+            self.assertIn('9053', item['expected_reference'], fixture_id)
+            self.assertEqual(item['staging']['zone'], 70)
+        for fixture_id in self.IDS:
+            self.assertIn('cr069-end last', provider.fixture(registry, fixture_id)['staging']['note'])
+
+    def test_inject_lines_stay_within_the_gm_limit(self):
+        registry = provider.load_registry()
+        for pair in (self.IDS[:2], self.IDS[2:4], self.IDS[4:]):
+            line, = provider.inject_command(registry, pair, 15)
+            self.assertLessEqual(len(line.encode()), provider.GM_LINE_LIMIT, pair)
+        lines = provider.inject_command(registry, self.IDS)
+        self.assertEqual(lines[-1], '!inject synthetic/cr069-end.bin')
+        self.assertEqual(len(lines), 6)
+
+
 if __name__ == '__main__':
     unittest.main()

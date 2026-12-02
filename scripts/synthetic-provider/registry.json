@@ -14017,6 +14017,336 @@
       "lock_bundle": "kuluu-next-9mxi"
     },
     {
+      "id": "cr069-race",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "National Chocobo Races: registration, Official Race and Private Race",
+        "Chocobet: view odds, purchase a ticket and redeem it"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.8.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x069",
+        "name": "s2c 0x069 racecard data (Mode 1 (race parameters))",
+        "size": 200,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Mode",
+            "value": 1
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Length",
+            "value": 8
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "RaceParam0 (weather 0, 8 entrants)",
+            "value": 8
+          },
+          {
+            "offset": 12,
+            "type": "u32",
+            "name": "RaceParam1",
+            "value": 2147483648
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-yb 2026-12-01, docs/chocobo-racing-0x069-research-20261201.md (section Proposed fixture spec): s2c 0x069 racecard packet, 200 bytes, header 69 64. byte@4 Mode (1 race, 2 chocobo, 3 section, 4 result, 5 end), byte@5 Index, u16@6 Length, data from @8. Read by event opcode 0xBF in event 210 and the race task (block 60 tag 2). Mode 5 marks the data complete; without it the race task reads zeros. Unlisted bytes are 0.",
+      "values_note": "Weather 0, 8 entrants; RaceParam1 0x80000000 as in the research spec (meaning undecoded).",
+      "staging": {
+        "zone": 70,
+        "note": "Zone 70. Inject in this order: cr069-race, cr069-choco, cr069-sec0, cr069-sec1, cr069-result, cr069-end (cr069-end last): `!inject synthetic/cr069-race.bin` and so on, one line each, or `inject-command cr069-race cr069-choco --delay T`, then `... cr069-sec0 cr069-sec1 --delay T+1`, then `... cr069-result cr069-end --delay T+2` (each GM line stays within 136 bytes). Then start event 210 with the player as event actor (`!exec player:startEvent(210,0,0,0,0,0,0,0,0)`) or Talk to Cadwyn with the cr069-event-210-update overlay. The update must answer p7 = -5."
+      },
+      "limits": "Client response only. No race server state, no betting and no payout.",
+      "expected_reference": "With all six packets and a -5 update: dialog 9055 'One moment please while entries are confirmed with CRA headquarters.', the odds board and racecard close if open, then the race scene plays: eight chocobos, clear weather, 32 sections. Race Start cut-in at section 0, Speed Apple cut-in for chocobo 1 at section 10, straining animation for chocobo 8 at section 20. Finish order 1-8. Negative control (-6): dialog 9053 'I'm sorry. Things are a little confusing now with all these entries. Would you mind coming back a little later? Thank you.' Without cr069-end the race task reads only zeros. This packet stores data only.",
+      "cleanup": "None. The client keeps the arrays until new 0x069 packets arrive or it zones.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "cr069-choco",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "National Chocobo Races: registration, Official Race and Private Race",
+        "Chocobet: view odds, purchase a ticket and redeem it"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.8.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x069",
+        "name": "s2c 0x069 racecard data (Mode 2 (chocobo records))",
+        "size": 200,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Mode",
+            "value": 2
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Length",
+            "value": 96
+          },
+          {
+            "offset": 8,
+            "type": "bytes",
+            "name": "8 chocobo records of 12 bytes",
+            "value": "000000006060606000000000000000006060606000000000000000006060606000000000000000006060606000000000000000006060606000000000000000006060606000000000000000006060606000000000000000006060606000000000"
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-yb 2026-12-01, docs/chocobo-racing-0x069-research-20261201.md (section Proposed fixture spec): s2c 0x069 racecard packet, 200 bytes, header 69 64. byte@4 Mode (1 race, 2 chocobo, 3 section, 4 result, 5 end), byte@5 Index, u16@6 Length, data from @8. Read by event opcode 0xBF in event 210 and the race task (block 60 tag 2). Mode 5 marks the data complete; without it the race task reads zeros. Unlisted bytes are 0.",
+      "values_note": "Eight identical records: Orders 0, Item 0, ranks 3, colour 0, gender 0, size 0.",
+      "staging": {
+        "zone": 70,
+        "note": "Zone 70. Inject in this order: cr069-race, cr069-choco, cr069-sec0, cr069-sec1, cr069-result, cr069-end (cr069-end last): `!inject synthetic/cr069-race.bin` and so on, one line each, or `inject-command cr069-race cr069-choco --delay T`, then `... cr069-sec0 cr069-sec1 --delay T+1`, then `... cr069-result cr069-end --delay T+2` (each GM line stays within 136 bytes). Then start event 210 with the player as event actor (`!exec player:startEvent(210,0,0,0,0,0,0,0,0)`) or Talk to Cadwyn with the cr069-event-210-update overlay. The update must answer p7 = -5."
+      },
+      "limits": "Client response only. No race server state, no betting and no payout.",
+      "expected_reference": "With all six packets and a -5 update: dialog 9055 'One moment please while entries are confirmed with CRA headquarters.', the odds board and racecard close if open, then the race scene plays: eight chocobos, clear weather, 32 sections. Race Start cut-in at section 0, Speed Apple cut-in for chocobo 1 at section 10, straining animation for chocobo 8 at section 20. Finish order 1-8. Negative control (-6): dialog 9053 'I'm sorry. Things are a little confusing now with all these entries. Would you mind coming back a little later? Thank you.' Without cr069-end the race task reads only zeros. This packet stores data only.",
+      "cleanup": "None. The client keeps the arrays until new 0x069 packets arrive or it zones.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "cr069-sec0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "National Chocobo Races: registration, Official Race and Private Race",
+        "Chocobet: view odds, purchase a ticket and redeem it"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.8.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x069",
+        "name": "s2c 0x069 racecard data (Mode 3 (sections 0-15))",
+        "size": 200,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Mode",
+            "value": 3
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Length",
+            "value": 192
+          },
+          {
+            "offset": 8,
+            "type": "bytes",
+            "name": "Sections 0-15 (From, To, Trigger u32 each)",
+            "value": "00000000df9b571300000020df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571301010001df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000"
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-yb 2026-12-01, docs/chocobo-racing-0x069-research-20261201.md (section Proposed fixture spec): s2c 0x069 racecard packet, 200 bytes, header 69 64. byte@4 Mode (1 race, 2 chocobo, 3 section, 4 result, 5 end), byte@5 Index, u16@6 Length, data from @8. Read by event opcode 0xBF in event 210 and the race task (block 60 tag 2). Mode 5 marks the data complete; without it the race task reads zeros. Unlisted bytes are 0.",
+      "values_note": "Positions df9b5713 (chocobo n = 15-2n). Section 0 from zero, Trigger 00000020 (Race Start). Section 10 Trigger 01010001 (chocobo 0 Speed Apple).",
+      "staging": {
+        "zone": 70,
+        "note": "Zone 70. Inject in this order: cr069-race, cr069-choco, cr069-sec0, cr069-sec1, cr069-result, cr069-end (cr069-end last): `!inject synthetic/cr069-race.bin` and so on, one line each, or `inject-command cr069-race cr069-choco --delay T`, then `... cr069-sec0 cr069-sec1 --delay T+1`, then `... cr069-result cr069-end --delay T+2` (each GM line stays within 136 bytes). Then start event 210 with the player as event actor (`!exec player:startEvent(210,0,0,0,0,0,0,0,0)`) or Talk to Cadwyn with the cr069-event-210-update overlay. The update must answer p7 = -5."
+      },
+      "limits": "Client response only. No race server state, no betting and no payout.",
+      "expected_reference": "With all six packets and a -5 update: dialog 9055 'One moment please while entries are confirmed with CRA headquarters.', the odds board and racecard close if open, then the race scene plays: eight chocobos, clear weather, 32 sections. Race Start cut-in at section 0, Speed Apple cut-in for chocobo 1 at section 10, straining animation for chocobo 8 at section 20. Finish order 1-8. Negative control (-6): dialog 9053 'I'm sorry. Things are a little confusing now with all these entries. Would you mind coming back a little later? Thank you.' Without cr069-end the race task reads only zeros. This packet stores data only.",
+      "cleanup": "None. The client keeps the arrays until new 0x069 packets arrive or it zones.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "cr069-sec1",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "National Chocobo Races: registration, Official Race and Private Race",
+        "Chocobet: view odds, purchase a ticket and redeem it"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.8.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x069",
+        "name": "s2c 0x069 racecard data (Mode 3 (sections 16-31))",
+        "size": 200,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Mode",
+            "value": 3
+          },
+          {
+            "offset": 5,
+            "type": "u8",
+            "name": "Index",
+            "value": 16
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Length",
+            "value": 192
+          },
+          {
+            "offset": 8,
+            "type": "bytes",
+            "name": "Sections 16-31 (From, To, Trigger u32 each)",
+            "value": "df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571380800000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000df9b5713df9b571300000000"
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-yb 2026-12-01, docs/chocobo-racing-0x069-research-20261201.md (section Proposed fixture spec): s2c 0x069 racecard packet, 200 bytes, header 69 64. byte@4 Mode (1 race, 2 chocobo, 3 section, 4 result, 5 end), byte@5 Index, u16@6 Length, data from @8. Read by event opcode 0xBF in event 210 and the race task (block 60 tag 2). Mode 5 marks the data complete; without it the race task reads zeros. Unlisted bytes are 0.",
+      "values_note": "Positions df9b5713. Section 20 Trigger 80800000 (chocobo 7 Straining). Other triggers 0.",
+      "staging": {
+        "zone": 70,
+        "note": "Zone 70. Inject in this order: cr069-race, cr069-choco, cr069-sec0, cr069-sec1, cr069-result, cr069-end (cr069-end last): `!inject synthetic/cr069-race.bin` and so on, one line each, or `inject-command cr069-race cr069-choco --delay T`, then `... cr069-sec0 cr069-sec1 --delay T+1`, then `... cr069-result cr069-end --delay T+2` (each GM line stays within 136 bytes). Then start event 210 with the player as event actor (`!exec player:startEvent(210,0,0,0,0,0,0,0,0)`) or Talk to Cadwyn with the cr069-event-210-update overlay. The update must answer p7 = -5."
+      },
+      "limits": "Client response only. No race server state, no betting and no payout.",
+      "expected_reference": "With all six packets and a -5 update: dialog 9055 'One moment please while entries are confirmed with CRA headquarters.', the odds board and racecard close if open, then the race scene plays: eight chocobos, clear weather, 32 sections. Race Start cut-in at section 0, Speed Apple cut-in for chocobo 1 at section 10, straining animation for chocobo 8 at section 20. Finish order 1-8. Negative control (-6): dialog 9053 'I'm sorry. Things are a little confusing now with all these entries. Would you mind coming back a little later? Thank you.' Without cr069-end the race task reads only zeros. This packet stores data only.",
+      "cleanup": "None. The client keeps the arrays until new 0x069 packets arrive or it zones.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "cr069-result",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "National Chocobo Races: registration, Official Race and Private Race",
+        "Chocobet: view odds, purchase a ticket and redeem it"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.8.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x069",
+        "name": "s2c 0x069 racecard data (Mode 4 (result))",
+        "size": 200,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Mode",
+            "value": 4
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Length",
+            "value": 4
+          },
+          {
+            "offset": 8,
+            "type": "bytes",
+            "name": "Result places (chocobo n finishes place n+1)",
+            "value": "21436587"
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-yb 2026-12-01, docs/chocobo-racing-0x069-research-20261201.md (section Proposed fixture spec): s2c 0x069 racecard packet, 200 bytes, header 69 64. byte@4 Mode (1 race, 2 chocobo, 3 section, 4 result, 5 end), byte@5 Index, u16@6 Length, data from @8. Read by event opcode 0xBF in event 210 and the race task (block 60 tag 2). Mode 5 marks the data complete; without it the race task reads zeros. Unlisted bytes are 0.",
+      "values_note": "Result 21436587: chocobo n finishes place n+1.",
+      "staging": {
+        "zone": 70,
+        "note": "Zone 70. Inject in this order: cr069-race, cr069-choco, cr069-sec0, cr069-sec1, cr069-result, cr069-end (cr069-end last): `!inject synthetic/cr069-race.bin` and so on, one line each, or `inject-command cr069-race cr069-choco --delay T`, then `... cr069-sec0 cr069-sec1 --delay T+1`, then `... cr069-result cr069-end --delay T+2` (each GM line stays within 136 bytes). Then start event 210 with the player as event actor (`!exec player:startEvent(210,0,0,0,0,0,0,0,0)`) or Talk to Cadwyn with the cr069-event-210-update overlay. The update must answer p7 = -5."
+      },
+      "limits": "Client response only. No race server state, no betting and no payout.",
+      "expected_reference": "With all six packets and a -5 update: dialog 9055 'One moment please while entries are confirmed with CRA headquarters.', the odds board and racecard close if open, then the race scene plays: eight chocobos, clear weather, 32 sections. Race Start cut-in at section 0, Speed Apple cut-in for chocobo 1 at section 10, straining animation for chocobo 8 at section 20. Finish order 1-8. Negative control (-6): dialog 9053 'I'm sorry. Things are a little confusing now with all these entries. Would you mind coming back a little later? Thank you.' Without cr069-end the race task reads only zeros. This packet stores data only.",
+      "cleanup": "None. The client keeps the arrays until new 0x069 packets arrive or it zones.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "cr069-end",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "National Chocobo Races: registration, Official Race and Private Race",
+        "Chocobet: view odds, purchase a ticket and redeem it"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.8.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x069",
+        "name": "s2c 0x069 racecard data (Mode 5 (end))",
+        "size": 200,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Mode",
+            "value": 5
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Length",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-yb 2026-12-01, docs/chocobo-racing-0x069-research-20261201.md (section Proposed fixture spec): s2c 0x069 racecard packet, 200 bytes, header 69 64. byte@4 Mode (1 race, 2 chocobo, 3 section, 4 result, 5 end), byte@5 Index, u16@6 Length, data from @8. Read by event opcode 0xBF in event 210 and the race task (block 60 tag 2). Mode 5 marks the data complete; without it the race task reads zeros. Unlisted bytes are 0.",
+      "values_note": "Rest of the body is zero. Send last.",
+      "staging": {
+        "zone": 70,
+        "note": "Zone 70. Inject in this order: cr069-race, cr069-choco, cr069-sec0, cr069-sec1, cr069-result, cr069-end (cr069-end last): `!inject synthetic/cr069-race.bin` and so on, one line each, or `inject-command cr069-race cr069-choco --delay T`, then `... cr069-sec0 cr069-sec1 --delay T+1`, then `... cr069-result cr069-end --delay T+2` (each GM line stays within 136 bytes). Then start event 210 with the player as event actor (`!exec player:startEvent(210,0,0,0,0,0,0,0,0)`) or Talk to Cadwyn with the cr069-event-210-update overlay. The update must answer p7 = -5."
+      },
+      "limits": "Client response only. No race server state, no betting and no payout.",
+      "expected_reference": "With all six packets and a -5 update: dialog 9055 'One moment please while entries are confirmed with CRA headquarters.', the odds board and racecard close if open, then the race scene plays: eight chocobos, clear weather, 32 sections. Race Start cut-in at section 0, Speed Apple cut-in for chocobo 1 at section 10, straining animation for chocobo 8 at section 20. Finish order 1-8. Negative control (-6): dialog 9053 'I'm sorry. Things are a little confusing now with all these entries. Would you mind coming back a little later? Thank you.' Without cr069-end the race task reads only zeros. ",
+      "cleanup": "None. The client keeps the arrays until new 0x069 packets arrive or it zones.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "cr069-event-210-update",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "National Chocobo Races: registration, Official Race and Private Race",
+        "Chocobet: view odds, purchase a ticket and redeem it"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.8.1",
+      "zone": {
+        "id": 70,
+        "name": "Chocobo Circuit"
+      },
+      "actor": {
+        "id": 17064071,
+        "name": "Cadwyn",
+        "script": "Cadwyn",
+        "source": "vendor/server data/zones/chocobo_circuit/npcs.yaml (actor lead only; position -311.772, -4.000, -425.132, 127)"
+      },
+      "overlay": {
+        "file": "fixtures/cr069-event-210-update/Cadwyn.lua",
+        "mount": "/server/scripts/zones/Chocobo_Circuit/npcs/Cadwyn.lua"
+      },
+      "events": {
+        "trigger": "210 with all-zero parameters on every Talk (NPC as event actor)",
+        "params": "all zero; p1 bits 18-23 (grade, meaning unknown) stay 0",
+        "update": "Update of event 210 is answered with p7 = -5 by default, or the value of local var synR7 (-6 for the negative control)."
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-yb 2026-12-01, docs/chocobo-racing-0x069-research-20261201.md (Staging, event 210 path): event 210 in block 0 sets Work_Zone[9] = -4, polls with SENDTAG and ends on p7 = -5 (race) or -6 (dialog 9053). The overlay API is updateEvent with parameter 7, as in bonanza-moogle-talk-467. Confirm the script name Cadwyn against the lock image's npcs.yaml.",
+      "staging": {
+        "zone": 70,
+        "pos": [
+          -311.772,
+          -4.0,
+          -423.0,
+          127
+        ],
+        "note": "About 2 yalms from Cadwyn on its facing side. Inject the six cr069-* packets (cr069-end last), then Talk to Cadwyn. For the player as event actor use `!exec player:startEvent(210,0,0,0,0,0,0,0,0)` instead; the update then goes to the zone script, which this overlay does not replace. Negative control: `!exec player:setLocalVar('synR7', -6)` before Talk. Cadwyn must not share the mount with chocobet-clerk-talk-212 (Laujaquetemps)."
+      },
+      "expected_reference": "Positive (-5): dialog 9055 'One moment please while entries are confirmed with CRA headquarters.', then the race scene: eight chocobos, clear weather, 32 sections, Race Start cut-in at section 0, Speed Apple cut-in at section 10, straining animation at section 20, finish order 1-8. Negative (-6): dialog 9053 'I'm sorry. Things are a little confusing now with all these entries. Would you mind coming back a little later? Thank you.'",
+      "limits": "No race server state, no betting and no payout. With the NPC as event actor the block 0 event may not run (it runs for the zone/player actor); unconfirmed on the lock image. The player-actor update route needs a zone-script reply that no fixture provides yet.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "synR7 = -6 gives the negative control (dialog 9053, no 0x069 data needed). Another synR7 value is untested.",
+      "trial_commands": [
+        "!exec player:setLocalVar('synR7', -6)",
+        "!exec player:startEvent(210,0,0,0,0,0,0,0,0)"
+      ],
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
       "id": "trust-ascension-equipment-0x08f-slots",
       "kind": "packet-injection",
       "census_gaps": [
