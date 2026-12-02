@@ -1605,7 +1605,7 @@
    "owner_bead": "kuluu-next-rvly.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "open 2026-11-27",
+   "state": "open 2026-12-01 (survey-e1c4-wb): the reference full Map opened with /map in the alliance, dots too small to tell allied from own-party; Kuluu not run (alliance lost when partners logged out).",
    "reason": "Settle visibility and presentation for allied-party members on each map surface. Do not infer alliance behavior from same-party dots.",
    "evidence": "No paired pinned-reference observation covers allied-party dots. Kuluu's shared overlay labels Party markers as an unverified baseline inference. The official manual says Map displays the current area but does not specify alliance-dot behavior: https://support.na.square-enix.com/document/manual/20/FFXI_manual_vc09_AE5.pdf.",
    "triage": {
@@ -6130,7 +6130,7 @@
    "owner_bead": "kuluu-next-f6s0.26.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open 2026-12-01 (survey-e1c4-wb): /acmd leader observed on the reference and absent in Kuluu; /acmd kick not run (new leader was headless).",
    "evidence": "The official manual describes forming an alliance and the invited leader joining or declining: https://support.na.square-enix.com/document/manual/20/FFXI_manual_vc09_AE5.pdf. The paired w6 trial covers invitation, join and breakup only; it does not test /acmd leader or /acmd kick. Keep those actions open under kuluu-next-f6s0.26.3.",
    "triage": {
     "fixture_group": "alliance-three-client",
@@ -6140,7 +6140,10 @@
     "provider": "reachable",
     "client_contract": "The words leader, breakup, kick, leave, add, list, looter and delete sit together in FFXiMain.dll near 0x2f1xx (verified strings). LSB's alliance kick only removes a whole party, so the target must be a party leader.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "scorecard_rows": [
+    "party: Party: '/acmd leader' hands the alliance leader mark to another party leader"
+   ]
   },
   {
    "family": "party",
@@ -10229,7 +10232,7 @@
    "confidence": "exists",
    "scenario": "Function-key alliance selection in a three-party alliance",
    "reachability": "reachable: three-party alliance on LSB; owner in_progress, so comment only",
-   "state": "open 2026-11-27",
+   "state": "scored 2026-12-01 (survey-e1c4-wb): reference F11 and F12 select allied-party leaders, F10 selected an NPC, F9 nothing; Kuluu selects nothing. Owner kuluu-next-m3lx stays open.",
    "reason": "The manual documents F9 as nearest PC, F10 as first local-party member, and F11/F12 as first members of the allied parties. The stored pair covers two parties only; a three-party pinned-reference/Kuluu pair is still required.",
    "residual_of": "F1-F6 select self and party members; F9-F11 alliance members",
    "related_rows": [
@@ -10247,7 +10250,10 @@
     "provider": "reachable",
     "client_contract": "No new static fact beyond the manual and the two-party pair already stored.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "scorecard_rows": [
+    "targeting: Targeting: F9-F12 in a three-party alliance (own party, two allied parties)"
+   ]
   },
   {
    "family": "world-render",

@@ -20772,6 +20772,26 @@
    "identity": "november",
    "evidence": "docs/server-clock-world-paired-observations-20261201.json fov_difference; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7)",
    "reason": "The reference frame is about 1.25x narrower (estimated vertical FOV 47-48 deg against Kuluu 57.5 deg), so fixed scenery is framed larger. The estimate is uncalibrated, and calibration is the Bead's first step. 2026-12-01 survey-e1c4 static research (docs/reference-camera-focal-research-20261201.md): the default focal 350 gives 57.50 deg in both clients; the narrower reference frame fits a saved zoom (config slot 0x49, focal about 436) that the reference restores at camera reset and Kuluu does not. Mechanism: kuluu-next-ray3; matched-focal paired re-measure: kuluu-next-fk50.90."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Targeting: F9-F12 in a three-party alliance (own party, two allied parties)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-m3lx",
+   "identity": "november",
+   "evidence": "docs/alliance-three-client-paired-observations-20261201.json cases ref-f-keys and kuluu-f-keys; frames artifacts/survey-e1c4/wb/ref2/tF9.png tF10.png f11.png tF12.png and kuluu/nf9-nf12.png (reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha d52e6bdc, Minimum 30 FPS; 6 characters in zone 230, 2026-12-01 survey-e1c4-wb)",
+   "reason": "Reference: F11 selects the first allied-party leader, F12 the third-party leader (Target window), F10 selected the NPC A.M.A.N. Liaison, F9 selected nothing visible. Kuluu selects nothing on F9-F12; the client has no handler outside the test key driver. Kuluu could not join the alliance (no /acmd), so its keys ran solo with the allies in range."
+  },
+  {
+   "family": "party",
+   "scenario": "Party: '/acmd leader' hands the alliance leader mark to another party leader",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.26.3",
+   "identity": "november",
+   "evidence": "docs/alliance-three-client-paired-observations-20261201.json case ref-acmd-leader; accounts_parties partyflag 12 to 14 on the new leader; frames artifacts/survey-e1c4/wb/ref2/ld.png kick.png (reference pin 4cb22de baseline; Kuluu source has no acmd handler; 2026-12-01 survey-e1c4-wb)",
+   "reason": "Reference: /acmd leader moved the alliance leader to another party leader, and the allied list drew a second white mark on that leader row. Kuluu has no /acmd command. /acmd kick was not run: the new leader was a headless client."
   }
  ]
 }

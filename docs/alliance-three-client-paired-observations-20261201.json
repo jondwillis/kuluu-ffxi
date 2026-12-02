@@ -1,0 +1,94 @@
+{
+ "title": "Three-party alliance paired observations: F9-F12, /acmd leader, map (survey-e1c4-wb)",
+ "date": "2026-12-01",
+ "worker": "survey-e1c4-wb",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "runtime": "0.2.40 build 2026-11-02",
+   "app_executable_sha256": "6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0",
+   "profile": "launcher baseline, --reference-root reference/xi-on-anything, 1280x720",
+   "control_ports": [
+    54381,
+    54382
+   ],
+   "logs": [
+    "artifacts/survey-e1c4/wb/ref/launch-r1.log",
+    "artifacts/survey-e1c4/wb/ref2/launch-s.log"
+   ]
+  },
+  "kuluu": {
+   "executable": "target/debug/kuluu",
+   "binary_sha256": "d52e6bdc2bd05c3018f88c361ce9cf55aab63d41eecaed26c2a1ff3b4cfafbee",
+   "graphics": "run-client.py minimal-ui, Reference Minimum 30 FPS",
+   "menu_profile": "baseline",
+   "key_drive": "127.0.0.1:54481",
+   "log": "artifacts/survey-e1c4/wb/kuluu/launch.log"
+  },
+  "server": "local LSB trial server, ports 58431/58430/58001/58002"
+ },
+ "fixture": {
+  "characters": "Party A partyid 22 Surveysevr (reference alliance leader) + Lobbyrone; party B partyid 23 Surveysevn (subject) + Lobbykone; party C partyid 3 Cleanup + Readability; allianceid 22. Lobbyrone, Lobbykone, Cleanup, Readability ran as headless Kuluu partners.",
+  "zone": "Southern San d'Oria (230), all within 3 to 9 yalms of the subject (163,156)",
+  "snapshot": "artifacts/survey-e1c4/wb/fixture/before.sql sha256 0c99cba92daff8609172040baf9443402a54b3505ad44da7e5ff3238da89a0a2",
+  "restore": "restore.sql applied after all clients logged out; re-dump sha256 equals before.sql (second apply; the first ran while a logout save was pending and left chars rows 3 and 23 and char_history rows differing)"
+ },
+ "drivers": "artifacts/survey-e1c4/wb/drv (r.py reference control port, k.py Kuluu key drive, headless.py, ents.py)",
+ "cases": [
+  {
+   "id": "ref-f-keys",
+   "client": "reference",
+   "inputs": "no target, Escape, then F9, F10, F11, F12 separately",
+   "result": "F11 shows Target window Surveysevr (party A leader); F12 shows Target Cleanup (party C leader); F10 shows Target A.M.A.N. Liaison (NPC); F9 shows no Target window",
+   "frames": [
+    "ref2/tF9.png",
+    "ref2/tF10.png",
+    "ref2/f11.png",
+    "ref2/tF12.png"
+   ]
+  },
+  {
+   "id": "kuluu-f-keys",
+   "client": "Kuluu",
+   "inputs": "F9, F10, F11, F12 through the key driver, no target",
+   "result": "no Target window and world_input target id null for each key; the client was solo because Kuluu cannot form the alliance and the partners' party rows are removed on logout",
+   "frames": [
+    "kuluu/nf9.png",
+    "kuluu/nf10.png",
+    "kuluu/nf11.png",
+    "kuluu/nf12.png"
+   ],
+   "source_check": "F9-F12 appear only in kuluu/src/view_native/key_drive.rs"
+  },
+  {
+   "id": "ref-acmd-leader",
+   "client": "reference",
+   "inputs": "Surveysevr sends /acmd leader Cleanup",
+   "result": "accounts_parties partyflag for Cleanup 14 and allianceid 3; the allied list row for Cleanup shows an extra white mark; no chat line was logged on the subject",
+   "frames": [
+    "ref2/ld.png",
+    "ref2/kick.png"
+   ]
+  },
+  {
+   "id": "ref-map",
+   "client": "reference",
+   "inputs": "/map in the alliance",
+   "result": "full Map opens at Southern San d'Oria; the subject label and two small dots draw; own-party and allied dots cannot be told apart",
+   "frames": [
+    "ref2/map2.png"
+   ]
+  }
+ ],
+ "blocked_or_not_run": [
+  "Kuluu three-party alliance rows: Kuluu has no /acmd add, leader or kick, and a headless partner cannot send alliance invites. Re-run with the reference as alliance leader and Kuluu joining by /join while all six characters stay online.",
+  "/acmd kick: after /acmd leader the leader was a headless client. Re-run with the reference client as the leader.",
+  "Map and minimap allied dots: the reference map was too coarse in this room; needs members spread over the street, and a Kuluu capture.",
+  "Nameplate alliance colour: not captured before the alliance ended.",
+  "Invitation timeout lines: the trial server never expires invites (census gap kuluu-next-f6s0.27.2 needs the synthetic provider).",
+  "Party invite sound: no audio capture path (silent sound log kuluu-next-zm81.1).",
+  "Party Icon Display OFF: not captured; see kuluu-next-vxne.20 and kuluu-next-vxne.31.",
+  "The host client budget (4 units) counts each headless client as one unit; four headless partners kept other workers queued."
+ ]
+}
