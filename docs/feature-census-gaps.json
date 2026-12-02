@@ -8925,7 +8925,7 @@
    },
    "evidence": "Square Enix May 10, 2021 update https://forum.square-enix.com/ffxi/threads/58129; Rabao fid 6667.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Rabao ??? 17789079 events 2000-2010, menu 2001 (12176, 12208, 12274, 12275), explanation 2006 (12209/12210); 12280 award line is server zone text; balance from 0x118. Fixtures currency-mog-segments-0x118, battle-msg-824-moogle-segments. Missing row for the segment menu and award line.",
-   "observation_2026_12_02": "survey-e1c4-zz22 static 2026-12-02 via Kuluu event VM on retail bytecode; not observed in the reference yet."
+   "observation_2026_12_02": "survey-e1c4-zz22 static 2026-12-02 via Kuluu event VM on retail bytecode; not observed in the reference yet. | zz79 static (docs/retail-only-candidates-research-zz79-20261202.md (zz79, 86463b06)): not retail-only. Text is Sheol overlay dialog id 7249 or Gaol 7252 (Num0 award, Num1 total); 0x00A ZoneSubNo 1019-1026 selects the overlay tables (dialog 68530-68537). Synthetic route: mark zone 298 or 279 instanced, instance_list row overlay_id 1019, !instance, then messageSpecial (bundle kuluu-next-4y3c). Retail-only part after the text trial: trigger, amount and order against battle message 824 (split it then)."
   },
   {
    "family": "content",
@@ -9010,7 +9010,8 @@
     "npc: Event choice menus keep the chat log drawn while open",
     "status: Status icons with countdown appear for ailments and enhancements"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Sheol zone text 7259 and Rabao event menus 12208/12239."
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Sheol zone text 7259 and Rabao event menus 12208/12239.",
+   "observation_2026_12_02": "zz79 static (docs/retail-only-candidates-research-zz79-20261202.md (zz79, 86463b06)): not retail-only. Text is Gaol overlay 68536 id 7259 with Choice1 and Item0 (6608 Moogle Amp.); same instance route with overlay_id 1025 (bundle kuluu-next-4y3c). Retail-only part after the text trial: the three-battle counter and the enhanced item id."
   },
   {
    "family": "craft",
@@ -13150,7 +13151,8 @@
     "npc: Event choice menus keep the chat log drawn while open",
     "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Treasure Box actors in zones 260-267 with one Talk event each (5004-5007); only generic text 7072. Event bytecode text not decoded."
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Treasure Box actors in zones 260-267 with one Talk event each (5004-5007); only generic text 7072. Event bytecode text not decoded.",
+   "observation_2026_12_02": "zz79 static (docs/retail-only-candidates-research-zz79-20261202.md (zz79, 86463b06)): not retail-only for opening. Box events 5004-5006 (ROM9/5/57-64) are a 25-byte open motion with no text or params; route: !additem 1065 (Orvail Box Key), overlay starting the event, !exec to place the box (bundle kuluu-next-9mxi). Retail-only part after the trial: box model, reward and despawn timing."
   },
   {
    "family": "content",
