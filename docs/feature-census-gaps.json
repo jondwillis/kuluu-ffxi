@@ -12589,10 +12589,10 @@
    "basis": "Square Enix Mar. 10 and May 11, 2026 version updates: https://www.playonline.com/pcd2/topics/ff11eu/detail/40136/detail.html and https://www.playonline.com/pcd2/topics/ff11us/detail/40210/detail.html. Retail lead only; verify the pinned build.",
    "existing_row": "status: Master Levels and Trust Ascension pages with the unlocks",
    "reachability": "Vendored trial and upstream send s2c 0x08E alter ego points (char_points.alter_ego_points) at every zone-in; upstream c2s 0x0C1 validates category 8-18, Mog House, KI CipherBracelet and main job 99, then echoes 0x08E without spending (message 828 commented out). Balance display and request are reachable with staging; an actual spend has no provider.",
-   "owner_bead": "kuluu-next-f6s0.27.2",
+   "owner_bead": "kuluu-next-f6s0.27.70",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-11-27",
+   "state": "partial: static rule recorded (docs/trust-ascension-spend-research-20261202.md, zz51 0b26c023); mechanism Beads kuluu-next-f6s0.27.70.1, kuluu-next-f6s0.27.70.2, kuluu-next-f6s0.27.70.3, kuluu-next-f6s0.27.70.4, kuluu-next-f6s0.27.70.5; paired trial kuluu-next-f6s0.27.70.6 in lock bundle kuluu-next-ak76",
    "reason": "The updates add stat, combat-skill and magic-skill upgrades bought with alter ego points. Record category selection, cost, confirmation, balance change and resulting alter ego values.",
    "evidence": "Official retail update only. The pinned client, unlock state and paired Kuluu results remain unverified.",
    "triage": {
@@ -15552,6 +15552,22 @@
     "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "chat",
+   "scenario": "Basic message 828 '<category> attribute increased to N.' after an alter ego point spend (sysmes code 0x7F 0xB7)",
+   "basis": "docs/trust-ascension-spend-research-20261202.md (zz51 0b26c023) static",
+   "reachability": "synthetic messageBasic on the lock server",
+   "owner_bead": "kuluu-next-f6s0.27.70.5",
+   "confidence": "exists",
+   "priority": 3,
+   "state": "open",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "synthetic-provider",
+    "discovered": "2026-12-02 survey-e1c4-zz51"
+   }
   }
  ]
 }
