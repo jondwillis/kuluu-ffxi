@@ -6058,7 +6058,7 @@
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static mask and notice rules recorded (docs/lobby-expansion-notices-research-20261202.md); staged paired trial queued on kuluu-next-f6s0.32.13",
    "triage": {
     "fixture_group": "session-account-service",
     "reachable_on_xi_trial": "unknown: LSB account expansion flags (accounts.expansions) and ENABLE_* settings; entitlement denial needs a disposable account with expansions cleared.",
@@ -6074,7 +6074,8 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lobby provider]: Group A (lobby provider, loopback); recipes in artifacts/survey-485f/h28/spec.md; launch order in h39 group A. Banner masks and --select-error 214/215/331. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Not PlayOnline-only: FFXiMain message tables in the pinned build carry it — ROM/165/70.DAT errors 24 \"Expansion pack area not registered.\", 25 \"Expansion pack area not installed.\"; ROM/27/76.DAT 184-185 \"Unable to enter next area. Expansion pack not registered/installed.\" Keep open.",
-   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): lobby 0x04 error reply (f_10115ea0) shows FFXI-(code+3000) through table 0x10351988 and ROM/165/70.DAT: 214 'Expansion pack area not registered.' (24), 215 not installed (25), 331 data updated (55). Fixture lobby-error-select; sweep codes 214/215/331."
+   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): lobby 0x04 error reply (f_10115ea0) shows FFXI-(code+3000) through table 0x10351988 and ROM/165/70.DAT: 214 'Expansion pack area not registered.' (24), 215 not installed (25), 331 data updated (55). Fixture lobby-error-select; sweep codes 214/215/331.",
+   "observation_2026_12_02": "survey-e1c4-yq static: 0x05 masks drive 11 lit/dim banners and one 0xD7 not-installed box; LSB masks are server-wide (explains survey-8409-m); no news feature in FFXiMain."
   },
   {
    "family": "macros",
