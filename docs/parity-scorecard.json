@@ -24598,6 +24598,34 @@
    "reason_class": "needs-fix",
    "reason": "Case G1. Reference \"<DynamisSan : 2026, Nov. 29 17:23:20>\" (exdata flags 1, zone 185). Kuluu shows the description only.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: bind sparkle stays at the cast point while the player walks away",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.18",
+   "evidence": "docs/home-point-bind-effect-paired-observations-2-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: event end (c2s 0x05B) order relative to the bind sound effect start",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.19",
+   "evidence": "docs/home-point-bind-effect-paired-observations-2-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends the event end 0.02-0.67 s after SE 16023 starts; Kuluu ends the event before it requests the SE in all three trials."
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: bind sound effect volume and pan follow the player walking away",
+   "status": "different",
+   "bead": "kuluu-next-zm81.29",
+   "evidence": "docs/home-point-bind-effect-paired-observations-2-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference updates volume and pan every frame during the walk; Kuluu mixes the SE once at request time."
   }
  ]
 }

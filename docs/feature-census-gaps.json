@@ -14821,7 +14821,7 @@
    "owner_bead": "kuluu-next-f6s0.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 survey-e1c4 (zz48 ed22c4eb): sound onset/level and post-message persistence matched; event-finish timing vs effect start and sparkle anchor need a wall-clock re-trial on an unloaded host (kuluu-next-f6s0.20.18)",
+   "state": "scored 2026-12-02",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local",
@@ -14830,9 +14830,12 @@
    "scorecard_rows": [
     "Home Point: set home point",
     "npc: Home Point set: bind sound effect 16023 plays once at Yes, at the same level",
-    "npc: Home Point set: bind sparkle continues after \"Home point set!\" and the player can walk away before it ends"
+    "npc: Home Point set: bind sparkle continues after \"Home point set!\" and the player can walk away before it ends",
+    "npc: Home Point set: bind sparkle stays at the cast point while the player walks away",
+    "npc: Home Point set: event end (c2s 0x05B) order relative to the bind sound effect start",
+    "npc: Home Point set: bind sound effect volume and pan follow the player walking away"
    ],
-   "observation_2026_12_02": "2026-12-02 survey-e1c4: trial kuluu-next-f6s0.20.18; scheduler mechanisms kuluu-next-dwfc.4.1 (player fallback), kuluu-next-dwfc.4.2 (readiness guard) | 2026-12-02 survey-e1c4: docs/home-point-bind-effect-paired-observations-20261202.json (zz48 ed22c4eb), both clients near 29 fps; 60 FPS cases ran at 21-32 fps under load and test nothing."
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: trial kuluu-next-f6s0.20.18; scheduler mechanisms kuluu-next-dwfc.4.1 (player fallback), kuluu-next-dwfc.4.2 (readiness guard) | 2026-12-02 survey-e1c4: docs/home-point-bind-effect-paired-observations-20261202.json (zz48 ed22c4eb), both clients near 29 fps; 60 FPS cases ran at 21-32 fps under load and test nothing. | 2026-12-02 survey-e1c4: docs/home-point-bind-effect-paired-observations-2-20261202.json (zz61 24e61420): anchor matched; event-end order and SE positioning differ (Beads kuluu-next-f6s0.20.19, kuluu-next-zm81.29)."
   },
   {
    "family": "combat",
