@@ -21729,6 +21729,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference Slot A round trip restores AUCSORT.DAT, acq.dat, cnf.dat, es*.dat, mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl and *.MRK exactly, and leaves tell*, ffxiusr.msg, gst, timestamp.dat and other .dat files unchanged. Kuluu's slot manifest omits macro metadata (mcr.sys), auction sort, acquisition list and equipment sets. Needs-fix: incomplete restore set. Kuluu UI behaviour is unobserved.",
    "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bell c5 pitch encoding: the reference sends note Param 13 (listeners hear se006149); Kuluu sends 18 (A4+, listeners hear se006169)",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.61",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json (survey-485f-w26 reference listener of Kuluu C5 vs reference performer C5); static note table survey-485f-h22 (pin 4cb22de1, game 30261102_0, artifacts/survey-485f/h22/spec.txt)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu counts semitones from c4=6, so c5 sends 18, which the reference note table decodes as A4+. Reference c5 sends 13. Wrong wire value, so needs-fix.",
+   "identity": "november"
   }
  ]
 }

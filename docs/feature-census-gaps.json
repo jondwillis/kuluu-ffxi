@@ -10002,7 +10002,10 @@
    "owner_bead": "kuluu-next-1yjl.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-11-23"
+   "state": "scored 2026-11-23",
+   "scorecard_rows": [
+    "slash-commands: /bell c5 pitch encoding: the reference sends note Param 13 (listeners hear se006149); Kuluu sends 18 (A4+, listeners hear se006169)"
+   ]
   },
   {
    "family": "audio",
@@ -10013,7 +10016,7 @@
    "owner_bead": "kuluu-next-1yjl.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: scored 2026-12-01 listener and performer sounds with bellsw on/off for C4 and C5, both clients (different, needs-fix); other pitches and the C5 listener-versus-performer file difference not resolved",
+   "state": "partial: scored 2026-12-01 listener and performer sounds with bellsw on/off for C4 and C5, both clients (different, needs-fix); other pitches and the C5 difference resolved by survey-485f-h22 (Kuluu sends Param 18 for c5; one note-to-se mapping for both roles; row /bell c5 pitch encoding, kuluu-next-1yjl.61); other pitches have a static table only",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: Dream Bell handling not located in server scripts (no dream_bell item script)",
@@ -10029,7 +10032,8 @@
    "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): /bellsw cmd 0x97 toggles config slot 0x99 bit 1 (set = on), prints 55648 #0xF4/#0xF5; 0x05A handler 0x100a06e0 has no emote-73 case; motion-script opcode 0xB3 plays the note only when the bit is set, so OFF silences the bell for performer and listener while motion and emote text play. Recipe: xi-trial pair with Dream Bell, /bell C4 with listener off/on then performer off; needs the zm81.1 sound log. Existing slash-commands row covers text only.",
    "scorecard_rows": [
     "slash-commands: Dream Bell: a nearby listener hears the performed note (C4 se006142, C5 se006169) and nothing with /bellsw off",
-    "slash-commands: Dream Bell: performer's own bell sound follows the note and /bellsw off silences it"
+    "slash-commands: Dream Bell: performer's own bell sound follows the note and /bellsw off silences it",
+    "slash-commands: /bell c5 pitch encoding: the reference sends note Param 13 (listeners hear se006149); Kuluu sends 18 (A4+, listeners hear se006169)"
    ]
   },
   {
