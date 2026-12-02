@@ -22,3 +22,9 @@ The replay used the uncovered reference frame as the camera background and the o
 On Port Bastok, Gwinar projected to (501.3, 361.7), and the fourth roster slot showed his name.
 The Port Bastok map interior had median and 90th-percentile absolute sRGB errors of 0.93 and 2.41 levels against the reference blend model.
 This replay covers sheet placement and composition for that camera. The live event transitions require a separate trial.
+
+The live baseline client verified the same sequence in Arva event 603, from Bastok Mines through the uncovered scene to Port Bastok.
+Kuluu executable SHA-256 was `3b4a6cb2548e850a04bdbf1d7c4dd12229201bbe95a721b6bae585fd3d1faf74`. The character stayed in Bastok Mines with ordinary zoom set to 1750.
+The foreign event sheet fit 4.3748 × 4.3770 screen pixels per texel at origin (−823.75, −1354.08), with correlation 0.875.
+Gwinar projected to (501.8, 361.7). The fourth roster slot showed his name, and the first slot was empty.
+After exiting the event, ordinary Change Map showed all of Port Bastok at 2.4998 × 1.4060 pixels per texel, with correlation 0.936.
