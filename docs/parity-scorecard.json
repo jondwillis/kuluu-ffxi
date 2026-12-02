@@ -21113,6 +21113,147 @@
    "reason_class": "needs-fix",
    "reason": "With Damage Display Screen on both clients and melee against an unkillable Forest Hare, the reference shows floating damage popups and the log window only lists skill-up lines (no 'hits ... for N points', 'misses', 'scores a critical hit' or 'takes N points' lines). Kuluu shows the popups and still prints every hit, miss, critical and damage line. Log and Both modes, other relations, spells and weapon skills were not re-collected. The reference chat_log API was scored only against rendered frames.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell with an owned Echad ring (synthetic provider): the ring row stays listed and picking it says 'You can't carry any more echad rings, kupo.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.28",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_c6.png (list after refusal), p_c3.png (category menu); equipment list and refusal frames p_c4/p_c5 were overwritten by a later Coordinator capture and were inspected in session only; Kuluu events artifacts/survey-485f/w12/events.jsonl; fixture festive-moogle-owned-rare-ex-mask run B",
+   "reason": "With one red Mog Pell and the Echad ring (Rare/Ex) in the bag, both clients show the same equipment rows (Never mind., Echad ring., Trizek ring.), neither marks the owned ring, and picking Echad ring prints 'You can't carry any more echad rings, kupo. Please pick another provision.' then returns to the list with the cursor on Echad ring. Kuluu event_dialog nums were [8714,1,1,...]. List styling and the item card are scored by the existing Sparks/Pell list rows (kuluu-next-f6s0.28.5).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell: Trizek ring confirmation, item card and 'Obtained: Trizek ring.' (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.5",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_d1.png, p_d2.png, p_d3.png, p_d4.png",
+   "reason_class": "needs-fix",
+   "reason": "Confirmation text 'You sure you're perfectly pleased with a trizek ring, kupo?', menu 'Well, are you?' (You know it, poet. / No, I'm not, tot., default No) and the receipt 'Obtained: Trizek ring.' match. The reference shows the Trizek ring item card above the query (Capacity point bonus +150%); Kuluu shows no card.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog Cowboy (synthetic event 71): intro text, 'Lend a hand?' menu and the stampede tale pages",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.34",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_f1.png, p_m7.png, p_m7c.png, p_p7a.png, p_p8a.png",
+   "reason": "Intro text, the three-row 'Lend a hand?' query (<Skedaddle away.>, A stampede, you say?, I reckon I will.), and the four tale pages are identical in both clients for fixture steps 1, 7 (p2=3) and 8 (p0=1). Probe parameters are arbitrary, not retail values.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Blazing Buffaloes: event 76 with no catches prints 'Feelin' a bit tuckered out? You ain't caught yerself a single buffalo yet.' (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.34",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_s11b.png",
+   "reason": "Identical text in both clients (fixture step 11); neither shows a follow-up menu.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Blazing Buffaloes: event 76 herd list (p6=1 p7=2) prints 'Cow [Herd1]' and 'Bull [Herd1].' (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.62",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_s10b.png; Kuluu chat_line events in artifacts/survey-485f/w12/events.jsonl",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'You've wrangled yerself the following buffalo, pardner:' then 'Cow [Herd1]' and 'Bull [Herd1].' Kuluu prints the first line then two empty lines. Probe parameters are arbitrary. Cows, herding and Cattlepult remain not producible.",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Mog Cowboy (event 72, p0=12): brand count line 'You've got yerself 12 bovine brands, pardner.' (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.62",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_r9a.png, p_q9a.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference resolves the plural; Kuluu prints '12 bovine  [brand/brands]' with the selector unresolved.",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Mog Cowboy prize query 'Trade in for a prize?': row text and wait-for-advance order (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.62",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_r9a.png, p_r9b.png, p_r9c.png, p_r9d.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference rows read 'A jug of miracle milk (2 brands).', 'A drover's belt (10 brands).' in a three-row scrolling list shown after the advance arrow. Kuluu shows a centered 15-row list at once, lower-case articles and 'a drover's belt ({Num}' / 'brands).' with the number placeholder unresolved. Panel layout also belongs to kuluu-next-f6s0.28.5.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Mog Bonanza Moogle (synthetic event 467, p1=1): ticket menu, number prompt line and 'What will you do?' menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_b2.png, p_b3.png, p_b4.png",
+   "reason": "Menu 'What would you like to do?' (Purchase ticket., Learn about prizes., Learn about the Nomad Mog Bonanza., Nothing.), the line 'Great! Please select a number between 0 and 999, kupo. You can also leave this to me if you like.' and the menu 'What will you do?' (Leave it up to you., Select my own number., Nothing.) match.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Mog Bonanza Moogle event 467: 'Select my own number.' opens the 'Enter number:' bar (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.7",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_b5.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'What number would you like?' and shows the Enter number: bar. Kuluu logs 'Cutscene error: event 467 in zone 236 stalled at 0x71 (offset 389, unsupported opcode); cancelled.' The typed number and the result were not observed in either client.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Mog Bonanza Moogle event 467 greeting prints the race name 'CS Event Race' (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.53",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_b2.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 'You can purchase your CS Event Race tickets here, kupo.' Kuluu: 'You can purchase your  tickets here, kupo.' (empty name).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle trade, 1058 p0=0: 'Hmmm...wait, you aren't a moogle!' then 'You show the moogle your moogle iris.' (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.31",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_t3.png, p_t3b.png",
+   "reason": "Both clients print the two lines with the green item name; Kuluu key timing needed an in-range position (see kuluu-next-f6s0.63).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle trade, 1059 p0=20663: 'Reforge the ice brand?' and the 'Proceed with the reforging?' Yes/No query; Yes ends the event (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.31",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_t7.png, p_t8.png, p_t9.png",
+   "reason": "Same text, same Yes./No. rows with default No in both clients; choosing Yes fades to black and returns to the world in both. Reforge result and Iris consumption are not producible.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Coordinator Moogle (synthetic event 404, round 5): distribution line and 'How can I help you?' menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.32",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_c1.png, p_c2.png; ref rc3.png",
+   "reason": "Line 'We're currently in the process of distributing items to those who participated in Vana'Bout round 5, kupo!' and the menu rows (Check personal rewards., Receive overall rewards., View plaudit rankings.; Kuluu event options list five rows) match in the visible rows. The reference needed the character within about 1.5 yalms of the Moogle ('Target out of range.' at 2.9 yalms); Kuluu talked at 2.9.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Coordinator Moogle overall rewards list 'Overall rewards (not received):' with 10000 EXP. and Back. (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.32",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frames artifacts/survey-485f/w12/pairs/p_c4.png, p_c5.png",
+   "reason": "Same title, rows and selection behaviour in both clients; selecting 10000 EXP. shows the list again in both. The claim award is not producible.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Elite Adventurer Training: trap zone messages 15261, 15264 and 15271 print in the log (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.33",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_z3.png; reference chat_log lines seq 189, 191, 193",
+   "reason": "Both clients print 'The fire crystal responds! Target and /slap it to disarm!', 'Disarm successful! (30 left.) You receive 3 points for a total of 10.' and 'An Agent Moogle has spotted you!' with the item name highlighted in Kuluu. Timed traps, /stare and the energy bar are not producible.",
+   "identity": "november"
   }
  ]
 }

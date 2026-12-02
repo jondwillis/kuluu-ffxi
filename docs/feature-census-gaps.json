@@ -4654,7 +4654,7 @@
    "owner_bead": "kuluu-next-f6s0.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: flow to the number prompt paired; typed number and result unobserved (Kuluu lacks opcode 0x71)",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "reachable_on_xi_trial": "yes when enabled: /server/scripts/events/mog_bonanza.lua, Bonanza_Moogle.lua, commands/givebonanzapearl.lua; f6s0.27.1 enabled it for the matched top-menu row.",
@@ -4672,7 +4672,10 @@
     "content: Mog Bonanza Moogle: top menu (What would you like to do? See winning numbers. / Learn how to claim a prize. / Nothing.)",
     "npc: NPC dialogue line text and continue marker",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
-    "npc: Event choice menus keep the chat log drawn while open"
+    "npc: Event choice menus keep the chat log drawn while open",
+    "content: Mog Bonanza Moogle (synthetic event 467, p1=1): ticket menu, number prompt line and 'What will you do?' menu",
+    "content: Mog Bonanza Moogle event 467: 'Select my own number.' opens the 'Enter number:' bar (synthetic provider)",
+    "content: Mog Bonanza Moogle event 467 greeting prints the race name 'CS Event Race' (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 236 actor 17744045 event 467 line 12761 then event opcode 0x71 sub 0x12/0x13, the same number-input bar (menu passinpu) as casket event 1005; lines 12758-12767; fixture bonanza-moogle-talk-467."
   },
@@ -12438,14 +12441,15 @@
    "owner_bead": "kuluu-next-f6s0.27.28",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: Trizek ring confirmation paired; other reward rows, ochre cipher award and full-bag refusal use earlier rows",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40424/detail.html; observed and unobserved branches recorded in kuluu-next-f6s0.27.28. Red Pell equipment query compared in docs/festive-moogle-pell-paired-observations-20261128.json; other branches remain open. Ochre Pell list and cancellation compared in docs/festive-moogle-ochre-pell-paired-observations-20261128.json; awards and refusals remain open. Paired ochre Pell Zeid cipher award and inventory readback match; Kuluu omits the selected item card. Full-bag and other awards remain open. See artifacts/pell94 and kuluu-next-f6s0.27.28. Paired full-bag Zeid cipher refusal matches and retains the Pell in both local-provider fixtures; other rewards and refusal conditions remain open. See artifacts/pellfull94.",
    "scorecard_rows": [
     "npc: Festive Moogle: red Pell equipment list and selected-item card",
     "npc: Festive Moogle ochre Pell: Zeid cipher award",
     "npc: Festive Moogle ochre Pell: full-bag Zeid cipher refusal",
     "chat: Obtain lines: item name form and plural",
-    "npc: NPC Trade window: OK returns to the world with no menu open"
+    "npc: NPC Trade window: OK returns to the world with no menu open",
+    "npc: Festive Moogle red Pell: Trizek ring confirmation, item card and 'Obtained: Trizek ring.' (synthetic provider)"
    ],
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12561,13 +12565,15 @@
    "owner_bead": "kuluu-next-f6s0.27.31",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: steps 1058 p0=0, 1058 p0=20663 (existing list rows) and 1059 p0=20663 Yes/No paired; step 1059 p0=21540 and the award not run",
    "evidence": "Paired synthetic event 1058 reaches a weapon-preview query and detail card; list presentation and focus-updated card differences are scored separately. Ordinary actor interaction, eligibility, valid and invalid trades and settlement remain open. See kuluu-next-f6s0.27.31 and artifacts/ancestry-retrial94/smithy.",
    "scorecard_rows": [
     "npc: Smithy Moogle synthetic Talk event 1057 greeting (actor-bound overlay)",
     "npc: Smithy Moogle: Trade starts event 1058 (synthetic provider)",
     "npc: Smithy Moogle synthetic reforge preview: item detail follows selection",
-    "npc: Event choice menu placement above the chat log; log kept; no target box or marker"
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Smithy Moogle trade, 1058 p0=0: 'Hmmm...wait, you aren't a moogle!' then 'You show the moogle your moogle iris.' (synthetic provider)",
+    "npc: Smithy Moogle trade, 1059 p0=20663: 'Reforge the ice brand?' and the 'Proceed with the reforging?' Yes/No query; Yes ends the event (synthetic provider)"
    ],
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12620,7 +12626,7 @@
    "owner_bead": "kuluu-next-f6s0.27.32",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: talk, category menu and overall-reward list paired; claim award not producible",
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.27.32 for scope and trial prerequisites. Paired visit did not reach normal interaction; see kuluu-next-f6s0.27.32.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12637,7 +12643,9 @@
     "npc: One dialogue line shown at a time",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Event choice menus keep the chat log drawn while open",
-    "chat: Obtain lines: item name form and plural"
+    "chat: Obtain lines: item name form and plural",
+    "npc: Coordinator Moogle (synthetic event 404, round 5): distribution line and 'How can I help you?' menu",
+    "npc: Coordinator Moogle overall rewards list 'Overall rewards (not received):' with 10000 EXP. and Back. (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 249 event 404, lines 8405-8429; fixture coordinator-moogle-talk-404."
   },
@@ -12649,7 +12657,7 @@
    "owner_bead": "kuluu-next-f6s0.27.33",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: zone messages 15261, 15264 and 15271 paired; Moogle actors unreachable or unpaired; traps not producible",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html; see kuluu-next-f6s0.27.33 for fixture and trial prerequisites.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12664,7 +12672,8 @@
    "scorecard_rows": [
     "npc: NPC dialogue line text and continue marker",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
-    "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)"
+    "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)",
+    "activities: Elite Adventurer Training: trap zone messages 15261, 15264 and 15271 print in the log (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; events 694/695 and 545/547, zone text 15215-15272 including trap feedback 15260-15272; traps are server logic; fixtures elite-training-bastok-markets-694-695 and zone-msg-elite-trap-*."
   },
@@ -12697,7 +12706,7 @@
    "owner_bead": "kuluu-next-f6s0.27.34",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: event 76 text paired; cows, herding and Cattlepult not producible",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.27.34 for trial prerequisites. Paired reachability visits did not reach either candidate; see kuluu-next-f6s0.27.34.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12714,7 +12723,10 @@
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Event choice menus keep the chat log drawn while open",
     "npc: NPC Trade window: item list keeps its position after placing an item",
-    "chat: Obtain lines: item name form and plural"
+    "chat: Obtain lines: item name form and plural",
+    "npc: Mog Cowboy (synthetic event 71): intro text, 'Lend a hand?' menu and the stampede tale pages",
+    "activities: Blazing Buffaloes: event 76 with no catches prints 'Feelin' a bit tuckered out? You ain't caught yerself a single buffalo yet.' (synthetic provider)",
+    "activities: Blazing Buffaloes: event 76 herd list (p6=1 p7=2) prints 'Cow [Herd1]' and 'Bull [Herd1].' (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 100 events 71-78, lines 8272-8330; cows are 0x00E entities; fixture mog-cowboy-talk-71-78."
   },
@@ -12726,7 +12738,7 @@
    "owner_bead": "kuluu-next-f6s0.28.18",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "partial: brand count line and prize query paired; prize selection and award not producible",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -12736,7 +12748,12 @@
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.18; bundle kuluu-next-9mxi"
    },
-   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 100 actor 17187573 events 71/72/76/78, menu 8329, prizes 8331-8339; 8325 probably server-sent."
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 100 actor 17187573 events 71/72/76/78, menu 8329, prizes 8331-8339; 8325 probably server-sent.",
+   "scorecard_rows": [
+    "npc: Mog Cowboy (synthetic event 71): intro text, 'Lend a hand?' menu and the stampede tale pages",
+    "vendor: Mog Cowboy (event 72, p0=12): brand count line 'You've got yerself 12 bovine brands, pardner.' (synthetic provider)",
+    "vendor: Mog Cowboy prize query 'Trade in for a prize?': row text and wait-for-advance order (synthetic provider)"
+   ]
   },
   {
    "family": "vendor",
@@ -13830,7 +13847,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "excluded 2026-12-01",
+   "state": "scored 2026-12-01",
    "reason": "Duplicate of the gap \"npc: Festive Moogle: redeem red and ochre Mog Pells\", whose staging passes the owned Rare/Ex equipmentMask; the owned-item reward rows are a branch of that exchange under the same owner kuluu-next-f6s0.27.28. Record the owned-item branch as its own scorecard row when paired.",
    "evidence": "LSB upstream sends an equipment mask for owned Rare/Ex items in the pell exchange event; the greyed or hidden row presentation is unobserved.",
    "triage": {
@@ -13842,7 +13859,10 @@
     "survey_2026_12_01_r3": "spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Stock LSB script: fixture festive-moogle-owned-rare-ex-mask owns Echad ring 27556 (Rare/Ex) before trading a red pell, compared with the unowned run. Bit-to-row rendering is the observation (probe_variant).",
     "survey_2026_12_01_h12": "Duplicate of the broader gap with the same owner kuluu-next-f6s0.27.28. The broader gap's reachability already stages the equipmentMask for owned Rare/Ex items (event [zone][3] param 2), so the owned-item rows are one branch of the red/ochre Pell exchange."
-   }
+   },
+   "scorecard_rows": [
+    "npc: Festive Moogle red Pell with an owned Echad ring (synthetic provider): the ring row stays listed and picking it says 'You can't carry any more echad rings, kupo.'"
+   ]
   },
   {
    "family": "status",
@@ -13981,12 +14001,13 @@
    "owner_bead": "kuluu-next-f6s0.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: registry route did not spawn a visible actor at the reference; nothing to compare",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-01 survey-485f-h10"
-   }
+   },
+   "scorecard_rows": []
   }
  ]
 }
