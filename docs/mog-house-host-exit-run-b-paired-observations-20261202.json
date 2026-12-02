@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-02",
+  "worker": "survey-e1c4-zz62",
+  "scope": "Census gap 282 (kuluu-next-f6s0.24): run B. Kuluu is the Mog House host and the reference client is the visitor inside. The host leaves through the door (S1) or types /logout (S2). Run A (zz59) supplies the reverse pairing. Scenario 3 (reference host zones out with a Kuluu visitor, Kuluu chat text and delay) was also run.",
+  "identities": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0 (build/game-installs/30261102_0)",
+    "reference_profile": "launcher baseline (run-reference.py --reference-profile baseline --accept-agreement), muted, control port 54462, manifest build/milestone-evidence/launches/baseline-isj21ejn/runtime/reference-profile.json; no addons beyond the control addon",
+    "kuluu": "target/idx-pool-2/debug/kuluu md5 32b8c4ba980e3cd2a28e28380729e2c7 (built 2026-12-02 10:22, prebuilt, not rebuilt), repo HEAD 6f3a30d2, run-client.py --menu-profile baseline, Minimum graphics 30 FPS, key-drive port 54463",
+    "host": "JonathaMini8044.lan (load average 6 to 13 at launch); server xi-trial (shared)",
+    "pair": "Surveysixr char 20 (account sv6ref1114, reference) and Surveysixn char 21 (account sv6nat1114, Kuluu); both zone 230"
+  },
+  "fixture": {
+    "staging": "UPDATE chars SET pos_zone=230, pos_x/y/z=0 for chars 20 and 21 (logged out; char 20 had zone 7). Party formed outside by reference '/pcmd add Surveysixn' and the Kuluu chat line typed '/join' (Enter, text, Enter). The Kuluu host entered by GM '!pos 162.8 -2 163' plus holding A. Open Mog: Tab, Enter, Down x5, Enter (the Moogle menu remembers its cursor; two runs of this key sequence landed on Gardening and Layout, which gave a Moghancement key item to char 21 and had no other effect). The reference visited via Fulchia's 'Visit the Mog House of a party member' row (the row is present only while the host is open). Scenario 3 reference host: '!pos' and walking in, Open Mog (partyflag 516), Kuluu visited by the GM route (/target Fulchia typed, then agent chat !exec player:visitMogHouse(20, target)).",
+    "restore": "artifacts/zz62/db/before.sql (md5 602a8973713c6ff49169707a843744a7, scripts/trial-staging/dump.sh) restored with gen_restore.py output (UPDATE for chars, DELETE+INSERT for charid tables). accounts_sessions rows for 1016 and 1017 deleted after the clients exited. A fresh dump (after.sql) has the same md5 as before.sql.",
+    "artifacts": "artifacts/zz62/{db,ref,kuluu} (uncommitted): frames, ref poll1.jsonl and poll2.jsonl (0.4 s state and chat polls), kuluu poll3.jsonl"
+  },
+  "cases": {
+    "S1_kuluu_host_exits_door_reference_visitor_inside": {
+      "inputs": "Reference visitor inside the open Kuluu host room. Kuluu host walked to the door (hold A 3.5 s), Tab (target 'Door: To Town'), Enter: menu 'Where to?' with rows Stay in your room / Area you entered from / Change floors. Down, Enter on 'Area you entered from' at wall clock about 1796239043.5 (+/-0.5 s; Enter time bracketed by two date calls).",
+      "reference_observation": "Reference visitor control state went to login_status 0 (zone-out) at 1796239044.98 (about 1.5 s after Enter), status 1 at 045.5, then the chat line '=== Area: Southern San d'Oria ===' at 047.57 (about 4 s) and standing at x157.579 y163.164 z-2 in Southern San d'Oria at 048.08 (about 4.5 s). No other chat line: no expulsion message. Party link persisted (reference partyflag 4). DB moghouse of both chars went 21 to 0.",
+      "kuluu_observation": "Host zoned to Southern San d'Oria (159.5, 159.4); the host menu showed a 'Where to?' window with the same three rows. The Kuluu host zone-out has no counterpart question on the visitor side.",
+      "frames": "artifacts/zz62/kuluu/h3.png h4.png x1.png x2.png artifacts/zz62/ref/poll1.jsonl",
+      "suggested_status": "matched",
+      "reason_class": "n/a",
+      "proposed_row": "mog-house.host.exit-expels-visitor",
+      "pairing": "Pairs with zz39/w24 reference-host observations (reference visitor expelled to 157.579,163.164) and zz59 X1 (Kuluu visitor expelled to the same point when a reference host exits). The visitor lands at the same point, with only the area line, whichever client hosts."
+    },
+    "S2_kuluu_host_logout_reference_visitor_inside": {
+      "inputs": "Reference visitor inside; Kuluu host opened the chat line and typed '/logout' then Enter at wall clock 1796239187.15 (+0.2 s).",
+      "kuluu_observation": "Host chat line printed '/logout: requested (30s LeaveGame timer; movement or `/logout off` cancels)' (frame l1) and the host character knelt; by the next DB sample (about 5 s) accounts_sessions for accid 1017 was gone and the host stood at the character select screen (frame l4). The 30 s in the Kuluu message did not elapse. The reference host logout in the Mog House (zz59 X2) was immediate with no such text recorded.",
+      "reference_observation": "Reference visitor state went to zone-out at 1796239188.8 (about 1.6 s after the typed Enter), the chat line '=== Area: Southern San d'Oria ===' at 191.92 (about 4.8 s) and it stood at 157.579,163.164. No other chat line (the 'Surveythrn casts Cure' lines in the same log belong to another session's party broadcast). The party was dropped: the host's accounts_parties row is gone, the reference party window shows only itself (frame p2), and reference partyid 20 flag 4 remains alone. DB moghouse of char 20 went 21 to 0.",
+      "frames": "artifacts/zz62/kuluu/l0.png l1.png l2.png l3.png l4.png artifacts/zz62/ref/poll2.jsonl p2.png",
+      "suggested_status": "matched",
+      "reason_class": "n/a",
+      "proposed_row": "mog-house.host.logout-expels-visitor",
+      "pairing": "Pairs with zz59 X2 (reference host /logout, Kuluu visitor expelled to Southern San d'Oria at the next 2 s sample, party dropped). Visitor outcome, landing point and party drop match from both host sides.",
+      "unobserved_difference": "Kuluu's /logout request text names a 30 s timer inside the Mog House while the server logout happened within about 5 s; the reference text and timing for the same input were not captured by zz59. Not scored."
+    },
+    "S3_reference_host_exit_kuluu_visitor_chat_and_delay": {
+      "inputs": "Reference host (open) with the Kuluu visitor inside. Host walked to the door (numpad2 3.5 s), Tab, Enter: menu 'Which area do you want to exit to?' with rows Stay in your room / Area you entered from / Change floors / Select an area to exit to. Down, Enter on 'Area you entered from' at wall clock 1796239431.09 (+about 0.3 s key press).",
+      "kuluu_observation": "Kuluu visitor state: no change until at least 1796239434.99 (the first state difference; polling was shared with two screenshots on the one-peer listener, so +/-1 s), a transient between zones at 434.99, then in_zone at 157.58,163.16,-2 in zone 230 at 437.34 (about 6.2 s after the host Enter). Chat text on the Kuluu visitor: only '=== Area: Southern San d'Oria ===' after '=== Area: Mog House 1F ===' (frame u2); no expulsion message. Party panel still lists both (party link persisted). DB moghouse of both chars went 20 to 0.",
+      "reference_observation": "Reference host exit completed in about 4.5 s in S1/zz59 terms; not separately timed here.",
+      "frames": "artifacts/zz62/kuluu/u1.png u2.png poll3.jsonl artifacts/zz62/ref/t1.png",
+      "suggested_status": "matched",
+      "reason_class": "n/a",
+      "proposed_row": "mog-house.visitor.host-zone-out-expels",
+      "note": "Completes zz59 X1: text is the single area line, no expulsion message; delay to the visitor's area change was about 6 s from the host's Enter against about 4.5 s for a reference visitor in S1, within the sampling noise of both runs and with the same arrival point."
+    }
+  },
+  "unreached": [
+    "Reference host /logout with a Kuluu visitor was not re-run (zz59 X2 covers outcome; the visitor's chat text was not captured there and not here).",
+    "Reference-side text and timing for a typed /logout inside a Mog House, to compare with Kuluu's '30s LeaveGame timer' request text.",
+    "Furniture visibility for a reference visitor in a Kuluu host room (empty fixture); Kuluu host cannot place furniture."
+  ],
+  "cleanup": {
+    "processes": "Both clients ended with /shutdown (Kuluu exited, reference exit code -14); the reference process left running on this host (PID 57571, launches/baseline-32ni1r8c) belongs to another session and was not touched.",
+    "leases": "released with scripts/lease.py release --all under BEADS_ACTOR=survey-e1c4-zz62"
+  }
+}
