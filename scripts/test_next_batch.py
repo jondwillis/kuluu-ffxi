@@ -95,17 +95,18 @@ class NextBatch(unittest.TestCase):
 
     def test_lock_text_reports_holder_and_queue(self):
         self.assertEqual(next_batch.lock_text(None), 'holder unknown')
-        self.assertEqual(next_batch.lock_text({}), 'free')
-        self.assertEqual(next_batch.lock_text({'owner': 'w1'}), 'held by w1')
-        self.assertEqual(next_batch.lock_text({'owner': 'w1', 'queue': ['a', 'b']}), 'held by w1, 2 waiting')
+        self.assertEqual(next_batch.lock_text(({}, 0)), 'free')
+        self.assertEqual(next_batch.lock_text(({}, 1)), 'free, 1 waiting')
+        self.assertEqual(next_batch.lock_text(({'owner': 'w1'}, 0)), 'held by w1')
+        self.assertEqual(next_batch.lock_text(({'owner': 'w1'}, 2)), 'held by w1, 2 waiting')
 
     def test_lock_state_reads_the_lease_list(self):
         def fake(stdout, code=0):
             return lambda *a, **k: subprocess.CompletedProcess(a, code, stdout, '')
-        with mock.patch.object(subprocess, 'run', fake('{"server:lock": {"owner": "w1"}}')):
-            self.assertEqual(next_batch.lock_state(), {'owner': 'w1'})
+        with mock.patch.object(subprocess, 'run', fake('{"server:lock": {"owner": "w1"}, "queue:server:lock:w2": {"owner": "w2"}}')):
+            self.assertEqual(next_batch.lock_state(), ({'owner': 'w1'}, 1))
         with mock.patch.object(subprocess, 'run', fake('{}')):
-            self.assertEqual(next_batch.lock_state(), {})
+            self.assertEqual(next_batch.lock_state(), ({}, 0))
         with mock.patch.object(subprocess, 'run', fake('', 1)):
             self.assertIsNone(next_batch.lock_state())
         with mock.patch.object(subprocess, 'run', fake('not json')):
@@ -115,7 +116,7 @@ class NextBatch(unittest.TestCase):
         ready = [bead('k-b', labels=['lock-bundle'], title='Vana 16:00 Selbina'), bead('k-b.1')]
         out = io.StringIO()
         with mock.patch.object(next_batch, 'ready_beads', return_value=ready), \
-                mock.patch.object(next_batch, 'lock_state', return_value={'owner': 'w1', 'queue': ['x']}), \
+                mock.patch.object(next_batch, 'lock_state', return_value=({'owner': 'w1'}, 1)), \
                 contextlib.redirect_stdout(out):
             next_batch.main(['--mode', 'survey'])
         text = out.getvalue()

@@ -62,7 +62,10 @@ def is_bundle(bead):
 
 
 def lock_state():
-    """Return the `server:lock` lease from `lease.py list --json`, `{}` when free, or None when unreadable."""
+    """Return (`server:lock` lease, waiter count) from `lease.py list --json`, or None when unreadable.
+
+    The lease is `{}` when free. Each waiter is a `queue:server:lock:<owner>` record.
+    """
     try:
         result = subprocess.run([sys.executable, str(ROOT / 'scripts/lease.py'), 'list', '--json'],
                                 capture_output=True, text=True, timeout=30)
@@ -72,20 +75,17 @@ def lock_state():
     if not isinstance(leases, dict):
         return None
     lease = leases.get(LOCK_RESOURCE)
-    return lease if isinstance(lease, dict) else {}
+    waiting = sum(1 for name in leases if name.startswith(f'queue:{LOCK_RESOURCE}:'))
+    return (lease if isinstance(lease, dict) else {}), waiting
 
 
-def lock_text(lease):
-    """Describe the lock holder; the wait queue shows only when the lease records one."""
-    if lease is None:
+def lock_text(state):
+    """Describe the lock holder and its wait queue."""
+    if state is None:
         return 'holder unknown'
-    if not lease:
-        return 'free'
-    text = f"held by {lease.get('owner') or 'unknown'}"
-    queue = lease.get('queue')
-    if isinstance(queue, list):
-        text += f', {len(queue)} waiting'
-    return text
+    lease, waiting = state
+    text = f"held by {lease.get('owner') or 'unknown'}" if lease else 'free'
+    return text + (f', {waiting} waiting' if waiting else '')
 
 
 def lock_bundles(ready, actor, scope=''):
