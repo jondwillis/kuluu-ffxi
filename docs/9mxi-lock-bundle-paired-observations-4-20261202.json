@@ -1,0 +1,121 @@
+{
+ "identities": {
+  "date": "2026-12-02",
+  "worker": "survey-e1c4-zz54",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-9mxi",
+  "hold": 4,
+  "server": "lock server xi-survey; evidence is synthetic provider, not LSB-produced behaviour.",
+  "reference": "reference/xi-on-anything pin 4cb22de1, launched with --reference-root reference/xi-on-anything because build/reference-november had no runtime.json; baseline profile, 1280x720, game 30261102_0; control port 54310; shut down by /shutdown, exit verified by PID",
+  "kuluu": "target/idx-pool-2/debug/kuluu sha256 2c5e52b51c525003f5d790b17acd25d3c26e83d389abd37514e165bf9f89cc36, built near HEAD 9641a455; cargo reported 'Sources changed during Cargo', so build provenance is weak. --menu-profile baseline, Minimum graphics, 30 FPS, key-drive port 54410; shut down by PID",
+  "characters": "reference Surveyfour (id 15), Kuluu Surveyfoun (id 16); zone 289 Escha - Ru'Aun at dremi-talk-9700-9704",
+  "evidence_dir": "artifacts/zz54/ (gitignored): r*.png reference frames, k*.png Kuluu frames, ref-chatlog-a.json and ref-chatlog-b.json reference chat logs",
+  "event_order": "Both clients ran the same order in one process each: scenario 4 (key items), 7 (vorseal purchase), 9 (return), 10 (effects), 11 (temporary items). Reference gate X27 persists across events in one process, so the reference order matters; the reference first ran the earlier ineligible/eligible events of this worker session before scenario 4.",
+  "limits": "Reference scenario 11 purchase and reopen was captured; status (12) and nazar (13, 14) were not run on either client. Kuluu scenario 11 stopped at the menu (no purchase). Blind Enter counts re-triggered Talk on Kuluu in places, so only frames read after each step are used."
+ },
+ "scenarios": [
+  {
+   "id": "dremi-key-item-purchase-retrial",
+   "member_bead": "kuluu-next-f6s0.27.17.2",
+   "inputs": "vsScen 4, Talk, intro, Receive key items, Reaper, Yes, reopen",
+   "reference": "Menu 'Choose which item?' in the bottom-left menu window, three rows visible with a scrollbar. Prompt 'Pay silt? (current silt: 200000)', Yes (pay 50 silt)/Maybe not. After purchase 'Obtained key item: Reaper.'; Reaper is gone from the reopened list (silt 199950). Line: 'Here you go. One reaper for you good sir.'",
+   "kuluu": "Same flow, same prompt and 'Obtained key item: Reaper.'; Reaper hides on reopen at silt 199950 (k13). Differences: the list is a centred window titled 'Dremi' showing 11 rows at once instead of the bottom-left 3-row window; the thanks line prints 'Here you go. One reaper for you good [sir/lady].' with the gender token unresolved.",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "synthetic provider, not LSB-produced behaviour. Re-trial answers the hold-3 question: Reaper hides after purchase in both clients (earlier staying listed was fixture mapping). The unresolved gender token matches the Shiftrix '[/-lady]' and the Dremi refusal findings. The list window layout is a presentation difference to decide separately (undecided).",
+   "proposed_rows": [
+    "content: Dremi key item purchase flow (matched: prompt, receipt, hide-after-purchase)",
+    "content: Dremi event text gender selector [sir/lady] (needs-fix)",
+    "content: Dremi purchase list window layout (undecided)"
+   ],
+   "frames": "ref r13..r21 kuluu k5..k13"
+  },
+  {
+   "id": "dremi-vorseal-purchase",
+   "member_bead": "kuluu-next-f6s0.27.17.2",
+   "inputs": "vsScen 7, Receive vorseals, HP+/MP+, 2 seals",
+   "reference": "'Which do you choose? (200000 silt)' rows No vorseals for now, HP+/MP+: 0/11, Acc.+/Eva.+: 0/11. Quantity menu None for now, 1 seal: 1200 silt, 2 seals: 2400 silt. Lines 'Looks like it's all here...' and 'The vorseal begins to pulse a vibrant blue!'; menu reopens at 197600 silt with 2/11.",
+   "kuluu": "Identical rows, quantities, lines, 197600 silt and 2/11 on reopen (k23..k29).",
+   "suggested_status": "matched",
+   "suggested_reason_class": "",
+   "notes": "synthetic provider, not LSB-produced behaviour. Row text, order, cursor default and counts match; window placement is the same bottom-left menu window.",
+   "proposed_row": "content: Dremi vorseal purchase",
+   "frames": "ref r22..r28 kuluu k22..k29"
+  },
+  {
+   "id": "dremi-vorseal-return",
+   "member_bead": "kuluu-next-f6s0.27.17.2",
+   "inputs": "vsScen 9, Return vorseals, HP+/MP+",
+   "reference": "'Return which vorseal?' None of these, HP+/MP+: 2, Acc.+/Eva.+: 1. Lines 'I'm fine with taking this back, but you'll lose all its protective effects.' then 'Don't come back here crying for backsies...' then prompt 'Return the vorseal?' Here you go/No. I still need it.",
+   "kuluu": "Same menu rows and counts, same two lines, same prompt (k36..k39). The Here-you-go result was not run on either client.",
+   "suggested_status": "matched",
+   "suggested_reason_class": "",
+   "notes": "synthetic provider, not LSB-produced behaviour. Covers menu, confirmation lines and prompt only; the confirmed return result is not observed.",
+   "proposed_row": "content: Dremi vorseal return menu and confirmation",
+   "frames": "ref r29..r35 kuluu k34..k40"
+  },
+  {
+   "id": "dremi-vorseal-effects",
+   "member_bead": "kuluu-next-f6s0.27.17.2",
+   "inputs": "vsScen 10, Check vorseal effects",
+   "reference": "Lead line, then effect list lines per category with seal counts, then 'Anything else you need to check?'",
+   "kuluu": "Lead line 'Sure thing. Here's a breakdown of all your vorseals' current effects.' then the list lines ('Dmg. taken-: 1 seal.', 'Rare enemy+: 3 seals.', ... 'Acc.++: 0 seals.') and 'Anything else you need to check?' (k45, k46). Reference list lines were read from frame r36 and the chat log only in part.",
+   "suggested_status": "undecided",
+   "suggested_reason_class": "undecided",
+   "notes": "synthetic provider, not LSB-produced behaviour. Kuluu leg shows the expected structure. Per-line comparison of all 15 categories and the Spoils+ 7602 quirk is not complete; compare artifacts/zz54/ref-chatlog-a.json against the Kuluu chat log.",
+   "proposed_row": "content: Dremi vorseal effects listing",
+   "frames": "ref r36 kuluu k45 k46"
+  },
+  {
+   "id": "dremi-temporary-items",
+   "member_bead": "kuluu-next-f6s0.27.17.2",
+   "inputs": "vsScen 11, Receive temporary items, Scroll of Instant Raise, Yes",
+   "reference": "'Which would you like? (200000 silt)' list in the bottom-left window; Scroll of Instant Raise 30 silt prompt, Yes gives 'Nice doing business with you! Here's your scroll of Instant Raise.' and the menu reopens (r41, r42; the owned row stayed listed on reopen).",
+   "kuluu": "Menu shows as the centred 'Dremi' window with 15 visible rows (Nothing, Scroll of Instant Raise 30 silt, Daedalus wing 150, Bottle of catholicon 60, Megalixir 180, drinks ...). Purchase not run.",
+   "suggested_status": "different",
+   "suggested_reason_class": "undecided",
+   "notes": "synthetic provider, not LSB-produced behaviour. Row set and prices agree with the reference first rows; the window layout differs in the same way as the key item list. Purchase leg missing on Kuluu.",
+   "proposed_row": "content: Dremi temporary items purchase",
+   "frames": "ref r37..r42 kuluu k51 k52"
+  },
+  {
+   "id": "dremi-main-menu-first-event",
+   "member_bead": "kuluu-next-f6s0.27.17.2",
+   "inputs": "vsScen 4/7/9/10/11 first Talk and later Talk",
+   "reference": "With blessing flag, the main menu is Nothing; Check area blessings; Receive key items; ... as in the staged order, when gate X27 is clear. X27 persists across events within one process and hides rows 1-3 (value 1) or 1-2 (value 2) after earlier ineligible events.",
+   "kuluu": "Every Talk in this run showed Nothing in particular, Check area blessings, Receive key items, ... with no stale hiding, and the intro appears again after each vsScen change while a plain re-Talk gives the 'Why if it isn't Surveyfoun' greeting.",
+   "suggested_status": "undecided",
+   "suggested_reason_class": "undecided",
+   "notes": "synthetic provider, not LSB-produced behaviour. The hold-3 'extra blessing row' finding is explained for the reference by stale X27 from earlier ineligible runs. Kuluu does not model a process-global gate; whether the retail client carries X27 across events needs a reference run with a fresh process per event to separate gate from fixture.",
+   "proposed_row": "content: Dremi main menu row visibility across events",
+   "frames": "ref r13 r37 kuluu k3 k21 k34"
+  }
+ ],
+ "not_run": [
+  {
+   "id": "dremi status (12) and nazar (13, 14)",
+   "member_bead": "kuluu-next-f6s0.27.17.2",
+   "reason": "Not reached on either client; budget spent on launch queue and menu driving."
+  },
+  {
+   "id": "Venture Roll",
+   "member_bead": "kuluu-next-f6s0.27.13.6",
+   "reason": "Not reached."
+  }
+ ],
+ "open_questions_answered": [
+  "Reaper disappears after purchase in both clients (re-trial), so the hold-3 caveat was a fixture mapping fault now fixed.",
+  "Reference blessing-row omission in hold 3 came from stale X27, not a missing menu parameter bit.",
+  "Control 'target index 751' plus Enter is the reliable way to talk to Dremi on the reference; /target Dremi picks Register of Deeds there but works on Kuluu."
+ ],
+ "proposed_new_beads": [
+  {
+   "title": "Resolve [sir/lady] gender selector in Dremi purchase thanks line on Kuluu",
+   "reason": "Same mechanism as the refusal-line and Shiftrix findings; one fix covers all three."
+  },
+  {
+   "title": "Decide Kuluu centred purchase list window against the reference bottom-left query window",
+   "reason": "Kuluu shows 11 to 15 rows in a titled centred window; the reference shows 3 rows with a scrollbar."
+  }
+ ]
+}
