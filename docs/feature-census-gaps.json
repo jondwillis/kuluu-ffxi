@@ -2592,7 +2592,7 @@
     "npc: Chocobet open counter: entrant list card",
     "npc: Chocobet open counter: toteboard odds and countdowns"
    ],
-   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): event opcode 0xB4 sub 0x0F/0x10 opens/closes layout chocobor (0x1020aa40/0x1020aae0), sub 0x11/0x12 racecard; c2s 0x09B kind 1 and s2c 0x073 reply (0x100ec280). Clerks 17064070-17064094 zone 70 events 212-337. Ticket purchase and redeem are event dialogue. Related rows: Chocobet open counter menu, entrant list card, toteboard odds. Needs a 0x073 fixture: kuluu-next-f6s0.27.8.1 (bundle kuluu-next-9mxi)."
+   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): event opcode 0xB4 sub 0x0F/0x10 opens/closes layout chocobor (0x1020aa40/0x1020aae0), sub 0x11/0x12 racecard; c2s 0x09B kind 1 and s2c 0x073 reply (0x100ec280). Clerks 17064070-17064094 zone 70 events 212-337. Ticket purchase and redeem are event dialogue. Related rows: Chocobet open counter menu, entrant list card, toteboard odds. Needs a 0x073 fixture: kuluu-next-f6s0.27.8.1 (bundle kuluu-next-9mxi). | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): Clerks 17064070-17064094 run one event (212..337) holding both windows: B4 11 opens the racecard, B4 0F the odds board, operands Work_Zone[9]/[7]. c2s 0x09B (Param, Kind 1 board/2 racecard). s2c 0x073 (0x100ec280) Ident u32@8 race/grade, 28 u16 odds in quinella order with 4 colour tiers; headers ROM/97/38.DAT 100-102. Opcode 0xBF reads s2c 0x069, not 0x074. Fixture hex chocobet-odds-0x073 on kuluu-next-f6s0.27.8.1; stage an event overlay on clerk 17064070 event 212 and inject after the window opens. Kuluu has no 0x073/0x074 decode and skips B4 0F/10/11/12."
   },
   {
    "family": "activities",
@@ -2616,7 +2616,7 @@
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: s2c 0x074 chocobo list fixture (f6s0.27.8.1) plus a Lua event overlay for Alangriche events 420-429 and 450; walk registration, Official and Private race menus. Evidence: LSB packet 0x074 exists; no race-registration script in LSB, so event overlay needed."
    },
    "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8.",
-   "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): registration is event dialogue (Alangriche 17063941 events 420-429/450, fixture alangriche-talk-420-429-450); the race uses s2c 0x074 (0x100ec2d0) read by event opcode 0xBF (0x100bbd80) in broadcast event 210. Needs a 0x074 fixture: kuluu-next-f6s0.27.8.1."
+   "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): registration is event dialogue (Alangriche 17063941 events 420-429/450, fixture alangriche-talk-420-429-450); the race uses s2c 0x074 (0x100ec2d0) read by event opcode 0xBF (0x100bbd80) in broadcast event 210. Needs a 0x074 fixture: kuluu-next-f6s0.27.8.1. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): s2c 0x074 (0x100ec2d0) racecard: Mode 1 reset/params, 2 entrant records, 3 names, 4 callback; fixtures cr074-race/-ent/-name/-end on kuluu-next-f6s0.27.8.1. Grade-name table and racecard strings unresolved."
   },
   {
    "family": "activities",
@@ -4137,7 +4137,8 @@
     "targeting: Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 7 (ON clears it, default ON). Pulses the sub-target only while the sub-target cursor is up and in range (blue inside, yellow near limit, red beyond). The area cursor pulses every actor within the radius (cap 40) and 8 vertically. Recipe: solo-gm-targeting with an in-range mob, an out-of-range mob and a group; sub-target each, then an area spell cursor over the group, under ON and OFF.",
-   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: reference OFF still pulsed the <stnpc> body across 6 frames; existing row reason updated. Next: clean ON/OFF frame diff on the same target and camera, then the Kuluu OFF capture."
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: reference OFF still pulsed the <stnpc> body across 6 frames; existing row reason updated. Next: clean ON/OFF frame diff on the same target and camera, then the Kuluu OFF capture.",
+   "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): Reference ON frames x_on_00..09.png and x_on_sheet.png; OFF and Kuluu not captured; the xk 'OFF still pulses' finding stays unconfirmed."
   },
   {
    "family": "config",
@@ -7146,7 +7147,7 @@
    "owner_history": [
     "kuluu-next-f6s0.27.2"
    ],
-   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): s2c 0x08E (0x100e51b0) and 0x08F (0x100e5290); layouts fe_main (opener 0x1014cb40), fe_equip, fe_inven, fp_cat, fp_cat2, fp_info. trust-ascension-* fixtures exist; trial in lock bundle kuluu-next-ak76."
+   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): s2c 0x08E (0x100e51b0) and 0x08F (0x100e5290); layouts fe_main (opener 0x1014cb40), fe_equip, fe_inven, fp_cat, fp_cat2, fp_info. trust-ascension-* fixtures exist; trial in lock bundle kuluu-next-ak76. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): 0x08F layout: owned 256-bit mask @0x04 (item 29424+n); Kind u8 at 0x24+20k and Equipped u8[10] at 0x2E+20k for categories k 1..6; 0x24-0x37 unread. Celestite selection sends c2s 0x0C5. New fixture trust-ascension-equipment-0x08f-slots on kuluu-next-f6s0.27.2.5. Kuluu has no 0x08E/0x08F decode."
   },
   {
    "family": "status",
@@ -7307,7 +7308,8 @@
    "evidence": "Row '/groundtargetst with no argument' covers readback only.",
    "scorecard_rows": [],
    "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Handler 0x1007ec90 clamps 1..100 into config 0xc4 (default 10). Consumer 0x1015aff0 moves the ground point by dir x increment x frame delta x 0.01, camera-relative, snapped to terrain. Ground mode is gated by spell-record bit 0x20, set only on spells 798-827 (Geo-Regen..Geo-Gravity); the earlier trials (Dia <st>, Geo-Regen <me>) never entered it. Recipe on xi-trial: !changejob GEO 99; setMP 2000; /groundtargetst 1; /ma \"Geo-Regen\" <st>; hold Right 2 s, capture every 0.5 s; Escape; repeat at 100; expect about 100x displacement.",
-   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: row 'targeting: /groundtargetst ground cursor for /ma \"Geo-Regen\" <st>' missing, kuluu-next-f6s0.37. Next: find the ground-cursor move binding, then compare 1 and 100 displacement."
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: row 'targeting: /groundtargetst ground cursor for /ma \"Geo-Regen\" <st>' missing, kuluu-next-f6s0.37. Next: find the ground-cursor move binding, then compare 1 and 100 displacement.",
+   "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): Not run: needs a GEO character with a ground-cursor binding; no capture."
   },
   {
    "family": "targeting",
@@ -10859,7 +10861,8 @@
     "config: Config > Effects: source and target relation toggles suppress battle effects",
     "config: Config > Misc.: Damage Display Screen shows popups and keeps hit, miss, critical and damage lines out of the rendered log"
    ],
-   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Damage Display option 0x13: Log 0 / Both 1 / Screen 2, default 1. Its sole reader runs after the chat-filter gate; Effects 0x92 never gates popups or lines. Recipe: vxne.4.2 cells on the w9 hare. T2 Log: lines, no popup. T3 Both plus Attacks by you ON: neither. T4 Both plus You->monster: popup and line kept, spark gone. T6 Screen plus self Cure (id 7) and WS (id 185): popups, no lines. T7 party member hit: partner sees popup and line in Both."
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Damage Display option 0x13: Log 0 / Both 1 / Screen 2, default 1. Its sole reader runs after the chat-filter gate; Effects 0x92 never gates popups or lines. Recipe: vxne.4.2 cells on the w9 hare. T2 Log: lines, no popup. T3 Both plus Attacks by you ON: neither. T4 Both plus You->monster: popup and line kept, spark gone. T6 Screen plus self Cure (id 7) and WS (id 185): popups, no lines. T7 party member hit: partner sees popup and line in Both.",
+   "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): T2 Log: lines, no popups. T3 Both + chat filter Attacks by you OFF: own hit lines absent ~85 s (inferred, no positive control after). T4 Both + Effects You->monster OFF: popups and lines still show; Effects gates particles only. T6 Screen: no log lines; popups 'Miss!', self Cure '54' blue-white, '173' on the hare. WS cell not run (/ws refused after !changejob). Kuluu cells all open."
   },
   {
    "family": "config",
@@ -12886,7 +12889,7 @@
     },
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 7]: Lock server: 0x110/0x111 synthetic fixtures for Vana'Bout objectives and Plaudits. Evidence: LSB packets 0x110 and 0x111 exist."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x110/0x111 handlers, labels 520/521. Fixtures vanabout-plaudits-0x110, roe-plaudits-0x110*, roe-activelog-0x111-slots-43-62; bundle kuluu-next-ak76. Missing row for Vana'Bout plaudits and objectives."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x110/0x111 handlers, labels 520/521. Fixtures vanabout-plaudits-0x110, roe-plaudits-0x110*, roe-activelog-0x111-slots-43-62; bundle kuluu-next-ak76. Missing row for Vana'Bout plaudits and objectives. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): 0x110: Sparks u24@4, Deeds u16@8, Plaudits u16@0x0A; label 521 'Plaudits' and value draw in the RoE header every time; only 'Vana'Bout' string 520 and icon are gated by element id 5. Reuse roe-plaudits-0x110 / vanabout-plaudits-0x110 / -zero. Kuluu has no 0x110 decode or RoE window."
   },
   {
    "family": "npc",
