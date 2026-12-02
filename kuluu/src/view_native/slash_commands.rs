@@ -2070,7 +2070,7 @@ fn is_extension_help(entry: &Command) -> bool {
 
 #[derive(Debug, Clone)]
 pub enum SlashOutcome {
-    /// Exact positive grammar carries context intent separately from command delivery.
+    /// The menu owner waits for server acceptance before showing the engaged command list.
     AttackOnCurrentTarget {
         target_id: u32,
     },
@@ -3399,15 +3399,16 @@ fn parse_attack(c: &SlashCtx) -> SlashOutcome {
     {
         return SlashOutcome::Feedback(rejection.feedback(ent));
     }
-    if c.rest == "on" {
-        return SlashOutcome::AttackOnCurrentTarget { target_id: id };
-    }
-    if engaged && c.rest.eq_ignore_ascii_case("<t>") {
+    let current_target_token = c.rest.eq_ignore_ascii_case("<t>");
+    if engaged && current_target_token {
         return SlashOutcome::Command(AgentCommand::Action {
             target_id: id,
             target_index: index,
             kind: ActionKind::ChangeTarget,
         });
+    }
+    if current_target_token || c.rest == "on" {
+        return SlashOutcome::AttackOnCurrentTarget { target_id: id };
     }
     SlashOutcome::Command(AgentCommand::Engage { target_id: id })
 }
@@ -7251,7 +7252,7 @@ pub(crate) mod tests {
             assert!(
                 matches!(
                     parse_slash_t(line, &entities, origin(), Some(42), None),
-                    SlashOutcome::Command(AgentCommand::Engage { target_id: 42 })
+                    SlashOutcome::AttackOnCurrentTarget { target_id: 42 }
                 ),
                 "{line}"
             );
@@ -7269,7 +7270,7 @@ pub(crate) mod tests {
     fn engaged_attack_switches_the_selected_target_and_bare_attack_disengages() {
         let mut mob = ent(42, "Wild Sheep", EntityKind::Mob, 5.0, 0.0);
         mob.act_index = 17;
-        for (attack_stance, battle_target) in [(true, None), (false, Some(41))] {
+        for (attack_stance, battle_target) in [(true, None), (false, Some(42)), (false, Some(41))] {
             let parse = |line, current_target| {
                 parse_slash_with(
                     line,

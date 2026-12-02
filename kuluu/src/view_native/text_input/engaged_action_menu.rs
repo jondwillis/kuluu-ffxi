@@ -561,14 +561,20 @@ mod tests {
     }
 
     #[test]
-    fn world_editor_attack_on_sends_once_then_opens_the_engaged_list_and_escape_keeps_it() {
+    fn typed_current_target_attacks_open_the_engaged_list_after_acceptance() {
+        for line in ["/attack on", "/attack <t>"] {
+            check_typed_attack_menu(line);
+        }
+    }
+
+    fn check_typed_attack_menu(line: &str) {
         let (mut app, mut rx) = slash_app(true, true);
         key(&mut app, Key::Space);
         let InputMode::Chat(buffer) = app.world().resource::<InputMode>() else {
             panic!("world chat opener");
         };
         assert_eq!(buffer.origin, kuluu_render::input_mode::ChatOrigin::World);
-        key(&mut app, Key::Character("/attack on".into()));
+        key(&mut app, Key::Character(line.into()));
         key(&mut app, Key::Enter);
         assert_eq!(
             rx.try_recv().unwrap(),
