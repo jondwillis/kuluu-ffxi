@@ -22,13 +22,11 @@ impl AreaNames {
         let Some(root) = root else {
             return Self::default();
         };
-        match ffxi_dat::zone_short_names::read_zone_names(root) {
-            Some(names) => Self(names),
-            None => {
-                tracing::warn!("area-name table unavailable; area lines use fallback zone names");
-                Self::default()
-            }
+        let names = ffxi_dat::zone_short_names::read_area_names(root);
+        if names.is_empty() {
+            tracing::warn!("area-name table unavailable; area lines use fallback zone names");
         }
+        Self(names)
     }
 
     /// The area name for `zone_id`: the install's table, else the zone table.

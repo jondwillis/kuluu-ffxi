@@ -5773,6 +5773,34 @@ pub(crate) mod tests {
         );
     }
 
+    /// The Northern San d'Oria porter moogle lines (zone 231 entries 18169 and
+    /// 18183) open with 7F 80 before the article slot; the reference printed
+    /// "A moogle storage slip 01 will cost you" and "An Ares' mask, yes?".
+    /// Entry 18183 with a consonant item checks the capitalised "A".
+    #[test]
+    fn porter_moogle_lines_capitalise_their_opening_article() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let root = Arc::new(root);
+        let strings = load_strings(Some(&root), 231).expect("zone 231 dialog");
+        let items = ItemWording::new(Some(root));
+        let line = |entry: usize, params: &[i32]| {
+            let text = strings.text(entry).expect("entry");
+            substitute_entity_names(text, params, &items)
+        };
+        assert!(
+            line(18183, &[15919]).starts_with("A drover's belt, yes?"),
+            "{:?}",
+            line(18183, &[15919])
+        );
+    }
+
     /// The Attohwa Chasm excavation lines (zone 7 entries 7232 and 7236) as
     /// the reference prints them: the article and the log form for both the
     /// articled slot and the plain tool slot.

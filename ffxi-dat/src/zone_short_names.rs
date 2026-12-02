@@ -12,6 +12,29 @@ pub const ZONE_SHORT_NAMES_FILE_ID: u32 = 66;
 /// short-name layout and indexing; an unnamed zone reads "none".
 pub const ZONE_NAMES_FILE_ID: u32 = 65;
 
+/// DAT file id of the area-name `d_msg` table (ROM/165/84.DAT on game
+/// 30261102_0). Its entry number is the zone id, and it names zones above
+/// 255 and the zones file 65 leaves unnamed. The reference area line printed
+/// its wording for zones 132 ("Abyssea - La Theine") and 289 ("Escha -
+/// Ru'Aun"), which file 65 does not name.
+pub const AREA_NAMES_FILE_ID: u32 = 55465;
+
+/// Area names indexed by zone id from the `d_msg` table, read from the
+/// install at `root`. Empty when the install's build is unsupported or the
+/// table is missing.
+pub fn read_area_names(root: &crate::archive::DatRoot) -> Vec<String> {
+    let table = crate::menu_text::MenuTextTable::open_from_root(root, AREA_NAMES_FILE_ID);
+    (0..table.len())
+        .map(|i| {
+            u16::try_from(i)
+                .ok()
+                .and_then(|i| table.get(i))
+                .unwrap_or_default()
+                .to_string()
+        })
+        .collect()
+}
+
 /// Full area names indexed by zone id, read from the install at `root`.
 pub fn read_zone_names(root: &crate::archive::DatRoot) -> Option<Vec<String>> {
     let location = root.resolve(ZONE_NAMES_FILE_ID).ok()?;
@@ -43,6 +66,27 @@ mod tests {
         let mut t = table();
         t.truncate(t.len() - 4);
         assert!(parse_zone_short_names(&t).is_none());
+    }
+
+    #[test]
+    fn install_area_names_cover_abyssea_and_zones_above_255() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let names = read_area_names(&root);
+        if names.is_empty() {
+            eprintln!("SKIP: area-name table unavailable for this build");
+            return;
+        }
+        for (zone, name) in [
+            (132, "Abyssea - La Theine"),
+            (230, "Southern San d'Oria"),
+            (285, "Feretory"),
+            (289, "Escha - Ru'Aun"),
+            (291, "Reisenjima"),
+        ] {
+            assert_eq!(names[zone], name, "zone {zone}");
+        }
     }
 
     #[test]
