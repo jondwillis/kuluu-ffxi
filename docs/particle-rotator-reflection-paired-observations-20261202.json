@@ -1,0 +1,76 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-485f-w62",
+ "scope": "fk50.42/fk50.104 velocity rotator op 0x26 (A) and fk50.41/105/106 character reflection (B), from docs/particle-rotator-reflection-static-research-20261202.md. A was observed in both clients. B was not reached.",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "run-reference.py --reference-profile baseline --accept-agreement; manifest build/reference-november/build/milestone-evidence/launches/baseline-0gm9mu0m/runtime/reference-profile.json; 1280x720; control port 54620; effective FX getters not read back"
+  },
+  "kuluu": {
+   "main_commit": "58f18444",
+   "exe": "target/idx-survey-w55/debug/kuluu",
+   "exe_sha256": "9954448019f22af61282a6ffed75a4ad01df55e85bb4d8544f573f2ad742e9f0",
+   "graphics_profile": "--graphics-profile saved with HOME set to artifacts/survey-485f/w62/home, whose graphics.json is Reference Minimum, 30 FPS cap, vsync, Reference fidelity, FfxiFaithful, no shadows, bloom, fog or DOF. The user's own saved file is Enhanced and uncapped, so it was not used. Key-drive port 55620; screenshots 2560x1600; perf log 29.4 FPS.",
+   "commits_since_58f18444_touching_scenario": "none (f1355dda, e8937912, fce35a5d touch chat and area text only)"
+  }
+ },
+ "pair": "Surveyref char 9 acc 1006 (reference), Surveynat char 10 acc 1007 (Kuluu). La Theine Plateau (102) at (383,41,272) and (395,41,272), night, rain in both clients.",
+ "job_setup": "!changejob <job> 75 on both. Ice Spikes cast as BLM and Barpoison as RDM (the LSB jobs mask gives Barpoison to RDM and SCH, not WHM). !setlevel alone left level 1; !changejob with a level worked.",
+ "capture": "60 frames per case, 0.12 s requested. Measured about 0.17-0.19 s per frame in the reference and about 0.12 s in Kuluu. A rotation of 8 deg per 30 FPS frame is about 41 deg per captured frame, so degrees per frame cannot be unwrapped from these captures.",
+ "camera": "Top view: reference Down arrow held 6 s, Kuluu pitch 1.5. Side view: reference Up arrow held 4 s, Kuluu pitch 0.05. Kuluu chase distance is fixed at 4.0, so the Kuluu figure fills more of the frame.",
+ "cases": {
+  "A1_ice_spikes_top": {
+   "beads": [
+    "kuluu-next-fk50.42",
+    "kuluu-next-fk50.104"
+   ],
+   "reference_frames": "artifacts/survey-485f/w62/r/A_ice_ref/f000-f059.png; sheets artifacts/survey-485f/w62/sheet_r1.png, sheet_r2.png",
+   "kuluu_frames": "artifacts/survey-485f/w62/k/A_ice_k/f000-f059.png (f043 missing); sheets artifacts/survey-485f/w62/sheet_k1.png, sheet_k2.png",
+   "observation": "Both clients show the same ordered sequence from above: gold ring, light motes, crystals fall inward around the caster, thin white arcs circle the body, then sparkle burst and fade. Crystal count, timing order and arc rings agree.",
+   "result": "Swirl sense and degrees per frame unresolved. Capture is 41 deg per frame; arcs are symmetric. No row scored; w50 case C_ice_spikes_0x26 already covers the visual match."
+  },
+  "A2_barpoison_top": {
+   "beads": [
+    "kuluu-next-fk50.104"
+   ],
+   "reference_frames": "artifacts/survey-485f/w62/r/A_bp_top_ref/f000-f059.png; sheet artifacts/survey-485f/w62/sheet_rbp.png",
+   "kuluu_frames": "artifacts/survey-485f/w62/k/A_bp_top_k/f000-f059.png; sheet artifacts/survey-485f/w62/sheet_kbp.png",
+   "observation": "Same effect order in both: motes and bubbles, grey ring, purple swirl, orange-gold arcs around the torso, white flash, gold bubble with pink ring. Gold arcs look like a ring around the caster in both from above.",
+   "result": "Plane not distinguishable from above; no row."
+  },
+  "A3_barpoison_side": {
+   "beads": [
+    "kuluu-next-fk50.104"
+   ],
+   "reference_frames": "artifacts/survey-485f/w62/r/A_bp_side_ref/f000-f059.png; sheet artifacts/survey-485f/w62/sheet_rbp2.png",
+   "kuluu_frames": "artifacts/survey-485f/w62/k/A_bp_side_k/f000-f059.png; sheet artifacts/survey-485f/w62/sheet_kbp2.png",
+   "observation": "From behind and slightly above/level, the gold arcs form a tilted ellipse about the torso in the reference. In Kuluu they form a larger, nearly circular ring facing the camera with arcs reaching past the shoulders. Camera pitch differs (reference slightly downward, Kuluu 0.05) and the Kuluu figure is larger, so the ring shape cannot be compared to better than a tendency. Kuluu also shows a wide cloudy ground curtain during the bubble phase; the reference shows a pale vertical curtain.",
+   "result": "Tendency toward a different ring plane, consistent with the static prediction that Barpoison turns about the wrong axis in Kuluu, but not established. Re-trial needs matched pitch and a front view. No row scored."
+  },
+  "A4_barpoison_front": {
+   "result": "not observed: reference camera yaw by arrow keys was not calibrated"
+  },
+  "A5_reference_60fps": {
+   "result": "not observed (optional)"
+  },
+  "B_reflection_all": {
+   "beads": [
+    "kuluu-next-fk50.41",
+    "kuluu-next-fk50.105",
+    "kuluu-next-fk50.106"
+   ],
+   "result": "not reached. Both characters carry 30 of 30 inventory items. Freeing space needs the Mog Safe UI in both clients (not attempted) or item deletion. A !delitem route was tried; it removes one unit per call. After one call on char 9 (bronze bullet 17343 96 to 95) the auto-mode permission check denied further deletion, and the restore was done in SQL. Metalworks (237) was reached as the indoor zone. Opo-opo Crown 13870, Banded Mail 12554, Star Rod 17075 and control Maple Wand 17049 were never added."
+  }
+ },
+ "fixture": {
+  "staging": "dump.sh before dump for chars 9,10 and accounts 1006,1007. gmlevel was already 5 on both. Changed by GM commands: job, level, !addallspells, !zone, !pos, exp and recast; one bronze bullet deleted from char 9 slot 22.",
+  "restore": "Child tables char_effects, char_exp, char_history, char_jobs, char_recast, char_skills, char_spells and char_stats restored from the dump for chars 9 and 10, char_inventory slot 22 quantity UPDATE, chars by single UPDATE through fixture_restore_sql.py. Restored dump byte-identical to before.sql, sha256 cbaff8c363a4930c730b3cee000ec2fea80d4f49738d8ec4a9d01e85c19e8f15. bd remember key 2026-12-02-survey-485f-w62-fixture."
+ },
+ "unresolved": [
+  "swirl sense and deg/frame for op 0x26 (needs a faster capture or a frame-locked screenshot)",
+  "Barpoison plane with matched pitch and a front view",
+  "all of B: indoor reflection, spec_enabled 4.0 alpha coverage and shine"
+ ]
+}
