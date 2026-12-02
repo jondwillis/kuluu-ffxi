@@ -8351,10 +8351,13 @@
   {
    "family": "lobby",
    "scenario": "Sign-in panel (host-only; no reference counterpart in the game client)",
-   "status": "matched",
+   "status": "different",
    "bead": null,
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; nat-tt1/00-world.png; credentials prefilled, Enter signs in",
-   "identity": "november"
+   "identity": "november",
+   "reason_class": "intentional",
+   "intent": "port-addition",
+   "reason": "Host-only: the game client has no sign-in screen; the reference host takes credentials outside FFXiMain. Kuluu adds its own panel (prefilled credentials, Enter signs in). A matched status implied a paired counterpart that does not exist (P-C2 audit finding, survey-485f-h52, 2026-12-02)."
   },
   {
    "family": "movement",
