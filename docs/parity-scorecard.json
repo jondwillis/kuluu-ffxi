@@ -20984,9 +20984,9 @@
    "scenario": "Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged",
    "status": "different",
    "bead": "kuluu-next-vxne.23.1",
-   "evidence": "docs/survey-485f-w7-targeting-paired-observations-20261201.json case target_expressions | survey-e1c4-xy 2026-12-01 Kuluu mob ON/OFF artifacts/survey-e1c4-xy/kuluu/xon_*.png, xoff_*.png",
+   "evidence": "docs/survey-485f-w7-targeting-paired-observations-20261201.json case target_expressions | survey-e1c4-xy 2026-12-01 Kuluu mob ON/OFF artifacts/survey-e1c4-xy/kuluu/xon_*.png, xoff_*.png | survey-e1c4-yd 2026-12-01 reference same-camera ON/OFF artifacts/survey-e1c4-yd/ref/y_on_*, y_off_*",
    "reason_class": "needs-fix",
-   "reason": "Reference model brightness pulses for an <stnpc> cursor target ON and is flat OFF; Kuluu shows no pulse for the <stpc> self cursor in either state. 2026-12-01 survey-e1c4-xk: with the option OFF (verified by the underline) the reference <stnpc> target body still alternated brightness across 6 frames, so the OFF half is contested and needs a clean frame comparison. Kuluu stores Switch::TargetEffects but has no render consumer. Status stays different: Kuluu has no pulse ON. | 2026-12-01 survey-e1c4-xy: Kuluu shows no ON/OFF difference on a mob sub-target (no consumer); reference clean OFF diff still missing.",
+   "reason": "Reference model brightness pulses for an <stnpc> cursor target ON and is flat OFF; Kuluu shows no pulse for the <stpc> self cursor in either state. 2026-12-01 survey-e1c4-xk: with the option OFF (verified by the underline) the reference <stnpc> target body still alternated brightness across 6 frames, so the OFF half is contested and needs a clean frame comparison. Kuluu stores Switch::TargetEffects but has no render consumer. Status stays different: Kuluu has no pulse ON. | 2026-12-01 survey-e1c4-xy: Kuluu shows no ON/OFF difference on a mob sub-target (no consumer); reference clean OFF diff still missing. | 2026-12-01 survey-e1c4-yd: reference OFF stops the pulse (worm body crop R constant 68 over 10 frames; ON 109-129), resolving the earlier \"OFF still pulses\" doubt. Kuluu has no Target Expressions consumer.",
    "identity": "november"
   },
   {
@@ -22117,6 +22117,26 @@
    "reason_class": null,
    "reason": "Server animation 9 at 12:14 and 02:45: both clients draw the lantern dark. This server did not switch the lamp across 01:00.",
    "evidence": "survey-e1c4-ya; artifacts/survey-e1c4-ya/ref/j12_*, j02_*, kul/j12_*, j02_*"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Chat Filters 'Attacks by party' ON hides the party partner's hit lines for the observing member",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20",
+   "reason_class": "needs-fix",
+   "reason": "Reference observer in a party of two: 'Attacks by party' ON hides the partner's hit line (mode 25), OFF shows it; monster lines against the party stay. Kuluu observer with 'Attacks by party' and 'Missed attacks by party' ON still shows the partner's hit lines.",
+   "evidence": "survey-e1c4-yd 2026-12-01, pin 4cb22de, game 30261102_0, xi-trial; artifacts/survey-e1c4-yd/ref/log_on.json, log_off.json; artifacts/survey-e1c4-yd/kuluu/a2k.png, a4k.png, a5k.png"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Log Multi-window Vertical: For Self 'Actions you evade' ON in Window 2 and OFF in Window 1 routes evade lines to Window 2; own hits stay in Window 1",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "reason_class": null,
+   "reason": "Same setting in both clients: the monster-misses-you line shows only in Window 2; own hit, critical, damage taken and defeat lines stay in Window 1.",
+   "evidence": "reference survey-e1c4-yd artifacts/survey-e1c4-yd/ref/gall.png; Kuluu survey-e1c4-xw artifacts/survey-e1c4-xw/kuluu/eall.png"
   }
  ]
 }

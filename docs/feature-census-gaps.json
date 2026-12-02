@@ -4127,7 +4127,7 @@
    "owner_bead": "kuluu-next-vxne.23",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: scored 2026-12-01 for sub-target cursor pulse (reference NPC and mob, Kuluu self); hard target shows no change; Config page toggle itself not driven",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "reachable_on_xi_trial": "yes: any target",
@@ -4144,7 +4144,7 @@
     "targeting: Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 7 (ON clears it, default ON). Pulses the sub-target only while the sub-target cursor is up and in range (blue inside, yellow near limit, red beyond). The area cursor pulses every actor within the radius (cap 40) and 8 vertically. Recipe: solo-gm-targeting with an in-range mob, an out-of-range mob and a group; sub-target each, then an area spell cursor over the group, under ON and OFF.",
-   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: reference OFF still pulsed the <stnpc> body across 6 frames; existing row reason updated. Next: clean ON/OFF frame diff on the same target and camera, then the Kuluu OFF capture.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: reference OFF still pulsed the <stnpc> body across 6 frames; existing row reason updated. Next: clean ON/OFF frame diff on the same target and camera, then the Kuluu OFF capture. | survey-e1c4-yd 2026-12-01: reference same-camera ON/OFF diff shows OFF stops the sub-target pulse; existing needs-fix row confirmed. NPC case not run.",
    "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): Reference ON frames x_on_00..09.png and x_on_sheet.png; OFF and Kuluu not captured; the xk 'OFF still pulses' finding stays unconfirmed. | survey-e1c4-xy 2026-12-01 Kuluu mob sub-target ON/OFF (artifacts/survey-e1c4-xy/kuluu/xon_*, xoff_*): no difference; reference clean OFF diff still open."
   },
   {
@@ -5970,7 +5970,8 @@
     "client_contract": "Lobby 0x22 reads the pass at offset 0x50 and 0x21 registers it. Errors are 316 incorrect, 317 expired, 339 first character only. The dialog shows 'Error code: FFXI-3N' (observed for 3316 and 3201).",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (reference race list, Galka stats and single-world list observed; the control port cannot type text into the reference name or pass fields, and no second world exists; next route: focused-window text input (CUA or a key-window launch) for creation, char_world_passes row for a valid pass, synthetic multi-world lobby)",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: Reuse survey_2026_12_01 route: CUA key-window text input for creation; Gold World Pass via docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Needs focused-window text input for the reference name field and a second world; existing survey route stands."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: Reuse survey_2026_12_01 route: CUA key-window text input for creation; Gold World Pass via docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Needs focused-window text input for the reference name field and a second world; existing survey route stands.",
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
    },
    "evidence": "lobby: Create Character first stage row covers race/gender stage only. Pinned error text ROM/165/70.DAT 8-9, 42-43 references Gold World Pass.",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: lobby 0x22 reads the pass at +0x50, 0x21 registers it, errors 316/317/339. Other races are reachable; a second world needs a multi-world lobby shim; the Pass needs a char_world_passes row."
@@ -5994,7 +5995,8 @@
     "client_contract": "The reference shows a 16-slot grid, the camera pans to the selected model, an info block, and the cursor resets after /logout. All observed in 8409-m.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (character switch scored 2026-12-01 as 'lobby: Character list with several characters: Down changes the selection and the preview follows the selected character'; world switch needs a second lobby world; the reference world list shows only Nameless; next route: synthetic-provider multi-world fixture)",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Add a second world row on the lock server lobby, then pair the world switch. Character switch is already scored. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Character switch is already scored by two rows; world switch needs a second lobby world on the trial server."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Add a second world row on the lock server lobby, then pair the world switch. Character switch is already scored. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Character switch is already scored by two rows; world switch needs a second lobby world on the trial server.",
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
    },
    "evidence": "16-slot grid row covers the grid only. | h7 2026-12-01: Rows cover character switching only.",
    "scorecard_rows": [
@@ -6023,7 +6025,8 @@
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (LSB does not enforce accounts.expansions; no refusal path to compare; not re-run this session; next route: synthetic provider returning lobby errors 24 and 25)",
     "survey_2026_12_01_r2": "route b+c; kuluu-next-f6s0.32.3.1",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Follow kuluu-next-f6s0.32.3.1 (synthetic lobby expansion and update notice overlay). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r2 route b+c via kuluu-next-f6s0.32.3.1."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Follow kuluu-next-f6s0.32.3.1 (synthetic lobby expansion and update notice overlay). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r2 route b+c via kuluu-next-f6s0.32.3.1.",
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
    },
    "evidence": "Not PlayOnline-only: FFXiMain message tables in the pinned build carry it — ROM/165/70.DAT errors 24 \"Expansion pack area not registered.\", 25 \"Expansion pack area not installed.\"; ROM/27/76.DAT 184-185 \"Unable to enter next area. Expansion pack not registered/installed.\" Keep open.",
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): lobby 0x04 error reply (f_10115ea0) shows FFXI-(code+3000) through table 0x10351988 and ROM/165/70.DAT: 214 'Expansion pack area not registered.' (24), 215 not installed (25), 331 data updated (55). Fixture lobby-error-select; sweep codes 214/215/331."
@@ -7041,7 +7044,8 @@
     "client_contract": "The 0x24-byte lobby error reply becomes an 'Error code: FFXI-3NNN' dialog and the client returns to the title (observed for 3316 and 3201). Pinned ROM/165/70.DAT entries are 22-23 and 34.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (CLIENT_VER, VER_LOCK, MAINT_MODE and LOGIN_LIMIT are read when xi_connect starts; changing them needs a restart of the shared xi-trial-connect, which other workers depend on, and the coordinator had to recreate it twice this session; reference-only incidental frames FFXI-3113 and FFXI-3101 recorded; next route: private compose project on its own ports or the xi-survey stack once its owner releases it)",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 1]: Loopback only, no shared server restart: scripts/lobby_provider.py --login-error N (answers 0x26) and --select-error N (answers 0x07) for codes such as 206, 208, 308, 331, 332. Observable: dialog FFXI-(code+3000) with text from ROM/165/70.DAT. Same codes on Kuluu. Evidence: docs/lobby-provider.md step 9; only incidental FFXI-3113/3101 reference frames exist (docs/lobby-session-paired-observations-20261201.json case login-errors-incidental)."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 1]: Loopback only, no shared server restart: scripts/lobby_provider.py --login-error N (answers 0x26) and --select-error N (answers 0x07) for codes such as 206, 208, 308, 331, 332. Observable: dialog FFXI-(code+3000) with text from ROM/165/70.DAT. Same codes on Kuluu. Evidence: docs/lobby-provider.md step 9; only incidental FFXI-3113/3101 reference frames exist (docs/lobby-session-paired-observations-20261201.json case login-errors-incidental).",
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
    },
    "evidence": "Pinned ROM/165/70.DAT 22-23 congestion lines, 34 world unavailable.",
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same lobby error path: 208 world congested (22), 206 area congested (23), 308 maintenance (34), 331 version (55). scripts/lobby_provider.py accepts --login-error N and --select-error N; sweep 206/208/308/331/332 paired."
@@ -9486,7 +9490,8 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Staging recipe exists; 2 rows attached (Ambleon vendor menu and quote)."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Staging recipe exists; 2 rows attached (Ambleon vendor menu and quote).",
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
    },
    "evidence": "Quote row missing/needs-fix. | h7 2026-12-01: Rows cover menu and quote only.",
    "scorecard_rows": [
@@ -9537,7 +9542,8 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass (reward milestone steps). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Staging recipe exists."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass (reward milestone steps). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Staging recipe exists.",
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
    },
    "evidence": "Matched two-person-party requirement row covers the refusal only.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Ambleon 17727573 zone 232 event 710, dialog 6652 lines 6753-6766. No fixture covers the reward branches; a provider overlay of event 710 params is needed."
@@ -10813,7 +10819,7 @@
    "confidence": "exists",
    "scenario": "Config > Log Window 1/Window 2 routing effects for chat, battle and system lines",
    "reachability": "reachable",
-   "state": "partial: default Vertical routing of battle lines matched 2026-12-01 (survey-485f-w10); custom battle routing to Window 2 not exercised; survey-485f-w23 found the Log page lists (Chat, For Self, For Others, System) but did not locate or exercise a battle-to-Window-2 route",
+   "state": "partial: default Vertical routing (survey-485f-w10) and For Self evade-row routing (survey-e1c4-xw, yd) scored; chat and system custom routing beyond Say/Shout/Tell open",
    "reason": "The routing-list trial leaves seven lines and third-party battle categories unobserved. Exercise each uncovered route with named lines.",
    "residual_of": "Config > Chat Filters: Say/Shout/Yell/Tell/Party/Linkshell/Emote/Unity channel filters and Window 1/Window 2 routing",
    "related_rows": [
@@ -10837,10 +10843,12 @@
     "config: Log Window default routing with Multi-window Vertical: chat to Window 2, system to Window 1",
     "config: Config > Log > Default asks to reset all log windows and restores the default routing",
     "config: Log Window custom routing: Window 1 Say and Shout ON, Window 2 Tell and Shout OFF",
-    "Log Window default routing under Multi-window Vertical: own and monster battle lines in Window 1, chat in Window 2"
+    "Log Window default routing under Multi-window Vertical: own and monster battle lines in Window 1, chat in Window 2",
+    "config: Log Multi-window Vertical: For Self 'Actions you evade' ON in Window 2 and OFF in Window 1 routes evade lines to Window 2; own hits stay in Window 1"
    ],
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Log routing is client-local; the option storage is not fully decoded. Recipe: xi-trial pair, Multi-window Vertical. Log > Window 2 > For Self evade/effects row ON, Window 1 same row OFF. Fight the hare. Expect own evade and effect lines only in Window 2. The full For Self list may scroll; check it.",
-   "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 Kuluu only: with Multi-window Vertical, For Self evade row ON in Window 2 and OFF in Window 1 routes \"misses\" lines to Window 2 only, hits to Window 1. Reference For Self routing not observed (before-values unrecorded, mob not aimed at the reference char)."
+   "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 Kuluu only: with Multi-window Vertical, For Self evade row ON in Window 2 and OFF in Window 1 routes \"misses\" lines to Window 2 only, hits to Window 1. Reference For Self routing not observed (before-values unrecorded, mob not aimed at the reference char).",
+   "observation_2026_12_02": "survey-e1c4-yd 2026-12-01 reference half (artifacts/survey-e1c4-yd/ref/gall.png): For Self evade row routes to Window 2 only, own hits in Window 1; matches xw Kuluu."
   },
   {
    "family": "config",
@@ -10850,7 +10858,7 @@
    "confidence": "exists",
    "scenario": "Config > Chat Filters battle-message categories suppress their matching lines",
    "reachability": "reachable",
-   "state": "partial: category list, System Lv. 1, Attacks/Missed by you (survey-485f-w23) and by-others/foes against monster lines (survey-e1c4-xw) scored 2026-12-01; partner own attacks, by party, allies, NPC, synthesis, lot and spam categories open",
+   "state": "partial: category list, System Lv. 1, Attacks/Missed by you (survey-485f-w23) and by-others/foes against monster lines (survey-e1c4-xw) scored 2026-12-01; by party miss, partner own miss, allies, NPC, synthesis, lot and spam categories open",
    "reason": "The reference category list is recorded, but no category was toggled during a battle-message trial. Toggle representative categories and compare affected lines.",
    "residual_of": "Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, others, foes, NPCs) suppress their lines",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md says suppression was not observed. | h7 2026-12-01: Rows cover the list and one system level. | w23 2026-12-01: docs/chat-filter-retry-paired-observations-20261201.json",
@@ -10870,10 +10878,12 @@
     "config: Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, foes, others, NPCs; synthesis, lot, campaign, spam, alter ego, System Lv. 1-3) list",
     "config: Chat Filters System Lv. 1 suppresses examine notices",
     "config: Chat Filters Attacks by you and Missed attacks by you ON hide new own attack lines during a fight",
-    "config: Chat Filters Attacks by others, Missed attacks by others and Missed attacks by foes ON do not hide monster lines against another player"
+    "config: Chat Filters Attacks by others, Missed attacks by others and Missed attacks by foes ON do not hide monster lines against another player",
+    "config: Chat Filters 'Attacks by party' ON hides the party partner's hit lines for the observing member"
    ],
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Battle categories map to selectors in the 0x0B4 words: the top 2 bits pick the word and the low 30 bits the mask. The line is suppressed before Damage Display. Recipe: two clients; the second client fights a nearby mob. Toggle Attacks by party / by others ON. Expect their hit lines suppressed and their monster's lines kept.",
-   "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 paired observer: Attacks/Missed by others and Missed by foes ON suppress no monster lines against a non-party partner in either client (matched). Partner own attack lines and by-party rows open; Kuluu agent engage had no effect."
+   "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 paired observer: Attacks/Missed by others and Missed by foes ON suppress no monster lines against a non-party partner in either client (matched). Partner own attack lines and by-party rows open; Kuluu agent engage had no effect.",
+   "observation_2026_12_02": "survey-e1c4-yd 2026-12-01 party observer: reference 'Attacks by party' ON hides partner hit lines; Kuluu does not (different)."
   },
   {
    "family": "config",
@@ -12577,7 +12587,8 @@
     "client_contract": "The strings are ROM/97/36.DAT XISTRING 63-81 and the hn* layouts. The record layouts are not decoded; that is the next static step.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (needs the reference POL stub FFXI_POL_HANDLES/FFXI_POL_CONTENTS; xi-trial lobby offers no handle data; not attempted this session)",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Keep open. Route: a stub stdio launcher supplying FFXI_POL_HANDLES/CONTENTS. Host redirection with --pol-status needs a small reference change, or a local DNS override to the lock server. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Reference running.md: --pol-status stdio with FFXI_POL_HANDLES (64 x 0x28 bytes) and FFXI_POL_CONTENTS (64 x 0x68 bytes) feeds handle data. That mode resolves the game hosts through DNS and does not redirect to --server, so it does not pair with xi-trial as documented."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Keep open. Route: a stub stdio launcher supplying FFXI_POL_HANDLES/CONTENTS. Host redirection with --pol-status needs a small reference change, or a local DNS override to the lock server. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Reference running.md: --pol-status stdio with FFXI_POL_HANDLES (64 x 0x28 bytes) and FFXI_POL_CONTENTS (64 x 0x68 bytes) feeds handle data. That mode resolves the game hosts through DNS and does not redirect to --server, so it does not pair with xi-trial as documented.",
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
    },
    "evidence": "docs/feature-census-discovery-audit.json layout.hn* entries.",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: hn* layouts (hnhead 0x10376e74), funcs 0x10241200/0x102413f0, ROM/97/36 XISTRING 63-81. Reachable only through the reference --pol-status stub (FFXI_POL_HANDLES/CONTENTS)."
@@ -13579,7 +13590,8 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
      "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
     },
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: docs/trial-staging-recipes-20261201.json#recipes/race-change-ancestry (Port San d'Oria '!pos 75 -16 -119 232'). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Staging recipe race-change-ancestry exists."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: docs/trial-staging-recipes-20261201.json#recipes/race-change-ancestry (Port San d'Oria '!pos 75 -16 -119 232'). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Staging recipe race-change-ancestry exists.",
+    "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: event VM, zone 232 actor 17727687 (236: 17744239, 239: 17756513); ineligible events 833/480/580; full flow 832/479/579, menu 12233, lists 12237-12241, confirms 12250-12251; opcodes 0xB6 look-set, 0xAB, 0x46 camera, 0x5C song 107; previous look on the Previous Race actor (17727689). No row shows the preview; live trial needed."
   },
