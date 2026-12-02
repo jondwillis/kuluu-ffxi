@@ -1,0 +1,67 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "date": "2026-12-02",
+ "actor": "survey-lock2",
+ "identities": {
+  "host": "MacBookPro (relay to Mac mini xi-survey)",
+  "game": "30261102_0",
+  "reference_commit": "4cb22de1 baseline profile",
+  "kuluu": "target/debug/kuluu (Dec 2 12:35 build), --menu-profile baseline",
+  "server": "xi-survey lock hold survey-lock2, label: synthetic provider (not LSB-produced behaviour); injected packets, not retail",
+  "accounts": "xssv5ref1114 Surveyfivr (reference), xssv5nat1114 Surveyfivn (Kuluu), xssv6nat1114 Surveysixn (remote Kuluu client)",
+  "zones": "104 Jugner Forest, 44, 280 Mog Garden"
+ },
+ "deviations": [
+  "Reference chat via control chat_send {line}; Kuluu chat typed through key-drive text with a leading '/' and Backspace.",
+  "!setallegiance with a target set applies to the target: with the remote targeted it changed the remote, not self; zone change clears the target.",
+  "The injected 0x0C9 check window closes when typing a chat line in Kuluu; the check was opened after arming '!exec player:timer(9000,function(p)p:injectPacket(...)end)', which works on the lock server (verifies the timer binding).",
+  "Remote stacked on the same position as both clients hid plates; the remote was moved 6 units with !pos.",
+  "Brenner and chevron chat text lines in Kuluu not captured (chat log hidden)."
+ ],
+ "scenarios": [
+  {
+   "id": "B1",
+   "bead": "kuluu-next-bobe",
+   "scenario": "Target window header icon for a remote with BallistaInfo 0-7, own allegiance 6, fixtures nameplate-0x00d-remote-alleg6-bi0..bi7 rendered with --id 21 --index 1026",
+   "reference": "BallistaInfo 0-5: red '?' (new adventurer) steady. BallistaInfo 6: blue wyvern shield replaces the '?'. BallistaInfo 7: green griffon shield replaces the '?'. After FlammeFlg set and clear (0x067) the header kept the green griffon shield; unlike the nameplate, the header did not show the Flamme glyph. Name colour in the header follows BallistaInfo (default, blue at 6, green at 7).",
+   "kuluu": "Header never shows a team shield for any value; the red '?' appears only intermittently (frames 1 and 3 of 10 captured) and the header name colour alternates between green and blue between frames with no relation to BallistaInfo.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "frames": "artifacts/ak76-lock2/hd_contact.png and hd_r_*/hd_k_*.png"
+  },
+  {
+   "id": "C1",
+   "bead": "kuluu-next-f6s0.27.2.6",
+   "scenario": "s2c 0x0C9 Ballista chevron fields (ballista-0x0c9-general-chevrons rendered for id 21 index 1026) in the check window, allegiance 2",
+   "reference": "Check window shows chevron icon with 'x 12' and a star in the lower-left row; chat line mode 121 '(double asterisk)Chevrons earned(double asterisk) Gold: 1 Mythril: 2 Silver: 3 Bronze: 4 Job: 5'. Window header shows '? ? ?'.",
+   "kuluu": "Check window opened (timer injection arrived: 0x0c9 packet logged) with equipment grid and 'View Wares' button but no chevron row; header reads 'Lv.75 Warrior'. The chat line was not visible (log hidden); not scored for the line.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "frames": "artifacts/ak76-lock2/chk_chev_r.png, chk_chev_k2.png"
+  },
+  {
+   "id": "D1",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "scenario": "Brenner s2c 0x0E6 mode 2 under allegiance 5: flammes, flammes-none, flammes-team0, flammes-team1, suppressed",
+   "reference": "flammes and none: score widget '0-0' with burner pips (lit red vs unlit); team0: 'Set 1' 75-60 blue left, burner pips and ball count x 2; team1: sides swapped 60-75; suppressed: widget absent (Scoreboard[1]&7=1).",
+   "kuluu": "No widget in any of the five states under allegiance 5.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "frames": "artifacts/ak76-lock2/br_contact.png"
+  },
+  {
+   "id": "E1",
+   "bead": "kuluu-next-yxn4.78",
+   "scenario": "Mog Garden (280): !messagebasic 565 1500 0 then !messagespecial 7592 77 (dialog code 7F B4)",
+   "reference": "'GIL:1,500 gil' (mode 142) and 'obtains 1,500 gil.'",
+   "kuluu": "'obtains 1,500 gil.' matches; the 7592 line prints '(F)NextIdx: 77' instead of 'GIL:1,500 gil'.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "frames": "artifacts/ak76-lock2/gil_k.png; reference text from control chat_log"
+  }
+ ],
+ "not_run": [
+  "f6s0.27.2.5 (0x08F zero/probe), yxn4.73 (no packet fixture for a 7F 93 string argument), vxne.20.1, f6s0.27.36, fk50.46.x, f6s0.27.2.15 (needs a character with Sprint), Brenner zone-44 text lines"
+ ],
+ "cleanup": "All three clients shut down; lock release verified baseline checksum; reference-port:54611, keydrive ports 55611 and 55612 released."
+}

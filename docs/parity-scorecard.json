@@ -25746,6 +25746,46 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows the team crest and the seeking icon with a red name; Kuluu shows only the seeking icon with a magenta name."
+  },
+  {
+   "family": "hud",
+   "scenario": "Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-bobe",
+   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) B1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Header never shows a team shield for any value; the red '?' appears only intermittently (frames 1 and 3 of 10 captured) and the header name colour alternates between green and blue between frames with no relation to BallistaInfo."
+  },
+  {
+   "family": "check",
+   "scenario": "Check window: Ballista chevron row from 0x0C9 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.6",
+   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) C1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Check window opened (timer injection arrived: 0x0c9 packet logged) with equipment grid and 'View Wares' button but no chevron row; header reads 'Lv.75 Warrior'. The chat line was not visible (log hidden); not scored for the line."
+  },
+  {
+   "family": "hud",
+   "scenario": "Brenner: Flamme burner widget from 0x0E6 mode 2 under allegiance 5 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) D1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "No widget in any of the five states under allegiance 5."
+  },
+  {
+   "family": "chat",
+   "scenario": "Dialog code 7F B4 gil amount in a zone message (Mog Garden 7592)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.78",
+   "evidence": "docs/ak76-lock2-paired-observations-20261202.json (survey-lock2, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0, baseline profile) E1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "'obtains 1,500 gil.' matches; the 7592 line prints '(F)NextIdx: 77' instead of 'GIL:1,500 gil'."
   }
  ]
 }
