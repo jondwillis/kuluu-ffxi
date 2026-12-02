@@ -138,3 +138,67 @@ Baseline profile. Same account, same world. Lease the trial account first (`scri
 2. Move badge rule inputs to a typed contract (`ItemBadgeInput`: flags, augmented, temporary) so every surface uses one plugin and Auction and bazaar can reuse it.
 3. Paired trial for the surfaces and the delivery send list.
 4. Static research: find the delivery box and bazaar item-info path in the recomp.
+
+## Delivery and bazaar paths (zz38)
+
+Bead: `kuluu-next-558.1`. Actor: `survey-e1c4-zz38`. Date: 2026-12-02. Same pin, build and method as above. Static reading only.
+Verdict: the delivery lists and the bazaar list all reach the shared item detail window. None draws its own info card or its own badges.
+The zz35 scan missed them because they use a third setter, `0x1013f600`.
+
+### Method
+
+1. The menu table in `.data` pairs each `menu    <name>` string with a global slot. Slots: delivery `[0x10579350]`, post1 `[0x1057960c]`, post2 `[0x10579614]`, bazaar `[0x10664638]`, iteminfo `[0x105793bc]`, itemxinf `[0x105793c0]`, itemyinf `[0x105793c4]`, bank `[0x10664620]`.
+2. The slot writers show each window constructor. Constructors and primary vtables are in the table below.
+3. A direct-call graph over the generated functions, started at each vtable method, found paths to the setters. Reads of the iteminfo slot inside each window confirmed them.
+
+### Shared detail window (iteminfo)
+
+| Address | Role |
+| --- | --- |
+| `0x1013be60` | Constructor of the `iteminfo` window. Vtable `0x10334f20` |
+| `0x1013eb60` | Vtable slot 4 (draw). It jumps to `0x1013ea30`, which calls the body `0x1013e2c0` |
+| `0x1013f600` | Third setter: item id, pointer to the instance data, byte, dword. It resets the window by `0x1013d340`, then stores id at `+0x24` and the pointer at `+0x348`. Container byte `+0x26` stays 0 |
+| `0x1013d340` | Reset. Clears id, container byte, mode state and the instance pointer |
+
+The badge builder `0x1013e050` reads the item id at `+0x24` and the instance pointer at `+0x348`. So a caller of `0x1013f600` gets Rare, Ex, Alt and the Aug check from the DAT flags and the row data. The container byte stays 0, so the Tmp mode (3) never applies on these paths.
+This extends the setter list: `0x1013f660`, `0x1013f6f0`, `0x1013f7b0` and `0x1013f600`.
+
+### Windows and verdicts
+
+| Window | Constructor | Primary vtable | Draw and card path | Verdict |
+| --- | --- | --- | --- | --- |
+| `delivery` | `0x1012f760` | `0x103346e8` | Slot 4 `0x1012fad0` draws 8 rows from state base `+0x2c7d8`, stride `0x48`, using the icon routine `0x1015d340`. It calls `0x1013f600` on `[0x105793bc]` at `0x1012fbf0`, and with an empty item at `0x1012fc15` | Shared card. No own card or badge |
+| `post1` | `0x1014dd20` | `0x10335e48` | Slot 4 `0x1014de60` draws 8 rows from state base `+0x2ca24`, stride `0x48`, same icon routine. It calls `0x1013f600` at `0x1014df56` and `0x1014df7f` | Shared card. No own card or badge |
+| `post2` | `0x1014ef40` | `0x10335ea8` | Slot 4 `0x1014f080` draws one frame and a text strip. `0x1014f250` sets two text lines. No item setter is reachable | Own text banner, not an item card. No badge |
+| `bazaar` | `0x101de3f0` | `0x10339f60` plus child list vtables `0x10339fa8`, `0x10339fec` | Slot 38 of the third child list, `0x101df770`, takes a row cursor. It looks up the row by `0x100e0300`, then calls `0x1013f600` (found) at `0x101df7d6` or `0x1013f6f0` (not found, clear) at `0x101df7c7` | Shared card. No own card or badge |
+
+The delivery state rows and the post1 state rows sit in one record: the second block starts `0x24c` bytes after the first. Both draw loops pick the row under the menu cursor (cursor index at `[window+8]+0x4c`) and only when the menu focus test `0x10160350` is true.
+A row with item id `0xffff` is the gil row. The window then stores the gil amount at `+0x20` of the card instead of an item.
+
+### Per list answer
+
+| List | Evidence | Verdict |
+| --- | --- | --- |
+| Delivery box, first row block (`delivery`, `+0x2c7d8`) | Setter `0x1013f600` at `0x1012fbf0` | Reaches `0x1013e2c0` through the iteminfo window. Badges as in the rule above |
+| Delivery box, second row block (`post1`, `+0x2ca24`) | Setter `0x1013f600` at `0x1014df56` | Same path |
+| Bazaar list (`bazaar`) | Setter `0x1013f600` at `0x101df7d6` | Same path. The row data come from a client table at `[0x104e0f48]+0x3af60` (48-byte entries) |
+
+Which block is the "send list" and which the "receive list" is not decided. The static data gives only the block order and the row state sets (`delivery` states 1 to 16, `post1` states 6 to 14). A paired trial with a send and a receive item decides it. It does not change the card path.
+Whether the bazaar window serves both the purchase list and the own price-set list is not decided. Static reading shows one bazaar window with one hover handler. The own price-set flow may also use the Items window, which already reaches the card (zz35 table).
+
+### Corrections to the zz35 section
+
+- Open question 3 ("delivery box and bazaar badge callers") is answered: they call `0x1013f600` (and `0x1013f6f0` for the empty bazaar case).
+- `0x101de050` (calls `0x1013f6f0` with mode 1) is in the `bank` window (slot `[0x10664620]`, created at `0x101d2a54`), not the bazaar. `bank` was already in the Mog storage row.
+- Card position in these windows is the iteminfo window's own position, not an inline strip. So Kuluu inline badges after the title in Delivery are a presentation guess. The reference draws one card row with the same builder.
+
+### Effects on Kuluu surface coverage (`zdd.116`)
+
+- Delivery and bazaar need the same badge input as the Items card: DAT flags, an augment flag from the row extdata, mode 0. No Tmp.
+- Reuse of `ItemBadgeInput` (mechanism Bead 2 above) fits: both lists feed id and instance data to the one card.
+
+### Open items
+
+1. Which of `delivery` and `post1` is the send list. A trial or the message table decides it.
+2. Bazaar own price-set list: window or Items window path.
+3. Extdata layout at row `+0x2c` for delivery rows (the Aug check reads it). Check with a trial that sends an augmented item.
