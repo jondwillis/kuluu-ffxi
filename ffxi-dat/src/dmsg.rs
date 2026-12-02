@@ -60,16 +60,26 @@ const AUTO_CAPITALIZE: u8 = 0x80;
 /// chosen by numeric parameter `n`; see [`MARKER_PLURAL`]. Zone 230 entry 63
 /// reads `within <n1> minute 7F 92 01 [/s].`.
 const AUTO_PLURAL: u8 = 0x92;
+/// `0x7F 0x93`: the line's string argument. The code is two bytes long, so
+/// the next byte is text: zone 101 entry 11011 reads `I'm 7F 93, your`.
+const AUTO_LINE_STRING: u8 = 0x93;
 /// `0x7F <kind> <n>`: one calendar field of the timestamp in parameter `n`,
-/// for the Mog Locker lease lines. The year, month and day kinds are 0xA0,
-/// 0xA1 and 0xA2; the hour, minute and second kinds are 0xA3, 0xA9 and 0xAA.
-const AUTO_DATE_FIELDS: [(u8, &str); 6] = [
+/// or a whole Earth or Vana'diel date string (0xAB, 0xAC). The field kinds
+/// and their widths are in docs/sysmes-7f-b7-research-20261202.md.
+const AUTO_DATE_FIELDS: [(u8, &str); 13] = [
     (0xA0, MARKER_DATE_YEAR),
     (0xA1, MARKER_DATE_MONTH),
     (0xA2, MARKER_DATE_DAY),
     (0xA3, MARKER_DATE_HOUR),
+    (0xA4, MARKER_DATE_MINUTE_UNPADDED),
+    (0xA5, MARKER_DATE_SECOND_UNPADDED),
+    (0xA6, MARKER_DATE_MONTH_PADDED),
+    (0xA7, MARKER_DATE_DAY_PADDED),
+    (0xA8, MARKER_DATE_HOUR_PADDED),
     (0xA9, MARKER_DATE_MINUTE),
     (0xAA, MARKER_DATE_SECOND),
+    (0xAB, MARKER_EARTH_TIME),
+    (0xAC, MARKER_VANA_TIME),
 ];
 pub(crate) const PRINTABLE: std::ops::RangeInclusive<u8> = 0x20..=0x7e;
 
@@ -194,13 +204,25 @@ pub const MARKER_WEATHER_ADJECTIVE: &str = "WeatherAdjective";
 /// message-parameter index, taken from the item tag that follows the slot.
 pub const MARKER_ITEM_ARTICLE: &str = "ItemArticle";
 /// The year, month, day, hour, minute and second of the timestamp in the
-/// parameter.
+/// parameter. Month, day and hour print without padding; minute and second
+/// print as two digits.
 pub const MARKER_DATE_YEAR: &str = "DateYear";
 pub const MARKER_DATE_MONTH: &str = "DateMonth";
 pub const MARKER_DATE_DAY: &str = "DateDay";
 pub const MARKER_DATE_HOUR: &str = "DateHour";
 pub const MARKER_DATE_MINUTE: &str = "DateMinute";
 pub const MARKER_DATE_SECOND: &str = "DateSecond";
+/// The other widths of the same fields: two-digit month, day and hour, and
+/// unpadded minute and second.
+pub const MARKER_DATE_MONTH_PADDED: &str = "DateMonth2";
+pub const MARKER_DATE_DAY_PADDED: &str = "DateDay2";
+pub const MARKER_DATE_HOUR_PADDED: &str = "DateHour2";
+pub const MARKER_DATE_MINUTE_UNPADDED: &str = "DateMinute1";
+pub const MARKER_DATE_SECOND_UNPADDED: &str = "DateSecond1";
+/// The timestamp as an Earth date and time string in the player's time zone.
+pub const MARKER_EARTH_TIME: &str = "EarthTime";
+/// The timestamp as a Vana'diel date and time string.
+pub const MARKER_VANA_TIME: &str = "VanaTime";
 pub const MARKER_CHOCOBO_NAME: &str = "ChocoboName";
 pub const MARKER_SET_COLOR: &str = "SetColor";
 pub const MARKER_AUTO: &str = "Auto";
@@ -286,7 +308,7 @@ pub fn plain_marker(name: &str) -> String {
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 16] = [
+const NUM_PARAM_MARKERS: [&str; 23] = [
     MARKER_MISSION_NAME,
     MARKER_QUEST_NAME,
     MARKER_DATE_YEAR,
@@ -295,6 +317,13 @@ const NUM_PARAM_MARKERS: [&str; 16] = [
     MARKER_DATE_HOUR,
     MARKER_DATE_MINUTE,
     MARKER_DATE_SECOND,
+    MARKER_DATE_MONTH_PADDED,
+    MARKER_DATE_DAY_PADDED,
+    MARKER_DATE_HOUR_PADDED,
+    MARKER_DATE_MINUTE_UNPADDED,
+    MARKER_DATE_SECOND_UNPADDED,
+    MARKER_EARTH_TIME,
+    MARKER_VANA_TIME,
     MARKER_NUM,
     MARKER_PADDED_NUM,
     MARKER_CHOICE,
@@ -818,6 +847,9 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
                     out.push_str(&format!("{{{MARKER_PLURAL}:{}}}", bytes[i + 2]));
                     i += 2;
                 }
+                // Kuluu has no source for the string; an empty one prints
+                // nothing, as in the reference.
+                Some(&AUTO_LINE_STRING) => i += 1,
                 Some(&kind)
                     if i + 2 < bytes.len() && AUTO_DATE_FIELDS.iter().any(|(k, _)| *k == kind) =>
                 {
@@ -1748,6 +1780,43 @@ mod tests {
             text.starts_with("Attempt which objective?\n{Selection}None.\n{MissionName:0:7}.\n{MissionName:1:8}.\n{QuestName:2:7}.\n{QuestName:3:7}."),
             "{text:?}"
         );
+    }
+
+    /// Zone dialog lines with the two-byte string code and the other date
+    /// field widths (docs/sysmes-7f-b7-research-20261202.md).
+    #[test]
+    fn installed_lines_keep_the_text_after_the_string_code_and_name_each_date_width() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let text = |zone: u16, entry: usize| {
+            let loc = root
+                .resolve(crate::zone_dat::string_dat_file_id(zone))
+                .expect("zone dialog resolves");
+            let bytes = std::fs::read(loc.path_under(&root)).expect("zone dialog readable");
+            let dat = StringDat::parse(&bytes).expect("zone dialog parses");
+            dat.text(entry).expect("entry")
+        };
+        assert!(
+            text(101, 11011).starts_with("Hi there! I'm , your friendly"),
+            "{:?}",
+            text(101, 11011)
+        );
+        assert!(text(110, 12275).starts_with(
+            "Month: {DateMonth:0}, Day: {DateDay:0}, Year: {DateYear:0}\n\
+             Time: {DateHour:0}:{DateMinute1:0}:{DateSecond1:0}."
+        ));
+        assert!(text(182, 7283).contains(
+            "now :{DateYear:0}/{DateMonth2:0}/{DateDay2:0} {DateHour2:0}:{DateMinute:0}:\
+             {DateSecond:0}\n"
+        ));
+        assert!(text(80, 12964).starts_with(
+            "Your current Sigil will expire on {VanaTime:8} ({EarthTime:8} Earth time)."
+        ));
     }
 
     /// A mission-name tag with another operand form prints nothing, as before

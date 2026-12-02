@@ -1112,8 +1112,13 @@ fn new_panel_lines(
         .local_toasts_pushed
         .saturating_sub(decay.seen_toasts)
         .min(toasts.len() as u64) as usize;
-    chat[chat.len() - new_server..]
+    let first_new = chat.len() - new_server;
+    let base = state.snapshot.chat_base_seq;
+    chat[first_new..]
         .iter()
+        .enumerate()
+        .filter(|(i, _)| !state.chat_hidden.contains(&(base + (first_new + i) as u64)))
+        .map(|(_, line)| line)
         .chain(&toasts[toasts.len() - new_toasts..])
         .filter(|l| accepts(l))
         .count()

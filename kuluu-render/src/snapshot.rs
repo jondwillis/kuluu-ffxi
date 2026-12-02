@@ -162,6 +162,15 @@ pub struct SceneState {
     /// [`LOCAL_TOAST_CAP`]; the chat log counts new lines from it.
     pub local_toasts_pushed: u64,
 
+    /// Absolute history indices of session lines the Chat Filters policy
+    /// dropped on arrival. A line is judged once; a later toggle leaves the
+    /// log as it is.
+    pub chat_hidden: std::collections::BTreeSet<u64>,
+
+    /// Session chat lines already judged by the policy, in absolute history
+    /// indices.
+    pub chat_admitted: u64,
+
     /// When the player answered a dialog frame manually (Enter, or a click on a
     /// choice row). The auto-enter clock (view_native text_input
     /// auto_enter_cs_system) holds its fire while this timestamp is inside its
@@ -259,6 +268,25 @@ impl SceneState {
             self.local_toasts.drain(0..drop_n);
         }
         self.dirty = true;
+    }
+
+    /// Judges the session lines that arrived since the last call against the
+    /// Chat Filters policy and remembers the ones it drops.
+    pub fn admit_server_chat(&mut self, policy: &crate::chat_filter::ChatFilterPolicy) {
+        let base = self.snapshot.chat_base_seq;
+        let total = base + self.snapshot.chat.len() as u64;
+        if total < self.chat_admitted {
+            // The history restarted; its indices name other lines now.
+            self.chat_hidden.clear();
+            self.chat_admitted = base;
+        }
+        self.chat_hidden = self.chat_hidden.split_off(&base);
+        for seq in self.chat_admitted.max(base)..total {
+            if policy.hides(&self.snapshot.chat[(seq - base) as usize]) {
+                self.chat_hidden.insert(seq);
+            }
+        }
+        self.chat_admitted = total;
     }
 
     fn observe_server_chat(&mut self) {
@@ -445,7 +473,9 @@ pub fn ingest_system<
     mut state: ResMut<SceneState>,
     mut events: ResMut<EventLog>,
     mut table: ResMut<EntityTable>,
+    policy: Option<Res<crate::chat_filter::ChatFilterPolicy>>,
 ) {
+    let policy = policy.as_deref().copied().unwrap_or_default();
     // Clearing through the tracked ResMut would tick SceneState every frame,
     // poisoning is_changed()/resource_changed gating for every consumer.
     state.bypass_change_detection().dirty = false;
@@ -453,6 +483,7 @@ pub fn ingest_system<
     if let Some(snap) = source.poll_snapshot() {
         state.snapshot = *snap;
         state.observe_server_chat();
+        state.admit_server_chat(&policy);
         state.dirty = true;
         table.apply_snapshot(&state.snapshot);
         table.set_self_id(state.snapshot.self_char_id.filter(|&c| c != 0));
@@ -461,6 +492,7 @@ pub fn ingest_system<
     for delta in source.drain_deltas() {
         apply_delta(&mut state.snapshot, &delta);
         state.observe_server_chat();
+        state.admit_server_chat(&policy);
         state.dirty = true;
         table.apply_delta(&delta);
     }
@@ -484,14 +516,22 @@ pub fn rendered_chat(state: &SceneState) -> Vec<&ChatLine> {
     let (mut i, mut j) = (0usize, 0usize);
     while i < s.len() && j < t.len() {
         if base + (i as u64) < t[j].local_seq {
-            out.push(&s[i]);
+            if !state.chat_hidden.contains(&(base + i as u64)) {
+                out.push(&s[i]);
+            }
             i += 1;
         } else {
             out.push(&t[j]);
             j += 1;
         }
     }
-    out.extend(s[i..].iter());
+    out.extend(
+        s[i..]
+            .iter()
+            .enumerate()
+            .filter(|(k, _)| !state.chat_hidden.contains(&(base + (i + k) as u64)))
+            .map(|(_, line)| line),
+    );
     out.extend(t[j..].iter());
     out
 }
@@ -665,6 +705,70 @@ mod tests {
         state.snapshot.chat[0].stamp.clear();
         state.observe_server_chat();
         assert_eq!(state.snapshot.chat[0].stamp, stamp);
+    }
+
+    fn battle_line(log_mode: u8, text: &str) -> ChatLine {
+        ChatLine {
+            channel: ChatChannel::GameMessage {
+                log_mode: Some(log_mode),
+            },
+            text: text.into(),
+            ..on(ChatChannel::Say)
+        }
+    }
+
+    fn texts(state: &SceneState) -> Vec<&str> {
+        rendered_chat(state)
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect()
+    }
+
+    #[test]
+    fn a_filtered_line_is_dropped_on_arrival_and_a_toggle_leaves_the_log_alone() {
+        use crate::chat_filter::ChatFilterPolicy;
+        let off = ChatFilterPolicy::default();
+        let own_rows = ChatFilterPolicy {
+            words: Some([0b111 << 6, 0]),
+        };
+        let mut state = SceneState::default();
+        state.snapshot.chat = vec![battle_line(20, "hit before")];
+        state.admit_server_chat(&off);
+        state.snapshot.chat.push(battle_line(20, "hit hidden"));
+        state.snapshot.chat.push(battle_line(28, "mob hit"));
+        state.snapshot.chat.push(battle_line(29, "mob miss hidden"));
+        state.snapshot.chat.push(on(ChatChannel::Say));
+        state.admit_server_chat(&own_rows);
+        assert_eq!(texts(&state).len(), 3);
+        assert_eq!(texts(&state)[..2], ["hit before", "mob hit"]);
+
+        // Switching the rows off again restores nothing and moves nothing.
+        state.admit_server_chat(&off);
+        assert_eq!(texts(&state).len(), 3);
+        state.snapshot.chat.push(battle_line(20, "hit after"));
+        state.admit_server_chat(&off);
+        assert_eq!(texts(&state).len(), 4);
+        assert_eq!(texts(&state)[2..], ["hello", "hit after"]);
+
+        // A restarted history is judged afresh; eviction prunes the record.
+        state.snapshot.chat = vec![battle_line(20, "new history")];
+        state.snapshot.chat_base_seq = 0;
+        state.admit_server_chat(&own_rows);
+        assert!(texts(&state).is_empty());
+        state.snapshot.chat = vec![battle_line(28, "kept")];
+        state.snapshot.chat_base_seq = 5;
+        state.chat_admitted = 5;
+        state.admit_server_chat(&off);
+        assert_eq!(texts(&state), ["kept"]);
+        assert!(state.chat_hidden.is_empty());
+    }
+
+    #[test]
+    fn ingest_without_a_policy_resource_admits_every_line() {
+        let mut state = SceneState::default();
+        state.snapshot.chat = vec![battle_line(20, "own hit")];
+        state.admit_server_chat(&Default::default());
+        assert_eq!(texts(&state), ["own hit"]);
     }
 
     fn ent(id: u32, x: f32) -> Entity {

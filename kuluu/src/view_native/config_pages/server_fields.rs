@@ -10,6 +10,7 @@
 //! `/anon` and `/lockstyle` share their senders and state.
 
 use bevy::prelude::*;
+use kuluu_render::chat_filter::ChatFilterPolicy;
 use kuluu_render::hud::config_page::{open_page, ConfigFieldEdited, ConfigKey, ConfigPageId};
 use kuluu_render::input_mode::InputMode;
 use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange, StyleLockMode};
@@ -82,6 +83,7 @@ pub(super) fn dispatch_chat_filters(
     cmd_tx: Option<Res<CommandTx>>,
     mut pending: Local<PendingFilterEdits>,
     mut store: ResMut<super::ConfigStoreRes>,
+    mut policy: Option<ResMut<ChatFilterPolicy>>,
 ) {
     let character = scene
         .snapshot
@@ -111,7 +113,10 @@ pub(super) fn dispatch_chat_filters(
         .0
         .try_send(AgentCommand::SetChatFilters { low, high })
     {
-        Ok(()) => store.values.append(&mut pending.values),
+        Ok(()) => {
+            store.values.append(&mut pending.values);
+            publish_words(policy.as_deref_mut(), [low, high]);
+        }
         Err(tokio::sync::mpsc::error::TrySendError::Full(_)) => {}
         Err(e) => {
             pending.values.clear();
@@ -128,6 +133,7 @@ pub(super) fn dispatch_filter_switches(
     scene: Res<kuluu_render::snapshot::SceneState>,
     cmd_tx: Option<Res<CommandTx>>,
     mut store: ResMut<super::ConfigStoreRes>,
+    mut policy: Option<ResMut<ChatFilterPolicy>>,
 ) {
     for change in switched.read() {
         let (Some(cmd_tx), Some(received)) = (&cmd_tx, scene.snapshot.chat_filter_words) else {
@@ -141,10 +147,33 @@ pub(super) fn dispatch_filter_switches(
         {
             Ok(()) => {
                 store.values.insert(change.key, u16::from(change.enabled));
+                publish_words(policy.as_deref_mut(), [low, high]);
             }
             Err(e) => tracing::warn!(error = %e, "slash chat filter request dropped"),
         }
     }
+}
+
+fn publish_words(policy: Option<&mut ChatFilterPolicy>, words: [u32; 2]) {
+    if let Some(policy) = policy {
+        policy.words = Some(words);
+    }
+}
+
+/// Publishes the words the server reports, and clears the policy when the
+/// session or character no longer has any. The sent words replace them
+/// through the two dispatch systems.
+pub(super) fn follow_server_chat_filter_words(
+    scene: Res<kuluu_render::snapshot::SceneState>,
+    mut policy: ResMut<ChatFilterPolicy>,
+    mut seen: Local<Option<Option<[u32; 2]>>>,
+) {
+    let words = scene.snapshot.chat_filter_words;
+    if *seen == Some(words) {
+        return;
+    }
+    *seen = Some(words);
+    policy.words = words;
 }
 
 /// The Character Information option confirmed during the open Misc. visit.

@@ -2925,7 +2925,7 @@
    "owner_bead": "kuluu-next-zm81.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: scored 2026-12-02 owner side and visitor playback matched (live commit both directions, entry after commit); locked songs and ordinary eligibility with visible GM off not observed; reference visitor with no stored selection not captured",
+   "state": "partial: w57 Kuluu host with a placed Orchestrion showed no instrument list at the Curator (unpaired, fixture may be at fault); reference visitor selection UI and music unobserved | Earlier: partial: scored 2026-12-02 owner side and visitor playback matched (live commit both directions, entry after commit); locked songs and ordinary eligibility with visible GM off not observed; reference visitor with no stored selection not captured",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "reachable_on_xi_trial": "partly: /server/scripts/globals/moghouse.lua selects songs when an Orchestrion/Spinet is installed; visitor playback unverified",
@@ -12905,7 +12905,7 @@
    "owner_bead": "kuluu-next-0v2r",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "partial: Tell Hold panel re-observed 2026-12-02 (survey-485f-w54); Party colour, splmsg2 and idle-shrink still open | Earlier: partial: flood promotion, lifetime, 4-row cap and full-log interaction paired 2026-12-02 (survey-e1c4-yn, Kuluu missing; rows on kuluu-next-0v2r.2); Window 2 splmsg2, Shout/LS/Party panel colours and idle-shrink inhibition open",
+   "state": "partial: Party panel colour cyan (100,255,255) captured 2026-12-02 (survey-485f-w57); Linkshell, splmsg2 on a second log window and idle-shrink still open | Earlier: partial: Tell Hold panel re-observed 2026-12-02 (survey-485f-w54); Party colour, splmsg2 and idle-shrink still open",
    "triage": {
     "fixture_group": "chat-two-client",
     "reachable_on_xi_trial": "yes: a second leased trial character sends say, party and tell lines.",
@@ -12921,11 +12921,7 @@
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: strings 0x10370954/0x10370968, windows 0x1057938c/0x10579390 used by chat display 0x10129090; trigger is a channel set to Hold in Chat Filters. Paired two-client trial on xi-trial.",
    "observation_2026_12_02": "survey-e1c4-yk static research docs/speaker-message-window-research-20261202.md: panel opens only for Chat Filters Hold lines that scroll out of a full log; Kuluu has no panel and Hold does not stop idle shrink. | yn paired: Kuluu log collapses to 0 rows ~5 s after the last line vs reference 10->7 over 40-100 s; settings not matched, left on kuluu-next-1yjl.62 for a matched re-check",
    "scorecard_rows": [
-    "chat: Speaker panel: a Hold line that scrolls out of a full log is pinned as a bordered row above the log in its channel colour",
-    "chat: Speaker panel: a held Tell is pinned as a bordered top row in its own colour once the log is full",
-    "chat: Speaker panel: at most 4 rows, newest at the bottom, oldest dropped",
-    "chat: Speaker panel: full Log Window keeps the panel; closing the full log clears it and the held line",
-    "chat: Speaker panel: lifetime follows Window Resize Time (about 36-37 s at maximum, 3-4 s at minimum)"
+    "chat: Speaker panel: a held Party line is pinned as a bordered top row in cyan (100,255,255) once the log is full"
    ]
   },
   {
