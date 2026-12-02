@@ -8003,7 +8003,7 @@
    "owner_bead": "kuluu-next-fk50.15.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: lava tint and glow matched at one pit pose; waterfall different (camera pose mismatch, kuluu-next-fk50.15.6); rivers, La Theine spray, Kuluu UV scroll rate and fade distance unmeasured",
+   "state": "partial: lava tint and glow matched; waterfall different (kuluu-next-fk50.15.6); 2026-12-02 w34 measured the Zeruhn Mines fast river layer period at about 2.1 s in both clients, but no river row is scored because the Kuluu binary was reported built from an unmerged water branch and must be repeated on a main build; river distance fade confounded by a navmesh layer change and not measured; slow river layers, La Theine spray, waterwheel not observed",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "yes: zones with waterfalls/rivers/lava exist on LSB",
@@ -8016,7 +8016,7 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [alias, trial, cost None]: Partial alias (lava and waterfall). River remainder on xi-trial: Zeruhn Mines (172) fishing area 'River', centre (-100.31, -1.0, 20.17), radius 20: '!pos -100.3 -1 20.2 172'. Fallback: Sauromugue Champaign (123) 'Gremini Falls' at (428, 20, 278). Capture at a fixed pose on both clients. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The lava row is now matched (it postdates the survey note 'lava is unmapped'). The river lead comes from vendor/server sql/fishing_area.sql area centres. Confirm the water surface in the zone DAT before the trial.",
     "static_pass_h26": "2026-12-02 survey-485f-h26: Zeruhn Mines river effe/kaw1 (zone 172). Stand at !pos -107.3 -1.32 18.3 172, face east, and take a 1 s burst plus a still 10 s later to measure scroll per layer. Then face north to see the 80-100 yalm fade. Recipe is in artifacts/survey-485f/h26/spec.md. Source-derived and unobserved."
    },
-   "evidence": "Row 'world-render: Harbour water colour, opacity and ripple scale' covers harbour water only. | Needs walkable lava-pool and river coordinates in Ifrit's Cauldron or another zone; arrival basalt matches (w5 20261201c).",
+   "evidence": "docs/distortion-river-paired-observations-20261202.json",
    "scorecard_rows": [
     "world-render: Lava surface sheets at Ifrit's Cauldron: orange tint (op 0x16 channel order) and glow cracks over the pit",
     "world-render: Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose",
@@ -12497,7 +12497,7 @@
    "owner_bead": "kuluu-next-fk50.31",
    "priority": 3,
    "confidence": "likely",
-   "state": "open",
+   "state": "partial: 2026-12-02 w34 observed the reference draws the 0x22 class on the baseline host (Aquaveil control) but not at the day gate braziers (matched), and draws it at the night West Ronfaure bonfire (different, needs-fix kuluu-next-fk50.99); spells Slow, Silence (0x22) and Paralyze, Bind (0x00100000) not cast (fixture mob did not render); night lamps and gate braziers at night, and the Heat Wave negative control, not observed",
    "triage": {
     "fixture_group": "effects-distortion",
     "reachable_on_xi_trial": "unknown: depends on which effect uses the distortion model",
@@ -12509,8 +12509,12 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: Keep the existing staging: identify the effect, then cast it on the baseline profile. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Needs a distortion-bearing effect identified first (fk50.31).",
     "static_pass_h26": "2026-12-02 survey-485f-h26: recipe R-distortion in artifacts/survey-485f/h26/spec.md. Use the West Ronfaure gate brazier 0x22 haze (zone 100) with a draw log. Spell cases are Slow and Silence (0x22), and Paralyze and Bind (0x00100000 mesh). Kuluu does not draw zone-static 0x22 haze; see new Bead kuluu-next-fk50.99. Source-derived and unobserved. The trial must first confirm that the reference draws 0x22 at all under the baseline host."
    },
-   "evidence": "Not run: no effect with a visible distortion element identified yet.",
-   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a (likely): effect class 0x00100000, draw 0x10043320; reference d3d8.c CopyRects skips scaled targets, so visibility on the host is uncertain (owner kuluu-next-fk50.31)."
+   "evidence": "docs/distortion-river-paired-observations-20261202.json",
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a (likely): effect class 0x00100000, draw 0x10043320; reference d3d8.c CopyRects skips scaled targets, so visibility on the host is uncertain (owner kuluu-next-fk50.31).",
+   "scorecard_rows": [
+    "world-render: West Ronfaure gate brazier haze (0x22 distortion, effe/fir1 and fir2) by day: no haze patch at 16 and 10 yalms",
+    "world-render: West Ronfaure night bonfire haze (0x22 distortion, mode/ligh/taki dis*) at (-293.5, 137.4) between Vana 21:18 and 04:22"
+   ]
   },
   {
    "family": "chat",

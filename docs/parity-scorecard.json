@@ -22235,6 +22235,25 @@
    "reason_class": "needs-fix",
    "reason": "Reference skips effect vibration when Screen shaking is filtered; Kuluu rumble ignores the filter.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "West Ronfaure gate brazier haze (0x22 distortion, effe/fir1 and fir2) by day: no haze patch at 16 and 10 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "docs/distortion-river-paired-observations-20261202.json case D1; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (effective FX getters verified), Kuluu target/debug/kuluu sha256 e8620cbe (repo 5794d1eb; another worker reports an unmerged water-branch build, not rebuilt) saved profile with Reference Minimum knobs 30 FPS; chars Shadecheck/Shadenative, West Ronfaure, xi-trial, 2026-12-02; frames and draw logs under artifacts/survey-485f/w34/",
+   "reason": "The reference draw log holds no 0x22 fan or 256x256 copy for the brazier frames, although the same class draws for an Aquaveil cast on the same build. Kuluu draws flames only. Both show no haze by day. Night not tested at the gate braziers.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "West Ronfaure night bonfire haze (0x22 distortion, mode/ligh/taki dis*) at (-293.5, 137.4) between Vana 21:18 and 04:22",
+   "status": "different",
+   "bead": "kuluu-next-fk50.99",
+   "evidence": "docs/distortion-river-paired-observations-20261202.json case D2; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (effective FX getters verified), Kuluu target/debug/kuluu sha256 e8620cbe (repo 5794d1eb; another worker reports an unmerged water-branch build, not rebuilt) saved profile with Reference Minimum knobs 30 FPS; chars Shadecheck/Shadenative, West Ronfaure, xi-trial, 2026-12-02; frames and draw logs under artifacts/survey-485f/w34/",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws 1 to 3 haze fans (copy of the scene target to 256x256, then a textured fan) at 21:33 to 22:04. Kuluu draws no haze, because zone-static 0x22 generators are never dispatched. The visual size of the reference patch is unmeasured; fk50.99 decides tolerance with a paired comparison.",
+   "identity": "november"
   }
  ]
 }
