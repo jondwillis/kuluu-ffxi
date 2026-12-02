@@ -21338,6 +21338,35 @@
    "reason_class": "needs-fix",
    "reason": "With the sun about 18 deg above the frame top in both clients, the reference warms the frame-top sky and clouds with a halo near x 520-560 and lights the cliff warm; Kuluu draws a plain pink sky. Lamps are unlit at this hour, so this is sun-side sky lighting, outside the 0.9 tolerance.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)",
+   "status": "matched",
+   "bead": "kuluu-next-zm81",
+   "evidence": "docs/cutscene-music-paired-observations-20261201.json cases port_san_doria_cs22, port_san_doria_cs17, lower_jeuno_cs33, northern_san_doria_cs70; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/",
+   "reason": "Same tracks in the same order in both clients: 107, 126, 107 (cs 22, cs 70 first run); 107, 126, 159, 107 (cs 17); 239, 127, 110 (cs 33, both restore 110 not the zone-start 239). Restore lands at event end: reference 0.3-0.5 s after status returns to 0, Kuluu 0.02-0.03 s before the session closes. cs 70 and the first cs 22 and cs 17 Kuluu runs did not finish (see stuck row).",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "npc",
+   "scenario": "Script 0x5D music volume fade before the next event song (Port San d'Oria cs 17: fade to 0 over 100 frames, then song 159)",
+   "status": "different",
+   "bead": "kuluu-next-4srj",
+   "evidence": "docs/cutscene-music-paired-observations-20261201.json case music_volume_fade_0x5d; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/",
+   "reason_class": "needs-fix",
+   "reason": "Reference ramps song 126 from -652 to -10000 (hundredths dB) over 1.73 s, holds silence 1.26 s, then song 159 starts at full 4.26 s after the fade began. Kuluu logs the 0x5D (volume 0, fade_frames 100) then the 159 change 2.11 s later with no ramp event; source applies the slot gain at once. Needs a faithful ramp (fade_frames 60 per second) and the song start after the fade. Kuluu audible ramp not measured (no volume log).",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "npc",
+   "scenario": "Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)",
+   "status": "different",
+   "bead": "kuluu-next-x9qz",
+   "evidence": "docs/cutscene-music-paired-observations-20261201.json case kuluu_cutscene_stuck_move_hold; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/",
+   "reason_class": "needs-fix",
+   "reason": "In 3 of 8 Kuluu runs the event stayed open 60 to 100+ s with no dialog and the event song stuck (cs 70 log: MOVE hold 179.82 s); the reference finished the same events in 25 to 65 s. The other five Kuluu runs completed in 21 to 66 s.",
+   "identity": "november-instrumented-audio"
   }
  ]
 }

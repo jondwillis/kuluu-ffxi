@@ -2783,7 +2783,7 @@
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: four zone-master events paired 2026-12-01 (survey-485f-w18); ids, order and restore match, 0x5D fade and Kuluu hang differ; cs 104 end-of-event restore and day/night variants open; cs70 event-song onset and last-dialog-to-restore tail are confounded by the w18 Enter cadence (first reference cs70 half incomplete, no Kuluu dialog-close log): rerun with matched dialog pacing before scoring",
    "triage": {
     "fixture_group": "audio-silent-log",
     "reachable_on_xi_trial": "yes: event scripts with music opcodes exist; !cs plays a cutscene",
@@ -2793,11 +2793,16 @@
     "client_contract": "Event opcodes 0x5C MUSIC (set slot song, optional start volume), 0x5D MUSICVOLUME, 0x9A MUSICREADWAIT (ffxi-event opcode_meta.rs:1378, vm.rs, cue.rs:409-417).",
     "static_pass": "2026-12-01 survey-485f-h18 (pinned DAT static linear decode, game 30261102_0; live paired trial still required); earlier: 2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'npc: Story cutscene: music suppression or change' (matched) is scoped to CoP 8-4 csid 758, where both keep the zone track; the zm81.1 comment by survey-e366 says events whose script changes music are not covered.",
+   "evidence": "w18 2026-12-01: docs/cutscene-music-paired-observations-20261201.json",
    "owner_history": [
     "kuluu-next-7m8.21"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: event opcode 0x5C; zone 232 csid 4 -> song 230, zone 236 csid 1 -> 152, zone 230 csid 503 / 231 csid 535 / 232 csid 500 -> 107 (sweep incomplete). Existing row covers only no-change; trial with !cs 4 in zone 232."
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: event opcode 0x5C; zone 232 csid 4 -> song 230, zone 236 csid 1 -> 152, zone 230 csid 503 / 231 csid 535 / 232 csid 500 -> 107 (sweep incomplete). Existing row covers only no-change; trial with !cs 4 in zone 232.",
+   "scorecard_rows": [
+    "npc: Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)",
+    "npc: Script 0x5D music volume fade before the next event song (Port San d'Oria cs 17: fade to 0 over 100 frames, then song 159)",
+    "npc: Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)"
+   ]
   },
   {
    "family": "audio",
