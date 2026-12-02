@@ -13,6 +13,7 @@ use std::collections::BTreeMap;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_render::audio::AudioMuteState;
+use kuluu_render::hud::config_page::{ConfigKey, ConfigPageId};
 use kuluu_render::hud::party_frame::PartyFrameSettings;
 use kuluu_render::hud::status_ribbon::StatusTimerDisplay;
 use kuluu_render::nameplate_billboard::OverheadNames;
@@ -124,6 +125,17 @@ impl Switch {
             Switch::PartyTp => "party_tp",
             Switch::BlockHelp | Switch::MuteBgm | Switch::MuteSfx | Switch::Names => return None,
         })
+    }
+
+    /// The Chat Filters row that holds the switch. The server keeps the
+    /// row's bit in the chat filter words.
+    pub fn chat_filter_key(self) -> Option<ConfigKey> {
+        Some(ConfigKey::new(match self {
+            Switch::YellFilter => "chat_filter_yell",
+            Switch::AssistJFilter => "chat_filter_assist_j",
+            Switch::AssistEFilter => "chat_filter_assist_e",
+            _ => return None,
+        }))
     }
 
     /// The command that tells the server a new state. The reference sent a
@@ -568,12 +580,62 @@ fn answer_subtarget_step(current: u32, word: Option<&str>) -> (u32, CommandFeedb
     )
 }
 
+/// A filter switch changed its Chat Filters row. The reference sent the
+/// chat filter words at once with only the row's bit changed
+/// (kuluu-next-1yjl.20.1). The chat filter sender owns the words.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ChatFilterSwitched {
+    pub key: ConfigKey,
+    pub enabled: bool,
+}
+
+/// Whether the received words set the row's filter bit.
+fn chat_filter_enabled(key: ConfigKey, words: [u32; 2]) -> Option<bool> {
+    let row = ConfigPageId::ChatFilters
+        .list()?
+        .rows
+        .iter()
+        .find(|row| row.key == key)?;
+    Some(
+        words
+            .iter()
+            .zip(row.filter_mask)
+            .any(|(word, mask)| word & mask != 0),
+    )
+}
+
+/// Takes the filter switches from the words the server sent for the
+/// character. A new character or zone sends them again.
+fn follow_chat_filter_words(
+    scene: Option<Res<SceneState>>,
+    mut options: ResMut<ClientOptions>,
+    mut received: Local<Option<[u32; 2]>>,
+) {
+    let words = scene.and_then(|scene| scene.snapshot.chat_filter_words);
+    if *received == words {
+        return;
+    }
+    *received = words;
+    let Some(words) = words else {
+        return;
+    };
+    for switch in Switch::ALL {
+        if let Some(enabled) = switch
+            .chat_filter_key()
+            .and_then(|key| chat_filter_enabled(key, words))
+        {
+            options.switches[switch as usize] = enabled;
+        }
+    }
+}
+
 fn answer_option_commands(
     mut issued: MessageReader<OptionCommandIssued>,
     mut options: ResMut<ClientOptions>,
     mut consumers: OptionConsumers,
     cmd_tx: Option<Res<CommandTx>>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
+    mut filters: MessageWriter<ChatFilterSwitched>,
 ) {
     for OptionCommandIssued(request) in issued.read() {
         let line = match request.command {
@@ -584,6 +646,9 @@ fn answer_option_commands(
                     consumers.write(&mut options, switch, next);
                     if let (Some(command), Some(tx)) = (switch.server_command(next), &cmd_tx) {
                         let _ = tx.0.try_send(command);
+                    }
+                    if let Some(key) = switch.chat_filter_key() {
+                        filters.write(ChatFilterSwitched { key, enabled: next });
                     }
                 }
                 line
@@ -657,12 +722,17 @@ impl Plugin for OptionCommandsPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<OptionCommandIssued>()
             .add_message::<OptionSwitchSet>()
+            .add_message::<ChatFilterSwitched>()
             .add_message::<CommandFeedbackEmitted>()
             .init_resource::<ClientOptions>()
             .init_resource::<super::slash_commands::SlashCommandRegistry>()
             .add_systems(
                 Update,
-                (answer_option_commands, set_option_switches)
+                (
+                    follow_chat_filter_words,
+                    answer_option_commands,
+                    set_option_switches,
+                )
                     .chain()
                     .in_set(OptionCommandSet)
                     .before(CommandFeedbackSet),
