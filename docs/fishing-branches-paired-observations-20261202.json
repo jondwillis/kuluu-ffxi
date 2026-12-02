@@ -1,0 +1,278 @@
+{
+  "title": "Fishing branches: heading sweep, refusal precedence, item-hook label, cleanup at zone change and logout (paired)",
+  "date": "2026-12-02",
+  "actor": "survey-485f-w56",
+  "identity": {
+    "host": "MacBookPro.lan (Darwin 27.0.0, 10 CPUs)",
+    "game": "30261102_0",
+    "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, clean submodule; runtime build/reference-november, launch baseline-9ceus5he, profile baseline (FFXI_FX* all 0), 1280x720, audio no-device",
+    "kuluu": "target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc (main fe313e89); origin/kuluu-main commits after fe313e89 change no fishing behaviour (44411c0a, 844be61e, 1dccc7a4 touch only the engaged Commands context and imports)",
+    "kuluu_settings": "scripts/run-client.py isolated Minimum graphics, 30 FPS, hidden window 2560x1440 capture; key drive 127.0.0.1:55561, agent socket for events",
+    "server": "xi-trial (shared)",
+    "scenario": "Selbina (zone 248) bank445 = server (44.5, 1.04142, -44.5) where both clients accept /fish (prior transect docs/selbina-fishing-location-observations-20261120.json); land spot bank40 = (40, -2.55858, -44.5) where the reference refuses. Willow Fishing Rod 17391 in range, Little Worm 17396 in ammo. Headings set with !exec player:setPos(x,y,z,rot) on the 0-255 wire scale.",
+    "fixture": "Reference char 15 Surveyfour (acc 1012, sv4ref1114); Kuluu char 16 Surveyfoun (acc 1013, sv4nat1114); both gmlevel 5 before and after, no fishing skill. Before dump artifacts/survey-485f/w56/fixture/before.sql; UPDATE-only restore artifacts/survey-485f/w56/fixture/restore.sql; after dump byte-identical (sha256 d220f82a9b7c6319bea09e4e1c24b3011f9ec29c2493042892658bc3651c1e85). bd memory 2026-12-02-survey-485f-w56-fixture."
+  },
+  "method_notes": [
+    "Reference: control port commands state, chat_send, chat_log (mode and text), capture. Player status 56 = waiting, 57 = hooked, 62 = reeling in, 0 = idle.",
+    "Kuluu: agent events fishing_cast, fishing_server_phase, self_server_status and chat; key-drive screenshots taken 0.15 s after /fish because the chat log hides after a few seconds.",
+    "Kuluu refusals produced no agent chat event. They are read from the frames. The text comes from the local FishingGate preflight (kuluu-render/src/fishing_spot.rs gate_from_snapshot checks rod and bait before the water check).",
+    "The first Kuluu fight-phase zone attempt is invalid: the typing helper sent Escape, and Escape gives up the fight. Frames kept as kz_fight_zone_escinvalid_*. The valid retry opened chat with '/' and no Escape.",
+    "Both clients' hooks on this spot and bait were item hooks (no 'Something caught the hook!' line) in every observed bite: reference 9 or more, Kuluu 6."
+  ],
+  "cases": [
+    {
+      "id": "A1",
+      "gap": "Facing-water heading sweep and refusal precedence over missing gear",
+      "name": "Heading sweep at bank445, 8 headings 0..224 in 32-step (45 degree) turns",
+      "reference": {
+        "result": "All 8 headings accepted /fish (status 56). h224 took longer to enter status 56 but accepted and ended 'You didn't catch anything.'",
+        "frames": [
+          "artifacts/survey-485f/w56/ref/rs_h0.png",
+          "artifacts/survey-485f/w56/ref/rs_h32.png",
+          "artifacts/survey-485f/w56/ref/rs_h64.png",
+          "artifacts/survey-485f/w56/ref/rs_h96.png",
+          "artifacts/survey-485f/w56/ref/rs_h128.png",
+          "artifacts/survey-485f/w56/ref/rs_h160.png",
+          "artifacts/survey-485f/w56/ref/rs_h192.png",
+          "artifacts/survey-485f/w56/ref/rs_h224.png"
+        ],
+        "log": "artifacts/survey-485f/w56/ref/sweep.jsonl"
+      },
+      "kuluu": {
+        "result": "All 8 headings accepted (fishing_cast hook_delay 13, status 56); heading verified in published_self_pose before each cast.",
+        "frames": [
+          "artifacts/survey-485f/w56/kuluu/ks_h0.png",
+          "artifacts/survey-485f/w56/kuluu/ks_h32.png",
+          "artifacts/survey-485f/w56/kuluu/ks_h64.png",
+          "artifacts/survey-485f/w56/kuluu/ks_h96.png",
+          "artifacts/survey-485f/w56/kuluu/ks_h128.png",
+          "artifacts/survey-485f/w56/kuluu/ks_h160.png",
+          "artifacts/survey-485f/w56/kuluu/ks_h192.png",
+          "artifacts/survey-485f/w56/kuluu/ks_h224.png"
+        ],
+        "log": "artifacts/survey-485f/w56/kuluu/sweep.jsonl"
+      },
+      "verdict": "matched: heading does not gate acceptance at a spot within water distance in either client"
+    },
+    {
+      "id": "A2",
+      "gap": "Facing-water heading sweep and refusal precedence over missing gear",
+      "name": "No rod: bank445 and bank40, headings 64 and 192",
+      "reference": {
+        "result": "bank445: 'You can't fish without a rod in your hands.' (mode 142, white) at both headings. bank40: 'You cannot fish here.' (mode 123, pink) at both headings. Location refusal wins over missing rod.",
+        "frames": [
+          "artifacts/survey-485f/w56/ref/rp_norod_bank445_h64.png",
+          "artifacts/survey-485f/w56/ref/rp_norod_bank445_h192.png",
+          "artifacts/survey-485f/w56/ref/rp_norod_bank40_h64.png",
+          "artifacts/survey-485f/w56/ref/rp_norod_bank40_h192.png"
+        ]
+      },
+      "kuluu": {
+        "result": "All four: 'You can't fish without a rod in your hands.' in pale yellow, including bank40 where the reference says 'You cannot fish here.' Missing rod wins over location.",
+        "frames": [
+          "artifacts/survey-485f/w56/kuluu/kp_norod_bank445_h64.png",
+          "artifacts/survey-485f/w56/kuluu/kp_norod_bank445_h192.png",
+          "artifacts/survey-485f/w56/kuluu/kp_norod_bank40_h64.png",
+          "artifacts/survey-485f/w56/kuluu/kp_norod_bank40_h192.png"
+        ],
+        "log": "artifacts/survey-485f/w56/kuluu/prec.jsonl"
+      },
+      "verdict": "different (needs-fix): refusal precedence inverted on land; rod refusal colour pale yellow vs reference white"
+    },
+    {
+      "id": "A3",
+      "gap": "Facing-water heading sweep and refusal precedence over missing gear",
+      "name": "Rod, no bait: bank445 and bank40, headings 64 and 192",
+      "reference": {
+        "result": "bank445: 'You can't fish without bait on the hook.' (mode 142, white). bank40: 'You cannot fish here.' (mode 123, pink). Location refusal wins over missing bait.",
+        "frames": [
+          "artifacts/survey-485f/w56/ref/rp_nobait_bank445_h64.png",
+          "artifacts/survey-485f/w56/ref/rp_nobait_bank445_h192.png",
+          "artifacts/survey-485f/w56/ref/rp_nobait_bank40_h64.png",
+          "artifacts/survey-485f/w56/ref/rp_nobait_bank40_h192.png"
+        ]
+      },
+      "kuluu": {
+        "result": "All four: 'You can't fish without bait on the hook.' in pale yellow, including bank40. Missing bait wins over location.",
+        "frames": [
+          "artifacts/survey-485f/w56/kuluu/kp_nobait_bank445_h64.png",
+          "artifacts/survey-485f/w56/kuluu/kp_nobait_bank445_h192.png",
+          "artifacts/survey-485f/w56/kuluu/kp_nobait_bank40_h64.png",
+          "artifacts/survey-485f/w56/kuluu/kp_nobait_bank40_h192.png"
+        ],
+        "log": "artifacts/survey-485f/w56/kuluu/prec.jsonl"
+      },
+      "verdict": "different (needs-fix): same inversion as A2"
+    },
+    {
+      "id": "B1",
+      "gap": "Bite label when no hook-size message arrives",
+      "name": "Gauge label on an item hook (no 'Something caught the hook!' line)",
+      "reference": {
+        "result": "Every hook printed 'You feel something pulling at your line.' then a feeling line (terrible/bad/good). No hook-size line. The gauge title over the actor reads 'Fish' with a pink bar and silver chevrons. Unattended fight ends after about 30 s: 'You don't know how much longer you can keep this one on the line...' then 'You lost your catch.' (bait lost). Escape in the fight: 'You give up and reel in your line.' Escape in the wait: no effect.",
+        "frames": [
+          "artifacts/survey-485f/w56/ref/rs_h0_wait_m1.png",
+          "artifacts/survey-485f/w56/ref/rz_fight_before.png"
+        ],
+        "log": "artifacts/survey-485f/w56/ref/hooks.jsonl"
+      },
+      "kuluu": {
+        "result": "Same chat lines for the item hook, lost catch and give up. The panel title reads 'Small Fish' (kuluu-render/src/hud/self_fishing.rs falls back to FishSize::Small when no size message arrives).",
+        "frames": [
+          "artifacts/survey-485f/w56/kuluu/ks_h32_hook.png",
+          "artifacts/survey-485f/w56/kuluu/ks_h64_hook.png",
+          "artifacts/survey-485f/w56/kuluu/ks_h96_hook.png",
+          "artifacts/survey-485f/w56/kuluu/ks_h224_hook.png",
+          "artifacts/survey-485f/w56/kuluu/kz_fight_zone_before.png"
+        ]
+      },
+      "verdict": "different (needs-fix): label 'Small Fish' vs reference 'Fish' when no hook-size message arrives"
+    },
+    {
+      "id": "B2",
+      "gap": null,
+      "name": "Local actor during the fight (incidental)",
+      "reference": {
+        "result": "One body, both hands raised on the rod.",
+        "frames": [
+          "artifacts/survey-485f/w56/ref/rz_fight_before.png"
+        ]
+      },
+      "kuluu": {
+        "result": "Two overlapping copies of the local body and head during the fight in 4 of 5 frames (one in the h224 frame).",
+        "frames": [
+          "artifacts/survey-485f/w56/kuluu/ks_h32_hook.png",
+          "artifacts/survey-485f/w56/kuluu/ks_h96_hook.png",
+          "artifacts/survey-485f/w56/kuluu/kz_fight_zone_before.png",
+          "artifacts/survey-485f/w56/kuluu/kz_fight_zone_escinvalid_before.png"
+        ]
+      },
+      "verdict": "different (needs-fix): filed kuluu-next-f6s0.29.16"
+    },
+    {
+      "id": "C1",
+      "gap": "Fishing cleanup at zone change, logoff and disconnect in every phase",
+      "name": "GM !zone 103 during the wait (status 56), then !zone 248 and recast",
+      "reference": {
+        "result": "No fishing message. Arrives in Valkurm Dunes idle (status 0), no gauge or rod pose. Back in Selbina a recast is accepted (status 56).",
+        "frames": [
+          "artifacts/survey-485f/w56/ref/rz_wait_before.png",
+          "artifacts/survey-485f/w56/ref/rz_wait_in103.png",
+          "artifacts/survey-485f/w56/ref/rz_wait_back.png",
+          "artifacts/survey-485f/w56/ref/rz_wait_recast_mon_m1.png"
+        ],
+        "log": "artifacts/survey-485f/w56/ref/zone.jsonl"
+      },
+      "kuluu": {
+        "result": "No fishing message. fishing_phase_changed null at zone-out; status 0 on arrival; no panel; idle pose. Recast accepted (fishing_cast, status 56).",
+        "frames": [
+          "artifacts/survey-485f/w56/kuluu/kz_wait_zone_before.png",
+          "artifacts/survey-485f/w56/kuluu/kz_wait_zone_arrive2.png",
+          "artifacts/survey-485f/w56/kuluu/kz_wait_zone_back.png",
+          "artifacts/survey-485f/w56/kuluu/kz_wait_zone_recast.png"
+        ],
+        "log": "artifacts/survey-485f/w56/kuluu/zone.jsonl"
+      },
+      "verdict": "matched"
+    },
+    {
+      "id": "C2",
+      "gap": "Fishing cleanup at zone change, logoff and disconnect in every phase",
+      "name": "GM !zone 103 during the fight (status 57), then !zone 248 and recast",
+      "reference": {
+        "result": "Same as C1: no message, idle on arrival, no gauge, recast accepted.",
+        "frames": [
+          "artifacts/survey-485f/w56/ref/rz_fight_before.png",
+          "artifacts/survey-485f/w56/ref/rz_fight_in103.png",
+          "artifacts/survey-485f/w56/ref/rz_fight_back.png",
+          "artifacts/survey-485f/w56/ref/rz_fight_recast.png"
+        ],
+        "log": "artifacts/survey-485f/w56/ref/zone.jsonl"
+      },
+      "kuluu": {
+        "result": "No fishing message (no give-up or lost-catch line), panel gone, idle on arrival, status 0, recast accepted.",
+        "frames": [
+          "artifacts/survey-485f/w56/kuluu/kz_fight_zone_before.png",
+          "artifacts/survey-485f/w56/kuluu/kz_fight_zone_arrive2.png",
+          "artifacts/survey-485f/w56/kuluu/kz_fight_zone_back.png",
+          "artifacts/survey-485f/w56/kuluu/kz_fight_zone_recast.png"
+        ],
+        "log": "artifacts/survey-485f/w56/kuluu/zone.jsonl"
+      },
+      "verdict": "matched"
+    },
+    {
+      "id": "C3",
+      "gap": "Fishing cleanup at zone change, logoff and disconnect in every phase",
+      "name": "/logout during the wait",
+      "reference": {
+        "result": "Refused: 'You cannot use that command at this time.' (mode 123, pink). Fishing continues to its normal end ('You didn't catch anything.'), status 62 then 0. No logout happens.",
+        "frames": [
+          "artifacts/survey-485f/w56/ref/rl_wait_before.png",
+          "artifacts/survey-485f/w56/ref/rl_wait_l1.png",
+          "artifacts/survey-485f/w56/ref/rl_wait_s10.png",
+          "artifacts/survey-485f/w56/ref/rl_wait_s14.png"
+        ],
+        "log": "artifacts/survey-485f/w56/ref/logout.jsonl"
+      },
+      "kuluu": {
+        "result": "Accepted. About 8 s after the cast the session ended (disconnected 'server logout state=1'), with no refusal, kneel or countdown line seen, and Kuluu returned to character select. Re-entry put the character idle at the same spot.",
+        "frames": [
+          "artifacts/survey-485f/w56/kuluu/kz_wait_logout_before.png",
+          "artifacts/survey-485f/w56/kuluu/kz_wait_logout_cmd.png",
+          "artifacts/survey-485f/w56/kuluu/kz_wait_logout_after5.png",
+          "artifacts/survey-485f/w56/kuluu/relog1.png"
+        ],
+        "log": "artifacts/survey-485f/w56/kuluu/zone.jsonl"
+      },
+      "verdict": "different (needs-fix): filed kuluu-next-yxn4.86"
+    },
+    {
+      "id": "C4",
+      "gap": "Fishing cleanup at zone change, logoff and disconnect in every phase",
+      "name": "/logout during the fight",
+      "reference": {
+        "result": "Refused with the same pink line; the fight continues to its normal end.",
+        "frames": [
+          "artifacts/survey-485f/w56/ref/rl_fight_before.png",
+          "artifacts/survey-485f/w56/ref/rl_fight_l1.png",
+          "artifacts/survey-485f/w56/ref/rl_fight_s29.png",
+          "artifacts/survey-485f/w56/ref/rl_fight_s33.png"
+        ],
+        "log": "artifacts/survey-485f/w56/ref/logout.jsonl"
+      },
+      "kuluu": {
+        "result": "Not observed. The event collector closed at the C3 disconnect, and five unattended casts used Kuluu's equipped bait down to one. A further hook could empty the original inventory row, which the fixture rule cannot restore. Kuluu source sends /logout with no status gate (kuluu/src/view_native/slash_commands.rs parse_reqlogout), so the C3 path is expected."
+      },
+      "verdict": "unpaired"
+    },
+    {
+      "id": "C5",
+      "gap": "Fishing cleanup at zone change, logoff and disconnect in every phase",
+      "name": "Disconnect in any phase",
+      "verdict": "unreached (skipped per brief)"
+    }
+  ],
+  "timing_gaps_routed": {
+    "bundle": "kuluu-next-4y3c",
+    "members": [
+      "kuluu-next-dwfc.2.3",
+      "kuluu-next-dwfc.2.2",
+      "kuluu-next-f6s0.29.4"
+    ],
+    "note": "Hook delay, fight scoring/warning/timeout and release delay need packet timestamps on the lock server; not run on xi-trial."
+  },
+  "beads": {
+    "commented": [
+      "kuluu-next-f6s0.29.3",
+      "kuluu-next-dqg",
+      "kuluu-next-4y3c"
+    ],
+    "filed": [
+      "kuluu-next-yxn4.86",
+      "kuluu-next-f6s0.29.16"
+    ],
+    "linked": "kuluu-next-4y3c tracks dwfc.2.3, dwfc.2.2, f6s0.29.4"
+  },
+  "scorecard_patch": "artifacts/survey-485f/w56/scorecard-patch.json (not applied)"
+}
