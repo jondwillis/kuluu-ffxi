@@ -15064,7 +15064,7 @@
    "owner_bead": "kuluu-next-dwfc.7.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open; survey-485f-w66 2026-12-02 unreached: no Full-Force Blow in about 7 min per client on xi-trial (worm skills seen: Tremors, Gastric Bomb, MP Absorption, Sound Vacuum). Route and watcher tools in docs/knockback-event-door-paired-observations-20261202.json | Earlier: open",
    "triage": {
     "fixture_group": "lock-server",
     "provider": "lock-server",
@@ -15187,7 +15187,7 @@
    "owner_bead": "kuluu-next-dwfc.8.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open; survey-485f-w59 2026-12-02 unreached, no event-door route without shared-state changes identified",
+   "state": "open; survey-485f-w66 2026-12-02 unreached: not started (wrap-up) | Earlier: open; survey-485f-w59 2026-12-02 unreached, no event-door route without shared-state changes identified",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "client-local",
