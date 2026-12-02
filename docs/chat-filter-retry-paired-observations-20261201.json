@@ -1,0 +1,38 @@
+{
+ "schema": "kuluu.two-client-chat-filter-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w23",
+ "bead": "kuluu-next-1yjl.20",
+ "identities": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain.dll sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded by w5/w10; manifest not re-read), run-reference.py --reference-profile baseline --accept-agreement, 1280x720, profile manifest build/reference-november/build/milestone-evidence/launches/baseline-65phug45, control port 54423 (leased)",
+  "kuluu": "target/debug/kuluu sha256 prefix a626c1082e2b6448 (not rebuilt), repo HEAD 465f7921, run-client.py --menu-profile baseline --graphics-profile minimal-ui --fps-cap 30, key drive 127.0.0.1:55423 (leased), 2560x1440 capture",
+  "server": "xi-trial",
+  "pair": "jwref1102/jwnat1102, chars Shadecheck (7, reference) and Shadenative (8, Kuluu), South Gustaberg (107) near (579,-305)"
+ },
+ "fixture": {
+  "saved": "artifacts/survey-485f/w23/fixture/before.sql",
+  "restore": "UPDATE of chars 7 and 8 (zone, position, rotation, chatfilters_1/2: 0/1 and 0/0) plus REPLACE of char_skills and char_history from before.sql; chars rows were never deleted. after2.sql still differs in login timestamps, char_recast times and one extra child-table row for char 7 (session bookkeeping). Both clients shut down; accounts_sessions empty.",
+  "staging": "South Gustaberg (107), no other leased character there. Mob 17215497 Huge Hornet and 17215503 Tunnel Worm got DEF/EVA mods through !exec so fights last. Reference fought at (572,-325); Kuluu fought later at (584,-328) and (579,-339), so neither client logged the other's fight."
+ },
+ "kuluu_restarts": "The first Kuluu launch lacked FFXI_KEY_DRIVE (my launch error) and was relaunched; a second launch stayed on the launcher screen and was relaunched once. No grey void and no ignored chat input this session.",
+ "cases": {
+  "C_say_shout_off_hold": {
+   "census_gap": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
+   "result": "Matched for Say and Shout in the single log window. For each of the states Say ON/Shout step, Hold, and OFF/OFF, four lines (reference /s, reference /sh, Kuluu /s, Kuluu /sh) were sent after the Config page closed and every client showed all four lines, including the other character's. Say state readback frames show ON, Hold and OFF on both clients. Held-line release: with Hold set the lines already printed, so nothing was held and the release path is unobserved. Shout row state was set by key counts; its row is outside the readback crops and was not independently reviewed.",
+   "frames": "artifacts/survey-485f/w23/{ref,kuluu}/{cfa,on1,on2,on3,hold,hold2,hold3,off_s,off_say,chk} (readback); {ref,kuluu}/{on1_*,hold1_*,hold2_*,off1_*} (sends); rel0 (after close)"
+  },
+  "A_battle_categories": {
+   "census_gap": "Config > Chat Filters battle-message categories suppress their matching lines",
+   "result": "Different. Reference: with Attacks by you and Missed attacks by you OFF the log shows own hits and misses (ra0, p13); after both are ON (ra1 readback) new own-attack lines stop appearing while the hornet's attack and damage lines continue (ra2, ra2b); both OFF again at ra3cfg. Kuluu: after both ON (ka_on readback) new own attack lines still print ('Shadenative misses the Tunnel Worm', critical hit and damage lines in ka_on1 and ka_on2). Kuluu does not suppress the category. Only the two by-you categories were toggled.",
+   "frames": "artifacts/survey-485f/w23/ref/{p13,ra0,ra1,ra1b,ra2,ra2b,ra3cfg} kuluu/{kt7,ka_pre,ka_on,ka_on1,ka_on2,ka_off2}",
+   "caveat": "Reference suppression is read from the absence of own lines in the last ten log rows after the toggle; the fight ended at the next sample so no OFF-again fight was compared."
+  },
+  "B_log_window_battle_to_window2": {
+   "census_gap": "Config > Log Window 1/Window 2 routing effects for chat, battle and system lines",
+   "result": "Not scored. Reference Multi-window Vertical was set (Windows > Shared, wn2) and the default routing was visible again (battle in Window 1, chat in Window 2, lw2). The Log page offers Window 1/Window 2/Default with Chat, For Self, For Others and System lists; the Window 2 For Self list holds only HP/MP, effects and evade rows (fs0) so the battle-by-you routing control was not located and no battle line was routed to Window 2. Kuluu side not run.",
+   "frames": "artifacts/survey-485f/w23/ref/{lg1,wn1,wn2,lw2,lw2a,fs0}"
+  }
+ },
+ "harness": "artifacts/survey-485f/w23/{h.py,kc.py,rc.py,fixture.py}"
+}
