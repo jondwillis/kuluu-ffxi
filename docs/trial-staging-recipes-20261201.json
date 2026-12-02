@@ -344,6 +344,408 @@
    "restore": "Replay common restore for the sender (chars.gmlevel returns from the dump); the leased chars may already have gmlevel>0, in which case staging is a no-op.",
    "note": "Whether LSB marks the tell packet is unverified: if both clients show an ordinary tell, record that as the observation.",
    "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nUPDATE chars SET gmlevel=1 WHERE charid=@c;\nCOMMIT;\n"
+  },
+  "craft-rank-test-item": {
+   "gaps": [
+    "Craft rank advancement",
+    "Low-skill synthesis rejection"
+   ],
+   "owner": "kuluu-next-f6s0.29 (475: kuluu-next-zdd.23.5)",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\n-- char_skills.value is skill x10; woodworking skillid 49. Rank-up needs real skill >= cap-2, cap=(rank+1)*10\nSET @skill = 49;\nDELETE FROM char_skills WHERE charid=@c AND skillid=@skill;\nINSERT INTO char_skills (charid,skillid,value,`rank`) VALUES (@c,@skill,80,0); -- real skill 8 at Amateur (cap 10): rank-up test eligible\n-- 475 low-skill rejection: use value 0 and a recipe above skill instead\nCOMMIT;\n",
+   "gm": [
+    "!setcraftrank woodworking 0 (alternative to SQL; perm 1)",
+    "!getcraftrank",
+    "!setskill woodworking 8"
+   ],
+   "steps": [
+    "Before-dump char_skills; run SQL; log in.",
+    "Go to Cheupirudaux, Northern San d'Oria (woodworking guild master, rank-up event 621, trade event 622).",
+    "235: trade the rank test item for the next rank (Recruit: Workbench item 22; table testItemTable[guild][rank]); capture the prompt, accept and rank message.",
+    "475: with value 0, open the synthesis menu with a recipe well above skill; capture the rejection line."
+   ],
+   "observe": [
+    "Rank-up request text, trade acceptance, new rank line and skill cap change",
+    "Low-skill synthesis rejection wording and whether crystals or items are consumed"
+   ],
+   "restore": "Restore char_skills for @c from the before-dump (gen_restore.py).",
+   "note": "Skill ids FISHING 48, WOODWORKING 49, CLOTHCRAFT 52, COOKING 56 verified in LSB enum; 50 smithing, 51 goldsmithing, 53 leathercraft, 54 bonecraft, 55 alchemy inferred. Expert rank needs a key item and quest charvar (unverified). The test item list is from LSB scripts as an interop fact; confirm the item the reference accepts before trading.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\n-- char_skills.value is skill x10; woodworking skillid 49. Rank-up needs real skill >= cap-2, cap=(rank+1)*10\nSET @skill = 49;\nDELETE FROM char_skills WHERE charid=@c AND skillid=@skill;\nINSERT INTO char_skills (charid,skillid,value,`rank`) VALUES (@c,@skill,80,0); -- real skill 8 at Amateur (cap 10): rank-up test eligible\n-- 475 low-skill rejection: use value 0 and a recipe above skill instead\nCOMMIT;\n"
+  },
+  "craft-image-support-advice": {
+   "gaps": [
+    "Guild image support: NPC grants the support effect and icon",
+    "Guild recipe advice: browse recipes at the current synthesis rank and inspect required skills, materials and quantities",
+    "Guild image support: compare the free service with the advanced gil quote, payment and insufficient-funds result"
+   ],
+   "owner": "kuluu-next-f6s0.29.9",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char with gil",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE char_inventory SET quantity=5000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535; -- gil\nDELETE FROM char_skills WHERE charid=@c AND skillid=49;\nINSERT INTO char_skills (charid,skillid,value,`rank`) VALUES (@c,49,250,2); -- real skill 25, Initiate\nDELETE FROM char_vars WHERE charid=@c AND varname='Guild_Member';\nCOMMIT;\n",
+   "gm": [
+    "!zone 231 then !pos -183.320 9.999 269.651 231 (Ulycille)",
+    "!getskill woodworking",
+    "!setcraftrank woodworking 2"
+   ],
+   "steps": [
+    "Before-dump char_skills, char_vars and gil row; run SQL; log in.",
+    "240/372: talk to Ulycille (event 623, advanced support, quote (rank+1)*30 gil) and compare with the free Amarefice (624) and Ramua (625).",
+    "372: pay the quote; capture the gil change and the status effect icon/tooltip (effect power 3, 480 s for advanced; power 1, 120 s for free).",
+    "371: open guild recipe advice at the current rank and inspect skill requirements.",
+    "240: capture the support icon and its remaining time."
+   ],
+   "observe": [
+    "Quote text and gil figure",
+    "Effect icon, name and duration",
+    "Advice list rows at the current rank"
+   ],
+   "restore": "Restore char_skills, char_vars and gil row from the before-dump.",
+   "note": "Guild_Member is a bitmask indexed by guildId (woodworking 1); membership bit semantics unverified. Power and duration numbers come from LSB scripts and are not behaviour authority; compare with the live reference.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE char_inventory SET quantity=5000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535; -- gil\nDELETE FROM char_skills WHERE charid=@c AND skillid=49;\nINSERT INTO char_skills (charid,skillid,value,`rank`) VALUES (@c,49,250,2); -- real skill 25, Initiate\nDELETE FROM char_vars WHERE charid=@c AND varname='Guild_Member';\nCOMMIT;\n"
+  },
+  "guild-points": {
+   "gaps": [
+    "Guild points: trade items to the guild NPC, point tally and rank-up test"
+   ],
+   "owner": "kuluu-next-f6s0.29",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nDELETE FROM char_vars WHERE charid=@c AND varname IN ('[GUILD]currentGuild','[GUILD]daily_points');\nINSERT INTO char_vars (charid,varname,value,expiry) VALUES (@c,'[GUILD]currentGuild',2,0); -- guildId+1 (woodworking guildId 1)\nUPDATE char_points SET guild_woodworking=0 WHERE charid=@c;\nCOMMIT;\n",
+   "gm": [
+    "!additem <guild point item> 12 (item per guild_item_points for the day)"
+   ],
+   "steps": [
+    "Before-dump char_vars, char_points; run SQL.",
+    "Trade the day's point items to Cheupirudaux; capture point tally text.",
+    "Repeat to the daily cap; capture the refusal and rank-up test prompt."
+   ],
+   "observe": [
+    "Point tally lines and daily limit message",
+    "Rank-up test prompt after points"
+   ],
+   "restore": "Restore char_vars and char_points rows.",
+   "note": "The daily item selection is computed in server C++ (not available): read the item and pattern from the reference NPC first. guild_item_points(guildid,itemid,rank,points,max_points,pattern) lists candidates. [GUILD]daily_points expires at JST midnight.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nDELETE FROM char_vars WHERE charid=@c AND varname IN ('[GUILD]currentGuild','[GUILD]daily_points');\nINSERT INTO char_vars (charid,varname,value,expiry) VALUES (@c,'[GUILD]currentGuild',2,0); -- guildId+1 (woodworking guildId 1)\nUPDATE char_points SET guild_woodworking=0 WHERE charid=@c;\nCOMMIT;\n"
+  },
+  "inventory-recycle-stack": {
+   "gaps": [
+    "Recycle Bin: view, retrieve an item, and bin expiry at logout",
+    "Stack merging and full-stack overflow when obtaining items",
+    "Drop a partial item quantity using the quantity selector"
+   ],
+   "owner": "kuluu-next-7m8.26 (260: kuluu-next-f6s0.38)",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\n-- location 0 inventory, 17 recycle bin. Pick free slots: the lowest unused slot per location\nDELETE FROM char_inventory WHERE charid=@c AND location=17;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity,bazaar,signature,extra) VALUES (@c,17,1,4096,3,0,'',NULL); -- fire crystal x3 (260 stack check also uses 4096 in bag)\nUPDATE char_storage SET inventory=GREATEST(inventory,30) WHERE charid=@c;\nCOMMIT;\n",
+   "gm": [
+    "!additem 4096 12 (stack 12 for merge), !additem 4096 12 again to exceed the 12-stack cap",
+    "!delitem to clear"
+   ],
+   "steps": [
+    "Before-dump char_inventory and char_storage; run SQL.",
+    "259: open Item > Recycle Bin, retrieve the item; log out and in to check bin expiry (expiry rules unverified).",
+    "260: obtain items that merge into a partial stack and overflow into a new slot; capture the received lines.",
+    "476: drop part of a stack with the quantity selector; capture the selector and message."
+   ],
+   "observe": [
+    "Recycle Bin list, retrieve prompt and result",
+    "Stack merge and overflow lines",
+    "Drop quantity selector"
+   ],
+   "restore": "Restore char_inventory (all locations) and char_storage from the before-dump.",
+   "note": "Recycle bin is location 17 in LSB; persistence and logout expiry are C++ behaviour and unverified. char_inventory.extra is a blob; NULL assumed valid. Pick slot numbers that do not collide with the before-dump.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\n-- location 0 inventory, 17 recycle bin. Pick free slots: the lowest unused slot per location\nDELETE FROM char_inventory WHERE charid=@c AND location=17;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity,bazaar,signature,extra) VALUES (@c,17,1,4096,3,0,'',NULL); -- fire crystal x3 (260 stack check also uses 4096 in bag)\nUPDATE char_storage SET inventory=GREATEST(inventory,30) WHERE charid=@c;\nCOMMIT;\n"
+  },
+  "nomad-moogle": {
+   "gaps": [
+    "Nomad Moogle: storage and merit access outside the Mog House"
+   ],
+   "owner": "kuluu-next-f6s0.24.17",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char",
+   "sql": "-- no SQL needed beyond the common before-dump; Nomad Moogle opens the Moogle menu\n",
+   "gm": [
+    "!zone 249 then !pos 14.187 -15.946 62.398 (Mhaura; second Moogle at 16.950 -15.680 60.086)"
+   ],
+   "steps": [
+    "Stand outside a Mog House in Mhaura and talk to the Nomad Moogle.",
+    "Capture the menu rows (storage, merit/synthesis access) and open each; capture Mog Locker limits."
+   ],
+   "observe": [
+    "Menu rows and their order",
+    "Storage access and merit menu behaviour away from the Mog House"
+   ],
+   "restore": "None: no state changed unless items are moved; restore with the before-dump if so.",
+   "note": "LSB opens sendMenu(MOOGLE); the menu rows are client-side and must come from the reference.",
+   "stage_sql": "-- no SQL needed beyond the common before-dump; Nomad Moogle opens the Moogle menu\n"
+  },
+  "event-storage-armor-items": {
+   "gaps": [
+    "Taulenne: deposit an eligible classic armor set, inspect the claim and pay the retrieval fee",
+    "Poudoruchant accepts individual event-item deposits and lists stored items",
+    "Taulenne: cancel a complete armor-set deposit without losing items",
+    "Poudoruchant: cancel or refuse event-item storage without losing escrow",
+    "Taulenne: zone out before the armor-set deposit event finishes"
+   ],
+   "owner": "kuluu-next-f6s0.24.11 (.1 and .2)",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE char_inventory SET quantity=5000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535;\nDELETE FROM char_vars WHERE charid=@c AND varname LIKE '[eventStorage]%';\n-- Fighter's armor set (Taulenne set 1): 12511 12638 13961 14214 14089 (cost 500 gil); add Poudoruchant item 86 (San d'Oria holiday tree)\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity,bazaar,signature,extra) VALUES (@c,0,60,12511,1,0,'',NULL),(@c,0,61,12638,1,0,'',NULL),(@c,0,62,13961,1,0,'',NULL),(@c,0,63,14214,1,0,'',NULL),(@c,0,64,14089,1,0,'',NULL),(@c,0,65,86,1,0,'',NULL);\nCOMMIT;\n",
+   "gm": [
+    "!zone 230 (Southern San d'Oria), Poudoruchant events 778/779",
+    "!zone 231 (Northern San d'Oria), Taulenne events 772/773",
+    "!additem <id> if items are missing"
+   ],
+   "steps": [
+    "Before-dump; pick slots 60-65 only when free in the before-dump; run SQL.",
+    "416: trade the five set pieces to Taulenne; capture the claim-slip text, then retrieve for the 500 gil fee.",
+    "543: trade the set and cancel; confirm all items remain.",
+    "573: trade the set and zone out before the event finishes; compare inventory.",
+    "483: trade item 86 to Poudoruchant; open the list. 544: cancel and refuse paths; check no escrow loss."
+   ],
+   "observe": [
+    "Deposit, claim slip, retrieval fee text",
+    "Cancel and zone-out outcome for inventory and key items",
+    "Poudoruchant list and 250 gil withdrawal fee"
+   ],
+   "restore": "Restore char_inventory, char_vars, key items blob (chars.keyitems) and gil from the before-dump.",
+   "note": "LSB holds the trade until finish; cancel and zone-out behaviour of the reference is unverified (LSB may complete the trade on option 0). The reference observation decides it.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE char_inventory SET quantity=5000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535;\nDELETE FROM char_vars WHERE charid=@c AND varname LIKE '[eventStorage]%';\n-- Fighter's armor set (Taulenne set 1): 12511 12638 13961 14214 14089 (cost 500 gil); add Poudoruchant item 86 (San d'Oria holiday tree)\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity,bazaar,signature,extra) VALUES (@c,0,60,12511,1,0,'',NULL),(@c,0,61,12638,1,0,'',NULL),(@c,0,62,13961,1,0,'',NULL),(@c,0,63,14214,1,0,'',NULL),(@c,0,64,14089,1,0,'',NULL),(@c,0,65,86,1,0,'',NULL);\nCOMMIT;\n"
+  },
+  "gobbie-mystery-box": {
+   "gaps": [
+    "Gobbie Mystery Box: trade items for tally and redeem a dial key",
+    "Gobbie Mystery Box: confirm a spin, collect a prize and reclaim a held prize",
+    "Gobbie Mystery Box: limited-time and daily dial availability"
+   ],
+   "owner": "kuluu-next-f6s0.27.14",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE chars SET timecreated=NOW()-INTERVAL 60 DAY WHERE charid=@c; -- box needs >= 45 days of age; restore script covers timecreated\nUPDATE char_points SET daily_tally=100 WHERE charid=@c; -- -1 would start the intro\nDELETE FROM char_vars WHERE charid=@c AND varname IN ('gobbieBoxUsed','gobbieBoxHoldingItem');\nUPDATE char_inventory SET quantity=5000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535;\nCOMMIT;\n",
+   "gm": [
+    "Port San d'Oria: Habitox (-0.7,-8,-130.2); Bastok Mines: Bountibox (80.5,0,-83); Southern San d'Oria: Mystrix (106,4,56)",
+    "!additem 8973 (special dial key item trade)"
+   ],
+   "steps": [
+    "Before-dump; run SQL; log in at a box NPC.",
+    "406: trade items for tally, redeem a dial key.",
+    "407: confirm a spin, collect a prize, then hold a prize and reclaim it (gobbieBoxHoldingItem).",
+    "408: list dials with the date-limited and daily dials."
+   ],
+   "observe": [
+    "Dial list and costs (dials 1-5: 10, dial 6: 50 in LSB)",
+    "Spin, prize and hold messages"
+   ],
+   "restore": "Restore chars.timecreated, char_points, char_vars and inventory from the before-dump.",
+   "note": "Do not move the server clock. Limited-time dial windows depend on server date; check them on the lock server if dates are needed. LSB trade-for-points is a TODO returning false, so 406 may require the reference to define it.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE chars SET timecreated=NOW()-INTERVAL 60 DAY WHERE charid=@c; -- box needs >= 45 days of age; restore script covers timecreated\nUPDATE char_points SET daily_tally=100 WHERE charid=@c; -- -1 would start the intro\nDELETE FROM char_vars WHERE charid=@c AND varname IN ('gobbieBoxUsed','gobbieBoxHoldingItem');\nUPDATE char_inventory SET quantity=5000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535;\nCOMMIT;\n"
+  },
+  "lucky-roll": {
+   "gaps": [
+    "Lucky Roll: wager, disclose daily tally, resolve threshold bonus and repeat eligibility"
+   ],
+   "owner": "kuluu-next-f6s0.27.13",
+   "server": "lock server xi-survey (shared NPC state; acquire server:lock first with scripts/synthetic_provider.py lock acquire)",
+   "chars": "one leased char; shared NPC Mileon in Rabao",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE char_inventory SET quantity=5000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535;\nDELETE FROM char_vars WHERE charid=@c AND varname='[LuckyRoll]Played';\nCOMMIT;\n",
+   "gm": [
+    "!zone 247 then !pos 26.08 9.201 65.297 (Mileon, event 100)",
+    "!setlocalvar [LuckyRoll]Rabao 399 NPC <npcid> (perm 3: set the NPC running total just under the 400 bonus)"
+   ],
+   "steps": [
+    "Lease server:lock alone; stop on 'held by'.",
+    "Run SQL; talk to Mileon; wager 100 gil.",
+    "Capture daily tally disclosure, the threshold bonus (+10000 gil on a win) and the once-per-day repeat refusal."
+   ],
+   "observe": [
+    "Wager prompt and tally text",
+    "Bonus result and repeat refusal"
+   ],
+   "restore": "Restore gil and char_vars; the NPC total re-randomises at respawn. Release the lock.",
+   "note": "Win rules (>=400; exact 400 rock; 401-402 cluster) come from LSB and are not behaviour authority.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE char_inventory SET quantity=5000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535;\nDELETE FROM char_vars WHERE charid=@c AND varname='[LuckyRoll]Played';\nCOMMIT;\n"
+  },
+  "race-change-ancestry": {
+   "gaps": [
+    "Character race change: preview appearance and cancel the service flow",
+    "Character list: race-change eligibility marker on a roster entry",
+    "Ancestry Moogle: exchange eligible gender-specific equipment"
+   ],
+   "owner": "kuluu-next-f6s0.32.7 (546: kuluu-next-f6s0.28.22)",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nDELETE FROM char_vars WHERE charid=@c AND varname IN ('[RaceChange]Eligible','[RaceChange]Last');\nINSERT INTO char_vars (charid,varname,value,expiry) VALUES (@c,'[RaceChange]Eligible',UNIX_TIMESTAMP()+1209600,UNIX_TIMESTAMP()+1209600),(@c,'[RaceChange]Last',0,0);\nCOMMIT;\n",
+   "gm": [
+    "!racechange <name> sets the same charvars (check with !getvar)",
+    "Ancestry Moogle: Port San d'Oria / Port Bastok / Windurst Walls"
+   ],
+   "steps": [
+    "Before-dump; run SQL; open the character list (563 marker) before entering the world.",
+    "547: talk to the Ancestry Moogle; preview an appearance and cancel (utils.EVENT_CANCELLED_OPTION). Do NOT confirm: a race change is destructive.",
+    "546: trade gender-specific equipment (item id +/-1 swap); accept only after a before-dump of the inventory."
+   ],
+   "observe": [
+    "Roster eligibility marker",
+    "Preview screen rows and cancel result",
+    "Equipment exchange prompt"
+   ],
+   "restore": "Restore char_vars, char_inventory and chars from the before-dump.",
+   "note": "Cooldown is 14 days in LSB. The roster marker is a lobby field and depends on whether the trial lobby reads the charvar; unverified.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nDELETE FROM char_vars WHERE charid=@c AND varname IN ('[RaceChange]Eligible','[RaceChange]Last');\nINSERT INTO char_vars (charid,varname,value,expiry) VALUES (@c,'[RaceChange]Eligible',UNIX_TIMESTAMP()+1209600,UNIX_TIMESTAMP()+1209600),(@c,'[RaceChange]Last',0,0);\nCOMMIT;\n"
+  },
+  "abyssea-visitant": {
+   "gaps": [
+    "Abyssea: visitant time HUD, lights and Atma"
+   ],
+   "owner": "kuluu-next-f6s0.27",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char (GM off)",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE char_points SET traverser_stones=3 WHERE charid=@c;\nUPDATE char_unlocks SET abyssea_conflux=0 WHERE charid=@c;\nCOMMIT;\n",
+   "gm": [
+    "!togglegm (visible GM level >= 3 gets a permanent Visitant status; test as a normal player)",
+    "!addallatma (atma key items from 1279)",
+    "Cavernous Maw in Abyssea-Konschtat exit: !pos 159.943 -72.109 -839.986 15"
+   ],
+   "steps": [
+    "Before-dump; run SQL; toggle GM off.",
+    "Enter Abyssea (entry route unverified: traverser stone and Cavernous Maw).",
+    "Capture the Visitant time HUD, lights and atma list at entry, 5 min mark and expiry."
+   ],
+   "observe": [
+    "Visitant HUD time and format",
+    "Lights and Atma list"
+   ],
+   "restore": "Restore char_points, char_unlocks, key items blob and effects.",
+   "note": "LSB gives non-GM 304 s of Visitant time; the 5-minute display is a reference check. Entry key-item steps unverified.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE char_points SET traverser_stones=3 WHERE charid=@c;\nUPDATE char_unlocks SET abyssea_conflux=0 WHERE charid=@c;\nCOMMIT;\n"
+  },
+  "gm-timed-instances": {
+   "gaps": [
+    "Dynamis: time extension and remaining-time warnings",
+    "Battlefield loss: K.O. wipe and expulsion message order"
+   ],
+   "owner": "kuluu-next-f6s0.27 (445: kuluu-next-f6s0.27.21)",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char in a battlefield or Dynamis",
+   "sql": "-- no SQL; state is runtime\n",
+   "gm": [
+    "!adddynatime <minutes> (only while in Dynamis)",
+    "!setbattlefieldtime <minutes> (only inside a battlefield)",
+    "!hp 0 for the K.O. wipe path (445)"
+   ],
+   "steps": [
+    "Enter Dynamis (224): use !adddynatime to extend, then wait for the warnings; capture the time-extension and remaining-time lines.",
+    "Enter a battlefield (445): K.O. every member, capture the wipe and expulsion message order."
+   ],
+   "observe": [
+    "Time extension line and warnings at 10, 5, 1 minute (unverified list)",
+    "K.O. wipe then expulsion order"
+   ],
+   "restore": "Leave the instance and !raise.",
+   "note": "Entering Dynamis and a battlefield needs their key items and parties; those prerequisites are not staged here and are unverified.",
+   "stage_sql": "-- no SQL; state is runtime\n"
+  },
+  "fame-roe-unity": {
+   "gaps": [
+    "Fame level shown by NPCs and title changes from events",
+    "Records of Eminence: repeatable objective and blocked rewards",
+    "Unity: ranking, Unity search and member chat status"
+   ],
+   "owner": "kuluu-next-f6s0.52 (305/306: kuluu-next-f6s0.21)",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE char_profile SET fame_sandoria=0,fame_bastok=0,fame_windurst=0 WHERE charid=@c;\nUPDATE char_points SET spark_of_eminence=500, unity_accolades=0 WHERE charid=@c;\nUPDATE char_profile SET unity_leader=0 WHERE charid=@c;\nCOMMIT;\n",
+   "gm": [
+    "!setfamelevel <zone 0-15> <level 1-9> [target]",
+    "!completerecord <id> (RoE record)"
+   ],
+   "steps": [
+    "Before-dump; run SQL.",
+    "302: set fame levels with !setfamelevel and talk to NPCs that show fame; capture the lines and title changes from events.",
+    "305: accept a repeatable objective and a blocked-reward record; capture the objective list.",
+    "306: open Unity rankings, Unity search and member chat status."
+   ],
+   "observe": [
+    "NPC fame level lines",
+    "RoE repeatable and blocked-reward rows",
+    "Unity ranking and search"
+   ],
+   "restore": "Restore char_profile and char_points; RoE records live in the chars blob (unverified): restore from the before-dump.",
+   "note": "unity_leader values and unity_system table semantics unverified. Unity chat status already has a reference capture in Beads memory.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE char_profile SET fame_sandoria=0,fame_bastok=0,fame_windurst=0 WHERE charid=@c;\nUPDATE char_points SET spark_of_eminence=500, unity_accolades=0 WHERE charid=@c;\nUPDATE char_profile SET unity_leader=0 WHERE charid=@c;\nCOMMIT;\n"
+  },
+  "job-unlock-quest": {
+   "gaps": [
+    "Job unlock and advanced job quest grants the job in Change Jobs"
+   ],
+   "owner": "kuluu-next-v3fs",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\n-- clear one advanced job: bit = job id in char_jobs.unlocked (assumption, unverified). Change @bit to the target job\nSET @bit = 7;\nUPDATE char_jobs SET unlocked = unlocked & ~(1<<@bit) WHERE charid=@c;\nCOMMIT;\n",
+   "gm": [
+    "!changejob <job> (to verify the bit)"
+   ],
+   "steps": [
+    "Before-dump; run SQL.",
+    "Complete the job-unlock quest at its NPC; open Change Jobs in the Mog House and capture the new entry."
+   ],
+   "observe": [
+    "Change Jobs list before and after"
+   ],
+   "restore": "Restore char_jobs and chars quests blob.",
+   "note": "Whether unlocked bit index equals the job id is unverified. Per-job quest prerequisites differ and are not staged.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\n-- clear one advanced job: bit = job id in char_jobs.unlocked (assumption, unverified). Change @bit to the target job\nSET @bit = 7;\nUPDATE char_jobs SET unlocked = unlocked & ~(1<<@bit) WHERE charid=@c;\nCOMMIT;\n"
+  },
+  "vendor-guild-sell-shami": {
+   "gaps": [
+    "Guild shop: sell to the guild and partial-fill lines",
+    "Guild Sell whole inventory: listed and unlisted item selection, price and quantity",
+    "Shami: deposit and retrieve Kindred Crests"
+   ],
+   "owner": "kuluu-next-f6s0.28.11 (554: .8, 534: .20)",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE char_inventory SET quantity=5000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535;\n-- add a listed and an unlisted item for the guild sell menu (ids to be chosen from the reference guild list)\nCOMMIT;\n",
+   "gm": [
+    "!additem <listed guild item> 12 and <unlisted item> 1",
+    "Shami: kindred crest items via !additem"
+   ],
+   "steps": [
+    "Before-dump; run SQL; add items.",
+    "334/554: open the guild shop Sell menu; sell a listed item, an unlisted item and a partial fill; capture price and quantity.",
+    "534: deposit and retrieve Kindred Crests at Shami."
+   ],
+   "observe": [
+    "Listed versus unlisted selection and price",
+    "Partial-fill lines",
+    "Shami deposit and retrieve rows"
+   ],
+   "restore": "Restore inventory from the before-dump.",
+   "note": "The sale lists are guild-specific; take the item list from the reference first. Shami crest item ids not looked up (unverified).",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid\nUPDATE char_inventory SET quantity=5000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535;\n-- add a listed and an unlisted item for the guild sell menu (ids to be chosen from the reference guild list)\nCOMMIT;\n"
+  },
+  "furniture-camera-collision": {
+   "gaps": [
+    "Config > Misc. 3: Furniture Camera Collision ON/OFF changes camera obstruction in a furnished Mog House"
+   ],
+   "owner": "kuluu-next-vxne.24",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char with a furnished Mog House",
+   "sql": "-- furniture placement: use in-game placement or stage furniture items in char_inventory location 0 and the Mog House layout in the chars moghouse column (format unverified)\n",
+   "gm": [
+    "Enter the Mog House; Config > Misc. 3: toggle Furniture Camera Collision"
+   ],
+   "steps": [
+    "Furnish the room with tall furniture in-game.",
+    "Toggle the option ON/OFF and turn the camera next to the furniture; capture obstruction."
+   ],
+   "observe": [
+    "Camera obstruction with each setting"
+   ],
+   "restore": "Restore chars (moghouse) and inventory; put the config option back.",
+   "note": "The moghouse column layout is unverified; in-game placement is the safe route.",
+   "stage_sql": "-- furniture placement: use in-game placement or stage furniture items in char_inventory location 0 and the Mog House layout in the chars moghouse column (format unverified)\n"
   }
  },
  "infeasible": [
@@ -354,6 +756,116 @@
    ],
    "owner": "kuluu-next-ctw2.3 / kuluu-next-fk50.44",
    "why": "LSB caps the PC spawn list at 32 within 45 yalms. A crowd above 26 identifiable bodies needs 6+ simultaneous logged-in characters (each needs its own running client, 20 leased chars exist across both sides) or a Trust/replay crowd; staging SQL cannot create live PCs. Needs a headless login harness or a synthetic 0x00D replay provider, which is a separate build task."
+  },
+  {
+   "gaps": [
+    "Settings Management: per-character local and server backup and restore",
+    "Settings Management: restore portable character data across macro books, equipment sets, map markers, tell history, Auction bid sort and Config",
+    "Settings Management: cancel or confirm a reset of the selected character’s settings to defaults"
+   ],
+   "owner": "kuluu-next-f6s0.32.4",
+   "why": "Settings backup, restore and reset are POL/lobby-side operations on the character list; the trial lobby has no matching service state to stage in SQL. Needs a lobby settings provider (or observation of the reference lobby with a real account)."
+  },
+  {
+   "gaps": [
+    "Character creation on another race, other worlds and Gold World Pass",
+    "Character list with several characters: switch character and world",
+    "World Transfer: resolve a destination name collision from the yellow roster entry",
+    "PlayOnline handle association: link a character to a handle, create and name a handle"
+   ],
+   "owner": "kuluu-next-f6s0.32 / .6 / .1",
+   "why": "Needs several characters per account, other worlds and PlayOnline handles; account ownership rules forbid altering other accounts. Needs a lobby/POL provider with a multi-character roster."
+  },
+  {
+   "gaps": [
+    "Forced character rename at login (You need to change this character's name.)"
+   ],
+   "owner": "kuluu-next-f6s0.32.6",
+   "why": "LSB has no forced-rename flag at login; `!rename` renames by command. Needs a lobby provider that sends the rename-required state."
+  },
+  {
+   "gaps": [
+    "Duplicate login: the older session is disconnected with a notice",
+    "Login refused: version mismatch, server full or maintenance",
+    "Reconnect after a dropped connection and session recovery",
+    "Server maintenance or shutdown warning messages",
+    "Shutdown countdown wording and Shut Down menu action"
+   ],
+   "owner": "kuluu-next-f6s0.32.2/.3, kuluu-next-vtci",
+   "why": "Duplicate login, version lock, server full, maintenance and shutdown wording need network cuts or server announcements. Maintenance and shutdown may work on the lock server through server restart announcements (unverified); the rest need a session provider or private proxy."
+  },
+  {
+   "gaps": [
+    "Assault: objectives display, time remaining and Leujaoam rewards",
+    "Hall capacity selection for five named halls",
+    "Monstrosity: species change, instincts and Pankration participation",
+    "Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus",
+    "Einherjar: enter Wings I-III through a reservation and Glowing Lamp admission",
+    "A.M.A.N. Trove: enter a battlefield and choose whether to exit",
+    "A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
+    "Greyson: A.M.A.N. Trove orb and voucher exchange"
+   ],
+   "owner": "kuluu-next-f6s0.27 (.22, .23)",
+   "why": "LSB scripts for these were not mapped to stageable state in this survey; entry needs party/key-item prerequisites and, for Trove and Greyson, content that may be absent. Needs research per content before a recipe; an event-overlay provider is the fallback."
+  },
+  {
+   "gaps": [
+    "Unfinished Escutcheon: Craftsmanship detail, bonus objectives and progress"
+   ],
+   "owner": "kuluu-next-f6s0.29.10",
+   "why": "The LSB image has no Escutcheon quest script. Needs an event-overlay provider or retained reference observation."
+  },
+  {
+   "gaps": [
+    "Signet: guard NPC grants the effect and icon",
+    "Sanction, Sigil and Ionis effect icons shown by GM"
+   ],
+   "owner": "kuluu-next-f6s0.35.11 / kuluu-next-f6s0.28",
+   "why": "Signet is stageable via guard events only if the guard script exists; Sanction and Ionis scripts are missing in LSB. Check an event overlay on the lock server before recording a recipe (unverified)."
+  },
+  {
+   "gaps": [
+    "Brenner: Afdeen instruction topics, island access and Pursuivant return",
+    "Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
+    "Objective display driven by the server: progress rows, help text and area fence"
+   ],
+   "owner": "kuluu-next-f6s0.27.12/.16, kuluu-next-ucg3.20",
+   "why": "Afdeen and Zurim exist only partly; Affi/Shiftrix are unscripted; the server-driven objective display needs packets. Needs the brenner/escha providers."
+  },
+  {
+   "gaps": [
+    "Explorer Moogle: inspect Mog Tablet progress and Super Kupowers"
+   ],
+   "owner": "kuluu-next-f6s0.27.37",
+   "why": "mog_tablets.lua is stubbed in LSB and not reachable from SQL. Owned by the synthetic-provider registry."
+  },
+  {
+   "gaps": [
+    "Trust Ascension: spend alter ego points on stats and combat or magic skills"
+   ],
+   "owner": "kuluu-next-f6s0.27.2",
+   "why": "Retail-only content with no LSB script; needs a retail-only provider."
+  },
+  {
+   "gaps": [
+    "Conquest: weekly tally and regional control change lines"
+   ],
+   "owner": "kuluu-next-zdd.23.12",
+   "why": "!updateconquest (0-2) forces a tally on the lock server but its output and weekly lines were not checked; left as a follow-up for the lock server."
+  },
+  {
+   "gaps": [
+    "Network indicator: percentage response to packet loss and added delay"
+   ],
+   "owner": "kuluu-next-ucg3.19",
+   "why": "Needs a private proxy adding delay and packet loss between client and server; no SQL staging."
+  },
+  {
+   "gaps": [
+    "Sparks of Eminence exchange NPC: successful redemption and authoritative balance and item update"
+   ],
+   "owner": "kuluu-next-f6s0.28",
+   "why": "Use the existing sparks-unity-weekly-limit recipe; Sparks vendor redemption not re-derived."
   }
  ]
 }

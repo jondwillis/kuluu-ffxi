@@ -4041,7 +4041,25 @@
     "provider": "reachable",
     "client_contract": "With ON, the camera collision routine 0x1016c7a0 adds a furnishing-geometry test and clamp after the zone-grid test, when the housing manager exists. With OFF it skips only that test, so room walls still collide. A slash handler at 0x1007e9b0 toggles the same bit (static).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open: blocked, Kuluu cannot place or list furniture; next route in case furniture-camera-collision."
+    "survey_2026_12_01": "open: blocked, Kuluu cannot place or list furniture; next route in case furniture-camera-collision.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/furniture-camera-collision",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char with a furnished Mog House",
+     "trial_steps": [
+      "Furnish the room with tall furniture in-game.",
+      "Toggle the option ON/OFF and turn the camera next to the furniture; capture obstruction."
+     ],
+     "gm_commands": [
+      "Enter the Mog House; Config > Misc. 3: toggle Furniture Camera Collision"
+     ],
+     "expect_observations": [
+      "Camera obstruction with each setting"
+     ],
+     "restore": "Restore chars (moghouse) and inventory; put the config option back.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "not run: retrial:config was held by survey-8409-m during this session. Resume: furnished Mog House (reference Layout), toggle the option on both and frame the camera into furniture."
   },
@@ -4233,7 +4251,29 @@
     "provider": "reachable",
     "client_contract": "Upstream presents all three as zone dialog text: ABYSSEA_TIME_OFFSET variants at 300..1 s, LIGHTS_MESSAGE_1/2 sent as messageName (s2c 0x027), BODY_EMITS_OFFSET+light with a tier parameter (La Theine IDs.lua 7339/7340/7348/7520/7522, not yet checked against the pinned DAT), plus the Visitant and Atma status icons. No evidence was found of a dedicated time gauge in retail; 'HUD' in the gap title is unproven (inference).",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open: Atma Infusionist event 2003 not observed (reference refused with 'cannot use that command while invisible' after a Monstrosity round trip; relogin then FFXI-3001 after I stopped a duplicate launch of my own). Server flow exists (Atma_Infusionist.lua, !addallatma, lunar abyssite KI). Next: clean relogin in Abyssea, target index 616 by control, pair the Infusionist menu. Area line difference filed as kuluu-next-yxn4.61."
+    "survey_2026_12_01": "open: Atma Infusionist event 2003 not observed (reference refused with 'cannot use that command while invisible' after a Monstrosity round trip; relogin then FFXI-3001 after I stopped a duplicate launch of my own). Server flow exists (Atma_Infusionist.lua, !addallatma, lunar abyssite KI). Next: clean relogin in Abyssea, target index 616 by control, pair the Infusionist menu. Area line difference filed as kuluu-next-yxn4.61.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/abyssea-visitant",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char (GM off)",
+     "trial_steps": [
+      "Before-dump; run SQL; toggle GM off.",
+      "Enter Abyssea (entry route unverified: traverser stone and Cavernous Maw).",
+      "Capture the Visitant time HUD, lights and atma list at entry, 5 min mark and expiry."
+     ],
+     "gm_commands": [
+      "!togglegm (visible GM level >= 3 gets a permanent Visitant status; test as a normal player)",
+      "!addallatma (atma key items from 1279)",
+      "Cavernous Maw in Abyssea-Konschtat exit: !pos 159.943 -72.109 -839.986 15"
+     ],
+     "expect_observations": [
+      "Visitant HUD time and format",
+      "Lights and Atma list"
+     ],
+     "restore": "Restore char_points, char_unlocks, key items blob and effects.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "content: Abyssea entry (Cavernous Maw) is entry only."
   },
@@ -4362,7 +4402,28 @@
     "kuluu_state": "partial: generic 0x036/0x029 chat text; no event-time HUD",
     "provider": "reachable",
     "client_contract": "Two pinned text paths: zone text ROM2/17/119.DAT 7339 begin, 7340 'Your stay in Dynamis has been extended by N minute[/s]', 7341/7342 'You will be expelled from Dynamis in N ...', 7343/7344 expiry; and battle messages ROM/27/72.DAT 448 'Time allowed in Dynamis has been extended by N minute[s]', 449 '----== WARNING ==---- Time remaining in Dynamis: N minute[s]'. LSB warns at 600/300/60/30/10 s and ejects with cutscene 100. layout.eventtim is linked but its trigger is unknown.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/gm-timed-instances",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char in a battlefield or Dynamis",
+     "trial_steps": [
+      "Enter Dynamis (224): use !adddynatime to extend, then wait for the warnings; capture the time-extension and remaining-time lines.",
+      "Enter a battlefield (445): K.O. every member, capture the wipe and expulsion message order."
+     ],
+     "gm_commands": [
+      "!adddynatime <minutes> (only while in Dynamis)",
+      "!setbattlefieldtime <minutes> (only inside a battlefield)",
+      "!hp 0 for the K.O. wipe path (445)"
+     ],
+     "expect_observations": [
+      "Time extension line and warnings at 10, 5, 1 minute (unverified list)",
+      "K.O. wipe then expulsion order"
+     ],
+     "restore": "Leave the instance and !raise.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "Dynamis entry row covers entry only.",
    "scorecard_rows": [
@@ -4613,7 +4674,30 @@
     "fixture_group": "craft-synthesis",
     "reachable_on_xi_trial": "yes: synthesis and guild rank tests are core LSB (guild master NPCs).",
     "staging": "Woodworking at cap with test item; trade test item to guild master; rank-up line.",
-    "kuluu_state": "Synthesis/craft text arrives through the generic message path (kuluu-session/src/session/mod.rs); guild shop kuluu-session/src/session/guild_shop.rs; no rank/guild-point specific code."
+    "kuluu_state": "Synthesis/craft text arrives through the generic message path (kuluu-session/src/session/mod.rs); guild shop kuluu-session/src/session/guild_shop.rs; no rank/guild-point specific code.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/craft-rank-test-item",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump char_skills; run SQL; log in.",
+      "Go to Cheupirudaux, Northern San d'Oria (woodworking guild master, rank-up event 621, trade event 622).",
+      "235: trade the rank test item for the next rank (Recruit: Workbench item 22; table testItemTable[guild][rank]); capture the prompt, accept and rank message.",
+      "475: with value 0, open the synthesis menu with a recipe well above skill; capture the rejection line."
+     ],
+     "gm_commands": [
+      "!setcraftrank woodworking 0 (alternative to SQL; perm 1)",
+      "!getcraftrank",
+      "!setskill woodworking 8"
+     ],
+     "expect_observations": [
+      "Rank-up request text, trade acceptance, new rank line and skill cap change",
+      "Low-skill synthesis rejection wording and whether crystals or items are consumed"
+     ],
+     "restore": "Restore char_skills for @c from the before-dump (gen_restore.py).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "docs/craft-commerce-paired-observations-20261128.json case rank-up",
    "scorecard_rows": [
@@ -4741,7 +4825,32 @@
     "fixture_group": "craft-synthesis",
     "reachable_on_xi_trial": "yes: Ramua.lua and Ulycille.lua scripted (Northern San d'Oria).",
     "staging": "Woodworking skill/rank on leased character; request support; status icon.",
-    "kuluu_state": "Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep. Status icon via kuluu-render/src/hud/status_ribbon.rs."
+    "kuluu_state": "Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep. Status icon via kuluu-render/src/hud/status_ribbon.rs.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/craft-image-support-advice",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char with gil",
+     "trial_steps": [
+      "Before-dump char_skills, char_vars and gil row; run SQL; log in.",
+      "240/372: talk to Ulycille (event 623, advanced support, quote (rank+1)*30 gil) and compare with the free Amarefice (624) and Ramua (625).",
+      "372: pay the quote; capture the gil change and the status effect icon/tooltip (effect power 3, 480 s for advanced; power 1, 120 s for free).",
+      "371: open guild recipe advice at the current rank and inspect skill requirements.",
+      "240: capture the support icon and its remaining time."
+     ],
+     "gm_commands": [
+      "!zone 231 then !pos -183.320 9.999 269.651 231 (Ulycille)",
+      "!getskill woodworking",
+      "!setcraftrank woodworking 2"
+     ],
+     "expect_observations": [
+      "Quote text and gil figure",
+      "Effect icon, name and duration",
+      "Advice list rows at the current rank"
+     ],
+     "restore": "Restore char_skills, char_vars and gil row from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "docs/craft-commerce-paired-observations-20261128.json case image-support",
    "scorecard_rows": [
@@ -4762,7 +4871,27 @@
     "fixture_group": "craft-synthesis",
     "reachable_on_xi_trial": "yes: /server/scripts/globals/hobbies/crafting/guild_points.lua; guild NPC scripts such as Bastok_Markets/npcs/Ellard.lua and Bastok_Mines/npcs/Hemewmew.lua.",
     "staging": "Guild-point item of the day; trade; tally line; rank-up test separately.",
-    "kuluu_state": "Synthesis/craft text arrives through the generic message path (kuluu-session/src/session/mod.rs); guild shop kuluu-session/src/session/guild_shop.rs; no rank/guild-point specific code."
+    "kuluu_state": "Synthesis/craft text arrives through the generic message path (kuluu-session/src/session/mod.rs); guild shop kuluu-session/src/session/guild_shop.rs; no rank/guild-point specific code.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/guild-points",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump char_vars, char_points; run SQL.",
+      "Trade the day's point items to Cheupirudaux; capture point tally text.",
+      "Repeat to the daily cap; capture the refusal and rank-up test prompt."
+     ],
+     "gm_commands": [
+      "!additem <guild point item> 12 (item per guild_item_points for the day)"
+     ],
+     "expect_observations": [
+      "Point tally lines and daily limit message",
+      "Rank-up test prompt after points"
+     ],
+     "restore": "Restore char_vars and char_points rows.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "docs/craft-commerce-paired-observations-20261128.json case guild-points",
    "scorecard_rows": [
@@ -5133,7 +5262,30 @@
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: Recycle Bin is client/server core; bin expiry at logout.",
     "staging": "Drop items; open bin; retrieve one; log out/in and check expiry.",
-    "kuluu_state": "Recycle Bin: kuluu-render/src/hud/item_bag_tabs.rs, item_screen.rs, item_detail.rs (presentation tracked by kuluu-next-zdd.73)."
+    "kuluu_state": "Recycle Bin: kuluu-render/src/hud/item_bag_tabs.rs, item_screen.rs, item_detail.rs (presentation tracked by kuluu-next-zdd.73).",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/inventory-recycle-stack",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump char_inventory and char_storage; run SQL.",
+      "259: open Item > Recycle Bin, retrieve the item; log out and in to check bin expiry (expiry rules unverified).",
+      "260: obtain items that merge into a partial stack and overflow into a new slot; capture the received lines.",
+      "476: drop part of a stack with the quantity selector; capture the selector and message."
+     ],
+     "gm_commands": [
+      "!additem 4096 12 (stack 12 for merge), !additem 4096 12 again to exceed the 12-stack cap",
+      "!delitem to clear"
+     ],
+     "expect_observations": [
+      "Recycle Bin list, retrieve prompt and result",
+      "Stack merge and overflow lines",
+      "Drop quantity selector"
+     ],
+     "restore": "Restore char_inventory (all locations) and char_storage from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-q-drop-recycle, l-r-recycle-relog",
    "scorecard_rows": [
@@ -5156,7 +5308,30 @@
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: core inventory behaviour.",
     "staging": "Partial stack plus obtain more (vendor/quest), and a full stack with overflow into a new slot; also full bag.",
-    "kuluu_state": "Stack handling in kuluu-session/src/state.rs and session/codec.rs."
+    "kuluu_state": "Stack handling in kuluu-session/src/state.rs and session/codec.rs.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/inventory-recycle-stack",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump char_inventory and char_storage; run SQL.",
+      "259: open Item > Recycle Bin, retrieve the item; log out and in to check bin expiry (expiry rules unverified).",
+      "260: obtain items that merge into a partial stack and overflow into a new slot; capture the received lines.",
+      "476: drop part of a stack with the quantity selector; capture the selector and message."
+     ],
+     "gm_commands": [
+      "!additem 4096 12 (stack 12 for merge), !additem 4096 12 again to exceed the 12-stack cap",
+      "!delitem to clear"
+     ],
+     "expect_observations": [
+      "Recycle Bin list, retrieve prompt and result",
+      "Stack merge and overflow lines",
+      "Drop quantity selector"
+     ],
+     "restore": "Restore char_inventory (all locations) and char_storage from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-q-drop-recycle",
    "scorecard_rows": [
@@ -5333,7 +5508,25 @@
     "provider": "reachable-with-staging",
     "client_contract": "Unlocked jobs come from the job flags in the character packets; cells show ??? until set (inference).",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "paired: unlock transition matched; grid presentation stays with existing Change Jobs rows (docs/events-quests-paired-observations-20261201.json)"
+    "survey_2026_12_01": "paired: unlock transition matched; grid presentation stays with existing Change Jobs rows (docs/events-quests-paired-observations-20261201.json)",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/job-unlock-quest",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL.",
+      "Complete the job-unlock quest at its NPC; open Change Jobs in the Mog House and capture the new entry."
+     ],
+     "gm_commands": [
+      "!changejob <job> (to verify the bit)"
+     ],
+     "expect_observations": [
+      "Change Jobs list before and after"
+     ],
+     "restore": "Restore char_jobs and chars quests blob.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "mog-house: Change Jobs grid row covers the grid, not the unlock transition. | survey-d4e1 2026-12-01 reconcile: Matched row from docs/events-quests-paired-observations-20261201.json case job-unlock. Quest-driven unlock uses the same server unlockJob update; grid presentation stays with the existing Change Jobs needs-fix rows (f6s0.24.2).",
    "scorecard_rows": [
@@ -5634,7 +5827,26 @@
     "provider": "reachable",
     "client_contract": "Which rows are live outside a house is client-decided (LSB sends no row mask; inference). BG Wiki (not proof): no Storage, Gardening or Layout. The quantity-step defect at a stack of two is a Kuluu input issue to qualify (kuluu/src/view_native/text_input/).",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Mhaura Nomad root rows, quantity step at stack of two."
+    "trial_pass": "2026-11-30 untouched: Mhaura Nomad root rows, quantity step at stack of two.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/nomad-moogle",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Stand outside a Mog House in Mhaura and talk to the Nomad Moogle.",
+      "Capture the menu rows (storage, merit/synthesis access) and open each; capture Mog Locker limits."
+     ],
+     "gm_commands": [
+      "!zone 249 then !pos 14.187 -15.946 62.398 (Mhaura; second Moogle at 16.950 -15.680 60.086)"
+     ],
+     "expect_observations": [
+      "Menu rows and their order",
+      "Storage access and merit menu behaviour away from the Mog House"
+     ],
+     "restore": "None: no state changed unless items are moved; restore with the before-dump if so.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "Paired actor-bound Mhaura storage selector differs; merit access and remaining menu branches remain open. See kuluu-next-f6s0.24.17 and corrective owner kuluu-next-f6s0.24.18. Paired root menu cycles three choices; Kuluu shows extra house services. Merit route remains open. See kuluu-next-f6s0.24.19. Outdoor Merit Points access was reached from Commands > Status, not the Nomad root; Kuluu remains dim. See kuluu-next-f6s0.24.17. At a paired stack of two Herb Seeds, reference Enter opened quantity selection while Kuluu remained on the list after two Enter presses; Kuluu transfer input needs qualification before a verdict. Both server stacks remained unchanged. See kuluu-next-f6s0.24.17.",
    "scorecard_rows": [
@@ -6116,7 +6328,30 @@
     "fixture_group": "quest-progression",
     "reachable_on_xi_trial": "yes: fame NPCs and event titles in LSB.",
     "staging": "Fame-reporting NPC at low/high fame (SQL fame); quest awarding a title.",
-    "kuluu_state": "Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep. No fame code (grep fame finds none)."
+    "kuluu_state": "Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep. No fame code (grep fame finds none).",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/fame-roe-unity",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL.",
+      "302: set fame levels with !setfamelevel and talk to NPCs that show fame; capture the lines and title changes from events.",
+      "305: accept a repeatable objective and a blocked-reward record; capture the objective list.",
+      "306: open Unity rankings, Unity search and member chat status."
+     ],
+     "gm_commands": [
+      "!setfamelevel <zone 0-15> <level 1-9> [target]",
+      "!completerecord <id> (RoE record)"
+     ],
+     "expect_observations": [
+      "NPC fame level lines",
+      "RoE repeatable and blocked-reward rows",
+      "Unity ranking and search"
+     ],
+     "restore": "Restore char_profile and char_points; RoE records live in the chars blob (unverified): restore from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json (q00-q15)",
    "scorecard_rows": [
@@ -6182,7 +6417,30 @@
     "provider": "reachable-with-staging",
     "client_contract": "Success emits 690 complete, first-time vs repeat sparks lines, bonus item line, and 691 'may be repeated, can be cancelled' for repeat records. Blocked reward emits 695 and the reward stays claimable from the RoE menu (LSB scripts/globals/roe.lua; msg ids vendor/server/scripts/enum/msg.lua:379-384; string-table ids on pinned 30261102_0 must be matched separately). Repeat sparks and repeat line already matched in survey-8409-n; completion line is missing in Kuluu (0x8c.5).",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "partial: blocked-reward line differs (needs-fix) and special-bonus line matched; repeat-completion branch already matched in earlier rows; Kuluu bag fullness approximate (docs/events-quests-paired-observations-20261201.json)"
+    "survey_2026_12_01": "partial: blocked-reward line differs (needs-fix) and special-bonus line matched; repeat-completion branch already matched in earlier rows; Kuluu bag fullness approximate (docs/events-quests-paired-observations-20261201.json)",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/fame-roe-unity",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL.",
+      "302: set fame levels with !setfamelevel and talk to NPCs that show fame; capture the lines and title changes from events.",
+      "305: accept a repeatable objective and a blocked-reward record; capture the objective list.",
+      "306: open Unity rankings, Unity search and member chat status."
+     ],
+     "gm_commands": [
+      "!setfamelevel <zone 0-15> <level 1-9> [target]",
+      "!completerecord <id> (RoE record)"
+     ],
+     "expect_observations": [
+      "NPC fame level lines",
+      "RoE repeatable and blocked-reward rows",
+      "Unity ranking and search"
+     ],
+     "restore": "Restore char_profile and char_points; RoE records live in the chars blob (unverified): restore from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "No row for repeat or blocked reward. | survey-d4e1 2026-12-01 reconcile: Repeat branch matched (world-npc-mog-house 20261128); blocked-reward branch paired 2026-12-01 as different/needs-fix; first-completion special-bonus line matched (events-quests 20261201 case roe-blocked-reward). Residual: Kuluu bag fullness was approximate; row reason already requests a re-trial.",
    "scorecard_rows": [
@@ -6210,7 +6468,30 @@
     "client_contract": "Status > Unity sends c2s 0x116 (Kind 0 and 1) and renders from s2c 0x110 plus 0x063 replies. c2s 0x118 toggles Unity chat membership, and chat channel = leader id (LSB 0x116/0x118/0x063/0x110 cpp, unitychat.cpp; inference for the client side). LSB's 0x063 'last finalized' timestamp is a placeholder, so that text cannot match retail.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "split_recommended": "ranking and chat toggle use 0x110/0x063/0x118; Unity search has no map-server provider",
-    "survey_2026_12_01": "partial: reference ranking lists observed and Kuluu missing (f6s0.21.6); Unity search and chat toggle not run (docs/events-quests-paired-observations-20261201.json)"
+    "survey_2026_12_01": "partial: reference ranking lists observed and Kuluu missing (f6s0.21.6); Unity search and chat toggle not run (docs/events-quests-paired-observations-20261201.json)",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/fame-roe-unity",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL.",
+      "302: set fame levels with !setfamelevel and talk to NPCs that show fame; capture the lines and title changes from events.",
+      "305: accept a repeatable objective and a blocked-reward record; capture the objective list.",
+      "306: open Unity rankings, Unity search and member chat status."
+     ],
+     "gm_commands": [
+      "!setfamelevel <zone 0-15> <level 1-9> [target]",
+      "!completerecord <id> (RoE record)"
+     ],
+     "expect_observations": [
+      "NPC fame level lines",
+      "RoE repeatable and blocked-reward rows",
+      "Unity ranking and search"
+     ],
+     "restore": "Restore char_profile and char_points; RoE records live in the chars blob (unverified): restore from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "Member menu row covers rows only."
   },
@@ -6820,7 +7101,29 @@
     "provider": "reachable",
     "client_contract": "Reference printed a stock-full line then the sale line for the accepted units. The packet carries no sold count on a partial, so the client must derive it, likely from the inventory/gil delta (inference).",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 partial: Kuluu stock 255/255 refusal and 253/255 count 3 and ordinary sale not paired; reference observed all four (see notes)."
+    "trial_pass": "2026-11-30 partial: Kuluu stock 255/255 refusal and 253/255 count 3 and ordinary sale not paired; reference observed all four (see notes).",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/vendor-guild-sell-shami",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL; add items.",
+      "334/554: open the guild shop Sell menu; sell a listed item, an unlisted item and a partial fill; capture price and quantity.",
+      "534: deposit and retrieve Kindred Crests at Shami."
+     ],
+     "gm_commands": [
+      "!additem <listed guild item> 12 and <unlisted item> 1",
+      "Shami: kindred crest items via !additem"
+     ],
+     "expect_observations": [
+      "Listed versus unlisted selection and price",
+      "Partial-fill lines",
+      "Shami deposit and retrieve rows"
+     ],
+     "restore": "Restore inventory from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "No row. Controlled isolated partial fill matched in server state; Kuluu result feedback was absent. Zero capacity, cancellation and other quantities remain open. See kuluu-next-f6s0.28.11 and .28.21.",
    "scorecard_rows": [
@@ -7745,7 +8048,32 @@
     "fixture_group": "craft-synthesis",
     "reachable_on_xi_trial": "yes: Northern San d'Oria woodworking guild NPCs scripted.",
     "staging": "Matched skill and rank; browse recipe advice.",
-    "kuluu_state": "Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep."
+    "kuluu_state": "Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/craft-image-support-advice",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char with gil",
+     "trial_steps": [
+      "Before-dump char_skills, char_vars and gil row; run SQL; log in.",
+      "240/372: talk to Ulycille (event 623, advanced support, quote (rank+1)*30 gil) and compare with the free Amarefice (624) and Ramua (625).",
+      "372: pay the quote; capture the gil change and the status effect icon/tooltip (effect power 3, 480 s for advanced; power 1, 120 s for free).",
+      "371: open guild recipe advice at the current rank and inspect skill requirements.",
+      "240: capture the support icon and its remaining time."
+     ],
+     "gm_commands": [
+      "!zone 231 then !pos -183.320 9.999 269.651 231 (Ulycille)",
+      "!getskill woodworking",
+      "!setcraftrank woodworking 2"
+     ],
+     "expect_observations": [
+      "Quote text and gil figure",
+      "Effect icon, name and duration",
+      "Advice list rows at the current rank"
+     ],
+     "restore": "Restore char_skills, char_vars and gil row from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "docs/craft-commerce-paired-observations-20261128.json case recipe-advice",
    "scorecard_rows": [
@@ -7766,7 +8094,32 @@
     "fixture_group": "craft-synthesis",
     "reachable_on_xi_trial": "yes: Ulycille.lua (623) and Ramua.lua (625).",
     "staging": "Free vs advanced support; sufficient and insufficient gil.",
-    "kuluu_state": "Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep."
+    "kuluu_state": "Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/craft-image-support-advice",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char with gil",
+     "trial_steps": [
+      "Before-dump char_skills, char_vars and gil row; run SQL; log in.",
+      "240/372: talk to Ulycille (event 623, advanced support, quote (rank+1)*30 gil) and compare with the free Amarefice (624) and Ramua (625).",
+      "372: pay the quote; capture the gil change and the status effect icon/tooltip (effect power 3, 480 s for advanced; power 1, 120 s for free).",
+      "371: open guild recipe advice at the current rank and inspect skill requirements.",
+      "240: capture the support icon and its remaining time."
+     ],
+     "gm_commands": [
+      "!zone 231 then !pos -183.320 9.999 269.651 231 (Ulycille)",
+      "!getskill woodworking",
+      "!setcraftrank woodworking 2"
+     ],
+     "expect_observations": [
+      "Quote text and gil figure",
+      "Effect icon, name and duration",
+      "Advice list rows at the current rank"
+     ],
+     "restore": "Restore char_skills, char_vars and gil row from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "docs/craft-commerce-paired-observations-20261128.json case image-support",
    "scorecard_rows": [
@@ -7974,7 +8327,28 @@
     "kuluu_state": "absent beyond generic event dialog",
     "provider": "reachable-with-staging",
     "client_contract": "Talk gives startEvent(100, gil). Update with option 0 and gil >= 100 returns (4, d6 roll, 0, newTotal). Finish charges 100 gil. At total >= 400, exact 400 gives an exact message and a random rock; 401-402 gives a close message and a cluster; any total >= 400 gives +10000 gil and a tally reset. Already played today gives LUCKY_ROLL_GAMEOVER. Norg Repat.lua is the counterpart (not read).",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/lucky-roll",
+     "server_class": "lock server xi-survey (shared NPC state; acquire server:lock first with scripts/synthetic_provider.py lock acquire)",
+     "characters": "one leased char; shared NPC Mileon in Rabao",
+     "trial_steps": [
+      "Lease server:lock alone; stop on 'held by'.",
+      "Run SQL; talk to Mileon; wager 100 gil.",
+      "Capture daily tally disclosure, the threshold bonus (+10000 gil on a win) and the once-per-day repeat refusal."
+     ],
+     "gm_commands": [
+      "!zone 247 then !pos 26.08 9.201 65.297 (Mileon, event 100)",
+      "!setlocalvar [LuckyRoll]Rabao 399 NPC <npcid> (perm 3: set the NPC running total just under the 400 bonus)"
+     ],
+     "expect_observations": [
+      "Wager prompt and tally text",
+      "Bonus result and repeat refusal"
+     ],
+     "restore": "Restore gil and char_vars; the NPC total re-randomises at respawn. Release the lock.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "docs/npc-minigames-paired-observations-20261201.json",
    "scorecard_rows": [
@@ -8202,7 +8576,28 @@
    "owner_bead": "kuluu-next-f6s0.32.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-11-23"
+   "state": "scored 2026-11-23",
+   "triage": {
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass",
+     "server_class": "xi-trial (own leased chars only; global table char_world_passes rows are keyed by charid, no clock change)",
+     "characters": "inviter @i and invitee @v on the same side, e.g. reference pair 20 (sv6ref) + 22 (sv7ref) and Kuluu pair 21 + 23",
+     "trial_steps": [
+      "Use the gold-world-pass recipe: Ambleon quote and purchase (event 710) for 396; two-person party milestone claims for 397."
+     ],
+     "gm_commands": [
+      "Ambleon stands in Port San d'Oria: !zone 232, then talk (dealer event 710; pass costs 1000 gil, valid 7 days, 10-digit code)",
+      "!addparty / /pcmd add: invite @v, accept, both in the same zone"
+     ],
+     "expect_observations": [
+      "Ambleon price quote and confirmation text",
+      "Milestone menus only inside a two-person party"
+     ],
+     "restore": "Log out; DELETE FROM char_world_passes WHERE code BETWEEN @base AND @base+9 (stage.sql inserts only that range, plus rows it deletes: dump char_world_passes WHERE inviter=@i OR invitee IN (@i,@v) in the before-dump and re-INSERT); replay common restore for @i and @v (gil is restored from char_inventory).",
+     "common_tools": "see recipe",
+     "survey": "survey-e1c4-we 2026-12-01; reuses the existing recipe"
+    }
+   }
   },
   {
    "family": "npc",
@@ -8213,7 +8608,28 @@
    "owner_bead": "kuluu-next-f6s0.32.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-11-23"
+   "state": "scored 2026-11-23",
+   "triage": {
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass",
+     "server_class": "xi-trial (own leased chars only; global table char_world_passes rows are keyed by charid, no clock change)",
+     "characters": "inviter @i and invitee @v on the same side, e.g. reference pair 20 (sv6ref) + 22 (sv7ref) and Kuluu pair 21 + 23",
+     "trial_steps": [
+      "Use the gold-world-pass recipe: Ambleon quote and purchase (event 710) for 396; two-person party milestone claims for 397."
+     ],
+     "gm_commands": [
+      "Ambleon stands in Port San d'Oria: !zone 232, then talk (dealer event 710; pass costs 1000 gil, valid 7 days, 10-digit code)",
+      "!addparty / /pcmd add: invite @v, accept, both in the same zone"
+     ],
+     "expect_observations": [
+      "Ambleon price quote and confirmation text",
+      "Milestone menus only inside a two-person party"
+     ],
+     "restore": "Log out; DELETE FROM char_world_passes WHERE code BETWEEN @base AND @base+9 (stage.sql inserts only that range, plus rows it deletes: dump char_world_passes WHERE inviter=@i OR invitee IN (@i,@v) in the before-dump and re-INSERT); replay common restore for @i and @v (gil is restored from char_inventory).",
+     "common_tools": "see recipe",
+     "survey": "survey-e1c4-we 2026-12-01; reuses the existing recipe"
+    }
+   }
   },
   {
    "family": "npc",
@@ -8411,7 +8827,29 @@
     "client_contract": "Key trade starts KEY_TRADE (tradeID, dial); a full bag gives FULL_INV. The anniversary key is just returned (table TODO).",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "split_recommended": "key redemption is reachable (KEY_TRADE); item-for-tally has no LSB provider",
-    "survey_2026_12_01": "open (key 8973 can be staged with !additem and KEY_TRADE is implemented in gobbie_mystery_box.lua, but the Items-menu trade route on the NPC was not completed on either client; item-for-tally onTrade is a TODO with no LSB provider, so that half needs a synthetic provider event overlay; tracked in kuluu-next-f6s0.27.14.2)"
+    "survey_2026_12_01": "open (key 8973 can be staged with !additem and KEY_TRADE is implemented in gobbie_mystery_box.lua, but the Items-menu trade route on the NPC was not completed on either client; item-for-tally onTrade is a TODO with no LSB provider, so that half needs a synthetic provider event overlay; tracked in kuluu-next-f6s0.27.14.2)",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/gobbie-mystery-box",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL; log in at a box NPC.",
+      "406: trade items for tally, redeem a dial key.",
+      "407: confirm a spin, collect a prize, then hold a prize and reclaim it (gobbieBoxHoldingItem).",
+      "408: list dials with the date-limited and daily dials."
+     ],
+     "gm_commands": [
+      "Port San d'Oria: Habitox (-0.7,-8,-130.2); Bastok Mines: Bountibox (80.5,0,-83); Southern San d'Oria: Mystrix (106,4,56)",
+      "!additem 8973 (special dial key item trade)"
+     ],
+     "expect_observations": [
+      "Dial list and costs (dials 1-5: 10, dial 6: 50 in LSB)",
+      "Spin, prize and hold messages"
+     ],
+     "restore": "Restore chars.timecreated, char_points, char_vars and inventory from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "artifacts/gobbie-box-568a/trial.json."
   },
@@ -8432,7 +8870,29 @@
     "kuluu_state": "absent beyond generic event dialog",
     "provider": "reachable-with-staging",
     "client_contract": "onTrigger events: INTRO (new), HOLDING_ITEM, DEFAULT with args (4 dial-used bits, 0, 0, hideOptionFlags, tally). Spin reply carries the item, and the finish option exits.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/gobbie-mystery-box",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL; log in at a box NPC.",
+      "406: trade items for tally, redeem a dial key.",
+      "407: confirm a spin, collect a prize, then hold a prize and reclaim it (gobbieBoxHoldingItem).",
+      "408: list dials with the date-limited and daily dials."
+     ],
+     "gm_commands": [
+      "Port San d'Oria: Habitox (-0.7,-8,-130.2); Bastok Mines: Bountibox (80.5,0,-83); Southern San d'Oria: Mystrix (106,4,56)",
+      "!additem 8973 (special dial key item trade)"
+     ],
+     "expect_observations": [
+      "Dial list and costs (dials 1-5: 10, dial 6: 50 in LSB)",
+      "Spin, prize and hold messages"
+     ],
+     "restore": "Restore chars.timecreated, char_points, char_vars and inventory from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "docs/npc-minigames-paired-observations-20261201.json",
    "scorecard_rows": [
@@ -8460,7 +8920,29 @@
     "provider": "reachable-with-staging",
     "client_contract": "Used-bit flags are args 1-4 of the DEFAULT event, and the client greys used dials. Campaign dials such as the #FES festival dial have no key mapping in LSB keyToDial.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (used-dial bit paired: label different via kuluu-next-f6s0.27.14.1, refusal matched; daily tally rollover needs a server:lock lease on the lock server and campaign or anniversary dials need an identified active campaign; tracked in kuluu-next-f6s0.27.14.2)"
+    "survey_2026_12_01": "open (used-dial bit paired: label different via kuluu-next-f6s0.27.14.1, refusal matched; daily tally rollover needs a server:lock lease on the lock server and campaign or anniversary dials need an identified active campaign; tracked in kuluu-next-f6s0.27.14.2)",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/gobbie-mystery-box",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL; log in at a box NPC.",
+      "406: trade items for tally, redeem a dial key.",
+      "407: confirm a spin, collect a prize, then hold a prize and reclaim it (gobbieBoxHoldingItem).",
+      "408: list dials with the date-limited and daily dials."
+     ],
+     "gm_commands": [
+      "Port San d'Oria: Habitox (-0.7,-8,-130.2); Bastok Mines: Bountibox (80.5,0,-83); Southern San d'Oria: Mystrix (106,4,56)",
+      "!additem 8973 (special dial key item trade)"
+     ],
+     "expect_observations": [
+      "Dial list and costs (dials 1-5: 10, dial 6: 50 in LSB)",
+      "Spin, prize and hold messages"
+     ],
+     "restore": "Restore chars.timecreated, char_points, char_vars and inventory from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "artifacts/gobbie-box-568a/trial.json."
   },
@@ -8598,7 +9080,32 @@
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: Taulenne.lua (Northern San d'Oria), globals/event_storage.lua.",
     "staging": "Full eligible armor set and gil.",
-    "kuluu_state": "Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep."
+    "kuluu_state": "Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/event-storage-armor-items",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; pick slots 60-65 only when free in the before-dump; run SQL.",
+      "416: trade the five set pieces to Taulenne; capture the claim-slip text, then retrieve for the 500 gil fee.",
+      "543: trade the set and cancel; confirm all items remain.",
+      "573: trade the set and zone out before the event finishes; compare inventory.",
+      "483: trade item 86 to Poudoruchant; open the list. 544: cancel and refuse paths; check no escrow loss."
+     ],
+     "gm_commands": [
+      "!zone 230 (Southern San d'Oria), Poudoruchant events 778/779",
+      "!zone 231 (Northern San d'Oria), Taulenne events 772/773",
+      "!additem <id> if items are missing"
+     ],
+     "expect_observations": [
+      "Deposit, claim slip, retrieval fee text",
+      "Cancel and zone-out outcome for inventory and key items",
+      "Poudoruchant list and 250 gil withdrawal fee"
+     ],
+     "restore": "Restore char_inventory, char_vars, key items blob (chars.keyitems) and gil from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "docs/craft-commerce-paired-observations-20261128.json case taulenne",
    "scorecard_rows": [
@@ -9119,7 +9626,28 @@
     "kuluu_state": "partial: lines via generic zone dialog; 0x075 ignored; K.O. pose in kuluu-next-f6s0.20.2",
     "provider": "reachable",
     "client_contract": "Expected order: wipe warning, about 180 s of battlefield time, fallen line, leave event or warp, 0x075 timer clear (battlefield.cpp:615). This is the provider order; pinned timing is still unobserved.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/gm-timed-instances",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char in a battlefield or Dynamis",
+     "trial_steps": [
+      "Enter Dynamis (224): use !adddynatime to extend, then wait for the warnings; capture the time-extension and remaining-time lines.",
+      "Enter a battlefield (445): K.O. every member, capture the wipe and expulsion message order."
+     ],
+     "gm_commands": [
+      "!adddynatime <minutes> (only while in Dynamis)",
+      "!setbattlefieldtime <minutes> (only inside a battlefield)",
+      "!hp 0 for the K.O. wipe path (445)"
+     ],
+     "expect_observations": [
+      "Time extension line and warnings at 10, 5, 1 minute (unverified list)",
+      "K.O. wipe then expulsion order"
+     ],
+     "restore": "Leave the instance and !raise.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "scorecard_rows": [
     "content: Battlefield loss: K.O. wipe and expulsion message order"
@@ -9896,7 +10424,30 @@
     "fixture_group": "craft-synthesis",
     "reachable_on_xi_trial": "yes.",
     "staging": "Valid recipe far above skill; record result and materials.",
-    "kuluu_state": "Synthesis/craft text arrives through the generic message path (kuluu-session/src/session/mod.rs); guild shop kuluu-session/src/session/guild_shop.rs; no rank/guild-point specific code."
+    "kuluu_state": "Synthesis/craft text arrives through the generic message path (kuluu-session/src/session/mod.rs); guild shop kuluu-session/src/session/guild_shop.rs; no rank/guild-point specific code.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/craft-rank-test-item",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump char_skills; run SQL; log in.",
+      "Go to Cheupirudaux, Northern San d'Oria (woodworking guild master, rank-up event 621, trade event 622).",
+      "235: trade the rank test item for the next rank (Recruit: Workbench item 22; table testItemTable[guild][rank]); capture the prompt, accept and rank message.",
+      "475: with value 0, open the synthesis menu with a recipe well above skill; capture the rejection line."
+     ],
+     "gm_commands": [
+      "!setcraftrank woodworking 0 (alternative to SQL; perm 1)",
+      "!getcraftrank",
+      "!setskill woodworking 8"
+     ],
+     "expect_observations": [
+      "Rank-up request text, trade acceptance, new rank line and skill cap change",
+      "Low-skill synthesis rejection wording and whether crystals or items are consumed"
+     ],
+     "restore": "Restore char_skills for @c from the before-dump (gen_restore.py).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "docs/craft-commerce-paired-observations-20261128.json case low-skill-synthesis",
    "scorecard_rows": [
@@ -9922,7 +10473,30 @@
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes.",
     "staging": "Drop part of a stack with the quantity selector; cancel and confirm.",
-    "kuluu_state": "Quantity selector kuluu-render/src/hud/quantity_capture.rs; drop in item_screen.rs."
+    "kuluu_state": "Quantity selector kuluu-render/src/hud/quantity_capture.rs; drop in item_screen.rs.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/inventory-recycle-stack",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump char_inventory and char_storage; run SQL.",
+      "259: open Item > Recycle Bin, retrieve the item; log out and in to check bin expiry (expiry rules unverified).",
+      "260: obtain items that merge into a partial stack and overflow into a new slot; capture the received lines.",
+      "476: drop part of a stack with the quantity selector; capture the selector and message."
+     ],
+     "gm_commands": [
+      "!additem 4096 12 (stack 12 for merge), !additem 4096 12 again to exceed the 12-stack cap",
+      "!delitem to clear"
+     ],
+     "expect_observations": [
+      "Recycle Bin list, retrieve prompt and result",
+      "Stack merge and overflow lines",
+      "Drop quantity selector"
+     ],
+     "restore": "Restore char_inventory (all locations) and char_storage from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-q-drop-recycle; the reference has no partial-drop quantity step, so the gap premise does not apply",
    "scorecard_rows": [
@@ -10117,7 +10691,32 @@
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: Poudoruchant.lua (Southern San d'Oria), globals/event_storage.lua.",
     "staging": "One accepted item and gil.",
-    "kuluu_state": "Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep."
+    "kuluu_state": "Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/event-storage-armor-items",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; pick slots 60-65 only when free in the before-dump; run SQL.",
+      "416: trade the five set pieces to Taulenne; capture the claim-slip text, then retrieve for the 500 gil fee.",
+      "543: trade the set and cancel; confirm all items remain.",
+      "573: trade the set and zone out before the event finishes; compare inventory.",
+      "483: trade item 86 to Poudoruchant; open the list. 544: cancel and refuse paths; check no escrow loss."
+     ],
+     "gm_commands": [
+      "!zone 230 (Southern San d'Oria), Poudoruchant events 778/779",
+      "!zone 231 (Northern San d'Oria), Taulenne events 772/773",
+      "!additem <id> if items are missing"
+     ],
+     "expect_observations": [
+      "Deposit, claim slip, retrieval fee text",
+      "Cancel and zone-out outcome for inventory and key items",
+      "Poudoruchant list and 250 gil withdrawal fee"
+     ],
+     "restore": "Restore char_inventory, char_vars, key items blob (chars.keyitems) and gil from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "scorecard_rows": [
     "npc: Poudoruchant: event-item deposit and storage list content",
@@ -11322,7 +11921,29 @@
     "client_contract": "Quantity bounds come from event params 1-3. Reading the missing Kuluu prompt at 0x71 as the event-update/quantity sub-state is inference.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "trial_pass": "2026-11-30 untouched: Vendor-exchange group untouched.",
-    "remaining": "Reference full-bag refusal, max retrieval and zero/Escape at prompt (Escape timing uncertain); Kuluu side blocked by yxn4.7."
+    "remaining": "Reference full-bag refusal, max retrieval and zero/Escape at prompt (Escape timing uncertain); Kuluu side blocked by yxn4.7.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/vendor-guild-sell-shami",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL; add items.",
+      "334/554: open the guild shop Sell menu; sell a listed item, an unlisted item and a partial fill; capture price and quantity.",
+      "534: deposit and retrieve Kindred Crests at Shami."
+     ],
+     "gm_commands": [
+      "!additem <listed guild item> 12 and <unlisted item> 1",
+      "Shami: kindred crest items via !additem"
+     ],
+     "expect_observations": [
+      "Listed versus unlisted selection and price",
+      "Partial-fill lines",
+      "Shami deposit and retrieve rows"
+     ],
+     "restore": "Restore inventory from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    }
   },
   {
@@ -11501,7 +12122,32 @@
     "kuluu_state": "absent beyond generic trade/event path",
     "client_contract": "Cancel before the trade packet is sent (client only, matched). Once the trade is submitted, any finish of event 772 completes the deposit. This matches the paired result that Escape leaves the dialogue open and Enter completes.",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Northern San d'Oria Taulenne, five-piece set, event 772 Escape and zone-out before finish."
+    "trial_pass": "2026-11-30 untouched: Northern San d'Oria Taulenne, five-piece set, event 772 Escape and zone-out before finish.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/event-storage-armor-items",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; pick slots 60-65 only when free in the before-dump; run SQL.",
+      "416: trade the five set pieces to Taulenne; capture the claim-slip text, then retrieve for the 500 gil fee.",
+      "543: trade the set and cancel; confirm all items remain.",
+      "573: trade the set and zone out before the event finishes; compare inventory.",
+      "483: trade item 86 to Poudoruchant; open the list. 544: cancel and refuse paths; check no escrow loss."
+     ],
+     "gm_commands": [
+      "!zone 230 (Southern San d'Oria), Poudoruchant events 778/779",
+      "!zone 231 (Northern San d'Oria), Taulenne events 772/773",
+      "!additem <id> if items are missing"
+     ],
+     "expect_observations": [
+      "Deposit, claim slip, retrieval fee text",
+      "Cancel and zone-out outcome for inventory and key items",
+      "Poudoruchant list and 250 gil withdrawal fee"
+     ],
+     "restore": "Restore char_inventory, char_vars, key items blob (chars.keyitems) and gil from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    }
   },
   {
@@ -11524,7 +12170,32 @@
     "kuluu_state": "absent beyond generic event path",
     "client_contract": "Refusals are server-side and mostly silent. The paired zero-gil observation is consistent with this. Full-inventory refusal text is untested.",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 partial: Escape cancel at each prompt and store-side refusals (already-stored variant, unlisted item) not run, so the gap stays open."
+    "trial_pass": "2026-11-30 partial: Escape cancel at each prompt and store-side refusals (already-stored variant, unlisted item) not run, so the gap stays open.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/event-storage-armor-items",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; pick slots 60-65 only when free in the before-dump; run SQL.",
+      "416: trade the five set pieces to Taulenne; capture the claim-slip text, then retrieve for the 500 gil fee.",
+      "543: trade the set and cancel; confirm all items remain.",
+      "573: trade the set and zone out before the event finishes; compare inventory.",
+      "483: trade item 86 to Poudoruchant; open the list. 544: cancel and refuse paths; check no escrow loss."
+     ],
+     "gm_commands": [
+      "!zone 230 (Southern San d'Oria), Poudoruchant events 778/779",
+      "!zone 231 (Northern San d'Oria), Taulenne events 772/773",
+      "!additem <id> if items are missing"
+     ],
+     "expect_observations": [
+      "Deposit, claim slip, retrieval fee text",
+      "Cancel and zone-out outcome for inventory and key items",
+      "Poudoruchant list and 250 gil withdrawal fee"
+     ],
+     "restore": "Restore char_inventory, char_vars, key items blob (chars.keyitems) and gil from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "related_rows": [
     "npc: Poudoruchant: decline the fee leaves gil and storage unchanged",
@@ -11566,7 +12237,29 @@
     "kuluu_state": "partial: direct trade works",
     "client_contract": "Official: https://forum.square-enix.com/ffxi/archive/index.php/t-62862.html. LSB behaviour is not retail proof.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Next: stage F/M Dancer's pieces, trade in San d'Oria or Bastok, full bag, ineligible mix."
+    "trial_pass": "2026-11-30 untouched: Next: stage F/M Dancer's pieces, trade in San d'Oria or Bastok, full bag, ineligible mix.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/race-change-ancestry",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL; open the character list (563 marker) before entering the world.",
+      "547: talk to the Ancestry Moogle; preview an appearance and cancel (utils.EVENT_CANCELLED_OPTION). Do NOT confirm: a race change is destructive.",
+      "546: trade gender-specific equipment (item id +/-1 swap); accept only after a before-dump of the inventory."
+     ],
+     "gm_commands": [
+      "!racechange <name> sets the same charvars (check with !getvar)",
+      "Ancestry Moogle: Port San d'Oria / Port Bastok / Windurst Walls"
+     ],
+     "expect_observations": [
+      "Roster eligibility marker",
+      "Preview screen rows and cancel result",
+      "Equipment exchange prompt"
+     ],
+     "restore": "Restore char_vars, char_inventory and chars from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    }
   },
   {
@@ -11585,7 +12278,29 @@
     "kuluu_state": "partial via the generic event VM only; the preview appearance has no owner. A gold star is absent from the roster.",
     "client_contract": "The server sends race, face>>1, size, face%2 and seconds left. The final option encodes race (option>>8 & 0xF), face (>>12 & 0xF) and size (>>16 & 3). The preview and cancel are client event VM driven (inference). The old look is shown by the shared Previous_Race NPC (Moogle id + 2).",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (reference eligible event reached welcome, days-left and warning text before the xi-trial map watchdog crash; Kuluu not run; next route: rerun both clients at Port San d'Oria (!pos 75 -16 -119 232) with [RaceChange]Eligible staged when the map server is stable, step to the preview and cancel)"
+    "survey_2026_12_01": "open (reference eligible event reached welcome, days-left and warning text before the xi-trial map watchdog crash; Kuluu not run; next route: rerun both clients at Port San d'Oria (!pos 75 -16 -119 232) with [RaceChange]Eligible staged when the map server is stable, step to the preview and cancel)",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/race-change-ancestry",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL; open the character list (563 marker) before entering the world.",
+      "547: talk to the Ancestry Moogle; preview an appearance and cancel (utils.EVENT_CANCELLED_OPTION). Do NOT confirm: a race change is destructive.",
+      "546: trade gender-specific equipment (item id +/-1 swap); accept only after a before-dump of the inventory."
+     ],
+     "gm_commands": [
+      "!racechange <name> sets the same charvars (check with !getvar)",
+      "Ancestry Moogle: Port San d'Oria / Port Bastok / Windurst Walls"
+     ],
+     "expect_observations": [
+      "Roster eligibility marker",
+      "Preview screen rows and cancel result",
+      "Equipment exchange prompt"
+     ],
+     "restore": "Restore char_vars, char_inventory and chars from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    }
   },
   {
@@ -11700,7 +12415,29 @@
     "kuluu_state": "partial: kuluu-render/src/hud/shop.rs guild_sell_rows, kuluu-session/src/session/guild_shop.rs",
     "client_contract": "Reference shows row price in the Inventory view (earlier trial). Sell-list pages and the MSB hidden flag follow LSB 0x085; retail semantics are inference.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 partial: Listed item row price now matches; unlisted selection and 0x085 page capture untouched."
+    "trial_pass": "2026-11-30 partial: Listed item row price now matches; unlisted selection and 0x085 page capture untouched.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/vendor-guild-sell-shami",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL; add items.",
+      "334/554: open the guild shop Sell menu; sell a listed item, an unlisted item and a partial fill; capture price and quantity.",
+      "534: deposit and retrieve Kindred Crests at Shami."
+     ],
+     "gm_commands": [
+      "!additem <listed guild item> 12 and <unlisted item> 1",
+      "Shami: kindred crest items via !additem"
+     ],
+     "expect_observations": [
+      "Listed versus unlisted selection and price",
+      "Partial-fill lines",
+      "Shami deposit and retrieve rows"
+     ],
+     "restore": "Restore inventory from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    }
   },
   {
@@ -11880,7 +12617,29 @@
    "evidence": "docs/lobby-session-paired-observations-20261201.json",
    "triage": {
     "fixture_group": "lobby-roster",
-    "static_pass": "2026-11-29 survey-503c; live paired trial required"
+    "static_pass": "2026-11-29 survey-503c; live paired trial required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/race-change-ancestry",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; run SQL; open the character list (563 marker) before entering the world.",
+      "547: talk to the Ancestry Moogle; preview an appearance and cancel (utils.EVENT_CANCELLED_OPTION). Do NOT confirm: a race change is destructive.",
+      "546: trade gender-specific equipment (item id +/-1 swap); accept only after a before-dump of the inventory."
+     ],
+     "gm_commands": [
+      "!racechange <name> sets the same charvars (check with !getvar)",
+      "Ancestry Moogle: Port San d'Oria / Port Bastok / Windurst Walls"
+     ],
+     "expect_observations": [
+      "Roster eligibility marker",
+      "Preview screen rows and cancel result",
+      "Equipment exchange prompt"
+     ],
+     "restore": "Restore char_vars, char_inventory and chars from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    },
    "scorecard_rows": [
     "lobby: Character list: race-change eligible entry shows a gold star"
@@ -12097,7 +12856,32 @@
     "staging": "Leased pair character with a full five-piece eligible armor set and gil in Northern San d'Oria; trade the set to Taulenne, then zone out (walk to the zone line) before event 772 finishes.",
     "kuluu_state": "Generic trade/event path only (kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs).",
     "client_contract": "Whether the deposit commits depends on the server receiving the event-finish; zone-out interrupts it. Observe item ownership after re-entry in both clients.",
-    "static_pass": "2026-12-01 survey-aabd: triage added; trial not run."
+    "static_pass": "2026-12-01 survey-aabd: triage added; trial not run.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/event-storage-armor-items",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char",
+     "trial_steps": [
+      "Before-dump; pick slots 60-65 only when free in the before-dump; run SQL.",
+      "416: trade the five set pieces to Taulenne; capture the claim-slip text, then retrieve for the 500 gil fee.",
+      "543: trade the set and cancel; confirm all items remain.",
+      "573: trade the set and zone out before the event finishes; compare inventory.",
+      "483: trade item 86 to Poudoruchant; open the list. 544: cancel and refuse paths; check no escrow loss."
+     ],
+     "gm_commands": [
+      "!zone 230 (Southern San d'Oria), Poudoruchant events 778/779",
+      "!zone 231 (Northern San d'Oria), Taulenne events 772/773",
+      "!additem <id> if items are missing"
+     ],
+     "expect_observations": [
+      "Deposit, claim slip, retrieval fee text",
+      "Cancel and zone-out outcome for inventory and key items",
+      "Poudoruchant list and 250 gil withdrawal fee"
+     ],
+     "restore": "Restore char_inventory, char_vars, key items blob (chars.keyitems) and gil from the before-dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
+     "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
+    }
    }
   },
   {
