@@ -7393,7 +7393,7 @@
    "owner_bead": "kuluu-next-f6s0.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: reference binding and increment independence observed 2026-12-02 (survey-485f-w37); Kuluu has no cursor; confirm packet, Geo-Poison and terrain following open. Earlier: partial: Geo-Regen <st> ground cursor scored 2026-12-01 (survey-e1c4-xk, Kuluu missing); increment effect on cursor movement, Geo-Poison enemy variant and terrain following open",
+   "state": "partial: paired 2026-12-02 (gts-1..6, 8..11 scored); slope snap gts-12, increment change while open gts-7, persistence gts-13 open",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "reachable_on_xi_trial": "yes: ground-target spells (e.g. GEO Geo-spells) via !changejob GEO 99",
@@ -7407,7 +7407,17 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial solo]: Group H: !changejob GEO 99, increment 1/5/100, hold Right 1 s; Kuluu cursor missing (Bead f6s0.37.5). Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Row '/groundtargetst with no argument' covers readback only.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "targeting: /groundtargetst bare echoes the increment (default 10) and /gtst is an alias",
+    "targeting: /groundtargetst argument parse: leading digits, 32-bit wrap, clamp 1..100",
+    "targeting: Ground-target point: one Ctrl+arrow tap moves the point by increment x 0.02 yalm along camera forward",
+    "targeting: Ground-target point: held Ctrl+arrow repeats (10, 24, 52 yalm at 0.5, 1, 2 s, increment 100, 30 FPS)",
+    "targeting: Ground-target point: Alt+arrows move the point like Ctrl+arrows; plain arrows change sub-target",
+    "targeting: Ground-target point: Tab retargets another entity and reseeds the point",
+    "targeting: Ground-target point: no client range clamp (74 yalm offset sent and accepted)",
+    "targeting: Ground-target point: movement direction follows the camera bearing",
+    "targeting: Ground-target cast: c2s 0x01A carries the point offset from the target, zero on an unmoved confirm"
+   ],
    "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Handler 0x1007ec90 clamps 1..100 into config 0xc4 (default 10). Consumer 0x1015aff0 moves the ground point by dir x increment x frame delta x 0.01, camera-relative, snapped to terrain. Ground mode is gated by spell-record bit 0x20, set only on spells 798-827 (Geo-Regen..Geo-Gravity); the earlier trials (Dia <st>, Geo-Regen <me>) never entered it. Recipe on xi-trial: !changejob GEO 99; setMP 2000; /groundtargetst 1; /ma \"Geo-Regen\" <st>; hold Right 2 s, capture every 0.5 s; Escape; repeat at 100; expect about 100x displacement.",
    "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: row 'targeting: /groundtargetst ground cursor for /ma \"Geo-Regen\" <st>' missing, kuluu-next-f6s0.37. Next: find the ground-cursor move binding, then compare 1 and 100 displacement. | 2026-12-02 survey-e1c4-ys static: docs/groundtargetst-research-20261202.md (Ctrl/Alt+arrow binding, step = increment x ticks x 0.01 yalm, /gtst alias, atoi parse, cnf.dat slot 0xc4); paired trial queued on kuluu-next-f6s0.37.6",
    "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): Not run: needs a GEO character with a ground-cursor binding; no capture."

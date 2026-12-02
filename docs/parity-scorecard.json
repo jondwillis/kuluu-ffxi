@@ -22631,6 +22631,95 @@
    "reason_class": "needs-fix",
    "reason": "Reference option 0x40 has four positions, default Max. Kuluu offers a 101-position slider that opens on 100. Information and behavior differ, so this is outside tolerance.",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst bare echoes the increment (default 10) and /gtst is an alias",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-1 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Both clients echo 10 and accept /gtst.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst argument parse: leading digits, 32-bit wrap, clamp 1..100",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.7",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-2 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Reference 5abc->5, 3.9->3, 4294967306->10; Kuluu gives 1 for these. Other inputs agree.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: one Ctrl+arrow tap moves the point by increment x 0.02 yalm along camera forward",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-3 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Reference moves 0.02/0.2/2.0 yalm at increments 1/10/100. Kuluu has no ground cursor; it shows a sub-target arrow.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: held Ctrl+arrow repeats (10, 24, 52 yalm at 0.5, 1, 2 s, increment 100, 30 FPS)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-4 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Kuluu has no ground cursor.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: Alt+arrows move the point like Ctrl+arrows; plain arrows change sub-target",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-5, gts-6 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Reference Alt+Up moves the point; Kuluu does not move.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: Tab retargets another entity and reseeds the point",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-8 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Kuluu Tab keeps self as the target.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: no client range clamp (74 yalm offset sent and accepted)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-10 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Kuluu cannot reach a far point without a cursor.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target point: movement direction follows the camera bearing",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-11 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Reference move angle follows an 88 degree camera turn; Kuluu has no cursor.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Ground-target cast: c2s 0x01A carries the point offset from the target, zero on an unmoved confirm",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.8",
+   "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-3, gts-5, gts-8, gts-9 (survey-e1c4-yz, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu at 3668a629, xi-trial 2026-12-02)",
+   "reason": "Reference sends (0,0,0) unmoved and 0.2 after one tap. Kuluu sends the absolute caster position in the offset field.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
