@@ -77,7 +77,7 @@ and the host lease `local-server`. One local server runs per host; a second acqu
 - Two things stay on the host as a cache: the images and the mesh volumes `kuluu-local_navmeshes` and `kuluu-local_ximeshes` (768 MB).
   The first acquire on a host copies the meshes through Docker context `xi-trial`. Remove them with `docker volume rm` when the host retires.
 - Renew a long hold with `python3 scripts/lease.py renew local-server`. After the lease ends, any `local lock reap` removes the stack.
-- The host capacity gate does not count the stack as client units. Its map server shows in the load and memory readings.
+- The host capacity gate reads load and memory, so it sees the stack's map server without a separate count.
 
 Measured on the MacBook (M1 Max, OrbStack with 1 CPU and 16 GiB), 2026-12-02, image `3177d4f6`:
 

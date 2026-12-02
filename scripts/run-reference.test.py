@@ -47,7 +47,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, game, credentials = self.launcher_fixture(root)
             data = ref / 'build/milestone-evidence'
             main = REFERENCE['main']
-            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None}), \
+            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials)]), \
                     patch('os.chdir') as change_directory, patch('os.execv') as execute:
                 main()
@@ -84,7 +84,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, _, credentials = self.launcher_fixture(root)
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--sound']), \
                     patch('os.chdir'), patch('os.execv') as execute:
                 REFERENCE['main']()
@@ -104,7 +104,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, _, credentials = self.launcher_fixture(root)
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--silent-audio']), \
                     patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
                 with self.assertRaises(SystemExit) as rejected:
@@ -120,7 +120,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, _, credentials = self.launcher_fixture(root)
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--pol-status', 'stdio']), \
                     patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
                 with self.assertRaises(SystemExit) as rejected:
@@ -138,7 +138,7 @@ class ReferenceProfileTests(unittest.TestCase):
             exe.write_bytes(b'prefix ' + REFERENCE['POL_STATUS_SERVER_MARKER'] + b' suffix')
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--pol-status', 'stdio']), \
                     patch('os.chdir'), patch('os.execv') as execute:
                 REFERENCE['main']()
@@ -160,7 +160,7 @@ class ReferenceProfileTests(unittest.TestCase):
                 return 0
 
             with patch.dict(REFERENCE['main'].__globals__, {
-                    'ROOT': root, 'keep_user_focus': lambda: None,
+                    'ROOT': root, 'keep_user_focus': lambda: None, 'admit': lambda kind: None,
                     'supervise_silent_audio': supervise}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--silent-audio']), \
                     patch('os.chdir'):
@@ -221,7 +221,7 @@ class ReferenceProfileTests(unittest.TestCase):
             root = Path(temp).resolve()
             ref, _, credentials = self.launcher_fixture(root)
             main = REFERENCE['main']
-            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None}), \
+            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--focus']), \
                     patch('os.chdir'), patch('os.execv'):
                 main()
@@ -242,7 +242,7 @@ class ReferenceProfileTests(unittest.TestCase):
                 if explicit:
                     argv += ['--reference-root', str(override)]
                 main = REFERENCE['main']
-                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None}), patch('sys.argv', argv), \
+                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None}), patch('sys.argv', argv), \
                         patch('os.chdir'), patch('os.execv') as execute:
                     main()
                 data = override / 'build/milestone-evidence'
@@ -265,7 +265,7 @@ class ReferenceProfileTests(unittest.TestCase):
                 (game / name).write_bytes(b'wrong build')
                 credentials.unlink()
                 main = REFERENCE['main']
-                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None}), \
+                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
                         patch('sys.argv', ['run-reference.py', '--credentials', str(credentials)]), \
                         patch('sys.stderr', new_callable=io.StringIO) as errors, \
                         patch('os.execv') as execute:

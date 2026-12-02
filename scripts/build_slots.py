@@ -25,7 +25,7 @@ def slot_count(environment=os.environ):
 def jobs(slots, cpus=None, reserved=0.0):
     """Divide the processors between the slots so full occupancy matches the machine.
 
-    `reserved` is the CPU share that running Kuluu and reference clients use (host_capacity units).
+    `reserved` is the CPU share, in cores, that running Kuluu and reference clients use (host_capacity).
     Builds then leave those cores to the clients instead of starving their frame pacing.
     """
     free = (cpus or os.cpu_count() or 1) - reserved
@@ -33,10 +33,10 @@ def jobs(slots, cpus=None, reserved=0.0):
 
 
 def client_reservation():
-    """Client units now running on this host; 0 when they cannot be measured."""
+    """Cores that the clients now running on this host use; 0 when they cannot be measured."""
     try:
         import host_capacity
-        return host_capacity.measure()["units"]
+        return host_capacity.measure()["client_cpu"]
     except Exception:
         return 0.0
 

@@ -212,17 +212,19 @@ Compare variants in alternating runs of one binary. Baseline CPU on one scene ca
 ### Host capacity
 
 `scripts/run-client.py` and `scripts/run-reference.py` call `scripts/host_capacity.py` before they start a client.
-The gate counts every Kuluu and reference client on the host, in any session. A Kuluu client costs 1 unit; a reference client costs 0.5.
-A launch waits while any of these holds:
+The gate reads the host's load and free memory. It has no fixed client count.
+A launch waits while either of these holds:
 
-- The units would exceed `KULUU_CLIENT_BUDGET`, which defaults to half the logical CPUs.
-- The 1-minute load is above `KULUU_LOAD_LIMIT` per CPU, which defaults to 1.5.
+- The expected load is above `KULUU_LOAD_LIMIT` per CPU, which defaults to 1.5.
+  The expected load is the 1-minute load, plus this client, plus recent launches that the load does not show yet.
+  A Kuluu client counts as 0.8 of a core and a reference client as 0.25.
 - Available memory after the launch would fall below `KULUU_MEMORY_RESERVE_MB`, which defaults to 1536.
 
 A waiting launch prints a `host capacity:` line each minute. After `KULUU_CAPACITY_WAIT` seconds (default 900) it exits 75.
-An actor (`BEADS_ACTOR`) that already runs a client may exceed the unit budget by one unit, so it can finish a pair.
+An actor (`BEADS_ACTOR`) that already runs a client is not held by the load limit, so it can finish a pair.
 Set `KULUU_CAPACITY=off` only for a measured reason, and record it in the Bead.
-Tune the budget per host in its environment. Record the host and the settings with CPU or timing measurements.
+Tune the load limit per host in its environment. Record the host and the settings with CPU or timing measurements.
+The gate does not keep the host quiet. Builds and other sessions still run, so check frame pacing in a timing trial before you trust it.
 
 ## Shut down owned clients
 

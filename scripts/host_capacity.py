@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Admit Kuluu and reference client launches by this host's free CPU and memory.
+"""Admit Kuluu and reference client launches by this host's load and free memory.
 
-Each running client costs client units: about one core for Kuluu at 30 FPS, less for the reference.
-A launch waits while the units, the load average or the available memory exceed the host budget.
-An actor (BEADS_ACTOR) that already runs a client may exceed the unit budget by one unit, to finish a pair.
+The gate has no fixed client count. A launch waits while the expected load is above the host limit,
+or while the launch would leave too little memory.
+The expected load is the 1-minute load, plus the launch, plus recent launches that the load does not show yet.
+An actor (BEADS_ACTOR) that already runs a client may start another above the load limit, to finish a pair.
+The gate does not keep the host quiet for a timing measurement; builds and other sessions still run.
 `run-client.py` and `run-reference.py` call `admit()` before they start a client.
 
   python3 scripts/host_capacity.py            # status: clients, load, memory, free paired slots
@@ -12,8 +14,7 @@ An actor (BEADS_ACTOR) that already runs a client may exceed the unit budget by 
   python3 scripts/host_capacity.py hook       # Claude Code PreToolUse hook on Agent (context only)
 
 Environment overrides, per host:
-  KULUU_CLIENT_BUDGET      client units for all sessions (default: half the logical CPUs)
-  KULUU_LOAD_LIMIT         highest 1-minute load per logical CPU before launches wait (default 1.5)
+  KULUU_LOAD_LIMIT         highest expected load per logical CPU before launches wait (default 1.5)
   KULUU_MEMORY_RESERVE_MB  memory to keep available after a launch (default 1536)
   KULUU_CAPACITY_WAIT      seconds a launch waits for room before it fails (default 900)
   KULUU_CAPACITY=off       skip the gate (record why in the Bead)
@@ -23,6 +24,7 @@ import argparse
 import contextlib
 import fcntl
 import json
+import math
 import os
 import re
 import subprocess
@@ -33,16 +35,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EX_TEMPFAIL = 75
 
+# `cpu` is the load one client adds, in cores.
 # Measured on the Mac mini (M1, 8 logical CPUs), 2026-12-01: Kuluu Minimum/30 FPS used 50–105% CPU
 # and 240–400 MB RSS; the reference used 4–25% CPU and 100–130 MB RSS.
+# On the MacBook (M1 Max), 2026-12-02, one Kuluu dev build used 62% CPU.
 COST = {
-    "kuluu": {"units": 1.0, "memory_mb": 600},
-    "reference": {"units": 0.5, "memory_mb": 300},
+    "kuluu": {"cpu": 0.8, "memory_mb": 600},
+    "reference": {"cpu": 0.25, "memory_mb": 300},
 }
+# The 1-minute load is an exponential average. A client admitted `age` seconds ago is still missing
+# from it by the share exp(-age / LOAD_AVERAGE_S).
+LOAD_AVERAGE_S = 60.0
 KULUU_ARGS = re.compile(r"(^|/)kuluu(\s|$).*\splay(\s|$)")
 REFERENCE_ARGS = re.compile(r"/Final Fantasy XI\.app/Contents/MacOS/Final Fantasy XI(\s|$)")
 REGISTERED_GRACE_S = 120
-PAIR_SLACK = 1.0
 
 
 def registry_directory():
@@ -66,7 +72,6 @@ def settings(environment=os.environ):
     cpus = os.cpu_count() or 1
     return {
         "cpus": cpus,
-        "budget": float(environment.get("KULUU_CLIENT_BUDGET", max(1.0, cpus / 2))),
         "load_limit": float(environment.get("KULUU_LOAD_LIMIT", 1.5)),
         "reserve_mb": int(environment.get("KULUU_MEMORY_RESERVE_MB", 1536)),
     }
@@ -150,27 +155,38 @@ def measure(directory=None):
     counts = {"kuluu": 0, "reference": 0}
     for kind in clients.values():
         counts[kind] += 1
-    units = sum(COST[kind]["units"] * count for kind, count in counts.items())
+    client_cpu = sum(COST[kind]["cpu"] * count for kind, count in counts.items())
     load1 = os.getloadavg()[0]
     memory = available_memory_mb()
     actors = sorted({entry.get("actor", "") for entry in records.values()} - {""})
-    return {**config, "clients": counts, "units": units, "load1": round(load1, 2),
+    return {**config, "clients": counts, "client_cpu": round(client_cpu, 2), "load1": round(load1, 2),
+            "pending_load": round(pending_load(records.values(), now), 2),
             "available_mb": memory, "actors": actors}
+
+
+def pending_load(records, now):
+    """Load that admitted clients will add but the 1-minute average does not show yet."""
+    return sum(COST[entry.get("kind", "kuluu")]["cpu"] * math.exp(-max(0.0, now - entry.get("at", 0)) / LOAD_AVERAGE_S)
+               for entry in records)
+
+
+def load_room(state):
+    """Cores of load left under the limit, after the load now and the pending launches."""
+    return state["load_limit"] * state["cpus"] - state["load1"] - state.get("pending_load", 0.0)
 
 
 def refusal(state, kind, actor=""):
     """Why a client of `kind` does not fit now, or None when it fits.
 
-    An actor that already runs a client may exceed the unit budget by PAIR_SLACK, so a paired worker
-    can start its second client. Without it, two workers holding one client each could wait forever.
+    An actor that already runs a client is not held by the load limit, so a paired worker can start
+    its second client. Without that, a build that starts between the two launches could strand the pair.
     """
     cost = COST[kind]
-    slack = PAIR_SLACK if actor and actor in state.get("actors", ()) else 0.0
-    if state["units"] + cost["units"] > state["budget"] + slack + 1e-9:
-        return (f"client units {state['units']:g}+{cost['units']:g} exceed the budget {state['budget']:g} "
-                f"({state['clients']['kuluu']} Kuluu, {state['clients']['reference']} reference)")
-    if state["load1"] > state["load_limit"] * state["cpus"]:
-        return f"load {state['load1']} exceeds {state['load_limit']:g} per CPU on {state['cpus']} CPUs"
+    finishing_pair = bool(actor) and actor in state.get("actors", ())
+    if not finishing_pair and cost["cpu"] > load_room(state) + 1e-9:
+        pending = state.get("pending_load", 0.0)
+        return (f"load {state['load1']} plus {pending + cost['cpu']:.2f} for this and recent launches exceeds "
+                f"{state['load_limit'] * state['cpus']:g} ({state['load_limit']:g} per CPU on {state['cpus']} CPUs)")
     memory = state["available_mb"]
     if memory is not None and memory - cost["memory_mb"] < state["reserve_mb"]:
         return (f"available memory {memory} MB minus {cost['memory_mb']} MB is below the "
@@ -179,16 +195,14 @@ def refusal(state, kind, actor=""):
 
 
 def paired_slots(state):
-    """Paired workers (one Kuluu and one reference client) that fit in the remaining units and memory."""
-    pair_units = COST["kuluu"]["units"] + COST["reference"]["units"]
-    by_units = int((state["budget"] - state["units"]) // pair_units)
-    if state["load1"] > state["load_limit"] * state["cpus"]:
-        by_units = 0
+    """Paired workers (one Kuluu and one reference client) that fit under the load limit and in memory."""
+    pair_cpu = COST["kuluu"]["cpu"] + COST["reference"]["cpu"]
+    by_load = int((load_room(state) + 1e-9) // pair_cpu)
     if state["available_mb"] is None:
-        return max(0, by_units)
+        return max(0, by_load)
     pair_memory = COST["kuluu"]["memory_mb"] + COST["reference"]["memory_mb"]
     by_memory = int((state["available_mb"] - state["reserve_mb"]) // pair_memory)
-    return max(0, min(by_units, by_memory))
+    return max(0, min(by_load, by_memory))
 
 
 @contextlib.contextmanager
@@ -239,8 +253,10 @@ def admit(kind, *, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environ
 
 def summary(state):
     memory = "unknown" if state["available_mb"] is None else f"{state['available_mb'] / 1024:.1f} GiB"
-    return (f"Host capacity: {state['clients']['kuluu']} Kuluu + {state['clients']['reference']} reference clients "
-            f"use {state['units']:g}/{state['budget']:g} client units; load {state['load1']} on {state['cpus']} CPUs "
+    pending = state.get("pending_load", 0.0)
+    recent = f" plus {pending:g} from recent launches" if pending >= 0.05 else ""
+    return (f"Host capacity: {state['clients']['kuluu']} Kuluu + {state['clients']['reference']} reference clients; "
+            f"load {state['load1']}{recent} on {state['cpus']} CPUs "
             f"(limit {state['load_limit'] * state['cpus']:g}); available memory {memory} "
             f"(reserve {state['reserve_mb'] / 1024:.1f} GiB). Room for {paired_slots(state)} more paired worker(s).")
 

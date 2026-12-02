@@ -109,7 +109,7 @@ Record fixture changes in Beads memories. The registry holds identities only.
   Use `scripts/fixture_restore_sql.py` when restoring an existing character from a complete row dump.
 - Host CPU: Kuluu clients, reference clients, and Cargo builds share each host's cores. The two hosts differ; record the host with measurements. Lower the Kuluu frame cap for checks that do not depend on timing.
   `scripts/run-client.py` and `scripts/run-reference.py` wait for room before they start a client. They exit 75 if none appears in time.
-  `python3 scripts/host_capacity.py` shows client units, load, available memory, and free paired-worker slots. The [verify skill](../verify/SKILL.md#host-capacity) describes the budget.
+  `python3 scripts/host_capacity.py` shows clients, load, available memory, and free paired-worker slots. The [verify skill](../verify/SKILL.md#host-capacity) describes the limits.
   `scripts/cargo.py` lowers each build's job count while clients run.
   The verify skill gives the settings. Shut down each client when its checks finish. Avoid concurrent builds during CPU or timing measurements.
 - Shared working tree: stage only your own files. Never run `cargo fmt` there. Format your files with `rustfmt --edition 2021`.
