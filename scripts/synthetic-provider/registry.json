@@ -4031,11 +4031,72 @@
           -108.0,
           68
         ],
-        "note": "Chatnachoq at (-53.457, 5.899, -109.398). Inject maze-0x0ad-vouchers-runes first."
+        "note": "Kept for the bundle test only. Use maze-picker-shopfront-20001 for the event view path."
       },
-      "limits": "Candidate event only. If neither event opens the picker, record the negative result and look for the item-use path 0x101fe570.",
+      "limits": "Superseded (kuluu-next-f6s0.27.58.6): event 20030 holds only misaligned 0x71 0x20 byte pairs (docs/maze-monger-research-20261202.md F10). Opt-in since survey-485f-h88: without local variable synMazeProbe the overlay calls stock xi.mmm.shopOnTrigger/shopOnEventUpdate, so stock Chatnachoq behaviour is preserved on every lock hold. Set !exec player:setLocalVar('synMazeProbe',1) to cycle 20030/20070.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Which of events 20030 and 20070 holds the picker instruction is unverified.",
+      "lock_bundle": "kuluu-next-4y3c",
+      "superseded_by": "maze-picker-shopfront-20001"
+    },
+    {
+      "id": "maze-picker-shopfront-20001",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Maze Monger runes and vouchers"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.58.6",
+      "zone": {
+        "id": 245,
+        "name": "Lower Jeuno"
+      },
+      "actor": {
+        "id": 17780944,
+        "name": "Maze Mongers Shopfront",
+        "script": "Maze_Mongers_Shopfront",
+        "source": "vendor/server data/zones/lower_jeuno/npcs.yaml 17780944 (script named, no file in the image); event list [20001] from ROM/21/54.DAT"
+      },
+      "overlay": {
+        "file": "fixtures/maze-picker-shopfront-20001/Maze_Mongers_Shopfront.lua",
+        "mount": "/server/scripts/zones/Lower_Jeuno/npcs/Maze_Mongers_Shopfront.lua"
+      },
+      "events": {
+        "trigger": "20001 on Talk",
+        "params": "p0 = tabula 28672 (Maze Tabula M01) | 10<<16 (order cost 100 gil) | 5<<24 (5 C.C. points) = 84570112; p1..p6 = exdata [524289, 1, 0, 0, 0, 0]; p7 = 100000 (gil held)",
+        "param_overrides": "per-player local vars synTabula, synGil10, synCC, synFunds, synX1..synX6 (0 keeps the default); synReply sets the onEventUpdate reply word (default 0)",
+        "update": "onEventUpdate(20001): updateEvent(synReply,0,0,0,0,0,0,0)"
+      },
+      "field_provenance": {
+        "event_id": "ROM/21/54.DAT block 173 (actor 17780944, event list [20001]) sha256 94a10cf70dffa1de440dfe728ed7d327520842626bd0643bd18908c0ce3b3956",
+        "p0_split": "event 20001 code +7..+34: GETBITWORK bits 24-31 of Work_Zone[2] -> L2 (C.C. points, stored to message param 8 at +55 for 9767); bits 16-23 -> L1, L1*10 (gil, Work_Zone[8] param for 9769 at +82); bits 0-15 -> Work_Zone[2] (tabula item id)",
+        "p0_p6_picker": "code +39: opcode 0x71 sub 0x20 with operands Work_Zone[2..8] = p0..p6 (tabula id, six exdata dwords) opens the picker view (pinned recomp 4cb22de1 handler 0x100b93e0, evidence only)",
+        "p7_funds": "code +103: IF Work_Zone[9] >= L1 jumps to 9776; otherwise 9781 (lack gil)",
+        "exdata": "docs/maze-monger-research-20261202.md F9 codec: dword0 = voucher index 1 (item 28736) | cell 12 occupied (bit 31-12); dword1 bits 0-8 = rune index 1 (item 28800), rotation 0. Sample value; the drawn rune shape is unverified",
+        "tabula": "Maze Tabula M01 = item 28672 (ffxi-dat item_dat test; DAT 55667); blocked cells 6 and 18 per research F7",
+        "text": "ROM/25/54.DAT (Lower Jeuno dialog, XOR 0x80) sha256 ed04190977b5eb3a266dbf5ab4f257491ea15e5c05c198840f586420b973375b entries 9767-9781",
+        "reply": "code +131..+145: after the 0xA7 wait, L0 == 4 leads to 9770 'Now entering the maze.' and scheduler animations; any other value ends the event (inferred from the Kuluu VM IF semantics, ffxi-event/src/vm.rs op_if)"
+      },
+      "layout_source": "Static decode of ROM/21/54.DAT block 173 event 20001 by survey-485f-h88 (Kuluu event_dat container, Kuluu VM semantics); recomp 4cb22de1 used as evidence only for the 0x71 0x20 handler. LSB stock has no Shopfront script and xi.mmm uses Chatnachoq event 10095 only.",
+      "staging": {
+        "zone": 245,
+        "pos": [
+          -89.0,
+          -0.1,
+          -207.0,
+          160
+        ],
+        "note": "Shopfront at (-90.092, -0.100, -208.202, rot 160). Inject maze-0x0ad-vouchers-runes first if the picker lists are under test."
+      },
+      "expected_reference": [
+        "Talk: picker view (prvdungp, view only) opens with the M01 grid, voucher 01 and one rune 001 on cell 12",
+        "9767: 'You are about to order a maze with your specified settings. Proceed? (You have accumulated 5 C.C. points.)'",
+        "after the message: picker closes (0x71 0x21); query 9768 'Order this maze?' Yes/No; No ends the event silently",
+        "Yes: query 9769 'This transaction will require 100 gil.' Proceed/Cancel; Cancel shows 9771 'You have canceled your maze order.'",
+        "Proceed with synFunds >= 100: 9776 'Your request for entry is being considered...' then the event waits for the server; the fixture reply 0 ends it",
+        "Proceed with synFunds below 100 (setLocalVar synFunds 50): 9781 'You lack the gil necessary to order this maze.'"
+      ],
+      "limits": "View only: the event path never edits or commits the tabula. Maze entry (reply 4, line 9770) leads to scheduler animations and no maze instance exists; do not set synReply 4 except as an explicit probe. Exact message texts and the picker-before-9767 order are a static decode until a reference run confirms them (research open question 4).",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-4y3c"
     },
     {
@@ -6208,13 +6269,19 @@
             "type": "u8",
             "name": "Runes[1] (bit 0: item 28808)",
             "value": 1
+          },
+          {
+            "offset": 16,
+            "type": "u8",
+            "name": "Runes[4] (bit 5: item 28837, rune 038)",
+            "value": 32
           }
         ]
       },
       "layout_source": "Pinned recomp 4cb22de1, s2c 0x0AD handler 0x100e6290 (128-byte copy from offset 4) and list builders 0x101ffc60/0x101ffd70 (item = 0x7040+bit, 0x7080+bit). LSB 0x0ad_dungeon.h is a layout lead only. Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json.",
-      "values_note": "Arbitrary owned bits; not a retail inventory.",
+      "values_note": "Arbitrary owned bits; not a retail inventory. Rune 038 (item 28837 = 0x7080 + bit 37, byte +0x10 bit 5) was added by kuluu-next-f6s0.27.58.6 so a voucher that forbids it shows a grey row (docs/maze-monger-research-20261202.md Staging).",
       "staging": {
-        "note": "Any zone. Inject first, then run maze-picker-chatnachoq-20030 to show the lists."
+        "note": "Any zone. Inject first, then open the picker from a Maze Tabula M01 in inventory or with maze-picker-shopfront-20001."
       },
       "limits": "State only; no visible output expected until a picker opens.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
@@ -6288,9 +6355,10 @@
       "staging": {
         "note": "Open Region Info > Campaign once and close it (registers the persistent callback). Inject part0 then part1, then reopen the Campaign map, results and allied pages."
       },
-      "limits": "No battle, no ops. Part0 alone does not call the map callback.",
+      "limits": "No battle, no ops. Part0 alone does not call the map callback. Superseded by camp-0x071-z00 (kuluu-next-f6s0.27.61.4): same packet layout with other values. Kept so the old name still resolves; do not mix it with the camp-0x071-* set in one trial.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "lock_bundle": "kuluu-next-4y3c"
+      "lock_bundle": "kuluu-next-4y3c",
+      "superseded_by": "camp-0x071-z00"
     },
     {
       "id": "campaign-0x071-mode2-part1",
@@ -6348,9 +6416,10 @@
       "staging": {
         "note": "Inject directly after part0."
       },
-      "limits": "As part0.",
+      "limits": "As part0. Superseded by camp-0x071-z13 (kuluu-next-f6s0.27.61.4): same packet layout with other values. Kept so the old name still resolves; do not mix it with the camp-0x071-* set in one trial.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "lock_bundle": "kuluu-next-4y3c"
+      "lock_bundle": "kuluu-next-4y3c",
+      "superseded_by": "camp-0x071-z13"
     },
     {
       "id": "reive-momentum-score-7194",
@@ -22648,6 +22717,91 @@
           "bead": "kuluu-next-f6s0.27.22.1"
         }
       ]
+    },
+    {
+      "id": "campaign-battle-lines-82",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Campaign battle: Allied Notes, campaign results and ops"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.61.4",
+      "zone": {
+        "id": 82,
+        "name": "Jugner Forest [S]"
+      },
+      "commands": [
+        "!zone 82",
+        "!exec player:messageSpecial(7302)",
+        "!exec player:messageSpecial(7304)",
+        "!exec player:messageSpecial(7305)",
+        "!exec player:messageSpecial(7293, 0, 12, 0)",
+        "!exec player:messageSpecial(7294, 1, 7, 1)",
+        "!exec player:messageSpecial(7303)"
+      ],
+      "layout_source": "Zone 82 dialog table ROM/24/19.DAT (game 30261102_0, SHA256 557a4e08b05ba53696db43bbdef537a9bea084d728e94b9e6a27862d8c028c23, file id 6502; decoded by survey-485f-h88 2026-12-02, entry index = message id, body XOR 0x80). 7302 'A Campaign battle has begun.', 7303 'The Campaign battle has ended.', 7304 'The Beastman Confederate forces have retreated!', 7305 'The Allied Forces of Altana have retreated...': no parameter slots. 7293 '<choice p0: San d'Orian/Bastokan/Windurstian/Orcish/Quadav/Yagudo/Kindred>Army Unit <number p1> leaves. Result: <choice p2: Victory/Defeat...>'; 7294 is the same with 'Army freelance'. All end with 7F 31 00 07. LSB CLuaBaseEntity messageSpecial sends the id and up to four parameters as a zone message (s2c 0x02A) to the commanding character only. Spec: docs/campaign-research-20261202.md (survey-e1c4-zz). LSB 73e01519 has no Campaign battle engine, so no natural sender exists.",
+      "staging": {
+        "zone": 82,
+        "note": "Any position in Jugner Forest [S]; the line resolves against the current zone's table, so the character must be in zone 82. Send the lines one per GM command, in the listed order."
+      },
+      "limits": "Text only. No Campaign battle, troops, beastmen, fortifications, Allied Notes award or music change. Retail recipients (every player in the zone) and trigger timing are not produced.",
+      "probe_variant": "7293 uses p0 = 0 (San d'Orian), p1 = 12, p2 = 0 (Victory); 7294 uses p0 = 1 (Bastokan), p1 = 7, p2 = 1 (Defeat...). Values are arbitrary choice and number slots.",
+      "expected_reference": "Six zone-message lines in order: 'A Campaign battle has begun.', 'The Beastman Confederate forces have retreated!', 'The Allied Forces of Altana have retreated...', 'San d'Orian Army Unit 12 leaves. Result: Victory', 'Bastokan Army freelance 7 leaves. Result: Defeat...', 'The Campaign battle has ended.'",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "delve-fracture-ceizak-5501",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Delve, Skirmish and Coalition assignments (Adoulin)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.59.1",
+      "zone": {
+        "id": 261,
+        "name": "Ceizak Battlegrounds"
+      },
+      "actor": {
+        "id": 17846830,
+        "name": "???",
+        "script": "qm_unfettered",
+        "source": "vendor/server data/zones/ceizak_battlegrounds/npcs.yaml (LSB 73e01519; at 278, 0, -129; model 52, status normal, content soa)"
+      },
+      "overlay": {
+        "file": "fixtures/delve-fracture-ceizak-5501/qm_unfettered.lua",
+        "mount": "/server/scripts/zones/Ceizak_Battlegrounds/npcs/qm_unfettered.lua"
+      },
+      "events": {
+        "trigger": "5501 on Talk with p1 = 2296 (synKI overrides)",
+        "params": "p0 = 0 (kept in a local, not shown), p1 = key item id copied to message parameter 0 for 8032-8034, p2 = 0 (packed into the update option bits 16-29); p3-p7 unused",
+        "update": "After 'Delve into the depths.' the client shows 8000 and sends an event update; the overlay answers p7 = 2 (busy) by default, or synR7. p7 = 1 would select the transport branch (second update, 8009); p7 = 3-7 set the cancel flag and end the event."
+      },
+      "layout_source": "Event DAT ROM9/5/58.DAT (Ceizak, file id 84996, game 30261102_0) block 85, actor 17846830, event ids 65535/6000/5501/5503 at code offsets 0/1/2/265; 1200-byte code, 44 references. Decoded by survey-485f-h88 2026-12-02 with a linear walk using Kuluu's opcode table (ffxi-event/src/opcode_meta.rs) and the container layout (ffxi-dat/src/event_dat.rs); no recomp code read or copied. Event 5501: copies p0..p2 (Work_Zone[2..4]) to locals; a subroutine at 0x446 loads reference 821 into the area selector; Work_Zone[2] := p1; message 8032 (ref 7); query 8033 (ref 8); on 'Use': selector 821/822/823 -> 8034 (ref 9) + query 8035 (ref 10), selector 813/814/815 -> 8043 + query 8044 (obscured domain, other zones); on accept: 8000 (ref 11), two SENDTAGs, then the reply in Work_Zone[9] (p7) selects 1 transport, 2 busy (message 7997, retry counter), 3-7 cancel. Event 6000 and 5503 are empty (END / EXECEND). Dialog ROM9/5/106.DAT (decoded by survey-485f-h88): 8032 'Your <key item p0> emits a strange pulse!', 8033 'Now what?' Use the <key item>. / Do nothing., 8034 'Expend your <key item> and head down into the fracture with your alliance members?', 8035 'Have at it?' Delve into the depths. / Hold on., 8000 'Your request for entry is being considered...', 7997 'You cannot enter at this time. Please wait a moment and try again.' Key item: the event takes it from p1 (server input). Key-item table ROM/175/35.DAT entry 2296 'celadon yantric planchette' ('attuned to lift the veil shrouding a fracture in Ceizak Battlegrounds'); siblings 2297 zaffre (Foret de Hennetiel), 2298 alizarin (Morimar Basalt Fields), 2529-2531 phlox/russet/aster (obscured domains in Marjami Ravine, Yorcia Weald, Kamihr Drifts). Spec: docs/adoulin-assignments-research-20261202.md F4.",
+      "staging": {
+        "zone": 261,
+        "pos": [
+          276.0,
+          0.0,
+          -129.0,
+          0
+        ],
+        "note": "About 2 yalms west of the ??? at 278, 0, -129. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the ??? and Talk."
+      },
+      "limits": "Prompts and the busy reply only. No key item check or consumption, alliance check, Delve instance or transport. The retail server's reply values (which p7 the retail server sends and when) and the retail key-item parameter are unobserved. onTrade keeps the stock Unfettered Twitherym pop; the stock script has no onTrigger, so Talk is otherwise inert.",
+      "probe_variant": "synKI selects another key item for the name slot (for example 2297). synR7 = 3 gives the silent cancel branch. p7 = 1 (transport) is not supported.",
+      "expected_reference": "8032 'Your celadon yantric planchette emits a strange pulse!'; menu 8033 'Now what?' with 'Use the celadon yantric planchette.' / 'Do nothing.'. Use -> 8034 'Expend your celadon yantric planchette and head down into the fracture with your alliance members?' then menu 8035 'Have at it?' 'Delve into the depths.' / 'Hold on.'. Delve -> 8000 'Your request for entry is being considered...' then, after the busy reply, 7997 'You cannot enter at this time. Please wait a moment and try again.' 'Do nothing.' or 'Hold on.' ends the event with no further text.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "commands": [
+        "!zone 261",
+        "!pos 276 0 -129 261",
+        "Target the ??? and Talk (event 5501)"
+      ],
+      "trial_commands": [
+        "!exec player:setLocalVar('synKI', 2297)",
+        "!exec player:setLocalVar('synR7', 3)",
+        "!exec player:setLocalVar('synKI', 0)",
+        "!exec player:setLocalVar('synR7', 0)"
+      ]
     }
   ],
   "gaps": [
@@ -22775,16 +22929,22 @@
       "owner_bead": "kuluu-next-f6s0.27",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "packet-injection",
-      "route": "Inject s2c 0x071 mode 2 (camp-0x071-z00 then camp-0x071-z13, delayed !exec timer) while Region Info > Campaign map is open; camp-0x071-hdr updates only the header. Layout from pinned handler 0x100998d0.",
-      "fixture": "campaign-0x071-mode2-part0",
+      "route": "Inject s2c 0x071 mode 2 (camp-0x071-z00 then camp-0x071-z13, delayed !exec timer) while Region Info > Campaign map is open; camp-0x071-hdr updates only the header. Layout from pinned handler 0x100998d0. Battle start, end, retreat and unit-result lines: GM messageSpecial in zone 82 (campaign-battle-lines-82). campaign-0x071-mode2-part0/1 are superseded duplicates.",
+      "fixture": "camp-0x071-z00",
       "also_fixtures": [
-        "campaign-0x071-mode2-part1"
+        "camp-0x071-z13",
+        "camp-0x071-hdr",
+        "campaign-battle-lines-82"
       ],
       "trial_fixtures": [
-        "campaign-0x071-mode2-part0",
         "camp-0x071-z00",
         "camp-0x071-z13",
-        "camp-0x071-hdr"
+        "camp-0x071-hdr",
+        "campaign-battle-lines-82"
+      ],
+      "superseded_fixtures": [
+        "campaign-0x071-mode2-part0",
+        "campaign-0x071-mode2-part1"
       ]
     },
     {
@@ -22797,9 +22957,10 @@
       "also_fixtures": [
         "delve-forri-porri-7600",
         "skirmish-ornery-dhole-7599",
-        "colonization-0x071-mode3"
+        "colonization-0x071-mode3",
+        "delve-fracture-ceizak-5501"
       ],
-      "route": "Overlays start the pinned Coalition, Delve and Skirmish event ids with zero parameters. Colonization 0x071 Mode 3 comes from the region-info shim (colonization-0x071-mode3, kuluu-next-f6s0.27.65); stage Bayld with !addcurrency bayld."
+      "route": "Overlays start the pinned Coalition, Delve and Skirmish event ids with zero parameters. Colonization 0x071 Mode 3 comes from the region-info shim (colonization-0x071-mode3, kuluu-next-f6s0.27.65); stage Bayld with !addcurrency bayld. Delve fracture entry prompts: Ceizak ??? 17846830 event 5501 with p1 = key item 2296 (delve-fracture-ceizak-5501)."
     },
     {
       "scenario": "Free-trial account restrictions on tells and level",

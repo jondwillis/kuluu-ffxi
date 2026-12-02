@@ -56,9 +56,9 @@ Route codes: **covered** = a current recipe exists on a bundle member. **(1)** s
 | 160 | Mog House Orchestrion | mog-house-furnished | zm81.14 | covered (xi-trial, no lock) | `mog-house-orchestrion` in `docs/trial-staging-recipes-20261201.json` |
 | 220 | Ballista match | unsupported-content-provider | f6s0.27.2.2 | covered | f6s0.27.2.2 in ak76 |
 | 221 | Besieged announcements and gauges | unsupported-content-provider | f6s0.27.60 | covered | f6s0.27.60 in 4y3c |
-| 222 | Campaign battle | unsupported-content-provider | f6s0.27.61 | covered | `campaign-0x071-mode2-part0/1` in 4y3c |
+| 222 | Campaign battle | unsupported-content-provider | f6s0.27.61 | covered | `camp-0x071-z00/z13/hdr` and `campaign-battle-lines-82` in 4y3c |
 | 223 | Delve, Skirmish, Coalition | unsupported-content-provider | f6s0.27.59 | covered | `coalition-task-delegator-2007`, `delve-forri-porri-7600`, `skirmish-ornery-dhole-7599` in 4y3c |
-| 227 | Maze Monger | unsupported-content-provider | f6s0.27.58 | covered | f6s0.27.58 in 4y3c |
+| 227 | Maze Monger | unsupported-content-provider | f6s0.27.58 | covered | `maze-0x0ad-vouchers-runes` and `maze-picker-shopfront-20001` in 4y3c |
 | 231 | Odyssey, Sortie, Domain Invasion gauges | unsupported-content-provider | f6s0.27.64 | covered | f6s0.27.64 in jo28 |
 | 272 | Lobby expansion notices | session-account-service | f6s0.32.3 | covered | f6s0.32.13 in 2xn8 |
 | 286 | Conflict nameplate colours | trial-allegiance-staging | f6s0.27.2 | **(2)** packet injection | f6s0.27.2.11 added to ak76 |

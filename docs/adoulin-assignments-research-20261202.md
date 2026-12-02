@@ -126,6 +126,44 @@ Companion evidence, not repeated here:
 
   These are candidates. A byte match can be a false positive. A live trial or bytecode decode must confirm them.
 
+### F4a. Ceizak Delve fracture entry, decoded (survey-485f-h88, 2026-12-02)
+
+Method: container layout from `ffxi-dat/src/event_dat.rs` and a linear walk with Kuluu's opcode table `ffxi-event/src/opcode_meta.rs`.
+No recomp code was read or copied. Game 30261102_0, event DAT `ROM9/5/58.DAT`, dialog DAT `ROM9/5/106.DAT`.
+
+- Message ids reach the message opcodes only through the block reference table (operand `0x8000 | index`).
+  8008, 8022 and 8025 are in no reference table of `ROM9/5/58.DAT`. The raw u16 matches in blocks 94-99 and 101 are false positives.
+  The source of those three prompts stays open.
+- Block 85, actor 17846830 (LSB script `qm_unfettered`, at 278, 0, -129): events 65535, 6000, 5501 and 5503.
+  Events 6000 and 5503 are empty. Event 5501 is the Delve fracture entry:
+
+| Step | Message | Text |
+|---|---|---|
+| 1 | 8032 | "Your <key item> emits a strange pulse!" |
+| 2 | 8033 (menu) | "Now what?" Use the <key item>. / Do nothing. |
+| 3 | 8034 | "Expend your <key item> and head down into the fracture with your alliance members?" |
+| 4 | 8035 (menu) | "Have at it?" Delve into the depths. / Hold on. |
+| 5 | 8000 | "Your request for entry is being considered..." |
+| 6 | 7997 | "You cannot enter at this time. Please wait a moment and try again." (busy reply) |
+
+- Parameters: p1 is the key item. The event copies it to message parameter 0 before 8032.
+  p0 is kept in a local. p2 is packed into bits 16-29 of the update option. p3-p6 are unused.
+- An actor constant (reference 821) selects the fracture path (8034/8035). The values 813-815 select the obscured-domain path (8043/8044), which other zones use.
+- After step 5 the client sends an event update. Reply p7 selects the branch: 1 transport (second update, 8009), 2 busy (7997 with a retry counter), 3-7 cancel.
+- Delve entry key item: the event takes it from p1, so the server chooses it.
+  Key-item table `ROM/175/35.DAT` entry 2296 "celadon yantric planchette" is "attuned to lift the veil shrouding a fracture in Ceizak Battlegrounds".
+  Siblings: 2297 zaffre (Foret de Hennetiel), 2298 alizarin (Morimar Basalt Fields), 2529-2531 phlox, russet and aster (obscured domains in Marjami Ravine, Yorcia Weald and Kamihr Drifts).
+- Fixture: `delve-fracture-ceizak-5501` (event overlay, bundle `kuluu-next-4y3c`).
+
+Recipe (lock server `xi-survey`, one leased pair):
+
+1. `!zone 261`, then `!pos 276 0 -129 261` twice. Target the ??? and Talk.
+2. Expect steps 1-2 with "celadon yantric planchette" in the name slot. Choose "Do nothing." once and expect the event to end with no text.
+3. Talk again. Choose Use, then "Hold on.". Expect step 3 and 4, then the end.
+4. Talk again. Choose Use, then "Delve into the depths.". Expect step 5, then step 6 after the busy reply.
+5. Optional: `!exec player:setLocalVar('synKI', 2297)` changes the name slot. `synR7` 3 gives the silent cancel. Reset both to 0.
+6. Compare text, menu rows and order in both clients.
+
 ### F5. Currency exchange and waypoint menus
 
 - Exchange header (Western Adoulin 12043): "What will you do? ([Bayld/Obs. Frag./Corpuscles]: n)". Line 12041 is the redemption line.
@@ -178,7 +216,7 @@ One leased pair. Reference baseline profile with verified settings. Kuluu Minimu
 5. In the lock bundle kuluu-next-4y3c on `xi-survey`: go to Western Adoulin at -86.6, 3.324, 18.0 (rot 192). Talk to Task_Delegator (event 2007 overlay).
    Capture the first-visit text and the main menu with the imprimatur count. Step through Undertake to one zone list.
 6. Go to 59.3, -0.75, -68.5 (Forri-Porri, event 7600). Capture the exchange header. Repeat at 72.5, -0.75, -82.5 (Ornery Dhole, 7599).
-7. Optional, after M4: in Ceizak, trigger the candidate entry events with an overlay. Capture 8008, 8022, 8025 and 8035.
+7. Optional, after M4: in Ceizak, trigger the Delve entry with `delve-fracture-ceizak-5501` (F4a recipe). Capture 8032-8035, 8000 and 7997.
 8. Release the lock.
 
 Record host, game hash, reference commit, settings manifest, fixture ids and the leased characters with the frames.
@@ -236,6 +274,7 @@ Not created. The owner or parent decides.
 1. Does the client bind quest area 10 to file 55740? The order of the DLL file-id list suggests it. The reading code was not traced.
 2. How does the Quests list draw the leading "+" of Coalition titles? It may be a marker or plain text. A paired frame decides.
 3. Which Ceizak events and parameters show the entry prompts? Which key item does Delve consume? (M4)
+   Partly answered in F4a: event 5501 with p1 = key item (2296 for Ceizak). The source of 8008, 8022 and 8025 is still open.
 4. Does retail send 0x075 during Delve and Skirmish? Only a retail-like capture answers this. No provider exists.
 5. Are "motes of Puissance" only chat text, or do they also have a HUD element? No layout string names them.
 6. Does LSB log id 10 map to ports 0x100/0x108? Does `!addquest 10` stage it? Verify in the Kuluu `client.log`.

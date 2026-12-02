@@ -194,10 +194,11 @@ The maze zones, the in-maze HUD and messages, Moblin Marbles display and the pou
   3. LSB has no 0x0D8 handler, so commits do not persist. Relog restores the old exdata. This is a staging limit, not reference behaviour.
 - Unlock lists: lock server `xi-survey` with bundle `kuluu-next-4y3c` and fixture `maze-0x0ad-vouchers-runes`.
   It unlocks vouchers 28736-28737 and runes 28800-28802 and 28808. Inject after login and before opening the picker.
-  Vouchers 01 and 02 allow all four fixture runes, so the fixture shows no grey row.
-  For the grey row, add rune 038 (item 28837, rune bit 37: byte +0x10 bit 5) to the fixture or a variant.
-- Event view path: lock server `xi-survey`, event overlay on Shopfront 17780944 event 20001 with Work_Zone[2..8] parameters.
-  Fixture `maze-picker-chatnachoq-20030` targets actor 17780943 and probably the wrong event. Retarget it (Bead 6 below).
+  Vouchers 01 and 02 allow the first four fixture runes.
+  The fixture also unlocks rune 038 (item 28837, rune bit 37: byte +0x10 bit 5) for the grey row (kuluu-next-f6s0.27.58.6).
+- Event view path: lock server `xi-survey`, fixture `maze-picker-shopfront-20001` (overlay on Shopfront 17780944, event 20001).
+  It passes Work_Zone[2..9] as event parameters 0-7. See the event view recipe below.
+  Fixture `maze-picker-chatnachoq-20030` is superseded. It now runs the stock `xi.mmm` handlers unless local variable `synMazeProbe` is set.
 - In-maze surfaces: no provider. `ENABLE_MMM = 0` on the trial image, and LSB has no maze instance. Leave them `untested`.
 
 ## Paired-trial recipe (editable picker)
@@ -217,6 +218,42 @@ Both characters hold Maze Tabula M01 in inventory. Use one Kuluu build and one r
 9. Reopen without change and close. Expect no 0x0D8.
 10. Use an R01 tabula, if staged. Expect the view-only list. Record what confirm does (open question 1).
 11. Cleanup: relog, remove staged items from your own characters, then `lock release`.
+
+## Event 20001 decode (survey-485f-h88)
+
+Static decode of `ROM/21/54.DAT` block 173 (sha256 `94a10cf7...3956`) with the Kuluu event container and VM IF semantics.
+Text is `ROM/25/54.DAT` (sha256 `ed041909...375b`), XOR 0x80, entries 9767-9781.
+
+| Code offset | Operation | Observable |
+|---|---|---|
+| +7 to +34 | Split Work_Zone[2] (p0): bits 0-15 tabula id, bits 16-23 gil / 10, bits 24-31 C.C. points | none |
+| +39 | 0x71 0x20 with Work_Zone[2..8] (p0-p6) | picker view of the supplied tabula |
+| +60 | message 9767, C.C. points in parameter 8 | "You are about to order a maze with your specified settings. Proceed? (You have accumulated <n> C.C. points.)" |
+| +64 | 0x71 0x21 | picker closes |
+| +64 to +94 | query 9768, then query 9769 with the gil cost | "Order this maze?" Yes/No; "This transaction will require <gil> gil." |
+| +95 | No at 9768 | event ends without a message |
+| +268 | Cancel at 9769 | 9771 "You have canceled your maze order." |
+| +103 | Proceed: Work_Zone[9] (p7) >= cost | 9776 "Your request for entry is being considered...", then a wait for the server |
+| +116 | Proceed: p7 < cost | 9781 "You lack the gil necessary to order this maze." |
+| +145 | server reply word, L0 == 4 | 9770 "Now entering the maze." and scheduler animations (inferred) |
+
+This answers open question 8 statically and gives the parameter map for open question 4. A reference run still confirms both.
+
+## Paired-trial recipe (event view, `maze-picker-shopfront-20001`)
+
+Preconditions: launcher baseline profile with verified settings, `server:lock` through `synthetic_provider.py lock acquire` with bundle `kuluu-next-4y3c`, one leased pair.
+
+1. Place both characters in Lower Jeuno (245) at (-89.0, -0.1, -207.0), facing the Shopfront (-90.092, -0.100, -208.202).
+2. Optional: inject `maze-0x0ad-vouchers-runes`. Event view does not need it.
+3. Talk to the Shopfront. Expect the view-only picker: M01 grid (cells 6 and 18 blocked), voucher 01, rune 001 on cell 12.
+   Expect 9767 with 5 C.C. points. Capture both clients.
+4. Advance the message. Expect the picker to close and query 9768 Yes/No. Answer No. Expect the event to end silently.
+5. Talk again and answer Yes. Expect query 9769 with 100 gil. Choose Cancel. Expect 9771.
+6. Talk again, Yes, Proceed. Expect 9776, then the event ends after the fixture reply (reply word 0).
+7. `!exec player:setLocalVar('synFunds',50)`, talk, Yes, Proceed. Expect 9781.
+8. Record any difference in order (picker before or with 9767) and the 0xA7 wait behaviour. Cleanup: relog, `lock release`.
+
+Kuluu expectation today: the VM steps over 0x71 0x20 and 0x21, so Kuluu shows the messages and queries without a picker (row 11 `missing`).
 
 ## Proposed rows
 
@@ -266,14 +303,15 @@ Kuluu ignores 0x0AD, so the `untested` 0x0AD row may coincide by accident. Score
    - Design: owner `scripts/synthetic-provider`. Replace `maze-picker-chatnachoq-20030` with an overlay on Shopfront 17780944 event 20001.
      Pass the tabula item id and six exdata dwords as event parameters 2-8. Label it "synthetic provider (not LSB-produced behaviour)".
    - Acceptance: registry check passes; one reference run shows the view-only picker from the overlay.
+   - Status (survey-485f-h88, 2026-12-02): fixture `maze-picker-shopfront-20001` added; registry tests pass. The reference run is the recipe above.
 
 ## Open questions
 
 1. View-only confirm forwards a selection to `[0x10579384]` and `[0x10579388]`. Do these return a result to the running event?
 2. The list title comes from message category 0xd entry 0x96. A live capture resolves its text.
 3. Which item menu command opens the picker for a tabula (use, check or another command)?
-4. How do the LSB event parameters map onto Work_Zone[2..8] for the overlay? Verify with a reference run before scoring row 11.
+4. How do the LSB event parameters map onto Work_Zone[2..8] for the overlay? Static answer: `startEvent` parameter n lands in Work_Zone[2 + n] (decode above). Verify with a reference run before scoring row 11.
 5. The in-maze HUD, messages and maze zones are not researched. No staging provider exists for them, so they stay `untested`.
 6. Is a forbidden rune also hidden when the filter is "all", or always listed grey? The builder suggests grey; a trial confirms it.
 7. The 0x0AD layout has 64 voucher bits and 512 rune bits, but only 9 vouchers and 100 runes exist. Are the other bits ignored?
-8. Order confirmation lines 9767-9781 in the Lower Jeuno dialog file are unverified.
+8. Order confirmation lines 9767-9781 in the Lower Jeuno dialog file: decoded statically (event 20001 table). A reference run confirms the text and order.

@@ -134,13 +134,15 @@ Static research only. No client ran and no lease was taken. Nothing here is a pa
 
 - Region Info Campaign panels: lock server `xi-survey` only. LSB never sends 0x071 Mode 2.
   Use bundle `kuluu-next-4y3c` and fixtures `camp-0x071-z00`, `camp-0x071-z13`, `camp-0x071-hdr`.
-  `campaign-0x071-mode2-part0` and `-part1` duplicate them with other values. Use one set per trial.
+  `campaign-0x071-mode2-part0` and `-part1` are superseded duplicates with other values (registry field `superseded_by`).
+  They still resolve by name. Do not use them in the same trial as the `camp-0x071-*` set.
 - A Mode 2 injection does not need a pending request. It needs the callback, which the first map open of the session registers.
   It must arrive after the latest map open, because each open clears the view.
 - Allied Notes currency row: `xi-trial` with your own leased pair. Stage the balance on your own character (LSB hint: `!addcurrency allied_notes <n>`).
 - Campaign Arbiter and union menus: `xi-trial` with your own leased pair, if the deployed image ships the [S] NPC scripts.
   The vendored tree is partial, so check the image first. Otherwise use a synthetic event overlay on `xi-survey`.
-- Battle start, end and retreat lines: no LSB Campaign battle engine. Use a synthetic zone message (dialog ids 7302-7305, zone 82) on `xi-survey`.
+- Battle start, end, retreat and unit-result lines: no LSB Campaign battle engine. Use fixture `campaign-battle-lines-82` on `xi-survey`.
+  It sends GM `messageSpecial` zone messages (s2c 0x02A) in Jugner Forest [S] (zone 82).
 
 ## Paired-trial recipe (Region Info panels)
 
@@ -197,9 +199,30 @@ Kuluu ignores 0x071, so the two `untested` Region Info rows may coincide by acci
    - Design: owner `scripts/synthetic-provider`. Add zone-message fixtures for Jugner Forest [S] dialog ids 7302-7305 and 7293.
      Label them "synthetic provider (not LSB-produced behaviour)". No Kuluu change.
    - Acceptance: fixtures registered with provenance; one paired trial shows both clients print the lines.
+   - Status: fixture `campaign-battle-lines-82` registered (kuluu-next-f6s0.27.61.4); paired trial open.
 5. Consolidate duplicate 0x071 fixtures (harness only).
    - Design: keep one set (`camp-0x071-*`) and mark `campaign-0x071-mode2-part0/1` as aliases. Update gap 222 triage references.
    - Acceptance: registry check passes; the recipe names one set.
+   - Status: done (kuluu-next-f6s0.27.61.4). Gap 222 in the registry names `camp-0x071-*`; part0/1 carry `superseded_by`.
+
+## Paired-trial recipe (battle lines)
+
+Fixture `campaign-battle-lines-82` (gm-command, bundle `kuluu-next-4y3c`), recorded by survey-485f-h88 on 2026-12-02.
+Source: zone 82 dialog table `ROM/24/19.DAT` (SHA256 `557a4e08...8c028c23`), entry index = message id.
+
+1. `!zone 82`. Any position works; the line resolves against the current zone's table.
+2. Send one GM line at a time and capture the chat log in both clients after each:
+   `!exec player:messageSpecial(7302)`, `(7304)`, `(7305)`, `(7293, 0, 12, 0)`, `(7294, 1, 7, 1)`, `(7303)`.
+3. Expect, in order:
+   - "A Campaign battle has begun."
+   - "The Beastman Confederate forces have retreated!"
+   - "The Allied Forces of Altana have retreated..."
+   - "San d'Orian Army Unit 12 leaves. Result: Victory"
+   - "Bastokan Army freelance 7 leaves. Result: Defeat..."
+   - "The Campaign battle has ended."
+4. Compare text, order, chat mode and colour. Kuluu resolves the zone dialog table for 0x02A, so it should print the same lines.
+
+Limits: text only, sent to the commanding character. No battle, troops, music or Allied Notes award.
 
 ## Open questions
 
