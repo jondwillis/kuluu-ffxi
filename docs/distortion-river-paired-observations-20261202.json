@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "worker": "survey-485f-w34",
+  "date": "2026-12-02",
+  "scope": "Paired observations for census gaps kuluu-next-fk50.31 (screen-space distortion) and kuluu-next-fk50.15.3 (river surfaces). Recipes from artifacts/survey-485f/h26/spec.md.",
+  "identity": {
+    "host": "MacBookPro.lan (macOS arm64); trial server xi-trial on the Mac mini through the loopback relay; host load about 14 on 10 CPUs with five reference clients running, so both clients ran slower than nominal",
+    "game": "30261102_0 (FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb)",
+    "reference": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (build/reference-november and reference/xi-on-anything, clean)",
+      "app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+      "profile": "scripts/run-reference.py --reference-profile baseline --accept-agreement; manifest build/reference-november/build/milestone-evidence/launches/baseline-rzn_p9xh/runtime/reference-profile.json; control port 54350; FFXI_DRAWLOG enabled",
+      "effective_settings": "artifacts/survey-485f/w34/effective-settings.json: all 36 baseline FX getters read back equal (match true); fx=0 scene=0 water=0; empty texture and DAT overrides; fps-divisor 2; draw-distance 1x1; lod game; 1280x720"
+    },
+    "kuluu": {
+      "repo_head": "5794d1eb (dirty tree from other sessions: map_screen, minimap retail, event_dialog, event_map, run-reference.py)",
+      "exe": "target/debug/kuluu built 2026-12-02 00:26",
+      "exe_sha256": "e8620cbeb655f4c2aedc65cb7615e3dc8e5efc88045709a3cf6dc4a1d4ffab3d",
+      "build_confound": "Another worker reports this binary was built from an unmerged water branch (candidate 38ce6395), not from main. It can change water and river rendering. It was not rebuilt and its source was not confirmed. Every Kuluu observation here is scoped to this binary.",
+      "settings": "scripts/run-client.py --graphics-profile saved --menu-profile baseline, with HOME and XDG dirs set to artifacts/survey-485f/w34/kuluu-home whose graphics.json holds the Reference Minimum knobs (fidelity Reference, no AA, Vanilla filtering and lights, draw distance 1.0, no shadows, bloom or fog, fps cap 30, vsync on, UI scale 1.0, render scale 1.0). The user's own saved Enhanced file was not used or changed. Window hidden, 1280x720 window, screenshots 2560x1440 via key-drive, key-drive port 55350, muted."
+    },
+    "accounts": [
+      "jwref1102 (accid 1004, Shadecheck charid 7, reference)",
+      "jwnat1102 (accid 1005, Shadenative charid 8, Kuluu)"
+    ],
+    "leases": [
+      "pool pair jwref1102/jwnat1102",
+      "reference-port:54350",
+      "kuluu-keydrive-port:55350"
+    ],
+    "camera_difference": "Kuluu chase distance is fixed at 4.0; the reference camera sits about 1.4 times farther (bridge width 320 px reference vs 440 px Kuluu at the same row). Poses are matched in yaw and approximately in pitch only. Server time was shared; clients were captured sequentially, so Vana time differed by about 1 to 10 minutes between a reference and a Kuluu capture."
+  },
+  "fixture": {
+    "before": "artifacts/survey-485f/w34/fixture/before.sql (all charid rows for 7 and 8) and chars_scalar_before.tsv",
+    "staged": "GM !pos/!zone, !changejob WHM 99, !changesjob BLM 49, !addallspells on both; server mobs 17187124 and 17187101 got setUnkillable, NO_MOVE and setPos (runtime state only, not DB); !mobhere 17187124 and 17187108; Aquaveil casts.",
+    "restore": "char_exp, char_history, char_jobs, char_recast, char_spells, char_stats and char_skills rows restored from before.sql, char_effects row removed; chars restored by one-column UPDATE statements (pos_zone, pos_prevzone, pos_rot, pos_x, pos_y, pos_z). A final dump matches before.sql for every table except chars, where only playtime, last_logout and lastupdate differ (natural logout writes). Both clients logged out with /shutdown and their ports closed.",
+    "files": [
+      "fixture/restore_nonchars.sql",
+      "fixture/restore_skills.sql",
+      "fixture/after3.sql"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "D1",
+      "title": "West Ronfaure gate brazier haze (0x22), day",
+      "inputs": "!pos -406 -17.03 -214 100, !pos -426 -18.8 -214 100 (about 16 yalms from the braziers) and !pos -433 -19.6 -219 100 (about 10 yalms); camera west; Vana time 12 to 14; baseline reference",
+      "reference": {
+        "result": "No 0x22 draws. Neither return address 0x10042afc nor 0x10042cac appears in any stack line, and no 'rt off 256x256' draw exists. 736 draws at 16 yalms and about 400 at 10 yalms, both braziers with flame sprites in view. The game's scene render target exists (422 draws to 'rt off 1280x720').",
+        "captures": [
+          "artifacts/survey-485f/w34/drawlog/d1_day_west.txt",
+          "artifacts/survey-485f/w34/drawlog/d2_day_close.txt",
+          "artifacts/survey-485f/w34/ref/d1.png",
+          "artifacts/survey-485f/w34/ref/d2.png"
+        ]
+      },
+      "kuluu": {
+        "result": "Both braziers draw flame sprites; no haze patch at 16 or 10 yalms. Source (h26): zone-static 0x22 generators are never dispatched.",
+        "captures": [
+          "artifacts/survey-485f/w34/kuluu/d1.png",
+          "artifacts/survey-485f/w34/kuluu/d2.png"
+        ]
+      },
+      "state": "matched (both draw no haze)",
+      "note": "Day only; the gate brazier has no time-of-day op. The Kuluu frame also shows a banner object in front of the gate house that the reference frame does not show at the same spot; not investigated."
+    },
+    {
+      "id": "D1-control",
+      "title": "Positive control: Aquaveil (0x22 spell) on the reference",
+      "inputs": "WHM 99 /ma Aquaveil <me> in Zeruhn Mines bridge pose; .go touched repeatedly from 5.5 s",
+      "reference": {
+        "result": "Frame aq_3 shows the 0x22 class: 6 copy quads to a 256x256 target (rhw, source texture 1280x720 = the scene target) each followed by a 256x256-textured alpha-blend fan, with return addresses 0x10042afc and 0x10042cac. So the draw log detects the class and the baseline host draws it.",
+        "captures": [
+          "artifacts/survey-485f/w34/drawlog/aq_3.txt",
+          "artifacts/survey-485f/w34/ref/aqr_0.png",
+          "artifacts/survey-485f/w34/ref/aqr_17.png"
+        ]
+      },
+      "kuluu": {
+        "result": "Aquaveil effect draws (swirls, bubbles, light columns) at similar time offsets; the haze component alone cannot be isolated by eye.",
+        "captures": [
+          "artifacts/survey-485f/w34/kuluu/aqk_0.png",
+          "artifacts/survey-485f/w34/kuluu/aqk_32.png"
+        ],
+        "times": "artifacts/survey-485f/w34/aq_times.json"
+      },
+      "state": "observed (reference control only); no row"
+    },
+    {
+      "id": "D2",
+      "title": "West Ronfaure night bonfire haze (0x22) at (-293.5, 137.4)",
+      "inputs": "!pos -287 -39.3 136.5 100 at Vana 21:33 to 22:04 (inside the 21:18 to 04:22 window), camera west and east",
+      "reference": {
+        "result": "The 0x22 class draws: 1 fan at 21:33 facing the fire, 3 fans at 21:50 facing away, 1 fan at 22:04 facing it again (fan count varies with frame). The copy quad is 171.87 x 191.72 px and the fan vertex colour is 0x40808064. Day control at the braziers drew none, so the night track drives it.",
+        "captures": [
+          "artifacts/survey-485f/w34/drawlog/d2_night_bonfire.txt",
+          "artifacts/survey-485f/w34/drawlog/d2_night_bonfire_away.txt",
+          "artifacts/survey-485f/w34/drawlog/d2_night_bonfire_west2.txt",
+          "artifacts/survey-485f/w34/ref/b0.png",
+          "artifacts/survey-485f/w34/ref/b2.png"
+        ]
+      },
+      "kuluu": {
+        "result": "Bonfire flames draw; no haze patch visible. The patch is subtle (haze 0.02) and Kuluu has no draw log, so absence rests on the frame and on h26's source reading that zone-static 0x22 is not dispatched.",
+        "captures": [
+          "artifacts/survey-485f/w34/kuluu/b0.png",
+          "artifacts/survey-485f/w34/kuluu/b2.png"
+        ]
+      },
+      "state": "different (needs-fix, kuluu-next-fk50.99)",
+      "note": "The visual size of the reference patch was not measured; fk50.99's paired check decides whether the difference is inside the 0.9 tolerance."
+    },
+    {
+      "id": "D3",
+      "title": "Slow, Silence, Paralyze, Bind on a held mob",
+      "state": "not run",
+      "cause": "Fixture mob placement failed: mob 17187108 did not exist in this zone state and the mobs I could place (17187124, 17187101) did not render in front of the camera after setPos, so no cast landed. Aquaveil stood in as the 0x22 control. Slow, Silence (0x22) and Paralyze, Bind (0x00100000) stay open."
+    },
+    {
+      "id": "W1",
+      "title": "Zeruhn Mines river scroll (fast layer) from the west bank bridge",
+      "inputs": "!pos -107.3 -1.32 18.3 172, camera east, pitch down; 10-frame bursts (ref 2.5 s, Kuluu 1.1 s) and 13 s frame series (ref 53 frames, Kuluu 84 frames, timestamps in series_times.json and burst1_times.json)",
+      "reference": {
+        "result": "Surface regions change between frames, the bridge does not. Pixel time-series autocorrelation over the water patch peaks at a lag of about 2.15 s (bins 2.0 to 2.4 s: +0.111, +0.157, +0.007), the 2.08 s period predicted for the kw layer (V 0.48 UV/s). Consecutive-frame patch shift is about 44 px/s toward screen left.",
+        "captures": [
+          "artifacts/survey-485f/w34/ref/rr_b0.png",
+          "artifacts/survey-485f/w34/ref/rs_0.png",
+          "artifacts/survey-485f/w34/acf_ref.txt"
+        ]
+      },
+      "kuluu": {
+        "result": "Autocorrelation peak at about 2.1 s (bins 2.0 and 2.2 s: +0.175, +0.178), matching the reference. Patch shift about 47 px/s toward screen left, in a view 1.4 times closer, so raw pixel speeds are not comparable.",
+        "captures": [
+          "artifacts/survey-485f/w34/kuluu/rk_b0.png",
+          "artifacts/survey-485f/w34/kuluu/rs_0.png",
+          "artifacts/survey-485f/w34/acf_kuluu.txt"
+        ]
+      },
+      "state": "observed, not scored",
+      "note": "The binary was built from an unmerged water branch (see identity). The slow kwh layer and the U drift cannot be separated from the 4x harmonic of the kw period, so only the fast layer period was measured. Per the coordinator's instruction no scorecard row is written."
+    },
+    {
+      "id": "W2",
+      "title": "River distance fade facing north",
+      "inputs": "Camera north from the bridge; further !pos steps along z",
+      "reference": {
+        "result": "Draw log at the bridge facing north holds four river-sheet draws (64x64 textures, local box 40 x 28, two tiles with two layers each). The !pos steps to z 5, -8, -25 dropped the character to the lower navmesh layer (height about 5) and changed the tiles drawn (2 draws, then 2, then 0), so they are confounded and cannot give a fade band.",
+        "captures": [
+          "artifacts/survey-485f/w34/drawlog/w2_north_river.txt",
+          "artifacts/survey-485f/w34/drawlog/w2_z5.txt",
+          "artifacts/survey-485f/w34/drawlog/w2_z-8.txt",
+          "artifacts/survey-485f/w34/drawlog/w2_z-25.txt",
+          "artifacts/survey-485f/w34/ref/n0.png"
+        ]
+      },
+      "kuluu": {
+        "result": "Frame at the same pose shows a dark cave; far tiles are not visible, so presence versus distance was not measurable.",
+        "captures": [
+          "artifacts/survey-485f/w34/kuluu/n0.png"
+        ]
+      },
+      "state": "unverified (confounded)",
+      "note": "Fade band stays open. A repeat needs a pose that keeps the same walkable layer."
+    }
+  ],
+  "open_questions_answered": [
+    "Q1 (h26): the scene render target exists under the baseline host at 1280x720: yes (422 draws to rt off 1280x720; the Aquaveil control draws the copy and fan).",
+    "Q2: two fans per gate brazier: moot, the gate brazier drew no 0x22 fan by day. Not tested at night.",
+    "Q3: distance fade radius term: open.",
+    "Q4: UV ticks follow real time at the 30 FPS divisor: the 2.1 s kw period in both clients agrees with 60 ticks per second of real time."
+  ],
+  "tools": "artifacts/survey-485f/w34/{rc,kc,g,both,pc,ncc,tac,riverlog,dlparse,fixture,db}.py; analysis ran in a venv with numpy outside the repository"
+}
