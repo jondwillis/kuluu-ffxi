@@ -3373,20 +3373,43 @@
         "name": "Southern San d'Oria"
       },
       "actor": {
-        "id": 17719722,
-        "name": "Erudite Moogle",
-        "script": "Erudite_Moogle",
-        "source": "vendor/server data/zones/southern_san_doria/npcs.yaml (actor lead only)"
+        "id": 17719720,
+        "name": "unnamed Moogle event actor (model 52)",
+        "script": "blank",
+        "source": "vendor/server data/zones/southern_san_doria/npcs.yaml (script blank, entity_flags 2051 = untargetable, no position, default status DISAPPEAR)",
+        "note": "Block 352 holds the 2520-byte code for 3637/3638. Place, make targetable and show it after each map start (staging.event_actor_commands)."
       },
-      "overlay": {
-        "file": "fixtures/erudite-moogle-talk-3637-3638/Erudite_Moogle.lua",
-        "mount": "/server/scripts/zones/Southern_San_dOria/npcs/Erudite_Moogle.lua"
-      },
+      "actors": [
+        {
+          "id": 17719722,
+          "name": "Erudite Moogle",
+          "script": "Erudite_Moogle",
+          "source": "vendor/server data/zones/southern_san_doria/npcs.yaml (actor lead only)",
+          "note": "Visible NPC. Block 354 maps 3637/3638 to a single 0x00 opcode byte: probe only (kuluu-next-w7m7)."
+        },
+        {
+          "id": 17719720,
+          "name": "unnamed Moogle event actor (model 52)",
+          "script": "blank",
+          "source": "vendor/server data/zones/southern_san_doria/npcs.yaml (script blank, entity_flags 2051 = untargetable, no position, default status DISAPPEAR)",
+          "note": "Block 352 holds the 2520-byte code for 3637/3638. Place, make targetable and show it after each map start (staging.event_actor_commands)."
+        }
+      ],
+      "overlays": [
+        {
+          "file": "fixtures/erudite-moogle-talk-3637-3638/Erudite_Moogle.lua",
+          "mount": "/server/scripts/zones/Southern_San_dOria/npcs/Erudite_Moogle.lua"
+        },
+        {
+          "file": "fixtures/erudite-moogle-talk-3637-3638/blank.lua",
+          "mount": "/server/scripts/zones/Southern_San_dOria/npcs/blank.lua"
+        }
+      ],
       "events": {
-        "trigger": "With synS, synE and synU at 0: the earlier cycling default (3637, 3638, 3637, 3638). With synS set: one Talk preset (presets.talk). synU replies with an update preset.",
+        "trigger": "Talk to event actor 17719720 (blank.lua): with synS, synE and synU at 0 the cycling default (3637, 3638, 3637, 3638); with synS set one Talk preset (presets.talk); synU replies with an update preset. Erudite_Moogle.lua keeps the same presets on 17719722 for the one-Talk probe.",
         "params": "Presets in presets. All nonzero values are probes unless the preset name says LSB layout."
       },
-      "layout_source": "Erudite Moogle 17719722 carries events 3637 and 3638 only (block 354) in ROM/21/39.DAT, SHA256 9af8ffee2523e77e3bb857303fa6e39df2a573081d7a619a30c5599a120caa81, game 30261102_0; zone 230 strings 16746, 16786. Event ids read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01); parameter slots are probes unless the registry entry says otherwise.",
+      "layout_source": "Actors 17719720, 17719721 and 17719722 all list events 3637 and 3638 in ROM/21/39.DAT, SHA256 9af8ffee2523e77e3bb857303fa6e39df2a573081d7a619a30c5599a120caa81, game 30261102_0. Only block 352 (actor 17719720) has code (2520-byte block, tag offsets 0/1/632, text ids 16732-16778 in its immediate table); blocks 353 and 354 are 32 bytes whose three tags each point at one 0x00 opcode byte. Block sizes and tags read with scripts/event_dat_blocks.py and a container parse by survey-485f-h30 and survey-485f-h32 (2026-12-02); events first listed by survey-485f-h5 (2026-12-01). Parameter slots are probes.",
       "staging": {
         "zone": 230,
         "pos": [
@@ -3395,9 +3418,14 @@
           -5.1,
           216
         ],
-        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+        "note": "About 2.5 yalms south of the Erudite Moogle at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Run event_actor_commands after every map start: they put the event actor 2.3 yalms west of the staging point, clear its untargetable flag and show it. Its displayed name is unpublished (no display_name); target it by cycling. Position (24.0, 2.1, -4.0) is an arbitrary spot beside the moogle; adjust to the floor height.",
+        "event_actor_commands": [
+          "!exec GetNPCByID(17719720):setPos(24.0, 2.1, -4.0, 216)",
+          "!exec GetNPCByID(17719720):setUntargetable(false)",
+          "!exec GetNPCByID(17719720):setStatus(0)"
+        ]
       },
-      "limits": "No point balance or reward.",
+      "limits": "No point balance or reward. The event actor's placement, targetability and name are fixture choices, not retail state.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "The point balance, reward list and eligibility parameter slots are undecoded; 1234, 99999 and the p1 values are probes.",
       "lock_bundle": "kuluu-next-9mxi",
@@ -3417,7 +3445,8 @@
               0
             ],
             "e": {
-              "Erudite_Moogle": 3637
+              "Erudite_Moogle": 3637,
+              "blank": 3637
             }
           },
           {
@@ -3434,7 +3463,8 @@
               0
             ],
             "e": {
-              "Erudite_Moogle": 3638
+              "Erudite_Moogle": 3638,
+              "blank": 3638
             }
           },
           {
@@ -3451,7 +3481,8 @@
               0
             ],
             "e": {
-              "Erudite_Moogle": 3637
+              "Erudite_Moogle": 3637,
+              "blank": 3637
             }
           },
           {
@@ -3468,7 +3499,8 @@
               0
             ],
             "e": {
-              "Erudite_Moogle": 3638
+              "Erudite_Moogle": 3638,
+              "blank": 3638
             }
           },
           {
@@ -3485,7 +3517,8 @@
               0
             ],
             "e": {
-              "Erudite_Moogle": 3637
+              "Erudite_Moogle": 3637,
+              "blank": 3637
             }
           },
           {
@@ -3502,7 +3535,8 @@
               0
             ],
             "e": {
-              "Erudite_Moogle": 3637
+              "Erudite_Moogle": 3637,
+              "blank": 3637
             }
           },
           {
@@ -3519,7 +3553,8 @@
               0
             ],
             "e": {
-              "Erudite_Moogle": 3638
+              "Erudite_Moogle": 3638,
+              "blank": 3638
             }
           },
           {
@@ -3536,7 +3571,8 @@
               0
             ],
             "e": {
-              "Erudite_Moogle": 3637
+              "Erudite_Moogle": 3637,
+              "blank": 3637
             }
           }
         ],
@@ -3587,7 +3623,9 @@
       },
       "trial_commands": [
         "python3 scripts/synthetic_provider.py place <char> erudite-moogle-talk-3637-3638",
-        "!exec player:setLocalVar('synS',1)  (3637 zero), then 2 (3638), 3 and 4 (p0 = 1234), 5 (p0 = 0), 8 (p0 = 99999)",
+        "Probe (3 min): !exec player:setLocalVar('synS',1), Talk to Erudite Moogle 17719722 (expected: no dialogue, block 354 has no code)",
+        "!exec GetNPCByID(17719720):setPos(24.0, 2.1, -4.0, 216) ; !exec GetNPCByID(17719720):setUntargetable(false) ; !exec GetNPCByID(17719720):setStatus(0)",
+        "Target the event actor 17719720 and Talk: synS 1 (3637 zero), then 2 (3638), 3 and 4 (p0 = 1234), 5 (p0 = 0), 8 (p0 = 99999)",
         "!exec player:setLocalVar('synU',3) to reply with p0 = 1234 after a selection"
       ]
     },
