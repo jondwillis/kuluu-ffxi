@@ -662,7 +662,7 @@ const UNRESOLVED_CHOICE_ALT: usize = 0;
 /// that parameter is unavailable we take [`UNRESOLVED_CHOICE_ALT`]. A
 /// `{Choice:N}` with no immediately-following bracket is left verbatim.
 fn resolve_choice_brackets(s: &str, params: &[i32]) -> String {
-    resolve_brackets(s, CHOICE_MARKER_PREFIX, true, |index, _| {
+    resolve_brackets(s, CHOICE_MARKER_PREFIX, true, false, |index, _| {
         Some(
             index
                 .and_then(|i| params.get(i))
@@ -676,9 +676,12 @@ fn resolve_choice_brackets(s: &str, params: &[i32]) -> String {
 /// singular when `params[N]` is 1 and to the plural otherwise. The reference
 /// prints "within 1 minute." and "(2 uses remain.)" from such runs. Without
 /// the parameter the bracket stays as text. A marker with no bracket after
-/// it is dropped, like other formatting markers.
+/// it is dropped, like other formatting markers. A single space between the
+/// marker and the bracket is dropped with the marker: zone 100 entry 8328,
+/// `bovine 7F 92 00 [brand/brands]`, printed "12 bovine brands" in the
+/// reference (kuluu-next-yxn4.62).
 fn resolve_plural_brackets(s: &str, params: &[i32]) -> String {
-    resolve_brackets(s, PLURAL_MARKER_PREFIX, false, |index, _| {
+    resolve_brackets(s, PLURAL_MARKER_PREFIX, false, true, |index, _| {
         let n = *params.get(index?)?;
         Some(usize::from(n != 1))
     })
@@ -691,19 +694,20 @@ fn resolve_plural_brackets(s: &str, params: &[i32]) -> String {
 /// stays as text. A marker with no bracket after it is dropped.
 pub fn resolve_gender_brackets(s: &str, female: Option<bool>) -> String {
     let marker = plain_marker(MARKER_PLAYER_GENDER);
-    let joined = s.replace(&format!("{marker} ["), &format!("{marker}["));
     let prefix = &marker[..marker.len() - 1];
-    resolve_brackets(&joined, prefix, false, |_, _| female.map(usize::from))
+    resolve_brackets(s, prefix, false, true, |_, _| female.map(usize::from))
 }
 
 /// Replace each `<prefix>N}[a/b/…]` run with the alternative `select` picks
 /// from the parameter index `N` and the number of alternatives. When `select`
 /// returns `None`, the bracket stays as text. A marker without a bracket is
-/// kept when `keep_bare` is set and dropped otherwise.
+/// kept when `keep_bare` is set and dropped otherwise. With `join_space`, a
+/// single space between the marker and its bracket goes with the marker.
 fn resolve_brackets(
     s: &str,
     prefix: &str,
     keep_bare: bool,
+    join_space: bool,
     select: impl Fn(Option<usize>, usize) -> Option<usize>,
 ) -> String {
     let mut out = String::with_capacity(s.len());
@@ -713,7 +717,10 @@ fn resolve_brackets(
         let Some(close) = after_tag.find('}') else {
             break;
         };
-        let tail = &after_tag[close + 1..];
+        let mut tail = &after_tag[close + 1..];
+        if join_space && tail.starts_with(" [") {
+            tail = &tail[1..];
+        }
         out.push_str(&rest[..pos]);
         match tail
             .strip_prefix('[')
@@ -1130,6 +1137,23 @@ mod tests {
     fn plural_without_its_parameter_keeps_the_bracket_and_a_bare_marker_drops() {
         assert_eq!(clean_display("day{Plural:4}[/s]", &[1]), "day[/s]");
         assert_eq!(clean_display("days{Plural:0}.", &[2]), "days.");
+    }
+
+    #[test]
+    fn a_space_before_the_plural_bracket_goes_with_the_marker() {
+        let line = "You've got yerself {Num:0} bovine {Plural:0} [brand/brands], pardner.";
+        assert_eq!(
+            clean_display(line, &[12]),
+            "You've got yerself {Num:0} bovine brands, pardner."
+        );
+        assert_eq!(
+            clean_display(line, &[1]),
+            "You've got yerself {Num:0} bovine brand, pardner."
+        );
+        assert_eq!(
+            clean_display(line, &[]),
+            "You've got yerself {Num:0} bovine [brand/brands], pardner."
+        );
     }
 
     #[test]
