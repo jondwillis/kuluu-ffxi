@@ -213,7 +213,7 @@ jobs:
           cache-key: release-windows
 
       - name: Build binary
-        run: cargo build --release --locked -p kuluu --no-default-features --features native-window
+        run: python scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package
         env:
@@ -262,7 +262,7 @@ jobs:
           cache-key: release-windows-arm
 
       - name: Build binary
-        run: cargo build --release --locked -p kuluu --no-default-features --features native-window
+        run: python scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package
         env:
