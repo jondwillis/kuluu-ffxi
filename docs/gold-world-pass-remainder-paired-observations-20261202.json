@@ -1,0 +1,412 @@
+{
+ "actor": "survey-e1c4-zz24",
+ "date": "2026-12-02",
+ "beads": [
+  "kuluu-next-f6s0.32.5"
+ ],
+ "census_gap": 398,
+ "identities": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "game": "30261102_0, FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "local_changes": "none",
+   "profile": "baseline",
+   "control_port": 54320,
+   "character": "Surveyref charid 9"
+  },
+  "kuluu": {
+   "repo_head_at_sync": "b425a7a8",
+   "exe": "target/idx-pool-1/debug/kuluu",
+   "exe_sha256": "a834ab95fc2b3835ac0c9f8574b24bf741dba10dbd04bb0d66efe3aaf0b83cd9",
+   "character": "Surveynat charid 10",
+   "keydrive_port": 54321
+  },
+  "server": "xi-trial LSB, Ambleon event 710 in zone 232",
+  "staging": "char_world_passes rows P1 3000000901 (ref inviter, Kuluu invitee), P2 3000001001 (Kuluu inviter, ref invitee); fill rows 3000000902-916 and 3000001002-1016 for the limit case; all deleted afterwards.",
+  "fixture_restore": "d/before.sql restored via UPDATE chars plus delete/reinsert of other charid tables and accounts_parties delete for 9/10; char_world_passes count 0. A fresh dump differs from before only in accounts_sessions and accounts bookkeeping rows."
+ },
+ "deviations": [
+  "Kuluu invitee 40th-day repeat refusal and Kuluu 100th-day received line were not captured.",
+  "One-time use at character creation was not captured."
+ ],
+ "scenarios": [
+  {
+   "id": "invitee-first-day-grant",
+   "roles": [
+    "invitee"
+   ],
+   "inputs": "P1 pass, days 1, claims 0/0; Kuluu invitee (char 10) and, in the swapped pairing P2, reference invitee (char 9); talk, benefits.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/ref/p1.png",
+     "artifacts/survey-e1c4-zz24/ref/p2.png"
+    ],
+    "text": [
+     "Day-1 grant; invitee_claims became 1 (DB check)."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/kuluu/h1.png",
+     "artifacts/survey-e1c4-zz24/kuluu/h2.png",
+     "artifacts/survey-e1c4-zz24/kuluu/h3.png"
+    ],
+    "text": [
+     "Day-1 grant received; same-role invitee."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Both invitee clients receive the first-day item and invitee_claims becomes 1. Reference text lines were not transcribed beyond the frames.",
+   "proposed_row": "npc: Ambleon's Gold World Pass invitee receives the first-day item"
+  },
+  {
+   "id": "inviter-40-grant-and-repeat-refusal",
+   "roles": [
+    "inviter"
+   ],
+   "inputs": "P2 days 40 after invitee claim; Kuluu inviter picks Guide beret then talks again. Reference inviter repeat from earlier k4.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/ref/k4.png"
+    ],
+    "text": [
+     "You have already accompanied 1 person to receive your 40th-day special item.",
+     "Please return for your special items in 30 days (Earth time)."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/kuluu/t1.png",
+     "artifacts/survey-e1c4-zz24/kuluu/t2.png",
+     "artifacts/survey-e1c4-zz24/kuluu/t3.png",
+     "artifacts/survey-e1c4-zz24/kuluu/t4.png",
+     "artifacts/survey-e1c4-zz24/kuluu/u1.png",
+     "artifacts/survey-e1c4-zz24/kuluu/u2.png"
+    ],
+    "text": [
+     "Obtained: Guide beret.",
+     "You have already accompanied 1 person to receive your 40th-day special item.",
+     "Please return for your special items in 30 days (Earth time)."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Kuluu successful inviter grant now observed; repeat refusal text equals reference.",
+   "proposed_row": "npc: Ambleon's Gold World Pass inviter 40th-day repeat refusal"
+  },
+  {
+   "id": "invitee-40-grant-and-repeat-refusal",
+   "roles": [
+    "invitee"
+   ],
+   "inputs": "Reference invitee (P2) picks Sprout beret then repeats; Kuluu invitee pick earlier (i1-i6).",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/ref/q1.png",
+     "artifacts/survey-e1c4-zz24/ref/q2.png",
+     "artifacts/survey-e1c4-zz24/ref/q3.png",
+     "artifacts/survey-e1c4-zz24/ref/q4.png",
+     "artifacts/survey-e1c4-zz24/ref/q5.png",
+     "artifacts/survey-e1c4-zz24/ref/q6.png",
+     "artifacts/survey-e1c4-zz24/ref/q7.png",
+     "artifacts/survey-e1c4-zz24/ref/q8.png",
+     "artifacts/survey-e1c4-zz24/ref/v1.png",
+     "artifacts/survey-e1c4-zz24/ref/v2.png"
+    ],
+    "text": [
+     "Here is your special item.",
+     "Obtained: Sprout beret.",
+     "You have already accompanied this person to receive your 40th-day special item.",
+     "Please return for your special items in 30 days (Earth time)."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/kuluu/i3.png",
+     "artifacts/survey-e1c4-zz24/kuluu/i4.png",
+     "artifacts/survey-e1c4-zz24/kuluu/i5.png",
+     "artifacts/survey-e1c4-zz24/kuluu/i6.png",
+     "artifacts/survey-e1c4-zz24/kuluu/l1.png",
+     "artifacts/survey-e1c4-zz24/kuluu/l2.png",
+     "artifacts/survey-e1c4-zz24/kuluu/l3.png",
+     "artifacts/survey-e1c4-zz24/kuluu/l4.png",
+     "artifacts/survey-e1c4-zz24/kuluu/m1.png",
+     "artifacts/survey-e1c4-zz24/kuluu/m2.png",
+     "artifacts/survey-e1c4-zz24/kuluu/m3.png",
+     "artifacts/survey-e1c4-zz24/kuluu/m4.png"
+    ],
+    "text": [
+     "Pick granted (i1-i6).",
+     "Repeat-refusal frames l/m were captured with menu or chat timing lag and do not show the refusal text (m4 shows a /tell command error)."
+    ]
+   },
+   "suggested_status": "not-captured",
+   "suggested_reason_class": "undecided",
+   "notes": "Kuluu invitee repeat refusal text for day 40 was not confirmed; only the Kuluu pick is shown. Re-trial needed. Inviter-side repeat matches.",
+   "proposed_row": "npc: Ambleon's Gold World Pass invitee 40th-day repeat refusal"
+  },
+  {
+   "id": "365-all-received",
+   "roles": [
+    "inviter",
+    "invitee"
+   ],
+   "inputs": "Days 365, claims 31/30 (all milestones received), both roles on both clients.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/ref/x1b.png",
+     "artifacts/survey-e1c4-zz24/ref/y1b.png"
+    ],
+    "text": [
+     "Invitee: You have already accompanied this person to receive your 365th-day special item.",
+     "Inviter: You have already accompanied 1 person to receive your 365th-day special item."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/kuluu/Z1.png",
+     "artifacts/survey-e1c4-zz24/kuluu/Z2.png",
+     "artifacts/survey-e1c4-zz24/kuluu/Z3.png",
+     "artifacts/survey-e1c4-zz24/kuluu/Z4.png"
+    ],
+    "text": [
+     "Invitee: ...accompanied this person to receive your 365th-day special item.",
+     "Inviter: ...accompanied 1 person to receive your 365th-day special item."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Same text in both roles. Kuluu frame names: invitee z1b and inviter w4b were captured with those exact names in the session; the Z1-Z4 frames cover the same cases.",
+   "proposed_row": "npc: Ambleon's Gold World Pass all items received at 365 days"
+  },
+  {
+   "id": "day-100-menu-inviter",
+   "roles": [
+    "inviter"
+   ],
+   "inputs": "Days 100, claims 7/6-style staging; talk, benefits.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/ref/L1.png",
+     "artifacts/survey-e1c4-zz24/ref/C3.png",
+     "artifacts/survey-e1c4-zz24/ref/F1.png"
+    ],
+    "text": [
+     "Let me think about it",
+     "Guide beret",
+     "mandragora beret",
+     "detonator belt",
+     "Timepieces",
+     "Special item list I",
+     "Special item list II"
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/kuluu/J3.png"
+    ],
+    "text": [
+     "Same rows in same order."
+    ]
+   },
+   "suggested_status": "different",
+   "suggested_reason_class": "intentional",
+   "notes": "Rows and order match. Reference docks the list bottom-left; Kuluu shows the choice list in a centered modal. Same presentation difference as zz16 day-70 row (remaster-presentation, within tolerance would be matched; reviewer decides).",
+   "proposed_row": "npc: Ambleon's Gold World Pass 100th-day inviter menu"
+  },
+  {
+   "id": "day-100-menu-invitee",
+   "roles": [
+    "invitee"
+   ],
+   "inputs": "Days 100 invitee menu.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/ref/P0.png"
+    ],
+    "text": [
+     "Sprout beret",
+     "detonator belt",
+     "Timepieces",
+     "Special item list I",
+     "Special item list II"
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/kuluu/N2.png"
+    ],
+    "text": [
+     "Same rows."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Same rows and order.",
+   "proposed_row": "npc: Ambleon's Gold World Pass 100th-day invitee menu"
+  },
+  {
+   "id": "100-friend-first-gate",
+   "roles": [
+    "inviter"
+   ],
+   "inputs": "Day 100 invitee claims 7, inviter 6.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/ref/g2.png"
+    ],
+    "text": [
+     "Your friend has not yet received a special item.",
+     "Please wait for your friend to receive an item first."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/kuluu/G2.png"
+    ],
+    "text": [
+     "Same two lines."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Same gate text.",
+   "proposed_row": "npc: Ambleon's Gold World Pass inviter must wait for the invitee to claim the milestone item first"
+  },
+  {
+   "id": "100-received-days-left",
+   "roles": [
+    "inviter"
+   ],
+   "inputs": "Day 100 claims 15/6 with inviter claim set.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/ref/H2.png"
+    ],
+    "text": [
+     "You have already accompanied this person to receive your 100th-day special item.",
+     "Please return for your special items in 265 days (Earth time)."
+    ]
+   },
+   "kuluu": {
+    "frames": [],
+    "text": [
+     "Not captured: Kuluu client was shut down before this state was taken."
+    ]
+   },
+   "suggested_status": "not-captured",
+   "suggested_reason_class": "undecided",
+   "notes": "Kuluu 100th-day received line is untested. The 40th-day and 365th-day analogues match.",
+   "proposed_row": "npc: Ambleon's Gold World Pass received refusal reports remaining days"
+  },
+  {
+   "id": "invite-limit-refusal",
+   "roles": [
+    "inviter"
+   ],
+   "inputs": "Inviter claims 0 with 15 prior pass rows having inviter_claims<>0.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/ref/W2.png"
+    ],
+    "text": [
+     "You have already accompanied 15 people to receive your 40th-day special item."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/kuluu/X4.png"
+    ],
+    "text": [
+     "You have already accompanied 15 people to receive your 40th-day special item."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Same text at the limit.",
+   "proposed_row": "npc: Ambleon's Gold World Pass invite limit refusal"
+  },
+  {
+   "id": "party-changed-refusal",
+   "roles": [
+    "inviter",
+    "invitee"
+   ],
+   "inputs": "Pass row changed while the Accept prompt was open so the party check fails at event finish.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/ref/M3.png",
+     "artifacts/survey-e1c4-zz24/ref/P1x.png"
+    ],
+    "text": [
+     "Your party makeup has changed so you were unable to receive the item. Please try again."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/kuluu/K5.png",
+     "artifacts/survey-e1c4-zz24/kuluu/O2.png"
+    ],
+    "text": [
+     "Your party makeup has changed so you were unable to receive the item. Please try again."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Same text in both roles.",
+   "proposed_row": "npc: Ambleon's Gold World Pass party makeup changed refusal"
+  },
+  {
+   "id": "no-pass-branch-ambleon",
+   "roles": [
+    "none"
+   ],
+   "inputs": "No pass row; two-person party; talk to Ambleon, benefits.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/ref/AD1.png"
+    ],
+    "text": [
+     "Please choose this option after forming a two-person party that includes the inviting and invited character."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz24/kuluu/AC2.png"
+    ],
+    "text": [
+     "Same text."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Gap 398 Kuluu no-pass branch matches.",
+   "proposed_row": "npc: Ambleon's Gold World Pass no-pass party guidance"
+  },
+  {
+   "id": "one-time-use-character-creation",
+   "roles": [
+    "none"
+   ],
+   "inputs": "One-time use at character creation.",
+   "reference": {
+    "frames": [],
+    "text": [
+     "Not captured."
+    ]
+   },
+   "kuluu": {
+    "frames": [],
+    "text": [
+     "Not captured."
+    ]
+   },
+   "suggested_status": "not-captured",
+   "suggested_reason_class": "undecided",
+   "notes": "Needs a fresh character creation flow, which the shared trial server fixtures do not provide without creating accounts. Remains open for gap 398.",
+   "proposed_row": "npc: Ambleon's Gold World Pass one-time use at character creation"
+  }
+ ]
+}
