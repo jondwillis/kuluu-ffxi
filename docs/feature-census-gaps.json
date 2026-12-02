@@ -13351,6 +13351,22 @@
     "world-render: Default 3D view field of view at the same camera eye and bearing"
    ],
    "evidence": "docs/server-clock-world-paired-observations-20261201.json fov_difference; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7)"
+  },
+  {
+   "family": "content",
+   "scenario": "Valentine's Day: town decorations and Valentione NPCs appear when the server spawns them",
+   "basis": "LSB 73e01519 data/zones/*/npcs.yaml placement (models 1287, 1293, 1294 high confidence; 1285, 1302 medium) beside the Valentione Single NPCs; docs/survey-485f-h10-decoration-models-20261201.json",
+   "existing_row": null,
+   "reachability": "Lock server: !exec GetNPCByID(17719826):setStatus(xi.status.NORMAL) in zone 230, view from -150,-2,60; restore DISAPPEAR. Seasonal gate is per-NPC 0x00E (docs/survey-485f-h6-seasonal-gate-research-20261201.json).",
+   "owner_bead": "kuluu-next-f6s0.27.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-01 survey-485f-h10"
+   }
   }
  ]
 }
