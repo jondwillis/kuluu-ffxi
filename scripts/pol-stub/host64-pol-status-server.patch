@@ -1,0 +1,24 @@
+--- a/host/host64.c
++++ b/host/host64.c
+@@ -1486,8 +1486,10 @@
+     dinput_init();
+     ws2_init();
+     /* the game's hosts: the lobby through gamecore's resolver, every other one through
+-     * gethostbyname. With --session none is redirected: they resolve through DNS, as retail's. */
+-    if (have_session)
++     * gethostbyname. With --session none is redirected: they resolve through DNS, as retail's.
++     * An explicit --server keeps them on that server, so --pol-status can stage PlayOnline
++     * tables against a LandSandBoat server. */
++    if (have_session && !server_name)
+     {
+         ws2_set_game_server(0);
+         gamecore_set_lobby_resolver(ws2_resolve_ipv4);
+@@ -1497,6 +1499,8 @@
+     {
+         ws2_set_game_server(game_server);
+         gamecore_set_lobby(game_server);
++        if (have_session)
++            rt_log("[recomp] session with --server: game hosts stay on the server\n");
+         rt_log("[recomp] game hosts -> %u.%u.%u.%u\n", game_server >> 24, (game_server >> 16) & 255,
+             (game_server >> 8) & 255, game_server & 255);
+     }

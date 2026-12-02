@@ -6063,7 +6063,8 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lobby provider plus xi-trial]: Group A (lobby provider, loopback); recipes in artifacts/survey-485f/h28/spec.md; launch order in h39 group A. Pass rows use recipe gold-world-pass (group B). Creation on a second world is unreachable: 0x21 forwards to the one-world LSB; needs a provider that answers 0x21/0x22 for a fake world. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "lobby: Create Character first stage row covers race/gender stage only. Pinned error text ROM/165/70.DAT 8-9, 42-43 references Gold World Pass.",
-   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: lobby 0x22 reads the pass at +0x50, 0x21 registers it, errors 316/317/339. Other races are reachable; a second world needs a multi-world lobby shim; the Pass needs a char_world_passes row."
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: lobby 0x22 reads the pass at +0x50, 0x21 registers it, errors 316/317/339. Other races are reachable; a second world needs a multi-world lobby shim; the Pass needs a char_world_passes row.",
+   "observation_2026_12_02": "zz27: other worlds need no POL tables; the world is only inside the packed character id of a content record (docs/pol-stub-handle-research-20261202.md)."
   },
   {
    "family": "lobby",
@@ -12829,7 +12830,7 @@
    "owner_bead": "kuluu-next-f6s0.32.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static research docs/pol-stub-handle-research-20261202.md and POL-stub harness (zz27, a6092353); hn* screens appear unreachable, world entry auto-links handles; live trial kuluu-next-f6s0.32.1.2 needs the host routing patch scripts/pol-stub/host64-pol-status-server.patch",
    "triage": {
     "fixture_group": "lobby-roster (a POL-stub variant of lobby-retail)",
     "reachable_on_xi_trial": "no: the LSB lobby offers no PlayOnline handle data.",
@@ -12844,7 +12845,8 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lobby provider plus POL stub]: Unreachable now: needs Bead f6s0.32.1.1 stub launcher, proof that --pol-status stdio still reaches the lobby provider, and decoded handle/content record layouts (64x0x28, 64x0x68). Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "docs/feature-census-discovery-audit.json layout.hn* entries.",
-   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: hn* layouts (hnhead 0x10376e74), funcs 0x10241200/0x102413f0, ROM/97/36 XISTRING 63-81. Reachable only through the reference --pol-status stub (FFXI_POL_HANDLES/CONTENTS)."
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: hn* layouts (hnhead 0x10376e74), funcs 0x10241200/0x102413f0, ROM/97/36 XISTRING 63-81. Reachable only through the reference --pol-status stub (FFXI_POL_HANDLES/CONTENTS).",
+   "observation_2026_12_02": "zz27 a6092353: --pol-status alone sends the lobby to real DNS even with --server (patched in a separate tree for the trial); reference host link slots are a host gap, so the unlinked fixture should fail entry in the reference host."
   },
   {
    "family": "lobby",
