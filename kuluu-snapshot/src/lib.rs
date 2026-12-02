@@ -182,7 +182,8 @@ pub use self_chat::*;
 // v97: SceneSnapshot.zones_visited and PlayerSearchScope::{Region, AllAreas} - the Search area list.
 // v98: SelfChatSources.unity_chat_preference - the s2c 0x061 Unity chat setting.
 // v99: CutsceneCue::ActorMove.spatial - opcode 0x5A three-axis travel.
-pub const PROTOCOL_VERSION: u32 = 99;
+// v100: CutsceneCue::ActorTransform - the event NPC current work transform.
+pub const PROTOCOL_VERSION: u32 = 100;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2749,6 +2750,16 @@ pub enum CutsceneCue {
         z: i32,
         heading: i32,
     },
+    /// Set `actor` to the position it has actually reached during an event
+    /// walk, facing its travel `heading`, in event-coordinate integers. The
+    /// event VM moves the actor; the renderer only places it.
+    ActorTransform {
+        actor: CutsceneActor,
+        x: i32,
+        y: i32,
+        z: i32,
+        heading: i32,
+    },
     /// Face `actor` toward `heading`, in the VM's 4096-step full-circle units.
     ActorFace { actor: CutsceneActor, heading: i32 },
     /// Turn `actor` to face `target`.
@@ -3625,7 +3636,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 99;
+        const VERSION: u32 = 100;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

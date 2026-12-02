@@ -26,7 +26,7 @@ use ffxi_dat::scheduler::{
 };
 use ffxi_dat::sep::Sep;
 #[cfg(not(target_arch = "wasm32"))]
-use ffxi_event::vm::scene::{EVENT_COORD_UNITS, EVENT_HEADING_UNITS, EVENT_SPEED_SCALE};
+use ffxi_event::vm::scene::{EVENT_COORD_UNITS, EVENT_HEADING_UNITS};
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
 
@@ -4118,15 +4118,14 @@ pub fn dispatch_cutscene_motion(
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
 }
 
-/// Client-side actor state owned by a running cutscene: pending walks plus every server id
-/// this session moved. CutsceneEnded releases each touched entity back to its last
+/// Client-side actor state owned by a running cutscene: every server id this session moved.
+/// The event VM owns walk progress and reports each step as an ActorTransform cue, so this
+/// state predicts no movement of its own. CutsceneEnded releases each touched entity back to its last
 /// server-authored position (the way the fade and camera lock are released), and prediction
 /// and grounding skip touched ids while they stay here so the authored choreography owns the
 /// transform.
 #[derive(Resource, Debug, Default)]
 pub struct CutsceneActorState {
-    /// Server id -> walk (goal in world units, speed in world units per second).
-    walks: HashMap<u32, CutsceneWalk>,
     touched: std::collections::HashSet<u32>,
     /// Server ids hidden by a running cutscene's EVENT_HIDE cue; cleared at CutsceneEnded.
     hidden: std::collections::HashSet<u32>,
@@ -4146,37 +4145,6 @@ pub struct CutsceneActorState {
 #[derive(Component, Debug, Default)]
 pub struct CutsceneHidden;
 
-/// One pending cutscene walk. `spatial` is opcode 0x5A travel: height advances with
-/// the planar step and arrival measures three axes; otherwise height snaps to the goal.
-#[derive(Debug, Clone, Copy)]
-struct CutsceneWalk {
-    goal: Vec3,
-    speed: f32,
-    spatial: bool,
-}
-
-/// Advance `pos` one step toward `walk`. Returns the new position, the planar offset the
-/// actor faces, and whether the walk arrived.
-fn step_cutscene_walk(pos: Vec3, walk: CutsceneWalk, dt: f32) -> (Vec3, f32, f32, bool) {
-    let dx = walk.goal.x - pos.x;
-    let dz = walk.goal.z - pos.z;
-    let dy = if walk.spatial {
-        walk.goal.y - pos.y
-    } else {
-        0.0
-    };
-    let dist = dx.hypot(dz).hypot(dy);
-    if dist <= f32::EPSILON {
-        return (Vec3::new(pos.x, walk.goal.y, pos.z), dx, dz, true);
-    }
-    let travel = (walk.speed * dt).min(dist);
-    let mut next = pos + Vec3::new(dx, dy, dz) / dist * travel;
-    if !walk.spatial || travel >= dist {
-        next.y = walk.goal.y;
-    }
-    (next, dx, dz, travel >= dist)
-}
-
 impl CutsceneActorState {
     pub fn is_touched(&self, id: u32) -> bool {
         self.touched.contains(&id)
@@ -4184,18 +4152,6 @@ impl CutsceneActorState {
 
     pub fn touch(&mut self, id: u32) {
         self.touched.insert(id);
-    }
-
-    pub fn begin_walk(&mut self, id: u32, goal: Vec3, speed: f32, spatial: bool) {
-        self.touch(id);
-        self.walks.insert(
-            id,
-            CutsceneWalk {
-                goal,
-                speed,
-                spatial,
-            },
-        );
     }
 
     pub fn hide(&mut self, id: u32) {
@@ -4229,7 +4185,6 @@ impl CutsceneActorState {
 
     pub fn is_empty(&self) -> bool {
         self.touched.is_empty()
-            && self.walks.is_empty()
             && self.hidden.is_empty()
             && self.model_held.is_empty()
             && self.faded.is_empty()
@@ -4331,29 +4286,37 @@ pub fn apply_cutscene_actor_cues(
             cutscene_actor_server_id(self_id, a).filter(|id| Some(*id) != self_id)
         };
         match cue {
-            // The authored arrival heading is not applied: the walk faces its travel
-            // direction, and the scene's next facing cue (ffxi-event/src/cue.rs
-            // ActorFace) owns what comes after.
-            CutsceneCue::ActorMove {
+            // A move request carries the task's goal, not a position the actor has
+            // reached. The event VM walks the actor and reports each step as an
+            // ActorTransform cue, so the renderer starts no walk of its own.
+            CutsceneCue::ActorMove { actor, speed, .. } => {
+                if let Some(id) = moved(actor) {
+                    tracing::debug!(
+                        target: "kuluu_render::scheduler_runtime",
+                        id,
+                        speed,
+                        "cutscene actor move request"
+                    );
+                }
+            }
+            CutsceneCue::ActorTransform {
                 actor,
                 x,
                 y,
                 z,
-                speed,
-                spatial,
-                ..
+                heading,
             } => {
                 let Some(id) = moved(actor) else {
                     continue;
                 };
-                let speed = speed as f32 * EVENT_SPEED_SCALE;
-                state.begin_walk(id, event_to_world(x, y, z), speed, spatial);
-                tracing::debug!(
-                    target: "kuluu_render::scheduler_runtime",
-                    id,
-                    speed,
-                    "cutscene actor walk"
-                );
+                let Some(&entity) = tracked.by_id.get(&id) else {
+                    continue;
+                };
+                if let Ok(mut t) = q_xform.get_mut(entity) {
+                    t.translation = event_to_world(x, y, z);
+                    t.rotation = event_heading_to_quat(heading);
+                    state.touch(id);
+                }
             }
             CutsceneCue::ActorPlace {
                 actor,
@@ -4537,46 +4500,8 @@ pub fn apply_cutscene_actor_cues(
     }
 }
 
-/// Per-frame progression of the walks apply_cutscene_actor_cues queued: each entity steps
-/// toward its goal at the authored speed (world units per second, the same clock the session
-/// arms the MOVE hold with) and faces its travel direction; arrival snaps and drops the walk.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn advance_cutscene_walks(
-    time: Res<Time>,
-    tracked: Res<crate::scene::TrackedEntities>,
-    mut state: ResMut<CutsceneActorState>,
-    mut q_xform: Query<&mut Transform, With<WorldEntity>>,
-) {
-    if state.walks.is_empty() {
-        return;
-    }
-    let dt = time.delta_secs();
-    let mut arrived = Vec::new();
-    for (&id, &walk) in state.walks.iter() {
-        let Some(&entity) = tracked.by_id.get(&id) else {
-            arrived.push(id);
-            continue;
-        };
-        let Ok(mut t) = q_xform.get_mut(entity) else {
-            continue;
-        };
-        let (next, dx, dz, done) = step_cutscene_walk(t.translation, walk, dt);
-        t.translation = next;
-        if dx != 0.0 || dz != 0.0 {
-            t.rotation = look_at_rotation(dx, dz);
-        }
-        if done {
-            arrived.push(id);
-        }
-    }
-    for id in arrived {
-        state.walks.remove(&id);
-    }
-}
-
 /// CutsceneEnded (and the zone/disconnect belt-and-braces, mirroring drain_cutscene_events):
-/// release every entity this cutscene moved back to its last server-authored position and
-/// drop the pending walks.
+/// release every entity this cutscene moved back to its last server-authored position.
 ///
 /// The event end does not cut an event routine that is still running: the Waypoint's `stp0`
 /// starts when the menu result is chosen, before the end, and plays on after it
@@ -4688,7 +4613,6 @@ pub fn release_cutscene_actors(
             .entity(e)
             .remove::<crate::ffxi_actor_render::CutsceneTranspar>();
     }
-    state.walks.clear();
     state.touched.clear();
     state.hidden.clear();
     state.model_held.clear();
@@ -6210,11 +6134,7 @@ impl Plugin for SchedulerRuntimePlugin {
             );
             app.add_systems(
                 Update,
-                (
-                    apply_cutscene_actor_cues,
-                    advance_cutscene_walks,
-                    release_cutscene_actors,
-                )
+                (apply_cutscene_actor_cues, release_cutscene_actors)
                     .chain()
                     // An event routine whose cue arrived with the end must be in place before
                     // the end decides what to remove.
@@ -11509,56 +11429,55 @@ mod tests {
         e
     }
 
-    /// A walking actor faces its travel direction on the basis every other heading uses.
+    /// A move request starts no renderer walk; each VM walk step places the actor at the
+    /// reported transform.
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
-    fn a_cutscene_walk_faces_its_goal() {
+    fn actor_transform_cues_place_the_actor_and_move_requests_do_not() {
         const NPC: u32 = 0x010E_60D5;
         let mut app = actor_cue_app();
-        app.init_resource::<Time>()
-            .add_systems(Update, advance_cutscene_walks);
         let npc = spawn_tracked_actor(&mut app, NPC);
-        let goal = Vec3::new(4.0, 0.0, 6.0);
-        app.world_mut()
-            .resource_mut::<CutsceneActorState>()
-            .walks
-            .insert(
-                NPC,
-                CutsceneWalk {
-                    goal,
-                    speed: 1.0,
-                    spatial: false,
-                },
-            );
-        app.world_mut()
-            .resource_mut::<Time>()
-            .advance_by(std::time::Duration::from_millis(100));
-        app.update();
-
-        let t = app.world().get::<Transform>(npc).unwrap();
-        let forward = t.rotation * Vec3::X;
-        let to_goal = (goal - t.translation).normalize();
-        assert!(forward.dot(to_goal) > 0.999, "forward {forward:?}");
-    }
-
-    /// Opcode 0x5A walks advance height with the planar step; 0x1F snaps it.
-    #[test]
-    fn spatial_walk_advances_height_and_snap_walk_does_not() {
-        let goal = Vec3::new(3.0, 4.0, 0.0);
-        let walk = |spatial| CutsceneWalk {
-            goal,
-            speed: 1.0,
-            spatial,
+        let start = app.world().get::<Transform>(npc).unwrap().translation;
+        let actor = kuluu_snapshot::CutsceneActor::Entity { server_id: NPC };
+        let push = |app: &mut App, cue| {
+            app.world_mut()
+                .resource_mut::<crate::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::Cutscene { cue });
         };
-        let (p, _, _, done) = step_cutscene_walk(Vec3::ZERO, walk(true), 1.0);
-        assert!(!done);
-        assert!((p - Vec3::new(0.6, 0.8, 0.0)).length() < 1e-5, "{p:?}");
-        let (p, _, _, done) = step_cutscene_walk(Vec3::ZERO, walk(false), 1.0);
-        assert!(!done);
-        assert!((p - Vec3::new(1.0, 4.0, 0.0)).length() < 1e-5, "{p:?}");
-        let (p, _, _, done) = step_cutscene_walk(Vec3::ZERO, walk(true), 10.0);
-        assert!(done);
-        assert_eq!(p, goal);
+        let yalm = EVENT_COORD_UNITS as i32;
+        push(
+            &mut app,
+            CutsceneCue::ActorMove {
+                actor,
+                x: 40 * yalm,
+                y: 0,
+                z: 60 * yalm,
+                heading: 0,
+                speed: 10,
+                spatial: false,
+            },
+        );
+        app.update();
+        let t = app.world().get::<Transform>(npc).unwrap();
+        assert_eq!(t.translation, start, "a request does not move the actor");
+        assert!(!app.world().resource::<CutsceneActorState>().is_touched(NPC));
+
+        let heading = 1024;
+        push(
+            &mut app,
+            CutsceneCue::ActorTransform {
+                actor,
+                x: 2 * yalm,
+                y: -yalm,
+                z: 3 * yalm,
+                heading,
+            },
+        );
+        app.update();
+        let t = app.world().get::<Transform>(npc).unwrap();
+        assert_eq!(t.translation, event_to_world(2 * yalm, -yalm, 3 * yalm));
+        assert_eq!(t.rotation, event_heading_to_quat(heading));
+        assert!(app.world().resource::<CutsceneActorState>().is_touched(NPC));
     }
 
     fn push_hide(app: &mut App, target: kuluu_snapshot::CutsceneActor, hide: bool) {
