@@ -3519,10 +3519,10 @@
    "scenario": "Party panel rows: name text, leader mark, row height",
    "status": "different",
    "bead": "kuluu-next-8nu9",
-   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)",
+   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json party_panel; ref/10_party_crop.png, ref/12_refB_panel_crop.png against kuluu/10_party_crop.png (reference pin 4cb22de, game 30261102_0, baseline; Kuluu c1cb93a1 binary, Minimum 30 FPS; 2026-12-02)",
    "reason_class": "needs-fix",
-   "reason": "Reference party rows cut names to seven letters with an ellipsis, show a yellow leader mark and are compact; Kuluu shows full names, no leader mark and taller rows.",
-   "identity": "october"
+   "reason": "Name truncation (seven letters plus ellipsis, solo and party), row order and leader marker placement now match. Row pitch (about 4.9% against 2.95% of window height) and panel height (about 10.1% against 7.5%) still differ: Kuluu rows are about 1.65x the reference's.",
+   "identity": "november"
   },
   {
    "family": "party",
@@ -6945,10 +6945,9 @@
   {
    "family": "menus-level-2",
    "scenario": "Target menu Items: displayed rows and count",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.41",
-   "evidence": "Survey trials ref-sh14 and nat-sh14, 2026-11-12, November build (kuluu-next-zdd.41)",
-   "reason_class": "needs-fix",
+   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json items_target_menu; frames artifacts/survey-485f/w1/ref/02_self_items.png, 04_mob_items.png against kuluu/02_self_items.png, 04_mob_items.png (reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; staged identical 16-item inventory). Self and hostile: Items 10/16 with the same ten rows and order on both; party member from the w3 reference observation.",
    "reason": "The reference displayed three rows and Items 3/16. Kuluu displayed its larger list and Items 15/30 on a different inventory fixture. A same-inventory comparison still needs to establish the exact target filter and denominator.",
    "identity": "november"
   },
@@ -20800,6 +20799,43 @@
    "bead": "kuluu-next-lg9.5",
    "evidence": "docs/survey-485f-w2-config-paired-observations-20261201.json case camera-axis-mouse-drag",
    "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Usable-items list: item name form",
+   "status": "different",
+   "bead": "kuluu-next-zdd.114",
+   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json items_target_menu; ref/02_self_items.png against kuluu/02_self_items.png",
+   "reason_class": "needs-fix",
+   "reason": "The reference prints short log names (Hare Meat, Lethe Water, Salmon Eggs, Meat Jerky); Kuluu prints long names (Slice of Hare Meat, Bottle of Lethe Water, Serving of Salmon Eggs, Strip of Meat Jerky) and clips two of them.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Target menu: usable-item filter",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.41",
+   "evidence": "Same as the rows-and-count row; the list does not vary with self or hostile target (reference), and Kuluu agrees.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Lines sent from Kuluu show the full sender name to other players",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.96",
+   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json chat_sender_name; artifacts/survey-485f/w1/ref/chat_log_refA.json: a Kuluu line and a line from a second reference client both print '(urveynat ...' on a reference receiver, so Kuluu's outbound chat matches a reference sender's effect.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Reference prints other players' names with the first letter dropped",
+   "status": "different",
+   "bead": "kuluu-next-zdd.96",
+   "evidence": "docs/survey-485f-w1-paired-observations-20261201.json chat_sender_name; party, say and <call1> lines and an invitation message on reference receivers",
+   "reason_class": "intentional",
+   "reason": "The drop occurs for reference-sent lines and server messages, not for the sender's own echo; it looks like a name-read defect in the reference display or relay. Kuluu prints full names (reference-defect). Cause (raw 0x017 bytes) not determined. Cause check: kuluu-next-zdd.115.",
+   "identity": "november",
+   "intent": "reference-defect"
   }
  ]
 }
