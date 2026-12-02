@@ -88,18 +88,38 @@ def lock_text(state):
     return text + (f', {waiting} waiting' if waiting else '')
 
 
+def tracked_by(bundle):
+    """Return the ids a bundle links with a `tracks` dependency; such members keep their own parent."""
+    return {link['depends_on_id'] for link in bundle.get('dependencies') or []
+            if link.get('type') == 'tracks' and link.get('issue_id') == bundle['id']}
+
+
+def bundle_of(ready):
+    """Map each member id to its bundle id. Members are bundle children or Beads the bundle tracks."""
+    owner = {}
+    for bundle in (b for b in ready if is_bundle(b)):
+        for member in tracked_by(bundle):
+            owner.setdefault(member, bundle['id'])
+    bundle_ids = {b['id'] for b in ready if is_bundle(b)}
+    for bead in ready:
+        if parent_of(bead) in bundle_ids:
+            owner[bead['id']] = parent_of(bead)
+    return owner
+
+
 def lock_bundles(ready, actor, scope=''):
-    """Pair each ready lock-bundle Bead with its ready children; one lock hold serves a pair.
+    """Pair each ready lock-bundle Bead with its ready members; one lock hold serves a pair.
 
     Within a priority, bundles with more ready scenarios come first, so one hold scores the most work.
     """
     bundles = [b for b in ready if is_bundle(b) and b.get('issue_type') != 'epic'
                and b.get('assignee') in (None, '', actor) and within(b, scope)]
     ids = {b['id'] for b in bundles}
+    owner = bundle_of(ready)
     children = collections.defaultdict(list)
     for bead in ready:
-        if not is_bundle(bead) and parent_of(bead) in ids:
-            children[parent_of(bead)].append(bead)
+        if not is_bundle(bead) and owner.get(bead['id']) in ids:
+            children[owner[bead['id']]].append(bead)
     for members in children.values():
         members.sort(key=lambda b: (b.get('priority', 4), b['id']))
     bundles.sort(key=lambda b: (b.get('priority', 4), -len(children[b['id']]), b['id']))
@@ -107,11 +127,11 @@ def lock_bundles(ready, actor, scope=''):
 
 
 def candidates(ready, mode, actor, scope=''):
-    """Keep the ready Beads this mode can take: no epics, lock bundles, or their children, none held by another actor, in scope."""
+    """Keep the ready Beads this mode can take: no epics, lock bundles, or their members, none held by another actor, in scope."""
     kept = []
-    bundle_ids = {b['id'] for b in ready if is_bundle(b)}
+    owner = bundle_of(ready)
     for bead in ready:
-        if is_bundle(bead) or parent_of(bead) in bundle_ids:
+        if is_bundle(bead) or bead['id'] in owner:
             continue
         requested = SURVEY_LABEL in (bead.get('labels') or [])
         if bead.get('issue_type') == 'epic' or requested != (mode == 'survey'):

@@ -49,7 +49,7 @@ Docker steps need the OrbStack host that runs `xi-trial`. When `docker inspect x
 `KULUU_LOCK_SSH` names the ssh target (default `100.83.177.9`). `KULUU_LOCK_CLONE` names the clone there (default `/Volumes/Kuluu/src/kuluu`). `KULUU_LOCK_NO_FORWARD=1` disables forwarding.
 `XI_SURVEY_HOST` comes from the environment, then the staging `.env`. `stage` writes `100.83.177.9` there when missing.
 The relay `scripts/trial_relay.py` forwards loopback 59431, 59430, 59001, and 59002 to the lock server. Launchers keep `--server 127.0.0.1`.
-Waits use `scripts/wait_for.py --timeout SECONDS --pid PID`. Beads with label `lock-bundle` share one acquisition; `scripts/next_batch.py` lists them.
+Waits use `scripts/wait_for.py --timeout SECONDS --pid PID`. Beads with label `lock-bundle` share one acquisition; `scripts/next_batch.py` lists them with their members. Members are children or Beads the bundle links with a `tracks` dependency.
 
 ## Recipe
 

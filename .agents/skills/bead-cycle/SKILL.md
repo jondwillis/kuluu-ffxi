@@ -93,7 +93,9 @@ Record fixture changes in Beads memories. The registry holds identities only.
   - Never run these on `xi-trial`. The `server-clock` lease is retired and `lease.py` refuses it.
   - Take lock-server work through `python3 scripts/synthetic_provider.py lock acquire`. It leases `server:lock`, waits in a FIFO queue, and starts the server.
     Run `lock release` when done. It resets the database from the baseline. `lock status` shows the holder and queue.
-  - Beads with label `lock-bundle` group trials that share one acquisition. Run the bundle and its ready children in one hold.
+  - Beads with label `lock-bundle` group trials that share one acquisition. Run the bundle and its ready members in one hold.
+  - Members are bundle children, or Beads linked with `bd dep add <bundle> <member> -t tracks`. A `tracks` link keeps the member's parent and does not block.
+  - A worker whose scenario needs server time attaches it to a matching bundle instead of waiting for the lock.
     `scripts/next_batch.py` lists them.
 - Build directories: reuse a suitable target with its `build:<path>` lease. Allocate an auxiliary target when concurrent runs need isolation.
   Never rebuild a target directory while a client runs from it. Launch with `scripts/run-client.py --executable`.

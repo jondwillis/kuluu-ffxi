@@ -93,6 +93,13 @@ class NextBatch(unittest.TestCase):
         self.assertEqual([c['id'] for c in found[1][1]], ['k-b.2', 'k-b.1'])
         self.assertEqual([b['id'] for b, _ in next_batch.lock_bundles(ready, 'me', 'k-a')], ['k-a'])
 
+    def test_bundles_take_tracked_beads_that_keep_their_parent(self):
+        tracks = [{'issue_id': 'k-n', 'depends_on_id': 'k-x.1', 'type': 'tracks'}]
+        ready = [bead('k-n', labels=['lock-bundle'], dependencies=tracks), bead('k-x.1'), bead('k-x.2')]
+        self.assertEqual([b['id'] for b in next_batch.candidates(ready, 'implement', '')], ['k-x.2'])
+        found = next_batch.lock_bundles(ready, 'me')
+        self.assertEqual([(b['id'], [m['id'] for m in members]) for b, members in found], [('k-n', ['k-x.1'])])
+
     def test_lock_text_reports_holder_and_queue(self):
         self.assertEqual(next_batch.lock_text(None), 'holder unknown')
         self.assertEqual(next_batch.lock_text(({}, 0)), 'free')
