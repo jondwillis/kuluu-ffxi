@@ -161,7 +161,7 @@ Static research only. Same pin, same method. Addresses apply to this pin.
   Elements 0 to 4 are the rose ring and the four cardinal labels. Element 5 is the actor dot.
 - All actor dots use the same sprite (element 5). Only the tint differs.
 - The dots draw only when `0x100ad7c0` is true. That needs the in-game byte `0x104840f3` set.
-  It also needs a zone word (`[0x104e0f0f48]+0x40e2c`, 1-based) that a 228-entry jump table allows.
+  It also needs a zone word (`[0x104e0f48]+0x40e2c`, 1-based) that a 228-entry jump table allows.
   The zones that the table rejects were not listed. The clock still draws when it is false.
 
 ### C2. Which actors it draws
