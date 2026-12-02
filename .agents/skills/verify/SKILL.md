@@ -142,6 +142,8 @@ The trial server runs on the Mac mini; both hosts reach it through a loopback re
 Reserve one account per active client on each server, including reference clients.
 Different characters on one account do not isolate sessions.
 Use a separate provisioned test account when another session owns the default account.
+Trial accounts are disposable local LSB test accounts that the user owns. Logging in, GM commands, and character edits on them are authorized.
+Launching a client with a leased account's private credentials file is the normal verification path, not credential misuse.
 Store credentials in an ignored private JSON file with `user` and `password`; use mode `0600`.
 Never print passwords or pass them through command arguments.
 Stop on an already-logged-in error. Preserve other clients and shared containers.
