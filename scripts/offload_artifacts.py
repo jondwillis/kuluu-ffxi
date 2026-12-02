@@ -51,7 +51,7 @@ def volume(expected_uuid):
     result = subprocess.run(['diskutil', 'info', '-plist', str(SIDECAR)],
                             capture_output=True, check=True)
     info = plistlib.loads(result.stdout)
-    if (info.get('MountPoint') != str(SIDECAR) or not info.get('Mounted')
+    if (info.get('MountPoint') != str(SIDECAR) or info.get('Mounted', True) is not True
             or info.get('VolumeUUID', '').lower() != expected_uuid.lower()):
         fail('Sidecar mount point or UUID does not match')
     no_links(SIDECAR)

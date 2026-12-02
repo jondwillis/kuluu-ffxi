@@ -1,6 +1,7 @@
 import contextlib
 import json
 import os
+import plistlib
 from pathlib import Path
 import shutil
 import tempfile
@@ -34,6 +35,22 @@ class OffloadTests(unittest.TestCase):
     @staticmethod
     def copy_command(source, dest):
         shutil.copytree(source, dest, copy_function=shutil.copy2)
+
+    def test_volume_identity_without_optional_mounted_field(self):
+        self.patches[2].stop()
+        info = {'MountPoint': str(self.sidecar), 'VolumeUUID': 'abc'}
+        with mock.patch.object(offload.subprocess, 'run') as diskutil:
+            diskutil.return_value.stdout = plistlib.dumps(info)
+            with self.assertRaisesRegex(RuntimeError, 'not a distinct mounted filesystem'):
+                offload.volume('abc')
+            with self.assertRaisesRegex(RuntimeError, 'mount point or UUID'):
+                offload.volume('wrong')
+            diskutil.return_value.stdout = plistlib.dumps({**info, 'Mounted': False})
+            with self.assertRaisesRegex(RuntimeError, 'mount point or UUID'):
+                offload.volume('abc')
+            diskutil.return_value.stdout = plistlib.dumps({**info, 'MountPoint': '/other'})
+            with self.assertRaisesRegex(RuntimeError, 'mount point or UUID'):
+                offload.volume('abc')
 
     def test_plan_is_read_only(self):
         result = offload.run(self.source, 'test', 'plan')
