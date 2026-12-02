@@ -3652,7 +3652,7 @@
    "owner_bead": "kuluu-next-1yjl.23",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: /breaklinkshell (both roles) and owner Drop prompts and result scored 2026-12-01 (survey-e1c4-wz); member view after the owner's Drop not observed with a Kuluu member",
+   "state": "partial: not observed on the shared shell Surveyls by design; scored 2026-12-01 survey-485f-w24 with disposable shells in both directions: owner Drop breaks the shell, members see the error lines and Broken pearlsacks (matched); owner prompts and /breaklinkshell command differ (existing rows, survey-e1c4-wz); GM !breaklinkshell and loose Linkpearl members not run",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: xi_map has /breaklinkshell; GM breaklinkshell.lua also exists",
@@ -3664,10 +3664,15 @@
     "survey_2026_12_01_xh": "blocked: not attempted; needs staged item 512 and bag slots.",
     "survey_2026_12_01_xh2": "blocked: not attempted in run 2 (time spent on the earlier items); needs staged item 512 and bag slots."
    },
-   "evidence": "docs/social-linkshell-moghouse-paired-observations-20261201.json",
+   "evidence": "docs/social-visitor-lsbreak-paired-observations-20261201.json",
    "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): /breaklinkshell <Name> (cmd 0x4A) kicks a member, it does not break the shell: local name check, bare/bad name silent with no packet, no prompt, c2s 0x071 kind 1; target gets 0x009 #109 (mode 121) and a broken pearl. Real break is Linkshell window Drop: prompt 165/72 #343, #344, c2s 0x028; members' line from server (candidate #110). Recipe: xi-trial pair, !additem 512, Create Pearl, trade, B equips; A runs bare, bad name, /breaklinkshell <B>; re-pearl, A Drops. Census wording mixes kick and break; split when trialled.",
    "observation_2026_12_01": "survey-e1c4-wu paired trial 2026-12-01 (xi-trial, pair sv2ref1114/sv2nat1114, pin 4cb22de baseline; evidence artifacts/survey-e1c4-wu/): partial. Reference: bare and bad-name /breaklinkshell and /breaklinkshell <B> print no kicker line; Drop asks 'The linkshell will be thrown away without being recycled. Are you sure?' then 'This linkshell will be disbanded. Are you sure?' (Yes/No, default No), then 'You throw away a linkshell.' (mode 121); server unlinks both members, and Kuluu B's linkshell slots emptied. Remaining: Kuluu Drop prompts and result, members' line, target #109 line.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "communication: Linkshell: members of a shell broken by the owner's Drop see 'That linkshell group no longer exists. This item is unusable.' and Broken pearl rows",
+    "communication: Linkshell: owner Drop of the linkshell item: confirmation prompts",
+    "communication: Linkshell: owner Drop of the linkshell item: result line",
+    "slash-commands: /breaklinkshell by the shell owner: bare, unknown name and member name"
+   ],
    "observation_2026_12_02": "survey-e1c4-wz paired, ref 4cb22de, game 30261102_0, 2026-12-01: Reference member line after the owner's Drop is mode 123 'That linkshell group no longer exists. This item is unusable.' (reference chat log seq 39). Remaining: run the Drop with Kuluu as the member and compare that line and the pearl state. Rows: slash-commands: /breaklinkshell by the shell owner: bare, unknown name and member name; communication: Linkshell: member broken by the owner sees the kick line and Broken pearls; communication: Linkshell: owner Drop of the linkshell item: confirmation prompts; communication: Linkshell: owner Drop of the linkshell item: result line"
   },
   {
@@ -6224,7 +6229,7 @@
    "owner_bead": "kuluu-next-f6s0.24",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: visitor Items list and Mog House row refusal observed earlier; w19 attempt to reach the Visit NPC blocked (party invite does not cross the Mog House instance, unfocused reference could not walk to the door); other visitor actions open",
+   "state": "partial: visitor Items list and Mog House row refusal observed earlier; w19 attempt to reach the Visit NPC blocked (party invite does not cross the Mog House instance, unfocused reference could not walk to the door); scored 2026-12-01 survey-485f-w24 both directions: party formed outside, host opens Mog, visitor visits through Fulchia (reference) or GM call (Kuluu, visit option missing); reference visitor restrictions recorded (Mog House row dim, Moogle silent, door menu, Leave Mog House and host Close Mog return the visitor to Fulchia); Kuluu visitor door and Close Mog expulsion not observed",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: two leased accounts; Open Mog via Mog House menu.",
@@ -6236,10 +6241,12 @@
     "survey_2026_12_01_xh": "blocked: not attempted; needs Mog House staging.",
     "survey_2026_12_01_xh2": "blocked: not attempted in run 2 (time spent on the earlier items); needs Mog House staging."
    },
-   "evidence": "docs/social-linkshell-moghouse-paired-observations-20261201.json",
+   "evidence": "docs/social-visitor-lsbreak-paired-observations-20261201.json",
    "scorecard_rows": [
     "mog-house: Items list as a visitor in another Mog House: one list, no container tabs",
-    "mog-house: Visitor: Mog House row refused in another person's Mog House"
+    "mog-house: Visitor: Mog House row refused in another person's Mog House",
+    "mog-house: Visit NPC dialog offers 'Visit the Mog House of a party member' and a host list when a party member's Mog House is open",
+    "mog-house: Open Mog: Mog House menu row flips to Close Mog with help text and Layout greys while the house is open"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: class a. Visitor refusal check not located. Single-client recipe on xi-trial with one leased char (as ref-sh37/sh38): before-dump; set chars.moghouse to another leased char id and pos_zone to a Mog House zone (230); log in; try Mog House > 2F, the Mog Garden exit, talking to the Moogle and Layout; expect each refused; restore. Fulchia (event 893) needs two clients: host sets Open Mog (c2s 0x0CB); a closed house shows MOG_HOUSE_NOT_OPEN."
   },
