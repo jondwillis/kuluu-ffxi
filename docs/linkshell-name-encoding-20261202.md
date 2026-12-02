@@ -190,3 +190,9 @@ The database snapshot contained colour `0xf777`. The Check reply therefore suppl
   Kuluu source: `d5ad3ea5`. Stable native executable SHA-256: `4bd5038cebe84daf71b48bab6461f3ec5abb70a9c74daa44cfc37e500b0f8c2f`.
 
 The live pair establishes the target, routing, name and row placement. The offscreen comparison covers the final tint adjustment.
+
+A later isolated-server reference capture confirmed the exact sprite material on the same character.
+Draw 535 returned through `0x10135548` and used texture × diffuse × 2 for RGB and alpha.
+All four vertices had diffuse `0x80939393`. The 32×32 source covered a 16×16 quad at (31.5, 209.5).
+Alpha testing required a value greater than 96. Blending was disabled.
+Original frame: `artifacts/implement-d353-shell/lock-reference-check.png`. Private draw trace: `/private/tmp/d353-crest-private.draw`.
