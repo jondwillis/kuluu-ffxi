@@ -76,6 +76,35 @@ class ControllerSeedTests(unittest.TestCase):
                 self.assertNotEqual(second, runtime)
                 self.assertNotEqual(second_registry, registry)
 
+    def test_force_feedback_option_changes_only_field_two(self):
+        for flag in ('0', '1'):
+            with self.subTest(flag=flag), tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+                root = Path(temp).resolve()
+                ref, _, credentials = FIXTURE_MODULE['ReferenceProfileTests']().launcher_fixture(root)
+                bundled(ref)
+                runtime, registry, _ = self.launch(root, credentials, '--controller-trial-seed', '--padmode-force-feedback', flag)
+                fields = VALUES['padmode000'].split(',')
+                fields[1] = flag
+                text = registry.read_text()
+                self.assertIn('"padmode000"="' + ','.join(fields) + '"\n', text)
+                self.assertIn(f'"padsin000"="{VALUES["padsin000"]}"\n', text)
+                seed = json.loads((runtime / 'reference-profile.json').read_text())['controller_trial_seed']
+                self.assertEqual(seed['force_feedback_override'], flag)
+                self.assertEqual(seed['selected_values']['padmode000'], ','.join(fields))
+
+    def test_force_feedback_option_requires_seed_and_pin_match(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = FIXTURE_MODULE['ReferenceProfileTests']().launcher_fixture(root)
+            bundled(ref, ''.join(f'"{k}"="{v}"\n' for k, v in VALUES.items()).replace('1,1,0,0,0,1', '1,1,0,0,0,0'))
+            for extra in ([], ['--controller-trial-seed']):
+                with patch.dict(REFERENCE['main'].__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                        patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--padmode-force-feedback', '0', *extra]), \
+                        patch('os.execv') as execute, contextlib.redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit):
+                        REFERENCE['main']()
+                execute.assert_not_called()
+
     def test_missing_malformed_or_changed_seed_fails_before_launch(self):
         complete = ''.join(f'"{name}"="{value}"\n' for name, value in VALUES.items())
         variants = [None, 'not utf16', '', complete + complete, complete + '"padmode000" invalid\n', complete.replace('"padmode000"="', '"padmode000"=dword:'), complete.replace('1,1,0,0,0,1', '1,1,0,0,0,0')]

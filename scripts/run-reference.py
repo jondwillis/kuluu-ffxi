@@ -107,6 +107,13 @@ def read_controller_seed(reference_root):
     return selected, record
 
 
+def with_force_feedback(values, flag):
+    """Return the seed with only padmode000 field 2 (force feedback) replaced."""
+    fields = values['padmode000'].split(',')
+    fields[1] = flag
+    return {**values, 'padmode000': ','.join(fields)}
+
+
 def write_private(path, payload):
     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(descriptor, 'wb') as stream:
@@ -381,6 +388,8 @@ def main():
     ap.add_argument('--game', type=Path, default=ROOT / baseline['game'])
     ap.add_argument('--controller-trial-seed', action='store_true',
                     help='Seed the identified bundled controller entries into this launch registry.')
+    ap.add_argument('--padmode-force-feedback', choices=('0', '1'),
+                    help='With --controller-trial-seed, set only force feedback (field 2 of padmode000) in this launch registry.')
     audio = ap.add_mutually_exclusive_group()
     audio.add_argument('--sound', action='store_true', help='Use the system audio device and clear inherited mute controls.')
     audio.add_argument('--silent-audio', action='store_true',
@@ -437,8 +446,12 @@ def main():
         ap.error('Invalid private credential file.')
     controller_seed = None
     try:
+        if args.padmode_force_feedback is not None and not args.controller_trial_seed:
+            raise ValueError('--padmode-force-feedback requires --controller-trial-seed')
         if args.controller_trial_seed:
             controller_seed = read_controller_seed(ref)
+            if args.padmode_force_feedback is not None:
+                controller_seed = (with_force_feedback(controller_seed[0], args.padmode_force_feedback), controller_seed[1])
         runtime, profile_flags = prepare_profile(data, args.reference_profile, reference_root=ref)
     except (OSError, ValueError) as error:
         ap.error(str(error))
@@ -485,6 +498,8 @@ def main():
             'source': source_record, 'selected_values': values,
             'private_registry': str(registry), 'live_verified': False,
         }
+        if args.padmode_force_feedback is not None:
+            manifest['controller_trial_seed']['force_feedback_override'] = args.padmode_force_feedback
     manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
     print(f'[run-reference] profile manifest: {manifest_path}', file=sys.stderr, flush=True)
     print(f'[run-reference] audio mode: {audio_mode}', file=sys.stderr, flush=True)
