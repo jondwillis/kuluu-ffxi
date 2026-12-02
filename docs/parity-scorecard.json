@@ -2139,9 +2139,9 @@
    "scenario": "Incoming tell format",
    "status": "different",
    "bead": "kuluu-next-iaz9",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11; re-observed artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
    "reason_class": "needs-fix",
-   "reason": "Reference shows a received tell as 'Name>> text'; Kuluu shows '>>Name : text'.",
+   "reason": "Reference shows a received tell as 'Name>> text'; Kuluu shows '>>Name : text'. Re-trial 2026-12-01 (survey-e1c4-xr): reference frame 'Surveyfivn>> tell-k1', Kuluu '>>Surveyfivr : tell-r1'. Still different.",
    "identity": "october"
   },
   {
@@ -11151,11 +11151,11 @@
   {
    "family": "chat",
    "scenario": "Server system message header and colour",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.39.2",
-   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png; independent ref-sh27/nat-sh27 artifacts/parity-survey-20261111/sheets/wz0.png and wz1.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints two purple lines, '----== SystemMessage ==----' then the text; Kuluu prints the text only, in yellow.",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39.2.1",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; frames kuluu/k-gm.png and ref/ GM frames",
+   "reason_class": null,
+   "reason": "Re-trial: each GM reply (!setweather without an argument, !addtitle 5, !setfamelevel 0 3) prints its own purple '----== SystemMessage ==----' header line, then the text, in mode 200, with no [GM] prefix, on both clients. Kuluu landed this in a48f6432 (kuluu-next-3khw). The reference stores the header and body as one log entry; the display is the same.",
    "identity": "november"
   },
   {
@@ -15640,9 +15640,9 @@
    "scenario": "Full-screen log: numpad + advances the channel tab",
    "status": "different",
    "bead": "kuluu-next-0v2r",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case fullscreen-log; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case fullscreen-log; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/keys.png, kuluu/k-log-plus1..10.png, kuluu/k-log-scroll3*.png",
    "identity": "november",
-   "reason": "Reference numpad + steps to the next channel tab; numpad -, PageUp/PageDown, Home/End and Ctrl/Shift+Right do nothing. Kuluu has no tab strip and numpad + does nothing.",
+   "reason": "Reference numpad + steps to the next channel tab; numpad -, PageUp/PageDown, Home/End and Ctrl/Shift+Right do nothing. Kuluu has no tab strip and numpad + does nothing. Re-trial 2026-12-01 (survey-e1c4-xr): reference numpad + also resets the Up line cursor to the newest line; Kuluu numpad + x10 changes nothing and keeps the scroll after Up x3.",
    "reason_class": "needs-fix"
   },
   {
@@ -15708,9 +15708,9 @@
    "scenario": "/blockaid on: a non-party Cure is refused with caster and target lines; /blockaid off allows it again",
    "status": "matched",
    "bead": "kuluu-next-1yjl.34",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case blockaid; frames artifacts/survey-8409-e/cases/ba-k-cure, ba-k-cure2, ba-r-cure (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case blockaid; frames artifacts/survey-8409-e/cases/ba-k-cure, ba-k-cure2, ba-r-cure (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
    "identity": "november",
-   "reason": "Both roles: caster 'Target is currently blocking outside magical assistance, trades, and party invites.', target 'Interaction from a non-party character was blocked by /blockaid.', off lines 'Blockaid canceled.' plus the allowed line, then Cure lands. The '/blockaid' query answers 'Blockaid is currently active.' on both clients even after off (server state). Activation lines were not compared from equal states; party-member control not run."
+   "reason": "Both roles: caster 'Target is currently blocking outside magical assistance, trades, and party invites.', target 'Interaction from a non-party character was blocked by /blockaid.', off lines 'Blockaid canceled.' plus the allowed line, then Cure lands. The '/blockaid' query answers 'Blockaid is currently active.' on both clients even after off (server state). Activation lines were not compared from equal states; party-member control not run. Re-trial 2026-12-01 (survey-e1c4-xr) repeated both roles with the same lines and HP unchanged."
   },
   {
    "family": "communication",
@@ -21757,6 +21757,56 @@
    "evidence": "artifacts/survey-e1c4-xo/; 2026-12-01 survey-e1c4-xo pair sv2, reference pin 4cb22de, game 30261102_0, baseline, Kuluu Minimum 30 FPS, xi-trial, Luto Mewrilah (Windurst). ref/r-luto1..24.png, kuluu/k-luto1..23.png",
    "reason_class": null,
    "reason": "Both show the name confirmation, 'Let me see the list again' loop, final dialog and quest begin with the same text; char_vars Quest[3][77]Data is 15728640 for both. Camera framing is tracked by kuluu-next-f6s0.27.43.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: each channel tab filters the log to its channel, and system lines appear only on Window 1",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01; ref/tabstrips.png, ref/bodies1.png, ref/bodies2.png, ref-seed-log.json; kuluu/k-log-plus*.png, kuluu-seed-lines.txt",
+   "reason_class": "needs-fix",
+   "reason": "Reference tab order Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist E, Assist J, Unity, Shout, then wrap; each tab shows only its channel and system lines show only on Window 1. Kuluu's expanded log has no tabs, so it cannot filter.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "/blockaid on and off reply lines and log modes from equal starting states",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
+   "reason_class": null,
+   "reason": "Both clients: off prints mode 121 'Blockaid canceled.' plus the allowed line; on from off prints mode 123 'Blockaid activated.', the blocked line and 'This effect will continue until changing areas, or executing the \"/blockaid off\" command.'; on while on prints nothing.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "/blockaid query and bare /blockaid replies alternate between active and inactive",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
+   "reason_class": null,
+   "reason": "Both clients alternate on every call between 'Blockaid is currently active.' plus '(\"/blockaid off\" to cancel.)' and 'Blockaid is currently inactive.' (mode 121). The replies do not track the real state; this is server behaviour that both clients display the same way.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "/blockaid holder refuses a non-party /pcmd add invite",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
+   "reason_class": null,
+   "reason": "Holder side on both clients: mode 121 'Interaction from a non-party character was blocked by /blockaid.'. The reference inviter also sees 'Target is currently blocking...' then mode 123 'You cannot invite that person at this time.'. A Kuluu inviter to a reference holder was not run.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "/blockaid on does not block Cure between party members",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
+   "reason_class": null,
+   "reason": "In a party with blockaid on, Cure lands both ways with no block lines; casting and 'recovers 30 HP' lines match on both clients, and HP rose by 30 each time.",
    "identity": "november"
   }
  ]
