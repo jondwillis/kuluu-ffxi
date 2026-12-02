@@ -13162,7 +13162,7 @@
    "owner_bead": "kuluu-next-f6s0.21.4",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "partial: static research docs/vanabout-research-20261202.md; paired trial kuluu-next-f6s0.21.4.2 on lock bundle ak76",
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.21.4 for scope and trial prerequisites.",
    "triage": {
     "fixture_group": "quest-progression",
@@ -13185,7 +13185,8 @@
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 7]: Lock server: 0x110/0x111 synthetic fixtures for Vana'Bout objectives and Plaudits. Evidence: LSB packets 0x110 and 0x111 exist.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Only the Plaudits row is producible (vanabout-plaudits-0x110, Bead f6s0.21.4.1). Objectives and rewards have no packet source: unreachable without a decoded DAT event path or retail capture. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x110/0x111 handlers, labels 520/521. Fixtures vanabout-plaudits-0x110, roe-plaudits-0x110*, roe-activelog-0x111-slots-43-62; bundle kuluu-next-ak76. Missing row for Vana'Bout plaudits and objectives. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): 0x110: Sparks u24@4, Deeds u16@8, Plaudits u16@0x0A; label 521 'Plaudits' and value draw in the RoE header every time; only 'Vana'Bout' string 520 and icon are gated by element id 5. Reuse roe-plaudits-0x110 / vanabout-plaudits-0x110 / -zero. Kuluu has no 0x110 decode or RoE window."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x110/0x111 handlers, labels 520/521. Fixtures vanabout-plaudits-0x110, roe-plaudits-0x110*, roe-activelog-0x111-slots-43-62; bundle kuluu-next-ak76. Missing row for Vana'Bout plaudits and objectives. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): 0x110: Sparks u24@4, Deeds u16@8, Plaudits u16@0x0A; label 521 'Plaudits' and value draw in the RoE header every time; only 'Vana'Bout' string 520 and icon are gated by element id 5. Reuse roe-plaudits-0x110 / vanabout-plaudits-0x110 / -zero. Kuluu has no 0x110 decode or RoE window.",
+   "observation_2026_12_02": "survey-e1c4-zz13 static (pin 4cb22de, game 30261102_0): Vana'Bout objectives are RoE active-log slots 43-62; removal via 115/hold 525/c2s 0x10D; rewards via Coordinator Moogle event 404; Kuluu has no Quests/RoE window yet."
   },
   {
    "family": "npc",
