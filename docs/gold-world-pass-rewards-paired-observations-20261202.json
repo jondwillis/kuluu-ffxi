@@ -1,0 +1,324 @@
+{
+ "actor": "survey-e1c4-zz16",
+ "date": "2026-12-02",
+ "beads": [
+  "kuluu-next-f6s0.32.5"
+ ],
+ "census_gap": 399,
+ "identities": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "game": "30261102_0, FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "local_changes": "none",
+   "profile": "baseline (scripts/run-reference.py --accept-agreement, no enhancement flags)",
+   "control_port": 54330,
+   "character": "Surveytwor-class reference char charid 11 (Hume M), account survey2-ref"
+  },
+  "kuluu": {
+   "repo_head_at_sync": "5d3ee526",
+   "exe": "target/idx-pool-3/debug/kuluu",
+   "exe_sha256": "7d34d9d08c35936a7eccb3fcfd321540f255bbf76e3f22c75cedf26991242e92",
+   "settings": "run-client.py --menu-profile baseline (windowed 1280x720, key-drive)",
+   "character": "Surveytwon charid 12 (Hume M), account survey2-nat",
+   "keydrive_port": 54331
+  },
+  "server": "xi-trial LSB (zone 232 Port San d'Oria, Ambleon actor 17727573, event 710)",
+  "staging_sql": "INSERT/DELETE of char_world_passes rows with codes 3000001101 (inviter 11, invitee 12) and 3000001201 (inviter 12, invitee 11) only; joined = now - days*86400 - 120; invitee_claims/inviter_claims bitmask set per case; !additem 12600 and 12601 on charid 11 to fill its 40-slot inventory for the reference full-bag case (removed by fixture restore). Both chars partied via /join before the cases.",
+  "stage_matrix": "S1 pass 3000001101 days 40 claims 0/0 then 3/0 (Kuluu invitee, reference inviter); S2 pass 3000001201 days 40 claims 0/0 (reference invitee, Kuluu inviter); S3 days 70 claims 3/0 and 3/2 on both orientations; S4 days 365 claims 31/30",
+  "fixture_backup": "artifacts/survey-e1c4-zz16/before.sql (sha256 961ee010ffa10ec1783836d30d27000dcd0e86317c95e6464a4d2545e526147b)",
+  "fixture_restore": "Both pass rows deleted by exact code; charid tables for 11/12 and accids 1008/1009 restored from before.sql via gen_restore.py (UPDATE chars only); a fresh dump matches before.sql except accounts_sessions, chars session columns, char_effects, char_history, char_recast, char_stats bookkeeping."
+ },
+ "deviations": [
+  "Each client was observed in both roles only partly: reference inviter and reference invitee, Kuluu invitee and Kuluu inviter, but menus beyond the 40th and 70th day were captured on one role per client.",
+  "The 100th-day menu, invite-limit refusal (state 105), party-changed refusal and the 'received, N days left' refusal were not captured on either client.",
+  "Inviter 365th-day all-received line was captured on Kuluu only; the reference showed the invitee 365th-day line.",
+  "Reference and Kuluu chat logs were read from full-frame screenshots; Kuluu inventory-full came from char 12 which was already full after the earlier invitee pick, reference inventory-full from !additem filling char 11.",
+  "Kuluu /shutdown chat did not stop the client; stopped with SIGTERM on my own PID 27436. Reference exited on /shutdown.",
+  "Target was lost after each reference event; Tab cycling (Answald, Surveytwon, Ambleon, Phersula, Festive Moogle ...) was used to retarget Ambleon.",
+  "Leases held: reference-port:54330, kuluu-keydrive-port:54331, build:idx-pool-3, accounts survey2 ref and nat pair."
+ ],
+ "scenarios": [
+  {
+   "id": "inviter-friend-first-40",
+   "family": "npc/Ambleon Gold World Pass rewards",
+   "roles": [
+    "inviter"
+   ],
+   "inputs": "S2: Kuluu inviter (char 12), invitee (char 11) has not claimed the 40th-day item; talk, benefits menu.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/ref/u3.png"
+    ],
+    "text": [
+     "Ambleon : Your friend has not yet received a special item.",
+     "Ambleon : Please wait for your friend to receive an item first."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/kul/m4.png"
+    ],
+    "text": [
+     "Ambleon : Your friend has not yet received a special item.",
+     "Ambleon : Please wait for your friend to receive an item first."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Claim-order gate text is identical. Reference frame u3 is the same gate at day 70 (inviter char 11), same two lines; Kuluu 40th-day frame m4.",
+   "proposed_row": "npc: Ambleon's Gold World Pass inviter must wait for the invitee to claim the milestone item first"
+  },
+  {
+   "id": "invitee-first-day-grant",
+   "family": "npc/Ambleon Gold World Pass rewards",
+   "roles": [
+    "invitee"
+   ],
+   "inputs": "S2: reference invitee (char 11), claims 0/0, day 40.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/ref/n2.png"
+    ],
+    "text": [
+     "Ambleon : It is time to receive your 1st-day special item.",
+     "You obtain 12 copper A.M.A.N. vouchers!",
+     "Obtained: Echad ring."
+    ]
+   },
+   "kuluu": {
+    "frames": [],
+    "text": [
+     "not captured on Kuluu in this session (Kuluu was inviter in S2). The earlier S1 invitee run on Kuluu used the same generic event path with no stall."
+    ]
+   },
+   "suggested_status": "undecided",
+   "suggested_reason_class": null,
+   "notes": "Reference grants the 1st-day pair (12 copper A.M.A.N. vouchers and Echad ring) as the first benefit for an invitee. Kuluu invitee first-day grant needs one more paired capture.",
+   "proposed_row": "npc: Ambleon grants the invitee 1st-day special items (vouchers and ring) before the 40th-day choice"
+  },
+  {
+   "id": "inviter-40-choice-pick-and-intro",
+   "family": "npc/Ambleon Gold World Pass rewards",
+   "roles": [
+    "inviter"
+   ],
+   "inputs": "S1: reference inviter (char 11) after invitee claimed; Kuluu inviter (char 12) in S2 after reference invitee claimed.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/ref/h3.png",
+     "artifacts/survey-e1c4-zz16/ref/h4.png",
+     "artifacts/survey-e1c4-zz16/ref/h5.png",
+     "artifacts/survey-e1c4-zz16/ref/h6.png"
+    ],
+    "text": [
+     "Ambleon : Please be sure to collect your item before claiming another with a different person for the same anniversary. Failure to do so will cause the unclaimed item to be lost forever.",
+     "Ambleon : You are eligible to select a 40th-day special item. Please choose from the list below.",
+     "Menu: Let me think about it. / A Guide beret / A mandragora beret / (Special item list I)",
+     "Ambleon : Here is your special item.",
+     "Accept the item? Yes / No (cursor starts on No)",
+     "Obtained: Guide beret."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/kul/q2.png",
+     "artifacts/survey-e1c4-zz16/kul/q5.png"
+    ],
+    "text": [
+     "Same intro lines in the same order.",
+     "Choice menu with the same rows (not scored for layout); pick Guide beret, then Accept prompt with Yes/No.",
+     "Ambleon : Here is your special item."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Text, order and row set match; menu placement differs (Kuluu centred modal with header, reference docked bottom-left with 3-row scroll) and is within tolerance. The successful grant itself was observed on the reference only (Kuluu hit the full-bag branch, see inventory-full-refusal).",
+   "proposed_row": "npc: Ambleon's inviter 40th-day choice menu lists Let me think, Guide beret, mandragora beret and item list I"
+  },
+  {
+   "id": "invitee-40-choice-pick",
+   "family": "npc/Ambleon Gold World Pass rewards",
+   "roles": [
+    "invitee"
+   ],
+   "inputs": "S2: reference invitee (char 11) at day 40 after the 1st-day grant; Kuluu invitee in S1 earlier in the session.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/ref/n6.png",
+     "artifacts/survey-e1c4-zz16/ref/n7.png",
+     "artifacts/survey-e1c4-zz16/ref/n9.png"
+    ],
+    "text": [
+     "Ambleon : If you choose to receive your item, please check whether or not your friend has done the same.",
+     "Ambleon : You are eligible to select a 40th-day special item. Please choose from the list below.",
+     "Menu: Let me think about it. / A Sprout beret / Special item list I.",
+     "Obtained: Sprout beret."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/kul/v1.png"
+    ],
+    "text": [
+     "Day-70 invitee menu in Kuluu (same role, different milestone): Let me think about it. / a Sprout beret / a detonator belt / Special item list I. The 40th-day invitee menu was captured earlier in S1 with the same intro line."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Invitee intro line differs from the inviter line as the reference does; row sets match for the milestones compared.",
+   "proposed_row": "npc: Ambleon's invitee 40th-day choice menu lists Let me think, Sprout beret and item list I"
+  },
+  {
+   "id": "repeat-refusal-inviter-40",
+   "family": "npc/Ambleon Gold World Pass rewards",
+   "roles": [
+    "inviter"
+   ],
+   "inputs": "S1: reference inviter after claiming the 40th-day item, talk again.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/ref/h9.png"
+    ],
+    "text": [
+     "Ambleon : You have already accompanied 1 person to receive your 40th-day special item.",
+     "Ambleon : Please return for your special items in 30 days (Earth time)."
+    ]
+   },
+   "kuluu": {
+    "frames": [],
+    "text": [
+     "not captured on Kuluu (the Kuluu inviter hit the full-bag branch and did not claim). Kuluu invitee 365 all-received line is in the 365 case."
+    ]
+   },
+   "suggested_status": "undecided",
+   "suggested_reason_class": null,
+   "notes": "Reference text recorded; Kuluu equivalent needs a pass staged at claims 3/2, day 40 on the Kuluu inviter.",
+   "proposed_row": "npc: Ambleon refuses a repeat 40th-day claim and says to return in 30 days"
+  },
+  {
+   "id": "inventory-full-refusal",
+   "family": "npc/Ambleon Gold World Pass rewards",
+   "roles": [
+    "invitee reference, inviter Kuluu"
+   ],
+   "inputs": "Reference invitee char 11 inventory 40/40 at day 70 picks Sprout beret; Kuluu inviter char 12 inventory full (31 rows incl gil) at day 40 picks Guide beret.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/ref/s6.png"
+    ],
+    "text": [
+     "Ambleon : Here is your special item.",
+     "You cannot obtain the Sprout beret.",
+     "Come back after sorting your inventory."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/kul/q6.png"
+    ],
+    "text": [
+     "Ambleon : Here is your special item.",
+     "You cannot obtain the Guide beret.",
+     "Come back after sorting your inventory."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Same refusal wording and order for two roles and two items; no claim bit is consumed.",
+   "proposed_row": "npc: Ambleon refuses a Gold World Pass item when the inventory is full"
+  },
+  {
+   "id": "day-70-menu",
+   "family": "npc/Ambleon Gold World Pass rewards",
+   "roles": [
+    "invitee"
+   ],
+   "inputs": "S3: reference invitee day 70 claims 3/0 (frames s3, w2-w4); Kuluu invitee day 70 claims 3/2 (v1, v2).",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/ref/s3.png",
+     "artifacts/survey-e1c4-zz16/ref/w2.png",
+     "artifacts/survey-e1c4-zz16/ref/w3.png",
+     "artifacts/survey-e1c4-zz16/ref/w4.png"
+    ],
+    "text": [
+     "Ambleon : You are eligible to select a 70th-day special item.",
+     "Menu: Let me think about it. / A Sprout beret / A detonator belt / Special item list I.",
+     "List I rows (invitee, Hume M): Copper A.M.A.N. vouchers (set of 12), bronze moogle belt, ..., rabbit belt, wooden katana, Hume gilet, pair of Hume trunks."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/kul/v1.png",
+     "artifacts/survey-e1c4-zz16/kul/v2.png"
+    ],
+    "text": [
+     "Same intro and menu rows.",
+     "List I rows: Copper A.M.A.N. vouchers (set of 12), bronze moogle belt, pumpkin head, trick staff, omina yukata, dream hat, rabbit belt, wooden katana, 'a ..', 'a ..', pitchfork, dream robe, charm wand, lunar cap, pair of dream boots."
+    ]
+   },
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Both swimsuit rows render as 'a ..' in Kuluu where the reference shows the race-specific Hume gilet and pair of Hume trunks (both chars are Hume M; LSB sends items 14450 and 15408 by race). Likely Kuluu item-name resolution for those dialog item params. Everything else in the list matches in order.",
+   "proposed_row": "npc: Ambleon's 70th-day item list shows the swimsuit pair names for the character's race"
+  },
+  {
+   "id": "inviter-70-gate",
+   "family": "npc/Ambleon Gold World Pass rewards",
+   "roles": [
+    "inviter"
+   ],
+   "inputs": "S3: reference inviter day 70 claims 3/2 (invitee has not claimed milestone 2).",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/ref/u3.png"
+    ],
+    "text": [
+     "Ambleon : Your friend has not yet received a special item.",
+     "Ambleon : Please wait for your friend to receive an item first."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/kul/m4.png"
+    ],
+    "text": [
+     "same text (40th-day gate frame)"
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Gate holds at every milestone on the reference; Kuluu verified at day 40 only.",
+   "proposed_row": "npc: Ambleon blocks the inviter's milestone choice until the invitee has claimed it"
+  },
+  {
+   "id": "365-all-received",
+   "family": "npc/Ambleon Gold World Pass rewards",
+   "roles": [
+    "invitee reference, inviter Kuluu"
+   ],
+   "inputs": "S4 day 365 claims 31/30: reference invitee; Kuluu inviter.",
+   "reference": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/ref/x2.png"
+    ],
+    "text": [
+     "Ambleon : You have already accompanied this person to receive your 365th-day special item."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz16/kul/x4.png"
+    ],
+    "text": [
+     "Ambleon : You have already accompanied 1 person to receive your 365th-day special item."
+    ]
+   },
+   "suggested_status": "undecided",
+   "suggested_reason_class": null,
+   "notes": "The two lines differ only by role (invitee 'this person', inviter '1 person'), consistent with the reference inviter text at day 40. A same-role pair is not captured.",
+   "proposed_row": "npc: Ambleon reports all milestone items received at 365 days"
+  }
+ ]
+}

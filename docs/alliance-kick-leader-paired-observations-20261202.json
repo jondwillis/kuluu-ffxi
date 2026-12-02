@@ -1,0 +1,75 @@
+{
+ "title": "Alliance /acmd kick of a party leader and /acmd leader received by Kuluu (survey-e1c4-zz18)",
+ "date": "2026-12-02",
+ "worker": "survey-e1c4-zz18",
+ "bead": "kuluu-next-f6s0.26.3",
+ "census_gap": 293,
+ "identities": {
+  "host": "JonathaMini8044.lan",
+  "game": "30261102_0",
+  "reference": {
+   "pin": "4cb22de",
+   "profile": "launcher baseline, --reference-root reference/xi-on-anything, 1280x720, control port 54383",
+   "launch_profile": "reference/xi-on-anything/build/milestone-evidence/launches/baseline-n8b3mf71/runtime/reference-profile.json",
+   "live_verified": false
+  },
+  "kuluu": {
+   "executable": "target/idx-pool-2/debug/kuluu (built 2026-12-02 05:20, older than HEAD 6d88e369)",
+   "binary_sha256": "43e9e315495a97b195166990ea0d9169a69d3e9ce9ac776fc4fa80a4c2e71f83",
+   "launch": "run-client.py minimal-ui (Reference Minimum, 30 FPS), menu profile baseline, key drive 127.0.0.1:54483"
+  },
+  "server": "xi-trial (local LSB trial server)",
+  "characters": {
+   "reference_leader_party_A": "Surveythrr (account sv3ref1114, reference client)",
+   "kuluu_leader_party_B": "Surveythrn (account sv3nat1114, Kuluu GUI client)",
+   "partner_A": "Cleanup (account cleanup1022, headless Kuluu)",
+   "partner_B": "Readability (account p1party1028, headless Kuluu)"
+  },
+  "zone": "Southern San d'Oria (230), all four characters at 159.5,162 via GM !bring"
+ },
+ "fixture": "A solo player cannot be an alliance party leader on this server (an earlier trial saw 'You cannot invite that person at this time.'), so each party has two members. Party A = Surveythrr (reference, leader) + Cleanup (accepted by agent party_respond). Party B = Surveythrn (Kuluu, '/pcmd add Readability') + Readability (accepted by agent party_respond). Reference '/acmd add Surveythrn' (sent through control chat_send) and Kuluu '/join' formed the alliance; Surveythrr was alliance leader.",
+ "artifacts": "artifacts/survey-e1c4-zz18/ (untracked; ref/ and kuluu/ frames and drivers). Frames named in each case.",
+ "cases": [
+  {
+   "id": "a-kick-leader-reference-kicker",
+   "inputs": "Surveythrr (reference, alliance leader) sends '/acmd kick Surveythrn' (Surveythrn is the leader of the other party).",
+   "reference_kicker_view": "Before: allied list window at the right edge (Readabi.., Surveyt..) with a white and a yellow mark on the own leader row. After 4 s: the allied list window is gone and only the own Party window remains with one yellow leader mark. No chat line: chat_log last sequence stayed 16 after the command (frames ref/a4.png before, ref/a5.png after). The 0x071 packet needs no client-side leader check (xj static note); the server dissolved the two-party alliance.",
+   "kuluu_kicked_view": "Before: 'Party B' window (Surveythrr 'New', Cleanup 'New') above the own Party window, two yellow dots on the Surveythrr row (kuluu/k11.png). After 4 s: the 'Party B' window is removed, the own Party window is unchanged (Surveyt.. 1219/1223, Readabi.. 36/0, one yellow leader dot) (kuluu/k12.png). No chat line was visible in the 4 s frame; the Kuluu chat log fades, so a short-lived line is not excluded. Nothing in the launch log either.",
+   "comparison": "Reference kicker side and Kuluu kicked side are different roles: the reference kicked-side view was not captured (needs a second reference client). Observable outcome matches as far as roles compare: allied list removed, own party kept, no log line.",
+   "suggested_status": "matched for the kicked-side list removal in Kuluu (server-driven alliance dissolve); unverified for the kicked-side chat text in the reference",
+   "reason_class": "n/a for the list removal. Kuluu cannot send /acmd kick (kuluu-next-1yjl.12), so the row 'party: /acmd kick' stays missing, needs-fix."
+  },
+  {
+   "id": "b-acmd-leader-received-by-kuluu",
+   "inputs": "After re-forming the alliance (reference '/acmd add Surveythrn', Kuluu '/join'), Surveythrr sends '/acmd leader Surveythrn', making the Kuluu party leader the alliance leader.",
+   "reference_view": "Own Party window: Surveyt.. row 794/510 had a white and a yellow mark before and one yellow mark after (ref/b1d.png, ref/b2d.png). Allied list: the Surveyt.. row (Surveythrn) had one yellow mark before and a white plus a yellow mark after (ref/b1c.png, ref/b2c.png). No chat line (chat_log last 16).",
+   "kuluu_view": "'Party B' window: the Surveythrr row had two yellow dots before and one yellow dot after (kuluu/kb1.png, kuluu/kb2.png; crops kb1c.png, kb2c.png). The own Party window Surveyt.. row kept its single yellow dot before and after: Kuluu does not draw an alliance-leader mark on its own party leader row when it becomes the alliance leader. Headless partner events show party_member_updated for Surveythrn with is_alliance_leader true on three updates, so the data reaches the session state (not tied to a time in the sequence).",
+   "comparison": "Kuluu removes the mark from the old alliance leader row and keeps the allied window, but draws no second mark on the new alliance leader (own party row). Kuluu also draws the alliance mark as a second yellow dot, where the reference draws a white mark beside the yellow one.",
+   "suggested_status": "different",
+   "reason_class": "needs-fix: alliance leader mark on the own party row when the own party leader is alliance leader, and the mark colour (white). The 'Party B' title, 'New' labels and green bars are already tracked by the alliance list row."
+  },
+  {
+   "id": "c-reference-invitee-text-when-kuluu-invites",
+   "inputs": "Not run.",
+   "result": "Blocked: Kuluu cannot issue /acmd add (kuluu-next-1yjl.12), as the task allowed.",
+   "suggested_status": "unverified"
+  },
+  {
+   "id": "extra-acmd-leave-and-pcmd-breakup",
+   "inputs": "With Surveythrn as alliance leader, Surveythrr sends '/acmd leave'; then '/pcmd breakup' from the reference.",
+   "result": "Reference '/pcmd breakup' while in the alliance did nothing (frame ref/c1.png: both parties intact). '/acmd leave' removed the allied list window on both clients with no chat line (ref/c2.png, kuluu/kc2.png). After that, reference '/pcmd breakup' dissolved party A (ref/c3.png). Kuluu '/pcmd breakup' typed twice on a two-member party left the party intact (kuluu/kc3.png, kc4.png); the partner's agent party_leave then left Surveythrn with a one-member party window (kc5.png), and '/pcmd leave' made it solo (kc6c.png). Possible Kuluu defect: '/pcmd breakup' as party leader had no visible effect; not isolated (it could be a server refusal), recorded as a lead only."
+  }
+ ],
+ "proposed_rows": [
+  "party: /acmd kick <other party leader> removes the other party from the alliance; both lists drop the allied window, no chat line (reference kicker; Kuluu kicked) -- matched for list removal, unverified for kicked-side reference text",
+  "party: /acmd leader received -- allied-window leader mark moves to the new alliance leader, drawn white beside the yellow party-leader mark (reference) -- Kuluu removes the old mark but draws no mark on the new leader row (different, needs-fix)",
+  "party: /acmd leave by a non-leader party leader removes the allied list in both clients, no chat line (matched)"
+ ],
+ "deviations": [
+  "Solo parties cannot join an alliance; two leased headless partner characters (Cleanup, Readability) were added.",
+  "First Kuluu launch lacked the key-drive env and was terminated by its own PID; a stale session held Surveythrn for about 3 minutes.",
+  "Headless partners were stopped with TERM on their own PIDs after logout commands did not exit them; possible stale reservations for Cleanup and Readability until timeout.",
+  "Headless agent sockets are under /tmp/zz18h because the scratchpad path exceeds the Unix socket length limit.",
+  "Surveythrr arrived in Beaucedine Glacier and was moved with GM !zone 230; Surveythrn and the partners were moved with !bring."
+ ]
+}

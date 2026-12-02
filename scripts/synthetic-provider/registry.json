@@ -402,10 +402,10 @@
         "mount": "/server/scripts/zones/Escha_RuAun/npcs/Dremi.lua"
       },
       "events": {
-        "trigger": "9700-9704 on successive Talks by the same player",
-        "params": "none"
+        "trigger": "vsScen 0 (default): 9700-9704 on successive Talks by the same player. vsScen 1-14: stateful provider, 9700 then 9701 (vsE picks 9702-9704).",
+        "params": "Scenario mode: p1 silt, p2 = owned-KI bits | zone index << 16 | flags << 24, p4-p7 vorseal counts. Option replies per docs/escha-vorseal-research-20261202.md. Legacy mode: none."
       },
-      "layout_source": "Dremi (0x011212ef) binds event ids 9700-9704 at entry offsets 1, 6, 11, 16, 21 in pinned ROM/337/61.DAT, SHA256 a6f12488b56348ba4c2ba53b54cd253c2492227943e44921e9b59e20c31d907c, game 30261102_0 (kuluu-next-f6s0.27.17). The image ships no Dremi.lua.",
+      "layout_source": "Dremi (0x011212ef) binds event ids 9700-9704 at entry offsets 1, 6, 11, 16, 21 in pinned ROM/337/61.DAT, SHA256 a6f12488b56348ba4c2ba53b54cd253c2492227943e44921e9b59e20c31d907c, game 30261102_0 (kuluu-next-f6s0.27.17). The image ships no Dremi.lua. Scenario mode (kuluu-next-f6s0.27.17.2): option codes, start-parameter layout and price tables follow docs/escha-vorseal-research-20261202.md, which is static research of reference 4cb22de (game 30261102_0) and is unobserved until the first live hold.",
       "staging": {
         "zone": 289,
         "pos": [
@@ -416,13 +416,31 @@
         ],
         "note": "3 yalms from the actor (-10, -34, -460). Zero parameters; purchase arguments are unidentified."
       },
-      "limits": "No eligibility, silt, purchase or Vorseal effect. 9701-9704 with zero parameters may show an empty or refusal path.",
+      "limits": "Legacy mode (vsScen 0): no eligibility, silt, purchase or Vorseal effect. Scenario mode keeps silt, flags, key-item bits and counts in player local variables only: no real currency, inventory or character state changes except addKeyItem for purchased key items (vsNoGrant 1 disables). Temporary-item prices are client table data and are not charged. Temporary-item ownership bit indexes use the item index (the client table at 0x207a is unread). The Vorseal status (602) comes from vsStatus. After a purchase the 0x118 silt balance is not changed.",
       "trials": [
         {
           "date": "2026-11-30",
           "result": "Reference: 9700 introduction lines attributed to Dremi, then ends. Kuluu: Dremi renders without nameplate and cannot be targeted by /target or /targetnpc, so no Kuluu event was started. 9701-9704 not run.",
           "bead": "kuluu-next-f6s0.27.2.1"
         }
+      ],
+      "selectors": {
+        "vsScen": "0 legacy cycle; 1 A ineligible silt 9; 2 A2 ineligible silt 100; 3 B eligible menu; 4 C key items (tribulens count 0); 5 C3 count 3; 6 C5 count 5; 7 D vorseal purchase; 8 E page 2; 9 F return; 10 G effects; 11 H temporary items; 12 I status; 13 nazar count 9; 14 nazar count 10",
+        "vsReset": "1 re-initialises the current scenario at the next Talk",
+        "vsXSilt, vsXFlags(+1), vsXTrib(+1), vsXNazar(+1)": "one-shot state overrides at the next Talk",
+        "vsE": "9702, 9703 or 9704 with hide bits in vsHide",
+        "vsStatus": "1 apply status 602 for 3600 s and send the glows line; 2 apply with no expiry; 3 remove and send the wanes line",
+        "vsUnlock/vsUnlockSet, vsNotes, vsBless, vsT0, vsT1, vsNoGrant": "free probes of the option 8, 9 and 14 replies"
+      },
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> dremi-talk-9700-9704  (character offline)",
+        "!exec player:setLocalVar('vsScen',3)  then Talk (state initialises at the Talk; set vsReset to 1 to repeat a scenario)",
+        "Scenario A: vsScen 1, Talk, 9700 intro, choose Explanations (row 10): expect 7631, 7583 then 7638. Scenario 2 (silt 100): expect 7632 and the explanations menu",
+        "Scenario B (3): main menu rows 0 and 3-10. C (4-6): Receive key items, buy reaper (50): option word 0x0104, 6398. D (7), E (8): Receive vorseals, HP+/MP+ to 2 expects 2400 silt and 0x00020005, Next page. F (9): Return. G (10): check effects",
+        "H (11): temporary items. I (12): !exec player:setLocalVar('vsStatus',1) then Talk (no event) shows the status and 7835; vsStatus 3 removes it and sends 7829",
+        "Silt 0x118 balance stays unchanged: use `synthetic_provider.py sql` on char_points.escha_silt only for a balance row check"
       ]
     },
     {
@@ -3068,7 +3086,8 @@
       "id": "venture-roll-game-table-talk-10073-10075",
       "kind": "event-overlay",
       "census_gaps": [
-        "Venture Roll: read the rules and join or leave a table with its area-specific entry fee"
+        "Venture Roll: read the rules and join or leave a table with its area-specific entry fee",
+        "Venture Roll: double up, hold fast, bust and collect the table payout"
       ],
       "owner_bead": "kuluu-next-f6s0.27.13",
       "zone": {
@@ -3086,10 +3105,10 @@
         "mount": "/server/scripts/zones/Lower_Jeuno/npcs/Game_Table.lua"
       },
       "events": {
-        "trigger": "With synS, synE and synU at 0: the earlier cycling default (10073). With synS set: one Talk preset (presets.talk). synU replies with an update preset.",
-        "params": "Presets in presets. All nonzero values are probes unless the preset name says LSB layout."
+        "trigger": "vrScen 0 (default): with synS, synE and synU at 0 the earlier cycling default (10073); with synS set one Talk preset (presets.talk) and synU an update preset. vrScen 1-8: scripted table, 10073 plus actor offset with p0 waiting, p1 size, p2 fee, p3 seconds.",
+        "params": "Scripted replies per docs/venture-roll-research-20261202.md (0x05C layout); presets keep the earlier probe values."
       },
-      "layout_source": "Game Tables 17780925-17780927 carry events 10073-10075 (blocks 155-157, one event each) in ROM/21/54.DAT, SHA256 94a10cf70dffa1de440dfe728ed7d327520842626bd0643bd18908c0ce3b3956, game 30261102_0. The actor-to-event pairing follows actor id order. Event ids read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01); parameter slots are probes unless the registry entry says otherwise.",
+      "layout_source": "Game Tables 17780925-17780927 carry events 10073-10075 (blocks 155-157, one event each) in ROM/21/54.DAT, SHA256 94a10cf70dffa1de440dfe728ed7d327520842626bd0643bd18908c0ce3b3956, game 30261102_0. The actor-to-event pairing follows actor id order. Event ids read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01); parameter slots are probes unless the registry entry says otherwise. Scripted replies: docs/venture-roll-research-20261202.md section 0x05C layout (static research, game 30261102_0), unobserved until the first live hold.",
       "staging": {
         "zone": 245,
         "pos": [
@@ -3100,7 +3119,7 @@
         ],
         "note": "First table at (-55, 4.999, -66.8). The others are at (-59, 4.999, -73.7) and (-40.4, -1, -42.7)."
       },
-      "limits": "No table, entry fee or turn state.",
+      "limits": "Scripted mode (vrScen 1-8) answers each c2s 0x05B with the decoded 0x05C reply in a fixed script; seat 0 is assumed to be the local player and the other seats are synthetic. Totals, rolls and the pot are fixture data, not dice. Join fee lines 9609 and 9624 are not producible (their packet is unverified). Which table (10073-10075) shares the script by actor offset. The 0x05D injection uses player:injectPacket from the overlay (also used by the GM timer line) and is unvalidated on this image. Probe presets keep the earlier meanings.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Event-to-table pairing, the entry fee slot and the join or leave parameters are undecoded; p0 and p1 values in the presets are probes. Turn ownership is not simulated.",
       "lock_bundle": "kuluu-next-9mxi",
@@ -3293,9 +3312,15 @@
       ],
       "trial_commands": [
         "python3 scripts/synthetic_provider.py place <char> venture-roll-game-table-talk-10073-10075",
-        "!exec player:setLocalVar('synS',1)  (10073 zero); 2 to 7 for the probe values; talk to tables 2 and 3 for 10074 and 10075 (event = preset event + actor offset)",
-        "Compare rules, join and leave lines against messages 9606 and 9626-9629 of fid 6665"
-      ]
+        "!exec player:setLocalVar('vrScen',5) then Talk table 17780925: Join, wait (9608), start (9610, 9611 with seat names), Double up (9612, 9613), Hold fast, results, winner",
+        "vrScen 1 (9623), 2 (6400), 3 (9622), 4 (9608 until Esc), 6 (another seat wins), 7 (draw 9620), 8 (abort 9625). Reset with !exec player:setLocalVar('vrScen',0) for the probe presets",
+        "Compare rules, join and leave lines against messages 9606 and 9626-9634 of fid 6665"
+      ],
+      "selectors": {
+        "vrScen": "1 table full; 2 no gil; 3 die lost at join; 4 wait until Esc; 5 full game own win; 6 another seat wins; 7 draw; 8 abort at the first turn",
+        "vrWaiting, vrSize, vrFee, vrTime": "start parameters (defaults 1, 4, 300, 180)",
+        "vrNoNames": "1 skips the 0x05D seat-name injection"
+      }
     },
     {
       "id": "grimslight-talk-900",
@@ -14963,6 +14988,181 @@
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "p5 = 600 and p7 = 0 are arbitrary base values. Another p7 selects another board or race; untested.",
       "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "vorseal-shiftrix-9700-9704",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.17.2",
+      "zone": {
+        "id": 291,
+        "name": "Reisenjima"
+      },
+      "actor": {
+        "id": 17969977,
+        "name": "Shiftrix",
+        "script": "Shiftrix",
+        "source": "vendor/server data/zones/reisenjima/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/vorseal-shiftrix-9700-9704/Shiftrix.lua",
+        "mount": "/server/scripts/zones/Reisenjima/npcs/Shiftrix.lua"
+      },
+      "events": {
+        "trigger": "Stateful provider, 9700 then 9701, same selectors as dremi-talk-9700-9704; starts at scenario 3 when vsScen is 0.",
+        "params": "Same layout as Dremi with zone index 2 in p2 bits 16-23."
+      },
+      "layout_source": "Shiftrix 17969977 binds events 9700-9704 in ROM/342/79.DAT block 52 (docs/escha-vorseal-research-20261202.md S5; hash in docs/geas-fete-research-20261202.md). The image ships no Shiftrix.lua. Option codes and replies as for dremi-talk-9700-9704; unobserved.",
+      "staging": {
+        "zone": 291,
+        "pos": [
+          -502.0,
+          -19.4,
+          -484.0,
+          128
+        ],
+        "note": "2 yalms from the actor (-502, -19.22, -486). Issue a second in-zone !pos to fix the height."
+      },
+      "limits": "Same as dremi-talk-9700-9704 scenario mode. Reisenjima zone lines use their own message ids (glows 7862, wanes 7856).",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> vorseal-shiftrix-9700-9704",
+        "!exec player:setLocalVar('vsScen',3) then Talk; selectors as for dremi-talk-9700-9704"
+      ]
+    },
+    {
+      "id": "geas-fete-qm-affi-register-9200-9708",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.18.1",
+      "zone": {
+        "id": 288,
+        "name": "Escha - Zi'Tah"
+      },
+      "actor": {
+        "id": 17957437,
+        "name": "???",
+        "script": "qm",
+        "source": "vendor/server data/zones/escha_zitah/npcs.yaml (actor lead only)"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/geas-fete-qm-affi-register-9200-9708/Zi_qm.lua",
+          "mount": "/server/scripts/zones/Escha_ZiTah/npcs/qm.lua"
+        },
+        {
+          "file": "fixtures/geas-fete-qm-affi-register-9200-9708/Affi.lua",
+          "mount": "/server/scripts/zones/Escha_ZiTah/npcs/Affi.lua"
+        },
+        {
+          "file": "fixtures/geas-fete-qm-affi-register-9200-9708/Zi_Register_of_Deeds.lua",
+          "mount": "/server/scripts/zones/Escha_ZiTah/npcs/Register_of_Deeds.lua"
+        },
+        {
+          "file": "fixtures/geas-fete-qm-affi-register-9200-9708/Ru_qm_tribulens.lua",
+          "mount": "/server/scripts/zones/Escha_RuAun/npcs/qm_tribulens.lua"
+        },
+        {
+          "file": "fixtures/geas-fete-qm-affi-register-9200-9708/Ru_Register_of_Deeds.lua",
+          "mount": "/server/scripts/zones/Escha_RuAun/npcs/Register_of_Deeds.lua"
+        },
+        {
+          "file": "fixtures/geas-fete-qm-affi-register-9200-9708/Reis_qm.lua",
+          "mount": "/server/scripts/zones/Reisenjima/npcs/qm.lua"
+        },
+        {
+          "file": "fixtures/geas-fete-qm-affi-register-9200-9708/Reis_Register_of_Deeds.lua",
+          "mount": "/server/scripts/zones/Reisenjima/npcs/Register_of_Deeds.lua"
+        }
+      ],
+      "events": {
+        "trigger": "??? Talk starts 9200 + actor offset (12 actors per zone) with the proffer bitmask in p0. Option 2 (level) is answered with zeros; option 1 (key item) with p0 = 1 or -1 by gfRefuse. Affi 9700 and Register 9708 as listed.",
+        "params": "p0 bitmask (default every row of the zone: 25, 32 and 28 bits). Affi start p1 silt and the option 3/4 replies come from the Vorseal provider (scenario 3 by default; vsXSilt sets a low silt). Register 9708 carries probe parameters."
+      },
+      "selectors": {
+        "gfMask": "proffer bitmask override (5 = sparse)",
+        "gfRefuse": "0 success; 1 refusal -1; 2-9 refusal plus lines 7689-7696 (+119 Ru'Aun, +146 Reisenjima); 10 refusal plus 7718 with the key item",
+        "gfPost": "1 skips the after-event lines",
+        "gfReward": "1 adds the silt and bead reward lines 7713 and 7715",
+        "gfNone": "1 shows 7708 and starts no event",
+        "gfSwap": "1 swaps the two parameters of the 7709 line",
+        "gfToken": "success reply p0",
+        "gfMob": "monster actor id to spawn",
+        "gfP7": "start p7 probe",
+        "rdS, rdP0..rdP7": "Register of Deeds presets and probes"
+      },
+      "layout_source": "docs/geas-fete-research-20261202.md (static research of reference 4cb22de, game 30261102_0; event DATs ROM/332/104.DAT, ROM/337/61.DAT, ROM/342/79.DAT, dialog ROM/332/106.DAT, ROM/337/63.DAT, ROM/342/85.DAT; hashes there). Message ids are per zone: Ru'Aun = Zi'Tah + 119, Reisenjima = Zi'Tah + 146. The image ships none of these scripts (vendor/server/scripts/zones has only IDs.lua for the three zones). Unobserved until the first live hold.",
+      "staging": {
+        "zone": 288,
+        "pos": [
+          -238.0,
+          0.0,
+          609.5,
+          64
+        ],
+        "note": "2.5 yalms from ??? 17957437 at (-238, 0, 612). Issue a second in-zone !pos to fix the height. Affi stands at (-357, 0.11, -170.5), Register of Deeds at (-357, 0.16, -169): move with !pos. Ru'Aun ??? 17961699 at (-291.4, -42, -401.1); Reisenjima ??? 17969965 at (-640, -39.4, -255)."
+      },
+      "limits": "Answers the 9200 two-stage exchange, the after-event lines and the Register probes only. The after-event lines are sent from onEventFinish in a fixed order (7709, key item removed, 7702, 7711, spawn); retail order and which packet carries each line are open questions. The 0x118 silt and bead totals are not pushed; set char_points.escha_silt and escha_beads with sql and reopen Currencies 2. Battle-time lines (7697-7705, 7699-7701), 7712/7714 reward lines without totals and the Grimslight procurement (event 900) are out of scope. The monster id 17957298 exists in the pinned zone data only if the image spawns it (nil-checked). The Register parameter slots that pick a star are undecoded: every preset is a probe. messageSpecial, showText, delKeyItem and GetMobByID are standard LSB Lua calls not exercised on this image yet. Ru'Aun ??? use the script name qm_tribulens.",
+      "probe_variant": "Register of Deeds 9708 parameters and the parameter slots of the 7709 line are arbitrary probes. The success token (p0 = 1) is a placeholder: its retail value is unknown.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> geas-fete-qm-affi-register-9200-9708  (character offline; give key item 2895 first with !addkeyitem 2895 when testing disappear lines)",
+        "Success: Talk ??? 17957437 (proffer menu, pick a row, Yes): option words 0x1.. then lines 7709, 7702, 7711 and the monster. Refusal: !exec player:setLocalVar('gfRefuse',2) before the Yes, expect the menu to reopen after 7689",
+        "Sparse menu: !exec player:setLocalVar('gfMask',5). Rewards: !exec player:setLocalVar('gfReward',1) before the Yes",
+        "Affi: !exec player:setLocalVar('vsXSilt',30) then Talk Affi 17957449 and buy a key item for the 7483 refusal; the default state has silt 200000",
+        "Register: !exec player:setLocalVar('rdS',1) then Talk 17957450"
+      ]
+    },
+    {
+      "id": "venture-roll-seat-names-0x05d",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Venture Roll: double up, hold fast, bust and collect the table payout"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.13.5",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x05D",
+        "name": "GP_SERV_COMMAND_PENDINGSTR",
+        "size": 104,
+        "fields": [
+          {
+            "offset": 40,
+            "type": "cstr",
+            "name": "string1",
+            "value": "Longnameone"
+          },
+          {
+            "offset": 56,
+            "type": "cstr",
+            "name": "string2",
+            "value": "Seat Two"
+          },
+          {
+            "offset": 72,
+            "type": "cstr",
+            "name": "string3",
+            "value": "Seat Three"
+          },
+          {
+            "offset": 88,
+            "type": "cstr",
+            "name": "string4",
+            "value": "Seat Four"
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x05d_pendingstr.h (LSB: nine int32 after the header, then four 16-byte strings, so the strings start at 0x28). Client handler 0x100a0110 copies four 16-byte strings from packet+0x28 (docs/venture-roll-research-20261202.md, reference 4cb22de, game 30261102_0). The Game_Table overlay sends this file with player:injectPacket before the start reply of a scripted game.",
+      "values_note": "Seat names are arbitrary. Seat 0 is 11 characters long to expose the possible cut of seat 0 name after the first turn query (the L12 overwrite).",
+      "limits": "Names only. Which seat is the local player is undecoded; the fixture assumes seat 0.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
     }
   ],
   "gaps": [
@@ -15351,8 +15551,13 @@
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27.13",
       "fixture_group": "npc-minigames",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Turn ownership is multiplayer server state; needs a scripted table simulation, not a single event."
+      "fixture_kind": "event-overlay+packet-injection",
+      "route": "Scripted Game_Table overlay (vrScen 5-8) answers each poll and turn with the 0x05C layout; seat names by 0x05D injection.",
+      "fixture": "venture-roll-game-table-talk-10073-10075",
+      "fixtures": [
+        "venture-roll-game-table-talk-10073-10075",
+        "venture-roll-seat-names-0x05d"
+      ]
     },
     {
       "scenario": "Adventuring Fellow: choose a combat style and ask the fellow to report its level and style",
@@ -15378,8 +15583,12 @@
       "owner_bead": "kuluu-next-f6s0.27.18",
       "fixture_group": "escha-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on the Escha Grimslight NPC; the event-to-text link is unidentified.",
-      "fixture": "grimslight-talk-900"
+      "route": "Overlays on the 12 ??? admission points (event 9200 with gfRefuse selectors), Affi, and the Register of Deeds in Zi'Tah, Ru'Aun and Reisenjima. Grimslight 900 is the separate procurement point.",
+      "fixture": "grimslight-talk-900",
+      "fixtures": [
+        "grimslight-talk-900",
+        "geas-fete-qm-affi-register-9200-9708"
+      ]
     },
     {
       "scenario": "Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation",
@@ -15387,8 +15596,13 @@
       "owner_bead": "kuluu-next-f6s0.27.17",
       "fixture_group": "escha-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on Dremi starting events 9700-9704; arguments unidentified.",
-      "fixture": "dremi-talk-9700-9704"
+      "route": "Stateful overlay on Dremi (scenarios 1-14, selector vsScen) and Shiftrix; Affi in the Geas Fete fixture. Option replies decoded statically from the pinned event DATs; status 602 by vsStatus.",
+      "fixture": "dremi-talk-9700-9704",
+      "fixtures": [
+        "dremi-talk-9700-9704",
+        "vorseal-shiftrix-9700-9704",
+        "geas-fete-qm-affi-register-9200-9708"
+      ]
     },
     {
       "scenario": "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending",

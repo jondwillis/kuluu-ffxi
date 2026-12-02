@@ -1,0 +1,113 @@
+-----------------------------------
+-- SYNTHETIC PROVIDER OVERLAY (kuluu-next-f6s0.27.18.1). Not LSB-produced behaviour.
+-- Area: Escha - Ru'Aun (289)
+--  NPCs: the twelve "???" Geas Fete points, actors 17961699 to 17961710 (published by data/zones/escha_ruaun/npcs.yaml)
+-- The image has no handler for these actors. This overlay starts original client event 9200 + (actor - 17961699) with the
+-- proffer bitmask in p0 and answers the client's option words with fixture data only. No eligibility, party, key-item
+-- or reward rules are implemented. Event layout: docs/geas-fete-research-20261202.md (pinned event DAT ROM/337/61.DAT block 21).
+--
+-- Selectors are per-player local variables set with GM chat, for example !exec player:setLocalVar('gfRefuse', 2).
+--   gfMask    proffer bitmask for p0 (0 = default 0xFFFFFFFF: every row of this zone). Use 5 for a sparse mask.
+--   gfP7      start p7 probe (stored by the client in L46; purpose undecoded)
+--   gfNone    1 = no event: show "need a key item" line 7827 with key item 2895 (the inference that no row qualifies)
+--   gfRefuse  answer of the confirm step (option 1 | key item << 16):
+--               0 success, reply p0 = gfToken (default 1), then the after-event lines
+--               1 refusal p0 = -1 only
+--               2-9 refusal p0 = -1 plus not-party-leader lines 7808 + (n - 2)
+--               10 refusal p0 = -1 plus "a member lacks the key item" line 7837 with the key item
+--   gfToken   success reply p0 (0 = 1)
+--   gfSwap    1 = pass (1, key item) instead of (key item, 1) as parameters of the disappear line
+--   gfPost    0 = after a success send disappear line, time limit 30, monster appears, spawn mob gfMob (default 0)
+--             1 = no after-event lines
+--   gfReward  1 = also send the reward lines (silt 100 total 1100, beads 5 total 25) after the success lines
+--   gfMob     actor id of the monster to spawn (0 = 0; ignored when no such mob exists)
+-- The 0x118 Currencies 2 totals are not pushed: set char_points.escha_silt and escha_beads with
+-- `synthetic_provider.py sql` and reopen Status > Currencies 2.
+-----------------------------------
+---@type TNpcEntity
+local entity = {}
+
+local FIRST = 17961699 -- actor id of the first "???"; event id is 9200 plus the actor offset
+local OFF = 119 -- zone message id offset against the Zi'Tah ids (0 Zi'Tah, 119 Ru'Aun, 146 Reisenjima)
+local MASK = 0xFFFFFFFF
+local MOB = 0 -- first monster of this zone, 0 when the monster ids of the zone are not recorded
+
+local function lv(player, name)
+    return player:getLocalVar(name)
+end
+
+entity.onTrigger = function(player, npc)
+    if lv(player, 'gfNone') == 1 then
+        player:messageSpecial(7708 + OFF, 2895)
+        return
+    end
+    local mask = lv(player, 'gfMask')
+    if mask == 0 then
+        mask = MASK
+    end
+    player:setLocalVar('gfPending', 0)
+    player:startEvent(9200 + (npc:getID() - FIRST), mask, 0, 0, 0, 0, 0, 0, lv(player, 'gfP7'))
+end
+
+entity.onEventUpdate = function(player, csid, option, npc)
+    local op = option % 256
+    local arg = math.floor(option / 65536) % 65536
+    if op == 2 then
+        -- admission level: the client ignores the reply, so only release the wait
+        player:setLocalVar('gfLevel', arg)
+        player:updateEvent(0, 0, 0, 0, 0, 0, 0, 0)
+    elseif op == 1 then
+        local refuse = lv(player, 'gfRefuse')
+        if refuse == 0 then
+            local token = lv(player, 'gfToken')
+            if token == 0 then
+                token = 1
+            end
+            player:setLocalVar('gfPending', arg)
+            player:updateEvent(token, 0, 0, 0, 0, 0, 0, 0)
+            return
+        end
+        if refuse >= 2 and refuse <= 9 then
+            player:messageSpecial(7689 + OFF + (refuse - 2))
+        elseif refuse == 10 then
+            player:messageSpecial(7718 + OFF, arg)
+        end
+        player:updateEvent(0xFFFFFFFF, 0, 0, 0, 0, 0, 0, 0)
+    else
+        player:updateEvent(0, 0, 0, 0, 0, 0, 0, 0)
+    end
+end
+
+entity.onEventFinish = function(player, csid, option, npc)
+    local ki = lv(player, 'gfPending')
+    if ki == 0 or lv(player, 'gfPost') == 1 then
+        return
+    end
+    player:setLocalVar('gfPending', 0)
+    if lv(player, 'gfSwap') == 1 then
+        player:messageSpecial(7709 + OFF, 1, ki)
+    else
+        player:messageSpecial(7709 + OFF, ki, 1)
+    end
+    if player:hasKeyItem(ki) then
+        player:delKeyItem(ki)
+    end
+    player:messageSpecial(7702 + OFF, 30)
+    npc:showText(npc, 7711 + OFF)
+    local mobId = lv(player, 'gfMob')
+    if mobId == 0 then
+        mobId = MOB
+    end
+    if mobId ~= 0 then
+        local mob = GetMobByID(mobId)
+        if mob ~= nil and not mob:isSpawned() then
+            mob:spawn()
+        end
+    end
+    if lv(player, 'gfReward') == 1 then
+        player:messageSpecial(7713 + OFF, 100, 1100)
+        player:messageSpecial(7715 + OFF, 5, 25)
+    end
+end
+
+return entity

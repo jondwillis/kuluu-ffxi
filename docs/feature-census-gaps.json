@@ -6695,7 +6695,7 @@
    "owner_bead": "kuluu-next-f6s0.26.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: /acmd leader observed on the reference and absent in Kuluu (row party: '/acmd leader'; missing); /acmd breakup matched; /acmd kick not run",
+   "state": "scored 2026-12-02: /acmd leader, breakup, kick and leave paired (5d3ee526); reference kicked-side text needs a second reference client (noted on kuluu-next-f6s0.26.3)",
    "evidence": "The official manual describes forming an alliance and the invited leader joining or declining: https://support.na.square-enix.com/document/manual/20/FFXI_manual_vc09_AE5.pdf. The paired w6 trial covers invitation, join and breakup only; it does not test /acmd leader or /acmd kick. Keep those actions open under kuluu-next-f6s0.26.3. | h7 2026-12-01: Row reason says kick was not run.",
    "triage": {
     "fixture_group": "alliance-three-client",
@@ -6710,9 +6710,13 @@
    },
    "scorecard_rows": [
     "party: Party: '/acmd leader' hands the alliance leader mark to another party leader",
-    "party: '/acmd breakup' dissolves the alliance and removes the list"
+    "party: '/acmd breakup' dissolves the alliance and removes the list",
+    "party: Party: '/acmd kick' of the other party leader removes the allied list on both sides with no chat line",
+    "party: Party: '/acmd leader' received moves the alliance leader mark to the new leader's row (white mark beside yellow)",
+    "party: Party: '/acmd leave' by a non-leader party leader removes the allied list on both clients with no chat line"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (kick). /acmd kick (0x1007d4cc) -> name check 0x10077c30 -> 0x100e9360 sends c2s 0x071 kind 5 with the name; no client leader check; bad name prints msg (9,0x65). Recipe under server:lock with the alliance-three-client fixture (docs/alliance-three-client-paired-observations-20261201.json): reference alliance leader /acmd add party B leader, partner /join, then /acmd kick <party B leader>; expect c2s 0x071 kind 5 and party B removed."
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (kick). /acmd kick (0x1007d4cc) -> name check 0x10077c30 -> 0x100e9360 sends c2s 0x071 kind 5 with the name; no client leader check; bad name prints msg (9,0x65). Recipe under server:lock with the alliance-three-client fixture (docs/alliance-three-client-paired-observations-20261201.json): reference alliance leader /acmd add party B leader, partner /join, then /acmd kick <party B leader>; expect c2s 0x071 kind 5 and party B removed.",
+   "observation_2026_12_02": "survey-e1c4-zz18: kick and leave matched; leader mark different"
   },
   {
    "family": "party",
@@ -7290,7 +7294,10 @@
     "kuluu-next-f6s0.27.2"
    ],
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): s2c 0x08E (0x100e51b0) and 0x08F (0x100e5290); layouts fe_main (opener 0x1014cb40), fe_equip, fe_inven, fp_cat, fp_cat2, fp_info. trust-ascension-* fixtures exist; trial in lock bundle kuluu-next-ak76. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): 0x08F layout: owned 256-bit mask @0x04 (item 29424+n); Kind u8 at 0x24+20k and Equipped u8[10] at 0x2E+20k for categories k 1..6; 0x24-0x37 unread. Celestite selection sends c2s 0x0C5. New fixture trust-ascension-equipment-0x08f-slots on kuluu-next-f6s0.27.2.5. Kuluu has no 0x08E/0x08F decode.",
-   "observation_2026_12_02": "survey-e1c4-zz4 static research docs/trust-ascension-research-20261202.md (9d47e4fd): full client surface in 30261102_0 (fe_main, fe_equip, fe_inven, new in ROM/119/51.DAT); Status row rule, 0x08F/0x0C5/0x0C6 contracts, slot expansion via RoE 1093/1094; Beads kuluu-next-f6s0.27.2.5.1 kuluu-next-f6s0.27.2.5.2 kuluu-next-f6s0.27.2.5.3 kuluu-next-f6s0.27.2.5.4 kuluu-next-f6s0.27.2.5.5; trial on kuluu-next-f6s0.27.2.5 (bundle 4y3c)"
+   "observation_2026_12_02": "survey-e1c4-zz4 static research docs/trust-ascension-research-20261202.md (9d47e4fd): full client surface in 30261102_0 (fe_main, fe_equip, fe_inven, new in ROM/119/51.DAT); Status row rule, 0x08F/0x0C5/0x0C6 contracts, slot expansion via RoE 1093/1094; Beads kuluu-next-f6s0.27.2.5.1 kuluu-next-f6s0.27.2.5.2 kuluu-next-f6s0.27.2.5.3 kuluu-next-f6s0.27.2.5.4 kuluu-next-f6s0.27.2.5.5; trial on kuluu-next-f6s0.27.2.5 (bundle 4y3c) | survey-e1c4-zz14 ak76 hold (85831b37): reference Trust Ascension window opened; Kuluu missing. Faith Points, registration and c2s 0x0C5/0x0C6 still unobserved.",
+   "scorecard_rows": [
+    "status: Status > Trust Ascension window with the unlock: category list and Celestite pane"
+   ]
   },
   {
    "family": "status",
@@ -9050,7 +9057,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: Rook chat lines paired (85831b37); Scout, Sprint and Petra location cases remain",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Ballista match engine.",
@@ -9079,7 +9086,11 @@
    "owner_history": [
     "kuluu-next-f6s0.27.2"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a. 0x0E6 mode 3 prints the Rook line on receipt (ROM/165/73.DAT 57 with compass 81.DAT 8-23), else 72.DAT 223; /scout outside Conflict refused locally with no request. no-provider. Recipe: inject ballista-0x0e6-mode3-rook and -mode3-no-rook (Bead kuluu-next-f6s0.27.2.2). Row 'slash-commands: /scout with no argument, outdoors' covers only the refusal. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): Mode 3 Scout: bearing 0x100a23a0, 16 sectors (+z N, +x E) from ROM/165/81.DAT 8-23; distance (int)(f32@32*0.914+0.5); line is ROM/97/38.DAT table 0xa entry 57 in chat mode 121; RookUniqueNo 0 prints ROM/165/72.DAT 223 'There are no Rooks nearby.'. Rook +25 x gives 'The nearest Rook is 23[Ym], dir: E.'."
+   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a. 0x0E6 mode 3 prints the Rook line on receipt (ROM/165/73.DAT 57 with compass 81.DAT 8-23), else 72.DAT 223; /scout outside Conflict refused locally with no request. no-provider. Recipe: inject ballista-0x0e6-mode3-rook and -mode3-no-rook (Bead kuluu-next-f6s0.27.2.2). Row 'slash-commands: /scout with no argument, outdoors' covers only the refusal. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): Mode 3 Scout: bearing 0x100a23a0, 16 sectors (+z N, +x E) from ROM/165/81.DAT 8-23; distance (int)(f32@32*0.914+0.5); line is ROM/97/38.DAT table 0xa entry 57 in chat mode 121; RookUniqueNo 0 prints ROM/165/72.DAT 223 'There are no Rooks nearby.'. Rook +25 x gives 'The nearest Rook is 23[Ym], dir: E.'.",
+   "scorecard_rows": [
+    "instances: Ballista: s2c 0x0E6 mode 3 Rook proximity chat lines (Rook and no-Rook)"
+   ],
+   "observation_2026_12_02": "survey-e1c4-zz14 ak76 hold (85831b37)"
   },
   {
    "family": "instances",
@@ -9119,7 +9130,7 @@
    "owner_bead": "kuluu-next-f6s0.27.12.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: mode 2 score widget and allegiance icon paired (85831b37); Flamme seize, burner and team/suppressed variants remain",
    "triage": {
     "fixture_group": "brenner-provider",
     "reachable_on_xi_trial": "no: needs an active two-team Brenner match; enum/brenner.lua only.",
@@ -9150,7 +9161,11 @@
    "owner_history": [
     "kuluu-next-f6s0.27.12"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (HUD) + b (text). Scoreboard HUD 0x10220a90 gated at 0x10220a20 on own-entity flag 0x1d0 bit 0x400, set by 0x1008e290 when allegiance (s2c 0x037 u32@0x34>>21) is in 2..0x63 and not 0x28..0x2B. s2c 0x0E6 handler 0x100a21c0 accepts flags (u16@4&0x3F)=1, modes 1 (two u32 globals), 2 (petra, score, scoreboard, match points/set, flammes on own entity; needs zone-ready), 3 (Scout reply). LSB has no 0x0E6 sender: no-provider. Draw branches on allegiance 5/6 for Flamme rows; zone-44 text 7440, 7468-7482, 7567-7568 via 0x02A. Recipe: xi-survey bundle ak76, Bead kuluu-next-f6s0.27.12.1: !zone 44, !setallegiance 5, inject brenner-0x0e6-flammes-team0/-team1/-suppressed and the zone-msg fixtures. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): Brenner adds a Flamme row under allegiance 5/6; Petra row always draws. Own half (Flammes >> 16*own) with own = Scoreboard[0] clamped 0..2; burner count from low-half bits 2,5,8,11,14; burner i lit at bit 3i. Any Scoreboard[1]&7 suppresses the HUD under 5/6. Recipe: !setallegiance 5, inject none/flammes/team0/team1/suppressed."
+   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (HUD) + b (text). Scoreboard HUD 0x10220a90 gated at 0x10220a20 on own-entity flag 0x1d0 bit 0x400, set by 0x1008e290 when allegiance (s2c 0x037 u32@0x34>>21) is in 2..0x63 and not 0x28..0x2B. s2c 0x0E6 handler 0x100a21c0 accepts flags (u16@4&0x3F)=1, modes 1 (two u32 globals), 2 (petra, score, scoreboard, match points/set, flammes on own entity; needs zone-ready), 3 (Scout reply). LSB has no 0x0E6 sender: no-provider. Draw branches on allegiance 5/6 for Flamme rows; zone-44 text 7440, 7468-7482, 7567-7568 via 0x02A. Recipe: xi-survey bundle ak76, Bead kuluu-next-f6s0.27.12.1: !zone 44, !setallegiance 5, inject brenner-0x0e6-flammes-team0/-team1/-suppressed and the zone-msg fixtures. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): Brenner adds a Flamme row under allegiance 5/6; Petra row always draws. Own half (Flammes >> 16*own) with own = Scoreboard[0] clamped 0..2; burner count from low-half bits 2,5,8,11,14; burner i lit at bit 3i. Any Scoreboard[1]&7 suppresses the HUD under 5/6. Recipe: !setallegiance 5, inject none/flammes/team0/team1/suppressed.",
+   "scorecard_rows": [
+    "instances: Brenner: s2c 0x0E6 mode 2 score widget and allegiance nameplate icon"
+   ],
+   "observation_2026_12_02": "survey-e1c4-zz14 ak76 hold (85831b37)"
   },
   {
    "family": "instances",
@@ -9659,7 +9674,7 @@
    "owner_bead": "kuluu-next-f6s0.32.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: claim gate, inviter and invitee 40th-day menus, inventory-full refusal scored 2026-12-02 (survey-e1c4-zz16); day-70 swimsuit names needs-fix (yxn4.67); invitee 1st-day grant, repeat 40th-day refusal, 365 same-role line, 100th-day menu and invite-limit/party-changed/days-left refusals open on kuluu-next-f6s0.32.5",
    "triage": {
     "fixture_group": "gold-world-pass",
     "reachable_on_xi_trial": "partial: Ambleon.lua; milestone dates need SQL-staged recruitment dates.",
@@ -9696,7 +9711,16 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial SQL-staged pair]: Group B step 1: recipe gold-world-pass, milestones 0/40/70/100/365 in separate passes with dump restore between. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Matched two-person-party requirement row covers the refusal only.",
-   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Ambleon 17727573 zone 232 event 710, dialog 6652 lines 6753-6766. No fixture covers the reward branches; a provider overlay of event 710 params is needed."
+   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Ambleon 17727573 zone 232 event 710, dialog 6652 lines 6753-6766. No fixture covers the reward branches; a provider overlay of event 710 params is needed.",
+   "scorecard_rows": [
+    "npc: Ambleon's Gold World Pass inviter must wait for the invitee to claim the milestone item first",
+    "npc: Ambleon's inviter 40th-day choice menu lists Let me think, Guide beret, mandragora beret and item list I",
+    "npc: Ambleon's invitee 40th-day choice menu lists Let me think, Sprout beret and item list I",
+    "npc: Ambleon refuses a Gold World Pass item when the inventory is full",
+    "npc: Ambleon's 70th-day item list shows the swimsuit pair names for the character's race",
+    "npc: Ambleon blocks the inviter's milestone choice until the invitee has claimed it"
+   ],
+   "observation_2026_12_02": "survey-e1c4-zz16 xi-trial 2026-12-02 (pin 4cb22de): docs/gold-world-pass-rewards-paired-observations-20261202.json; 5 matched rows, 1 needs-fix; reference-only text recorded for the invitee 1st-day grant (12 copper vouchers + Echad ring) and the repeat refusal."
   },
   {
    "family": "chat",
@@ -13198,7 +13222,11 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Only the Plaudits row is producible (vanabout-plaudits-0x110, Bead f6s0.21.4.1). Objectives and rewards have no packet source: unreachable without a decoded DAT event path or retail capture. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x110/0x111 handlers, labels 520/521. Fixtures vanabout-plaudits-0x110, roe-plaudits-0x110*, roe-activelog-0x111-slots-43-62; bundle kuluu-next-ak76. Missing row for Vana'Bout plaudits and objectives. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): 0x110: Sparks u24@4, Deeds u16@8, Plaudits u16@0x0A; label 521 'Plaudits' and value draw in the RoE header every time; only 'Vana'Bout' string 520 and icon are gated by element id 5. Reuse roe-plaudits-0x110 / vanabout-plaudits-0x110 / -zero. Kuluu has no 0x110 decode or RoE window.",
-   "observation_2026_12_02": "survey-e1c4-zz13 static (pin 4cb22de, game 30261102_0): Vana'Bout objectives are RoE active-log slots 43-62; removal via 115/hold 525/c2s 0x10D; rewards via Coordinator Moogle event 404; Kuluu has no Quests/RoE window yet."
+   "observation_2026_12_02": "survey-e1c4-zz13 static (pin 4cb22de, game 30261102_0): Vana'Bout objectives are RoE active-log slots 43-62; removal via 115/hold 525/c2s 0x10D; rewards via Coordinator Moogle event 404; Kuluu has no Quests/RoE window yet. | survey-e1c4-zz14 ak76 hold (85831b37): reference list and detail/hold prompt recorded; Kuluu missing. 0x111 slot fixtures and c2s 0x10D not run.",
+   "scorecard_rows": [
+    "quests-roe: Quests > Vana'Bout objective list with progress bars",
+    "quests-roe: Vana'Bout objective detail with progress and the select-and-hold removal prompt"
+   ]
   },
   {
    "family": "npc",
@@ -14150,7 +14178,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
    "evidence": "Local provider lists Mars/Venus battlefields as incomplete; actual entry and exit remain unobserved. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -14163,7 +14191,8 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the pinned image. It would need a derived LSB image with Trove scripts (h8). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum and no Trove text ids in LSB 73e01519. It is not producible on the pinned server image. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed).",
     "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 9mxi; stock image has no Trove scripts, derived image needed for entry and exit. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: generic battlefield events; countdown via 0x075. Not producible: LSB 73e01519 has no aman_trove scripts."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: generic battlefield events; countdown via 0x075. Not producible: LSB 73e01519 has no aman_trove scripts.",
+   "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu."
   },
   {
    "family": "content",
@@ -14173,7 +14202,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
    "evidence": "Pinned Horlais dialog contains distinct chest feedback and remaining-outcome hints; official update nominates visual and sound cases. No live chest, reward or failure has been observed. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -14186,7 +14215,8 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the pinned image. It would need a derived LSB image with Trove scripts (h8). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum and no Trove text ids in LSB 73e01519. It is not producible on the pinned server image. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed).",
     "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 9mxi; text half via new kuluu-next-f6s0.27.22.1, rest needs derived image. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved. New Bead kuluu-next-f6s0.27.22.1 tracked by 9mxi."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Horlais (139) zone text 7989-8000 (chest, gil, hint lines) is server text in no event. Not producible on LSB 73e01519."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Horlais (139) zone text 7989-8000 (chest, gil, hint lines) is server text in no event. Not producible on LSB 73e01519.",
+   "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu."
   },
   {
    "family": "chat",
