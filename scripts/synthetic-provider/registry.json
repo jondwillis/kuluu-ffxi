@@ -22578,7 +22578,7 @@
         "trigger": "5005 on Talk (zero parameters); synE and synP0..synP7 override",
         "params": "all zero; the 25-byte event reads no parameters"
       },
-      "layout_source": "Ceizak Treasure Box actor 17846757 event 5005 in ROM9/5/58.DAT (file id 84735 + 261 - 256 + ... per docs/retail-only-candidates-research-zz79-20261202.md table; 25-byte event: open schedulor motion on the target, a wait, an unlock, end; no text). Sibling boxes: zone 260 actor 17842679 (5005, ROM9/5/57), 262 actors 17850874-17850875 (5005, 5006, ROM9/5/59), 263 actor 17854939 (5004, ROM9/5/60), 265 actor 17863372 (5006, ROM9/5/62), 266 actor 17867135 (5005, ROM9/5/63), 267 actor 17871174 (5005, ROM9/5/64). Item 1065 'Orvail Box Key' exists in item_basic (rare, ex). Reference pin 4cb22de, game 30261102_0, static research survey-e1c4-zz79.",
+      "layout_source": "Ceizak Treasure Box actor 17846757 event 5005 in ROM9/5/58.DAT (file id 84735 + 261 = 84996, per docs/retail-only-candidates-research-zz79-20261202.md; 25-byte event: open schedulor motion on the target, a wait, an unlock, end; no text). Sibling boxes: zone 260 actor 17842679 (5005, ROM9/5/57), 262 actors 17850874-17850875 (5005, 5006, ROM9/5/59), 263 actor 17854939 (5004, ROM9/5/60), 265 actor 17863372 (5006, ROM9/5/62), 266 actor 17867135 (5005, ROM9/5/63), 267 actor 17871174 (5005, ROM9/5/64). Item 1065 'Orvail Box Key' exists in item_basic (rare, ex). Reference pin 4cb22de, game 30261102_0, static research survey-e1c4-zz79.",
       "staging": {
         "zone": 261,
         "pos": [
@@ -23690,6 +23690,14 @@
         "marker-gate-0x00e-std-52-s0"
       ],
       "route": "Zone 37: inject the matrix on the Temenos ??? and test /targetnpc, Tab and click after each. The gate reads the look-kind Type byte (2 or 7), so status values are the alternative-reading probe."
+    },
+    {
+      "scenario": "Crafting Escutcheon quest: proximity reminder under a forced replay",
+      "family": "craft",
+      "owner_bead": "kuluu-next-f6s0.29.8",
+      "fixture_group": "craft-synthesis",
+      "fixture_kind": "gm-command",
+      "route": "Replay on Faulpie (zone 230, actor 17719379, event DAT ROM/21/39.DAT, dialog ROM/25/39.DAT lines 16588-16589) with !cs 3581 851 1 1 0 0 0 0 1 (bundle kuluu-next-9mxi). Existing replay: docs/escutcheon-proximity-observations-20261122.json. Route from docs/retail-only-candidates-research-zz79-20261202.md; request index and customer selector values are not enumerated. No fixture entry yet."
     }
   ]
 }
