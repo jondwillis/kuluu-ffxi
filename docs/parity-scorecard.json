@@ -13775,11 +13775,12 @@
   {
    "family": "world-render",
    "scenario": "Spell casting animation and aura: white magic (Cure)",
-   "status": "matched",
-   "bead": "kuluu-next-ptu4",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e20 (pairs/cure-sheet.png)",
-   "identity": "november-instrumented-audio",
-   "reason": "Sparkles during cast, tall white-blue column on completion in both FX-C1: re-trial after dwfc.4.3/dwfc.4.4/fk50.42 land if the Cure effect uses ops 0x0C, 0x26 or 0x29-0x2B. FX-C2: also re-trial after dwfc.4.7 if the aura uses ops 0x17, 0x1A or 0x0B."
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.4",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.D_sine_oscillation_0x29_0x2B_cure_kr10; artifacts/survey-485f/w50/pairs/E_cure.png, artifacts/survey-485f/w50/pairs/E_cure_osc.png",
+   "identity": "november",
+   "reason": "Re-trial requested by the earlier row. Cure bubbles orbit at a smaller radius near hand height with small dim sparkles; the reference arcs wide and rises above the head with large stars. The violet haze is faint grey in Kuluu. Earlier: matched (kuluu-next-ptu4).",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -24680,6 +24681,161 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference opens Quests with Plaudits 789, Sparks 1234, Deeds 56, Unity Accolades 0, Number Completed 0; Kuluu prints 'This command is not available yet.'"
+  },
+  {
+   "family": "combat",
+   "scenario": "Melee critical hit flash on the target (hi14 g140): crossed hoops, streaks and star core",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.9",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.A_melee_crit_flash_hi14_g140; artifacts/survey-485f/w50/small/r_c2_crit.png, artifacts/survey-485f/w50/small/k_m5_crit.png, artifacts/survey-485f/w50/small/k_crit_full.png",
+   "reason_class": "needs-fix",
+   "reason": "Hoop shape, white streaks, motion and one-frame lifetime match. Kuluu lacks the bright blue-white star core, and its contact dots are pink where the reference dots are yellow.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Mob melee hit spark on the player: core flash, red-orange burst, magenta smoke",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.9",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.A_mob_hit_on_player; artifacts/survey-485f/w50/small/r_crit_pre.png, artifacts/survey-485f/w50/small/k_m5_hit1.png",
+   "reason": "Both draw a yellow core flash, a red-orange burst with radial streaks and sparks, and fading magenta smoke for about 1 s.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Ice Spikes crystal swirl along velocity (op 0x26)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.42",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.C_ice_spikes_0x26; artifacts/survey-485f/w50/pairs/C_icespikes.png, artifacts/survey-485f/w50/pairs/C_icespikes_z.png",
+   "reason": "Swirl streaks wrap the body along their velocity in both. Crystal phase 1.7 s against 1.8 s, sparkle phase 0.8 s against 1.0 s. Reference glow cloud is slightly larger, inside tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Cure bubble path under sine oscillation (kr10 ops 0x29 to 0x2B)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.4",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.D_sine_oscillation_0x29_0x2B_cure_kr10; artifacts/survey-485f/w50/pairs/E_cure_osc.png, artifacts/survey-485f/w50/pairs/E_cure2.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference bubbles travel wide arcs around the player and rise above head height. Kuluu bubbles orbit tighter near hand height and leave a narrow vertical trail. Cure II orb start shows the same difference.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Cure violet haze colour and emphasis",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_cure_violet_haze; artifacts/survey-485f/w50/pairs/E_cure.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a strong violet haze with large stars; Kuluu draws a faint grey haze. The generator op that owns the colour is not attributed yet.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Cure II swirl rings, violet haze and stars",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.4",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_cure_ii; artifacts/survey-485f/w50/pairs/E_cure2.png",
+   "reason": "Rings, haze and stars match in colour and order. Ring phase 1.3 s against 1.5 s, inside tolerance. The orb oscillation start is scored on the oscillation row.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Curaga central burst and child generators (jus1 op 0x44)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.5",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_curaga_child_generators_0x44; artifacts/survey-485f/w50/pairs/E_curaga.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows an intense violet burst with a bright central star flare. Kuluu shows soft violet domes with small stars and no flare. Attribution to the 0x44 children is likely, not proven.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Shell magic circles from a spawn point list (op 0x4F)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.7",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_point_list_0x4E_0x4F; artifacts/survey-485f/w50/pairs/E_shell.png, artifacts/survey-485f/w50/pairs/E_shell_z.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws several amber filled circles at scattered points with glow orbs. Kuluu draws one outline circle at the centre. The green diamond phase matches.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Blaze Spikes flames from a spawn point list (op 0x4F)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.7",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_point_list_0x4E_0x4F; artifacts/survey-485f/w50/pairs/E_blazespikes.png, artifacts/survey-485f/w50/pairs/E_blaze_z.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference fills many points around the player with large flame tongues for about 1.9 s. Kuluu draws one small flame that steps from knee to chest to head, then the head flare.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Haste tilted beam spread and disc (ops 0x07, 0x0B)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.4",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_haste_tilted_spread_0x07_and_0x0B; artifacts/survey-485f/w50/pairs/E_haste.png, artifacts/survey-485f/w50/pairs/E_haste_z.png",
+   "reason": "Golden disc, blue radial lines, tilted orange beams, wisps, star flash and rings match in order and colour. Disc 1.9 s against 1.8 s, rings 1.3 s against 1.2 s. Reference disc is denser, inside tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Flurry core colour drift (op 0x0C) and dial rings",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.3",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_flurry_colour_drift_0x0C; artifacts/survey-485f/w50/pairs/E_flurry.png, artifacts/survey-485f/w50/pairs/E_flurry_z.png",
+   "reason_class": "needs-fix",
+   "reason": "Dial rings match. Reference core glow drifts from yellow-white to amber; Kuluu stays white. Kuluu also draws a bright cyan vertical beam through the player that the reference lacks.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Poison magenta flames and smoke on the target (op 0x17)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_poison_colour_0x17; artifacts/survey-485f/w50/pairs/r_poison.png, artifacts/survey-485f/w50/pairs/k_poison.png, artifacts/survey-485f/w50/pairs/k_poison_z.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows dense magenta-to-violet flames with black smoke for about 1.6 s. Kuluu shows faint pink-violet wisps only, with no flames or smoke. The spell landed in both.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Blink swirl ribbons and rings (UV scroll op 0x27)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.6",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_uv_scroll_multi_element_0x27_0x28; artifacts/survey-485f/w50/pairs/E_blink.png, artifacts/survey-485f/w50/pairs/E_blink2.png, artifacts/survey-485f/w50/pairs/r_bl2.png, artifacts/survey-485f/w50/pairs/k_bl2.png",
+   "reason_class": "needs-fix",
+   "reason": "Sequence and ribbon phase (2.2-2.3 s) match. Kuluu ribbons are dimmer and narrower, and the end rings are pale where the reference rings are green. Scroll motion was not judged from stills.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Stoneskin rock slabs and swirl (UV scroll op 0x28)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.6",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_uv_scroll_multi_element_0x27_0x28; artifacts/survey-485f/w50/pairs/E_stoneskin.png, artifacts/survey-485f/w50/pairs/E_stoneskin2.png, artifacts/survey-485f/w50/pairs/r_ss2.png, artifacts/survey-485f/w50/pairs/k_ss2.png",
+   "reason_class": "needs-fix",
+   "reason": "Glow, slabs, swirl and sparkle circles match in order and timing. Kuluu slabs are tan where the reference slabs are grey, and the swirl is pale pink-white against gold. Scroll motion was not judged.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: additive particle colour at dusk (Vana 16:05)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_dusk_tint_on_particles; artifacts/survey-485f/w50/pairs/E_stoneskin2.png, artifacts/survey-485f/w50/pairs/E_blink2.png",
+   "reason_class": "needs-fix",
+   "reason": "At Vana 16:05 Kuluu tints additive spell particles pink. The reference draws them at normal colour at the same Vana time.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: dampened tails under op 0x1E (Ice Spikes g001, Haste shb1)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.9",
+   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_dampen_0x1E_vs_stop_0x2D; artifacts/survey-485f/w50/pairs/C_icespikes.png, artifacts/survey-485f/w50/pairs/E_haste.png",
+   "reason": "Tails of the 0x1E generators end at matching times in both clients. No 0x2D stop element was isolated.",
+   "identity": "november"
   }
  ]
 }
