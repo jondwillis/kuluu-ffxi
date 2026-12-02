@@ -12640,7 +12640,8 @@
    "scorecard_rows": [
     "world-render: West Ronfaure gate brazier haze (0x22 distortion, effe/fir1 and fir2) by day: no haze patch at 16 and 10 yalms",
     "world-render: West Ronfaure night bonfire haze (0x22 distortion, mode/ligh/taki dis*) at (-293.5, 137.4) between Vana 21:18 and 04:22"
-   ]
+   ],
+   "observation_2026_12_02": "survey-e1c4-zq static research docs/screen-distortion-research-20261202.md (ac69243b): four distortion classes (fan, batched fan, mesh, ring); Kuluu draws only the fan, after post; Beads kuluu-next-fk50.31.2 kuluu-next-fk50.31.3 kuluu-next-fk50.31.4, trial kuluu-next-fk50.31.1; no rows until paired"
   },
   {
    "family": "chat",
