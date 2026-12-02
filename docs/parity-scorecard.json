@@ -25416,10 +25416,10 @@
    "scenario": "??? marker model 2423 at status 2 and status 7: hidden and not selectable (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-fk50.46.2",
-   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Marker gate by status' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Marker gate by status' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/); docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718) proposed_rows gap 616, frames artifacts/zz75/ref/a1-r-s7.png, a1-r-s2.png, artifacts/zz75/kuluu/a1-k-s7-sel.png, a1-k-s2-notgt.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference hides the sparkle and blocks selection at status 2 and 7. Kuluu blocks status 2 but draws and selects the status 7 marker."
+   "reason": "Reference hides the sparkle and blocks selection at status 2 and 7. Kuluu blocks status 2 but draws and selects the status 7 marker. | zz75 retrial (docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718)): reference s7 and s2 draw no sparkle and stay unselectable (control-port target(index)). Kuluu s7 is selectable with the sparkle; s2 is unselectable but still draws the sparkle. Kuluu ignores the spawn-flag gate for both draw and target."
   },
   {
    "family": "world-render",
@@ -25504,6 +25504,14 @@
    "bead": "kuluu-next-dwfc.5.14",
    "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json case b; artifacts/survey-485f/w63/ref/p3_r, kuluu/p2_k",
    "reason": "Caster plays shot and burst, target plays the sparkle, in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Fellow speech 0x036 Type 2 line: Kuluu logs it on the say channel in the reference mode 144 white (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51.2",
+   "evidence": "docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718) proposed_rows gap 597; frames artifacts/zz75/ref/a3-r.png, artifacts/zz75/kuluu/a3-k.png, artifacts/zz75/kuluu/events.jsonl",
    "identity": "november"
   }
  ]
