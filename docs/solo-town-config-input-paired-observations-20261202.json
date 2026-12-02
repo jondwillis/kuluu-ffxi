@@ -1,0 +1,63 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-485f-w53",
+ "identities": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "launcher baseline, muted, control port 54531",
+  "kuluu": "target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc (main fe313e89), Minimum graphics 30 FPS, key-drive 55541",
+  "host": "MacBookPro.lan; server xi-trial",
+  "pair": "Surveytwor char 11 (reference) and Surveytwon char 12 (Kuluu); gmlevel 5 already; both zone 230 Mog House 1F then zone 233"
+ },
+ "scope": "Solo-town census gaps A-H. Only gap H was reached: Mog House and indoor (Chateau d'Oraguille) lighting. A-G not paired.",
+ "commits_since_fe313e89_touching_scenario": "None of the commits landed on origin/kuluu-main since fe313e89 touching kuluu, kuluu-render or kuluu-session (e.g. 765ce4ae, af83217e, a817c175, 1dccc7a4, 54cda14e) concern Mog House or indoor lighting; fk50.96 lunar sheet and c548a3f1 event maps are unrelated.",
+ "fixture": {
+  "staging": "Mog House: chars.moghouse=own id, pos_zone 230, pos 0,-0.01,0, rot 192 by single-column UPDATEs, then relogin; Chateau: GM !zone 233 on both clients.",
+  "restore": "UPDATE restore from dump-before.sql via scripts/fixture_restore_sql.py; chars rows identical in dump-after.sql; only runtime bookkeeping tables differ.",
+  "dumps": "artifacts/survey-485f/w53/dump-before.sql, dump-mid.sql, dump-after.sql"
+ },
+ "cases": {
+  "H1_mog_house_lighting": {
+   "inputs": "Both clients in Mog House 1F; reference camera pitched to its top limit (Down 3 s); Kuluu camera request pitch 1.5 (clamped 0.865 rad, chase distance 4).",
+   "reference": "rug patch mean RGB 102/66/40 and 100/65/40 (frame ref/m_r3.png)",
+   "kuluu": "rug patch mean RGB 98/67/41 and 97/66/41 (frame kuluu/m_k1.png)",
+   "result": "matched within about 4 percent on the rug floor shading; camera distance and pitch limit differ so wall views were not compared",
+   "status": "matched",
+   "frames": [
+    "artifacts/survey-485f/w53/ref/m_r3.png",
+    "artifacts/survey-485f/w53/kuluu/m_k1.png"
+   ]
+  },
+  "H2_indoor_zone_lighting_chateau_doraguille": {
+   "inputs": "GM !zone 233 on both; same arrival point 14.87/24.0/10.5; camera near top-down.",
+   "reference": "floor tile patches mean RGB 133/110/93 and 121/100/84 (avg 127/105/88)",
+   "kuluu": "floor tile patches 119/99/84 and 136/113/94 (avg 127/106/89)",
+   "result": "matched on floor shading; patches fall at different shadow positions so only the average is compared",
+   "status": "matched",
+   "caveat": "Whether zone 233 sets the environment indoor bit was not read; only rendered lighting was compared.",
+   "frames": [
+    "artifacts/survey-485f/w53/ref/c_r.png",
+    "artifacts/survey-485f/w53/kuluu/c_k.png"
+   ]
+  },
+  "H3_indoor_clear_colour": {
+   "result": "not observed: Mog House and Chateau walls enclose the camera, so no open background pixel is visible; the reference chase camera also sits against the character in the Mog House (ref/m_r.png).",
+   "status": "unreached"
+  }
+ },
+ "unreached": {
+  "A_software_keyboard": "needs a gamepad in both clients and the patched reference; not run",
+  "B_screen_edge_panning": "Kuluu does not pan while unfocused (w37); no focus-capable run done",
+  "C_camera_axes_stick": "stick direction needs the patched reference gamepad API; not run",
+  "D_mouse_pointer": "not run beyond w42 coverage",
+  "E_stick_during_event": "stick branch needs the patched reference gamepad; not run",
+  "F_groundtargetst": "slope snap needs a GEO ground target on a slope; not run",
+  "G_alt_delivery_marker": "each leased account (sv2ref1114, sv2nat1114) has one character, so no same-account second character; unreached"
+ },
+ "observations": [
+  "Walking route into the Bastok Markets Mog House by door was not found; the SQL staging recipe was used instead.",
+  "Kuluu character fell out of the world (height rising past 2000) after a GM !pos to Bastok Markets 235 z=-37, and pos z-height 0 occurred at other off-mesh points; not investigated.",
+  "Kuluu /shutdown by chat did not exit the client; an owned-process kill left an FFXI-3201 reservation that took about 3 minutes to clear.",
+  "Reference chase camera in the Mog House starts against the character (frames ref/m_r.png, m_r2.png)."
+ ]
+}
