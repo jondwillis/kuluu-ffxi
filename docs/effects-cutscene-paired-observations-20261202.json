@@ -1,0 +1,100 @@
+{
+ "identity": {
+  "worker": "survey-485f-w60",
+  "date": "2026-12-02",
+  "reference": "xi-on-anything 4cb22de baseline profile, game 30261102_0, FFXiMain.dll d809ebe3, control port 54600",
+  "kuluu": "target/idx-survey-w55/debug/kuluu main 58f18444 sha256 9954448019f22af61282a6ffed75a4ad01df55e85bb4d8544f573f2ad742e9f0, --graphics-profile saved, menu baseline, window 1280x800 (reference 1280x720)",
+  "kuluu_commits_since_58f18444_touching_scenario": "none (f1355dda, e8937912, fce35a5d touch text and chat filters only)",
+  "server": "xi-trial",
+  "characters": {
+   "reference": "Surveyfour (15, acct sv4ref1114)",
+   "kuluu": "Surveyfoun (16, acct sv4nat1114)"
+  },
+  "caveat": "Both clients stood in the same zone and position, so each saw the other character. Framing differs slightly between clients; results compare effect presence and sequence, not pixels.",
+  "fixture": "gmlevel already 5 (no raise). !changejob 3 30 and !addspell 43/48/7/1 on both chars. Restored with gen_restore.py; after.sql diff against before.sql is empty."
+ },
+ "cases": [
+  {
+   "gap": "Cutscene weather override with opcode 0x77 and restore with 0x78",
+   "bead": "kuluu-next-dwfc.6.4",
+   "observed_file": "substitute trigger: Beaucedine Glacier (111) event 151 (blizzard, hour 17) via !cs 151; Qufim event 1 was also played",
+   "qufim_event1": "Natural weather in Qufim was thunder in Kuluu (Thunder icon); condition 'natural weather not thunder' failed, so no weather verdict from event 1. Reference weather icon absent in baseline HUD.",
+   "result": "different",
+   "detail": "Reference shows white blizzard fog during event 151 shots and returns to natural clear dusk after the event (restore at 0x78 observed). Kuluu never shows blizzard fog; scene stays dusk for the full event. The event needed Enter at the dialogue prompt in Kuluu; the reference advanced without input within the capture.",
+   "frames": [
+    "artifacts/survey-485f/w60/ref/bg151/",
+    "artifacts/survey-485f/w60/kuluu/bg151/",
+    "artifacts/survey-485f/w60/ref/bg_post_sheet.png",
+    "artifacts/survey-485f/w60/kuluu/bg_k_adv_sheet.png",
+    "artifacts/survey-485f/w60/ref/qcs1/",
+    "artifacts/survey-485f/w60/kuluu/qcs1/"
+   ],
+   "unconfirmed_link": "Beaucedine !cs 151 plays an event in both clients: confirmed. Hour hold at 17 not measured."
+  },
+  {
+   "gap": "Qufim !cs 1 end state (not a census gap)",
+   "result": "different",
+   "detail": "After !cs 1 the reference character is back at the start position (-286.3, 320.1); the Kuluu character stays at the event's end position (I-8, x 171.9). Camera sequence otherwise similar.",
+   "frames": [
+    "artifacts/survey-485f/w60/ref/qcs1_sheet.png",
+    "artifacts/survey-485f/w60/kuluu/qcs1_sheet.png"
+   ]
+  },
+  {
+   "gap": "Position-track effects with a nonzero base or spread offset the spawn position",
+   "bead": "kuluu-next-dwfc.5.13",
+   "observed_file": "substitute: East Ronfaure (101) f_ro/effe/sakn gyj2; ROM9/0/9.DAT 4bl1/3os1 NOT observed",
+   "result": "different",
+   "detail": "Reference draws a white jumping-fish element moving across the water near the spawn in about 8 of 20 frames at 1 s. Kuluu draws no fish element in 20 frames or in the t0/t8 stills.",
+   "frames": [
+    "artifacts/survey-485f/w60/ref/sakn_b_sheet.png",
+    "artifacts/survey-485f/w60/kuluu/sakn_b_sheet.png",
+    "artifacts/survey-485f/w60/ref/sakn_t0.png",
+    "artifacts/survey-485f/w60/kuluu/sakn_t0.png"
+   ]
+  },
+  {
+   "gap": "Negative-life particle generators end on their first update",
+   "bead": "kuluu-next-dwfc.5.3",
+   "observed_file": "ROM/0/123.DAT dis1 (North Gustaberg, !pos 500 -2 618 106)",
+   "result": "unresolved",
+   "detail": "At the chase camera pose no distortion is visible in either client at 0, 10 or 60 s. Camera did not face the waterfall and Kuluu distortion accumulation was not seen, so no verdict.",
+   "frames": [
+    "artifacts/survey-485f/w60/dis1_sheet.png"
+   ]
+  },
+  {
+   "gap": "Generator kinds 0x23, 0x2C, 0x5A and 0x5C",
+   "bead": "kuluu-next-dwfc.5.6",
+   "observed_file": "0x2C: ROM/1/8.DAT wave (Yughott Grotto, !pos 435 -38 -24 142). 0x5C: Cure on self only",
+   "result": "unresolved",
+   "detail": "Both clients draw mist at the 0x2C emitter; camera framing differs and the 0x2C elements were not isolated from other mist. Cure on self played in both; a curv generator above the head could not be told apart at sheet resolution. 0x23 and 0x5A (Heavens Tower, Throne Room) and melee hit/miss not run.",
+   "frames": [
+    "artifacts/survey-485f/w60/wave_sheet.png",
+    "artifacts/survey-485f/w60/ref/cure_sheet.png",
+    "artifacts/survey-485f/w60/kuluu/cure_sheet.png"
+   ]
+  },
+  {
+   "gap": "Eased keyframe tracks on effect fades",
+   "bead": "kuluu-next-dwfc.5.12",
+   "observed_file": "substitute: Protect (prot) on self, WHM30; ROM9/0/8.DAT 1nma and ROM9/0/12.DAT i1da NOT observed",
+   "result": "unresolved",
+   "detail": "Both clients show the same Protect sequence (green bars, blue star, triangle, hexagon, fade). Easing curve differences are not measurable by eye at 0.15 s sampling; no numeric comparison done.",
+   "frames": [
+    "artifacts/survey-485f/w60/ref/prot_sheet.png",
+    "artifacts/survey-485f/w60/kuluu/prot_sheet.png"
+   ]
+  }
+ ],
+ "not_observed": [
+  "Batched 0x56 with sec3 0x2C (Qufim hub3/hub4, Yahse mos1)",
+  "Camera attach modes 2, 3, 6 (zone 80 event 175, zone 230 event 955); mode 15 unreachable per the map",
+  "Generator 0x23 (Heavens Tower) and 0x5A (Throne Room); melee hit/miss for 0x5C",
+  "Motion loop byte (item 4181)",
+  "Position proxies 0x15/0x22 (!givexp level-up, Fira)",
+  "Title screen 0xAF loop and 0x3D opener delay (item 5882)",
+  "Negative stage delay (zone 47 into)",
+  "sun2 time-of-day (needs lock bundle)"
+ ]
+}
