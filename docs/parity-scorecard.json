@@ -6274,11 +6274,10 @@
   {
    "family": "world-render",
    "scenario": "Harbour water colour, opacity and surface ripple texture scale",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7nw4",
-   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-7nw4)",
-   "reason_class": "needs-fix",
-   "reason": "Reference harbour water is saturated teal and nearly opaque; Kuluu draws pale grey-blue, more transparent water with a large ripple texture.",
+   "evidence": "docs/port-water-paired-observations-20261201.json, samples midday, d1636, d1818 and d1927",
+   "reason": "Both clients show dark teal water without a visible seabed. The median ripple periods agree within one pixel at four weather-matched dock captures.",
    "identity": "november"
   },
   {
