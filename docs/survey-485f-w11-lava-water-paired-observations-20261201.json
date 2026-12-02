@@ -1,0 +1,64 @@
+{
+ "schema": "parity-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w11",
+ "bead": "kuluu-next-fk50.15.3",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0 (FFXiMain d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb)",
+  "reference_profile": "baseline via launcher prepare_profile, control port 54411, FFXI_DRAWLOG enabled, effective settings match=true (artifacts/survey-485f/w11/lava-ref/effective-settings.json)",
+  "kuluu": "target/debug/kuluu (existing build mtime 17:13, not rebuilt), run-client.py --graphics-profile saved with explicit 30 FPS baseline settings (artifacts/survey-485f/w11/lava-nat/effective-graphics.json), key-drive 55411",
+  "server": "xi-trial",
+  "host": "MacBookPro"
+ },
+ "fixture": {
+  "pair": "jwref1102 char 7 Shadecheck (reference), jwnat1102 char 8 Shadenative (Kuluu)",
+  "before": "char7 zone107 prev232 579.000/0.764/-305.000 rot0; char8 zone234 prev69 117.000/0.994/-75.460 rot127",
+  "restore": "artifacts/survey-485f/w11/fixture/before-chars.sql vs after-chars.sql: cmp IDENTICAL after UPDATE of position, playtime, logout, lastupdate and the eminence blob columns"
+ },
+ "lava": {
+  "zone": 205,
+  "poses": "arrival (100,-320) heading -1.669; pit pose after !pos 60 -8 -300 (no zone argument; !pos takes x y z zone player, no rotation)",
+  "vana_time": "18:58 to 22:24",
+  "frames": [
+   "lava-ref/a0.png",
+   "lava-ref/b3.png",
+   "lava-ref/p0.png",
+   "lava-ref/p10.png",
+   "lava-ref/burst-00..07.png (1.44 s)",
+   "lava-nat/a0.png",
+   "lava-nat/p10.png",
+   "lava-nat/burst-00..07.png (1.65 s)"
+  ],
+  "colour_order": "Reference live element colour (+0xf8, D3DCOLOR) equals the DAT op 0x16 u32 byte-swapped: big1 op 0x8012449e -> 0x809e4412; s111 0x80263ab2 -> 0x80b23a26; kak2 0x8026d04e -> 0x804ed026; kak1 0x80082626 -> 0x80262608. DAT byte 0 is red; Kuluu's byte-0-as-red read agrees. Frames show orange in both clients.",
+  "fade": "d = camera distance + bounding radius (about 7.1 for st10 sheets); factor 1-(d-60)/20 for near 60 far 80. s111 f138 0.845 at distance 56.0 and 0.961 at 53.65. Kuluu code adds the radius (kuluu-next-fk50.71); not measured in a Kuluu frame. At the arrival pose (100,-320) no yug1 sheet is within range: nearest st10 and st07 sheets are 72 to 82 units away, beyond 80 minus radius, so none draws.",
+  "uv_rates": "Reference s111 (U 0.0002, V -0.001 per tick authored): dV -0.670 over 11.45 s CPU clock, 58.5 ticks per second; s704 U 0.0005 and s7a4 V 0.0007 confirm 196 ticks in 3.36 s. Probe scripts/uvprobe.lua reads element +0x120/+0x124 read-only.",
+  "draw_log": "artifacts/survey-485f/w11/lava-ref/drawlog/lava1.txt, lava3.txt: element draws are tss0 colour MODULATE(TEXTURE,TFACTOR), alpha MODULATE2X, blend SRCALPHA/INVSRCALPHA (0x44) or SRCALPHA/ONE (0x48); the log does not print TFACTOR, so tint came from the element colour."
+ },
+ "waterfall": {
+  "zone": 106,
+  "pose": "DB-staged (-200, 5.7, 459.3), no input",
+  "frames": [
+   "wf-ref2/w0.png",
+   "wf-ref2/p10.png",
+   "wf-ref2/burst-00..07.png",
+   "wf-nat/p10.png",
+   "wf-nat/burst-00..07.png"
+  ],
+  "reference_rates_per_tick_at_60hz": "kwf7/kwf6/kwf3/kwf* V -0.0098; kwf5 -0.0059; kwf4 +0.0098; kw17/18 +0.0049; kwh7/8 +0.0098; ta02 -0.0244; ta05 -0.0195; ta01/ta03/ta06 -0.0147; ta04 -0.0098 (14.77 s CPU between probes; files ref/wf-uv-t0.txt, wf-uv-t10.txt)",
+  "blend": "0x44 for kwf*, kw*, ta01/04/05/06; 0x48 additive for kwh*, kwft, ta02/ta03, kt*",
+  "fade": "ta0x factor 0.55 at distance 3; kw18 0.386 at 63",
+  "camera": "reference level camera, forward y -0.37; Kuluu chase_pitch 0.359 downward, camera 2.3 above: poses differ",
+  "result": "different, kuluu-next-fk50.15.6"
+ },
+ "unpaired": [
+  "rivers (kawa tiles)",
+  "La Theine spray",
+  "Kuluu numeric UV rate and fade",
+  "Kuluu camera keys for pitch were not found (Numpad keys had no effect)"
+ ],
+ "incidents": [
+  "First reference launch timed out at zone readiness (180 s) under host load; relaunched as wf-ref2 with a 480 s limit. No other process touched.",
+  "Kuluu shutdown_on timed out at 45 s on the waterfall run; the process exited normally."
+ ]
+}
