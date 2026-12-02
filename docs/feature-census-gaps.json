@@ -11329,7 +11329,7 @@
    "confidence": "exists",
    "scenario": "Use /attack on a second mob while engaged",
    "reachability": "reachable: two held mobs; LSB handles the engage/change-target action packet, so only the client send and lock need a paired trial",
-   "state": "scored 2026-12-01",
+   "state": "scored 2026-12-01 (survey-e1c4-xk 0x01A category row); survey-485f-w28 added rows: Switch Target and Tab to a second mob matched earlier; scored 2026-12-01 typed /attack with a sub-target open (reference refuses with 'You cannot perform that action on the selected sub-target.', Kuluu has no sub-target), bare /attack disengage, the engaged command menu after typed /attack and Tab while Locked; all differ except Tab. A typed /attack on a second mob without a sub-target open was not reachable in the reference ('/target <name>' and '/lockon' then Tab did not retarget) and needs a visible second mob plus a mouse click in Kuluu",
    "reason": "Switch Target and Tab are paired. Type /attack against another live mob and compare target, engagement, and battle feedback.",
    "residual_of": "Switch battle target while engaged (/attack on a second mob)",
    "related_rows": [
@@ -11344,9 +11344,13 @@
     "client_contract": "Inference only: /attack with a new target should send the same change-target action as Switch Target. Compare target lock, engagement and battle lines. No provenance beyond the existing row.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'combat: Switch battle target while engaged (Switch Target and Tab to a second mob)' covers the menu path, not '/attack' on a second mob. | h7 2026-12-01: Gap evidence says the menu path is covered, not /attack.",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json",
    "scorecard_rows": [
-    "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)"
+    "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)",
+    "combat: Typed /attack <t> with a selected target opens the engaged command menu (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check)",
+    "combat: Tab while engaged with no sub-target open keeps the battle target and the Locked tag",
+    "combat: Typed /attack <t> or bare /attack with a sub-target open (/target <stnpc> then Tab): refusal line 'You cannot perform that action on the selected sub-target.' and no switch",
+    "combat: Bare /attack while engaged disengages (stance returns to 0, command menu closes, auto-attack stops, no chat line)"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. /attack handler 0x1007a7a0: with a target token it resolves the target (refuses msg 0x95), sends action category 0x0F when engaged else 0x02, then moves the lock; bare /attack while engaged sends 0x04. Recipe on xi-trial with two held mobs: /attack <t> on A; Tab to B; /attack <t>; expect c2s 0x01A category 0x0F with B's id; then bare /attack, expect 0x04. Capture packets on both sides.",
    "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: row 'targeting: /attack <t> while engaged and bare /attack: 0x01A categories' different, kuluu-next-f6s0.19. /attack Name and /ta <stnpc> did not retarget to a second mob in either client; Switch Target covers retargeting."
@@ -11566,7 +11570,7 @@
    "confidence": "exists",
    "scenario": "Spell casting animation and aura for remaining magic schools",
    "reachability": "LSB upstream (checked 2026-11-29): !addallspells plus a low mob. Blue magic needs set_blue_spells staging (kuluu-next-xfr0). Align capture start to the cast-start packet.",
-   "state": "partial: summoning, songs, geomancy and enhancing magic observed (rows world-render: Spell casting animation and aura); songs and geomancy differ; healing and black magic were earlier rows; ninjutsu, blue, enfeebling, divine and dark open",
+   "state": "partial: scored 2026-12-01 divine (Banish), enfeebling (Paralyze), ninjutsu (Katon: Ichi) and blue (Sandspin) matched; dark (Drain) differs in the resolution burst; summoning, songs, geomancy, enhancing, healing and black magic were earlier rows. Not observed: other ninjutsu, self-targeted blue spells, other enfeebling spells, saved-profile timing pair",
    "reason": "Cure, Stone, and Utsusemi are sampled. Identify remaining player-visible magic schools and compare cast motion and aura for each.",
    "residual_of": "Spell casting animation and casting aura per magic school",
    "related_rows": [
@@ -11584,12 +11588,20 @@
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "stay open: enhancing (Protect) scored as a row; enfeebling, divine, dark and blue unobserved (reference Banish on a Goblin Weaver was 'out of range'; needs a mob inside the cast range and a fixed vantage) (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
-   "evidence": "Rows cover white magic (matched) and black magic Stone (different/needs-fix). | h7 2026-12-01: Gap evidence predates these four rows.",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json",
    "scorecard_rows": [
     "world-render: Spell casting animation and aura: summoning magic (Carbuncle)",
     "world-render: Spell casting animation and aura: songs (Valor Minuet)",
     "world-render: Spell casting animation and aura: geomancy (Indi-Regen)",
-    "world-render: Spell casting animation and aura: enhancing magic (Protect on self)"
+    "world-render: Spell casting animation and aura: enhancing magic (Protect on self)",
+    "world-render: Spell casting animation and aura: white magic (Cure)",
+    "world-render: Spell casting animation and aura: black magic (Stone)",
+    "world-render: Spell casting animation and aura: divine magic (Banish)",
+    "world-render: Spell casting animation and aura: enfeebling magic (Paralyze)",
+    "world-render: Spell casting animation and aura: ninjutsu (Katon: Ichi)",
+    "world-render: Spell casting animation and aura: blue magic (Sandspin)",
+    "world-render: Spell casting animation and aura: dark magic (Drain)",
+    "jobs: Ninjutsu: Utsusemi cast effect"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class b for all schools except blue: s2c 0x028 handler 0x1009e400 selects cast motion per spell data, no per-school branch; existing cast rows cover white, black, summoning, songs, geomancy, enhancing and ninjutsu. Blue magic is class a: needs set_blue_spells staging (kuluu-next-xfr0), then one blue spell observed from the observer view."
   },
