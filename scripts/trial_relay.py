@@ -12,7 +12,11 @@ The map servers use UDP and are not relayed. Their zone address in `zone_setting
 mini's Tailscale address, and clients connect to it directly.
 
   python3 scripts/trial_relay.py           run in the foreground (launchd runs it this way)
-  python3 scripts/trial_relay.py --check   test each relayed port once and exit
+  python3 scripts/trial_relay.py --check   test the trial ports once and exit
+  python3 scripts/trial_relay.py --check --lock   also test the lock server ports
+
+The lock server is down between leases, so --check skips its ports unless you pass --lock or
+--only lock. Exit codes for --check: 0 when every tested port accepts connections, 1 when any fails.
 """
 import argparse
 import asyncio
@@ -79,14 +83,23 @@ def check(host, ports=PORTS):
     return failed
 
 
+def check_ports(only=None, lock=False):
+    """Ports for --check: the always-on trial ports, plus the lock server's when asked."""
+    if only:
+        return SERVER_PORTS[only]
+    return PORTS if lock else SERVER_PORTS["trial"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="Test the local relay ports and exit.")
     parser.add_argument("--only", choices=sorted(SERVER_PORTS), help="With --check, test one server's ports.")
+    parser.add_argument("--lock", "--all", dest="lock", action="store_true",
+                        help="With --check, also test the lock server ports, which refuse connections between leases.")
     args = parser.parse_args()
     host = target_host()
     if args.check:
-        sys.exit(1 if check(host, SERVER_PORTS[args.only] if args.only else PORTS) else 0)
+        sys.exit(1 if check(host, check_ports(args.only, args.lock)) else 0)
     asyncio.run(serve(host))
 
 

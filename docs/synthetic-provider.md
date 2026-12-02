@@ -38,13 +38,16 @@ The old manual `up` and `down` commands and the `xi-survey-server` lease are sup
 
 | Command | Effect |
 | --- | --- |
-| `lock acquire [--ttl 2h] [--wait-timeout 1h] [--note <bead>]` | Join the queue, take the lease, run the memory guard, start the stack, and probe login. A failed start releases everything. |
-| `lock release` | Reset `xidb` from the baseline and verify its checksum, remove staged overlays, stop the stack, and release the lease. |
-| `lock baseline [--force]` | Record the baseline dump from the seeded database. Run it once after seeding. |
+| `lock acquire [--ttl 2h] [--wait-timeout 1h] [--note <bead>]` | Join the queue and take the lease. Restore the baseline when the stack runs or `lock.dirty` exists. Run the memory guard, start the stack, and probe login. A failed start stops the game services and releases the lease. |
+| `lock release [--force]` | Needs the lease. Reset `xidb` from the baseline and verify its checksum, remove staged overlays and `lock.dirty`, stop the stack, and release the lease. Another holder blocks it. `--force` cleans an orphaned stack only when no one holds the lock. |
+| `lock baseline [--force]` | Needs the lease. Stop the game services, then record the dump and table checksum through temporary files. `acquire` records it on a fresh volume. When the volume exists without a baseline, inspect it and run this with `--force` while no one holds the lock. |
 | `lock status` | Show the holder, the queue, the baseline state, and the stack state. |
 
 Memory guard: the VM has about 11.7 GiB and each map server needs about 2.8 GiB.
-`acquire` refuses to start when free memory is too low. It also records the `xi-trial-map-1` RestartCount and fails when it rises.
+`acquire` refuses to start when the `docker stats` estimate of free memory is under 4.5 GiB, and when the RestartCount cannot be read. It also records the `xi-trial-map-1` RestartCount and fails when it rises.
+Docker steps need the OrbStack host that runs `xi-trial`. When `docker inspect xi-trial-database-1` fails locally, the lock, stage, seed, up, stop, down, status, place and sql commands run over ssh on that host.
+`KULUU_LOCK_SSH` names the ssh target (default `100.83.177.9`). `KULUU_LOCK_CLONE` names the clone there (default `/Volumes/Kuluu/src/kuluu`). `KULUU_LOCK_NO_FORWARD=1` disables forwarding.
+`XI_SURVEY_HOST` comes from the environment, then the staging `.env`. `stage` writes `100.83.177.9` there when missing.
 The relay `scripts/trial_relay.py` forwards loopback 59431, 59430, 59001, and 59002 to the lock server. Launchers keep `--server 127.0.0.1`.
 Waits use `scripts/wait_for.py --timeout SECONDS --pid PID`. Beads with label `lock-bundle` share one acquisition; `scripts/next_batch.py` lists them.
 

@@ -372,5 +372,74 @@ class LockQueueTest(unittest.TestCase):
         self.assertEqual(self.run_lease("release", "xi-survey-server", "--owner", "a")[0], 0)
         self.assertEqual(self.run_lease("acquire", "server:lock", "--owner", "b")[0], 0)
 
+    def test_holder_extends_its_lease_with_others_queued(self):
+        self.run_lease("acquire", "server:lock", "--owner", "a", "--ttl", "100s")
+        self.enqueue("b")
+        with lease.locked_state(lease.lease_dir(), write=False) as state:
+            before = state["server:lock"]["expires"]
+        time.sleep(0.05)
+        code, out, _ = self.run_lease("acquire", "server:lock", "--owner", "a", "--ttl", "200s")
+        self.assertEqual((code, out.strip()), (0, "server:lock"))
+        with lease.locked_state(lease.lease_dir(), write=False) as state:
+            self.assertGreater(state["server:lock"]["expires"], before + 50)
+            self.assertEqual(state["server:lock"]["owner"], "a")
+
+    def test_fresh_heartbeat_is_not_rewritten(self):
+        self.enqueue("b", heartbeat=30)
+        with lease.locked_state(lease.lease_dir(), write=False) as state:
+            first = dict(state[lease.queue_key("b")])
+        self.enqueue("b", heartbeat=30)
+        with lease.locked_state(lease.lease_dir(), write=False) as state:
+            self.assertEqual(state[lease.queue_key("b")], first)
+        with lease.locked_state(lease.lease_dir()) as state:
+            state[lease.queue_key("b")]["expires"] -= 20
+        self.enqueue("b", heartbeat=30)
+        with lease.locked_state(lease.lease_dir(), write=False) as state:
+            self.assertGreater(state[lease.queue_key("b")]["expires"], first["expires"] - 5)
+
+    def test_wait_retries_a_held_result_without_a_status(self):
+        calls = []
+
+        def fake_run(args, attempts=6):
+            calls.append(args)
+            if len(calls) == 1:
+                return lease.EXIT_HELD  # kept changing: no status set
+            args.status = "granted"
+            return 0
+
+        args = lease.argparse.Namespace(wait_timeout=10, poll=0.01, owner="a")
+        with mock.patch.object(lease, "run", fake_run):
+            self.assertEqual(lease.wait_for_lock(args), 0)
+        self.assertEqual(len(calls), 2)
+
+    def test_interrupt_after_grant_releases_the_lease(self):
+        def fake_run(args, attempts=6):
+            if getattr(args, "handler", None) is lease.leave_queue:
+                return real_run(args)
+            args.status = "granted"
+            raise KeyboardInterrupt
+
+        real_run = lease.run
+        self.run_lease("acquire", "server:lock", "--owner", "a")
+        args = lease.argparse.Namespace(wait_timeout=10, poll=0.01, owner="a")
+        with mock.patch.object(lease, "run", fake_run):
+            self.assertEqual(lease.wait_for_lock(args), lease.EXIT_HELD)
+        self.assertEqual(self.run_lease("list")[1].strip(), "no active leases")
+
+    def test_interrupt_before_grant_keeps_another_owners_lease(self):
+        real_run = lease.run
+        self.run_lease("acquire", "server:lock", "--owner", "a")
+
+        def fake_run(args, attempts=6):
+            if getattr(args, "handler", None) is lease.leave_queue:
+                return real_run(args)
+            args.status = "waiting"
+            raise KeyboardInterrupt
+
+        args = lease.argparse.Namespace(wait_timeout=10, poll=0.01, owner="b")
+        with mock.patch.object(lease, "run", fake_run):
+            lease.wait_for_lock(args)
+        self.assertIn("held by a", self.run_lease("list")[1])
+
     def test_state_without_a_queue_is_an_empty_queue(self):
         self.assertEqual(self.queued().strip(), "server:lock queue is empty")

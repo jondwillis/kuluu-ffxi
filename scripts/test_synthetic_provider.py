@@ -3,6 +3,7 @@
 import argparse
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -72,6 +73,8 @@ class LockLifecycle(unittest.TestCase):
         self.available = 8.0
         self.present = True
         self.checksum = 'good'
+        self.holder = 'me'
+        self.running = False
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         stage = Path(self.tmp.name)
@@ -108,22 +111,36 @@ class LockLifecycle(unittest.TestCase):
             'wait_healthy': rec('healthy'),
             'run_cmd': rec('run_cmd'),
             'table_checksum': lambda: self.checksum,
+            'lock_holder': lambda: self.holder,
+            'stack_running': lambda: self.running,
+            'write_baseline': rec('write_baseline'),
         }
         for name, value in patches.items():
             patcher = mock.patch.object(provider, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.args = argparse.Namespace(owner='me', ttl='2h', wait_timeout='1m', note='')
+        self.args = argparse.Namespace(owner='me', ttl='2h', wait_timeout='1m', note='', force=False)
+
+    def acquire(self):
+        # Nobody holds the lock before an acquire; release tests keep holder 'me'.
+        self.holder = None
+        provider.lock_acquire(self.args)
+
+    def test_holder_reacquire_refuses_without_touching_stack(self):
+        with self.assertRaises(SystemExit) as raised:
+            provider.lock_acquire(self.args)
+        self.assertIn('renew', str(raised.exception))
+        self.assertEqual(self.calls, [])
 
     def test_acquire_orders_lease_guard_start_login(self):
-        provider.lock_acquire(self.args)
+        self.acquire()
         self.assertEqual(self.calls, ['lease_acquire', 'restart_count', 'start', 'login',
                                       'restart_count'])
 
     def test_memory_guard_refusal_releases_lease_and_does_not_start(self):
         self.available = 1.0
         with self.assertRaises(SystemExit) as raised:
-            provider.lock_acquire(self.args)
+            self.acquire()
         self.assertIn('refusing to start', str(raised.exception))
         self.assertNotIn('start', self.calls)
         self.assertEqual(self.calls[-2:], ['stop', 'lease_release'])
@@ -131,7 +148,7 @@ class LockLifecycle(unittest.TestCase):
     def test_restart_count_increase_stops_and_releases(self):
         self.restarts = iter([0, 1])
         with self.assertRaises(SystemExit) as raised:
-            provider.lock_acquire(self.args)
+            self.acquire()
         self.assertIn('RestartCount', str(raised.exception))
         self.assertEqual(self.calls[-2:], ['stop', 'lease_release'])
 
@@ -140,7 +157,7 @@ class LockLifecycle(unittest.TestCase):
             raise provider.LockError('busy')
         with mock.patch.object(provider, 'lease_acquire', refuse):
             with self.assertRaises(SystemExit):
-                provider.lock_acquire(self.args)
+                self.acquire()
         self.assertEqual(self.calls, [])
 
     def test_release_resets_then_stops_then_releases(self):
@@ -171,10 +188,262 @@ class LockLifecycle(unittest.TestCase):
             provider.lock_release(self.args)
         self.assertNotIn('lease_release', self.calls)
 
+    def test_acquire_marks_dirty_on_success(self):
+        self.acquire()
+        self.assertTrue((provider.STAGE / 'lock.dirty').exists())
+
+    def test_acquire_resets_dirty_state_before_memory_guard(self):
+        (provider.STAGE / 'lock.dirty').write_text('held\n')
+        self.acquire()
+        self.assertIn('stop', self.calls)
+        self.assertIn('healthy', self.calls)
+        self.assertLess(self.calls.index('stop'), self.calls.index('restart_count'))
+        self.assertTrue((provider.STAGE / 'lock.dirty').exists())
+
+    def test_acquire_resets_running_stack(self):
+        self.running = True
+        self.acquire()
+        self.assertIn('healthy', self.calls)
+
+    def test_acquire_dirty_reset_failure_releases_lease(self):
+        (provider.STAGE / 'lock.dirty').write_text('held\n')
+        self.checksum = 'bad'
+        with self.assertRaises(SystemExit):
+            self.acquire()
+        self.assertEqual(self.calls[-2:], ['stop', 'lease_release'])
+        self.assertNotIn('start', self.calls)
+
+    def test_acquire_existing_volume_without_baseline_fails(self):
+        (provider.BASELINE_DIR / 'baseline.sha256').unlink()
+        with self.assertRaises(SystemExit) as raised:
+            self.acquire()
+        self.assertIn('lock baseline --force', str(raised.exception))
+        self.assertNotIn('start', self.calls)
+        self.assertEqual(self.calls[-1], 'lease_release')
+
+    def test_acquire_first_time_records_baseline_after_seed(self):
+        (provider.BASELINE_DIR / 'baseline.sha256').unlink()
+        self.present = False
+        with mock.patch.object(provider, 'start_stack', lambda first: self.calls.append(f'start:{first}')):
+            self.acquire()
+        self.assertIn('start:True', self.calls)
+
+    def test_unreadable_restart_count_refuses(self):
+        self.restarts = iter([None, None])
+        with self.assertRaises(SystemExit) as raised:
+            self.acquire()
+        self.assertIn('RestartCount', str(raised.exception))
+        self.assertNotIn('start', self.calls)
+        self.assertEqual(self.calls[-2:], ['stop', 'lease_release'])
+
+    def test_memory_floor_is_4_5_gib(self):
+        self.assertEqual(provider.MEMORY_FLOOR_GIB, 4.5)
+        self.available = 4.4
+        with self.assertRaises(SystemExit):
+            provider.memory_guard()
+        self.available = 4.6
+        provider.memory_guard()
+
+    def test_stop_raising_still_releases_lease(self):
+        self.available = 1.0
+
+        def boom():
+            raise RuntimeError('stop failed')
+        with mock.patch.object(provider, 'stop_stack', boom):
+            with self.assertRaises(RuntimeError):
+                self.acquire()
+        self.assertEqual(self.calls[-1], 'lease_release')
+
+    def test_release_refuses_when_not_holder(self):
+        self.holder = 'someone'
+        with self.assertRaises(SystemExit) as raised:
+            provider.lock_release(self.args)
+        self.assertIn('held by someone', str(raised.exception))
+        self.assertNotIn('stop', self.calls)
+        self.assertNotIn('run_cmd', self.calls)
+        self.assertNotIn('lease_release', self.calls)
+
+    def test_release_refuses_when_nobody_holds_without_force(self):
+        self.holder = None
+        with self.assertRaises(SystemExit):
+            provider.lock_release(self.args)
+        self.assertNotIn('stop', self.calls)
+
+    def test_release_force_cleans_orphan_without_releasing_lease(self):
+        self.holder = None
+        self.args.force = True
+        (provider.STAGE / 'lock.dirty').write_text('held\n')
+        provider.lock_release(self.args)
+        self.assertIn('stop', self.calls)
+        self.assertNotIn('lease_release', self.calls)
+        self.assertFalse((provider.STAGE / 'lock.dirty').exists())
+
+    def test_release_force_refused_when_someone_else_holds(self):
+        self.holder = 'someone'
+        self.args.force = True
+        with self.assertRaises(SystemExit):
+            provider.lock_release(self.args)
+        self.assertNotIn('stop', self.calls)
+
+    def test_release_clears_dirty_marker(self):
+        (provider.STAGE / 'lock.dirty').write_text('held\n')
+        provider.lock_release(self.args)
+        self.assertFalse((provider.STAGE / 'lock.dirty').exists())
+
+    def test_baseline_requires_holder(self):
+        self.holder = 'someone'
+        self.args.force = True
+        with self.assertRaises(SystemExit):
+            provider.lock_baseline(self.args)
+        self.assertNotIn('write_baseline', self.calls)
+
+    def test_baseline_force_when_unheld_writes(self):
+        self.holder = None
+        self.args.force = True
+        provider.lock_baseline(self.args)
+        self.assertIn('write_baseline', self.calls)
+
     def test_parse_size(self):
         self.assertEqual(provider.parse_size('1.5GiB'), 1.5 * 2**30)
         with self.assertRaises(ValueError):
             provider.parse_size('lots')
+
+
+class BaselineWrite(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name) / 'baseline'
+        self.calls = []
+        self.present = True
+        self.dump_fails = False
+
+        def run_cmd(command, **kwargs):
+            self.calls.append('dump')
+            if self.dump_fails:
+                raise RuntimeError('dump failed')
+            kwargs['stdout'].write('-- dump\n')
+
+        def checksum():
+            self.calls.append('checksum')
+            return 'abc'
+
+        patches = {
+            'BASELINE_DIR': self.dir, 'STAGE': Path(self.tmp.name),
+            'database_present': lambda: self.present,
+            'compose': lambda *a, **k: self.calls.append('compose ' + a[0]),
+            'wait_healthy': lambda *a: None, 'run_cmd': run_cmd, 'table_checksum': checksum,
+        }
+        for name, value in patches.items():
+            patcher = mock.patch.object(provider, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_stops_services_checksums_then_renames_temp_file(self):
+        provider.write_baseline()
+        self.assertEqual(self.calls, ['compose stop', 'compose up', 'checksum', 'dump'])
+        self.assertEqual(sorted(p.name for p in self.dir.iterdir()),
+                         ['baseline.sha256', 'baseline.tables.json', 'xidb.sql'])
+        self.assertEqual(json.loads((self.dir / 'baseline.tables.json').read_text())['checksum'], 'abc')
+
+    def test_failed_dump_keeps_old_baseline_and_removes_temp(self):
+        self.dir.mkdir()
+        (self.dir / 'xidb.sql').write_text('old')
+        self.dump_fails = True
+        with self.assertRaises(RuntimeError):
+            provider.write_baseline()
+        self.assertEqual((self.dir / 'xidb.sql').read_text(), 'old')
+        self.assertEqual([p.name for p in self.dir.iterdir()], ['xidb.sql'])
+
+    def test_missing_volume_refused(self):
+        self.present = False
+        with self.assertRaises(SystemExit):
+            provider.write_baseline()
+        self.assertEqual(self.calls, [])
+
+
+class HostResolution(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        patcher = mock.patch.object(provider, 'STAGE', Path(self.tmp.name))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        env = mock.patch.dict('os.environ', clear=False)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop('XI_SURVEY_HOST', None)
+
+    def test_default_is_tailnet_host(self):
+        self.assertEqual(provider.TAILNET_HOST, json.loads((ROOT / 'docs/trial-characters.json').read_text())['host'])
+        self.assertEqual(provider.survey_host(), provider.TAILNET_HOST)
+
+    def test_reads_env_file_lazily_and_environ_wins(self):
+        (provider.STAGE / '.env').write_text('XI_SURVEY_HOST=10.1.2.3\n')
+        self.assertEqual(provider.survey_host(), '10.1.2.3')
+        os.environ['XI_SURVEY_HOST'] = '10.9.9.9'
+        self.assertEqual(provider.survey_host(), '10.9.9.9')
+
+    def test_stage_appends_host_to_existing_env(self):
+        (provider.STAGE / '.env').write_text('MARIADB_PASSWORD=x')
+        provider.stage({'label': 'l', 'fixtures': []})
+        self.assertEqual(provider.read_env()['XI_SURVEY_HOST'], provider.TAILNET_HOST)
+        self.assertEqual(provider.read_env()['MARIADB_PASSWORD'], 'x')
+
+    def test_compose_always_passes_host(self):
+        seen = {}
+        with mock.patch.object(provider.subprocess, 'run', lambda cmd, **k: seen.update(k)):
+            provider.compose('ps')
+        self.assertEqual(seen['env']['XI_SURVEY_HOST'], provider.TAILNET_HOST)
+
+
+class Forwarding(unittest.TestCase):
+    def setUp(self):
+        env = mock.patch.dict('os.environ', clear=False)
+        env.start()
+        self.addCleanup(env.stop)
+        for name in ('KULUU_LOCK_SSH', 'KULUU_LOCK_CLONE', 'KULUU_LOCK_NO_FORWARD', 'BEADS_ACTOR'):
+            os.environ.pop(name, None)
+
+    def local_docker(self, returncode):
+        return mock.patch.object(provider, 'run_cmd', lambda *a, **k: argparse.Namespace(returncode=returncode))
+
+    def test_command_quotes_argv_and_uses_defaults(self):
+        command = provider.forward_command(['sql', 'SELECT 1; DROP x'])
+        self.assertEqual(command[:3], ['ssh', '-tt', '100.83.177.9'])
+        self.assertEqual(command[3], "cd /Volumes/Kuluu/src/kuluu && KULUU_LOCK_NO_FORWARD=1 python3 "
+                                     "scripts/synthetic_provider.py sql 'SELECT 1; DROP x'")
+
+    def test_env_overrides_target_and_clone(self):
+        os.environ['KULUU_LOCK_SSH'] = 'mini'
+        os.environ['KULUU_LOCK_CLONE'] = '/a b/kuluu'
+        command = provider.forward_command(['lock', 'status'])
+        self.assertEqual(command[2], 'mini')
+        self.assertIn("cd '/a b/kuluu'", command[3])
+
+    def test_forwards_only_when_docker_inspect_fails(self):
+        with self.local_docker(1):
+            self.assertTrue(provider.should_forward(['lock', 'status']))
+            self.assertFalse(provider.should_forward(['encode', 'x']))
+        with self.local_docker(0):
+            self.assertFalse(provider.should_forward(['lock', 'status']))
+
+    def test_no_forward_env_respected(self):
+        os.environ['KULUU_LOCK_NO_FORWARD'] = '1'
+        with self.local_docker(1):
+            self.assertFalse(provider.should_forward(['lock', 'status']))
+
+
+class WaitMap(unittest.TestCase):
+    def test_since_is_passed_to_docker_logs(self):
+        seen = []
+
+        def fake(command, **k):
+            seen.append(command)
+            return argparse.Namespace(stdout='ready to work', stderr='')
+        with mock.patch.object(provider.subprocess, 'run', fake):
+            self.assertTrue(provider.wait_map(timeout=5, since='2026-01-01T00:00:00Z'))
+        self.assertEqual(seen[0][:4], ['docker', 'logs', '--since', '2026-01-01T00:00:00Z'])
 
 
 if __name__ == '__main__':

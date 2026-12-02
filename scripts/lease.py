@@ -22,7 +22,10 @@ free. The estimate is the holder's remaining TTL plus the TTL of each entry ahea
 upper bound. A queue entry is stored beside the leases as `queue:server:lock:<owner>` with the
 fields owner, host, pid, enqueued_at, note and ttl. Its `expires` field is a heartbeat that the
 waiting process refreshes, and an entry whose waiting process has exited is pruned, so a crashed
-waiter leaves the queue. Without `--wait`, an acquire on a held or queued lock exits 3 and prints
+waiter leaves the queue. The waiter writes that heartbeat only after a third of its interval has
+passed, to keep shared writes few. When the wait is interrupted or terminated, the waiter also
+releases the lease if this wait was granted it. The current holder that runs `acquire` again
+extends its lease even when others are queued. Without `--wait`, an acquire on a held or queued lock exits 3 and prints
 the holder and the queue length. `queue` prints the queue, or one owner's position.
 A state document with no queue entries is an empty queue.
 `xi-survey-server` is an alias of `server:lock`. `server-clock` is retired because server time
@@ -418,6 +421,9 @@ def queue_text(state, owner=None):
 def enqueue(state, owner, ttl, note, heartbeat):
     now = time.time()
     previous = state.get(queue_key(owner))
+    if previous and (previous["ttl"], previous["note"]) == (ttl, note) \
+            and now - (previous["expires"] - heartbeat) <= heartbeat / 3:
+        return  # heartbeat still fresh; skip the write
     state[queue_key(owner)] = {
         "owner": owner, "note": note, "ttl": ttl, "host": socket.gethostname(), "pid": os.getpid(),
         "enqueued_at": previous["enqueued_at"] if previous else now,
@@ -428,6 +434,13 @@ def enqueue(state, owner, ttl, note, heartbeat):
 def lock_step(args):
     """One locked attempt to take `server:lock`. Sets `args.status` to granted, waiting or held."""
     with locked_state(lease_dir()) as state:
+        holder = state.get(LOCK)
+        if holder and holder["owner"] == args.owner:
+            state.pop(queue_key(args.owner), None)
+            grant(state, [LOCK], args.owner, args.ttl, args.note)
+            args.status = "granted"
+            print(LOCK)
+            return 0
         if args.wait:
             enqueue(state, args.owner, args.ttl, args.note, args.heartbeat)
         queue = queue_of(state)
@@ -449,8 +462,12 @@ def lock_step(args):
 
 
 def leave_queue(args):
+    """Remove the owner's queue entry, and its lease when `args.release` is set and the owner holds it."""
     with locked_state(lease_dir()) as state:
         state.pop(queue_key(args.owner), None)
+        holder = state.get(LOCK)
+        if getattr(args, "release", False) and holder and holder["owner"] == args.owner:
+            del state[LOCK]
     return 0
 
 
@@ -464,13 +481,16 @@ def wait_for_lock(args):
     args.heartbeat = max(30, int(args.poll * 5))
     leaving = argparse.Namespace(handler=leave_queue, owner=args.owner)
     shown = None
-    previous = signal.signal(signal.SIGTERM, terminate)
+    # SIGHUP covers a closed ssh session, such as a forwarded lock acquire.
+    previous = {sig: signal.signal(sig, terminate) for sig in (signal.SIGTERM, signal.SIGHUP)}
     try:
         while True:
+            args.status = args.position = None
             code = run(args)
             if code != EXIT_HELD or args.status == "granted":
                 return code
-            if (args.position, args.queued) != shown:
+            # A held result without a status, such as exhausted conflict reruns, is a retry.
+            if args.status == "waiting" and (args.position, args.queued) != shown:
                 shown = (args.position, args.queued)
                 print(f"{LOCK}: position {args.position} of {args.queued}, ETA up to {args.eta}s", flush=True)
             if time.monotonic() >= deadline:
@@ -479,11 +499,13 @@ def wait_for_lock(args):
                 return EXIT_HELD
             time.sleep(min(args.poll, max(0.0, deadline - time.monotonic())))
     except KeyboardInterrupt:
+        leaving.release = args.status == "granted"
         run(leaving)
         print(f"{LOCK}: wait interrupted; left the queue", file=sys.stderr)
         return EXIT_HELD
     finally:
-        signal.signal(signal.SIGTERM, previous)
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
 
 
 def queue_command(args):

@@ -17,6 +17,12 @@ Guards:
     --fail-regex RE Fail with exit 5 when a line of the watched log matches RE.
     --log FILE      Watched log for --fail-regex. Defaults to the
                     --file-contains PATH.
+    --from-start    Scan content already in the file. By default
+                    --file-contains and --fail-regex scan only bytes
+                    appended after wait_for starts, so a stale log line from
+                    an earlier run cannot satisfy or fail the wait. A file
+                    that shrinks or is replaced (new inode) is rescanned from
+                    its start.
 
 Exit codes:
     0  condition met; the matched line (or a summary) is printed to stdout
@@ -26,6 +32,9 @@ Exit codes:
     5  failure regex matched
 
 A heartbeat line with elapsed time goes to stderr every --heartbeat seconds.
+
+Known limit: --pid and --pid-exit trust the PID. If the OS reuses the PID for
+another process, the original is still reported alive.
 """
 import argparse
 import os
@@ -56,15 +65,42 @@ def pid_alive(pid):
     return True
 
 
-def find_line(path, regex):
-    try:
-        with open(path, errors="replace") as fh:
-            for line in fh:
-                if regex.search(line):
-                    return line.rstrip("\n")
-    except OSError:
-        pass
-    return None
+class LogScanner:
+    """Find a matching line in the bytes appended to a file since the last scan."""
+
+    def __init__(self, path, regex, from_start=False):
+        self.path, self.regex = path, regex
+        self.inode = None
+        self.offset = 0
+        if not from_start:
+            try:
+                st = os.stat(path)
+                self.inode, self.offset = st.st_ino, st.st_size
+            except OSError:
+                pass
+
+    def find(self):
+        try:
+            with open(self.path, "rb") as fh:
+                st = os.fstat(fh.fileno())
+                if (self.inode is not None and st.st_ino != self.inode) or st.st_size < self.offset:
+                    self.offset = 0
+                self.inode = st.st_ino
+                fh.seek(self.offset)
+                data = fh.read()
+        except OSError:
+            return None
+        consumed = 0
+        for raw in data.splitlines(keepends=True):
+            line = raw.decode(errors="replace")
+            if self.regex.search(line):
+                self.offset += consumed + len(raw)
+                return line.rstrip("\r\n")
+            if raw.endswith(b"\n"):
+                consumed += len(raw)
+            # An unterminated tail is rescanned once it is complete.
+        self.offset += consumed
+        return None
 
 
 def port_open(spec):
@@ -85,6 +121,7 @@ def build_parser():
     p.add_argument("--pid", type=int, action="append", default=[])
     p.add_argument("--fail-regex")
     p.add_argument("--log")
+    p.add_argument("--from-start", action="store_true")
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--file-exists", metavar="PATH")
     g.add_argument("--file-contains", nargs=2, metavar=("PATH", "REGEX"))
@@ -117,6 +154,8 @@ def main(argv=None):
         print("wait_for: --fail-regex needs --log or --file-contains", file=sys.stderr)
         return EXIT_USAGE
 
+    match_scan = LogScanner(args.file_contains[0], match_re, args.from_start) if match_re else None
+    fail_scan = LogScanner(log, fail_re, args.from_start) if fail_re else None
     start = time.monotonic()
     next_beat = start + args.heartbeat
     while True:
@@ -125,7 +164,7 @@ def main(argv=None):
             if os.path.exists(args.file_exists):
                 met = f"exists: {args.file_exists}"
         elif args.file_contains:
-            met = find_line(args.file_contains[0], match_re)
+            met = match_scan.find()
         elif args.cmd:
             rc = subprocess.run(args.cmd, shell=True, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL).returncode
@@ -139,8 +178,8 @@ def main(argv=None):
         if met is not None:
             print(met)
             return EXIT_MET
-        if fail_re:
-            line = find_line(log, fail_re)
+        if fail_scan:
+            line = fail_scan.find()
             if line is not None:
                 print(line)
                 print("wait_for: failure regex matched", file=sys.stderr)
