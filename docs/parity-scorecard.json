@@ -22415,7 +22415,7 @@
    "scenario": "Config > Misc. 3 Weapon Effect ON: a weapon with a drawn-weapon effect routine (Fermion Sword 20694, WAR 99) shows a draw flash then a looping blade glow while engaged, and the glow ends on sheathe",
    "status": "different",
    "bead": "kuluu-next-vxne.6.9",
-   "evidence": "docs/config-visuals-decisive-paired-observations-20261202.json case weapon-effect; ref r_reeng_*, r_drawn2_*, r_shON*; Kuluu k_drawn_*, k_sh_*; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (launch baseline-s7dp7n1i, live_verified false; Config pages read on screen), Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc built from main fe313e89 in a clean worktree, minimal-ui Reference Minimum 30 FPS; chars Shadecheck(ref)/Shadenative(Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w35/",
+   "evidence": "docs/config-visuals-decisive-paired-observations-20261202.json case weapon-effect; ref r_reeng_*, r_drawn2_*, r_shON*; Kuluu k_drawn_*, k_sh_*; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (launch baseline-s7dp7n1i, live_verified false; Config pages read on screen), Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc built from main fe313e89 in a clean worktree, minimal-ui Reference Minimum 30 FPS; chars Shadecheck(ref)/Shadenative(Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w35/ | docs/weapon-effect-scope-paired-observations-20261202.json scenarios A-draw-on (2026-12-02 re-trial confirms: Kuluu no flash, no glow)",
    "reason_class": "needs-fix",
    "reason": "Reference draws a white-blue flash at draw, then a trailing blade glow for as long as the weapon stays drawn; sheathe removes it. Kuluu draws the sword with no flash and no glow while engaged. Weapon Effect has no consumer in Kuluu, so the weapon-model !w routines never play.",
    "identity": "november"
@@ -22727,6 +22727,25 @@
    "evidence": "docs/config-effects-scope-damage-matrix-paired-observations-20261202.json case B cell D2",
    "reason_class": "needs-fix",
    "reason": "Reference with Damage Display Screen shows popups and no battle lines; Kuluu shows popups and lines. The Damage Display field has no consumer.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect ON with a drawn-weapon-effect weapon in the sub hand (NIN, Bronze Sword main, Fermion Sword sub): only the sub-hand blade flashes and glows on draw",
+   "status": "different",
+   "bead": "kuluu-next-vxne.6.9",
+   "evidence": "docs/weapon-effect-scope-paired-observations-20261202.json scenarios E-sub-hand (survey-e1c4-zj, 3d78a369)",
+   "reason_class": "needs-fix",
+   "reason": "Reference applies the effect per hand: sub-hand Fermion Sword flashes and glows, main Bronze Sword does not. Kuluu draws both blades with no effect. Mechanism M2 of vxne.6.9.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect OFF before draw: drawing and sheathing an effect weapon shows no flash and no glow",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.6.9",
+   "evidence": "docs/weapon-effect-scope-paired-observations-20261202.json scenarios C-off-draw-sheathe (survey-e1c4-zj, 3d78a369)",
+   "reason": "Both clients draw and sheathe with no effect. Kuluu draws no weapon effect at all, so this does not test gating; the ON rows carry that.",
    "identity": "november"
   }
  ]
