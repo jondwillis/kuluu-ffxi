@@ -1,0 +1,183 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-485f-w51",
+ "scope": "Solo-field census gaps: zone LOD switch distance (dwfc.8.1), '#'/'_' zone textures and mirrored winding (dwfc.8.2), distant texture shimmer (dwfc.8.4), gathering body motions (dwfc.7.4), weapon part hide 0x75 (dwfc.4.13), floor over second-word 0x4000 triangles (0cy), scheduler timing at 30/60/120 FPS (dwfc.4). One character per client, matched zone, Vana'diel daytime.",
+ "identities": {
+  "host": "MacBookPro.lan; server xi-trial (shared)",
+  "game": "30261102_0 (build/game-installs/30261102_0)",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (clean submodule)",
+  "reference_profile": "scripts/run-reference.py launcher baseline (launches/baseline-3n3n2cei): no ROM or texture overrides, 'lod: as the game picks', scene effects off, frame-rate divisor 2 (30 FPS), d3d8 640x360 render target drawn at 1280x720, audio no-device, control port 54511",
+  "kuluu": "target/idx-survey-w35/debug/kuluu, main fe313e8903a4fa09321fab743f6caa189b60d28b, sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc; scripts/run-client.py --executable, minimal-ui Reference Minimum, 30 FPS, UI Scale 1.0, isolated settings; frames 2560x1440; key-drive port 55511",
+  "kuluu_landed_since": "35 commits after fe313e89 touch kuluu, kuluu-render or kuluu-session; none touch dat_mmb, dat_mzb, zone textures, gathering, motion or skeleton code (19db6f3e is docs only)",
+  "pair": "Shadecheck char 7 (reference, account jwref1102) and Shadenative char 8 (Kuluu, account jwnat1102)",
+  "time": "Vana'diel hour = ((unix - 1009810800) * 25 / 3600) mod 24, checked with /clock. Cases A-C at 19:05-19:33 UTC (06:30-17:xx). Cases D and E at 19:24-19:31 and 20:03-20:10 UTC (Vana'diel daytime, 06:30-17:xx)."
+ },
+ "fixture": {
+  "characters": "Shadecheck char 7 (account 1004) and Shadenative char 8 (account 1005)",
+  "dump": "scripts/trial-staging/dump.sh before the trial; artifacts/survey-485f/w51/fixture/before.sql (uncommitted), sha256 c9f114b6454670fae1e617a4c361e2c7c20d4b500d246345fa11c41fbcc6093a",
+  "changes": "!pos and !gotoid moves in zones 100, 101, 115 and 117; GM-added Hatchet, Pickaxe, Sickle, Cornette (17344) and Bronze Dagger (16448); gathering results; char 8 !changejob BRD 99 with Cornette and Bronze Dagger equipped.",
+  "restore": "Both clients logged out with /shutdown; scripts/trial-staging/gen_restore.py (UPDATE-only on chars; no DELETE or REPLACE on chars); re-dump after.sql byte identical to before.sql (same sha256). Recorded with bd remember key 2026-12-02-survey-485f-w51-fixture."
+ },
+ "static_scans": {
+  "tool": "Local scanner over the game install (artifacts/survey-485f/w51/scan, uncommitted). Reads MZB collision and MMB model names and 0x75 scheduler stages as interoperability data.",
+  "collision_0x4000": "Zones 0-300: 0 collision triangles carry the second-word 0x4000 flag. The 0cy branch has no shipped witness.",
+  "hash_prefix_models": "No MMB model name in any zone starts with '#'. Names starting with '_' and placements with a negative scale axis (mirrored) are common.",
+  "stage_0x75": "3268 stages (scan/v75.tsv). Duration-0 stages: ROM/0/0.DAT acti hwmg/hwso (slots 0/1, if_engaged=1; engaged-only, not soloable without combat) and the song routines base/caso and base/ssso in each race file (for example ROM/119/78.DAT): caso frame 24 hides slot 0 and shows slot 2 after delay 18; ssso frame 0 hides slot 0 and shows slot 2 (delay 15), frame 85 hides slot 2 and shows slot 0 (delay 25)."
+ },
+ "cases": {
+  "A_lod_switch_distance": {
+   "bead": "kuluu-next-dwfc.8.1",
+   "scenario": "West Ronfaure (zone 100) placement _ron_w10_m near (-94.02, 0.24, -570.04), MMB LOD distances 30/50/160. Both characters stepped by !pos from 62 to 18 yalms west of it (rotation 0, facing east), 5 s settle, one frame per step in each client.",
+   "frames": [
+    "artifacts/survey-485f/w51/ref/a/dNN.png",
+    "artifacts/survey-485f/w51/kuluu/a/dNN.png",
+    "artifacts/survey-485f/w51/ref/a2",
+    "artifacts/survey-485f/w51/kuluu/a2",
+    "artifacts/survey-485f/w51/sheets/a1.png",
+    "artifacts/survey-485f/w51/sheets/a2.png",
+    "artifacts/survey-485f/w51/a_log.json",
+    "artifacts/survey-485f/w51/a2_log.json",
+    "artifacts/survey-485f/w51/a_heights.tsv"
+   ],
+   "reference_observation": "Dense yellow-green canopies on the tree row along the wall at every step from 62 to 18 yalms. No step shows a clear model swap on the target tree.",
+   "kuluu_observation": "The same tree row is present, but at 48-62 yalms the canopies are thin, with bare branch silhouettes where the reference draws dense leaves. Kuluu's default chase camera pitches further down than the reference camera, so canopy tops are often out of frame. The key-drive camera override eased back after each !pos, so pose matching failed.",
+   "result": "Switch distance not determined in either client: the target placement was not isolated in frame and the camera poses differ. The canopy density difference matches case B '_' cutout foliage and is scored there. Gap stays partial.",
+   "unresolved": "Isolate one placement with distinct LOD meshes, match the camera pitch (or use the reference camera pose in Kuluu), and step at 1-yalm resolution around 30 and 50."
+  },
+  "B_hash_underscore_textures_and_mirrored_winding": {
+   "bead": "kuluu-next-dwfc.8.2",
+   "scenario": "West Ronfaure (zone 100). Foliage: !pos -80 0 -480.1 (young tree with '_' canopy textures). Mirrored: !pos -130 -1.744 -660 next to gake_6_m (scale z -1) and !pos -60 0.25 -480.1 next to kabe_7_m (scale x -1).",
+   "frames": [
+    "artifacts/survey-485f/w51/ref/b/foliage.png",
+    "artifacts/survey-485f/w51/kuluu/b/foliage.png",
+    "artifacts/survey-485f/w51/kuluu/b/foliage_cam.png",
+    "artifacts/survey-485f/w51/ref/b/mirror_cliff.png",
+    "artifacts/survey-485f/w51/kuluu/b/mirror_cliff.png",
+    "artifacts/survey-485f/w51/ref/b/mirror_wall.png",
+    "artifacts/survey-485f/w51/kuluu/b/mirror_wall.png",
+    "artifacts/survey-485f/w51/sheets/b1.png",
+    "artifacts/survey-485f/w51/sheets/b2.png",
+    "artifacts/survey-485f/w51/sheets/b3.png",
+    "artifacts/survey-485f/w51/sheets/b4.png",
+    "artifacts/survey-485f/w51/sheets/b_foliage_crop.png",
+    "artifacts/survey-485f/w51/b_log.json"
+   ],
+   "mirrored": {
+    "reference": "Cliff and wall render closed, with no missing or inside-out faces.",
+    "kuluu": "Same geometry, closed, no missing or inside-out faces.",
+    "result": "matched"
+   },
+   "underscore_foliage": {
+    "reference": "Dense yellow-green canopy with hard per-pixel cutout speckle; leaves reach near the base and hide the rock pile behind the tree.",
+    "kuluu": "Darker, sparser canopy with smooth edges; the lower canopy is missing and the rock pile shows through.",
+    "result": "different, needs-fix"
+   },
+   "hash_prefix": {
+    "result": "not observable: no shipped '#' model texture (static scan). The branch stays unpaired."
+   }
+  },
+  "C_distant_shimmer_mip": {
+   "bead": "kuluu-next-dwfc.8.4",
+   "scenario": "West Ronfaure (zone 100), nine !pos steps of 0.2 yalm from (-164.02, -0.5, -570.04) facing east; distant grass band framed in both clients.",
+   "frames": [
+    "artifacts/survey-485f/w51/ref/c/s00..s08.png",
+    "artifacts/survey-485f/w51/kuluu/c/s00..s08.png",
+    "artifacts/survey-485f/w51/sheets/c1.png",
+    "artifacts/survey-485f/w51/sheets/c_band.png",
+    "artifacts/survey-485f/w51/sheets/c_band2.png",
+    "artifacts/survey-485f/w51/c_metrics.json",
+    "artifacts/survey-485f/w51/c_log.json"
+   ],
+   "metrics": "Mean absolute 3x3 Laplacian of luminance on the grass band, both resampled to the reference's 640x360 render grid (reference nearest, Kuluu box): reference 46.6-50.2, Kuluu 16.0-17.0. Mean absolute frame-to-frame change between 0.2-yalm steps: reference 13.9-16.7, Kuluu 3.0-5.4. With Kuluu point-sampled to 640x360 instead: 37.1-39.3 and 8.4-13.4.",
+   "reference_observation": "Distant grass shows per-pixel speckle that changes between 0.2-yalm steps (shimmer).",
+   "kuluu_observation": "Distant grass is smooth and stable at native 2560x1440.",
+   "result": "different, needs-fix (visible difference on the baseline profile). Confound: the reference renders a 640x360 target, Kuluu renders 2560x1440, so render resolution and mip chain depth both contribute. The owner may reclassify part of it as remaster-presentation after a matched-resolution capture."
+  },
+  "D_gathering_body_motions": {
+   "bead": "kuluu-next-dwfc.7.4 (census owner; its scope is combat reaction motions); defect filed as kuluu-next-f6s0.29.15 under kuluu-next-f6s0.29",
+   "scenario": "Each client trades one tool to a gathering point from main menu > Trade (quantity 1, OK), then 20 frames at 0.4 s. Logging Point 17191530 (zone 101, index 618) with Hatchet; Excavation Point 17257055 (zone 117, index 607) with Pickaxe; Harvesting Point 17248846 (zone 115, index 590) with Sickle. Each character trades in its own client; the other character stands nearby.",
+   "frames": [
+    "artifacts/survey-485f/w51/ref/d/log_ref",
+    "artifacts/survey-485f/w51/kuluu/d/log_kuluu",
+    "artifacts/survey-485f/w51/ref/d/exc_ref",
+    "artifacts/survey-485f/w51/kuluu/d/exc_kuluu",
+    "artifacts/survey-485f/w51/ref/d/harv_ref",
+    "artifacts/survey-485f/w51/kuluu/d/harv_kuluu",
+    "artifacts/survey-485f/w51/ref/d/*.png",
+    "artifacts/survey-485f/w51/kuluu/d/*.png",
+    "artifacts/survey-485f/w51/sheets/d_log_ref.png",
+    "artifacts/survey-485f/w51/sheets/d_log_kuluu.png",
+    "artifacts/survey-485f/w51/sheets/d_exc_ref.png",
+    "artifacts/survey-485f/w51/sheets/d_exc_kuluu.png",
+    "artifacts/survey-485f/w51/sheets/d_harv_ref_zoom.png",
+    "artifacts/survey-485f/w51/sheets/d_harv_kuluu.png",
+    "artifacts/survey-485f/w51/kuluu.err"
+   ],
+   "observations": {
+    "logging": {
+     "reference": "Turns to the tree, draws the hatchet and chops for about 1.6-3.6 s, then returns to idle; result line for an Ash Log.",
+     "kuluu": "Trade accepted (point relocated; 0x034+0x020+0x01d then 0x052). No turn, no tool, no motion over 8 s. event_dialog opens and closes the event session (exit=ScriptEnded) within 4 ms. No 0x05A received.",
+     "result": "different, needs-fix"
+    },
+    "excavation": {
+     "reference": "Crouch and dig motion with a pickaxe prop; result line for a Chicken Bone.",
+     "kuluu": "Trade accepted; the same instant event close; no motion. The reference character overlaps Kuluu's model in frame, but the log confirms the same path.",
+     "result": "different, needs-fix"
+    },
+    "harvesting": {
+     "reference": "Turns and cuts with the sickle for about 1.6-4.0 s (frames f004-f010), then idle; 'You successfully harvest ...' line.",
+     "kuluu": "Trade accepted (0x034+0x020+0x01d at 20:09:24.77, then 0x037+0x052); event session closed after 6 ms; idle pose in all 20 frames.",
+     "result": "different, needs-fix"
+    }
+   },
+   "result": "All three gathering body motions differ: Kuluu plays none. Regression against the 2026-11-12 native trial, which matched the chopping motion. Gap scored."
+  },
+  "E_weapon_part_hide_0x75": {
+   "bead": "kuluu-next-dwfc.4.13",
+   "scenario": "Zone 115. Kuluu char 8 as BRD 99 with Bronze Dagger (main) and Cornette (range) at (-237.73, 16.87, -582.62); reference char 7 at (-242.73, 16.87, -585.12) observes it as a third party. Kuluu casts Valor Minuet on itself (about 20:03:40 UTC, Vana'diel 06:31); 36 frames at 0.4 s in both clients. Exercises the base/caso and base/ssso 0x75 duration-0 stages (hide slot 0, show slot 2).",
+   "frames": [
+    "artifacts/survey-485f/w51/ref/e/song_ref",
+    "artifacts/survey-485f/w51/kuluu/e/song_kuluu",
+    "artifacts/survey-485f/w51/ref/e/pos.png",
+    "artifacts/survey-485f/w51/ref/e/pos2.png",
+    "artifacts/survey-485f/w51/kuluu/e/setup.png",
+    "artifacts/survey-485f/w51/kuluu/e/equipped.png",
+    "artifacts/survey-485f/w51/sheets/e_song_ref.png",
+    "artifacts/survey-485f/w51/sheets/e_song_kuluu.png",
+    "artifacts/survey-485f/w51/sheets/e_song_zoom.png"
+   ],
+   "observations": {
+    "show_slot_2": {
+     "reference": "The Cornette is drawn in hand and raised to the mouth during the song (about f002-f022).",
+     "kuluu": "Hands rise to the face but no instrument is drawn.",
+     "result": "different, needs-fix"
+    },
+    "hide_slot_0": {
+     "reference": "Not resolvable at the 640x360 render target from the observer distance.",
+     "kuluu": "The dagger stays visible at the hip during and after the song.",
+     "result": "unpaired"
+    },
+    "engaged_only": {
+     "result": "unpaired: the acti hwmg/hwso stages need combat engagement"
+    }
+   },
+   "result": "Song instrument show (slot 2) differs. Slot-0 hide and the engaged-only branch are unpaired. Gap partial."
+  },
+  "F_floor_0x4000": {
+   "bead": "kuluu-next-0cy",
+   "result": "not observable on shipped data: no collision triangle in zones 0-300 has the second-word 0x4000 flag. No paired row. Gap stays open with the static finding."
+  },
+  "G_timing_30_60_120": {
+   "bead": "kuluu-next-dwfc.4",
+   "result": "skipped: the reference baseline pins frame-rate divisor 2 (30 FPS only), so the reference cannot run 60 or 120 FPS under the baseline profile. Gap stays open."
+  }
+ },
+ "not_observed": [
+  "'#' prefix zone textures: no shipped '#' model (static scan).",
+  "LOD switch distance: target placement not isolated; camera pitch differs.",
+  "0x75 slot-0 hide during songs (unresolved at 640x360) and the engaged-only 0x75 branch (needs combat).",
+  "Floor over second-word 0x4000 collision triangles: no shipped witness in zones 0-300.",
+  "Scheduler and skeleton timing at 60 and 120 FPS: the reference baseline runs at 30 FPS only.",
+  "Distant shimmer at matched render resolution."
+ ]
+}
