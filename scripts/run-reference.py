@@ -15,6 +15,8 @@ from launch_focus import keep_user_focus
 from reference_stderr import capture_stderr
 
 ROOT = Path(__file__).resolve().parents[1]
+# The host log line of a reference build that keeps lobby traffic on --server under --pol-status.
+POL_STATUS_SERVER_MARKER = b'session with --server: game hosts stay on the server'
 REF = ROOT / 'reference/xi-on-anything'
 DATA = REF / 'build/milestone-evidence'
 
@@ -408,6 +410,9 @@ def main():
     ap.add_argument('--reference-root', type=Path, default=Path(os.environ.get('XI_REFERENCE_ROOT') or ROOT / baseline['reference_root']),
                     help='Reference checkout whose build/ app runs (default: XI_REFERENCE_ROOT, else reference/baseline.json). '
                          'An instrumented worktree can run here while another client keeps the submodule app.')
+    ap.add_argument('--pol-status', choices=('stdio',), default=None,
+                    help='Pass --pol-status stdio for scripts/pol_stub.py run. Needs a host that keeps game hosts '
+                         'on --server with a session; the pinned host sends the lobby to ffxi00.pol.com by DNS.')
     ap.add_argument('--ui', type=size, default=None,
                     help='UI resolution, WIDTHxHEIGHT (registry 0037/0038; default: the window size).')
     args = ap.parse_args()
@@ -426,6 +431,14 @@ def main():
         executable_sha256, supports_silent_audio = inspect_executable(exe, marker)
     except OSError as error:
         ap.error(f'Cannot inspect the reference app: {error}')
+    if args.pol_status:
+        try:
+            _, keeps_server = inspect_executable(exe, POL_STATUS_SERVER_MARKER)
+        except OSError as error:
+            ap.error(f'Cannot inspect the reference app: {error}')
+        if not keeps_server:
+            ap.error('--pol-status requires a reference app whose host keeps game hosts on --server with a '
+                     'session; without it the lobby connects to ffxi00.pol.com.')
     if args.silent_audio and not supports_silent_audio:
         ap.error('--silent-audio requires a reference app built with the FFXI_NULL_AUDIO null sink.')
     if args.silent_audio:
@@ -517,6 +530,8 @@ def main():
     command = [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', auth,
                '--dataport', data, '--viewport', view, '--user', credentials['user'],
                '--data-dir', str(runtime), '--reg-final', str(registry), *profile_flags]
+    if args.pol_status:
+        command += ['--pol-status', args.pol_status]
     if sys.platform == 'darwin':
         # A harness sandbox cannot be detected before launch without causing the abort itself.
         print('run-reference: this launch needs host WindowServer access. An abort in RegisterApplication '

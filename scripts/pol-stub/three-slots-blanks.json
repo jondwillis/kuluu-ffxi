@@ -1,0 +1,16 @@
+{
+  "schema": "kuluu-pol-stub/1",
+  "description": "Three valid handles at indexes 0, 2 and 4 with blank records at 1 and 3. Each handle owns one content record. Handle 2 also has a free slot before its used slot. Replace content ids, char ids and worlds with roster values before a live trial.",
+  "serves": ["kuluu-next-f6s0.32.1.1", "census gap 512"],
+  "handles": [
+    {"index": 0, "name": "Kuluuone", "online": 0, "slots": [0]},
+    {"index": 2, "name": "Kuluutwo", "online": 1, "slots": [null, 1]},
+    {"index": 4, "name": "Kuluuthree", "online": 2, "slots": [2]}
+  ],
+  "contents": [
+    {"index": 0, "type": 1, "content_id": 900101, "char_id": 15728897, "world": 1, "handle": 0},
+    {"index": 1, "type": 1, "content_id": 900102, "char_id": 15728898, "world": 1, "handle": 2},
+    {"index": 2, "type": 1, "content_id": 900103, "char_id": 15728899, "world": 2, "handle": 4}
+  ],
+  "status": null
+}

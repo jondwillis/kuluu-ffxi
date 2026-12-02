@@ -114,6 +114,38 @@ class ReferenceProfileTests(unittest.TestCase):
             execute.assert_not_called()
             self.assertFalse((ref / 'build/milestone-evidence').exists())
 
+    def test_pol_status_requires_the_server_redirect_marker(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.launcher_fixture(root)
+            with patch.dict(REFERENCE['main'].__globals__, {
+                    'ROOT': root, 'capture_stderr': contextlib.nullcontext,
+                    'keep_user_focus': lambda: None}), \
+                    patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--pol-status', 'stdio']), \
+                    patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
+                with self.assertRaises(SystemExit) as rejected:
+                    REFERENCE['main']()
+            self.assertEqual(rejected.exception.code, 2)
+            self.assertIn('lobby connects to ffxi00.pol.com', errors.getvalue())
+            execute.assert_not_called()
+            self.assertFalse((ref / 'build/milestone-evidence').exists())
+
+    def test_pol_status_forwards_stdio_to_a_marked_host(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.launcher_fixture(root)
+            exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
+            exe.write_bytes(b'prefix ' + REFERENCE['POL_STATUS_SERVER_MARKER'] + b' suffix')
+            with patch.dict(REFERENCE['main'].__globals__, {
+                    'ROOT': root, 'capture_stderr': contextlib.nullcontext,
+                    'keep_user_focus': lambda: None}), \
+                    patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--pol-status', 'stdio']), \
+                    patch('os.chdir'), patch('os.execv') as execute:
+                REFERENCE['main']()
+            arguments = execute.call_args.args[1]
+            self.assertEqual(arguments[-2:], ['--pol-status', 'stdio'])
+            self.assertEqual(arguments[arguments.index('--server') + 1], '127.0.0.1')
+
     def test_silent_audio_records_and_forwards_the_working_sink(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
                 'FFXI_NULL_AUDIO': '0', 'FFXI_SOUND_LOG': '1', 'SDL_AUDIODRIVER': 'coreaudio'}, clear=True):

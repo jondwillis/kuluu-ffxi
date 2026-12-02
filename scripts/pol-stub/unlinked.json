@@ -1,0 +1,12 @@
+{
+  "schema": "kuluu-pol-stub/1",
+  "description": "One valid handle with free character slots and one content record that no handle owns. World entry then takes the automatic link path (slots 184, 183, 179-182). Replace content_id, char_id and world with roster values before a live trial.",
+  "serves": ["kuluu-next-f6s0.32.1.1", "census gap 512"],
+  "handles": [
+    {"index": 0, "name": "Kuluuone", "online": 0, "slots": []}
+  ],
+  "contents": [
+    {"index": 0, "type": 1, "content_id": 900101, "char_id": 15728897, "world": 1, "handle": null}
+  ],
+  "status": null
+}

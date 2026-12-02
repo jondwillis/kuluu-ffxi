@@ -1,0 +1,8 @@
+{
+  "schema": "kuluu-pol-stub/1",
+  "description": "No PlayOnline handle and an empty content table. Slot 173 returns 64 invalid handles. Slot 177 returns 64 invalid records, so world entry finds no content record for the selected character.",
+  "serves": ["kuluu-next-f6s0.32.1.1", "census gap 512"],
+  "handles": [],
+  "contents": [],
+  "status": null
+}
