@@ -1,0 +1,288 @@
+{
+ "schema_version": 1,
+ "worker": "survey-485f-w28",
+ "date": "2026-12-01",
+ "scope": "Paired combat trials on xi-trial for census gaps 'Use /attack on a second mob while engaged' (kuluu-next-f6s0.19) and 'Spell casting animation and aura for remaining magic schools' (kuluu-next-ptu4).",
+ "identity": {
+  "host": "MacBookPro.lan (macOS); shared xi-trial server on the Mac mini via loopback relay",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "root": "build/reference-november",
+   "game": "30261102_0",
+   "profile": "baseline (scripts/run-reference.py --reference-profile baseline --accept-agreement), window 1280x720, control port 54428",
+   "profile_manifests": "build/reference-november/build/milestone-evidence/launches/baseline-*/runtime/reference-profile.json (live_verified false); launches baseline-8fnkwl5x and earlier same session",
+   "account": "sv6ref1114 / Surveysixr (char 20)"
+  },
+  "kuluu": {
+   "binary": "target/debug/kuluu",
+   "sha256": "a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08",
+   "repo_head_at_launch": "ece6526e (binary built earlier; source not rebuilt by this worker)",
+   "launch": "scripts/run-client.py --menu-profile baseline, graphics profile minimal-ui (Reference Minimum, 30 FPS), FFXI_WINDOW_SIZE=1280x720 (captures 2560x1440), KULUU_WINDOW_HIDDEN=1, FFXI_KEY_DRIVE 127.0.0.1:55428, game install build/game-installs/30261102_0",
+   "account": "sv6nat1114 / Surveysixn (char 21)"
+  },
+  "leases": [
+   "pool pair (sv6ref1114, sv6nat1114)",
+   "reference-port:54428",
+   "kuluu-keydrive-port:55428"
+  ],
+  "settings_note": "Both clients ran Reference Minimum / baseline. The saved graphics profile with matched settings was NOT run, so scoring follows the earlier ptu4 enhancing-magic row method (same phases and order within the Cure-row tolerance) rather than a timing measurement."
+ },
+ "fixture": {
+  "zone": "West Ronfaure (100), clients about 10 yalms apart at (-406,-17,-214) reference and (-406,-17,-204) Kuluu; evening light after the first hour",
+  "staging": "!changejob/!changesjob per case (WAR99/NIN49, WHM99/BLM49, NIN99/WAR49, BLU99/NIN49), !addallspells on both, mobs made unkillable/NO_MOVE/NO_LINK with !exec and placed with GetMobByID(id):setPos(x,y,z,0). GM '!' commands act on the current target; use '!mp 9999 <own name>'. Ids: Forest Hare 17187090/17187092, Goblin Thug 17187101, Orcish Mesmerizer 17187123. Blue spells set offline: UPDATE chars SET set_blue_spells=0x0C0548 + 17 zero bytes (Sandspin 524, Metallic Body 517, Sheep Song 584), char_stats mjob 16. Ninja tools: !additem 1161 and 2971 x12; the reference inventory was full so changeContainerSize(0,10) was used first.",
+  "hazards_seen": [
+   "Typed GM lines over 127 bytes are truncated by the client; split long !exec lines.",
+   "Spell casts at a mob claimed by the other client print 'Cannot attack. Your target is already claimed.' (Kuluu Banish at the reference's Goblin Thug); use a separate mob per client.",
+   "The reference char was killed by an Arch Corse in Attohwa Chasm at login; unconscious chars reject /shutdown, so four reference exits were forced (kill of the owned pid) and each left a stale server session for about 90 s; hp 0 was written back until the session expired.",
+   "Reference game thread spun at 97% CPU and stopped answering the control port after a Tab with a dead hare (hp 1) nearby; recovered by kill -9 of the owned pid and relaunch.",
+   "Mobs placed with setPos wander home within about a minute unless NO_MOVE holds; Tab cycles different sets in the two clients."
+  ],
+  "restoration": "fixture.py dump (chars 20 and 21 across every table with a charid column, 3112 lines) before and after. chars rows restored with UPDATE from a scratch table, all other tables with DELETE+REPLACE from before.sql. The comment-stripped after.sql equals before.sql line for line (2152 lines). Mob mods reset (setUnkillable false, NO_MOVE 0, NO_LINK 0). Both clients logged out normally at the end.",
+  "files": [
+   "artifacts/survey-485f/w28/fixture/before.sql",
+   "artifacts/survey-485f/w28/fixture/after.sql"
+  ]
+ },
+ "tools": [
+  "artifacts/survey-485f/w28/burst.py",
+  "artifacts/survey-485f/w28/sheet.py",
+  "artifacts/survey-485f/w28/pair.sh",
+  "artifacts/survey-485f/w28/R.py",
+  "artifacts/survey-485f/w28/K.py",
+  "artifacts/survey-485f/w28/P.py",
+  "artifacts/survey-485f/w28/kc.py",
+  "artifacts/survey-485f/w28/rc.py",
+  "artifacts/survey-485f/w28/fixture.py"
+ ],
+ "cases": [
+  {
+   "id": "attack-engage-menu",
+   "gap": "Use /attack on a second mob while engaged",
+   "inputs": [
+    "Tab to a Forest Hare (ref: control keys tab; Kuluu: key-drive tab)",
+    "typed '/attack <t>' (reference also by SDL typed text plus Enter)"
+   ],
+   "reference": "Stance becomes engaged, hits start, no chat line, and the player command menu opens: header 'Commands', help 'Select a target to auto-attack.', rows Switch Target (highlighted), Magic, Abilities, Trust, Items, Disengage, Check. Seen in all three engage trials, with chat_send and with typed SDL events.",
+   "kuluu": "Engages (target frame Locked, hits and TP rise) with no menu.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w28/ref/a0-engaged-A.png",
+     "artifacts/survey-485f/w28/ref/c2-engaged.png",
+     "artifacts/survey-485f/w28/ref/c4-typed-engage.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w28/kuluu/b3-attackA-1s5.png",
+     "artifacts/survey-485f/w28/kuluu/b3-attackA-4s.png"
+    ]
+   },
+   "outcome": "different, needs-fix",
+   "owner_bead": "kuluu-next-f6s0.22.15",
+   "new_bead": "kuluu-next-l7o5"
+  },
+  {
+   "id": "tab-while-engaged",
+   "gap": "Use /attack on a second mob while engaged",
+   "inputs": [
+    "engaged and Locked on mob A; Tab x4"
+   ],
+   "reference": "Target stays on A (Locked tag stays) when no sub-target is open.",
+   "kuluu": "Target stays on mob A (world_input selected_entity unchanged after 3 Tabs).",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w28/ref/a7-tab0.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w28/kuluu/b4-tab-while-engaged.png",
+     "artifacts/survey-485f/w28/kuluu/b6-after-tabs.png"
+    ]
+   },
+   "outcome": "matched (confirms the existing Tab row)"
+  },
+  {
+   "id": "attack-second-mob-substarget",
+   "gap": "Use /attack on a second mob while engaged",
+   "inputs": [
+    "engage Forest Hare A (hp 1 after hits) with '/attack <t>'",
+    "typed '/target <stnpc>'",
+    "Tab until the half-health Forest Hare B shows (yellow name, partial bar)",
+    "typed '/attack <t>'",
+    "then typed bare '/attack' with the sub-target still open"
+   ],
+   "reference": "'/target <stnpc>' starts sub-target selection and Tab then cycles Goblin Thug, Wild Sheep, Orcish Fodder, Forest Hare B (and A in red). With B selected, '/attack <t>' prints mode 123 'You cannot perform that action on the selected sub-target.' and the hits on A continue; bare '/attack' with the sub-target open prints the same line; Escape returns the cursor to A. The battle target never changed in the typed route.",
+   "kuluu": "'/target <stnpc>' prints nothing and opens no sub-target; Tab leaves the target on A. A second mob cannot be selected by keyboard while engaged, so the typed /attack with a second mob was not reachable.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w28/ref/a8-stnpc.png",
+     "artifacts/survey-485f/w28/ref/a13-preB-full.png",
+     "artifacts/survey-485f/w28/ref/a14-attackB-1s5.png",
+     "artifacts/survey-485f/w28/ref/a14-attackB-3s5.png",
+     "artifacts/survey-485f/w28/ref/a15-after-esc.png",
+     "artifacts/survey-485f/w28/ref/a19-bareattack-3s5.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w28/kuluu/b5-stnpc.png",
+     "artifacts/survey-485f/w28/kuluu/b6-after-tabs.png"
+    ]
+   },
+   "outcome": "different, needs-fix",
+   "new_bead": "kuluu-next-uttd",
+   "unobserved": "A typed /attack on a second mob that is the main target without a sub-target (reference: '/target <name>' and '/target Goblin_Thug' and '/lockon' then Tab did not retarget; Kuluu: needs a visible second mob and a mouse click, one attempt missed because the mob had wandered)."
+  },
+  {
+   "id": "bare-attack-engaged",
+   "gap": "Use /attack on a second mob while engaged",
+   "inputs": [
+    "engaged on a Forest Hare (typed /attack <t>), no sub-target open",
+    "typed bare '/attack'"
+   ],
+   "reference": "Stance returns to 0 (status 0), the command menu closes, auto-attack stops, no chat line (c3-bare frames; state status 1 then 0).",
+   "kuluu": "Nothing changes: Locked tag stays, hits continue for 4 s (b9-bare).",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w28/ref/c2-engaged.png",
+     "artifacts/survey-485f/w28/ref/c3-bare-1s5.png",
+     "artifacts/survey-485f/w28/ref/c3-bare-4s.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w28/kuluu/b9-bare-1s5.png",
+     "artifacts/survey-485f/w28/kuluu/b9-bare-4s.png"
+    ]
+   },
+   "outcome": "different, needs-fix",
+   "owner_bead": "kuluu-next-f6s0.19.3"
+  },
+  {
+   "id": "banish-divine",
+   "gap": "Spell casting animation and aura for remaining magic schools",
+   "inputs": [
+    "WHM99/BLM49, MP full",
+    "/ma \"Banish\" <t> on a mob 5-6 yalms ahead, screenshots every 0.5 s for 8 s from the command Enter on each client (burst.py)"
+   ],
+   "reference": "Arms-spread cast pose, green streaks, violet rings and sparkles for about 3.5 s, ground ring and light column at the finish, raised-arm pose, fade; 79 damage popup.",
+   "kuluu": "Same sequence and pose order; ring and column match; 79 popup. First run (banish) showed no cast on Kuluu because the mob was claimed by the reference client; banish2 is the valid pair.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w28/banish2-ref-sheet.png",
+     "artifacts/survey-485f/w28/ref/banish2-00.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w28/banish2-kuluu-sheet.png",
+     "artifacts/survey-485f/w28/kuluu/banish2-00.png"
+    ]
+   },
+   "times": [
+    "artifacts/survey-485f/w28/ref-banish2-times.json",
+    "artifacts/survey-485f/w28/kuluu-banish2-times.json"
+   ],
+   "outcome": "matched"
+  },
+  {
+   "id": "paralyze-enfeebling",
+   "gap": "Spell casting animation and aura for remaining magic schools",
+   "inputs": [
+    "same as Banish with /ma \"Paralyze\" <t>"
+   ],
+   "reference": "Same cast pose, green streaks, rings, finish ring and column, raised arm, then a yellow ring at the head.",
+   "kuluu": "Same phases, including the yellow head ring at the end.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w28/paralyze-ref-sheet.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w28/paralyze-kuluu-sheet.png"
+    ]
+   },
+   "times": [
+    "artifacts/survey-485f/w28/ref-paralyze-times.json",
+    "artifacts/survey-485f/w28/kuluu-paralyze-times.json"
+   ],
+   "outcome": "matched"
+  },
+  {
+   "id": "drain-dark",
+   "gap": "Spell casting animation and aura for remaining magic schools",
+   "inputs": [
+    "WHM99/BLM49, /ma \"Drain\" <t> twice (drain, drain2; drain3 was refused by the recast timer on both clients)"
+   ],
+   "reference": "Hands-to-head pose, cyan vertical streaks and violet motes, green-yellow column with ground ring, arms-out pose, then a pink-white radial starburst with 8+ rays and a faint violet ring at the chest (about 1.5 s), pink core and sparkles.",
+   "kuluu": "Same pose and pre-cast streaks and the same column and ring; the finish differs: two white orbs at the hands, a large translucent violet sphere that darkens the legs, then a small pink star.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w28/drain-ref-sheet.png",
+     "artifacts/survey-485f/w28/drain2-ref-sheet.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w28/drain-kuluu-sheet.png",
+     "artifacts/survey-485f/w28/drain2-kuluu-sheet.png"
+    ]
+   },
+   "times": [
+    "artifacts/survey-485f/w28/ref-drain-times.json",
+    "artifacts/survey-485f/w28/kuluu-drain-times.json",
+    "artifacts/survey-485f/w28/ref-drain2-times.json",
+    "artifacts/survey-485f/w28/kuluu-drain2-times.json"
+   ],
+   "outcome": "different, needs-fix",
+   "new_bead": "kuluu-next-obhe"
+  },
+  {
+   "id": "katon-ninjutsu",
+   "gap": "Spell casting animation and aura for remaining magic schools",
+   "inputs": [
+    "NIN99/WAR49, uchitake and inoshishinofuda x12",
+    "/ma \"Katon: Ichi\" <t>"
+   ],
+   "reference": "Hand-sign pose, blue vertical streaks, red then orange glyph sparks around the caster, orange glow at the head at the finish, grey ring over the head after.",
+   "kuluu": "Same: blue streaks, red/orange glyph sparks, orange head glow, grey ring over the head, 130 damage popup. Utsusemi stays on its own row.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w28/katon-ref-sheet.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w28/katon-kuluu-sheet.png"
+    ]
+   },
+   "times": [
+    "artifacts/survey-485f/w28/ref-katon-times.json",
+    "artifacts/survey-485f/w28/kuluu-katon-times.json"
+   ],
+   "outcome": "matched",
+   "unobserved": "other ninjutsu (Hojo, Kurayami, Huton), Utsusemi differs on an existing row"
+  },
+  {
+   "id": "sandspin-blue",
+   "gap": "Spell casting animation and aura for remaining magic schools",
+   "inputs": [
+    "BLU99/NIN49 with set_blue_spells staged offline (Sandspin, Metallic Body, Sheep Song)",
+    "/ma \"Sandspin\" <t>"
+   ],
+   "reference": "Blue streak lines and motes, a cyan ring with white streaks, arms-out pose with a white sphere, then a sand vortex, a finish flash and a 66 popup.",
+   "kuluu": "Same phases and pose order; ring teal-green, vortex and flash match; 70 popup. Kuluu cast the staged spell, so the set-spells UI gap (kuluu-next-xfr0) did not block this.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w28/sandspin-ref-sheet.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w28/sandspin-kuluu-sheet.png"
+    ]
+   },
+   "times": [
+    "artifacts/survey-485f/w28/ref-sandspin-times.json",
+    "artifacts/survey-485f/w28/kuluu-sandspin-times.json"
+   ],
+   "outcome": "matched",
+   "unobserved": "self-targeted blue spells (Metallic Body), the Blue Magic menu"
+  }
+ ],
+ "not_observed": [
+  "Typed /attack on a second mob that is the main target without a sub-target (see attack-second-mob-substarget).",
+  "/attack with the hare dying (defeat) after a switch.",
+  "Ninjutsu other than Katon: Ichi; blue self buffs; enfeebling schools other than Paralyze (Slow was cast by an earlier session).",
+  "Saved graphics profile with matched settings (timing); packet capture of the 0x01A category (earlier static finding in kuluu-next-f6s0.19.3)."
+ ],
+ "follow_up_beads": {
+  "kuluu-next-l7o5": "engaged command menu after typed /attack",
+  "kuluu-next-uttd": "/target <stnpc> sub-target and refusal line",
+  "kuluu-next-obhe": "Drain finish burst"
+ }
+}
