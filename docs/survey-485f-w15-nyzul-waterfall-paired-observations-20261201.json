@@ -1,0 +1,87 @@
+{
+  "schema": "parity-paired-observations/1",
+  "date": "2026-12-01",
+  "actor": "survey-485f-w15",
+  "bead": "kuluu-next-f6s0.27",
+  "identities": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0 (FFXiMain d809ebe33301)",
+    "reference_profile": "baseline, effective settings match=true (nz-ref and wf-ref effective-settings.json)",
+    "kuluu": "target/debug/kuluu sha256 a626c1082e2b (existing build, not rebuilt); Nyzul minimal-ui 30 FPS; waterfall --graphics-profile saved with explicit 30 FPS settings",
+    "server": "xi-trial LSB 73e01519",
+    "host": "MacBookPro (load about 10; the Kuluu launch waited 15 min for a capacity slot; first attempt timed out at 240 s and shut down cleanly)",
+    "fixture": "pair jwref1102 char 7 Shadecheck, jwnat1102 char 8 Shadenative, gm 5"
+  },
+  "nyzul": {
+    "recipe": "!addkeyitem 762 (the 1866 argument was taken as a player name and rejected), !exec player:addAssault(1), !instance 7704, !exec player:getInstance():setProgress(15), !pos -20 -4 -12, /targetnpc + Enter (runic disc issued), /targetnpc + Enter, Enter, Down+Enter (floor 1), Enter, Up+Enter (Yes).",
+    "reference_lines": [
+      "New user confirmed. Issuing runic disc.",
+      "Obtained key item: Runic disc.",
+      "Runic disc confirmed. Please select a floor number.",
+      "Commencing transfer to Floor 1.",
+      "Transfer complete. Welcome to Floor 1.",
+      "Objective: Eliminate specified enemy.",
+      "Avoid discovery by archaic gears!"
+    ],
+    "kuluu_lines": [
+      "New user confirmed. Issuing runic disc.",
+      "Obtained key item: Runic disc.",
+      "Runic disc confirmed. Please select a floor number.",
+      "Commencing transfer to Floor 1.",
+      "Data up to and including Floor 1 has been recorded on your Zeruhn report.",
+      "Objective: Eliminate specified enemy."
+    ],
+    "packets": "Reference hook xi.events.on('packet_in') logged 504 packets. The arrival sends s2c 0x027 (msg 0x9d50 = 7504, numbers 1 and 1), 0x027 (7384 objective), 0x02A (7386 avoid discovery). Earlier 0x02A: 7481 NEW_USER and 6398 KEYITEM_OBTAINED with number 879 (runic disc). No packet carries 7503. Server source (Nyzul_Isle instances/nyzul_isle_investigation.lua) calls messageName(WELCOME_TO_FLOOR, player, floor, floor) only; FLOOR_RECORD is sent only from the leave-assault menu. Kuluu receives the same stream; its text for 7504 is the 7503 entry.",
+    "cause": "kuluu-session/src/event_dialog.rs zone_chat_text -> resolve_shaped_index. It was written to reconcile server/install id skew by parameter slot count. Entry 7504 reads one slot, the packet fills two, so the exact index fails both checks and the search settles on the nearest entry with exactly two slots, 7503. The entry slot counts are inferred from the rendered 7503 text (floor and item) and from the packet; not read from the DAT in this survey.",
+    "result": "different, needs-fix, kuluu-next-f6s0.27.66 (re-run reproduced; the cause is message choice by Kuluu, not a missing packet)"
+  },
+  "weather": {
+    "kuluu": "events.jsonl weather_updated number 16 on zone entry (also 1 earlier), label chip 'Auroras' beside the clock",
+    "reference": "The reference HUD shows the same aurora glow icon above the compass and no text label (crops of nz-ref/e1.png vs nz-nat/e1.png). The weather value on the reference was not read from the packet (the 0x00A weather field was beyond the 48 bytes logged); the icon equality is visual.",
+    "result": "The value matches. The difference is Kuluu's extra text chip and its position beside the clock. Bead kuluu-next-f6s0.27.67 retitled in the comment: label chip, not the weather."
+  },
+  "waterfall": {
+    "zone": 106,
+    "stage": "DB pos (-200, 5.7, 459.3) zone 106 prev 107, rot 0, no input; reference and Kuluu logged in at once, so each client also draws the other character at the same spot",
+    "reference_camera": "d3d8 view matrix: forward (0.928, -0.372, 0), camera (-203.0, 4.97, 459.3); pitch 0.381 up",
+    "kuluu_camera": "chase pitch -0.396 after right_y -0.5 held 0.3 s on one persistent key-drive connection (virtual pad); chase_yaw -1.5708 equals the arrival yaw; chase_distance 4.0; the key-drive 'drive' action opens one connection per step and does not move the camera, use a persistent connection (artifacts/survey-485f/w15/scripts/pad.py)",
+    "vana_time": "reference 21:22, Kuluu 21:15 on the HUD clock",
+    "comparison": {
+      "spray": "reference: white radial streaks and a concentric ring above the player; Kuluu: no streaks, no ring",
+      "sheet": "reference: soft pink-grey sheet at the lip; Kuluu: darker grey sheet with a visible square tile grid",
+      "blend": "not read in this pair (reference blend ops 0x44 and 0x48 recorded by w11); the Kuluu result is darker where the reference is additive-bright",
+      "luminance": "upper view mean 196 (ref) vs 156 (Kuluu); mid view 145 vs 91",
+      "burst": "8 frames over 1.6 s each; mean frame difference against frame 0 in the upper band: reference 11.7 to 21.0, Kuluu 7.3 to 10.6"
+    },
+    "result": "different, needs-fix, kuluu-next-fk50.15.6; pose mismatch ruled out"
+  },
+  "fixture_restore": "artifacts/survey-485f/w15/fixture/before.sql (sha256 7c8ac430d31f430e7eae21e77c07df8173c4ddba696d49a3e41698ca139a4e17); after.sql equals before.sql byte for byte. Incident: a restore built as DELETE FROM chars plus reload failed at the INSERT of chars (error 1442, char_insert trigger inserts char_equip rows), after the DELETEs had already committed and char_delete had cascaded. Repaired by INSERT of the two chars rows (trigger recreated default child rows), DELETE of the child rows, then INSERT from before.sql. Rows owned by the trigger but not in the dump (auction_house seller, char_blacklist charid_owner) count 0 now; their earlier content is unknown and was probably empty. Use UPDATE for chars, not DELETE.",
+  "leases": "pair released with lease.py release --all",
+  "proposed_rows": [
+    {
+      "family": "content",
+      "scenario": "Nyzul Isle: Rune of Transfer floor 1 transfer lines",
+      "status": "different",
+      "reason_class": "needs-fix",
+      "reason": "Re-run reproduced the first trial. Runic disc and floor menus match. After Travel Yes the reference logs 'Transfer complete. Welcome to Floor 1.', 'Objective: Eliminate specified enemy.', 'Avoid discovery by archaic gears!' and no Zeruhn line; Kuluu logs 'Data up to and including Floor 1 has been recorded on your Zeruhn report.' in place of Welcome. Cause: not a missing packet. The server sends s2c 0x027 message 7504 (WELCOME_TO_FLOOR) with two numbers (1, 1); the reference prints its entry 7504. Kuluu resolve_shaped_index in kuluu-session/src/event_dialog.rs sees two supplied parameter slots, finds entry 7504 reads fewer, and slides to the nearest two-slot entry 7503 (FLOOR_RECORD). Objective and item lines match. The zone weather is Auroras on both clients; see the weather row note.",
+      "bead": "kuluu-next-f6s0.27.66",
+      "evidence": "ref and Kuluu 2026-12-01, xi-trial LSB 73e01519, pair jwref1102/jwnat1102 chars 7/8; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (reference-november worktree, clean), exe sha256 34e15b0104e8..., game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline via launcher prepare_profile (effective settings match=true), 1280x720, host MacBookPro; Kuluu target/debug/kuluu sha256 a626c1082e2b... (existing build, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440; frames artifacts/survey-485f/w15/nz-ref/c2.png, e1.png vs artifacts/survey-485f/w15/nz-nat/c2.png, e1.png; reference chat log artifacts/survey-485f/w15/nz-ref/chatlog.txt; reference packet hook artifacts/survey-485f/w15/nz-ref/pk-filtered.json, pk-ids.json; Kuluu chat events artifacts/survey-485f/w15/nz-nat/events.jsonl",
+      "identity": "november"
+    },
+    {
+      "family": "world-render",
+      "scenario": "Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose",
+      "status": "different",
+      "reason_class": "needs-fix",
+      "reason": "Camera now matched: reference view matrix gives camera 3.0 behind, 0.7 above the player, forward pitch 0.381 up; Kuluu chase pitch set to -0.396 up with the right stick (limit of the stick step, 0.015 rad off), same yaw, Vana time 21:22 vs 21:15. At that pose the reference shows bright white spray with radial streaks, a concentric splash ring above the player and a soft pink-grey sheet at the lip. Kuluu shows an even darker grey sheet with a visible square tile grid across the whole view, no streaks and no ring. Mean luminance of the upper view 196 vs 156 and mid view 145 vs 91. Both animate over a 1.6 s burst; Kuluu frame-to-frame change is about 0.6 of the reference. The earlier pose mismatch is ruled out as the cause.",
+      "bead": "kuluu-next-fk50.15.6",
+      "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (reference-november worktree, clean), exe sha256 34e15b0104e8..., game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline via launcher prepare_profile (effective settings match=true), 1280x720, host MacBookPro; Kuluu target/debug/kuluu sha256 a626c1082e2b... --graphics-profile saved with explicit 30 FPS settings (AA off, vanilla filtering, draw distance 1.0, lights, shadows, bloom, fog off; artifacts/survey-485f/w15/wf-nat2/effective-graphics.json), 2560x1440; 2026-12-01; pair jwref1102/jwnat1102 chars 7/8 DB-staged at zone 106 (-200, 5.7, 459.3), both clients present at once; frames artifacts/survey-485f/w15/wf-ref/p10.png and burstb-00..07.png vs artifacts/survey-485f/w15/wf-nat2/p10.png and burst-00..07.png; camera matrices artifacts/survey-485f/w15/wf-nat2/p10-world.json (Kuluu) and request cam (reference)",
+      "identity": "november"
+    }
+  ],
+  "beads": [
+    "kuluu-next-f6s0.27.66",
+    "kuluu-next-f6s0.27.67",
+    "kuluu-next-fk50.15.6"
+  ]
+}
