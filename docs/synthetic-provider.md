@@ -56,7 +56,8 @@ Waits use `scripts/wait_for.py --timeout SECONDS --pid PID`. Beads with label `l
 A `settings-overlay` fixture sets scalar LSB settings through `XI_<FILE>_<KEY>` variables on the map service. The stack already uses this for `XI_LOGIN_VER_LOCK`.
 It is opt-in per hold: `lock acquire --settings harvest-festival-2005-settings`, or `XI_SURVEY_SETTINGS=<id>[,<id>]` for `stage` and `up`.
 `lock release` removes the staged variables. Table settings (date windows such as `EGG_HUNT`) and dates fixed in an event script need a Lua overlay instead.
-Verify the variable took effect in the map log (`Starting Seasonal Event: ...`) before pairing.
+For Harvest Festival, check both map container variables with the registry command before pairing.
+Verify activation on the first treat trade to Phamelise through her dialogue and the Costume effect.
 
 ## Recipe
 

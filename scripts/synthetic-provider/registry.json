@@ -10256,7 +10256,7 @@
       },
       "commands": [
         "python3 scripts/synthetic_provider.py lock acquire --settings harvest-festival-2005-settings --ttl 4h --note kuluu-next-f6s0.27.35",
-        "check: docker logs xi-survey-map-1 2>&1 | grep -i \"Seasonal Event\"   # expect a Harvest or Halloween line; if absent the key names are wrong",
+        "docker exec xi-survey-map-1 printenv XI_MAIN_HALLOWEEN_2005 XI_MAIN_HALLOWEEN_YEAR_ROUND   # expect two lines containing 1 on the lock server",
         "!additem 13916 1   # Pumpkin Head (NQ); equip it, then trade a treat to a costumed NPC; expect Horror Head 13917 per the bead contract",
         "!additem 17565 1   # Trick Staff (NQ); the HQ is Treat Staff 17566"
       ],
@@ -10266,7 +10266,7 @@
         "note": "Start in a nation city, for example Southern San d'Oria (230). Costumed NPCs and treat items come from harvest_festivals.lua in the image."
       },
       "limits": "The 2005 flow only. 2008-2010 variants are commented out upstream. Sunbreeze, Doll Festival and flower viewing have no LSB script.",
-      "probe_variant": "Treat item ids and the NPC list are read from /server/scripts/events/harvest_festivals.lua in the running stack, not decoded here. The key names are unverified until the map log shows the seasonal event start.",
+      "probe_variant": "Read treat IDs and eligible NPCs from the running harvest_festivals.lua. Verify activation by trading a first treat to Phamelise. See docs/survey-485f-w25-harvest-festival-observations-20261201.json for the dialogue and Costume effect.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-57fz"
     },
