@@ -3136,7 +3136,7 @@
    "owner_bead": "kuluu-next-1yjl.35",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: sender echo and receiver line style observed (rows on 1yjl.46); reference observer Assist J/E filter effect and moderation warnings open",
+   "state": "partial: observed 2026-12-02 (survey-485f-w54): xi-trial delivers reference Assist text to Kuluu, muted sender still delivered with no warning; Kuluu sender missing; reference receiver and server warning lines not observed | Earlier: partial: sender echo and receiver line style observed (rows on 1yjl.46); reference observer Assist J/E filter effect and moderation warnings open",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "likely: ASSIST_CHANNEL_ENABLED=true in /server/settings/default/main.lua; xi_map handles GP_CLI_COMMAND_ASSIST_CHANNEL; membership needs a new or returnee character (ASSIST_CHANNEL_MEMBERSHIP_LENGTH 240 h)",
@@ -3155,9 +3155,10 @@
    "evidence": "Rows '/assistj with no argument' and '/assiste ...' (matched) cover readback only. | h7 2026-12-01: Row reason lists delivery and moderation notices as unobserved.",
    "scorecard_rows": [
     "chat: /assistj and /assiste sender echo 'Name(J) : text' and 'Name(E) : text'",
-    "chat: Assist channel: a received /assistj line shows in the assist colour with the sender's (J) tag",
+    "chat: Assist J/E Chat Filters rows do not hide server-printed assist lines (modes 220/222) at OFF, ON or Hold",
     "chat: Assist channel: Kuluu sends /assistj and /assiste text to eligible players",
-    "chat: Assist J/E Chat Filters rows do not hide server-printed assist lines (modes 220/222) at OFF, ON or Hold"
+    "chat: Assist channel: a muted eligible sender's /assistj and /assiste lines are still echoed and delivered with no warning line",
+    "chat: Assist channel: a received /assistj line shows in the assist colour with the sender's (J) tag"
    ],
    "static_triage_2026_12_01": "survey-e1c4-wy static recomp research (pin 4cb22de, game 30261102_0): class a. Received Assist J/E lines use chat modes 220/222 (local echo 219/221); shape: optional icon, optional rank icon (two packet bytes, clamped), name, '(J)'/'(E)', ' : ', text. Spam filter (config slot 0xCE) and blacklist apply; blacklist skipped when packet byte 5 bit 0 is set; no auto-translate conversion. Line colours for modes 219-222 not traced. Recipe: inject client-local s2c 0x017 types 34/35 with rank bytes 0/0, 1/3, 9/9; record colour, rank icon, tag, leading icon. Owner kuluu-next-1yjl.35.",
    "observation_2026_12_02": "survey-e1c4-yf: reference receiver line blue 'Name(J) : text'; Kuluu grey, no tag, ignores Assist filters, cannot send. Server needs mentor=1, RoE 1448, assist zone, eligibility at zone-in. Observer filter effect unobserved; map server watchdog SIGSEGV 08:33:54 under load. artifacts/survey-e1c4-yf/ | survey-e1c4-yg: injected assist lines (kinds 34/35) not filtered in either client; real receiver path needs a second reference sender. | survey-e1c4-zl static research docs/assist-channel-research-20261202.md (3dc73074): send 0x0B5 kinds 0x22/0x23, local echo, rank icon, charlnk Warn/Mute/Thumbs Up via 0x0B7, Mute List; mechanism Beads 1yjl.66-69; live trial 1yjl.35 still required"
@@ -10323,7 +10324,7 @@
    "owner_bead": "kuluu-next-1yjl.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: scored 2026-12-01 listener and performer sounds with bellsw on/off for C4 and C5, both clients (different, needs-fix); other pitches and the C5 difference resolved by survey-485f-h22 (Kuluu sends Param 18 for c5; one note-to-se mapping for both roles; row /bell c5 pitch encoding, kuluu-next-1yjl.61); other pitches have a static table only",
+   "state": "partial: delivery to a Kuluu listener observed 2026-12-02 (survey-485f-w54, level 99 performer needed); audio and /bellsw not captured | Earlier: partial: scored 2026-12-01 listener and performer sounds with bellsw on/off for C4 and C5, both clients (different, needs-fix)",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: Dream Bell handling not located in server scripts (no dream_bell item script)",
@@ -10339,9 +10340,10 @@
    "evidence": "Blocked: needs the silent sound-log reference (kuluu-next-zm81.1 rebuild) to show listener pitches with bell sounds on and off.",
    "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): /bellsw cmd 0x97 toggles config slot 0x99 bit 1 (set = on), prints 55648 #0xF4/#0xF5; 0x05A handler 0x100a06e0 has no emote-73 case; motion-script opcode 0xB3 plays the note only when the bit is set, so OFF silences the bell for performer and listener while motion and emote text play. Recipe: xi-trial pair with Dream Bell, /bell C4 with listener off/on then performer off; needs the zm81.1 sound log. Existing slash-commands row covers text only.",
    "scorecard_rows": [
+    "slash-commands: /bell c5 pitch encoding: the reference sends note Param 13 (listeners hear se006149); Kuluu sends 18 (A4+, listeners hear se006169)",
+    "slash-commands: Dream Bell: a level 99 performer's /bell c4 shows the bell-ringing pose on a nearby listener",
     "slash-commands: Dream Bell: a nearby listener hears the performed note (C4 se006142, C5 se006169) and nothing with /bellsw off",
-    "slash-commands: Dream Bell: performer's own bell sound follows the note and /bellsw off silences it",
-    "slash-commands: /bell c5 pitch encoding: the reference sends note Param 13 (listeners hear se006149); Kuluu sends 18 (A4+, listeners hear se006169)"
+    "slash-commands: Dream Bell: performer's own bell sound follows the note and /bellsw off silences it"
    ]
   },
   {
@@ -12903,7 +12905,7 @@
    "owner_bead": "kuluu-next-0v2r",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "partial: flood promotion, lifetime, 4-row cap and full-log interaction paired 2026-12-02 (survey-e1c4-yn, Kuluu missing; rows on kuluu-next-0v2r.2); Window 2 splmsg2, Shout/LS/Party panel colours and idle-shrink inhibition open",
+   "state": "partial: Tell Hold panel re-observed 2026-12-02 (survey-485f-w54); Party colour, splmsg2 and idle-shrink still open | Earlier: partial: flood promotion, lifetime, 4-row cap and full-log interaction paired 2026-12-02 (survey-e1c4-yn, Kuluu missing; rows on kuluu-next-0v2r.2); Window 2 splmsg2, Shout/LS/Party panel colours and idle-shrink inhibition open",
    "triage": {
     "fixture_group": "chat-two-client",
     "reachable_on_xi_trial": "yes: a second leased trial character sends say, party and tell lines.",
@@ -12920,9 +12922,10 @@
    "observation_2026_12_02": "survey-e1c4-yk static research docs/speaker-message-window-research-20261202.md: panel opens only for Chat Filters Hold lines that scroll out of a full log; Kuluu has no panel and Hold does not stop idle shrink. | yn paired: Kuluu log collapses to 0 rows ~5 s after the last line vs reference 10->7 over 40-100 s; settings not matched, left on kuluu-next-1yjl.62 for a matched re-check",
    "scorecard_rows": [
     "chat: Speaker panel: a Hold line that scrolls out of a full log is pinned as a bordered row above the log in its channel colour",
-    "chat: Speaker panel: lifetime follows Window Resize Time (about 36-37 s at maximum, 3-4 s at minimum)",
+    "chat: Speaker panel: a held Tell is pinned as a bordered top row in its own colour once the log is full",
     "chat: Speaker panel: at most 4 rows, newest at the bottom, oldest dropped",
-    "chat: Speaker panel: full Log Window keeps the panel; closing the full log clears it and the held line"
+    "chat: Speaker panel: full Log Window keeps the panel; closing the full log clears it and the held line",
+    "chat: Speaker panel: lifetime follows Window Resize Time (about 36-37 s at maximum, 3-4 s at minimum)"
    ]
   },
   {

@@ -24939,6 +24939,36 @@
    "bead": "kuluu-next-fk50.53",
    "evidence": "docs/solo-town-config-input-paired-observations-20261202.json H2_indoor_zone_lighting_chateau_doraguille",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: a muted eligible sender's /assistj and /assiste lines are still echoed and delivered with no warning line",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.35",
+   "evidence": "docs/two-client-social-paired-observations-20261202.json#B_assist",
+   "reason_class": "needs-fix",
+   "reason": "Reference sender and xi-trial behaved as observed (no warning); Kuluu cannot send Assist lines in the w35 binary, so the paired sender half is missing.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: a held Tell is pinned as a bordered top row in its own colour once the log is full",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "docs/two-client-social-paired-observations-20261202.json#D_speaker",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the pinned lavender Tell row; Kuluu shows no panel.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Dream Bell: a level 99 performer's /bell c4 shows the bell-ringing pose on a nearby listener",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.42",
+   "evidence": "docs/two-client-social-paired-observations-20261202.json#F_dream_bell",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu listener renders the reference performer pose; the reference listener half and audio were not captured.",
+   "identity": "november"
   }
  ]
 }
