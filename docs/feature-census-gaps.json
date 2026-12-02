@@ -15372,8 +15372,10 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-02 (survey-e1c4-zz71): text and colour matched; chat row count is the existing zdd.94 layout row. | Earlier: open",
+   "scorecard_rows": [
+    "content: Einherjar fewer-than-six-members lines 8078/8079: text, log mode 142 and white colour (synthetic provider, not LSB-produced behaviour)"
+   ],
    "family": "content",
    "scenario": "Einherjar: fewer-than-six-members lines 8078 and 8079",
    "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
@@ -15384,13 +15386,18 @@
     "provider": "synthetic-provider",
     "discovered": "2026-12-02 survey-e1c4-zz47"
    },
-   "observation_2026_12_02": "zz64 static (docs/einherjar-events-overlay-research-20261202.md, dac52851): lines 8078/8079 are server-sent; fixture einherjar-fewer-than-six-lines ready for a 4y3c hold."
+   "observation_2026_12_02": "zz64 static (docs/einherjar-events-overlay-research-20261202.md, dac52851): lines 8078/8079 are server-sent; fixture einherjar-fewer-than-six-lines ready for a 4y3c hold. | zz71 lock hold (docs/einherjar-lock-paired-observations-zz71-20261202.json, b23a8d21)"
   },
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-02 (survey-e1c4-zz71): events 17 and 18 matched; event 19 needs-fix yxn4.85. Unreached: event 18 picks for key items 882, 883, 885-890 (f6s0.27.69.3). | Earlier: open",
+   "scorecard_rows": [
+    "content: Einherjar feather quiz event 18: ten-row menu, about 3 s pause, then 8053 with key item 884 'Siegrune's feather' (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar trial tome event 17: review menus, Moogle's Almanack forecast lines and Trial 5 detail (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar event 19 (director 17097390 or qm2): cutscene advances past 8117 to the 'What do you know?' menu and ends after 8135/8136 (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar key item names 884 'Siegrune's feather' and 1261 'Magian trial log' in event lines (synthetic provider, not LSB-produced behaviour)"
+   ],
    "family": "content",
    "scenario": "Einherjar gate events 17, 18 and 19 (possibly Odin or The Rider Cometh)",
    "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
@@ -15401,13 +15408,16 @@
     "provider": "event-overlay",
     "discovered": "2026-12-02 survey-e1c4-zz47"
    },
-   "observation_2026_12_02": "zz64 static: event 18 (qm2 feather quiz) ready via einherjar-qm2-events-5-18-19; event 17 is a Moogle trial tome (einherjar-trial-tome-17 probe) and event 19 the director 17097390 cutscene (probe); gate event 19 only closes the door."
+   "observation_2026_12_02": "zz64 static: event 18 (qm2 feather quiz) ready via einherjar-qm2-events-5-18-19; event 17 is a Moogle trial tome (einherjar-trial-tome-17 probe) and event 19 the director 17097390 cutscene (probe); gate event 19 only closes the door. | zz71 lock hold (docs/einherjar-lock-paired-observations-zz71-20261202.json, b23a8d21)"
   },
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-02 (survey-e1c4-zz71): rows matched; window needs-fix yxn4.82. Unreached: Kuluu cancel reply value (reference 0x40000000), tracked on f6s0.27.69.4. | Earlier: open",
+   "scorecard_rows": [
+    "content: Einherjar event 5 temporary item picker: 'Nothing.' plus rows with count above 0, count-0 hiding, cursor row 0 and the pick reply (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar event 5 temporary item picker: bottom-left menu window with 3 visible rows and a scroll bar (synthetic provider, not LSB-produced behaviour)"
+   ],
    "family": "content",
    "scenario": "Einherjar event 5 temporary item picker",
    "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
@@ -15418,13 +15428,17 @@
     "provider": "event-overlay",
     "discovered": "2026-12-02 survey-e1c4-zz47"
    },
-   "observation_2026_12_02": "zz64 static: event 5 picker ready (qm2 presets 4-7); mechanism Bead kuluu-next-f6s0.27.69.4."
+   "observation_2026_12_02": "zz64 static: event 5 picker ready (qm2 presets 4-7); mechanism Bead kuluu-next-f6s0.27.69.4. | zz71 lock hold (docs/einherjar-lock-paired-observations-zz71-20261202.json, b23a8d21)"
   },
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "partial 2026-12-02 (survey-e1c4-zz71): quiz lines and fallback Odin lines scored; Odin NPC speaker route 8012-8047 blocked (no actor after setStatus(0)); next try spawn() before setStatus or stand at the NPC after zone-in. | Earlier: open",
+   "scorecard_rows": [
+    "content: Einherjar feather quiz lines 8048/8049 and Odin line 8030: two-space indent after the line break in the mode 142 chat line (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar feather quiz preset 3: two-row 'My name...' menu; 'I do not know.' sends option 0 and ends with no message (synthetic provider, not LSB-produced behaviour)",
+    "content: Odin's Chamber lines 8030, 8031 (countdown 10) and 8012 sent as messageSpecial: text and log mode 142, no speaker name (synthetic provider, not LSB-produced behaviour)"
+   ],
    "family": "content",
    "scenario": "Einherjar feather quiz and Odin's Chamber lines (8012-8053)",
    "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
@@ -15435,7 +15449,7 @@
     "provider": "event-overlay",
     "discovered": "2026-12-02 survey-e1c4-zz47"
    },
-   "observation_2026_12_02": "zz64 static: quiz lines ready (qm2 presets 1-3); Odin lines probe einherjar-odin-lines-17097270 (17097270 is an NPC). Key item names Bead kuluu-next-f6s0.27.69.3."
+   "observation_2026_12_02": "zz64 static: quiz lines ready (qm2 presets 1-3); Odin lines probe einherjar-odin-lines-17097270 (17097270 is an NPC). Key item names Bead kuluu-next-f6s0.27.69.3. | zz71 lock hold (docs/einherjar-lock-paired-observations-zz71-20261202.json, b23a8d21)"
   },
   {
    "family": "world-render",
