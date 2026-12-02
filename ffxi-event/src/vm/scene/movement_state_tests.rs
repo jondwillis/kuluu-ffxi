@@ -137,7 +137,10 @@ fn actor_movement_state_is_released_with_the_event_scope() {
     drop(vm);
     assert!(state.upgrade().is_none());
     assert!(player.upgrade().is_none());
-    let next = controller(block(ACTOR, vec![OP_YIELD_FOREVER], vec![0], vec![]), vec![]);
+    let next = controller(
+        block(ACTOR, vec![OP_YIELD_FOREVER], vec![0], vec![]),
+        vec![],
+    );
     assert_eq!(next.movement_speed(), 0);
     assert_eq!(
         next.shared_player_position(),
@@ -295,4 +298,54 @@ fn actor_dispatch_readiness_gates_only_its_interpreter_clocks() {
             .remaining_units),
         30.0
     );
+}
+
+/// Player MOVE (0x1F) and CodeMOVE2 (0x5A) toward a goal 10000 east and 3000 above the start.
+fn player_move_after_one_tick(opcode: u8) -> (EventVm, EventPosition) {
+    let program = vec![
+        OP_SPEED, 0, 0x80, opcode, 0, 1, 0x80, 2, 0x80, 3, 0x80, opcode, 1, OP_END,
+    ];
+    let root = block(
+        ZONE_PLAYER_ACTOR,
+        program,
+        vec![0],
+        vec![100, 10000, 0, 3000],
+    );
+    let mut vm = controller(root, vec![]);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    vm.tick(0.1);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    let position = vm.controlled_position().unwrap();
+    (vm, position)
+}
+
+#[test]
+fn ordinary_move_snaps_height_while_planar_travel_is_incomplete() {
+    let (_, position) = player_move_after_one_tick(OP_MOVE);
+    assert_eq!((position.x, position.y), (1000, 3000));
+}
+
+#[test]
+fn code_move2_advances_all_three_axes_together() {
+    let (mut vm, position) = player_move_after_one_tick(OP_CODE_MOVE2);
+    let step = 1000.0_f32;
+    let distance = 10000.0_f32.hypot(3000.0);
+    assert_eq!(position.x, (10000.0 / distance * step) as i32);
+    assert_eq!(position.y, (3000.0 / distance * step) as i32);
+    assert!(position.y > 0 && position.y < 3000);
+    assert!(vm.scene.as_ref().unwrap().motion.is_some());
+    for _ in 0..20 {
+        vm.tick(0.1);
+        vm.step();
+    }
+    let arrived = vm.controlled_position().unwrap();
+    assert_eq!((arrived.x, arrived.y, arrived.z), (10000, 3000, 0));
+    assert!(vm.scene.as_ref().unwrap().motion.is_none());
+}
+
+#[test]
+fn code_move2_hold_lasts_for_the_vertical_share_of_the_travel() {
+    let (planar, _) = player_move_after_one_tick(OP_MOVE);
+    let (spatial, _) = player_move_after_one_tick(OP_CODE_MOVE2);
+    assert!(spatial.scene_move_units() > planar.scene_move_units());
 }

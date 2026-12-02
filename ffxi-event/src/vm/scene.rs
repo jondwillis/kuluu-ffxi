@@ -88,6 +88,8 @@ pub(super) struct Scene {
     dat: Arc<EventDat>,
     pub(super) actor: u32,
     motion: Option<EventPosition>,
+    /// Opcode 0x5A advances height with the planar travel; 0x1F snaps it.
+    motion_spatial: bool,
     pending_position: bool,
     pending_event: bool,
     controls_position: bool,
@@ -111,7 +113,12 @@ impl Scene {
         let Some(goal) = self.motion else { return 0.0 };
         let dx = (goal.x - player.x) as f32;
         let dz = (goal.z - player.z) as f32;
-        let distance = dx.hypot(dz);
+        let dy = if self.motion_spatial {
+            (goal.y - player.y) as f32
+        } else {
+            0.0
+        };
+        let distance = dx.hypot(dz).hypot(dy);
         let travel_per_sec = speed as f32 * EVENT_SPEED_SCALE * EVENT_COORD_UNITS;
         if travel_per_sec <= 0.0 {
             return 0.0;
@@ -362,6 +369,7 @@ impl EventVm {
             dat,
             actor,
             motion: None,
+            motion_spatial: false,
             pending_position: false,
             pending_event: false,
             controls_position: false,
@@ -787,9 +795,16 @@ impl EventVm {
             let mut actor = self.actor_state.lock().unwrap();
             let speed = actor.movement.speed;
             let player = actor.movement.position.get_or_insert_default();
+            let spatial = scene.motion_spatial;
             let dx = (goal.x - player.x) as f32;
             let dz = (goal.z - player.z) as f32;
-            let distance = dx.hypot(dz);
+            let dy = if spatial {
+                (goal.y - player.y) as f32
+            } else {
+                0.0
+            };
+            let planar = dx.hypot(dz);
+            let distance = planar.hypot(dy);
             let travel = speed as f32 * EVENT_SPEED_SCALE * dt * EVENT_COORD_UNITS;
             player.heading = ((-dz).atan2(dx) / std::f32::consts::TAU * EVENT_HEADING_UNITS) as i32;
             if distance <= travel {
@@ -799,8 +814,13 @@ impl EventVm {
             } else if distance > 0.0 {
                 player.x += (dx / distance * travel) as i32;
                 player.z += (dz / distance * travel) as i32;
+                if spatial {
+                    player.y += (dy / distance * travel) as i32;
+                }
             }
-            player.y = goal.y;
+            if !spatial || scene.motion.is_none() {
+                player.y = goal.y;
+            }
             *player
         };
         self.scene_actions
@@ -1233,8 +1253,10 @@ impl EventVm {
             OP_MOVE | OP_CODE_MOVE2 if self.scene.as_ref().unwrap().actor == ZONE_PLAYER_ACTOR => {
                 if self.byte_at(1) == 0 {
                     let goal = self.position_operands(MOVE_GOAL_OFS, false);
-                    self.scene.as_mut().unwrap().motion = Some(goal);
-                    self.scene.as_mut().unwrap().controls_position = true;
+                    let scene = self.scene.as_mut().unwrap();
+                    scene.motion = Some(goal);
+                    scene.motion_spatial = op == OP_CODE_MOVE2;
+                    scene.controls_position = true;
                     self.advance(op);
                 } else if self.byte_at(1) == 1 {
                     if self.scene.as_ref().unwrap().motion.is_some() {
@@ -1288,8 +1310,10 @@ impl EventVm {
             OP_SMOVE if self.scene.as_ref().unwrap().actor == ZONE_PLAYER_ACTOR => {
                 if self.byte_at(1) == 0 {
                     let goal = self.position_operands(2, false);
-                    self.scene.as_mut().unwrap().motion = Some(goal);
-                    self.scene.as_mut().unwrap().controls_position = true;
+                    let scene = self.scene.as_mut().unwrap();
+                    scene.motion = Some(goal);
+                    scene.motion_spatial = false;
+                    scene.controls_position = true;
                     self.exec_pointer += 10;
                 } else if self.byte_at(1) == 1 {
                     if self.scene.as_ref().unwrap().motion.is_some() {
