@@ -1,0 +1,292 @@
+{
+  "game_install": "30261102_0",
+  "original_reference_base": "4cb22de",
+  "instrumented_reference": "1651a8a301a2d7054205bf6bb1eb4b0b565477a3",
+  "executable_sha256": "0e463f162cc070de39675878b8b8e09ad594f9413132d54bdd5a3c7aa3978e0d",
+  "host": "MacBookPro.lan",
+  "scenario": "Solo West Ronfaure. Each ordinary Party chat command echoed locally, then the server reported no party members. The same connected SDL virtual controller recorded XInput requests. Each sample covers 3.1 seconds after submission.",
+  "runs": {
+    "on": {
+      "effective_graphics": {
+        "rays": 0,
+        "bloom": 0,
+        "water": 0,
+        "water_lift": 0,
+        "scene_shadows": 0,
+        "scene_lamps": 0,
+        "scene_lamp_shadows": 0,
+        "scene_gi": 0,
+        "scene_ao": 0,
+        "scene_spec": 0,
+        "post_bloom": 0,
+        "post_dof": 0,
+        "post_shafts": 0,
+        "fog_modern": 0,
+        "fps": 0,
+        "gameshadows": 0,
+        "aniso": 1,
+        "sat": 1,
+        "draw": 1,
+        "draw_entities": 1,
+        "debug": 0,
+        "fx": 0,
+        "filter": 0,
+        "rt": 0,
+        "scene": 0,
+        "scene_hdr": 0,
+        "tonemap": 0,
+        "aa": 0,
+        "sharpen": 0,
+        "grade": 0,
+        "contrast": 0,
+        "light": 0,
+        "sun": 0,
+        "ao": 0,
+        "gi": 0,
+        "shadow": 0
+      },
+      "driver_flags": {
+        "field1": 1,
+        "field2": 1,
+        "field6": 1,
+        "published": 0,
+        "acquired": 1,
+        "xinput": 1
+      },
+      "right_stick_x": 21298,
+      "commands": {
+        "/p <call1>": {
+          "submitted_amplitudes_and_consecutive_sample_counts": [
+            [
+              0,
+              1
+            ],
+            [
+              18748,
+              4
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              18748,
+              5
+            ],
+            [
+              0,
+              15
+            ]
+          ],
+          "sample_offsets_ms": [
+            0.0,
+            104.924,
+            206.896,
+            309.561,
+            411.202,
+            515.159,
+            617.787,
+            720.646,
+            822.038,
+            924.965,
+            1028.003,
+            1131.077,
+            1235.746,
+            1340.288,
+            1443.781,
+            1545.687,
+            1648.534,
+            1752.034,
+            1854.452,
+            1955.916,
+            2058.977,
+            2161.551,
+            2263.3,
+            2365.691,
+            2467.988,
+            2571.723,
+            2674.347,
+            2776.001,
+            2880.684,
+            2982.781
+          ],
+          "capture_sha256": "d7a128d47656f9b0f5fe64523cf20a65970977f35af993207a4cab421a24f520"
+        },
+        "/p <ncall1>": {
+          "submitted_amplitudes_and_consecutive_sample_counts": [
+            [
+              0,
+              1
+            ],
+            [
+              18748,
+              4
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              18748,
+              5
+            ],
+            [
+              0,
+              15
+            ]
+          ],
+          "sample_offsets_ms": [
+            0.0,
+            101.727,
+            203.816,
+            307.703,
+            412.023,
+            514.548,
+            615.781,
+            717.796,
+            820.138,
+            923.971,
+            1025.632,
+            1128.864,
+            1232.687,
+            1334.419,
+            1435.931,
+            1538.291,
+            1640.362,
+            1741.935,
+            1845.024,
+            1947.409,
+            2049.459,
+            2152.122,
+            2253.737,
+            2357.54,
+            2461.059,
+            2562.757,
+            2667.699,
+            2770.212,
+            2871.774,
+            2975.87
+          ],
+          "capture_sha256": "3a555b4533af42d44807ab44499e6ac2bb9a45b688e1a6e8510af9d4ed8c3023"
+        },
+        "/p <scall1>": {
+          "submitted_amplitudes_and_consecutive_sample_counts": [
+            [
+              0,
+              31
+            ]
+          ],
+          "sample_offsets_ms": [
+            0.0,
+            101.665,
+            203.441,
+            307.359,
+            408.973,
+            512.587,
+            613.633,
+            716.121,
+            818.468,
+            921.539,
+            1024.426,
+            1127.181,
+            1228.637,
+            1330.466,
+            1432.493,
+            1534.647,
+            1636.783,
+            1738.868,
+            1841.126,
+            1943.551,
+            2046.447,
+            2148.285,
+            2249.758,
+            2352.025,
+            2454.766,
+            2557.476,
+            2660.109,
+            2762.376,
+            2864.893,
+            2967.471,
+            3071.088
+          ],
+          "capture_sha256": "2372e0e4af895a4a4fd5f07eed5c367b4fa0b8229e272d4003bc1cbf476350f0"
+        }
+      },
+      "profile": "baseline",
+      "shared_texture_roots": [],
+      "shared_provider_roots": [],
+      "controller_overlay": "Isolated registry seeded for SDL XInput. Only field 2 changed between feedback settings."
+    },
+    "off": {
+      "effective_graphics": {
+        "fx": 0,
+        "filter": 0,
+        "rt": 0,
+        "scene": 0,
+        "scene_hdr": 0,
+        "tonemap": 0,
+        "aa": 0,
+        "sharpen": 0,
+        "grade": 0,
+        "contrast": 0,
+        "light": 0,
+        "sun": 0,
+        "ao": 0,
+        "gi": 0,
+        "shadow": 0,
+        "rays": 0,
+        "bloom": 0,
+        "water": 0,
+        "water_lift": 0,
+        "scene_shadows": 0,
+        "scene_lamps": 0,
+        "scene_lamp_shadows": 0,
+        "scene_gi": 0,
+        "scene_ao": 0,
+        "scene_spec": 0,
+        "post_bloom": 0,
+        "post_dof": 0,
+        "post_shafts": 0,
+        "fog_modern": 0,
+        "fps": 0,
+        "gameshadows": 0,
+        "aniso": 1,
+        "sat": 1,
+        "draw": 1,
+        "draw_entities": 1,
+        "debug": 0
+      },
+      "driver_flags": {
+        "xinput": 1,
+        "field1": 1,
+        "field2": 0,
+        "field6": 1,
+        "published": 0,
+        "acquired": 1
+      },
+      "right_stick_x": 21298,
+      "commands": {
+        "/p <call1>": {
+          "submitted_amplitudes_and_consecutive_sample_counts": [],
+          "sample_offsets_ms": [],
+          "capture_sha256": "a6aa8694e17805d265ab1e15769988e42d6e4c8dba5daac76d91da08ac8e2844"
+        },
+        "/p <ncall1>": {
+          "submitted_amplitudes_and_consecutive_sample_counts": [],
+          "sample_offsets_ms": [],
+          "capture_sha256": "a6aa8694e17805d265ab1e15769988e42d6e4c8dba5daac76d91da08ac8e2844"
+        },
+        "/p <scall1>": {
+          "submitted_amplitudes_and_consecutive_sample_counts": [],
+          "sample_offsets_ms": [],
+          "capture_sha256": "a6aa8694e17805d265ab1e15769988e42d6e4c8dba5daac76d91da08ac8e2844"
+        }
+      },
+      "profile": "baseline",
+      "shared_texture_roots": [],
+      "shared_provider_roots": [],
+      "controller_overlay": "Isolated registry seeded for SDL XInput. Only field 2 changed between feedback settings."
+    }
+  },
+  "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+}
