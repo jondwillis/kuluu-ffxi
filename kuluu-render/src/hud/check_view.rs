@@ -38,7 +38,11 @@ impl CheckTarget {
         *self = Self {
             open: true,
             target_id: Some(target_id),
-            slot: EquipmentIndex::Main as u8,
+            slot: if wares_enabled {
+                EquipmentIndex::Back
+            } else {
+                EquipmentIndex::Main
+            } as u8,
             on_wares: wares_enabled,
             caller: None,
         };
@@ -57,7 +61,10 @@ impl CheckTarget {
     pub fn cancel(&mut self) -> crate::input_mode::InputMode {
         let caller = self.caller.take();
         self.close();
-        caller.map_or(crate::input_mode::InputMode::World, crate::input_mode::InputMode::Menu)
+        caller.map_or(
+            crate::input_mode::InputMode::World,
+            crate::input_mode::InputMode::Menu,
+        )
     }
 
     pub fn close(&mut self) {
@@ -604,6 +611,10 @@ mod tests {
         let mut t = CheckTarget::default();
         t.open(1, true);
         assert!(t.on_wares, "retail parks the cursor on View Wares");
+        t.move_focus(0, -1, true);
+        assert_eq!(t.slot, EquipmentIndex::Back as u8);
+        t.move_focus(0, 1, true);
+        assert!(t.on_wares);
         let mut t = CheckTarget::default();
         t.open(1, false);
         assert!(!t.on_wares, "with no bazaar the grid keeps the cursor");

@@ -12,7 +12,8 @@ pub struct CheckBazaarInputPlugin;
 impl Plugin for CheckBazaarInputPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
-        app.init_resource::<CheckTarget>()
+        app.init_resource::<WorldKeyClaims>()
+            .init_resource::<CheckTarget>()
             .init_resource::<BazaarScreenState>()
             .add_systems(
                 Update,
@@ -29,6 +30,7 @@ impl Plugin for CheckBazaarInputPlugin {
 
 fn check_bazaar_input_system(
     mut events: KeyEventStreams,
+    mut claims: ResMut<WorldKeyClaims>,
     bindings: Res<Bindings>,
     cmd_tx: Res<CommandTx>,
     mut mode: ResMut<InputMode>,
@@ -59,6 +61,7 @@ fn check_bazaar_input_system(
             }
             _ => return,
         };
+        claims.claim(&key);
         if let Some(next) = next {
             *mode = next;
         }
@@ -245,11 +248,38 @@ fn push_purchase_prompt(
     );
 }
 
-
 #[cfg(test)]
 mod check_return_tests {
     use super::*;
     use kuluu_render::input_mode::MenuStack;
+
+    #[test]
+    fn check_and_its_caller_each_consume_one_escape() {
+        let (tx, _rx) = tokio::sync::mpsc::channel(4);
+        let mut app = super::super::cs_input_lock_tests::gate_app(tx);
+        app.add_systems(Update, check_bazaar_input_system.before(text_input_system));
+        app.world_mut()
+            .resource_mut::<CheckTarget>()
+            .open_from_commands(14, true, &MenuStack::root());
+        app.insert_resource(InputMode::Check);
+
+        for expect_menu in [true, false] {
+            app.world_mut().write_message(KeyboardInput {
+                key_code: KeyCode::Escape,
+                logical_key: Key::Escape,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+            app.update();
+            let mode = app.world().resource::<InputMode>();
+            assert!(matches!(
+                (expect_menu, mode),
+                (true, InputMode::Menu(_)) | (false, InputMode::World)
+            ));
+        }
+    }
 
     #[test]
     fn check_returns_to_its_caller_once() {
