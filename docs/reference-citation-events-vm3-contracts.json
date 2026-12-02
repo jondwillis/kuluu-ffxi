@@ -1,0 +1,1906 @@
+{
+  "batch": "E-C5",
+  "bead": "kuluu-next-dwfc.3",
+  "scope": "ffxi-event/src/vm.rs indexed citations 164-244 of 244 (snapshot lines 3047-7731), the last events batch, plus E-C1 open question Q4 (player-input waits in 0xB4, 0x71 and 0xCC). E-C3 covers snapshot lines 28-1346 and E-C4 lines 1442-2954.",
+  "index": {
+    "path": "docs/reference-citation-audit.json",
+    "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+    "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9",
+    "cohort": "events"
+  },
+  "sources": [
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_sha256": "58025fd3e4968f336534bdb20393c6cf01de0039df39dc13d5fde18067bd592f",
+      "current_sha256": "229f7a21959b305e1ea88dd15b58349ef2a68fb5b970f9925decb64c5d394423",
+      "last_commit": "b793a56e157c7be13927882bd06ac9cf2c2a664d",
+      "commits_since_snapshot": 31,
+      "current_lines": 9062,
+      "citations": 81,
+      "drift": "All 81 indexed line hashes match the snapshot file. 74 lines are text-identical at new line numbers. 7 citations (165, 198, 199, 200, 209, 235, 236) were removed or rewritten; each has a removal record and a successor line where one exists. Citation 215 is unchanged text but contradicts the handler."
+    },
+    {
+      "path": "ffxi-event/src/opcode_meta.rs",
+      "current_sha256": "a4fd9264a154e6e92b96b149c46e558ee8aac2458731a1868a382a71213f610a",
+      "role": "Q4 comparison only (is_input_wait at line 1657, sub_size tables); no indexed citation in this batch."
+    }
+  ],
+  "audit_head": "f3e359c2cac9262123ab15e93a59da28a5377094",
+  "prior_audit_check": "E-C1, E-C2, E-C3, E-C4, P-C4 already hold handler evidence for 0x1F, 0x20, 0x23, 0x2C, 0x32, 0x36, 0x38, 0x39, 0x45 twins, 0x47, 0x4B, 0x50, 0x52/0xA3, 0x53/0x54/0x55, 0x5B/0x66, 0x5C, 0x67/0x68, 0x72, 0x73, 0x7D, 0x82, 0x90, 0xA6/0xA7, 0xB0, 0xB2, 0xBA, 0xC1, 0xD4 cases 0/2 and s2c 0x05C. That evidence is reused by reference. dwfc.3.1, 3.5, 3.7, 3.9, 3.10 and 3.11 are linked, not duplicated. New in this batch: 0x30, 0x2D gates, 0x3C, 0x40/0x41, 0x43, 0x4E, 0x89/0x8A, 0x98, 0xA9, 0xB4 cases 0/1/0x13/0x14/0x15, 0xB5, 0xC9, 0xCC, 0x71, the arithmetic family, the actor sentinel 0x7FFFFFF8, getworkstrofs/setworkstrofs and the 0xD4 cases 1/3/4/5.",
+  "authority": "research/XiEvents and research/XiPackets citations keep attribution only. The vendor radianToRotation citation (0x47) is a community source with no authority. Claims rest on the pinned event opcode handlers in build/reference-november (pin 4cb22de1), reached from dispatcher 0x100bc280 (cmp 0xDA, table 0x100bc960, stubs calling the handlers), and on named stored evidence. Only instruction comments were read; no generated code is copied; addresses are evidence locators. Opcode widths and operand layouts are DAT interoperability contracts. Behaviour needs a paired trial; static agreement does not move scorecard rows.",
+  "reference_identity": {
+    "november": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game": "30261102_0",
+      "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "profile": "static reads only; no client launched in this batch"
+    },
+    "static": {
+      "tree": "build/reference-november/generated/all (pin 4cb22de)",
+      "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+      "file_sha256": {
+        "funcs_010.c": "564538b124849ecd19a0070acc75792033f2b2b65657f2d9bd7dcda58cca2fc8",
+        "funcs_012.c": "7c2bc83256010bff46c9d8d6207d89ad864e0d0fdae9ef10803a6bf261586211",
+        "funcs_025.c": "85ee7eccb897eaa137f10cbf8445fc79c6fac34673b13c6ec7b608d5ae02b679",
+        "funcs_027.c": "ac59d9c8da3294a7cbbfb25dd4def02a365dfa2ccb96b2413a69a473c8e199c3",
+        "funcs_034.c": "a1c72aa48604e034e8ce23daa04c66a294e3d63e5de0f0669a73d162c297da18",
+        "funcs_035.c": "44bd98fa28729ec543868ca40f4a8e8285366308edb10e6e2440f7e4e4b59b9d"
+      }
+    }
+  },
+  "citations": [
+    {
+      "index": 164,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 3047,
+      "indexed_line_sha256": "ffcbf7ab8ec1381b331e08e583373a6d5f9d336170d6f7591c10c5c2ed04018f",
+      "current_line": 3522,
+      "line_sha256": "ffcbf7ab8ec1381b331e08e583373a6d5f9d336170d6f7591c10c5c2ed04018f",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "getworkstr returns the 16-byte work string the u16 operand selects; a References-flagged or out-of-range value reads zeros.",
+      "disposition": "partial",
+      "evidence": "getworkstrofs 0x100af960 -> 0x100af970: task-local values < 0x50 read [task+0x260] + value*4 (the int table, so string N aliases ints N..N+3); 0x1000..0x104F read Work_Zone 0x104899a8; 0x1100..0x113F read 0x10489bb0; 0x1700..0x171F read 0x10489b30; bit 15 or >= 0x1800 returns the zero block 0x103d4d84; byte 15 forced to NUL in the copy at 0x1048917c.",
+      "limits": "Kuluu keeps a separate 80-slot string array and reads zeros for every non-local band.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.12"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 165,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 3091,
+      "indexed_line_sha256": "cef8bbb8c97320285f713001349cc1d25377021305b8dd16233280481b0af628",
+      "current_line": null,
+      "line_sha256": null,
+      "removed": true,
+      "drift": "indexed text removed or rewritten; successor line recorded",
+      "successor_line": 3562,
+      "successor_line_sha256": "dc6fe3eacc879e5c014c32659cd832d60b5bae0ed00eb23f716680021caf709a",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x40/0x41 bit-field shift (indexed text claimed a signed shift).",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed line removed. Successor vm.rs:3562 cites docs/event-map-query-observations.md. 0x40 0x100b61e0 and 0x41 0x100b6250 build a logical mask over [first, last] with shr; 0x40 shifts left by first into +5, 0x41 shifts right logically into +7; width 9 each. Kuluu op_bitwork matches.",
+      "limits": "None for the successor; the removed signed-shift claim was wrong.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 166,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 3116,
+      "indexed_line_sha256": "d3c92378d86c8b68d274ca06d1b7616ae195fb9cb49d9e512d9513bdc14f0604",
+      "current_line": 3599,
+      "line_sha256": "d3c92378d86c8b68d274ca06d1b7616ae195fb9cb49d9e512d9513bdc14f0604",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x3E BITTEST: operand bit index >> 5 picks the slot, & 0x1F the bit.",
+      "disposition": "observed contract",
+      "evidence": "0x3E 0x100b0250 (E-C3 width '7 or jump'); slot = bit >> 5, bit = & 0x1F.",
+      "limits": "Static only; no paired trial.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 167,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 3130,
+      "indexed_line_sha256": "943f7125e8a9d81e576513dead17900de1db254359857fda5b87925bf7c68039",
+      "current_line": 3613,
+      "line_sha256": "943f7125e8a9d81e576513dead17900de1db254359857fda5b87925bf7c68039",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "IF 0x02 branches to the absolute u16 target; GOTO 0x01 and CALL 0x1A use absolute targets.",
+      "disposition": "observed contract",
+      "evidence": "IF 0x100afd10: kind = byte +5 & 0xF (kinds 0..10); failure or kind > 10 sets PC to u16 +6, success advances 8. GOTO 0x100afcf0 sets PC to u16 +1. CALL 0x1A 0x100b0570 pushes PC+3 and jumps.",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 168,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 3231,
+      "indexed_line_sha256": "d1d7be481724b306d1d09862a63f9718290bc8af848d8adc42e82e2316c36adc",
+      "current_line": 3721,
+      "line_sha256": "d1d7be481724b306d1d09862a63f9718290bc8af848d8adc42e82e2316c36adc",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "InitEvent2 owners run in parallel; the master's END stays Waiting until every owner drains.",
+      "disposition": "partial",
+      "evidence": "Scheduler successors from E-C2: docs/event-scheduler-request-observations.json (October) and docs/event-canonical-scheduler-verification.json record per-actor task records, priority selection and retirement. The master-END wait on owner drain is not a recorded field there.",
+      "limits": "Owner-drain completion of the master is not separately observed.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.4",
+        "kuluu-next-f6s0.18.11.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 169,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 3288,
+      "indexed_line_sha256": "98fa335ce71c7c42d763d566e7454756aabbeb9eb7986093b611417072461882",
+      "current_line": 3781,
+      "line_sha256": "98fa335ce71c7c42d763d566e7454756aabbeb9eb7986093b611417072461882",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "RecPendingFlag is one global shared by every entity VM (0x43).",
+      "disposition": "observed contract",
+      "evidence": "0x43 0x100b63a0 case 0 sends c2s 0x5B through 0x100a0510 and on success sets global byte 0x10486758 = 1; case 1 yields while it is set. Event init 0x100aed00 clears it. The flag is a single global, not per task.",
+      "limits": "The s2c writer that clears 0x10486758 was not traced in this batch.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 170,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 3332,
+      "indexed_line_sha256": "7fbeddd6ca6f6dc93eded7bd3bb5126043002718ee8a1960a3a176716f6b5cff",
+      "current_line": 3826,
+      "line_sha256": "7fbeddd6ca6f6dc93eded7bd3bb5126043002718ee8a1960a3a176716f6b5cff",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Work_Zone is one shared global array read by every sibling VM.",
+      "disposition": "observed contract",
+      "evidence": "Work_Zone is the global 0x104899a8, served by the work reader 0x100af4b0 for 0x1000..0x105F; s2c 0x05C writer 0x100a00f0 copies eight dwords to Work_Zone[2..9] (E-C1).",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 171,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 3512,
+      "indexed_line_sha256": "e741d1eb6a825e76fd125a3763ee6cc654cc54778e2a076c09ae4c5543f40b75",
+      "current_line": 4017,
+      "line_sha256": "e741d1eb6a825e76fd125a3763ee6cc654cc54778e2a076c09ae4c5543f40b75",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Two-operand arithmetic family 0x07-0x15 stores dst = dst op src.",
+      "disposition": "observed contract",
+      "evidence": "Handlers, all width 5, result to work +1 through 0x100af310: 0x07 0x100b0170 add; 0x08 0x100b01a0 sub; 0x09 0x100b01d0 or (1 << src); 0x0A 0x100b0210 and not (1 << src); 0x0D 0x100b03d0 and; 0x0E 0x100b0400 or; 0x0F 0x100b0430 xor; 0x10 0x100b0460 shl; 0x11 0x100b0490 sar (arithmetic); 0x14 0x100b0590 imul; 0x15 0x100b05c0 idiv with zero result when either operand is 0. Kuluu i32 wrapping ops match, including the arithmetic right shift.",
+      "limits": "INT_MIN / -1 traps on x86 and wraps in Kuluu; no content is known to reach it.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 172,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 3588,
+      "indexed_line_sha256": "dd92b3c6de34aca39ce0577477c36f5be2e741c19a9fe3de9cc7229dd7684ce6",
+      "current_line": 4093,
+      "line_sha256": "dd92b3c6de34aca39ce0577477c36f5be2e741c19a9fe3de9cc7229dd7684ce6",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x3C sets bit (index & 0x1F) of slot index >> 5 when the slot is below the +5 bound.",
+      "disposition": "observed contract",
+      "evidence": "0x3C 0x100b02a0: bit +3, slot = bit sar 5, bound +5; sets the bit when slot < bound; width 7.",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 173,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 3705,
+      "indexed_line_sha256": "2247fa5791aa0f0d6416fc0dff3f625e0c90fc9f5cb0f89fa7bfca685ea4883d",
+      "current_line": 4213,
+      "line_sha256": "2247fa5791aa0f0d6416fc0dff3f625e0c90fc9f5cb0f89fa7bfca685ea4883d",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "REQSET 0x27, 0x28, 0x29 are 7 bytes; REQWAIT 0x2A is 6.",
+      "disposition": "observed contract",
+      "evidence": "0x27 0x100b3930, 0x28 0x100b3e50 and 0x29 0x100b3ff0 advance 7; 0x2A 0x100b4280 advances 6. Behaviour: docs/event-scheduler-request-observations.json.",
+      "limits": "Widths only; scheduling covered by the scheduler docs.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 174,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 3728,
+      "indexed_line_sha256": "16829dad821e66089fa07a862fb7972093e1ab03a809dad6000f084753794d69",
+      "current_line": 4236,
+      "line_sha256": "16829dad821e66089fa07a862fb7972093e1ab03a809dad6000f084753794d69",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "LOADEXTSCHEDULER 0x5B/0x66 advance 15.",
+      "disposition": "partial",
+      "evidence": "0x5B 0x100b51f0 and 0x66 0x100b5200 call body 0x100b5210, which advances 15 (0x100b54ac) and yields; it holds without advancing while the model load is not ready (dwfc.3.7).",
+      "limits": "Width matches; wait, yield and refused-Type SetAction differ.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.7"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 175,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 3927,
+      "indexed_line_sha256": "2247fa5791aa0f0d6416fc0dff3f625e0c90fc9f5cb0f89fa7bfca685ea4883d",
+      "current_line": 4435,
+      "line_sha256": "2247fa5791aa0f0d6416fc0dff3f625e0c90fc9f5cb0f89fa7bfca685ea4883d",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "WAITSCHEDULOR 0x53 and WAITMAPSCHEDULOR 0x54 are 13 bytes; WAITLOADSCHEDULER 0x55 is 15.",
+      "disposition": "partial",
+      "evidence": "0x53 0x100b4e10 and 0x54 0x100b50f0 advance 13 and hold on the actor-model or map-manager scheduler; 0x55 body 0x100b4af0 advances 15 and holds while 0x10062ed0 reports the scheduler running (E-C3).",
+      "limits": "Widths match; actor2 and flag gates are not modelled.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11",
+        "kuluu-next-dwfc.3.11"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 176,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 3954,
+      "indexed_line_sha256": "2247fa5791aa0f0d6416fc0dff3f625e0c90fc9f5cb0f89fa7bfca685ea4883d",
+      "current_line": 4462,
+      "line_sha256": "2247fa5791aa0f0d6416fc0dff3f625e0c90fc9f5cb0f89fa7bfca685ea4883d",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "The 0x55 twins advance 15.",
+      "disposition": "partial",
+      "evidence": "Body 0x100b4af0 serves eight opcodes including 0xA2 (stub 0x100b4970, base 0xc7ef). The test lists six twins and omits 0xA2.",
+      "limits": "0xA2 is not in Kuluu's twin set.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.5"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 177,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 4017,
+      "indexed_line_sha256": "3c6371235f27fe2c8143c27fc185ec0e833176088aa1cec554c4c19ba9bcc28c",
+      "current_line": 4526,
+      "line_sha256": "3c6371235f27fe2c8143c27fc185ec0e833176088aa1cec554c4c19ba9bcc28c",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x98 yields while the zone reads data; with no zone read it advances 1.",
+      "disposition": "partial",
+      "evidence": "0x98 0x100b8630 yields without advancing while map manager [0x1065dcbc] 0x1018d030 is true; otherwise advances 1 without a yield.",
+      "limits": "Kuluu always advances; the zone-reading state is not supplied.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.11"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 178,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 4121,
+      "indexed_line_sha256": "56f5cc0a08c3035cca1303427796119c6f6c5948de28a5cdadf92a503afc8a35",
+      "current_line": 4635,
+      "line_sha256": "56f5cc0a08c3035cca1303427796119c6f6c5948de28a5cdadf92a503afc8a35",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x43 case 0 sends the tag and runs into its case 1 poll, which yields until the ack.",
+      "disposition": "observed contract",
+      "evidence": "0x43 case 0 on a successful send advances 2 without yielding, so the following case 1 runs in the same pass and yields while 0x10486758 is set; a failed send yields and retries case 0.",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 179,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 4232,
+      "indexed_line_sha256": "353deb98f8d77da29b4a35cde643929d2c0292bf9c128f363840f180114e45ba",
+      "current_line": 4746,
+      "line_sha256": "353deb98f8d77da29b4a35cde643929d2c0292bf9c128f363840f180114e45ba",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xC1 emits stop-all for a resolved actor and parks one frame.",
+      "disposition": "partial",
+      "evidence": "0xC1 0x100b5510 holds until 0x100d12d0 on the actor motion is true, then 0x100d44b0(2), advance 5 and yield (E-C4).",
+      "limits": "Kuluu parks one frame without the motion-ready retry.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.11"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 180,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 4272,
+      "indexed_line_sha256": "a6091c07f02693e3a1119607124565d27f1b8178211c6dd1143c4b7ceb25d0aa",
+      "current_line": 4786,
+      "line_sha256": "a6091c07f02693e3a1119607124565d27f1b8178211c6dd1143c4b7ceb25d0aa",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x2D MAPSCHEDULOR starts the zone routine; key at +9, both actors ride along.",
+      "disposition": "partial",
+      "evidence": "0x2D 0x100b4f10: actors at +1 and +5 must resolve (0x100afac0/0x100afb00), both entities must exist, match +0x78 identity and have +0x120 bit 9; then map manager [0x1065dcbc] vtable +0x18 gets the u32 key at +9 and both entities' +0xa0 objects. It always advances 13 and does not yield.",
+      "limits": "Kuluu emits the cue without the actor gates.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.11"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 181,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 4592,
+      "indexed_line_sha256": "c553454d64420855be034ceb9ce1fe086528ea549bb07123d4b92748cf5bcbb6",
+      "current_line": 5107,
+      "line_sha256": "c553454d64420855be034ceb9ce1fe086528ea549bb07123d4b92748cf5bcbb6",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "MESWAIT 0x23 yields every tick while the message is open.",
+      "disposition": "partial",
+      "evidence": "0x23 0x100b2dd0 by flag 0x104893b8: 0 advances 1; 1 yields; 2 sets the EXECEND flags and yields; other values return without advance (E-C3).",
+      "limits": "Flag value 2 and other values are not modelled.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 182,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 4708,
+      "indexed_line_sha256": "28c8215e20c6366eac00e5e77c6e851516bf837c22ab449113661f2e1f164b46",
+      "current_line": 5393,
+      "line_sha256": "28c8215e20c6366eac00e5e77c6e851516bf837c22ab449113661f2e1f164b46",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x82 RANGE_RECT advances 7 on a hit and jumps to u16 +5 on a miss.",
+      "disposition": "observed contract",
+      "evidence": "0x82 0x100b9040 (E-C3 width '7 or jump').",
+      "limits": "The rect table source is not compared.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 183,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 4837,
+      "indexed_line_sha256": "2247fa5791aa0f0d6416fc0dff3f625e0c90fc9f5cb0f89fa7bfca685ea4883d",
+      "current_line": 5522,
+      "line_sha256": "2247fa5791aa0f0d6416fc0dff3f625e0c90fc9f5cb0f89fa7bfca685ea4883d",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "MAPLOAD 0x34 and MAPLOAD_KEEP 0x35 net 3; MUSICREADWAIT 0x9A and YIELD 0x58 are 1.",
+      "disposition": "partial",
+      "evidence": "0x34 0x100b5a90 and 0x35 0x100b5b70 advance 3 after a staged load (counter compare 300 at 0x100b5a9d); 0x9A 0x100b6df0 and 0x58 0x100b0380 advance 1 and always yield (E-C4).",
+      "limits": "Widths match; Kuluu does not yield after 0x58/0x9A and does not stage 0x34/0x35.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.10"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 184,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 4944,
+      "indexed_line_sha256": "0c6d8ebf99aad7d1f795468ef2a411adfb8ec5e6bae9c8bd51cfa73846c2b8f4",
+      "current_line": 5632,
+      "line_sha256": "0c6d8ebf99aad7d1f795468ef2a411adfb8ec5e6bae9c8bd51cfa73846c2b8f4",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "A bare 0x25 with no menu open steps past and keeps the last selection.",
+      "disposition": "partial",
+      "evidence": "0x25 0x100b2940: when [0x1047e59c] is zero it calls the close helper 0x100b2a60, advances 1 and yields; Work_Zone[0] is untouched, so the previous selection stays.",
+      "limits": "Kuluu advances without the yield.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.10"
+      ],
+      "scorecard_rows": [
+        "npc :: Home Point favorites: destination map preview on favorite rows"
+      ]
+    },
+    {
+      "index": 185,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5079,
+      "indexed_line_sha256": "d4650da8cdc5b623c7056568a6c460124ffcbfdeee952b0c3a1e54f56b6b5e3d",
+      "current_line": 5802,
+      "line_sha256": "d4650da8cdc5b623c7056568a6c460124ffcbfdeee952b0c3a1e54f56b6b5e3d",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "The player-input polls stop the VM instead of advancing by width.",
+      "disposition": "partial",
+      "evidence": "See q4_input_wait. 0x71 0x01/0x11/0x13/0x31/0x41 and 0xCC 0x11 yield without advancing until the window callback answers; Kuluu's is_input_wait set equals that set.",
+      "limits": "Kuluu stops the event (StepResult::Unimplemented) instead of holding and opening the window.",
+      "next_existing_work": [
+        "kuluu-next-yxn4.48",
+        "kuluu-next-yxn4.7",
+        "kuluu-next-f6s0.27.23.14",
+        "kuluu-next-dwfc.3.13"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 186,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5113,
+      "indexed_line_sha256": "bca25f4a2f0e6472ff6066a28913bef2fa40f88fd6705c63610bb28f92a35953",
+      "current_line": 5836,
+      "line_sha256": "bca25f4a2f0e6472ff6066a28913bef2fa40f88fd6705c63610bb28f92a35953",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x30 is an unhandled 1-byte opcode skipped by width.",
+      "disposition": "partial",
+      "evidence": "0x30 0x100b5620 clears 0x104892b0 and advances 1 with no yield. Event init 0x100aed00 sets it; event end 0x100ae3f0 tests it at 0x100ae84c and, when set, clears CliEventUcFlag 0x104840c8 and words 0x10480cf0, 0x10481674, 0x10481aac and byte 0x10486c20.",
+      "limits": "Width matches; the end-reset skip is not modelled.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.14"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 187,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5238,
+      "indexed_line_sha256": "bad3976ac7e19865803aeac683ac8122a267b1ad36119b218923c6c5c12b6190",
+      "current_line": 5995,
+      "line_sha256": "bad3976ac7e19865803aeac683ac8122a267b1ad36119b218923c6c5c12b6190",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "SETBITWORK 0x40 example: first 0, last 0x0F, source 0.",
+      "disposition": "observed contract",
+      "evidence": "0x40 0x100b61e0 logical mask over [first, last], value << first into +5; width 9.",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 188,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5305,
+      "indexed_line_sha256": "00f509e7512f923257095e5e357f28c1f54d78ee8caa3e5b6d7ff83c0d4ca1be",
+      "current_line": 6063,
+      "line_sha256": "00f509e7512f923257095e5e357f28c1f54d78ee8caa3e5b6d7ff83c0d4ca1be",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Actor lookup 0x7FFFFFF8 selects the event entity.",
+      "disposition": "observed contract",
+      "evidence": "Actor resolver 0x100afb00: id - 0x7FFFFFC0 indexes byte table 0x100afc34; 0x7FFFFFF8 (index 0x38) is case 9 at 0x100afb68, which returns the task entity [task+8] and index task+2.",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 189,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5353,
+      "indexed_line_sha256": "9829cf379786b799c29ebe84c9ddc45cecf8cf853b3e29301f24c1e7378c81c1",
+      "current_line": 6111,
+      "line_sha256": "9829cf379786b799c29ebe84c9ddc45cecf8cf853b3e29301f24c1e7378c81c1",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Message opcode widths 0x1D 3, 0x2B 7, 0x48 3, 0x49 7, 0xB0 12; none sets the yield flag.",
+      "disposition": "observed contract",
+      "evidence": "0x1D 0x100b2100 +3; 0x2B 0x100b1e80 +7; 0x48 0x100b2200 +3; 0x49 0x100b1de0 +7; 0xB0 0x100b1fa0 +12; none writes ctx+0x25a.",
+      "limits": "Actor gates on 0x49/0xB0 are dwfc.3.11.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 190,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5411,
+      "indexed_line_sha256": "df546fad0a1de6e800de415f372ad8c50b1fc87ce1671d06ddd0965451a09d43",
+      "current_line": 6169,
+      "line_sha256": "df546fad0a1de6e800de415f372ad8c50b1fc87ce1671d06ddd0965451a09d43",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "A set 0xB0 stall byte returns without advancing; Kuluu stops instead of spinning.",
+      "disposition": "partial",
+      "evidence": "0xB0 0x100b1fa0: nonzero byte +1 returns without advance or yield (E-C3).",
+      "limits": "Kuluu stops the event; the dispatcher's per-pass budget was not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 191,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5523,
+      "indexed_line_sha256": "dbea3474e87a45ec2df45bf79f41ac546e1ef3e2b82dfe8586e81f408252d874",
+      "current_line": 6281,
+      "line_sha256": "dbea3474e87a45ec2df45bf79f41ac546e1ef3e2b82dfe8586e81f408252d874",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x73 plays the spell effect on actor1 with actor2 as target.",
+      "disposition": "partial",
+      "evidence": "0x73 0x100b4540 -> body 0x100b4590, width 11 (E-C3); both actors resolve before the effect.",
+      "limits": "Actor gates not modelled.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.11"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 192,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5557,
+      "indexed_line_sha256": "f355a12fff76b4cf2f52b017d1c84cd37e4b601dbc8144d1096d6064bad30cbc",
+      "current_line": 6315,
+      "line_sha256": "f355a12fff76b4cf2f52b017d1c84cd37e4b601dbc8144d1096d6064bad30cbc",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x50 ENDSCHEDULOR kills the tag-named action on actor1.",
+      "disposition": "partial",
+      "evidence": "0x50 0x100b4d10, width 13; skips the effect when an actor fails to resolve (E-C3, E-C4).",
+      "limits": "Actor gates not modelled.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.11"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 193,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5588,
+      "indexed_line_sha256": "8b3265a872322cb9b2b818b2099b6e148d5ed1e9d0328e2ab822d80889f08d10",
+      "current_line": 6346,
+      "line_sha256": "8b3265a872322cb9b2b818b2099b6e148d5ed1e9d0328e2ab822d80889f08d10",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x52 ENDLOADSCHEDULER: DAT selector +1, actor1 +3, tag +11.",
+      "disposition": "partial",
+      "evidence": "0x52 0x100b48d0 -> body 0x100b49d0 with base 0x77f0; width 15.",
+      "limits": "Actor gates not modelled.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.11"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 194,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5606,
+      "indexed_line_sha256": "7b0cd701184a30735aca398f6cda9c4eed200887d225fd6fbb54d45196d91d81",
+      "current_line": 6364,
+      "line_sha256": "7b0cd701184a30735aca398f6cda9c4eed200887d225fd6fbb54d45196d91d81",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x52 twins share layout and cue on their own DAT base.",
+      "disposition": "partial",
+      "evidence": "0xA3 0x100b48f0 -> body 0x100b49d0 with base 0xc7ef.",
+      "limits": "Actor gates not modelled.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.11"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 195,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5626,
+      "indexed_line_sha256": "37ff0158cae573380a2613400e4c9ce509318f28f5514ea03ada4c2e9ecea9db",
+      "current_line": 6384,
+      "line_sha256": "37ff0158cae573380a2613400e4c9ce509318f28f5514ea03ada4c2e9ecea9db",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x45 twins load from their own base plus the raw value, without the 0x45 helper remap.",
+      "disposition": "observed contract",
+      "evidence": "0x45 loader 0x100b4390 applies the DAT id helper only for 0x45 (E-C3); the twins add the raw value.",
+      "limits": "The helper's >= 900 band is dwfc.3.1.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 196,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5691,
+      "indexed_line_sha256": "92b5c9629acee65e9eed9e0653a700ce20a2f7fb10f138d20575cbce196f37dd",
+      "current_line": 6449,
+      "line_sha256": "92b5c9629acee65e9eed9e0653a700ce20a2f7fb10f138d20575cbce196f37dd",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents",
+        "research/XiEvents"
+      ],
+      "contract": "0x32 arms the speed and 0x1F case 0 walks the event entity to its goal (x +2, z +4, y +6).",
+      "disposition": "partial",
+      "evidence": "0x32 0x100b5a10 width 3. 0x1F 0x100b2ea0 case 0 stores the goal only and advances 8; case 1 steps at speed task+0x168 and always yields (E-C3).",
+      "limits": "Kuluu starts the walk at case 0.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.8.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 197,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5721,
+      "indexed_line_sha256": "2c0695c66e0cdfa94d7b87755e018a061aea7d0ea94eb741245c6e034794d00d",
+      "current_line": 6514,
+      "line_sha256": "2c0695c66e0cdfa94d7b87755e018a061aea7d0ea94eb741245c6e034794d00d",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x1F case 1 parks on the move hold and advances once released.",
+      "disposition": "partial",
+      "evidence": "0x1F case 1 steps each pass, always yields and advances 2 after the arrival snap (E-C3).",
+      "limits": "Kuluu's host-armed hold has no SMOVE budget and starts early.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.8.2",
+        "kuluu-next-f6s0.18.11.8.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 198,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5744,
+      "indexed_line_sha256": "6c18d1c017fab7580e9f964acf8c3e9fdc1b40decf5ea0f4b862a6a8aa414969",
+      "current_line": null,
+      "line_sha256": null,
+      "removed": true,
+      "drift": "indexed text removed; no successor citation",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x72 GETWEATHER test notes.",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed citation removed; the 0x72 tests remain at vm.rs:6535, 6570 and 6589 without a citation. 0x72 0x100b84b0 mode 0 loads 0x1B79/0x1B7D and advances 4 (10 on submit failure); mode 1 waits on marker 0x104898a5 (E-C3).",
+      "limits": "None for the removed text.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.8.6.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 199,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5779,
+      "indexed_line_sha256": "6c18d1c017fab7580e9f964acf8c3e9fdc1b40decf5ea0f4b862a6a8aa414969",
+      "current_line": null,
+      "line_sha256": null,
+      "removed": true,
+      "drift": "indexed text removed; no successor citation",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x72 GETWEATHER test notes.",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed citation removed; the 0x72 tests remain at vm.rs:6535, 6570 and 6589 without a citation. 0x72 0x100b84b0 mode 0 loads 0x1B79/0x1B7D and advances 4 (10 on submit failure); mode 1 waits on marker 0x104898a5 (E-C3).",
+      "limits": "None for the removed text.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.8.6.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 200,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5799,
+      "indexed_line_sha256": "6c18d1c017fab7580e9f964acf8c3e9fdc1b40decf5ea0f4b862a6a8aa414969",
+      "current_line": null,
+      "line_sha256": null,
+      "removed": true,
+      "drift": "indexed text removed; no successor citation",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x72 GETWEATHER test notes.",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed citation removed; the 0x72 tests remain at vm.rs:6535, 6570 and 6589 without a citation. 0x72 0x100b84b0 mode 0 loads 0x1B79/0x1B7D and advances 4 (10 on submit failure); mode 1 waits on marker 0x104898a5 (E-C3).",
+      "limits": "None for the removed text.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.8.6.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 201,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5808,
+      "indexed_line_sha256": "8d434ad131cbc9d0591c86eeaabb151e9b8a003a7a441b7a288a3e99ec186834",
+      "current_line": 6599,
+      "line_sha256": "8d434ad131cbc9d0591c86eeaabb151e9b8a003a7a441b7a288a3e99ec186834",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x39 sets the event entity's facing from the raw work value.",
+      "disposition": "observed contract",
+      "evidence": "0x39 0x100b6140, width 3 (E-C3).",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 202,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5821,
+      "indexed_line_sha256": "1eeb13b0c9a5a8b20e482d7b414a484e61a7d0ebf9d63fa688e414bdaa2a0f87",
+      "current_line": 6612,
+      "line_sha256": "1eeb13b0c9a5a8b20e482d7b414a484e61a7d0ebf9d63fa688e414bdaa2a0f87",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x4B turns the named actor to the work yaw.",
+      "disposition": "observed contract",
+      "evidence": "0x4B 0x100b6870, width 7 (E-C3).",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 203,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5836,
+      "indexed_line_sha256": "443c0747058e0cce84966146989010fd7055bae18d26a820d0d67107bcdead78",
+      "current_line": 6627,
+      "line_sha256": "443c0747058e0cce84966146989010fd7055bae18d26a820d0d67107bcdead78",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x36 places the event entity at the work position, no heading.",
+      "disposition": "observed contract",
+      "evidence": "0x36 0x100b5c50, width 7 (E-C3).",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 204,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5858,
+      "indexed_line_sha256": "22c0cc16283558e090956027f825c3fb4d570693248cd01d25f6b6c25541af23",
+      "current_line": 6649,
+      "line_sha256": "22c0cc16283558e090956027f825c3fb4d570693248cd01d25f6b6c25541af23",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xBA places the named actor at the work position and heading.",
+      "disposition": "observed contract",
+      "evidence": "0xBA 0x100b5f70, width 13 (E-C3).",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 205,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5882,
+      "indexed_line_sha256": "d82fbe0878ecf0f9ae4861e24017aed54aef47ceec0a5b2e5922560b442d2e67",
+      "current_line": 6673,
+      "line_sha256": "d82fbe0878ecf0f9ae4861e24017aed54aef47ceec0a5b2e5922560b442d2e67",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x7D runs the work scheduler on the local player, tag main, no helper remap.",
+      "disposition": "observed contract",
+      "evidence": "0x7D 0x100b8b20, width 3 (E-C3).",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 206,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5925,
+      "indexed_line_sha256": "0bf99d49c4e8c79449f5e656c144e333760fb45f2809b109664df6b9a1e5a3ac",
+      "current_line": 6716,
+      "line_sha256": "0bf99d49c4e8c79449f5e656c144e333760fb45f2809b109664df6b9a1e5a3ac",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x2C's third operand is an ASCII action key.",
+      "disposition": "observed contract",
+      "evidence": "0x2C 0x100b4c20 reads the key as a u32 at +9 (E-C3); it sets no wait.",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 207,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 5944,
+      "indexed_line_sha256": "24782634c5d92d561d7dcf79283dd97e3cc2ad15cdd4db58df153b96fcc7f8fe",
+      "current_line": 6735,
+      "line_sha256": "24782634c5d92d561d7dcf79283dd97e3cc2ad15cdd4db58df153b96fcc7f8fe",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x4E hide flag is bit 0 of byte +1; target at +2.",
+      "disposition": "observed contract",
+      "evidence": "0x4E 0x100b3580: actor u32 +2, flag byte +1 -> 0x1008e4b0 (bit 0 -> entity +0x120 bit 0x20000); width 6, advancing when the actor is unresolved.",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 208,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6040,
+      "indexed_line_sha256": "58f59347970bdc54bb5926c17839715a59ad8885aee9c02969478973ea8518b6",
+      "current_line": 6851,
+      "line_sha256": "58f59347970bdc54bb5926c17839715a59ad8885aee9c02969478973ea8518b6",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x89 opens the map on the work zone id with sub-menus hidden.",
+      "disposition": "observed contract",
+      "evidence": "0x89 0x100b9300: work +1 zone -> 0x100b2570(1, zone, -1, 0, 0), which opens map object [0x10664a40] through 0x101f8ef0; width 3.",
+      "limits": "The meaning of the first argument (sub-menus hidden) is inferred.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 209,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6055,
+      "indexed_line_sha256": "254f528a5e9945639102471c4db8ce02b5dc385e7962ae89dac86358afd0fdaa",
+      "current_line": null,
+      "line_sha256": null,
+      "removed": true,
+      "drift": "indexed text removed or rewritten; successor line recorded",
+      "successor_line": 6864,
+      "successor_line_sha256": "c31d93331cb22bc1d4a8f80e0ab2119f717191c411e1db1f582cbe4a16f96559",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xD4 case 0 (indexed text).",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed comment rewritten; successor vm.rs:6864 says case 0 runs the 0x24 query one byte later and asks for the map preview, with no citation. docs/event-map-query-observations.md records 0xD4 case 0.",
+      "limits": "None.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 210,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6088,
+      "indexed_line_sha256": "0ea6d2412aa5969f4a5407fd400d96a0434c2ea7003363c57903a7569476d583",
+      "current_line": 6993,
+      "line_sha256": "0ea6d2412aa5969f4a5407fd400d96a0434c2ea7003363c57903a7569476d583",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xD4 case 2 runs the 0x24 query without the map and parks on the answer.",
+      "disposition": "observed contract",
+      "evidence": "0xD4 0x100b2280 case table 0x100b2534; case 2 at 0x100b23b8; docs/event-map-query-observations.md.",
+      "limits": "Event 8700 uses no case 2; live content not paired.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 211,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6115,
+      "indexed_line_sha256": "254f528a5e9945639102471c4db8ce02b5dc385e7962ae89dac86358afd0fdaa",
+      "current_line": 7023,
+      "line_sha256": "254f528a5e9945639102471c4db8ce02b5dc385e7962ae89dac86358afd0fdaa",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xD4 cases 1/3/4/5 advance 8/6/12/12 and emit no cue.",
+      "disposition": "partial",
+      "evidence": "0xD4 case 1 0x100b2351 +8, case 3 0x100b2416 +6, cases 4 and 5 share 0x100b2485 +12.",
+      "limits": "Widths match; the copies into the query window are not modelled.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 212,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6131,
+      "indexed_line_sha256": "254f528a5e9945639102471c4db8ce02b5dc385e7962ae89dac86358afd0fdaa",
+      "current_line": 7039,
+      "line_sha256": "254f528a5e9945639102471c4db8ce02b5dc385e7962ae89dac86358afd0fdaa",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xD4 unknown cases stop the VM.",
+      "disposition": "partial",
+      "evidence": "Default (> 5) at 0x100b2525 restores PC: the reference spins without advancing.",
+      "limits": "Kuluu stops the event instead of spinning; no valid content is known to reach it.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 213,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6172,
+      "indexed_line_sha256": "497fc156a012baee0702ae81774cb3a4ab0d3c1438c7e59b0e84132b19f188e8",
+      "current_line": 7080,
+      "line_sha256": "497fc156a012baee0702ae81774cb3a4ab0d3c1438c7e59b0e84132b19f188e8",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Event 503 epilogue: MESWAIT parks with the map open; 0x8A closes it only after the answer.",
+      "disposition": "observed contract",
+      "evidence": "0x23 yields while 0x104893b8 is 1; 0x8A 0x100b93c0 calls close helper 0x100b2a60 (0x101fba30(1) on [0x10664a40]), width 1.",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 214,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6207,
+      "indexed_line_sha256": "c553454d64420855be034ceb9ce1fe086528ea549bb07123d4b92748cf5bcbb6",
+      "current_line": 7117,
+      "line_sha256": "c553454d64420855be034ceb9ce1fe086528ea549bb07123d4b92748cf5bcbb6",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Re-step stays parked on MESWAIT; the map stays open.",
+      "disposition": "observed contract",
+      "evidence": "0x23 flag 1 yields without advancing.",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 215,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6228,
+      "indexed_line_sha256": "d9dfb0908dd551268dc538cb12f4849e575be5200e45225329bf614d71d78b51",
+      "current_line": 7138,
+      "line_sha256": "d9dfb0908dd551268dc538cb12f4849e575be5200e45225329bf614d71d78b51",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x67 hides the HUD (test asserts HudHide).",
+      "disposition": "stale/drifted",
+      "evidence": "0x67 0x100b79c0 and 0x68 0x100b7a20 only place the event-message windows (E-C1, E-C3, P-C4); no HUD hide in the handlers.",
+      "limits": "Contradiction already owned.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.55"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 216,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6280,
+      "indexed_line_sha256": "25afa47535ebb75ecde00e1e65d5c005a40994651aea7d5f4bf8f8188e21848b",
+      "current_line": 7190,
+      "line_sha256": "25afa47535ebb75ecde00e1e65d5c005a40994651aea7d5f4bf8f8188e21848b",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xA9 multiplies the day operand by seven; slot 1 of 2 lands on day 14 at 00:30.",
+      "disposition": "observed contract",
+      "evidence": "0xA9 0x100bab50: sets 0x1048988a = 1 and 0x1065dcd8 = 1, day = work +1 * 7 (0x1018d440), applied through 0x1018d570, minute 30 through 0x1018d4d0(0x1e), then 0x1018d7b0; width 3.",
+      "limits": "The base-time composition (0x1018d750/0x1018d210) was read, not traced to a calendar value.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 217,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6305,
+      "indexed_line_sha256": "963a711b5a80a2bc0d6176f7914cea8c150d58781ee8fdf66fe03a0664e3b38a",
+      "current_line": 7215,
+      "line_sha256": "963a711b5a80a2bc0d6176f7914cea8c150d58781ee8fdf66fe03a0664e3b38a",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xC9 releases the game-timer hold, the same cue 0x78 emits.",
+      "disposition": "partial",
+      "evidence": "0xC9 0x100b87e0: if 0x1048988a, call 0x1018daa0 and clear 0x1065dcd8; width 1. 0x78 0x100b87b0 does the same and also calls 0x100940f0 (weather restore).",
+      "limits": "0xC9 is not identical to 0x78.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.6.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 218,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6359,
+      "indexed_line_sha256": "49fbe6c30cc3d69accadecbc6271b15e6814b755fcdf45527aafa78fb9ae3e80",
+      "current_line": 7269,
+      "line_sha256": "49fbe6c30cc3d69accadecbc6271b15e6814b755fcdf45527aafa78fb9ae3e80",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x38 writes the operand high byte with 0x20 forced.",
+      "disposition": "observed contract",
+      "evidence": "0x38 0x100b6180: work +1 OR 0x2000 stored at 0x10481aac; width 3 (E-C3).",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 219,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6376,
+      "indexed_line_sha256": "503bd36b3d869df6f70a8f7141d4affb0473e8a1d1e0cf92661fd6f88c2db0fd",
+      "current_line": 7286,
+      "line_sha256": "503bd36b3d869df6f70a8f7141d4affb0473e8a1d1e0cf92661fd6f88c2db0fd",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x20 CliEventUcFlag: any nonzero byte locks the player.",
+      "disposition": "partial",
+      "evidence": "0x20 0x100b34c0 stores byte +1 at 0x104840c8, width 2; reader 0x10159d27 compares with 1 (P-C4); event end clears it unless 0x30 ran (dwfc.3.14).",
+      "limits": "Values other than 0 and 1 differ; Kuluu uses != 0.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 220,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6417,
+      "indexed_line_sha256": "50737f07cfb4fd3f5a349b0c1d22fadc9a7290b2fff6ce67365d4a6a3f0bf0aa",
+      "current_line": 7327,
+      "line_sha256": "50737f07cfb4fd3f5a349b0c1d22fadc9a7290b2fff6ce67365d4a6a3f0bf0aa",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x5C bands: low band song +2 full volume; 0x80 band slot in high nibble, volume +4.",
+      "disposition": "observed contract",
+      "evidence": "0x5C 0x100b6e30, sub table 0x100b6f8c (docs/event-music-research-20261202.md).",
+      "limits": "Static only.",
+      "next_existing_work": [
+        "kuluu-next-zm81"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 221,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6522,
+      "indexed_line_sha256": "a0d21fed83f0123c71a4143ed6318faa8da9c700675eccfded2c2b7141c4ef1a",
+      "current_line": 7432,
+      "line_sha256": "a0d21fed83f0123c71a4143ed6318faa8da9c700675eccfded2c2b7141c4ef1a",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x90 hides the event entity (0x4E bit with value 1).",
+      "disposition": "observed contract",
+      "evidence": "0x90 0x100b3540, width 1 (E-C3).",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 222,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6558,
+      "indexed_line_sha256": "f573e800c135804eac2ea39f03eaf328aa6b49df9455183cae116345e3412001",
+      "current_line": 7468,
+      "line_sha256": "f573e800c135804eac2ea39f03eaf328aa6b49df9455183cae116345e3412001",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x43 pair: case 0 sends the tag with EndPara = Work_Zone[1] and holds on case 1.",
+      "disposition": "observed contract",
+      "evidence": "0x43 case 0 sends c2s 0x5B through 0x100a0510 and sets 0x10486758; case 1 yields while set, then advances 2 and yields.",
+      "limits": "Payload fields rely on E-C1.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 223,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6607,
+      "indexed_line_sha256": "896e83804f780575c0320ed59d078d325a71a4aed2164037dec70ccc90b27332",
+      "current_line": 7519,
+      "line_sha256": "896e83804f780575c0320ed59d078d325a71a4aed2164037dec70ccc90b27332",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "A bare 0xA7 case 1 with no outstanding tag writes zero and advances.",
+      "disposition": "observed contract",
+      "evidence": "0xA7 0x100baa60 widths 2/4; waits on task+0x180 bit 0 (E-C3).",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 224,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6620,
+      "indexed_line_sha256": "7ff221087f25e3619ec32e7f0991db6ca27260fc5b736108747f339f2250dce1",
+      "current_line": 7532,
+      "line_sha256": "7ff221087f25e3619ec32e7f0991db6ca27260fc5b736108747f339f2250dce1",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xA6 case 0 sends 0x0EB and holds on 0x10E; case 1 yields until it lands; case 2 writes MapNum.",
+      "disposition": "partial",
+      "evidence": "0xA6 0x100ba9c0: wait flag 0x10481670, MapNum 0x10486bd8 to work +2, widths 2/2/4; cases 1 and 2 yield after advancing (E-C4).",
+      "limits": "Kuluu does not yield after cases 1/2.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.10"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 225,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6643,
+      "indexed_line_sha256": "7ff221087f25e3619ec32e7f0991db6ca27260fc5b736108747f339f2250dce1",
+      "current_line": 7555,
+      "line_sha256": "7ff221087f25e3619ec32e7f0991db6ca27260fc5b736108747f339f2250dce1",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "A bare 0xA6 case 2 writes the zero MapNum and advances.",
+      "disposition": "partial",
+      "evidence": "As line 7532.",
+      "limits": "Missing yield.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.10"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 226,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6660,
+      "indexed_line_sha256": "ceea7638c4c839de090492fc3bde3f58a6d857774abdac993350ea83468f3ee0",
+      "current_line": 7572,
+      "line_sha256": "ceea7638c4c839de090492fc3bde3f58a6d857774abdac993350ea83468f3ee0",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xB2 mode 0 counts WaitTime down and advances 4 on expiry; WaitTime is the u16 at +1.",
+      "disposition": "observed contract",
+      "evidence": "0xB2 0x100b0910, widths 4/2 (E-C3).",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 227,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6676,
+      "indexed_line_sha256": "ceea7638c4c839de090492fc3bde3f58a6d857774abdac993350ea83468f3ee0",
+      "current_line": 7588,
+      "line_sha256": "ceea7638c4c839de090492fc3bde3f58a6d857774abdac993350ea83468f3ee0",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xB2 mode 1 sends the 0x04D PBX request and holds until acked, then advances 2.",
+      "disposition": "observed contract",
+      "evidence": "0xB2 0x100b0910 mode 1 (E-C3).",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 228,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6698,
+      "indexed_line_sha256": "c4b8af100e776ffc0ac971d7965f350e77cc3a5e3e37dd5ad69c2871a4558f92",
+      "current_line": 7610,
+      "line_sha256": "c4b8af100e776ffc0ac971d7965f350e77cc3a5e3e37dd5ad69c2871a4558f92",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x47 scales positions by 0.001 and the heading by radianToRotation, then holds on case 1.",
+      "disposition": "partial",
+      "evidence": "0x47 0x100b62b0 (E-C3/E-C4); the heading conversion wraps before the byte cast (dwfc.3.9); case 1 always yields (dwfc.3.10). The vendor radianToRotation citation has no authority.",
+      "limits": "Heading wrap and case 1 yield differ.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.9",
+        "kuluu-next-dwfc.3.10"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 229,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6729,
+      "indexed_line_sha256": "2a990c66bd3dad97b8c255f3e945a02e4b3f228ffe41a2a281ad2b6d36d957ac",
+      "current_line": 7641,
+      "line_sha256": "2a990c66bd3dad97b8c255f3e945a02e4b3f228ffe41a2a281ad2b6d36d957ac",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "s2c PENDINGNUM num[8] lands in Work_Zone from index 2.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x05C handler 0x100a00f0 copies eight dwords to Work_Zone[2..9] (E-C1).",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 230,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6744,
+      "indexed_line_sha256": "3cc8f051c76910989335aecfb98ea8f58cafe184b1b0a920ea2d7c4a0cd7bb52",
+      "current_line": 7656,
+      "line_sha256": "3cc8f051c76910989335aecfb98ea8f58cafe184b1b0a920ea2d7c4a0cd7bb52",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "Pending-tag round trip: PENDINGNUM updates Work_Zone[2] while held; ack releases.",
+      "disposition": "observed contract",
+      "evidence": "0x100a00f0 (s2c 0x05C) and 0x43 case 1 hold on 0x10486758.",
+      "limits": "Static only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 231,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6846,
+      "indexed_line_sha256": "5db8d5e40a2571b6eac3689b41598c8e05bd59e26d02d75cf75969aa8bf98764",
+      "current_line": 7759,
+      "line_sha256": "5db8d5e40a2571b6eac3689b41598c8e05bd59e26d02d75cf75969aa8bf98764",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "REQSET 0x27 of an NPC tag at priority 0; the NPC block runs.",
+      "disposition": "observed contract",
+      "evidence": "0x27 0x100b3930 width 7; docs/event-scheduler-request-observations.json (task records, priority selection).",
+      "limits": "Static and synthetic trials only.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 232,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6877,
+      "indexed_line_sha256": "610edbe599123b21734bf98a9406e7c49b0391519c41706ebc3c7c5572d3760b",
+      "current_line": 7790,
+      "line_sha256": "610edbe599123b21734bf98a9406e7c49b0391519c41706ebc3c7c5572d3760b",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "REQWAIT 0x2A priority: a numerically higher priority does not hold a lower REQWAIT byte.",
+      "disposition": "partial",
+      "evidence": "0x2A 0x100b4280 width 6. docs/event-scheduler-request-observations.json executes the priority helper directly and records that complete 0x2A admission and caller execution are not qualified.",
+      "limits": "0x2A caller semantics not qualified.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 233,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6921,
+      "indexed_line_sha256": "d7a8130be2361323f50653239c66930b14e2a30dd304b7624b394eaf4a51cc51",
+      "current_line": 7836,
+      "line_sha256": "d7a8130be2361323f50653239c66930b14e2a30dd304b7624b394eaf4a51cc51",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "REQSET_PRIORITY 0x29 then END; the NPC parks on a timed wait.",
+      "disposition": "partial",
+      "evidence": "0x29 0x100b3ff0 width 7; enqueue_wait_0x29 in docs/event-scheduler-request-observations.json.",
+      "limits": "Live content not paired.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 234,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 6947,
+      "indexed_line_sha256": "2104a15380bc2cdc8d6158018390ea4005a9a140a7a93cb8d561e153ee00a8bb",
+      "current_line": 7863,
+      "line_sha256": "2104a15380bc2cdc8d6158018390ea4005a9a140a7a93cb8d561e153ee00a8bb",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Two tags on one block: the lower number runs first; the other starts when it drains.",
+      "disposition": "observed contract",
+      "evidence": "priority_status and actor_update_order in docs/event-scheduler-request-observations.json; docs/event-canonical-scheduler-verification.json.",
+      "limits": "Synthetic trials.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 235,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 7014,
+      "indexed_line_sha256": "c7ed8ebee9e660708a07adfb98909c35c6f1b9a3c7f931ac600c3b62aee7b9dd",
+      "current_line": null,
+      "line_sha256": null,
+      "removed": true,
+      "drift": "indexed text removed or rewritten; successor line recorded",
+      "successor_line": 7929,
+      "successor_line_sha256": "eebf747065f300f4d62312ba5ef36be89cb8f1614cf05d775ad1decc19da9d50",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x28 test note (indexed text).",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed line rewritten; successor vm.rs:7929 is a 'Historical fixture' attribution for the stack-full test; checked_request_0x28 in docs/event-scheduler-request-observations.json.",
+      "limits": "Attribution only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 236,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 7055,
+      "indexed_line_sha256": "6c96d1e6661e2c4e1a4a815e0d94e10411c44f186056a688fd64fed5ced261fd",
+      "current_line": null,
+      "line_sha256": null,
+      "removed": true,
+      "drift": "indexed text removed or rewritten; successor line recorded",
+      "successor_line": 7966,
+      "successor_line_sha256": "20d0110a347204b0c34d01d7f859bfba3b13e806375324f066df66df4b059ec2",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Tag-zero REQSET on an idle actor (indexed text claimed a no-op).",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed claim reversed; successor vm.rs:7966 says entry zero executes once and publishes its cue; docs/event-tag-zero-november-observations.json.",
+      "limits": "None.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "index": 237,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 7083,
+      "indexed_line_sha256": "fbcb2080f0663eb6fca0cbd4dc2671651c289e2d5e521086622254bd4aaec1e6",
+      "current_line": 8043,
+      "line_sha256": "fbcb2080f0663eb6fca0cbd4dc2671651c289e2d5e521086622254bd4aaec1e6",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "REQSET by tag index reaches the placeholder entry because ReqSet indexes TagOffset directly.",
+      "disposition": "partial",
+      "evidence": "0x27 0x100b3930 width 7; the TagOffset indexing is not a recorded field in the scheduler docs.",
+      "limits": "Indexing not separately observed.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 238,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 7127,
+      "indexed_line_sha256": "439dd11f36e33fdb6e26362914bf485a93141f21ccd1325289472e6d66d6136a",
+      "current_line": 8087,
+      "line_sha256": "439dd11f36e33fdb6e26362914bf485a93141f21ccd1325289472e6d66d6136a",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "REQSET tag 0 on an NPC block: speed, walk (case 0), arrival hold (case 1).",
+      "disposition": "partial",
+      "evidence": "0x1F case 0 stores the goal and advances 8; case 1 steps and yields (E-C3).",
+      "limits": "Kuluu starts the walk at case 0.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.8.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 239,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 7501,
+      "indexed_line_sha256": "0d09dbe540ad2749540a8d686d04dc2b339ffd80731dc2f1b4764443d4ec97ce",
+      "current_line": 8489,
+      "line_sha256": "0d09dbe540ad2749540a8d686d04dc2b339ffd80731dc2f1b4764443d4ec97ce",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xB4 case 0 copies the inline 16-byte literal at +4 into the work string +2 selects.",
+      "disposition": "partial",
+      "evidence": "0xB4 0x100b0a00 table 0x100b1090: case 0 at 0x100b0a30 copies 16 bytes from +4, forces byte 15 to NUL, writes through setworkstrofs 0x100af7e0, advances 20 and yields; case 0x13 at 0x100b0a55 also turns '@' into ' ' in bytes 0..14.",
+      "limits": "Width and bytes match; the write does not alias int slots and Kuluu does not yield.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.12",
+        "kuluu-next-dwfc.3.10"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 240,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 7517,
+      "indexed_line_sha256": "828e2c94e2661661f10ea84fabf16e8e33b3a1a1b81930805194810355788385",
+      "current_line": 8543,
+      "line_sha256": "828e2c94e2661661f10ea84fabf16e8e33b3a1a1b81930805194810355788385",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xB4 case 1 copies the PENDINGSTR entry the +4 work operand selects.",
+      "disposition": "partial",
+      "evidence": "Case 1 at 0x100b0ab0: index = work +4, out of 0..3 becomes 0; copies 16 bytes from 0x10489468 + index*0x100 with byte 15 NUL into string +2; advances 6 and yields.",
+      "limits": "Missing yield (dwfc.3.10) and string aliasing.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.10",
+        "kuluu-next-dwfc.3.12"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 241,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 7554,
+      "indexed_line_sha256": "1fe697418e25bf3a12c17f9618ce1620d64a6706b5a0367e97a051e56c48cecc",
+      "current_line": 8580,
+      "line_sha256": "1fe697418e25bf3a12c17f9618ce1620d64a6706b5a0367e97a051e56c48cecc",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xB5 case 0: the work string +2 selects becomes the event entity's display name.",
+      "disposition": "partial",
+      "evidence": "0xB5 0x100b10f0: sub 0 with event entity [0x10481ca0 + task+2 * 4] present reads string +2 through 0x100af960 and renames the entity via 0x10093430; advances 4 and yields. Other subs yield without advancing.",
+      "limits": "Kuluu emits the cue unconditionally, does not yield and stops on other subs. The comment reads backwards; the code direction is right.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.10",
+        "kuluu-next-dwfc.3.12"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 242,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 7618,
+      "indexed_line_sha256": "8727fb530bccaa36dc355c03a46b118d02b3890402c6a6bd5042e84191558f7e",
+      "current_line": 8644,
+      "line_sha256": "8727fb530bccaa36dc355c03a46b118d02b3890402c6a6bd5042e84191558f7e",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "setworkstr refuses References destinations and writes only below slot 64.",
+      "disposition": "partial",
+      "evidence": "setworkstrofs 0x100af800 writes task-local < 0x40, Work_Zone < 0x50 and the 0x1100 band < 0x30; refuses bit 15.",
+      "limits": "Local bound matches; Work_Zone and 0x1100 band writes are absent in Kuluu.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3.12"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 243,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 7699,
+      "indexed_line_sha256": "00f509e7512f923257095e5e357f28c1f54d78ee8caa3e5b6d7ff83c0d4ca1be",
+      "current_line": 8725,
+      "line_sha256": "00f509e7512f923257095e5e357f28c1f54d78ee8caa3e5b6d7ff83c0d4ca1be",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x37 on the player moves the shared position cell a later walk child reads.",
+      "disposition": "partial",
+      "evidence": "0x37 0x100b5dd0 stores x/z/y (work * scale) and heading into the task record [task+0x260] +0x140/+0x148/+0x144/+0x154; when the event entity is the local player (index == 0x1048712a) and flags allow, it places the entity through 0x10182860.",
+      "limits": "Whether a sibling walk child reads the entity or its own record was not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.8"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "index": 244,
+      "path": "ffxi-event/src/vm.rs",
+      "indexed_line": 7731,
+      "indexed_line_sha256": "96c9a7491f3b04b1f07943e12268d0cb1f3ef8dbe51544534fce389d6de84e28",
+      "current_line": 8757,
+      "line_sha256": "96c9a7491f3b04b1f07943e12268d0cb1f3ef8dbe51544534fce389d6de84e28",
+      "removed": false,
+      "drift": "text unchanged; line moved",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "A REQSET walk child after a 0x37 snap starts from the snapped position.",
+      "disposition": "partial",
+      "evidence": "As line 8725.",
+      "limits": "Same limit.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.8"
+      ],
+      "scorecard_rows": []
+    }
+  ],
+  "disposition_counts": {
+    "partial": 37,
+    "stale/drifted": 8,
+    "observed contract": 36
+  },
+  "q4_input_wait": {
+    "question": "E-C1 Q4: which 0xB4, 0x71 and 0xCC cases wait for player input in the reference, and does Kuluu's opcode_meta.rs classification match?",
+    "answer": "Player-input waits are 0x71 subs 0x01, 0x11, 0x13, 0x31 and 0x41 and 0xCC sub 0x11. 0xB4 has none. Kuluu's is_input_wait set (0x71: 0x01, 0x02, 0x11, 0x13, 0x31, 0x41; 0xCC: 0x11) matches except that it also lists 0x71 0x02, which is a server-reply wait, not a player-input wait. All sub widths in opcode_meta sub_size match the handlers. Kuluu stops the event at these subs instead of holding; that gap is owned by yxn4.48, yxn4.7, f6s0.27.23.14 and dwfc.3.13.",
+    "correction": "opcode_meta.rs is_input_wait returns true for OP_MENU sub 0x02. 0x02 waits for s2c 0x052 (clears 0x10480c60), not for the player. Stopping there is still the safe choice because 0x02 follows the 0x01 send, but the classification label is wrong. Owned by yxn4.48.",
+    "opcodes": {
+      "0x71": {
+        "handler": "0x100b7e10",
+        "tables": {
+          "byte": "0x100b8374",
+          "dword": "0x100b8320"
+        },
+        "cases": 86,
+        "input_waits": {
+          "0x01": "Holds while 0x1048aae0 is set (cleared by window callback 0x100b83d0, which copies 16 typed bytes to 0x10489890 or zeroes them on cancel). Then sends c2s 0x060 (0x100fc510(0x60), size 0x1c, with 0x10481c54, 0x104840ca and the 16-byte string); holds if allocation fails; advances 2.",
+          "0x11/0x13": "Shared body: hold on 0x1048aae0, then atoi (0x10313eb2) of the typed text into work +2; advance 4.",
+          "0x31": "Hold on 0x1048aae0, then write the typed string into string slot +2 through setworkstrofs 0x100af7e0; advance 4.",
+          "0x41": "Hold while 0x1048aaf0 is set (0x100b8450); 0x40 sets it (0x100b8430) and opens [0x106646d8] through 0x101e5a40; callback 0x100b8460 clears it. Then 0x1048aae4/e8/ec go to work +2/+4/+6; advance 8."
+        },
+        "openers": {
+          "0x00/0x10/0x12/0x30/0x32": "Open the text window 0x10207b50 on [0x106655bc] with callback 0x100b83d0, set 0x10480c60 = 1 and 0x1048aae0 = 1, advance 2/4/6/4/6 and yield.",
+          "0x40": "Opens the selection window, advance 4, yield (dwfc.3.13)."
+        },
+        "server_wait": {
+          "0x02": "Holds while 0x10480c60 is set; s2c 0x052 handler 0x100a2050 case 3 clears it (registered at 0x1009451a); advance 2."
+        },
+        "object_hold": {
+          "0x53": "Holds while [0x10622afc] exists and 0x101648e0 on its +0xc object (checked by 0x101a02d0) returns false; otherwise advance 2. Kuluu advances 2 (its doc calls it an object-existence hold the VM never creates)."
+        },
+        "no_wait": {
+          "0x20": "helper 0x100b93e0, advance 16",
+          "0x21": "helper 0x100b9470, advance 2"
+        },
+        "default": "Yields without advancing (spin). Kuluu stops the VM."
+      },
+      "0xB4": {
+        "handler": "0x100b0a00",
+        "table": "0x100b1090",
+        "cases": 22,
+        "input_waits": [],
+        "notes": {
+          "0x00/0x13": "Inline literal to string +2, advance 20, yield.",
+          "0x01": "PENDINGSTR entry, advance 6, yield.",
+          "0x14": "Five work values (four scaled by 0.001) to map object [0x10664a40] method 0x101fc680, advance 12.",
+          "0x15": "Holds while [0x10664a40]+8 is non-null; advances 2 when it is null or the map object is absent. The map close 0x101fba30(1) clears [+8]+0x7c but not +8, so +8 is not simply 'map open'; whether the hold waits on the player is unresolved. Kuluu advances 2.",
+          "default": "Index > 0x15 goes to 0x100b1081, which yields without advancing."
+        }
+      },
+      "0xCC": {
+        "handler": "0x100b9d90",
+        "tables": {
+          "byte": "0x100ba010",
+          "dword": "0x100b9ff8"
+        },
+        "input_waits": {
+          "0x11": "Holds while [0x10665678]+0x6d is set (the search window opened by 0x10 through 0x102107e0), then stores the word at +0x6e into work +2; advance 4."
+        },
+        "other_cases": "0x00/0x01/0x03 advance 10, 0x02 14, 0x10 6, 0x20 4, all without the yield flag; the default leaves the PC and does not yield."
+      }
+    },
+    "kuluu_comparison": {
+      "is_input_wait": "ffxi-event/src/opcode_meta.rs:1657",
+      "dispatch": "ffxi-event/src/vm.rs:3184-3197 returns StepResult::Unimplemented for input waits and unknown subs",
+      "matches": [
+        "0x71 0x01, 0x11, 0x13, 0x31, 0x41 and 0xCC 0x11 are classified as input waits.",
+        "All 0xB4, 0x71 and 0xCC sub widths."
+      ],
+      "differences": [
+        "0x71 0x02 is classified as an input wait but is a server-reply wait (s2c 0x052 case 3).",
+        "0x71 0x53 and 0xB4 0x15 holds are treated as plain advances (dwfc.3.11).",
+        "Unknown subs stop the VM; the reference spins (0x71, 0xB4) or stalls (0xCC).",
+        "Input waits stop the event instead of opening the window and holding."
+      ]
+    },
+    "owners": [
+      "kuluu-next-yxn4.48 (0x71 0x00/0x01/0x02/0x31 typed string)",
+      "kuluu-next-yxn4.7 (0x71 0x10-0x13 number input)",
+      "kuluu-next-f6s0.27.23.14 (0xCC)",
+      "kuluu-next-f6s0.27.58.5 (0x71 0x20/0x21)",
+      "kuluu-next-dwfc.3.13 (0x71 0x40/0x41, new)",
+      "kuluu-next-dwfc.3.11 (0x71 0x53 and 0xB4 0x15 holds)"
+    ]
+  },
+  "native_contracts": {
+    "work_strings": [
+      "getworkstrofs 0x100af970 reads the task-local int table, so string slot N is ints N..N+3; Work_Zone, 0x1100 and 0x1700 bands are served; bit 15 or >= 0x1800 reads zeros (dwfc.3.12).",
+      "setworkstrofs 0x100af800 bounds: local < 0x40, Work_Zone < 0x50, 0x1100 band < 0x30; refuses bit 15."
+    ],
+    "yield_after_advance": [
+      "0xB4 cases 0/0x13 (advance 20) and 1 (advance 6), 0xB5 case 0 (advance 4), 0x71 opener cases and 0x25 with no menu advance and yield (dwfc.3.10).",
+      "0x43 case 0 does not yield on success; case 1 does. Message opcodes 0x1D/0x2B/0x48/0x49/0xB0, 0x30, 0x98 (when idle), 0x2D and 0xCC non-input cases do not yield."
+    ],
+    "event_end": [
+      "0x30 clears 0x104892b0; event end 0x100ae3f0 then skips the reset of 0x104840c8 (0x20 lock), 0x10480cf0, 0x10481674, 0x10481aac (0x38) and 0x10486c20 (dwfc.3.14)."
+    ],
+    "unknown_subs": [
+      "0x71, 0xB4, 0xB5 and 0xD4 defaults yield or return without advancing (spin); 0xCC default neither advances nor yields. Kuluu stops the event for unknown subs, a deliberate diagnostic divergence that no valid content is known to reach."
+    ],
+    "widths": {
+      "0x07-0x15 arithmetic": 5,
+      "0x1D": 3,
+      "0x2B": 7,
+      "0x48": 3,
+      "0x49": 7,
+      "0xB0": 12,
+      "0x27/0x28/0x29": 7,
+      "0x2A": 6,
+      "0x2D": 13,
+      "0x30": 1,
+      "0x34/0x35": 3,
+      "0x3C": 7,
+      "0x40/0x41": 9,
+      "0x4E": 6,
+      "0x58": 1,
+      "0x5B/0x66": 15,
+      "0x89": 3,
+      "0x8A": 1,
+      "0x98": 1,
+      "0x9A": 1,
+      "0xA9": 3,
+      "0xB4": "20/6/.../12/2 by case",
+      "0xB5": 4,
+      "0xC9": 1,
+      "0xD4 cases 1/3/4/5": "8/6/12/12"
+    },
+    "actor_sentinel": "0x7FFFFFF8 resolves to the running task's entity ([task+8], index task+2) through 0x100afb00 case 9."
+  },
+  "comparison": "Event contracts: opcode width, operand offsets, gates, yields and side effects checked against each handler. Of 81 citations: 36 observed contracts, 37 partial, 8 stale/drifted (7 removals or rewrites, 1 contradiction: 0x67 HUD hide). New mismatches: work-string aliasing and missing string bands (dwfc.3.12), the 0x30 end-reset skip (dwfc.3.14), the 0x71 0x40/0x41 selection window (dwfc.3.13) and the 0x71 0x02 label. A matched behaviour still needs a paired trial of an event DAT that authors the opcode.",
+  "architecture": "ffxi-event stays a pure VM that emits semantic EventCue values and StepResult yields. dwfc.3.12 changes only VM work storage. dwfc.3.14 adds one semantic flag to the event-end result; the existing event-end cleanup consumes it. dwfc.3.13 adds a selection-request cue and a host-supplied answer like select_choice; presentation stays with CutscenePlugin/DialogUiPlugin (7m8.25) or the identified window owner. Input waits (yxn4.48, yxn4.7, f6s0.27.23.14) follow the same request/answer pattern. No plugin boundary change, new system set or cleanup owner; all findings are baseline behaviour with no profile split.",
+  "beads": {
+    "created": [
+      "kuluu-next-dwfc.3.12",
+      "kuluu-next-dwfc.3.13",
+      "kuluu-next-dwfc.3.14"
+    ],
+    "linked": [
+      "kuluu-next-dwfc.3.1",
+      "kuluu-next-dwfc.3.10",
+      "kuluu-next-dwfc.3.11",
+      "kuluu-next-dwfc.3.5",
+      "kuluu-next-dwfc.3.7",
+      "kuluu-next-dwfc.3.9",
+      "kuluu-next-dwfc.6.4",
+      "kuluu-next-f6s0.18",
+      "kuluu-next-f6s0.18.11",
+      "kuluu-next-f6s0.18.11.1",
+      "kuluu-next-f6s0.18.11.8",
+      "kuluu-next-f6s0.18.11.8.2",
+      "kuluu-next-f6s0.18.11.8.4",
+      "kuluu-next-f6s0.18.11.8.6.3",
+      "kuluu-next-f6s0.18.4",
+      "kuluu-next-f6s0.18.53",
+      "kuluu-next-f6s0.18.54",
+      "kuluu-next-f6s0.18.55",
+      "kuluu-next-f6s0.27.23.14",
+      "kuluu-next-f6s0.27.58.5",
+      "kuluu-next-yxn4.48",
+      "kuluu-next-yxn4.7",
+      "kuluu-next-zm81"
+    ]
+  },
+  "scorecard_observations": [
+    {
+      "row": "npc :: Chululu compatibility reading: 'Password:' string input bar and typed-name reply",
+      "concern": "Reason is accurate. Q4 adds the reply path: 0x71 0x01 sends c2s 0x060 and 0x71 0x02 waits for s2c 0x052 case 3. Commented on yxn4.48. Not edited."
+    },
+    {
+      "row": "content :: Monstrosity: Odyssean Passage from the Feretory opens the zone list",
+      "concern": "Reason is accurate: 0xCC 0x11 is an input wait and Kuluu stops there. The other 0xCC cases advance without a yield. Commented on f6s0.27.23.14. Not edited."
+    },
+    {
+      "row": "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)",
+      "concern": "Matched for csid 758 only. Work-string aliasing (dwfc.3.12), 0x30 end state (dwfc.3.14) and the 0xB4/0xB5 yields add paths the title covers but csid 758 may not use. Not edited."
+    }
+  ],
+  "evidence_sha256": {
+    "docs/reference-citation-events-dialog-contracts.json": "19990e3c9a8f5e1cf55ea101d0f74806088b071ab0c45e82a65422f9013238b6",
+    "docs/reference-citation-events-scene-cue-contracts.json": "b93c759753ee66691293c8a04bb0b143587c03fdfcb8d9d605e64e2f19e0c6d4",
+    "docs/reference-citation-events-vm-contracts.json": "cf76aba643fae78d6dcab31875aeb9fff32c9dc09ce82b0acfe9652407e580d9",
+    "docs/reference-citation-events-vm2-contracts.json": "14629b627ccdb2e8618f8db94f30bed9052dcfa670ad7d6a702ec1f51e568908",
+    "docs/reference-citation-protocol-snapshot-contracts.json": "bd3f35b87b8c3bd9b999ff8c0541bed09497029f29b9d16736cf20539cafa989",
+    "docs/event-map-query-observations.md": "ab51f84acdd918e60ac9a9a9636eb713d97e043e5158aa28e913362ef0baa65e",
+    "docs/event-scheduler-request-observations.json": "83d96ea69f3f248372e5201e7b73ab83192cee0321fc806960da27a1bdda0314",
+    "docs/event-tag-zero-november-observations.json": "14afeeccc6b7519e03a5e5fc52b24ffd02b2f591b0473527623793f66060d861",
+    "docs/event-canonical-scheduler-verification.json": "6059ea4a98256d00cd027eb0cab1c8dfc526bcd49a160b1c0f8ffd2a6fe86f5c",
+    "docs/event-music-research-20261202.md": "bd5dde2fd96951b95c61e621a8e00e732276bae820841b1ed78f4ad5bb77318c"
+  },
+  "open_questions": [
+    "What does [0x10664a40]+8 hold, and does 0xB4 0x15 wait for the player to close the map?",
+    "Which window class is [0x106646d8] (0x71 0x40) and what record does its callback receive? (dwfc.3.13)",
+    "Which events author 0x30, and what are 0x10480cf0, 0x10481674 and 0x10486c20? (dwfc.3.14)",
+    "Which s2c handler clears 0x10486758 (0x43 release)?",
+    "Carried from E-C4 and still open: the 0x7E case index of the 0x100b8cf7 path, the s2c 0x10E and 0x0BF writers, 0x8B marker effects."
+  ],
+  "coverage_exit": "All 81 indexed citations (vm.rs 164-244) have a disposition, a current line hash or a removal record, handler evidence or an explicit open question, and an owner. Q4 is answered. The events cohort's 244 citations are now all dispositioned across E-C3, E-C4 and E-C5. dwfc.3 stays open for its child Beads.",
+  "priority": "dwfc.3.10 first (missing yields shift task interleaving; this batch adds 0xB4/0xB5/0x71 openers). Then yxn4.7 and yxn4.48 (input waits stop real content today, scorecard rows missing). Then dwfc.3.12 (work strings), dwfc.3.14 (qualify 0x30 by DAT scan) and dwfc.3.13 (qualify 0x71 0x40).",
+  "subsequent_batch": "None in the events cohort. Next: close the dwfc.3 audit with a summary once the child Beads are triaged; carry the open questions above into their Beads."
+}
