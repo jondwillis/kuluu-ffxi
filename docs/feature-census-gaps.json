@@ -12687,7 +12687,7 @@
    "owner_bead": "kuluu-next-0v2r",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "partial: static rule recorded (Hold-only trigger, flood promotion); paired trial queued on kuluu-next-0x8c.15",
+   "state": "partial: flood promotion, lifetime, 4-row cap and full-log interaction paired 2026-12-02 (survey-e1c4-yn, Kuluu missing; rows on kuluu-next-0v2r.2); Window 2 splmsg2, Shout/LS/Party panel colours and idle-shrink inhibition open",
    "triage": {
     "fixture_group": "chat-two-client",
     "reachable_on_xi_trial": "yes: a second leased trial character sends say, party and tell lines.",
@@ -12701,7 +12701,13 @@
    },
    "evidence": "docs/feature-census-discovery-audit.json layout.spoolmsg and layout.splmsg2. | w8 2026-12-01: no spoolmsg/splmsg2 window for Say, Shout or Tell with the log in the default bar or covered by the full log; the trigger is unknown. Next: find the layout's caller in the recomp source. | Trigger found 2026-12-01 (docs/speaker-gmtell-trigger-research-20261201.md): a line on a channel set to Hold in Config > Chat Filters opens spoolmsg (log 1) and splmsg2 (log 2). Next: paired trial with Say/Shout/Tell on Hold, partner speaks; restore the filters afterwards.",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: strings 0x10370954/0x10370968, windows 0x1057938c/0x10579390 used by chat display 0x10129090; trigger is a channel set to Hold in Chat Filters. Paired two-client trial on xi-trial.",
-   "observation_2026_12_02": "survey-e1c4-yk static research docs/speaker-message-window-research-20261202.md: panel opens only for Chat Filters Hold lines that scroll out of a full log; Kuluu has no panel and Hold does not stop idle shrink."
+   "observation_2026_12_02": "survey-e1c4-yk static research docs/speaker-message-window-research-20261202.md: panel opens only for Chat Filters Hold lines that scroll out of a full log; Kuluu has no panel and Hold does not stop idle shrink. | yn paired: Kuluu log collapses to 0 rows ~5 s after the last line vs reference 10->7 over 40-100 s; settings not matched, left on kuluu-next-1yjl.62 for a matched re-check",
+   "scorecard_rows": [
+    "Speaker panel: a Hold line that scrolls out of a full log is pinned as a bordered row above the log in its channel colour",
+    "Speaker panel: lifetime follows Window Resize Time (about 36-37 s at maximum, 3-4 s at minimum)",
+    "Speaker panel: at most 4 rows, newest at the bottom, oldest dropped",
+    "Speaker panel: full Log Window keeps the panel; closing the full log clears it and the held line"
+   ]
   },
   {
    "family": "lobby",

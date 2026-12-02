@@ -22439,6 +22439,56 @@
    "evidence": "docs/config-visuals-decisive-paired-observations-20261202.json case screen-shaking; ref ref/shake_fire_off.json, shake_fire_on.json; Kuluu kuluu/cam_fire.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (launch baseline-s7dp7n1i, live_verified false; Config pages read on screen), Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc built from main fe313e89 in a clean worktree, minimal-ui Reference Minimum 30 FPS; chars Shadecheck(ref)/Shadenative(Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w35/",
    "reason": "Reference displacement samples are all zero over 427 and 369 frames with Screen shaking OFF and ON. Kuluu camera quaternion is constant over 356 polls.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: a Hold line that scrolls out of a full log is pinned as a bordered row above the log in its channel colour",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S1 ref/s1_m, s1_m2, s5-08; Kuluu kuluu/s1_m",
+   "reason_class": "needs-fix",
+   "reason": "Reference pins held Say and Tell lines that leave a full 10-row log; Kuluu has no speaker panel. Behaviour is missing, not a presentation choice.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: lifetime follows Window Resize Time (about 36-37 s at maximum, 3-4 s at minimum)",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S3 ref/s3_m, s3.json; Kuluu has no panel",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no panel, so no lifetime. Needs the panel first.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: at most 4 rows, newest at the bottom, oldest dropped",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S4 ref/s4_m; Kuluu has no panel",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no panel. Static doc 8-line cap differs from the observed 4 rows; the Bead records the check.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: full Log Window keeps the panel; closing the full log clears it and the held line",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S6 ref/s6_m, s6b_m; Kuluu has no panel",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu has no panel; full-log interaction absent.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters per-row choice sets: Say and Shout OFF/ON/Hold, Tell, Party and Linkshell OFF/Hold, Yell OFF/ON",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.64",
+   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S8 ref/cyc_all, cyc_yell, ls_m; Kuluu kuluu/cyc_all, kc2_l",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu gives Tell and Party a three-way cycle and Yell ON/Hold/OFF. Wrong choice sets change behaviour; fix.",
+   "identity": "november"
   }
  ]
 }
