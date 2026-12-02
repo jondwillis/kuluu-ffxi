@@ -1,0 +1,78 @@
+{
+  "schema": "landed-checks-paired-observations/1",
+  "date": "2026-12-02",
+  "worker": "survey-e1c4-zz44",
+  "mode": "survey",
+  "beads": ["kuluu-next-0cy.9", "kuluu-next-zdd.32.17"],
+  "identities": {
+    "host": "Mac mini JonathaMini8044 (shared xi-trial server, docker context xi-trial)",
+    "reference_pin": "4cb22de (reference/xi-on-anything), runtime 0.2.40",
+    "game": "30261102_0",
+    "kuluu_commit_built": "dbfc8b78 (contains fixes 505a8fd2 and 07ec150e); built into target/idx-pool-1",
+    "reference_settings": "launcher baseline profile, 1280x720, fps-divisor 2 (30 fps), no addons/texture packs; reference-profile.json for the first launch records live_verified false",
+    "kuluu_settings": "scripts/run-client.py minimal-ui (Reference Minimum, 30 FPS, UI scale 1.0), isolated settings",
+    "accounts": {"reference": "sv3ref1114 / Surveythrr (char 13)", "kuluu": "sv3nat1114 / Surveythrn (char 14)"},
+    "evidence_dir": "artifacts/survey-e1c4-zz44 (gitignored): ref-*.txt, kul-*.txt, k*.png, r*.png"
+  },
+  "inputs": {
+    "wall_fixture": "zone 232 Port San d'Oria, start x 17.12 y(height) 0 z -142 via chars row UPDATE; positions in reference logs are (x, y=-142 plane axis, height)",
+    "wall_runs": "reference: Numpad8 held 4 s; Kuluu: W held 4 s (default preset binds W, Numpad8 does not move Kuluu)",
+    "reference_trace": "xi.tasks.repeatingf observer logging xi.game.entity Movement.LocalPosition.X/Y/Z and Heading per frame",
+    "kuluu_trace": "RUST_LOG kuluu_render::self_facing=trace (about 15 Hz under host load 17-50, render-interpolated positions)",
+    "blu_fixture": "zone 231, char_stats mjob 16 mlvl 16 sjob 0 slvl 0, char_jobs.blu 16, char_spells blue ids 513-640 trimmed to 517 and 547, set_blue_spells byte0 = 5 (517 only), gmlevel set to 0 for both accounts",
+    "blu_navigation": "Kuluu: Enter, Enter (Commands), Down, Enter; main menu key '-'. Reference: same via SDL scancode injection (Enter 40, Down 81, minus 45)"
+  },
+  "cases": {
+    "wall_head_on_rot0": {
+      "note": "Head-on row already matched; rechecked.",
+      "reference": "5 runs. Contact x alternates 19.3402/19.5102 per frame (same as earlier evidence). Heading 0.0000 on every contact frame. After release in run 1 one flip to 1.73156 (first flip frame 0.73627, as in the Bead); runs 2-5 held heading 0 with no flip.",
+      "kuluu": "5 runs. Rendered yaw stays about 0.0000 through contact, x 19.34-19.51. No heading flip seen during contact. Post-release not analysed.",
+      "verdict": "consistent with the matched row"
+    },
+    "oblique_rot215": {
+      "reference": "Start heading -41.0 units (1/256 turn). Free run holds about -40 units to x 23.36. Contact at x 23.37-23.47: heading goes -53.5, -61.0, -63.0, -63.5, then -60.9, -57.2, -49.5 and rests at -49.5 at (23.474, -128.764). Slide peak change from free heading: about -23.5 units. The slide takes place at x about 23.4, not at 19.4.",
+      "kuluu": "Start -41.0. Free run -39.8 to x 23.18. Contact: -43.1, -54.8, -60.0, -66.8, -64.1, -46.6, -40.1 and rests at -38.8 at x 23.836 (render-interpolated, z 128.636 is the mirrored axis). Slide peak change: about -27 units; heading returns to the free heading, not held.",
+      "per_1_256_turn": "Reference changes heading by about 7.5, 7.5, 2, 0.5 units per frame at contact then relaxes 2.6, 3.7, 7.7 units per frame. Kuluu changes about 11.7, 5.2, 6.8 (per sampled 4th frame) then returns 17.5 and 6.5 units. Kuluu rest -38.8 versus reference rest -49.5: about 10.7 units (15 degrees) apart.",
+      "verdict": "different: same slide direction and similar peak (-61 to -67), but the final resting heading differs (reference holds -49.5, Kuluu returns to the free heading) and Kuluu resolves at x 23.84 versus 23.47."
+    },
+    "concave_rot165": {
+      "reference": "Start heading -91.0. Numpad8 forward turns heading to -127.9 and holds it while moving west along the y -142 plane from x 17.12 to x -3.11 (about 20 yalms) where it stops with heading -127.9 held. No corner reached; no jitter.",
+      "kuluu": "Start -91.0. W holds -92.3 and moves toward x 4.34 with z falling (path differs because the camera-relative forward differs); at contact 5.7 to 4.3 heading dips to -101.5 then settles at -92.8. No jitter seen.",
+      "verdict": "not comparable: paths differ (reference heading follows the camera-relative key, Kuluu moves along its own camera yaw), and neither reached a concave corner. Collect with a controlled camera yaw and a known corner position."
+    },
+    "blue_magic_lists_blu_16_0": {
+      "reference": "Quick Commands > Magic shows Metallic Body only. Root Magic > Blue Magic shows a long scrolling list (Metallic Body, Cocoon, Hysteric Barrage, Amplification, Cannonball, Mind Blast, ... through Absolute Terror) with an Options box: Sort, Auto, Manual, Set Spells. The list is not limited to the DB-learned spells 517 and 547 (char_spells held only those two, gmlevel 0).",
+      "kuluu": "Quick Commands > Magic shows Metallic Body only. Root Magic > Blue Magic shows the same long list (Metallic Body, Cocoon, Hysteric Barrage, Amplification, Cannonball, Mind Blast, Exuviation, Magic Hammer, Zephyr Mantle, Regurgitation, Seedspray, ... through Absolute Terror). Options box shows Sort, Auto, Manual only.",
+      "frames": ["artifacts/survey-e1c4-zz44/k-qc.png", "artifacts/survey-e1c4-zz44/r-qc.png", "artifacts/survey-e1c4-zz44/k-root.png", "artifacts/survey-e1c4-zz44/r-root.png", "artifacts/survey-e1c4-zz44/k-end.png", "artifacts/survey-e1c4-zz44/r-end.png"],
+      "verdict": "Quick Commands list matches (source-qualified fix confirmed). Root list matches in content and order, but the Bead expectation (Metallic Body and Cocoon only) did not occur on the reference either: the trial server or client supplies the full blue list regardless of char_spells. The Set Spells option row is absent in Kuluu. Window rows: reference 11 visible with scrollbar, Kuluu 10 without scrollbar in the first view."
+    }
+  },
+  "proposed_scorecard_rows": [
+    {
+      "row": "movement: oblique wall slide facing",
+      "suggested_status": "different",
+      "reason_class": "needs-fix",
+      "reasoning": "Both clients rotate the heading toward the slide direction at contact, but the reference holds the slid heading (-49.5) at rest while Kuluu relaxes back to the free heading (-38.8). One run per client; repeat before fixing."
+    },
+    {
+      "row": "movement: concave corner jitter",
+      "suggested_status": "missing",
+      "reason_class": "undecided",
+      "reasoning": "No corner was reached at rot 165 on the staged line; the camera-relative key direction differs between clients. Needs a controlled camera yaw and a located concave corner."
+    },
+    {
+      "row": "jobs: Blue Magic lists for BLU main at 16/0",
+      "suggested_status": "different",
+      "reason_class": "needs-fix",
+      "reasoning": "Quick Commands and root list content and order match; the Set Spells option row (Options box) is absent in Kuluu and Kuluu lacks the list scrollbar in the first view. Minor; the main fix is confirmed. Reclassify as matched if Set Spells proves outside the Blue Magic list contract."
+    }
+  ],
+  "caveats": [
+    "Kuluu used W instead of Numpad8.",
+    "Kuluu trace rate is about 15 Hz under load; reference about 10 Hz in the observer log.",
+    "Reference runs 3-5 (head-on) needed a backup step first.",
+    "Character position edits only persist after accounts_sessions rows clear; a prior logout overwrote the first two stage attempts.",
+    "A stale reference process from a hung shutdown was stopped by PID."
+  ],
+  "fixture_restore": "Chars 13 and 14 restored by UPDATE and INSERT IGNORE of trimmed char_spells from before.sql: position, gmlevel 5, set_blue_spells 0, char_stats, char_jobs.blu 99, 777 char_spells each. Verified."
+}
