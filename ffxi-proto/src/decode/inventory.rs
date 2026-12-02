@@ -262,6 +262,39 @@ impl AugmentExtdata {
     }
 }
 
+/// Unfinished Escutcheon progress from the selected slot's ITEM_ATTR extdata.
+/// See docs/escutcheon-display-research-20261202.md for the field layout.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EscutcheonExtdata {
+    pub hundredths: u16,
+    pub penalty: u8,
+    pub objective: u8,
+}
+
+impl EscutcheonExtdata {
+    pub fn decode(item: u16, bytes: &[u8; 24]) -> Option<Self> {
+        let word = u32::from_le_bytes(bytes[8..12].try_into().unwrap());
+        let stage = word & 0xf;
+        if item < 0x2800 || bytes[0] != 2 || bytes[1] & 0xb8 != 8 || bytes[4] == 0 || stage == 0 {
+            return None;
+        }
+        let raw = u32::from(u16::from_le_bytes([bytes[6], bytes[7]]));
+        let rate = (word >> 4) & 0xffff;
+        let (divisor, penalty) = match stage {
+            1 => (3000, 30u32.saturating_sub(raw / 100)),
+            2 => (5000, (raw / 300).min(15)),
+            3 => (10000, (128u32.saturating_sub(rate) / 3).min(30)),
+            4 => (30000, 0),
+            _ => (9999, 100),
+        };
+        Some(Self {
+            hundredths: (raw * 10000 / divisor).min(10000) as u16,
+            penalty: penalty as u8,
+            objective: bytes[5],
+        })
+    }
+}
+
 impl ItemAttr {
     pub(crate) const SIZE: usize = 37;
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
@@ -331,6 +364,54 @@ mod item_tests {
         let mut out = [0u8; 24];
         out[..prefix.len()].copy_from_slice(prefix);
         out
+    }
+
+    #[test]
+    fn escutcheon_progress_obeys_stage_caps_objectives_and_layout_gates() {
+        for (stage, raw, rate, objective, hundredths, penalty) in [
+            (1, 2500u16, 0u32, 2, 8333, 5),
+            (1, 2500, 0, 0, 8333, 5),
+            (1, 2600, 0, 2, 8666, 4),
+            (1, 0, 0, 1, 0, 30),
+            (1, 3066, 0, 0, 10000, 0),
+            (1, 3000, 0, 2, 10000, 0),
+            (2, 2500, 0, 10, 5000, 8),
+            (2, 5000, 0, 0, 10000, 15),
+            (3, 1234, 98, 28, 1234, 10),
+            (3, 1234, 0, 0, 1234, 30),
+            (3, 1234, 128, 0, 1234, 0),
+            (4, 15000, 0, 0, 5000, 0),
+            (1, 2500, 0, 29, 8333, 5),
+            (5, 9999, 0, 29, 10000, 100),
+        ] {
+            let mut data = extdata(&[2, 0x0b, 0, 0, 1, objective]);
+            data[6..8].copy_from_slice(&raw.to_le_bytes());
+            data[8..12].copy_from_slice(&(rate << 4 | stage).to_le_bytes());
+            assert_eq!(
+                EscutcheonExtdata::decode(26423, &data),
+                Some(EscutcheonExtdata {
+                    hundredths,
+                    penalty,
+                    objective
+                })
+            );
+        }
+        let valid = extdata(&[2, 0x0b, 0, 0, 1, 0, 0, 0, 1]);
+        for (offset, value) in [
+            (0, 0),
+            (1, 3),
+            (1, 0x8b),
+            (1, 0x1b),
+            (1, 0x2b),
+            (4, 0),
+            (8, 0),
+        ] {
+            let mut data = valid;
+            data[offset] = value;
+            assert_eq!(EscutcheonExtdata::decode(26423, &data), None);
+        }
+        assert_eq!(EscutcheonExtdata::decode(0x27ff, &valid), None);
+        assert_eq!(EscutcheonExtdata::decode(12289, &[0; 24]), None);
     }
 
     #[test]
