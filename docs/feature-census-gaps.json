@@ -2827,7 +2827,8 @@
     "npc: Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)",
     "npc: Script 0x5D music volume fade before the next event song (Port San d'Oria cs 17: fade to 0 over 100 frames, then song 159)",
     "npc: Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)"
-   ]
+   ],
+   "observation_2026_12_02": "survey-e1c4-zi static docs/event-music-research-20261202.md: 8 slots, four writers, no client restore, one transition task; Beads zm81.24 (0x9A), .25 (B0/B1), .26 (0x060), trial .27."
   },
   {
    "family": "audio",
