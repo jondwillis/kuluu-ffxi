@@ -1,0 +1,100 @@
+{
+  "actor": "survey-e1c4-zj",
+  "date": "2026-12-02",
+  "beads": ["kuluu-next-vxne.6.12", "kuluu-next-vxne.6.9"],
+  "identities": {
+    "host": "JonathaMini8044.lan",
+    "server": "xi-trial",
+    "game": "30261102_0",
+    "reference": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "profile": "run-reference.py baseline profile, control port 54431, no local changes",
+      "weapon_effect_default": "ON (Config > Misc. 3)"
+    },
+    "kuluu": {
+      "executable": "target/debug/kuluu (existing build, mtime Dec 1 20:18, not rebuilt)",
+      "sha256": "07d194559a2e8111dcaac908acef1c3595580f5e16f259300b8796808328560b",
+      "commit": "unknown; build predates repository HEAD da20d01d",
+      "profile": "run-client.py Minimum graphics, 30 FPS, key-drive 127.0.0.1:54432"
+    },
+    "characters": "Surveyfour (charid 15, reference), Surveyfoun (charid 16, Kuluu), West Ronfaure (100)",
+    "artifacts": "artifacts/survey-e1c4-zj/vxne612 (not committed; /artifacts/ is ignored)"
+  },
+  "deviations": [
+    "Both clients were driven through the server: engage and disengage by server exec on a staged passive Forest Hare (unkillable, NO_MOVE). Kuluu typed /ws returned 'You can only use that command during battle' and typed /attack did not engage after a server-side engage, so case B has no Kuluu weapon skill half.",
+    "Screenshots ran at about 2 to 7 frames per second per client; the draw flash is a short event, so frame counts bound what was seen. Clients were muted, so sheathe sound was not observed.",
+    "Config > Misc. 3 Area Display was changed to OFF on the reference by a mis-navigated key sequence and was not restored on screen. The option is launch-local; the reference process was shut down afterwards.",
+    "The reference changed zone-in state twice from same-zone setPos (Downloading data), which delayed staging."
+  ],
+  "fixture": {
+    "setup": "!changejob WAR to NIN 99 on both characters, !additem 16535 Bronze Sword, equipItem 16535 main and Fermion Sword 20694 sub, Forest Hares 17187090 (reference) and 17187093 (Kuluu) staged by setPos with NO_MOVE and unkillable",
+    "restore": "scripts/trial-staging/gen_restore.py from the before-dump; post-restore dump sha256 equals the before-dump (bd3ebb6f4460cb731a11ebf05982196324b3a9fbc056cc15231ea711a1c6d9a5), including accounts_sessions rows",
+    "cleanup": "Both clients shut down with /shutdown; hare mob mods reset (unkillable false, NO_MOVE 0); leases released"
+  },
+  "scenarios": [
+    {
+      "id": "A-draw-on",
+      "inputs": "Weapon Effect ON, Fermion Sword main, server engage while sheathed, observe draw",
+      "reference": "Draw plays a flash and a looping glow on the blade for as long as it is drawn (matches the w35 observation).",
+      "kuluu": "Sword draws with no flash and no glow.",
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Confirms docs/config-visuals-decisive-paired-observations-20261202.json case weapon-effect. Owner kuluu-next-vxne.6.9."
+    },
+    {
+      "id": "B-weapon-skill",
+      "inputs": "Weapon Effect ON, weapon skill while drawn",
+      "reference": "Weapon skill does not restart or remove the loop glow; the blade keeps glowing across the skill.",
+      "kuluu": "Not observed. Typed /ws was refused as outside battle after a server engage.",
+      "suggested_status": "undecided",
+      "suggested_reason_class": "undecided",
+      "notes": "Keep the reference half. Kuluu half needs a fixture where Kuluu's own engage path sets battle state; Kuluu defects found: /ws gate and typed /attack ignore server engage state. Not scored."
+    },
+    {
+      "id": "C-off-draw-sheathe",
+      "inputs": "Weapon Effect OFF on both clients (Misc. 3 row), draw by engage, then disengage and sheathe",
+      "reference": "Sword draws with no flash and no glow; after disengage the sword returns to the sheathed pose with no flash.",
+      "kuluu": "Sword draws with no flash and no glow; sheathes with no flash.",
+      "suggested_status": "matched",
+      "suggested_reason_class": null,
+      "notes": "OFF path is visually equal because Kuluu draws no effect at all. Does not show gating behavior. The sheathe frames were limited by frame rate; the post-sheathe state matches. Kuluu has a Misc. 3 Weapon Effect row with ON and OFF."
+    },
+    {
+      "id": "D-observer-scope",
+      "inputs": "Reference Weapon Effect OFF, partner character (Kuluu client) draws within 5 yalms",
+      "reference": "Not observed: the partner character did not render in the reference view after a same-zone setPos, in any of four camera headings.",
+      "kuluu": "Not applicable.",
+      "suggested_status": "unobserved",
+      "suggested_reason_class": null,
+      "notes": "Cause unresolved. Next route: place both characters by normal movement or a real zone change so each is in the other's entity list, then repeat. Mechanism M4 stays open."
+    },
+    {
+      "id": "E-sub-hand",
+      "inputs": "NIN 99, Bronze Sword main and Fermion Sword sub, Weapon Effect ON, draw by engage",
+      "reference": "Both blades draw. The sub-hand Fermion Sword plays the flash and shows a glowing blade; the main Bronze Sword shows no glow.",
+      "kuluu": "Both blades draw in the correct hands. The sub-hand blade shows no flash and no glow.",
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Sub-hand effect is per hand in the reference. Same owner kuluu-next-vxne.6.9, mechanism M2."
+    },
+    {
+      "id": "F-rearm",
+      "inputs": "Weapon Effect ON after OFF, zone out and back, unequip and re-equip then draw",
+      "reference": "Partial only: after a same-zone zone-in with the option set ON, the next draw plays the flash and glow (case E).",
+      "kuluu": "Not applicable; Kuluu has no effect to re-arm.",
+      "suggested_status": "unobserved",
+      "suggested_reason_class": null,
+      "notes": "The explicit zone and re-equip sequence was not run. Mechanism M5 stays open."
+    },
+    {
+      "id": "G-fishing",
+      "inputs": "!f01 and !f02 fishing effect",
+      "reference": "Not observed.",
+      "kuluu": "Not observed.",
+      "suggested_status": "unobserved",
+      "suggested_reason_class": null,
+      "notes": "Needs a rod, bait and a fishing spot; outside this scoped trial."
+    }
+  ]
+}
