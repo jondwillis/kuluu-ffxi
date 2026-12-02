@@ -12062,12 +12062,12 @@
   {
    "family": "config",
    "scenario": "Config > Chat Filters: list of Say/Tell/Party/Linkshell/Linkshell 2/Assist J/Assist E/Unity/Emotes/Shout/Yell rows with OFF/ON/Hold state per row",
-   "status": "missing",
-   "bead": "kuluu-next-vxne.4",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/p_chat.png, cf1-cf5.png, r2-r3.png)",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.64",
+   "evidence": "docs/chat-filters-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (baseline-kvrj4kbk), Kuluu main ca9ac92e binary sha256 98ed9689 (built by w35, minimal-ui 30 FPS baseline menus); chars Lobbyrone/Lobbykone, South Gustaberg, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w36/",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Stale since vxne.2.2: Kuluu now has the 55-row Chat Filters page (row 212 matched). Row stays missing until a Kuluu capture is compared with the reference list in artifacts/vxne2-spec/chat-filters.json (recipe R0, artifacts/survey-485f/h25/spec.md, 2026-12-02). Filter state semantics belong to kuluu-next-1yjl.20."
+   "reason": "Order, labels, groups, defaults (Assist J, Assist E, Yell ON) and clamps match. The OFF/ON/Hold cycle differs: the reference gives Tell, Party, Linkshell, Linkshell 2 and Unity OFF/Hold only, Yell OFF/ON only, and Say, Emotes, Shout, Assist J and Assist E OFF/ON/Hold; Kuluu cycles every row OFF/ON/Hold. Fix is the per-row choice set table in kuluu-next-1yjl.64."
   },
   {
    "family": "config",
@@ -12082,12 +12082,12 @@
   {
    "family": "config",
    "scenario": "Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, foes, others, NPCs; synthesis, lot, campaign, spam, alter ego, System Lv. 1-3) list",
-   "status": "missing",
-   "bead": "kuluu-next-vxne.4",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/cf2-cf5.png list of rows)",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.64",
+   "evidence": "docs/chat-filters-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (baseline-kvrj4kbk), Kuluu main ca9ac92e binary sha256 98ed9689 (built by w35, minimal-ui 30 FPS baseline menus); chars Lobbyrone/Lobbykone, South Gustaberg, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w36/",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Stale since vxne.2.2: the Kuluu page lists the battle rows. Row stays missing until a Kuluu capture is compared with artifacts/vxne2-spec/chat-filters.json (recipe R0, h25 spec, 2026-12-02). The suppression clause is scored separately as row 2352 (1yjl.20 / fljh)."
+   "reason": "The 44 category rows match in order, grouping and labels. Every battle, synthesis, lot, campaign, spam, job emote and System Lv. row cycles OFF/ON only in the reference (alter egos OFF/ON/Hold); Kuluu adds Hold to all of them. Suppression is scored separately (kuluu-next-fljh)."
   },
   {
    "family": "config",
@@ -15614,12 +15614,11 @@
   {
    "family": "config",
    "scenario": "Config > Chat Filters: Say ON/Hold sends the chat filter state to the server",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.20",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case chat-filter-say; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/chat-filters-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (baseline-kvrj4kbk), Kuluu main ca9ac92e binary sha256 98ed9689 (built by w35, minimal-ui 30 FPS baseline menus); chars Lobbyrone/Lobbykone, South Gustaberg, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w36/",
    "identity": "november",
-   "reason": "Reference Say ON sets chars.chatfilters_1 to 1 and Hold returns it to 0. Kuluu Say ON leaves it at 0.",
-   "reason_class": "needs-fix"
+   "reason": "Say OFF, ON, Hold, OFF with the page closed after each step: chars.chatfilters_1 reads 0, 1, 0, 0 on both clients (Hold is OFF on the wire). Earlier different result was from Kuluu be28b1e6; this build sends on page close."
   },
   {
    "family": "config",
@@ -22582,6 +22581,46 @@
    "evidence": "Arva event 603, current-area choice, parameter 8 set to 1. Baseline reference 4cb22de1, game 30261102_0, 36 FX settings verified. artifacts/implement-d353-map/arva-foreign-settled.png vs opaque-arva-foreign-settled.png, Kuluu 4b8fe5e3. Paired sheet fits use ROM/18/66.DAT at 1280 × 720 equivalent.",
    "reason_class": "needs-fix",
    "reason": "Reference magnifies the Port Bastok sheet 1.75× and puts Gwinar near (504,360). The fourth roster slot is lit and names Gwinar. Kuluu stretches the whole sheet to the viewport and lists Arva from the live zone."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters per-row choice sets: Linkshell 2 and Unity OFF/Hold, Emotes, Assist J, Assist E and alter egos OFF/ON/Hold, every battle row, synthesis, lot, campaign, spam, job emote and System Lv. OFF/ON",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.64",
+   "evidence": "docs/chat-filters-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (baseline-kvrj4kbk), Kuluu main ca9ac92e binary sha256 98ed9689 (built by w35, minimal-ui 30 FPS baseline menus); chars Lobbyrone/Lobbykone, South Gustaberg, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w36/",
+   "reason_class": "needs-fix",
+   "reason": "Three Enter passes per row on both clients. Reference sets as stated; Kuluu cycles all 55 rows OFF/ON/Hold. Extends the Say, Shout, Tell, Party, Linkshell and Yell row of survey-e1c4-yn.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: battle rows send their filter bit in c2s 0x0DB (rows 12, 13, 16, 17, 26, 38, 39, 40 tested)",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.65",
+   "evidence": "docs/chat-filters-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (baseline-kvrj4kbk), Kuluu main ca9ac92e binary sha256 98ed9689 (built by w35, minimal-ui 30 FPS baseline menus); chars Lobbyrone/Lobbykone, South Gustaberg, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w36/",
+   "reason_class": "needs-fix",
+   "reason": "Reference rows set B4, B5, B8, B9, B19, B28, B29 and C0 (chatfilters_1 816 then 268436272, chatfilters_2 1572865). Kuluu with rows 12, 13, 16 and 17 ON leaves chatfilters_1/2 at 0 and 1638400; it sends only Say, Yell, Assist J and Assist E.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Attacks you evade' and 'Damage you take' ON hide the monster's miss and hit lines against you; own hit and miss lines stay",
+   "status": "different",
+   "bead": "kuluu-next-fljh",
+   "evidence": "docs/chat-filters-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (baseline-kvrj4kbk), Kuluu main ca9ac92e binary sha256 98ed9689 (built by w35, minimal-ui 30 FPS baseline menus); chars Lobbyrone/Lobbykone, South Gustaberg, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w36/",
+   "reason_class": "needs-fix",
+   "reason": "Reference hornet fight: rows ON removes modes 28 and 29, modes 20 and 21 still print. Kuluu with both ON still prints 'Lobbykone dodges the attack.' for the evade; the Tunnel Worm landed no hit on the Kuluu character in the run, so the damage line is unobserved on Kuluu.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Special actions started on/by you' and 'Special action effects on/by you' ON hide the starts-casting and casts/recovers lines; error lines stay",
+   "status": "different",
+   "bead": "kuluu-next-fljh",
+   "evidence": "docs/chat-filters-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (baseline-kvrj4kbk), Kuluu main ca9ac92e binary sha256 98ed9689 (built by w35, minimal-ui 30 FPS baseline menus); chars Lobbyrone/Lobbykone, South Gustaberg, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w36/",
+   "reason_class": "needs-fix",
+   "reason": "Reference Cure II cast: both lines hidden, 'Unable to cast spells at this time.' (mode 122) prints. Kuluu with both rows ON still prints 'starts casting Cure II', 'casts Cure II.' and 'recovers 0 HP.'.",
+   "identity": "november"
   }
  ]
 }
