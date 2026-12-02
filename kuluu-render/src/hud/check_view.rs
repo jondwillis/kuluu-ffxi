@@ -431,8 +431,9 @@ pub(crate) fn update_check_view(
             IconSlot::Cell(slot) => equipped(slot),
             IconSlot::Linkshell => m.check.filter(|c| !c.linkshell.is_empty()).and_then(|c| {
                 let icon = c.linkshell_icon?;
-                let [r, g, b] = icon.rgb;
-                image.color = Color::srgba_u8(r, g, b, 128);
+                // The item sprite modulates the texture twice. Its neutral alpha is 0x80.
+                let [r, g, b] = icon.rgb.map(|channel| f32::from(channel) * (2.0 / 255.0));
+                image.color = Srgba::rgb(r, g, b).into();
                 Some(icon.item_id)
             }),
             IconSlot::Detail => focused_item,
