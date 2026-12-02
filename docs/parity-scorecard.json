@@ -21906,11 +21906,12 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 3: Furniture Camera Collision ON/OFF changes camera obstruction in a furnished Mog House",
-   "status": "matched",
-   "bead": "kuluu-next-vxne.24",
-   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json B_furcc; ref fix0-8 on1/off/on2, fc2ON_sheet, fc2OFF_sheet; kuluu fz0-8 on1/off/on2; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile sound-log null sink, Kuluu target/debug/kuluu sha256 a626c108 (repo 3b704645) saved graphics master 0.0; chars Shadecheck/Shadenative, Southern San d'Oria Mog House, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w29/",
-   "reason": "With a 2x2 Birch tree and an Orchestrion, nine camera yaws at 1.6 units from the tree: the reference frames and the Kuluu frames show no difference between /furcc on and off beyond repeat noise, and neither camera is pulled in by the furniture (Kuluu chase distance fixed at 4.0). Wall and ceiling collision were not tested.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-vxne.24.2",
+   "evidence": "docs/furniture-camera-collision-paired-observations-20261202.json (7d28b52c, survey-e1c4-zt; JonathaMini8044, ref 4cb22de baseline, Kuluu target/debug sha256 07d19455 at e5363e15; Surveythrr/Surveythrn, xi-trial, San d'Oria Mog House 1F/2F with Wardrobe 124 and Oak Table 24, control Bastok Mines Mog House) cases 1F; earlier: docs/moghouse-orchestrion-furcc-paired-observations-20261201.json B_furcc; ref fix0-8 on1/off/on2, fc2ON_sheet, fc2OFF_sheet; kuluu fz0-8 on1/off/on2; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile sound-log null sink, Kuluu target/debug/kuluu sha256 a626c108 (repo 3b704645) saved graphics master 0.0; chars Shadecheck/Shadenative, Southern San d'Oria Mog House, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w29/",
+   "reason": "With solid furniture (Wardrobe) the reference pulls the camera in at the wardrobe yaw only when /furcc is on (eye distance 1.87 on vs 2.97 off, repeatable). Kuluu keeps chase distance 4.0 for every yaw and setting. Non-solid furniture gives no difference in either client.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "combat",
@@ -22937,6 +22938,35 @@
    "reason_class": "needs-fix",
    "reason": "Both clients deflect about +1 rad and settle within 0.1 u of the same corner with similar heading jitter (sd 0.27-0.31 vs 0.29-0.40). Kuluu position jitter in the pocket is 0.28-0.49 u against 0.11-0.15 u in the reference, the same wider-range difference as the indoor concave corner row.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc. 3: Furniture Camera Collision in the 2F Mog House at the wardrobe yaw",
+   "status": "different",
+   "bead": "kuluu-next-vxne.24.2",
+   "reason_class": "needs-fix",
+   "evidence": "docs/furniture-camera-collision-paired-observations-20261202.json (7d28b52c, survey-e1c4-zt; JonathaMini8044, ref 4cb22de baseline, Kuluu target/debug sha256 07d19455 at e5363e15; Surveythrr/Surveythrn, xi-trial, San d'Oria Mog House 1F/2F with Wardrobe 124 and Oak Table 24, control Bastok Mines Mog House) case 2F",
+   "reason": "Reference eye distance 1.199 with /furcc on vs 3.209 off at the wardrobe yaw, no difference at a second yaw; Kuluu constant 4.793."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc. 3: Furniture Camera Collision has no effect in another nation's Mog House and at yaws away from furniture",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.24",
+   "evidence": "docs/furniture-camera-collision-paired-observations-20261202.json (7d28b52c, survey-e1c4-zt; JonathaMini8044, ref 4cb22de baseline, Kuluu target/debug sha256 07d19455 at e5363e15; Surveythrr/Surveythrn, xi-trial, San d'Oria Mog House 1F/2F with Wardrobe 124 and Oak Table 24, control Bastok Mines Mog House) cases control and 1F other yaws",
+   "reason": "Both clients show no on/off difference in the Bastok Mines control room (reference 3.681 at every yaw after 28 taps) and at 1F yaws away from the wardrobe."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc. 3: Furniture Camera Collision OFF persists across relog",
+   "status": "different",
+   "bead": "kuluu-next-vxne.24.3",
+   "reason_class": "needs-fix",
+   "evidence": "docs/furniture-camera-collision-paired-observations-20261202.json (7d28b52c, survey-e1c4-zt; JonathaMini8044, ref 4cb22de baseline, Kuluu target/debug sha256 07d19455 at e5363e15; Surveythrr/Surveythrn, xi-trial, San d'Oria Mog House 1F/2F with Wardrobe 124 and Oak Table 24, control Bastok Mines Mog House) case persistence",
+   "reason": "Reference reports 'currently off' after relog; Kuluu reports 'currently on'. One relog per client."
   }
  ]
 }
