@@ -1,0 +1,1727 @@
+{
+  "batch": "E-C1",
+  "bead": "kuluu-next-dwfc.3",
+  "scope": "First file batch of the events cohort: 84 indexed citations in 12 files (kuluu-session event_dialog.rs 43, kuluu-render cutscene.rs 13, ffxi-event runner.rs 10, opcode_meta.rs 4, lib.rs 1, tests/home_point_bind.rs 1, session event_transport.rs 2 and contracts.rs 3, tests event_503_live.rs 1 and event_568_live.rs 4, kuluu text_input auto_enter.rs 1 and dialog.rs 1). Desk verification of event VM opcode handlers and event s2c handlers against the pinned recomp, plus reuse of stored executable evidence. ffxi-event vm.rs, vm/scene.rs and cue.rs are later batches.",
+  "index": {
+    "path": "docs/reference-citation-audit.json",
+    "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+    "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+  },
+  "audit_head": "9cc7a374",
+  "sources": [
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_sha256": "3541f431469a353ab97c46f0602a8fea8443e194aa9cba56636d3fbc403729ce",
+      "current_sha256": "8cef8d559aea2317265aba33553b04f964842db925caa99e64dd13a6cfbdcc95",
+      "citations": 43,
+      "drift": "file changed since the index snapshot; citations relocated by text"
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_sha256": "7450cd05bf7d93c85a5081a6e201b981f314d0a318d1f5339487a7e38c517093",
+      "current_sha256": "b061bc615dd6a853a51d566b74c55b39c66a1d92720bda9a15e89a2be9c3b512",
+      "citations": 13,
+      "drift": "file changed since the index snapshot; citations relocated by text"
+    },
+    {
+      "path": "ffxi-event/src/runner.rs",
+      "indexed_sha256": "1d4d4dff25e657fee69ef98a9eea3d90aef344f8bfacc30b0e121a0bb360d0c5",
+      "current_sha256": "31d9b4cf5af6f2e8c2f60a60fbdd72201da291ca05418b26c5edbbbbcbd4f0fc",
+      "citations": 10,
+      "drift": "file changed since the index snapshot; citations relocated by text"
+    },
+    {
+      "path": "ffxi-event/src/opcode_meta.rs",
+      "indexed_sha256": "a4fd9264a154e6e92b96b149c46e558ee8aac2458731a1868a382a71213f610a",
+      "current_sha256": "a4fd9264a154e6e92b96b149c46e558ee8aac2458731a1868a382a71213f610a",
+      "citations": 4,
+      "drift": "unchanged"
+    },
+    {
+      "path": "ffxi-event/src/lib.rs",
+      "indexed_sha256": "6a3f789098baf65d06b90f1e5bdf263bb8c52cd49aa5ef4e4cab19777e189ba2",
+      "current_sha256": "51060c5d8bbffc11d5c0f1b2a3173b2018d4f206c7ef058f24f4aa9a37ae6ad8",
+      "citations": 1,
+      "drift": "file changed since the index snapshot; citations relocated by text"
+    },
+    {
+      "path": "ffxi-event/tests/home_point_bind.rs",
+      "indexed_sha256": "9953611911e057e150f4ee480b7d47674456a659a1c98e6ff8b1ca85e019e138",
+      "current_sha256": "9953611911e057e150f4ee480b7d47674456a659a1c98e6ff8b1ca85e019e138",
+      "citations": 1,
+      "drift": "unchanged"
+    },
+    {
+      "path": "kuluu-session/src/session/event_transport.rs",
+      "indexed_sha256": "2eebee626cecf2324657b066ef679487367f67cf970bc40be460af2f52d6cdf6",
+      "current_sha256": "d1f6771ed0b1f56dcf675cb565013b46bf4e79a16ae0b0f2f2fdb408cf3fc328",
+      "citations": 2,
+      "drift": "file changed since the index snapshot; citations relocated by text"
+    },
+    {
+      "path": "kuluu-session/src/session/event_transport/contracts.rs",
+      "indexed_sha256": "88432c1651bf2335fba265fa2dfdc209a5b5b5483f50ae0696c93bb305d6d85e",
+      "current_sha256": "88f0f59d79b84ea4f0053b7dd10e98e941c46ebbadf5c3567d62a5fa56821bb7",
+      "citations": 3,
+      "drift": "file changed since the index snapshot; citations relocated by text"
+    },
+    {
+      "path": "kuluu-session/tests/event_503_live.rs",
+      "indexed_sha256": "c1ec8bfb12f3f9083f9facc7648fc9e41cbb9340e917805e822b94c82d98ab8b",
+      "current_sha256": "1bc7fd2a0301f73b5a96e9ea4d4b4f3e79d4f440d65bfae687afcb0c1097442e",
+      "citations": 1,
+      "drift": "file changed since the index snapshot; citations relocated by text"
+    },
+    {
+      "path": "kuluu-session/tests/event_568_live.rs",
+      "indexed_sha256": "4e8c3e11661513ba356e201a96e5d114e6f9ea8492c4042c0967d142702e7252",
+      "current_sha256": "bf32eb9df1c661eeaeefd31a66d268a0367ab05a40acbd5bd11c66324c99b6cf",
+      "citations": 4,
+      "drift": "file changed since the index snapshot; citations relocated by text"
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/auto_enter.rs",
+      "indexed_sha256": "e1d9e60fe3c95d7759201e031e50a4d1135baa4ad962466dccc5b6b26476723d",
+      "current_sha256": "e1d9e60fe3c95d7759201e031e50a4d1135baa4ad962466dccc5b6b26476723d",
+      "citations": 1,
+      "drift": "unchanged"
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/dialog.rs",
+      "indexed_sha256": "e9be10ba46adfdd7070cd4ee51fbff8f0e21cea7c73758b8d12d6db9071d16a1",
+      "current_sha256": "4cdf2b7c14031b3f4c7ac6d99ea327d4cee2049bcc3853e416db37df8738703d",
+      "citations": 1,
+      "drift": "file changed since the index snapshot; citations relocated by text"
+    }
+  ],
+  "skipped": [],
+  "prior_audit_check": "No earlier docs/reference-citation-*-contracts.json audits these files. P-C3 (protocol session) and P-C4 (protocol snapshot) mention event_dialog.rs and 0x67/0x68 only as context; P-C4 deferred 0x67/0x68 to dwfc.3, resolved here. The dialog-items audit mentions event_dialog.rs only for auto_advance.",
+  "authority": "research/XiEvents, research/XiPackets, research/XIClient and research/cexi-docs keep attribution only. Claims rest on pinned static reading of build/reference-november at 4cb22de and on stored reference captures with recorded identities. LandSandBoat describes the trial server only. DAT bytes and dialogue text are interoperability contracts; behaviour needs executable evidence. No generated code is copied; addresses are evidence locators.",
+  "reference_identity": {
+    "november": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game": "30261102_0",
+      "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+      "profile": "static reads need no settings"
+    },
+    "static": {
+      "tree": "build/reference-november/generated/all (pin 4cb22de)",
+      "file_sha256": {
+        "funcs_011.c": "554bf3aaf3e816ff9ca711a7b16154b4162eac5a3ceb169e96c39dc9359545d1",
+        "funcs_012.c": "7c2bc83256010bff46c9d8d6207d89ad864e0d0fdae9ef10803a6bf261586211",
+        "funcs_021.c": "e6b2ddf9ed5bf94d95a2579ca5d1093712bfa98cf77ee3d52feb1d94bc86f921"
+      },
+      "event_vm": "Dispatcher 0x100bc280 (cmp 0xDA; jmp [eax*4+0x100bc960]); 0xDB jump-table slots read from the unpacked PE; each stub calls its handler. PC ctx+0x256, yield flag ctx+0x25a, code base ctx+0x20."
+    }
+  },
+  "citations": [
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 184,
+      "line": 195,
+      "line_sha256": "4f2b22c473b9c739da10229912db7b8564ca70d459f0ead87b187f8ddcfa20bb",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x82 tests the player against per-zone rectangles that the session supplies.",
+      "disposition": "partial",
+      "evidence": "0x82 0x100b9040; zone-rect semantics not traced in E-C1.",
+      "limits": "The rectangle source and the test shape are unverified.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 208,
+      "line": 219,
+      "line_sha256": "d93080e4712a92a8fce5438e4fe8a007f224326a473f849f38808fc3ee4b60e3",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x5B/0x66 gate on the entity Type byte from s2c 0x0E.",
+      "disposition": "partial",
+      "evidence": "0x5B 0x100b51f0 and 0x66 0x100b5200 call helper 0x100b5210 with (0,1,0) and (1,1,0); the helper adds 0xF to PC (ctx+0x256) at 0x100b54ac and adds 2 more only for a nonzero third argument, which both pass as 0. Not-ready resource path 0x100b5437 -> 0x100b54df yields without advancing (retry).",
+      "limits": "The Type gate and its accepted values were not traced; only width and retry are confirmed.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 212,
+      "line": 224,
+      "line_sha256": "1cb2fad3a5f0e75fb4d931d3c81ed7fff5925453474bd4357674f957e18d9c31",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x72 GETWEATHER reads a forecast table; None until the first event.",
+      "disposition": "partial",
+      "evidence": "0x72 0x100b84b0; forecast queue and disposal researched statically in docs/event-forecast-*-observations.json; native correction 8aa93b7 closed f6s0.18.17.1; live pairing remains under f6s0.18.",
+      "limits": "The empty-table state before the first event is not observed.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18",
+        "kuluu-next-dwfc.6.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 233,
+      "line": 245,
+      "line_sha256": "8cdcaebcefb4a976d6962aa59be2eaf286cefb3f8c488305fa1d0f3f61a1ba3e",
+      "historical_sources": [
+        "research/cexi-docs"
+      ],
+      "contract": "7F 34/35/36 NN frames start an auto-advance clock of NN seconds.",
+      "disposition": "unresolved caller",
+      "evidence": "No executable evidence for 7F 34/35/36. docs/event-dialogue-pacing-observations.json (yxn4.16, 4cb22de, 30261102_0): all 27 lines end 7F 31 + MESWAIT and wait for Enter. docs/event-mines-opening-live-observations.json (feca21f): nine subtitles advanced without input for about 55 s, prompt bytes not recorded; native 7.6 s vs reference 7.8 s per line (f6s0.18.47).",
+      "limits": "The prompt renderer handler, NN unit and 35/36 variants are unresolved.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.54",
+        "kuluu-next-f6s0.18.47"
+      ],
+      "scorecard_rows": [
+        "npc: Dialogue timed auto-advance versus player-paced text"
+      ]
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 315,
+      "line": 350,
+      "line_sha256": "220398fb7c9591a4c97921172282c356efc5ddfc8900772fb4151b9478948da6",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x72 forecast table is zone-independent.",
+      "disposition": "partial",
+      "evidence": "0x72 0x100b84b0; forecast queue and disposal researched statically in docs/event-forecast-*-observations.json; native correction 8aa93b7 closed f6s0.18.17.1; live pairing remains under f6s0.18.",
+      "limits": "Zone independence is not observed.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 337,
+      "line": 372,
+      "line_sha256": "dcce253f9a7a63edd4a065c0ea4e2a42b09ff15ebff5606c92ac130da8c8a820",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x82 RID table is per zone.",
+      "disposition": "partial",
+      "evidence": "0x82 0x100b9040; zone-rect semantics not traced in E-C1.",
+      "limits": "Per-zone ownership is unverified.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 422,
+      "line": null,
+      "line_sha256": null,
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "removed": true,
+      "contract": "0x45 routine lengths come from the authored motion DATs.",
+      "disposition": "stale/drifted",
+      "evidence": "Removed. event_dialog.rs:470 now reads \"Bootstrap waits need motion lengths from the install that supplied this event.\" with no citation. 0x45 0x100b44c0 -> 0x100b4390 (0x77f0) passes the word at operand offset 0xF to scheduler creator 0x10062e20; the 0/1/total-frame branches inside the scheduler were not traced.",
+      "limits": "The replacement comment cites nothing; 0x45 duration semantics stay partial (see cutscene.rs:35).",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 428,
+      "line": null,
+      "line_sha256": null,
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "removed": true,
+      "contract": "Per-entity owner blocks start with the event (retail per-entity event instances).",
+      "disposition": "stale/drifted",
+      "evidence": "Removed. Owner seeding now sits uncited at event_dialog.rs:482-487 (EventVm::owner_blocks + runner.spawn_owner).",
+      "limits": "Ordinal-based owner seeding has no executable evidence; vm.rs batch E-C2 owns the owner model.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3",
+        "kuluu-next-f6s0.18.11.8.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 687,
+      "line": 757,
+      "line_sha256": "296175da567bd65ab33c0b4a4832a899a6367154c0d09583604b6bacfbd18970",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "s2c 0x05C writes Work_Zone[2..] for the running event, even while a tag is held.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x05C handler 0x100a00f0 copies 8 dwords from packet+4 to 0x104899b0 = Work_Zone[2..9] (Work_Zone base 0x104899a8) at receipt. Wire contract; also recorded in the protocol decode and lobby audits and docs/venture-roll-research-20261202.md.",
+      "limits": "Interaction with a held tag is a Kuluu scheduling choice; the write itself is at receipt.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 697,
+      "line": 767,
+      "line_sha256": "436462ef879d045fdc2eee3ff3a8dd463aa24bcc765642a3f1770c289e9ec138",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "s2c 0x05D fills the string table that 0xB4 case 1 reads.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x05D handler 0x100a0110 copies four 16-byte strings from packet+0x28 to 0x10489eb8 and 0x10489468 (P-C3). 0xB4 0x100b0a00 sub-table 0x100b1090 (22 cases): case 1 (0x100b0ab0) reads 0x10489468 + idx*0x100 with idx 0-3 from work; case 4 (0x100b0b16) writes both tables.",
+      "limits": "Rendering of {sN} placeholders remains open.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.27.13.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 733,
+      "line": 803,
+      "line_sha256": "7ff221087f25e3619ec32e7f0991db6ca27260fc5b736108747f339f2250dce1",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "s2c 0x10E REQSUBMAPNUM MapNum lands in the 0xA6 result slot read by case 2.",
+      "disposition": "partial",
+      "evidence": "0xA6 handler 0x100ba9c0. The s2c 0x10E handler and the case-2 read were not traced in E-C1.",
+      "limits": "Wire offset and the slot are unverified.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.53"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 901,
+      "line": 1056,
+      "line_sha256": "758ea09283833af93265568befe8ee62aa9d6c3171442cb9f46f28b5e2e9b3f3",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x5B/0x66 resolve a named actor to a server id or target index (GetActorIndex) and gate on its Type.",
+      "disposition": "partial",
+      "evidence": "0x5B 0x100b51f0 and 0x66 0x100b5200 call helper 0x100b5210 with (0,1,0) and (1,1,0); the helper adds 0xF to PC (ctx+0x256) at 0x100b54ac and adds 2 more only for a nonzero third argument, which both pass as 0. Not-ready resource path 0x100b5437 -> 0x100b54df yields without advancing (retry).",
+      "limits": "The actor resolution routine was not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 1133,
+      "line": 1402,
+      "line_sha256": "771dc4bd7b108d036e4c77f55a8fb5da00cb4dacc4b2ac34284497746371bbd4",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x5C writes the event music slot instead of the cue stream.",
+      "disposition": "partial",
+      "evidence": "0x5C handler 0x100b6e30; effect not traced in E-C1.",
+      "limits": "Music slot semantics have no executable evidence here.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": [
+        "npc: Story cutscene: music suppression or change"
+      ]
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 1143,
+      "line": 1412,
+      "line_sha256": "9a9f4507b1e42006cf7c87bac61ac941c3a043a26762fe4fe44023c45a4f4d14",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xC8/0x8B/0x8A form the event Map screen ask.",
+      "disposition": "partial",
+      "evidence": "Handlers 0xC8 0x100b9370, 0x8B 0x100b9490, 0x8A 0x100b93c0; effects not traced in E-C1.",
+      "limits": "Map ask flow is unverified.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 1148,
+      "line": 1417,
+      "line_sha256": "5e191fa4304defca6074675ca77c855a90eb7b3aa449f61ef5a91b5137570e9d",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x6E/0x63 play an emote on an actor.",
+      "disposition": "partial",
+      "evidence": "Handlers 0x6E 0x100b7c40, 0x63 0x100b7550; effects not traced in E-C1.",
+      "limits": "Emote resolution is unverified.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 1156,
+      "line": 1425,
+      "line_sha256": "ba3c16a42db04957b3fbcbb3e80551a1e243ef3180c76c0bf6be5a1ef8338326",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "MapOp: one event-script ask on the Map screen (0xC8/0x8B/0x8A).",
+      "disposition": "partial",
+      "evidence": "As line 1412.",
+      "limits": "As line 1412.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 1191,
+      "line": 1465,
+      "line_sha256": "1fd4eff347a7b11432d7d30a88cf96f2c28bed42463f9dced00f0c288234ba47",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x2D resolves its cue to a zone model actor.",
+      "disposition": "partial",
+      "evidence": "0x2D 0x100b4f10 calls actor vtable slot +0x18 and adds 0xD to PC at 0x100b4feb; no yield write in the handler.",
+      "limits": "Actor resolution for the zone sentinel was not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 1360,
+      "line": null,
+      "line_sha256": null,
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "removed": true,
+      "contract": "0x8B label bytes are trimmed at NUL.",
+      "disposition": "stale/drifted",
+      "evidence": "Removed. The label is decoded uncited near event_dialog.rs:1669.",
+      "limits": "DAT text decoding is an interoperability contract; no behaviour claim remains.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 2134,
+      "line": null,
+      "line_sha256": null,
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "removed": true,
+      "contract": "The VM never measures a move (0x1F); arm_move_holds.",
+      "disposition": "stale/drifted",
+      "evidence": "Removed with arm_move_holds. 0x1F 0x100b2ea0 advances 2 or 8 on separate paths (0x100b3060, 0x100b312e).",
+      "limits": "Move hold policy is owned by f6s0.18.11.8.2.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.8.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 2219,
+      "line": 3052,
+      "line_sha256": "71d8edf87b49f3ccdb7e16929c5d7c56a4d3fdd04de8a44b44d0ccf364c1e735",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x2C motion in the actor model DAT arms a pending hold with the default maximum.",
+      "disposition": "partial",
+      "evidence": "0x2C 0x100b4c20 calls the actor vtable slot +0x298 and adds 0xD to PC at 0x100b4cf9 on its main path; no yield write in the handler.",
+      "limits": "The handler sets no wait. The reference opcode that waits for motion completion was not identified in E-C1; the Kuluu pending hold and its DAT-length deadline are a host wait until the vm.rs batch (E-C2) traces the waiting opcode.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18",
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 2267,
+      "line": 3100,
+      "line_sha256": "e37ac79840c101f36fcbb62a3aeb67b1bc4314ff54fb16dbd1f0500b0142737b",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x5B container A selects the zone resource.",
+      "disposition": "partial",
+      "evidence": "0x5B 0x100b51f0 and 0x66 0x100b5200 call helper 0x100b5210 with (0,1,0) and (1,1,0); the helper adds 0xF to PC (ctx+0x256) at 0x100b54ac and adds 2 more only for a nonzero third argument, which both pass as 0. Not-ready resource path 0x100b5437 -> 0x100b54df yields without advancing (retry).",
+      "limits": "Container-to-DAT mapping is an interoperability contract derived from DAT tables; the selection branch is not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 2294,
+      "line": 3127,
+      "line_sha256": "e6db7a749a40ea94022ee68bf175699f7332744a43b24296cdbcd9c9c215f910",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x2D motion resolves through the zone model DAT.",
+      "disposition": "partial",
+      "evidence": "0x2D 0x100b4f10 calls actor vtable slot +0x18 and adds 0xD to PC at 0x100b4feb; no yield write in the handler.",
+      "limits": "DAT lookup path not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 2324,
+      "line": 3157,
+      "line_sha256": "1fd4eff347a7b11432d7d30a88cf96f2c28bed42463f9dced00f0c288234ba47",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Pending motion hold for 0x2D, released by the renderer finish report or the authored length.",
+      "disposition": "partial",
+      "evidence": "0x2D 0x100b4f10 calls actor vtable slot +0x18 and adds 0xD to PC at 0x100b4feb; no yield write in the handler.",
+      "limits": "The handler sets no wait. The reference opcode that waits for motion completion was not identified in E-C1; the Kuluu pending hold and its DAT-length deadline are a host wait until the vm.rs batch (E-C2) traces the waiting opcode.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18",
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 2871,
+      "line": 4007,
+      "line_sha256": "33d1303e92af6f0a6b68490ab621985a8fb92ce59f781163c98c719763f5435c",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x42 disarms event cancellation (cancel_armed=false).",
+      "disposition": "observed contract",
+      "evidence": "0x42 0x100b5600 clears desired cancel marker 0x10489868; when ready byte 0x10489cb0 is set it also clears current marker 0x10486c20; PC += 1. Agrees with docs/event-cancel-marker-ownership-observations.json.",
+      "limits": "The physical cancel binding and enable lifecycle stay with f6s0.18.22.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.22"
+      ],
+      "scorecard_rows": [
+        "npc: Cutscene skip request: Escape during a waiting event line"
+      ]
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 2906,
+      "line": 4043,
+      "line_sha256": "d58b2227c15fdaf3655fdd0fbbf7226b0ff6c7fa9439a2edc6fed43d428a46fe",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x42 is a one-byte cancel-disable opcode in the test program.",
+      "disposition": "observed contract",
+      "evidence": "0x42 0x100b5600 clears desired cancel marker 0x10489868; when ready byte 0x10489cb0 is set it also clears current marker 0x10486c20; PC += 1. Agrees with docs/event-cancel-marker-ownership-observations.json.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 2927,
+      "line": 4064,
+      "line_sha256": "4c6e56f910c89efccdc48c31c7e13f2af2596664637d5bfded09038a1daf2a1a",
+      "historical_sources": [
+        "research/cexi-docs"
+      ],
+      "contract": "Auto-prompt frames dismiss themselves on the session clock.",
+      "disposition": "unresolved caller",
+      "evidence": "No executable evidence for 7F 34/35/36. docs/event-dialogue-pacing-observations.json (yxn4.16, 4cb22de, 30261102_0): all 27 lines end 7F 31 + MESWAIT and wait for Enter. docs/event-mines-opening-live-observations.json (feca21f): nine subtitles advanced without input for about 55 s, prompt bytes not recorded; native 7.6 s vs reference 7.8 s per line (f6s0.18.47).",
+      "limits": "Covered by the new observation task.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.54"
+      ],
+      "scorecard_rows": [
+        "npc: Dialogue timed auto-advance versus player-paced text"
+      ]
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3053,
+      "line": 4204,
+      "line_sha256": "9b9d0197f82dc552131a30cf1d2064a88abafe26d642848fb8037ec494cce15a",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x1D MESSAGE test bytes: opcode plus u16 message id.",
+      "disposition": "observed contract",
+      "evidence": "0x1D 0x100b2100 adds 3 to PC at 0x100b21e9.",
+      "limits": "Width only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3130,
+      "line": 4282,
+      "line_sha256": "c007d2f0e4988bf80106ded93e57adf84a3888ec03556efdea0912a39e02debb",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x24 QUERY test layout.",
+      "disposition": "partial",
+      "evidence": "0x24 0x100b2270 jumps to 0x100b25f0; layout not traced in E-C1.",
+      "limits": "Width unverified.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.53"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3206,
+      "line": 4359,
+      "line_sha256": "7c50f738ae864b04cf1198f28c18a396efdd9e5aaac21f88afe9cf4a0a3c0649",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x59 stage test layout.",
+      "disposition": "partial",
+      "evidence": "0x59 0x100b6a60 has several widths (PC += 4, 6, 7 or a computed bx).",
+      "limits": "Which case the test uses is not checked.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3245,
+      "line": 4398,
+      "line_sha256": "eac3838f393881b80f030242b9bbda0be6c2e1eeb1b935149da03d3e8244fd1a",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x5B file 5 maps to DAT 32109.",
+      "disposition": "partial",
+      "evidence": "0x5B 0x100b51f0 and 0x66 0x100b5200 call helper 0x100b5210 with (0,1,0) and (1,1,0); the helper adds 0xF to PC (ctx+0x256) at 0x100b54ac and adds 2 more only for a nonzero third argument, which both pass as 0. Not-ready resource path 0x100b5437 -> 0x100b54df yields without advancing (retry).",
+      "limits": "File-to-DAT mapping is DAT-derived; the resolution routine not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3258,
+      "line": 4411,
+      "line_sha256": "75fb0bdc076985b2b5502f9fa74c65e0e3007ec5567b7580cae6840d678e285e",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x5B program bytes are 15 wide.",
+      "disposition": "observed contract",
+      "evidence": "0x5B 0x100b51f0 and 0x66 0x100b5200 call helper 0x100b5210 with (0,1,0) and (1,1,0); the helper adds 0xF to PC (ctx+0x256) at 0x100b54ac and adds 2 more only for a nonzero third argument, which both pass as 0. Not-ready resource path 0x100b5437 -> 0x100b54df yields without advancing (retry).",
+      "limits": "Retry path does not advance.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3276,
+      "line": 4423,
+      "line_sha256": "eac3838f393881b80f030242b9bbda0be6c2e1eeb1b935149da03d3e8244fd1a",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x5B gate accepts entity Type {1,2,7,8}.",
+      "disposition": "partial",
+      "evidence": "0x5B 0x100b51f0 and 0x66 0x100b5200 call helper 0x100b5210 with (0,1,0) and (1,1,0); the helper adds 0xF to PC (ctx+0x256) at 0x100b54ac and adds 2 more only for a nonzero third argument, which both pass as 0. Not-ready resource path 0x100b5437 -> 0x100b54df yields without advancing (retry).",
+      "limits": "Accepted Type set not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3332,
+      "line": 4484,
+      "line_sha256": "2a18d230667e7b3d9be731e6d529fb9368c37df9d2667b4407139c3f7a026d17",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x2D then 0x54 WAITMAPSCHEDULOR test layout.",
+      "disposition": "partial",
+      "evidence": "0x2D 0x100b4f10 calls actor vtable slot +0x18 and adds 0xD to PC at 0x100b4feb; no yield write in the handler. 0x54 handler 0x100b50f0 (P-C4 list) not traced here.",
+      "limits": "0x54 width and wait not checked.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3413,
+      "line": 4587,
+      "line_sha256": "8444bac6fd7f7e99df00951cc937d75fcf108bfb2d74d631226f443168a1f4fd",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x2C arms a hold released by the motion finish report.",
+      "disposition": "partial",
+      "evidence": "0x2C 0x100b4c20 calls the actor vtable slot +0x298 and adds 0xD to PC at 0x100b4cf9 on its main path; no yield write in the handler.",
+      "limits": "The handler sets no wait. The reference opcode that waits for motion completion was not identified in E-C1; the Kuluu pending hold and its DAT-length deadline are a host wait until the vm.rs batch (E-C2) traces the waiting opcode.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18",
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3427,
+      "line": 4601,
+      "line_sha256": "98c1d4b157349291c017ce25cf378062243cf76aefa2b3c6a6afce8e84fc3c0f",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x2C hold test program.",
+      "disposition": "partial",
+      "evidence": "0x2C 0x100b4c20 calls the actor vtable slot +0x298 and adds 0xD to PC at 0x100b4cf9 on its main path; no yield write in the handler.",
+      "limits": "The handler sets no wait. The reference opcode that waits for motion completion was not identified in E-C1; the Kuluu pending hold and its DAT-length deadline are a host wait until the vm.rs batch (E-C2) traces the waiting opcode.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3454,
+      "line": 4632,
+      "line_sha256": "ba114968434c4538ee1446e36ff6b5ff294f2b52ee0f17bc70340b448b6b999f",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x2C is a 13-byte instruction.",
+      "disposition": "observed contract",
+      "evidence": "0x2C 0x100b4c20 calls the actor vtable slot +0x298 and adds 0xD to PC at 0x100b4cf9 on its main path; no yield write in the handler.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3461,
+      "line": 4639,
+      "line_sha256": "42056e3d627a4b8f9317924809f8842081195d38bb4930c08c3c80229c5f873e",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x2C hold test program.",
+      "disposition": "partial",
+      "evidence": "0x2C 0x100b4c20 calls the actor vtable slot +0x298 and adds 0xD to PC at 0x100b4cf9 on its main path; no yield write in the handler.",
+      "limits": "The handler sets no wait. The reference opcode that waits for motion completion was not identified in E-C1; the Kuluu pending hold and its DAT-length deadline are a host wait until the vm.rs batch (E-C2) traces the waiting opcode.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3463,
+      "line": 4641,
+      "line_sha256": "ee527d1ac7f94b77b22987ea77e93b80edb4ba973d9a1bb232169e7389e4bedb",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x21 is the one-byte END that closes the test program.",
+      "disposition": "observed contract",
+      "evidence": "0x21 0x100b34e0 (EXECEND): sets 0x10481672=1, sets 0x10481aa0=1 only if zero, and yields.",
+      "limits": "Task stop (0x00/0xCA/0xCB) is distinct; see f6s0.18.4.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3504,
+      "line": 4686,
+      "line_sha256": "98c1d4b157349291c017ce25cf378062243cf76aefa2b3c6a6afce8e84fc3c0f",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x2C hold test program.",
+      "disposition": "partial",
+      "evidence": "0x2C 0x100b4c20 calls the actor vtable slot +0x298 and adds 0xD to PC at 0x100b4cf9 on its main path; no yield write in the handler.",
+      "limits": "The handler sets no wait. The reference opcode that waits for motion completion was not identified in E-C1; the Kuluu pending hold and its DAT-length deadline are a host wait until the vm.rs batch (E-C2) traces the waiting opcode.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 3609,
+      "line": 5128,
+      "line_sha256": "c6e8389454ef79127082f0c078bd5041c744d3ccad1170aff124e3cbae659701",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x1F walk holds the VM until the move (case 1) completes.",
+      "disposition": "partial",
+      "evidence": "0x1F 0x100b2ea0 advances 2 (0x100b3060) or 8 (0x100b312e) on different paths.",
+      "limits": "The case-1 hold condition is not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.8.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 4022,
+      "line": 6175,
+      "line_sha256": "b134aee980ecad7799ecce2f91b3dd6dc3c0a2c912fd9c5ceac48ced6662cac2",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x20 carries no actor; the flag write crosses the boundary as-is.",
+      "disposition": "partial",
+      "evidence": "0x20 0x100b34c0 stores the operand byte at 0x104840c8, width 2; self predicate 0x100964f0 is false while that byte is nonzero (P-C3).",
+      "limits": "The consumers of 0x104840c8 beyond the self predicate are not named.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 4123,
+      "line": 6276,
+      "line_sha256": "f56dc744802d24a20363b79b1aa54b4a0cf40a4a81304f65cdbef950887b376a",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x6C sets actor transparency.",
+      "disposition": "partial",
+      "evidence": "0x6C 0x100b7630 counts actor+0x176 down by elapsed time (P-C3). docs/ancestry-moogle-research-20261202.md: value 128/48 over 30 frames; EventCue::Transpar is not emitted.",
+      "limits": "Live appearance unpaired.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.32.7.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "indexed_line": 4158,
+      "line": 6311,
+      "line_sha256": "eddc5cad5211d7f46f64e1913526b3a9ba929a35737645fb87286beafeade5fe",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xB5 renames the running event entity by default.",
+      "disposition": "partial",
+      "evidence": "0xB5 0x100b10f0; effect not traced in E-C1.",
+      "limits": "Default target unverified.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_line": 34,
+      "line": 35,
+      "line_sha256": "5ea4dd5970f26e9f2ac02e4a2a3d8745dc8ae51f9fa14be1f11ab142ae98cd82",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "0x45 duration operand is a total-frame override (0 = authored, otherwise operand/total_frame).",
+      "disposition": "partial",
+      "evidence": "0x45 0x100b44c0 -> 0x100b4390 (0x77f0) passes the word at operand offset 0xF to scheduler creator 0x10062e20; the 0/1/total-frame branches inside the scheduler were not traced.",
+      "limits": "The legacy XIClient name has no authority; the speed formula is unverified.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": [
+        "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_line": 118,
+      "line": 119,
+      "line_sha256": "2bebf9c40a6701022c30eb3acf1899131cfd45dd251494eed508b3da2f99787d",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "ScreenColorDriveTask captures src as the current tint when the fade starts.",
+      "disposition": "partial",
+      "evidence": "Legacy XIClient citation only. No E-C1 handler trace.",
+      "limits": "Fade start level stays open in f6s0.18.39.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.39"
+      ],
+      "scorecard_rows": [
+        "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_line": 248,
+      "line": 249,
+      "line_sha256": "03064e11955e0ea4d7a36ed0da50a7d014bc55457915b8b0eb4d2540c6f89003",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "CutsceneMode.hud_event records the last 0x67/0x68 HUD hide or show.",
+      "disposition": "partial",
+      "evidence": "0x67 0x100b79c0 (width 5) calls 0x10137c70(1, word@1, word@3) on window objects [0x104e3308]+0x30 and [0x104e330c]+0x30 (enable +0x48, position +0x4a/+0x4c, negative = percent of screen) and sets 0x10489179=1; 0x68 0x100b7a20 (width 1) passes zeros and clears 0x10489179. This places the event-message windows; no HUD hide is visible in either handler (same reading as P-C4).",
+      "limits": "The name contradicts the handler. The reference owner of event HUD hiding is unknown; candidate 0x10488ff8.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.55",
+        "kuluu-next-u32p",
+        "kuluu-next-2okx"
+      ],
+      "scorecard_rows": [
+        "npc: Story cutscene: NPC nameplates hidden, shot dissolve, HUD suppressed at event start, log kept after a choice"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_line": 252,
+      "line": 253,
+      "line_sha256": "3b878a6f8ab02d248ea5361f247d26ebe8330b658a107e54228b5fdaa2f02de8",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x20 written 0 releases player control (CliEventUcFlag) until a later 0x20 re-locks.",
+      "disposition": "partial",
+      "evidence": "0x20 0x100b34c0 stores the operand byte at 0x104840c8, width 2; self predicate 0x100964f0 is false while that byte is nonzero (P-C3).",
+      "limits": "Consistent with the predicate; movement and key effects of release are not paired.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_line": 263,
+      "line": 273,
+      "line_sha256": "03064e11955e0ea4d7a36ed0da50a7d014bc55457915b8b0eb4d2540c6f89003",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "active_locked: camera held with no 0x67/0x68 staged.",
+      "disposition": "partial",
+      "evidence": "0x67 0x100b79c0 (width 5) calls 0x10137c70(1, word@1, word@3) on window objects [0x104e3308]+0x30 and [0x104e330c]+0x30 (enable +0x48, position +0x4a/+0x4c, negative = percent of screen) and sets 0x10489179=1; 0x68 0x100b7a20 (width 1) passes zeros and clears 0x10489179. This places the event-message windows; no HUD hide is visible in either handler (same reading as P-C4).",
+      "limits": "Test helper; same contradiction as line 249.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.55"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_line": 362,
+      "line": 417,
+      "line_sha256": "fa17fcff5c6a38b3cbeecc21e318f386dbddbfcc71859b465979e4e1b509dcf3",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "An explicit 0x67/0x68 HUD state wins over the camera-lock default.",
+      "disposition": "partial",
+      "evidence": "0x67 0x100b79c0 (width 5) calls 0x10137c70(1, word@1, word@3) on window objects [0x104e3308]+0x30 and [0x104e330c]+0x30 (enable +0x48, position +0x4a/+0x4c, negative = percent of screen) and sets 0x10489179=1; 0x68 0x100b7a20 (width 1) passes zeros and clears 0x10489179. This places the event-message windows; no HUD hide is visible in either handler (same reading as P-C4).",
+      "limits": "Kuluu shows the HUD on 0x68 under a camera lock; the reference effect is unobserved.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.55"
+      ],
+      "scorecard_rows": [
+        "npc: Story cutscene: NPC nameplates hidden, shot dissolve, HUD suppressed at event start, log kept after a choice"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_line": 434,
+      "line": 493,
+      "line_sha256": "8f1aff09ed9e486a062d30f027ed6d21110ae10f383111cf680f2fdb243fe64d",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "EventNameOverrides hold 0xB5 renames until the session ends.",
+      "disposition": "partial",
+      "evidence": "0xB5 0x100b10f0; effect not traced in E-C1.",
+      "limits": "Lifetime unverified.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_line": 488,
+      "line": 547,
+      "line_sha256": "6a2df26441c61541840aaab5a0d81619fba4fe2b464c7eb8ef329e61ca69cc6b",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x77/0x78 hold the game clock; session exit releases it.",
+      "disposition": "partial",
+      "evidence": "0x77 0x100b8710, 0x78 0x100b87b0 (P-C4 list). dwfc.6.4 owns the weather operand.",
+      "limits": "Clock hold semantics not traced in E-C1.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.6.4",
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_line": 881,
+      "line": 983,
+      "line_sha256": "b134aee980ecad7799ecce2f91b3dd6dc3c0a2c912fd9c5ceac48ced6662cac2",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x20 flag test.",
+      "disposition": "partial",
+      "evidence": "0x20 0x100b34c0 stores the operand byte at 0x104840c8, width 2; self predicate 0x100964f0 is false while that byte is nonzero (P-C3).",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_line": 921,
+      "line": 1023,
+      "line_sha256": "0b624d77b5ccdabe501825cbf8c2f20d263deac1b8faea48c3c5bac699a7c081",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Event 503 D1: explicit 0x68 shows the HUD while the camera stays locked.",
+      "disposition": "partial",
+      "evidence": "0x67 0x100b79c0 (width 5) calls 0x10137c70(1, word@1, word@3) on window objects [0x104e3308]+0x30 and [0x104e330c]+0x30 (enable +0x48, position +0x4a/+0x4c, negative = percent of screen) and sets 0x10489179=1; 0x68 0x100b7a20 (width 1) passes zeros and clears 0x10489179. This places the event-message windows; no HUD hide is visible in either handler (same reading as P-C4).",
+      "limits": "No reference capture of event 503 D1 HUD state found.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.55"
+      ],
+      "scorecard_rows": [
+        "npc: Story cutscene: NPC nameplates hidden, shot dissolve, HUD suppressed at event start, log kept after a choice"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_line": 1132,
+      "line": 1234,
+      "line_sha256": "96e6e65a38ec931e5a1418b5a7218710bf833e77b85833be84dd12f6b789f5a6",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xA9 date jump arithmetic (day 14 at 00:30 = 886/1/15).",
+      "disposition": "partial",
+      "evidence": "0xA9 0x100bab50; arithmetic not traced in E-C1.",
+      "limits": "Calendar arithmetic unverified.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_line": 1149,
+      "line": 1251,
+      "line_sha256": "96e6e65a38ec931e5a1418b5a7218710bf833e77b85833be84dd12f6b789f5a6",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xA9 date jump test.",
+      "disposition": "partial",
+      "evidence": "As line 1234.",
+      "limits": "As line 1234.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene.rs",
+      "indexed_line": 1234,
+      "line": 1336,
+      "line_sha256": "eddc5cad5211d7f46f64e1913526b3a9ba929a35737645fb87286beafeade5fe",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xB5 resolves its actor to a server id and holds the name until the session ends.",
+      "disposition": "partial",
+      "evidence": "0xB5 0x100b10f0; effect not traced in E-C1.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-event/src/runner.rs",
+      "indexed_line": 13,
+      "line": 16,
+      "line_sha256": "27e6ff58f77a6027442375e75bed71de26419baf1b6ca42487b691f7ca5dc6f8",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "EVENT_CANCELLED_END_PARA = 1<<30 is sent in c2s 0x05B on cancel.",
+      "disposition": "observed contract",
+      "evidence": "EndPara cancel 0x40000000 observed live: docs/home-point-menu-observations.json (Escape sends c2s 0x05B result 0x40000000); docs/event-homepoint-live-observations.json (feca21f/30261006_0, server logged finish option 1073741824 for both clients); docs/ancestry-moogle-followup-paired-observations-20261202.json (exit option 0x40000000). Static: docs/event-completion-phase-observations.json (cancel writes 0x40000000) and docs/event-lifecycle-mapping-observations.json (normal result = work slot 1 u32).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": [
+        "npc: Cutscene skip request: Escape during a waiting event line"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/runner.rs",
+      "indexed_line": 33,
+      "line": 36,
+      "line_sha256": "42d94f44efbc750ec301fe1d8be00e5c2fc6874eb57489e8171c3a4ffd3ae042",
+      "historical_sources": [
+        "research/cexi-docs"
+      ],
+      "contract": "A message frame carries its prompt code; choice frames are always Manual.",
+      "disposition": "unresolved caller",
+      "evidence": "No executable evidence for 7F 34/35/36. docs/event-dialogue-pacing-observations.json (yxn4.16, 4cb22de, 30261102_0): all 27 lines end 7F 31 + MESWAIT and wait for Enter. docs/event-mines-opening-live-observations.json (feca21f): nine subtitles advanced without input for about 55 s, prompt bytes not recorded; native 7.6 s vs reference 7.8 s per line (f6s0.18.47).",
+      "limits": "Choice frames waiting for input match observation; the timed variants do not have evidence.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.54"
+      ],
+      "scorecard_rows": [
+        "npc: Dialogue timed auto-advance versus player-paced text"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/runner.rs",
+      "indexed_line": 50,
+      "line": 67,
+      "line_sha256": "b2447f9a39750d6967e19b1d2dedb1a52e91bd20a78652c22b07fdd45d4d4f62",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "Ended end_para is Work_Zone[1] or the cancel value.",
+      "disposition": "observed contract",
+      "evidence": "EndPara cancel 0x40000000 observed live: docs/home-point-menu-observations.json (Escape sends c2s 0x05B result 0x40000000); docs/event-homepoint-live-observations.json (feca21f/30261006_0, server logged finish option 1073741824 for both clients); docs/ancestry-moogle-followup-paired-observations-20261202.json (exit option 0x40000000). Static: docs/event-completion-phase-observations.json (cancel writes 0x40000000) and docs/event-lifecycle-mapping-observations.json (normal result = work slot 1 u32).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-event/src/runner.rs",
+      "indexed_line": 109,
+      "line": null,
+      "line_sha256": null,
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "removed": true,
+      "contract": "spawn_owner seeds per-entity event instances.",
+      "disposition": "stale/drifted",
+      "evidence": "Removed. runner.rs:166 now reads \"Seed a participant using its directory ordinal rather than a bytecode offset.\" with no citation.",
+      "limits": "Same owner model as event_dialog.rs:482-487.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-event/src/runner.rs",
+      "indexed_line": 181,
+      "line": 245,
+      "line_sha256": "a9010a83312fa2b08d50944a3ecf99760e096db242ba468b698597fe2a455680",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x72 forecast feed; see EventVm.",
+      "disposition": "partial",
+      "evidence": "0x72 0x100b84b0; forecast queue and disposal researched statically in docs/event-forecast-*-observations.json; native correction 8aa93b7 closed f6s0.18.17.1; live pairing remains under f6s0.18.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-event/src/runner.rs",
+      "indexed_line": 192,
+      "line": 256,
+      "line_sha256": "51796914f56c675281113963277d40498c29dec0dbe7c36e7e79f35604831bc7",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x82 zone rects; see EventVm::set_zone_rects.",
+      "disposition": "partial",
+      "evidence": "0x82 0x100b9040; zone-rect semantics not traced in E-C1.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-event/src/runner.rs",
+      "indexed_line": 203,
+      "line": 267,
+      "line_sha256": "83903c151175af97f78a9ec30a2d9921d589eb493d9a489fbc7bbbdeda119acd",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xD4 case 0 reads the current zone.",
+      "disposition": "partial",
+      "evidence": "0xD4 0x100b2280; case 0 not traced in E-C1.",
+      "limits": "yxn4.66 owns sub-case 3.",
+      "next_existing_work": [
+        "kuluu-next-yxn4.66",
+        "kuluu-next-f6s0.18.53"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-event/src/runner.rs",
+      "indexed_line": 287,
+      "line": 359,
+      "line_sha256": "375eb2c369243f7eddfe77d4eae0c35a19baa65a076b38c123b6a30072ef79eb",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xA6 submap number lands before the next step even under a tag.",
+      "disposition": "partial",
+      "evidence": "0xA6 0x100ba9c0; not traced in E-C1.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.53"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-event/src/runner.rs",
+      "indexed_line": 561,
+      "line": 809,
+      "line_sha256": "61d48bcdde95450d827126af117fcc2c73eec3f71186331aa82a32597c61c12c",
+      "historical_sources": [
+        "research/cexi-docs"
+      ],
+      "contract": "Test doc: 7F 34 NN auto-advances, 7F 31 waits, and a line with no prompt code does not hold.",
+      "disposition": "stale/drifted",
+      "evidence": "Drifted from runner.rs:561 to :809; the text changed and now adds the prompt-less claim. No executable evidence for 7F 34/35/36. docs/event-dialogue-pacing-observations.json (yxn4.16, 4cb22de, 30261102_0): all 27 lines end 7F 31 + MESWAIT and wait for Enter. docs/event-mines-opening-live-observations.json (feca21f): nine subtitles advanced without input for about 55 s, prompt bytes not recorded; native 7.6 s vs reference 7.8 s per line (f6s0.18.47).",
+      "limits": "The prompt-less claim has no evidence.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.54"
+      ],
+      "scorecard_rows": [
+        "npc: Dialogue timed auto-advance versus player-paced text"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/runner.rs",
+      "indexed_line": 1299,
+      "line": 1751,
+      "line_sha256": "e08ee7f3f406312e2e9f8dcaf6ecf3047678db05166b731876a8a63bc922bb70",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x45 routine length comes from the install.",
+      "disposition": "partial",
+      "evidence": "0x45 0x100b44c0 -> 0x100b4390 (0x77f0) passes the word at operand offset 0xF to scheduler creator 0x10062e20; the 0/1/total-frame branches inside the scheduler were not traced.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-event/src/opcode_meta.rs",
+      "indexed_line": 568,
+      "line": 568,
+      "line_sha256": "1a4f8482a9d34576292832f770b5711fd59b9c3726e5020cc6e10c873b44b350",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x5B size is 15 (param3 = 0).",
+      "disposition": "observed contract",
+      "evidence": "0x5B 0x100b51f0 and 0x66 0x100b5200 call helper 0x100b5210 with (0,1,0) and (1,1,0); the helper adds 0xF to PC (ctx+0x256) at 0x100b54ac and adds 2 more only for a nonzero third argument, which both pass as 0. Not-ready resource path 0x100b5437 -> 0x100b54df yields without advancing (retry).",
+      "limits": "\"Every path advances 15\" is overstated: the not-ready path retries without advancing.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-event/src/opcode_meta.rs",
+      "indexed_line": 640,
+      "line": 640,
+      "line_sha256": "ad5433897784d718629c48223b919aeecf692cb61837089ad405280dbb26cd22",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x66 advances 15 too.",
+      "disposition": "observed contract",
+      "evidence": "0x5B 0x100b51f0 and 0x66 0x100b5200 call helper 0x100b5210 with (0,1,0) and (1,1,0); the helper adds 0xF to PC (ctx+0x256) at 0x100b54ac and adds 2 more only for a nonzero third argument, which both pass as 0. Not-ready resource path 0x100b5437 -> 0x100b54df yields without advancing (retry).",
+      "limits": "Same retry limit.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-event/src/opcode_meta.rs",
+      "indexed_line": 1243,
+      "line": 1243,
+      "line_sha256": "b70547889f0bae3931de7bcab199b73829871049667b36da4d1db44b1ebc982b",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xCA/0xCB are deprecated with no retail handler; the VM stops.",
+      "disposition": "stale/drifted",
+      "evidence": "Contradicted. Dispatcher 0x100bc280 (jump table 0x100bc960, 0xDB slots) sends 0x00, 0xCA and 0xCB to 0x100afc80, which retires the selected task slot and yields. Recorded in docs/event-dispatch-control-observations.json and docs/event-completion-phase-observations.json (task_retirement aliases 0x00, 0xCA, 0xCB, default and empty-stack 0x1B).",
+      "limits": "Kuluu stops the whole VM; the reference retires one task. f6s0.18.4 (bug) owns the fix.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-event/src/opcode_meta.rs",
+      "indexed_line": 1656,
+      "line": 1656,
+      "line_sha256": "4194502f2c74edba1efa63c80e48655d9a5ae8f4fa1164ccfe40afa6b6aebe2b",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "is_input_wait covers 0x71, 0xCC and 0xB4.",
+      "disposition": "partial",
+      "evidence": "Handlers 0x71 0x100b7e10, 0xCC 0x100b9d90, 0xB4 0x100b0a00 (22-case sub-table 0x100b1090). Which cases wait for input was not traced.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-f6s0.27.23.14",
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-event/src/lib.rs",
+      "indexed_line": 10,
+      "line": 10,
+      "line_sha256": "c91e4e857f5f29df5fada42bf014d107b111f546bb5f16f7128e042987edc170",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Opcode semantics are ported from research/XiEvents and the VM model.",
+      "disposition": "partial",
+      "evidence": "Provenance statement. research/XiEvents keeps attribution only. Per-opcode contracts are audited in E-C1 and later batches; the dispatch map is recorded in native_contracts.",
+      "limits": "The crate-level statement should point at the audit records once E-C2 finishes.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-event/tests/home_point_bind.rs",
+      "indexed_line": 4,
+      "line": 4,
+      "line_sha256": "a6ffa2e386ed7a4d99f400cf64edf84d609e7b31c9cdf77fa6d891da8acf7ff4",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Home Point event 8700 binds via 0x2C.",
+      "disposition": "partial",
+      "evidence": "0x2C 0x100b4c20 calls the actor vtable slot +0x298 and adds 0xD to PC at 0x100b4cf9 on its main path; no yield write in the handler. docs/event-homepoint-live-observations.json: Kuluu emits one bind actor-motion cue; bind effect appearance and timing unverified.",
+      "limits": "Bind flash is unpaired.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": [
+        "npc: Home Point: set home point"
+      ]
+    },
+    {
+      "path": "kuluu-session/src/session/event_transport.rs",
+      "indexed_line": 208,
+      "line": 364,
+      "line_sha256": "e37ac79840c101f36fcbb62a3aeb67b1bc4314ff54fb16dbd1f0500b0142737b",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "s2c 0x0E Type feeds the 0x5B gate.",
+      "disposition": "partial",
+      "evidence": "0x5B 0x100b51f0 and 0x66 0x100b5200 call helper 0x100b5210 with (0,1,0) and (1,1,0); the helper adds 0xF to PC (ctx+0x256) at 0x100b54ac and adds 2 more only for a nonzero third argument, which both pass as 0. Not-ready resource path 0x100b5437 -> 0x100b54df yields without advancing (retry).",
+      "limits": "Gate not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/session/event_transport.rs",
+      "indexed_line": 232,
+      "line": 388,
+      "line_sha256": "cb400174ee18263f84ea49f42e732f71cc0cbcce5407d077fa8a681fb5c5aa33",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x1F MOVE walks EventPos[0]/[2] (x,z); y/z swap in event_position.",
+      "disposition": "partial",
+      "evidence": "0x1F 0x100b2ea0 widths 2/8 confirmed; axes not traced.",
+      "limits": "Three-axis MOVE2 is f6s0.18.11.8.5.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.8.5",
+        "kuluu-next-f6s0.18.11.8.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/session/event_transport/contracts.rs",
+      "indexed_line": 40,
+      "line": 40,
+      "line_sha256": "ad2948c1f62d54239849a8c2adaabb050995974a11ae7524e89f6c9bdbd380db",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Constants for 0x02 IF, 0x03 and 0x1D MESSAGE.",
+      "disposition": "partial",
+      "evidence": "0x1D 0x100b2100 width 3. 0x02 0x100afd10 and 0x03 0x100afec0 not traced in E-C1.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/session/event_transport/contracts.rs",
+      "indexed_line": 131,
+      "line": 133,
+      "line_sha256": "f429fd77aeebbd2c399704fe9348e687cf6a91c15d9baf5c40e2593eccbe6b7b",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x26 parks the event on a yield-forever.",
+      "disposition": "observed contract",
+      "evidence": "0x26 0x100afc70 sets the yield flag (ctx+0x25a) and does not advance PC.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.6"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/src/session/event_transport/contracts.rs",
+      "indexed_line": 563,
+      "line": 609,
+      "line_sha256": "266d93f9d9ff4ab27de2ed3c1c570558f3aee2ce77d25393967cd19d60be5a48",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0xB2 REQPBX.",
+      "disposition": "unresolved caller",
+      "evidence": "0xB2 0x100b0910; not traced in E-C1.",
+      "limits": "Server request contract unverified.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.53"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/tests/event_503_live.rs",
+      "indexed_line": 201,
+      "line": 201,
+      "line_sha256": "4f44e621cc1e49e0e2fc2b7f186a02b26b4c0dd37dc5a40862bea6bcf8db6f99",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Event 503 0x66 container A is 32732.",
+      "disposition": "partial",
+      "evidence": "0x5B 0x100b51f0 and 0x66 0x100b5200 call helper 0x100b5210 with (0,1,0) and (1,1,0); the helper adds 0xF to PC (ctx+0x256) at 0x100b54ac and adds 2 more only for a nonzero third argument, which both pass as 0. Not-ready resource path 0x100b5437 -> 0x100b54df yields without advancing (retry).",
+      "limits": "DAT-derived mapping; not re-derived here.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/tests/event_568_live.rs",
+      "indexed_line": 68,
+      "line": 68,
+      "line_sha256": "434e42594fdbf59c7d1084109d1b71f5e1b95094247b13878f4557c0330f1be7",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Event 568 runs a 0x47 round trip plus one frame.",
+      "disposition": "unresolved caller",
+      "evidence": "0x47 0x100b62b0; the server round trip was not traced.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.28"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/tests/event_568_live.rs",
+      "indexed_line": 71,
+      "line": 71,
+      "line_sha256": "778a6b1a7f16f145dedf63e2744068a0cccac1e0f4c54010fb2d51f67820456a",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x2B + 0x23 make one message frame.",
+      "disposition": "partial",
+      "evidence": "0x2B 0x100b1e80; not traced in E-C1.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/tests/event_568_live.rs",
+      "indexed_line": 72,
+      "line": 72,
+      "line_sha256": "7f65ceac260b3b2972d4dac74a77cb88188626eedb8f901ed94469ae270ae8d0",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "The 0x05C ack releases the case-1 hold.",
+      "disposition": "partial",
+      "evidence": "s2c 0x05C handler 0x100a00f0 copies 8 dwords from packet+4 to 0x104899b0 = Work_Zone[2..9] (Work_Zone base 0x104899a8) at receipt.",
+      "limits": "The receipt write is confirmed; the waiting opcode that consumes it is not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.28"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-session/tests/event_568_live.rs",
+      "indexed_line": 279,
+      "line": 279,
+      "line_sha256": "0103f2365010b4113feb28c7109ba343ec8e27cd434b43f2aaa0dce7beff0c79",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Event 568 has no 0x24 QUERY frames.",
+      "disposition": "partial",
+      "evidence": "Script content claim; DAT bytes are interoperability data. 0x24 0x100b2270 not traced.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/auto_enter.rs",
+      "indexed_line": 8,
+      "line": 8,
+      "line_sha256": "6586dd851cfd0bbb6ec12fe8afe4bb7e95f9d50a8e80c988fe8271cc559920df",
+      "historical_sources": [
+        "research/cexi-docs"
+      ],
+      "contract": "Auto-Enter debug feature presses Enter on manual prompts 7F 31/32/33/37 and leaves 34/35/36 to auto-advance.",
+      "disposition": "host-only/enhancement",
+      "evidence": "Host-only debug feature with no reference counterpart; must stay outside the baseline profile. Prompt classification shares the unresolved evidence: No executable evidence for 7F 34/35/36. docs/event-dialogue-pacing-observations.json (yxn4.16, 4cb22de, 30261102_0): all 27 lines end 7F 31 + MESWAIT and wait for Enter. docs/event-mines-opening-live-observations.json (feca21f): nine subtitles advanced without input for about 55 s, prompt bytes not recorded; native 7.6 s vs reference 7.8 s per line (f6s0.18.47).",
+      "limits": "Prompt classification depends on f6s0.18.54.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.54"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/dialog.rs",
+      "indexed_line": 44,
+      "line": 84,
+      "line_sha256": "3ff5ba7316717494e0f456fd644c6fc87430a605fef0b0b030039d220fe86ba8",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "DEFCAMERA 0x46 disables menu drawing, so every key belongs to the dialog frame.",
+      "disposition": "partial",
+      "evidence": "0x46 0x100b6440. docs/ancestry-moogle-research-20261202.md: 0x46 01 locks and 0x46 00 releases the camera. Menu drawing suppression is not shown. Kuluu keys the lock on cutscene_mode.active and dialog presence.",
+      "limits": "Case 3 width is f6s0.32.7.2.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.32.7.2",
+        "kuluu-next-f6s0.18"
+      ],
+      "scorecard_rows": [
+        "lobby: Ancestry Moogle event 832 main menu and race submenu ignore cancel keys (Escape, Backspace, Left)"
+      ]
+    }
+  ],
+  "disposition_counts": {
+    "partial": 58,
+    "unresolved caller": 5,
+    "stale/drifted": 7,
+    "observed contract": 13,
+    "host-only/enhancement": 1
+  },
+  "native_contracts": {
+    "event_vm_handlers": {
+      "0x00/0xCA/0xCB (default)": "0x100afc80",
+      "0x01": "0x100afcf0",
+      "0x02": "0x100afd10",
+      "0x03": "0x100afec0",
+      "0x1D": "0x100b2100",
+      "0x1F": "0x100b2ea0",
+      "0x20": "0x100b34c0",
+      "0x21": "0x100b34e0",
+      "0x24": "0x100b2270",
+      "0x26": "0x100afc70",
+      "0x2B": "0x100b1e80",
+      "0x2C": "0x100b4c20",
+      "0x2D": "0x100b4f10",
+      "0x42": "0x100b5600",
+      "0x45": "0x100b44c0",
+      "0x46": "0x100b6440",
+      "0x47": "0x100b62b0",
+      "0x59": "0x100b6a60",
+      "0x5B": "0x100b51f0",
+      "0x5C": "0x100b6e30",
+      "0x63": "0x100b7550",
+      "0x66": "0x100b5200",
+      "0x67": "0x100b79c0",
+      "0x68": "0x100b7a20",
+      "0x6C": "0x100b7630",
+      "0x6E": "0x100b7c40",
+      "0x71": "0x100b7e10",
+      "0x72": "0x100b84b0",
+      "0x77": "0x100b8710",
+      "0x82": "0x100b9040",
+      "0x8B": "0x100b9490",
+      "0xA6": "0x100ba9c0",
+      "0xA9": "0x100bab50",
+      "0xB2": "0x100b0910",
+      "0xB4": "0x100b0a00",
+      "0xB5": "0x100b10f0",
+      "0xC8": "0x100b9370",
+      "0xCC": "0x100b9d90",
+      "0xD4": "0x100b2280"
+    },
+    "event_vm_widths": {
+      "0x1D": 3,
+      "0x1F": "2 or 8 by path",
+      "0x20": 2,
+      "0x21": 1,
+      "0x2C": 13,
+      "0x2D": 13,
+      "0x42": 1,
+      "0x59": "4, 6, 7 or computed",
+      "0x5B": "15, retry without advance when the resource is not ready",
+      "0x66": "15, same retry",
+      "0x67": 5,
+      "0x68": 1,
+      "0x26": "0 (yield forever)"
+    },
+    "event_vm_effects": {
+      "0x00/0xCA/0xCB": "retire the selected task slot and yield (not a VM stop)",
+      "0x21": "EXECEND: 0x10481672=1; 0x10481aa0=1 if zero; yield",
+      "0x26": "yield without advancing",
+      "0x42": "clear desired cancel marker 0x10489868, and current 0x10486c20 when ready byte 0x10489cb0 is set",
+      "0x20": "store operand at 0x104840c8 (self predicate 0x100964f0 false while nonzero)",
+      "0x67/0x68": "enable and place / disable the two event-message windows; flag 0x10489179",
+      "0x2C/0x2D": "actor motion call, advance 13, no wait",
+      "0xB4 case 1/4": "read / write string tables 0x10489468 and 0x10489eb8",
+      "0x45": "scheduler creator 0x10062e20 with the word at operand +0xF"
+    },
+    "s2c": {
+      "0x05C": "0x100a00f0: 8 dwords from packet+4 to Work_Zone[2..9] at 0x104899b0",
+      "0x05D": "0x100a0110: four 16-byte strings from packet+0x28 to 0x10489eb8 and 0x10489468"
+    },
+    "c2s": {
+      "0x05B": "cancel result 0x40000000 (observed live); normal result = Work_Zone[1] u32"
+    }
+  },
+  "comparison": "Opcode widths and wire offsets compare exactly with the pinned handlers. Two Kuluu claims are contradicted statically: 0xCA/0xCB stop the VM (reference retires one task; bug f6s0.18.4), and 0x67/0x68 hide and show the HUD (reference places the event-message windows; observation task f6s0.18.55). The 0x2C/0x2D handlers set no wait, so the Kuluu pending motion hold rests on an untraced waiting opcode (E-C2). Timed prompts 7F 34/35/36 and prompt-less lines have no executable evidence (f6s0.18.54). Effects of other opcodes stay partial until paired.",
+  "architecture": "Event VM semantics stay in ffxi-event (opcode_meta, runner, vm). Session scheduling and holds stay in kuluu-session event_dialog.rs. HUD hiding during events is in kuluu-render cutscene.rs apply_cutscene_hud_hide; f6s0.18.55 records the owner before any change, and 0x67/0x68 should then feed message-window placement in the dialogue plugin. Auto-Enter (auto_enter.rs) is a host-only enhancement and must stay out of the baseline profile. Task-stop aliasing belongs to f6s0.18.4. No new plugin extraction subtask is needed for this batch.",
+  "beads": {
+    "created": [
+      "kuluu-next-f6s0.18.54",
+      "kuluu-next-f6s0.18.55"
+    ],
+    "linked": [
+      "kuluu-next-2okx",
+      "kuluu-next-dwfc.6.4",
+      "kuluu-next-f6s0.18",
+      "kuluu-next-f6s0.18.11.8.2",
+      "kuluu-next-f6s0.18.11.8.5",
+      "kuluu-next-f6s0.18.22",
+      "kuluu-next-f6s0.18.28",
+      "kuluu-next-f6s0.18.39",
+      "kuluu-next-f6s0.18.4",
+      "kuluu-next-f6s0.18.47",
+      "kuluu-next-f6s0.18.53",
+      "kuluu-next-f6s0.18.6",
+      "kuluu-next-f6s0.27.13.2",
+      "kuluu-next-f6s0.27.23.14",
+      "kuluu-next-f6s0.32.7.2",
+      "kuluu-next-f6s0.32.7.3",
+      "kuluu-next-u32p",
+      "kuluu-next-yxn4.66"
+    ]
+  },
+  "scorecard_observations": [
+    {
+      "row": "npc: Dialogue timed auto-advance versus player-paced text",
+      "concern": "Matched, but its evidence (docs/event-dialogue-pacing-observations.json) shows only 7F 31 + MESWAIT player-paced lines. No timed 7F 34/35/36 line was paired, so the \"timed auto-advance\" half is unverified. Re-scope or re-trial under f6s0.18.54."
+    },
+    {
+      "row": "npc: NPC dialogue line text and continue marker",
+      "concern": "Matched with evidence \"kuluu-next-27cp notes and comments, 2026-11-11\" only; no capture identity, pin or settings. Needs a re-trial with recorded identity."
+    },
+    {
+      "row": "npc: Home Point: set home point",
+      "concern": "Matched (ref-sh19/nat-sh19), but docs/event-homepoint-live-observations.json lists the bind effect appearance and timing as unverified. The row should name what it covers or the bind flash needs a paired check."
+    },
+    {
+      "row": "npc: Story cutscene: NPC nameplates hidden, shot dissolve, HUD suppressed at event start, log kept after a choice",
+      "concern": "Matched for csid 758. Kuluu attributes HUD hide/show to 0x67/0x68, which the handlers contradict; scripts that run 0x68 under a camera lock may differ. Kept matched for the observed scene; f6s0.18.55 owns the wider check."
+    }
+  ],
+  "evidence_sha256": {
+    "docs/reference-citation-protocol-session-contracts.json": "3a79a59de6662198e93103906e13b3ca6845f8dffee3185e7faf784fa3591d3b",
+    "docs/reference-citation-protocol-snapshot-contracts.json": "bd3f35b87b8c3bd9b999ff8c0541bed09497029f29b9d16736cf20539cafa989",
+    "docs/event-dispatch-control-observations.json": "1a30c7063bafbad407388436d9dc86fde735dd437392658a649be68ecc2e21fb",
+    "docs/event-completion-phase-observations.json": "b3b361eaea3168a11de87176c42ef0da19ed17fdb4fd582cffa1cfb35139bbe1",
+    "docs/event-cancel-marker-ownership-observations.json": "e79bb2d9ca88879a79f1d35b4685b37ac1ad2cffa1a9c2e82cc78c1f81164532",
+    "docs/event-lifecycle-mapping-observations.json": "855e4291785347c3c622d41e924b36ef3f7cb951903d14f126f81e861639d044",
+    "docs/home-point-menu-observations.json": "8b4e78521661ff5e67fa8e36eacd2be5e37f8745658d8668f4e88db5a3f597af",
+    "docs/event-homepoint-live-observations.json": "4be2287848902cbd575d26e85b1a97a418abd16b05866e6361b7c2c879976e54",
+    "docs/escutcheon-proximity-observations-20261122.json": "5b6afd33bc1b0879abe91ddbac36c1a1f3b06fb65bec1122e13bd4695d4361e3",
+    "docs/ancestry-moogle-followup-paired-observations-20261202.json": "1d2d52ee0a5baa7250bc8d929536e7fc44e4dccbdefdd0bac7db50adf881c81a",
+    "docs/ancestry-moogle-research-20261202.md": "e0a2788b5262242cc1d0b2332736dffe46c7343ff53f8ddcd49e2fa164d2778a",
+    "docs/event-dialogue-pacing-observations.json": "7d6f35206562a0093f751a191103587d391b0b3a15f3eb68b91ecb5e639d3432",
+    "docs/event-mines-opening-live-observations.json": "a47ac7dcf489437cf0a295d9c896f3a91734a7d3debe6225e710393407e0cd0f",
+    "docs/event-hud-observations.json": "f75aca8dfa5a68e107425dae4cf25ec14baf83bc333fe4afb4754fa671cc53d3",
+    "docs/venture-roll-research-20261202.md": "c5974e4ec7dec7f048f68a278ca83a2b2ccc41fa09dbc7711f7ddce657b1e70b",
+    "docs/config-effects-toggles-research-20261202.md": "53b06e1122e7d09f3d38de2681c5bb4ec671000649c640a1190e6079995e810b",
+    "docs/event-forecast-queue-observations.json": "4ed4d920827a64a1fbaf84ba9a567e6990908b0b564e7ea8cb8c34935fb3caab",
+    "docs/event-forecast-worker-observations.json": "7bff711f4de5f150fd83b14204ad1a1b12374a8f9c5e0fc4872d2d1fad1b5cb8",
+    "docs/event-forecast-disposal-observations.json": "6b1439ce31166a547fe68da31225d9fa56ebdeaee607ff2d126ced89faf8c314",
+    "docs/event-forecast-cleanup-drain-observations.json": "f2838c49581e472298c7f1615d323218eb3af2fa1f4472bc1e9b079070549e2b"
+  },
+  "coverage_exit": "All 84 indexed citations in the 12 files have a disposition, a current line hash or a removal record, and an owner where work remains. The cohort remainder is ffxi-event/src/vm.rs (244), vm/scene.rs (40) and cue.rs (43). dwfc.3 stays open.",
+  "priority": "f6s0.18.4 first: the 0xCA/0xCB task-stop contradiction changes observable flow and has handler evidence. Then f6s0.18.55 (event HUD owner; static trace of 0x10488ff8 before a live trial) and f6s0.18.54 (timed prompt capture).",
+  "subsequent_batch": "E-C2: ffxi-event/src/vm.rs (244 citations). Also trace the opcode that waits for motion completion after 0x2C/0x2D, the 0x5B/0x66 Type gate and actor resolution, the 0x1F case-1 hold, and 0xB4/0x71/0xCC input-wait cases. E-C3: vm/scene.rs (40) and cue.rs (43).",
+  "resource_use": "Desk only. No client, server or trial account lease. Static reads of generated/all funcs_011.c, funcs_012.c and funcs_021.c, the jump table at 0x100bc960 in the unpacked PE, and stored observation documents."
+}
