@@ -15411,14 +15411,14 @@
   },
   {
    "family": "world-render",
-   "scenario": "Child generator effects (creation op 0x44) and the burst when the parent dies",
+   "scenario": "Child generator effects (creation op 0x44): Curaga jus1 central burst",
    "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: child and parent-copy ops 0x45-0x49, 0x98-0x9a and the death-burst section are not traced",
    "existing_row": null,
    "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
    "owner_bead": "kuluu-next-dwfc.4.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-485f-w50): Curaga jus1 (0x44) central flare missing in Kuluu, different/needs-fix on dwfc.4.5. Parent-death burst not isolated. | Earlier: open",
+   "state": "scored 2026-12-02 (survey-fx1 split of survey-485f-w50 paired evidence docs/effects-particle-paired-observations-20261202.json): paired Curaga trial, Kuluu lacks the central flare; row different/needs-fix (dwfc.4.5). Parent-death burst split to a residual gap.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -15430,14 +15430,14 @@
   },
   {
    "family": "world-render",
-   "scenario": "UV scroll on a generator with several elements",
+   "scenario": "UV scroll on a generator with several elements: Blink and Stoneskin sequence, timing and colour",
    "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: per-frame ops 0x27/0x28 write per-element +0x120/+0x124; Kuluu shares one offset per generator",
    "existing_row": null,
    "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
    "owner_bead": "kuluu-next-dwfc.4.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-485f-w50): Blink g000-g003 (0x27) and Stoneskin g003-g005 (0x28) sequence and timing match; colour differs. Scroll motion not judged from stills. | Earlier: open",
+   "state": "scored 2026-12-02 (survey-fx1 split of survey-485f-w50 paired evidence docs/effects-particle-paired-observations-20261202.json): paired Blink g000-g003 and Stoneskin g003-g005; sequence and timing match, colour differs; rows different/needs-fix (dwfc.4.6). Scroll motion split to a residual gap.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -15571,14 +15571,14 @@
   },
   {
    "family": "world-render",
-   "scenario": "Particle colour from ops 0x17, 0x1A and 0x0B (signed random spread, u8 wrap, alpha drift)",
+   "scenario": "Particle colour from ops 0x17 and 0x0B and additive colour at dusk",
    "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: reference 0x1A adds signed rand % v to rgb only (0x10051e4f); 0x17 wraps u8; 0x0B drops the fraction and drifts alpha",
    "existing_row": null,
    "reachability": "Solo: trigger an effect that uses this op on a rendered target or zone emitter; burst-capture at matched camera in both clients",
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-485f-w50): 0x17 Poison flames and Cure haze colour differ (dwfc.4.7); Haste pk00 0x0B matched. 0x1A not isolated. Dusk tint on additive particles found. | Earlier: open",
+   "state": "scored 2026-12-02 (survey-fx1 split of survey-485f-w50 paired evidence docs/effects-particle-paired-observations-20261202.json): paired Poison 0x17, Cure haze, Haste pk00 0x0B (matched) and dusk tint; rows scored. 0x1A split to a residual gap.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -15606,18 +15606,19 @@
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h66 (FX-C2)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-sgqb"
   },
   {
    "family": "combat",
-   "scenario": "Melee hit spark (hit1 g010) and critical hit flash (hi14 g140) shape",
+   "scenario": "Melee critical hit flash (hi14 g140) and mob hit spark on the player",
    "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: camera ring 0x1F, rotation 0x2F and y-flip 0x3B are not traced for these generators",
    "existing_row": null,
    "reachability": "Solo: melee a field monster at a fixed camera; burst-capture a normal hit and a critical hit in both clients",
    "owner_bead": "kuluu-next-dwfc.4.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-485f-w50): hi14 crit flash different (star core missing, dwfc.4.9); mob hit on player matched. Player normal hit hit1 g010 not captured in Kuluu (every hit was a crit). | Earlier: open",
+   "state": "scored 2026-12-02 (survey-fx1 split of survey-485f-w50 paired evidence docs/effects-particle-paired-observations-20261202.json): paired crit flash (different/needs-fix, dwfc.4.9) and mob hit on player (matched). Player normal hit split to a residual gap.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -15643,7 +15644,8 @@
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h66 (FX-C2)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-sgqb"
   },
   {
    "confidence": "exists",
@@ -15743,14 +15745,14 @@
   },
   {
    "family": "world-render",
-   "scenario": "Effect dampen (0x1E) versus stop (0x2D) on a live generator or haze field",
+   "scenario": "Effect dampen (0x1E) tail on a live generator",
    "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: whether 0x1E force-expires live particles is not traced; the brazier haze row tests absence only",
    "existing_row": null,
    "reachability": "Solo: trigger an effect whose routine ends with 0x1E and one ending with 0x2D; burst-capture the tail in both clients",
    "owner_bead": "kuluu-next-dwfc.4.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-485f-w50): 0x1E tails (Ice Spikes g001, Haste shb1) match; no 0x2D element isolated. | Earlier: open",
+   "state": "scored 2026-12-02 (survey-fx1 split of survey-485f-w50 paired evidence docs/effects-particle-paired-observations-20261202.json): paired Ice Spikes g001 and Haste shb1 tails matched. 0x2D split to a residual gap.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -15970,14 +15972,14 @@
   },
   {
    "family": "world-render",
-   "scenario": "Tilted spawn spread ring (0x07 authored rotation) and 0x06 base radius",
+   "scenario": "Tilted spawn spread ring (0x07 authored rotation)",
    "basis": "FM-C2 formats audit docs/reference-citation-formats-particle-gen-contracts.json: Kuluu ignores 0x07 rotation (2952 records) and builds the 0x06 radius differently (1837 records); example ROM9/0/13.DAT gw33",
    "existing_row": null,
    "reachability": "Solo: trigger the effect that plays the named generator (identify the action statically first); burst-capture at matched camera in both clients",
    "owner_bead": "kuluu-next-dwfc.5.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-485f-w50): Haste shb0-shb2 0x07 tilted spread matched within tolerance. 0x06 base radius not isolated. | Earlier: open",
+   "state": "scored 2026-12-02 (survey-fx1 split of survey-485f-w50 paired evidence docs/effects-particle-paired-observations-20261202.json): paired Haste shb0-shb2 matched within tolerance. 0x06 base radius split to a residual gap.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -16039,7 +16041,8 @@
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h69 (FM-C2)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-sgqb"
   },
   {
    "family": "mog-house",
@@ -16087,7 +16090,8 @@
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h71 (FM-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-jabk"
   },
   {
    "family": "world-render",
@@ -17224,6 +17228,110 @@
     "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. After a line shows, leave A idle and time the window shrink in both clients with per-frame timestamps.",
     "discovered": "2026-12-02 survey-485f-h90"
    }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Parent-death burst of a generator that spawns child generators",
+   "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: child and parent-copy ops 0x45-0x49, 0x98-0x9a and the death-burst section are not traced",
+   "existing_row": null,
+   "reachability": "Solo: trigger the effect, identify the death-burst generator statically first; burst-capture the end of the parent in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: Curaga parent-death burst was not isolated in w50; pick a generator with a death burst and capture its last frames in both clients",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-fx1 (split)"
+   },
+   "residual_of": "world-render: Child generator effects (creation op 0x44) and the burst when the parent dies"
+  },
+  {
+   "family": "world-render",
+   "scenario": "UV scroll motion across frames for multi-element generators (Blink 0x27, Stoneskin 0x28)",
+   "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: per-frame ops 0x27/0x28 write per-element +0x120/+0x124; Kuluu shares one offset per generator",
+   "existing_row": null,
+   "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: w50 judged sequence and timing from stills only; scroll direction and rate need a frame-aligned comparison",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-fx1 (split)"
+   },
+   "residual_of": "world-render: UV scroll on a generator with several elements",
+   "needs": "kuluu-next-jabk"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle colour from op 0x1A (signed random rgb spread)",
+   "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: reference 0x1A adds signed rand % v to rgb only (0x10051e4f); 0x17 wraps u8; 0x0B drops the fraction and drifts alpha",
+   "existing_row": null,
+   "reachability": "Solo: trigger an effect that uses this op on a rendered target or zone emitter; burst-capture at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.7",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: 0x1A was not isolated in w50; identify a spell or ability generator that carries it statically, then paired burst capture",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-fx1 (split)"
+   },
+   "residual_of": "world-render: Particle colour from ops 0x17, 0x1A and 0x0B (signed random spread, u8 wrap, alpha drift)"
+  },
+  {
+   "family": "combat",
+   "scenario": "Player normal melee hit spark (hit1 g010)",
+   "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: camera ring 0x1F, rotation 0x2F and y-flip 0x3B are not traced for these generators",
+   "existing_row": null,
+   "reachability": "Solo: melee a field monster at a fixed camera; burst-capture a normal hit and a critical hit in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: reference frames exist (w50 ref A_melee1 f051-f053); no Kuluu non-crit capture",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-fx1 (split)"
+   },
+   "residual_of": "combat: Melee hit spark (hit1 g010) and critical hit flash (hi14 g140) shape",
+   "needs": "kuluu-next-1uho"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Effect stop (0x2D) on a live generator or haze field",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: whether 0x1E force-expires live particles is not traced; the brazier haze row tests absence only",
+   "existing_row": null,
+   "reachability": "Solo: trigger an effect whose routine ends with 0x1E and one ending with 0x2D; burst-capture the tail in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: no 0x2D element isolated in w50; identify a routine ending with 0x2D statically then paired tail capture",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-fx1 (split)"
+   },
+   "residual_of": "world-render: Effect dampen (0x1E) versus stop (0x2D) on a live generator or haze field"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spawn spread 0x06 base radius",
+   "basis": "FM-C2 formats audit docs/reference-citation-formats-particle-gen-contracts.json: Kuluu ignores 0x07 rotation (2952 records) and builds the 0x06 radius differently (1837 records); example ROM9/0/13.DAT gw33",
+   "existing_row": null,
+   "reachability": "Solo: trigger the effect that plays the named generator (identify the action statically first); burst-capture at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.5.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: 0x06 base radius not isolated in w50; example ROM9/0/13.DAT gw33; identify the action statically then paired burst capture",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-fx1 (split)"
+   },
+   "residual_of": "world-render: Tilted spawn spread ring (0x07 authored rotation) and 0x06 base radius"
   }
  ]
 }
