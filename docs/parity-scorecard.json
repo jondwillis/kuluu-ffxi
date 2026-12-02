@@ -9336,11 +9336,10 @@
   {
    "family": "movement",
    "scenario": "Locked-on D strafe: sampled displacement and heading",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.3",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/tl-05.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu covers about 65 percent of the reference distance and turns less. A-C3 (docs/reference-citation-actors-walker-contracts.json) found the reference side step is 1/16 yalm per tick (f_100a8000), which predicts 5.625 y in 1.5 s and fits the reference 5.58 y. Kuluu uses the same constant, so the shortfall lies in tick accumulation, direction choice or arc heading.",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason": "Re-trial 2026-12-02 (survey-485f-w48) with Kuluu fe313e89: locked D/Numpad6 for 1.0 s. Reference 3.75 y/s, travel 91.6 deg off facing, facing +34.7 deg; Kuluu 3.71 y/s, 91.4 deg, +35.2 deg. The earlier 65 percent shortfall is not present.",
    "identity": "november"
   },
   {
@@ -24150,6 +24149,71 @@
    "status": "matched",
    "bead": "kuluu-next-fk50.45",
    "evidence": "docs/yorcia-removed-bush-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Locked-on keyboard eight directions: forward run, diagonal run, side step, back-diagonal step and back step speeds, travel angles and arc heading",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.7.1",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason": "Paired 2026-12-02 (survey-485f-w48), 1.0 s holds locked on Tami. Reference 5.0/5.0/3.75/3.7/1.67 y/s at 0/46-48/91.6/135.7/180 deg off facing; Kuluu 4.96/4.95/3.71/3.7/1.65 y/s at 0/45.5-49/91.4/135.7-136/180 deg. Facing after 1 s within 6 deg. Diagonal gaits look the same by eye.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Sustained 2 s hold into a town NPC (Tami): stop, about 0.55 s wait, then pass through",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.45",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason": "Paired 2026-12-02 (survey-485f-w48). Both stop, stay still about 0.55 s (reference 0.546 s) and pass through at 5.0 y/s. Stop distance 0.39 yalm in the reference against 1.0 in Kuluu; that refinement stays with f6s0.45.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Sustained 2.5 s hold into an idle field monster (West Ronfaure Tunnel Worm): stop, about 0.55 s wait, then pass through",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.45",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason": "Paired 2026-12-02 (survey-485f-w48). Reference stops 0.60 yalm short, waits 0.547 s, passes through; Kuluu stops 1.0 yalm short, waits about 0.55-0.64 s, passes through. Stop distance refinement stays with f6s0.45.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "First person: A and D turn the player at about 120 deg/s",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.7.6",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason": "Paired 2026-12-02 (survey-485f-w48), Compact 2, 1.0 s holds: reference +106.8/-118.8 deg, Kuluu +119.5/-116.7 deg, both left for A and right for D.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "First person: Compact 2 Q and E do not turn the player",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.7.6",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-485f-w48): the reference heading stays still for 1 s Q and E holds in first person; Kuluu turns +119.5/-116.7 deg. Q turns the player in third person in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run: holding A or D steers the run smoothly at up to about 120 deg/s and keeps the new heading after release",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.7.6",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-485f-w48). Reference eases in to about 120 deg/s, turns 105-111 deg in a 1 s hold and keeps the heading. Kuluu offsets travel 45 deg at once, the camera follows at about 27 deg/s, and travel snaps back on release.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Movement key held through an NPC dialog: no movement while it is open; running starts when it closes without a new press",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.7.8",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
+   "reason": "Paired 2026-12-02 (survey-485f-w48), W held through a Tami dialog in both clients. Stick input not driven.",
    "identity": "november"
   }
  ]

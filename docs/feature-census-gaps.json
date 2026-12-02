@@ -14831,7 +14831,7 @@
    "owner_bead": "kuluu-next-dwfc.7.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: keyboard eight-direction locked travel paired and matched 2026-12-02 (survey-485f-w48); keyboard diagonals land on the 45/135 boundaries, so the split needs analog travel at 30/60/120/150 deg, unreached | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
@@ -14848,13 +14848,16 @@
    "owner_bead": "kuluu-next-f6s0.45",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w48): town NPC and idle monster branches paired and matched (stop, about 0.55 s wait, pass through); contact distance refinement stays with f6s0.45 | Earlier: open",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "movement: Sustained 2 s hold into a town NPC (Tami): stop, about 0.55 s wait, then pass through",
+    "movement: Sustained 2.5 s hold into an idle field monster (West Ronfaure Tunnel Worm): stop, about 0.55 s wait, then pass through"
+   ]
   },
   {
    "family": "movement",
@@ -14865,13 +14868,16 @@
    "owner_bead": "kuluu-next-dwfc.7.6",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w48): A/D matched at about 120 deg/s; Q/E different needs-fix (reference does not turn in first person) | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "movement: First person: A and D turn the player at about 120 deg/s",
+    "movement: First person: Compact 2 Q and E do not turn the player"
+   ]
   },
   {
    "family": "movement",
@@ -14882,13 +14888,15 @@
    "owner_bead": "kuluu-next-dwfc.7.6",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w48): different needs-fix (reference smooth steer up to about 120 deg/s with kept heading; Kuluu 45 deg offset that reverts) | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "movement: Auto-run: holding A or D steers the run smoothly at up to about 120 deg/s and keeps the new heading after release"
+   ]
   },
   {
    "family": "movement",
@@ -14899,7 +14907,7 @@
    "owner_bead": "kuluu-next-dwfc.7.8",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: keyboard branch paired and matched 2026-12-02 (survey-485f-w48); stick branch unreached | Earlier: open",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local",
