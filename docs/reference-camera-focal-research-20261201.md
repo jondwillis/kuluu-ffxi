@@ -36,3 +36,15 @@ Rule: the reference keeps the last third-person zoom in config slot `0x49`. A ca
 - Where the config store persists slot `0x49` (local client file or server) and when it is written. A live trial must check zoom, logout, and a fresh launch.
 - What sets the byte `0x10489130`. The 280.0 value matches first person, but this note does not prove it.
 - Paired FOV comparisons must read the reference projection (`d3d8_get_transform(3)` or `cam[+0x2F4]`) and match Kuluu's focal before they compare framing.
+
+## Live result (2026-12-01, survey-e1c4-we)
+
+Evidence: `docs/camera-focal-paired-observations-20261201.json`. Reference pin 4cb22de, baseline profile, game 30261102_0.
+
+- A fresh character reads focal 350 at Selbina (57.50 deg). Page keys step the focal by 36. Other readbacks: 554, 434, 530.
+- Projection at 1280x720: m11 1.0815, m22 1.8229, effective aspect about 1.686. Kuluu uses 1.778 at the same size. The vertical FOV is the same.
+- Persistence: slot `0x49` lives in `USER/<hex charid>/cnf.dat` in the game install, at offset `0xF4`. The client writes it on zone change and on shutdown. A zone change resets the camera to the saved focal. A restart reloads it.
+- The earlier narrow reference frame was a saved zoom, not a different default.
+- Paired frames at focal 350 (same eye and bearing): horizon, character size and landmarks coincide. Kuluu is about 2 percent wider from the aspect difference.
+- Sun anchor direction: reference elevation 26.2 deg, Kuluu 26.8 deg, both due west. The 0.6 deg gap fits the capture skew. The disc is off-screen in both.
+- Open: the reference shows a sun glow at the frame top when the disc is off-screen. Kuluu does not.

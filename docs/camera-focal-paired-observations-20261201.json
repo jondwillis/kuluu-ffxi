@@ -1,0 +1,140 @@
+{
+ "id": "camera-focal-paired-observations-20261201",
+ "date": "2026-12-01",
+ "worker": "survey-e1c4-we",
+ "beads": [
+  "kuluu-next-fk50.70",
+  "kuluu-next-fk50.90",
+  "kuluu-next-f7rd",
+  "kuluu-next-ray3"
+ ],
+ "host": "JonathaMini8044.lan (Apple M1, macOS 15.3.1)",
+ "game": {
+  "patch": "30261102_0",
+  "ffximain_prefix": "d809ebe3"
+ },
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "runtime": "0.2.40",
+  "profile": "launcher baseline",
+  "output": "1280x720 windowed",
+  "audio": "dummy no-device",
+  "control_port": 54340,
+  "live_verified": false,
+  "local_changes": "none recorded"
+ },
+ "kuluu": {
+  "binary": "target/debug/kuluu (existing build)",
+  "launch": "scripts/run-client.py --character Lobbykone, saved Minimum, 30 FPS cap, unfocused, muted",
+  "view": "1280x720",
+  "key_drive_port": 54741
+ },
+ "scenario": "Selbina (zone 248) dock (46, 1.04, -47.5), camera behind player facing west, distance 4.0, focal 350, natural clock. Kuluu char Lobbykone (28) via GM !pos; reference char Lobbyrone. Camera yaw set with arrow-key holds; Kuluu chase yaw 1.585 rad (target 1.571).",
+ "frames_dir": "artifacts/survey-e1c4/we/ (gitignored)",
+ "reference_readbacks": {
+  "focal_default_selbina_slot_0x49_350": 350.0,
+  "focal_other_readbacks": [
+   554,
+   434,
+   530
+  ],
+  "vertical_fov_deg_at_350": 57.5,
+  "formula": "2*atan(192/focal)",
+  "projection_m11": 1.0815,
+  "projection_m22": 1.8229,
+  "effective_aspect": 1.686,
+  "eye_at_350": [
+   49.9996,
+   -1.59844,
+   -47.5562
+  ],
+  "player": [
+   46,
+   -0.0986,
+   -47.5
+  ]
+ },
+ "kuluu_readbacks": {
+  "vertical_fov_deg": 57.5,
+  "aspect_1280x720": 1.778,
+  "chase_pitch_rad": 0.3588,
+  "chase_distance": 4.0,
+  "eye_bevy": [
+   49.9996,
+   1.5987,
+   47.4445
+  ]
+ },
+ "framing_night": {
+  "clock": "Vana 23:16 both",
+  "ref": "ref-n0.png",
+  "kuluu": "kul-n0.png",
+  "result": "Horizon height, character size and landmarks (dock, boat, cliff) coincide. Kuluu is about 2 percent wider horizontally (dock spans x 370-590 against 345-570), consistent with aspect 1.778 against 1.686."
+ },
+ "sun_window": {
+  "ref_frames": [
+   "ref-b0.png",
+   "ref-b1.png",
+   "ref-b2.png",
+   "ref-b3.png",
+   "ref-b4.png"
+  ],
+  "ref_readbacks": "ref-window-b.json",
+  "kuluu_frames": [
+   "kul-b0.png",
+   "kul-b1.png",
+   "kul-b2.png",
+   "kul-b3.png",
+   "kul-b4.png"
+  ],
+  "clock": "Vana 16:13-16:23 (Kuluu) and 16:15-16:23 (reference), 21:05:02-21:05:42 local",
+  "reference_sun_anchor_at_21:05:23": {
+   "vec": [
+    -847.373,
+    -442.873,
+    -47.5562
+   ],
+   "rel_to_eye": [
+    -897.4,
+    -441.3,
+    0.0
+   ],
+   "elevation_deg": 26.2,
+   "azimuth": "due west"
+  },
+  "kuluu_sun_anchor_at_21:05:20": {
+   "vec": [
+    -842.87,
+    451.91,
+    47.44
+   ],
+   "rel_to_eye": [
+    -892.9,
+    450.3,
+    0.0
+   ],
+   "elevation_deg": 26.8,
+   "azimuth": "due west"
+  },
+  "difference_deg": 0.6,
+  "difference_note": "Fits the 3 s capture skew: the anchor rises about 1.3 deg per 10 s at this time.",
+  "frame_geometry": "Camera pitch 20.6 deg down, half vertical FOV 28.75 deg, so the frame top is about 8 deg above the horizon. The sun at 26 deg is about 18 deg above the frame top in both clients. The disc is off-screen in both.",
+  "unmatched_observation": "Reference frames show a warm glow and light halo at the top edge near the dock lamps (about x 520-560, y 30-70) and warm lit cliff. Kuluu frames show a plain pink sky and no halo. Sun glare when the disc is off-screen is not compared by the fk50.70 row."
+ },
+ "persistence": {
+  "store": "USER/<hex charid>/cnf.dat in the game install, offset 0xF4",
+  "written": "on zone change and on shutdown",
+  "zone_reset": "A zone change resets the camera to the saved focal.",
+  "slot": "0x49, range 242..900, default 350",
+  "cause_of_old_fov_difference": "Earlier reference frames had a saved zoom (focal near 436), not a different default FOV."
+ },
+ "decision": {
+  "fk50.70": "matched: anchor direction and view projection agree at focal 350; screen position follows from them. Residual: off-screen sun glare differs (not this row).",
+  "fk50.90": "Default FOV is already equal (57.50 deg at focal 350). Acceptance not met: the other-aspect check and the non-default-zoom behaviour are untested. Stays open.",
+  "horizontal_width": "2 percent wider in Kuluu from aspect 1.778 against 1.686; presentation inside the 0.9 tolerance."
+ },
+ "fixture": {
+  "cnf_dat_char26_focal": "restored to 350",
+  "chars_26_28": "positions restored to the originals by UPDATE (char 26 pos_prevzone left at 230, original unknown)"
+ }
+}

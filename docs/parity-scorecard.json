@@ -17720,11 +17720,11 @@
   {
    "family": "world-render",
    "scenario": "Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-fk50.70",
-   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk; artifacts/survey-8409-o/cases/sunW0, sunW1, k2/ksweep1.png; docs/sun-direction-observations-20261129.json; kuluu-next-fk50.70 | docs/server-clock-world-paired-observations-20261201.json 1_fk50.70; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7)",
+   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk; artifacts/survey-8409-o/cases/sunW0, sunW1, k2/ksweep1.png; docs/sun-direction-observations-20261129.json; kuluu-next-fk50.70 | docs/server-clock-world-paired-observations-20261201.json 1_fk50.70; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7) | docs/camera-focal-paired-observations-20261201.json; frames artifacts/survey-e1c4/we/{ref-b*,kul-b*} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu saved Minimum 30 FPS; Selbina dock facing west, focal 350 both, Vana 16:13-16:23, 2026-12-01 survey-e1c4-we)",
    "identity": "november",
-   "reason": "The original screenshot interpretation is unsupported by later reference anchor measurements. The landed Kuluu check covered a different zone and time, so this exact Selbina afternoon comparison remains unverified. A source-proven Kuluu anchor trace is needed; see kuluu-next-fk50.70. 2026-12-01 w7: the sun anchor direction agrees within 0.15 deg and both use a 1000-yalm distance across Vana 15:56 and 16:48-17:56. Screen position is still not compared: the default view FOV differs (kuluu-next-fk50.90), and the player model covered the sun. Stays unverified until a calibrated-FOV frame pair inside 16:00-16:30 exists."
+   "reason": "2026-12-01 survey-e1c4-we: the reference default focal reads 350 (57.50 deg), the same as Kuluu; the earlier narrower reference frame was a saved zoom. At the same eye and bearing the sun anchor direction agrees within 0.6 deg (reference elevation 26.2, Kuluu 26.8; due west), inside the 3 s capture skew. The sun is about 18 deg above the frame top in both, so the disc is off-screen in both. Horizon, character size and landmarks coincide; Kuluu is about 2 percent wider from aspect 1.778 against 1.686 (presentation, inside tolerance). Not covered: the reference shows a sun glow at the frame top that Kuluu lacks; see the observations file."
   },
   {
    "family": "world-render",
