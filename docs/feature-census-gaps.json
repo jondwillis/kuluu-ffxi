@@ -14797,16 +14797,20 @@
    "owner_bead": "kuluu-next-f6s0.18.54",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static rule recorded (docs/event-prompt-codes-research-20261202.md, zz34 d2eb0a9b); paired trial kuluu-next-f6s0.18.54 open",
+   "state": "partial: 2026-12-02 survey-e1c4 (zz56): 7F 35 and 7F 36 paired (auto-close and timed append differ, confirm skip matched); 7F 34 Kuluu side, 7F 38, 7F 34 00, prompt-less line and chat-log segments open",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h55 (E-C1)"
    },
    "scorecard_rows": [
-    "Dialogue timed auto-advance versus player-paced text"
+    "Dialogue timed auto-advance versus player-paced text",
+    "npc: Event message with 7F 35 NN then 7F 31: auto-close timer",
+    "npc: Event message with 7F 35 NN: confirm skips the timer",
+    "npc: Event message with 7F 36 NN mid-entry: segment split and timed append",
+    "npc: Enter during a 7F 36 timer"
    ],
-   "observation_2026_12_02": "2026-12-02 survey-e1c4: mechanism Beads kuluu-next-f6s0.18.56 (segments + tick clock), .57 (confirm gate on 7F 34/36/38), .58 (0xB4 05 auto-confirm), .59 (four-row paging); glyph rule on zdd.34"
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: mechanism Beads kuluu-next-f6s0.18.56 (segments + tick clock), .57 (confirm gate on 7F 34/36/38), .58 (0xB4 05 auto-confirm), .59 (four-row paging); glyph rule on zdd.34 | 2026-12-02 survey-e1c4: docs/event-prompt-codes-paired-observations-20261202.json; reference 7F 34 narration (zone 234 ev 1) advances with NN whole seconds plus ~0.75 s per line, unboxed, no prompt glyph; Kuluu run used a character with the visited bit set."
   },
   {
    "family": "npc",

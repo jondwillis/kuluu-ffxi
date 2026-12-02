@@ -24405,6 +24405,88 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints both key item expansions as empty strings; Kuluu prints \"None\" and a raw {KeyItemArticled:7} token."
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi key item purchase: prompt, receipt and item hidden after purchase (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi purchase thanks line resolves the gender alternative \"good [sir/lady]\" (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints \"good sir\"; Kuluu prints the raw \"[sir/lady]\" alternative. Same mechanism as the Dremi refusal line."
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi key item and temporary item lists: menu window placement, visible rows and scroll bar (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference uses the bottom-left menu window with 3 visible rows and a scroll bar; Kuluu opens a centred window titled \"Dremi\" with 11 or 15 rows."
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi Ru'Aun Vorseal purchase: rows, quantities, lines, silt and reopen count (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi Vorseal return: menu, two confirmation lines and prompt (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message with 7F 35 NN then 7F 31: auto-close timer",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference closes after NN seconds without input; Kuluu waits for Enter indefinitely."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message with 7F 35 NN: confirm skips the timer",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message with 7F 36 NN mid-entry: segment split and timed append",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows part A, appends part B after NN seconds; Kuluu shows both parts at once."
+  },
+  {
+   "family": "npc",
+   "scenario": "Enter during a 7F 36 timer",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.57",
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference ignores confirm during the timer; Kuluu has no timer, so confirm dismisses the whole entry (observed 0.03 s dismiss on stale dialog)."
   }
  ]
 }
