@@ -3832,7 +3832,8 @@
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72 (docs/config-command-leftovers-paired-observations-20261201.json)",
     "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity (exit 75); in-battle scope needs a '!mobhere' fight with relation rows ON and OFF.",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial, hare fixture (East Ronfaure, !mobhere hare). Config > Effects bit 0 'All effects during battle' OFF/ON plus Config > Misc. Effects You->monster ON. Cast Dia idle: effect kept. /attack then Dia engaged: effect removed. Capture both clients states. Evidence: Config page Effects; observable is spell effect visibility idle vs engaged."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial, hare fixture (East Ronfaure, !mobhere hare). Config > Effects bit 0 'All effects during battle' OFF/ON plus Config > Misc. Effects You->monster ON. Cast Dia idle: effect kept. /attack then Dia engaged: effect removed. Capture both clients states. Evidence: Config page Effects; observable is spell effect visibility idle vs engaged.",
+    "static_pass_h31": "2026-12-02 survey-485f-h31: decisive recipe in artifacts/survey-485f/h31/spec.md. Engage with !exec player:engage(...). Reference readback: entity Status. Kuluu readback: the audio::bgm 'engage signals' line. Probable Kuluu defect: kuluu-next-vxne.4.4. Source-derived and unobserved."
    },
    "scorecard_rows": [
     "config: Config > Effects: You->you and All effects during battle scope on a self Cure out of battle"
@@ -4325,7 +4326,8 @@
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
     "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity (clients queued 1807 s, exit 75). Staging now possible: GM '!mobhere' pulls a field mob; leased pair needs gmlevel 5. See docs/fishing-visuals-paired-observations-20261201.json method_notes.",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial: staging recipe relic-weapon-glow plus !mobhere; Config > Misc. 3 > Weapon Effect ON/OFF; capture idle and weapon-skill visuals. Evidence: Staging recipe exists."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial: staging recipe relic-weapon-glow plus !mobhere; Config > Misc. 3 > Weapon Effect ON/OFF; capture idle and weapon-skill visuals. Evidence: Staging recipe exists.",
+    "static_pass_h31": "2026-12-02 survey-485f-h31: decisive recipe in artifacts/survey-485f/h31/spec.md. Spharai and Excalibur have no weapon-model effect routines. Use Fermion Sword 20694 (WAR 99), Girru 18786 or Naegling 21621. Implementation Bead: kuluu-next-vxne.6.9. Source-derived and unobserved."
    },
    "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'. | docs/config-world-visuals-paired-observations-20261201.json",
    "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0xbe 0=ON (default) 1=OFF gates start of main, sub and separate weapon effects in the drawn state for all actors; OFF clears the pending start bit, so OFF->ON does not restart the glow until re-equip, redraw or zone. Recipe: relic-glow recipe plus OFF while drawn, ON after OFF without re-equip, and another player's weapon.",
@@ -10930,7 +10932,8 @@
     "client_contract": "A per-message-id table marks damage messages eligible. For those, the log line is suppressed in Screen mode and the popup in Log mode. 0x100ade80 first suppresses when its actor test 0x100e49d0 fires (inference: relation filter), so the two settings combine as AND (static).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_h17_correction": "survey-485f-h17 (static, pin 4cb22de1): 0x100e49d0 tests the s2c 0x0B4 chat-filter words, not the Effects relation rows. Effects (option 0x92) gates only particles, actor self effects and 0x038 hov1; popups and log lines are gated by chat filters then Damage Display (option 0x13) via table 0x1035dae0. Agrees with w9 live result. Decision table in kuluu-next-vxne.26/9.1/4.2 comments.",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial hare fixture: Config > Misc. Damage Display and Effects matrix T2-T7 (You->monster, party->monster, others) on the hare with a party member; capture floating damage. Evidence: party-combat-gm fixture."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial hare fixture: Config > Misc. Damage Display and Effects matrix T2-T7 (You->monster, party->monster, others) on the hare with a party member; capture floating damage. Evidence: party-combat-gm fixture.",
+    "static_pass_h31": "2026-12-02 survey-485f-h31: decisive recipe in artifacts/survey-485f/h31/spec.md. Run four cells (Damage Display Both/Screen/Log against Effects rows) on the hare fixture. Source-derived and unobserved."
    },
    "scorecard_rows": [
     "config: Config > Misc.: On-screen damage display Log/Both/Screen choice",
@@ -11856,7 +11859,8 @@
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72 (docs/config-command-leftovers-paired-observations-20261201.json)",
     "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity; still needs a repeatable screen-shaking trigger.",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial: !changejob BLM 99; !addspell 219 (Comet); cast near the camera on a mob; Config > Effects Screen shaking ON/OFF; capture frames. Evidence: config-world-visuals."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial: !changejob BLM 99; !addspell 219 (Comet); cast near the camera on a mob; Config > Effects Screen shaking ON/OFF; capture frames. Evidence: config-world-visuals.",
+    "static_pass_h31": "2026-12-02 survey-485f-h31: decisive recipe in artifacts/survey-485f/h31/spec.md. Cast Quake (210) as BLM 99 within 15 yalms, with Fire (144) as the negative control. Sample the reference camera shake fields per frame through the control-port lua action. Implementation Bead: kuluu-next-vxne.4.3. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0x92 bit 17 (set = suppress, default shake ON); effect opcode 0x5F (0x1004c0d9) strength = curve x scale x distance falloff (owner to camera, full inside inner radius, linear to zero at outer); also feeds controller vibration; only 4-dword commands with nonzero third parameter shake the camera; ignored while 0x10087070(0) (likely event override, unconfirmed). Recipe: Comet (spell 219) near the camera, ON/OFF, with and without gamepad, and inside an event.",
    "scorecard_rows": []
