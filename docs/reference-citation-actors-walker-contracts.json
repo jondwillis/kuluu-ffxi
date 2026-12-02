@@ -1,0 +1,866 @@
+{
+  "batch": "A-C3",
+  "bead": "kuluu-next-dwfc.7",
+  "scope": "Actors cohort, batch A-C3: all 33 indexed citations in kuluu/src/view_native camera_collision.rs, input.rs, sun_occlusion.rs and walker/consts.rs, live_tests.rs, mod.rs, obstacles.rs, step.rs.",
+  "index": {
+    "path": "docs/reference-citation-audit.json",
+    "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+    "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+  },
+  "audit_head": "1d81e43f406d28d3202a6ddbbc75e9872654a662",
+  "sources": [
+    {
+      "path": "kuluu/src/view_native/camera_collision.rs",
+      "indexed_sha256": "c1d104d5f3d7f36a9bdc8bac5c8012ba6aea164990d0f057fbaa8aaf6ae6a446",
+      "current_sha256": "52c90844880f3495112e989cbb5a4869b502653408c9b768c291363c0e27fd27",
+      "citations": 2,
+      "drift": "File changed since the index snapshot. Removed: 168, 694."
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_sha256": "161540cd3d97fda53dd03383845bd570cb59552c5162452ed8f87acfc7dc6ec6",
+      "current_sha256": "648e552df501500ab23a5ee89ce9225479462158ef1542328f2f8f2763ce31ed",
+      "citations": 16,
+      "drift": "File changed since the index snapshot. Relocated by exact line match: 152->182, 183->213, 371->429, 411->469, 414->472, 466->524, 507->565, 584->701, 828->996, 1166->1394, 1186->1426, 1362->1677, 1477->1792, 1798->2180, 1897->2280, 4854->6346."
+    },
+    {
+      "path": "kuluu/src/view_native/sun_occlusion.rs",
+      "indexed_sha256": "6010fb52ec5b883d228cd2b1b0d25517d54d84b27eb1c2c4f872299a5c5e3f0e",
+      "current_sha256": null,
+      "citations": 6,
+      "drift": "File deleted in d17e07f1; all citations removed."
+    },
+    {
+      "path": "kuluu/src/view_native/walker/consts.rs",
+      "indexed_sha256": "a4611ab1d83f2d846e31f92ce786f8cbac895952cb4e496bd74487d7d829ac80",
+      "current_sha256": "a4611ab1d83f2d846e31f92ce786f8cbac895952cb4e496bd74487d7d829ac80",
+      "citations": 3,
+      "drift": "Unchanged since the index snapshot."
+    },
+    {
+      "path": "kuluu/src/view_native/walker/live_tests.rs",
+      "indexed_sha256": "ad8c008975f06635926aede991f5bc2f2311cb7d37158ef312ae3eb960331d3a",
+      "current_sha256": "1c83e9f222962c7d8147d9b3f9cf6b320b0038c6ee4b4000ae21046a093da93b",
+      "citations": 1,
+      "drift": "File changed since the index snapshot. Relocated by exact line match: 1563->1587."
+    },
+    {
+      "path": "kuluu/src/view_native/walker/mod.rs",
+      "indexed_sha256": "e2fbce064081ab927d50d0e4774353976efc72eba57924ab726ff410637edb0e",
+      "current_sha256": "be2e6a39e1ceef4b1e8fb8ced4687a157a24f1910390ed0a75fdc3b7f1bca1bb",
+      "citations": 1,
+      "drift": "File changed since the index snapshot. Cited lines unchanged in place."
+    },
+    {
+      "path": "kuluu/src/view_native/walker/obstacles.rs",
+      "indexed_sha256": "8a1bc3b7d80acf1826ac861901fd986de0bbae83107be05d90ba56bae1faf706",
+      "current_sha256": "b4d770990c19cf583a4586995485295314263d65b2315f88f6ed55e334dc65ab",
+      "citations": 2,
+      "drift": "File changed since the index snapshot. Relocated by exact line match: 68->67."
+    },
+    {
+      "path": "kuluu/src/view_native/walker/step.rs",
+      "indexed_sha256": "4d49b32147bf8927ee28cd39d261f150706188b0aa73c92274dbe94cc24f1ff9",
+      "current_sha256": "4d49b32147bf8927ee28cd39d261f150706188b0aa73c92274dbe94cc24f1ff9",
+      "citations": 2,
+      "drift": "Unchanged since the index snapshot."
+    }
+  ],
+  "skipped": [],
+  "prior_audit_check": "A-C1 (docs/reference-citation-actors-camera-contracts.json) owns the movement classifier f_100a80d0 and the chase camera; this batch reuses its classifier finding (kuluu-next-dwfc.7.1). Reused: s2c 0x028 status from protocol-session contracts, the 60 Hz move tick and walk-speed getter from protocol-snapshot contracts, event 0x1F from events-dialog contracts, fall gain from the convex wall research. No earlier contracts document has citation entries for these files.",
+  "authority": "research/XIClient, research/xim and research/XiEvents keep attribution only. Claims rest on pinned static reading of build/reference-november at 4cb22de and on stored paired observations with recorded identities. 'FFXiMain.dll retail-2026-09 RVA X' maps to November VA 0x10000000+X except GetAnalogKey 0x123970, which has no instruction there. No recomp output is copied into Kuluu.",
+  "reference_identity": {
+    "november": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game": "30261102_0",
+      "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+      "profile": "static reads need no settings"
+    },
+    "stored_observations": "Scorecard rows cited per entry keep their own host, build and settings identities."
+  },
+  "citations": [
+    {
+      "path": "kuluu/src/view_native/camera_collision.rs",
+      "indexed_line": 168,
+      "line": null,
+      "line_sha256": "3d0c17e934b38f011f6110fd07832c45c31b8ef7f38ee3716b23b05ee10d40a0",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Chase camera collision distance = hit distance minus 0.25, at least 0.5 (XIM PolarCamera collisionDistance).",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed line removed. The contract survives at camera_collision.rs:337-343 (WALL_PAD 0.25, CAMERA_MIN_DISTANCE 0.5), now marked 'unverified against the reference', used by clamped_camera_distance (line 1064) on the free chase path (890-914). Pinned wall test in funcs_002.c 0x10020651..0x10020765: the ray starts 1.0 above the actor (0x1032a61c), casts through 0x10182b80, and on a hit pulls the camera to the hit minus 0.2 (0x1032b39c). That range has no 0.25 pad and no 0.5 minimum.",
+      "limits": "Static reading only; the reference standoff of 0.2 and the 1.0 ray rise are not yet compared in a paired trial at these constants.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.31.1",
+        "kuluu-next-7m8.17"
+      ],
+      "scorecard_rows": [
+        "camera: Camera moves close when a wall is directly behind the character (matched)",
+        "camera: Camera stays inside the room at a Mog House wall (different, needs-fix, kuluu-next-f6s0.31.1)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/camera_collision.rs",
+      "indexed_line": 694,
+      "line": null,
+      "line_sha256": "9c25b8c2dfc296b8caf9b5bcd09e6340298c0382c901fa8b39331fde64f2221b",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Test comment restating the 0.25 pad and 0.5 minimum.",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed line removed; the test moved to camera_collision/tests.rs:700. Pinned wall test in funcs_002.c 0x10020651..0x10020765: the ray starts 1.0 above the actor (0x1032a61c), casts through 0x10182b80, and on a hit pulls the camera to the hit minus 0.2 (0x1032b39c). That range has no 0.25 pad and no 0.5 minimum.",
+      "limits": "As for line 168.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.31.1",
+        "kuluu-next-7m8.17"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 152,
+      "line": 182,
+      "line_sha256": "d572c8388d4414a05eb5135bd254ee28f7bb234606b4707fb626ce53d07726be",
+      "current_line_sha256": "d572c8388d4414a05eb5135bd254ee28f7bb234606b4707fb626ce53d07726be",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "First-person Q/E and A/D turn at the autorun steer rate, 2 degrees per movement tick (2.094 rad/s).",
+      "disposition": "partial",
+      "evidence": "f_100a6240 (funcs_011.c) 0x100a6ce2..0x100a6cf4 rotates the stored run direction (globals 0x10489114/0x1048911c) by analog x 2 x ticks x 1 deg (0x1032b9f4 = 0.017452778; ticks from [0x10457aac]+0x2c). The 2 deg/tick autorun steer is confirmed. A second yaw path at 0x100a692a scales ticks x 1 deg by pi/2 (0x1032e430), about 94 deg/s. Nothing ties first-person Q/E to the 2 deg path. lg9.5/lg9.7 record that first-person camera keys hold a view offset. HEADING_TURN_RATE 0.86 rad/s (input.rs:178) conflicts with this constant in the same file.",
+      "limits": "Action binding of each yaw path is not traced; first-person turning has no paired row.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.6",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": [
+        "movement: Q and E: turn in place rate (matched; third person only, 192.7 deg in 2 s)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 183,
+      "line": 213,
+      "line_sha256": "d572c8388d4414a05eb5135bd254ee28f7bb234606b4707fb626ce53d07726be",
+      "current_line_sha256": "d572c8388d4414a05eb5135bd254ee28f7bb234606b4707fb626ce53d07726be",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Movement tick: run speed / 60 per tick; locked side steps are per-tick constants (divisors 16 and 8); back step walk speed / 60 (/30 mounted).",
+      "disposition": "observed contract",
+      "evidence": "f_100a6240 0x100a64e3..0x100a650c: speed from vtable +0x1a0, doubled when mounted, clamped to 30 (0x1032afd8), times 1/60 (0x1032c160); side and back lengths in f_100a8000 (see line 411). Matches docs/reference-citation-protocol-snapshot-contracts.json.",
+      "limits": "None for the tick unit.",
+      "next_existing_work": [],
+      "scorecard_rows": [
+        "movement: Locked-on D strafe: sampled displacement and heading (different, needs-fix, kuluu-next-f6s0.37.3)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 371,
+      "line": 429,
+      "line_sha256": "9420563a2fae62412dd6fd74e7bb2b2323abc55504a9d0e170db09e6aff2697a",
+      "current_line_sha256": "9420563a2fae62412dd6fd74e7bb2b2323abc55504a9d0e170db09e6aff2697a",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "MoveDirId: rotate the bearing by +-45 degrees and read two dot signs; side ids 2 and 4 share one step length.",
+      "disposition": "partial",
+      "evidence": "Classifier f_100a80d0 (A-C1 docs/reference-citation-actors-camera-contracts.json); bucket stored at actor +0x598 by f_100a7b80 at 0x100a7ef9. MOVE_DIR_MIN_MAGNITUDE 0.001 matches 0x1032b22c. A 2<->4 flip latch (byte +0x5b1) forces bucket 1 for 2 frames at 0x100a7f10..0x100a7f2d; Kuluu has no latch.",
+      "limits": "Latch unmodelled; sector convention shared with the open classifier bug.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 411,
+      "line": 469,
+      "line_sha256": "9420563a2fae62412dd6fd74e7bb2b2323abc55504a9d0e170db09e6aff2697a",
+      "current_line_sha256": "9420563a2fae62412dd6fd74e7bb2b2323abc55504a9d0e170db09e6aff2697a",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "ChangeVectorLengthByDirection: locked side 1/16 (1/8 mounted), back walk/60 (doubled mounted), forward keeps run speed.",
+      "disposition": "observed contract",
+      "evidence": "f_100a8000 (funcs_011.c line 61263): saves the vector length, normalizes (0x100274b0), switches on +0x598. Buckets 2 and 4: 0.0625 (immediate 0x3d800000), 0.125 (0x1032b3bc) when mount predicates 0x10084350/0x10084370 hold. Bucket 3: vtable +0x1b0 walk speed x 1/60 (0x1032c160), doubled mounted. Default (forward): re-multiplies by the saved length, so Kuluu's forward inference holds. Callers 0x100a6ef6 and 0x100a7fd4. GetWalkSpeed getter 0x100820b0 = +0x98 x 1/3. The side rate (3.75 y/s, 5.625 y in 1.5 s) fits the reference 5.58 y recorded on kuluu-next-f6s0.37.3, while Kuluu with the same divisor covers 3.63 y.",
+      "limits": "Kuluu's shortfall lies outside the step constant (tick accumulation, bucket choice or arc heading).",
+      "next_existing_work": [
+        "kuluu-next-f6s0.37.3",
+        "kuluu-next-dwfc.7.1"
+      ],
+      "scorecard_rows": [
+        "movement: Locked-on D strafe: sampled displacement and heading (different, needs-fix, kuluu-next-f6s0.37.3)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 414,
+      "line": 472,
+      "line_sha256": "a4b3a0c80a610623df1338a6ebb3973ec785edf371d7b71fed94e84ce1034b90",
+      "current_line_sha256": "a4b3a0c80a610623df1338a6ebb3973ec785edf371d7b71fed94e84ce1034b90",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "BaseActor::GetWalkSpeed is a third of the raw packet speed, not doubled or clamped.",
+      "disposition": "observed contract",
+      "evidence": "f_100a8000 (funcs_011.c line 61263): saves the vector length, normalizes (0x100274b0), switches on +0x598. Buckets 2 and 4: 0.0625 (immediate 0x3d800000), 0.125 (0x1032b3bc) when mount predicates 0x10084350/0x10084370 hold. Bucket 3: vtable +0x1b0 walk speed x 1/60 (0x1032c160), doubled mounted. Default (forward): re-multiplies by the saved length, so Kuluu's forward inference holds. Callers 0x100a6ef6 and 0x100a7fd4. GetWalkSpeed getter 0x100820b0 = +0x98 x 1/3.",
+      "limits": "None.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 466,
+      "line": 524,
+      "line_sha256": "ed8481ebd310bc1e1dc374716b015e55b175396ea3637664be9ed10e6c92af42",
+      "current_line_sha256": "ed8481ebd310bc1e1dc374716b015e55b175396ea3637664be9ed10e6c92af42",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Pose intent uses the XIM getMovementDirection camera frame.",
+      "disposition": "partial",
+      "evidence": "Superseded by the pinned classifier f_100a80d0 (four 90-degree sectors at the diagonals), recorded in A-C1.",
+      "limits": "Same contradiction as kuluu-next-dwfc.7.1; diagonal locked motion has no row.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1",
+        "kuluu-next-7m8.11.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 507,
+      "line": 565,
+      "line_sha256": "44aea263d835781f59929a6af32968b525fa22e8c38d077f70886f542b912573",
+      "current_line_sha256": "44aea263d835781f59929a6af32968b525fa22e8c38d077f70886f542b912573",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "pick_mag: pad and keyboard magnitudes; the larger wins (InputManager::GetAnalogKey).",
+      "disposition": "unresolved caller",
+      "evidence": "The cited RVA 0x123970 has no instruction at 0x10123970 in the November image; the per-action analog getter is not located.",
+      "limits": "Static search incomplete.",
+      "next_existing_work": [
+        "kuluu-next-g7j8.8"
+      ],
+      "scorecard_rows": [
+        "input: Gamepad mapping and confirm/cancel swap (different, needs-fix, kuluu-next-g7j8.8)",
+        "input: Gamepad: left stick moves the actor (four directions) (matched)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 584,
+      "line": 701,
+      "line_sha256": "1a007dc72845f62f60e1e8d9022d63fb7fcbed044a75f5794f350f2ff5c3dbba",
+      "current_line_sha256": "1a007dc72845f62f60e1e8d9022d63fb7fcbed044a75f5794f350f2ff5c3dbba",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Event MOVE (0x1F) advances with a frame delay; Kuluu lerps over SESSION_TICK_PERIOD.",
+      "disposition": "partial",
+      "evidence": "docs/reference-citation-events-dialog-contracts.json: 0x1F handler 0x100b2ea0, advance width 2 or 8. The per-frame pacing law is not paired.",
+      "limits": "Pacing and arrival hold unverified.",
+      "next_existing_work": [
+        "kuluu-next-x9qz",
+        "kuluu-next-f6s0.18.11.8.5",
+        "kuluu-next-f6s0.18.11.8.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 828,
+      "line": 996,
+      "line_sha256": "e4e375f51d246285857aa1ed7a79cec79d32a39adc9f7b1f045b1e334ab7312b",
+      "current_line_sha256": "e4e375f51d246285857aa1ed7a79cec79d32a39adc9f7b1f045b1e334ab7312b",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Lock key with no target toggles rest (heal).",
+      "disposition": "observed contract",
+      "evidence": "Paired: the compact-2 row records that H without a target heals (status 33) in the reference. The with-target branch differs (kuluu-next-n2df.14).",
+      "limits": "None for the no-target case.",
+      "next_existing_work": [
+        "kuluu-next-n2df.14"
+      ],
+      "scorecard_rows": [
+        "input: Compact 2: H locks on when a target is set and heals only without a target (different, needs-fix, kuluu-next-n2df.14)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 1166,
+      "line": 1394,
+      "line_sha256": "9c053d9da76cce17bbcb73764e4c2e449ecff1a40a95b5d210258ead19a5e28a",
+      "current_line_sha256": "9c053d9da76cce17bbcb73764e4c2e449ecff1a40a95b5d210258ead19a5e28a",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "StepControl/CanIMove: movement keys are muted while an event or dialog locks the player.",
+      "disposition": "unresolved caller",
+      "evidence": "f_100a6240 starts with an actor +0x70 null check and a call to 0x10097a40; the event or dialog gate is not traced.",
+      "limits": "No paired row.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.8",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 1186,
+      "line": 1426,
+      "line_sha256": "79925027ec6a4f5d979c166a8136949848720927463c7b4c50738ba56b3017f9",
+      "current_line_sha256": "79925027ec6a4f5d979c166a8136949848720927463c7b4c50738ba56b3017f9",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Analog stick input is muted under the same lock.",
+      "disposition": "unresolved caller",
+      "evidence": "f_100a6240 starts with an actor +0x70 null check and a call to 0x10097a40; the event or dialog gate is not traced.",
+      "limits": "No paired row.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.8"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 1362,
+      "line": 1677,
+      "line_sha256": "fde77f1facbe75b1760a764941f37419d06f133f58b55cb523a5a46dad2cdf38",
+      "current_line_sha256": "fde77f1facbe75b1760a764941f37419d06f133f58b55cb523a5a46dad2cdf38",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Retail's only character-yaw rate is the autorun steer, 2 deg per tick; Kuluu keeps a camera-relative A/D carve.",
+      "disposition": "partial",
+      "evidence": "Autorun steer confirmed at 0x100a6ce2. 'Only' is contradicted by the pi/2 path at 0x100a692a. A/D steer during auto-run is unpaired.",
+      "limits": "Steer during auto-run unobserved.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.6",
+        "kuluu-next-3clu"
+      ],
+      "scorecard_rows": [
+        "movement: A and D: camera-relative arc run (matched)",
+        "movement: Auto-run on the compact keyboard (matched, kuluu-next-3clu)",
+        "movement: Auto-run continues when target lock engages (matched, kuluu-next-3clu)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 1477,
+      "line": 1792,
+      "line_sha256": "20321b074566a38805aad671378fe23f09f93c0fd47fd4713bc050be1bdef969",
+      "current_line_sha256": "20321b074566a38805aad671378fe23f09f93c0fd47fd4713bc050be1bdef969",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Knockback locks player movement (XIM KnockBackInstance).",
+      "disposition": "unresolved caller",
+      "evidence": "docs/reference-citation-protocol-session-contracts.json: the s2c 0x028 knockback consumer is not located. No Bead, census gap or row existed.",
+      "limits": "Lock duration and shove unobserved.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.7",
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 1798,
+      "line": 2180,
+      "line_sha256": "6ddc461e9561e07d8199caa8cf27b550848260a664f26e954d96c437ca2215a4",
+      "current_line_sha256": "6ddc461e9561e07d8199caa8cf27b550848260a664f26e954d96c437ca2215a4",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Locked motion bucket is taken against the actor's own rotation using a point one unit ahead, behind IsParallelMove.",
+      "disposition": "partial",
+      "evidence": "f_100a7b80 0x100a7e05..0x100a7ef1 builds the point with rotation helpers 0x10027bd0/0x10028200 before storing +0x598.",
+      "limits": "Sector law shared with dwfc.7.1.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 1897,
+      "line": 2280,
+      "line_sha256": "5cb0b8c9fd3503ac60cbb43cac0c60377bd5ff2620228aac8e287dcf8d8a2ede",
+      "current_line_sha256": "5cb0b8c9fd3503ac60cbb43cac0c60377bd5ff2620228aac8e287dcf8d8a2ede",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "ride_lift snaps the rider's y to the platform (XIM Scene.kt checkElevatorInteraction).",
+      "disposition": "partial",
+      "evidence": "Walk-on rider paired; placed rider and deck presentation rows differ.",
+      "limits": "Placed-rider and camera behaviour differ.",
+      "next_existing_work": [
+        "kuluu-next-7ox.3",
+        "kuluu-next-f6s0.31.3",
+        "kuluu-next-f6s0.31.8"
+      ],
+      "scorecard_rows": [
+        "world-render: Lift deck carries a walk-on rider (Palborough lift), up and down (matched, kuluu-next-7ox.2)",
+        "world-render: Lift deck carries a rider standing on it (different, needs-fix, kuluu-next-7ox.3)",
+        "world-render/camera: Lift standing height, other player, chase camera, top stop (different, needs-fix, kuluu-next-f6s0.31.3)",
+        "world-render: Fort Ghelsba lift: ride on the deck (different, needs-fix, kuluu-next-f6s0.31.8)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/input.rs",
+      "indexed_line": 4854,
+      "line": 6346,
+      "line_sha256": "d79aa3128f851c520aa49398efef54e703060469ec87abaeab3a6e8496fc417e",
+      "current_line_sha256": "d79aa3128f851c520aa49398efef54e703060469ec87abaeab3a6e8496fc417e",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test doc: pose_intent frames follow XIM getMovementDirection.",
+      "disposition": "partial",
+      "evidence": "As line 466.",
+      "limits": "As line 466.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/sun_occlusion.rs",
+      "indexed_line": 14,
+      "line": null,
+      "line_sha256": "58bd97f38e1a6ef95fadbaa6b65d460a2d91ee0f5de7c5942a570d1dbf08eb69",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Lens flare occlusion from a depth query, consumed one frame late (XIM ParticleDrawer queryLensFlare/renderHazeTexture).",
+      "disposition": "stale/drifted",
+      "evidence": "File deleted in d17e07f1 (Occlude the lens flare from scene depth in the flare pass). Successor work: closed kuluu-next-dczc, dczc.1 and dczc.2, open kuluu-next-67jg, docs/sun-lens-flare-research-20261202.md.",
+      "limits": "No live citation remains.",
+      "next_existing_work": [
+        "kuluu-next-67jg"
+      ],
+      "scorecard_rows": [
+        "world-render: sun flare: Selbina dock, sun behind the cloud layer (matched, kuluu-next-67jg)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/sun_occlusion.rs",
+      "indexed_line": 23,
+      "line": null,
+      "line_sha256": "1ddeb5dcc0ab37e7cb8cef2b2561be470c2c29a58a4236d32e7abd5637cb5d48",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Lens flare occlusion from a depth query, consumed one frame late (XIM ParticleDrawer queryLensFlare/renderHazeTexture).",
+      "disposition": "stale/drifted",
+      "evidence": "File deleted in d17e07f1 (Occlude the lens flare from scene depth in the flare pass). Successor work: closed kuluu-next-dczc, dczc.1 and dczc.2, open kuluu-next-67jg, docs/sun-lens-flare-research-20261202.md.",
+      "limits": "No live citation remains.",
+      "next_existing_work": [
+        "kuluu-next-67jg"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/sun_occlusion.rs",
+      "indexed_line": 55,
+      "line": null,
+      "line_sha256": "efdb3eff2839be57d379eb9c9c646cda4775cdef1a57855a2f6185b7a92fe37a",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Lens flare occlusion from a depth query, consumed one frame late (XIM ParticleDrawer queryLensFlare/renderHazeTexture).",
+      "disposition": "stale/drifted",
+      "evidence": "File deleted in d17e07f1 (Occlude the lens flare from scene depth in the flare pass). Successor work: closed kuluu-next-dczc, dczc.1 and dczc.2, open kuluu-next-67jg, docs/sun-lens-flare-research-20261202.md.",
+      "limits": "No live citation remains.",
+      "next_existing_work": [
+        "kuluu-next-67jg"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/sun_occlusion.rs",
+      "indexed_line": 126,
+      "line": null,
+      "line_sha256": "c0c11ceb0df90691d8e7bf6a831fadb60d5663d5c295bbdad837d9b57e463861",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Lens flare occlusion from a depth query, consumed one frame late (XIM ParticleDrawer queryLensFlare/renderHazeTexture).",
+      "disposition": "stale/drifted",
+      "evidence": "File deleted in d17e07f1 (Occlude the lens flare from scene depth in the flare pass). Successor work: closed kuluu-next-dczc, dczc.1 and dczc.2, open kuluu-next-67jg, docs/sun-lens-flare-research-20261202.md.",
+      "limits": "No live citation remains.",
+      "next_existing_work": [
+        "kuluu-next-67jg"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/sun_occlusion.rs",
+      "indexed_line": 274,
+      "line": null,
+      "line_sha256": "59bb554876324ca57051baad540fa807fdcd01ae2c56ad0818224d1d83e446b2",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Lens flare occlusion from a depth query, consumed one frame late (XIM ParticleDrawer queryLensFlare/renderHazeTexture).",
+      "disposition": "stale/drifted",
+      "evidence": "File deleted in d17e07f1 (Occlude the lens flare from scene depth in the flare pass). Successor work: closed kuluu-next-dczc, dczc.1 and dczc.2, open kuluu-next-67jg, docs/sun-lens-flare-research-20261202.md.",
+      "limits": "No live citation remains.",
+      "next_existing_work": [
+        "kuluu-next-67jg"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/sun_occlusion.rs",
+      "indexed_line": 373,
+      "line": null,
+      "line_sha256": "9d67fed2d9679b4030964d4d95e2e508b7c4d472c9501b248f93688f4a453c70",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Lens flare occlusion from a depth query, consumed one frame late (XIM ParticleDrawer queryLensFlare/renderHazeTexture).",
+      "disposition": "stale/drifted",
+      "evidence": "File deleted in d17e07f1 (Occlude the lens flare from scene depth in the flare pass). Successor work: closed kuluu-next-dczc, dczc.1 and dczc.2, open kuluu-next-67jg, docs/sun-lens-flare-research-20261202.md.",
+      "limits": "No live citation remains.",
+      "next_existing_work": [
+        "kuluu-next-67jg"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/walker/consts.rs",
+      "indexed_line": 90,
+      "line": 90,
+      "line_sha256": "77555de33fd873ecf06ac212c1f09678175547167f6abd474b3b0ba2f1962cd1",
+      "current_line_sha256": "77555de33fd873ecf06ac212c1f09678175547167f6abd474b3b0ba2f1962cd1",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "CheckContactActor: candidates only within 8 yalms (squared seed 64) of the projected position.",
+      "disposition": "observed contract",
+      "evidence": "f_100a8770 (funcs_011.c) seeds the nearest squared distance with 64.0 (immediate 0x42800000 at 0x100a87b5).",
+      "limits": "None.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.45"
+      ],
+      "scorecard_rows": [
+        "movement: Walk through a town NPC / an idle monster / the engaged monster (matched, kuluu-next-qsxo)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/walker/consts.rs",
+      "indexed_line": 99,
+      "line": 99,
+      "line_sha256": "f5dd931c726d528c6b30f67b7f2fcc33a8e87d9e295d1ad01d86e48f7a1ab437",
+      "current_line_sha256": "f5dd931c726d528c6b30f67b7f2fcc33a8e87d9e295d1ad01d86e48f7a1ab437",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Contact block budget of 30 ticks, decremented by the 60 Hz tick.",
+      "disposition": "observed contract",
+      "evidence": "0x100a899c writes 0x1e to +0x5ac and sets live +0x5b0 = 1; 0x100a896d..0x100a8976 subtracts ftol (0x1031326c) of the tick from f_10014cf0 (stored at 0x100a877d); below 0 the live flag clears.",
+      "limits": "Budget expiry is not paired (trials used 300 ms holds).",
+      "next_existing_work": [
+        "kuluu-next-f6s0.45"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/walker/consts.rs",
+      "indexed_line": 110,
+      "line": 110,
+      "line_sha256": "0bd0a4d6386e401f62a9c046ccd9272cb4e01e1f93549483cb655a45c7ef6d11",
+      "current_line_sha256": "0bd0a4d6386e401f62a9c046ccd9272cb4e01e1f93549483cb655a45c7ef6d11",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "FallModel: fall step grows 0.040833335 per tick, capped at 1.0.",
+      "disposition": "observed contract",
+      "evidence": "Fall step multiply by 0.040833335 (0x1032ef44) at 0x100a5199 in actor frame 0x100a4ed0 (docs/convex-wall-contact-research-20261202.md).",
+      "limits": "None for the constants.",
+      "next_existing_work": [
+        "kuluu-next-0cy.1.2",
+        "kuluu-next-0cy"
+      ],
+      "scorecard_rows": [
+        "movement: Walk off a 7-yalm ledge in West Ronfaure: carried fall to lower ground (matched, kuluu-next-0cy.1)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/walker/live_tests.rs",
+      "indexed_line": 1563,
+      "line": 1587,
+      "line_sha256": "6e6644371d267975b725db7749ccfe4e787ef00a5a5714e6197029fb6ff7e531",
+      "current_line_sha256": "6e6644371d267975b725db7749ccfe4e787ef00a5a5714e6197029fb6ff7e531",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Contact never depenetrates an idle player; the caller only withholds the move.",
+      "disposition": "observed contract",
+      "evidence": "Callers of f_100a8770 at 0x100a6f1d and 0x100a7760 (funcs_011.c:54491, :57736) test al and jump over the three-component position add on a true return. No push path exists in either caller.",
+      "limits": "None.",
+      "next_existing_work": [],
+      "scorecard_rows": [
+        "movement: Walk through a town NPC (matched, kuluu-next-qsxo)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/walker/mod.rs",
+      "indexed_line": 30,
+      "line": 30,
+      "line_sha256": "ca4f72446b8c578fd094e433f04933c2d6e637494cc8c1f2a1fcbae2b0b72a05",
+      "current_line_sha256": "ca4f72446b8c578fd094e433f04933c2d6e637494cc8c1f2a1fcbae2b0b72a05",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "ActorContact mirrors the reference target, tick budget and live flag; budget expiry turns sustained input into a walk-through.",
+      "disposition": "observed contract",
+      "evidence": "Target +0x5a0 (setter 0x100814f0, getter 0x10081550), budget +0x5ac, live +0x5b0. f_100a8770 walks the actor list (0x10085240/0x10085270), skips self, filters (type 0x10084400 in {0,1,2,6,7,8}, status 0x10084390 2 or 3 skipped, 0x10084480 in 0x32..0x3b skipped, flags +0xb2, vtables +0x128/+0x34c/+0x358), takes the nearest, blocks when sqrt(d) - size(self) - size(other) < 0; same live target decrements, a new target resets to 30.",
+      "limits": "Walk-through after expiry is static only; no row holds input past 0.5 s.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.45"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/walker/obstacles.rs",
+      "indexed_line": 7,
+      "line": 7,
+      "line_sha256": "8a56ac3566c059d7974d968360b8f95e86af43809cf72560cc6950c60ba8eca2",
+      "current_line_sha256": "8a56ac3566c059d7974d968360b8f95e86af43809cf72560cc6950c60ba8eca2",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "RID door collision rects follow server animation independently of visible leaves (RidManager::InitUnderscoreRid).",
+      "disposition": "partial",
+      "evidence": "RID layout is a DAT interoperability contract. Door open/close and lift gate are paired; sliding along a closed gate differs.",
+      "limits": "Gate slide differs.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.31.3"
+      ],
+      "scorecard_rows": [
+        "world-render: Door opens, shows the far side and closes after about 7 seconds (matched)",
+        "world-render: Lift: gate blocks until the deck arrives (matched)",
+        "movement: Sliding along a closed gate while pushing (different, needs-fix, kuluu-next-f6s0.31.3)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/walker/obstacles.rs",
+      "indexed_line": 68,
+      "line": 67,
+      "line_sha256": "a29a2e58957c11e455881ba00ce3e2e43581f973c0eb332eb97fb98495dc9105",
+      "current_line_sha256": "a29a2e58957c11e455881ba00ce3e2e43581f973c0eb332eb97fb98495dc9105",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "RID box built from rect size, Y orientation and position.",
+      "disposition": "partial",
+      "evidence": "As line 7; DAT layout, not behaviour.",
+      "limits": "As line 7.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.31.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu/src/view_native/walker/step.rs",
+      "indexed_line": 226,
+      "line": 226,
+      "line_sha256": "ba6b73bb2f4716637921031e0372c4b75c9bae9d882e2238667cc97599891188",
+      "current_line_sha256": "ba6b73bb2f4716637921031e0372c4b75c9bae9d882e2238667cc97599891188",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "contact_blocks tests only the nearest candidate at the projected position.",
+      "disposition": "observed contract",
+      "evidence": "f_100a8770 keeps one nearest actor by squared distance from the argument point (the projected position built at 0x100a6f0e).",
+      "limits": "None.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.45"
+      ],
+      "scorecard_rows": [
+        "movement: Walk through a town NPC / an idle monster (matched, kuluu-next-qsxo)"
+      ]
+    },
+    {
+      "path": "kuluu/src/view_native/walker/step.rs",
+      "indexed_line": 253,
+      "line": 253,
+      "line_sha256": "619fbd0410631029a2266a383fa7235fbf1b0729004ff1b0f3da7e22113317fd",
+      "current_line_sha256": "619fbd0410631029a2266a383fa7235fbf1b0729004ff1b0f3da7e22113317fd",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "GetCollisionSize = 0.8 x xz length of model locator 44; Kuluu substitutes BODY_RADIUS.",
+      "disposition": "partial",
+      "evidence": "f_100aaef0 (funcs_011.c:81613) reads locator 0x2c via vtable +0x1c8 and returns sqrt(x^2+z^2) x 0.8 (0x1032aa34). Kuluu still uses BODY_RADIUS 0.4 plus model bounds and stops 0.17-0.3 yd farther. The comment cites kuluu-53tn, which does not exist; the owner is kuluu-next-f6s0.45.",
+      "limits": "Implementation differs from the confirmed contract.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.45"
+      ],
+      "scorecard_rows": [
+        "movement: Walk through a town NPC (matched within tolerance; stop distance 0.91 vs 0.61-0.66 yd)"
+      ]
+    }
+  ],
+  "disposition_counts": {
+    "observed contract": 10,
+    "partial": 11,
+    "unresolved caller": 4,
+    "host-only/enhancement": 0,
+    "stale/drifted": 8
+  },
+  "native_contracts": {
+    "actor_contact": {
+      "routine": "f_100a8770 (funcs_011.c)",
+      "search": "nearest squared distance seeded with 64.0 (0x100a87b5)",
+      "test": "sqrt(d) - size(self) - size(other) >= 0 clears and returns false",
+      "budget": "30 ticks at +0x5ac, live +0x5b0, target +0x5a0; same live target decrements, new target resets",
+      "callers": "0x100a6f1d and 0x100a7760 skip the position add on true; no depenetration",
+      "size": "f_100aaef0: 0.8 (0x1032aa34) x xz length of locator 44 via vtable +0x1c8",
+      "filters": "self skipped; type 0x10084400 in {0,1,2,6,7,8}; status 0x10084390 2/3 skipped; 0x10084480 0x32..0x3b skipped; +0xb2 flags; vtables +0x128/+0x34c/+0x358; +0x59c vs 1.0; +0x70/0x1008e140 with +0x5ae"
+    },
+    "step_length": {
+      "routine": "f_100a8000 (funcs_011.c:61263)",
+      "side_2_4": "0.0625 per tick, 0.125 mounted (0x10084350/0x10084370)",
+      "back_3": "walk speed (vtable +0x1b0) x 1/60, doubled mounted",
+      "forward": "saved length restored",
+      "run_speed": "f_100a6240: vtable +0x1a0, doubled mounted, clamp 30 (0x1032afd8), x 1/60 (0x1032c160)",
+      "flip_latch": "+0x5b1 forces bucket 1 for 2 frames on a 2<->4 flip (0x100a7f10..0x100a7f2d)"
+    },
+    "yaw": {
+      "autorun_steer": "0x100a6ce2: analog x 2 x ticks x 1 deg (0x1032b9f4) on stored run direction 0x10489114/0x1048911c",
+      "second_path": "0x100a692a: ticks x 1 deg x pi/2 (0x1032e430), about 94 deg/s; binding not traced"
+    },
+    "fall": {
+      "gain": "0.040833335 per tick (0x1032ef44) at 0x100a5199",
+      "max": "1.0"
+    },
+    "camera_wall": {
+      "ray_rise": "1.0 (0x1032a61c)",
+      "standoff": "0.2 (0x1032b39c)",
+      "raycast": "0x10182b80",
+      "range": "funcs_002.c 0x10020651..0x10020765"
+    }
+  },
+  "comparison": "No firm new contradiction warrants a needs-fix bug. Kuluu matches the pinned contact search, budget, nearest-only test, step lengths, run tick and fall gain. Known differences stay with their owners: contact size (kuluu-next-f6s0.45), classifier sectors and the flip latch (kuluu-next-dwfc.7.1), camera pad 0.25/min 0.5 against the reference 0.2 standoff and 1.0 ray rise (kuluu-next-f6s0.31.1, 7m8.17). The locked side rate of 1/16 yalm per tick fits the reference 5.58 y in 1.5 s, so the Kuluu shortfall on kuluu-next-f6s0.37.3 lies elsewhere. The first-person rate claim and the 'only yaw rate' wording are unsupported (kuluu-next-dwfc.7.6). Knockback lock and the event input gate lack evidence (kuluu-next-dwfc.7.7, dwfc.7.8). sun_occlusion.rs is gone; its successor is paired under kuluu-next-67jg.",
+  "architecture": "Movement intent (key and stick reading, yaw rates, bucket choice, event and knockback gates) stays in kuluu/src/view_native/input.rs pending the movement-intent plugin kuluu-next-7m8.23; the classifier contract is shared with ffxi-actor under kuluu-next-7m8.11.1. The walker (contact, fall, RID obstacles) is a pure step over ObstacleSet and needs no boundary change. Camera collision stays in camera_collision.rs pending kuluu-next-7m8.17. New evidence Beads name 7m8.23 as their target boundary.",
+  "beads": {
+    "created": [
+      {
+        "id": "kuluu-next-dwfc.7.6",
+        "type": "task",
+        "priority": 3,
+        "title": "Yaw rates: first-person Q/E and A/D turn, and A/D steer during auto-run, against the reference"
+      },
+      {
+        "id": "kuluu-next-dwfc.7.7",
+        "type": "task",
+        "priority": 3,
+        "title": "Self knockback: establish the reference movement lock and shove from s2c 0x028 knockback"
+      },
+      {
+        "id": "kuluu-next-dwfc.7.8",
+        "type": "task",
+        "priority": 3,
+        "title": "Movement keys and stick input during a running event or dialog: establish the reference gate"
+      }
+    ],
+    "linked": [
+      "kuluu-next-dwfc.7.1",
+      "kuluu-next-dwfc.7.4",
+      "kuluu-next-7m8.23",
+      "kuluu-next-7m8.17",
+      "kuluu-next-7m8.11.1",
+      "kuluu-next-0cy",
+      "kuluu-next-0cy.1.2",
+      "kuluu-next-wws",
+      "kuluu-next-f6s0.45",
+      "kuluu-next-qsxo",
+      "kuluu-next-f6s0.31.1",
+      "kuluu-next-f6s0.31.3",
+      "kuluu-next-f6s0.31.8",
+      "kuluu-next-7ox.2",
+      "kuluu-next-7ox.3",
+      "kuluu-next-f6s0.37.3",
+      "kuluu-next-n2df.14",
+      "kuluu-next-3clu",
+      "kuluu-next-g7j8.8",
+      "kuluu-next-lg9.5",
+      "kuluu-next-x9qz",
+      "kuluu-next-f6s0.18.11.8.5",
+      "kuluu-next-f6s0.18.11.8.3",
+      "kuluu-next-dczc",
+      "kuluu-next-67jg"
+    ],
+    "comments": [
+      "kuluu-next-f6s0.37.3 (side rate fits the reference)",
+      "kuluu-next-f6s0.45 (static contact routine and missing sustained-hold row)"
+    ]
+  },
+  "scorecard_observations": [
+    {
+      "row": "movement: Locked-on D strafe: sampled displacement and heading",
+      "concern": "Status different is correct. The pinned side step explains the reference distance (5.625 y vs 5.58 y), so the fix should target Kuluu's tick accumulation, bucket choice or arc heading, not the step constant. Recorded on kuluu-next-f6s0.37.3."
+    },
+    {
+      "row": "movement: Walk through a town NPC / Walk through an idle monster / Walk through the engaged monster",
+      "concern": "Titles say 'walk through' but the paired result is a stop with short holds. Not wrong, but a sustained hold past the 30-tick budget is the walk-through case and has no row."
+    },
+    {
+      "row": "movement: Q and E: turn in place rate",
+      "concern": "Third person only; not evidence for first-person turning cited at input.rs:182."
+    }
+  ],
+  "missing_rows": [
+    "movement: continuous hold over 0.5 s into an NPC and into a monster (contact budget expiry) - kuluu-next-f6s0.45",
+    "movement: first-person Q/E and A/D hold, heading over time - kuluu-next-dwfc.7.6",
+    "movement: A/D steer during auto-run, heading over time - kuluu-next-dwfc.7.6",
+    "movement: movement keys and stick held through an NPC dialog and cutscene - kuluu-next-dwfc.7.8",
+    "combat/movement: self knockback lock and displacement - kuluu-next-dwfc.7.7",
+    "movement: locked diagonal motion choice (already noted in A-C1) - kuluu-next-dwfc.7.1"
+  ],
+  "evidence_sha256": {
+    "docs/reference-citation-actors-camera-contracts.json": "8ce06def376d0595e8633c48fe438670ccbb022cfb2289438f1a530639323c64",
+    "docs/reference-citation-protocol-snapshot-contracts.json": "bd3f35b87b8c3bd9b999ff8c0541bed09497029f29b9d16736cf20539cafa989",
+    "docs/reference-citation-protocol-session-contracts.json": "3a79a59de6662198e93103906e13b3ca6845f8dffee3185e7faf784fa3591d3b",
+    "docs/reference-citation-events-dialog-contracts.json": "19990e3c9a8f5e1cf55ea101d0f74806088b071ab0c45e82a65422f9013238b6",
+    "docs/convex-wall-contact-research-20261202.md": "ad49170d713960b05ee28cfb6fc255a6e7bca0cfae73517716fa295604c0a70c",
+    "docs/sun-lens-flare-research-20261202.md": "3c5ac0efac608b3ded785fac1264a6aa85e595768f95cb60395f3853fd801d20",
+    "docs/parity-scorecard.json": "b7b06559af9b3576765fd86186548cfef819122f83dd87a6a7a92854b42f7fc8",
+    "build/reference-november/generated/all/funcs_002.c": "c8dc294f95af42fbf70193eddfc958e69c557870d29da2370bc06fa226f950b5",
+    "build/reference-november/generated/all/funcs_011.c": "554bf3aaf3e816ff9ca711a7b16154b4162eac5a3ceb169e96c39dc9359545d1"
+  },
+  "open_questions": {
+    "Q1 yaw paths": "Which action drives the pi/2 yaw path at 0x100a692a, and does first-person Q/E rotate the body at all (kuluu-next-dwfc.7.6).",
+    "Q2 analog getter": "Where the November image computes the per-action analog key value cited as GetAnalogKey (kuluu-next-g7j8.8).",
+    "Q3 event gate": "What 0x10097a40 and the early returns of f_100a6240 test during events (kuluu-next-dwfc.7.8).",
+    "Q4 knockback": "Where s2c 0x028 knockback reaches the local actor and how long it locks input (kuluu-next-dwfc.7.7).",
+    "Q5 player pass-through": "Which contact filter lets players pass through each other (kuluu-next-f6s0.45).",
+    "Q6 strafe shortfall": "Why Kuluu covers 3.63 y with the same 1/16 step (kuluu-next-f6s0.37.3)."
+  },
+  "coverage_exit": "All 33 indexed citations in the 8 A-C3 files have a disposition, a current line hash or a removal record, and an owner where work remains. With A-C1 and A-C2 this completes the actors cohort citation pass; dwfc.7 stays open on its children.",
+  "priority": "kuluu-next-f6s0.37.3 first: the strafe gap is paired and the step constant is now cleared, narrowing the fix. Then kuluu-next-dwfc.7.6 (static trace plus a short trial), kuluu-next-f6s0.45 with the sustained-hold row, then dwfc.7.8 and dwfc.7.7.",
+  "subsequent_batch": "None in the actors cohort. Next: correct stale comments (input.rs:182/1677 yaw wording, step.rs:253 kuluu-53tn) in the implementing Beads, and re-trial the walk-through rows with a sustained hold.",
+  "resource_use": "Desk only. No client, server or trial account lease. Static reads of generated/all funcs_002.c and funcs_011.c, constant reads from the unpacked DLL, and stored observation documents."
+}
