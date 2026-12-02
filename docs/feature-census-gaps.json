@@ -4795,7 +4795,7 @@
    "owner_bead": "kuluu-next-f6s0.27.58",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static research only (140f4926); paired trial kuluu-next-f6s0.27.58.7 open",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no without a server change: ENABLE_MMM = 0 in /server/settings/default/main.lua; Chatnachoq.lua calls xi.mmm shop handlers; data/maze.lua present.",
@@ -4809,7 +4809,8 @@
     "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 4y3c 0x0AD injection plus picker overlay. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
    },
    "evidence": "Help strings ROM/165/75.DAT 676-679 (rune filter, select voucher/rune, incompatibility) exist in the pinned build.",
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x0AD (0x100e6290), layouts prvdungp/prvdunsi, event opcode 0x71 sub 0x20 (0x100b93e0). Picker: Lower Jeuno Shopfront 17780944 event 20001 (operands 0x1002-0x1008, confirm 9767-9781), Duplidocs 17780947-957 events 20008-20029. Fixture maze-picker-chatnachoq-20030 probably targets the wrong actor. No row exists; bundle kuluu-next-4y3c."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x0AD (0x100e6290), layouts prvdungp/prvdunsi, event opcode 0x71 sub 0x20 (0x100b93e0). Picker: Lower Jeuno Shopfront 17780944 event 20001 (operands 0x1002-0x1008, confirm 9767-9781), Duplidocs 17780947-957 events 20008-20029. Fixture maze-picker-chatnachoq-20030 probably targets the wrong actor. No row exists; bundle kuluu-next-4y3c.",
+   "observation_2026_12_02": "survey-e1c4-zz3 static research docs/maze-monger-research-20261202.md (140f4926): 0x0AD unlock bits, prvdungp/prvdunsi picker, DAT 55667 tabula/voucher/rune data, item-menu and event 0x71 open paths, c2s 0x0D8 exdata commit; fixture maze-picker-chatnachoq-20030 targets the wrong event; Beads kuluu-next-f6s0.27.58.1 kuluu-next-f6s0.27.58.2 kuluu-next-f6s0.27.58.3 kuluu-next-f6s0.27.58.4 kuluu-next-f6s0.27.58.5 kuluu-next-f6s0.27.58.6, trial kuluu-next-f6s0.27.58.7; cited h37 spec file does not exist"
   },
   {
    "family": "content",
