@@ -1,0 +1,184 @@
+{
+ "bead_actor": "survey-485f-h10",
+ "identities": {
+  "lsb": "vendor/server 73e015192696e3208d0e3af46215db8fc79fb49c, read with git show HEAD:data/zones/<zone>/npcs.yaml (sparse worktree). sql/npc_list.sql has 4740 INSERT lines but carries no look field for these actors; the YAML render.look.model is the model source.",
+  "reference_pin": "4cb22de",
+  "game": "30261102_0",
+  "host": "MacBookPro jw main worktree; desk research only, no client or server launched",
+  "date": "2026-12-01",
+  "parent_survey": "docs/survey-485f-h6-seasonal-gate-research-20261201.json"
+ },
+ "method": [
+  "Parsed every zone npcs.yaml (294 files) for standard-look actors with models 724-737, 1268-1305, 758, 759 and 2959.",
+  "Compared positions to Starlight tree models 1240-1248, Egg Hunt models 1387-1392 and Valentione Single, Eggsperiment and Moogle NPCs (within 0.8 to 10 m as stated per family).",
+  "Compared DAT and LSB id ordering of event blocks.",
+  "Searched LSB Lua for the little-endian look words of every model: no script references any of these models.",
+  "DAT model tables were not read. Model existence follows from the LSB look data, which h6 matched to the retail NPC-name DAT blank ranges; this survey did not confirm the model tables separately."
+ ],
+ "census_gap_note": "docs/feature-census-gaps.json lists fixture_group seasonal-event-provider rows owned by kuluu-next-f6s0.27.1 (Other seasonal events), .25 to .35. No row exists for Starlight or Valentine's Day decorations, nor for 2959.",
+ "families": [
+  {
+   "models": "1268, 1271, 1273, 1274, 1275, 1283, 1286",
+   "event": "Starlight Celebration",
+   "confidence": "high",
+   "basis": "Each actor shares its exact position (within 0.8 m) with a Starlight tree of models 1240-1248: 1268->1240, 1271->1241, 1273->1242, 1274->1243, 1283->1244, 1275->1245, 1286->1248. Zone sets are the same nations that carry the trees. h6 confirmed the trees by LSB starlight_celebration.lua looks. The companion is a second actor on the same spot, likely a lights or ornament overlay for the tree. Its exact look is not known.",
+   "npcs": {
+    "southern_san_doria(230)": "1275 x31 17719771-17719801 (first -277.91,-3.5,78.47 = tree 17719881)",
+    "northern_san_doria(231)": "1274 x3 17723732-34 (0,-2.2,29/40/51); 1283 x18 17723735-52 (first -142.9,-0.2,79.7)",
+    "bastok_markets(235)": "1268 x1 17740092 (-276.1,-11.99,-68.1); 1273 x22 17740093-17740121 (17740121 has no position and status_4: stray)",
+    "port_bastok(236)": "1271 x2 17744082-83; 1273 x26 17744084-17744109 (first -182.3,-6,-12.1)",
+    "windurst_waters(238)": "1286 x20 17752480-99 (first -125.9,-1.2,-163.1)",
+    "windurst_walls(239)": "1286 x11 17756373-83",
+    "windurst_woods(241)": "1286 x12 17764709-20; 1285 x1 17764708 (-16,3,-64)",
+    "port_windurst(240)": "1286 x15 17760472-86"
+   },
+   "recipe": {
+    "enable": "!exec GetNPCByID(17719771):setStatus(xi.status.NORMAL)",
+    "restore": "!exec GetNPCByID(17719771):setStatus(xi.status.DISAPPEAR)",
+    "zone": "southern_san_doria (230)",
+    "npc_position": "-277.91,-3.5,78.47",
+    "view_from": "stand at about -270,-3.5,90 and look toward -277.9,78.5; enable tree 17719881 too to see the pair"
+   },
+   "census_gap": "Other seasonal events / Starlight decorations; fixture_group seasonal-event-provider",
+   "owner_beads": [
+    "kuluu-next-f6s0.27.1",
+    "kuluu-next-f6s0.27.28 (Festive Moogle, Starlight Mog Pells, related reward rows)"
+   ]
+  },
+  {
+   "models": "1304, 1305",
+   "event": "Starlight Celebration (ring around the central tree)",
+   "confidence": "medium",
+   "basis": "The 8+8 (Bastok Markets, two stacked rings at y -13.6 and -18.2) and 4+4 (Northern San d'Oria) actors form rings centred on the Starlight tree companion: Bastok Markets centre -276,-68 = actors 1268/1240; Northern San d'Oria centre 0,40 = 1274 at 17723733. h6 guessed Doll Festival from id adjacency to Prince Yahiko; placement contradicts that. Prince Yahiko and Princess Amdina (17723721/22 N SD, 17740073/74 BM) remain the only Doll Festival evidence.",
+   "npcs": {
+    "northern_san_doria(231)": "1304 x4 17723724/26/28/29; 1305 x4 17723725/27/30/31 (ring at 0,40, y -0.9 and -5.7)",
+    "bastok_markets(235)": "1304 x8 17740076-90 (even); 1305 x8 17740077-91 (odd), ring at -276,-68"
+   },
+   "recipe": {
+    "enable": "!exec GetNPCByID(17723725):setStatus(xi.status.NORMAL)",
+    "restore": "!exec GetNPCByID(17723725):setStatus(xi.status.DISAPPEAR)",
+    "zone": "northern_san_doria (231)",
+    "npc_position": "5,-0.9,40 (ring centre 0,-2.2,40)",
+    "view_from": "stand at about 0,-0.2,60 facing +z toward 0,40; enable 17723724-31 and 17723733 for the full ring"
+   },
+   "census_gap": "Other seasonal events (Starlight); Doll Festival remains separate (named NPCs only)",
+   "owner_beads": [
+    "kuluu-next-f6s0.27.1"
+   ]
+  },
+  {
+   "models": "1285, 1287, 1293, 1294, 1302",
+   "event": "Valentine's Day",
+   "confidence": "high for 1287, 1293, 1294; medium for 1285 and 1302",
+   "basis": "Each actor sits within about 1 to 10 m of a Valentione Single NPC (the retail Valentine's Day NPCs). 1293 in SSD: (23.7,2.1,5.9) vs 17719658 (22.96,2.10,5.20); (-160.3,-2,54.3) vs 17719657 (-160,-2,54); (124,0,74.2) vs 17719656 (129,0,74). N SD 1293 matches 17723677-80 within 1 m for three of four. WW 1294 17752507 (142.42,0,153.543) equals Valentione 17752381 exactly. Bastok Markets 1287 matches 17739972-75 within 2 m. 1285 (WWoods) is 7 m from 17764623. 1302 (WW 17752548 -12,-1,27) is 3.5 m from 17752378. Lower Jeuno 1302 17781021 is unchecked. LSB has no Valentine's Day script, so the Valentione Single NPCs themselves are default-hidden.",
+   "npcs": {
+    "southern_san_doria(230)": "1293 x3 17719825-27",
+    "northern_san_doria(231)": "1293 x4 17723774-77",
+    "bastok_markets(235)": "1287 x4 17740136-39",
+    "bastok_mines(234)": "1287 x3 17735939-41",
+    "windurst_waters(238)": "1294 x4 17752504-07; 1302 x1 17752548",
+    "windurst_woods(241)": "1294 x3 17764739-41; 1285 x1 17764708",
+    "lower_jeuno(245)": "1302 x1 17781021 (not co-location checked)"
+   },
+   "recipe": {
+    "enable": "!exec GetNPCByID(17719826):setStatus(xi.status.NORMAL)",
+    "restore": "!exec GetNPCByID(17719826):setStatus(xi.status.DISAPPEAR)",
+    "zone": "southern_san_doria (230)",
+    "npc_position": "-160.309,-2,54.277",
+    "view_from": "stand at about -150,-2,60; also enable Valentione Single 17719657 (-160,-2,54) and, to compare, 759 actor 17719699"
+   },
+   "census_gap": "Other seasonal events: no Valentine's Day row exists in docs/feature-census-gaps.json; the census list names Harvest, Sunbreeze, Doll and flower viewing only",
+   "owner_beads": [
+    "kuluu-next-f6s0.27.1 (add a Valentine's Day scope)"
+   ]
+  },
+  {
+   "models": "758, 759",
+   "event": "unresolved: a nation-plaza set. Candidates Egg Hunt stage, Valentine's Day or White Day stall; not Starlight",
+   "confidence": "low",
+   "basis": "One 759 actor plus 3 or 4 758 actors in each of 6 nations (BM 976-980, N SD 17723681-84, PB 17744061-65, SSD 17719699-702, WW 17752383-86, WWoods 17764667-71), with the same count and a rectangle or line layout. They are not co-located with a tree or Valentione actor, except SSD 759 (-162,-2,54), 2 m from Valentione Single 17719657. In DAT and LSB id order they sit after the Valentione block and before the Egg Hunt Moogle and Eggsperiment block (WW: Valentione 378-381, then 759/758 383-86, then 727/728 in 387-412, then Egg Moogle 413 and Eggsperiment 419+). That order favours the Feb to Apr window.",
+   "npcs": {
+    "southern_san_doria(230)": "759 17719699 (-162,-2,54); 758 17719700-02 (-166/-158/-150,-2,66)",
+    "northern_san_doria(231)": "759 17723681 (-230,8,10); 758 17723682-84 (-218..-222,8,19..46)",
+    "bastok_markets(235)": "759 17739976 (-46,-4,-135); 758 17739977-80",
+    "port_bastok(236)": "759 17744061 (118,9.1,-86); 758 17744062-65",
+    "windurst_waters(238)": "759 17752383 (-91,-2,50); 758 17752384-86",
+    "windurst_woods(241)": "759 17764667 (10,3,-74); 758 17764668-71"
+   },
+   "recipe": {
+    "enable": "!exec GetNPCByID(17719699):setStatus(xi.status.NORMAL)",
+    "restore": "!exec GetNPCByID(17719699):setStatus(xi.status.DISAPPEAR)",
+    "zone": "southern_san_doria (230)",
+    "npc_position": "-162,-2,54",
+    "view_from": "stand at about -156,-2,75 facing -z; also !exec the three 758 actors 17719700-02 at z=66",
+    "also": "!exec GetNPCByID(17719700):setStatus(xi.status.NORMAL), 17719701, 17719702; restore each to DISAPPEAR"
+   },
+   "census_gap": "Other seasonal events",
+   "owner_beads": [
+    "kuluu-next-f6s0.27.1"
+   ]
+  },
+  {
+   "models": "724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734, 735, 736, 737",
+   "event": "unresolved street-decoration set (candidates: Doll Festival lanterns, flower viewing, Sunbreeze, Valentine's or White Day streetlights)",
+   "confidence": "low",
+   "basis": "Per nation, 16 to 26 actors spaced about 15 to 20 m along the main streets, in pairs of models: BM 724 x16 plus 734 x7 plus 736 x4; N SD 731 x6 plus 732 x10; PB 725 x8 plus 726 x8; WW 727 x13 plus 728 x13; WWoods 729 x4, 730 x6, 735 x4; Port SD 733 x9; SSD 737 x4. None is co-located with a Starlight tree or a Valentione NPC. They sit in the same early block as 758/759 (see above). SSD 737 (-99.8,1,-52.1), (-107.9,1,-44.1), (106.8,1,-42.7), (98.9,1,-50.8) lie within 5 m of the four Egg Hunt 1387 actors and of Eggsperiment I/T/B/B, so SSD 737 is probably Egg Hunt or its shared stage. This is placement evidence only.",
+   "npcs": {
+    "bastok_markets(235)": "724 x16 17739981-96 (first -348.6,-10,-157.2); 734 x7 17739997-17740003; 736 x4 17739965-66,+2",
+    "port_bastok(236)": "725 x8 17744074-81; 726 x8 17744066-73",
+    "northern_san_doria(231)": "731 x6 17723685-90; 732 x10 17723691-700",
+    "windurst_waters(238)": "727 x13 17752387-99; 728 x13 17752400-12",
+    "windurst_woods(241)": "729 x4 17764672-75; 730 x6 17764676-81; 735 x4 17764617-20",
+    "port_san_doria(232)": "733 x9 17727637-45",
+    "southern_san_doria(230)": "737 x4 17719650-53"
+   },
+   "recipe": {
+    "enable": "!exec GetNPCByID(17744066):setStatus(xi.status.NORMAL)",
+    "restore": "!exec GetNPCByID(17744066):setStatus(xi.status.DISAPPEAR)",
+    "zone": "port_bastok (236)",
+    "npc_position": "74.61,-8.67,-4.854 (726 first)",
+    "view_from": "stand at about 70,-8.7,5; 17744074 (725) is at 57.6,-2.6,-20.5. Also try 17723691 (732, N SD 86.4,0,48.1) and 17719650 (737, SSD -99.8,1,-52.1)"
+   },
+   "census_gap": "Other seasonal events (Sunbreeze, Doll Festival, flower viewing)",
+   "owner_beads": [
+    "kuluu-next-f6s0.27.1"
+   ]
+  },
+  {
+   "models": "2959",
+   "event": "not a seasonal decoration: Mandragora Assistant stage (named NPC plus cutscene puppets)",
+   "confidence": "high that it is not a street decoration; event name not known",
+   "basis": "Each of 9 zones (SSD 17719837-80, Bastok Mines 17735951-94, Windurst Walls 17756388-431, Rulude 17772789-832, Mhaura 17797277-320, Rabao 17789028-71, Eastern Adoulin 17830197-240, Chocobo Circuit 17064155-98, Mog Garden 17924224-83) has a named Mandragora Assistant NPC at status normal (first id of the run, e.g. SSD 17719837 at 70.3,1.15,-57.3) plus about 24 same-model actors stacked on one spot at status cutscene_only. The stack is the pre-staged puppet set for a cutscene or event, not placed decoration. LSB has no Mandragora_Assistant script, so the NPC is only a model.",
+   "npcs": {
+    "mhaura(249)": "17797277 (-36.5,-16.85,58.3) plus puppets 17797278-320 at -3,-8,50",
+    "southern_san_doria(230)": "17719837 plus puppets 17719876-80 at 0.1,1.5,-16.3"
+   },
+   "recipe": {
+    "enable": "none needed: the named NPC is already status normal",
+    "view_from": "Mhaura 17797277 at -36.5,-16.85,58.3 or SSD 17719837 at 70.3,1.15,-57.3. Puppets: !exec GetNPCByID(17719876):setStatus(xi.status.NORMAL) in SSD, restore to cutscene_only status 6",
+    "restore": "!exec GetNPCByID(17719876):setStatus(xi.status.CUTSCENE_ONLY)"
+   },
+   "census_gap": "none found; closest is Other seasonal events. Recommend reclassifying as a content NPC",
+   "owner_beads": [
+    "kuluu-next-f6s0.27.1 (note only)"
+   ]
+  }
+ ],
+ "status_default": "Actors without a status line load as default Disappear (h6). Decorations in these families all have no status except 2959 (normal or cutscene_only) and 1299/1301 (normal).",
+ "not_decorations": {
+  "1278": "Kuftal Tunnel 17490302 (1 actor)",
+  "1288": "Kuftal Tunnel 17490301",
+  "1281": "Castle Zvahl Keep 17441123 and La Theine Plateau 17195779, one each",
+  "1295": "Bastok Mines 17736007 (-40,0,-80), Nashmau 16994417, Upper Jeuno 17776874 (script eventnpc): single actors, no seasonal link found",
+  "1299/1301": "Hurr the Betrayer and Bou the Righteous in Sea Serpent Grotto, status normal, plus Jade Sepulcher 17051893/17051942 for 1299",
+  "1300": "Event Moogle Stall 17723813 in N SD (-222.863,8,80.73); an event-stall prop, seasonal link not identified, near the Egg Hunt/Moogle cluster"
+ },
+ "doll_festival": "Only Prince Yahiko (17723721 N SD, 17740073 BM) and Princess Amdina (17723722, 17740074) are indicated; they have no status line and are default hidden. Recipe: !exec GetNPCByID(17723721):setStatus(xi.status.NORMAL); restore DISAPPEAR; view from -147,11.5,150 in zone 231.",
+ "sunbreeze_note": "Mumor 17723755, Uka Totlihn 17723756, Tango/Bongo/Fandango 17723763-65 and Foudeel/Bashraf/Wahboud sit at status_4/status_5 (event-gated in LSB data) in N SD and BM. No decoration model was tied to them. The N SD run 17723735-52 (1283) lies in the same id area but is co-located with trees, so it is Starlight.",
+ "unresolved": [
+  "724-737 and 758/759 need one reference trial each: enable one actor, read its model, assign the event. 8 enable-and-screenshot trials cover all families.",
+  "Whether 1268-1287 companions are lights, snow or presents: view with and without the tree actor.",
+  "Lower Jeuno 1302 and Bastok Mines 1287 Valentione co-location not checked.",
+  "Reference behaviour of an enabled decoration with a non-seasonal client date is expected unchanged (h6: no client date gate)."
+ ]
+}

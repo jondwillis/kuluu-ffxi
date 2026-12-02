@@ -13240,6 +13240,241 @@
       "probe_variant": "Phase samples; the terminal list is the variable.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-3uul"
+    },
+    {
+      "id": "party-invite-timeout-sysmes11-0x009",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Invitation timeout lines for both sides"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x009",
+        "name": "GP_SERV_COMMAND_MESSAGE",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNo",
+            "value": 11
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Attr",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x009_message.h and the existing std-message-324-master-level-sync recipe (MesNo u16 at 10, Attr u8 at 12, text params at 13). Text: pinned ROM/27/76.DAT (file id 7031) entry 11 '\\x1fy Your invitation was declined.' (log mode 0x79). This is the only invitation line in the pinned system table that the inviter sees; neither ROM/27/76.DAT nor ROM/27/72.DAT holds a timeout or expiry line (scan 2026-12-01 survey-485f-h9 for invit, expire, respon, cancel, no longer, join).",
+      "values_note": "MesNo 11 is the retail decline line, used as the candidate inviter-side line for an expired invite; whether retail sends it on expiry is unverified. UniqueNo, ActIndex and Attr are zero as in std-message-324.",
+      "probe_variant": "Whether retail sends sysmes 11, another id or nothing to the inviter on expiry is unverified; Attr byte and ids are untested probe values.",
+      "staging": {
+        "note": "Any zone, no invite needed. Inject on the inviter client."
+      },
+      "limits": "Only the line. No invitation state is created or cleared on either side.",
+      "expected_reference": "Both clients print 'Your invitation was declined.' as one system line (log mode 0x79), as with the c2s 0x074 decline observed 2026-12-01 in docs/two-client-social-paired-observations-20261201.json.",
+      "cleanup": "None.",
+      "trial_commands": [
+        "Reference client and Kuluu client both log in (Surveythrr / Surveythrn style pair, same zone, no pending invite).",
+        "python3 scripts/synthetic_provider.py inject-command party-invite-timeout-sysmes11-0x009",
+        "Type each printed line in the reference client chat and in the Kuluu client chat, then compare the chat log and the party list. Inject on the inviter and the invitee separately."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "party-invite-timeout-sysmes11-0x053",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Invitation timeout lines for both sides"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x053",
+        "name": "GP_SERV_COMMAND_SYSTEMMES",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "para",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "para2",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Number",
+            "value": 11
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x053_systemmes.h (para u32, para2 u32, Number u16, size 0x10). Number indexes the same ROM/27/76.DAT system table as 0x009 MesNo: Kuluu treats 0x053 Number 7 and 8 as the logout countdown, which are entries 7 and 8 of that table. Text: entry 11 'Your invitation was declined.'.",
+      "values_note": "Same message id as party-invite-timeout-sysmes11-0x009 on the other carrier packet, to see whether the two carriers print the same line.",
+      "probe_variant": "Whether 0x053 prints sysmes entry 11 with the same log mode as 0x009 is unverified; para and para2 are unused zeros.",
+      "staging": {
+        "note": "Any zone, no invite needed. Inject on the inviter client."
+      },
+      "limits": "Only the line.",
+      "expected_reference": "Same line as the 0x009 carrier, if both packets share the table.",
+      "cleanup": "None.",
+      "trial_commands": [
+        "Reference client and Kuluu client both log in (Surveythrr / Surveythrn style pair, same zone, no pending invite).",
+        "python3 scripts/synthetic_provider.py inject-command party-invite-timeout-sysmes11-0x053",
+        "Type each printed line in the reference client chat and in the Kuluu client chat, then compare the chat log and the party list. Inject on the inviter and the invitee separately."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "party-invite-timeout-sysmes33-0x009",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Invitation timeout lines for both sides"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x009",
+        "name": "GP_SERV_COMMAND_MESSAGE",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNo",
+            "value": 33
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Attr",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x009_message.h and the existing std-message-324-master-level-sync recipe (MesNo u16 at 10, Attr u8 at 12, text params at 13). Text: pinned ROM/27/76.DAT (file id 7031) entry 33 '\\x1fy That person is currently away and cannot respond.' (log mode 0x79). Entry 33 is the only no-response wording near the party lines in the table.",
+      "values_note": "MesNo 33 is a candidate wording for an unanswered invite; whether any retail path sends it for expiry is unverified.",
+      "probe_variant": "Probe: entry 33 is the away-player line, not a confirmed expiry line.",
+      "staging": {
+        "note": "Any zone, no invite needed. Inject on the inviter client."
+      },
+      "limits": "Only the line.",
+      "expected_reference": "Both clients print 'That person is currently away and cannot respond.'",
+      "cleanup": "None.",
+      "trial_commands": [
+        "Reference client and Kuluu client both log in (Surveythrr / Surveythrn style pair, same zone, no pending invite).",
+        "python3 scripts/synthetic_provider.py inject-command party-invite-timeout-sysmes33-0x009",
+        "Type each printed line in the reference client chat and in the Kuluu client chat, then compare the chat log and the party list. Inject on the inviter and the invitee separately."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "party-invite-pending-0x0dc",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Invitation timeout lines for both sides"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0DC",
+        "name": "GP_SERV_COMMAND_GROUP_SOLICIT_REQ",
+        "size": 32,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16777217
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "AnonFlag",
+            "value": 0
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "Kind",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "cstr",
+            "name": "sName",
+            "value": "Surveyinviter"
+          },
+          {
+            "offset": 28,
+            "type": "u16",
+            "name": "RaceNo",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "Static trace survey-485f-h9, reference 4cb22de1 (build 2026-11-02, game 30261102_0, FFXiMain retail sha256 d809ebe3...). s2c handlers are registered with push handler, push opcode, call. Handler 0x100e9d90 (registered for 0x0DC) copies ActIndex (u16 at 8), UniqueNo (u32 at 4) and Kind (u8 at 11) into the group system at +0x97F4, +0x97F0 and +0x97F6 and sets mode 2 (mode 0xB when Kind is 5). Party-window handler 0x10205060 (second 0x0DC registration) reads flags at 10, Kind at 11, name at 12 and race at 0x1C, sets 0x1066555e (window pending flag) to 1 and 0x1066555f to 1 unless Kind is 5. LSB header vendor/server/src/map/packets/s2c/0x0dc_group_solicit_req.h gives the same offsets (UniqueNo, ActIndex, AnonFlag, Kind, sName[16], RaceNo).",
+      "values_note": "Creates a pending party invitation on one client without a second character. UniqueNo 0x01000001, ActIndex 1 and name Surveyinviter are arbitrary and match no server entity, so /join or /decline sends c2s 0x074 for a nonexistent inviter. Race 1 is Hume male for the gendered invite line.",
+      "probe_variant": "UniqueNo, ActIndex and Kind 0 are arbitrary; the server has no matching invite so replies to /join and /decline are not meaningful.",
+      "staging": {
+        "note": "Any zone. Inject on the invitee client, then watch the invite line and icon for at least 100 s (the support FAQ states a 90 s expiry); answer with /decline to clean up."
+      },
+      "limits": "Client state only. Clean up with /decline in the client or relog.",
+      "expected_reference": "Line 'Surveyinviter invites you to his party.' (or the invites-you-to-join form) and the pending-invite icon; the invite stays until the local /join or /decline.",
+      "cleanup": "/decline, zone change or relog.",
+      "trial_commands": [
+        "Reference client and Kuluu client both log in in the same zone; no pending invite.",
+        "python3 scripts/synthetic_provider.py inject-command party-invite-pending-0x0dc",
+        "Type the printed line in each client, then wait past 90 s and compare the icon and chat. Then run one clear route per trial: /decline, or inject group-solicit-no-reason0 (see that fixture), or zone.",
+        "xi.packets.last(false,0xDC) and xi.packets.last(true,0x74) on the reference control port show the received invite and the local answer."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
     }
   ],
   "gaps": [
@@ -13250,7 +13485,16 @@
       "fixture_group": "party-two-client",
       "fixture_kind": "packet-injection",
       "fixture": "group-solicit-no-reason0",
-      "route": "Two characters; A invites B, then B (and A, separately) injects 0x0DE Reason 0. Observes pending-invite clear and any line; retail expiry text remains unknown."
+      "route": "Two characters; A invites B, then B (and A, separately) injects 0x0DE Reason 0. Observes pending-invite clear and any line; retail expiry text remains unknown. Static trace survey-485f-h9: no DAT line for expiry exists; candidate inviter lines go through party-invite-timeout-* fixtures, and party-invite-pending-0x0dc creates an invite on one client.",
+      "also_fixtures": [
+        "group-solicit-no-reason1",
+        "group-solicit-no-reason2",
+        "group-solicit-no-reason4",
+        "party-invite-timeout-sysmes11-0x009",
+        "party-invite-timeout-sysmes11-0x053",
+        "party-invite-timeout-sysmes33-0x009",
+        "party-invite-pending-0x0dc"
+      ]
     },
     {
       "scenario": "National Chocobo Races: registration, Official Race and Private Race",

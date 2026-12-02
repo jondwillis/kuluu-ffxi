@@ -1925,7 +1925,8 @@
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_wz": "stays open: no expiry line or icon change at 270 s on either client (case invitation_timeout_and_decline); needs a provider that sends the expiry packet (docs/two-client-social-paired-observations-20261201.json)",
     "survey_2026_12_01": "open (0x0DE reasons 0, 1, 2, 3 and 4 all keep the invite in both clients; reason 3 paired 2026-12-01 in both roles as 'party: GROUP_SOLICIT_NO (0x0DE) reason 3 keeps the pending invite in both roles (synthetic provider)'. The 90 s expiry itself and its text cannot come from this server; next step: a provider that sends the retail expiry notification, which the reference never emits on 0x0DE)",
-    "survey_2026_12_01_decision": "Keep open. The row 'party: Invitation timeout lines' is excluded only because LSB never expires invites (w6 waited 100 s and 270 s). The client lines are a server message, so a synthetic 0x029 or 0x0DC injection on xi-survey can produce them. Route: synthetic-provider, owner kuluu-next-f6s0.27.2."
+    "survey_2026_12_01_decision": "Keep open. The row 'party: Invitation timeout lines' is excluded only because LSB never expires invites (w6 waited 100 s and 270 s). The client lines are a server message, so a synthetic 0x029 or 0x0DC injection on xi-survey can produce them. Route: synthetic-provider, owner kuluu-next-f6s0.27.2.",
+    "survey_2026_12_01_h9": "survey-485f-h9 2026-12-01 offline fixtures (no run): registry entries party-invite-timeout-sysmes11-0x009, -sysmes11-0x053, -sysmes33-0x009 and party-invite-pending-0x0dc in lock bundle kuluu-next-ak76; 0x0DE reasons 0,1,2,4 already exist. Static trace of pin 4cb22de1 (game 30261102_0): s2c 0x0DC handlers 0x100e9d90 (group system) and 0x10205060 (party window, sets pending flag 0x1066555e); 0x0DE handler 0x100ea810 zeroes the group-system solicit fields and sets mode 6-9 or 0xD but never clears the window flag, matching the paired result that the icon and /join survive every reason. The invitee pending UI is cleared only locally: accept or decline calls 0x100e95d0 (c2s 0x074) then 0x102047f0. No s2c packet clears it. ROM/27/76.DAT (0x009 MesNo, 0x053 Number) and ROM/27/72.DAT (0x029) hold no expiry line; inviter-side candidates are sysmes 11 'Your invitation was declined.' and 33 'That person is currently away and cannot respond.'. Retail expiry text and side stay unverified; paired trial still required. Owner kuluu-next-f6s0.27.2."
    },
    "scorecard_rows": [
     "party: Invitation timeout lines"
@@ -13350,6 +13351,22 @@
     "world-render: Default 3D view field of view at the same camera eye and bearing"
    ],
    "evidence": "docs/server-clock-world-paired-observations-20261201.json fov_difference; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7)"
+  },
+  {
+   "family": "content",
+   "scenario": "Valentine's Day: town decorations and Valentione NPCs appear when the server spawns them",
+   "basis": "LSB 73e01519 data/zones/*/npcs.yaml placement (models 1287, 1293, 1294 high confidence; 1285, 1302 medium) beside the Valentione Single NPCs; docs/survey-485f-h10-decoration-models-20261201.json",
+   "existing_row": null,
+   "reachability": "Lock server: !exec GetNPCByID(17719826):setStatus(xi.status.NORMAL) in zone 230, view from -150,-2,60; restore DISAPPEAR. Seasonal gate is per-NPC 0x00E (docs/survey-485f-h6-seasonal-gate-research-20261201.json).",
+   "owner_bead": "kuluu-next-f6s0.27.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-01 survey-485f-h10"
+   }
   }
  ]
 }
