@@ -1332,6 +1332,14 @@ fn handle_sub_packet(
             }
         }
     }
+    let config = match sub.opcode {
+        s2c::LOGIN => sub.data.get(decode::ServerLogin::CONF_DATA_OFFSET..),
+        s2c::CONFIG_FLAGS => Some(sub.data),
+        _ => None,
+    };
+    if let Some(words) = config.and_then(decode::player_chat_filter_words) {
+        let _ = event_tx.send(AgentEvent::ChatFilterWordsReceived { words });
+    }
     match sub.opcode {
         s2c::ENTERZONE => {
             if let Ok(visited) = decode::VisitedZones::decode(sub.data) {
@@ -4756,7 +4764,7 @@ async fn keepalive_loop(
                         }
                     }
                     Some(AgentCommand::SetChatFilters { low, high }) => {
-                        let payload = build_subpacket_chat_filters(sub_seq, low, high);
+                        let payload = build_subpacket_chat_filters(sub_seq, config_flags, low, high);
                         sub_seq = sub_seq.wrapping_add(1);
                         if let Err(e) = map
                             .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)

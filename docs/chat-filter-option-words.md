@@ -1,0 +1,76 @@
+# Chat filter option words
+
+The November executable binds the Chat Filters page to 55 ordered records.
+Reference pin `4cb22de`, game `30261102_0`, DLL SHA-256 `d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb`.
+
+The `menu    cfilter` descriptor at `0x1037620c` selects the object constructed at `0x101994d0`.
+Its input and presentation routines select a four-byte row from `0x1037aaf0`.
+The first byte identifies the server option. Accessors `0x10194f70` and `0x10194fa0` split the two words at selector 30.
+Selectors below 30 index word B. Selectors 30–50 index word C after subtracting 30.
+Selector 51 bypasses those words in `0x10199810`. The final three rows use the separate System Lv setting.
+
+| Row | Option | Server bit |
+| --- | --- | --- |
+| 1 | Say | B0 |
+| 2 | Tell | Local Hold |
+| 3 | Party | Local Hold |
+| 4 | Linkshell | Local Hold |
+| 5 | Linkshell 2 | Local Hold |
+| 6 | Assist J | C19 |
+| 7 | Assist E | C20 |
+| 8 | Unity | Local Hold |
+| 9 | Emotes | B3 |
+| 10 | Shout | B1 |
+| 11 | Yell | C16 |
+| 12 | Special actions started on/by you | B4 |
+| 13 | Special action effects on/by you | B5 |
+| 14 | Attacks by you | B6 |
+| 15 | Missed attacks by you | B7 |
+| 16 | Attacks you evade | B8 |
+| 17 | Damage you take | B9 |
+| 18 | Special actions started on/by party | B23 |
+| 19 | Special action effects on/by party | B13 |
+| 20 | Attacks by party | B14 |
+| 21 | Missed attacks by party | B15 |
+| 22 | Attacks evaded by party | B16 |
+| 23 | Damage taken by party | B17 |
+| 24 | Special actions started on/by allies | B24 |
+| 25 | Special action effects on/by allies | B18 |
+| 26 | Attacks by allies | B19 |
+| 27 | Missed attacks by allies | B20 |
+| 28 | Attacks evaded by allies | B21 |
+| 29 | Damage taken by allies | B22 |
+| 30 | Special actions started on/by foes | C9 |
+| 31 | Special action effects on/by foes | C8 |
+| 32 | Attacks by foes | C4 |
+| 33 | Missed attacks by foes | C5 |
+| 34 | Attacks evaded by foes | C6 |
+| 35 | Damage taken by foes | C7 |
+| 36 | Special actions started on/by others | C3 |
+| 37 | Special action effects on/by others | C2 |
+| 38 | Attacks by others | B28 |
+| 39 | Missed attacks by others | B29 |
+| 40 | Attacks evaded by others | C0 |
+| 41 | Damage taken by others | C1 |
+| 42 | Special actions started on/by NPCs | B25 |
+| 43 | Special action effects on/by NPCs | B10 |
+| 44 | Attacks by NPCs | B11 |
+| 45 | Missed attacks by NPCs | B12 |
+| 46 | Others' synthesis and fishing results | B26 |
+| 47 | Lot results | B27 |
+| 48 | Campaign-Related Data | C10 |
+| 49 | Tell messages deemed spam | C11 |
+| 50 | Shout/Yell messages deemed spam | C12 |
+| 51 | Job-specific emote | C15 |
+| 52 | Messages from alter egos | C17 |
+| 53 | System Lv. 1 ("Check" notices) | System Lv |
+| 54 | System Lv. 2 (Bazaar notices) | System Lv |
+| 55 | System Lv. 3 (Countdowns) | System Lv |
+
+The single-row trials of Say, Yell, Assist, and eight battle options agree with the table.
+The paired Emotes and Shout observation set B3 and B1 together.
+See `docs/chat-filters-paired-observations-20261202.json`, cases R0_wire, R0_bit_census and not_observed.login_restore.
+
+Incoming 0x0B4 replaces all three words from body offsets 0, 4 and 8 in `0x100e4f90`.
+The outgoing kind-0 0x0DB carries A, B and C at packet offsets 8, 12 and 16.
+An ON row sets its bit. OFF and Hold both clear it. Local Hold stays distinguishable on its separate local setting.

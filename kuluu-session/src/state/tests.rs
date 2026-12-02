@@ -3196,6 +3196,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::FishingProgress { .. } => (),
         AgentEvent::FishingEnded { .. } => (),
         AgentEvent::CheckEquipReceived { .. } => (),
+        AgentEvent::ChatFilterWordsReceived { .. } => (),
         AgentEvent::CheckGeneralReceived { .. } => (),
         AgentEvent::CheckMessageReceived { .. } => (),
         AgentEvent::CheckCleared { .. } => (),

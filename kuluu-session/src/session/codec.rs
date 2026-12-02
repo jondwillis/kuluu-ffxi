@@ -585,18 +585,15 @@ pub fn build_subpacket_config_flags(sync: u16, flags: u32, raise: bool) -> Vec<u
     buf
 }
 
-/// c2s 0x0DB as the reference sent it: 40 bytes holding `chatfilters_1` at
-/// offset 12 and `chatfilters_2` at offset 16 (artifacts/w46: Say ON sent
-/// 01 00 00 00 at offset 12 and kept 0x190000 at offset 16). The packet
-/// carries a whole state. The reference also sent 0x08 at offset 11 on a
-/// fresh character; its meaning is unobserved and Kuluu leaves it zero.
-pub fn build_subpacket_chat_filters(sync: u16, low: u32, high: u32) -> Vec<u8> {
+/// Encodes the whole player option state for a kind-zero 0x0DB request.
+pub fn build_subpacket_chat_filters(sync: u16, config: u32, low: u32, high: u32) -> Vec<u8> {
     let mut buf = vec![0u8; 40];
     buf[0..4].copy_from_slice(&build_subpacket_header(
         ffxi_proto::map::c2s::CHAT_FILTERS,
         10,
         sync,
     ));
+    buf[8..12].copy_from_slice(&config.to_le_bytes());
     buf[12..16].copy_from_slice(&low.to_le_bytes());
     buf[16..20].copy_from_slice(&high.to_le_bytes());
     buf

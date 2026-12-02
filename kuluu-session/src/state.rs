@@ -819,6 +819,8 @@ pub struct SessionState {
 
     #[serde(default)]
     pub check_result: Option<CheckResult>,
+    #[serde(default)]
+    pub chat_filter_words: Option<[u32; 2]>,
 
     /// s2c 0x0CA answer to the same /check: the target's bazaar message. The
     /// packet carries no target id, only `sName`, so it is kept beside
@@ -2239,6 +2241,7 @@ impl SessionState {
                         .account_id
                         .is_some_and(|previous| previous != 0 && previous != *account_id);
                 if !same_character || replaced_account {
+                    self.chat_filter_words = None;
                     self.clear_learned_receipts();
                     self.received_self_server_status = None;
                 }
@@ -2851,7 +2854,7 @@ impl SessionState {
                 changed
             }
             AgentEvent::Disconnected { .. } => {
-                let cleared = self.clear_zone_scoped_interactions();
+                let cleared = self.clear_zone_scoped_interactions() | self.chat_filter_words.take().is_some();
                 let learned_cleared = self.clear_learned_receipts();
                 let mode_receipts_cleared = self.clear_magic_mode_receipts();
                 let recasts_cleared = self.clear_spell_recasts();
@@ -3344,6 +3347,9 @@ impl SessionState {
                     }
                 }
                 changed
+            }
+            AgentEvent::ChatFilterWordsReceived { words } => {
+                self.chat_filter_words.replace(*words) != Some(*words)
             }
             AgentEvent::CheckGeneralReceived {
                 target_id,
@@ -4865,6 +4871,8 @@ pub enum AgentEvent {
         act_index: u16,
         items: Vec<(u8, u16)>,
     },
+
+    ChatFilterWordsReceived { words: [u32; 2] },
 
     /// s2c 0x0C9 EQUIP_INSPECT GENERAL (OptionFlag 0x01): the checked PC's jobs
     /// and levels (zeroed while the target is /anon) plus their linkshell.

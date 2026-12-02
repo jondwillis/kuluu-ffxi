@@ -59,6 +59,8 @@ pub struct ListRow {
     pub initial: u16,
     /// A small sound mark follows the state icon.
     pub sound: bool,
+    /// The bits owned by this row in the two server chat-filter words.
+    pub filter_mask: [u32; 2],
 }
 
 impl ListRow {
@@ -68,7 +70,18 @@ impl ListRow {
             label,
             initial,
             sound: false,
+            filter_mask: [0, 0],
         }
+    }
+
+    pub const fn low_filter_bit(mut self, bit: u8) -> Self {
+        self.filter_mask = [1 << bit, 0];
+        self
+    }
+
+    pub const fn high_filter_bit(mut self, bit: u8) -> Self {
+        self.filter_mask = [0, 1 << bit];
+        self
     }
 
     pub const fn sound(mut self) -> Self {

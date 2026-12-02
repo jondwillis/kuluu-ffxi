@@ -5067,7 +5067,7 @@ fn option_packets_equal_the_reference_bytes() {
         );
     }
     assert_eq!(
-        hex(&codec::build_subpacket_chat_filters(0x00b6, 0x0001, 0x0019_0000)),
+        hex(&codec::build_subpacket_chat_filters(0x00b6, 0, 0x0001, 0x0019_0000)),
         format!("db14b600{}0100000000001900{}", "00".repeat(8), "00".repeat(20))
     );
     assert_eq!(
@@ -5099,6 +5099,10 @@ fn option_packets_equal_the_reference_bytes() {
         let packet = build_subpacket_action(sync, 7, 0x0400, &kind, false).unwrap();
         assert_eq!(hex(&packet), want);
     }
+    let packet = codec::build_subpacket_chat_filters(1, 0x8765_4321, 0x4000_0010, 0x12_0000);
+    assert_eq!(packet[8..12], 0x8765_4321u32.to_le_bytes());
+    assert_eq!(packet[12..16], 0x4000_0010u32.to_le_bytes());
+    assert_eq!(packet[16..20], 0x12_0000u32.to_le_bytes());
 }
 
 /// The search comment packets of the reference trial, sync and session time
