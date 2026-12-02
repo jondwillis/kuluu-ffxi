@@ -12478,7 +12478,7 @@
    "owner_bead": "kuluu-next-fk50.46",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-11-27",
+   "state": "partial: static rule recorded (docs/temenos-qqq-marker-research-20261202.md, zz50 a703126e): pinned data has no Temenos-only colour, colour follows server model id (2423 amber Logging sparkle); paired trial kuluu-next-fk50.46.1 in lock bundle kuluu-next-ak76; size/colour defect on kuluu-next-f6s0.29.1",
    "reason": "The official update reports a display-color change for ??? in Temenos. Identify the exact marker, material, viewing conditions and targetable state in the pinned reference before comparing Kuluu.",
    "evidence": "Official retail update only. No pinned reference observation or paired Kuluu render is recorded. Local provider has one candidate ??? actor 16929269/model 2423 without fixed position; the reference arrival-area query published only the player. This neither proves absence elsewhere nor identifies the official marker condition. See kuluu-next-fk50.46.",
    "triage": {
@@ -15418,6 +15418,38 @@
     "discovered": "2026-12-02 survey-485f-h66 (FX-C2)"
    },
    "scorecard_rows": []
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "open",
+   "scorecard_rows": [],
+   "family": "world-render",
+   "scenario": "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
+   "basis": "docs/temenos-qqq-marker-research-20261202.md (zz50 a703126e) static",
+   "reachability": "0x00E injection on the lock server",
+   "owner_bead": "kuluu-next-fk50.46.3",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "synthetic-provider",
+    "discovered": "2026-12-02 survey-e1c4-zz50"
+   }
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "open",
+   "scorecard_rows": [],
+   "family": "targeting",
+   "scenario": "Marker-class models hidden or untargetable at entity status 2 or 7",
+   "basis": "docs/temenos-qqq-marker-research-20261202.md (zz50 a703126e) static",
+   "reachability": "0x00E injection on the lock server",
+   "owner_bead": "kuluu-next-fk50.46.2",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "synthetic-provider",
+    "discovered": "2026-12-02 survey-e1c4-zz50"
+   }
   }
  ]
 }
