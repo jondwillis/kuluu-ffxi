@@ -1,0 +1,99 @@
+{
+ "title": "Party, scheduler and timing paired observations (survey-485f-w63)",
+ "date": "2026-12-02",
+ "actor": "survey-485f-w63",
+ "identity": {
+  "host": "MacBookPro.lan (macOS arm64); trial server xi-trial via loopback relay",
+  "game": "30261102_0 (FFXiMain.dll d809ebe3)",
+  "reference": "build/reference-november pin 4cb22de; scripts/run-reference.py --reference-profile baseline --accept-agreement (generated launch config, live_verified false; fps divisor 2 = 30 FPS pacing; screenshots 1280x720); control port 54630",
+  "kuluu": "target/idx-survey-w55/debug/kuluu (main 58f18444, sha256 9954448019f22af61282a6ffed75a4ad01df55e85bb4d8544f573f2ad742e9f0); scripts/run-client.py --menu-profile baseline --graphics-profile saved, key-drive 55630, perf log 60.0 fps idle, 2560x1440 screenshots, muted",
+  "kuluu_commits_since_58f18444_touching_scenario": "none: f1355dda (area-line zone names), e8937912 (7F 93 date strings), fce35a5d (Chat Filters battle-line hiding) do not touch cast gauge, scheduler or effects",
+  "accounts": [
+   "sv4ref1114 (Surveyfour, charid 15, reference)",
+   "sv4nat1114 (Surveyfoun, charid 16, Kuluu)"
+  ],
+  "leases": [
+   "pair sv4ref1114/sv4nat1114",
+   "reference-port:54630",
+   "kuluu-keydrive-port:55630",
+   "build:target/idx-survey-w55 held by survey-485f-w61 (shared read use, no rebuild)"
+  ],
+  "setup": "Both chars gmlevel 5 already (no gmlevel change). Surveyfour !changejob WHM 1 and !setlevel 1 both chars; !zone 100 then !pos -89 -51.9 175/171.5; party by /pcmd add and /join; !mp 40 to refill after MP ran out (first p3 run: 'does not have enough MP to cast Cure', rerun after !mp). Vana'diel night (0:58 to 4:10).",
+  "fixture": "before dump fixture/before.sql; restored by single-column UPDATEs (chars pos, char_stats mjob/mlvl/slvl, char_jobs.whm, char_exp.whm, char_flags.disconnecting, char_look.main, char_stats hp/mp) plus one INSERT of char_equip (16,51,0,0); final.sql matches before.sql except chars row timestamps, char_recast, char_history counters and char_effects timestamps",
+  "method": "Both clients stay logged in together, so one run gives two observers of the same event: the reference sees its own character and the Kuluu character, and Kuluu the reverse. Captures: reference control-port screenshots (about 5 fps effective), Kuluu key-drive screenshots (10 fps; mtimes recorded). Chat: reference chat_send; Kuluu '/' then Backspace then text then Enter."
+ },
+ "cases": [
+  {
+   "case": "e/d_cast_gauge_rate",
+   "gap": "Cast-time bar duration against the cast byte times 0.25 s",
+   "result": "matched",
+   "ref": "Cure self-cast, 0.5 s samples (ref/c2_r_solo): 25% at 1.73 s, 43% at 2.25 s, 62% at 2.76 s, 80% at 3.24 s, 98% at 3.76 s then closed: about 36%/s, full gauge about 2.7 s = cast byte 8 x 20 ticks / 60, closed at the server finish near full.",
+   "kuluu": "Same cast (kuluu/c2_k_solo): 3%, 20%, 38%, 56%, 74%, 91% at 0.5 s steps then closed: about 36%/s, closed at the server finish near full.",
+   "reading": "Both clients use byte x 20 ticks (1/3 s per byte), not byte x 0.25 s (that would be 2.0 s and 50%/s). Server cast finish arrives after about 2.9 s so the gauge is closed near full, not at 75% as the static note predicted (server castTime on this build is not 2000 ms for the observed run).",
+   "frames": [
+    "artifacts/survey-485f/w63/ref/c2_r_solo",
+    "artifacts/survey-485f/w63/kuluu/c2_k_solo",
+    "artifacts/survey-485f/w63/gauge_r2.png",
+    "artifacts/survey-485f/w63/gauge_k2.png"
+   ],
+   "caveat": "At 10 fps 2560x1440 capture load Kuluu's gauge ran at about 27%/s (c1_k_solo, gauge_k.png) because its pacer truncation slows game time at 40 to 45 fps capture-loaded frame rates; the reference at about 5 fps capture ran 36 to 37%/s (c1_r_solo, gauge_r.png). That is capture-induced; not scored. Only Cure was cast; Dia and Fire bytes were not sampled."
+  },
+  {
+   "case": "a_stop_routine_two_same_model_actors",
+   "gap": "Scheduler StopRoutine (0x5F) with two same-model actors on screen",
+   "result": "matched",
+   "ref": "p1: reference char casts Cure on the Kuluu char at t=0, Kuluu char casts Cure on self about 1.0 s later. In the reference view A releases about 3.8 s (burst ring f18). B's casting sparkles and bubbles stay on screen at f20 (4.25 s) and f22 (4.66 s) and B's own release burst follows at f22 to f24 (4.7 to 5.1 s).",
+   "kuluu": "p1 Kuluu view: A's release burst at f15; B's aura keeps playing through f18 and B's own burst at f21 to f24.",
+   "reading": "In both clients A's release does not stop B's aura early; B's aura lasts to its own release about 1 s later. The static note's expectation of an unfiltered stop is not observed in the reference.",
+   "frames": [
+    "artifacts/survey-485f/w63/ref/p1_r",
+    "artifacts/survey-485f/w63/kuluu/p1_k",
+    "artifacts/survey-485f/w63/rightB_r.png",
+    "artifacts/survey-485f/w63/sheet_p1r.png",
+    "artifacts/survey-485f/w63/sheet_p1k.png"
+   ],
+   "caveat": "White variant only; Stone and fishing variants not run. Reference frames about 0.2 to 0.4 s apart."
+  },
+  {
+   "case": "b_0x3C_child_actor",
+   "gap": "Scheduler 0x3C blocking link: which actor plays the child routine",
+   "result": "matched",
+   "ref": "p3 (Kuluu char casts Cure on reference char, reference observes): the release arm-up motion and the ring/burst (f24) play on the caster; the purple Cure sparkle plays on the target afterwards (f27 to f30). p2 and p1 reference views show the same for the reference char as caster.",
+   "kuluu": "p2 (reference char casts Cure on Kuluu char, Kuluu observes): the release motion and ring burst play on the caster at f15 to f18; the sparkle plays on the target at f21 to f33.",
+   "reading": "Both clients play the shot motion and the stwh burst on the caster and the target sparkle on the target. The 0x3C child does not run on the target in the reference; Kuluu's caster-side run matches.",
+   "frames": [
+    "artifacts/survey-485f/w63/ref/p2_r",
+    "artifacts/survey-485f/w63/kuluu/p2_k",
+    "artifacts/survey-485f/w63/ref/p3_r",
+    "artifacts/survey-485f/w63/kuluu/p3_k",
+    "artifacts/survey-485f/w63/sheet_p2k.png",
+    "artifacts/survey-485f/w63/sheet_p3r.png"
+   ],
+   "caveat": "Cure only (Protect and Dia not run). Timing of the target sparkle relative to the child's 0x3B stage is not measured at 5 fps."
+  },
+  {
+   "case": "d_frame_rate_timing",
+   "gap": "Scheduler routine and skeleton timing at 30, 60 and 120 FPS",
+   "result": "partial",
+   "ref": "Reference baseline runs fps divisor 2 (30 FPS); cast gauge real time (36%/s).",
+   "kuluu": "Saved profile ran 60.0 fps; cast gauge real time (36%/s).",
+   "reading": "Cure gauge matches in real time at the reference 30 FPS pacing and Kuluu 60 FPS. Not reached: at00 swing (1.633 s) duration (engaged a Wild Rabbit and captured 50 frames, s1_*, but swing boundaries are not resolvable at 5 fps reference cadence and the engage dropped), Kuluu at 30 FPS (needs minimal-ui --fps-cap, a different graphics profile), reference at FFXI_FPS_LIMIT=24 (the baseline launcher forces FFXI_FPS_LIMIT=0 and enhanced is non-baseline), and the 120 FPS arm (non-baseline host option).",
+   "frames": [
+    "artifacts/survey-485f/w63/ref/s1_r",
+    "artifacts/survey-485f/w63/kuluu/s1_k"
+   ]
+  },
+  {
+   "case": "c_party_battle_music",
+   "gap": "zm81 party battle music within 45 yalms",
+   "result": "unreached",
+   "reason": "Not run: needs reference audio with --sound plus a track readout, and a 45-yalm walk; time ran out after the cast and engage work. No row added."
+  },
+  {
+   "case": "f_ferry_spline",
+   "gap": "Ferry and airship route spline playback (kind 0x3E)",
+   "result": "unreached",
+   "reason": "Not run: the Selbina to Mhaura crossing needs a timed 19.2 minute cycle and was left for a later worker. No row added."
+  }
+ ]
+}
