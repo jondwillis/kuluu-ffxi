@@ -1,0 +1,103 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "date": "2026-12-02",
+ "actor": "survey-lock1",
+ "evidence_label": "synthetic provider (not LSB-produced behaviour); injected packets, not retail",
+ "identities": {
+  "host": "MacBookPro (relay to Mac mini xi-survey)",
+  "game": "30261102_0",
+  "reference_commit": "4cb22de1 baseline profile (build/reference-november)",
+  "kuluu_binary": "target/debug/kuluu sha256 6ccead6b94e96516418d27e83621db36bfff152ca4cf2d57e4f3b93663c68a65, --menu-profile baseline, minimal-ui",
+  "server": "xi-survey (server:lock hold, survey-lock1); map restarted once by an OrbStack VM restart at 22:58Z, DB persisted",
+  "accounts": {
+   "reference": "xslaunchb27231 / Launchone (id 4)",
+   "kuluu": "xscleanup1022 / Cleanup (id 3)",
+   "remote": "xssv6nat1114 / Surveysixn (id 21, Kuluu client)"
+  },
+  "zone": "104 Jugner Forest",
+  "provenance_label": "synthetic provider (not LSB-produced behaviour); injected packets, not retail"
+ },
+ "deviations": [
+  "Reference lobby failed with FFXI-3101 several times while the lock stack was unhealthy; it logged in after the stack restarted.",
+  "render must run on the mini (ssh to /Volumes/Kuluu/src/kuluu); a local render writes to the wrong staging root.",
+  "Server actor indices change after a relogin; re-read game.entity before rendering remote fixtures (remote was 1026 then 1025).",
+  "!pos x y z takes LSB axes (height is y); client state prints y and z swapped.",
+  "Kuluu chat lines read from screenshots; frames in gitignored artifacts/ak76-lock1/."
+ ],
+ "scenarios": [
+  {
+   "id": "G1",
+   "bead": "kuluu-next-f6s0.27.2.20",
+   "fixture": "ballista-0x037-self-gatebreach-on/off-team3, -on-team5 rendered with --base from the reference's captured 0x037 and --set 0x24:u32=<charid>",
+   "inputs": [
+    "!setallegiance 3",
+    "/echo <gatebreach>",
+    "inject on",
+    "/echo",
+    "inject off",
+    "/echo",
+    "!setallegiance 5",
+    "inject on-team5",
+    "/echo"
+   ],
+   "reference": "OFF, then ON after on-team3, OFF after off-team3, literal <gatebreach> under allegiance 5 although the bit is set (suppression confirmed). Self actor intact.",
+   "kuluu": "Literal <gatebreach> in every state (token not implemented).",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "answers": "Gate Breach ON is observed in the reference; the 0x037 byte 0x2E bit 0 route works and the self 0x00D route is not needed."
+  },
+  {
+   "id": "G2",
+   "bead": "kuluu-next-f6s0.27.2.14",
+   "fixture": "nameplate-0x00d-remote-alleg6-bi6/bi7 + ballista-0x067-flammeflg-remote-set/clear",
+   "reference": "bi6 shows the blue team shield (0xA3 class), set changes it to the Flamme glyph (0xA5), clear restores it; bi7 shows the green griffon glyph (0xA4), set shows the Flamme glyph, clear restores. Static prediction confirmed.",
+   "kuluu": "bi6 and bi7 both show the green griffon glyph and green name; FlammeFlg set and clear change nothing.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "frames": [
+    "artifacts/ak76-lock1/gref.png",
+    "artifacts/ak76-lock1/gkul.png",
+    "artifacts/ak76-lock1/bi7.png"
+   ]
+  },
+  {
+   "id": "G3",
+   "bead": "kuluu-next-f6s0.27.2.11",
+   "fixture": "nameplate-0x00d-remote-alleg-0x20/0x21/0x28/7, alleg6-bi0..bi5, alleg2-seek",
+   "reference": "0x20 red glyph, magenta name; 0x21 red glyph, red name; 0x28 and 7 plain white name, no glyph; allegiance 6 with BallistaInfo 0 plain, 1 yellow-green, 2 red, 3 blue, 4 yellow-green, 5 green (glyph and name colour follow BallistaInfo); seeking with allegiance 2: red crest plus seeking icon.",
+   "kuluu": "0x20 green griffon; 0x21 red wolf glyph; 0x28 blue wolf glyph with white name; 7 plain; BallistaInfo 0..5 all show the same green griffon; seeking with allegiance 2: seeking icon only, magenta name.",
+   "status": "7 matched; others different",
+   "reason_class": "needs-fix",
+   "frames": [
+    "artifacts/ak76-lock1/matrix.png"
+   ],
+   "notes": "Order of injections was fixed; a Kuluu plate that stays unchanged across rows can be a stale value, so the BallistaInfo rows are first-pass evidence."
+  },
+  {
+   "id": "G4",
+   "bead": "kuluu-next-f6s0.27.2.15",
+   "inputs": [
+    "!setallegiance 3",
+    "/ja \"Sprint\" <me> before and after scoreboard PetraCount 3"
+   ],
+   "reference": "...A command error occurred. in both states",
+   "kuluu": "same inputs, not scored",
+   "status": "not-reached",
+   "notes": "The ability is not available to the level 1 trial character, so the Petra-held gate (code 0x17) is not reached. Needs a character that has Sprint."
+  },
+  {
+   "id": "G5",
+   "bead": "kuluu-next-f6s0.27.2.20",
+   "inputs": [
+    "0x053 messages 219 and 227"
+   ],
+   "status": "not-run",
+   "notes": "The carrier of those messages is unidentified (survey-res1 comment); not injected."
+  }
+ ],
+ "not_run": [
+  "kuluu-next-f6s0.27.12.1 team0/team1/none and zone 44 lines (earlier hold zz60 already scored the score widget)",
+  "kuluu-next-f6s0.27.2.5, 2.6, f6s0.21.4.2, fk50.46.x, yxn4.73/.78, vxne.20.1, f6s0.27.36 and other bundle members: time"
+ ],
+ "cleanup": "allegiance reset by lock release; clients shut down; leases released."
+}
