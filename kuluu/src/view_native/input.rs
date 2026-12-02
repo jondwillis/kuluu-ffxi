@@ -867,7 +867,7 @@ pub fn handle_input_system(
             enter_acquire = false;
         }
     }
-    if (tab || enter_acquire) && !target_pinned {
+    if tab && !target_pinned {
         if let Ok((camera, cam_t)) = cam_q.single() {
             let cam_global = GlobalTransform::from(*cam_t);
 
@@ -896,7 +896,14 @@ pub fn handle_input_system(
         }
     }
 
-    if just(Action::TargetNearestNpc) && !target_pinned {
+    let nearest = if just(Action::TargetNearestNpc) {
+        Some(super::nearest_target::Candidates::NonPlayers)
+    } else if enter_acquire {
+        Some(super::nearest_target::Candidates::Everyone)
+    } else {
+        None
+    };
+    if let Some(candidates) = nearest.filter(|_| !target_pinned) {
         if let Ok((camera, cam_t)) = cam_q.single() {
             let cam_global = GlobalTransform::from(*cam_t);
             let viewer = super::nearest_target::Viewer {
@@ -907,7 +914,7 @@ pub fn handle_input_system(
             if let Some(id) = super::nearest_target::nearest_target(
                 &state.snapshot.entities,
                 viewer,
-                super::nearest_target::Candidates::NonPlayers,
+                candidates,
                 |world_pos| camera.world_to_ndc(&cam_global, world_pos),
             ) {
                 target.id = Some(id);

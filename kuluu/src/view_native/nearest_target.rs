@@ -1,11 +1,5 @@
-//! The nearest-target choice that F8 makes.
-//!
-//! Observed on the reference client (trials in kuluu-next-7m8.13.3): a
-//! candidate must be drawn this frame
-//! and in front of the camera, lie in the player's front half-plane, and be
-//! under 50 yalms away. The nearest candidate in 3D wins, with no weighting
-//! for angle or screen position. F8 skips PCs. Enter with no target applies
-//! the same rule and counts PCs too, so the PC choice is a parameter.
+//! F8 and no-target Enter pick the closest eligible actor ahead of the player.
+//! Visibility and distance follow the observed Bastok Mines trials in kuluu-next-7m8.13.3.
 
 use bevy::prelude::{Quat, Vec3};
 use kuluu_render::{ffxi_to_bevy, yaw_for_heading};
@@ -181,6 +175,26 @@ mod tests {
         assert_eq!(
             nearest_target(&actors, viewer(232), Candidates::Everyone, everywhere),
             Some(7)
+        );
+    }
+
+    #[test]
+    fn enter_prefers_fulchia_ahead_of_a_closer_player_behind() {
+        let mut player = npc(1, 151.0, 0.0, 0.0);
+        player.kind = EntityKind::Pc;
+        let fulchia = npc(2, 158.52, 0.0, 0.0);
+        let viewer = Viewer {
+            pos: WireVec3 {
+                x: 154.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            self_id: Some(3),
+        };
+        assert_eq!(
+            nearest_target(&[player, fulchia], viewer, Candidates::Everyone, everywhere),
+            Some(2)
         );
     }
 
