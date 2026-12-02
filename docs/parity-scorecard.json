@@ -12429,13 +12429,12 @@
   },
   {
    "family": "menus-level-2",
-   "scenario": "Enter with no target selects the nearest valid target (reference chose the NPC Fulchia; Kuluu chose the nearby player Surveyfivr)",
-   "status": "different",
+   "scenario": "Enter with no target selects a nearer player ahead and Fulchia when the nearer player is behind",
+   "status": "matched",
    "bead": "kuluu-next-7m8.13.1",
-   "evidence": "artifacts/parity-survey-61fc/g3/pairs/q1_61956.png",
+   "evidence": "docs/nearest-target-paired-20261202.json (enter)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Same spot, same fixture: the reference targeted the NPC and left the adjacent player unselected; Kuluu selected the player. Selection rule unresolved, observed outcome differs."
+   "reason": "Both clients selected the nearer player ahead. Both selected Fulchia when the nearer player stood behind the character."
   },
   {
    "family": "menus-level-2",

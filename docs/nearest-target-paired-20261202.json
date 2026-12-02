@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-02",
+  "beads": [
+    "kuluu-next-7m8.13.1",
+    "kuluu-next-7m8.13.3"
+  ],
+  "host": "Mac mini",
+  "game": "30261102_0",
+  "server": "xi-trial",
+  "reference": {
+    "pin": "4cb22de1",
+    "profile": "baseline",
+    "manifest": "baseline-hah15ey2",
+    "effective_fx_controls_checked": 36,
+    "window": "1280x720"
+  },
+  "kuluu": {
+    "source": "a13738d4",
+    "executable_sha256": "cd95e1b68b2f669b0e6f4eafb66910df87f3b5ffece80e32bf1cedce6b8613a2",
+    "graphics_profile": "minimal-ui",
+    "menu_profile": "baseline",
+    "fps": 30,
+    "window": "1280x720"
+  },
+  "bastok_f8": {
+    "zone": 234,
+    "position_x_height_z": [
+      49.495,
+      0.872,
+      -102.412
+    ],
+    "heading": 232,
+    "reference": "Three F8 presses selected Gerahja, index 170, in the November baseline sweep.",
+    "kuluu": "Three F8 presses selected Gerahja, id 17735850, index 170.",
+    "reference_capture": "artifacts/f8-rule-mini-20261130/sweep-bastok.txt",
+    "kuluu_captures": [
+      "bastok-f8",
+      "bastok-repeat",
+      "bastok-repeat2"
+    ]
+  },
+  "enter": {
+    "zone": 230,
+    "npc": {
+      "name": "Fulchia",
+      "id": 17719323,
+      "x": 158.522,
+      "z": 164.928
+    },
+    "setup": "Both characters faced east at height -2 and z 165. Each trial began with no target. The reference and Kuluu characters exchanged roles.",
+    "kuluu_x": 154,
+    "nearer_player_ahead": {
+      "reference_x": 151,
+      "other_x_during_kuluu_trial": 156,
+      "reference": "Surveytwon",
+      "kuluu": "Surveytwor",
+      "captures": [
+        "ref-a-picked.png",
+        "case-a-live.png",
+        "case-a-live.json",
+        "case-a-menu-live.png"
+      ]
+    },
+    "nearer_player_behind": {
+      "reference_x": 156,
+      "other_x_during_kuluu_trial": 151,
+      "reference": "Fulchia",
+      "kuluu": "Fulchia",
+      "captures": [
+        "ref-b-picked.png",
+        "case-b-start-live.json",
+        "case-b-live.png",
+        "case-b-live.json"
+      ]
+    }
+  },
+  "capture_root": "artifacts/implement-d353-f8/"
+}
