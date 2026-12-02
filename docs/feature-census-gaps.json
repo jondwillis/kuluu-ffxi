@@ -16157,13 +16157,14 @@
    "owner_bead": "kuluu-next-dwfc.5.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: survey-fx4 2026-12-02 not reached; launchers auto-login so no title-screen idle capture. Needs a title-screen driver",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-vflv"
   },
   {
    "family": "world-render",
@@ -16174,13 +16175,14 @@
    "owner_bead": "kuluu-next-dwfc.5.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx3 2026-12-02 tried on pair jwref1102/jwnat1102 (chars 7/8 had free slots; !additem 5882 and 4181 work on both). Reference SCK capture works (36 fps); Kuluu window capture via scripts/capture_windows.py returns white frames (key-drive screenshots only reach about 5 fps), so a one-frame (33 ms) offset is not measurable; needs a Kuluu capture route with frame stamps, and the two characters placed apart",
+   "state": "open: survey-fx4 2026-12-02 paired Marine Bliss on sv3 pair (game 30261102_0, pin 4cb22de, baseline ref, Kuluu debug build sha256 6ccead6b... at 3210de46, both captured frame-stamped by pid, 36 fps, characters apart in zone 102). Both clients play the same cast then blue effect; first effect 3.15 to 4.02 s after send, 0.4 to 0.5 s run-to-run jitter in each, so a 33 ms offset is not resolvable from send time. Needs a packet-arrival anchor",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-trc2"
   },
   {
    "family": "world-render",
@@ -16208,13 +16210,14 @@
    "owner_bead": "kuluu-next-dwfc.5.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx3 2026-12-02 Instant Warp 4181 used on both clients (both warp to Port San d'Oria); the two characters stood on one spot, so the animation could not be told apart, and Kuluu frames were too coarse. Needs separated characters and a Kuluu frame-stamped capture",
+   "state": "open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-w7xb"
   },
   {
    "family": "combat",
