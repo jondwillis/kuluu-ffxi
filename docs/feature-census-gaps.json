@@ -3128,10 +3128,11 @@
    "scorecard_rows": [
     "chat: /assistj and /assiste sender echo 'Name(J) : text' and 'Name(E) : text'",
     "chat: Assist channel: a received /assistj line shows in the assist colour with the sender's (J) tag",
-    "chat: Assist channel: Kuluu sends /assistj and /assiste text to eligible players"
+    "chat: Assist channel: Kuluu sends /assistj and /assiste text to eligible players",
+    "chat: Assist J/E Chat Filters rows do not hide server-printed assist lines (modes 220/222) at OFF, ON or Hold"
    ],
    "static_triage_2026_12_01": "survey-e1c4-wy static recomp research (pin 4cb22de, game 30261102_0): class a. Received Assist J/E lines use chat modes 220/222 (local echo 219/221); shape: optional icon, optional rank icon (two packet bytes, clamped), name, '(J)'/'(E)', ' : ', text. Spam filter (config slot 0xCE) and blacklist apply; blacklist skipped when packet byte 5 bit 0 is set; no auto-translate conversion. Line colours for modes 219-222 not traced. Recipe: inject client-local s2c 0x017 types 34/35 with rank bytes 0/0, 1/3, 9/9; record colour, rank icon, tag, leading icon. Owner kuluu-next-1yjl.35.",
-   "observation_2026_12_02": "survey-e1c4-yf: reference receiver line blue 'Name(J) : text'; Kuluu grey, no tag, ignores Assist filters, cannot send. Server needs mentor=1, RoE 1448, assist zone, eligibility at zone-in. Observer filter effect unobserved; map server watchdog SIGSEGV 08:33:54 under load. artifacts/survey-e1c4-yf/"
+   "observation_2026_12_02": "survey-e1c4-yf: reference receiver line blue 'Name(J) : text'; Kuluu grey, no tag, ignores Assist filters, cannot send. Server needs mentor=1, RoE 1448, assist zone, eligibility at zone-in. Observer filter effect unobserved; map server watchdog SIGSEGV 08:33:54 under load. artifacts/survey-e1c4-yf/ | survey-e1c4-yg: injected assist lines (kinds 34/35) not filtered in either client; real receiver path needs a second reference sender."
   },
   {
    "family": "chat",
@@ -3790,7 +3791,7 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: System Lv. 1-3 'Equipment removed.' and row linking paired; Lv2 lines (s2c 0x106-0x108), Lv3 countdowns, bazaar notices and lot results open",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: bazaar, treasure lots and synthesis run on LSB; countdown lines come from server battlefield timers (xi_map CLuaBaseEntity::countdown, GP_SERV_COMMAND_BATTLEFIELD::addCountdown)",
@@ -3805,7 +3806,11 @@
     "static_pass_h25": "2026-12-02 survey-485f-h25: a client-side level table filters system lines by level (Lv1 examines and stares; Lv2 adds the bazaar looking lines; Lv3 adds logout and shutdown countdowns and Friend List status). This corrects the earlier server-side inference. Lot results bit has no client reader and LSB does not act on it, so it may be an exclusion candidate. Others' synthesis is filtered on the server, and Kuluu never sends that bit. Recipe R4 is in artifacts/survey-485f/h25/spec.md. Source-derived and unobserved."
    },
    "evidence": "Overlaps gap 'config: Config > Chat Filters battle-message categories suppress their matching lines', whose category list includes synthesis, lot and System Lv. 1-3 but not fishing results; kept separate.",
-   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): chat filters are a 12-byte block in c2s 0x0DB bytes 8..0x13, not config slots; System Lv is a 2-bit value (word0 byte1 bits 3-4), hence linked rows. Lv>=1 hides 'Equipment removed.' (55648 #0x44); Lv>=2 hides bazaar 0x108 enter/leave, 0x106 success/fail, 0x107 close. Lv3 countdowns, lot results (word1 bit27), others' synthesis/fishing (bit26) and the examine notice have no client reader: probably server-side. Conflicts with the client-side examine suppression assumed by kuluu-next-1yjl.48; confirm live. Recipe: lock server inject 0x108/0x106/0x107 at Lv0-3 and unequip at Lv0/1; xi-trial pair for /check, lot, synthesis, countdown."
+   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): chat filters are a 12-byte block in c2s 0x0DB bytes 8..0x13, not config slots; System Lv is a 2-bit value (word0 byte1 bits 3-4), hence linked rows. Lv>=1 hides 'Equipment removed.' (55648 #0x44); Lv>=2 hides bazaar 0x108 enter/leave, 0x106 success/fail, 0x107 close. Lv3 countdowns, lot results (word1 bit27), others' synthesis/fishing (bit26) and the examine notice have no client reader: probably server-side. Conflicts with the client-side examine suppression assumed by kuluu-next-1yjl.48; confirm live. Recipe: lock server inject 0x108/0x106/0x107 at Lv0-3 and unequip at Lv0/1; xi-trial pair for /check, lot, synthesis, countdown.",
+   "scorecard_rows": [
+    "config: Chat Filters System Lv. 1, 2 and 3 suppress 'Equipment removed.' (mode 121); OFF shows it"
+   ],
+   "observation_2026_12_02": "survey-e1c4-yg: ref hides 'Equipment removed.' at Lv1-3, Kuluu never hides; Lv2/Lv3 triggers not reachable on xi-trial."
   },
   {
    "family": "config",
@@ -4050,7 +4055,7 @@
     "config: Party Icon Display peer panel draws no timer digits on the peer's icons while an effect has 14 to 6 s left"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xc2 default ON; Timer Display 0xc3. Shows the selected member's icons (held slot, else target, else party cursor); excludes self, alliance slots and trusts/alter egos/fellows; timer shows at <=15 units remaining. Recipe: two leased chars in a party plus an alliance member and a trust; target peer, self, alliance member, trust, then let an effect expire, under ON and OFF; expect icons only for the own-party peer.",
-   "observation_2026_12_02": "2026-12-01 survey-e1c4-xh: row 'config: Party Icon Display: /statusparty off/on lines...' different, kuluu-next-vxne.31. | survey-e1c4-yf: Party Icon peer not reached (map crash); rerun needed on vxne.20.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xh: row 'config: Party Icon Display: /statusparty off/on lines...' different, kuluu-next-vxne.31. | survey-e1c4-yf: Party Icon peer not reached (map crash); rerun needed on vxne.20. | survey-e1c4-yg: Misc. 3 rows and toggle match; peer icons not observed (no status effect could be applied via !exec on xi-trial).",
    "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: Kuluu OFF keeps the name label and prints the disabled line; trust target shows a Kuluu label but no reference panel (new row 'Party Icon Display: targeting a trust shows no member panel'). Peer timer text at <=15 units not captured on either client; alliance peer open."
   },
   {
@@ -7061,7 +7066,7 @@
    "owner_bead": "kuluu-next-f6s0.32",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static code table recorded (docs/login-refusal-research-20261202.md); staged paired trial queued on kuluu-next-f6s0.32.12",
    "triage": {
     "fixture_group": "session-account-service",
     "reachable_on_xi_trial": "partial: version check via LSB lobby version lock; server-full/maintenance need lobby configuration.",
@@ -7075,7 +7080,8 @@
     "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved."
    },
    "evidence": "Pinned ROM/165/70.DAT 22-23 congestion lines, 34 world unavailable.",
-   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same lobby error path: 208 world congested (22), 206 area congested (23), 308 maintenance (34), 331 version (55). scripts/lobby_provider.py accepts --login-error N and --select-error N; sweep 206/208/308/331/332 paired."
+   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same lobby error path: 208 world congested (22), 206 area congested (23), 308 maintenance (34), 331 version (55). scripts/lobby_provider.py accepts --login-error N and --select-error N; sweep 206/208/308/331/332 paired.",
+   "observation_2026_12_02": "survey-e1c4-yl static: FFXI-(3000+code) box from view 0x04; 331 version, 332 maintenance, 208/206 congestion; Kuluu shows raw AuthRejected/refused text except 201 and returns to the wrong screen."
   },
   {
    "family": "session",
