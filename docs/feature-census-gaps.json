@@ -14178,7 +14178,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
    "evidence": "Local provider lists Mars/Venus battlefields as incomplete; actual entry and exit remain unobserved. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -14191,7 +14191,8 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the pinned image. It would need a derived LSB image with Trove scripts (h8). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum and no Trove text ids in LSB 73e01519. It is not producible on the pinned server image. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed).",
     "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 9mxi; stock image has no Trove scripts, derived image needed for entry and exit. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: generic battlefield events; countdown via 0x075. Not producible: LSB 73e01519 has no aman_trove scripts."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: generic battlefield events; countdown via 0x075. Not producible: LSB 73e01519 has no aman_trove scripts.",
+   "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu."
   },
   {
    "family": "content",
@@ -14201,7 +14202,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
    "evidence": "Pinned Horlais dialog contains distinct chest feedback and remaining-outcome hints; official update nominates visual and sound cases. No live chest, reward or failure has been observed. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -14214,7 +14215,8 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the pinned image. It would need a derived LSB image with Trove scripts (h8). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum and no Trove text ids in LSB 73e01519. It is not producible on the pinned server image. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed).",
     "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 9mxi; text half via new kuluu-next-f6s0.27.22.1, rest needs derived image. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved. New Bead kuluu-next-f6s0.27.22.1 tracked by 9mxi."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Horlais (139) zone text 7989-8000 (chest, gil, hint lines) is server text in no event. Not producible on LSB 73e01519."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Horlais (139) zone text 7989-8000 (chest, gil, hint lines) is server text in no event. Not producible on LSB 73e01519.",
+   "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu."
   },
   {
    "family": "chat",
