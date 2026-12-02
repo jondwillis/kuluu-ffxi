@@ -638,19 +638,38 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             cue: cutscene_cue_to_wire(cue),
         }),
         AgentEvent::CutsceneEnded => Some(wire::ViewerEvent::CutsceneEnded),
-        AgentEvent::MapOpen { map_id, tutorial } => {
-            Some(wire::ViewerEvent::MapOpen { map_id, tutorial })
-        }
+        AgentEvent::MapOpen {
+            map_id,
+            submap,
+            tutorial,
+        } => Some(match submap {
+            Some(submap) => wire::ViewerEvent::MapOpenOnSubmap {
+                map_id,
+                submap,
+                tutorial,
+            },
+            None => wire::ViewerEvent::MapOpen { map_id, tutorial },
+        }),
         AgentEvent::MapMarkerPlaced {
             map_id,
+            slot,
             x_milli,
             y_milli,
             label,
-        } => Some(wire::ViewerEvent::MapMarkerPlaced {
-            map_id,
-            x_milli,
-            y_milli,
-            label,
+        } => Some(match slot {
+            Some(slot) => wire::ViewerEvent::MapMarkerInSlot {
+                map_id,
+                slot,
+                x_milli,
+                y_milli,
+                label,
+            },
+            None => wire::ViewerEvent::MapMarkerPlaced {
+                map_id,
+                x_milli,
+                y_milli,
+                label,
+            },
         }),
         AgentEvent::MapClosed => Some(wire::ViewerEvent::MapClosed),
 
@@ -1293,6 +1312,39 @@ pub fn reconnect_to_wire(r: &ReconnectInfo) -> wire::ReconnectInfo {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn event_map_wire_preserves_authored_and_unknown_fields() {
+        let open = serde_json::json!({"map_id": 234, "tutorial": true});
+        let marker = serde_json::json!({"map_id": 234, "x_milli": -40211, "y_milli": -8110, "label": "Arva"});
+        for (agent_type, old_type, new_type, payload, key, value) in [
+            ("map_open", "MapOpen", "MapOpenOnSubmap", open, "submap", -1),
+            (
+                "map_marker_placed",
+                "MapMarkerPlaced",
+                "MapMarkerInSlot",
+                marker,
+                "slot",
+                7,
+            ),
+        ] {
+            for present in [false, true] {
+                let mut fields = payload.clone();
+                if present {
+                    fields[key] = value.into();
+                }
+                let viewer_type = if present { new_type } else { old_type };
+                let expected = serde_json::json!({(viewer_type): fields});
+                let decoded: wire::ViewerEvent = serde_json::from_value(expected.clone()).unwrap();
+                assert_eq!(serde_json::to_value(decoded).unwrap(), expected);
+
+                fields["type"] = agent_type.into();
+                let agent: AgentEvent = serde_json::from_value(fields).unwrap();
+                let viewer = event_to_viewer_event(agent).unwrap();
+                assert_eq!(serde_json::to_value(viewer).unwrap(), expected);
+            }
+        }
+    }
 
     #[test]
     fn a_forced_move_reaches_the_viewer_as_a_self_reposition() {

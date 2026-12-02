@@ -491,15 +491,16 @@ pub enum EventCue {
     /// string is filled by 0xB4 case 0 (an inline literal) or case 1 (the
     /// s2c 0x005D PENDINGSTR table entry its work operand selects).
     EntityName { actor: ActorLookup, name: [u8; 16] },
-    /// 0xC8 MAP_TUTORIAL: open the map window on zone `map_id`; `tutorial` is
-    /// the LOBYTE of the third work operand (research/XiEvents/OpCodes/0x00C8.md).
-    MapOpen { map_id: i32, tutorial: bool },
-    /// 0x8B MAP_MARKER: place a named marker on the player's map at
-    /// milli-unit coordinates; `name` is the raw 16-byte field with retail's
-    /// underscore-to-space rewrite already applied
-    /// (research/XiEvents/OpCodes/0x008B.md).
+    /// The tutorial opener requests a signed submap. The zone-only opener leaves it unspecified.
+    MapOpen {
+        map_id: i32,
+        submap: Option<i16>,
+        tutorial: bool,
+    },
+    /// Event marker slots are independent of their labels. Coordinates are east and north in thousandths of a world unit.
     MapMarker {
         map_id: i32,
+        slot: u16,
         x_milli: i32,
         y_milli: i32,
         name: [u8; 16],
