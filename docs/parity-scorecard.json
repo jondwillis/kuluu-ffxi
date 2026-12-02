@@ -25228,6 +25228,99 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference applies the value silently and the East Ronfaure horizon thins to fog near 0. Kuluu treats /localsettings as an unsupported bare command and the horizon does not change."
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /fish accepted at every heading (8 x 45 degrees) on a bank spot within water distance",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case A1; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason": "Both clients accepted /fish at headings 0-224 at bank445; heading does not gate acceptance.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: location refusal ('You cannot fish here.') takes precedence over a missing rod or missing bait",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case A2, A3; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Reference on land (bank40) prints 'You cannot fish here.' (pink, mode 123) with no rod and with no bait; Kuluu prints the rod or bait refusal there because FishingGate checks gear before water. Kuluu rod/bait refusal text is pale yellow; reference is white (mode 142).",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing bite gauge label when no hook-size message arrives (item hook)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.3",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case B1; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Reference gauge title reads 'Fish' on item hooks; Kuluu panel reads 'Small Fish' (falls back to FishSize::Small). Chat lines for the item hook, lost catch and give up match.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: the local character is drawn once with the rod raised",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.16",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case B2; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws two overlapping copies of the local body during the fight in 4 of 5 frames; reference draws one.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cleanup: GM zone change during the wait leaves no message, idle arrival and a working recast",
+   "status": "matched",
+   "bead": "kuluu-next-dqg",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case C1; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason": "Both clients: no fishing line, idle status 0 on arrival with no panel or gauge, recast accepted after return.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cleanup: GM zone change during the fight leaves no message, idle arrival and a working recast",
+   "status": "matched",
+   "bead": "kuluu-next-dqg",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case C2; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason": "Both clients: no give-up or lost-catch line, gauge/panel gone, idle on arrival, recast accepted.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /logout during the wait is refused ('You cannot use that command at this time.')",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.86",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case C3; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Reference refuses (pink, mode 123) and fishing ends normally; Kuluu sends the logout and returns to character select about 8 s later.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mog House outside-mesh background clear colour",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.3",
+   "evidence": "docs/indoor-orchestrion-recipe-paired-observations-20261202.json A1",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Indoor zone (Chateau d'Oraguille) outside-mesh background clear colour",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.3",
+   "evidence": "docs/indoor-orchestrion-recipe-paired-observations-20261202.json A2",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Symphonic Curator song list: rows per window and Next page paging",
+   "status": "different",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/indoor-orchestrion-recipe-paired-observations-20261202.json B_orchestrion",
+   "reason_class": "needs-fix",
+   "reason": "Reference scrolls the Change to what song list three rows at a time ending in Next page; Kuluu draws 15 rows in one window.",
+   "identity": "november"
   }
  ]
 }

@@ -2925,7 +2925,7 @@
    "owner_bead": "kuluu-next-zm81.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: w57 Kuluu host with a placed Orchestrion showed no instrument list at the Curator (unpaired, fixture may be at fault); reference visitor selection UI and music unobserved | Earlier: partial: scored 2026-12-02 owner side and visitor playback matched (live commit both directions, entry after commit); locked songs and ordinary eligibility with visible GM off not observed; reference visitor with no stored selection not captured",
+   "state": "partial: survey-485f-w59 2026-12-02 paired owner side with a properly placed Orchestrion: instrument list, ??? locked rows, confirm and track 108 match with GM visibility off; song-list paging differs; Kuluu cannot place furniture; reference visitor with no stored selection not captured | Earlier: partial: w57 Kuluu host with a placed Orchestrion showed no instrument list (unpaired, fixture may be at fault); reference visitor selection UI and music unobserved | Earlier: partial: scored 2026-12-02 owner side and visitor playback matched (live commit both directions, entry after commit); locked songs and ordinary eligibility with visible GM off not observed; reference visitor with no stored selection not captured",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "reachable_on_xi_trial": "partly: /server/scripts/globals/moghouse.lua selects songs when an Orchestrion/Spinet is installed; visitor playback unverified",
@@ -2960,11 +2960,7 @@
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b (likely): 'Orchestrion' only in item text (ROM/176/109, ROM/178/48); no handler; music comes from server packets.",
    "scorecard_rows": [
     "audio: Symphonic Curator Orchestrion selection: instrument query, song list, confirm prompt and default cursor",
-    "audio: Orchestrion song for the owner: preview on selection, cancel restores Mog House 126, Yes keeps the track",
-    "mog-house: Visitor in another player's Open Mog sees the owner's placed furniture",
-    "audio: Orchestrion visitor: reference owner commits while a Kuluu visitor is inside: one s2c 0x05F slot 6 track 108 after Yes, no change during preview",
-    "audio: Orchestrion visitor: Kuluu owner commits while a reference visitor is inside: visitor stays on 126 during preview, switches to 108 about 1.5-2 s after Yes",
-    "audio: Orchestrion visitor enters after the owner committed (no owner re-zone): zone-in default 126 then the committed track 108"
+    "audio: Symphonic Curator song list: rows per window and Next page paging"
    ],
    "observation_2026_12_02": "survey-e1c4-zk static docs/orchestrion-research-20261202.md: menus and songs are client data (event 30034, dialog 6773-6781); server sends 0x05F slot 6 to owner and visitors; trial S1-S7 on zm81.14; decoder slot cast on zm81.28. | zz63 docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json"
   },
@@ -15092,7 +15088,7 @@
    "owner_bead": "kuluu-next-dwfc.8.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open; survey-485f-w59 2026-12-02 unreached, no event-door route without shared-state changes identified",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "client-local",
@@ -15126,13 +15122,16 @@
    "owner_bead": "kuluu-next-dwfc.8.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w59): Mog House 1F and Chateau d'Oraguille outside the mesh: reference and Kuluu clear colour equal (black; (171,183,188) vs (171,181,187)). | Earlier: open",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Mog House outside-mesh background clear colour",
+    "world-render: Indoor zone (Chateau d'Oraguille) outside-mesh background clear colour"
+   ]
   },
   {
    "family": "world-render",
@@ -15162,7 +15161,7 @@
    "owner_bead": "kuluu-next-dwfc.8.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: survey-485f-w58 paired 60 s sky captures at 2.5 s steps found no coherent translation; reference sky decorrelates faster in an indicative comparison; matched-angle capture still needed | Earlier: open",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "client-local",
@@ -15482,7 +15481,7 @@
    "owner_bead": "kuluu-next-dwfc.4.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: survey-485f-w58 2026-12-02 paired capture at the wta2 emitter: neither client draws spray in daylight Wind weather, so sway is not comparable; a time or weather gate would need lock-server | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -15519,7 +15518,7 @@
    "owner_bead": "kuluu-next-dwfc.5.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: survey-485f-w58 found La Theine zone 0x2E emitters carry bit 0 clear and draw nothing visible in the reference; the flag-set branch is in spell effect DATs and was not walked | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -15829,7 +15828,7 @@
    "owner_bead": "kuluu-next-dwfc.5.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open; survey-485f-w58 could not stage the body pieces (inventory full); no frames | Earlier: open",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",
@@ -16120,13 +16119,16 @@
    "owner_bead": "kuluu-next-f6s0.29.3",
    "priority": "P4",
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w56): heading sweep matched (8 headings accepted in both); location refusal precedence over missing rod and bait differs (Kuluu gear-first) | Earlier: open",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "craft: Fishing: /fish accepted at every heading (8 x 45 degrees) on a bank spot within water distance",
+    "craft: Fishing: location refusal ('You cannot fish here.') takes precedence over a missing rod or missing bait"
+   ]
   },
   {
    "family": "craft",
@@ -16171,13 +16173,15 @@
    "owner_bead": "kuluu-next-f6s0.29.3",
    "priority": "P4",
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w56): item hooks show 'Fish' in the reference and 'Small Fish' in Kuluu | Earlier: open",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "craft: Fishing bite gauge label when no hook-size message arrives (item hook)"
+   ]
   },
   {
    "family": "craft",
@@ -16205,13 +16209,17 @@
    "owner_bead": "kuluu-next-dqg",
    "priority": "P4",
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: zone change in wait and fight matched; /logout in wait differs (reference refuses, Kuluu logs out); /logout in the fight paired on the reference only (refused) with Kuluu unobserved for bait budget; disconnect unreached | Earlier: open",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "craft: Fishing cleanup: GM zone change during the wait leaves no message, idle arrival and a working recast",
+    "craft: Fishing cleanup: GM zone change during the fight leaves no message, idle arrival and a working recast",
+    "craft: Fishing: /logout during the wait is refused ('You cannot use that command at this time.')"
+   ]
   },
   {
    "family": "world-render",
@@ -16222,7 +16230,7 @@
    "owner_bead": "kuluu-next-7m8.22",
    "priority": "P4",
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: survey-485f-w58 framed La Theine and West Ronfaure in both clients; no table 2 selection visible; caller untraced | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
