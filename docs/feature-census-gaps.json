@@ -2607,7 +2607,7 @@
    "owner_bead": "kuluu-next-f6s0.27.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static research only (d825e027); paired trial kuluu-next-f6s0.27.8.5 open",
    "triage": {
     "fixture_group": "chocobo-racing-synthetic",
     "reachable_on_xi_trial": "partial: generic racing scripts and Alangriche actor are present; matching admission handler is unqualified.",
@@ -2622,7 +2622,8 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture alangriche-talk-420-429-450 plus cr074/cr069 fixtures; registration result has no provider, so capture dialogue and menus only. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8.",
-   "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): registration is event dialogue (Alangriche 17063941 events 420-429/450, fixture alangriche-talk-420-429-450); the race uses s2c 0x074 (0x100ec2d0) read by event opcode 0xBF (0x100bbd80) in broadcast event 210. Needs a 0x074 fixture: kuluu-next-f6s0.27.8.1. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): s2c 0x074 (0x100ec2d0) racecard: Mode 1 reset/params, 2 entrant records, 3 names, 4 callback; fixtures cr074-race/-ent/-name/-end on kuluu-next-f6s0.27.8.1. Grade-name table and racecard strings unresolved."
+   "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): registration is event dialogue (Alangriche 17063941 events 420-429/450, fixture alangriche-talk-420-429-450); the race uses s2c 0x074 (0x100ec2d0) read by event opcode 0xBF (0x100bbd80) in broadcast event 210. Needs a 0x074 fixture: kuluu-next-f6s0.27.8.1. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): s2c 0x074 (0x100ec2d0) racecard: Mode 1 reset/params, 2 entrant records, 3 names, 4 callback; fixtures cr074-race/-ent/-name/-end on kuluu-next-f6s0.27.8.1. Grade-name table and racecard strings unresolved.",
+   "observation_2026_12_02": "survey-e1c4-zz5 static research docs/chocobo-races-research-20261202.md (d825e027): zone 70 desks events 420-499, race desk 427 menus and option protocol, 0xBF sub widths bug in Kuluu, 0x069 results source; 'Private Race' only in line 9248; Beads kuluu-next-f6s0.27.8.2 kuluu-next-f6s0.27.8.3 kuluu-next-f6s0.27.8.4 kuluu-next-f6s0.27.8.5 (bundle 9mxi)"
   },
   {
    "family": "activities",
@@ -4217,7 +4218,7 @@
    "owner_bead": "kuluu-next-vxne.24",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: /furcc status lines paired (row config: /furcc status lines); camera obstruction by furniture open; scored 2026-12-01 matched: no ON/OFF camera difference with a tall tree and an Orchestrion in either client; wall and ceiling collision, other positions and rearranged furniture not observed",
+   "state": "partial: 1F/2F/control/persistence paired 7d28b52c; Mog House door case and table floor-probe open on kuluu-next-vxne.24.1",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "reachable_on_xi_trial": "yes: Mog House furnishing placement works on LSB (moghouse rows)",
@@ -4251,11 +4252,14 @@
    "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json",
    "scorecard_rows": [
     "config: Config > Misc. 3: /furcc status lines for Furniture Camera Collision",
-    "config: Config > Misc. 3: Furniture Camera Collision ON/OFF changes camera obstruction in a furnished Mog House"
+    "config: Config > Misc. 3: Furniture Camera Collision ON/OFF changes camera obstruction in a furnished Mog House",
+    "config: Config > Misc. 3: Furniture Camera Collision in the 2F Mog House at the wardrobe yaw",
+    "config: Config > Misc. 3: Furniture Camera Collision has no effect in another nation's Mog House and at yaws away from furniture",
+    "config: Config > Misc. 3: Furniture Camera Collision OFF persists across relog"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 6, default ON; /furcc toggles and reports it. Furniture placement is server data. Recipe: docs/trial-staging-recipes-20261201.json#recipes/furniture-camera-collision. Kuluu cannot place furniture yet.",
    "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: not staged; Kuluu has no furniture placement path. A reference-only observation in a pre-furnished Mog House (layout staged by DB) is the next step.",
-   "observation_2026_12_02": "yv static: docs/furniture-camera-collision-research-20261202.md (option 0x99 bit 6; model-actor mesh test; own-nation 1F/2F only; Kuluu camera ignores furniture and the setting); paired trial queued on kuluu-next-vxne.24.1"
+   "observation_2026_12_02": "yv static: docs/furniture-camera-collision-research-20261202.md (option 0x99 bit 6; model-actor mesh test; own-nation 1F/2F only; Kuluu camera ignores furniture and the setting); paired trial queued on kuluu-next-vxne.24.1 | survey-e1c4-zt paired 7d28b52c: solid Wardrobe pulls the reference camera in with /furcc on (1F and 2F); Kuluu never does; persistence differs; control room matched; door case and table floor-probe still unobserved; Beads kuluu-next-vxne.24.2 kuluu-next-vxne.24.3"
   },
   {
    "family": "config",
