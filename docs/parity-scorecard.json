@@ -21367,6 +21367,46 @@
    "reason_class": "needs-fix",
    "reason": "In 3 of 8 Kuluu runs the event stayed open 60 to 100+ s with no dialog and the event song stuck (cs 70 log: MOVE hold 179.82 s); the reference finished the same events in 25 to 65 s. The other five Kuluu runs completed in 21 to 66 s.",
    "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "camera",
+   "scenario": "Other-aspect FOV at 960x720, 1280x720 and 1680x720: vertical FOV and horizontal framing",
+   "status": "different",
+   "bead": "kuluu-next-fk50.90",
+   "evidence": "artifacts/survey-e1c4-xc/ (ref/, kul/, drv/); ref 4cb22de baseline profile, game 30261102_0; xi-trial leased pair charid 13/14, 2026-12-01, survey-e1c4-xc; ref/ref*-* vs kul/kul*-*",
+   "reason_class": "needs-fix",
+   "reason": "Vertical FOV is 57.5 deg (focal 350) in both clients at all three sizes. The reference sets its aspect term to (4/3)/ratio, so its effective aspect is 0.948 x the window aspect; Kuluu uses the plain window aspect and frames about 5 percent wider horizontally. Kuluu must apply the 0.948 factor (shared with the Background Aspect Ratio level mapping, kuluu-next-vxne.6.1).",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Treasure pool window, chat log and status HUD keep anchors, row order and grouping at 960x720, 1280x720 and 1680x720",
+   "status": "matched",
+   "bead": "kuluu-next-eww3",
+   "evidence": "artifacts/survey-e1c4-xc/ (ref/, kul/, drv/); ref 4cb22de baseline profile, game 30261102_0; xi-trial leased pair charid 13/14, 2026-12-01, survey-e1c4-xc; ref/ and kul/ *-pool, *-poolwin, *-idle",
+   "reason_class": null,
+   "reason": "Anchors, row order and grouping match at all three sizes; chat-log hide after Enter then Escape matches. Residual treasure-window presentation items are a separate row.",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Treasure pool Option box presentation at other window sizes: key hint, Done button and Help bar after Escape",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.17",
+   "evidence": "artifacts/survey-e1c4-xc/ (ref/, kul/, drv/); ref 4cb22de baseline profile, game 30261102_0; xi-trial leased pair charid 13/14, 2026-12-01, survey-e1c4-xc; ref/ and kul/ *-poolwin",
+   "reason_class": "needs-fix",
+   "reason": "Reference hint reads '+ :Spoils Options' with a drawn Done button; Kuluu prints 'F :Spoils Options', Done without button chrome, an extra '- : page' hint, and leaves an empty Help bar frame after Escape. Baseline must show the reference key label, button chrome and no residual Help bar frame.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2 Background Aspect Ratio levels 0..5 change the 3D projection aspect",
+   "status": "different",
+   "bead": "kuluu-next-vxne.6.1",
+   "evidence": "artifacts/survey-e1c4-xc/ (ref/, kul/, drv/); ref 4cb22de baseline profile, game 30261102_0; xi-trial leased pair charid 13/14, 2026-12-01, survey-e1c4-xc; reference measured on aspect-off variant /Volumes/Kuluu/src/xi-ref-aspect (FFXI_ASPECT=off); kul/kb-L0, kb-L3, kb-L5, kb-Lrest (visual comparison)",
+   "reason_class": "needs-fix",
+   "reason": "Reference slot 0x43 levels 0..5 = 4:3, 15:9, 15:10, 16:9, 16:10, 5:4 change only the 3D projection aspect (level ratio x 0.948); the image stretches to the window and the UI is untouched. Kuluu offers the slider with matching labels but it is inert: world framing is identical at levels 0, 3 and 5.",
+   "identity": "november"
   }
  ]
 }

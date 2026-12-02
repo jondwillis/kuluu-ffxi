@@ -3920,7 +3920,7 @@
    "owner_bead": "kuluu-next-vxne.6.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local",
@@ -3934,7 +3934,11 @@
     "survey_2026_12_01": "open: blocked on the aspect-off reference host variant (kuluu-next-vxne.6.7, user decision 2026-11-29); the pinned host overwrites scene+0x2f0. Next: build that variant, then capture one scene at each of the six values in both clients."
    },
    "evidence": "blocker: the reference host default --aspect auto overrides the scene aspect and the baseline launcher does not pass --aspect off. Neither client changed at 1280x720. Needs a reference launch with --aspect off.",
-   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0x43 values 0..5 (4:3, 15:9, 15:10, 16:9, 16:10, 5:4), default 0; applier 0x10002e80 -> 0x100153a0 sets the camera aspect term; vertical FOV fixed 57.5 deg, horizontal 72.4/84.9/78.9/88.6/82.6/69.0 deg; image fills the window, so a mismatched level stretches. Host fix_aspect is a host addition. Recipe: vxne.6.7 variant with FFXI_ASPECT=off, read projection transform 3 at each level."
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0x43 values 0..5 (4:3, 15:9, 15:10, 16:9, 16:10, 5:4), default 0; applier 0x10002e80 -> 0x100153a0 sets the camera aspect term; vertical FOV fixed 57.5 deg, horizontal 72.4/84.9/78.9/88.6/82.6/69.0 deg; image fills the window, so a mismatched level stretches. Host fix_aspect is a host addition. Recipe: vxne.6.7 variant with FFXI_ASPECT=off, read projection transform 3 at each level.",
+   "scorecard_rows": [
+    "config: Config > Misc. 2 Background Aspect Ratio levels 0..5 change the 3D projection aspect"
+   ],
+   "resolution_reason": "survey-e1c4-xc paired, ref 4cb22de, game 30261102_0, 2026-12-01: Reference slot 0x43 drives only the projection aspect; Kuluu slider is inert. Scored different/needs-fix."
   },
   {
    "family": "config",
@@ -5403,7 +5407,7 @@
    "owner_bead": "kuluu-next-eww3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local",
@@ -5419,7 +5423,13 @@
    "related_rows": [
     "hud: Chat log, self box, compass/clock and network indicator keep their anchors at 960x720, 1280x720 and 1680x720"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): menu resolution registry 0037/0038 (run-reference.py sets it to the window). Recipe: --window 960x720, 1280x720, 1680x720 with a treasure pool from a kill; related row 'hud: Chat log, self box, compass/clock and network indicator keep their anchors at 960x720, 1280x720 and 1680x720'."
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): menu resolution registry 0037/0038 (run-reference.py sets it to the window). Recipe: --window 960x720, 1280x720, 1680x720 with a treasure pool from a kill; related row 'hud: Chat log, self box, compass/clock and network indicator keep their anchors at 960x720, 1280x720 and 1680x720'.",
+   "scorecard_rows": [
+    "hud: Treasure pool window, chat log and status HUD keep anchors, row order and grouping at 960x720, 1280x720 and 1680x720",
+    "hud: Treasure pool Option box presentation at other window sizes: key hint, Done button and Help bar after Escape",
+    "camera: Other-aspect FOV at 960x720, 1280x720 and 1680x720: vertical FOV and horizontal framing"
+   ],
+   "resolution_reason": "survey-e1c4-xc paired, ref 4cb22de, game 30261102_0, 2026-12-01: Layout matched at three sizes; Option box residue and horizontal FOV factor scored different/needs-fix."
   },
   {
    "family": "input",
