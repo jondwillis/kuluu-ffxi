@@ -15239,7 +15239,7 @@
     "npc: Archanne memory recall preset 1: 'Nothing.' and 'Fellow Points.' rows, price 10 and 'You do not have enough gil.' reply (synthetic provider, not LSB-produced behaviour)",
     "npc: Archanne memory recall preset 4: refusal text and no menu (synthetic provider, not LSB-produced behaviour)",
     "npc: Archanne Other Quests submenu 12941 lists all 20-21 rows to Trust (Maat) (synthetic provider, not LSB-produced behaviour)",
-    "npc: Archanne memory recall row choice with update p0=0: screen fades to black and the event ends with no text (synthetic provider, not LSB-produced behaviour)"
+    "npc: Archanne memory recall row choice with a nonzero update reply: screen fades to black, the event ends with no text and the screen stays black (synthetic provider, not LSB-produced behaviour)"
    ],
    "family": "npc",
    "scenario": "Ru'Lude Gardens memory recall menu: 'Fellow Points.' row (zone 243 dialog 12941)",

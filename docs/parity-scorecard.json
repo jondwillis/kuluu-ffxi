@@ -25359,13 +25359,13 @@
   },
   {
    "family": "npc",
-   "scenario": "Archanne memory recall row choice with update p0=0: screen fades to black and the event ends with no text (synthetic provider, not LSB-produced behaviour)",
+   "scenario": "Archanne memory recall row choice with a nonzero update reply: screen fades to black, the event ends with no text and the screen stays black (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-yxn4.89",
    "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne update preset 2' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference fades to black and ends the event. Kuluu ends it with no fade. The black screen that persists afterwards follows from the overlay sending no follow-up, so only the fade is scored."
+   "reason": "Reference runs fade scheduler fdo1 (1 s to black), opcode 0x30 and EXECEND; the screen stays black. Kuluu ends the event with no black screen: it skips 0x30 and plays the end fade-in. Static detail: docs/archanne-event-10007-static-research-20261202.md (zz76, dcec933b); the trial's 'p0=0' label was swapped."
   },
   {
    "family": "chat",
