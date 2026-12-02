@@ -1,0 +1,1278 @@
+{
+  "batch": "A-C2",
+  "bead": "kuluu-next-dwfc.7",
+  "scope": "Actors cohort, kuluu-render/src/ffxi_actor_render.rs: all 56 indexed citations. Desk verification of actor pose, motion, mount, reaction, lighting and resource-resolution contracts against pinned static research and stored observations.",
+  "index": {
+    "path": "docs/reference-citation-audit.json",
+    "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+    "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+  },
+  "audit_head": "d2eb0a9b2d944775a4d0fcb6ae9c4bd14e755688",
+  "sources": [
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_sha256": "e1af5d0c897c2b450fd077a49c4b980762fe79d65f5f08164c59cfa266e4c5f0",
+      "current_sha256": "1696e8b4ead2864cbf09bd17e2d629c3dac6725de2bd295648e502ad0e43ea92",
+      "citations": 56,
+      "drift": "File changed since the index snapshot. Lines were relocated by exact text match. 52 citations map to a current line with an identical hash; 4 indexed lines were removed or rewritten (771, 1974, 3258, 12116)."
+    }
+  ],
+  "skipped": [],
+  "prior_audit_check": "A-C1 (docs/reference-citation-actors-camera-contracts.json) has no citation entries for this file; it names it only in scope, architecture and subsequent_batch. Its findings on the direction classifier (dwfc.7.1), the 1.3f constant, actor lighting, fishing and the battle animation tables are reused here and cited.",
+  "authority": "research/xim, research/XIClient and research/cow_ffxi_disassembly keep attribution only. Claims rest on pinned static reading of build/reference-november at 4cb22de and on stored observation documents with recorded identities; October-build documents are consistent context, not pin evidence. DAT layouts are interoperability contracts; behaviour needs executable evidence. No generated code is copied; addresses are evidence locators.",
+  "reference_identity": {
+    "november": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game": "30261102_0",
+      "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+      "profile": "static reads need no settings"
+    },
+    "static": {
+      "tree": "build/reference-november/generated/all (pin 4cb22de)",
+      "file_sha256": {
+        "funcs_005.c": "70b5ce791e1ab973bcc281c4590b4f2d2c7dbeb17b34f34b9f92229f74140ba7",
+        "funcs_010.c": "564538b124849ecd19a0070acc75792033f2b2b65657f2d9bd7dcda58cca2fc8",
+        "funcs_013.c": "75a99bd8841431bd1847b6d5c8229f42cdaa84619f39835c9bfd00c75685429e"
+      },
+      "address_rule": "'FFXiMain.dll retail-2026-09 RVA X' in legacy comments corresponds to pin VA 0x10000000+X for locating, not for identity."
+    }
+  },
+  "citations": [
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 56,
+      "line": 62,
+      "line_sha256": "e63f733441641b0d452c5b6a74c120bbf68678b6e1cdfab9aa0079724d649b05",
+      "current_line_sha256": "e63f733441641b0d452c5b6a74c120bbf68678b6e1cdfab9aa0079724d649b05",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A mounted PC loads its race mount-pose animation DAT, separate from its battle animation DATs.",
+      "disposition": "partial",
+      "evidence": "docs/mount-dismount-live-observations.json (October build feca21f0, game 30261006_0; consistent context, not pin evidence): rider DAT offsets +0 and +3 from the race action-animation base, mount-pose DAT at +5, chi? clips. Mount rows matched on stills.",
+      "limits": "Not traced in the November pin. Matched rows compare still poses, not DAT selection.",
+      "next_existing_work": [
+        "kuluu-next-7m8.23.1",
+        "kuluu-next-f6s0.30.8"
+      ],
+      "scorecard_rows": [
+        "transport: Mount: chocobo model and riding pose",
+        "world-render: Raptor mount model and rider appearance"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 73,
+      "line": 82,
+      "line_sha256": "e3f34514a6e021bd6ae9d6186dad428f618146426dd32337c94a5c733abba230",
+      "current_line_sha256": "e3f34514a6e021bd6ae9d6186dad428f618146426dd32337c94a5c733abba230",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "An NPC's Flags1.GraphSize picks one of four authored CIB scales.",
+      "disposition": "unresolved caller",
+      "evidence": "No pinned function address for the GraphSize scale selection was traced in this batch. Monster family rows are matched on size and pose.",
+      "limits": "The scale table and its reader in the pinned build are unidentified.",
+      "next_existing_work": [
+        "kuluu-next-7m8.11.1"
+      ],
+      "scorecard_rows": [
+        "world-render: Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 81,
+      "line": 96,
+      "line_sha256": "eaf2f2d4a3f6507cd14bc04b2ae7aa4a03dffb7ff56e204d7bc73361906d6803",
+      "current_line_sha256": "eaf2f2d4a3f6507cd14bc04b2ae7aa4a03dffb7ff56e204d7bc73361906d6803",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Mount{race} is a PC race configuration; only the chocobo is built as a race. Other mounts load as their own model.",
+      "disposition": "partial",
+      "evidence": "docs/mount-dismount-live-observations.json (October build feca21f0, game 30261006_0; consistent context, not pin evidence). Chocobo and Raptor rows matched (kuluu-next-f6s0.30.8, kuluu-next-fk50.49).",
+      "limits": "The pinned constructor for mount models was not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.30.8",
+        "kuluu-next-7m8.23.1"
+      ],
+      "scorecard_rows": [
+        "transport: Mount: chocobo model and riding pose",
+        "world-render: Raptor mount model and rider appearance",
+        "world-render: Another player riding a Raptor: remote mount model"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 94,
+      "line": 125,
+      "line_sha256": "4dbcb1d3c69741ac8b106e01de28ff4a41127356223273aee05dc394e16514db",
+      "current_line_sha256": "4dbcb1d3c69741ac8b106e01de28ff4a41127356223273aee05dc394e16514db",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "The skeleton domain ticks at half the routine clock (FRAME_RATE = ROUTINE_FPS / SKELETON_FRAME_DIVISOR).",
+      "disposition": "unresolved caller",
+      "evidence": "docs/original-capped-clock-observations.json (October; consistent context): the frame delta is 60/rate in 1/60 units. The pinned motion request takes raw DAT u16 transition values (funcs_005.c 0x1005cd69), which fits a half-rate skeleton, but the skeleton tick site was not traced.",
+      "limits": "The 2:1 bridge is a Kuluu convention until a pinned skeleton tick is located.",
+      "next_existing_work": [
+        "kuluu-next-2z6w.9"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 100,
+      "line": 131,
+      "line_sha256": "29bc281dbc589a3979eb002ef0e84b00f3d3ca1e99421ba6561b39cff9f734b4",
+      "current_line_sha256": "29bc281dbc589a3979eb002ef0e84b00f3d3ca1e99421ba6561b39cff9f734b4",
+      "historical_sources": [
+        "research/cow_ffxi_disassembly"
+      ],
+      "contract": "A locomotion request that retakes a slot blends in over a fixed length; Kuluu labels retail 16 whole frames and uses half of it.",
+      "disposition": "partial",
+      "evidence": "f_100c83c0 (funcs_013.c) stores 16.0 (0x41800000) at 0x100c8613 when vtable+0x200 is false; else 0x100d4b20 gives the larger of two resource +0x20 floats, default 1.0 (0x1032a61c). It passes 16.0 as arg5 and 1.0 as arg6 to 0x100cd920 at 0x100c86a7. The Motion stage handler (funcs_005.c 0x1005cd69) passes raw u16 stage+0x18/+0x1c in the same arguments. So 16 is a raw DAT value, 8 whole frames under Kuluu HalfFrames, equal to Kuluu LOCOMOTION_XFADE_IN 8.0.",
+      "limits": "The in-blend appears to match; the 'half retail, playtest pace choice' label and RETAIL_LOCOMOTION_XFADE_IN = 16 whole frames are mislabeled. Kuluu LOCOMOTION_XFADE_OUT 7.5 differs from the pinned arg6 1.0 raw. The vtable+0x200 branch is unresolved.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.5",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 288,
+      "line": 319,
+      "line_sha256": "ceeba0825b14e7adf9df7a79a521c9f6c652ce0113032d14fed6fab154adefa6",
+      "current_line_sha256": "ceeba0825b14e7adf9df7a79a521c9f6c652ce0113032d14fed6fab154adefa6",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Auto-run particle generators embedded in the actor DAT start when the actor's model is ready.",
+      "disposition": "observed contract",
+      "evidence": "docs/actor-auto-run-generator-observations-20261129.json (pin 4cb22de): model-ready start routine VA 0x10085060, called from 0x100cf210, 0x100c4290 and 0x100d1450; 'Its model-ready auto-run start rule itself matches the reference for attach modes in the start set.'",
+      "limits": "'At spawn' in the comment means model-ready. The hidden-NPC gate (0x00E u32@0x24 bit 31 plus the 0x077 list) is a separate difference recorded in that document.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 309,
+      "line": 340,
+      "line_sha256": "53fa54247120ca0331ad0294df8adda9a485911562c21b1f94918a9f5e34f2c2",
+      "current_line_sha256": "53fa54247120ca0331ad0294df8adda9a485911562c21b1f94918a9f5e34f2c2",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A mount's Info chunk uses the mount layout: its +0x0A byte is a pose type, not a scale. Mounts carry no CIB.",
+      "disposition": "observed contract",
+      "evidence": "DAT layout is an interoperability contract. Mount rows matched (chocobo stills, Raptor pairs in docs/displayhead-mount-doom-paired-observations-20261128.json).",
+      "limits": "How the reference consumes the pose type was not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.30.8"
+      ],
+      "scorecard_rows": [
+        "world-render: Raptor mount model and rider appearance"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 384,
+      "line": 419,
+      "line_sha256": "e7427c6c9c1333c2bba035e35386fd55dc62181cf0ab8cafd5a14dab46e6b0b5",
+      "current_line_sha256": "e7427c6c9c1333c2bba035e35386fd55dc62181cf0ab8cafd5a14dab46e6b0b5",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A sound or effect id named by a routine resolves against every resource directory the actor owns (model, equipped weapon DAT, face DAT), not only the routine's own directory.",
+      "disposition": "unresolved caller",
+      "evidence": "No pinned function address for the routine id lookup chain was traced in this batch. Weapon swing sounds and face-DAT effects play in matched rows, which shows the ids resolve, not the search order.",
+      "limits": "Search order and the tie rule between directories are unestablished.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24",
+        "kuluu-next-vxne.6.9"
+      ],
+      "scorecard_rows": [
+        "world-render: Other players drawn with their race, face, hair and equipped gear"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 771,
+      "line": null,
+      "line_sha256": "4ea462e84bf6ba1912f36b59dc0952bf2f3b3c18a6ff2af928ae453eb61a6546",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "(Removed) The old NPC loader excluded particle-generator D3Ms from static child meshes.",
+      "disposition": "stale/drifted",
+      "evidence": "Removed by commit 81736803 'Compose initialized NPC appearances from authored base resources'. The current file has no equivalent line.",
+      "limits": "The Home Point crystal row was matched on ref-sh92/nat-sh92 with no Kuluu build recorded; whether the new composition path still avoids double drawing is unverified.",
+      "next_existing_work": [
+        "kuluu-next-7m8.11.1"
+      ],
+      "scorecard_rows": [
+        "npc: Home Point crystal drawn see-through with a glow"
+      ],
+      "drift": "Removed by commit 81736803 (old NPC loader)."
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 808,
+      "line": 876,
+      "line_sha256": "03d6eb1c5d1fc4ef53da757a64f6f92f0e5891aad857326d9459a4999a8dce5a",
+      "current_line_sha256": "03d6eb1c5d1fc4ef53da757a64f6f92f0e5891aad857326d9459a4999a8dce5a",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "CHOCOBO_RACE_TABLE maps PC race to chocobo race config [(32,12),(33,13),(34,14),(35,15),(36,16)].",
+      "disposition": "partial",
+      "evidence": "docs/mount-dismount-live-observations.json (October build feca21f0, game 30261006_0; consistent context, not pin evidence). Chocobo rows matched on stills for one race.",
+      "limits": "Only one rider race is paired; other races and the pinned table are unverified.",
+      "next_existing_work": [
+        "kuluu-next-7m8.23.1"
+      ],
+      "scorecard_rows": [
+        "transport: Mount: chocobo model and riding pose",
+        "transport: Chocobo: mounted pose, status icon and /dismount"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 898,
+      "line": 966,
+      "line_sha256": "cae527f3fa2c147411730c6a27cb0536b011a11a0d469033b5889a31ac7da04f",
+      "current_line_sha256": "cae527f3fa2c147411730c6a27cb0536b011a11a0d469033b5889a31ac7da04f",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Parse a mount Info chunk with the mount layout, never the NPC info layout; mounts carry cib None.",
+      "disposition": "observed contract",
+      "evidence": "DAT layout is an interoperability contract. Mount rows matched (chocobo stills, Raptor pairs in docs/displayhead-mount-doom-paired-observations-20261128.json).",
+      "limits": "How the reference consumes the pose type was not traced.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.30.8"
+      ],
+      "scorecard_rows": [
+        "world-render: Raptor mount model and rider appearance"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 923,
+      "line": 992,
+      "line_sha256": "5a0bf8a4b44558162b40be682cd05bce43174243270bfbbdf14c404063d5246f",
+      "current_line_sha256": "5a0bf8a4b44558162b40be682cd05bce43174243270bfbbdf14c404063d5246f",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Upper-body and waist motion DATs load at skeleton base +1/+2, indexed by a CIB byte; the waist index floors at 1.",
+      "disposition": "partial",
+      "evidence": "Monster and PC appearance rows matched. No pinned loader address was traced.",
+      "limits": "The floor of 1 and the CIB byte offset are not checked statically.",
+      "next_existing_work": [
+        "kuluu-next-7m8.11.1"
+      ],
+      "scorecard_rows": [
+        "world-render: Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations",
+        "world-render: Other players drawn with their race, face, hair and equipped gear"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 936,
+      "line": 1005,
+      "line_sha256": "988e3a009fca39da16dc82b9e1b96156b8f2e99941c26800c3b23ae3b0623477",
+      "current_line_sha256": "988e3a009fca39da16dc82b9e1b96156b8f2e99941c26800c3b23ae3b0623477",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "action_anim_dat = base_action_animation_index(race) + offset.",
+      "disposition": "partial",
+      "evidence": "docs/mount-dismount-live-observations.json (October build feca21f0, game 30261006_0; consistent context, not pin evidence): Hume M action-animation base 38603, rider offsets +0 and +3, mount pose +5.",
+      "limits": "Other races are not observed; the November table was not traced.",
+      "next_existing_work": [
+        "kuluu-next-7m8.23.1"
+      ],
+      "scorecard_rows": [
+        "transport: Mount: chocobo model and riding pose"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 1030,
+      "line": 1099,
+      "line_sha256": "2438dee3a10ae7f26535c3ab22e3edb61a1f4605023654f6ad6a6498f7122b72",
+      "current_line_sha256": "2438dee3a10ae7f26535c3ab22e3edb61a1f4605023654f6ad6a6498f7122b72",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Dual wield falls back to the animation-type byte when there is no sub model or no qualified offhand rule.",
+      "disposition": "host-only/enhancement",
+      "evidence": "Pinned f_100d2f60 (funcs_013.c): sub slot 7 sets +0x8b5 at 0x100d3cfc and clears it at 0x100d3d2b when model&0xfff is in [0,0x3f], [0x75,0x8f], [0x1d7,0x1ff], [0x280,0x2bf] or [0x49c,0x4ab]; these equal the Kuluu Retail2026 ranges. Kuluu retail-2026-11 sets offhand_model_rule None, so the pinned game uses the legacy fallback, which has no reference counterpart.",
+      "limits": "Contradiction on the pinned build: the reference uses the range rule. Owned by kuluu-next-f6s0.19.1 (November evidence commented there). Dual wield rows are missing.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.19.1",
+        "kuluu-next-1yjl.44"
+      ],
+      "scorecard_rows": [
+        "combat: Dual wield: second weapon in the Sub slot with /equip sub"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 1556,
+      "line": 1642,
+      "line_sha256": "aa93210f97a945c05cda2b68d87a4e38589937767a6e80b99fea8f262baefbec",
+      "current_line_sha256": "aa93210f97a945c05cda2b68d87a4e38589937767a6e80b99fea8f262baefbec",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Actor vertex colour is divided by 255 (D3DMCS_COLOR1 material source); alpha uses the plain divisor.",
+      "disposition": "partial",
+      "evidence": "PC and monster appearance rows matched. The pinned render-state block was not traced.",
+      "limits": "Fixed-function state from legacy research only; a lit-colour pair is not recorded.",
+      "next_existing_work": [
+        "kuluu-next-uv06"
+      ],
+      "scorecard_rows": [
+        "world-render: Other players drawn with their race, face, hair and equipped gear"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 1728,
+      "line": 1821,
+      "line_sha256": "7b6989cab1856df541942899bb3f9c6d558054d9e770948a61077b7de7850492",
+      "current_line_sha256": "7b6989cab1856df541942899bb3f9c6d558054d9e770948a61077b7de7850492",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Re-requesting the clip a slot already plays keeps its frame instead of restarting it.",
+      "disposition": "partial",
+      "evidence": "No pinned anti-restart site was traced. Matched walk and idle rows (Forest Hare and Scarab Beetle, Goblin Thug) show no restart stutter at capture rate. docs/skeletal-unclaimed-consumption-observations.json (October) covers slot composition, not restarts.",
+      "limits": "The reference comparison key (clip id, slot, or request priority) is unestablished. A paired frame-step of a held walk request is needed.",
+      "next_existing_work": [
+        "kuluu-next-2z6w.9",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": [
+        "world-render: Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 1766,
+      "line": 1859,
+      "line_sha256": "66fbaf5d5bedc9bec107b5e0747adb3a72e5f9068c412cbca5d61dff54d394a4",
+      "current_line_sha256": "66fbaf5d5bedc9bec107b5e0747adb3a72e5f9068c412cbca5d61dff54d394a4",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "AnimationMode families (idle/battle/etc.) are kept per model by the adjust-animation-mode routine.",
+      "disposition": "unresolved caller",
+      "evidence": "No pinned handler for the adjust-animation-mode stage was traced.",
+      "limits": "Engaged idle row is different under kuluu-next-qt5o.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24",
+        "kuluu-next-qt5o"
+      ],
+      "scorecard_rows": [
+        "combat: Engaged idle stance between auto-attack swings"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 1790,
+      "line": 1884,
+      "line_sha256": "a92487b77d761f98182b3898071471b5ff55822957b28d634053c1127984da4a",
+      "current_line_sha256": "a92487b77d761f98182b3898071471b5ff55822957b28d634053c1127984da4a",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Per-joint pose records are rebuilt each frame. A joint no active layer keys composes from its bind data.",
+      "disposition": "partial",
+      "evidence": "docs/skeletal-unclaimed-consumption-observations.json (October build; consistent context): blocked bones compose with their binds. The November composer was not traced.",
+      "limits": "November composer address and the held-weapon joint case are unverified.",
+      "next_existing_work": [
+        "kuluu-next-2z6w",
+        "kuluu-next-2z6w.9"
+      ],
+      "scorecard_rows": [
+        "combat: Attack swing: torso and leg motion during the strike"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 1886,
+      "line": 2112,
+      "line_sha256": "22fe315c6e6b0f55faeead0c2ed243ff043bd01204bfdc6614dec06a29d27e5b",
+      "current_line_sha256": "22fe315c6e6b0f55faeead0c2ed243ff043bd01204bfdc6614dec06a29d27e5b",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A weapon whoosh sound id resolves in the equipped weapon's DAT before the skeleton's own directory.",
+      "disposition": "unresolved caller",
+      "evidence": "No pinned function address for the routine id lookup chain was traced in this batch. Weapon swing sounds and face-DAT effects play in matched rows, which shows the ids resolve, not the search order.",
+      "limits": "Search order and the tie rule between directories are unestablished.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24",
+        "kuluu-next-vxne.6.9"
+      ],
+      "scorecard_rows": [
+        "world-render: Other players drawn with their race, face, hair and equipped gear"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 1907,
+      "line": 2143,
+      "line_sha256": "f8a7cf8dd4d44f0b7a9f817ca76a763ddbd2312b55ad4523d14a8f197cdfeef7",
+      "current_line_sha256": "f8a7cf8dd4d44f0b7a9f817ca76a763ddbd2312b55ad4523d14a8f197cdfeef7",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Knockback plays bf0?, then bf1?; stand-up after 8; level/2; velocity /8; transitions 15/7 half-frames on the routine clock.",
+      "disposition": "partial",
+      "evidence": "Stage handler f_10057fb0 (funcs_005.c) at 0x1005abb4 chooses bf0? (0x3f306662) or bb0? (0x3f306262) through 0x100ce180 and scales the duration by 1/60 (0x1032c160). A status 0x53 branch pushes 12.0/12.0 into the motion request 0x100cd920.",
+      "limits": "Kuluu has no bb0? back variant. The stand-up 8, level/2 and velocity /8 constants were not located in the pinned code. No scorecard row covers knockback.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 1974,
+      "line": null,
+      "line_sha256": "de9c18b633c663cf055193fc9f55e63049ecd2739c3df71440f3d672cab45799",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "(Rewritten) A flinch is admitted only when every coordinator slot is empty or low-priority.",
+      "disposition": "stale/drifted",
+      "evidence": "Rewritten at current line 2212 as 'Legacy provenance: research/xim … currentlyIdle' over a prepared-motion check. Pinned f_100cdd60 gates on 0x10084350, status 0x10084390 -> 0x10084370 and [esi+0x80] == 0, not on slot priority.",
+      "limits": "Admission rule is contradicted statically; the observable rule is owned by the new Bead.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": [],
+      "drift": "Rewritten; current line 2212 cites legacy provenance over a prepared-motion check."
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 1985,
+      "line": 2224,
+      "line_sha256": "00499a96f20b27c07867d9a9a211156df3ba06766accb0ecc1c4347221afd37c",
+      "current_line_sha256": "00499a96f20b27c07867d9a9a211156df3ba06766accb0ecc1c4347221afd37c",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "The flinch clip is dfm? for a PC and dfi? otherwise, falling back to the other family when missing.",
+      "disposition": "partial",
+      "evidence": "f_100cdd60 (funcs_013.c): PC byte +0xf8 selects dfm? (0x3f6d6664 at 0x100cddda), or dbm? (0x3f6d6264) when the argument is 2; otherwise dfi? (0x3f696664) or dbi? (0x3f696264).",
+      "limits": "Kuluu has no db? back variants; its other-family fallback has no reference counterpart.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 2003,
+      "line": 2318,
+      "line_sha256": "ff82491f169ce846cc5af25bd624bd233e0c08423d2e8eb7c7194f963d29153f",
+      "current_line_sha256": "ff82491f169ce846cc5af25bd624bd233e0c08423d2e8eb7c7194f963d29153f",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A skill DAT's local clips win over the actor's own pose set.",
+      "disposition": "partial",
+      "evidence": "Monster special-move rows matched (Forest Hare, Scarab Beetle, Goblin Rush). The pinned resolution order was not traced.",
+      "limits": "Precedence when both define the clip is unverified statically.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": [
+        "world-render: Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 2017,
+      "line": 2332,
+      "line_sha256": "965ae87f82f7131a650621c4fcef82d2ee8933a0206faa6c3b1c98baba19d2a3",
+      "current_line_sha256": "965ae87f82f7131a650621c4fcef82d2ee8933a0206faa6c3b1c98baba19d2a3",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A motion stage's maxLoops counts plays of the clip; 0 loops until replaced.",
+      "disposition": "unresolved caller",
+      "evidence": "The Motion stage handler (funcs_005.c 0x1005cd69) passes transition fields; the loop field consumer was not traced.",
+      "limits": "Loop count semantics are unverified.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 2298,
+      "line": 2695,
+      "line_sha256": "53ec31e292ef2aa1cc28954b47edc3f2bb62fa220965569ccbe2795f5de0ac55",
+      "current_line_sha256": "53ec31e292ef2aa1cc28954b47edc3f2bb62fa220965569ccbe2795f5de0ac55",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Knockback plays bf0?, then bf1?; stand-up after 8; level/2; velocity /8; transitions 15/7 half-frames on the routine clock.",
+      "disposition": "partial",
+      "evidence": "Stage handler f_10057fb0 (funcs_005.c) at 0x1005abb4 chooses bf0? (0x3f306662) or bb0? (0x3f306262) through 0x100ce180 and scales the duration by 1/60 (0x1032c160). A status 0x53 branch pushes 12.0/12.0 into the motion request 0x100cd920.",
+      "limits": "Kuluu has no bb0? back variant. The stand-up 8, level/2 and velocity /8 constants were not located in the pinned code. No scorecard row covers knockback.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 2302,
+      "line": 2699,
+      "line_sha256": "a5dfe2288229c26fdd4dd8b08b9ddf5b3eedf5790b5410c9cba5567a4cdbd423",
+      "current_line_sha256": "a5dfe2288229c26fdd4dd8b08b9ddf5b3eedf5790b5410c9cba5567a4cdbd423",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Knockback transitions run on the routine clock (scheduler_runtime::ROUTINE_FPS).",
+      "disposition": "partial",
+      "evidence": "Stage handler f_10057fb0 (funcs_005.c) at 0x1005abb4 chooses bf0? (0x3f306662) or bb0? (0x3f306262) through 0x100ce180 and scales the duration by 1/60 (0x1032c160). A status 0x53 branch pushes 12.0/12.0 into the motion request 0x100cd920.",
+      "limits": "Kuluu has no bb0? back variant. The stand-up 8, level/2 and velocity /8 constants were not located in the pinned code. No scorecard row covers knockback.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 2344,
+      "line": 2741,
+      "line_sha256": "39f175921158677ca3737c705f419e836516bd7448ec786b5bf5f3c6c1dd83ac",
+      "current_line_sha256": "39f175921158677ca3737c705f419e836516bd7448ec786b5bf5f3c6c1dd83ac",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "DAT motion transitions are u16 half-frames; Kuluu divides by 2 for whole skeleton frames.",
+      "disposition": "partial",
+      "evidence": "Motion stage handler (funcs_005.c 0x1005cd69) passes raw u16 stage+0x18/+0x1c to 0x100cd920 with no halving. The halving lives in Kuluu's 2:1 skeleton bridge.",
+      "limits": "Consistent only if the skeleton ticks at half the routine clock (see line 125).",
+      "next_existing_work": [
+        "kuluu-next-2z6w.9"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 2357,
+      "line": 2754,
+      "line_sha256": "e747771ecd633cb0b35f6fbe2d6a58f938ff2852b954273714c9ca67fd613fcd",
+      "current_line_sha256": "e747771ecd633cb0b35f6fbe2d6a58f938ff2852b954273714c9ca67fd613fcd",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "A flinch transition is derived from its stage's animationDuration (from_flinch_total).",
+      "disposition": "unresolved caller",
+      "evidence": "f_100cdd60 picks the clip; its duration and transition source were not traced.",
+      "limits": "Duration derivation is unverified.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 2557,
+      "line": 2972,
+      "line_sha256": "d15615f683ffc0cb5dab08ccc1201f55f9272bb19481eee41a96f45eb62bbd71",
+      "current_line_sha256": "d15615f683ffc0cb5dab08ccc1201f55f9272bb19481eee41a96f45eb62bbd71",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Auto-run generators start at model-ready, from actor creation.",
+      "disposition": "observed contract",
+      "evidence": "docs/actor-auto-run-generator-observations-20261129.json (pin 4cb22de): model-ready start routine VA 0x10085060, called from 0x100cf210, 0x100c4290 and 0x100d1450; 'Its model-ready auto-run start rule itself matches the reference for attach modes in the start set.'",
+      "limits": "The hidden-NPC gate is a separate difference recorded in the observation document.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 3258,
+      "line": null,
+      "line_sha256": "c93fddaf2ed936f03d125a30eff2c0e1d53b5ff17536ee4244a87c75d145dcaa",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "(Rewritten) The ranged finish routine shlg; the legacy onRangedAttack citation was replaced.",
+      "disposition": "stale/drifted",
+      "evidence": "Rewritten at current line 3731 without a research citation. docs/ranged-attack-motion-observations.json (pin 4cb22de): category 2 runs shlg; opcode 0x77 names ls+range. Scorecard row matched under kuluu-next-f6s0.22.2.",
+      "limits": "Paired timing remains with kuluu-next-f6s0.22.13.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.22.13"
+      ],
+      "scorecard_rows": [
+        "combat: Gun ranged attack: aim and shot motion with the gun in hand"
+      ],
+      "drift": "Rewritten; current line 3731 drops the research citation."
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 3365,
+      "line": 3837,
+      "line_sha256": "8daaa623b32cf5af48fc59fe31e0a46726af20bbb2bf485c5d9d94636f92ba68",
+      "current_line_sha256": "8daaa623b32cf5af48fc59fe31e0a46726af20bbb2bf485c5d9d94636f92ba68",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Re-requesting the clip a slot already plays keeps its frame instead of restarting it.",
+      "disposition": "partial",
+      "evidence": "No pinned anti-restart site was traced. Matched walk and idle rows (Forest Hare and Scarab Beetle, Goblin Thug) show no restart stutter at capture rate. docs/skeletal-unclaimed-consumption-observations.json (October) covers slot composition, not restarts.",
+      "limits": "The reference comparison key (clip id, slot, or request priority) is unestablished. A paired frame-step of a held walk request is needed.",
+      "next_existing_work": [
+        "kuluu-next-2z6w.9",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": [
+        "world-render: Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 3366,
+      "line": 3838,
+      "line_sha256": "3bb86defe0ccb64b353b9e3280f988d63019246a7b1d6808655dd8f66ec56d27",
+      "current_line_sha256": "3bb86defe0ccb64b353b9e3280f988d63019246a7b1d6808655dd8f66ec56d27",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Movement clips are re-requested every update at low priority; the same-clip rule keeps them from restarting.",
+      "disposition": "partial",
+      "evidence": "No pinned anti-restart site was traced. Matched walk and idle rows (Forest Hare and Scarab Beetle, Goblin Thug) show no restart stutter at capture rate. docs/skeletal-unclaimed-consumption-observations.json (October) covers slot composition, not restarts.",
+      "limits": "The reference comparison key (clip id, slot, or request priority) is unestablished. A paired frame-step of a held walk request is needed.",
+      "next_existing_work": [
+        "kuluu-next-2z6w.9",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": [
+        "world-render: Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 3726,
+      "line": 4227,
+      "line_sha256": "667d09f9df801bce961bff6d33a68c4fc07086a39953829ce1c984bfaf352cfe",
+      "current_line_sha256": "667d09f9df801bce961bff6d33a68c4fc07086a39953829ce1c984bfaf352cfe",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Fishing macro-pose overrides use fsh<n> routines, not clips.",
+      "disposition": "partial",
+      "evidence": "Pinned funcs_010.c pushes fsh0/fsh1/fsh2 routine ids at 0x10088667, 0x10088829, 0x10088896, 0x10088946 and 0x10088960. A-C1 records fishing as partial; idle-after-fishing row matched.",
+      "limits": "Remaining rod results are owned by kuluu-next-f6s0.29.4.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.29.4",
+        "kuluu-next-dwfc.2"
+      ],
+      "scorecard_rows": [
+        "world-render: Idle pose of another player after fishing and re-zone"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 3829,
+      "line": 4334,
+      "line_sha256": "c3a44770b010943796d16ce416e0466cd502b13f52b4c3be907c063be56c4d1d",
+      "current_line_sha256": "c3a44770b010943796d16ce416e0466cd502b13f52b4c3be907c063be56c4d1d",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "A skill DAT's local clips win over the actor's own pose set.",
+      "disposition": "partial",
+      "evidence": "Monster special-move rows matched (Forest Hare, Scarab Beetle, Goblin Rush). The pinned resolution order was not traced.",
+      "limits": "Precedence when both define the clip is unverified statically.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": [
+        "world-render: Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 4066,
+      "line": 4602,
+      "line_sha256": "cf4bbe57be882556fbb0d5179e88ce2e44092e4e0c6d246ab958ff9379bd113d",
+      "current_line_sha256": "cf4bbe57be882556fbb0d5179e88ce2e44092e4e0c6d246ab958ff9379bd113d",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A completion motion keeps the transition and loop parameters of the stage that started it.",
+      "disposition": "partial",
+      "evidence": "Motion stage handler (funcs_005.c 0x1005cd69) carries transition fields from the stage into 0x100cd920.",
+      "limits": "Loop parameter carry-over is not traced.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 4251,
+      "line": 4815,
+      "line_sha256": "7f24d314e851e15862b57c8319ec1658de30157ebcaa5575aa208e939197c178",
+      "current_line_sha256": "7f24d314e851e15862b57c8319ec1658de30157ebcaa5575aa208e939197c178",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Per-joint pose records are rebuilt each frame. A joint no active layer keys composes from its bind data.",
+      "disposition": "partial",
+      "evidence": "docs/skeletal-unclaimed-consumption-observations.json (October build; consistent context): blocked bones compose with their binds. The November composer was not traced.",
+      "limits": "November composer address and the held-weapon joint case are unverified.",
+      "next_existing_work": [
+        "kuluu-next-2z6w",
+        "kuluu-next-2z6w.9"
+      ],
+      "scorecard_rows": [
+        "combat: Attack swing: torso and leg motion during the strike"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 4252,
+      "line": 4816,
+      "line_sha256": "672c6feb3d365a1cd79de8465b65ba91ecd26a7812e48840e9a48ad261016976",
+      "current_line_sha256": "672c6feb3d365a1cd79de8465b65ba91ecd26a7812e48840e9a48ad261016976",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Per-joint pose records are rebuilt each frame. A joint no active layer keys composes from its bind data.",
+      "disposition": "partial",
+      "evidence": "docs/skeletal-unclaimed-consumption-observations.json (October build; consistent context): blocked bones compose with their binds. The November composer was not traced.",
+      "limits": "November composer address and the held-weapon joint case are unverified.",
+      "next_existing_work": [
+        "kuluu-next-2z6w",
+        "kuluu-next-2z6w.9"
+      ],
+      "scorecard_rows": [
+        "combat: Attack swing: torso and leg motion during the strike"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 5605,
+      "line": 6521,
+      "line_sha256": "533e913b48872887cf6a756930b8b6be542f489608e6954f369e7bfa06df0dbe",
+      "current_line_sha256": "533e913b48872887cf6a756930b8b6be542f489608e6954f369e7bfa06df0dbe",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "The rider's saddle attaches at mount joint 48 + race - 1.",
+      "disposition": "partial",
+      "evidence": "Chocobo rider rows matched on stills. Not traced in the pinned build.",
+      "limits": "Only one race paired.",
+      "next_existing_work": [
+        "kuluu-next-7m8.23.1",
+        "kuluu-next-wws.31.1"
+      ],
+      "scorecard_rows": [
+        "transport: Mount: chocobo model and riding pose",
+        "transport: Chocobo: mounted pose, status icon and /dismount"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 5614,
+      "line": 6530,
+      "line_sha256": "e01fa4b8b77529c2cf7f0d6c0991077142ca3d252b1a13f572488f97b69fa90e",
+      "current_line_sha256": "e01fa4b8b77529c2cf7f0d6c0991077142ca3d252b1a13f572488f97b69fa90e",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "A fixed nudge (0, -0.1, 0) is added to the joint-derived seat; legacy research marks it unexplained.",
+      "disposition": "unresolved caller",
+      "evidence": "No pinned counterpart located; the value has no executable evidence.",
+      "limits": "Could be host-only. A seat-height pair would settle it.",
+      "next_existing_work": [
+        "kuluu-next-7m8.23.1"
+      ],
+      "scorecard_rows": [
+        "transport: Mount: chocobo model and riding pose"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 5615,
+      "line": 6531,
+      "line_sha256": "2df90e82b3245007e91a8cdbf1257972fa223151315dfcefd9fc5d12e73774e6",
+      "current_line_sha256": "2df90e82b3245007e91a8cdbf1257972fa223151315dfcefd9fc5d12e73774e6",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A fixed nudge (0, -0.1, 0) is added to the joint-derived seat; legacy research marks it unexplained.",
+      "disposition": "unresolved caller",
+      "evidence": "No pinned counterpart located; the value has no executable evidence.",
+      "limits": "Could be host-only. A seat-height pair would settle it.",
+      "next_existing_work": [
+        "kuluu-next-7m8.23.1"
+      ],
+      "scorecard_rows": [
+        "transport: Mount: chocobo model and riding pose"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 5627,
+      "line": 6543,
+      "line_sha256": "d16867c35316ab0ce958f9eaffd6983dfa9b8dbc8e41e352a60f4a6247b920b5",
+      "current_line_sha256": "d16867c35316ab0ce958f9eaffd6983dfa9b8dbc8e41e352a60f4a6247b920b5",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Chocobo seat height: legacy research claims a flat 1.3; Kuluu uses CHOCOBO_SEAT_ABOVE_BACK -0.24 calibrated against retail footage.",
+      "disposition": "partial",
+      "evidence": "A-C1: 1.3f at 0x10337d8c is read only at 0x1019a472 in f_1019a3d0, 2D UI code, so it is not a seat height. The Kuluu value rests on footage and the chocobo rows, whose evidence names survey trials only.",
+      "limits": "Weak evidence: the matched rows have no artifact path.",
+      "next_existing_work": [
+        "kuluu-next-7m8.23.1",
+        "kuluu-next-dwfc.7.3"
+      ],
+      "scorecard_rows": [
+        "transport: Mount: chocobo model and riding pose",
+        "transport: Chocobo: mounted pose, status icon and /dismount"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 5698,
+      "line": 6614,
+      "line_sha256": "9ee373eba579dbd76ffd6c3bfd5213ac2f8cf42386d5a7f41ca46ed11191a156",
+      "current_line_sha256": "9ee373eba579dbd76ffd6c3bfd5213ac2f8cf42386d5a7f41ca46ed11191a156",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Mount and rider both play chi? idle clips.",
+      "disposition": "partial",
+      "evidence": "docs/mount-dismount-live-observations.json (October build feca21f0, game 30261006_0; consistent context, not pin evidence): chi? clips on rider and mount.",
+      "limits": "November pin not traced.",
+      "next_existing_work": [
+        "kuluu-next-7m8.23.1"
+      ],
+      "scorecard_rows": [
+        "transport: Mount: chocobo model and riding pose",
+        "transport: Chocobo: mounted pose, status icon and /dismount"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 6473,
+      "line": 7551,
+      "line_sha256": "5000106d1afd25f123f6d3a94cbb9952f1e7f0c1c039bc52cc07bef09a0efb41",
+      "current_line_sha256": "5000106d1afd25f123f6d3a94cbb9952f1e7f0c1c039bc52cc07bef09a0efb41",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "The cast-motion clip suffix comes from the spell DAT's magicType.",
+      "disposition": "partial",
+      "evidence": "DAT field is interoperability data. Cast poses for songs and geomancy differ (kuluu-next-ptu4.28).",
+      "limits": "The pinned mapping from magicType to clip was not traced.",
+      "next_existing_work": [
+        "kuluu-next-ptu4.28"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 6568,
+      "line": 7670,
+      "line_sha256": "5a01a3dfcaa6b56734f7281deac45cb2442640712a6ac17ddeb657604be98762",
+      "current_line_sha256": "5a01a3dfcaa6b56734f7281deac45cb2442640712a6ac17ddeb657604be98762",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A travelling attacker swings with atf0/atl0/atr0/atb0, picked by the direction of travel relative to the target.",
+      "disposition": "unresolved caller",
+      "evidence": "No atf0/atl0/atr0/atb0 FourCC constant was found in the pinned generated tree. The direction classifier the selection uses (actor_state::movement_direction_toward) carries the dwfc.7.1 sector bug recorded by A-C1.",
+      "limits": "The pinned caller that names travelling swings is unidentified. The attack-swing rows are already different/needs-fix.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1",
+        "kuluu-next-qt5o"
+      ],
+      "scorecard_rows": [
+        "combat: Attack swing: torso and leg motion during the strike",
+        "combat: Engaged idle stance between auto-attack swings"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 6712,
+      "line": 7816,
+      "line_sha256": "4ee314888cb63700f2207affc42245652eb3a082ff6a0c8f5bfb1629d53e28ca",
+      "current_line_sha256": "4ee314888cb63700f2207affc42245652eb3a082ff6a0c8f5bfb1629d53e28ca",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Actors are lit by the zone's 0x2F model-block ambient.",
+      "disposition": "partial",
+      "evidence": "A-C1 records the actor lighting citations as partial with kuluu-next-fk50.39 (original fog and model-light responses still unobserved). Residuals are owned by kuluu-next-uv06.",
+      "limits": "The time blend weights and the 0x2F ambient selection are not paired.",
+      "next_existing_work": [
+        "kuluu-next-fk50.39",
+        "kuluu-next-uv06"
+      ],
+      "scorecard_rows": [
+        "world-render: Other players drawn with their race, face, hair and equipped gear"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 6745,
+      "line": 7849,
+      "line_sha256": "b52f21a074b10b2d7e3f08c9e83fdc3b8b5bd5c05d72f6801559c921d95006b1",
+      "current_line_sha256": "b52f21a074b10b2d7e3f08c9e83fdc3b8b5bd5c05d72f6801559c921d95006b1",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Actors take a single time-blended model light.",
+      "disposition": "partial",
+      "evidence": "A-C1 records the actor lighting citations as partial with kuluu-next-fk50.39 (original fog and model-light responses still unobserved). Residuals are owned by kuluu-next-uv06.",
+      "limits": "The time blend weights and the 0x2F ambient selection are not paired.",
+      "next_existing_work": [
+        "kuluu-next-fk50.39",
+        "kuluu-next-uv06"
+      ],
+      "scorecard_rows": [
+        "world-render: Other players drawn with their race, face, hair and equipped gear"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 7769,
+      "line": 9018,
+      "line_sha256": "0a505422c61213eaf685aaebbae98bc368b2460615d38987c2d54719d25f40eb",
+      "current_line_sha256": "0a505422c61213eaf685aaebbae98bc368b2460615d38987c2d54719d25f40eb",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "While engaged, the weapon handle joint is re-parented and its own transform dropped.",
+      "disposition": "partial",
+      "evidence": "Engaged stance and swing rows are different/needs-fix; the weapon is drawn in hand in the gun ranged row. No pinned site traced.",
+      "limits": "Re-parent joint ids unverified.",
+      "next_existing_work": [
+        "kuluu-next-qt5o"
+      ],
+      "scorecard_rows": [
+        "combat: Engaged idle stance between auto-attack swings",
+        "combat: Gun ranged attack: aim and shot motion with the gun in hand"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 7834,
+      "line": 9083,
+      "line_sha256": "f03b738456dce8dc076eedcc554f9b6ac3f9dd5031dbdf00c4d790cbb6884098",
+      "current_line_sha256": "f03b738456dce8dc076eedcc554f9b6ac3f9dd5031dbdf00c4d790cbb6884098",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Kuluu does not insert XIM's in-between idle frame on a strafe direction flip (mvl? <-> mvr?); the blend handles the flip.",
+      "disposition": "host-only/enhancement",
+      "evidence": "needsInBetweenFrame is a legacy PoC mitigation with no reference counterpart. The retail blend site is cited as RVA 0x33220 (pin VA 0x10033220); Kuluu does not use the mitigation, so no baseline behaviour depends on it.",
+      "limits": "The strafe flip blend itself is not paired; the strafe row is different/needs-fix for distance and heading.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.37.3",
+        "kuluu-next-dwfc.7.5"
+      ],
+      "scorecard_rows": [
+        "movement: Locked-on D strafe: sampled displacement and heading"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 8334,
+      "line": 9586,
+      "line_sha256": "fa924e4caf9405fbf31cf73e40081ef37331b98af5bae2be8cbfffcf8561bf9a",
+      "current_line_sha256": "fa924e4caf9405fbf31cf73e40081ef37331b98af5bae2be8cbfffcf8561bf9a",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Re-requesting the clip a slot already plays keeps its frame instead of restarting it.",
+      "disposition": "partial",
+      "evidence": "No pinned anti-restart site was traced. Matched walk and idle rows (Forest Hare and Scarab Beetle, Goblin Thug) show no restart stutter at capture rate. docs/skeletal-unclaimed-consumption-observations.json (October) covers slot composition, not restarts.",
+      "limits": "The reference comparison key (clip id, slot, or request priority) is unestablished. A paired frame-step of a held walk request is needed.",
+      "next_existing_work": [
+        "kuluu-next-2z6w.9",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": [
+        "world-render: Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 8880,
+      "line": 10140,
+      "line_sha256": "cf628eb9940184a66af293d3ab9e025b3756ad3afa87a13fe588e55f1d0ab822",
+      "current_line_sha256": "cf628eb9940184a66af293d3ab9e025b3756ad3afa87a13fe588e55f1d0ab822",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Kuluu does not insert XIM's in-between idle frame on a strafe direction flip (mvl? <-> mvr?); the blend handles the flip.",
+      "disposition": "host-only/enhancement",
+      "evidence": "needsInBetweenFrame is a legacy PoC mitigation with no reference counterpart. The retail blend site is cited as RVA 0x33220 (pin VA 0x10033220); Kuluu does not use the mitigation, so no baseline behaviour depends on it.",
+      "limits": "The strafe flip blend itself is not paired; the strafe row is different/needs-fix for distance and heading.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.37.3",
+        "kuluu-next-dwfc.7.5"
+      ],
+      "scorecard_rows": [
+        "movement: Locked-on D strafe: sampled displacement and heading"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 8881,
+      "line": 10141,
+      "line_sha256": "f99fe574d09883572c217da1c464b66203f0d8cfcf2c859a82b3be531d26a43e",
+      "current_line_sha256": "f99fe574d09883572c217da1c464b66203f0d8cfcf2c859a82b3be531d26a43e",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Kuluu does not insert XIM's in-between idle frame on a strafe direction flip (mvl? <-> mvr?); the blend handles the flip.",
+      "disposition": "host-only/enhancement",
+      "evidence": "needsInBetweenFrame is a legacy PoC mitigation with no reference counterpart. The retail blend site is cited as RVA 0x33220 (pin VA 0x10033220); Kuluu does not use the mitigation, so no baseline behaviour depends on it.",
+      "limits": "The strafe flip blend itself is not paired; the strafe row is different/needs-fix for distance and heading.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.37.3",
+        "kuluu-next-dwfc.7.5"
+      ],
+      "scorecard_rows": [
+        "movement: Locked-on D strafe: sampled displacement and heading"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 10764,
+      "line": 12071,
+      "line_sha256": "fcec7af6de2485f18703b855499e95b506b1632ae2dec1d4a4aab9d1d86fcf88",
+      "current_line_sha256": "fcec7af6de2485f18703b855499e95b506b1632ae2dec1d4a4aab9d1d86fcf88",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Battle animation directories come from each hand's animation-type byte.",
+      "disposition": "partial",
+      "evidence": "A-C1 records the pinned tables f_100d2e30, f_100d1970 and f_100d16c0. Engaged and swing rows remain different.",
+      "limits": "Sub-hand selection under dual wield follows kuluu-next-f6s0.19.1.",
+      "next_existing_work": [
+        "kuluu-next-qt5o",
+        "kuluu-next-f6s0.19.1"
+      ],
+      "scorecard_rows": [
+        "combat: Engaged idle stance between auto-attack swings",
+        "combat: Attack swing: torso and leg motion during the strike"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 12022,
+      "line": 13417,
+      "line_sha256": "07089ba80975e2a26b5cb1a0714b81ef98f544fbd1d470cc75ff084174999e52",
+      "current_line_sha256": "07089ba80975e2a26b5cb1a0714b81ef98f544fbd1d470cc75ff084174999e52",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A routine sound id falls out of the skeleton directory into the other actor resource directories (FACE DAT).",
+      "disposition": "unresolved caller",
+      "evidence": "No pinned function address for the routine id lookup chain was traced in this batch. Weapon swing sounds and face-DAT effects play in matched rows, which shows the ids resolve, not the search order.",
+      "limits": "Search order and the tie rule between directories are unestablished.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24",
+        "kuluu-next-vxne.6.9"
+      ],
+      "scorecard_rows": [
+        "world-render: Other players drawn with their race, face, hair and equipped gear"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 12116,
+      "line": null,
+      "line_sha256": "851422e65d07dae3f1b50680c839d7d7b9c428846d0a811482ef607107be1a5d",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "(Rewritten) The ranged finish routine shlg; the legacy onRangedAttack citation was replaced.",
+      "disposition": "stale/drifted",
+      "evidence": "Rewritten at current line 13510 ('RangedFinish runs `shlg` once'). docs/ranged-attack-motion-observations.json (pin 4cb22de): category 2 runs shlg; opcode 0x77 names ls+range. Scorecard row matched under kuluu-next-f6s0.22.2.",
+      "limits": "Paired timing remains with kuluu-next-f6s0.22.13.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.22.13"
+      ],
+      "scorecard_rows": [
+        "combat: Gun ranged attack: aim and shot motion with the gun in hand"
+      ],
+      "drift": "Rewritten; current line 13510 drops the research citation."
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 12278,
+      "line": 13894,
+      "line_sha256": "949846814a0ff5455ace550b77548507dec658a1acc85e701f0e4b04b7033a4c",
+      "current_line_sha256": "949846814a0ff5455ace550b77548507dec658a1acc85e701f0e4b04b7033a4c",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A travelling attacker swings with atf0/atl0/atr0/atb0, picked by the direction of travel relative to the target.",
+      "disposition": "unresolved caller",
+      "evidence": "No atf0/atl0/atr0/atb0 FourCC constant was found in the pinned generated tree. The direction classifier the selection uses (actor_state::movement_direction_toward) carries the dwfc.7.1 sector bug recorded by A-C1.",
+      "limits": "The pinned caller that names travelling swings is unidentified. The attack-swing rows are already different/needs-fix.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1",
+        "kuluu-next-qt5o"
+      ],
+      "scorecard_rows": [
+        "combat: Attack swing: torso and leg motion during the strike",
+        "combat: Engaged idle stance between auto-attack swings"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "indexed_line": 12358,
+      "line": 13975,
+      "line_sha256": "6102482b73887285a5da9279b22833bb063f90f6b3319f8682a1946d1e51eb91",
+      "current_line_sha256": "6102482b73887285a5da9279b22833bb063f90f6b3319f8682a1946d1e51eb91",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "+Z travel with the target at +X is travel to its right (lateral axis bearing x UP).",
+      "disposition": "unresolved caller",
+      "evidence": "No atf0/atl0/atr0/atb0 FourCC constant was found in the pinned generated tree. The direction classifier the selection uses (actor_state::movement_direction_toward) carries the dwfc.7.1 sector bug recorded by A-C1.",
+      "limits": "The pinned caller that names travelling swings is unidentified. The attack-swing rows are already different/needs-fix.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1",
+        "kuluu-next-qt5o"
+      ],
+      "scorecard_rows": [
+        "combat: Attack swing: torso and leg motion during the strike",
+        "combat: Engaged idle stance between auto-attack swings"
+      ]
+    }
+  ],
+  "disposition_counts": {
+    "observed contract": 4,
+    "partial": 31,
+    "unresolved caller": 13,
+    "host-only/enhancement": 4,
+    "stale/drifted": 4
+  },
+  "native_contracts": {
+    "motion_request": "0x100cd920: arg5 transition-in and arg6 transition-out in raw DAT units (Motion stage handler funcs_005.c 0x1005cd69 passes u16 stage+0x18 and +0x1c unchanged).",
+    "locomotion_request": "f_100c83c0: in = 16.0 (0x41800000, 0x100c8613) unless vtable+0x200, else max of two resource +0x20 floats via 0x100d4b20 (default 1.0 at 0x1032a61c); out = 1.0; call at 0x100c86a7; 'jmp' id 0x706d6a compared in the same function.",
+    "flinch_select": "f_100cdd60: PC byte +0xf8 -> dfm?/dbm? (argument 2 = back), else dfi?/dbi?; gates 0x10084350, 0x10084390 -> 0x10084370, [esi+0x80] == 0.",
+    "knockback_stage": "f_10057fb0 at 0x1005abb4: bf0?/bb0? through 0x100ce180; duration x 1/60 (0x1032c160); status 0x53 branch pushes 12.0/12.0 into 0x100cd920.",
+    "offhand_flag": "f_100d2f60: slot 7 sets +0x8b5 (0x100d3cfc); cleared at 0x100d3d2b for model&0xfff in [0,0x3f],[0x75,0x8f],[0x1d7,0x1ff],[0x280,0x2bf],[0x49c,0x4ab]; out-of-range model reset to slot<<12 at 0x100d3c81..0x100d3cab.",
+    "fishing_routines": "funcs_010.c pushes fsh0/fsh1/fsh2 at 0x10088667, 0x10088829, 0x10088896, 0x10088946, 0x10088960.",
+    "auto_run_start": "0x10085060 from 0x100cf210, 0x100c4290, 0x100d1450 (stored observation, pin 4cb22de).",
+    "battle_animation_tables": "f_100d2e30, f_100d1970, f_100d16c0 (A-C1)."
+  },
+  "comparison": "Matches: auto-run model-ready start, the shlg ranged finish, the mount Info layout, the fsh routine ids, and the locomotion in-blend (pinned 16 raw = Kuluu 8 whole frames; the 'half retail' label is wrong). Contradictions: the pinned offhand range rule exists but Kuluu retail-2026-11 has no rule and uses the legacy fallback (f6s0.19.1); flinch admission is not an all-slots-idle rule and back variants dbm?/dbi?/bb0? are missing (dwfc.7.4); the locomotion out-blend is 1.0 raw against Kuluu 7.5 (dwfc.7.5). Unresolved: GraphSize scales, the skeleton 2:1 tick site, sound id directory order, travelling swing selection, the seat nudge, maxLoops and AnimationMode. Kuluu additions without counterpart: the dual-wield animation-byte fallback, the flinch other-family fallback, and the absent in-between strafe frame (mitigation not used).",
+  "architecture": "ffxi_actor_render.rs holds pose selection, mount composition, reaction motions, lighting inputs and resource resolution in one central module. Reaction motions move to the actor pose producer under 7m8.11.1 with scheduler stage consumers (7m8.24) through dwfc.7.4. Locomotion blend values belong to the locomotion policy owner (7m8.23) through dwfc.7.5. Frame composition stays with 2z6w.9. Mount seat and pose work stays with 7m8.23.1. The other-family flinch fallback and the dual-wield animation-byte fallback must leave the reference baseline profile or become explicit enhancement plugins.",
+  "a1_carry_over": {
+    "classifier_consumption": "ffxi_actor_render.rs does not call actor_state::movement_direction_toward. The travelling swing selection it answers (lines 7670, 13894, 13975) is armed by scheduler_runtime.rs line 5177, which does call it, so the dwfc.7.1 sector bug reaches the atf0/atl0/atr0/atb0 choice.",
+    "point_shadows_gate": "Line 8007 picks zone_point_lights::point_light_arrays_for only when settings.point_shadows() is on; otherwise actor_directional_point_light folds lights into a directional term. This matches the A-C1 host-only disposition: the baseline profile keeps the directional fold."
+  },
+  "beads": {
+    "created": [
+      {
+        "id": "kuluu-next-dwfc.7.4",
+        "type": "task",
+        "priority": 3,
+        "title": "Combat reaction motions: establish flinch, knockback and guard selection and admission against the reference"
+      },
+      {
+        "id": "kuluu-next-dwfc.7.5",
+        "type": "task",
+        "priority": 3,
+        "title": "Locomotion handover blend: qualify the transition-out value and the vtable+0x200 branch against the pinned motion request"
+      }
+    ],
+    "linked": [
+      "kuluu-next-1yjl.44",
+      "kuluu-next-2z6w",
+      "kuluu-next-2z6w.9",
+      "kuluu-next-7m8.11.1",
+      "kuluu-next-7m8.23",
+      "kuluu-next-7m8.23.1",
+      "kuluu-next-7m8.24",
+      "kuluu-next-dwfc.2",
+      "kuluu-next-dwfc.7.1",
+      "kuluu-next-dwfc.7.3",
+      "kuluu-next-f6s0.19.1",
+      "kuluu-next-f6s0.22.13",
+      "kuluu-next-f6s0.29.4",
+      "kuluu-next-f6s0.30.8",
+      "kuluu-next-f6s0.37.3",
+      "kuluu-next-fk50.39",
+      "kuluu-next-ptu4.28",
+      "kuluu-next-qt5o",
+      "kuluu-next-uv06",
+      "kuluu-next-vxne.6.9",
+      "kuluu-next-wws.31.1"
+    ],
+    "commented": [
+      "kuluu-next-f6s0.19.1 (November offhand range evidence from f_100d2f60)"
+    ]
+  },
+  "scorecard_observations": [
+    {
+      "row": "transport: Mount: chocobo model and riding pose",
+      "concern": "Matched with bead null and evidence 'Survey trials ref-sh27 and nat-sh27' with no artifact path. It is the only support for the calibrated seat height CHOCOBO_SEAT_ABOVE_BACK -0.24 and one rider race. Attach the pair image path or re-trial seat height."
+    },
+    {
+      "row": "transport: Chocobo: mounted pose, status icon and /dismount",
+      "concern": "Matched with bead null and evidence naming survey trials ref-sh4/nat-sh4 only, no artifact path. Same weakness as the riding-pose row."
+    },
+    {
+      "row": "npc: Home Point crystal drawn see-through with a glow",
+      "concern": "Matched on ref-sh92/nat-sh92 with no Kuluu build recorded. The particle-mesh exclusion it depended on (old line 771) was removed by 81736803. Recheck against a current Kuluu build."
+    },
+    {
+      "row": "combat: Dual wield: second weapon in the Sub slot with /equip sub",
+      "concern": "Status missing is right. On the pinned game Kuluu would use the legacy animation-byte fallback, not the reference range rule (f6s0.19.1); link f6s0.19.1 next to 1yjl.44."
+    }
+  ],
+  "evidence_sha256": {
+    "docs/reference-citation-actors-camera-contracts.json": "8ce06def376d0595e8633c48fe438670ccbb022cfb2289438f1a530639323c64",
+    "docs/actor-auto-run-generator-observations-20261129.json": "9ba4eadc4cc54881ba377c6486514f6a96877fc10a31a2922afbe545945dc27c",
+    "docs/ranged-attack-motion-observations.json": "588ed4a0790d32638420bcb59037337ba899b7dce2f7ef1d29ec393970de2765",
+    "docs/mount-dismount-live-observations.json": "8c86fd7e2ea0c37d70efe14592959c037eba3c06b5a4649b631b7552028af5da",
+    "docs/original-capped-clock-observations.json": "73d7d118428f64eee1f1b8f14c117001c9e7425f43bde7e94b75e80665329fe8",
+    "docs/skeletal-unclaimed-consumption-observations.json": "3120d8f407182d9989de506db786680457bf99d0e735083493902b67c1ade287",
+    "docs/displayhead-mount-doom-paired-observations-20261128.json": "c5f1a757ac96ffcc5804b4dd33460a43b99784231df3aa1b443fb8776017061f",
+    "docs/parity-scorecard.json": "b7b06559af9b3576765fd86186548cfef819122f83dd87a6a7a92854b42f7fc8"
+  },
+  "open_questions": {
+    "Q1 vtable+0x200 in f_100c83c0": "Open (dwfc.7.5): which actors take the resource +0x20 blend instead of 16.0.",
+    "Q2 out-blend consumer": "Open (dwfc.7.5): how arg6 of 0x100cd920 combines with the successor's in-blend.",
+    "Q3 flinch gate": "Open (dwfc.7.4): meaning of 0x10084350, the status 0x10084370 test and [esi+0x80].",
+    "Q4 skeleton tick": "Open (2z6w.9): locate the pinned skeleton frame advance to confirm the 2:1 bridge."
+  },
+  "coverage_exit": "All 56 indexed citations in ffxi_actor_render.rs have a disposition, a current line hash or a removal/rewrite record, and an owner where work remains. dwfc.7 stays open.",
+  "priority": "kuluu-next-f6s0.19.1 first: static evidence now qualifies the November offhand range rule, and Kuluu's pinned profile has none. Then kuluu-next-dwfc.7.4 (reaction clip families and admission), then kuluu-next-dwfc.7.5 (locomotion out-blend).",
+  "subsequent_batch": "A-C3: kuluu/src/view_native indexed citations (input.rs 16, sun_occlusion.rs 6, walker/* 9, camera_collision.rs 2), as A-C1 planned. Carry Q1-Q4 and the travelling swing selection that depends on dwfc.7.1.",
+  "resource_use": "Desk only. No client, server or trial account lease. Static reads of generated/all funcs_005.c, funcs_010.c and funcs_013.c, and stored observation documents."
+}
