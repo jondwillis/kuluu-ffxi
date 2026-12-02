@@ -15105,13 +15105,15 @@
    "owner_bead": "kuluu-next-dwfc.6.4",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: scored 2026-12-02 (survey-485f-w60): Beaucedine event 151 differs (blizzard and restore absent in Kuluu); Qufim event 1 not usable because natural weather there is thunder | Earlier: open",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
+   ]
   },
   {
    "family": "world-render",
@@ -15908,7 +15910,7 @@
    "owner_bead": "kuluu-next-dwfc.5.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open; w60 stills at the taki pose showed no distortion in either client; no verdict | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -15925,7 +15927,7 @@
    "owner_bead": "kuluu-next-dwfc.5.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open; w60 Yughott mist and Cure on self observed without a verdict; 0x23 and 0x5A not run | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -15973,7 +15975,7 @@
    "owner_bead": "kuluu-next-dwfc.5.12",
    "priority": "P3",
    "confidence": "exists",
-   "state": "open",
+   "state": "open; w60 Protect sequences look alike; easing not measured | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -15990,13 +15992,15 @@
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": "P3",
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: scored 2026-12-02 (survey-485f-w60): substitute East Ronfaure sakn gyj2 differs (fish missing in Kuluu); 4bl1 and 3os1 not observed | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h71 (FM-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Position-track generators: East Ronfaure sakn gyj2 jumping fish"
+   ]
   },
   {
    "family": "world-render",

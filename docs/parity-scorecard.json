@@ -25448,6 +25448,36 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Despawn matches. Reference hides the sparkle at status 3; Kuluu keeps it visible."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.6.4",
+   "evidence": "docs/effects-cutscene-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows blizzard fog during the event and restores natural weather after; Kuluu shows no event weather.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event end position after Qufim !cs 1",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.90",
+   "evidence": "docs/effects-cutscene-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference character returns to the start position; Kuluu stays at the event end position. Cause (server position update versus event end) not isolated. Decided needs-fix (survey-485f): the reference behavior is authoritative whichever source sets it; kuluu-next-yxn4.90 isolates the cause.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Position-track generators: East Ronfaure sakn gyj2 jumping fish",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/effects-cutscene-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws moving fish elements; Kuluu draws none in 20 s.",
+   "identity": "november"
   }
  ]
 }
