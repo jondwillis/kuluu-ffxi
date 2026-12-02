@@ -6104,7 +6104,7 @@
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static 2026-12-01 recipe (errors record 200). w27 2026-12-01: Kuluu shows no notice; live reference with a 10-byte mcr.dat showed no notice at login, notice text unconfirmed live; row withheld: the live reference showed no notice, so the trigger condition needs a recomp re-read (header vs size check) before scoring",
+   "state": "partial: static 2026-12-01 recipe (errors record 200). w27 2026-12-01: Kuluu shows no notice; live reference with a 10-byte mcr.dat showed no notice at login, notice text unconfirmed live; row withheld: the live reference showed no notice, so the trigger condition needs a recomp re-read (header vs size check) before scoring; survey-485f-h23 static re-read: loader f_101b9bc0 prints errors record 200 only for a 0-24 byte set file; w27 notice likely scrolled out at login; live recipe R1 (truncate mcr1.dat, /macro set 2, read chat_log) on kuluu-next-zdd.20",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local with a corrupted macro file in an isolated USER directory",
