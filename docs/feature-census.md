@@ -68,6 +68,8 @@ The [completeness review](feature-census-completeness.json) separates named cand
 
 The [UI citation contract audit](reference-citation-ui-contracts.json) separates executable witnesses from inherited implementation claims. Ten batches (UI-C1 to UI-C10) review all 69 indexed citations across the 22 cohort files. The linked audits cover target actions, maps, shops, dialog/items, weather/zone transitions, nameplates, target cursors, view_native input and graphics. Reviewed citations can retain unresolved behavioral contracts; their Beads keep those evidence gaps.
 
+The protocol citation audit (kuluu-next-dwfc.6) reviews all 156 indexed citations across 27 files in four batches: [P-C1 decoders](reference-citation-protocol-decode-contracts.json), [P-C2 lobby](reference-citation-protocol-lobby-contracts.json), [P-C3 session](reference-citation-protocol-session-contracts.json) and [P-C4 snapshot](reference-citation-protocol-snapshot-contracts.json). Wire mismatches are filed as bug Beads (dwfc.6.2 to dwfc.6.4, 7m8.27.14, tbel.16). The events audit (kuluu-next-dwfc.3) is in progress.
+
 1. Identify the source build, language and enumeration method for every included discovery surface.
 2. Give every candidate a stable disposition: observed contract, alias, shared mechanism, explicit exclusion, or unresolved caller.
 3. Exercise reachable success, cancellation, refusal, state change and cleanup paths. Record fixture, input, output and evidence.
