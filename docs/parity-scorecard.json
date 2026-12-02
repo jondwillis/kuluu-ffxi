@@ -22366,7 +22366,7 @@
    "scenario": "Auto-translate: Items category lists recently seen items in name order",
    "status": "missing",
    "bead": "kuluu-next-kg6z",
-   "evidence": "Reference: live alphabetical Items list (survey-portal) and static rule docs/auto-translate-items-research-20261202.md (survey-e1c4-yj, pin 4cb22de, game 30261102_0). Kuluu 43744207 has no picker or Items category (Tab is CycleTarget).",
+   "evidence": "Reference: live alphabetical Items list (survey-portal) and static rule docs/auto-translate-items-research-20261202.md (survey-e1c4-yj, pin 4cb22de, game 30261102_0). Kuluu 43744207 has no picker or Items category (Tab is CycleTarget). Live reference producers: artifacts/survey-e1c4-ym/ (s1-s6; login bag+safe 42 entries, !additem on 'Obtained:', AH category adds all items, received token adds, survives relogin, restart resets, outbound tokens fd 07/09/0a 02 hi lo fd with 0xFF substitution).",
    "reason_class": "needs-fix",
    "reason": "Reference picker offers an Items category of recently looked-up items, sorted by name; Kuluu has no picker, cache or item-token encoder.",
    "identity": "november"
