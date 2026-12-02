@@ -1,0 +1,130 @@
+{
+ "bead": "kuluu-next-f6s0.20.18",
+ "kind": "paired-observation-survey",
+ "date": "2026-12-02",
+ "actor": "survey-e1c4-zz61",
+ "follows": "docs/home-point-bind-effect-paired-observations-20261202.json",
+ "scorecard_rows": [
+  "npc: Home Point: set home point bind effect appearance and timing",
+  "census gap 578"
+ ],
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini, shared with other workers)",
+  "load": "1-minute load 15-22 during Kuluu runs, 6-12 during reference runs (load_pre_yes recorded per trial in artifacts/zz61)",
+  "game": "30261102_0 (retail-2026-11)",
+  "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference": {
+   "pin": "xi-on-anything 4cb22de1 at /Volumes/Kuluu/src/xi-ref-audio with silent-sound-diagnostics and volume-log patches",
+   "profile": "launcher baseline, silent audio sink, FFXI_SOUND_LOG=1, fps divisor 2 (30 FPS), 1280x720",
+   "character": "Surveyfour (charid 15)"
+  },
+  "kuluu": {
+   "commit": "c64bb936 build (HEAD at launch), debug build target/idx-pool-1/debug/kuluu",
+   "exe_sha256": "98bd1ece671b1bdfe288350829667464e4fc9ffbefc7d62a9b49e6f925476929",
+   "profile": "--graphics-profile saved, private HOME, fps_cap 30, sfx request log on",
+   "character": "Surveyfive (charid 16)"
+  },
+  "server": "xi-trial (shared)",
+  "fixture": "Both characters staged at Bastok Markets (zone 235) beside Home Point #1 (act 84). chars and char_unlocks rows for charid 15 and 16 saved to artifacts/zz61/before.sql (sha256 5dda59fc...), restored by UPDATE and verified equal (pos, home point, homepoints blob).",
+  "artifact_root": "artifacts/zz61/ (private, not in Git)"
+ },
+ "deviations": [
+  "Kuluu clients ran at 11-19 FPS under host load 15-22, below the 30 FPS target; Kuluu wall-clock numbers are noisy. Reference ran at 28.9-29.2 FPS.",
+  "Audio not audible in either client; reference is the sound-log (play/volume/stop), Kuluu the 'sfx requested' log.",
+  "Kuluu trial 3 failed (dialog still open, no Yes); Kuluu has 3 valid repeats, reference 6 (t1 lacks the chat line hook).",
+  "Reference anchor and volume-during-walk: one repeat. Kuluu anchor: one repeat. Kuluu SE panning while walking was not captured because Kuluu issues the SE once at request time."
+ ],
+ "scenario1_event_finish_vs_effect": {
+  "reference_6_trials": {
+   "SE16023_play_after_yes_call_s": "0.164-0.179",
+   "SE_duration_s": "3.584-3.598",
+   "c2s_05B_after_SE_play_s": [
+    0.236,
+    0.67,
+    0.328,
+    0.097,
+    0.019,
+    0.298
+   ],
+   "yes_sound_to_set_msg_s_t2_t6": [
+    0.807,
+    0.468,
+    0.24,
+    0.297,
+    0.436
+   ],
+   "note": "0x05B is sent between 0.02 and 0.67 s after the SE starts (up to 19 frames); the IN 0x02A/0x052 reply and the 'Home point set!' line follow in 1-2 frames."
+  },
+  "kuluu_3_valid_trials": {
+   "event_ended_after_yes_s": [
+    0.136,
+    0.144,
+    0.104
+   ],
+   "SE16023_request_after_yes_s": [
+    0.348,
+    0.4,
+    0.192
+   ],
+   "chat_set_msg_after_yes_s": [
+    0.776,
+    0.545,
+    0.579
+   ],
+   "order": "cutscene_cue bind, dialog_dismissed, event_ended, then SE request, then chat line; event_ended precedes the SE in every trial",
+   "SE_request": "single, volume 0.4949, index 93, pan 64"
+  },
+  "judgement": "The Yes-to-message interval overlaps (Kuluu 0.55-0.78 s, reference 0.35-0.92 s from the Yes call) and the SE level and one-shot start match. Event end differs in order: Kuluu finishes the event 0.1-0.14 s after Yes, before the SE; the reference sends 0x05B at or after the SE start, 0.19-0.85 s after Yes. The player is released earlier in Kuluu by about 0.1 to 0.7 s. Kuluu load noise is large, so this is flagged for a quiet-host retrial."
+ },
+ "scenario2_anchor": {
+  "reference": "Hold W for 3.4 s after Yes: player moved from x -342 to -346 (wall-limited). Frames at 0,1,2,3 s (artifacts/zz61/r/anchor1): the crystal and ground sparkle stay at the cast point while the player walks away; in the 3 s frame the sparkle is at the crystal base, not at the player.",
+  "kuluu": "Hold W 3.4 s: the sparkle stays at the cast point (artifacts/zz61/k/anchor1, s0-s3).",
+  "result": "Same anchor behavior in both clients."
+ },
+ "scenario3_sound_while_walking": {
+  "reference": "Sound log shows per-frame volume lines for playing buffers during the walk (SE buffers update volume as the player moves); one repeat, with other sounds mixed into the same log so the SE 16023 buffer alone was not isolated beyond the zz48 pan -476 observation.",
+  "kuluu": "SE 16023 is requested once (vol 0.4949, pan 64) with no later volume or pan updates (play_sfx_system mixes at request time).",
+  "result": "Differs for spatial updates. Owner: kuluu-render audio sfx (play_sfx_system, sfx_mix)."
+ },
+ "proposed_rows": [
+  {
+   "family": "npc",
+   "scenario": "Home Point: set home point bind effect, anchor while walking away",
+   "status": "matched",
+   "reason_class": null,
+   "reason": "Sparkle stays at the cast point in both clients over 0-3 s of walking.",
+   "caveat": "One repeat per client."
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: set home point, event end timing relative to bind effect",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "owner": "Kuluu home point event handler and cutscene end (event_ended fires about 0.1 s after Yes, before the effect and SE; reference sends 0x05B at or after SE start)",
+   "reason": "Event end precedes the SE in all 3 Kuluu trials; the reference ends 0.02-0.67 s after the SE start. Proposed class needs-fix, low severity; retrial on a quiet host before scoring.",
+   "caveat": "Kuluu ran at 11-19 FPS under load."
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: set home point SE 16023 3D position and volume while walking",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-render audio sfx (one-shot mix at request time)",
+   "reason": "Reference updates SE volume and pan per frame; Kuluu mixes once. Reference isolation of the SE 16023 buffer is only partial.",
+   "caveat": "Audible output not captured."
+  }
+ ],
+ "gap_578": {
+  "proposed_status": "partly answered",
+  "answered": [
+   "q1",
+   "q2 anchor",
+   "q3",
+   "q5 Kuluu positioning (one-shot, no update)"
+  ],
+  "unanswered": [
+   "quiet-host timing retrial",
+   "audible capture"
+  ]
+ }
+}
