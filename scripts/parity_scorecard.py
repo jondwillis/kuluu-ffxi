@@ -9,6 +9,7 @@ With --check-beads, count re-trials for unsettled rows whose owning Bead is clos
 It also lists landed Beads: ones a commit cites that are still open and wait for their Kuluu check.
 With --check-census, also check the census gap register next to the scorecard.
 Open census gaps are the remaining survey work, not register errors; they are counted by family and fixture group.
+A `retail-only` gap waits for input that only a retail server can supply. It is counted apart and is not survey work.
 The command exits nonzero while an ERROR or an open census gap remains.
 The SUMMARY block at the end holds the authoritative totals. --summary prints only that block.
 """
@@ -156,18 +157,29 @@ def retrial_queue(rows, states):
 
 
 RESOLVED_GAP_STATES = ('scored', 'alias', 'excluded')
+# The reference response needs server input that only a retail server can supply, and no synthetic input can stand in.
+# Such a gap is not resolved and is not survey work. It reopens when a retail capture exists.
+RETAIL_ONLY = 'retail-only'
 
 
 def gap_disposition(gap):
-    """Return the first word of the gap state, such as `open` or `scored`."""
+    """Return the first word of the gap state without closing punctuation, such as `open` or `scored`."""
     words = str(gap.get('state') or '').split(maxsplit=1)
-    return words[0] if words else ''
+    return words[0].rstrip(':;') if words else ''
+
+
+def well_formed(gap):
+    return isinstance(gap, dict) and bool(gap.get('family')) and bool(gap.get('scenario'))
 
 
 def open_gaps(gaps):
-    """Return the well-formed gaps that still need survey work: any state other than a resolved one."""
-    return [gap for gap in gaps if isinstance(gap, dict) and gap.get('family') and gap.get('scenario')
-            and gap_disposition(gap) not in RESOLVED_GAP_STATES]
+    """Return the well-formed gaps that still need survey work: any state that is not resolved or retail-only."""
+    return [gap for gap in gaps if well_formed(gap)
+            and gap_disposition(gap) not in RESOLVED_GAP_STATES + (RETAIL_ONLY,)]
+
+
+def retail_only_gaps(gaps):
+    return [gap for gap in gaps if well_formed(gap) and gap_disposition(gap) == RETAIL_ONLY]
 
 
 def fixture_group(gap):
@@ -192,9 +204,12 @@ def census_errors(gaps, rows, states):
         disposition = gap_disposition(gap)
         if not isinstance(owner, str) or owner not in states:
             errors.append(f'{scenario}: census gap has no known owning Bead ({owner!r})')
-        if disposition == 'excluded':
+        needs = gap.get('needs')
+        if needs is not None and (not isinstance(needs, str) or needs not in states):
+            errors.append(f'{scenario}: needs must name a known Bead ({needs!r})')
+        if disposition in ('excluded', RETAIL_ONLY):
             if not str(gap.get('reason') or '').strip():
-                errors.append(f'{scenario}: excluded census gap needs a reason')
+                errors.append(f'{scenario}: {disposition} census gap needs a reason')
         elif disposition in ('scored', 'alias'):
             links = gap.get('scorecard_rows', [scenario] if disposition == 'scored' else [])
             if not isinstance(links, list) or not links or any(
@@ -202,6 +217,9 @@ def census_errors(gaps, rows, states):
             ):
                 errors.append(f'{scenario}: {disposition} census gap needs scorecard_rows')
                 continue
+            if disposition == 'alias' and gap.get('alias_sample') not in links:
+                errors.append(f'{scenario}: alias census gap needs alias_sample, '
+                              'one of its scorecard_rows from a paired trial of this feature')
             for link in links:
                 row = by_scenario.get(link, {})
                 status = row.get('status')
@@ -305,7 +323,8 @@ def main(argv):
         resolved = collections.Counter(gap_disposition(gap) for gap in gaps
                                        if isinstance(gap, dict) and gap_disposition(gap) in RESOLVED_GAP_STATES)
         print(f'  census: {len(gaps)} gaps; open {len(unresolved)}, '
-              + ', '.join(f'{state} {resolved[state]}' for state in RESOLVED_GAP_STATES))
+              + ', '.join(f'{state} {resolved[state]}' for state in RESOLVED_GAP_STATES)
+              + f', {RETAIL_ONLY} {len(retail_only_gaps(gaps))}')
         if unresolved:
             print('  open by family: ' + top_counts(collections.Counter(gap['family'] for gap in unresolved)))
     incomplete = len(unresolved) if check_census else 0

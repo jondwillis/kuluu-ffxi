@@ -59,10 +59,27 @@ Each gap needs a known `owner_bead` and a resolved disposition:
 
 - `scored` — use an exact scorecard scenario or list the covering `scorecard_rows` as `family: scenario` strings.
 - `alias` — identify the covering `scorecard_rows` and explain the shared behavior in the gap evidence.
+  Name one of those rows in `alias_sample`. That row must come from a paired trial of this feature's own content.
+  A static claim that two features share a mechanism does not close a gap. Record the claim and keep the gap open until the sample exists.
 - `excluded` — record the reason and supporting evidence for excluding the candidate from the census.
+
+One state is neither resolved nor survey work:
+
+- `retail-only` — the reference response needs server input that only a retail server can supply.
+  Record in `reason` the exact input that is unknown and the retail capture that would supply it.
+  First rule out the [synthetic provider](synthetic-provider.md): a packet or event with known content can drive both clients.
+  The gate counts these gaps apart from open gaps and does not fail on them. Reopen the gap when a capture exists.
 
 Use exact scenario links when a gap spans multiple rows. The legacy `existing_row` field can point to a nearby scenario.
 Open or partly scored entries still require survey work even when they have an owner.
+
+Keep each open gap small enough for one trial to close:
+
+- When a trial pairs part of a gap, narrow the gap to the paired part and score it with its rows.
+- Add one new gap for each remaining branch. Set `residual_of` to the parent `family: scenario` and give it its own owner Bead.
+- When the next trial waits for a fixture, character, harness tool, or Kuluu feature, name that Bead in `needs`.
+  `next_batch.py --mode survey` lists these Beads with the number of gaps each one unblocks. Remove `needs` when the trial can run.
+- `priority` is an integer from 0 to 4.
 
 The [completeness review](feature-census-completeness.json) separates named candidates, executable observations, native implementation leads and paired acceptance. It ranks remaining player workflows and explains why closed scenario counts cannot establish global coverage.
 

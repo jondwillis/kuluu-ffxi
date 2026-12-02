@@ -539,7 +539,8 @@
     "chat: Typed /echo job placeholder"
    ],
    "resolution_reason": "Every listed token except <pet> has a matched or needs-fix row: t/me/pos (matched), bt (matched), lastst and bt-in-echo (needs-fix 1yjl.50), hp/hpp/mp/mpp/tp (needs-fix 1yjl.55), job (needs-fix 1yjl.56). The <pet> residual is already a named token in the open gap 'chat: Text placeholders for pets, party and alliance slots ...' (owner kuluu-next-1yjl.57), so this gap is a duplicate of rows plus that gap.",
-   "resolution_evidence": "docs/parity-scorecard.json rows listed; scored gap 'targeting: <bt> battle target and <lastst> last sub-target in commands' in docs/feature-census-gaps.json; docs/solo-items-commands-paired-observations-20261128.json cases l-i-bt, l-d-lastst; artifacts/healthtokens94 (cited by the chat rows); token table FFXiMain.dll 30261102_0 offsets 0x2f200-0x2f370 (gap evidence)."
+   "resolution_evidence": "docs/parity-scorecard.json rows listed; scored gap 'targeting: <bt> battle target and <lastst> last sub-target in commands' in docs/feature-census-gaps.json; docs/solo-items-commands-paired-observations-20261128.json cases l-i-bt, l-d-lastst; artifacts/healthtokens94 (cited by the chat rows); token table FFXiMain.dll 30261102_0 offsets 0x2f200-0x2f370 (gap evidence).",
+   "alias_sample": "macros: Macro and typed lines: <t>, <me> and <pos> are replaced when the line is sent"
   },
   {
    "family": "combat",
@@ -1832,7 +1833,7 @@
    "owner_bead": "kuluu-next-f6s0.36.1",
    "priority": 2,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
@@ -1929,7 +1930,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 2,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/to1-crop.png shows the local LSB trial: after 100 seconds, neither client received an expiry line and both still showed the invitation. Official retail support says unanswered invitations expire after 90 seconds: https://support.na.square-enix.com/faqarticle.php?id=20&kid=11265. This server cannot qualify the timeout behavior; the reference route remains open. | h7 2026-12-01: The row is excluded for server reasons. The gap is open only for a server that expires invites. | w16 2026-12-01: docs/party-two-client-paired-observations-20261201.json",
    "triage": {
     "fixture_group": "party-two-client",
@@ -2373,7 +2374,7 @@
    "owner_bead": "kuluu-next-f6s0.28.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "vendor-exchange",
     "reachable_on_xi_trial": "yes for limit display and refusal: ENABLE_EXCHANGE_LIMIT = 1 in /server/settings/default/main.lua; reset needs a server clock shift on the lock server (lease server:lock).",
@@ -2507,7 +2508,7 @@
    "owner_bead": "kuluu-next-f6s0.27.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "chocobo-racing",
     "reachable_on_xi_trial": "yes (scripts present): Chocobo_Circuit zone with scripted NPCs (Gate_Chocobo_Circuit.lua, Dealer_Moogle.lua, ...); ENABLE_CHOCOBO_RACING = true; globals/hobbies/chocobo_racing/{race,schedule,stands}.lua.",
@@ -2694,7 +2695,7 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "partial: ENABLE_MOG_GARDEN = 1; Mog_Garden/npcs has only Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle scripts; Pond/Coppice/Mineral and furrow actors need verification.",
@@ -2792,7 +2793,7 @@
    "owner_bead": "kuluu-next-zm81.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "audio-silent-log",
     "reachable_on_xi_trial": "yes: ferry Selbina-Mhaura and Port Jeuno airships run (transport rows matched)",
@@ -3211,7 +3212,8 @@
     "party: Party invite sound: Alarm Type 1 and 2 play distinct sounds on invitation",
     "audio: Incoming Tell chime plays on the recipient only"
    ],
-   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The only chat-line sound path is line add 0x10129090 -> 0x100380f0 with decider 0x10128e20: mode 12 plays se 0040 (config 0x47), modes 5 and 13 play call tags, every other mode (system notices included) returns 0. Other sounds are the alarm path (0x0DC invite) and menu wrappers."
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The only chat-line sound path is line add 0x10129090 -> 0x100380f0 with decider 0x10128e20: mode 12 plays se 0040 (config 0x47), modes 5 and 13 play call tags, every other mode (system notices included) returns 0. Other sounds are the alarm path (0x0DC invite) and menu wrappers.",
+   "alias_sample": "audio: Incoming Tell chime plays on the recipient only"
   },
   {
    "family": "combat",
@@ -3252,7 +3254,7 @@
    "owner_bead": "kuluu-next-f6s0.19",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "party-combat-gm",
     "reachable_on_xi_trial": "yes: AoE spells/abilities on the trial server; enemy AoE via !mobskill",
@@ -3688,7 +3690,8 @@
     "communication: Link List member menu rank matrix: owner sees Tell, To Sack, Kick on a pearl holder and Tell, To Pearl, Kick on a pearlsack holder; pearlsack holder sees Tell and dim Kick on owner and self",
     "communication: To Sack and To Pearl by the owner: menu returns to the Linkshell item list, target's item becomes Pearlsack or Linkpearl and shows it in its own Linkshell window"
    ],
-   "resolution_reason": "survey-e1c4-wz paired, ref 4cb22de, game 30261102_0, 2026-12-01: Menus, rank badges and To Sack/To Pearl/Create Pearl matched with Kuluu as owner and holder; row order differs (needs-fix); pearl hand-over by trade is its own missing row."
+   "resolution_reason": "survey-e1c4-wz paired, ref 4cb22de, game 30261102_0, 2026-12-01: Menus, rank badges and To Sack/To Pearl/Create Pearl matched with Kuluu as owner and holder; row order differs (needs-fix); pearl hand-over by trade is its own missing row.",
+   "alias_sample": "communication: Linkshell: pearl row and pearlsack row menus, and Create Pearl from a Pearlsack"
   },
   {
    "family": "communication",
@@ -3723,7 +3726,8 @@
     "communication: Linkshell: member broken by the owner sees the kick line and Broken pearls",
     "slash-commands: /breaklinkshell, outdoors, no party or linkshell"
    ],
-   "observation_2026_12_02": "survey-e1c4-wz paired, ref 4cb22de, game 30261102_0, 2026-12-01: Reference member line after the owner's Drop is mode 123 'That linkshell group no longer exists. This item is unusable.' (reference chat log seq 39). Remaining: run the Drop with Kuluu as the member and compare that line and the pearl state. Rows: slash-commands: /breaklinkshell by the shell owner: bare, unknown name and member name; communication: Linkshell: member broken by the owner sees the kick line and Broken pearls; communication: Linkshell: owner Drop of the linkshell item: confirmation prompts; communication: Linkshell: owner Drop of the linkshell item: result line"
+   "observation_2026_12_02": "survey-e1c4-wz paired, ref 4cb22de, game 30261102_0, 2026-12-01: Reference member line after the owner's Drop is mode 123 'That linkshell group no longer exists. This item is unusable.' (reference chat log seq 39). Remaining: run the Drop with Kuluu as the member and compare that line and the pearl state. Rows: slash-commands: /breaklinkshell by the shell owner: bare, unknown name and member name; communication: Linkshell: member broken by the owner sees the kick line and Broken pearls; communication: Linkshell: owner Drop of the linkshell item: confirmation prompts; communication: Linkshell: owner Drop of the linkshell item: result line",
+   "alias_sample": "communication: Linkshell: member broken by the owner sees the kick line and Broken pearls"
   },
   {
    "family": "communication",
@@ -3734,7 +3738,7 @@
    "owner_bead": "kuluu-next-1yjl.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: xi_map has one mutelist string; blacklist table exists",
@@ -3785,7 +3789,7 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: spam flags are server-set",
@@ -3940,7 +3944,8 @@
     "config: Chat Language Filter ON leaves the tested English profanity unchanged",
     "config: Chat Language Filter ON masks profanity in received chat bodies with the sender name intact"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x18 ON/OFF, default ON. Masks only incoming 0x017 chat as it is written to the log; not retroactive. The recomp host stubs the dictionary, so the pinned reference cannot show masking. Recipe in kuluu-next-vxne.9.4 on a patched host (udw2, slots 362/363)."
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x18 ON/OFF, default ON. Masks only incoming 0x017 chat as it is written to the log; not retroactive. The recomp host stubs the dictionary, so the pinned reference cannot show masking. Recipe in kuluu-next-vxne.9.4 on a patched host (udw2, slots 362/363).",
+   "alias_sample": "config: Chat Language Filter ON leaves the tested English profanity unchanged"
   },
   {
    "family": "config",
@@ -3992,7 +3997,8 @@
     "config: Config > Windows > Shared: Window Effect opening presentation"
    ],
    "resolution_reason": "The gap's own triage says only log-resize timing remained and Window Effect/Type are scored. Resize timing is now paired: Reactive ON shrink at Resize Time level 2 and at maximum both match, and Reactive OFF hold matches. Window Type (log frame included) and Window Effect have needs-fix rows. Caveat: Resize Time levels 0 and 10 have no paired frames (unit tests only).",
-   "resolution_evidence": "docs/config-client-local-paired-observations-20261128.json cases window1-minimum, resize-time-max; artifacts/vxne3-log-research/NOTES.md B.4; rows in docs/parity-scorecard.json (beads kuluu-next-vxne.3, kuluu-next-znz, kuluu-next-f6s0.44.2, kuluu-next-zqlo.17)."
+   "resolution_evidence": "docs/config-client-local-paired-observations-20261128.json cases window1-minimum, resize-time-max; artifacts/vxne3-log-research/NOTES.md B.4; rows in docs/parity-scorecard.json (beads kuluu-next-vxne.3, kuluu-next-znz, kuluu-next-f6s0.44.2, kuluu-next-zqlo.17).",
+   "alias_sample": "config: Config > Windows > Window 1: Resize Time maximum slows the Reactive shrink"
   },
   {
    "family": "config",
@@ -4021,7 +4027,8 @@
    "scorecard_rows": [
     "config: Config > Misc. 2 Background Aspect Ratio levels 0..5 change the 3D projection aspect"
    ],
-   "resolution_reason": "survey-e1c4-xc paired, ref 4cb22de, game 30261102_0, 2026-12-01: Reference slot 0x43 drives only the projection aspect; Kuluu slider is inert. Scored different/needs-fix."
+   "resolution_reason": "survey-e1c4-xc paired, ref 4cb22de, game 30261102_0, 2026-12-01: Reference slot 0x43 drives only the projection aspect; Kuluu slider is inert. Scored different/needs-fix.",
+   "alias_sample": "config: Config > Misc. 2 Background Aspect Ratio levels 0..5 change the 3D projection aspect"
   },
   {
    "family": "config",
@@ -4094,7 +4101,7 @@
    "owner_bead": "kuluu-next-vxne.9.2.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local menus",
@@ -4487,7 +4494,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "partial: /server/scripts/globals/abyssea.lua, globals/abyssea/atma.lua, effects/atma.lua, commands/addallatma.lua; entry row already matched.",
@@ -4794,7 +4801,8 @@
    "evidence": "Exists in pinned build: ROM/27/76.DAT (30261102_0) entries 257 \"That command is not supported by the free trial version.\", 258 max-level congratulation, 259 \"Initiating tells is not supported by the free trial version...\"; decoded with XOR-0x80 string table. survey-485f-r2 (docs/survey-485f-r2-provider-routes-20261201.json): route c; kuluu-next-f6s0.32.3; Text aliases the compared system messages 257-259; the restriction is server-side and no server has trial accounts.",
    "scorecard_rows": [
     "content: Free-trial system messages 257-259 (tells and level cap) text and colour"
-   ]
+   ],
+   "alias_sample": "content: Free-trial system messages 257-259 (tells and level cap) text and colour"
   },
   {
    "family": "content",
@@ -4866,7 +4874,7 @@
    "owner_bead": "kuluu-next-f6s0.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "reachable_on_xi_trial": "yes when enabled: /server/scripts/events/mog_bonanza.lua, Bonanza_Moogle.lua, commands/givebonanzapearl.lua; f6s0.27.1 enabled it for the matched top-menu row.",
@@ -4941,7 +4949,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "partial: zones Nyzul_Isle, Zhayolm/Arrapago/Silver_Sea_Remnants, Hazhalm_Testing_Grounds, Apollyon, Temenos exist; globals/nyzul.lua, salvage.lua, einherjar/. Renewed multi-player Limbus unverified.",
@@ -5032,7 +5040,8 @@
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "activities: Harvest Festival: first trade of a treat to a costumed NPC says 'Thank you... And now for your treat...' and applies the Costume effect (icon, 59 minutes)"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; Doll Festival (zone 230 lines 9989-10011, 10399-10406, actor 17719703 event 32740) and Sunbreeze (zone 230 lines 10414-10419, 13512-13521, actor 17719823 events 32711/32712) are generic event NPCs; Harvest Festival is gap 533. Flower viewing has no event text or actor in any zone dialog table of this game, so it has no reference counterpart."
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; Doll Festival (zone 230 lines 9989-10011, 10399-10406, actor 17719703 event 32740) and Sunbreeze (zone 230 lines 10414-10419, 13512-13521, actor 17719823 events 32711/32712) are generic event NPCs; Harvest Festival is gap 533. Flower viewing has no event text or actor in any zone dialog table of this game, so it has no reference counterpart.",
+   "alias_sample": "activities: Harvest Festival: first trade of a treat to a costumed NPC says 'Thank you... And now for your treat...' and applies the Costume effect (icon, 59 minutes)"
   },
   {
    "family": "content",
@@ -5043,7 +5052,7 @@
    "owner_bead": "kuluu-next-f6s0.27.62",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: scorecard row content: Reive entry is excluded because colonization_reives.lua marks announcement, confrontation and lockout TODO; no Wildskeeper Reive.",
@@ -5097,7 +5106,7 @@
    "owner_bead": "kuluu-next-f6s0.27.63",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: ENABLE_VOIDWATCH = 1 but settings comment \"(Not Implemented)\"; scorecard Voidwatch entry excluded for the same reason.",
@@ -5239,7 +5248,7 @@
    "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "fishing-gathering",
     "reachable_on_xi_trial": "yes: globals/hobbies/fishing/* handles bait/lure.",
@@ -5286,7 +5295,7 @@
    "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "fishing-gathering",
     "reachable_on_xi_trial": "yes: gathering points scripted; break chance and depletion are server-side.",
@@ -5517,7 +5526,8 @@
     "help-desk: GM tell window: four-slot queue and the slots-full invalidation tell"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a. s2c 0x017 kind 0x0C, handler 0x100e37a0 (case 0x100e3cb7), prompt store 0x100a40a0 (docs/speaker-gmtell-trigger-research-20261201.md). Recipe on xi-trial with an own leased GM character: type !menu; expect the gmtell window 'Test Menu (Play Effect)' with 3 choices; a pick prints 'Option N Selected', cancel prints 'Test Menu Cancelled'. Variant: !exec player:printToPlayer('Survey Yes No', 12, '<partner>'); 5 rapid prompts give the slots-full reply. No row yet.",
-   "resolution_reason": "survey-e1c4-xf paired, ref 4cb22de, game 30261102_0, 2026-12-01: GM tell window observed in both clients for !menu and a normal-sender kind-12 prompt; differences assigned to kuluu-next-f6s0.32.11."
+   "resolution_reason": "survey-e1c4-xf paired, ref 4cb22de, game 30261102_0, 2026-12-01: GM tell window observed in both clients for !menu and a normal-sender kind-12 prompt; differences assigned to kuluu-next-f6s0.32.11.",
+   "alias_sample": "help-desk: GM tell window: !menu custom menu pick and cancel log lines"
   },
   {
    "family": "help-desk",
@@ -5631,7 +5641,8 @@
     "hud: Treasure pool Option box presentation at other window sizes: key hint, Done button and Help bar after Escape",
     "camera: Other-aspect FOV at 960x720, 1280x720 and 1680x720: vertical FOV and horizontal framing"
    ],
-   "resolution_reason": "survey-e1c4-xc paired, ref 4cb22de, game 30261102_0, 2026-12-01: Layout matched at three sizes; Option box residue and horizontal FOV factor scored different/needs-fix."
+   "resolution_reason": "survey-e1c4-xc paired, ref 4cb22de, game 30261102_0, 2026-12-01: Layout matched at three sizes; Option box residue and horizontal FOV factor scored different/needs-fix.",
+   "alias_sample": "hud: Treasure pool window, chat log and status HUD keep anchors, row order and grouping at 960x720, 1280x720 and 1680x720"
   },
   {
    "family": "input",
@@ -5693,7 +5704,8 @@
    "owner_bead": "kuluu-next-n2df.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-11-27"
+   "state": "alias 2026-11-27",
+   "alias_sample": "input: Hide Windows action hides and restores the idle HUD while keeping the world visible"
   },
   {
    "family": "input",
@@ -6195,7 +6207,7 @@
    "owner_bead": "kuluu-next-kdo9",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: typed /equipset with a missing item is paired; the macro-line entry is not run (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "solo-gm-items",
     "reachable_on_xi_trial": "yes: /equipset works on LSB",
@@ -6337,7 +6349,8 @@
     "mog-house: Gardening: Empty Pot confirm and return to Plant Seeds"
    ],
    "resolution_reason": "Each named step (feed, stage examine, harvest, dry, abandon/empty) has a reference-observed missing/needs-fix row owned by the same Bead. Caveat: the Harvest row records the prompt and confirm only; harvest result lines were unobserved (map crash). Keep that inside kuluu-next-f6s0.24.4.1 acceptance, or leave this gap open if result lines must be census-tracked separately.",
-   "resolution_evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening' (frames artifacts/survey-8409-n/ref/c14-c21, d13-d17); rows in docs/parity-scorecard.json, bead kuluu-next-f6s0.24.4.1."
+   "resolution_evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Gardening' (frames artifacts/survey-8409-n/ref/c14-c21, d13-d17); rows in docs/parity-scorecard.json, bead kuluu-next-f6s0.24.4.1.",
+   "alias_sample": "mog-house: Gardening: Feed Crystal list, 'Nourish the plant with this crystal?' and the fed line"
   },
   {
    "family": "mog-house",
@@ -6372,7 +6385,7 @@
    "owner_bead": "kuluu-next-f6s0.24.17",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: Nomad_Moogle.lua in Mhaura, Kazham, La Theine, Nashmau, etc. calls player:sendMenu(xi.menuType.MOOGLE).",
@@ -6652,7 +6665,8 @@
     "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a (logout, /attack) and b (damage). /logout handler 0x1007cd60 sends c2s 0x0E7 only for actor status 0, 7 or 0x21 and returns silently otherwise. The slash dispatcher refuses with client message 67 'You cannot use that command at this time.' when check 0x10133bd0 rejects the command (check not traced). Recipe on xi-trial, Southern San d'Oria: !exec player:startEvent(17); open the Kuluu chat input properly (the earlier key drive advanced the event); type /logout then /attack; expect line 67 and the event stays open. Damage is covered by 'npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open'.",
-   "resolution_reason": "survey-e1c4-xf paired, ref 4cb22de, game 30261102_0, 2026-12-01: Logout and /attack during an event paired (kuluu-next-yxn4.64); combat damage and zoning already scored."
+   "resolution_reason": "survey-e1c4-xf paired, ref 4cb22de, game 30261102_0, 2026-12-01: Logout and /attack during an event paired (kuluu-next-yxn4.64); combat damage and zoning already scored.",
+   "alias_sample": "npc: /logout and /attack typed during an open NPC event print message 67 and keep the event open"
   },
   {
    "family": "npc",
@@ -6686,7 +6700,7 @@
    "owner_bead": "kuluu-next-yxn4",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "event-dialogue",
     "reachable_on_xi_trial": "yes: repeat-talk NPCs are common.",
@@ -7111,7 +7125,7 @@
    "owner_bead": "kuluu-next-f6s0.21",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "quest-progression",
     "reachable_on_xi_trial": "partial: Unity in LSB (globals/unity.lua); ranking depends on server tally.",
@@ -7243,7 +7257,7 @@
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "session-account-service",
     "reachable_on_xi_trial": "unknown: needs a server-side announcement or shutdown broadcast.",
@@ -7409,7 +7423,8 @@
    "evidence": "Row 'status: Move while bound or petrified: position held' (matched) covers movement only. | h7 2026-12-01: The row compares both clients with !addeffect 7 and 10 and finds no grey model and no stun stars in either. That is the exact observable the gap names.",
    "scorecard_rows": [
     "status: GM-applied petrification and stun: no grey model or stun stars"
-   ]
+   ],
+   "alias_sample": "status: GM-applied petrification and stun: no grey model or stun stars"
   },
   {
    "family": "status",
@@ -7591,7 +7606,7 @@
    "owner_bead": "kuluu-next-tbel.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: three clients or partner already trading.",
@@ -7689,7 +7704,7 @@
    "owner_bead": "kuluu-next-f6s0.20.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: Proto-Waypoint actors listed in npcs.yaml (mhaura, norg, rabao, rulude_gardens, selbina) but no Proto-Waypoint lua script under /server/scripts/zones.",
@@ -7826,7 +7841,7 @@
    "owner_bead": "kuluu-next-f6s0.51",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "job-combat-gm",
     "reachable_on_xi_trial": "yes.",
@@ -8086,7 +8101,8 @@
     "world-render: Lift deck carries a walk-on rider (Palborough lift), up and down",
     "transport: Ship deck during the voyage: deck, rail, weather and sky"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-ww static recomp research (pin 4cb22de, game 30261102_0): class b mechanism. Every passenger crossing moves the rider into a separate static ship zone; no code compares the ship zone ids (0xdc, 0xdd, 0xe3, 0xe4), so sea and backdrop motion come from zone data and the rider grounds on ordinary deck collision. Docked ship entities (animations 18-25, spline paths) are scenery. Related rows: 'transport: Ship deck during the voyage: deck, rail, weather and sky' (matched, screenshot pair), 'world-render: Lift deck carries a walk-on rider (Palborough lift), up and down' (matched), 'world-render: Lift: standing height on the deck' (needs-fix). Kept open: deck height through the crossing and sway are unmeasured. Recipe: Selbina-Mhaura ferry on its natural 1152 s schedule, sample z and camera eye every 70 ms mid-voyage on both clients."
+   "static_triage_2026_12_01": "survey-e1c4-ww static recomp research (pin 4cb22de, game 30261102_0): class b mechanism. Every passenger crossing moves the rider into a separate static ship zone; no code compares the ship zone ids (0xdc, 0xdd, 0xe3, 0xe4), so sea and backdrop motion come from zone data and the rider grounds on ordinary deck collision. Docked ship entities (animations 18-25, spline paths) are scenery. Related rows: 'transport: Ship deck during the voyage: deck, rail, weather and sky' (matched, screenshot pair), 'world-render: Lift deck carries a walk-on rider (Palborough lift), up and down' (matched), 'world-render: Lift: standing height on the deck' (needs-fix). Kept open: deck height through the crossing and sway are unmeasured. Recipe: Selbina-Mhaura ferry on its natural 1152 s schedule, sample z and camera eye every 70 ms mid-voyage on both clients.",
+   "alias_sample": "transport: Ship deck during the voyage: deck, rail, weather and sky"
   },
   {
    "family": "world-render",
@@ -8249,7 +8265,7 @@
    "owner_bead": "kuluu-next-f6s0.29.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "craft-synthesis",
     "reachable_on_xi_trial": "unknown: natural assignment requires an eligible server fixture (kuluu-next-f6s0.29.8 blocked).",
@@ -8403,7 +8419,7 @@
    "owner_bead": "kuluu-next-f6s0.30.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "The stored Port Jeuno admission, crossing and shore trials do not cover the Avijit-to-berth route, behavior on each side of the schedule boundary, or dock announcements. Paired staged landing-to-quay edge walk matched; berth entry and natural schedule boundary remain open. See kuluu-next-f6s0.30.5. | h7 2026-12-01: Gap evidence already lists these.",
    "triage": {
     "fixture_group": "transport-schedules",
@@ -8526,7 +8542,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -8556,7 +8572,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -8586,7 +8602,7 @@
    "owner_bead": "kuluu-next-f6s0.27.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Chacharoon is listed in mog_garden npcs.yaml but hidden; kuluu-next-f6s0.27.9 is blocked.",
@@ -8616,7 +8632,7 @@
    "owner_bead": "kuluu-next-f6s0.27.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Chacharoon is listed in mog_garden npcs.yaml but hidden; kuluu-next-f6s0.27.9 is blocked.",
@@ -8876,7 +8892,7 @@
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Otherworldly Vortex or Pilgrim Moogle actor or script on the trial server (Swirling_Vortex.lua files are Al'Taieu/CoP vortexes, unrelated).",
@@ -8919,7 +8935,7 @@
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Otherworldly Vortex or Pilgrim Moogle actor or script on the trial server (Swirling_Vortex.lua files are Al'Taieu/CoP vortexes, unrelated).",
@@ -9146,7 +9162,7 @@
    "owner_bead": "kuluu-next-f6s0.27.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "brenner-provider",
     "reachable_on_xi_trial": "partial: Afdeen (upper_jeuno) travel works; Pursuivant listed in abdhaljs_isle_purgonorgo npcs.yaml but absent at the return point during trial.",
@@ -9409,7 +9425,7 @@
    "owner_bead": "kuluu-next-f6s0.27.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "no: Game_Table.lua onTrigger is \"-- TODO: Implement Venture Roll\".",
@@ -9584,7 +9600,7 @@
    "owner_bead": "kuluu-next-f6s0.30.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "transport-schedules",
     "reachable_on_xi_trial": "yes: Whitegate/Nashmau attendants and globals/ferry.lua.",
@@ -9896,7 +9912,7 @@
    "owner_bead": "kuluu-next-f6s0.27.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
@@ -9999,7 +10015,7 @@
    "owner_bead": "kuluu-next-f6s0.27.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
@@ -10610,7 +10626,7 @@
    "owner_bead": "kuluu-next-f6s0.20.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "teleport-npcs",
     "reachable_on_xi_trial": "yes: Eschan_Portal_#1-#15.lua (escha_ruaun).",
@@ -10781,7 +10797,7 @@
    "owner_bead": "kuluu-next-f6s0.27.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "The paired November trials cover only the attendant introduction and three-map prerequisite refusal. They do not cover field marker placement, dig feedback, fatigue or hunt termination. Start with the existing eligible-field fixture request in kuluu-next-f6s0.27.4; include cancellation/disconnect cleanup if the field event starts. | h7 2026-12-01: Gap evidence already says so.",
    "triage": {
     "fixture_group": "chocobo-raising-synthetic",
@@ -10915,7 +10931,7 @@
    "confidence": "exists",
    "scenario": "Own-view motions for the remaining 42 emotes, including a frontal /slap replay",
    "reachability": "reachable: 0x05D",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "Only six gestures have paired motion coverage. Compare remaining emotes, including ambiguous /slap, doze, dance, aim, and job-emote variants.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
    "evidence": "artifacts/parity-survey-e366/g17 notes that /slap is ambiguous and doze, dance, dance1-4, aim, and jobemote were not covered. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. Fresh frontal own-view /laugh, /psych and /salute samples match. /smile remains ambiguous and observer views remain open. See artifacts/survey-gesture97. Fresh frontal own-view /stagger, /surprised, /think and /toss samples match. /sulk and /stare remain inconclusive; observer views remain open. See artifacts/survey-gesture100. | w9 2026-12-01: 21 swept (rows added). Remaining: close-ups of stare, smile, doze, grin, muted, dance, bell (no visible change at sampled frames), the unswept emotes, frontal /slap. | h7 2026-12-01: Gap evidence lists many more linked rows; this lists the named frontal ones.",
@@ -11021,7 +11037,8 @@
     "communication: Search Results row Options: Tell pre-fills and sends, Invite delivers the party invitation"
    ],
    "resolution_reason": "Gap evidence ('Tell delivery and invitation outcomes remain open') is stale. The two-client case records Tell pre-fill and delivery ('>>Surveynat : from search') and Invite delivery in the reference; Kuluu lacks the window (missing/needs-fix). The comment branch has its own row. All three named actions are covered.",
-   "resolution_evidence": "docs/two-client-social-paired-observations-20261128.json case search (frames artifacts/survey-8409-e/cases/sea-r-row, sea-r-tellsend, sea-r-invite); rows in docs/parity-scorecard.json (beads kuluu-next-zdd.7.3, kuluu-next-zdd.7.4)."
+   "resolution_evidence": "docs/two-client-social-paired-observations-20261128.json case search (frames artifacts/survey-8409-e/cases/sea-r-row, sea-r-tellsend, sea-r-invite); rows in docs/parity-scorecard.json (beads kuluu-next-zdd.7.3, kuluu-next-zdd.7.4).",
+   "alias_sample": "communication: Search Results row Options: Tell pre-fills and sends, Invite delivers the party invitation"
   },
   {
    "family": "communication",
@@ -11380,7 +11397,8 @@
     "jobs: Bard: Army’s Paeon area indicator during self-target selection"
    ],
    "resolution_reason": "The 'area-name' half is misdescribed. Pinned help for Area Display reads 'Display graphics delineating areas of effect when displaying the subtarget of abilities and spells.' Its observed effect is the Bard AoE perimeter (needs-fix row). Character Information's only nameplate surface is the anon colour (matched row). The separate area-name banner question is already the open gap 'hud: Zone arrival: centred area-name banner on the baseline profile'.",
-   "resolution_evidence": "build/game-installs/30261102_0/ROM/165/75.DAT (d_msg, XOR 0xFF) string at decoded offset 90997; docs/config-page-observations.md Misc. 3 table (Area Display help 929/930); docs/november-field-survey-20261120.json song case ('With Area Display on, only the reference drew a broad blue perimeter'); docs/two-client-party-filter-paired-observations-20261128.json case character-information."
+   "resolution_evidence": "build/game-installs/30261102_0/ROM/165/75.DAT (d_msg, XOR 0xFF) string at decoded offset 90997; docs/config-page-observations.md Misc. 3 table (Area Display help 929/930); docs/november-field-survey-20261120.json song case ('With Area Display on, only the reference drew a broad blue perimeter'); docs/two-client-party-filter-paired-observations-20261128.json case character-information.",
+   "alias_sample": "config: Character Information Show/Hide page-exit line and the other client's nameplate colour"
   },
   {
    "family": "config",
@@ -11514,7 +11532,7 @@
    "confidence": "exists",
    "scenario": "Monster-family animation coverage beyond the sampled actors",
    "reachability": "LSB upstream: !spawnmob or zone spawns. Candidates come from docs/monster-animation-resource-inventory-20261127.json (770 skeleton groups, 406 symbol buckets; not yet a monster-only denominator).",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "Existing paired rows cover eight named actors. This task enumerates the remaining model/skeleton families and requires paired idle, locomotion, melee and reachable signature-action observations.",
    "residual_of": "Monster families: idle, walk, attack and special-move animations",
    "related_rows": [
@@ -11801,7 +11819,7 @@
    "confidence": "exists",
    "scenario": "Sanction, Sigil and Ionis guard NPC interactions grant their effects and icons",
    "reachability": "The Sigil bonus, repeat and cancel branches are reachable at Miliart (zone 80) with KI 924 and Allied Notes. A normal Ionis guard has no LSB provider: Fleuricette 17826164 is registered in western_adoulin npcs.yaml, but her script and Quiri-Aliri's return 404, and only Ruth's quest event 2523 grants effect 512. That branch needs a test-only provider script or a packet replay.",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "The effect-icon row uses GM grants. Compare each guard interaction, eligibility, visible line, effect icon and cleanup.",
    "residual_of": "Signet / Sanction / Sigil / Ionis: guard NPC grants the effect and icon",
    "related_rows": [
@@ -12103,7 +12121,8 @@
     "mog-house: Camera framing on return from Mog House 2F to 1F"
    ],
    "resolution_reason": "Same behaviour and same owner Bead (kuluu-next-f6s0.24.13) as an existing needs-fix row. The settled-frame yaw measurement the gap asks for is that row's open re-trial, not a new census candidate.",
-   "resolution_evidence": "docs/parity-scorecard.json row (artifacts/parity-survey-61fc/w12/notes.md, pairs/mh14.png); kuluu-next-f6s0.24.13 'Recheck camera heading when returning to Mog House 1F'."
+   "resolution_evidence": "docs/parity-scorecard.json row (artifacts/parity-survey-61fc/w12/notes.md, pairs/mh14.png); kuluu-next-f6s0.24.13 'Recheck camera heading when returning to Mog House 1F'.",
+   "alias_sample": "mog-house: Camera framing on return from Mog House 2F to 1F"
   },
   {
    "family": "config",
@@ -12254,7 +12273,7 @@
    "owner_bead": "kuluu-next-f6s0.27.19",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "The official update describes an NPC that combines race trophies of a similar type into one display. Observe eligibility, same-type combination, mixed-type refusal, cancellation, inventory changes and the resulting display in the pinned client.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded. Michaela actor and pinned events 404/405 located; targeting did not succeed. See kuluu-next-f6s0.27.19. Settled actor-bound Talk produced no visible dialogue; exact packet trace and limits on kuluu-next-f6s0.27.19. Paired synthetic 404/405 text and defaults match; actual trophy-plus-stand admission, settlement and persistence remain open. See kuluu-next-f6s0.27.19. Synthetic stand submenu presentation differs and Never mind closes without an item; actual service admission and settlement remain open.",
    "triage": {
@@ -12328,7 +12347,7 @@
    "owner_bead": "kuluu-next-f6s0.27.61",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "The official update describes Campaign physicians healing and enhancing friendly troops nearby. Identify admission, visible targeting, effect messages and state changes on the pinned client before classifying the feature.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded.",
    "triage": {
@@ -12369,7 +12388,7 @@
    "owner_bead": "kuluu-next-f6s0.27.61",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "The official update says each Allied Forces general gained abilities. Observe the general-specific action, target, messages and battle-state result on the pinned client; record which generals the fixture can reach.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. The update does not enumerate abilities or establish pinned behavior; no paired observation is recorded.",
    "triage": {
@@ -12552,7 +12571,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "The official update adds a shared area for solo Dynamis-Divergence entry. Observe the entry route, eligibility, instance state, exit and return behavior on the pinned client.",
    "evidence": "Official retail update only. No pinned reference admission or paired Kuluu transition is recorded.",
    "triage": {
@@ -12584,7 +12603,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "The update adds exclusive spoils for characters who completed the relevant mission. Compare reward presentation and inventory results for eligible and ineligible characters.",
    "evidence": "Official retail update only. The pinned reward predicate and paired Kuluu results have not been observed. survey-485f-r2 (docs/survey-485f-r2-provider-routes-20261201.json): route c; kuluu-next-f6s0.27; Alias to the scored treasure-pool rows; the mission-gated predicate has no client counterpart.",
    "triage": {
@@ -13043,7 +13062,7 @@
    "owner_bead": "kuluu-next-f6s0.27.27",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Official discovery lead https://forum.square-enix.com/ffxi/threads/64574-August-12-2026-%28JST%29-Version-Update; no paired executable trial. Key purchase tracked separately by kuluu-next-f6s0.28.14.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -13129,7 +13148,7 @@
    "owner_bead": "kuluu-next-f6s0.21.3",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "https://forum.square-enix.com/ffxi/threads/64115-May-11-2026-%28JST%29-Version-Update; observed and unobserved branches recorded in kuluu-next-f6s0.21.3.",
    "triage": {
     "fixture_group": "quest-progression",
@@ -13162,7 +13181,7 @@
    "owner_bead": "kuluu-next-f6s0.27.28",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40424/detail.html; observed and unobserved branches recorded in kuluu-next-f6s0.27.28. Red Pell equipment query compared in docs/festive-moogle-pell-paired-observations-20261128.json; other branches remain open. Ochre Pell list and cancellation compared in docs/festive-moogle-ochre-pell-paired-observations-20261128.json; awards and refusals remain open. Paired ochre Pell Zeid cipher award and inventory readback match; Kuluu omits the selected item card. Full-bag and other awards remain open. See artifacts/pell94 and kuluu-next-f6s0.27.28. Paired full-bag Zeid cipher refusal matches and retains the Pell in both local-provider fixtures; other rewards and refusal conditions remain open. See artifacts/pellfull94.",
    "scorecard_rows": [
     "npc: Festive Moogle ochre Pell: Zeid cipher award",
@@ -13212,7 +13231,7 @@
    "owner_bead": "kuluu-next-f6s0.28.15",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Pinned 30261102_0 ROM/21/54.DAT actor block and official update crosswalk in kuluu-next-f6s0.28.15; no paired purchase trial. The current local handler publishes seven older goods and item_basic has no Celestite-named row. This is provider evidence only; pinned item IDs, actual stock and retail price remain unverified. See kuluu-next-f6s0.28.15.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -13285,7 +13304,7 @@
    "owner_bead": "kuluu-next-f6s0.27.31",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Paired synthetic event 1058 reaches a weapon-preview query and detail card; list presentation and focus-updated card differences are scored separately. Ordinary actor interaction, eligibility, valid and invalid trades and settlement remain open. See kuluu-next-f6s0.27.31 and artifacts/ancestry-retrial94/smithy.",
    "scorecard_rows": [
     "npc: Smithy Moogle trade, 1059 p0=20663: 'Reforge the ice brand?' and the 'Proceed with the reforging?' Yes/No query; Yes ends the event (synthetic provider)",
@@ -13352,7 +13371,7 @@
    "owner_bead": "kuluu-next-f6s0.27.32",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.27.32 for scope and trial prerequisites. Paired visit did not reach normal interaction; see kuluu-next-f6s0.27.32.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -13380,7 +13399,7 @@
    "owner_bead": "kuluu-next-f6s0.27.33",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html; see kuluu-next-f6s0.27.33 for fixture and trial prerequisites.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -13440,7 +13459,7 @@
    "owner_bead": "kuluu-next-f6s0.27.34",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.27.34 for trial prerequisites. Paired reachability visits did not reach either candidate; see kuluu-next-f6s0.27.34.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -13542,7 +13561,8 @@
     "activities: Harvest Festival: /equip and /item <t> are refused while the Costume effect is active ('That command cannot be performed while wearing a costume.')",
     "status: Costume: creature model for self and other players"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 230 lines 7398/7399; Pink Masquerade actor 17719829 events 3542-3544 lines 16374-16394; fixture harvest-festival-2005-settings."
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 230 lines 7398/7399; Pink Masquerade actor 17719829 events 3542-3544 lines 16374-16394; fixture harvest-festival-2005-settings.",
+   "alias_sample": "activities: Harvest Festival: first trade of a treat to a costumed NPC says 'Thank you... And now for your treat...' and applies the Costume effect (icon, 59 minutes)"
   },
   {
    "family": "vendor",
@@ -13599,7 +13619,7 @@
    "owner_bead": "kuluu-next-f6s0.27.36",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "https://www.playonline.com/ff11us/guide/mogtab/; see kuluu-next-f6s0.27.36 for trial prerequisites.",
    "triage": {
     "fixture_group": "mog-tablet-provider",
@@ -13625,7 +13645,7 @@
    "owner_bead": "kuluu-next-f6s0.27.37",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "https://www.playonline.com/ff11us/guide/mogtab/; see kuluu-next-f6s0.27.37 for trial prerequisites. Paired actor visit produced no dialogue; server receipt unconfirmed. See kuluu-next-f6s0.27.37. The isolated Explorer provider trial did not run: a compose project-name collision briefly started the Explorer database copy under the stopped xi-nokkhi57 container name. The original container configuration was restored without copying or deleting volumes; Explorer-copy metadata requires comparison to a cold baseline before reuse. See kuluu-next-f6s0.27.37.",
    "triage": {
     "fixture_group": "mog-tablet-provider",
@@ -13824,7 +13844,7 @@
    "owner_bead": "kuluu-next-f6s0.24.11.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Event-item cancellation and refusal remain unobserved; compare escrow and gil. See kuluu-next-f6s0.24.11.2. Declining a quoted withdrawal preserves escrow and gil; zero-gil refusal remains open. Paired zero-gil confirmation silently preserved escrow on the tested provider; other refusal conditions remain open.",
    "scorecard_rows": [
     "npc: Poudoruchant: event-item deposit and storage list content",
@@ -13907,7 +13927,7 @@
    "owner_bead": "kuluu-next-f6s0.28.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Official discovery lead only. Qualify offers, refusal, cancellation and settlement separately; neither client has been observed. Staged pair exchanged female Dancer’s Tiara 16139 for male 16138 and displayed the receipt in both. Kuluu used direct actor-bound trade and its executable source is unqualified, so no parity verdict is assigned. Inspection, ineligible, cancel and full-bag paths remain open. See kuluu-next-f6s0.28.22.",
    "triage": {
     "fixture_group": "vendor-exchange",
@@ -14021,7 +14041,7 @@
    "owner_bead": "kuluu-next-f6s0.27.40",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Paired synthetic Temenos event 1033 with zero arguments: reference showed 0 Temenos Units and empty item names; Kuluu displayed literal parameter markers on a binary with unrecorded source identity. Both presented Proceed? Yes/No, default No, and No closed. No ordinary furnace transaction was observed. See kuluu-next-f6s0.27.40 and artifacts/ancestry-retrial94/limbus. Qualify valid parameters and a current source-proven Kuluu build before deciding a row. A later nonzero synthetic probe rendered both item names and 42 in both clients, but only the reference showed an output item card. The tested Kuluu source remains unqualified, and the parameters are not an actual recipe. See kuluu-next-f6s0.27.40.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -14065,7 +14085,7 @@
    "owner_bead": "kuluu-next-f6s0.27.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Official discovery lead only. Reference and Kuluu behavior and fixture prerequisites remain unobserved. Pinned zone dialogue describes 22 player-data-derived NM types, four appearing per Earth day, and delayed coffer influence. This is authored text, not observed spawn, timing or reward behavior. See kuluu-next-f6s0.27.42.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -14104,7 +14124,7 @@
    "owner_bead": "kuluu-next-f6s0.27.41",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Official discovery lead only. Reference and Kuluu behavior and fixture prerequisites remain unobserved. Local YAML registers four model-969 coffers in each zone; pinned DAT actor blocks identify candidate event ranges 1027–1030 and 124–127. Their purpose and relation to matter are not established. See kuluu-next-f6s0.27.41 for resource hashes. Pinned zone text describes unlocking coffers and delayed notorious-monster tally effects; operator blocks reference those entries. The eight coffer event bodies share an open motion and do not directly reference those text IDs. No live menu, eligibility or reward path is established. See kuluu-next-f6s0.27.41. A synthetic event 1027 emitted an open-motion cue in Kuluu, but sampled frames missed the transition in both clients; no animation parity or matter/reward verdict is supported. See kuluu-next-f6s0.27.41.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -14292,7 +14312,8 @@
     "transport: Escha - Ru'Aun Eschan Portal: missing-map line when choosing a destination without the area map"
    ],
    "resolution_reason": "The gap says 'Existing scorecard row covers the historical difference; this gap remains open for the requested current-baseline re-trial.' Both zones have a needs-fix row, and Ru'Aun has a fresh 2026-11-30 needs-fix row. A current-baseline re-trial belongs to the scorecard re-trial queue (kuluu-next-f6s0.20.13 / .20.9), not the census register.",
-   "resolution_evidence": "docs/npc-service-paired-observations-20261130.json case escha-missing-map-line; artifacts/portal-survey-portal/branches-zitah; rows in docs/parity-scorecard.json (bead kuluu-next-f6s0.20.9)."
+   "resolution_evidence": "docs/npc-service-paired-observations-20261130.json case escha-missing-map-line; artifacts/portal-survey-portal/branches-zitah; rows in docs/parity-scorecard.json (bead kuluu-next-f6s0.20.9).",
+   "alias_sample": "transport: Zi’Tah and Ru’Aun Eschan Portal preview without the zone map key item"
   },
   {
    "family": "content",
@@ -14460,7 +14481,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream GM command !besieged cs <stronghold> <start|win|loss> plays Al Zahbi events 5-13 with music 142; confirm the deployed image carries it.",
    "triage": {
@@ -14544,7 +14565,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private, two or more characters",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream despawns trusts on these triggers; refusal lines 265/266 are in ROM/27/76.DAT. The existing gap names only zoning and party growth. | h7 2026-12-01: The state note already says so.",
    "triage": {
@@ -14590,7 +14611,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream stands.lua option 16 admits with the key item instead of the 50 gil fee (option 17, already paired). | h7 2026-12-01: Rows cover the fee branch.",
    "triage": {
@@ -14723,7 +14744,7 @@
    "reachability": "LSB trial, one character with a five-piece set",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Pre-submission cancel and event 772 Escape/Enter are matched. Zone-out before event finish was not run. | h7 2026-12-01: Gap evidence says zone-out was not run.",
    "triage": {
     "fixture_group": "item-storage",
@@ -14786,7 +14807,7 @@
    "existing_row": null,
    "reachability": "reachable: two clients, control-port camera readback",
    "owner_bead": "kuluu-next-fk50.90",
-   "priority": "P2",
+   "priority": 2,
    "confidence": "medium",
    "state": "scored 2026-12-01",
    "scorecard_rows": [
@@ -15973,7 +15994,7 @@
    "existing_row": null,
    "reachability": "client-local",
    "owner_bead": "kuluu-next-dwfc.5.12",
-   "priority": "P3",
+   "priority": 3,
    "confidence": "exists",
    "state": "open; w60 Protect sequences look alike; easing not measured | Earlier: open",
    "triage": {
@@ -15990,7 +16011,7 @@
    "existing_row": null,
    "reachability": "client-local",
    "owner_bead": "kuluu-next-dwfc.5.13",
-   "priority": "P3",
+   "priority": 3,
    "confidence": "exists",
    "state": "partial: scored 2026-12-02 (survey-485f-w60): substitute East Ronfaure sakn gyj2 differs (fish missing in Kuluu); 4bl1 and 3os1 not observed | Earlier: open",
    "triage": {
@@ -16009,7 +16030,7 @@
    "existing_row": null,
    "reachability": "client-local",
    "owner_bead": "kuluu-next-dwfc.5.7",
-   "priority": "P3",
+   "priority": 3,
    "confidence": "exists",
    "state": "open",
    "triage": {
@@ -16026,7 +16047,7 @@
    "existing_row": null,
    "reachability": "lock-server",
    "owner_bead": "kuluu-next-dwfc.5.12",
-   "priority": "P3",
+   "priority": 3,
    "confidence": "exists",
    "state": "open",
    "triage": {
@@ -16043,7 +16064,7 @@
    "existing_row": null,
    "reachability": "client-local",
    "owner_bead": "kuluu-next-dwfc.5.9",
-   "priority": "P3",
+   "priority": 3,
    "confidence": "exists",
    "state": "open",
    "triage": {
@@ -16060,7 +16081,7 @@
    "existing_row": null,
    "reachability": "client-local",
    "owner_bead": "kuluu-next-dwfc.5.9",
-   "priority": "P3",
+   "priority": 3,
    "confidence": "exists",
    "state": "open",
    "triage": {
@@ -16077,7 +16098,7 @@
    "existing_row": null,
    "reachability": "client-local",
    "owner_bead": "kuluu-next-dwfc.5.8",
-   "priority": "P3",
+   "priority": 3,
    "confidence": "exists",
    "state": "open",
    "triage": {
@@ -16094,7 +16115,7 @@
    "existing_row": null,
    "reachability": "client-local",
    "owner_bead": "kuluu-next-dwfc.5.10",
-   "priority": "P3",
+   "priority": 3,
    "confidence": "exists",
    "state": "open",
    "triage": {
@@ -16111,7 +16132,7 @@
    "existing_row": null,
    "reachability": "client-local",
    "owner_bead": "kuluu-next-dwfc.5.14",
-   "priority": "P3",
+   "priority": 3,
    "confidence": "exists",
    "state": "open",
    "triage": {
@@ -16128,7 +16149,7 @@
    "existing_row": null,
    "reachability": "client-local",
    "owner_bead": "kuluu-next-dwfc.5.11",
-   "priority": "P3",
+   "priority": 3,
    "confidence": "exists",
    "state": "open",
    "triage": {
@@ -16145,7 +16166,7 @@
    "existing_row": null,
    "reachability": "reachable-with-staging",
    "owner_bead": "kuluu-next-f6s0.29.3",
-   "priority": "P4",
+   "priority": 4,
    "confidence": "exists",
    "state": "scored 2026-12-02 (survey-485f-w56): heading sweep matched (8 headings accepted in both); location refusal precedence over missing rod and bait differs (Kuluu gear-first) | Earlier: open",
    "triage": {
@@ -16165,7 +16186,7 @@
    "existing_row": null,
    "reachability": "reachable-with-staging",
    "owner_bead": "kuluu-next-dwfc.2.3",
-   "priority": "P4",
+   "priority": 4,
    "confidence": "exists",
    "state": "open",
    "triage": {
@@ -16182,7 +16203,7 @@
    "existing_row": null,
    "reachability": "reachable-with-staging",
    "owner_bead": "kuluu-next-dwfc.2.2",
-   "priority": "P4",
+   "priority": 4,
    "confidence": "exists",
    "state": "open",
    "triage": {
@@ -16199,7 +16220,7 @@
    "existing_row": null,
    "reachability": "reachable-with-staging",
    "owner_bead": "kuluu-next-f6s0.29.3",
-   "priority": "P4",
+   "priority": 4,
    "confidence": "exists",
    "state": "scored 2026-12-02 (survey-485f-w56): item hooks show 'Fish' in the reference and 'Small Fish' in Kuluu | Earlier: open",
    "triage": {
@@ -16218,7 +16239,7 @@
    "existing_row": null,
    "reachability": "reachable-with-staging",
    "owner_bead": "kuluu-next-f6s0.29.4",
-   "priority": "P4",
+   "priority": 4,
    "confidence": "exists",
    "state": "open",
    "triage": {
@@ -16235,7 +16256,7 @@
    "existing_row": null,
    "reachability": "reachable-with-staging",
    "owner_bead": "kuluu-next-dqg",
-   "priority": "P4",
+   "priority": 4,
    "confidence": "exists",
    "state": "partial: zone change in wait and fight matched; /logout in wait differs (reference refuses, Kuluu logs out); /logout in the fight paired on the reference only (refused) with Kuluu unobserved for bait budget; disconnect unreached | Earlier: open",
    "triage": {
@@ -16256,7 +16277,7 @@
    "existing_row": null,
    "reachability": "reachable",
    "owner_bead": "kuluu-next-7m8.22",
-   "priority": "P4",
+   "priority": 4,
    "confidence": "exists",
    "state": "partial: survey-485f-w58 framed La Theine and West Ronfaure in both clients; no table 2 selection visible; caller untraced | Earlier: open",
    "triage": {
@@ -16273,7 +16294,7 @@
    "existing_row": null,
    "reachability": "reachable",
    "owner_bead": "kuluu-next-ptu4",
-   "priority": "P4",
+   "priority": 4,
    "confidence": "exists",
    "state": "open",
    "triage": {
@@ -16290,7 +16311,7 @@
    "existing_row": null,
    "reachability": "reachable",
    "owner_bead": "kuluu-next-f6s0.30.1",
-   "priority": "P4",
+   "priority": 4,
    "confidence": "exists",
    "state": "open",
    "triage": {
@@ -16307,7 +16328,7 @@
    "existing_row": null,
    "reachability": "reachable",
    "owner_bead": "kuluu-next-dwfc.9",
-   "priority": "P4",
+   "priority": 4,
    "confidence": "exists",
    "state": "scored 2026-12-02 (survey-485f-h79): static whole-data comparison against the November reference handlers; flip values 0..3 agree with Kuluu; paired visual check named in the row | Earlier: open",
    "triage": {
@@ -16326,7 +16347,7 @@
    "existing_row": null,
    "reachability": "reachable",
    "owner_bead": "kuluu-next-dwfc.5",
-   "priority": "P4",
+   "priority": 4,
    "confidence": "exists",
    "state": "scored 2026-12-02 (survey-485f-h79): static whole-data comparison against the November reference handlers; four bands found, not two; paired visual check named in the row | Earlier: open",
    "triage": {

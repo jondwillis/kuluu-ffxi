@@ -99,9 +99,26 @@ class CensusTests(unittest.TestCase):
 
     def test_alias_and_exclusion_require_explicit_dispositions(self):
         self.assertIn('needs scorecard_rows', self.errors(state='alias')[0])
-        self.assertEqual(self.errors(state='alias', scorecard_rows=['f: s']), [])
+        self.assertEqual(self.errors(state='alias', scorecard_rows=['f: s'], alias_sample='f: s'), [])
         self.assertIn('needs a reason', self.errors(state='excluded')[0])
         self.assertEqual(self.errors(state='excluded', reason='Background diagnostic only'), [])
+
+    def test_an_alias_names_one_paired_sample_among_its_rows(self):
+        self.assertIn('needs alias_sample', self.errors(state='alias', scorecard_rows=['f: s'])[0])
+        self.assertIn('needs alias_sample',
+                      self.errors(state='alias', scorecard_rows=['f: s'], alias_sample='f: other')[0])
+
+    def test_a_retail_only_gap_needs_a_reason_and_is_not_survey_work(self):
+        self.assertIn('needs a reason', self.errors(state='retail-only')[0])
+        self.assertEqual(self.errors(state='retail-only 2026-12-02', reason='Needs the retail prize reply'), [])
+        gaps = [{'family': 'f', 'scenario': name, 'state': state} for name, state in
+                [('a', 'retail-only: prize reply'), ('b', 'partial: one branch'), ('c', 'open; queued')]]
+        self.assertEqual([g['scenario'] for g in SCORECARD['open_gaps'](gaps)], ['b', 'c'])
+        self.assertEqual([g['scenario'] for g in SCORECARD['retail_only_gaps'](gaps)], ['a'])
+
+    def test_needs_names_a_known_bead(self):
+        self.assertEqual(self.errors(state='open', needs='coverage'), [])
+        self.assertIn('needs must name a known Bead', self.errors(state='open', needs='gone')[0])
 
     def test_a_resolved_gap_requires_a_known_owner(self):
         self.assertIn('no known owning Bead', self.errors(state='scored', owner_bead='gone')[0])

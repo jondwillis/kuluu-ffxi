@@ -11,10 +11,13 @@ Survey mode lists the ready `survey-request` Beads in the same groups.
 It also lists ready `lock-bundle` Beads. A bundle needs the exclusive `server:lock` lease, for server time,
 zone interaction, or a world with no other players. One lock hold serves a bundle and its ready scenario children.
 Bundle Beads and their children are left out of the other groups.
+It then lists the resources that open census gaps wait for: each open Bead that a gap names in `needs`, most gaps first.
+Build these with non-client workers. A gap leaves the list when its `needs` Bead closes.
 It then lists the open census gaps, grouped by triage fixture group, so one session can trial a group on one fixture.
 
 Bead groups are ordered by best priority, then by unsettled scorecard rows, then by size.
-Gap groups are ordered by best priority, then by provider reachability, then by size.
+Gap groups are ordered by best priority, then by nearness to closure, then by provider reachability, then by size.
+Nearness to closure: a residual gap (one branch split from a scored gap) first, a gap that waits for a resource last.
 The list is advisory. Claim each Bead with `bd update <id> --claim`; another session may win it.
 """
 
@@ -170,29 +173,73 @@ def provider_rank(gap):
 
 
 def gap_priority(gap):
+    """Read the priority as a number. The register holds integers; `P3` is accepted for older entries."""
     try:
-        return int(gap.get('priority'))
+        return int(str(gap.get('priority')).lstrip('Pp'))
     except (TypeError, ValueError):
         return 4
 
 
-def gap_batches(gaps, scope=''):
-    """Group open census gaps in scope by fixture group and order the groups for survey work."""
+def waiting(gap, states):
+    """Return the Bead a gap waits for, or '' when it names none or that Bead is closed."""
+    needs = gap.get('needs')
+    return needs if isinstance(needs, str) and needs and states.get(needs) != 'closed' else ''
+
+
+def closure_rank(gap, states):
+    """Order gaps by nearness to closure: 0 a residual branch, 1 any other gap, 2 a gap that waits for a resource."""
+    if waiting(gap, states):
+        return 2
+    return 0 if gap.get('residual_of') else 1
+
+
+def gap_tag(gap, states):
+    needs = waiting(gap, states)
+    if needs:
+        return f'[needs {needs}] '
+    return '[residual] ' if gap.get('residual_of') else ''
+
+
+def scoped_gaps(gaps, scope=''):
+    return [gap for gap in scorecard.open_gaps(gaps) if within({'id': str(gap.get('owner_bead') or '')}, scope)]
+
+
+def gap_batches(gaps, scope='', states=None):
+    """Group open census gaps in scope by fixture group and order the groups for survey work.
+
+    `states` maps Bead ids to their status. It decides which `needs` Beads are still open.
+    """
+    states = states or {}
     groups = collections.defaultdict(list)
-    for gap in scorecard.open_gaps(gaps):
-        owner = str(gap.get('owner_bead') or '')
-        if within({'id': owner}, scope):
-            groups[scorecard.fixture_group(gap)].append(gap)
+    for gap in scoped_gaps(gaps, scope):
+        groups[scorecard.fixture_group(gap)].append(gap)
 
     def gap_key(gap):
-        return gap_priority(gap), provider_rank(gap), gap['family'], gap['scenario']
+        return gap_priority(gap), closure_rank(gap, states), provider_rank(gap), gap['family'], gap['scenario']
 
     def group_key(item):
         name, members = item
-        return (min(gap_priority(g) for g in members), min(provider_rank(g) for g in members),
-                -len(members), name)
+        return (min(gap_priority(g) for g in members), min(closure_rank(g, states) for g in members),
+                min(provider_rank(g) for g in members), -len(members), name)
 
     return [(name, sorted(members, key=gap_key)) for name, members in sorted(groups.items(), key=group_key)]
+
+
+def needed_resources(gaps, scope='', states=None):
+    """List (Bead id, gaps that wait for it), most gaps first. One resource can unblock several gaps."""
+    states = states or {}
+    waiters = collections.defaultdict(list)
+    for gap in scoped_gaps(gaps, scope):
+        if waiting(gap, states):
+            waiters[waiting(gap, states)].append(gap)
+    return sorted(waiters.items(), key=lambda item: (-len(item[1]), item[0]))
+
+
+def needs_records(gaps):
+    """Return the Bead records that open gaps name in `needs`. It asks Beads only when a gap names one."""
+    if not any(gap.get('needs') for gap in scorecard.open_gaps(gaps)):
+        return {}
+    return scorecard.bead_records()
 
 
 def unsettled_rows(rows):
@@ -251,7 +298,16 @@ def main(argv=None):
         if len(bundles) > args.batches:
             print(f'... {len(bundles) - args.batches} more bundles: next_batch.py --mode survey --batches {len(bundles)}')
         gaps = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text(encoding='utf-8'))['gaps']
-        grouped = gap_batches(gaps, args.parent)
+        records = needs_records(gaps)
+        states = {name: record.get('status') for name, record in records.items()}
+        resources = needed_resources(gaps, args.parent, states)
+        print(f'Resources that open gaps wait for: {len(resources)} open Beads (non-client work)')
+        for name, members in resources[:args.limit]:
+            title = (records.get(name) or {}).get('title', '')
+            print(f"  {name:24} unblocks {len(members):2}  {title[:60]}")
+        if len(resources) > args.limit:
+            print(f'  ... {len(resources) - args.limit} more: next_batch.py --mode survey --limit {len(resources)}')
+        grouped = gap_batches(gaps, args.parent, states)
         count = sum(len(members) for _, members in grouped)
         print(f'Open census gaps: {count} in {len(grouped)} fixture groups '
               '(totals: python3 scripts/parity_scorecard.py --check-census --summary)')
@@ -262,7 +318,7 @@ def main(argv=None):
                   + ', '.join(f'{p} {n}' for p, n in providers.most_common()))
             for gap in members[:args.limit]:
                 label = f"{gap['family']}: {gap['scenario']}"
-                print(f"  P{gap_priority(gap)} {str(gap.get('owner_bead')):24} {label[:80]}")
+                print(f"  P{gap_priority(gap)} {str(gap.get('owner_bead')):24} {gap_tag(gap, states)}{label[:80]}")
             if len(members) > args.limit:
                 print(f'  ... {len(members) - args.limit} more: next_batch.py --mode survey --limit {len(members)}')
         if len(grouped) > args.batches:

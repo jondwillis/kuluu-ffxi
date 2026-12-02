@@ -124,6 +124,7 @@ Harness messaging tools can supplement this. They are not visible to other harne
 ## Survey mode
 
 - Observe the reference client and Kuluu in matched scenarios. Explore playfully; unexpected features count toward the census.
+- Record each discovered feature as a census gap. Trial it in the same run when your fixture reaches it.
 - Use the reference source, binary research, and web research for FFXI features. Record provenance for each claim.
 - Re-verify rows that are unverified or contentious. Prefer a decided state over a carried-over doubt.
 - For each difference, record the reason class: `needs-fix`, `intentional`, or `undecided`, with the reasoning.
@@ -132,7 +133,14 @@ Harness messaging tools can supplement this. They are not visible to other harne
 - Write the architecture into `design`: plugin boundary, semantic contracts, ordering, profile, and layout units.
 - Group findings under epics so the implementer can work related Beads back to back.
 - Audit discovery surfaces and reconcile known gaps before declaring Survey complete. Follow [the census completion audit](../../../docs/feature-census.md#completion-audit).
-- `python3 scripts/next_batch.py --mode survey` lists open census gaps by fixture group. Trial one group per fixture.
+- Close open gaps before you start a discovery audit. Start an audit only when no gap or resource work is reachable.
+- `python3 scripts/next_batch.py --mode survey` lists the resources that gaps wait for, then open census gaps by fixture group.
+  Gaps nearest to closure come first. Trial one group per fixture.
+- A gap closes on a paired observation of both clients. Static research records the reference rule and plans the trial; it does not close a gap.
+- Give a paired worker few gaps and the task to close them. The worker also builds a missing fixture when that is small.
+- When a trial pairs part of a gap, split it. Score the paired part and give each remaining branch its own residual gap.
+- When a gap waits for a fixture, character, harness tool, or Kuluu feature, name that Bead in the gap's `needs`.
+- [The census completion audit](../../../docs/feature-census.md#completion-audit) defines the split, `needs`, `alias_sample`, and the `retail-only` state.
 - Take totals from the `SUMMARY` block of `python3 scripts/parity_scorecard.py --check-census --summary`. Do not count truncated output.
 
 ## Implement mode
@@ -199,8 +207,10 @@ Run this check before you end a turn, start a wait, or answer a goal check-in:
 
 1. Run `python3 scripts/host_capacity.py` and `python3 scripts/next_batch.py` for your mode.
 2. Fill each free paired-worker slot with a reachable group whose fixture and family leases are free.
-3. Keep up to two non-client workers running, unless the user sets another limit.
-   Use them for recomp or binary research, census audits, Bead writing, and backlog restructuring.
+3. Keep up to two non-client workers running, unless the user sets another limit. Give them work in this order:
+   - In survey mode, resources that open gaps wait for: fixtures, characters, harness tools, and trial drivers.
+   - Recomp or binary research for a trial that is queued, Bead writing, and backlog restructuring.
+   - Census audits, when nothing above is reachable.
 4. Do your own non-client work: integrate reports, decide reason classes, and restructure Beads.
 5. End the turn only when every slot is full or no reachable work remains.
    State the reason in the report, for example "Idle: 0 paired slots; batch has no non-client work."

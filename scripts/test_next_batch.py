@@ -76,6 +76,34 @@ class NextBatch(unittest.TestCase):
         scoped = next_batch.gap_batches(gaps, 'k-b')
         self.assertEqual([name for name, _ in scoped], ['other'])
 
+    def test_gaps_order_by_nearness_to_closure_within_a_priority(self):
+        def gap(name, group, **extra):
+            return {'family': 'f', 'scenario': name, 'state': 'open', 'priority': 3, 'owner_bead': 'k-a.1',
+                    'triage': {'fixture_group': group, 'provider': 'reachable'}, **extra}
+        gaps = [gap('plain', 'mixed'), gap('waits', 'mixed', needs='k-tool'),
+                gap('branch', 'mixed', residual_of='f: parent'), gap('built', 'mixed', needs='k-done', priority='P3'),
+                gap('stuck', 'stuck', needs='k-tool'), gap('whole', 'whole')]
+        states = {'k-tool': 'open', 'k-done': 'closed'}
+        grouped = next_batch.gap_batches(gaps, states=states)
+        self.assertEqual([name for name, _ in grouped], ['mixed', 'whole', 'stuck'])
+        self.assertEqual([g['scenario'] for g in grouped[0][1]], ['branch', 'built', 'plain', 'waits'])
+        self.assertEqual(next_batch.gap_tag(gaps[1], states), '[needs k-tool] ')
+        self.assertEqual(next_batch.gap_tag(gaps[2], states), '[residual] ')
+        self.assertEqual(next_batch.gap_tag(gaps[3], states), '')
+
+    def test_resources_list_the_open_beads_that_gaps_wait_for(self):
+        def gap(name, **extra):
+            return {'family': 'f', 'scenario': name, 'state': 'partial: one branch', 'owner_bead': 'k-a.1', **extra}
+        gaps = [gap('a', needs='k-pad'), gap('b', needs='k-crowd'), gap('c', needs='k-crowd'),
+                gap('d', needs='k-done'), gap('e'), gap('f', needs='k-crowd', state='scored')]
+        found = next_batch.needed_resources(gaps, states={'k-pad': 'open', 'k-crowd': 'in_progress', 'k-done': 'closed'})
+        self.assertEqual([(name, [g['scenario'] for g in members]) for name, members in found],
+                         [('k-crowd', ['b', 'c']), ('k-pad', ['a'])])
+
+    def test_priority_reads_numbers_and_the_older_p_form(self):
+        self.assertEqual([next_batch.gap_priority({'priority': value}) for value in (2, '1', 'P3', None, 'high')],
+                         [2, 1, 3, 4, 4])
+
     def test_lock_bundles_leave_the_normal_groups_and_take_their_children(self):
         ready = [bead('k-b', labels=['lock-bundle']), bead('k-b.1'), bead('k-b.2', priority=1),
                  bead('k-x.1'), bead('k-c', labels=['lock-bundle'], priority=1)]
