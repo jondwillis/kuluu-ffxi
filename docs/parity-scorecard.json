@@ -21622,7 +21622,8 @@
    "bead": "kuluu-next-8s0",
    "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case A",
    "reason_class": "needs-fix",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Reference plays se000034/38/29/22 for Types 4-7 once ~1 s after the invitation, same buffer as the Config preview; Kuluu requests no sound (no alarm consumer). Missing reference feedback, so needs-fix."
   },
   {
    "family": "party",
@@ -21639,7 +21640,8 @@
    "bead": "kuluu-next-zm81.18",
    "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case B",
    "reason_class": "needs-fix",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Reference recipient plays se000040 once, sender silent; Kuluu requests no sound on an incoming Tell. Missing audio cue, so needs-fix."
   },
   {
    "family": "slash-commands",
@@ -21648,7 +21650,8 @@
    "bead": "kuluu-next-i828",
    "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case C",
    "reason_class": "needs-fix",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Reference listener plays the note sound for each pitch and nothing with /bellsw off; a Kuluu listener requests no sound. Missing feature, so needs-fix."
   },
   {
    "family": "slash-commands",
@@ -21657,7 +21660,8 @@
    "bead": "kuluu-next-jcwm",
    "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case C",
    "reason_class": "needs-fix",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Reference performer sound follows the note (C4 se006142, C5 se006149) and /bellsw off silences it; Kuluu plays fixed se 101005 for every pitch, also after /bellsw off. Wrong mapping, so needs-fix."
   }
  ]
 }
