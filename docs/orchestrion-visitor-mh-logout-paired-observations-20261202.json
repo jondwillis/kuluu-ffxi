@@ -1,0 +1,127 @@
+{
+ "schema": "kuluu.orchestrion-visitor-mh-logout-paired-observations/1",
+ "date": "2026-12-02",
+ "actor": "survey-e1c4-zz63",
+ "census_gaps": [
+  "Mog House Orchestrion: select music and play it for visiting players (gap 160)",
+  "Mog House /logout (gap 282 family)"
+ ],
+ "owner_beads": [
+  "kuluu-next-zm81.14",
+  "kuluu-next-vtci",
+  "kuluu-next-f6s0.24"
+ ],
+ "host": "JonathaMini8044.lan (Darwin); shared server xi-trial. Reference launches queued on the host capacity gate (load 14-15) for about 6 min.",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "root": "/Volumes/Kuluu/src/xi-ref-audio",
+   "local_changes": "silent-sound-diagnostics.patch + silent-sound-volume-log.patch (null sink, FFXI_SOUND_LOG=1 '[sound] t=<ms> open/play/stop')",
+   "game": "30261102_0; FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/moghouse-orchestrion-furcc-paired-observations-20261201.json; not re-hashed)",
+   "profile": "run-reference.py --reference-profile baseline --silent-audio --accept-agreement, 1280x720, control port 54363; effective settings not re-inspected beyond launcher defaults",
+   "character": "Surveyfour (char 15)"
+  },
+  "kuluu": {
+   "binary": "target/idx-pool-1/debug/kuluu sha256 prefix 98bd1ece671b1bdf (reused, not rebuilt)",
+   "repo_head": "dac52851 (working tree HEAD at doc time)",
+   "settings": "run-client.py --menu-profile baseline (Reference Minimum, 30 FPS, isolated settings, muted default), key-drive 127.0.0.1:54364, agent socket, RUST_LOG info incl. audio=info and kuluu_session=info",
+   "character": "Surveyfoun (char 16)",
+   "audio_log": "'kuluu_session::session: 0x05F MUSIC packet slot=N track_id=T' and 'kuluu_render::audio: audio: 0x05F slot=N (...) track=T' in artifacts/zz63/kuluu.log (final copy kuluu_final.log)"
+  },
+  "leases": [
+   "account leases for chars 15 and 16 (accounts 1012, 1013)",
+   "reference port 54363",
+   "kuluu key-drive port 54364"
+  ]
+ },
+ "fixture": {
+  "staging": "chars 15 and 16 in zone 230. Reference char 15 owns an Orchestrion (426) placed through the reference Layout menu (extra 004000...) and a Birch tree (3717) in bag 42; char_inventory(16,1,1,426) inserted by SQL with the same extra for the Kuluu-owner direction. Key item Moghancement: Lightning on char 15. Parties formed outside with /pcmd add and /join; Open Mog by Tab, Enter, Down x5, Enter (the Moogle cursor remembers its position: a second run of Down x5 landed on Main Job, fixed by Escape and Down x3 from Change Jobs).",
+  "restore": "restore.sql generated from before.sql (chars rows by UPDATE only); fresh dump artifacts/zz63/db/after.sql md5 6b3342d3d5c9b949e3ab772c46a895a5 equals before.sql md5 (diff empty); accounts_sessions rows for 1012 and 1013 absent.",
+  "bd_note": "2026-12-02-survey-e1c4-zz63-fixture"
+ },
+ "inputs": {
+  "reference": "control-port keys and chat_send (GM !exec player:visitMogHouse(<host id>, GetNPCByID(17719323)) for visits, !zone 230 to leave, !pos 2 0 -6.5 next to the Symphonic Curator, target index 146, Enter; menu: Enter, Down, Enter (Orchestrion), Down x2, Enter (Vana'diel March preview), Up, Enter (Yes)). Chat line '/logout'.",
+  "kuluu": "key-drive keys (/, text, Enter for the chat line; Tab, Enter, Down x5, Enter for Open Mog; hold A 3 s at '!pos 162.8 -2 163' for door entry) and agent socket chat for GM lines; same Curator menu path; '/logout' typed in the chat line.",
+  "drivers": "artifacts/zz63/r.py and k.py"
+ },
+ "A_orchestrion_visitor": {
+  "A1_reference_host_commits_kuluu_visitor_inside": {
+   "setup": "Reference owner (partyflag 516) inside its room; the Kuluu visitor entered by the GM visit command with no stored selection. The visitor's zone-in flood carried LOGIN MusicNum slots 0-4 only; no 0x05F slot 6 packet arrived at entry (default slot 6 track 126 was not sent to the Kuluu visitor). The reference host heard its own track 126 default (music126 opens).",
+   "preview": "Host selected Vana'diel March at the song list and confirmed the 'Select this song?' menu. The host preview opened music108 at t=1796240576239. The Kuluu visitor received NO 0x05F during the preview.",
+   "commit": "Host Yes (Enter) send wall clock between 1796240578.13 and 1796240578.69. Kuluu visitor: '0x05F MUSIC packet slot=6 track_id=108' at 19:42:58.834 UTC (epoch 1796240578.834, 0.15 to 0.7 s after the Yes key) and audio layer 'slot=6 (MogHouse) track=108 Vana'diel March' 35 ms later. No other slot 6 packet followed.",
+   "result": "Visitor music changes once, at commit and not at preview, to the committed track 108. Same trigger and track as the reference visitor in the prior run (opened music108 about 1.8 s after Yes in the Kuluu-owner case, w29). Time bases differ (packet receipt vs sound-file open)."
+  },
+  "A2_kuluu_host_commits_reference_visitor_inside": {
+   "setup": "Kuluu owner (partyflag 516) inside its room; the reference visitor entered by the GM visit command (music126 at t=1796241303042, the zone-in default).",
+   "preview": "Kuluu host previewed Vana'diel March. The reference visitor stayed on 126 (no music108 open before commit).",
+   "commit": "Kuluu host Yes (Enter) send between 1796241336.32 and 1796241336.93. Reference visitor first music108 open at t=1796241338413, 1.5 to 2.1 s after Yes.",
+   "result": "Matches the earlier w29 observation (1.8 s). Reference visitor changes to 108 only after commit; Kuluu host owner behavior agrees with the reference host as seen from the visitor."
+  },
+  "A3_visitor_entry_after_commit_no_owner_rezone": {
+   "reference_visitor_kuluu_owner": "Owner committed 108 (A2) and stayed inside. The reference visitor left with !zone 230 (music107 at 1796241356762), then re-entered at send 1796241367.06: music126 open at 1796241373605 (zone-in default, 6.5 s after the command) and music108 at 1796241375152, 1.55 s later (the stored selection resent about 1 s after entry). This is the clean no-re-zone case that the w29 run lacked.",
+   "kuluu_visitor_reference_owner": "Reference owner had committed 108 (A1). The Kuluu visitor left with !zone 230 and re-entered at send 1796240626.38. Zone-in flood drained and GAMEOK at 19:43:49.95; 0x05F slot=6 track 108 arrived at 19:43:59.698 (9.7 s after GAMEOK, 13.3 s after the command). The track agrees. The delay sits in the server flood (opcode 0x020 batches stalled between 19:43:55.4 and 19:43:59.3) and was 1.5 s in the w29 run, so the timing is a lead, not a row.",
+   "result": "Both directions deliver the owner's stored selection to a visitor that enters after commit, with no owner re-zone. Track ids agree (126 default for the reference visitor, then 108)."
+  },
+  "A3b_no_commit_entry": "Kuluu visitor entering a room with no stored selection got no slot 6 packet at all. The reference visitor with no stored selection was not captured in this run; the Kuluu result is a lead (server decides this).",
+  "visitor_furniture": "The Kuluu visitor saw an empty room again (frame artifacts/zz63/kuluu/k3.png); owned by kuluu-next-db1t.",
+  "A4_unreached": "Locked-song (???) selection and visible-GM-off eligibility were not staged: the leased GMs would need !hide off and a song-unlock fixture; not trivial. Needs: a non-GM leased character with unlocked songs, or a fixture that turns visible GM off and sets the song unlock flags."
+ },
+ "B_logout": {
+  "B1_reference_host_logout_kuluu_visitor_inside": {
+   "setup": "Reference host inside its own open room, Kuluu visitor inside, same party (host leader).",
+   "inputs": "chat line '/logout' on the reference at 1796240671.29 to 1796240671.61 (send).",
+   "reference_host": "No chat text appeared (chat log stayed at seq 25 through 14 s of polling; no countdown line). Host room music108 stopped at t=1796240674360 (3.0 s) and title music034 opened at t=1796240675309 (3.7 s); the client was at character select (menu loby2win, login_status 0) when next polled. Not 30 s or 25 s. Control: the reference was inside its Mog House.",
+   "kuluu_visitor": "0x0C8 GROUP_TBL went to a one-member party at 19:44:35.849 (epoch 1796240675.85, about 4.2 s after the send), then reconnect to a new map zone, new zone-in at 19:44:37.95. Chat lines: '=== Area: Southern San d'Oria ===' only (frame kuluu/k5.png). Landed at (157.579, 163.164) in Southern San d'Oria (chars row), which equals the host-exit landing point of the w/zz62 run. Party: host row removed from accounts_parties, visitor became leader (partyflag 4), so the party did not persist for the host.",
+   "result": "Reference /logout in a Mog House is immediate (about 3 to 4 s) with no countdown text; the visitor is expelled to the city entrance with only the Area line."
+  },
+  "B2_kuluu_host_logout_reference_visitor_inside": {
+   "setup": "Kuluu host inside its open room, reference visitor inside, same party (host leader).",
+   "inputs": "chat line '/logout' typed and Enter at send 1796241410.57 (reqlogout 0x0E7 logged at 19:56:50.11 = 1796241410.11, timestamp of the earlier key bracket).",
+   "kuluu_host": "Printed '/logout: requested (30s LeaveGame timer; movement or `/logout off` cancels)' (frame kuluu/lo1.png, 3 s). Server logout state=1 at 19:56:55.05 (4.9 s after the 0x0E7); the disconnect watcher returned to the launcher phase.",
+   "reference_visitor": "Chat lines '=== Area: Southern San d'Oria ===' only (frame ref/lo_ref.png). Landed at (157.579, 163.164) (chars row) and became party leader (partyflag 4); host row removed from accounts_parties. 'Downloading data' status shown briefly.",
+   "result": "Server-side behavior is the same as the reference-host case (session ends in about 4 to 5 s, visitor expelled to the same point, party dropped). The Kuluu host prints a '30s LeaveGame timer' text line; the reference host printed no text line in a Mog House."
+  },
+  "paired_difference": "Kuluu '/logout: requested (30s LeaveGame timer ...)' status text at the host versus no text line on the reference host in a Mog House (timing and visitor outcome match)."
+ },
+ "proposed_rows": [
+  {
+   "family": "Mog House Orchestrion",
+   "scenario": "A1 reference host commits, Kuluu visitor inside",
+   "status": "matched",
+   "note": "One 0x05F slot 6 track 108 at commit, none at preview; track and trigger match the reference visitor; time bases differ."
+  },
+  {
+   "family": "Mog House Orchestrion",
+   "scenario": "A2 Kuluu host commits, reference visitor inside",
+   "status": "matched",
+   "note": "Reference visitor opens music108 1.5 to 2.1 s after Yes; no change at preview; agrees with w29."
+  },
+  {
+   "family": "Mog House Orchestrion",
+   "scenario": "A3 visitor enters after commit, no owner re-zone (reference visitor)",
+   "status": "matched",
+   "note": "Reference visitor hears 126 then 108 after 1.55 s with the Kuluu owner; the Kuluu visitor direction is a timing lead."
+  },
+  {
+   "family": "Mog House /logout",
+   "scenario": "B1/B2 host /logout, visitor inside: visitor outcome and timing",
+   "status": "matched",
+   "note": "About 4 to 5 s, visitor to (157.579,163.164) with one Area line, party dropped."
+  },
+  {
+   "family": "Mog House /logout",
+   "scenario": "B2 host /logout status text",
+   "status": "different",
+   "reason": "Kuluu prints '/logout: requested (30s LeaveGame timer ...)' while the server ends the session in about 5 s; the reference prints no text in a Mog House and ends in about 3 to 4 s.",
+   "suggested_reason_class": "needs-fix",
+   "mechanism": "Kuluu logout flow treats the Mog House like the field (30 s timer text) instead of the immediate Mog House logout."
+  }
+ ],
+ "unreached": [
+  "A4 locked-song and visible-GM-off eligibility (needs a non-GM leased character with unlock flags).",
+  "Reference visitor entry with no stored selection (only the Kuluu visitor captured).",
+  "Reference /logout text outside a Mog House with the same party (not part of this brief).",
+  "Kuluu visitor 0x05F latency at entry varied between 1.5 s (w29) and 9.7 s here; cause is flood pacing by the server, not decided."
+ ],
+ "artifacts": "artifacts/zz63/ (ref/, kuluu/, db/before.sql, db/after.sql, db/restore.sql, ref.log, ref_run1.log, ref_run2.log, kuluu.log, kuluu_final.log, r.py, k.py); not in Git"
+}
