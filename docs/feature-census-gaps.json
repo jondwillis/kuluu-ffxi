@@ -14778,6 +14778,23 @@
    "scorecard_rows": [
     "Home Point: set home point"
    ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Locked-on diagonal travel selects the motion sector the reference selects (45/135 degree split)",
+   "basis": "A-C1 actors audit docs/reference-citation-actors-camera-contracts.json: reference classifier f_100a80d0 splits at the diagonals; Kuluu uses cosine bands 0.25/-0.75",
+   "existing_row": null,
+   "reachability": "Solo: lock on to a target and move at 30, 60, 120 and 150 degrees from the facing in both clients; burst-capture the motion",
+   "owner_bead": "kuluu-next-dwfc.7.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h60 (A-C1)"
+   },
+   "scorecard_rows": []
   }
  ]
 }

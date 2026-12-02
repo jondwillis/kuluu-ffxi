@@ -12798,7 +12798,7 @@
    "bead": "kuluu-next-f6s0.19",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/s4.png, artifacts/parity-survey-61fc/g2/pairs/s5.png, artifacts/parity-survey-61fc/g2/notes.md",
    "identity": "november",
-   "reason": "Both enter sub-target selection, Tab picks another mob, Enter moves the lock and Target box to it and turns the camera. The reference keeps the engaged command menu open; Kuluu opens none (existing kuluu-next-f6s0.22.12 note)."
+   "reason": "Both enter sub-target selection, Tab picks another mob, Enter moves the lock and Target box to it and turns the camera. The menu state after the switch is scored separately (row \"Engaged command menu stays open after Switch Target moves the lock\")."
   },
   {
    "family": "equipment",
@@ -23785,6 +23785,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Two-worlds provider fixture: the reference shows each character's world (Kuluuone, Kuluutwo) and 'registered: 2'. Kuluu lists both characters with no world name or count. Missing information, so needs-fix."
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged command menu stays open after Switch Target moves the lock",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.19.5",
+   "evidence": "artifacts/parity-survey-61fc/g2/notes.md lines 38-39; pairs/s4.png, s5.png",
+   "identity": "november",
+   "reason": "Reference keeps the engaged command menu open after Switch Target, Tab, Enter; the November Kuluu build showed no menu. Split from the switch-target row by survey-485f on 2026-12-02 (A-C1 audit flag). kuluu-next-l7o5 later added the menu; re-trial needed."
   }
  ]
 }
