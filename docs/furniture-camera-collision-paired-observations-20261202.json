@@ -1,0 +1,975 @@
+{
+ "actor": "survey-e1c4-zt",
+ "date": "2026-12-02",
+ "beads": [
+  "kuluu-next-vxne.24.1"
+ ],
+ "identities": {
+  "host": "JonathaMini8044 (macOS arm64, Metal on Apple M1)",
+  "game": "30261102_0 (retail-2026-11)",
+  "reference_pin": "reference/xi-on-anything 4cb22de, launcher baseline profile, live_verified false (generated launch config), audio no-device",
+  "kuluu": "target/debug/kuluu built 2026-12-01 20:18, sha256 prefix 07d194559a2e8111, checkout HEAD e5363e15 at run time; --graphics-profile minimal-ui, 30 FPS",
+  "server": "xi-trial",
+  "characters": {
+   "reference": "Surveythrr charid 13 (sv3ref1114)",
+   "kuluu": "Surveythrn charid 14 (sv3nat1114)"
+  },
+  "fixture": {
+   "own_nation_rooms": "Sandoria Mog House 1F zone 230 (mhflag 167), 2F zone 230 (mhflag 231)",
+   "control_room": "Bastok Mines Mog House zone 234 (other nation)",
+   "furniture_both_chars": "inventory location 1 slots 12/13 floor-1 placed: itemId 124 at col/row 10/10 (UI name Wardrobe) and itemId 24 at 13/13 (UI name Oak Table); slots 14/15 same ids placed on 2F (flag byte 0x41) at col/row 10/11 and 13/14; slots 2,4,10,11 unplaced for the run",
+   "staging_sql": "artifacts/survey-e1c4-zt/fixture/stage_*.sql",
+   "restored_from": "before.sql; verified identical to a fresh dump (sha256 15268c16 over charid tables excluding accounts_sessions)"
+  },
+  "readback": "reference eye_dist = distance from view-matrix eye to state position (state position is 0,0,0 so azimuth and eye_x are not meaningful, eye_dist and eye y are); Kuluu eye_dist = norm(view_translation), chase_distance 4.0 is constant"
+ },
+ "deviations": [
+  "Reference capture used xi.memory view matrix via the control port lua command, not a purpose-built probe; eye_dist is not the same quantity as Kuluu norm(view_translation), so absolute distances (3.68-3.69 ref, 4.80 Kuluu at default pitch) are not compared, only ON/OFF and yaw dependence.",
+  "Kuluu camera request ({camera:{yaw,pitch}}) did not change the rig in this build; yaw swept by holding the left arrow, pitch by holding up/down.",
+  "Mog House door case, table floor-probe in the reference at a known table cell, and Kuluu yaw matched to reference hit yaw were not captured (see scenarios).",
+  "Reference yaw was found by tapping left until a pull-in appeared (findhit); no absolute yaw readout available.",
+  "A pkill by process pattern removed a Kuluu client of this actor at 13:30; the same pattern may have matched another session's Kuluu client with the same default relay ports (listeners 54521/54433 disappeared). Reported to caller.",
+  "Reference second and third launches waited on host capacity (load above 1.5 per CPU)."
+ ],
+ "scenarios": [
+  {
+   "id": "furcc-1f-own-nation-hit",
+   "inputs": "Sandoria 1F, solid wardrobe, camera yaw found by tapping left with /furcc on, then /furcc on, off, on at that yaw",
+   "reference": {
+    "results": [
+     {
+      "state": "on",
+      "eye_dist": [
+       1.866,
+       1.866,
+       1.866
+      ],
+      "eye": [
+       -0.186,
+       -1.15,
+       0.459
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_hit_on.png"
+     },
+     {
+      "state": "off",
+      "eye_dist": [
+       2.968,
+       2.968,
+       2.968
+      ],
+      "eye": [
+       -0.186,
+       -1.15,
+       -2.365
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_hit_off.png"
+     },
+     {
+      "state": "on2",
+      "eye_dist": [
+       1.866,
+       1.866,
+       1.866
+      ],
+      "eye": [
+       -0.186,
+       -1.15,
+       0.459
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_hit_on2.png"
+     },
+     {
+      "state": "on",
+      "eye_dist": [
+       1.866,
+       1.866,
+       1.866
+      ],
+      "eye": [
+       -0.186,
+       -1.15,
+       0.459
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_hit2_on.png"
+     },
+     {
+      "state": "off",
+      "eye_dist": [
+       2.968,
+       2.968,
+       2.968
+      ],
+      "eye": [
+       -0.186,
+       -1.15,
+       -2.365
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_hit2_off.png"
+     },
+     {
+      "state": "on2",
+      "eye_dist": [
+       1.866,
+       1.866,
+       1.866
+      ],
+      "eye": [
+       -0.186,
+       -1.15,
+       0.459
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_hit2_on2.png"
+     },
+     {
+      "state": "on",
+      "eye_dist": [
+       3.979,
+       3.979,
+       3.979
+      ],
+      "eye": [
+       -0.414,
+       -1.15,
+       -3.517
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_hitL_on.png"
+     },
+     {
+      "state": "off",
+      "eye_dist": [
+       3.979,
+       3.979,
+       3.979
+      ],
+      "eye": [
+       -0.414,
+       -1.15,
+       -3.517
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_hitL_off.png"
+     },
+     {
+      "state": "on2",
+      "eye_dist": [
+       3.979,
+       3.979,
+       3.979
+      ],
+      "eye": [
+       -0.414,
+       -1.15,
+       -3.517
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_hitL_on2.png"
+     },
+     {
+      "state": "on",
+      "eye_dist": [
+       3.91,
+       3.91,
+       3.91
+      ],
+      "eye": [
+       0.423,
+       -1.15,
+       -3.509
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_hitR_on.png"
+     },
+     {
+      "state": "off",
+      "eye_dist": [
+       3.91,
+       3.91,
+       3.91
+      ],
+      "eye": [
+       0.423,
+       -1.15,
+       -3.509
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_hitR_off.png"
+     },
+     {
+      "state": "on2",
+      "eye_dist": [
+       3.91,
+       3.91,
+       3.91
+      ],
+      "eye": [
+       0.423,
+       -1.15,
+       -3.509
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_hitR_on2.png"
+     }
+    ],
+    "summary": "ON pulls eye in (about 1.87) vs OFF (about 2.97), reproducible ON/OFF/ON"
+   },
+   "kuluu": {
+    "sweep_ranges_eye_dist": {
+     "on": [
+      4.798,
+      4.798,
+      16
+     ],
+     "off": [
+      4.798,
+      4.798,
+      8
+     ]
+    },
+    "summary": "no yaw changes the eye over 24 samples (about 1.5 revolutions), ON equals OFF"
+   },
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Kuluu ray-casts only the zone BVH. Matches static spec section 6."
+  },
+  {
+   "id": "furcc-1f-nonhit-yaws",
+   "inputs": "same room at three non-hit yaws",
+   "reference": {
+    "results": {
+     "discrete_1f": [
+      {
+       "state": "on",
+       "eye_dist": [
+        2.92,
+        2.92,
+        2.92
+       ],
+       "eye": [
+        0.106,
+        -1.15,
+        -2.347
+       ],
+       "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_y0_on.png"
+      },
+      {
+       "state": "off",
+       "eye_dist": [
+        2.92,
+        2.92,
+        2.92
+       ],
+       "eye": [
+        0.106,
+        -1.15,
+        -2.347
+       ],
+       "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_y0_off.png"
+      },
+      {
+       "state": "on2",
+       "eye_dist": [
+        2.92,
+        2.92,
+        2.92
+       ],
+       "eye": [
+        0.106,
+        -1.15,
+        -2.347
+       ],
+       "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_y0_on2.png"
+      },
+      {
+       "state": "on",
+       "eye_dist": [
+        3.927,
+        3.927,
+        3.927
+       ],
+       "eye": [
+        -0.495,
+        -1.15,
+        -3.439
+       ],
+       "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_yL_on.png"
+      },
+      {
+       "state": "off",
+       "eye_dist": [
+        3.927,
+        3.927,
+        3.927
+       ],
+       "eye": [
+        -0.495,
+        -1.15,
+        -3.439
+       ],
+       "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_yL_off.png"
+      },
+      {
+       "state": "on2",
+       "eye_dist": [
+        3.927,
+        3.927,
+        3.927
+       ],
+       "eye": [
+        -0.495,
+        -1.15,
+        -3.439
+       ],
+       "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_yL_on2.png"
+      },
+      {
+       "state": "on",
+       "eye_dist": [
+        3.93,
+        3.93,
+        3.93
+       ],
+       "eye": [
+        0.392,
+        -1.15,
+        -3.533
+       ],
+       "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_yR_on.png"
+      },
+      {
+       "state": "off",
+       "eye_dist": [
+        3.93,
+        3.93,
+        3.93
+       ],
+       "eye": [
+        0.392,
+        -1.15,
+        -3.533
+       ],
+       "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_yR_off.png"
+      },
+      {
+       "state": "on2",
+       "eye_dist": [
+        3.93,
+        3.93,
+        3.93
+       ],
+       "eye": [
+        0.392,
+        -1.15,
+        -3.533
+       ],
+       "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/a1_yR_on2.png"
+      }
+     ]
+    },
+    "summary": "ON equals OFF away from the wardrobe"
+   },
+   "kuluu": {
+    "summary": "ON equals OFF at all yaws"
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Only holds away from solid furniture."
+  },
+  {
+   "id": "furcc-2f-own-nation-hit",
+   "inputs": "Sandoria 2F, ON/OFF/ON at hit yaw (tap-found) and a second yaw",
+   "reference": {
+    "hit": [
+     {
+      "state": "on",
+      "eye_dist": [
+       1.199,
+       1.199,
+       1.199
+      ],
+      "eye": [
+       -0.0,
+       -1.14,
+       -0.37
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/b2_hit_on.png"
+     },
+     {
+      "state": "off",
+      "eye_dist": [
+       3.209,
+       3.209,
+       3.209
+      ],
+      "eye": [
+       0.0,
+       -1.14,
+       -3.0
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/b2_hit_off.png"
+     },
+     {
+      "state": "on2",
+      "eye_dist": [
+       1.199,
+       1.199,
+       1.199
+      ],
+      "eye": [
+       -0.0,
+       -1.14,
+       -0.371
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/b2_hit_on2.png"
+     }
+    ],
+    "second_yaw": [
+     {
+      "state": "on",
+      "eye_dist": [
+       3.209,
+       3.209,
+       3.209
+      ],
+      "eye": [
+       -0.0,
+       -1.14,
+       -3.0
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/b2_hit2_on.png"
+     },
+     {
+      "state": "off",
+      "eye_dist": [
+       3.209,
+       3.209,
+       3.209
+      ],
+      "eye": [
+       -0.0,
+       -1.14,
+       -3.0
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/b2_hit2_off.png"
+     },
+     {
+      "state": "on2",
+      "eye_dist": [
+       3.209,
+       3.209,
+       3.209
+      ],
+      "eye": [
+       -0.0,
+       -1.14,
+       -3.0
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/b2_hit2_on2.png"
+     }
+    ],
+    "initial": [
+     {
+      "state": "on",
+      "eye_dist": [
+       3.685,
+       3.685,
+       3.685
+      ],
+      "eye": [
+       0.0,
+       -1.082,
+       -3.523
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/b2_init_on.png"
+     },
+     {
+      "state": "off",
+      "eye_dist": [
+       3.685,
+       3.685,
+       3.685
+      ],
+      "eye": [
+       0.0,
+       -1.082,
+       -3.523
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/b2_init_off.png"
+     },
+     {
+      "state": "on2",
+      "eye_dist": [
+       3.685,
+       3.685,
+       3.685
+      ],
+      "eye": [
+       0.0,
+       -1.082,
+       -3.523
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/b2_init_on2.png"
+     }
+    ],
+    "summary": "ON 1.199 vs OFF 3.209 at hit; no difference at other yaws"
+   },
+   "kuluu": {
+    "sweep_ranges_eye_dist": {
+     "on": [
+      4.793,
+      4.793,
+      16
+     ],
+     "off": [
+      4.793,
+      4.793,
+      8
+     ]
+    },
+    "summary": "eye_dist constant 4.793 at all yaws, ON equals OFF"
+   },
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "2F pull-in is stronger than 1F (eye almost at the focus)."
+  },
+  {
+   "id": "furcc-control-room-other-nation",
+   "inputs": "Bastok Mines Mog House (non-own nation), same furniture, ON/OFF/ON at default yaw and after a 1.5 s left turn, plus 28 findhit taps with ON",
+   "reference": {
+    "default": [
+     {
+      "state": "on",
+      "eye_dist": [
+       3.681,
+       3.681,
+       3.681
+      ],
+      "eye": [
+       0.0,
+       -1.091,
+       -3.526
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/c1_init_on.png"
+     },
+     {
+      "state": "off",
+      "eye_dist": [
+       3.681,
+       3.681,
+       3.681
+      ],
+      "eye": [
+       0.0,
+       -1.091,
+       -3.526
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/c1_init_off.png"
+     },
+     {
+      "state": "on2",
+      "eye_dist": [
+       3.681,
+       3.681,
+       3.681
+      ],
+      "eye": [
+       0.0,
+       -1.091,
+       -3.526
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/c1_init_on2.png"
+     }
+    ],
+    "turned": [
+     {
+      "state": "on",
+      "eye_dist": [
+       3.681,
+       3.681,
+       3.681
+      ],
+      "eye": [
+       0.0,
+       -1.091,
+       -3.526
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/c2_turned_on.png"
+     },
+     {
+      "state": "off",
+      "eye_dist": [
+       3.681,
+       3.681,
+       3.681
+      ],
+      "eye": [
+       0.0,
+       -1.091,
+       -3.526
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/c2_turned_off.png"
+     },
+     {
+      "state": "on2",
+      "eye_dist": [
+       3.681,
+       3.681,
+       3.681
+      ],
+      "eye": [
+       0.0,
+       -1.091,
+       -3.526
+      ],
+      "frame": "/Volumes/Kuluu/src/kuluu/artifacts/survey-e1c4-zt/ref/c2_turned_on2.png"
+     }
+    ],
+    "summary": "eye_dist 3.681 at every yaw and state, no pull-in"
+   },
+   "kuluu": {
+    "sweep_ranges_eye_dist": {
+     "on": [
+      4.798,
+      4.798,
+      12
+     ],
+     "off": [
+      4.798,
+      4.798,
+      6
+     ]
+    },
+    "summary": "eye_dist 4.798 at all yaws and states"
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Both clients show no furniture camera effect in the non-own-nation room. Kuluu stored setting is irrelevant here. Not a differentiator."
+  },
+  {
+   "id": "furcc-1f-floor-probe-low-pitch",
+   "inputs": "1F, camera pitched down (reference: up key 3 s; eye y -1.15) and swept in yaw, ON/OFF/ON",
+   "reference": {
+    "on": [
+     [
+      3.515,
+      -1.148
+     ],
+     [
+      4.442,
+      -1.15
+     ],
+     [
+      5.14,
+      -1.15
+     ],
+     [
+      5.513,
+      -1.15
+     ],
+     [
+      5.497,
+      -1.151
+     ],
+     [
+      5.097,
+      -1.151
+     ],
+     [
+      4.377,
+      -1.15
+     ],
+     [
+      3.34,
+      -1.15
+     ],
+     [
+      2.412,
+      -1.15
+     ],
+     [
+      2.007,
+      -1.149
+     ],
+     [
+      2.349,
+      -1.149
+     ],
+     [
+      3.466,
+      -1.15
+     ],
+     [
+      4.4,
+      -1.15
+     ],
+     [
+      5.113,
+      -1.15
+     ],
+     [
+      5.503,
+      -1.15
+     ],
+     [
+      5.508,
+      -1.15
+     ],
+     [
+      5.126,
+      -1.15
+     ],
+     [
+      4.42,
+      -1.15
+     ],
+     [
+      3.489,
+      -1.15
+     ],
+     [
+      2.534,
+      -1.15
+     ],
+     [
+      2.009,
+      -1.15
+     ],
+     [
+      2.395,
+      -1.15
+     ],
+     [
+      3.317,
+      -1.15
+     ],
+     [
+      4.271,
+      -1.15
+     ],
+     [
+      5.561,
+      -1.15
+     ],
+     [
+      5.342,
+      -1.15
+     ],
+     [
+      4.773,
+      -1.15
+     ],
+     [
+      3.926,
+      -1.15
+     ],
+     [
+      2.946,
+      -1.15
+     ],
+     [
+      2.149,
+      -1.15
+     ],
+     [
+      2.114,
+      -1.15
+     ],
+     [
+      3.072,
+      -1.15
+     ],
+     [
+      3.857,
+      -1.15
+     ],
+     [
+      4.719,
+      -1.15
+     ],
+     [
+      5.311,
+      -1.15
+     ],
+     [
+      5.558,
+      -1.15
+     ],
+     [
+      5.431,
+      -1.15
+     ],
+     [
+      4.878,
+      -1.15
+     ],
+     [
+      4.066,
+      -1.15
+     ],
+     [
+      3.092,
+      -1.15
+     ],
+     [
+      2.236,
+      -1.15
+     ],
+     [
+      2.056,
+      -1.15
+     ],
+     [
+      2.632,
+      -1.15
+     ],
+     [
+      3.5,
+      -1.15
+     ],
+     [
+      4.604,
+      -1.15
+     ],
+     [
+      5.243,
+      -1.15
+     ],
+     [
+      5.544,
+      -1.15
+     ],
+     [
+      5.474,
+      -1.15
+     ]
+    ],
+    "off": [
+     [
+      5.025,
+      -1.15
+     ],
+     [
+      5.468,
+      -1.15
+     ],
+     [
+      5.547,
+      -1.15
+     ],
+     [
+      5.254,
+      -1.15
+     ],
+     [
+      4.622,
+      -1.15
+     ],
+     [
+      3.734,
+      -1.15
+     ],
+     [
+      2.757,
+      -1.15
+     ],
+     [
+      2.063,
+      -1.15
+     ],
+     [
+      2.221,
+      -1.15
+     ],
+     [
+      3.07,
+      -1.15
+     ],
+     [
+      4.045,
+      -1.15
+     ],
+     [
+      4.862,
+      -1.15
+     ],
+     [
+      5.39,
+      -1.15
+     ],
+     [
+      5.563,
+      -1.15
+     ],
+     [
+      5.361,
+      -1.15
+     ],
+     [
+      4.808,
+      -1.15
+     ],
+     [
+      3.973,
+      -1.15
+     ],
+     [
+      2.995,
+      -1.15
+     ],
+     [
+      2.125,
+      -1.15
+     ],
+     [
+      2.138,
+      -1.15
+     ],
+     [
+      2.924,
+      -1.15
+     ],
+     [
+      3.904,
+      -1.15
+     ],
+     [
+      4.756,
+      -1.15
+     ],
+     [
+      5.371,
+      -1.15
+     ]
+    ],
+    "summary": "eye y stays -1.15 in both states; eye_dist varies with yaw (2.0 to 5.5) identically for ON and OFF; no ON/OFF difference observed"
+   },
+   "kuluu": {
+    "rows": "artifacts/survey-e1c4-zt/kuluu/lowpitch_1f_up.jsonl",
+    "summary": "pitch -0.313, eye_dist 3.005, vt y 0.18 constant for all yaws and states"
+   },
+   "suggested_status": "undecided",
+   "suggested_reason_class": "undecided",
+   "notes": "Table cell position was not known, so the floor probe over the table was not isolated. No floor-probe difference seen in the reference at the yaws sampled."
+  },
+  {
+   "id": "furcc-setting-persistence-relog",
+   "inputs": "set /furcc off, shut down, log in again, /furcc status",
+   "reference": {
+    "result": "Furnishing camera collision is currently off (after relog, char 13)",
+    "frame": "artifacts/survey-e1c4-zt/ref/c0_persist_status.png"
+   },
+   "kuluu": {
+    "result": "currently on after relog of an OFF setting",
+    "frame": "artifacts/survey-e1c4-zt/kuluu/k10_persist_off.png"
+   },
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Kuluu stores the setting but does not restore OFF after relog. Reference persisted OFF. Verified on one relog each."
+  },
+  {
+   "id": "furcc-mog-house-door",
+   "inputs": "camera toward the door",
+   "reference": null,
+   "kuluu": null,
+   "suggested_status": "unobserved",
+   "suggested_reason_class": "undecided",
+   "notes": "Not captured: the door direction and a reference readback attribution were not isolated in this trial; follow-up needed. Static spec says door MMBs are covered by the reference mesh test; Kuluu never tests them."
+  }
+ ],
+ "attribution_open": "The 1F/2F pull-in is attributed to the wardrobe by the ON/OFF difference at one yaw. The Moogle and player models cannot be excluded without a no-furniture room."
+}
