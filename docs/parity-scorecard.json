@@ -23512,6 +23512,116 @@
    "reason_class": "needs-fix",
    "reason": "Reference rejects with text 123 and keeps the cursor; Kuluu opens a command menu, no message, cursor dismissed. Increment unchanged in both.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: Zi'Tah ??? key item menu, paging and Esc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario geas-qm-menu (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Affi (Escha Zi'Tah) event 9700 introduction lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario affi-intro-9700 (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Affi event 9701 main menu rows",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario affi-9701-menu (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi (Escha Ru'Aun) event 9700 introduction lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario dremi-intro-9700 (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi eligible main menu rows and greeting (vsScen 3)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario dremi-eligible-menu-scen3 (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shiftrix (Reisenjima) introduction resolves the gender alternative 'Man[/-lady]' to the male form",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario shiftrix-intro-9700 (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints the unresolved selector 'Man[/-lady]' in lines 1, 5, 6 and 7; the reference prints 'Man' for a male character. Same 7F 85 alternative mechanism as yxn4.41."
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: Game Table talk lines, menu and manual (Lower Jeuno)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.13.6",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario venture-talk-menu-manual (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: primary roll, double up, hold fast and results lines name each seat",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.13.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario venture-results-winner (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints empty seat names (\"'s final total is 8!\", 'The winner is !', ' holds fast.') where the reference prints Longnameone, Seat Two etc.; the 0x05D string slots and 0xB4 sub 04 are not implemented (f6s0.27.13.2). Also covers venture-double-up and venture-join-wait-start."
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: join refusals (table full, not enough gil)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.13.6",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario venture-refusals (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: spoils tier lines 7989-7992",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.1",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario aman-tier-lines-7989-7992 (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc); on-screen text identical, the reference chat-log API 'y' prefix is a log artifact",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: gil bonus and hint lines 7993-8001",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.1",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario aman-hint-lines-7993-8001 (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Rendezvous Point: 'What do you say?' menu placement, 3-row scroll and signal-pearl row colour",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.15.4",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario rendezvous-top-talk (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: standard bottom-left event menu with 3 visible rows, scroll bar and the signal-pearl row in green. Kuluu: titled top-right window with all 6 rows, no scroll bar, no row colour. Placement, visible rows and emphasis differ, so this is outside the presentation tolerance."
+  },
+  {
+   "family": "npc",
+   "scenario": "Rendezvous Point: Call for Feliz prompt and battle level report returns to the top menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario rendezvous-battle-level-report (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "identity": "november"
   }
  ]
 }
