@@ -212,17 +212,21 @@ Compare variants in alternating runs of one binary. Baseline CPU on one scene ca
 ### Host capacity
 
 `scripts/run-client.py` and `scripts/run-reference.py` call `scripts/host_capacity.py` before they start a client.
-The gate counts every Kuluu and reference client on the host, in any session. A Kuluu client costs 1 unit; a reference client costs 0.5.
-A launch waits while any of these holds:
+The gate reads the host's load and free memory. It has no fixed client count.
+A launch waits while either of these holds:
 
-- The units would exceed `KULUU_CLIENT_BUDGET`, which defaults to half the logical CPUs.
-- The 1-minute load is above `KULUU_LOAD_LIMIT` per CPU, which defaults to 1.5.
+- The expected load is above `KULUU_LOAD_LIMIT` per CPU, which defaults to 1.5.
+  The expected load is the 1-minute load, plus this client, plus recent launches that the load does not show yet.
+  A Kuluu client counts as 0.8 of a core and a reference client as 0.25.
+  The load average can read far above the CPU use. Over the limit, the gate samples the CPUs for two seconds.
+  It then admits the launch if `KULUU_IDLE_RESERVE` cores (default 2) stay idle after it.
 - Available memory after the launch would fall below `KULUU_MEMORY_RESERVE_MB`, which defaults to 1536.
 
 A waiting launch prints a `host capacity:` line each minute. After `KULUU_CAPACITY_WAIT` seconds (default 900) it exits 75.
-An actor (`BEADS_ACTOR`) that already runs a client may exceed the unit budget by one unit, so it can finish a pair.
+An actor (`BEADS_ACTOR`) that already runs a client is not held by the load limit, so it can finish a pair.
 Set `KULUU_CAPACITY=off` only for a measured reason, and record it in the Bead.
-Tune the budget per host in its environment. Record the host and the settings with CPU or timing measurements.
+Tune the load limit per host in its environment. Record the host and the settings with CPU or timing measurements.
+The gate does not keep the host quiet. Builds and other sessions still run, so check frame pacing in a timing trial before you trust it.
 
 ## Shut down owned clients
 
@@ -250,6 +254,22 @@ Use available Kuluu control diagnostics for session readiness and bounded action
 Inspect a fresh screenshot for visible behavior; authentication alone does not establish zone entry.
 A locked screen or an occluded window can give blank captures. Launch with `KULUU_WINDOW_HIDDEN=1` and use the key-drive `{"screenshot":"frame.png"}` capture.
 Check that each PNG is not blank before you report a rendering defect.
+
+### Paired window recording for motion trials
+
+Use `scripts/capture_windows.py` for rotation, swing, and timing trials. Single screenshots give about 5 fps.
+The script uses ScreenCaptureKit. It does not change focus. It records occluded windows.
+List windows with `python3 scripts/capture_windows.py --list`.
+Record both clients together:
+`python3 scripts/capture_windows.py --out DIR ref="Final Fantasy XI" kul=kuluu --seconds 10 --scale 0.5`
+A target is a window id, `pid:N`, or an owner name. Prefix `label=` to name the frame directory.
+Defaults are 30 fps and JPEG quality 0.6. Output is `DIR/<label>/fNNNNNN.jpg`, `timestamps.json`, and `DIR/capture.json`.
+Each frame has `t_mono` (host uptime seconds, one clock for all windows) and `t_wall`.
+The summary shows achieved fps and the largest gap per window. Read it before you trust frame timing.
+SCK sends no frames while a window is static, so a still scene gives fewer frames.
+Use one script run for all windows. Concurrent helper processes hang.
+Stop with SIGINT or SIGTERM. Frames take about 30 MB for two windows at 10 s and scale 0.5. Delete scratch captures.
+The first run compiles the Swift helper to `~/.cache/kuluu-capture`.
 Record source identity, build hashes, game hashes, settings, server image, scenario, and inspected artifacts in Beads.
 Separate successful checks, intended differences, and unresolved failures.
 Keep incomplete acceptance criteria open. Report the specific blocked case and diagnostic once.
