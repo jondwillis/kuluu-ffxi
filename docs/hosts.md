@@ -32,11 +32,11 @@ The mini serves these on its Tailscale address `100.83.177.9`. They are not reac
   Use it for low-risk trials: UI, menus, inventory, and GM commands that touch only leased characters.
 - **Lock server:** Docker Compose project `xi-survey`, from `scripts/synthetic-provider/compose.yaml`. It is the exclusive server for
   trials that change server time (`!addtime`), need zone interaction, or need no other players. See [the synthetic provider](synthetic-provider.md).
-  Ports on the tailnet address: auth 59431, lobby data 59430, lobby view 59001, search 59002, map UDP 59430, database 34409.
+  Ports on the tailnet address: auth 59431, lobby data 59430, lobby view 59001, search 59002, map UDP 59430. Database 34409 is on the mini loopback only.
   It is stopped by default. `synthetic_provider.py lock acquire` takes the `server:lock` lease, starts it, and checks memory.
   `lock release` resets its database from the baseline, stops it, and frees the lease. Waiters queue first in, first out.
   The VM has about 11.7 GiB and each map server needs about 2.8 GiB. A guard watches `xi-trial-map-1` RestartCount.
-  Measured start time: TBD (kuluu-next-vuqd.3 live check)
+  Measured start time (2026-12-01, map loads 300 zones): 144 s from `compose up` to login probe; 163 s for the whole `lock acquire` with a baseline restore.
 - **Git:** GitHub `origin`, branch `kuluu-main`. Local `main` tracks it. Publish commits with `python3 scripts/hub_push.py`.
   Take the other host's commits with `hub_push.py --sync`. `hub_push.py --status` reports the difference.
 
@@ -45,6 +45,9 @@ The mini serves these on its Tailscale address `100.83.177.9`. They are not reac
 - **Trial relay:** `scripts/trial_relay.py` forwards loopback TCP ports 58431, 58430, 58001, and 58002 to the trial server.
   It also forwards 59431, 59430, 59001, and 59002 to the lock server, which refuses connections while stopped.
   LaunchAgent `com.kuluu.trial-relay` runs it. Launchers keep `--server 127.0.0.1`, which Kuluu's certificate pin requires.
+  A relay started before the lock ports existed serves only 58xxx. Restart it when no client uses the lobby:
+  `launchctl kickstart -k gui/$(id -u)/com.kuluu.trial-relay`. Until then, `trial_relay.py --only lock` can run beside it.
+  `synthetic_provider.py` lock commands run their Docker steps on the mini; on other hosts they forward over ssh.
 - **Docker context:** `xi-trial` reaches the trial containers from either host, for example
   `docker --context xi-trial exec -i xi-trial-database-1 ...`. On the MacBook it connects over SSH.
 - **Git setup:** run these once in each clone. The pre-push hook scans every push, including a plain `git push`.
