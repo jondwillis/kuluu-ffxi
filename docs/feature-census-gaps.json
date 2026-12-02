@@ -16120,7 +16120,7 @@
    "owner_bead": "kuluu-next-dwfc.5.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: not reached 2026-12-02 survey-fx2; needs clouds or sunshine in Yahse 260",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -16171,13 +16171,14 @@
    "owner_bead": "kuluu-next-dwfc.5.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: survey-fx2 did not reach it; needs kuluu-next-9n67 (free inventory slot) and frame-timed capture",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-9n67"
   },
   {
    "family": "world-render",
@@ -16188,7 +16189,7 @@
    "owner_bead": "kuluu-next-dwfc.5.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: survey-fx2 did not reach it; door or ship trigger untraced",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -16205,13 +16206,14 @@
    "owner_bead": "kuluu-next-dwfc.5.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: survey-fx2 did not reach it; needs kuluu-next-9n67 (free inventory slot for Instant Warp)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-9n67"
   },
   {
    "family": "combat",
@@ -16241,13 +16243,15 @@
    "owner_bead": "kuluu-next-dwfc.5.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-fx2 paired trial docs/effects-scheduler-paired-observations-20261202.json): level-up 0x22 proxy follows the running character in both; matched. 0x15, 0x16 and 0x23 split to a residual gap. | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Level-up effect (stage 0x22 position proxy) while the character runs: follows the character"
+   ]
   },
   {
    "family": "craft",
@@ -17331,6 +17335,23 @@
     "discovered": "2026-12-02 survey-fx1 (split)"
    },
    "residual_of": "world-render: Tilted spawn spread ring (0x07 authored rotation) and 0x06 base radius"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Effect through a 0x15 (Fira cas0), 0x16 or 0x23 position proxy while caster or target moves",
+   "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: stages 0x15/0x16/0x22/0x23 build a position proxy actor; Kuluu ignores 0x16/0x23 and no runtime uses them",
+   "existing_row": null,
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-dwfc.5.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
+   },
+   "scorecard_rows": []
   }
  ]
 }

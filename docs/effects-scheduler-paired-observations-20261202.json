@@ -1,0 +1,32 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-fx2",
+ "scope": "Live paired trial for effects-particle gap 646 (0x22 position proxy, level-up effect file 3310). Gaps 639, 642, 643, 644 were not reached.",
+ "identities": {
+  "host": "MacBookPro.lan; server xi-trial",
+  "game": "30261102_0",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_profile": "launcher --reference-profile baseline, control port 54501",
+  "kuluu": "target/idx-survey-w35/debug/kuluu (same binary as w50, built at main fe313e89), scripts/run-client.py minimal-ui 30 FPS, key-drive 55501",
+  "pair": "Lobbyrone char 26 acc 1021 (reference), Lobbykone char 28 acc 1022 (Kuluu), La Theine Plateau"
+ },
+ "fixture": {
+  "staging": "!zone 102, !pos, !changejob 5 1 (RDM1), !givexp 1000 on the leased characters only.",
+  "restore": "before.sql dumped with scripts/trial-staging/dump.sh; restored with gen_restore.py; after-dump differs only in live accounts_sessions rows. Dumps in artifacts/survey-fx2 (untracked)."
+ },
+ "cases": {
+  "levelup_0x22_follow": {
+   "scenario": "!givexp 1000 on an RDM1 character who runs forward with the chase camera",
+   "reference": "artifacts/survey-fx2/ref/R_levelup frames f022-f040 (R_lvlup/f*.png), sheet_ref_lvl2.png: Level Up!! text and sparkles stay over the running character for about 2.6 s",
+   "kuluu": "artifacts/survey-fx2/kuluu/K_lvlup frames f005-f018, sheet_k_lvl.png: effect stays over the running character for about 2 s",
+   "verdict": "matched on the gap question: both follow the moving character. The static reading that the reference leaves the effect at the start position is not supported for 0x22 level-up. Duration and sparkle detail not measured."
+  }
+ },
+ "unreached": {
+  "639": "Yahse 260 needs clouds or sunshine weather; not attempted.",
+  "642": "Marine Bliss 5882 needs a free inventory slot (kuluu-next-9n67); the difference is one frame and needs frame-timed capture.",
+  "643": "Ship or door routine trigger untraced; not attempted.",
+  "644": "Instant Warp 4181 !additem failed on full inventory (kuluu-next-9n67).",
+  "incident": "The shared xi-trial map server restarted at 22:59:30 and both clients exited; trial ended early. The first Kuluu launch lacked FFXI_KEY_DRIVE and was killed; the relaunch hit FFXI-3201 until the stale session expired."
+ }
+}

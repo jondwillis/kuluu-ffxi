@@ -25638,6 +25638,15 @@
    "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case vibration-melee)",
    "reason": "Paired 2026-12-02 (survey-485f-w64), South Gustaberg Huge Hornets. Reference patched build 1651a8a with FFXI_RUMBLELOG: 15500 host rumble calls over a session including auto-attack hits, a critical hit, a hit taken for 1 damage and kills, all 0 0. Kuluu {query:rumble} stayed empty through the same melee. Scope is melee only; weapon skills and spells were not reached.",
    "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Level-up effect (stage 0x22 position proxy) while the character runs: follows the character",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.11",
+   "evidence": "docs/effects-scheduler-paired-observations-20261202.json cases.levelup_0x22_follow; artifacts/survey-fx2/sheet_ref_lvl2.png, artifacts/survey-fx2/sheet_k_lvl.png",
+   "reason": "Level Up!! text and sparkles stay over the running character in both clients. Duration about 2.6 s reference against about 2 s Kuluu, not frame-aligned; inside tolerance for this question. 0x15, 0x16 and 0x23 not covered.",
+   "identity": "november"
   }
  ]
 }
