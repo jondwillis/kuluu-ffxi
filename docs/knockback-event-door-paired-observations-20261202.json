@@ -1,0 +1,91 @@
+{
+ "survey": "survey-485f-w66",
+ "date": "2026-12-02",
+ "status": "partial: A reached the pre-shove state in both clients but no Full-Force Blow shove was observed; B not started (coordinator wrap-up)",
+ "identity": {
+  "kuluu": {
+   "binary": "target/idx-survey-w55/debug/kuluu",
+   "main_commit": "58f18444",
+   "sha256": "9954448019f22af61282a6ffed75a4ad01df55e85bb4d8544f573f2ad742e9f0",
+   "profile": "minimal-ui 30 FPS, run-client.py",
+   "commits_since_pin_touching_scenario": "none (origin/kuluu-main since 58f18444 touching kuluu, kuluu-render, kuluu-session: f1355dda, e8937912, fce35a5d - chat/area text and battle-line filters, not knockback or doors)"
+  },
+  "reference": {
+   "launcher": "scripts/run-reference.py --reference-profile baseline --accept-agreement",
+   "build": "reference-november, game install 30261102_0",
+   "control_port": 54641,
+   "profile_dir": "build/reference-november/build/milestone-evidence/launches/baseline-zsfjqofa"
+  },
+  "server": "xi-trial (shared), LandSandBoat image per static research doc; no lock",
+  "characters": {
+   "reference": "Surveythrr (charid 13, account sv3ref1114)",
+   "kuluu": "Surveythrn (charid 14, account sv3nat1114)"
+  },
+  "static_research": "docs/knockback-event-door-trigger-map-static-research-20261202.md"
+ },
+ "fixture": {
+  "gm_level": "both characters were already gmlevel 5; no raise needed",
+  "dump_before": "artifacts/survey-485f/w66/fixture-before.sql",
+  "dump_after": "artifacts/survey-485f/w66/fixture-after.sql",
+  "dump_restored": "artifacts/survey-485f/w66/fixture-restored.sql",
+  "changed": "!setplayerlevel 1 on both chars (char_stats mlvl/slvl/hp/mp, char_jobs whm/smn, char_exp whm/smn), !zone 100 and !pos (chars pos_*)",
+  "restore": "single-column UPDATEs on char_jobs, char_exp, char_stats, chars; verified against the before dump: chars rows differ only in playtime, timestamps and nothing else; char_stats, char_jobs, char_exp identical",
+  "residual_runtime_diffs": "char_effects timestamps (plus one stale effect 137 on charid 13, source worm 17186834, clears on next login), char_flags, char_history, char_recast, chars playtime and last-login timestamps. These are session state, not fixture columns.",
+  "left_over": "No DELETE or REPLACE on chars."
+ },
+ "incident": "With the Tunnel Worm targeted, '!immortal' sent from the reference character applied to the targeted worm (message 'Tunnel_Worm is now immortal!'). A second '!immortal' returned it to mortal ('Tunnel_Worm is mortal again.') about 9 s later. Lesson: GM commands without a target argument act on the current target. Disengage and clear target before GM commands.",
+ "cases": {
+  "A_self_knockback": {
+   "bead": "kuluu-next-dwfc.7.7",
+   "fix_bead": "kuluu-next-dwfc.7.9",
+   "result": "unreached",
+   "route": "West Ronfaure (zone 100) Tunnel Worm, natural. Full-Force Blow (skill 424) is 1 of 6 skills (424 Full-Force Blow, 425 Gastric Bomb, 426 Sandspin, 427 Tremors, 428 MP Absorption, 429 Sound Vacuum). The worm picks one at random once it holds TP.",
+   "findings": [
+    "!pos with a zone argument (!pos x h z 100) re-zones each time; entities only fill in after the zone loads. Use !pos x h z without the zone argument inside the zone.",
+    "Tunnel Worm positions (ref coordinates x, north, height): worms near (-252,317,-57), (-229,318,-59), (-273,256,-60), (-306,395), (-322,394). Region n_6 centroid (-289,286).",
+    "The worm only hits back after it is claimed. A high-level character makes it miss every swing, which gives it no TP; 'setplayerlevel 1' made it hit for 1 to 2 and it then used skills about every 60 to 90 s.",
+    "Reference (worm index 18): skills seen in about 7 minutes: Tremors x3, Gastric Bomb, MP Absorption, Sound Vacuum. No Full-Force Blow.",
+    "Kuluu (worm index 20 / id 17186836): readied one skill (id 1702125923 wire marker), no Full-Force Blow before wrap-up.",
+    "Both clients showed the same pre-fight behaviour: 'Unable to see the Tunnel Worm' until the player faced the worm, 'The Tunnel Worm is out of range' beyond melee range, then normal hits. Kuluu faced by agent move with heading 131 (rot = atan2(-dnorth,dx)*256/2pi); the reference faced via held numpad4.",
+    "Reference per-frame position sampler works through xi.tasks.spawn with game.entity(i,'Movement.LocalPosition.X/Z/Y') at one sample per frame (about 34 ms); Kuluu world_input published_self_pose polls at about 25 Hz. Kuluu action_started events carry outcome.knockback and first_value (skill id; kind 7 = ready, kind 11 = use)."
+   ],
+   "not_observed": [
+    "shove distance and duration",
+    "shape (constant speed vs ease-out)",
+    "movement-key lock during the shove",
+    "0x028 knockback level and skill id"
+   ],
+   "scorecard_rows": [],
+   "artifacts": {
+    "ref_poll": "artifacts/survey-485f/w66/ref-a-poll.jsonl",
+    "kuluu_poll": "artifacts/survey-485f/w66/k-a-poll.jsonl",
+    "kuluu_agent_events": "artifacts/survey-485f/w66/events-a.jsonl",
+    "watch_logs": [
+     "artifacts/survey-485f/w66/watch-ref.log",
+     "artifacts/survey-485f/w66/watch-k.log"
+    ],
+    "frames": [
+     "artifacts/survey-485f/w66/frames/ref-a1.jpg",
+     "artifacts/survey-485f/w66/frames/ref-a2.jpg",
+     "artifacts/survey-485f/w66/frames/ref-a3.jpg",
+     "artifacts/survey-485f/w66/frames/ref-a4.jpg",
+     "artifacts/survey-485f/w66/frames/k-a1.jpg"
+    ],
+    "tools": "artifacts/survey-485f/w66/tools/"
+   }
+  },
+  "B_event_door": {
+   "bead": "kuluu-next-dwfc.8.5",
+   "fix_bead": "kuluu-next-dwfc.8.9",
+   "result": "unreached (not started; coordinator wrap-up)",
+   "staging_unchanged": "Port Bastok _6k8 event 141: !addkeyitem 8, 200 gil, !zone 236, !pos -62 0.5 -8 236 per the static research doc.",
+   "scorecard_rows": []
+  }
+ },
+ "scorecard_rows": [],
+ "census_gaps": {
+  "Self knockback: movement lock and displacement on the knocked-back player": "open (unreached)",
+  "Door opened by an event: animation, render gate and state after the event ends": "open (unreached)"
+ },
+ "next_check": "Run A on xi-trial with a level 1 character, a worm already claimed, and a watcher script (artifacts/survey-485f/w66/tools/watch_a.py) that holds the Up key at the Full-Force Blow ready event; expect about 6 skills before one Full-Force Blow, so budget 10 to 15 minutes per client. Alternative: Walking Sapling Sprout Spin (zone 106 or 107). Then run B."
+}
