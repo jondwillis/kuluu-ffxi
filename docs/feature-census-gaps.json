@@ -15450,6 +15450,108 @@
     "provider": "synthetic-provider",
     "discovered": "2026-12-02 survey-e1c4-zz50"
    }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduler StopRoutine (0x5F) with two same-model actors on screen",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: reference stop (0x10059B95) ends every running copy of the routine with no actor filter; Kuluu stops only the same actor",
+   "existing_row": null,
+   "reachability": "Two-client or field: two same-model actors run the same routine; trigger the stop on one and capture both in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon part hide stage (0x75) with duration 0 or the engaged-only flag",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: reference hides permanently on duration 0, hides on any nonzero value and triggers the weapon-effect redraw paths (0x1005BE14)",
+   "existing_row": null,
+   "reachability": "Solo: perform a shipped action whose routine uses a 0x75 stage with duration 0 (identify one statically first); capture in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music for a party-claimed monster inside and beyond 45 yalms",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: the 45-yalm party-claim radius has no pinned reader; the matched party music row does not record the distance",
+   "existing_row": null,
+   "reachability": "Two-client: one party member engages at about 30 and 60 yalms from the other; record music on the observer in both clients",
+   "owner_bead": "kuluu-next-zm81",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Effect dampen (0x1E) versus stop (0x2D) on a live generator or haze field",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: whether 0x1E force-expires live particles is not traced; the brazier haze row tests absence only",
+   "existing_row": null,
+   "reachability": "Solo: trigger an effect whose routine ends with 0x1E and one ending with 0x2D; burst-capture the tail in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "combat",
+   "scenario": "Gathering body motions: logging, excavation and harvesting",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: the gathering motion routines are cited but no paired motion row exists; existing rows cover hints, trades and results",
+   "existing_row": null,
+   "reachability": "Solo: use a hatchet, pickaxe and sickle on gathering points; burst-capture the body motion in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduler routine and skeleton timing at 30, 60 and 120 FPS",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: Kuluu SKELETON_FRAME_DIVISOR 2 has no identified reference counterpart",
+   "existing_row": null,
+   "reachability": "Solo: run one emote or spell routine at each frame cap in Kuluu and the reference default; compare durations",
+   "owner_bead": "kuluu-next-dwfc.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
+   },
+   "scorecard_rows": []
   }
  ]
 }
