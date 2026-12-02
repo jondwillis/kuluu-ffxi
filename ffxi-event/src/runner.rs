@@ -763,6 +763,27 @@ mod tests {
         ));
     }
 
+    /// A ninth nested call yields without ending the event: the runner keeps
+    /// reporting Waiting, never Ended, and parks as CallStackFull.
+    #[test]
+    fn a_full_call_stack_keeps_the_runner_alive() {
+        let strings = empty_strings();
+        let mut data = Vec::new();
+        for i in 0..9u16 {
+            data.push(0x1A);
+            data.extend_from_slice(&((i + 1) * 4).to_le_bytes());
+            data.push(if i == 0 { 0 } else { 0x1B });
+        }
+        data.push(0x1B);
+        let mut runner = DialogRunner::start(&one_event_block(data, vec![]), 1, 0, vec![])
+            .expect("synthetic block has event 1");
+        for _ in 0..10 {
+            assert_eq!(runner.advance(None, &strings), DialogStep::Waiting);
+            assert_eq!(runner.tick(1.0, &strings), DialogStep::Waiting);
+            assert_eq!(runner.park(), crate::Park::CallStackFull);
+        }
+    }
+
     /// The Bastok narration opens a line, runs a timed wait, then reaches
     /// MESWAIT. The frame is emitted once, at the opening instruction.
     #[test]
