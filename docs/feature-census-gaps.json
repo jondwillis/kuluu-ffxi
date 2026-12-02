@@ -3697,7 +3697,7 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: spam flags are server-set",
@@ -3712,7 +3712,12 @@
     "static_triage_2026_12_01": "case a. The client decides spam itself. s2c 0x017 handler 0x100e37a0 sends kinds 1, 0x1A, 0x22 and 0x23 to matcher 0x100da5e0 when config 0xCE is 1 (drop) or 2 (replace with category 9 message 0x159). The matcher compares sender and text with the local files prohibited.txt and allowed.txt. No Attr bit marks spam; Tell (kind 3) is never matched. Recipe (lock server, bundle kuluu-next-ak76): 1) put prohibited.txt with the token kuluuspamprobe in the client user-data folder; 2) set the Shout/Yell spam row to 1 and read it back; 3) inject chat-shout-control, chat-shout-spam-rule-match, chat-tell-spam-rule-match; 4) repeat with the row at 2 and at 0. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl",
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-1yjl.20. Marker unknown until kuluu-next-axig (reference SIGBUS on Attr 0x0C/0xFC/0xFE) is resolved."
    },
-   "evidence": "Rows 'Config page Chat Filters opens with reference fields' (matched) and the Chat Filters list rows (missing/needs-fix) cover fields only."
+   "evidence": "Rows 'Config page Chat Filters opens with reference fields' (matched) and the Chat Filters list rows (missing/needs-fix) cover fields only.",
+   "scorecard_rows": [
+    "config: Config > Chat Filters: Say ON/Hold sends the chat filter state to the server",
+    "config: Config page Chat Filters opens with reference fields"
+   ],
+   "resolution_reason": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): spam rows 48/49 (labels 192/193, DAT 55650) are filter bits 41/42 in config slot 0x33 (word bits 11/12), sent in c2s 0x0DB byte 0x11 bits 3/4 and restored by s2c 0x0B4 (handler 0x100e4f90). The client never tests bits 41/42; the 0x017 chat handler does not read the word, so deciding 'flagged' and suppressing spam is server data. The client part is the generic config-to-server path the two rows show. Optional check: toggle each spam row and capture 0x0DB byte 0x11."
   },
   {
    "family": "config",
@@ -4419,7 +4424,8 @@
    "evidence": "Feature exists in the pinned client (Jugner Forest messages 7389-7390 per gap 108; Square Enix Ballista guide https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict).",
    "owner_history": [
     "kuluu-next-f6s0.27.2"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (HUD) + b (text). Scoreboard HUD 0x10220a90 gated at 0x10220a20 on own-entity flag 0x1d0 bit 0x400, set by 0x1008e290 when allegiance (s2c 0x037 u32@0x34>>21) is in 2..0x63 and not 0x28..0x2B. s2c 0x0E6 handler 0x100a21c0 accepts flags (u16@4&0x3F)=1, modes 1 (two u32 globals), 2 (petra, score, scoreboard, match points/set, flammes on own entity; needs zone-ready), 3 (Scout reply). LSB has no 0x0E6 sender: no-provider. Petra/Gate Breach/result lines are generic 0x029/0x053 messages (server data). Recipe: xi-survey bundle kuluu-next-ak76, Bead kuluu-next-f6s0.27.2.2: !setallegiance 2 both, inject ballista-0x0e6-mode1 then -mode2-scoreboard, capture HUD, restore !setallegiance 1. Text row: 'chat: Server system message header and colour'."
   },
   {
    "family": "content",
@@ -4485,7 +4491,8 @@
      "recipe": "synthetic_fixtures_2026_12_01 recipe in this triage (lock bundle kuluu-next-4y3c)."
     }
    },
-   "evidence": "Layout data camparea, campresu, allied."
+   "evidence": "Layout data camparea, campresu, allied.",
+   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (0x071 mode 2 handler 0x100998d0 -> Region Info Campaign callback 0x101e9c80; empty-data line table 9 entry 6) + b (Allied Notes and sigil, matched status rows). LSB has no campaign engine or 0x071 send. Recipe: xi-survey bundle kuluu-next-4y3c, open Campaign map, inject camp-0x071-z00 + z13 within 10 s then camp-0x071-hdr. Unmatched rows: 'menus: Region Info > Campaign map view', 'slash-commands: /campaignmap with no argument, outdoors'."
   },
   {
    "family": "content",
@@ -4525,7 +4532,8 @@
      "recipe": "synthetic_fixtures_2026_12_01 recipe in this triage; 0x071 mode 3 trial kuluu-next-f6s0.27.65 (lock bundle kuluu-next-4y3c)."
     }
    },
-   "evidence": "Region Info Colonization row covers the map, not assignments."
+   "evidence": "Region Info Colonization row covers the map, not assignments.",
+   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (0x071 mode 3 -> one-shot Region Info callback 0x101e9830) + b (assignment NPCs use generic event menus). no-provider (no NPC scripts). Recipe: event overlays coalition-task-delegator-2007, delve-forri-porri-7600, skirmish-ornery-dhole-7599; mode 3 trial on Bead kuluu-next-f6s0.27.65. Generic rows include the needs-fix 'npc: One dialogue line shown at a time'."
   },
   {
    "family": "content",
@@ -8041,7 +8049,8 @@
     "client_contract": "Facing is a low-pass (factor 0.765625) of the 30 Hz frame displacement, and it aims at the requested travel when the filtered step opposes it. Wall contact alternates penetrate and eject steps, and the reference zigzags one step per frame (kuluu-render/src/motion_facing.rs:3-11, fitted to reference traces; 0cy.9 survey-e366 note). Judge the convex case by rendered facing and visible path, not by raw position alternation.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Blocker: not run; the Bead is assigned to survey-ad08 (comment only). | Needs the Port San d'Oria (zone 232) fountain basin coordinates; w5 found no site."
+   "evidence": "Blocker: not run; the Bead is assigned to survey-ad08 (comment only). | Needs the Port San d'Oria (zone 232) fountain basin coordinates; w5 found no site.",
+   "static_triage_2026_12_01": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): class a. c2s 0x015 (builder 0x100983f0) sends the client-resolved position (bytes 4..0xC) and rotation byte 0x14; the server does not resolve collision, so slide and facing are client-owned. Collision resolver and facing code not located (the 0.765625 low-pass in Kuluu is a trace fit). Recipe: one leased character per client, same zone, start point and camera; find a convex obstacle (round fountain basin or pillar; scan the zone collision mesh if the Port San d'Oria basin is not found); run in ~30 deg to the tangent holding the key; record per-frame position and rendered facing. Expected: path follows the curve and facing turns smoothly with no 180 deg flip. Related needs-fix rows: 'movement: Run obliquely into a wall: slide and turn', 'movement: Run into a concave corner'."
   },
   {
    "family": "auction",
@@ -8713,7 +8722,8 @@
    "evidence": "Jugner Forest ROM/24/41.DAT 7389-7390.",
    "owner_history": [
     "kuluu-next-f6s0.27.2"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a. 0x0E6 mode 3 prints the Rook line on receipt (ROM/165/73.DAT 57 with compass 81.DAT 8-23), else 72.DAT 223; /scout outside Conflict refused locally with no request. no-provider. Recipe: inject ballista-0x0e6-mode3-rook and -mode3-no-rook (Bead kuluu-next-f6s0.27.2.2). Row 'slash-commands: /scout with no argument, outdoors' covers only the refusal."
   },
   {
    "family": "instances",
@@ -8774,7 +8784,8 @@
    "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited.",
    "owner_history": [
     "kuluu-next-f6s0.27.12"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (HUD) + b (text). Scoreboard HUD 0x10220a90 gated at 0x10220a20 on own-entity flag 0x1d0 bit 0x400, set by 0x1008e290 when allegiance (s2c 0x037 u32@0x34>>21) is in 2..0x63 and not 0x28..0x2B. s2c 0x0E6 handler 0x100a21c0 accepts flags (u16@4&0x3F)=1, modes 1 (two u32 globals), 2 (petra, score, scoreboard, match points/set, flammes on own entity; needs zone-ready), 3 (Scout reply). LSB has no 0x0E6 sender: no-provider. Draw branches on allegiance 5/6 for Flamme rows; zone-44 text 7440, 7468-7482, 7567-7568 via 0x02A. Recipe: xi-survey bundle ak76, Bead kuluu-next-f6s0.27.12.1: !zone 44, !setallegiance 5, inject brenner-0x0e6-flammes-team0/-team1/-suppressed and the zone-msg fixtures."
   },
   {
    "family": "instances",
@@ -8811,7 +8822,8 @@
    "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited.",
    "owner_history": [
     "kuluu-next-f6s0.27.12"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class c for repair eligibility (server rule, no client logic) + b for text 7522-7523 (zone messages). no-provider. Recipe: inject zone-msg-brenner-44-7522 and -7523 in the gap 377 hold; eligibility unobservable until a provider exists."
   },
   {
    "family": "hud",
@@ -10927,7 +10939,7 @@
    "confidence": "exists",
    "scenario": "Monster-family animation coverage beyond the sampled actors",
    "reachability": "LSB upstream: !spawnmob or zone spawns. Candidates come from docs/monster-animation-resource-inventory-20261127.json (770 skeleton groups, 406 symbol buckets; not yet a monster-only denominator).",
-   "state": "open 2026-11-27",
+   "state": "alias 2026-12-01",
    "reason": "Existing paired rows cover eight named actors. This task enumerates the remaining model/skeleton families and requires paired idle, locomotion, melee and reachable signature-action observations.",
    "residual_of": "Monster families: idle, walk, attack and special-move animations",
    "related_rows": [
@@ -10945,7 +10957,17 @@
     "provider": "reachable",
     "client_contract": "Resource inventory and batch 1-5 trials already exist (docs/monster-animation-family-trials-*.json). Howling timing is matched. The Slime/Skeleton cases are unclassified pending qualified no-hit and target-guard repeats. No new static work in this pass.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Monster families: idle pose and model (hare, scarab beetle, orc, chocobo)",
+    "world-render: Monster families (Forest Hare and Scarab Beetle): walk, attack and special-move animations",
+    "world-render: Monster families (crab, sheep and wasp): walk, attack and special-move animations",
+    "world-render: Monster families (Goblin Thug): walk-in, idle, melee and Goblin Rush animations",
+    "world-render: Monster families (Rock Lizard, Young Quadav, Walking Sapling): walk-in, idle and melee poses",
+    "world-render: Monster special move: Bandersnatch Howling body poses and order (owned-target first-person trial)",
+    "combat: Monster death: fall animation and fade-out of the corpse"
+   ],
+   "resolution_reason": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): no family-specific code: motion selection uses generic four-char codes on every actor and skeletons/motions come from model DATs; the only special case is an NPC-type idle bucket for models 960-969, 2425-2429, 2495-2499 (mostly treasure boxes). The census gap is covered by the generic path the matched rows show. Residual data-variant classes (three-body bat2, shared-skeleton meshes, motion-only files, slime, skeleton) are tracked on kuluu-next-w7r7."
   },
   {
    "family": "chat",
@@ -11610,7 +11632,8 @@
     "static_triage_2026_12_01": "case d. Absent from the client: no Allied Tag refusal and no fellow-summon refusal string in any ROM DAT or in the DLL (the item-use send path was not traced). Present: unlock line 8386 'You can now summon your adventuring fellow to certain areas of past Vana'diel!' in dialog file 6518 (zone 98), used by an event of actor 17179412 (event DAT 5918, events 109/110/113); party-size refusal 9187 in dialog file 6664. Summon and refusal are server decisions on signal pearl use; the refusal message id is not knowable from the client. Needed: a retail capture of the refusal, or a provider choice of message for a 0x00E fellow spawn fixture. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl",
     "survey_2026_12_01_h12": "Keep open with owner kuluu-next-f6s0.27.2. Only cover is the excluded row 'content: Adventuring Fellow'. Triage says no fellow-specific refusal string exists and the reason class is undecided; do not exclude: the signal-pearl summon path exists in the pinned DATs, so a summoned-fellow packet replay is the route.",
     "survey_2026_12_01_h15": "New member kuluu-next-f6s0.27.2.7 in bundle kuluu-next-43ya. Event overlay cannot produce it (pearl item use)."
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class d. No fellow-summon or Allied Tag refusal string in any DAT or the DLL; summon is signal-pearl item use and the fellow is a generic 0x00E entity; unlock line 8386 in dialog file 6518. Refusal and summon are server decisions; no-provider. Needs a retail capture of the refusal message id or a 0x00E fellow-spawn fixture choice (Bead kuluu-next-f6s0.27.2.7)."
   },
   {
    "family": "activities",
@@ -13893,7 +13916,8 @@
      "recipe": "kuluu-next-f6s0.27.2.6 (new trial Bead, tracked by lock bundle kuluu-next-ak76): pair, !setallegiance 2 both, A /checks B, fill UniqNo/ActIndex, inject, capture, !setallegiance 1."
     },
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6."
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a. 0x0C9 handler 0x100e5c30 stores u32@0x2C, ChevronFlags bit0 (u8@0x30) and BallistaFlags u16@0x32 for the Check window draw; bit1 with nonzero MesNo (u32@0x34) prints MesNo with five params via shared printer 0x100a1ab0. LSB 0x0C9 hard-codes these to 0: no-provider. Recipe: Bead kuluu-next-f6s0.27.2.6: !setallegiance 2 both, A /check B, inject ballista-0x0c9-general-chevrons with UniqNo/ActIndex filled, capture."
   },
   {
    "family": "status",
@@ -14011,7 +14035,8 @@
     "provider": "reachable-with-staging",
     "discovered": "2026-12-01 survey-485f-h10"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "static_triage_2026_12_01": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): class b mechanism: no client date gate or event mask (s2c 0x00A); Valentine actors appear on s2c 0x00E spawn and leave on despawn; no code compares against models 1285/1287/1293/1294/1302. Generic path matched by the Starlight and Egg Hunt seasonal rows. Kept open because the staged trial spawned no visible reference actor: the remaining check is whether these models render, after a staging route that makes the server send the 0x00E spawn (verify status with a packet capture before comparing)."
   }
  ]
 }
