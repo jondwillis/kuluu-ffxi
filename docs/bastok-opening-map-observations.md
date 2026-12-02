@@ -79,7 +79,7 @@ The reference's bright green Arva glyph centers near (502.6, 363.3), about (−1
 
 ### Parchment opacity
 
-The settled reference event map conceals the world behind the parchment. Its rendered colors are approximately half the corresponding map sheet's sRGB channel values.
+The parchment dominates the settled event map. Faint world details remain visible, including nameplates in Arva's Port Bastok view. Its rendered colors are approximately half the corresponding sheet values.
 
 The comparison sampled a grid outside the roster and chat log. It excluded horizontal edges where a three-pixel step changed the decoded red channel by more than one.
 
@@ -89,6 +89,10 @@ The comparison sampled a grid outside the roster and chat log. It excluded horiz
 | Kuluu with the ordinary map backdrop | 0.550 | 0.549 | 0.545 |
 
 The Kuluu executable SHA-256 was `0759133fff607c64eb7e43ce89400fa36432b1b57da17c7f3476b359228b20f3`. Its fitted Arva sheet position was within 2.6 pixels per axis of the reference at 1280 × 720.
+
+Arva's event 603 gives a fixed-camera control. Select the current-area map with the eighth event parameter set to 1. The client displays Bastok Mines, returns to Arva, then displays Port Bastok with Gwinar in the fourth green roster slot.
+
+Fitting the settled Bastok frame against its decoded sheet and the uncovered scene separates their contributions. Across RGB channels, the map contributes 47.4% and the scene contributes 5.4–5.5% of their sRGB values. The median absolute residual is 0.25 on a 0–255 scale. Applying the same fit to opening event 1 gives 47.3–47.5% map and 4.7–4.9% scene against its preceding frame.
 
 ### Marker colors
 
