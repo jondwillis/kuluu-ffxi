@@ -25198,6 +25198,26 @@
    "bead": "kuluu-next-f6s0.27.69.3",
    "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario gap608-event18 (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "UI quad kind 0x31 blend factors: blend-disabled, reverse-subtract and source-times-source-alpha quads (12 shipped enable,a,b,c combinations)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.9.1",
+   "evidence": "docs/ui-quad-zone-string-resolver-static-research-20261202.md",
+   "reason_class": "needs-fix",
+   "reason": "Static whole-data comparison (138755 components, 1428 UI DATs) against reference handler 0x10120790: Kuluu atlas path splits only additive or alpha-over, wrong for 8 of 12 shipped combinations; catalogue_blend rejects 7. Flip bits 0..3 agree. Paired visual check pending: main menu gil coin, target panel body, Magic list icons, lobby windows.",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone string and event DAT resolver: id bands below 256 (+6420), 256-999 (+85335), 1000-1999 (+56945), 2000+ (+66511) and EventNum2 id selection",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.15",
+   "evidence": "docs/ui-quad-zone-string-resolver-static-research-20261202.md",
+   "reason_class": "needs-fix",
+   "reason": "Static comparison against reference loaders 0x100AE1E0/0x100AEB80/0x100AED00: ids 0..999 agree; every id from 1000 (installed 1000, 1001, 2000-2032) maps to non-dialog files in Kuluu, and Kuluu treats EventNum2 as a zone-table redirect. Not reachable on xi-trial; paired check by injected 0x034 with EventNum2=1 (lock bundle ak76).",
+   "identity": "november"
   }
  ]
 }

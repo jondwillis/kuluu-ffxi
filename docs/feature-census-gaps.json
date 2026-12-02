@@ -16273,13 +16273,15 @@
    "owner_bead": "kuluu-next-dwfc.9",
    "priority": "P4",
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-h79): static whole-data comparison against the November reference handlers; flip values 0..3 agree with Kuluu; paired visual check named in the row | Earlier: open",
    "triage": {
     "fixture_group": "desk",
     "provider": "none",
     "discovered": "2026-12-02 survey-485f-h72 (FM-C5)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "hud: UI quad kind 0x31 blend factors: blend-disabled, reverse-subtract and source-times-source-alpha quads (12 shipped enable,a,b,c combinations)"
+   ]
   },
   {
    "family": "zone",
@@ -16290,13 +16292,15 @@
    "owner_bead": "kuluu-next-dwfc.5",
    "priority": "P4",
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-h79): static whole-data comparison against the November reference handlers; four bands found, not two; paired visual check named in the row | Earlier: open",
    "triage": {
     "fixture_group": "desk",
     "provider": "none",
     "discovered": "2026-12-02 survey-485f-h72 (FM-C5)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "zone: Zone string and event DAT resolver: id bands below 256 (+6420), 256-999 (+85335), 1000-1999 (+56945), 2000+ (+66511) and EventNum2 id selection"
+   ]
   }
  ]
 }
