@@ -8051,7 +8051,7 @@
    "owner_bead": "kuluu-next-fk50.15.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: lava tint and glow matched; waterfall different (kuluu-next-fk50.15.6); 2026-12-02 w34 measured the Zeruhn Mines fast river layer period at about 2.1 s in both clients, but no river row is scored because the Kuluu binary was reported built from an unmerged water branch and must be repeated on a main build; river distance fade confounded by a navmesh layer change and not measured; slow river layers, La Theine spray, waterwheel not observed",
+   "state": "partial: lava matched at one pose; static water rule recorded (docs/water-surface-research-20261202.md); paired waterfall/river trial queued on kuluu-next-fk50.102",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "yes: zones with waterfalls/rivers/lava exist on LSB",
@@ -8071,7 +8071,8 @@
     "world-render: Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose",
     "world-render: North Gustaberg waterfall surface: white translucent scrolling water at the fall spot"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class b mechanism (zone-static auto-run generators kind 5 with linked MMB 0x0B; scroll ops 0x27/0x28 per 1/60 s tick; fade op 0x2E), same as the matched waterfall and lava, but scroll rate, scale and fade numbers are unmeasured. Use kuluu-next-fk50.15.3 recipe case 2 (North Gustaberg tk01..03 near (-220..-300, 101, 456..470)) and case 3 (La Theine wta2 to wta4); camera pose mismatch is kuluu-next-fk50.15.6."
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class b mechanism (zone-static auto-run generators kind 5 with linked MMB 0x0B; scroll ops 0x27/0x28 per 1/60 s tick; fade op 0x2E), same as the matched waterfall and lava, but scroll rate, scale and fade numbers are unmeasured. Use kuluu-next-fk50.15.3 recipe case 2 (North Gustaberg tk01..03 near (-220..-300, 101, 456..470)) and case 3 (La Theine wta2 to wta4); camera pose mismatch is kuluu-next-fk50.15.6.",
+   "observation_2026_12_02": "survey-e1c4-yr static: water is generator-only UV scroll per element, ToD alpha track on falls and mist, fade band 0x2e, no specular; Kuluu matches statically except per-generator scroll offset (K2) and untested ToD alpha."
   },
   {
    "family": "zone",
