@@ -24659,7 +24659,7 @@
    "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference draws a creature-like marker model behind the furnace with a green '???' label; Kuluu draws a white disc and no label. In-place model change and status gate not run."
+   "reason": "Reference draws a creature-like marker model behind the furnace with a green '???' label; Kuluu draws a white disc and no label. In-place model change and status gate not run. Caveat (zz72, docs/fellow-marker-fixtures-zz72-20261202.md): the fixture may write the model at offset 52 instead of 50; re-check the model id before relying on this row."
   },
   {
    "family": "quests-roe",

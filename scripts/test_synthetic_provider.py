@@ -601,7 +601,8 @@ class FellowAndGardenFixtures(unittest.TestCase):
     """Fellow and Mog Garden provider fixtures (survey-485f-h3)."""
 
     IDS = ('rendezvous-point-talk-779-781', 'rendezvous-point-talk-347-351', 'rendezvous-point-talk-903-915',
-           'rendezvous-point-talk-10069-10072', 'rendezvous-point-talk-964-966', 'ajahkeem-fellow-points-10104-10106', 'mog-garden-furrow-1012-1014',
+           'rendezvous-point-talk-10069-10072', 'rendezvous-point-talk-964-966', 'ajahkeem-fellow-points-10104-10106',
+           'archanne-memory-recall-10007', 'mog-garden-furrow-1012-1014',
            'mog-garden-grove-1017-1032', 'mog-garden-vein-1041-1056', 'mog-garden-pond-dredger-1003',
            'mog-garden-coastal-net-1005', 'mog-garden-flotsam-1065', 'mog-garden-chacharoon-1075')
     DATS = {280: 'ROM/303/28.DAT', 243: 'ROM/21/52.DAT', 231: 'ROM/21/40.DAT', 236: 'ROM/21/45.DAT',
@@ -1575,6 +1576,92 @@ class RacecardFixtures(unittest.TestCase):
         lines = provider.inject_command(registry, self.IDS)
         self.assertEqual(lines[-1], '!inject synthetic/cr069-end.bin')
         self.assertEqual(len(lines), 6)
+
+
+class FellowMarkerFixtures(unittest.TestCase):
+    """Fellow speech, memory recall, fellow refusal and marker-class fixtures (survey-e1c4-zz72)."""
+
+    GAPS = {
+        'Adventuring Fellow: fellow speech lines from zone dialog personality groups': 'kuluu-next-43ya',
+        "Ru'Lude Gardens memory recall menu: 'Fellow Points.' row (zone 243 dialog 12941)": 'kuluu-next-43ya',
+        'Adventuring Fellow: party content refusal lines while a fellow is called (6403, 6633, 8004, 12385)': 'kuluu-next-43ya',
+        'Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change': 'kuluu-next-ak76',
+        'Marker-class models hidden or untargetable at entity status 2 or 7': 'kuluu-next-ak76',
+    }
+
+    def packet(self, fixture_id):
+        return provider.encode_packet(provider.fixture(provider.load_registry(), fixture_id)['packet'])
+
+    def test_gaps_route_to_labelled_fixtures_with_exact_census_strings(self):
+        registry = provider.load_registry()
+        census = {g['scenario'] for g in json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())['gaps']}
+        gaps = {g['scenario']: g for g in registry['gaps']}
+        for scenario, bundle in self.GAPS.items():
+            self.assertIn(scenario, census)
+            gap = gaps[scenario]
+            for fixture_id in gap.get('fixtures', [gap.get('fixture')]):
+                item = provider.fixture(registry, fixture_id)
+                self.assertIn(scenario, item['census_gaps'], fixture_id)
+                self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)', fixture_id)
+                self.assertTrue(item.get('probe_variant') and item.get('expected_reference'), fixture_id)
+                if item['kind'] == 'packet-injection':
+                    self.assertEqual(item['lock_bundle'], bundle, fixture_id)
+
+    def test_marker_updates_use_the_decoder_look_offsets(self):
+        # Look kind u16 at packet 0x30, model u16 at 0x32, status u8 at 0x20 (entity.rs body offsets + 4).
+        for fixture_id, kind, model, status in (
+                ('marker-gate-0x00e-std-2423-s0', 0, 2423, 0), ('marker-gate-0x00e-std-2423-s2', 0, 2423, 2),
+                ('marker-gate-0x00e-std-2423-s3', 0, 2423, 3), ('marker-gate-0x00e-std-2423-s7', 0, 2423, 7),
+                ('marker-gate-0x00e-kind6-2423-s0', 6, 2423, 0), ('marker-gate-0x00e-std-1336-s0', 0, 1336, 0),
+                ('marker-gate-0x00e-std-52-s0', 0, 52, 0), ('sparkle-0x00e-2424-s0', 0, 2424, 0),
+                ('sparkle-0x00e-2422-s0', 0, 2422, 0)):
+            packet = self.packet(fixture_id)
+            self.assertEqual(packet[0] | (packet[1] & 1) << 8, 0x00E)
+            self.assertEqual(int.from_bytes(packet[4:8], 'little'), 16929269)
+            self.assertEqual(int.from_bytes(packet[8:10], 'little'), 16929269 - 0x1000000 - 37 * 0x1000)
+            self.assertEqual(packet[10] & 0x12, 0x12, fixture_id)
+            self.assertEqual(int.from_bytes(packet[0x30:0x32], 'little'), kind, fixture_id)
+            self.assertEqual(int.from_bytes(packet[0x32:0x34], 'little'), model, fixture_id)
+            self.assertEqual(packet[0x20], status, fixture_id)
+        self.assertEqual(self.packet('sparkle-0x00e-2423-anim1')[0x1F], 1)
+        self.assertEqual(self.packet('sparkle-0x00e-2423-sub1')[0x2A], 1)
+        self.assertEqual(self.packet('sparkle-0x00e-despawn')[10], 0x20)
+
+    def test_fellow_spawn_is_an_equipped_long_name_dynamic_entity(self):
+        packet = self.packet('fellow-0x00e-spawn-zone102')
+        actor = int.from_bytes(packet[4:8], 'little')
+        self.assertEqual(int.from_bytes(packet[8:10], 'little'), actor - 0x1000000 - 102 * 0x1000)
+        self.assertGreaterEqual(int.from_bytes(packet[8:10], 'little'), 0x700)
+        self.assertEqual(packet[10], 0x57)
+        self.assertEqual(packet[0x18], 0x01)
+        self.assertEqual(int.from_bytes(packet[0x30:0x32], 'little'), 1)
+        self.assertGreater(len(packet), 0x48)
+        self.assertEqual(packet[0x44:0x44 + 12], b'Synthfellow\0')
+        for fixture_id, mes_num in (('fellow-speech-0x036-6574', 6574), ('fellow-speech-0x036-6574-type2', 6574),
+                                    ('fellow-speech-0x036-6587', 6587), ('fellow-speech-0x036-6424', 6424),
+                                    ('fellow-speech-0x043-6574', 6574), ('fellow-speech-0x027-6573-choice1', 6573)):
+            speech = self.packet(fixture_id)
+            self.assertEqual(int.from_bytes(speech[4:8], 'little'), actor, fixture_id)
+            self.assertEqual(speech[8:10], packet[8:10], fixture_id)
+            self.assertEqual(int.from_bytes(speech[10:12], 'little'), mes_num, fixture_id)
+        self.assertEqual(self.packet('fellow-speech-0x036-6574-type2')[12], 2)
+        self.assertEqual(self.packet('fellow-speech-0x043-6574')[16:28], b'Synthfellow\0')
+        self.assertEqual(int.from_bytes(self.packet('fellow-speech-0x027-6573-choice1')[16:20], 'little'), 1)
+
+    def test_refusal_lines_use_the_zone_102_indices(self):
+        for index in (6403, 6633, 8004, 12385):
+            packet = self.packet(f'zone-msg-fellow-refusal-102-{index}')
+            self.assertEqual(packet[0] | (packet[1] & 1) << 8, 0x02A)
+            self.assertEqual(int.from_bytes(packet[26:28], 'little'), 0x8000 + index)
+
+    def test_archanne_overlay_starts_only_event_10007(self):
+        text = (provider.PROVIDER / 'fixtures/archanne-memory-recall-10007/Archanne.lua').read_text()
+        self.assertEqual(set(re.findall(r'e = (\d+)', text)), {'10007'})
+        self.assertIn('local first = 17772665', text)
+        # Preset 1 keeps only row 0 (Nothing) and row 5 (Fellow Points.) of menu 12941 (param 2).
+        talk = FellowAndGardenFixtures.rows(text, 'talk')
+        self.assertEqual(talk[0][1][2] & 0xFFFFFFFF, 0xFFFFFFFE & ~(1 << 5))
+        self.assertEqual(talk[2][1][2], 1 << 5)
 
 
 if __name__ == '__main__':
