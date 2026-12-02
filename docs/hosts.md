@@ -23,7 +23,13 @@ The mini serves these on its Tailscale address `100.83.177.9`. They are not reac
 
 - **Beads:** Dolt server on port 3307, database `kuluu_next`. LaunchDaemon `com.kuluu.beads-dolt` starts it at boot.
   The mini backs it up nightly at 03:30. The MacBook copies that backup at 04:15.
-  Keep `bd` at version 1.0.5 on every host. A newer `bd` can migrate the shared schema.
+  Keep `bd` at the same version on every host: 1.3.4 from Homebrew, schema v66. The server runs Dolt 2.7.8; `bd` 1.3.4 needs 2.6.0 or later.
+  Upgrade `bd` on both hosts together. A newer `bd` refuses an older schema, and an older `bd` refuses a newer one.
+  Back up first, then run `bd migrate schema` once, from one host only.
+  The LaunchDaemon runs `~/.local/bin/dolt`, a symlink to `/opt/homebrew/bin/dolt`. Keep that path.
+  The application firewall allows each Dolt build by its resolved Cellar path. Allow the new path after each Dolt upgrade.
+  Without that rule, stealth mode drops connections and clients time out with no server log entry.
+  `launchctl bootout` can fail inside `screen` or tmux. Run it from a plain login shell.
 - **Shared leases:** database `kuluu_coord` on the same server. `scripts/lease.py` keeps build directory and port leases on each host.
   It keeps every other lease, such as accounts, `server:lock`, weather, re-trial families, and sessions, in the shared store.
 - **Trial server:** Docker Compose project `xi-trial`, from `scripts/trial-server/compose.yaml`, under OrbStack.
