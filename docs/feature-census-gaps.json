@@ -2901,7 +2901,7 @@
    "owner_bead": "kuluu-next-zm81.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: scored 2026-12-01 owner side matched (menus, preview, cancel, commit); visitor playback: reference visitor hears the commit 1.8 s later (live commit) and Kuluu visitor applies slot 6 track 108 at entry, but no paired visitor row (the reference visitor entry run was confounded by the owner's re-zone); Kuluu visitor at live commit, locked songs and ordinary eligibility with visible GM off not observed",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "reachable_on_xi_trial": "partly: /server/scripts/globals/moghouse.lua selects songs when an Orchestrion/Spinet is installed; visitor playback unverified",
@@ -2931,8 +2931,13 @@
     },
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 6]: Trial: staging recipe mog-house-orchestrion. Note LSB moghouse.lua getAvailableMusic returns no songs when an Orchestrion is installed (Spinet/Nanaa paths only); use the Symphonic Curator event 30034 (GM accounts get songPacks 0xFFFFFFFF) to select a song; visitor hears it via moghouse.lua owner localVar Symphonic_Curator_Music and changeMusic slot 6. Orchestrion auto-play selection itself is an LSB limit: candidate partial exclusion (server content gap). Evidence: vendor/server scripts/globals/moghouse.lua:305, scripts/globals/symphonic_curator.lua:11-179."
    },
-   "evidence": "blocker: needs kuluu-next-zm81.1 sound log; also needs an Orchestrion furnishing placed, which Kuluu Layout cannot do yet (kuluu-next-f6s0.24.3).",
-   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b (likely): 'Orchestrion' only in item text (ROM/176/109, ROM/178/48); no handler; music comes from server packets."
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json",
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b (likely): 'Orchestrion' only in item text (ROM/176/109, ROM/178/48); no handler; music comes from server packets.",
+   "scorecard_rows": [
+    "audio: Symphonic Curator Orchestrion selection: instrument query, song list, confirm prompt and default cursor",
+    "audio: Orchestrion song for the owner: preview on selection, cancel restores Mog House 126, Yes keeps the track",
+    "mog-house: Visitor in another player's Open Mog sees the owner's placed furniture"
+   ]
   },
   {
    "family": "audio",
@@ -4180,7 +4185,7 @@
    "owner_bead": "kuluu-next-vxne.24",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: /furcc status lines paired (row config: /furcc status lines); camera obstruction by furniture open",
+   "state": "partial: /furcc status lines paired (row config: /furcc status lines); camera obstruction by furniture open; scored 2026-12-01 matched: no ON/OFF camera difference with a tall tree and an Orchestrion in either client; wall and ceiling collision, other positions and rearranged furniture not observed",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "reachable_on_xi_trial": "yes: Mog House furnishing placement works on LSB (moghouse rows)",
@@ -4210,9 +4215,10 @@
     },
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 6]: Trial: staging recipe furniture-camera-collision. Config > Misc. 3 > Furniture Camera Collision ON/OFF; rotate camera into furniture. Kuluu side blocked on furniture placement rendering. Evidence: Staging recipe exists."
    },
-   "evidence": "not run: retrial:config was held by survey-8409-m during this session. Resume: furnished Mog House (reference Layout), toggle the option on both and frame the camera into furniture. | h7 2026-12-01: Row covers the status lines, not camera framing.",
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json",
    "scorecard_rows": [
-    "config: Config > Misc. 3: /furcc status lines for Furniture Camera Collision"
+    "config: Config > Misc. 3: /furcc status lines for Furniture Camera Collision",
+    "config: Config > Misc. 3: Furniture Camera Collision ON/OFF changes camera obstruction in a furnished Mog House"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 6, default ON; /furcc toggles and reports it. Furniture placement is server data. Recipe: docs/trial-staging-recipes-20261201.json#recipes/furniture-camera-collision. Kuluu cannot place furniture yet.",
    "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: not staged; Kuluu has no furniture placement path. A reference-only observation in a pre-furnished Mog House (layout staged by DB) is the next step."
