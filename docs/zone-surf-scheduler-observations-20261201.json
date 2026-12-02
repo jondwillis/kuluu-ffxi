@@ -1,0 +1,166 @@
+{
+  "bead": "kuluu-next-f6s0.61",
+  "scope": "Construction and repetition of zone-resident effect schedulers in Valkurm Dunes and Selbina.",
+  "reference": {
+    "game": "30261102_0",
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "retail_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "host": "MacBookPro.lan",
+    "method": "Identify the scheduler resource constructor in the translated original. Compare its acceptance tests with each kind-7 chunk in both installed DATs."
+  },
+  "construction": {
+    "addresses": [
+      "0x100569d0\u20130x10056a40",
+      "0x10056a50\u20130x10056a98",
+      "0x10056dd0\u20130x10056ea0"
+    ],
+    "rule": "The constructor starts the routine if its final section contains opcode 1 or its main section contains opcode 0x52. Main opcode 0xa2 suppresses this start."
+  },
+  "repeat": {
+    "addresses": [
+      "0x10057c20\u20130x10057cb4",
+      "0x100573e0\u20130x10057459"
+    ],
+    "rule": "On completion, final-section opcode 1 restarts the same main section at frame zero. An explicitly requested repeat also restarts the routine."
+  },
+  "zones": {
+    "203": {
+      "file": "ROM/0/102.DAT",
+      "sha256": "aa18a6aaf42cb2474bc4c1182f9d04b14c7b2457a94525bae6ac82f62f087f2f",
+      "scheduler_groups": [
+        {
+          "main_opcodes": [
+            1,
+            2
+          ],
+          "final_opcodes": [
+            1
+          ],
+          "starts_on_construction": true,
+          "path_and_offset": [
+            "f_ki/effe/umi1/umi1 @ 0xaf860",
+            "f_ki/effe/umi2/umi1 @ 0xb1940",
+            "f_ki/effe/umi3/umi1 @ 0xb3440"
+          ]
+        },
+        {
+          "main_opcodes": [
+            1,
+            2,
+            82
+          ],
+          "final_opcodes": [],
+          "starts_on_construction": true,
+          "path_and_offset": [
+            "f_ki/mode/kamo/s201 @ 0x97aff0",
+            "f_ki/mode/kamo/s101 @ 0x97b090",
+            "f_ki/mode/kamo/s001 @ 0x97b130",
+            "f_ki/mode/kamo/s202 @ 0x97b1d0",
+            "f_ki/mode/kamo/s102 @ 0x97b270"
+          ]
+        }
+      ]
+    },
+    "348": {
+      "file": "ROM/1/43.DAT",
+      "sha256": "36d09f96f7f12a8c1acbd6e5f5dfa3fc1f75b0dda59181dcfbac45869821c1d1",
+      "scheduler_groups": [
+        {
+          "main_opcodes": [
+            1,
+            11,
+            13
+          ],
+          "final_opcodes": [],
+          "starts_on_construction": false,
+          "path_and_offset": [
+            "t_se/door/_6w0/clos @ 0xf10",
+            "t_se/door/_6w0/open @ 0xfd0",
+            "t_se/door/_6w1/clos @ 0x1220",
+            "t_se/door/_6w1/open @ 0x12e0",
+            "t_se/door/_6w2/clos @ 0x1530",
+            "t_se/door/_6w2/open @ 0x15f0",
+            "t_se/door/_6w3/clos @ 0x1840",
+            "t_se/door/_6w3/open @ 0x1900"
+          ]
+        },
+        {
+          "main_opcodes": [
+            1,
+            2,
+            82
+          ],
+          "final_opcodes": [],
+          "starts_on_construction": true,
+          "path_and_offset": [
+            "t_se/effe/kamo/s001 @ 0x70b80",
+            "t_se/effe/kamo/s002 @ 0x70c20",
+            "t_se/effe/kamo/s003 @ 0x70cc0"
+          ]
+        }
+      ]
+    }
+  },
+  "observed_motion": {
+    "scenario": "Stationary c403 western beach camera in Valkurm Dunes.",
+    "locator": "reference/xi-on-anything/build/milestone-evidence/fly329/vegetation/mov2/water-and-control-regions.json",
+    "surf_pixels_with_centered_rgb_range_over_10": {
+      "reference": 0.8464,
+      "kuluu": 0.002
+    },
+    "limit": "The pixel comparison measures visible motion. It does not identify the contributing draws."
+  },
+  "next_check": "At c403, identify live umi3 generators and their draws. Compare the scheduled swell against the static uma1 base sheet.",
+  "western_surf": {
+    "path": "f_ki/effe/umi3/umi1",
+    "repeat_after_ticks": 1800,
+    "generator_stages": [
+      [
+        0,
+        "ums2",
+        1
+      ],
+      [
+        0,
+        "uma2",
+        1
+      ],
+      [
+        110,
+        "umk2",
+        1
+      ],
+      [
+        620,
+        "sbc1",
+        0
+      ],
+      [
+        1000,
+        "uma3",
+        1
+      ],
+      [
+        1000,
+        "ums3",
+        1
+      ],
+      [
+        1120,
+        "umk3",
+        1
+      ],
+      [
+        1620,
+        "sbc1",
+        0
+      ]
+    ],
+    "columns": [
+      "frame",
+      "local_generator",
+      "duration"
+    ]
+  }
+}
