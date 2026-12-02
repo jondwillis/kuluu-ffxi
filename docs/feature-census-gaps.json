@@ -15181,6 +15181,91 @@
     "provider": "client-local",
     "discovered": "2026-12-02 survey-e1c4-zz46"
    }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle colour drift under per-frame op 0x0C",
+   "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: reference adds trunc(m x dt seconds) (0x1004d822); Kuluu adds floor(m x frames/30) at 60 Hz, twice the rate",
+   "existing_row": null,
+   "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h65 (FX-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle path under the 0x29 to 0x2B sine oscillation ops",
+   "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: reference amplitude, frequency and creation heading (op 0x3D) differ from Kuluu by pi/4 and pi/3 factors",
+   "existing_row": null,
+   "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h65 (FX-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Child generator effects (creation op 0x44) and the burst when the parent dies",
+   "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: child and parent-copy ops 0x45-0x49, 0x98-0x9a and the death-burst section are not traced",
+   "existing_row": null,
+   "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h65 (FX-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "UV scroll on a generator with several elements",
+   "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: per-frame ops 0x27/0x28 write per-element +0x120/+0x124; Kuluu shares one offset per generator",
+   "existing_row": null,
+   "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h65 (FX-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ice Spikes velocity rotation (per-frame op 0x26)",
+   "basis": "FX-C1 effects audit docs/reference-citation-effects-particle-contracts.json: reference rotates the velocity slot once per update with no frame step (0x1004c555)",
+   "existing_row": null,
+   "reachability": "Solo: cast or trigger a spell or ability whose effect uses this op on a rendered target; burst-capture at matched camera in both clients",
+   "owner_bead": "kuluu-next-fk50.42",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h65 (FX-C1)"
+   },
+   "scorecard_rows": []
   }
  ]
 }

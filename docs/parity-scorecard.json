@@ -11082,7 +11082,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.38.2",
    "evidence": "artifacts/itemuse-572a-20261201/ A3 (Apple Pie; README): paired trial 2026-12-01, Kuluu 71ef3bde saved graphics; eat motion and white burst +1.5..1.65/+1.65..1.75 s (Kuluu/reference)",
-   "identity": "november"
+   "identity": "november",
+   "reason": " FX-C1: covers the ordinary emission path only; Kuluu's older emit_done path for other generators still differs from the observed window rule."
   },
   {
    "family": "items",
@@ -13774,7 +13775,7 @@
    "bead": "kuluu-next-ptu4",
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e20 (pairs/cure-sheet.png)",
    "identity": "november-instrumented-audio",
-   "reason": "Sparkles during cast, tall white-blue column on completion in both"
+   "reason": "Sparkles during cast, tall white-blue column on completion in both FX-C1: re-trial after dwfc.4.3/dwfc.4.4/fk50.42 land if the Cure effect uses ops 0x0C, 0x26 or 0x29-0x2B."
   },
   {
    "family": "world-render",
