@@ -26,6 +26,12 @@ The TCP key-drive and Unix agent listeners each serve one peer at a time.
 Send each listener's commands and readbacks/events through the same connection.
 A second connection cannot bypass an existing persistent collector.
 
+For controller output, send `{"query":"rumble"}` on the persistent key-drive connection.
+Each event contains monotonic `time_ms`, `gamepad`, `kind`, `strong`, `weak`, and `duration_ms`.
+The buffer retains the last 256 Bevy motor requests. Disconnecting or resetting clears it.
+Send `{"query":"rumble","clear":true}` to read and clear the current buffer.
+The `world_input` response includes the current `rumble_count`.
+
 ### Typed key-drive input
 
 Use one persistent TCP connection for each chord or virtual gamepad session.

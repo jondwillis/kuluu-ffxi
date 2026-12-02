@@ -41,6 +41,7 @@
 
 mod camera_set;
 mod input_injection;
+mod rumble;
 
 use camera_set::CameraSet;
 use input_injection::{Injection, Request, SyntheticInput};
@@ -107,6 +108,11 @@ impl Drop for KeyDriveListener {
 
 impl Plugin for KeyDrivePlugin {
     fn build(&self, app: &mut App) {
+        if self.listen_addr.is_some() {
+            app.add_message::<bevy::input::gamepad::GamepadRumbleRequest>()
+                .init_resource::<rumble::Trace>()
+                .add_systems(PostUpdate, rumble::collect);
+        }
         app.add_message::<KeyboardInput>()
             .init_resource::<KeyDriveQueue>()
             .init_resource::<SyntheticInput>()
@@ -175,8 +181,8 @@ pub enum KeyMsg {
     /// Print one local Echo line without typing, for repeatable log trials.
     Echo(String),
     Resize(UVec2),
-    QueryChatSources,
-    QueryWorldInput,
+    Query(StateQuery),
+    ReadRumble(bool, tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal reply capability attached by the listener, never decoded from a driver line.
     ReadChatSources(tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal reply capability for a read of local input state and published scene data.
@@ -191,6 +197,8 @@ pub enum KeyMsg {
 #[serde(deny_unknown_fields)]
 struct StateQueryLine {
     query: String,
+    #[serde(default)]
+    clear: bool,
 }
 
 impl KeyMsg {
@@ -210,8 +218,10 @@ impl KeyMsg {
         if v.get("query").is_some() {
             let query: StateQueryLine = serde_json::from_str(line).ok()?;
             return match query.query.as_str() {
-                "chat_sources" => Some(Self::QueryChatSources),
-                "world_input" => Some(Self::QueryWorldInput),
+                "rumble" => Some(Self::Query(StateQuery::Rumble(query.clear))),
+                _ if v.get("clear").is_some() => None,
+                "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
+                "world_input" => Some(Self::Query(StateQuery::WorldInput)),
                 _ => None,
             };
         }
@@ -584,14 +594,16 @@ fn camera_json(camera: CameraReading) -> serde_json::Value {
     })
 }
 
-#[derive(Clone, Copy)]
-enum StateQuery {
+#[derive(Clone, Copy, Debug)]
+pub enum StateQuery {
+    Rumble(bool),
     ChatSources,
     WorldInput,
 }
 
 fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::Value {
     let mut response = match query {
+        StateQuery::Rumble(_) => serde_json::json!({"query":"rumble","events":[]}),
         StateQuery::ChatSources => chat_sources_response(None),
         StateQuery::WorldInput => {
             let mut response = world_input_response(None, None, None, None, None);
@@ -604,6 +616,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
     response
 }
 
+#[cfg(test)]
 async fn queued_chat_sources_response(
     queue: &Arc<Mutex<Vec<KeyMsg>>>,
     timeout: std::time::Duration,
@@ -611,6 +624,7 @@ async fn queued_chat_sources_response(
     queued_state_query_response(queue, StateQuery::ChatSources, timeout).await
 }
 
+#[cfg(test)]
 async fn queued_world_input_response(
     queue: &Arc<Mutex<Vec<KeyMsg>>>,
     timeout: std::time::Duration,
@@ -631,6 +645,7 @@ async fn queued_state_query_response(
         queue.push(match query {
             StateQuery::ChatSources => KeyMsg::ReadChatSources(reply),
             StateQuery::WorldInput => KeyMsg::ReadWorldInput(reply),
+            StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
         });
     }
     match tokio::time::timeout(timeout, receiver).await {
@@ -691,22 +706,13 @@ pub async fn serve_key_drive(
                 continue;
             }
             match KeyMsg::from_json_line(&line) {
-                Some(KeyMsg::QueryChatSources) => {
-                    let reply =
-                        queued_chat_sources_response(&queue, std::time::Duration::from_secs(2))
-                            .await;
-                    if write_half
-                        .write_all(format!("{reply}\n").as_bytes())
-                        .await
-                        .is_err()
-                    {
-                        break;
-                    }
-                }
-                Some(KeyMsg::QueryWorldInput) => {
-                    let reply =
-                        queued_world_input_response(&queue, std::time::Duration::from_secs(2))
-                            .await;
+                Some(KeyMsg::Query(query)) => {
+                    let reply = queued_state_query_response(
+                        &queue,
+                        query,
+                        std::time::Duration::from_secs(2),
+                    )
+                    .await;
                     if write_half
                         .write_all(format!("{reply}\n").as_bytes())
                         .await
@@ -768,6 +774,7 @@ mod knob_query_tests {
 /// Optional typed outputs keep the input adapter usable without capture consumers.
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct HostControlRequests<'w> {
+    rumble: Option<ResMut<'w, rumble::Trace>>,
     captures: Option<ResMut<'w, Messages<super::screenshot::ScreenshotRequest>>>,
     closes: Option<ResMut<'w, Messages<bevy::window::WindowCloseRequested>>>,
     echoes: Option<ResMut<'w, Messages<kuluu_render::ToastEvent>>>,
@@ -813,7 +820,7 @@ pub fn key_drive_system(
             continue;
         }
         if let KeyMsg::ReadWorldInput(reply) = msg {
-            let _ = reply.send(world_input_response(
+            let mut reading = world_input_response(
                 scene.as_deref(),
                 target.as_deref(),
                 mode.as_deref(),
@@ -825,10 +832,25 @@ pub fn key_drive_system(
                     rotation: view.rotation,
                     translation: view.translation,
                 }),
-            ));
+            );
+            reading["rumble_count"] = controls.rumble.as_ref().map(|trace| trace.len()).into();
+            let _ = reply.send(reading);
             continue;
         }
-        if matches!(msg, KeyMsg::QueryChatSources | KeyMsg::QueryWorldInput) {
+        if let KeyMsg::ReadRumble(clear, reply) = msg {
+            if let Some(trace) = controls.rumble.as_mut() {
+                if reply.send(trace.response()).is_ok() && clear {
+                    trace.clear();
+                }
+            } else {
+                let _ = reply.send(failed_state_query_response(
+                    StateQuery::Rumble(clear),
+                    "unavailable",
+                ));
+            }
+            continue;
+        }
+        if matches!(msg, KeyMsg::Query(_)) {
             continue;
         }
         if let KeyMsg::Camera(set) = msg {
@@ -849,6 +871,14 @@ pub fn key_drive_system(
             }
             continue;
         }
+        if matches!(
+            msg,
+            KeyMsg::Injection(Request::PadDisconnect | Request::PeerReset | Request::Reset)
+        ) {
+            if let Some(trace) = controls.rumble.as_mut() {
+                trace.clear();
+            }
+        }
         if matches!(msg, KeyMsg::Injection(Request::PeerReset)) {
             injection.reset_peer(&mut events);
             continue;
@@ -866,9 +896,9 @@ pub fn key_drive_system(
         match msg {
             KeyMsg::Echo(_)
             | KeyMsg::Camera(_)
-            | KeyMsg::QueryChatSources
+            | KeyMsg::Query(_)
             | KeyMsg::ReadChatSources(_)
-            | KeyMsg::QueryWorldInput
+            | KeyMsg::ReadRumble(_, _)
             | KeyMsg::ReadWorldInput(_) => unreachable!(),
             KeyMsg::Resize(size) => {
                 if let Some(window_state) = window_state.as_mut() {
@@ -1935,7 +1965,7 @@ mod host_control_tests {
     fn world_input_query_requires_one_strict_operation() {
         assert!(matches!(
             KeyMsg::from_json_line(r#"{"query":"world_input"}"#),
-            Some(KeyMsg::QueryWorldInput)
+            Some(KeyMsg::Query(StateQuery::WorldInput))
         ));
         for line in [
             r#"{"query":"world_input","key":"Enter"}"#,
@@ -2183,7 +2213,7 @@ mod host_control_tests {
     fn chat_source_query_is_strict_and_does_not_replace_knob_queries() {
         assert!(matches!(
             KeyMsg::from_json_line(r#"{"query":"chat_sources"}"#),
-            Some(KeyMsg::QueryChatSources)
+            Some(KeyMsg::Query(StateQuery::ChatSources))
         ));
         for line in [
             r#"{"query":"chat_sources","key":"Enter"}"#,
