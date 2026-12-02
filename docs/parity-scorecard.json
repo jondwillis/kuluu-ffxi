@@ -4788,7 +4788,8 @@
    "status": "matched",
    "bead": "",
    "evidence": "ref-sh92/nat-sh92 pairs/wp-after.png: both draw a translucent blue crystal with a glowing base effect; Kuluu sparkles slightly brighter",
-   "identity": "november"
+   "identity": "november",
+   "reason": " Recheck on a current build: the particle-mesh exclusion it relied on was removed in 81736803 (A-C2 audit, 2026-12-02)."
   },
   {
    "family": "npc",
@@ -15446,7 +15447,7 @@
    "bead": "kuluu-next-1yjl.44",
    "evidence": "docs/solo-combat-paired-observations-20261128.json",
    "identity": "november",
-   "reason": "NIN reference equips the second Bronze Knife in Sub with two 'Equipment changed.' lines; Kuluu /equip sub does nothing.",
+   "reason": "NIN reference equips the second Bronze Knife in Sub with two 'Equipment changed.' lines; Kuluu /equip sub does nothing. Related: offhand model range rule kuluu-next-f6s0.19.1 (A-C2: November build has the range rule; Kuluu retail-2026-11 profile disables it).",
    "reason_class": "needs-fix"
   },
   {
