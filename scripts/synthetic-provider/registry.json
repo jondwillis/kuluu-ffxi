@@ -2090,6 +2090,7 @@
       "id": "rendezvous-point-talk-779-781",
       "kind": "event-overlay",
       "census_gaps": [
+        "Adventuring Fellow: choose a combat style and ask the fellow to report its level and style",
         "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point"
       ],
       "owner_bead": "kuluu-next-f6s0.27.15",
@@ -2108,10 +2109,11 @@
         "mount": "/server/scripts/zones/Northern_San_dOria/npcs/Rendezvous_Point.lua"
       },
       "events": {
-        "trigger": "779, 780, 781 on successive Talks by the same player",
-        "params": "all zero"
+        "trigger": "Without a preset: 779, 780, 781 on successive Talks by the same player with all-zero parameters. With synS set: the preset event.",
+        "params": "p7 bits 0..3 name index, bits 4..6 race, bits 10..13 personality; p0 compared with zone ids; p1 and p2 hide masks (undecoded). Presets in presets.",
+        "update": "Update menu 7 (option bits 0..7) is answered with p6 = level | style << 8 (preset synU, default 1)."
       },
-      "layout_source": "Events 779, 780 and 781 for actor key 17723650 (block 225) in pinned event file ROM/21/40.DAT, SHA256 447ec72a2546987028f19aa9efb89a576ee65809c32854a620154ae4bdabfea5, game 30261102_0, read with scripts/event_dat_blocks.py. Which id opens the headwear page (zone text 13951, 13965) is not known; the overlay cycles them.",
+      "layout_source": "Events 779, 780 and 781 for actor key 17723650 (block 225) in pinned event file ROM/21/40.DAT, SHA256 447ec72a2546987028f19aa9efb89a576ee65809c32854a620154ae4bdabfea5, game 30261102_0, read with scripts/event_dat_blocks.py. Which id opens the headwear page (zone text 13951, 13965) is not known; the overlay cycles them. Extended 2026-12-01 (survey-485f-h3) with parameter presets and an event-update reply. Text ROM/25/40.DAT SHA256 dda11dcc09f75c4ec9b5ed6f8a5db53a3324796bcad1873d11e9c57780ad9820. Reference 779 shows the Call for <name> prompt and Kuluu 779 is silent at zero parameters (kuluu-next-f6s0.27.15, survey-c8a2-ww); the presets set race, name and personality bits.",
       "staging": {
         "zone": 231,
         "pos": [
@@ -2122,14 +2124,174 @@
         ],
         "note": "2 yalms north of the actor (108.392, -0.199, -13.292)."
       },
-      "limits": "No fellow state. Event parameters that would carry saved fellow data stay zero.",
+      "limits": "No fellow state. Without a preset the parameters stay zero. Presets set only the p7 appearance word, p0 probe and the update reply. The headwear lists beyond zone text 13965, the combat-style acknowledgement and the field-fellow menu 13630 are not covered.",
       "trials": [
         {
           "date": "2026-11-30",
           "result": "Not run: the session stopped on a usage limit and the private map server then crash-looped.",
           "bead": "kuluu-next-f6s0.27.2.1"
         }
-      ]
+      ],
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "779 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 779
+            }
+          },
+          {
+            "n": 2,
+            "name": "779 personality 1 race 0 name 0",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1024
+            ],
+            "e": {
+              "Rendezvous_Point": 779
+            }
+          },
+          {
+            "n": 3,
+            "name": "779 personality 12 race 1 name 1",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              12305
+            ],
+            "e": {
+              "Rendezvous_Point": 779
+            }
+          },
+          {
+            "n": 4,
+            "name": "780 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 780
+            }
+          },
+          {
+            "n": 5,
+            "name": "781 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 781
+            }
+          },
+          {
+            "n": 6,
+            "name": "779 p0 231 (zone id) probe, race 1 name 1 personality 3",
+            "p": [
+              231,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 779
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "level 30, style 2 attacker",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "level 75, style 0 non-specific",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              75,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "level 99, style 6 soothing healer",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1635,
+              0
+            ]
+          }
+        ]
+      },
+      "probe_variant": "Hide masks p1 and p2 and the p0 zone-id comparison are undecoded; the preset p7 words follow the survey bit layout (name 0..3, race 4..6, personality 10..13) and are unverified. Whether the combat-style row also needs an update reply is unknown (synUA 1 answers every update).",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> rendezvous-point-talk-779-781",
+        "!exec player:setLocalVar('synS',1)  (Talk: Call for <name>? Yes; top query 13948; Battle 13950; Tell me your level and combat style)",
+        "!exec player:setLocalVar('synU',1)  (default; the overlay answers update menu 7 with level 30, style 2: expect 13671..13682 wording; synU 2 and 3 vary)",
+        "Choose Combat styles (query 13645) and Appearances (13951, 13965); if the client stalls after a pick, set !exec player:setLocalVar('synUA',1)",
+        "xi.packets.last(true,0x5b) and xi.packets.last(true,0x5c) on the reference control port show the update option and the reply"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-43ya"
     },
     {
       "id": "escha-ruaun-ids-text",
@@ -4738,6 +4900,1511 @@
       "limits": "Select-time refusal only. Lobby roster flags (expansion entitlement bits) are not changed.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "mog-garden-furrow-1012-1014",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows"
+      ],
+      "owner_bead": "kuluu-next-f6s0.24.15",
+      "zone": {
+        "id": 280,
+        "name": "Mog Garden"
+      },
+      "actors": [
+        {
+          "id": 17924128,
+          "name": "Garden Furrow",
+          "script": "Garden_Furrow"
+        },
+        {
+          "id": 17924129,
+          "name": "Garden Furrow #2",
+          "script": "Garden_Furrow_#2"
+        },
+        {
+          "id": 17924130,
+          "name": "Garden Furrow #3",
+          "script": "Garden_Furrow_#3"
+        }
+      ],
+      "overlays": [
+        {
+          "file": "fixtures/mog-garden-furrow-1012-1014/Garden_Furrow.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Garden_Furrow.lua"
+        },
+        {
+          "file": "fixtures/mog-garden-furrow-1012-1014/Garden_Furrow_2.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Garden_Furrow_#2.lua"
+        },
+        {
+          "file": "fixtures/mog-garden-furrow-1012-1014/Garden_Furrow_3.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Garden_Furrow_#3.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Talk 1012, 1013, 1014 (one per furrow); Trade seed 1006, 1007, 1008; Trade fertilizer 1009, 1010, 1011",
+        "params": "p0 rank, p1 planted seed item, p2 fertilizer item, p3 seconds to the next stage, p4 sprout count, p7 growth stage 1..4. Presets in presets."
+      },
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "stage 2 growing, seed, 5400 s to next stage",
+            "p": [
+              3,
+              4466,
+              0,
+              5400,
+              0,
+              0,
+              0,
+              2
+            ],
+            "e": {
+              "Garden_Furrow": 1012,
+              "Garden_Furrow_#2": 1013,
+              "Garden_Furrow_#3": 1014
+            }
+          },
+          {
+            "n": 2,
+            "name": "stage 2 growing, 1800 s (minutes-only line)",
+            "p": [
+              3,
+              4466,
+              0,
+              1800,
+              0,
+              0,
+              0,
+              2
+            ],
+            "e": {
+              "Garden_Furrow": 1012,
+              "Garden_Furrow_#2": 1013,
+              "Garden_Furrow_#3": 1014
+            }
+          },
+          {
+            "n": 3,
+            "name": "stage 2 growing, 30 s (imminent probe)",
+            "p": [
+              3,
+              4466,
+              0,
+              30,
+              0,
+              0,
+              0,
+              2
+            ],
+            "e": {
+              "Garden_Furrow": 1012,
+              "Garden_Furrow_#2": 1013,
+              "Garden_Furrow_#3": 1014
+            }
+          },
+          {
+            "n": 4,
+            "name": "stage 3 fertilized",
+            "p": [
+              3,
+              4466,
+              4467,
+              3600,
+              0,
+              0,
+              0,
+              3
+            ],
+            "e": {
+              "Garden_Furrow": 1012,
+              "Garden_Furrow_#2": 1013,
+              "Garden_Furrow_#3": 1014
+            }
+          },
+          {
+            "n": 5,
+            "name": "stage 4 matured, 3 sprouts",
+            "p": [
+              3,
+              4466,
+              0,
+              0,
+              3,
+              0,
+              0,
+              4
+            ],
+            "e": {
+              "Garden_Furrow": 1012,
+              "Garden_Furrow_#2": 1013,
+              "Garden_Furrow_#3": 1014
+            }
+          },
+          {
+            "n": 6,
+            "name": "stage 4 matured, 1 sprout",
+            "p": [
+              3,
+              4466,
+              0,
+              0,
+              1,
+              0,
+              0,
+              4
+            ],
+            "e": {
+              "Garden_Furrow": 1012,
+              "Garden_Furrow_#2": 1013,
+              "Garden_Furrow_#3": 1014
+            }
+          },
+          {
+            "n": 7,
+            "name": "stage 1 just planted",
+            "p": [
+              3,
+              4466,
+              0,
+              7200,
+              0,
+              0,
+              0,
+              1
+            ],
+            "e": {
+              "Garden_Furrow": 1012,
+              "Garden_Furrow_#2": 1013,
+              "Garden_Furrow_#3": 1014
+            }
+          },
+          {
+            "n": 8,
+            "name": "empty furrow, stage 0",
+            "p": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Garden_Furrow": 1012,
+              "Garden_Furrow_#2": 1013,
+              "Garden_Furrow_#3": 1014
+            }
+          }
+        ],
+        "trade": [
+          {
+            "n": 1,
+            "name": "seed trade, traded item as p0",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Garden_Furrow": 1006,
+              "Garden_Furrow_#2": 1007,
+              "Garden_Furrow_#3": 1008
+            }
+          },
+          {
+            "n": 2,
+            "name": "seed trade refusal, p0 0",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Garden_Furrow": 1006,
+              "Garden_Furrow_#2": 1007,
+              "Garden_Furrow_#3": 1008
+            }
+          },
+          {
+            "n": 3,
+            "name": "fertilizer trade, traded item as p0",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Garden_Furrow": 1009,
+              "Garden_Furrow_#2": 1010,
+              "Garden_Furrow_#3": 1011
+            }
+          },
+          {
+            "n": 4,
+            "name": "fertilizer trade refusal, p0 0",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Garden_Furrow": 1009,
+              "Garden_Furrow_#2": 1010,
+              "Garden_Furrow_#3": 1011
+            }
+          }
+        ]
+      },
+      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Furrow actors 17924128..17924130 carry events [1012, 1006, 1009], [1013, 1007, 1010], [1014, 1008, 1011].",
+      "staging": {
+        "zone": 280,
+        "pos": [
+          3.0,
+          0.1,
+          2.053,
+          64
+        ],
+        "note": "About 2 yalms from the first actor. Run !zone 280 for a character that is not already there. After a cross-zone !pos issue a second in-zone !pos to fix the height. Furrow 1 is at (5.136, 0.1, 2.053).",
+        "commands": [
+          "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end"
+        ]
+      },
+      "limits": "Talk and Trade only. Result events 1033..1040 and 1057..1064 are not started; no growth timer, seed consumption or harvest.",
+      "probe_variant": "Which furrow hide-mask bit belongs to which growth stage is undecoded; the 30 s imminent threshold, the empty-furrow stage value and the seed and fertilizer item ids are arbitrary probes. Item ids 4466 and 4467 and key item 1 are arbitrary trial values, not retail values.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> mog-garden-furrow-1012-1014",
+        "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end",
+        "!exec player:setLocalVar('synS',1)  (Talk to Garden Furrow; repeat with synS 2..8)",
+        "!exec player:setLocalVar('synT',1)  (Trade any item: seed 7356/7357/7358; synT 2 refusal, 3 fertilizer, 4 fertilizer refusal)"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "mog-garden-grove-1017-1032",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows"
+      ],
+      "owner_bead": "kuluu-next-f6s0.24.15",
+      "zone": {
+        "id": 280,
+        "name": "Mog Garden"
+      },
+      "actors": [
+        {
+          "id": 17924131,
+          "name": "Arboreal Grove",
+          "script": "Arboreal_Grove"
+        },
+        {
+          "id": 17924132,
+          "name": "Arboreal Grove",
+          "script": "Arboreal_Grove"
+        },
+        {
+          "id": 17924133,
+          "name": "Arboreal Grove",
+          "script": "Arboreal_Grove_#2"
+        },
+        {
+          "id": 17924134,
+          "name": "Arboreal Grove",
+          "script": "Arboreal_Grove_#2"
+        },
+        {
+          "id": 17924135,
+          "name": "Arboreal Grove",
+          "script": "Arboreal_Grove_#3"
+        },
+        {
+          "id": 17924136,
+          "name": "Arboreal Grove",
+          "script": "Arboreal_Grove_#3"
+        },
+        {
+          "id": 17924137,
+          "name": "Arboreal Grove",
+          "script": "Arboreal_Grove_#4"
+        },
+        {
+          "id": 17924138,
+          "name": "Arboreal Grove",
+          "script": "Arboreal_Grove_#4"
+        }
+      ],
+      "overlays": [
+        {
+          "file": "fixtures/mog-garden-grove-1017-1032/Arboreal_Grove.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Arboreal_Grove.lua"
+        },
+        {
+          "file": "fixtures/mog-garden-grove-1017-1032/Arboreal_Grove_2.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Arboreal_Grove_#2.lua"
+        },
+        {
+          "file": "fixtures/mog-garden-grove-1017-1032/Arboreal_Grove_3.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Arboreal_Grove_#3.lua"
+        },
+        {
+          "file": "fixtures/mog-garden-grove-1017-1032/Arboreal_Grove_4.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Arboreal_Grove_#4.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Talk 1017..1024 and Trade 1025..1032, one pair per grove actor in id order (17924131 first)",
+        "params": "p0 rank, p1 fertilizer item, p2 harvests left, p7 weeds flag. Presets in presets."
+      },
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "rank 2, 3 harvests left, no weeds",
+            "p": [
+              2,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Arboreal_Grove": 1017,
+              "Arboreal_Grove_#2": 1019,
+              "Arboreal_Grove_#3": 1021,
+              "Arboreal_Grove_#4": 1023
+            }
+          },
+          {
+            "n": 2,
+            "name": "rank 2, 3 harvests left, weeds",
+            "p": [
+              2,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "e": {
+              "Arboreal_Grove": 1017,
+              "Arboreal_Grove_#2": 1019,
+              "Arboreal_Grove_#3": 1021,
+              "Arboreal_Grove_#4": 1023
+            }
+          },
+          {
+            "n": 3,
+            "name": "rank 2, 1 harvest left, no weeds",
+            "p": [
+              2,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Arboreal_Grove": 1017,
+              "Arboreal_Grove_#2": 1019,
+              "Arboreal_Grove_#3": 1021,
+              "Arboreal_Grove_#4": 1023
+            }
+          },
+          {
+            "n": 4,
+            "name": "rank 2, 1 harvest left, weeds",
+            "p": [
+              2,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "e": {
+              "Arboreal_Grove": 1017,
+              "Arboreal_Grove_#2": 1019,
+              "Arboreal_Grove_#3": 1021,
+              "Arboreal_Grove_#4": 1023
+            }
+          },
+          {
+            "n": 5,
+            "name": "rank 2, fertilized, 3 harvests left",
+            "p": [
+              2,
+              4467,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Arboreal_Grove": 1017,
+              "Arboreal_Grove_#2": 1019,
+              "Arboreal_Grove_#3": 1021,
+              "Arboreal_Grove_#4": 1023
+            }
+          }
+        ],
+        "trade": [
+          {
+            "n": 1,
+            "name": "trade, traded item as p0",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Arboreal_Grove": 1025,
+              "Arboreal_Grove_#2": 1027,
+              "Arboreal_Grove_#3": 1029,
+              "Arboreal_Grove_#4": 1031
+            }
+          },
+          {
+            "n": 2,
+            "name": "trade refusal, p0 0",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Arboreal_Grove": 1025,
+              "Arboreal_Grove_#2": 1027,
+              "Arboreal_Grove_#3": 1029,
+              "Arboreal_Grove_#4": 1031
+            }
+          }
+        ]
+      },
+      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Grove actors 17924131..17924138 carry events [1017, 1025, 1033] .. [1024, 1032, 1040]; each script serves two actors and adds the actor offset to the event id.",
+      "staging": {
+        "zone": 280,
+        "pos": [
+          -12.0,
+          0.5,
+          0.9,
+          0
+        ],
+        "note": "About 2 yalms from the first actor. Run !zone 280 for a character that is not already there. After a cross-zone !pos issue a second in-zone !pos to fix the height. Grove actor 17924132 is at (-13.316, 0.5, 0.870); 17924131 is 2 yalms lower at (-14.728, -1.5, 2.337).",
+        "commands": [
+          "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end"
+        ]
+      },
+      "limits": "Talk and Trade only. Result events 1033..1040 are not started; no harvest counters or pruning.",
+      "probe_variant": "The hide-mask bits for weeds and prune rows are derived from p7 and p2 by the client; this fixture does not set them. Item ids 4466 and 4467 and key item 1 are arbitrary trial values, not retail values.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> mog-garden-grove-1017-1032",
+        "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end",
+        "!exec player:setLocalVar('synS',1)  (Talk; rows Prune/Multiple prunings/Nothing; synS 2..5 vary weeds, last harvest, fertilizer)",
+        "!exec player:setLocalVar('synT',1)  (Trade any item; synT 2 refusal 7378)"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "mog-garden-vein-1041-1056",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows"
+      ],
+      "owner_bead": "kuluu-next-f6s0.24.15",
+      "zone": {
+        "id": 280,
+        "name": "Mog Garden"
+      },
+      "actors": [
+        {
+          "id": 17924139,
+          "name": "Mineral Vein",
+          "script": "Mineral_Vein"
+        },
+        {
+          "id": 17924140,
+          "name": "Mineral Vein",
+          "script": "Mineral_Vein"
+        },
+        {
+          "id": 17924141,
+          "name": "Mineral Vein",
+          "script": "Mineral_Vein_#2"
+        },
+        {
+          "id": 17924142,
+          "name": "Mineral Vein",
+          "script": "Mineral_Vein_#2"
+        },
+        {
+          "id": 17924143,
+          "name": "Mineral Vein",
+          "script": "Mineral_Vein_#3"
+        },
+        {
+          "id": 17924144,
+          "name": "Mineral Vein",
+          "script": "Mineral_Vein_#3"
+        },
+        {
+          "id": 17924145,
+          "name": "Mineral Vein",
+          "script": "Mineral_Vein_#4"
+        },
+        {
+          "id": 17924146,
+          "name": "Mineral Vein",
+          "script": "Mineral_Vein_#4"
+        }
+      ],
+      "overlays": [
+        {
+          "file": "fixtures/mog-garden-vein-1041-1056/Mineral_Vein.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Mineral_Vein.lua"
+        },
+        {
+          "file": "fixtures/mog-garden-vein-1041-1056/Mineral_Vein_2.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Mineral_Vein_#2.lua"
+        },
+        {
+          "file": "fixtures/mog-garden-vein-1041-1056/Mineral_Vein_3.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Mineral_Vein_#3.lua"
+        },
+        {
+          "file": "fixtures/mog-garden-vein-1041-1056/Mineral_Vein_4.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Mineral_Vein_#4.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Talk 1041..1048 and Trade 1049..1056, one pair per vein actor in id order (17924139 first)",
+        "params": "p0 rank, p1 serum item, p2 excavations left. Presets in presets."
+      },
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "rank 1, 2 excavations left, no serum",
+            "p": [
+              1,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mineral_Vein": 1041,
+              "Mineral_Vein_#2": 1043,
+              "Mineral_Vein_#3": 1045,
+              "Mineral_Vein_#4": 1047
+            }
+          },
+          {
+            "n": 2,
+            "name": "rank 1, 2 left, serum",
+            "p": [
+              1,
+              4467,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mineral_Vein": 1041,
+              "Mineral_Vein_#2": 1043,
+              "Mineral_Vein_#3": 1045,
+              "Mineral_Vein_#4": 1047
+            }
+          },
+          {
+            "n": 3,
+            "name": "rank 1, last excavation",
+            "p": [
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mineral_Vein": 1041,
+              "Mineral_Vein_#2": 1043,
+              "Mineral_Vein_#3": 1045,
+              "Mineral_Vein_#4": 1047
+            }
+          }
+        ],
+        "trade": [
+          {
+            "n": 1,
+            "name": "trade, traded item as p0",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mineral_Vein": 1049,
+              "Mineral_Vein_#2": 1051,
+              "Mineral_Vein_#3": 1053,
+              "Mineral_Vein_#4": 1055
+            }
+          },
+          {
+            "n": 2,
+            "name": "trade refusal, p0 0",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mineral_Vein": 1049,
+              "Mineral_Vein_#2": 1051,
+              "Mineral_Vein_#3": 1053,
+              "Mineral_Vein_#4": 1055
+            }
+          }
+        ]
+      },
+      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Vein actors 17924139..17924146 carry events [1041, 1049, 1057] .. [1048, 1056, 1064].",
+      "staging": {
+        "zone": 280,
+        "pos": [
+          8.0,
+          -1.6,
+          17.7,
+          0
+        ],
+        "note": "About 2 yalms from the first actor. Run !zone 280 for a character that is not already there. After a cross-zone !pos issue a second in-zone !pos to fix the height. Vein actor 17924139 is at (10.102, -1.6, 17.677); 17924140 is at (10.102, -2.8, 17.677).",
+        "commands": [
+          "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end"
+        ]
+      },
+      "limits": "Talk and Trade only. Result events 1057..1064 are not started.",
+      "probe_variant": "Item ids 4466 and 4467 and key item 1 are arbitrary trial values, not retail values.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> mog-garden-vein-1041-1056",
+        "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end",
+        "!exec player:setLocalVar('synS',1)  (Talk: 7385, 7387; synS 2 serum 7386, 3 last)",
+        "!exec player:setLocalVar('synT',1)  (Trade any item; synT 2 refusal)"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "mog-garden-pond-dredger-1003",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows"
+      ],
+      "owner_bead": "kuluu-next-f6s0.24.15",
+      "zone": {
+        "id": 280,
+        "name": "Mog Garden"
+      },
+      "actor": {
+        "id": 17924147,
+        "name": "Pond Dredger",
+        "script": "Pond_Dredger"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/mog-garden-pond-dredger-1003/Pond_Dredger.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Pond_Dredger.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Talk 1003, Trade 1002",
+        "params": "p0 rank (Talk) or traded item (Trade), p1 bait item. Presets in presets."
+      },
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "rank 2, no bait",
+            "p": [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Pond_Dredger": 1003
+            }
+          },
+          {
+            "n": 2,
+            "name": "rank 2, bait item",
+            "p": [
+              2,
+              4466,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Pond_Dredger": 1003
+            }
+          }
+        ],
+        "trade": [
+          {
+            "n": 1,
+            "name": "bait trade, nothing baited",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Pond_Dredger": 1002
+            }
+          },
+          {
+            "n": 2,
+            "name": "bait trade, already baited",
+            "p": [
+              -1,
+              4466,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Pond_Dredger": 1002
+            }
+          },
+          {
+            "n": 3,
+            "name": "bait trade refusal, p0 0",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Pond_Dredger": 1002
+            }
+          }
+        ]
+      },
+      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Pond Dredger 17924147 carries events [1002, 1003].",
+      "staging": {
+        "zone": 280,
+        "pos": [
+          0.5,
+          1.0,
+          11.889,
+          0
+        ],
+        "note": "About 2 yalms from the first actor. Run !zone 280 for a character that is not already there. After a cross-zone !pos issue a second in-zone !pos to fix the height. The actor is at (-1.519, 1.0, 11.889).",
+        "commands": [
+          "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end"
+        ]
+      },
+      "limits": "Talk and Trade only. Raising the net answers with a result and awards nothing.",
+      "probe_variant": "Item ids 4466 and 4467 and key item 1 are arbitrary trial values, not retail values.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> mog-garden-pond-dredger-1003",
+        "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end",
+        "!exec player:setLocalVar('synS',1)  (Talk; query 7399 Raise the net? choose No then Yes; synS 2 shows the bait line)",
+        "!exec player:setLocalVar('synT',1)  (Trade; synT 2 already-baited query 7403; synT 3 refusal 7405)"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "mog-garden-coastal-net-1005",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Mog Garden: collect a saltwater catch from the coastal fishing net"
+      ],
+      "owner_bead": "kuluu-next-f6s0.24.8",
+      "zone": {
+        "id": 280,
+        "name": "Mog Garden"
+      },
+      "actor": {
+        "id": 17924149,
+        "name": "Coastal Fishing Net",
+        "script": "Coastal_Fishing_Net"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/mog-garden-coastal-net-1005/Coastal_Fishing_Net.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Coastal_Fishing_Net.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Talk 1005, Trade 1004",
+        "params": "p0 rank (Talk) or traded item (Trade), p1 bait item. Presets in presets."
+      },
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "rank 2, no bait",
+            "p": [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Coastal_Fishing_Net": 1005
+            }
+          },
+          {
+            "n": 2,
+            "name": "rank 2, bait item",
+            "p": [
+              2,
+              4466,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Coastal_Fishing_Net": 1005
+            }
+          }
+        ],
+        "trade": [
+          {
+            "n": 1,
+            "name": "bait trade, nothing baited",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Coastal_Fishing_Net": 1004
+            }
+          },
+          {
+            "n": 2,
+            "name": "bait trade, already baited",
+            "p": [
+              -1,
+              4466,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Coastal_Fishing_Net": 1004
+            }
+          },
+          {
+            "n": 3,
+            "name": "bait trade refusal, p0 0",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Coastal_Fishing_Net": 1004
+            }
+          }
+        ]
+      },
+      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Coastal Fishing Net 17924149 carries events [1004, 1005]. Event 1005 shares the 7399 query with the Pond Dredger.",
+      "staging": {
+        "zone": 280,
+        "pos": [
+          18.0,
+          1.883,
+          -28.0,
+          0
+        ],
+        "note": "About 2 yalms from the first actor. Run !zone 280 for a character that is not already there. After a cross-zone !pos issue a second in-zone !pos to fix the height. The actor is at (19.474, 1.883, -30.474).",
+        "commands": [
+          "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end"
+        ]
+      },
+      "limits": "Talk and Trade only. No catch is awarded; the server-side award line is not part of the event.",
+      "probe_variant": "Item ids 4466 and 4467 and key item 1 are arbitrary trial values, not retail values.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> mog-garden-coastal-net-1005",
+        "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end",
+        "!exec player:setLocalVar('synS',1)  (Talk 7410 then 7399; No then Yes; synS 2 bait line)",
+        "!exec player:setLocalVar('synT',1)  (Trade; synT 2 already baited; synT 3 refusal 7405)"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "mog-garden-flotsam-1065",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Mog Garden: collect shoreline flotsam and inspect the shore after collection"
+      ],
+      "owner_bead": "kuluu-next-f6s0.24.8",
+      "zone": {
+        "id": 280,
+        "name": "Mog Garden"
+      },
+      "actor": {
+        "id": 17924150,
+        "name": "Flotsam",
+        "script": "Flotsam"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/mog-garden-flotsam-1065/Flotsam.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Flotsam.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Talk 1065",
+        "params": "p0 item to dispose (0 for none). Presets in presets."
+      },
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "nothing to dispose, p0 0",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Flotsam": 1065
+            }
+          },
+          {
+            "n": 2,
+            "name": "item to dispose, p0 item",
+            "p": [
+              4466,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Flotsam": 1065
+            }
+          }
+        ]
+      },
+      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Flotsam 17924150 carries event [1065].",
+      "staging": {
+        "zone": 280,
+        "pos": [
+          10.722,
+          1.5,
+          -18.4,
+          0
+        ],
+        "note": "About 2 yalms from the first actor. Run !zone 280 for a character that is not already there. After a cross-zone !pos issue a second in-zone !pos to fix the height. The actor is at (10.722, 1.5, -20.362).",
+        "commands": [
+          "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end"
+        ]
+      },
+      "limits": "Talk only. No item is awarded or disposed; the shore line after collection (beyond 7409 and 7411) is not producible without a server day-state.",
+      "probe_variant": "Item ids 4466 and 4467 and key item 1 are arbitrary trial values, not retail values.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> mog-garden-flotsam-1065",
+        "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end",
+        "!exec player:setLocalVar('synS',1)  (Talk 7411, query 7412 Pick it up/Leave it be)",
+        "!exec player:setLocalVar('synS',2)  (Pick it up then query 7413 Posthaste/Wait, then 7414)"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "mog-garden-chacharoon-1075",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Monster rearing: choose a creature and parenting style, then observe its growth",
+        "Monster rearing: select, replace and stop Chacharoon\u2019s cheer using shining stars"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.9",
+      "zone": {
+        "id": 280,
+        "name": "Mog Garden"
+      },
+      "actors": [
+        {
+          "id": 17924231,
+          "name": "Chacharoon",
+          "script": "Chacharoon"
+        },
+        {
+          "id": 17924232,
+          "name": "Chacharoon",
+          "script": "Chacharoon"
+        }
+      ],
+      "overlays": [
+        {
+          "file": "fixtures/mog-garden-chacharoon-1075/Chacharoon.lua",
+          "mount": "/server/scripts/zones/Mog_Garden/npcs/Chacharoon.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Talk 1075 on 17924231 and 1088 on 17924232; free probes through synE (907 and 2047..2074 are in the same block)",
+        "params": "p0 flags word, p1 cheer key item, p2 stored state; the cheer row sends an event update that the overlay answers with the synU preset (default no reply). Presets in presets."
+      },
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "zero params",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 1075
+            }
+          },
+          {
+            "n": 2,
+            "name": "p0 bit0 set (farewell line flag)",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 1075
+            }
+          },
+          {
+            "n": 3,
+            "name": "p1 cheer key item set",
+            "p": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 1075
+            }
+          },
+          {
+            "n": 4,
+            "name": "p2 stored state 1",
+            "p": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 1075
+            }
+          },
+          {
+            "n": 5,
+            "name": "p0 bit20 set (menu hide probe)",
+            "p": [
+              1048576,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Chacharoon": 1075
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "reply all zero",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "reply p1 cheer key item set",
+            "p": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "reply p2 state 1",
+            "p": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Chacharoon 17924231 carries events [907, 1075, 2050, 2051, 2052, 2047, 2048, 2055..2059, 2061, 2066, 2074]; 17924232 carries [1088, 2050.. 2067]. The 0x05C reply layout (p0..p6 reload, or extension slots) is the survey assumption.",
+      "staging": {
+        "zone": 280,
+        "pos": [
+          -9.0,
+          0.4,
+          8.0,
+          0
+        ],
+        "note": "About 2 yalms from the first actor. Run !zone 280 for a character that is not already there. After a cross-zone !pos issue a second in-zone !pos to fix the height. The actor is at (-10.496, 0.362, 9.656).",
+        "commands": [
+          "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end"
+        ]
+      },
+      "limits": "Menu and event-update round trip only. No creature, star balance, growth, part-with or relocation state; results 2047..2074 are not traced.",
+      "probe_variant": "Hide-mask bit meanings, p2 states and the update reply slots are undecoded; the key item id and all nonzero params are arbitrary probes. Item ids 4466 and 4467 and key item 1 are arbitrary trial values, not retail values.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> mog-garden-chacharoon-1075",
+        "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end",
+        "!exec player:setLocalVar('synS',1)  (Talk 8607, query 8609; choose Nothing; repeat with synS 2..5)",
+        "!exec player:setLocalVar('synS',3) then !exec player:setLocalVar('synU',2)  (cheer row 6: 8616, update round trip, then 8617)",
+        "xi.packets.last(true,0x5c) on the reference control port shows the reply; xi.packets.last(false,0x5b) shows the update option"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "ajahkeem-fellow-points-10104-10106",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Adventuring Fellow: earn Fellow Points and exchange them for fellow items"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "zone": {
+        "id": 243,
+        "name": "Ru'Lude Gardens"
+      },
+      "actor": {
+        "id": 17772771,
+        "name": "Ajahkeem",
+        "script": "Ajahkeem",
+        "source": "vendor/server data/zones/rulude_gardens/npcs.yaml (actor lead only)"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/ajahkeem-fellow-points-10104-10106/Ajahkeem.lua",
+          "mount": "/server/scripts/zones/RuLude_Gardens/npcs/Ajahkeem.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Talk 10105 (exchange), 10104 (unlock scene), 10106 (undecoded) by preset",
+        "params": "p0 fellow point balance, p7 bits 4..6 fellow race; item prices arrive through the event update reply (preset synU). Presets in presets."
+      },
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "10105 balance 500",
+            "p": [
+              500,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Ajahkeem": 10105
+            }
+          },
+          {
+            "n": 2,
+            "name": "10105 balance 0 (refusal path)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Ajahkeem": 10105
+            }
+          },
+          {
+            "n": 3,
+            "name": "10105 balance 500, fellow race 1 in p7 bits 4..6",
+            "p": [
+              500,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              16
+            ],
+            "e": {
+              "Ajahkeem": 10105
+            }
+          },
+          {
+            "n": 4,
+            "name": "10104 unlock scene",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Ajahkeem": 10104
+            }
+          },
+          {
+            "n": 5,
+            "name": "10106 zero params (purpose undecoded)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Ajahkeem": 10106
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "prices 100..800 in slots 1..8",
+            "p": [
+              100,
+              200,
+              300,
+              400,
+              500,
+              600,
+              700,
+              800
+            ]
+          },
+          {
+            "n": 2,
+            "name": "all zero",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "prices 99999 (insufficient balance probe)",
+            "p": [
+              99999,
+              99999,
+              99999,
+              99999,
+              99999,
+              99999,
+              99999,
+              99999
+            ]
+          }
+        ]
+      },
+      "layout_source": "Pinned event file ROM/21/52.DAT, SHA256 e73aa76b1a886d772983f5302edd313e127167a8f152af5f759b1b535f2cc330, text ROM/25/52.DAT SHA256 df5de3dbe1fe6da8223b34bc23696336e05a2ce70d47b02cf75d6fb3a5a49e23, game 30261102_0. Ajahkeem 17772771 (block 195) carries events [10106, 10104, 10105], read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01). Parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). The 0x113 Currencies row reads char_points.fellow_point, which LSB already sends.",
+      "staging": {
+        "zone": 243,
+        "pos": [
+          -33.15,
+          0.0,
+          -57.0,
+          64
+        ],
+        "note": "About 2 yalms from the actor (-33.150, 0.002, -59.202). Seed the balance before the character logs in: python3 scripts/synthetic_provider.py sql \"UPDATE char_points cp JOIN chars c ON c.charid=cp.charid SET cp.fellow_point=500 WHERE c.charname='<char>'\"."
+      },
+      "limits": "Menu, list and confirmation text only. No item is awarded, no points are spent, and earning is not simulated. The row-to-price-slot mapping is a probe.",
+      "probe_variant": "The price slots, the update reply layout (event parameters 8 and up or a reload of p0..p7) and the meaning of 10106 are undecoded. All nonzero values are arbitrary trial values, not retail prices.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py sql \"UPDATE char_points cp JOIN chars c ON c.charid=cp.charid SET cp.fellow_point=500 WHERE c.charname='<char>'\"  (character offline)",
+        "python3 scripts/synthetic_provider.py place <char> ajahkeem-fellow-points-10104-10106",
+        "!exec player:setLocalVar('synS',1) then !exec player:setLocalVar('synU',1)  (Talk 14296, 14299 Spend, 14301 Items for myself, 14302 shows 500, pick, 14309 Yes)",
+        "!exec player:setLocalVar('synS',2)  (balance 0: expect 14326 after a purchase attempt); open the Currencies window to compare the Fellow Points row"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-43ya"
     }
   ],
   "gaps": [
@@ -4765,7 +6432,14 @@
       "owner_bead": "kuluu-next-f6s0.24.15",
       "fixture_group": "mog-garden-provider",
       "fixture_kind": "event-overlay",
-      "route": "Mog Garden zone NPC/point overlays starting the pinned gathering events; entry is client-menu driven (Mog House exit). Identify point actor ids and event ids from the Mog Garden zone event DAT."
+      "route": "Overlays on Garden_Furrow x3, Arboreal_Grove x4, Mineral_Vein x4 and Pond_Dredger in zone 280 start Talk and Trade events 1012-1014, 1017-1032, 1041-1056, 1002-1003. Reveal the hidden actors with one !exec. Entry from the Mog House exit menu stays covered by the existing rows.",
+      "fixture": "mog-garden-furrow-1012-1014",
+      "fixtures": [
+        "mog-garden-furrow-1012-1014",
+        "mog-garden-grove-1017-1032",
+        "mog-garden-vein-1041-1056",
+        "mog-garden-pond-dredger-1003"
+      ]
     },
     {
       "scenario": "Friend List: add a friend, request prompt and online state display",
@@ -4937,7 +6611,8 @@
       "owner_bead": "kuluu-next-f6s0.24.8",
       "fixture_group": "mog-garden-provider",
       "fixture_kind": "event-overlay",
-      "route": "Mog Garden net actor overlay; event ids from the Mog Garden event DAT."
+      "route": "Overlay on Coastal_Fishing_Net (17924149) starting Talk 1005 and Trade 1004; reveal with !exec.",
+      "fixture": "mog-garden-coastal-net-1005"
     },
     {
       "scenario": "Mog Garden: collect shoreline flotsam and inspect the shore after collection",
@@ -4945,7 +6620,8 @@
       "owner_bead": "kuluu-next-f6s0.24.8",
       "fixture_group": "mog-garden-provider",
       "fixture_kind": "event-overlay",
-      "route": "Mog Garden shore actor overlay; event ids from the Mog Garden event DAT."
+      "route": "Overlay on Flotsam (17924150) starting Talk 1065 with p0 = item to dispose; reveal with !exec.",
+      "fixture": "mog-garden-flotsam-1065"
     },
     {
       "scenario": "Monster rearing: choose a creature and parenting style, then observe its growth",
@@ -4953,7 +6629,8 @@
       "owner_bead": "kuluu-next-f6s0.27.9",
       "fixture_group": "mog-garden-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on the Mog Garden rearing NPC starting fid 85615 entry 8609; params unknown."
+      "route": "Overlay on Chacharoon (17924231) starting Talk 1075 (8607, query 8609); creature flows past the first query and growth are not producible.",
+      "fixture": "mog-garden-chacharoon-1075"
     },
     {
       "scenario": "Monster rearing: select, replace and stop Chacharoon\u2019s cheer using shining stars",
@@ -4961,7 +6638,8 @@
       "owner_bead": "kuluu-next-f6s0.27.9",
       "fixture_group": "mog-garden-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on Chacharoon starting entries 8617-8626; params unknown."
+      "route": "Same Chacharoon overlay; the cheer row sends an event update that the overlay answers with the synU preset. Star balance and replacement costs come from the update reply parameters.",
+      "fixture": "mog-garden-chacharoon-1075"
     },
     {
       "scenario": "Odyssey: collect the additional Mog Segment award at the Otherworldly Vortex",
@@ -5063,7 +6741,8 @@
       "owner_bead": "kuluu-next-f6s0.27.15",
       "fixture_group": "fellow-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on the N. San d'Oria fellow NPC starting the 13630/13645 talk event; needs a fellow entity for full flow."
+      "route": "Rendezvous Point overlay (N. San d'Oria) with race/name/personality presets in p7 and an update reply p6 = level | style << 8 for menu 7.",
+      "fixture": "rendezvous-point-talk-779-781"
     },
     {
       "scenario": "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point",
@@ -5071,7 +6750,7 @@
       "owner_bead": "kuluu-next-f6s0.27.15",
       "fixture_group": "fellow-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on the Rendezvous Point NPC starting the 13951/13965 event.",
+      "route": "Rendezvous Point overlay; the Appearances row leads to query 13951 and 13965. Lists beyond 13965 are not traced.",
       "fixture": "rendezvous-point-talk-779-781"
     },
     {
@@ -5106,8 +6785,9 @@
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27.2",
       "fixture_group": "fellow-provider",
-      "fixture_kind": "event-overlay+packet-injection",
-      "route": "0x113 fellow_point balance plus Ajahkeem exchange event overlay; earning flow is not simulated."
+      "fixture_kind": "event-overlay",
+      "route": "Ajahkeem overlay (Ru'Lude Gardens 17772771) starting 10105 with p0 = balance, price update reply, and a char_points.fellow_point SQL seed for the Currencies row; earning is not simulated.",
+      "fixture": "ajahkeem-fellow-points-10104-10106"
     },
     {
       "scenario": "Adventuring Fellow: summon in eligible past areas and refuse while under Allied Tag",
@@ -5115,7 +6795,7 @@
       "owner_bead": "kuluu-next-f6s0.27.2",
       "fixture_group": "fellow-provider",
       "fixture_kind": "not-yet-producible",
-      "reason": "Refusal text and eligible zones unidentified in pinned data."
+      "reason": "Summon goes through the signal pearl item and a summoned-fellow entity (0x00E replay); no fellow-specific refusal text and no eligible-area list exist in the pinned DATs. An overlay cannot produce it: summoning is item-use and spawn logic on the map server, not an NPC event. Smallest alternative: a 0x00E fellow spawn packet recipe (layout from the pinned reader) in the unsupported-content-provider group, plus GM allegiance staging for the Allied Tag refusal."
     },
     {
       "scenario": "Chocobo Racing: combine same-type race trophies into one display",

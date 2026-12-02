@@ -265,6 +265,120 @@ class SeasonalEventFixtures(unittest.TestCase):
                 for key in item['settings']:
                     self.assertRegex(key, r'^XI_[A-Z]+_[A-Z0-9_]+$')
 
+
+class FellowAndGardenFixtures(unittest.TestCase):
+    """Fellow and Mog Garden provider fixtures (survey-485f-h3)."""
+
+    IDS = ('rendezvous-point-talk-779-781', 'ajahkeem-fellow-points-10104-10106', 'mog-garden-furrow-1012-1014',
+           'mog-garden-grove-1017-1032', 'mog-garden-vein-1041-1056', 'mog-garden-pond-dredger-1003',
+           'mog-garden-coastal-net-1005', 'mog-garden-flotsam-1065', 'mog-garden-chacharoon-1075')
+    DATS = {280: 'ROM/303/28.DAT', 243: 'ROM/21/52.DAT', 231: 'ROM/21/40.DAT'}
+
+    @staticmethod
+    def rows(text, name):
+        """Parse the `local <name> = { ... }` preset table: a list of (event or None, params)."""
+        match = re.search(r'^local %s = \{\n(.*?)^\}' % name, text, re.S | re.M)
+        if not match:
+            return []
+        return [(int(e) if e else None, [int(x) for x in p.split(',')])
+                for e, p in re.findall(r'\{ (?:e = (\d+), )?p = \{ ([^}]*) \} \}', match.group(1))]
+
+    @staticmethod
+    def overlays(item):
+        return item.get('overlays', [item['overlay']] if 'overlay' in item else [])
+
+    def fixtures(self):
+        registry = provider.load_registry()
+        return [provider.fixture(registry, i) for i in self.IDS]
+
+    def test_fixtures_are_registered_and_bundled(self):
+        for item in self.fixtures():
+            self.assertEqual(item['kind'], 'event-overlay')
+            self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)', item['id'])
+            self.assertTrue(item['lock_bundle'].startswith('kuluu-next-'), item['id'])
+            self.assertTrue(item['probe_variant'] and item['trial_commands'], item['id'])
+            self.assertEqual(item['staging']['zone'], item['zone']['id'])
+            self.assertEqual(len(item['staging']['pos']), 4)
+
+    def test_registry_presets_match_the_lua_tables(self):
+        for item in self.fixtures():
+            for overlay in self.overlays(item):
+                script = Path(overlay['mount']).stem
+                text = (provider.PROVIDER / overlay['file']).read_text()
+                for key, table in (('talk', 'talk'), ('trade', 'tradeList'), ('update', 'upd')):
+                    lua = self.rows(text, table)
+                    registry = item['presets'].get(key, [])
+                    self.assertEqual(len(lua), len(registry), f'{overlay["file"]} {key}')
+                    for (event, params), preset in zip(lua, registry):
+                        self.assertEqual(params, preset['p'], f'{overlay["file"]} {key} {preset["n"]}')
+                        self.assertEqual(len(params), 8)
+                        if key != 'update':
+                            self.assertEqual(event, preset['e'][script], f'{overlay["file"]} {key} {preset["n"]}')
+
+    def test_preset_events_exist_in_the_pinned_event_file(self):
+        spec = importlib.util.spec_from_file_location('event_dat_blocks', ROOT / 'scripts/event_dat_blocks.py')
+        dat_blocks = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(dat_blocks)
+        checked = 0
+        for item in self.fixtures():
+            path = ROOT / 'build/game-installs/30261102_0' / self.DATS[item['zone']['id']]
+            if not path.is_file():
+                self.skipTest('pinned game install not present')
+            by_actor = {actor: ids for _, actor, ids in dat_blocks.blocks(path.read_bytes())}
+            actors = item.get('actors') or [item['actor']]
+            for overlay in self.overlays(item):
+                script = Path(overlay['mount']).stem
+                text = (provider.PROVIDER / overlay['file']).read_text()
+                first = int(re.search(r'^local first = (\d+)', text, re.M).group(1))
+                special = {int(k): int(v) for k, v in re.findall(r'\[(\d+)\] = (\d+)', text)}
+                for actor in [a for a in actors if a['script'] == script]:
+                    ids = by_actor[actor['id']]
+                    for table in ('talk', 'tradeList'):
+                        for event, _ in self.rows(text, table):
+                            if table == 'talk' and actor['id'] in special:
+                                event = special[actor['id']] - actor['id'] + first
+                            self.assertIn(event + actor['id'] - first, ids, f'{item["id"]} {actor["id"]} {table}')
+                            checked += 1
+        self.assertGreater(checked, 40)
+
+    def test_gap_routes_point_at_fixtures(self):
+        registry = provider.load_registry()
+        ids = {f['id'] for f in registry['fixtures']}
+        gaps = {g['scenario']: g for g in registry['gaps']}
+        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        groups = {g['scenario'] for g in census['gaps']
+                  if (g.get('triage') or {}).get('fixture_group') in ('fellow-provider', 'mog-garden-provider')}
+        for scenario in groups:
+            gap = gaps.get(scenario)
+            if gap is None:
+                continue
+            for fixture_id in gap.get('fixtures', [gap['fixture']] if 'fixture' in gap else []):
+                self.assertIn(fixture_id, ids)
+                self.assertIn(scenario, provider.fixture(registry, fixture_id)['census_gaps'])
+        self.assertEqual(gaps['Adventuring Fellow: summon in eligible past areas and refuse while under Allied Tag']['fixture_kind'],
+                         'not-yet-producible')
+
+    def test_rendezvous_overlay_keeps_the_cycling_default_and_replies_to_menu_7(self):
+        text = (provider.PROVIDER / 'fixtures/rendezvous-point-talk-779-781/Rendezvous_Point.lua').read_text()
+        self.assertIn('local ids = { 779, 780, 781 }', text)
+        self.assertIn('(option % 256) ~= 7', text)
+        for level, style in ((30, 2), (75, 0), (99, 6)):
+            self.assertIn(level | style << 8, [params[6] for _, params in self.rows(text, 'upd')])
+
+    def test_overlays_run_in_a_mock_player(self):
+        lua = shutil.which('lua')
+        if not lua:
+            self.skipTest('lua not installed')
+        script = ROOT / 'scripts/synthetic-provider/fixtures/mog-garden-grove-1017-1032/Arboreal_Grove_2.lua'
+        mock_lua = (
+            "local V={synS=2,synT=0} local player={getLocalVar=function(_,k) return V[k] or 0 end,"
+            "startEvent=function(_,...) print(table.concat({...},',')) end}"
+            "local npc={getID=function() return 17924134 end}"
+            f"local e=dofile('{script}') e.onTrigger(player,npc)")
+        done = subprocess.run([lua, '-e', mock_lua], capture_output=True, text=True)
+        self.assertEqual(done.stdout.strip(), '1020,2,0,3,0,0,0,0,1', done.stderr)
+
+
 class ShimFixtures(unittest.TestCase):
     """Region Info and lobby shims (kuluu-next-f6s0.27.65 and kuluu-next-f6s0.32.3.1, survey-485f-h2)."""
 
