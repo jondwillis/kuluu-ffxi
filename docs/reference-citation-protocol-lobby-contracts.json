@@ -1,0 +1,810 @@
+{
+ "batch": "P-C2",
+ "bead": "kuluu-next-dwfc.6",
+ "scope": "39 indexed citations in nine lobby, login, search, auto-translate and map-opcode files. Desk reconciliation of stored captures, pinned static research and current Kuluu contracts. No client launch, server, build or production edit.",
+ "index": {
+  "path": "docs/reference-citation-audit.json",
+  "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+  "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+ },
+ "audit_head": "ff21718ae9c34ef6304b9bf8555bdf501afb9cc4",
+ "sources": [
+  {
+   "path": "ffxi-proto/build.rs",
+   "indexed_sha256": "5f1d87f70f6d8f05a5cb81c88613965c7f0a941c80387c5c7f99644fe40fc97f",
+   "current_sha256": "834bee059810d99a086a3747d767fd51680acf5cc31779aac433071b201a8c7e",
+   "citations": 2,
+   "drift": "file changed; every indexed line text found once"
+  },
+  {
+   "path": "ffxi-proto/src/autotranslate.rs",
+   "indexed_sha256": "9717f1aac420d585abd3df780b4d0dd837592a837b3069e0089f54edaba9d77d",
+   "current_sha256": "9717f1aac420d585abd3df780b4d0dd837592a837b3069e0089f54edaba9d77d",
+   "citations": 3,
+   "drift": "unchanged"
+  },
+  {
+   "path": "ffxi-proto/src/decode/login.rs",
+   "indexed_sha256": "5fcffee34d2c9e20d4e170e7433e8276ad8d449ec989d2e6285aa71311833634",
+   "current_sha256": "2f4332ff3d1551792449146428e9f409f1316996db3ffda3e3df2377c16a151b",
+   "citations": 4,
+   "drift": "file changed; indexed lines 132 and 256 share one text hash, found at 144 and 270"
+  },
+  {
+   "path": "ffxi-proto/src/login.rs",
+   "indexed_sha256": "16af7965dd076cc72d73b97a8a2c8325bc8eff13bb5751de0f13872b40d76f06",
+   "current_sha256": "16af7965dd076cc72d73b97a8a2c8325bc8eff13bb5751de0f13872b40d76f06",
+   "citations": 2,
+   "drift": "unchanged"
+  },
+  {
+   "path": "ffxi-proto/src/map.rs",
+   "indexed_sha256": "2538a6358b51007468f88b975005582e780f7b770e99979a437c2f4a3582058f",
+   "current_sha256": "27bf68b8da4bf0c7c00261e2facbabc427161bbadd5a0f6670e3a00341729f23",
+   "citations": 3,
+   "drift": "file changed; every indexed line text found once"
+  },
+  {
+   "path": "ffxi-proto/src/search.rs",
+   "indexed_sha256": "be9d988154103b227b1ad58fbf27881397ab432ada72239cc20ab21e0805d575",
+   "current_sha256": "fa1f13f1c252f66aa36561d828e1b3358b606c15ca1c6f0caaaf9f80d0a4b206",
+   "citations": 1,
+   "drift": "file changed; every indexed line text found once"
+  },
+  {
+   "path": "kuluu-session/src/lobby_client.rs",
+   "indexed_sha256": "75c77bd8ac00a19b0395f2650f108f8dfe93c93b3d354fcf0d0c10c03b9470b0",
+   "current_sha256": "11b823ced99915844775a102f0573a55568d9210d675ded0c19d1fb4ee25bead",
+   "citations": 10,
+   "drift": "file changed; every indexed line text found once"
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_sha256": "e1907775307cd3f0d03dec6b5fa74e8488accfbe83e274f40f4c9a70c8677311",
+   "current_sha256": "ccb494921da3e4ae87c0d1a06c4e5a00fbb77d81e5a5f873645f853f61886f7c",
+   "citations": 13,
+   "drift": "file changed; indexed lines 19, 21, 24 and 144 removed after kuluu-next-g7j8.10, others found once"
+  },
+  {
+   "path": "kuluu-session/src/search_client.rs",
+   "indexed_sha256": "d995776434b5bc75db85259e8745ac2379cded39c82b02591e19d045a887a4d6",
+   "current_sha256": "42df7029d632a5bfaae93cd478024c8227d231d680dfe474affe0a523973bf4b",
+   "citations": 1,
+   "drift": "file changed; every indexed line text found once"
+  }
+ ],
+ "skipped": [],
+ "prior_audit_check": "No earlier docs/reference-citation-*-contracts.json lists any of these nine files. Batch P-C1 (survey-485f-h51) covers the ffxi-proto/src/decode entity, status, treasure, pending, animation, messages, assist, death_menu and party files in parallel.",
+ "authority": "research/XiPackets, research/XIClient and the independent-reimplementation claims keep attribution only. Claims below rest on the identified LSB capture in docs/lobby-login-bytes.md (pin 4cb22de, game 30261102_0, baseline, FFXI_NET_TRACE=2) or pinned static reading of build/reference-november at 4cb22de. LandSandBoat source describes the trial server only. No generated code is copied; addresses are recorded as evidence locators.",
+ "reference_identity": {
+  "november": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+   "profile": "launcher baseline (capture only); static reads need no settings"
+  },
+  "static": {
+   "tree": "build/reference-november/generated/all (pin 4cb22de)",
+   "file_sha256": {
+    "funcs_011.c": "554bf3aaf3e816ff9ca711a7b16154b4162eac5a3ceb169e96c39dc9359545d1",
+    "funcs_014.c": "649530c69aca9d9f8fe63bcbb6c268d715dd24803604728c78d0492f6c608bed",
+    "funcs_016.c": "95276992a5158b1a7b3d8b941729647595d7f42d52f3ba4709689f800f21ec0b",
+    "funcs_019.c": "48d75cc592c06052550d3d2a5a52742c99904d9d6dec578990152097934662af"
+   },
+   "host_adapter": {
+    "path": "build/reference-november/runtime/portable/ws2.c",
+    "sha256": "b4f2ea18c9c4abcc72f7313fb462601458bddc807c3198c0f85b5bd97047e039",
+    "role": "non-original LSB header rewrite (lobby_session, called from sh_send)"
+   }
+  }
+ },
+ "citations": [
+  {
+   "path": "ffxi-proto/build.rs",
+   "indexed_line": 499,
+   "line": 514,
+   "line_sha256": "d29db831a80403d5e0850463f6918fe62c7ad83f1ead71c260baac6ff335207f",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "The lobby S2C 0x05 expansion/feature bitmasks and the C2S 0x26 excode are u16-wide tables; ALL_KNOWN (every non-UNUSED member) is the excode advertised. Bit names come from LSB login_helpers.h.",
+   "disposition": "partial",
+   "evidence": "f_10116f30 (0x10116f5b..0x10116f84) stores 0x05 +0x20 (u32 expansion bits) and +0x24 (u32 feature bits) raw; the 0x26 builder writes ctx+0x1A1C at +0x84 (0x1011681b). docs/lobby-expansion-notices-research-20261202.md bit table; docs/lobby-login-bytes.md capture shows +0x84 = 0x0FFF for an install with ROM..ROM9.",
+   "limits": "Offsets and widths observed. Bit labels are LSB staging names, not reference strings. The wire fields are u32 in the reference; the u16 tables cover only the low half.",
+   "next_existing_work": "kuluu-next-f6s0.32.3",
+   "scorecard_rows": [
+    "lobby: Expansion entitlement and update notices (f6s0.32.3)"
+   ]
+  },
+  {
+   "path": "ffxi-proto/build.rs",
+   "indexed_line": 500,
+   "line": 515,
+   "line_sha256": "af7a2c0cae5f6d2b30d296ef3ebe8afffe09ddb08c433bbb7fa75616856a0ba5",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Same table doc: C2S 0x26 excode_client is a bitmask of known expansions.",
+   "disposition": "partial",
+   "evidence": "As 514: 0x26 +0x84 = ctx+0x1A1C, the installed mask with bit0 forced (setter f_10116570, call 0x100edda7); install probe 0x101c4c14..0x101c4df6 per docs/lobby-expansion-notices-research-20261202.md.",
+   "limits": "The reference mask is install-derived (ROM probe plus dependency rules). Kuluu's table only names bits.",
+   "next_existing_work": "kuluu-next-f6s0.32.3",
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-proto/src/autotranslate.rs",
+   "indexed_line": 10,
+   "line": 10,
+   "line_sha256": "63cb500289c2ab35678db61467199f8e5d53440e915dd845486a0aa89380e5a3",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "The second auto-translate tag byte is the sender language (FromIndex+1); dictionary lookups mask it out (LANGUAGE_AGNOSTIC_KEY_MASK 0xFFFF_00FF).",
+   "disposition": "partial",
+   "evidence": "docs/auto-translate-items-research-20261202.md (static, pin 4cb22de, game 30261102_0): decoder 0x101BD6D0 ignores the language byte for item tokens; English capture fd02020111fd.",
+   "limits": "Language-byte agnosticism is shown for item tokens only, not for dictionary phrases. The FromIndex+1 mapping is inferred, not observed. No paired receive trial.",
+   "next_existing_work": "kuluu-next-0x8c.9; kuluu-next-3l5b",
+   "scorecard_rows": [
+    "chat :: Auto-translate: a received phrase is drawn with green and red braces (matched, 3l5b)"
+   ]
+  },
+  {
+   "path": "ffxi-proto/src/autotranslate.rs",
+   "indexed_line": 21,
+   "line": 21,
+   "line_sha256": "a4e6236819c687a15dc759cb9ec8c42667d8bb312e6a4a73d87baaee6ecf4eed",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Item tags: type 0x07 carries both id bytes, 0x09 the low byte only, 0x0A the high byte only; the absent half holds 0xFF.",
+   "disposition": "partial",
+   "evidence": "docs/auto-translate-items-research-20261202.md: token FD type lang hi lo FD; decoder 0x101BD6D0 treats types 0x07..0x12 as items and (type-7)&3 selects the form (0x07 both, 0x09 high byte zero, 0x0A low byte zero, 0x08 both zero); absent byte 0xFF; types 0x13+ are key items.",
+   "limits": "Static only; the research row reads 'matched in source; needs a paired receive trial'. Kuluu does not name type 0x08 or the 0x0B..0x12 aliases.",
+   "next_existing_work": "kuluu-next-0x8c.9; kuluu-next-kg6z",
+   "scorecard_rows": [
+    "chat :: Auto-translate Items category (missing, kg6z)"
+   ]
+  },
+  {
+   "path": "ffxi-proto/src/autotranslate.rs",
+   "indexed_line": 253,
+   "line": 253,
+   "line_sha256": "a425b9da1c85489041fb415976884aa81d1ad1e9d50a01e51b8af50c6ecdf285",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Test helper builds the item tag the client would send, per the same type rule.",
+   "disposition": "partial",
+   "evidence": "As line 21 (0x101BD6D0).",
+   "limits": "Test-only builder; static evidence, no paired receive trial.",
+   "next_existing_work": "kuluu-next-0x8c.9",
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-proto/src/decode/login.rs",
+   "indexed_line": 128,
+   "line": 140,
+   "line_sha256": "7d6e57db448e383ebbbb5be25fe58f6672e141e22b0ac2e7df9847a825f32d49",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "0x00A WeatherNumber/WeatherNumber2/WeatherTime/WeatherTime2/WeatherOffsetTime slots; zone setup applies the *2 (previous) slot first.",
+   "disposition": "observed contract",
+   "evidence": "0x00A handler f_100fae40 (registered 0x100f9c60 via f_100fc500) stores pkt+0x68 u16, +0x6A u16, +0x6C u32, +0x70 u32, +0x74 u16, +0x76 u16 (0x100fb0bf..0x100fb0f7). Zone-setup weather 0x10095127..0x10095235 applies pkt 0x6A with time 0x70 and offset high half 0x76 first, then 0x68/0x6C/0x74. Live zone-in trace docs/weather-generator-transition-observations-20261129.json zone_in rule agrees.",
+   "limits": "Kuluu body offsets exclude the 4-byte header (body 0x64 = pkt 0x68).",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-proto/src/decode/login.rs",
+   "indexed_line": 132,
+   "line": 144,
+   "line_sha256": "5a3150403867e3749723c9f42e3fab245c498955ac5e6ae1274e3dca9cd1b9cf",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "previous_weather_number is WeatherNumber2; XIClient field names run +4 ahead of Kuluu body offsets.",
+   "disposition": "observed contract",
+   "evidence": "Same handler stores: body 0x66 = pkt 0x6A is the slot zone setup applies first (0x10095127..).",
+   "limits": "Static plus the live zone-in trace; the +4 naming note is an offset-convention remark only.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-proto/src/decode/login.rs",
+   "indexed_line": 256,
+   "line": 270,
+   "line_sha256": "5a3150403867e3749723c9f42e3fab245c498955ac5e6ae1274e3dca9cd1b9cf",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "DEAD_COUNTER: the +4 naming note (field_A4 is body 0xA0).",
+   "disposition": "observed contract",
+   "evidence": "f_100fae40 0x100fb102..0x100fb12f reads pkt+0xA4 (body 0xA0) as u32.",
+   "limits": "Static only.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-proto/src/decode/login.rs",
+   "indexed_line": 257,
+   "line": 271,
+   "line_sha256": "28e3bd1b0279a827dc83e8ac2e105b6a18d17b8ad998a0ddde0cacf7173a64e4",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "DEAD_COUNTER_OFFSET 0xA0: u32 divided by 60 into the death deadline.",
+   "disposition": "observed contract",
+   "evidence": "f_100fae40 0x100fb102..0x100fb12f: pkt+0xA4 / 60 plus the clock (0x10103b30) stored as the deadline.",
+   "limits": "Offset and unit observed statically. Countdown presentation is not covered by this citation.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-proto/src/login.rs",
+   "indexed_line": 8,
+   "line": 8,
+   "line_sha256": "3f9cf8760765cf901f77332febff1a1a187f98ae5890bd158a21c70ab2cf8faa",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "CLIENT_VER_ENV: the C2S 0x26 versionCode string.",
+   "disposition": "observed contract",
+   "evidence": "f_10116760 case 0x26 (0x1011679a) writes 15 bytes from ctx+0x1A08 at +0x74; docs/lobby-login-bytes.md capture shows 30261102_0 there.",
+   "limits": "The VerLock/CLIENT_VER comparison is LSB server behaviour, outside the client contract.",
+   "next_existing_work": "kuluu-next-7m8.27",
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-proto/src/login.rs",
+   "indexed_line": 77,
+   "line": 77,
+   "line_sha256": "190b0f3880aebd534f0a42459f5e2592850b40b58cc3826dc725d8c3db8cb405",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Test: the advertised excode_client is ALL_KNOWN 0x0FFF; lobby error 331 decodes.",
+   "disposition": "partial",
+   "evidence": "docs/lobby-login-bytes.md: +0x84 = 0x0FFF for the ROM..ROM9 install; the reference value is the install mask (docs/lobby-expansion-notices-research-20261202.md).",
+   "limits": "0x0FFF matches only a full ROM..ROM9 install. Error-code text is in docs/login-refusal-research-20261202.md (f6s0.32.14).",
+   "next_existing_work": "kuluu-next-f6s0.32.3; kuluu-next-f6s0.32.14",
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-proto/src/map.rs",
+   "indexed_line": 212,
+   "line": 313,
+   "line_sha256": "993c429dcf4909b9222ec637e01bcce3e347ca48050a25e649ac34cd5095fb76",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Wide Scan s2c 0x0F4: a CHAR entry with no sName is hidden; npc/mob names resolve client-side from ActIndex.",
+   "disposition": "unresolved caller",
+   "evidence": "0x0F4 handler f_100f9650 (registered at 0x100f9430 via f_100fc500) rejects index >= 0x900, raises the count at ctx+0x3af44 and copies 24 bytes from pkt+4 into a 0x18-stride table at ctx+0x2d744. It applies no name filter.",
+   "limits": "The hide-empty-name rule must live in the list consumer of ctx+0x2d744, not located. No paired trial of an empty-name CHAR entry.",
+   "next_existing_work": "kuluu-next-8nzq.1",
+   "scorecard_rows": [
+    "map: Wide Scan field list (different, 8nzq.1)"
+   ]
+  },
+  {
+   "path": "ffxi-proto/src/map.rs",
+   "indexed_line": 617,
+   "line": 785,
+   "line_sha256": "a3bc9166cbcd3d3adf47ca1fb305c70c4a6446915e110f011125543ef2d3e261",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "s2c 0x05C PENDINGNUM: int32 num[8] copied into the event Work_Zone from index 2.",
+   "disposition": "observed contract",
+   "evidence": "Handler 0x100a00f0 copies eight u32 from pkt+4 into 0x104899b0..0x104899cf. docs/chocobo-racing-0x069-research-20261201.md maps p7 to Work_Zone[9], so p0 is Work_Zone[2].",
+   "limits": "Static only; Work_Zone base is inferred from the p7 mapping.",
+   "next_existing_work": "kuluu-next-f6s0.27.8.4",
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-proto/src/map.rs",
+   "indexed_line": 622,
+   "line": 790,
+   "line_sha256": "3b26c0c588457431cd10603ecb5a31849c5fd3ee29a9d0c905f9c14f7e06678a",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "s2c 0x05D PENDINGSTR: num[9] ignored, four 16-byte strings copied into the event string table.",
+   "disposition": "observed contract",
+   "evidence": "Handler 0x100a0110 reads from pkt+0x28 and copies four 16-byte strings into 0x10489eb8 (stride 0x100, both string tables per docs/venture-roll-research-20261202.md); pkt+4..+0x27 is not read.",
+   "limits": "Static only. Kuluu's consumer of the slots is the open bug f6s0.27.13.2.",
+   "next_existing_work": "kuluu-next-f6s0.27.13.2",
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-proto/src/search.rs",
+   "indexed_line": 419,
+   "line": 1005,
+   "line_sha256": "1a20fd710fca4821b25bd2b2e408bdd57122468f08ea366465294e42ca8f0b4a",
+   "historical_sources": [
+    "independent-reimplementation-claim"
+   ],
+   "contract": "Test double of the LSB search server decrypt/encrypt/validatePacket to check Kuluu's search codec.",
+   "disposition": "host-only/enhancement",
+   "evidence": "Server-side algorithm; no client handler. The client key seed is observed: f_100e1470 0x100e14b8..0x100e14f4 seeds a zeroed 24-byte buffer at 0x104b18dc (mirror 0x104b18c8) with the same first 16 bytes as SEARCH_BASE_KEY. Search rows are matched by paired trials (zdd.52, zdd.110).",
+   "limits": "The test double describes the trial server, not client behaviour. The per-request key tail the client derives after the seed was not traced.",
+   "next_existing_work": "kuluu-next-zdd.7",
+   "scorecard_rows": [
+    "search rows matched under zdd.52/zdd.110"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/lobby_client.rs",
+   "indexed_line": 38,
+   "line": 38,
+   "line_sha256": "35b98630741cec81dcfa7a3c8d83049c36bad50417f6e72ddc4f658149918f61",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "C2S 0x26: 0x98 bytes; client code at 0x2C; 64-byte auth code at 0x34; version at 0x74; excode u32 at 0x84; header identifier sealed by LobbyWire.",
+   "disposition": "observed contract",
+   "evidence": "f_10116760 case 0x26 (0x1011679a): 15 bytes ctx to 0x1C (0x2B zero), ctx+0xA18/0xA1C to 0x2C/0x30, 64 bytes ctx+0xA24 to 0x34, 15 bytes ctx+0x1A08 to 0x74, ctx+0x1A1C to 0x84, 0x88..0x98 zero; seal f_10116de0. docs/lobby-login-bytes.md byte table agrees except stale bytes 0x68..0x74 and 0x83.",
+   "limits": "Kuluu writes no bytes at 0x1C..0x2B; the reference copies a 15-byte ctx string there (byte 0x1C cleared when ctx+0xA20 is set).",
+   "next_existing_work": "kuluu-next-7m8.27",
+   "scorecard_rows": [
+    "lobby: Sign-in and character select reach the world (wire-dependent lobby rows 898-932, 2457-2463)"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/lobby_client.rs",
+   "indexed_line": 53,
+   "line": 53,
+   "line_sha256": "1c584eb7f50b13f5bfdc8c6cf06faf52cc2d8b294d926030a538dcb3323e9d0c",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "S2C 0x05: key u32 at 0x1C, excode_server at 0x20, excode_server2 at 0x24, size 0x28.",
+   "disposition": "observed contract",
+   "evidence": "f_10116f30 case 0x05: md5key = next(pkt+0x1C); ctx+0x1A20 = pkt+0x20; ctx+0x1A24 = pkt+0x24.",
+   "limits": "Static.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_client.rs",
+   "indexed_line": 233,
+   "line": 258,
+   "line_sha256": "5c542fd6cf1ef28aef59a04d9fb1d94a2e93524c86842c8e4ef8b757c09c929d",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "excode_client: the expansions the install ships, else ALL_KNOWN.",
+   "disposition": "partial",
+   "evidence": "Reference: ROM probe 0x101c4c14..0x101c4df6 with dependency rules (bits 5..7 need bit1; bits 8..10 follow bits 1 and 4; bit0 forced) per docs/lobby-expansion-notices-research-20261202.md.",
+   "limits": "Kuluu's ffxi_dat::excode_client_at rule was not compared bit by bit with the reference dependency rules.",
+   "next_existing_work": "kuluu-next-f6s0.32.3",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_client.rs",
+   "indexed_line": 765,
+   "line": 842,
+   "line_sha256": "fca731e625ae2d0dccd9ead0f2bfca76147e3b8d3b6efedba7a39e7450750d9e",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Retail C2S 0x07 is 0x58 bytes: passwd at 0x34, DLL hash index at 0x44, checksum at 0x48.",
+   "disposition": "observed contract",
+   "evidence": "f_10116760 case 0x07 (0x10116889): content id 0x1C, world word 0x20, name 0x24 (15 bytes, 0x33 zero), passwd 0x34 (f_10116ed0), 0x44 = ctx+0x1A2C, 0x48 = MD5 over auth code, passwd, ctx+0x1A2C, file sum ctx+0x1A30 and content id. g7j8.10 recorded the file-sum chain.",
+   "limits": "The LSB short form is open as g7j8.17.",
+   "next_existing_work": "kuluu-next-g7j8.17",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_client.rs",
+   "indexed_line": 806,
+   "line": 883,
+   "line_sha256": "a4ad56e9fb3d3a30b7fb4665e46ebc252db3c76608331b40528c0fa66400c199",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "C2S 0x14 delete: 0x34 bytes; content id 0x1C; world id 0x20; passwd 0x24.",
+   "disposition": "partial",
+   "evidence": "f_10116760 case 0x14 (0x10116b8d): 0x0C..0x1B zero, content id 0x1C, world word 0x20 from slot+0x14C, passwd 0x24.",
+   "limits": "Offsets match. Kuluu passes world id 0 (lobby_client.rs:422); the reference sends the slot world word. Filed kuluu-next-7m8.27.14.",
+   "next_existing_work": "kuluu-next-7m8.27.14",
+   "scorecard_rows": [
+    "lobby: Delete Character real deletion sequence (different, 7m8.27.12)"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/lobby_client.rs",
+   "indexed_line": 846,
+   "line": 923,
+   "line_sha256": "0693ab5446d8542b584a3e7e17af4d1f7a7ebbe13acb9bf081cd7a3a8c64b014",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "C2S 0x22 name check: 0x40 bytes; passwd at 0x30.",
+   "disposition": "partial",
+   "evidence": "f_10116760 case 0x22 (0x10116a67): 0x60 bytes; content id 0x1C; name 0x20 (15, 0x2F zero); passwd 0x30; slot+0x164 15 bytes at 0x40; ctx+0xA08 15 bytes at 0x50.",
+   "limits": "Name and passwd offsets match. Size, content id and the two trailing strings differ: needs-fix kuluu-next-7m8.27.14.",
+   "next_existing_work": "kuluu-next-7m8.27.14",
+   "scorecard_rows": [
+    "lobby: Create Character rows (7m8.27.1)"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/lobby_client.rs",
+   "indexed_line": 867,
+   "line": 944,
+   "line_sha256": "a18f64c5fdf52dc1cdf129f793c6d479196285734ac77a2cab2cf0f6068472d5",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "C2S 0x21 create: 0x40 bytes; passwd 0x20; race 48, job 50, nation 54, size 57, skip_intro_cs 58 (Kuluu-LSB extension), face 60.",
+   "disposition": "partial",
+   "evidence": "f_10116760 case 0x21 (0x101169de): 0x90 bytes; content id 0x1C; passwd 0x20; 0x60-byte block from slot+0x174 (roster entry +0x2C) at 0x30..0x90.",
+   "limits": "Passwd offset matches. Size and content id differ; block field meanings and the byte-58 extension need a reference capture: needs-fix kuluu-next-7m8.27.14.",
+   "next_existing_work": "kuluu-next-7m8.27.14",
+   "scorecard_rows": [
+    "lobby: Create Character nation stage and final confirm (different, 7m8.27.1)"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/lobby_client.rs",
+   "indexed_line": 1326,
+   "line": 1489,
+   "line_sha256": "b08e922843289fae07111504dec3c2de5ba89b64738d042e0484f73f979f8e15",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Test: the retail 0x26 example layout.",
+   "disposition": "observed contract",
+   "evidence": "As line 38 (case 0x1011679a; docs/lobby-login-bytes.md).",
+   "limits": "Static plus one LSB capture.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_client.rs",
+   "indexed_line": 1446,
+   "line": 1615,
+   "line_sha256": "4cbf32277dd5dc811668010e3f97ca50accaef3bf86190ca7f9aba920aec0a66",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Test: the PlayOnline 0x07 select carries passwd and an MD5 checksum.",
+   "disposition": "observed contract",
+   "evidence": "As line 842 (case 0x10116889).",
+   "limits": "Static; no retail-lobby capture.",
+   "next_existing_work": "kuluu-next-g7j8.17",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_client.rs",
+   "indexed_line": 1549,
+   "line": 1718,
+   "line_sha256": "300e58e1c52d18f4fcc38e3804a09c33ee0ce9aa857c1cfe8cc55c5be47c6e3a",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Test: the 0x05 key reply example.",
+   "disposition": "observed contract",
+   "evidence": "As line 53 (f_10116f30 case 0x05).",
+   "limits": "Static.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_line": 6,
+   "line": 6,
+   "line_sha256": "22651ec0a334dbd8354b68b300e379b428332dea649870237045ba8cc4705c6c",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Lobby header: the identifier at 0x0C is the MD5 of the packet with that field zeroed.",
+   "disposition": "observed contract",
+   "evidence": "f_10116740 writes IXFF at +4 and cmd at +8; seal f_10116de0 zeroes 0x0C..0x1C and writes the MD5 (0x100d7420/7450/7560) at 0x0C when size is in [0x1C, 0xFC0]. On LSB the host adapter runtime/portable/ws2.c lobby_session rewrites 0x0C..0x1C with the session hash; that is not original behaviour.",
+   "limits": "Kuluu's LandSandBoat seal corresponds to the host adapter, not the guest.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_line": 8,
+   "line": 8,
+   "line_sha256": "5399c0b1f52531a5fd1aeed9a5b6d57e62c49594f6214e531f800b1c7e52def7",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "passwd fields carry the PlayOnline 16 bytes hashed with a rolling md5key.",
+   "disposition": "observed contract",
+   "evidence": "f_10116ed0: hashing bit clear copies 16 raw bytes from ctx+0x10; bit set and ctx+0xA20 set gives MD5(src16 || key LE) via f_100d7ed0.",
+   "limits": "The strlen variant f_100d7ea0 (ctx+0xA20 zero) is not modelled.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_line": 9,
+   "line": 9,
+   "line_sha256": "1e1c51d5021aef1751b110062c8b7276063319ff2857e9ea16c807ae97ac5fd7",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Same: rapMakeMD5 and rapGetMD5NextKey.",
+   "disposition": "observed contract",
+   "evidence": "f_10116ed0 and f_10116e80 (key+1).",
+   "limits": "As line 8.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_line": 19,
+   "line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Indexed: unknown0000 word of the 0x07 select.",
+   "disposition": "stale/drifted",
+   "evidence": "Line removed. Replaced by SELECT_DLL_HASH_INDEX docs (lines 19-20) citing kuluu-next-g7j8.10.",
+   "limits": "",
+   "next_existing_work": "kuluu-next-g7j8.10",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_line": 21,
+   "line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Indexed: field_1A2C = 3.",
+   "disposition": "stale/drifted",
+   "evidence": "Line removed. 0x07 +0x44 = ctx+0x1A2C (f_101165d0 writes it) per kuluu-next-g7j8.10.",
+   "limits": "",
+   "next_existing_work": "kuluu-next-g7j8.10",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_line": 24,
+   "line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Indexed: GlobalStruct initialisation of the checksum fields.",
+   "disposition": "stale/drifted",
+   "evidence": "Line removed. Startup chain 10015ab0 -> 10016300 -> 10001520 -> 10010d20 recorded in kuluu-next-g7j8.10.",
+   "limits": "",
+   "next_existing_work": "kuluu-next-g7j8.10",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_line": 89,
+   "line": 104,
+   "line_sha256": "2e72e54ed2a8339ee1d349460b77d3a653f6bdcceba9c91c42678af402ba5141",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "0x05 reply key seeds the md5key, advanced once.",
+   "disposition": "observed contract",
+   "evidence": "f_10116f30 case 0x05: md5key = f_10116e80(pkt+0x1C).",
+   "limits": "Static.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_line": 96,
+   "line": 111,
+   "line_sha256": "20ecef1c8efe0f006b79f9f2d041281a3859be951faa8cbeea953aa1c1ab64e3",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "md5key advances on every 0x03, 0x0B, 0x20 and 0x23 reply.",
+   "disposition": "observed contract",
+   "evidence": "f_10116f30 cases 0x03, 0x0B, 0x20 and 0x23 each call f_10116e80.",
+   "limits": "Static. Case 0x0B also copies pkt+0x38..0x44; 0x20 fills roster slots.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_line": 105,
+   "line": 120,
+   "line_sha256": "365eee2896eb6948ee265d82194d010e9eecb77c64e83475e7e552a2c359cf99",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "A passwd-carrying request consumes one md5key step.",
+   "disposition": "observed contract",
+   "evidence": "Each passwd case of f_10116760 calls f_10116ed0 then f_10116e80.",
+   "limits": "Static.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_line": 144,
+   "line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Indexed: ntLoginMakePacket LOBBY_OUT_CHARSELECT checksum comment.",
+   "disposition": "stale/drifted",
+   "evidence": "Line removed. select_checksum docs now cite kuluu-next-g7j8.10 (case 0x10116889).",
+   "limits": "",
+   "next_existing_work": "kuluu-next-g7j8.10",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_line": 165,
+   "line": 186,
+   "line_sha256": "0927ec63cb32526aad3dcda17b51e866125c3f007bf9780856ddf24d761bbd84",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "next_md5_key = key + 1.",
+   "disposition": "observed contract",
+   "evidence": "f_10116e80: key+1; the debug branch calls f_100d7e90, also key+1.",
+   "limits": "Static.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_line": 170,
+   "line": 191,
+   "line_sha256": "19c5a9223e945138751b237dc00b0bae855430550885580a208ccb64ae6aaefe",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "passwd field = MD5(passwd16 || key little-endian).",
+   "disposition": "observed contract",
+   "evidence": "f_100d7ed0(key, src, dst, 16) via f_10116ed0 when the hashing bit and ctx+0xA20 are set.",
+   "limits": "Static.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/lobby_wire.rs",
+   "indexed_line": 223,
+   "line": 246,
+   "line_sha256": "b9ee9860bc4527fc944c01935282445da20410c83b88a3c394370917eb2bc1c7",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Test: the seal is the MD5 of the packet with the identifier field nulled.",
+   "disposition": "observed contract",
+   "evidence": "f_10116de0 as line 6.",
+   "limits": "Static.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/search_client.rs",
+   "indexed_line": 170,
+   "line": 286,
+   "line_sha256": "ce325728d784d4202fcc64da283c30a1291eed52aca22ca4a68d463dbd41e0c9",
+   "historical_sources": [
+    "independent-reimplementation-claim"
+   ],
+   "contract": "Test double of the LSB search server plus CAHItemsListPacket to check the AH paging loop.",
+   "disposition": "host-only/enhancement",
+   "evidence": "As search.rs 1005 (key seed f_100e1470).",
+   "limits": "Server-side test fixture.",
+   "next_existing_work": "kuluu-next-zdd.7",
+   "scorecard_rows": []
+  }
+ ],
+ "disposition_counts": {
+  "partial": 10,
+  "observed contract": 22,
+  "unresolved caller": 1,
+  "host-only/enhancement": 2,
+  "stale/drifted": 4
+ },
+ "native_contracts": {
+  "lobby_header_and_seal": [
+   "IXFF at +4, command at +8, 16-byte identifier at 0x0C.",
+   "Guest seal: zero 0x0C..0x1C, MD5 the whole packet, write the digest at 0x0C (size 0x1C..0xFC0).",
+   "LSB session-hash header is a host-adapter rewrite; Kuluu LandSandBoat mode mirrors the host, PlayOnline mode mirrors the guest."
+  ],
+  "md5key": [
+   "Seed: 0x05 key + 1.",
+   "Advance: every 0x03, 0x0B, 0x20, 0x23 reply and every passwd-carrying request.",
+   "passwd = MD5(passwd16 || key LE) with hashing on; raw 16 bytes with hashing off."
+  ],
+  "requests": {
+   "0x26": "0x98 bytes, observed match except 0x1C..0x2B string",
+   "0x07": "0x58 bytes retail form, observed match; LSB short form open (g7j8.17)",
+   "0x14": "0x34 bytes, offsets match; world word differs (7m8.27.14)",
+   "0x21": "reference 0x90 with content id and 0x60 roster-block; Kuluu 0x40 (7m8.27.14)",
+   "0x22": "reference 0x60 with content id and two trailing strings; Kuluu 0x40 (7m8.27.14)",
+   "0x1F/0x24/0x28/0x2B": "reference sizes 0x2C/0x2C/0x44/0x44 recorded; not cited in this batch"
+  },
+  "replies": {
+   "0x05": "key 0x1C, expansion bits 0x20, feature bits 0x24 (u32 each)",
+   "0x0B": "pkt+0x38..0x44 copied, then advance",
+   "0x20": "count 0x1C, 0x8C-byte roster entries from 0x20, then advance",
+   "0x23": "advance; count 0x1C, 0x14-byte entries from 0x20"
+  },
+  "zone_in_0x00A": [
+   "Weather slots pkt 0x68/0x6A, times 0x6C/0x70, offsets 0x74/0x76; previous slot applied first.",
+   "Dead counter pkt 0xA4 u32 / 60 plus clock = death deadline."
+  ],
+  "event_pending": [
+   "0x05C: eight u32 from pkt+4 into Work_Zone[2..9].",
+   "0x05D: four 16-byte strings from pkt+0x28; pkt+4..+0x27 unread."
+  ],
+  "wide_scan_0x0F4": [
+   "Handler stores raw 24-byte entries by u16 index (< 0x900); name filtering is in an unlocated consumer."
+  ],
+  "auto_translate": [
+   "Item token types 0x07..0x12 with (type-7)&3 form; absent byte 0xFF; language byte ignored for items."
+  ],
+  "search": [
+   "Client seeds the search key buffer with the 16 bytes LSB calls the base key (f_100e1470)."
+  ]
+ },
+ "comparison": "Wire contracts compare exactly: sizes, offsets, widths and sealed bytes must match a reference capture except session-dependent fields (keys, hashes, auth code). Event and zone-in fields compare by decoded value. Presentation rows stay with their family Beads.",
+ "architecture": "Lobby wire encoding and decoding stay in kuluu-session (lobby_client.rs, lobby_wire.rs) and ffxi-proto, outside Bevy, per dwfc.6. SessionBridgePlugin publishes semantic snapshots; the launcher create/delete flows (7m8.27.1, 7m8.27.12) consume the session API and need no boundary change. The fix in 7m8.27.14 is encoder-only. Event pending slots belong to the ffxi-event VM string-slot store (f6s0.27.13.2). Wide Scan list filtering belongs to the Wide Scan plugin owner (8nzq.1). No new plugin extraction subtask is needed for this batch.",
+ "beads": {
+  "created": [
+   "kuluu-next-7m8.27.14"
+  ],
+  "linked": [
+   "kuluu-next-g7j8.10",
+   "kuluu-next-g7j8.17",
+   "kuluu-next-7m8.27",
+   "kuluu-next-7m8.27.1",
+   "kuluu-next-7m8.27.12",
+   "kuluu-next-f6s0.32.3",
+   "kuluu-next-f6s0.32.14",
+   "kuluu-next-0x8c.9",
+   "kuluu-next-kg6z",
+   "kuluu-next-3l5b",
+   "kuluu-next-8nzq.1",
+   "kuluu-next-f6s0.27.8.4",
+   "kuluu-next-f6s0.27.13.2",
+   "kuluu-next-zdd.7"
+  ]
+ },
+ "scorecard_observations": [
+  {
+   "row": "lobby: Sign-in panel (host-only; no reference counterpart in the game client)",
+   "concern": "Status matched with no bead. A host-only capability has no reference counterpart to pair; AGENTS.md puts such features outside the baseline profile. It should carry a host-only contract check rather than a matched parity status."
+  },
+  {
+   "row": "lobby: Create Character nation stage and final confirm; Delete Character real deletion sequence",
+   "concern": "Status different is correct, but the scenario notes cover presentation only. The 0x21/0x22/0x14 request shapes also differ (7m8.27.14); a later re-trial should not move these rows to matched while the wire differs."
+  }
+ ],
+ "evidence_sha256": {
+  "docs/lobby-login-bytes.md": "3610ef50abc77de4a5e3e9e7e1c32965c22c46432960a8f3fccacadb5c9b0d8f",
+  "docs/lobby-expansion-notices-research-20261202.md": "1defeca34625e7a2d7b793b49995393de91e777515fb843443612269f546b99f",
+  "docs/auto-translate-items-research-20261202.md": "bd321ae04b2043b34b06b91d77926bb3707c79d2e97525cdb7a94988e7146104",
+  "docs/battlefield-time-limit-box-20261202.md": "51812b048bba01d6336ecd78aa3378129a02139487b47de7ddce512d98cee10c",
+  "docs/weather-generator-transition-observations-20261129.json": "5eac10cf5ad2e5aa0ecd5f06e9821f12618a14afafb111ac82268fae06bbb380",
+  "docs/venture-roll-research-20261202.md": "c5974e4ec7dec7f048f68a278ca83a2b2ccc41fa09dbc7711f7ddce657b1e70b",
+  "docs/chocobo-racing-0x069-research-20261201.md": "8715f19210ff33680aea2711305a6c30bb800ae838f7f64f8dfbfdc52afd31b2",
+  "docs/wide-scan-tracking-observations-20261120.json": "789550ec838f3898248976c525580454e7132c6d23170db80f372ae411c2ab7d",
+  "docs/login-refusal-research-20261202.md": "77fdb2802e21510d120842e5fe07be52a9f0421d8e85a79d6f7bd6f2aa6d4ff3",
+  "docs/focustarget-search-paired-observations-20261201.json": "da8e33c6b20d76feaff449ff98dd8dfd5cd17837c80e5ae9f657f44ef891ff61"
+ },
+ "coverage_exit": "All 39 indexed citations in the nine files have a disposition, current line hash or removal record, and an owner where work remains. dwfc.6 stays open for P-C1 and the cohort files outside P-C1 and P-C2.",
+ "priority": "7m8.27.14 (lobby request shapes) first: it changes bytes a retail-shaped lobby would judge. Capture the reference 0x21/0x22/0x14 on LSB before editing. Then the paired auto-translate receive trial (0x8c.9) and the Wide Scan empty-name consumer trace (8nzq.1).",
+ "subsequent_batch": "Static trace of the 0x0F4 list consumer of ctx+0x2d744 for the empty-name rule, and a decode of the 0x21 roster block from a reference capture (7m8.27.14).",
+ "resource_use": "Desk only. No client, server or trial account lease. Static reads of generated/all funcs_011/014/016/019, the unpacked DLL and ws2.c."
+}
