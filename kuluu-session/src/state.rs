@@ -3514,9 +3514,7 @@ impl SessionState {
                     return false;
                 };
                 let entity = &mut self.entities[index];
-                if let Some(position) = position {
-                    entity.pos = *position;
-                }
+                entity.pos = *position;
                 entity.heading = *heading;
                 true
             }
@@ -4349,7 +4347,7 @@ pub enum AgentEvent {
     CutsceneEnded,
     EventActorPlaced {
         id: u32,
-        position: Option<Vec3>,
+        position: Vec3,
         heading: u8,
     },
 

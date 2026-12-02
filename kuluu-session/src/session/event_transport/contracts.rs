@@ -237,6 +237,7 @@ impl Host {
     fn packet(&mut self, opcode: u16, data: &[u8]) {
         receive(
             &mut self.dialog,
+            &mut Default::default(),
             &framing::SubPacket {
                 opcode,
                 sequence: 0,

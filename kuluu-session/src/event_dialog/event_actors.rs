@@ -5,13 +5,18 @@ use ffxi_event::{cue::ActorRetention, vm::scene::EventPosition};
 use crate::{
     event_bus::EventSender,
     session::event_transport::entity_coordinates,
-    state::{AgentEvent, CutsceneActor, CutsceneCue, Vec3},
+    state::{AgentEvent, CutsceneActor, CutsceneCue},
 };
 
 #[derive(Debug, Default)]
 pub(crate) struct EventActors {
+    running: bool,
+    server_restore: bool,
+    local_restore: bool,
+    server: HashMap<u32, EventPosition>,
+    committed: BTreeMap<u32, EventPosition>,
     flags: HashMap<u32, Retention>,
-    poses: BTreeMap<u32, (Option<Vec3>, u8)>,
+    poses: BTreeMap<u32, EventPosition>,
 }
 
 #[derive(Debug, Default)]
@@ -21,6 +26,23 @@ struct Retention {
 }
 
 impl EventActors {
+    pub(crate) fn server_position(&mut self, id: u32, pos: EventPosition) {
+        self.server.insert(id, pos);
+        self.committed.remove(&id);
+    }
+
+    pub(super) fn begin(&mut self, mode: u16, working: &mut HashMap<u32, EventPosition>) {
+        self.running = true;
+        self.server_restore = mode & 0x8000 != 0;
+        self.local_restore = false;
+        working.extend(self.server.iter().map(|(&id, &pos)| (id, pos)));
+        working.extend(self.committed.iter().map(|(&id, &pos)| (id, pos)));
+    }
+
+    pub(super) fn has_event(&self) -> bool {
+        self.running
+    }
+
     pub(super) fn change(&mut self, id: u32, change: ActorRetention) {
         let flags = self.flags.entry(id).or_default();
         match change {
@@ -45,6 +67,8 @@ impl EventActors {
 
     pub(crate) fn forget(&mut self, id: u32) {
         self.flags.remove(&id);
+        self.server.remove(&id);
+        self.committed.remove(&id);
         self.poses.remove(&id);
     }
 
@@ -55,7 +79,7 @@ impl EventActors {
     ) -> Option<std::borrow::Cow<'a, [u8]>> {
         use ffxi_proto::{decode::PosHead, map::s2c};
         let mut body = std::borrow::Cow::Borrowed(sub.data);
-        if self.flags.is_empty() && self.poses.is_empty() {
+        if self.server.is_empty() && self.flags.is_empty() && self.poses.is_empty() {
             return Some(body);
         }
         if matches!(sub.opcode, s2c::CHAR_PC | s2c::CHAR_NPC) && sub.data.len() >= 7 {
@@ -79,7 +103,9 @@ impl EventActors {
         if let Some(&previous) = slots.get(&index).filter(|&&previous| previous != id) {
             self.forget(previous);
         }
-        if (self.flags.contains_key(&id) || self.poses.contains_key(&id))
+        if (self.server.contains_key(&id)
+            || self.flags.contains_key(&id)
+            || self.poses.contains_key(&id))
             && slots.get(&index) != Some(&id)
         {
             self.forget(id);
@@ -88,6 +114,7 @@ impl EventActors {
 
     pub(super) fn observe(&mut self, cue: &CutsceneCue) {
         match *cue {
+            CutsceneCue::LocalMode { mode } => self.local_restore = mode & 0x80 != 0,
             CutsceneCue::ActorPlace {
                 actor: CutsceneActor::Entity { server_id },
                 x,
@@ -102,34 +129,61 @@ impl EventActors {
                 z,
                 heading,
             } => {
-                let (pos, heading) = entity_coordinates(EventPosition { x, y, z, heading });
-                self.poses.insert(server_id, (Some(pos), heading));
+                self.poses
+                    .insert(server_id, EventPosition { x, y, z, heading });
             }
             CutsceneCue::ActorFace {
                 actor: CutsceneActor::Entity { server_id },
                 heading,
             } => {
-                let (_, heading) = entity_coordinates(EventPosition {
-                    x: 0,
-                    y: 0,
-                    z: 0,
-                    heading,
-                });
-                self.poses.entry(server_id).or_default().1 = heading;
+                if let Some(pose) = self.poses.get_mut(&server_id) {
+                    pose.heading = heading;
+                } else if let Some(mut pose) = self.entity_pose(server_id) {
+                    pose.heading = heading;
+                    self.poses.insert(server_id, pose);
+                }
             }
             _ => {}
         }
     }
 
+    fn entity_pose(&self, id: u32) -> Option<EventPosition> {
+        self.committed
+            .get(&id)
+            .or_else(|| self.server.get(&id))
+            .copied()
+    }
+
     pub(super) fn finish(&mut self, events: &EventSender) {
-        for (id, (position, heading)) in std::mem::take(&mut self.poses) {
-            if self.keeps(id) {
-                let _ = events.send(AgentEvent::EventActorPlaced {
-                    id,
-                    position,
-                    heading,
-                });
+        let mut changed = BTreeMap::new();
+        let flags = &self.flags;
+        self.committed.retain(|id, _| {
+            let keep = flags.get(id).is_some_and(|f| f.keep);
+            let locked = flags.get(id).is_some_and(|f| f.locked);
+            if ((self.server_restore || self.local_restore) && !keep) || (keep && locked) {
+                if let Some(&raw) = self.server.get(id) {
+                    changed.insert(*id, raw);
+                    return false;
+                }
             }
+            true
+        });
+        for (id, pose) in std::mem::take(&mut self.poses) {
+            if self.keeps(id) {
+                self.committed.insert(id, pose);
+                changed.insert(id, pose);
+            }
+        }
+        self.running = false;
+        self.server_restore = false;
+        self.local_restore = false;
+        for (id, pose) in changed {
+            let (position, heading) = entity_coordinates(pose);
+            let _ = events.send(AgentEvent::EventActorPlaced {
+                id,
+                position,
+                heading,
+            });
         }
     }
 }
@@ -137,6 +191,7 @@ impl EventActors {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::state::Vec3;
     use ffxi_proto::{framing::SubPacket, map::s2c};
     const NPC: u32 = 0x0100_0123;
     const INDEX: u16 = 0x123;
@@ -179,6 +234,44 @@ mod tests {
     }
 
     #[test]
+    fn restore_modes_and_position_updates_replace_a_committed_event_pose() {
+        let (events, _rx) = EventSender::channel(16);
+        let mut actors = EventActors::default();
+        let mut working = HashMap::new();
+        let server = EventPosition {
+            x: 1000,
+            ..Default::default()
+        };
+        let walked = EventPosition {
+            x: 4000,
+            ..Default::default()
+        };
+        actors.server_position(NPC, server);
+        for (server_mode, local_mode) in [(0x8000, 0x20), (0, 0xa0)] {
+            actors.change(NPC, ActorRetention::Keep);
+            actors.poses.insert(NPC, walked);
+            actors.finish(&events);
+            actors.begin(server_mode, &mut working);
+            assert_eq!(working[&NPC], walked);
+            actors.change(NPC, ActorRetention::Release);
+            actors.observe(&CutsceneCue::LocalMode { mode: local_mode });
+            actors.finish(&events);
+            actors.begin(0, &mut working);
+            assert_eq!(working[&NPC], server);
+        }
+        actors.change(NPC, ActorRetention::Keep);
+        actors.change(NPC, ActorRetention::LockPosition);
+        actors.poses.insert(NPC, walked);
+        actors.finish(&events);
+        assert_eq!(actors.entity_pose(NPC), Some(walked));
+        actors.finish(&events);
+        assert_eq!(actors.entity_pose(NPC), Some(server));
+        actors.server_position(NPC, walked);
+        actors.begin(0, &mut working);
+        assert_eq!(working[&NPC], walked);
+    }
+
+    #[test]
     fn retention_commits_only_the_kept_actor_and_persists_across_events() {
         let mut actors = EventActors::default();
         let (events, mut rx) = EventSender::channel(8);
@@ -197,11 +290,11 @@ mod tests {
             rx.try_recv(),
             Ok(AgentEvent::EventActorPlaced {
                 id: NPC,
-                position: Some(Vec3 {
+                position: Vec3 {
                     x: 1.0,
                     y: 3.0,
                     z: 2.0
-                }),
+                },
                 heading: 64
             })
         ));

@@ -299,6 +299,7 @@ pub(super) fn prepare(
 /// scene walks its actors.
 pub(super) fn receive(
     dialog: &mut DialogSession,
+    cutscene: &mut crate::event_dialog::CutsceneScope,
     sub: &ffxi_proto::framing::SubPacket<'_>,
     player: u32,
     position: Position,
@@ -348,18 +349,15 @@ pub(super) fn receive(
             if let Ok(head) = decode::PosHead::decode(sub.data) {
                 dialog.note_actor_table_position(head.unique_no, head.act_index);
                 if head.send_flag & 1 != 0 {
-                    dialog.note_entity_position(
-                        head.unique_no,
-                        event_position(Position {
-                            pos: Vec3 {
-                                x: head.x,
-                                y: head.y,
-                                z: head.z,
-                            },
-                            heading: head.dir,
-                            ..Default::default()
-                        }),
-                    );
+                    let pose = event_position(Position {
+                        pos: Vec3 { x: head.x, y: head.y, z: head.z },
+                        heading: head.dir,
+                        ..Default::default()
+                    });
+                    dialog.note_entity_position(head.unique_no, pose);
+                    if sub.opcode == map::s2c::CHAR_NPC {
+                        cutscene.actors().server_position(head.unique_no, pose);
+                    }
                 }
                 // The 0x5B/0x66 gate's input: the entity Type byte this 0x0E's
                 // SubKind dispatch writes (decode::LookData::retail_type).
@@ -634,6 +632,7 @@ mod tests {
         data[6] = if despawn { 0x20 } else { 0 };
         receive(
             session,
+            &mut Default::default(),
             &ffxi_proto::framing::SubPacket {
                 opcode: ffxi_proto::map::s2c::CHAR_NPC,
                 sequence: 0,

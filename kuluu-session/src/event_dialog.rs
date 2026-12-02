@@ -156,6 +156,7 @@ pub enum Begin {
 pub struct EventTrigger {
     /// Zone whose event-bytecode DAT authors the script (`EventNum`).
     pub event_zone: u16,
+    pub mode: u16,
     /// Zone whose dialog DAT holds the strings. Usually the same as
     /// `event_zone`, but 0x34 can redirect it (`EventNum2` = `eventInfo->
     /// textTable`, vendor/server/src/map/packets/s2c/0x034_eventnum.cpp GP_SERV_COMMAND_EVENTNUM::GP_SERV_COMMAND_EVENTNUM).
@@ -413,6 +414,7 @@ impl DialogSession {
     fn begin_admitted(&mut self, trigger: EventTrigger) -> Begin {
         self.clear();
         let EventTrigger {
+            mode: _,
             event_zone,
             text_zone,
             unique_no,
@@ -1019,6 +1021,7 @@ impl DialogSession {
     pub(crate) fn note_actor_absence(&mut self, actor: u32, table_position: u16) {
         if self.actor_table_positions.get(&actor) == Some(&table_position) {
             self.actor_table_positions.remove(&actor);
+            self.entity_positions.remove(&actor);
         }
         if actor == self.player_id
             && self
@@ -1733,6 +1736,10 @@ pub struct CutsceneScope {
 mod event_actors;
 
 impl CutsceneScope {
+    pub(crate) fn prepare_actors(&mut self, mode: u16, dialog: &mut DialogSession) {
+        self.actors.begin(mode, &mut dialog.entity_positions);
+    }
+
     pub(crate) fn actors(&mut self) -> &mut event_actors::EventActors {
         &mut self.actors
     }
@@ -1864,7 +1871,7 @@ impl CutsceneScope {
         ) {
             self.speaker_names.clear();
             self.actors = Default::default();
-        } else {
+        } else if self.open || self.published || self.actors.has_event() {
             self.actors.finish(event_tx);
         }
         if self.camera_locked {
@@ -3785,6 +3792,7 @@ pub(crate) mod tests {
             session.set_player_position(Default::default());
             let Begin::Frame(dialog) = session
                 .begin(EventTrigger {
+                    mode: 0,
                     event_zone: 248,
                     text_zone: 248,
                     unique_no: NPC,
@@ -3846,6 +3854,7 @@ pub(crate) mod tests {
                     248,
                 );
                 let trigger = || EventTrigger {
+                    mode: 0,
                     event_zone: 248,
                     text_zone: 248,
                     unique_no: NPC,
@@ -3958,6 +3967,7 @@ pub(crate) mod tests {
         session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
         session.set_player_position(ffxi_event::vm::scene::EventPosition::default());
         let trigger = EventTrigger {
+            mode: 0,
             event_zone: ZONE,
             text_zone: ZONE,
             unique_no: NPC,
@@ -3995,6 +4005,7 @@ pub(crate) mod tests {
             }));
             session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
             let trigger = EventTrigger {
+                mode: 0,
                 event_zone: ZONE,
                 text_zone: ZONE,
                 unique_no: NPC,
@@ -4055,6 +4066,7 @@ pub(crate) mod tests {
             }));
             session.strings = Some(StringDat::parse(&synth_dat(entries)).unwrap());
             let trigger = EventTrigger {
+                mode: 0,
                 event_zone: ZONE,
                 text_zone: ZONE,
                 unique_no: NPC,
@@ -4125,6 +4137,7 @@ pub(crate) mod tests {
         }));
         session.strings = Some(StringDat::parse(&synth_dat(&[b"npc line\x7f\x31\x00"])).unwrap());
         let trigger = EventTrigger {
+            mode: 0,
             event_zone: ZONE,
             text_zone: ZONE,
             unique_no: NPC,
@@ -4177,6 +4190,7 @@ pub(crate) mod tests {
         }));
         session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
         let trigger = EventTrigger {
+            mode: 0,
             event_zone: ZONE,
             text_zone: ZONE,
             unique_no: NPC,
@@ -4254,6 +4268,7 @@ pub(crate) mod tests {
         }));
         session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
         let trigger = EventTrigger {
+            mode: 0,
             event_zone: ZONE,
             text_zone: ZONE,
             unique_no: NPC,
@@ -4386,6 +4401,7 @@ pub(crate) mod tests {
         // research/XiEvents/OpCodes/0x005B.md
         session.note_entity_type(NPC, (NPC & 1023) as u16, 2);
         let trigger = EventTrigger {
+            mode: 0,
             event_zone: ZONE,
             text_zone: ZONE,
             unique_no: NPC,
@@ -4453,6 +4469,7 @@ pub(crate) mod tests {
         }));
         session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
         let trigger = EventTrigger {
+            mode: 0,
             event_zone: ZONE,
             text_zone: ZONE,
             unique_no: NPC,
@@ -4531,6 +4548,7 @@ pub(crate) mod tests {
         const EVENT: u16 = 503;
         const ZONE: u16 = 248;
         EventTrigger {
+            mode: 0,
             event_zone: ZONE,
             text_zone: ZONE,
             unique_no: NPC,
@@ -4718,6 +4736,7 @@ pub(crate) mod tests {
         session.note_actor_table_position(NPC + 1, 55);
         session.set_player_position(Default::default());
         let trigger = EventTrigger {
+            mode: 0,
             event_zone: 248,
             text_zone: 248,
             unique_no: NPC,
@@ -4746,6 +4765,7 @@ pub(crate) mod tests {
         const EVENT: u16 = 9002;
         const ZONE: u16 = 248;
         let trigger = || EventTrigger {
+            mode: 0,
             event_zone: ZONE,
             text_zone: ZONE,
             unique_no: NPC,
@@ -4859,6 +4879,7 @@ pub(crate) mod tests {
         assert!(matches!(
             session
                 .begin(EventTrigger {
+                    mode: 0,
                     event_zone: 248,
                     text_zone: 248,
                     unique_no: NPC,
@@ -4919,6 +4940,7 @@ pub(crate) mod tests {
             session.set_player_position(Default::default());
             let Begin::Frame(initial) = session
                 .begin(EventTrigger {
+                    mode: 0,
                     event_zone: 248,
                     text_zone: 248,
                     unique_no: NPC,
@@ -5034,6 +5056,7 @@ pub(crate) mod tests {
         }));
         session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
         let trigger = EventTrigger {
+            mode: 0,
             event_zone: ZONE,
             text_zone: ZONE,
             unique_no: NPC,
@@ -5121,6 +5144,7 @@ pub(crate) mod tests {
         session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
         session.set_player_position(ffxi_event::vm::scene::EventPosition::default());
         let trigger = EventTrigger {
+            mode: 0,
             event_zone: ZONE,
             text_zone: ZONE,
             unique_no: ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
@@ -5173,6 +5197,7 @@ pub(crate) mod tests {
             }));
             session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
             let trigger = EventTrigger {
+                mode: 0,
                 event_zone: ZONE,
                 text_zone: ZONE,
                 unique_no: NPC,
@@ -5238,6 +5263,7 @@ pub(crate) mod tests {
         }));
         session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
         let trigger = EventTrigger {
+            mode: 0,
             event_zone: ZONE,
             text_zone: ZONE,
             unique_no: NPC,

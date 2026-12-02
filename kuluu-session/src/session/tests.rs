@@ -8521,6 +8521,7 @@ fn event_actor_requests_keep_their_period_under_late_ticks() {
     let start = std::time::Instant::now();
     let mut load = EventActorLoad {
         trigger: crate::event_dialog::EventTrigger {
+            mode: 0,
             event_zone: 234,
             text_zone: 234,
             unique_no: 7,

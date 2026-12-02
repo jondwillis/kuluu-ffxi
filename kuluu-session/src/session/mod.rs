@@ -3221,6 +3221,9 @@ async fn begin_server_event(
         trigger.act_index,
         trigger.event_id,
     );
+    if dialog_session.active_end().is_none() {
+        cutscene.prepare_actors(trigger.mode, dialog_session);
+    }
     let Ok(outcome) = dialog_session.begin(trigger) else {
         tracing::debug!(
             unique_no,
@@ -6010,6 +6013,7 @@ async fn keepalive_loop(
                             &mut dialog_session,
                             EventTrigger {
                                 event_zone: ev.event_num,
+                                mode: ev.event_mode,
                                 text_zone: ev.event_num,
                                 unique_no: self_char_id,
                                 act_index: self_act_index.unwrap_or(0),
@@ -6369,7 +6373,7 @@ async fn keepalive_loop(
                                 continue;
                             }
 
-                            event_transport::receive(&mut dialog_session, &sub, self_char_id, self_pos);
+                            event_transport::receive(&mut dialog_session, &mut cutscene, &sub, self_char_id, self_pos);
 
                             if event_transport::server_ack_matches(&mut dialog_session, &sub)
                             {
@@ -9038,6 +9042,7 @@ fn event_trigger(sub: &framing::SubPacket<'_>) -> Option<EventTrigger> {
     };
     Some(EventTrigger {
         event_zone: dialog.event_num,
+        mode: dialog.mode,
         text_zone: if dialog.event_num2 != 0 {
             dialog.event_num2
         } else {
