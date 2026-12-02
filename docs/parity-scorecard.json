@@ -8413,7 +8413,7 @@
    "scenario": "Markers: set slot submenu Check / Delete / Change Name; Check centres; Delete has no confirm",
    "status": "matched",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50/mp-k, mp-l, mp-m ; Kuluu artifacts/map-retrial-mini-20261130/14-setsub.png, 16-checked.png, 18-deleted.png",
-   "reason": "Re-trial: on a set slot Enter opens Check, Delete and Change Name. Check recentres the map on the marker (clamped at the map edge) and returns to the slot list; Delete removes it at once with no confirm and dims the slot icon, as the reference mp-k..mp-m. The submenu opened with the cursor on its second row (kept from the empty-slot menu); the reference start row was not recorded (kuluu-next-7m8.20.1 follow-up). Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 05b098a7 target/debug (native-window, sha256 fcc059f4360080d8), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria; reference half reused (survey-61fc w9 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
+   "reason": "Re-trial: on a set slot Enter opens Check, Delete and Change Name. Check recentres the map on the marker (clamped at the map edge) and returns to the slot list; Delete removes it at once with no confirm and dims the slot icon, as the reference mp-k..mp-m. Both clients reopened the placed slot on Delete after choosing placement from the second row. The December reference trial also retained Check and Change Name after each action. See docs/sandoria-map-marker-interaction-observations.md and kuluu-next-7m8.20.4. Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 05b098a7 target/debug (native-window, sha256 fcc059f4360080d8), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria; reference half reused (survey-61fc w9 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
    "identity": "november"
   },
   {
@@ -22399,6 +22399,45 @@
    "evidence": "Reference live 2026-11-24 on kuluu-next-f6s0.29.10 (83.33%, 86.66%, -5 penalty, second page); rule docs/escutcheon-display-research-20261202.md (survey-e1c4-yo, pin 4cb22de, game 30261102_0). Kuluu 021f0969: augment decoder rejects extdata sub-kind 0x0b, so no summary, arrow or page 2.",
    "reason_class": "needs-fix",
    "reason": "Reference item detail shows Craftsmanship, the synthesis penalty and the upgrade objective; Kuluu shows only the base shield detail.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect ON: a weapon with a drawn-weapon effect routine (Fermion Sword 20694, WAR 99) shows a draw flash then a looping blade glow while engaged, and the glow ends on sheathe",
+   "status": "different",
+   "bead": "kuluu-next-vxne.6.9",
+   "evidence": "docs/config-visuals-decisive-paired-observations-20261202.json case weapon-effect; ref r_reeng_*, r_drawn2_*, r_shON*; Kuluu k_drawn_*, k_sh_*; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (launch baseline-s7dp7n1i, live_verified false; Config pages read on screen), Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc built from main fe313e89 in a clean worktree, minimal-ui Reference Minimum 30 FPS; chars Shadecheck(ref)/Shadenative(Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w35/",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a white-blue flash at draw, then a trailing blade glow for as long as the weapon stays drawn; sheathe removes it. Kuluu draws the sword with no flash and no glow while engaged. Weapon Effect has no consumer in Kuluu, so the weapon-model !w routines never play.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect OFF takes effect at the next draw: a loop already running continues until sheathe, a redraw with OFF shows no glow, and switching ON again does not restart the glow until the next draw",
+   "status": "different",
+   "bead": "kuluu-next-vxne.6.9",
+   "evidence": "docs/config-visuals-decisive-paired-observations-20261202.json case weapon-effect; ref r_offdrawn_*, r_offre_*, r_onnore_*, r_reeng_*; Kuluu k_drawn_*; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (launch baseline-s7dp7n1i, live_verified false; Config pages read on screen), Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc built from main fe313e89 in a clean worktree, minimal-ui Reference Minimum 30 FPS; chars Shadecheck(ref)/Shadenative(Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w35/",
+   "reason_class": "needs-fix",
+   "reason": "Reference: OFF while drawn leaves the glow running; disengage and re-engage with OFF shows no glow; ON without redraw shows no glow; ON then redraw restores flash and glow. Kuluu has no glow for either setting, so the setting has no observable effect. Kuluu OFF was not toggled in the UI; the absence of any glow with ON makes the difference certain.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Quake (spell 210, BLM 99, hare 3 to 14 yalms away) shakes the camera with Effects > Screen shaking shown OFF",
+   "status": "different",
+   "bead": "kuluu-next-vxne.4.3",
+   "evidence": "docs/config-visuals-decisive-paired-observations-20261202.json case screen-shaking; ref ref/shake_quake_off.json; Kuluu kuluu/cam_quake.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (launch baseline-s7dp7n1i, live_verified false; Config pages read on screen), Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc built from main fe313e89 in a clean worktree, minimal-ui Reference Minimum 30 FPS; chars Shadecheck(ref)/Shadenative(Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w35/",
+   "reason_class": "needs-fix",
+   "reason": "Reference camera displacement field (per-frame sampler) is nonzero in 82 of 486 frames, starting at 0.0004 and decaying, with phase 1 and step 5e-05. Kuluu view_rotation_quat_xyzw holds one value in 413 polls over 14 s while Quake lands. Kuluu has no camera shake consumer.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Fire (spell 144) does not move the camera (negative control for screen shake)",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.4.3",
+   "evidence": "docs/config-visuals-decisive-paired-observations-20261202.json case screen-shaking; ref ref/shake_fire_off.json, shake_fire_on.json; Kuluu kuluu/cam_fire.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (launch baseline-s7dp7n1i, live_verified false; Config pages read on screen), Kuluu target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc built from main fe313e89 in a clean worktree, minimal-ui Reference Minimum 30 FPS; chars Shadecheck(ref)/Shadenative(Kuluu), West Ronfaure, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w35/",
+   "reason": "Reference displacement samples are all zero over 427 and 369 frames with Screen shaking OFF and ON. Kuluu camera quaternion is constant over 356 polls.",
    "identity": "november"
   }
  ]

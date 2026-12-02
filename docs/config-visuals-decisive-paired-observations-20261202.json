@@ -1,0 +1,84 @@
+{
+ "bead": "survey-485f-w35",
+ "date": "2026-12-02",
+ "scope": "Decisive config-visuals trials: Weapon Effect, All effects scope (Kuluu half), Screen shaking, Damage Display x Effects",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "profile": "run-reference.py baseline, launch baseline-s7dp7n1i, control port 55435, no local changes; option-memory readback via the h27 formula failed (pointer 0x106626cc reads 0), settings verified on screen"
+  },
+  "kuluu": {
+   "executable": "target/idx-survey-w35/debug/kuluu",
+   "sha256": "98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc",
+   "commit": "fe313e8903a4fa09321fab743f6caa189b60d28b",
+   "build": "cargo.py build -p kuluu --features native-window in clean detached worktree, auxiliary target",
+   "profile": "run-client.py minimal-ui Reference Minimum 30 FPS, key-drive 127.0.0.1:55436, KULUU_ANIM_LOG=1"
+  },
+  "server": "xi-trial",
+  "pair": "jwref1102/jwnat1102 Shadecheck (7, reference) and Shadenative (8, Kuluu)"
+ },
+ "fixture": {
+  "zone": "West Ronfaure (100)",
+  "setup": "!changejob WAR/WHM/BLM 99, !additem 20694 + /equip, !addspell 23/144/210, hares 17187091 (ref) and 17187092 (Kuluu) moved with setPos, NO_MOVE and unkillable. 17187090 and 17187093 not used. Carrion Worms 17187094/095 were also moved (setPos did not take effect). Hares attacked both players during the trials.",
+  "restore": "chars restored by single-column UPDATE through a temp table from fixture/before.sql; children by DELETE/REPLACE; dump after restore equals before. Item staged removed by the restore.",
+  "files": "artifacts/survey-485f/w35/fixture"
+ },
+ "cases": [
+  {
+   "id": "weapon-effect",
+   "items": "Fermion Sword 20694 main hand, WAR 99. Naegling not tried.",
+   "reference": {
+    "sheathed": "no weapon glow",
+    "drawn": "draw flash then looping white-blue blade glow (r_reeng_*, r_drawn2_*)",
+    "off_while_drawn": "glow keeps running (r_offdrawn_*)",
+    "redraw_with_off": "no glow (r_offre_*)",
+    "on_without_redraw": "no glow (r_onnore_*)",
+    "redraw_with_on": "flash and glow return",
+    "sheathe": "glow and weapon removed after the disengage delay of about 3 s (r_shON*)"
+   },
+   "kuluu": {
+    "drawn": "sword drawn, no flash, no glow (k_drawn_*)",
+    "sheathe": "no glow (k_sh_*)",
+    "note": "OFF not toggled; no consumer by source"
+   },
+   "result": "different, needs-fix vxne.6.9"
+  },
+  {
+   "id": "screen-shaking",
+   "spells": "Quake 210 and Fire 144, BLM 99, 3 to 14 yalms",
+   "reference": {
+    "quake_row_off": "82 of 486 frames nonzero displacement, first 0.0004 decaying, phase 1, step 5e-05",
+    "quake_row_on": "0 of 486 and 0 of 368 (second run, MP 956 to 752 confirms the cast)",
+    "fire_row_off": "0 of 427",
+    "fire_row_on": "0 of 369",
+    "files": "ref/shake_*.json"
+   },
+   "kuluu": {
+    "quake": "413 polls, one distinct view quaternion",
+    "fire": "356 polls, one distinct quaternion",
+    "files": "kuluu/cam_*.json",
+    "effects_page": "All effects during battle ON, You to monster ON, Screen shaking OFF"
+   },
+   "result": "Quake different needs-fix vxne.4.3; Fire matched"
+  },
+  {
+   "id": "all-effects-scope",
+   "reference": "Status readback 0 idle and 1 engaged via xi.game.entity; the Dia target sparkle was not isolatable (hare overlapped player, camera in trees, second hare attacking)",
+   "kuluu": "Effects All ON + You to monster ON; ANIM_STATUS 0x00 -> 0x01 on engage; engage signals line unchanged (self_bt_target_id=0); Dia frames idle and engaged show the same effects but the target sparkle is not isolatable",
+   "result": "unresolved; supports vxne.4.4 by source and readback, no scorecard row"
+  },
+  {
+   "id": "damage-display",
+   "result": "unreached: auto-attack gave 'Unable to see the Forest Hare'; D1 to D4 not run"
+  }
+ ],
+ "tooling_notes": [
+  "Reference menu: '-' then Left, cursor remembered; Config list Effects row 9, Screen shaking is row 18.",
+  "Kuluu launch must pass RUST_LOG-free default; the first launch of the session hit 'no server packets for 60s' and needed one relaunch.",
+  "Reference /attack off takes about 3 s to reach status 0.",
+  "/lockon toggles; a second use leaves the camera inside the player."
+ ],
+ "cleanup": "Both clients shut down with /shutdown, DB restored, leases released."
+}
