@@ -188,6 +188,50 @@ class StaticTraceFixtures(unittest.TestCase):
         self.assertTrue(item.get('probe_variant'))
 
 
+class InvitationTimeoutFixtures(unittest.TestCase):
+    """Invitation-timeout fixtures of kuluu-next-f6s0.27.2 (survey-485f-h9)."""
+
+    GAP = 'Invitation timeout lines for both sides'
+    IDS = ('party-invite-timeout-sysmes11-0x009', 'party-invite-timeout-sysmes11-0x053',
+           'party-invite-timeout-sysmes33-0x009', 'party-invite-pending-0x0dc')
+
+    def packet(self, fixture_id):
+        return provider.encode_packet(provider.fixture(provider.load_registry(), fixture_id)['packet'])
+
+    def test_fixtures_are_labelled_bundled_and_listed_on_the_gap(self):
+        registry = provider.load_registry()
+        gap = next(g for g in registry['gaps'] if g['scenario'] == self.GAP)
+        for fixture_id in self.IDS:
+            item = provider.fixture(registry, fixture_id)
+            self.assertEqual(item['kind'], 'packet-injection')
+            self.assertEqual(item['census_gaps'], [self.GAP])
+            self.assertEqual(item['lock_bundle'], 'kuluu-next-ak76')
+            self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+            self.assertTrue(item['probe_variant'] and item['trial_commands'] and item['layout_source'])
+            self.assertIn(fixture_id, gap['also_fixtures'])
+            [line] = provider.inject_command(registry, [fixture_id])
+            self.assertEqual(line, f'!inject synthetic/{fixture_id}.bin')
+
+    def test_sysmes_carriers(self):
+        for fixture_id, number in (('party-invite-timeout-sysmes11-0x009', 11), ('party-invite-timeout-sysmes33-0x009', 33)):
+            packet = self.packet(fixture_id)
+            self.assertEqual((packet[0], packet[1], len(packet)), (0x09, 0x0E, 28))
+            self.assertEqual(int.from_bytes(packet[10:12], 'little'), number)
+        packet = self.packet('party-invite-timeout-sysmes11-0x053')
+        self.assertEqual((packet[0], packet[1], len(packet)), (0x53, 0x08, 16))
+        self.assertEqual(int.from_bytes(packet[12:14], 'little'), 11)
+
+    def test_pending_invite_layout_matches_the_client_reads(self):
+        # Pinned handlers read ActIndex u16 at 8, UniqueNo u32 at 4, flags at 10, Kind at 11, name at 12, race at 0x1C.
+        packet = self.packet('party-invite-pending-0x0dc')
+        self.assertEqual((packet[0], packet[1] & 1, packet[1] >> 1, len(packet)), (0xDC, 0, 8, 32))
+        self.assertEqual(int.from_bytes(packet[4:8], 'little'), 0x01000001)
+        self.assertEqual(int.from_bytes(packet[8:10], 'little'), 1)
+        self.assertEqual((packet[10], packet[11]), (0, 0))
+        self.assertEqual(packet[12:28].rstrip(b'\0'), b'Surveyinviter')
+        self.assertEqual(int.from_bytes(packet[28:30], 'little'), 1)
+
+
 class InjectCommand(unittest.TestCase):
     def test_plain_lines_one_per_fixture(self):
         registry = provider.load_registry()
