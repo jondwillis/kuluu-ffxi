@@ -11,12 +11,13 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-usage: scripts/goal <survey|implement> [-H claude|codex|pi] [-t TURNS] [-b BEAD] [-a ACTOR] [-n] [-- HARNESS_ARGS...]
+usage: scripts/goal <survey|implement> [-H claude|codex|pi] [-t TURNS] [-b BEAD] [-a ACTOR] [-x TEXT] [-n] [-- HARNESS_ARGS...]
 
   -H  harness (default: $KULUU_GOAL_HARNESS or claude)
   -t  turn budget substituted for {turns} (default: 0 = unlimited, no budget)
   -b  Bead or epic id that scopes the run to one batch (default: the session picks with scripts/next_batch.py)
   -a  BEADS_ACTOR for Beads and leases (default: <mode>-<random>)
+  -x  extra instructions appended to the goal text (counts toward the 4000-character limit)
   -n  print the command instead of running it
   Arguments after -- go to the harness, e.g. -- --model opus
 EOF
@@ -26,10 +27,10 @@ root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 mode=${1:-}
 case "$mode" in survey|implement) shift ;; -h|--help) usage; exit 0 ;; *) usage >&2; exit 2 ;; esac
 
-harness=${KULUU_GOAL_HARNESS:-claude} turns=0 batch="" actor="" dry=0
-while getopts "H:t:b:a:nh" opt; do
+harness=${KULUU_GOAL_HARNESS:-claude} turns=0 batch="" actor="" extra="" dry=0
+while getopts "H:t:b:a:x:nh" opt; do
   case "$opt" in
-    H) harness=$OPTARG ;; t) turns=$OPTARG ;; b) batch=$OPTARG ;; a) actor=$OPTARG ;; n) dry=1 ;;
+    H) harness=$OPTARG ;; t) turns=$OPTARG ;; b) batch=$OPTARG ;; a) actor=$OPTARG ;; x) extra=$OPTARG ;; n) dry=1 ;;
     h) usage; exit 0 ;; *) usage >&2; exit 2 ;;
   esac
 done
@@ -52,6 +53,10 @@ else
   exit 2
 fi
 goal=$(sed "$turn_filter" "$goal_file" | sed "$batch_filter" | tr '\n' ' ' | sed 's/  */ /g; s/ $//')
+if [[ -n $extra ]]; then
+  extra=$(printf '%s' "$extra" | tr '\n' ' ' | sed 's/  */ /g; s/^ //; s/ $//')
+  goal="$goal $extra"
+fi
 if (( ${#goal} > 4000 )); then
   echo "goal text is ${#goal} characters; /goal accepts at most 4000" >&2
   exit 2
