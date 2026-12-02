@@ -1,0 +1,166 @@
+{
+ "title": "Einherjar and sparkle lock paired observations zz80",
+ "date": "2026-12-02",
+ "worker": "survey-e1c4-zz80",
+ "evidence_label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "JonathaMini8044.lan",
+  "game": "30261102_0",
+  "lock_server": "xi-survey, zoneip 192.168.107.6, chars.moghouse 0",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_root": "reference/xi-on-anything",
+  "reference_profile": "baseline",
+  "reference_control_port": 54380,
+  "kuluu_binary": "target/idx-pool-1/debug/kuluu",
+  "kuluu_sha256": "98bd1ece671b1bdfe288350829667464e4fc9ffbefc7d62a9b49e6f925476929",
+  "kuluu_flags": "--menu-profile baseline",
+  "characters": {
+   "reference": "Surveyref charid 9",
+   "kuluu": "Surveynat charid 10"
+  },
+  "overlays": "qm2.lua, blank.lua, NPC[273].lua, Odin.lua staged by lock acquire; no fixture edits",
+  "artifacts": "artifacts/zz80/ (not in Git)"
+ },
+ "inputs": "GM lines via chat: !pos x y z in-zone, !exec player:setLocalVar('synS',2). Reference: target 685, Enter, Down xN, Enter. Kuluu: agent talk action on 17097389/685, Enter, Down xN, Enter. Clients stepped separately, 0.8 s or more between keys. Option numbers: 0 'I do not know', 1 Rossweisse ... 9 Brunhilde; option 3 (Siegrune, 884) was also run on the reference and matches zz71.",
+ "proposed_rows": [
+  {
+   "gap": 610,
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "scenario": "Odin showText 8012-8030, 8032-8047 in zone 78 (NPC 17097270 revealed by spawn/setStatus(0)); lines driven by a server exec timer chain on both clients",
+   "reference": "35 lines in say channel, mode 142, 'Odin : ' prefix, about 6.0-6.4 s apart; 8039 empty line; 8030 has a line break",
+   "kuluu": "identical text and order, say channel, about 6 s cadence, same prefix and 2-space continuation indent",
+   "frames": "artifacts/zz80/ref/odin12-r..odin15-r.png; artifacts/zz80/kuluu/odin-k2..k5.png",
+   "status": "matched",
+   "reason_class": null,
+   "reasoning": "Text, order, mode and cadence agree. Route caveat: not Talk-driven, because the reference could not Talk to the death-pose Odin."
+  },
+  {
+   "gap": 610,
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "scenario": "8031 countdown messageSpecial(8031,k) k=10..1, one per second",
+   "reference": "'10...' to '1...', mode 142, no speaker, about 11.2 s",
+   "kuluu": "same text, log_mode 142, about 10.8 s (separate run)",
+   "frames": "artifacts/zz80/ref/odin10-r.png",
+   "status": "matched",
+   "reason_class": null,
+   "reasoning": "Same text and mode; timing within tolerance."
+  },
+  {
+   "gap": 610,
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "scenario": "Targeting the revealed death-pose Odin (index 566)",
+   "reference": "target 566 plus Enter did not select it; no Talk menu (entity flags 1179)",
+   "kuluu": "/targetnpc selected Odin (566) in three cycles",
+   "frames": "artifacts/zz80/kuluu/odin-k-tgt.png (not inspected)",
+   "status": "different",
+   "reason_class": "undecided",
+   "reasoning": "Kuluu can target an NPC the reference cannot. The reference check used the control-port target call, which may not mirror in-game targeting. Needs a reference trial with the in-game target key (Tab/F8) before a decision."
+  },
+  {
+   "gap": null,
+   "bead": "kuluu-next-f6s0.27.69.3",
+   "scenario": "qm2 synS 2 event 18, picker option 1 (key item 882), one run per client",
+   "reference": "mode 142: Your valkyrie's tear is bathed in light, and transforms into a Rossweisse's feather!",
+   "kuluu": "identical text; key_item span 'Rossweisse's feather'",
+   "frames": "artifacts/zz80/ref/opt1-r.png; artifacts/zz80/kuluu/opt1-n.png",
+   "status": "matched",
+   "reason_class": null,
+   "reasoning": "8053 text and key item name agree, including the article."
+  },
+  {
+   "gap": null,
+   "bead": "kuluu-next-f6s0.27.69.3",
+   "scenario": "qm2 synS 2 event 18, picker option 2 (key item 883), one run per client",
+   "reference": "mode 142: Your valkyrie's tear is bathed in light, and transforms into a Grimgerde's feather!",
+   "kuluu": "identical text; key_item span 'Grimgerde's feather'",
+   "frames": "artifacts/zz80/ref/pick2-r.png; artifacts/zz80/kuluu/pick2-n.png",
+   "status": "matched",
+   "reason_class": null,
+   "reasoning": "8053 text and key item name agree, including the article."
+  },
+  {
+   "gap": null,
+   "bead": "kuluu-next-f6s0.27.69.3",
+   "scenario": "qm2 synS 2 event 18, picker option 4 (key item 885), one run per client",
+   "reference": "mode 142: Your valkyrie's tear is bathed in light, and transforms into a Helmwige's feather!",
+   "kuluu": "identical text; key_item span 'Helmwige's feather'",
+   "frames": "artifacts/zz80/ref/pick4-r.png; artifacts/zz80/kuluu/pick4-n.png",
+   "status": "matched",
+   "reason_class": null,
+   "reasoning": "8053 text and key item name agree, including the article."
+  },
+  {
+   "gap": null,
+   "bead": "kuluu-next-f6s0.27.69.3",
+   "scenario": "qm2 synS 2 event 18, picker option 5 (key item 886), one run per client",
+   "reference": "mode 142: Your valkyrie's tear is bathed in light, and transforms into a Schwertleite's feather!",
+   "kuluu": "identical text; key_item span 'Schwertleite's feather'",
+   "frames": "artifacts/zz80/ref/pick5-r.png; artifacts/zz80/kuluu/pick5-n.png",
+   "status": "matched",
+   "reason_class": null,
+   "reasoning": "8053 text and key item name agree, including the article."
+  },
+  {
+   "gap": null,
+   "bead": "kuluu-next-f6s0.27.69.3",
+   "scenario": "qm2 synS 2 event 18, picker option 6 (key item 887), one run per client",
+   "reference": "mode 142: Your valkyrie's tear is bathed in light, and transforms into a Waltraute's feather!",
+   "kuluu": "identical text; key_item span 'Waltraute's feather'",
+   "frames": "artifacts/zz80/ref/pick6-r.png; artifacts/zz80/kuluu/pick6-n.png",
+   "status": "matched",
+   "reason_class": null,
+   "reasoning": "8053 text and key item name agree, including the article."
+  },
+  {
+   "gap": null,
+   "bead": "kuluu-next-f6s0.27.69.3",
+   "scenario": "qm2 synS 2 event 18, picker option 7 (key item 888), one run per client",
+   "reference": "mode 142: Your valkyrie's tear is bathed in light, and transforms into an Ortlinde's feather!",
+   "kuluu": "identical text; key_item span 'Ortlinde's feather'",
+   "frames": "artifacts/zz80/ref/pick7-r.png; artifacts/zz80/kuluu/pick7-n.png",
+   "status": "matched",
+   "reason_class": null,
+   "reasoning": "8053 text and key item name agree, including the article."
+  },
+  {
+   "gap": null,
+   "bead": "kuluu-next-f6s0.27.69.3",
+   "scenario": "qm2 synS 2 event 18, picker option 8 (key item 889), one run per client",
+   "reference": "mode 142: Your valkyrie's tear is bathed in light, and transforms into a Gerhilde's feather!",
+   "kuluu": "identical text; key_item span 'Gerhilde's feather'",
+   "frames": "artifacts/zz80/ref/pick8-r.png; artifacts/zz80/kuluu/pick8-n.png",
+   "status": "matched",
+   "reason_class": null,
+   "reasoning": "8053 text and key item name agree, including the article."
+  },
+  {
+   "gap": null,
+   "bead": "kuluu-next-f6s0.27.69.3",
+   "scenario": "qm2 synS 2 event 18, picker option 9 (key item 890), one run per client",
+   "reference": "mode 142: Your valkyrie's tear is bathed in light, and transforms into a Brunhilde's feather!",
+   "kuluu": "identical text; key_item span 'Brunhilde's feather'",
+   "frames": "artifacts/zz80/ref/pick9-r.png; artifacts/zz80/kuluu/pick9-n.png",
+   "status": "matched",
+   "reason_class": null,
+   "reasoning": "8053 text and key item name agree, including the article."
+  }
+ ],
+ "unreached": [
+  {
+   "bead": "kuluu-next-f6s0.27.69.4",
+   "item": "Escape on the event 5 picker (synS 5-7), c2s 0x05B option value",
+   "resumes_with": "Set synS 5, reset synTaken 0, Talk, Escape on each client. Reference: xi.packets.last(true,0x5b) u32 at offset 8 (expected 0x40000000). Kuluu needs a packet capture route or a probe; the event log did not show it in zz71."
+  },
+  {
+   "bead": "kuluu-next-fk50.46.3",
+   "gap": 615,
+   "item": "Sparkle 2423 marker range and !addtime time-of-day check, 1336 control timing",
+   "resumes_with": "Needs a marker 0x00E fixture for an open zone (zone 37 has room walls that stop the player at 29.1 yalms). Encode UniqueNo 0x1000000+zone*4096+index with synthetic_provider.py encode, for example zone 102 index 0x7F2, model 2423 at offset 50, inject with !inject on each client separately, walk away and record the disappearance distance."
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "item": "Talk-driven Odin run",
+   "resumes_with": "The reference cannot target the death-pose Odin by control-port target. Try the in-game target key, or a Talk fixture on another actor."
+  }
+ ]
+}
