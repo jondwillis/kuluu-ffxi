@@ -7395,7 +7395,7 @@
    "evidence": "Row '/groundtargetst with no argument' covers readback only.",
    "scorecard_rows": [],
    "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Handler 0x1007ec90 clamps 1..100 into config 0xc4 (default 10). Consumer 0x1015aff0 moves the ground point by dir x increment x frame delta x 0.01, camera-relative, snapped to terrain. Ground mode is gated by spell-record bit 0x20, set only on spells 798-827 (Geo-Regen..Geo-Gravity); the earlier trials (Dia <st>, Geo-Regen <me>) never entered it. Recipe on xi-trial: !changejob GEO 99; setMP 2000; /groundtargetst 1; /ma \"Geo-Regen\" <st>; hold Right 2 s, capture every 0.5 s; Escape; repeat at 100; expect about 100x displacement.",
-   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: row 'targeting: /groundtargetst ground cursor for /ma \"Geo-Regen\" <st>' missing, kuluu-next-f6s0.37. Next: find the ground-cursor move binding, then compare 1 and 100 displacement.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: row 'targeting: /groundtargetst ground cursor for /ma \"Geo-Regen\" <st>' missing, kuluu-next-f6s0.37. Next: find the ground-cursor move binding, then compare 1 and 100 displacement. | 2026-12-02 survey-e1c4-ys static: docs/groundtargetst-research-20261202.md (Ctrl/Alt+arrow binding, step = increment x ticks x 0.01 yalm, /gtst alias, atoi parse, cnf.dat slot 0xc4); paired trial queued on kuluu-next-f6s0.37.6",
    "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): Not run: needs a GEO character with a ground-cursor binding; no capture."
   },
   {
@@ -12576,7 +12576,7 @@
     "input: Game pointer sprite over world and actors"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a. Pointer .ani loader 0x100091b0, selector 0x100097f0, hide 0x10009780. The reference port stubs SetCursor (runtime/portable/user32.c, d3d8.c), so its host arrow is not authoritative. Recipe: both windows visible, capture with screencapture -C; hover the world, press a movement key, recapture; check host arrow presence and keyboard hide. Owner kuluu-next-lg9.18.",
-   "observation_2026_12_02": "2026-12-01 survey-e1c4-xo: OS arrow not observable on the shared desktop (no Accessibility or Quartz access, windows stacked). Needs screencapture -C on an isolated desktop."
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xo: OS arrow not observable on the shared desktop (no Accessibility or Quartz access, windows stacked). Needs screencapture -C on an isolated desktop. | 2026-12-02 survey-e1c4-yt static: docs/mouse-pointer-research-20261202.md (seven sprite types, OS cursor hidden in original via SetCursor(NULL), host stub leaves SDL arrow visible, idle-state keyboard hide, Hide Windows hides sprite, no auto-hide); paired trial queued on kuluu-next-lg9.18.1"
   },
   {
    "family": "world-render",
