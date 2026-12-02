@@ -23703,6 +23703,58 @@
    "bead": "kuluu-next-f6s0.32.5",
    "evidence": "Kuluu docs/gold-world-pass-leftover-paired-observations-20261202.json scenario 100-received-days-left (survey-e1c4-zz32, 3649049a) against reference text in docs/gold-world-pass-remainder-paired-observations-20261202.json (zz24, 16543735); same fixture recipe, xi-trial, pin 4cb22de1, baseline profile; lines identical",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: success lines (Zi'Tah ??? key item accepted)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-2-20261202.json scenario geas-success-lines (survey-e1c4-zz29, 225d1fe3); xi-survey lock fixture, ref pin 4cb22de, game 30261102_0, baseline profile; five lines identical; Kuluu adds a Commence battle? Yes/No prompt defaulting to No (same rows as the reference confirm)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: refusal without the key item",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-2-20261202.json scenario geas-refusal (survey-e1c4-zz29, 225d1fe3); xi-survey lock fixture, ref pin 4cb22de, game 30261102_0, baseline profile",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Affi: Tribulens key item price line and default choice",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-2-20261202.json scenario affi-ki-price (survey-e1c4-zz29, 225d1fe3); xi-survey lock fixture, ref pin 4cb22de, game 30261102_0, baseline profile",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Affi: insufficient silt refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-2-20261202.json scenario affi-ki-insufficient-silt (survey-e1c4-zz29, 225d1fe3); xi-survey lock fixture, ref pin 4cb22de, game 30261102_0, baseline profile",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Affi: area blessings query window",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.17.3",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-2-20261202.json scenario affi-blessings (survey-e1c4-zz29, 225d1fe3); xi-survey lock fixture, ref pin 4cb22de, game 30261102_0, baseline profile",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both print the two blessing lines; the reference then opens 'Which active blessing will you check?' (None of them / Temperance / Fortitude ...). Kuluu opens no window and returns to the main menu. Missing interaction, so needs-fix."
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds: notorious monster star rows",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.72",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-2-20261202.json scenario register-of-deeds-stars (survey-e1c4-zz29, 225d1fe3); xi-survey lock fixture, ref pin 4cb22de, game 30261102_0, baseline profile",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Headings, rows and order match; Kuluu draws the 【 】 brackets around ★ as missing-glyph boxes. Missing glyphs change visible text, so needs-fix."
   }
  ]
 }

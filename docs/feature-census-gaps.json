@@ -10612,11 +10612,13 @@
    },
    "evidence": "ROM/332/109.DAT actor 0x0112022c. Pinned Zi’Tah dialog separately names eligibility, key-item removal, encounter and currency messages; current local actor lacks a qualified handler. Event 900 references generic procurement text and is not established as a Geas Fete surrogate. See kuluu-next-f6s0.27.18.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Escha Zi'Tah event 900, ROM/332/106.DAT 7708-7714, fixture grimslight-talk-900; bead totals on Currencies 2 (0x118, 0x10099660).",
-   "observation_2026_12_02": "survey-e1c4-zz11 static (pin 4cb22de, game 30261102_0): ??? 9200 offer menu with bitmask rows, two-step admission 2|level<<16 then 1|KI<<16, no 0x075 timer; Grimslight is procurement (new gap kuluu-next-f6s0.27.18.3). | 9mxi hold 1 (zz21, fd489b11): rows content: Geas Fete: Zi'Tah ??? key item menu, paging and Esc; npc: Affi (Escha Zi'Tah) event 9700 introduction lines; npc: Affi event 9701 main menu rows; remaining cases in the not_run list, hold 2 running (zz29)",
+   "observation_2026_12_02": "survey-e1c4-zz11 static (pin 4cb22de, game 30261102_0): ??? 9200 offer menu with bitmask rows, two-step admission 2|level<<16 then 1|KI<<16, no 0x075 timer; Grimslight is procurement (new gap kuluu-next-f6s0.27.18.3). | 9mxi hold 1 (zz21, fd489b11): rows content: Geas Fete: Zi'Tah ??? key item menu, paging and Esc; npc: Affi (Escha Zi'Tah) event 9700 introduction lines; npc: Affi event 9701 main menu rows; remaining cases in the not_run list, hold 2 running (zz29) | zz29 225d1fe3: Geas success lines and refusal matched.",
    "scorecard_rows": [
     "content: Geas Fete: Zi'Tah ??? key item menu, paging and Esc",
     "npc: Affi (Escha Zi'Tah) event 9700 introduction lines",
-    "npc: Affi event 9701 main menu rows"
+    "npc: Affi event 9701 main menu rows",
+    "content: Geas Fete: success lines (Zi'Tah ??? key item accepted)",
+    "content: Geas Fete: refusal without the key item"
    ]
   },
   {
@@ -10643,11 +10645,15 @@
    },
    "evidence": "ROM/337/66.DAT actor 0x011212ef. Synthetic zero-argument event 9700 reached an introduction and two-choice menu; Kuluu emitted the same menu event but the menu was dismissed before capture. This does not establish eligibility, purchase or parity. See kuluu-next-f6s0.27.17.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Dremi events 9700-9704, fixture dremi-talk-9700-9704; Vorseal is a generic status effect.",
-   "observation_2026_12_02": "survey-e1c4-zz17 static (pin 4cb22de, game 30261102_0): eligibility p2 bit 25, options decoded, prices and caps, status 602; earlier zero-arg 9700 end was expected. | 9mxi hold 1 (zz21, fd489b11): rows npc: Dremi (Escha Ru'Aun) event 9700 introduction lines; npc: Dremi eligible main menu rows and greeting (vsScen 3); npc: Shiftrix (Reisenjima) introduction resolves the gender alternative 'Man[/-lady]' to the male form; remaining cases in the not_run list, hold 2 running (zz29)",
+   "observation_2026_12_02": "survey-e1c4-zz17 static (pin 4cb22de, game 30261102_0): eligibility p2 bit 25, options decoded, prices and caps, status 602; earlier zero-arg 9700 end was expected. | 9mxi hold 1 (zz21, fd489b11): rows npc: Dremi (Escha Ru'Aun) event 9700 introduction lines; npc: Dremi eligible main menu rows and greeting (vsScen 3); npc: Shiftrix (Reisenjima) introduction resolves the gender alternative 'Man[/-lady]' to the male form; remaining cases in the not_run list, hold 2 running (zz29) | zz29 225d1fe3: Affi price and insufficient-silt matched; blessing query window missing in Kuluu (f6s0.27.17.3); Register of Deeds brackets missing glyphs (yxn4.72). Dremi purchase menu, Vorseal 4-14 and vsE 9702-9704 not run.",
    "scorecard_rows": [
     "npc: Dremi (Escha Ru'Aun) event 9700 introduction lines",
     "npc: Dremi eligible main menu rows and greeting (vsScen 3)",
-    "npc: Shiftrix (Reisenjima) introduction resolves the gender alternative 'Man[/-lady]' to the male form"
+    "npc: Shiftrix (Reisenjima) introduction resolves the gender alternative 'Man[/-lady]' to the male form",
+    "content: Affi: Tribulens key item price line and default choice",
+    "content: Affi: insufficient silt refusal",
+    "content: Affi: area blessings query window",
+    "content: Register of Deeds: notorious monster star rows"
    ]
   },
   {
