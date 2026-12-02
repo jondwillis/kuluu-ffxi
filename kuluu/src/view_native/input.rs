@@ -867,7 +867,7 @@ pub fn handle_input_system(
             enter_acquire = false;
         }
     }
-    if (tab || enter_acquire) && !target_pinned {
+    if tab && !target_pinned {
         if let Ok((camera, cam_t)) = cam_q.single() {
             let cam_global = GlobalTransform::from(*cam_t);
 
@@ -896,16 +896,28 @@ pub fn handle_input_system(
         }
     }
 
-    if just(Action::TargetNearestNpc) && !target_pinned {
+    let nearest = if just(Action::TargetNearestNpc) {
+        Some(super::nearest_target::Candidates::NonPlayers)
+    } else if enter_acquire {
+        Some(super::nearest_target::Candidates::Everyone)
+    } else {
+        None
+    };
+    if let Some(candidates) = nearest.filter(|_| !target_pinned) {
         if let Ok((camera, cam_t)) = cam_q.single() {
             let cam_global = GlobalTransform::from(*cam_t);
-            if let Some(npc) = nearest_npc(
+            let viewer = super::nearest_target::Viewer {
+                pos: state.snapshot.self_pos.pos,
+                heading: state.snapshot.self_pos.heading,
+                self_id: state.snapshot.self_char_id,
+            };
+            if let Some(id) = super::nearest_target::nearest_target(
                 &state.snapshot.entities,
-                state.snapshot.self_pos.pos,
-                state.snapshot.self_char_id,
+                viewer,
+                candidates,
                 |world_pos| camera.world_to_ndc(&cam_global, world_pos),
             ) {
-                target.id = Some(npc);
+                target.id = Some(id);
             }
         }
     }
@@ -2682,31 +2694,6 @@ where
         })
     });
     candidates.into_iter().map(|c| c.id).collect()
-}
-
-/// The NPC the reference's F8 selects: the nearest NPC that Tab could
-/// select, so the same on-screen and targetable rules apply. Repeated
-/// presses and several NPCs in view are unobserved; this always picks the
-/// nearest one.
-pub fn nearest_npc<F>(
-    entities: &[WireEntity],
-    from: WireVec3,
-    self_id: Option<u32>,
-    project: F,
-) -> Option<u32>
-where
-    F: Fn(Vec3) -> Option<Vec3>,
-{
-    let dist_sq = |e: &WireEntity| {
-        let (dx, dy, dz) = (e.pos.x - from.x, e.pos.y - from.y, e.pos.z - from.z);
-        dx * dx + dy * dy + dz * dz
-    };
-    build_tab_candidates(entities, from, self_id, &[], &[], project)
-        .into_iter()
-        .filter_map(|id| entities.iter().find(|e| e.id == id))
-        .filter(|e| e.kind == EntityKind::Npc)
-        .min_by(|a, b| dist_sq(a).total_cmp(&dist_sq(b)))
-        .map(|e| e.id)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -6579,29 +6566,6 @@ mod tests {
         assert_eq!(first_pick(&entities, Some(99), fake_proj), Some(1));
 
         assert_eq!(drive(&entities, Some(99), 4, fake_proj), vec![1, 2, 1, 2]);
-    }
-
-    #[test]
-    fn nearest_npc_skips_closer_mobs_pcs_and_self() {
-        let entities = vec![
-            ent_k(99, 0.0, EntityKind::Pc),
-            ent_k(1, 3.0, EntityKind::Mob),
-            ent_k(2, 4.0, EntityKind::Pc),
-            ent_k(3, 20.0, EntityKind::Npc),
-            ent_k(4, 8.0, EntityKind::Npc),
-        ];
-        assert_eq!(
-            nearest_npc(&entities, from0(), Some(99), fake_proj),
-            Some(4)
-        );
-    }
-
-    #[test]
-    fn nearest_npc_needs_an_npc_on_screen() {
-        let entities = vec![ent_k(1, 3.0, EntityKind::Mob)];
-        assert_eq!(nearest_npc(&entities, from0(), None, fake_proj), None);
-        let entities = vec![ent_k(2, 5.0, EntityKind::Npc)];
-        assert_eq!(nearest_npc(&entities, from0(), None, |_| None), None);
     }
 
     #[test]

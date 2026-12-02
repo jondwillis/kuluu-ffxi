@@ -1,0 +1,225 @@
+//! F8 and no-target Enter pick the closest eligible actor ahead of the player.
+//! Visibility and distance follow the observed Bastok Mines trials in kuluu-next-7m8.13.3.
+
+use bevy::prelude::{Quat, Vec3};
+use kuluu_render::{ffxi_to_bevy, yaw_for_heading};
+use kuluu_snapshot::{Entity, EntityKind, Vec3 as WireVec3};
+
+/// The reference compares the squared distance with 2500 (50 yalms).
+const RANGE_SQ: f32 = 50.0 * 50.0;
+
+/// Heights above an actor's feet that stand in for its drawn bounds: an
+/// actor counts as drawn when any of them projects inside the view.
+const SAMPLE_HEIGHTS: [f32; 5] = [0.0, 0.5, 1.0, 1.5, 2.0];
+
+/// Which actors a nearest-target choice may pick.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Candidates {
+    /// NPCs, objects and mobs: F8.
+    NonPlayers,
+    /// Every actor, PCs included: Enter with no target.
+    Everyone,
+}
+
+/// The player's position and heading byte.
+#[derive(Debug, Clone, Copy)]
+pub struct Viewer {
+    pub pos: WireVec3,
+    pub heading: u8,
+    pub self_id: Option<u32>,
+}
+
+/// The actor the reference rule picks, or `None` when no actor qualifies.
+/// `project` maps a world point to normalized device coordinates.
+pub fn nearest_target<F>(
+    entities: &[Entity],
+    viewer: Viewer,
+    candidates: Candidates,
+    project: F,
+) -> Option<u32>
+where
+    F: Fn(Vec3) -> Option<Vec3>,
+{
+    let origin = ffxi_to_bevy(viewer.pos);
+    let forward = Quat::from_rotation_y(yaw_for_heading(viewer.heading)) * Vec3::NEG_Z;
+    entities
+        .iter()
+        .filter(|e| Some(e.id) != viewer.self_id && e.is_cycle_candidate())
+        .filter(|e| candidates == Candidates::Everyone || e.kind != EntityKind::Pc)
+        .filter_map(|e| {
+            let feet = ffxi_to_bevy(e.pos);
+            let offset = feet - origin;
+            let dist_sq = offset.length_squared();
+            let qualifies =
+                dist_sq < RANGE_SQ && offset.dot(forward) >= 0.0 && drawn(feet, &project);
+            qualifies.then_some((e.id, dist_sq))
+        })
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(id, _)| id)
+}
+
+fn drawn<F>(feet: Vec3, project: &F) -> bool
+where
+    F: Fn(Vec3) -> Option<Vec3>,
+{
+    SAMPLE_HEIGHTS.iter().any(|h| {
+        project(feet + Vec3::Y * h).is_some_and(|ndc| {
+            (0.0..=1.0).contains(&ndc.z) && ndc.x.abs() <= 1.0 && ndc.y.abs() <= 1.0
+        })
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An NPC at a recorded Bastok Mines position (LSB x, height, z).
+    fn npc(id: u32, x: f32, height: f32, z: f32) -> Entity {
+        Entity {
+            id,
+            act_index: 0,
+            kind: EntityKind::Npc,
+            name: None,
+            pos: WireVec3 { x, y: z, z: height },
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            name_vis: None,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+        }
+    }
+
+    /// The recorded Bastok Mines pose where Kuluu once picked Neigepance.
+    fn viewer(heading: u8) -> Viewer {
+        Viewer {
+            pos: WireVec3 {
+                x: 49.495,
+                y: -102.412,
+                z: 0.872,
+            },
+            heading,
+            self_id: Some(1),
+        }
+    }
+
+    fn bastok() -> Vec<Entity> {
+        vec![
+            npc(53, 46.67, 0.87, -102.31),  // Neigepance, 2.8 yalms
+            npc(144, 51.71, 0.87, -109.07), // Zopago, 7.0
+            npc(170, 54.16, 0.87, -96.06),  // Gerahja, 7.9
+            npc(62, 61.97, 0.0, -96.02),    // Faustin, 14.0
+        ]
+    }
+
+    fn everywhere(_: Vec3) -> Option<Vec3> {
+        Some(Vec3::new(0.0, 0.0, 0.5))
+    }
+
+    #[test]
+    fn the_bug_pose_skips_the_adjacent_npc_behind_the_player() {
+        let pick = nearest_target(&bastok(), viewer(232), Candidates::NonPlayers, everywhere);
+        assert_eq!(pick, Some(170), "Gerahja, as the reference picked");
+    }
+
+    #[test]
+    fn the_pick_follows_the_player_heading() {
+        // Recorded picks: rot 128 Neigepance, rot 32 Zopago.
+        for (heading, id) in [(128, 53), (32, 144)] {
+            let pick = nearest_target(
+                &bastok(),
+                viewer(heading),
+                Candidates::NonPlayers,
+                everywhere,
+            );
+            assert_eq!(pick, Some(id), "heading {heading}");
+        }
+    }
+
+    #[test]
+    fn only_drawn_actors_count() {
+        // Gerahja and Faustin culled: the reference took a farther NPC.
+        let culled = |p: Vec3| (p.x < 53.0).then_some(Vec3::new(0.0, 0.0, 0.5));
+        let mut actors = bastok();
+        actors.push(npc(141, 51.53, 0.0, -83.94)); // Gregory, 18.6
+        let pick = nearest_target(&actors, viewer(232), Candidates::NonPlayers, culled);
+        assert_eq!(pick, Some(141));
+        let behind_camera = |_: Vec3| Some(Vec3::new(0.0, 0.0, -0.5));
+        assert_eq!(
+            nearest_target(&actors, viewer(232), Candidates::NonPlayers, behind_camera),
+            None
+        );
+    }
+
+    #[test]
+    fn f8_skips_pcs_and_enter_counts_them() {
+        let mut actors = bastok();
+        // A PC 5 yalms straight ahead at heading 232.
+        let mut pc = npc(7, 53.72, 0.87, -99.73);
+        pc.kind = EntityKind::Pc;
+        actors.push(pc);
+        assert_eq!(
+            nearest_target(&actors, viewer(232), Candidates::NonPlayers, everywhere),
+            Some(170)
+        );
+        assert_eq!(
+            nearest_target(&actors, viewer(232), Candidates::Everyone, everywhere),
+            Some(7)
+        );
+    }
+
+    #[test]
+    fn enter_prefers_fulchia_ahead_of_a_closer_player_behind() {
+        let mut player = npc(1, 151.0, 0.0, 0.0);
+        player.kind = EntityKind::Pc;
+        let fulchia = npc(2, 158.52, 0.0, 0.0);
+        let viewer = Viewer {
+            pos: WireVec3 {
+                x: 154.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            self_id: Some(3),
+        };
+        assert_eq!(
+            nearest_target(&[player, fulchia], viewer, Candidates::Everyone, everywhere),
+            Some(2)
+        );
+    }
+
+    #[test]
+    fn mobs_count_and_fifty_yalms_is_out_of_range() {
+        let mut mob = npc(9, 49.495 + 49.0, 0.872, -102.412);
+        mob.kind = EntityKind::Mob;
+        let mut far = npc(10, 49.495 + 50.5, 0.872, -102.412);
+        far.kind = EntityKind::Npc;
+        let viewer = Viewer {
+            heading: 0,
+            ..viewer(0)
+        };
+        assert_eq!(
+            nearest_target(
+                &[far.clone(), mob],
+                viewer,
+                Candidates::NonPlayers,
+                everywhere
+            ),
+            Some(9)
+        );
+        assert_eq!(
+            nearest_target(&[far], viewer, Candidates::NonPlayers, everywhere),
+            None
+        );
+    }
+}

@@ -44,6 +44,7 @@ pub mod map_ownership_notice;
 pub mod model_viewer;
 mod navmesh;
 pub mod navmesh_overlay;
+pub mod nearest_target;
 pub mod perf_hud;
 pub mod qos;
 pub mod screenshot;
