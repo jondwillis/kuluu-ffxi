@@ -1,0 +1,50 @@
+{
+ "identities": {
+  "date": "2026-12-02",
+  "worker": "survey-e1c4-zz65",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-9mxi",
+  "server": "lock server xi-survey (Docker, OrbStack); label: synthetic provider (not LSB-produced behaviour)",
+  "game_hash": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, baseline profile (reference-profile.json in build/milestone-evidence/launches/baseline-068jqt8o/runtime), 1280x720, 30 FPS, control port 54365",
+  "kuluu": "target/idx-pool-1/debug/kuluu sha256 98bd1ece671b1bdfe288350829667464e4fc9ffbefc7d62a9b49e6f925476929 (existing build, not rebuilt), repo HEAD a9c05d94, run via scripts/run-client.py --executable, Minimum graphics 30 FPS, key-drive port 54465, agent socket",
+  "characters": "reference Surveyref (id 9, account svref1111), Kuluu Surveynat (id 10, account svnat1111); original rows zone 234 at (117.000, 0.994, -70.600) and (118.751, 0.867, -70.600), saved in artifacts/zz65/before-chars.txt and before-pos.txt",
+  "fixture_changes": "zone_settings.zoneip set to 192.168.107.6 on the lock DB (all rows) so UDP works on this host; chars staged by GM !zone/!pos. lock release restores the baseline DB.",
+  "evidence_dir": "artifacts/zz65/ (uncommitted): ref/*.png reference frames, kuluu/*.png Kuluu frames, kuluu/events.jsonl Kuluu event log, ref chat log via control port",
+  "limits": "Only member 1 part 1 (Shabi) was run. Rabao exchange, members 2-5 and the Vana'Bout addendum were not reached (time and repeated launch and sign-in faults)."
+ },
+ "scenarios": [
+  {
+   "id": "shabi-orvail-key-offer-purchase-refusal",
+   "member_bead": "kuluu-next-f6s0.28.14.1",
+   "inputs": "Western Adoulin (256), Shabi actor 17826177 index 385. Overlay shabi-talk-5300, GM !exec player:setLocalVar('synS',N) and synU presets. Target, Talk, Enter through text, offer menu, purchase, repeat inside the hour (refusal). Reference: control port keys and target 385 before each Talk. Kuluu: key-drive Enter and agent Talk action.",
+   "reference": "Offer menu in a bottom-left window with an item-description pane. Text 'An Orvail box key will run you 10000 gil.' with capital article ({ItemArticle:0}). Purchase success lines and gil debit shown. Repeat inside the hour: silent end of event, no refusal line.",
+   "kuluu": "Same offer rows, order and default. Menu is a centred window titled 'Shabi' with no description pane. Article lower case ('an'). Success lines match. Refusal is silent. Message window shows more rows than the reference.",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "synthetic provider (not LSB-produced behaviour). Kuluu refusal run used Up then Enter; that this chose 'Purchase it.' with synU3=1 is plausible but not confirmed from events.jsonl alone (event_start 1796240906.447, five event_dialog entries, event_ended 1796240922.346). Menu placement ties to yxn4.82 and yxn4.71.",
+   "proposed_rows": [
+    "content: Shabi offer menu rows, order, default (matched)",
+    "content: Shabi purchase success lines (matched)",
+    "content: Shabi one-per-hour refusal is silent (matched, Kuluu choice unconfirmed)",
+    "layout: Shabi offer menu window placement and item-description pane (different, undecided; link yxn4.82, yxn4.71)",
+    "content: Shabi line article capitalisation 'An' vs 'an' (different, needs-fix)",
+    "layout: event message window row count (different, undecided)"
+   ],
+   "frames": "ref/sh-r1, sh3-r..sh10-r, shabi-r1; kuluu/shabi-k1, sh-k1, sh3-k..sh11-k"
+  }
+ ],
+ "not_run": [
+  "kuluu-next-f6s0.28.14.1 part 2: Rabao Mog Segment exchange (event 2001, zone 247, actor 17789079); needs a staged zone move and a Kuluu number-input path",
+  "kuluu-next-f6s0.28.17.1 Erudite Moogle exchange",
+  "kuluu-next-f6s0.27.15.2 Rendezvous Point fellow menus",
+  "kuluu-next-f6s0.27.13.6 Venture Roll tables (Lower Jeuno and one other zone)",
+  "kuluu-next-f6s0.18.54 remaining items",
+  "kuluu-next-f6s0.21.4.2 Vana'Bout addendum"
+ ],
+ "open_questions_answered": [
+  "Sign-in on the lock server needs creds from synthetic_provider.py creds; lease creds fail.",
+  "Reference Enter on a cleared target opens the command menu; run target <index> before each Talk.",
+  "Sending one key to both clients while out of step makes Kuluu choose the wrong menu row; drive each client in verified steps."
+ ]
+}

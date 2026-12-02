@@ -19289,6 +19289,194 @@
       "trials": [],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "einherjar-fewer-than-six-lines",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Einherjar: fewer-than-six-members lines 8078 and 8079"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.69.2",
+      "commands": [
+        "!zone 78",
+        "!exec player:messageSpecial(8078, 3)",
+        "!exec player:messageSpecial(8078, 1)",
+        "!exec player:messageSpecial(8079)"
+      ],
+      "layout_source": "Dialog ids 8078 and 8079 in zone 78 dialog ROM4/1/23.DAT (SHA256 b6a1fe92...), game 30261102_0. No event in ROM4/0/83.DAT references them, so they are server-sent. docs/einherjar-events-overlay-research-20261202.md (survey-e1c4-zz64).",
+      "staging": {
+        "zone": 78,
+        "pos": [
+          486.0,
+          -227.6,
+          -17.5,
+          64
+        ],
+        "note": "Any position in zone 78 works. The ids are zone-specific, so the character must be in zone 78."
+      },
+      "limits": "No party count, timer or teleport. The retail number and send interval are unknown.",
+      "probe_variant": "Numbers 1 and 3 test the plural choice.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "einherjar-qm2-events-5-18-19",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Einherjar gate events 17, 18 and 19 (possibly Odin or The Rider Cometh)",
+        "Einherjar event 5 temporary item picker",
+        "Einherjar feather quiz and Odin's Chamber lines (8012-8053)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.69.2",
+      "zone": {
+        "id": 78,
+        "name": "Hazhalm Testing Grounds"
+      },
+      "actor": {
+        "id": 17097389,
+        "name": "???",
+        "script": "qm2",
+        "source": "vendor/server data/zones/hazhalm_testing_grounds/npcs.yaml (at 500.157, -226.821, 11.089)"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/einherjar-qm2-events-5-18-19/qm2.lua",
+          "mount": "/server/scripts/zones/Hazhalm_Testing_Grounds/npcs/qm2.lua"
+        },
+        {
+          "file": "fixtures/einherjar-qm2-events-5-18-19/blank.lua",
+          "mount": "/server/scripts/zones/Hazhalm_Testing_Grounds/npcs/blank.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Talk on qm2 starts preset synS: 1 lines 8048/8049; 2-3 event 18; 4-7 event 5; 8-9 event 19 on qm2; 99 synE with synP0..synP7. Talk on director 17097390 starts event 19.",
+        "params": "Event 18: p0 name-row hide mask, p1 item id. Event 5: pN = item | count << 16. Event 19: p1 = 1 shows row 2, p7 = race."
+      },
+      "layout_source": "Actor blocks 26 (17097389: 18), 0 (zone 0x7ffffff0: 5) and 28 (17097390: 19) in ROM4/0/83.DAT (SHA256 5f73ed0b...), game 30261102_0, scripts/event_dat_blocks.py. Text ids from ROM4/1/23.DAT (SHA256 b6a1fe92...). Decode in docs/einherjar-events-overlay-research-20261202.md (survey-e1c4-zz64).",
+      "staging": {
+        "zone": 78,
+        "pos": [
+          500.2,
+          -226.8,
+          8.6,
+          64
+        ],
+        "note": "About 2.5 yalms south of qm2. For event 19, place the director first: !exec GetNPCByID(17097390):setPos(500,-226.8,6,0) then !exec GetNPCByID(17097390):setStatus(0)."
+      },
+      "limits": "No quiz rules, item checks, key items, mission progress or persistence. Finish lines 8053, 7999, 8000 and 8137 are probes for server-sent text. The blank.lua mount covers every blank actor in zone 78; only 17097390 reacts.",
+      "probe_variant": "Whether qm2 is visible without ToAU content flags, whether the director can be revealed and targeted (entity flags 2051), and whether the cutscene_only cast appears. Presets 8 and 9 record the client response to an event id missing from the target block.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "recipe": [
+        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-4y3c",
+        "Both clients: !zone 78 then !pos 500.2 -226.8 8.6 78",
+        "!exec player:setLocalVar('synS', 1), Talk qm2: capture 8048 and 8049",
+        "synS 2, Talk: capture 8050, 8051 with Valkyrie's Tear, the ten-row menu; choose Siegrune; capture the 3 s pause and effect, then 8053",
+        "synS 3, Talk: capture the two-row menu; choose 'I do not know.' and record the end",
+        "synS 4-7: see gap 609",
+        "synS 8, Talk: record the client response to event 19 on qm2 (expected: no cutscene)",
+        "Place and reveal 17097390, !exec player:setLocalVar('synRow2', 1), Talk it: capture the cutscene, menu 8124 in each loop and the ending",
+        "python3 scripts/synthetic_provider.py lock release"
+      ]
+    },
+    {
+      "id": "einherjar-trial-tome-17",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Einherjar gate events 17, 18 and 19 (possibly Odin or The Rider Cometh)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.69.2",
+      "zone": {
+        "id": 78,
+        "name": "Hazhalm Testing Grounds"
+      },
+      "actor": {
+        "id": 17097331,
+        "name": "unnamed (model 2348)",
+        "script": "NPC[273]",
+        "source": "vendor/server data/zones/hazhalm_testing_grounds/npcs.yaml (no position, entity flags 129)"
+      },
+      "overlay": {
+        "file": "fixtures/einherjar-trial-tome-17/NPC_273.lua",
+        "mount": "/server/scripts/zones/Hazhalm_Testing_Grounds/npcs/NPC[273].lua"
+      },
+      "events": {
+        "trigger": "Talk starts event 17 with preset synS (1 Almanack and Return only, 2 trial rows 0, 1 and 3); 0 cycles.",
+        "update": "Option 3 replies p6 = synR, p7 = synT. Option 1 + 256 * r replies p0 1, p2 2. Option 2 + 256 * r replies p0 10, p2 3, p4 1.",
+        "params": "p0..p4 each pack two trial numbers (bits 0-15 and 16-31); zero hides the row"
+      },
+      "layout_source": "Actor block 27 (17097331: event 17) in ROM4/0/83.DAT (SHA256 5f73ed0b...), game 30261102_0. Text ids 6355-6373, 211 + n and 4307 + n from ROM4/1/23.DAT (SHA256 b6a1fe92...). Decode in docs/einherjar-events-overlay-research-20261202.md (survey-e1c4-zz64).",
+      "staging": {
+        "zone": 78,
+        "pos": [
+          500.2,
+          -226.8,
+          8.6,
+          64
+        ],
+        "note": "The actor has no published position. After each map start: !exec GetNPCByID(17097331):setPos(500,-226.8,6,0) then !exec GetNPCByID(17097331):setStatus(0)."
+      },
+      "limits": "No trial records, key item 1261 check or weather logic on the server. The region id and time are probes, so forecast text depends on synR and synT.",
+      "probe_variant": "Whether the image loads a script named NPC[273], whether the actor can be revealed and targeted, and which synR value matches zone 78 weather. Try synR 0 and synT = the current Vana'diel time in seconds.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "recipe": [
+        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-4y3c",
+        "Both clients: !zone 78, !pos 500.2 -226.8 8.6 78, place and reveal 17097331",
+        "synS 1, Talk: capture 6355 and the two-row menu; choose Moogle's Almanack; capture 6361 and the forecast lines",
+        "synS 2, Talk: capture the five-row menu; choose Trial 5; capture lines 212 and 4309 with 3/10",
+        "Choose Return and record the end",
+        "python3 scripts/synthetic_provider.py lock release"
+      ]
+    },
+    {
+      "id": "einherjar-odin-lines-17097270",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Einherjar feather quiz and Odin's Chamber lines (8012-8053)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.69.2",
+      "zone": {
+        "id": 78,
+        "name": "Hazhalm Testing Grounds"
+      },
+      "actor": {
+        "id": 17097270,
+        "name": "Odin",
+        "script": "Odin",
+        "source": "vendor/server data/zones/hazhalm_testing_grounds/npcs.yaml (at -280, 33.5, -40, status status_7)"
+      },
+      "overlay": {
+        "file": "fixtures/einherjar-odin-lines-17097270/Odin.lua",
+        "mount": "/server/scripts/zones/Hazhalm_Testing_Grounds/npcs/Odin.lua"
+      },
+      "events": {
+        "trigger": "Talk starts one run: showText 8012-8047 every 6 s; 8031 is messageSpecial with 10..1 at 1 s steps",
+        "params": "none"
+      },
+      "layout_source": "Dialog ids 8012-8047 in ROM4/1/23.DAT (SHA256 b6a1fe92...), game 30261102_0; no ROM4/0/83.DAT event references them. Actor from NPC list file 6798 and npcs.yaml. docs/einherjar-events-overlay-research-20261202.md (survey-e1c4-zz64).",
+      "staging": {
+        "zone": 78,
+        "pos": [
+          -280.0,
+          33.5,
+          -37.5,
+          192
+        ],
+        "note": "Reveal the NPC first: !exec GetNPCByID(17097270):setStatus(0). Without a target, speak one line: !exec local n=GetNPCByID(17097270) n:showText(n,8012)"
+      },
+      "limits": "Lines are in id order, not retail battle order. No battle, phase, timer or reward. The countdown uses the player as message actor, which may differ from retail.",
+      "probe_variant": "Whether status_7 hides the NPC, whether setStatus(0) reveals it, and whether it can be targeted in its death pose. The !exec fallback needs no Talk.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c",
+      "recipe": [
+        "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-4y3c",
+        "Both clients: !zone 78 then !pos -280 33.5 -37.5 78",
+        "!exec GetNPCByID(17097270):setStatus(0); check that Odin appears",
+        "Talk Odin, or use the !exec showText fallback for each line",
+        "Capture the log for 8012-8016, 8030, the 8031 countdown, 8032 and 8047 in both clients (about 4 min per run)",
+        "python3 scripts/synthetic_provider.py lock release"
+      ]
     }
   ],
   "gaps": [
