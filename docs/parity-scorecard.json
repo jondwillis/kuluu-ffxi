@@ -24971,6 +24971,75 @@
    "identity": "november"
   },
   {
+   "family": "world-render",
+   "scenario": "Mirrored zone placement: cliff and wall with a negative scale axis render closed (West Ronfaure gake_6_m, kabe_7_m)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.2",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case B_hash_underscore_textures_and_mirrored_winding (survey-485f-w51, 2026-12-02)",
+   "reason": "Both clients draw the mirrored cliff and wall closed, with no missing or inside-out faces.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone '_' cutout foliage: canopy density and hard cutout edges (West Ronfaure young tree)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.2",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case B_hash_underscore_textures_and_mirrored_winding (survey-485f-w51, 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Reference canopy is dense yellow-green with hard per-pixel cutout and hides the rock behind it; Kuluu canopy is darker, sparser and smooth, the lower canopy is missing and the rock shows. Distant canopies at 48-62 yalms also show bare branches in Kuluu.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Distant ground texture shimmer on the baseline profile (West Ronfaure grass band, 0.2-yalm steps)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.4",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case C_distant_shimmer_mip (survey-485f-w51, 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Reference distant grass shows per-pixel speckle that changes between steps (Laplacian 46.6-50.2, step change 13.9-16.7 on a 640x360 grid); Kuluu is smooth and stable (16.0-17.0, 3.0-5.4). Render resolution (640x360 vs 2560x1440) confounds part of it.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gathering body motion: logging (turn, hatchet drawn, chop motion)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.15",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions (survey-485f-w51, 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Reference turns, draws the hatchet and chops for about 2 s; Kuluu accepts the trade but plays no turn, tool or motion (event session closes at once). Regression against the 2026-11-12 native trial.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gathering body motion: excavation (pickaxe drawn, dig motion)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.15",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions (survey-485f-w51, 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Reference crouches and digs with a pickaxe; Kuluu accepts the trade and plays no motion.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gathering body motion: harvesting (turn, sickle drawn, cut motion)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.15",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions (survey-485f-w51, 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Reference turns and cuts with the sickle for about 2.4 s; Kuluu accepts the trade and stays idle for 8 s.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Bard song: instrument shown in hand during the song (0x75 duration-0 show slot 2, Cornette)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.13",
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case E_weapon_part_hide_0x75 (survey-485f-w51, 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the Cornette raised to the mouth during Valor Minuet; Kuluu raises the hands with no instrument drawn, and the dagger stays at the hip.",
+   "identity": "november"
+  },
+  {
    "family": "quests-roe",
    "scenario": "Quests window with Vana'Bout enabled (0x111 slots 43-62): default cursor on Current, not on Vana'Bout (synthetic provider, not LSB-produced behaviour)",
    "status": "missing",

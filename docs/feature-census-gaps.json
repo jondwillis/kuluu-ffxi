@@ -15007,7 +15007,7 @@
    "owner_bead": "kuluu-next-dwfc.8.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: 2026-12-02 (survey-485f-w51): 62-18 yalm walk captured in both clients; switch distance not determined (placement not isolated, camera pitch differs); canopy density difference scored under '_' foliage | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
@@ -15024,13 +15024,15 @@
    "owner_bead": "kuluu-next-dwfc.8.2",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f main): the '_' branch is paired (different/needs-fix); the '#' branch has no shipped model, so nothing reaches it (w51 scan). | Earlier: partial: 2026-12-02 (survey-485f-w51): '_' cutout foliage paired (different, needs-fix); '#' branch unpaired because no shipped model uses a '#' texture | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Zone '_' cutout foliage: canopy density and hard cutout edges (West Ronfaure young tree)"
+   ]
   },
   {
    "family": "world-render",
@@ -15041,13 +15043,15 @@
    "owner_bead": "kuluu-next-dwfc.8.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w51): mirrored cliff and wall placements render closed in both clients (matched) | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Mirrored zone placement: cliff and wall with a negative scale axis render closed (West Ronfaure gake_6_m, kabe_7_m)"
+   ]
   },
   {
    "family": "world-render",
@@ -15143,13 +15147,15 @@
    "owner_bead": "kuluu-next-dwfc.8.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w51): distant grass shimmer differs (needs-fix; render resolution confound noted) | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Distant ground texture shimmer on the baseline profile (West Ronfaure grass band, 0.2-yalm steps)"
+   ]
   },
   {
    "family": "world-render",
@@ -15569,13 +15575,15 @@
    "owner_bead": "kuluu-next-dwfc.4.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: 2026-12-02 (survey-485f-w51): song show-slot-2 paired (different, needs-fix); slot-0 hide unresolved at 640x360 and the engaged-only branch unpaired | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "combat: Bard song: instrument shown in hand during the song (0x75 duration-0 show slot 2, Cornette)"
+   ]
   },
   {
    "family": "audio",
@@ -15622,13 +15630,17 @@
    "owner_bead": "kuluu-next-dwfc.7.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w51): all three motions paired; Kuluu plays none (needs-fix, kuluu-next-f6s0.29.15) | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "combat: Gathering body motion: logging (turn, hatchet drawn, chop motion)",
+    "combat: Gathering body motion: excavation (pickaxe drawn, dig motion)",
+    "combat: Gathering body motion: harvesting (turn, sickle drawn, cut motion)"
+   ]
   },
   {
    "family": "world-render",
@@ -15789,13 +15801,14 @@
    "owner_bead": "kuluu-next-0cy",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "excluded 2026-12-02",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h68 (FM-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "reason": "No shipped data reaches it: survey-485f-w51 scanned zones 0-300 collision and found no triangle with the second-word 0x4000 flag (docs/solo-field-render-paired-observations-20261202.json). Reopen if a shipped mesh carries it."
   },
   {
    "family": "world-render",
