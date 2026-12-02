@@ -1,0 +1,58 @@
+{
+  "schema": "kuluu.paired-observations.v1",
+  "date": "2026-12-02",
+  "actor": "survey-e1c4-zy",
+  "bead": "kuluu-next-f6s0.27.23.13",
+  "identities": {
+    "host": "Mac mini trial host, Darwin 24.3.0, LSB trial server (docker context xi-trial)",
+    "game_hash": "30261102_0 (build 2026-11-02)",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_runtime": "0.2.40, baseline profile, control port 54330",
+    "kuluu_binary": "target/idx-pool-2/debug/kuluu built 2026-12-02 05:20 from about f696abba (exact source commit not re-verified); repository HEAD at write time 8dba75b1 or later",
+    "settings": "reference baseline launcher profile; Kuluu isolated Minimum graphics 30 FPS, key-drive 54331",
+    "accounts": "sv8ref1128 (Lobbyrone, charid 26) on the reference; sv8nat1128 (Lobbykone, charid 28) on Kuluu",
+    "scenario": "docs/monstrosity-research-20261202.md 15-step recipe; both characters given !addallmonstrosity; entry via Port Bastok Odyssean Passage; Lobbyrone became Lapinion named Antinomy Abashed",
+    "capture_gap_note": "Coordinator pkill warning checked: the Kuluu client (pid 85845, port 54331) stayed alive and answered. No capture window is void."
+  },
+  "evidence_dir": "artifacts/f6s0.27.23.13/{ref,kul}/ (gitignored PNG frames)",
+  "steps": {
+    "1": {"result": "done", "note": "!addallmonstrosity on both characters; before-dumps taken for charids 26 and 28."},
+    "2": {"reference": "Talk to Odyssean Passage then Take me now zones to Feretory (285); arrival model is the species monster, chat prints '=== Area: Feretory ==='. Packets 0x00A, 0x044, 0x063 (types 3,4,5), 0x0DF, 0x037 recorded.", "kuluu": "Zones to 285 but the arrival chat line reads '=== Area: Mog House 1F ===' and the clock shows (?-?); the model is a Hume, not a monster look.", "pair": "different"},
+    "3": {"reference": "Main Menu: Status, Customization, Magic, Items, Synthesis (grey), Abilities, Party (grey), Trade, Search, Linkshell, Region Info, Map; header 'Commands'.", "kuluu": "Commands 1/2: Status, Equipment, Magic, Items, Synthesis, Abilities, Party, Trade, Search, Linkshell, Region Info, Map; nothing greyed; first-row help 'Check current status.'", "pair": "different: Customization missing, Equipment present, no greyed rows"},
+    "4": {"reference": "Status shows the MON panel (mp_stat) with species, cost and stats (frame s4_status).", "kuluu": "Normal profile Status submenu (Profile ... Trust Ascension); left panel 'Lv99 J23' with ILv, HP 9999, MP 0, TP 3000. No MON panel.", "pair": "missing"},
+    "5": {"reference": "Abilities has Monster Traits, Monster Skills, Monster Abilities (mp_mnabi, mp_abisc).", "kuluu": "not paired; Kuluu main menu Abilities is the job list (cheap note only).", "pair": "missing (not trialled)"},
+    "6": {"reference": "Self action menu (mp_pmode) shows Chat, Magic, Abilities; Abilities shows Monster Skills, Monster Abilities.", "kuluu": "not trialled", "pair": "missing (not trialled)"},
+    "7": {"reference": "Customization > Species Rabbit to Lapinion; out 0x102 mask 0x01; replies 0x044, 0x0DF, 0x063, 0x037.", "kuluu": "no Customization menu", "pair": "missing"},
+    "8": {"reference": "Faculties header 'Type' (family list: Aquans ... Unsort) and 'Refine by cost' (Min/Max 1-50, OK/Cancel/Unsort, mp_kncst). Equip Rabbit Ins. I: 0x102 mask 0x04, slot value 0x0102; cost 2/109. Remove All asks 'Remove all?' then 0x102 mask 0x04 value 0xffff.", "kuluu": "missing", "pair": "missing"},
+    "9": {"reference": "Naming menu mp_mnnm: Descriptor 1 and 2 alphabetical lists (descriptor 2 starts with a blank). 0x102 byte 10 mask 0x08 or 0x10; offset 40 descriptor 1 (1-based), offset 41 descriptor 2. Nameplate 'Antinomy Abashed Lapinion'; status panel 'A.A. Lapinion'. 0x037 carries the descriptor bytes (0b 01), 0x0DF unchanged.", "kuluu": "missing", "pair": "missing"},
+    "10": {"reference": "Remote Lobbykone (a non-monipulator-species main job 23 character) renders on the reference as a small dark raptor-like model with nameplate '? Lobbykone' and a red '?' marker; entity spawn_flags 1 (PC). Party is greyed in the Main Menu and '/pcmd add Lobbykone' produced no chat line and no packet, so no party invite or party-list name was obtained.", "kuluu": "Own character nameplate '? Lobbykone' is shown. The reference actor was not seen in frame: '/lockon' prints 'not supported yet' and the camera was not turned to it.", "pair": "undecided; party row not obtainable on this server, remote look observed only on the reference"},
+    "11": {"reference": "Aengus: Enter belligerency / Engage in friendly banter / Nothing. Suibhne: Engage in friendly banter / Nothing. Maccus: Hear an explanation / Engage in friendly banter / Nothing. Lines recorded in the research doc and chat log.", "kuluu": "Same three menus, same row order and same first chat lines (frames k11_Maccus, k11_Aengus, k11_Suibhne). Name spelling renders 'Suibhne' in both.", "pair": "matched"},
+    "12": {"reference": "Odyssean Passage in Feretory: 'What will you do?' Stalk prey as a monipulator / Leave Monstrosity's clutches / Quit. Stalk opens 'Search by Area' list of regions with counts (Ronfaure [3], Zulkheim [2], Gustaberg [3], Sarutabaruta [1], Fauregandi [1]), then areas with level text (West Ronfaure Lv 1~, East Ronfaure Lv 1~, Fort Ghelsba Lv 8~), then 'Proceed to West Ronfaure?' and a Yes/No 'Proceed?' box. No Belligerency cap prompt appeared. After Yes the character zones to West Ronfaure in monster form (out 0x05B event result, in 0x0DF/0x037).", "kuluu": "Same first menu appears, but choosing Stalk gives 'Cutscene error: event 5 in zone 285 stalled at 0xCC (offset 96, unsupported opcode); cancelled.' and no zone list.", "pair": "different"},
+    "13": {"reference": "'!hp 0' on Lobbyrone: chat 'Antinomy Abashed Lapinion falls to the ground.'; frame shows a K.O. window with help 'Retry in the same area?', 'Time Limit: 59:53' and Retry / Cancel. Retry sent out 0x01A (category 0x0B, param 2) and the server reloaded West Ronfaure with HP restored (zone-in 0x00A). The bout was not ended.", "kuluu": "not trialled", "pair": "needs a Kuluu trial"},
+    "14": {"reference": "Relinquish is the first row of the self menu Abilities > Monster Abilities; help 'Releases a manipulator's soul from possessing a monster after a count of five. Moving and enemy actions interrupt the spell.' Executing it sent out 0x01A (category 9, param 0x017e) but the server sent no reply and no countdown chat line appeared in 25 s.", "kuluu": "No Monster Abilities menu, so Relinquish is unreachable.", "pair": "missing; countdown lines not observable on this server"},
+    "15": {"result": "see fixture restoration in the Bead comment"}
+  },
+  "answers": {
+    "1": "Answered: the IsMonstrosity word (guest session + 0x40E66) is set from s2c 0x00A offset 0x7E value 0x1F; it is also true when main job is 23.",
+    "2": "Rows for mp_stat, mp_pmode, mp_mnabi, mp_abisc, mp_dead recorded in the steps above. The mp_dead reply is out 0x01A category 0x0B param 2 for Retry.",
+    "3": "Answered for Retry: the deployed server answers by reloading the zone. Cancel and end-the-bout were not exercised.",
+    "4": "Open: the 64-byte 0x00D for the remote member carries no look block. Its render looked generic raptor-like, so the look source stays unresolved.",
+    "5": "Open: no party invite was possible, so the 0x0DD/0x0DF party slot writer was not observed.",
+    "6": "Open: tier byte meaning not tested."
+  },
+  "proposed_rows": [
+    {"row": "Monstrosity: Main Menu rows while a monipulator", "status": "different", "reason_class": "needs-fix", "reasoning": "Kuluu shows Equipment and no greyed rows; the reference shows Customization and greys Synthesis and Party."},
+    {"row": "Monstrosity: Naming descriptor lists and name change", "status": "missing", "reason_class": "needs-fix", "reasoning": "No naming menu in Kuluu; reference lists and 0x102 masks 0x08/0x10 recorded."},
+    {"row": "Monstrosity: Faculties Type and Refine by cost filters", "status": "missing", "reason_class": "needs-fix", "reasoning": "No Faculties UI in Kuluu."},
+    {"row": "Monstrosity: MON status panel from the Status row", "status": "missing", "reason_class": "needs-fix", "reasoning": "Kuluu shows the normal Status submenu."},
+    {"row": "Monstrosity: Abilities menu and monster skill lists", "status": "missing", "reason_class": "needs-fix", "reasoning": "Reference shows Monster Traits, Skills, Abilities; Kuluu has none."},
+    {"row": "Monstrosity: self action menu (mp_pmode)", "status": "missing", "reason_class": "needs-fix", "reasoning": "Reference rows are Chat, Magic, Abilities; Kuluu was not trialled and has no monster variant."},
+    {"row": "Monstrosity: defeat prompt (end the bout or retry)", "status": "unobserved", "reason_class": "undecided", "reasoning": "Reference prompt now recorded (K.O., Retry in the same area?, Time Limit, Retry/Cancel). Kuluu side needs a trial."},
+    {"row": "Monstrosity: party member monipulator name in the party list", "status": "unobserved", "reason_class": "undecided", "reasoning": "Party is greyed in monster form and no invite was obtainable; needs another route, such as inviting before entry."},
+    {"row": "Monstrosity: another monipulator's model and nameplate", "status": "unobserved", "reason_class": "undecided", "reasoning": "Reference look recorded (raptor-like model, '?' nameplate); Kuluu did not frame the reference actor."},
+    {"row": "Monstrosity: Maccus, Aengus and Suibhne first menus", "status": "matched", "reason_class": "n/a", "reasoning": "Paired frames show the same rows, order and lines."},
+    {"row": "Monstrosity: Odyssean Passage from the Feretory and Relinquish countdown", "status": "different", "reason_class": "needs-fix", "reasoning": "Kuluu stalls at event opcode 0xCC after Stalk; no zone list. Relinquish countdown not producible on the server."},
+    {"row": "Pankration: participation UI", "status": "unobserved", "reason_class": "undecided", "reasoning": "Not producible on the staged server."}
+  ],
+  "additional_finding": "Kuluu arrival chat line in the Feretory reads Mog House 1F instead of Feretory (row Monstrosity zone-in); needs-fix."
+}
