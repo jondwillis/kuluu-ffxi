@@ -51,6 +51,13 @@ Docker steps need the OrbStack host that runs `xi-trial`. When `docker inspect x
 The relay `scripts/trial_relay.py` forwards loopback 59431, 59430, 59001, and 59002 to the lock server. Launchers keep `--server 127.0.0.1`.
 Waits use `scripts/wait_for.py --timeout SECONDS --pid PID`. Beads with label `lock-bundle` share one acquisition; `scripts/next_batch.py` lists them with their members. Members are children or Beads the bundle links with a `tracks` dependency.
 
+## Settings overlays
+
+A `settings-overlay` fixture sets scalar LSB settings through `XI_<FILE>_<KEY>` variables on the map service. The stack already uses this for `XI_LOGIN_VER_LOCK`.
+It is opt-in per hold: `lock acquire --settings harvest-festival-2005-settings`, or `XI_SURVEY_SETTINGS=<id>[,<id>]` for `stage` and `up`.
+`lock release` removes the staged variables. Table settings (date windows such as `EGG_HUNT`) and dates fixed in an event script need a Lua overlay instead.
+Verify the variable took effect in the map log (`Starting Seasonal Event: ...`) before pairing.
+
 ## Recipe
 
 ```sh

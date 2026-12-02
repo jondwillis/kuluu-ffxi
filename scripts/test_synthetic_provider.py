@@ -4,6 +4,7 @@ import argparse
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -173,6 +174,96 @@ class ContentFixtures(unittest.TestCase):
         text = (provider.PROVIDER / 'fixtures/michaela-talk-404-405/Michaela.lua').read_text()
         self.assertIn('entity.onTrade', text)
 
+
+class SeasonalEventFixtures(unittest.TestCase):
+    """Seasonal-event-provider fixtures of kuluu-next-57fz (survey-485f-h4)."""
+
+    BUNDLE = 'kuluu-next-57fz'
+    IDS = ('bonanza-moogle-talk-467', 'coordinator-moogle-talk-404', 'elite-training-bastok-markets-694-695',
+           'zone-msg-elite-trap-15261', 'zone-msg-elite-trap-15264', 'zone-msg-elite-trap-15271',
+           'harvest-festival-2005-settings', 'festive-moogle-pell-redeem', 'festive-moogle-owned-rare-ex-mask',
+           'smithy-moogle-talk-1057')
+
+    def test_bundle_fixtures_are_labelled_and_probe_variants_declared(self):
+        registry = provider.load_registry()
+        for fixture_id in self.IDS:
+            item = provider.fixture(registry, fixture_id)
+            self.assertEqual(item['lock_bundle'], self.BUNDLE, fixture_id)
+            self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)', fixture_id)
+            self.assertTrue(item.get('probe_variant'), fixture_id)
+
+    def test_every_open_seasonal_gap_has_a_route_or_reason(self):
+        registry = provider.load_registry()
+        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        open_gaps = {g['scenario'] for g in census['gaps']
+                     if (g.get('triage') or {}).get('fixture_group') == 'seasonal-event-provider'
+                     and not g['state'].startswith(('scored', 'alias', 'excluded'))}
+        listed = {g['scenario']: g for g in registry['gaps']}
+        self.assertFalse(open_gaps - set(listed), 'open seasonal gaps missing from the registry')
+        ids = {f['id'] for f in registry['fixtures']}
+        for scenario in open_gaps:
+            gap = listed[scenario]
+            self.assertTrue(gap.get('fixture') in ids or gap['fixture_kind'] == 'not-yet-producible', scenario)
+
+    def test_elite_trap_messages_use_the_zone_235_table_indices(self):
+        for index in (15261, 15264, 15271):
+            packet = provider.encode_packet(provider.fixture(provider.load_registry(), f'zone-msg-elite-trap-{index}')['packet'])
+            self.assertEqual(packet[0] | (packet[1] & 1) << 8, 0x02A)
+            self.assertEqual(int.from_bytes(packet[26:28], 'little'), 0x8000 + index)
+        packet = provider.encode_packet(provider.fixture(provider.load_registry(), 'zone-msg-elite-trap-15264')['packet'])
+        self.assertEqual([int.from_bytes(packet[o:o + 4], 'little') for o in (8, 12, 16)], [3, 10, 30])
+
+    def test_overlays_start_only_events_of_the_pinned_actor_blocks(self):
+        expected = {
+            'fixtures/bonanza-moogle-talk-467/Bonanza_Moogle.lua': {467},
+            'fixtures/coordinator-moogle-talk-404/Coordinator_Moogle.lua': {404},
+            'fixtures/elite-training-bastok-markets-694-695/blank.lua': {694, 695},
+            'fixtures/elite-training-bastok-markets-694-695/NPC_ad.lua': {545, 547},
+            'fixtures/smithy-moogle-talk-1057/Smithy_Moogle.lua': {1057, 1058, 1059},
+        }
+        for path, events in expected.items():
+            text = (provider.PROVIDER / path).read_text()
+            started = {int(m) for m in re.findall(r'\{ (\d{3,4}), \{', text)} | {int(m) for m in re.findall(r'startEvent\((\d+)\)', text)}
+            self.assertEqual(started, events, path)
+
+    def test_bonanza_overlay_answers_only_the_number_update(self):
+        text = (provider.PROVIDER / 'fixtures/bonanza-moogle-talk-467/Bonanza_Moogle.lua').read_text()
+        self.assertIn('bit.band(option, 0xFF) == 2', text)
+        self.assertIn('player:updateEvent(0, 0, 0, 0, 0, 0, 0,', text)
+
+    def test_blazing_buffalo_probes_extend_the_original_cycle(self):
+        text = (provider.PROVIDER / 'fixtures/mog-cowboy-talk-71-78/Moogle.lua').read_text()
+        first = re.findall(r'\{ (\d+), \{ ([\d, ]+) \} \}', text)
+        self.assertEqual([int(e) for e, _ in first[:6]], [71, 72, 75, 76, 77, 78])
+        self.assertTrue(all(set(p.replace(',', ' ').split()) == {'0'} for _, p in first[:6]))
+        self.assertEqual(len(first), 11)
+
+    def test_settings_fixture_stages_only_when_selected(self):
+        registry = provider.load_registry()
+        saved = os.environ.pop('XI_SURVEY_SETTINGS', None)
+        try:
+            self.assertEqual(provider.settings_lines(registry), [])
+            os.environ['XI_SURVEY_SETTINGS'] = 'harvest-festival-2005-settings'
+            lines = provider.settings_lines(registry)
+            self.assertEqual(lines[0], '    environment:')
+            self.assertIn('      XI_MAIN_HALLOWEEN_2005: "1"', lines)
+            self.assertIn('      XI_MAIN_HALLOWEEN_YEAR_ROUND: "1"', lines)
+            os.environ['XI_SURVEY_SETTINGS'] = 'no-such-fixture'
+            with self.assertRaises(ValueError):
+                provider.settings_lines(registry)
+        finally:
+            os.environ.pop('XI_SURVEY_SETTINGS', None)
+            if saved is not None:
+                os.environ['XI_SURVEY_SETTINGS'] = saved
+
+    def test_settings_kind_is_declared_and_every_setting_is_an_xi_variable(self):
+        registry = provider.load_registry()
+        self.assertIn('settings-overlay', registry['kinds'])
+        for item in registry['fixtures']:
+            if item['kind'] == 'settings-overlay':
+                self.assertTrue(item['settings'])
+                for key in item['settings']:
+                    self.assertRegex(key, r'^XI_[A-Z]+_[A-Z0-9_]+$')
 
 class ShimFixtures(unittest.TestCase):
     """Region Info and lobby shims (kuluu-next-f6s0.27.65 and kuluu-next-f6s0.32.3.1, survey-485f-h2)."""

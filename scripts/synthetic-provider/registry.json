@@ -23,7 +23,8 @@
     "not-yet-producible": "No fixture can be written yet; the reason names the missing research or the server-side mechanism outside the map server.",
     "gm-command": "GM commands typed in each client (for example !cs, !zone, !setmusic). No mount and no packet; the registry records the exact commands and staging.",
     "packet-serve": "A packet recipe that a map-server shim sends as the answer to a client request. The derived shim image holds the module; `shim enable <id>` selects the fixture and `shim disable` restores LSB. `!inject` also accepts the same packet file.",
-    "lobby-shim": "A lobby-server shim in the derived shim image. `shim enable <id> --code N` makes the character select answer with loginErrors code N; `shim disable` restores LSB."
+    "lobby-shim": "A lobby-server shim in the derived shim image. `shim enable <id> --code N` makes the character select answer with loginErrors code N; `shim disable` restores LSB.",
+    "settings-overlay": "Environment variables for the map service that set scalar LSB settings (XI_<FILE>_<KEY>). Staged only when the lock hold names the fixture with `lock acquire --settings <id>`; table settings and fixed date windows need an overlay instead."
   },
   "fixtures": [
     {
@@ -49,10 +50,10 @@
       },
       "events": {
         "trigger": 1057,
-        "trade": 1058,
-        "params": "all zero"
+        "trade": "successive Trades start 1058 with p0 = 0, 1058 with p0 = 20663, 1059 with p0 = 20663, 1059 with p0 = 21540, then repeat",
+        "params": "p0 is a weapon item id from the preview list (20663 and 21540 are list entries); every other parameter is zero"
       },
-      "layout_source": "Event ids 1057-1060 for actor key 17748198 in pinned event file ROM/21/46.DAT, SHA256 20cff0c0c269fc3aeca64866f0c2393dd9a1933f4a576f3daf48986005ab68aa, game 30261102_0 (kuluu-next-f6s0.27.31, survey-smithy49 2026-11-28). The image ships no Smithy_Moogle.lua.",
+      "layout_source": "Event ids 1057-1060 for actor key 17748198 (block 200) in pinned event file ROM/21/46.DAT, game 30261102_0, measured SHA256 c68cacd2e72fa375cdc399645609e22db73eb718c16327d38dd76c3f28667629 by survey-485f-h4 2026-12-01 with scripts/event_dat_blocks.py (the earlier value 20cff0c0... in this entry did not match the install). Reforge confirmation is event 1059 (not a parameter of 1058) per the static trace in kuluu-next-f6s0.27.31 (survey-aabd-r3). The image ships no Smithy_Moogle.lua.",
       "staging": {
         "zone": 237,
         "pos": [
@@ -63,7 +64,7 @@
         ],
         "note": "About 1.6 yalms south of the actor at floor height 2.0 (the npcs.yaml height 0.2 puts a character below the floor). Target index 230 and Talk."
       },
-      "limits": "No eligibility, weapon validation, Moogle Iris consumption or reward. Trade always starts 1058 whatever is traded.",
+      "limits": "No eligibility, weapon validation, Moogle Iris consumption or reward. Talk always starts 1057. The first Trade is the original 1058 with zero parameters; later Trades step through the reforge probes. The Yes branch of 1059 only ends the event.",
       "trials": [
         {
           "date": "2026-11-30",
@@ -75,7 +76,417 @@
           "result": "Trade of Hume M Boots from Main Menu > Trade starts 1058 in both clients: one line 'Smithy Moogle : Hmmm...wait, you aren't a moogle!' with an advance arrow. Frames ref-10..15 and nat-07..10 in artifacts/synthetic-provider-wj/. Server logs 'left a trade open at the end of event 1058'.",
           "bead": "kuluu-next-f6s0.27.2.1"
         }
+      ],
+      "probe_variant": "p0 = 20663 and 21540 on 1058 and 1059 are arbitrary list items; the meaning of the other parameters is not decoded.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-57fz",
+      "recipe": [
+        "!zone 237 then place the character with the fixture staging position",
+        "Trade any item once per step: step 1 = 1058 p0 0 (11506 and the Iris text), step 2 = 1058 p0 20663 (preview list 11526), step 3 = 1059 p0 20663 (11527, query 11528 default No), step 4 = 1059 p0 21540",
+        "Optional override: !exec player:setLocalVar(\"synE\",1059) then !exec player:setLocalVar(\"synP0\",20663), then Trade"
       ]
+    },
+    {
+      "id": "bonanza-moogle-talk-467",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Mog Bonanza: marble purchase and number choice"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.1",
+      "zone": {
+        "id": 236,
+        "name": "Port Bastok"
+      },
+      "actor": {
+        "id": 17744045,
+        "name": "Bonanza Moogle",
+        "script": "Bonanza_Moogle",
+        "source": "vendor/server data/zones/port_bastok/npcs.yaml (actor lead only); 17744044 shares the script"
+      },
+      "overlay": {
+        "file": "fixtures/bonanza-moogle-talk-467/Bonanza_Moogle.lua",
+        "mount": "/server/scripts/zones/Port_Bastok/npcs/Bonanza_Moogle.lua"
+      },
+      "events": {
+        "trigger": "467 on successive Talks: p1=1 with update reply 0, p1=1 with reply 1, p1=1 with reply 3, then all zero (quiz)",
+        "update": "option low byte 2 (number chosen, number in option>>8) is answered with updateEvent(0,0,0,0,0,0,0,reply)",
+        "params": "p1 = 1 skips the one-time quiz; all others zero"
+      },
+      "layout_source": "Event 467 for actor key 17744045 (block 131, events 467/468/469) in pinned event file ROM/21/45.DAT, game 30261102_0, verified with scripts/event_dat_blocks.py by survey-485f-h4 2026-12-01. Rows, text ids 12741-12801 and the option and p7 contract are from the static trace in kuluu-next-f6s0.27.1 (survey-aabd-r3). The overlay replaces the image NPC script, so the dated window in events/mog_bonanza.lua (2023-05-17 to 2023-07-31, fixed in the script and not a setting) is bypassed.",
+      "staging": {
+        "zone": 236,
+        "pos": [
+          152.0,
+          8.5,
+          -41.0,
+          64
+        ],
+        "note": "About 2 yalms from the NPC at (153.084, 8.5, -43.089). Reveal it after each map start: !exec GetNPCByID(17744045):setStatus(0)."
+      },
+      "limits": "No gil charge, number storage or item award. Finish option 3 only ends the event. Quiz answers and prize events 468/469 are not served.",
+      "probe_variant": "The p7 reply codes 0, 1 and 3 and the mapping to texts 12766, 12799 and 12801 are undecoded. Only p1 = 0 versus nonzero is established for event 467 parameters.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-57fz",
+      "recipe": [
+        "Talk 1: menu 12745. Purchase ticket > Leave it up to you > confirm (default row 1) > purchase: update reply 0.",
+        "Talk 1 again: Purchase > Select my own > 1000 (expect 12767), then 123 > confirm > purchase.",
+        "Talk 2 and Talk 3 repeat the purchase and answer with reply 1 then 3; record the refusal line in each client.",
+        "Talk 4: quiz (p1 = 0); answer wrongly."
+      ]
+    },
+    {
+      "id": "coordinator-moogle-talk-404",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Coordinator Moogle: claim Vana\u2019Bout overall reward"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.32",
+      "zone": {
+        "id": 249,
+        "name": "Mhaura"
+      },
+      "actor": {
+        "id": 17797321,
+        "name": "Coordinator Moogle",
+        "script": "Coordinator_Moogle",
+        "source": "vendor/server data/zones/mhaura/npcs.yaml (actor lead only; no image script)"
+      },
+      "overlay": {
+        "file": "fixtures/coordinator-moogle-talk-404/Coordinator_Moogle.lua",
+        "mount": "/server/scripts/zones/Mhaura/npcs/Coordinator_Moogle.lua"
+      },
+      "events": {
+        "trigger": "404 on successive Talks: p0=1029 (round 5, phase flags 4), p0=5, p0=5 with p1=499, all zero",
+        "params": "p0 bits 0-7 round, bits 8-10 phase flags; p1 = 499 objective check"
+      },
+      "layout_source": "Events 404 and 405 for actor key 17797321 (block 171) in pinned event file ROM/21/58.DAT, game 30261102_0, SHA256 94aa9fdb7f58122c9672ee2817e388aff045d08094a2f0e274a01e274cc49bf4, verified with scripts/event_dat_blocks.py by survey-485f-h4 2026-12-01. Parameter bits, rows and text ids 8405-8429 are from the static trace in kuluu-next-f6s0.27.32 (survey-aabd-r3). Event 405 is a debug menu and is not started.",
+      "staging": {
+        "zone": 249,
+        "pos": [
+          -22.0,
+          -8.0,
+          92.0,
+          64
+        ],
+        "note": "About 2.8 yalms south of the NPC at (-22.72, -8.04, 94.77). The NPC is cutscene_only: !exec GetNPCByID(17797321):setStatus(0) after each map start."
+      },
+      "limits": "No claim state, plaudit ranking or reward. Reward amounts that need the parameter extension stay zero; a reply may be needed.",
+      "probe_variant": "The phase-bit to Check or Receive wording map, the amount parameters of the overall-reward query and the result option are undecoded; every nonzero parameter is an arbitrary probe.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-57fz",
+      "recipe": [
+        "Talk 1 (p0 1029): 8405 round 5 and query 8408 with the Receive wording; choose overall rewards (8429), the exemplar row (8420, 8422), No then Yes.",
+        "Read the result option in the reference with xi.packets.last(true,0x5b); expect bits 0-5 = 2 and bits 16-31 = 2.",
+        "Talk 2 (p0 5): Check wording. Talk 3 (p1 499): line 8406. Talk 4: all zero."
+      ]
+    },
+    {
+      "id": "elite-training-bastok-markets-694-695",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Elite Adventurer Training Program: find and disarm timed town traps"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.33",
+      "zone": {
+        "id": 235,
+        "name": "Bastok Markets"
+      },
+      "actor": {
+        "id": 17740021,
+        "name": "unnamed Moogle (costume Moogle)",
+        "script": "blank",
+        "source": "vendor/server data/zones/bastok_markets/npcs.yaml (no position; second actor 17739949 uses script NPC[ad])"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/elite-training-bastok-markets-694-695/blank.lua",
+          "mount": "/server/scripts/zones/Bastok_Markets/npcs/blank.lua"
+        },
+        {
+          "file": "fixtures/elite-training-bastok-markets-694-695/NPC_ad.lua",
+          "mount": "/server/scripts/zones/Bastok_Markets/npcs/NPC[ad].lua"
+        }
+      ],
+      "events": {
+        "trigger": "694, 695, 695 with p1=100 on 17740021; 545, 547, 547 with p1=100 on 17739949",
+        "params": "p1 = 100 is a probe for the point total"
+      },
+      "layout_source": "Events 694 and 695 (actor block 143, key 17740021) and 545 and 547 (block 116, key 17739949) in pinned event file ROM/21/44.DAT, game 30261102_0, verified with scripts/event_dat_blocks.py by survey-485f-h4 2026-12-01. Text ids 15215-15272 (zone 235 dialog ROM/25/44.DAT, SHA256 9aaca73d825a0437cbd1c4e3adadeea977cc11b9ae8f9f6b305554bded0711e6) are from the static trace in kuluu-next-f6s0.27.33 (survey-aabd-r3).",
+      "staging": {
+        "zone": 235,
+        "pos": [
+          -293.0,
+          -12.0,
+          -76.0,
+          64
+        ],
+        "note": "Neither actor has a published position. After each map start place one beside the character, for example !exec GetNPCByID(17740021):setPos(-292,-12,-76,0) then !exec GetNPCByID(17740021):setStatus(0). Coordinates are an arbitrary open spot near the Moogle at (-293.1, -12.0, -76.8); adjust to the floor height."
+      },
+      "limits": "No registration, points, prizes, traps or energy. The mount over scripts named blank and NPC[ad] is untested against the image.",
+      "probe_variant": "Whether the image loads scripts named blank and NPC[ad] from those paths, whether a yaml entry without a position can be placed and revealed, and the meaning of p1 are all unverified. Fallback: spawn the actor with a 0x00E injection is not enough for Talk; run the zone messages (zone-msg-elite-trap-*) and report the actors as unreachable.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-57fz",
+      "recipe": [
+        "After the map starts: !zone 235, place and reveal 17740021 beside the character, Talk through the three steps.",
+        "Repeat with 17739949 (545, 547). Compare 15226, query 15245 and prize list 15248 in both clients."
+      ]
+    },
+    {
+      "id": "zone-msg-elite-trap-15261",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Elite Adventurer Training Program: find and disarm timed town traps"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.33",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 4096
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "num[2]",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "i32",
+            "name": "num[3]",
+            "value": 0
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message index)",
+            "value": 48029
+          }
+        ]
+      },
+      "layout_source": "Packet layout as the existing zone-msg fixtures: vendor/server/src/map/packets/s2c/0x02a_talknumwork.h (LSB, GPL), UniqueNo u32 at 4, num[4] i32 at 8, ActIndex u16 at 24, MesNum u16 at 26 (0x8000 added). Message index and text from the Bastok Markets dialog table ROM/25/44.DAT (game 30261102_0) as read in kuluu-next-f6s0.27.33 (survey-aabd-r3).",
+      "values_note": "Zone 235 message 15261: The {item} responds! Target and /slap it to disarm! num[0] = 4096 is an arbitrary item id for the {item} slot.",
+      "probe_variant": "The parameter slot order and kinds for this message are the static reading only; values are arbitrary trial values.",
+      "staging": {
+        "zone": 235,
+        "note": "Bastok Markets. Move with !zone 235, then type the printed !inject line in each client."
+      },
+      "limits": "Only the client response to the packet. UniqueNo and ActIndex are zero. No trap entity, energy or points exist.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-57fz"
+    },
+    {
+      "id": "zone-msg-elite-trap-15264",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Elite Adventurer Training Program: find and disarm timed town traps"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.33",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 3
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 10
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "num[2]",
+            "value": 30
+          },
+          {
+            "offset": 20,
+            "type": "i32",
+            "name": "num[3]",
+            "value": 0
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message index)",
+            "value": 48032
+          }
+        ]
+      },
+      "layout_source": "Packet layout as the existing zone-msg fixtures: vendor/server/src/map/packets/s2c/0x02a_talknumwork.h (LSB, GPL), UniqueNo u32 at 4, num[4] i32 at 8, ActIndex u16 at 24, MesNum u16 at 26 (0x8000 added). Message index and text from the Bastok Markets dialog table ROM/25/44.DAT (game 30261102_0) as read in kuluu-next-f6s0.27.33 (survey-aabd-r3).",
+      "values_note": "Zone 235 message 15264: Disarm successful! ({n} left.) You receive {n} points for a total of {n}. num[0..2] = 3, 10, 30 are arbitrary; the slot order is the static reading.",
+      "probe_variant": "The parameter slot order and kinds for this message are the static reading only; values are arbitrary trial values.",
+      "staging": {
+        "zone": 235,
+        "note": "Bastok Markets. Move with !zone 235, then type the printed !inject line in each client."
+      },
+      "limits": "Only the client response to the packet. UniqueNo and ActIndex are zero. No trap entity, energy or points exist.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-57fz"
+    },
+    {
+      "id": "zone-msg-elite-trap-15271",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Elite Adventurer Training Program: find and disarm timed town traps"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.33",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "num[2]",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "i32",
+            "name": "num[3]",
+            "value": 0
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message index)",
+            "value": 48039
+          }
+        ]
+      },
+      "layout_source": "Packet layout as the existing zone-msg fixtures: vendor/server/src/map/packets/s2c/0x02a_talknumwork.h (LSB, GPL), UniqueNo u32 at 4, num[4] i32 at 8, ActIndex u16 at 24, MesNum u16 at 26 (0x8000 added). Message index and text from the Bastok Markets dialog table ROM/25/44.DAT (game 30261102_0) as read in kuluu-next-f6s0.27.33 (survey-aabd-r3).",
+      "values_note": "Zone 235 message 15271: An Agent Moogle has spotted you! No parameters.",
+      "probe_variant": "The parameter slot order and kinds for this message are the static reading only; values are arbitrary trial values.",
+      "staging": {
+        "zone": 235,
+        "note": "Bastok Markets. Move with !zone 235, then type the printed !inject line in each client."
+      },
+      "limits": "Only the client response to the packet. UniqueNo and ActIndex are zero. No trap entity, energy or points exist.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-57fz"
+    },
+    {
+      "id": "harvest-festival-2005-settings",
+      "kind": "settings-overlay",
+      "census_gaps": [
+        "Harvest Festival: trade treats to costumed NPCs for costume or rewards",
+        "Other seasonal events (Harvest Festival, Sunbreeze, Doll Festival, flower viewing)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.35",
+      "settings": {
+        "XI_MAIN_HALLOWEEN_2005": "1",
+        "XI_MAIN_HALLOWEEN_YEAR_ROUND": "1"
+      },
+      "commands": [
+        "python3 scripts/synthetic_provider.py lock acquire --settings harvest-festival-2005-settings --ttl 4h --note kuluu-next-f6s0.27.35",
+        "check: docker logs xi-survey-map-1 2>&1 | grep -i \"Seasonal Event\"   # expect a Harvest or Halloween line; if absent the key names are wrong",
+        "!additem 13916 1   # Pumpkin Head (NQ); equip it, then trade a treat to a costumed NPC; expect Horror Head 13917 per the bead contract",
+        "!additem 17565 1   # Trick Staff (NQ); the HQ is Treat Staff 17566"
+      ],
+      "layout_source": "Scalar LSB settings are read from XI_<FILE>_<KEY> variables: the stack already relies on XI_MAIN_NEW_CHARACTER_CUTSCENE and XI_LOGIN_VER_LOCK in scripts/synthetic-provider/compose.yaml. Setting names HALLOWEEN_2005 and HALLOWEEN_YEAR_ROUND (both default 0 in settings/default/main.lua of LSB 73e01519) are from kuluu-next-f6s0.27.35 and the census triage; the image file is not in vendor/server. Item ids 13916, 13917, 17565 and 17566 are from vendor/server/sql/item_basic.sql. The stage command writes the variables only when selected.",
+      "staging": {
+        "zone": 230,
+        "note": "Start in a nation city, for example Southern San d'Oria (230). Costumed NPCs and treat items come from harvest_festivals.lua in the image."
+      },
+      "limits": "The 2005 flow only. 2008-2010 variants are commented out upstream. Sunbreeze, Doll Festival and flower viewing have no LSB script.",
+      "probe_variant": "Treat item ids and the NPC list are read from /server/scripts/events/harvest_festivals.lua in the running stack, not decoded here. The key names are unverified until the map log shows the seasonal event start.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-57fz"
+    },
+    {
+      "id": "festive-moogle-pell-redeem",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Festive Moogle: redeem red and ochre Mog Pells"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.28",
+      "commands": [
+        "!zone 232",
+        "!setbag 80",
+        "!additem 8714 1   # red Mog Pell (type 1)",
+        "!additem 9158 1   # ochre Mog Pell (type 3), a separate run",
+        "Trade the pell to the Festive Moogle (actor 17727622, index 134). Trade event 807 in zone 232."
+      ],
+      "layout_source": "Stock LSB festive_moogle.lua is ungated; no overlay. Actor 17727622 events 773, 774, 807 verified in pinned ROM/21/41.DAT (game 30261102_0) with scripts/event_dat_blocks.py by survey-485f-h4 2026-12-01. Item ids 8714 and 9158 from vendor/server/sql/item_basic.sql. Contract in kuluu-next-f6s0.27.28.",
+      "staging": {
+        "zone": 232,
+        "pos": [
+          70.641,
+          -16.0,
+          -118.589,
+          0
+        ],
+        "note": "Port San d'Oria, position used by the 2026-11-28 pell trials."
+      },
+      "limits": "Real LSB reward logic runs; this is staging only. Paired already: red pell Echad ring, ochre cipher list and cancel.",
+      "probe_variant": "Branches not yet paired: other reward rows, full-bag refusal on the red list, ochre cipher award.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-57fz"
+    },
+    {
+      "id": "festive-moogle-owned-rare-ex-mask",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Festive Moogle: reward rows for Rare/Ex equipment already owned"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.28",
+      "commands": [
+        "!zone 232",
+        "!setbag 80",
+        "!additem 8714 1   # red Mog Pell",
+        "Run A (mask 0): trade the pell with no Echad ring owned. Matches the 2026-11-28 pair.",
+        "Run B (owned bit set): !additem 27556 1   # Echad ring, Rare/Ex, a red-list reward; trade a pell again with the ring in the bag",
+        "Compare the equipment row for Echad ring in both clients (hidden, grey or marked)."
+      ],
+      "layout_source": "Stock LSB computes the owned mask for event 807 p2; no overlay. Echad ring 27556 flags (Rare and Ex) from vendor/server/sql/item_basic.sql. Trade event 807 for actor 17727622 verified in ROM/21/41.DAT. Contract in kuluu-next-f6s0.27.28 (p2 is the owned Rare/Ex mask).",
+      "staging": {
+        "zone": 232,
+        "pos": [
+          70.641,
+          -16.0,
+          -118.589,
+          0
+        ],
+        "note": "Same spot as festive-moogle-pell-redeem."
+      },
+      "limits": "Equipment rows only. The bit-to-row mapping of p2 is the server mask; the client rendering is the observation.",
+      "probe_variant": "Which bit LSB sets for the Echad ring and how the client marks it are observations, not decoded here.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-57fz"
     },
     {
       "id": "std-message-324-master-level-sync",
@@ -2613,7 +3024,8 @@
       "id": "mog-cowboy-talk-71-78",
       "kind": "event-overlay",
       "census_gaps": [
-        "Mog Cowboy: exchange bovine brands for rewards"
+        "Mog Cowboy: exchange bovine brands for rewards",
+        "Blazing Buffaloes: guide cows and calves and collect bovine brands"
       ],
       "owner_bead": "kuluu-next-f6s0.28.18",
       "zone": {
@@ -2631,8 +3043,8 @@
         "mount": "/server/scripts/zones/West_Ronfaure/npcs/Moogle.lua"
       },
       "events": {
-        "trigger": "71, 72, 75, 76, 77, 78 on successive Talks",
-        "params": "all zero"
+        "trigger": "71, 72, 75, 76, 77, 78 on successive Talks, then probes: 71 p2=3, 71 p0=1, 72 p0=12, 76 p6=1 p7=2, 76 all zero. Shared with kuluu-next-f6s0.27.34 (Blazing Buffaloes) and kuluu-next-f6s0.28.18 (Mog Cowboy).",
+        "params": "steps 1-6 all zero; steps 7-11 carry the probe values named in the trigger"
       },
       "layout_source": "'Moogle' 17187573 events 71, 72, 75-78; zone 100 strings 8280-8330 (8329 prize menu). Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
       "staging": {
@@ -2645,9 +3057,9 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "No brand count or reward.",
+      "limits": "No brand count or reward. No cow or calf entities: herding and the Cattlepult are not producible by an overlay.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case; any nonzero value is an arbitrary probe, not a retail value.",
+      "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case. Steps 7-11 are arbitrary probes from the static reading in kuluu-next-f6s0.27.34: p2 = scent doses, p0 = bovine brand count on 72, p3-p7 = per-kind catch counts on 76.",
       "lock_bundle": "kuluu-next-9mxi"
     },
     {
@@ -4851,7 +5263,7 @@
       "fixture_group": "seasonal-event-provider",
       "fixture_kind": "event-overlay",
       "fixture": "smithy-moogle-talk-1057",
-      "route": "Overlay starts 1057 on Talk and 1058 on Trade."
+      "route": "Overlay starts 1057 on Talk; successive Trades start 1058 (p0 0 and 20663) and 1059 (reforge confirm)."
     },
     {
       "scenario": "Vana\u2019Bout: active objectives, Plaudits and personal reward selection",
@@ -4868,15 +5280,23 @@
       "owner_bead": "kuluu-next-f6s0.27.32",
       "fixture_group": "seasonal-event-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on Coordinator Moogle; pinned events not decoded yet."
+      "route": "Overlay starts event 404 with round and phase probes; events decoded statically.",
+      "fixture": "coordinator-moogle-talk-404"
     },
     {
       "scenario": "Elite Adventurer Training Program: find and disarm timed town traps",
       "family": "activities",
       "owner_bead": "kuluu-next-f6s0.27.33",
       "fixture_group": "seasonal-event-provider",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Pinned resources not identified; timed trap entities need server logic."
+      "fixture_kind": "event-overlay",
+      "fixture": "elite-training-bastok-markets-694-695",
+      "route": "Overlay on the two Moogle actors plus zone messages 15261, 15264 and 15271 (also_fixtures).",
+      "also_fixtures": [
+        "zone-msg-elite-trap-15261",
+        "zone-msg-elite-trap-15264",
+        "zone-msg-elite-trap-15271"
+      ],
+      "not_producible": "Timed trap entities, /stare targeting and the energy bar need server logic."
     },
     {
       "scenario": "Erudite Moogle: exchange Elite Adventurer points for rewards",
@@ -4892,8 +5312,56 @@
       "family": "activities",
       "owner_bead": "kuluu-next-f6s0.27.34",
       "fixture_group": "seasonal-event-provider",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Needs moving cow entities and a Festival Dial; event tags 71-78 alone do not reproduce the game."
+      "fixture_kind": "event-overlay",
+      "fixture": "mog-cowboy-talk-71-78",
+      "route": "Overlay on West Ronfaure Moogle 17187573: events 71, 72, 76, 77, 78 with probe parameters.",
+      "not_producible": "Moving cow and calf entities, herding and the Cattlepult need server logic."
+    },
+    {
+      "scenario": "Mog Bonanza: marble purchase and number choice",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.1",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "event-overlay",
+      "fixture": "bonanza-moogle-talk-467",
+      "route": "Overlay replaces Bonanza_Moogle.lua and starts event 467 with an update reply; the fixed date window is bypassed."
+    },
+    {
+      "scenario": "Festive Moogle: redeem red and ochre Mog Pells",
+      "family": "npc",
+      "owner_bead": "kuluu-next-f6s0.27.28",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "gm-command",
+      "fixture": "festive-moogle-pell-redeem",
+      "route": "Stock LSB script; stage pells with !additem."
+    },
+    {
+      "scenario": "Festive Moogle: reward rows for Rare/Ex equipment already owned",
+      "family": "npc",
+      "owner_bead": "kuluu-next-f6s0.27.28",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "gm-command",
+      "fixture": "festive-moogle-owned-rare-ex-mask",
+      "route": "Stock LSB script; own the Echad ring before trading a red pell."
+    },
+    {
+      "scenario": "Harvest Festival: trade treats to costumed NPCs for costume or rewards",
+      "family": "activities",
+      "owner_bead": "kuluu-next-f6s0.27.35",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "settings-overlay",
+      "fixture": "harvest-festival-2005-settings",
+      "route": "Stock harvest_festivals.lua enabled by XI_MAIN_HALLOWEEN_2005 and XI_MAIN_HALLOWEEN_YEAR_ROUND at lock acquire."
+    },
+    {
+      "scenario": "Other seasonal events (Harvest Festival, Sunbreeze, Doll Festival, flower viewing)",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.1",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "settings-overlay",
+      "fixture": "harvest-festival-2005-settings",
+      "route": "Harvest Festival part only. Sunbreeze, Doll Festival and flower viewing have no LSB script.",
+      "not_producible": "Sunbreeze, Doll Festival and flower viewing: the client gate (date or server flag) is not traced, so no fixture can be named yet."
     },
     {
       "scenario": "Mog Cowboy: exchange bovine brands for rewards",
