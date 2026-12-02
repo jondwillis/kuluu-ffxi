@@ -4630,7 +4630,7 @@
    "owner_bead": "kuluu-next-f6s0.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "reachable_on_xi_trial": "yes when enabled: /server/scripts/events/mog_bonanza.lua, Bonanza_Moogle.lua, commands/givebonanzapearl.lua; f6s0.27.1 enabled it for the matched top-menu row.",
@@ -4642,7 +4642,15 @@
     "survey_2026_12_01_r3": "Port Bastok Bonanza Moogle 17744045 event 467: quiz if p1=0 (12742), menu 12745, purchase 12758/12759, own number 12761 (0-999, else 12767), confirm 12763 default row 1, price 12764/12765 (200000), result 2 | number<<8; p7 codes 12766/12799/12801.; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Producible offline as fixture bonanza-moogle-talk-467 (overlay replacing Bonanza_Moogle.lua, event 467 with a p7 update reply); the dated window in events/mog_bonanza.lua is bypassed, not enabled. Reply code mapping is probe_variant. Provider stays reachable-with-staging; reveal NPC 17744045 with !exec setStatus(0)."
    },
-   "evidence": "Matched top-menu row does not exercise marble purchase or number entry."
+   "evidence": "Matched top-menu row does not exercise marble purchase or number entry.",
+   "scorecard_rows": [
+    "combat: Brown casket: opening the combination number input",
+    "content: Mog Bonanza Moogle: top menu (What would you like to do? See winning numbers. / Learn how to claim a prize. / Nothing.)",
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 236 actor 17744045 event 467 line 12761 then event opcode 0x71 sub 0x12/0x13, the same number-input bar (menu passinpu) as casket event 1005; lines 12758-12767; fixture bonanza-moogle-talk-467."
   },
   {
    "family": "content",
@@ -4748,7 +4756,7 @@
    "owner_bead": "kuluu-next-f6s0.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "reachable_on_xi_trial": "yes with GM/setting enable: HALLOWEEN_2005/HALLOWEEN_YEAR_ROUND = 0, EGG_HUNT eras false in /server/settings/default/main.lua; needs disposable provider settings.",
@@ -4761,7 +4769,14 @@
     "survey_2026_12_01_r3": "Split recommended: Harvest Festival is covered by kuluu-next-f6s0.27.35; Sunbreeze, Doll Festival and Hanami need one gap each; their client data were not traced in this pass.; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Harvest Festival part is producible as settings-overlay harvest-festival-2005-settings (XI_MAIN_HALLOWEEN_2005 and XI_MAIN_HALLOWEEN_YEAR_ROUND via lock acquire --settings; key names unverified until the map log shows the event). Sunbreeze, Doll Festival and flower viewing have no LSB script and no traced client gate: not producible, reason class undecided. Split the row per event."
    },
-   "evidence": "Bundle of several events; split per event when trialled."
+   "evidence": "Bundle of several events; split per event when trialled.",
+   "scorecard_rows": [
+    "content: Seasonal event NPCs: Starlight Celebration decorations (Starlight trees as nameless dynamic NPCs, Southern San d'Oria)",
+    "content: Seasonal event NPCs: Egg Hunt Moogle greeting and initial egg (Southern San d'Oria)",
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; Doll Festival (zone 230 lines 9989-10011, 10399-10406, actor 17719703 event 32740) and Sunbreeze (zone 230 lines 10414-10419, 13512-13521, actor 17719823 events 32711/32712) are generic event NPCs; Harvest Festival is gap 533. Flower viewing has no event text or actor in any zone dialog table of this game, so it has no reference counterpart."
   },
   {
    "family": "content",
@@ -8033,7 +8048,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -8045,7 +8060,14 @@
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-coastal-net-1005 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Talk 1005 (rank, bait) and Trade 1004 on actor 17924149; reveal with !exec. No catch is awarded. Live paired trial pending."
    },
-   "evidence": "Owner kuluu-next-f6s0.24.8 is blocked on the provider."
+   "evidence": "Owner kuluu-next-f6s0.24.8 is blocked on the provider.",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "chat: Obtain lines: item name form and plural",
+    "npc: Dangueubert: staged Mog Garden menu and entry"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 280 events 1004/1005, lines 7399-7410; fixture mog-garden-coastal-net-1005."
   },
   {
    "family": "activities",
@@ -8056,7 +8078,7 @@
    "owner_bead": "kuluu-next-f6s0.24.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
@@ -8068,7 +8090,14 @@
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-flotsam-1065 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Talk 1065 on actor 17924150 with p0 item-to-dispose presets. The shore line after collection needs server day-state and is not producible. Live paired trial pending."
    },
-   "evidence": "Owner kuluu-next-f6s0.24.8 is blocked on the provider."
+   "evidence": "Owner kuluu-next-f6s0.24.8 is blocked on the provider.",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "chat: Obtain lines: item name form and plural",
+    "npc: Dangueubert: staged Mog Garden menu and entry"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; event 1065, lines 7409-7414; fixture mog-garden-flotsam-1065."
   },
   {
    "family": "activities",
@@ -8079,7 +8108,7 @@
    "owner_bead": "kuluu-next-f6s0.27.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Chacharoon is listed in mog_garden npcs.yaml but hidden; kuluu-next-f6s0.27.9 is blocked.",
@@ -8091,7 +8120,14 @@
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.49; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-chacharoon-1075 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Talk 1075 on 17924231 (1088 on 17924232) with p0/p1/p2 presets reaches 8607 and query 8609 and the first query of each row. Growth over days and result scenes 2047-2074 are not producible. Live paired trial pending."
    },
-   "evidence": "ROM/303/32.DAT fid 85615 entries cited in basis."
+   "evidence": "ROM/303/32.DAT fid 85615 entries cited in basis.",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "npc: Green Thumb Moogle: resolve full NPC speaker name in Mog Garden"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; events 1075/1088, lines 8607-8613; fixture mog-garden-chacharoon-1075."
   },
   {
    "family": "activities",
@@ -8102,7 +8138,7 @@
    "owner_bead": "kuluu-next-f6s0.27.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Chacharoon is listed in mog_garden npcs.yaml but hidden; kuluu-next-f6s0.27.9 is blocked.",
@@ -8114,7 +8150,14 @@
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.49; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-chacharoon-1075 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). The cheer row sends an event update; onEventUpdate answers with updateEvent from the synU preset. Star balance and cost parameters are probe values with undecoded slots (probe_variant). Live paired trial pending."
    },
-   "evidence": "ROM/303/32.DAT fid 85615 entries cited in basis."
+   "evidence": "ROM/303/32.DAT fid 85615 entries cited in basis.",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "npc: Green Thumb Moogle: resolve full NPC speaker name in Mog Garden"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; event 1075 cheer row with a generic event-update reply (s2c 0x05C), lines 8614-8628. No scorecard row yet covers the 0x05C event update itself."
   },
   {
    "family": "mog-house",
@@ -12301,15 +12344,14 @@
    "owner_bead": "kuluu-next-f6s0.27.28",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40424/detail.html; observed and unobserved branches recorded in kuluu-next-f6s0.27.28. Red Pell equipment query compared in docs/festive-moogle-pell-paired-observations-20261128.json; other branches remain open. Ochre Pell list and cancellation compared in docs/festive-moogle-ochre-pell-paired-observations-20261128.json; awards and refusals remain open. Paired ochre Pell Zeid cipher award and inventory readback match; Kuluu omits the selected item card. Full-bag and other awards remain open. See artifacts/pell94 and kuluu-next-f6s0.27.28. Paired full-bag Zeid cipher refusal matches and retains the Pell in both local-provider fixtures; other rewards and refusal conditions remain open. See artifacts/pellfull94.",
    "scorecard_rows": [
     "npc: Festive Moogle: red Pell equipment list and selected-item card",
-    "npc: Festive Moogle: ochre Pell cipher list presentation",
-    "npc: Festive Moogle: cancel an ochre Pell exchange",
     "npc: Festive Moogle ochre Pell: Zeid cipher award",
-    "npc: Festive Moogle ochre Pell: selected Zeid cipher detail",
-    "npc: Festive Moogle ochre Pell: full-bag Zeid cipher refusal"
+    "npc: Festive Moogle ochre Pell: full-bag Zeid cipher refusal",
+    "chat: Obtain lines: item name form and plural",
+    "npc: NPC Trade window: OK returns to the world with no menu open"
    ],
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12319,7 +12361,8 @@
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01_r3": "No new trace; existing contract stands.; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Stock LSB script, no overlay: fixture festive-moogle-pell-redeem lists the GM staging (!additem 8714 or 9158, zone 232, trade event 807). Branches not yet paired: other reward rows, full-bag refusal on the red list, ochre cipher award."
-   }
+   },
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 232 trade event 807; generic event menu, item card and obtain line."
   },
   {
    "family": "session",
@@ -12416,11 +12459,13 @@
    "owner_bead": "kuluu-next-f6s0.27.31",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open (Talk paired 2026-11-30 as 'npc: Smithy Moogle synthetic Talk event 1057 greeting (actor-bound overlay)'; trade, eligibility and award still unprovided)",
+   "state": "alias 2026-12-01",
    "evidence": "Paired synthetic event 1058 reaches a weapon-preview query and detail card; list presentation and focus-updated card differences are scored separately. Ordinary actor interaction, eligibility, valid and invalid trades and settlement remain open. See kuluu-next-f6s0.27.31 and artifacts/ancestry-retrial94/smithy.",
    "scorecard_rows": [
-    "npc: Smithy Moogle synthetic reforge preview: scrolling query and item name presentation",
-    "npc: Smithy Moogle synthetic reforge preview: item detail follows selection"
+    "npc: Smithy Moogle synthetic Talk event 1057 greeting (actor-bound overlay)",
+    "npc: Smithy Moogle: Trade starts event 1058 (synthetic provider)",
+    "npc: Smithy Moogle synthetic reforge preview: item detail follows selection",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker"
    ],
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12431,7 +12476,8 @@
     "survey_2026_12_01": "partial 2026-12-01 run 4: start line 1057 paired (matched row). Reforge branch still open: startEvent never reached it with any parameter; try the Trade route with a reforgeable item, which needs a staged inventory item.",
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.55; Reforge branch is event 1059 (11527 Reforge the {item p0}?, query 11528 default No), not a param of 1058. 1058 p0=0 gives 11506 and the Iris explanation 11507-11524.; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Fixture smithy-moogle-talk-1057 extended: Talk starts 1057, successive Trades start 1058 (p0 0, p0 20663) and 1059 (reforge confirm, p0 20663 and 21540). Registry DAT hash corrected to the measured c68cacd2... Award and Iris consumption are not producible."
-   }
+   },
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; events 1057-1060, reforge confirmation event 1059 lines 11527/11528; fixture smithy-moogle-talk-1057."
   },
   {
    "family": "quests-roe",
@@ -12471,7 +12517,7 @@
    "owner_bead": "kuluu-next-f6s0.27.32",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.27.32 for scope and trial prerequisites. Paired visit did not reach normal interaction; see kuluu-next-f6s0.27.32.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12482,7 +12528,15 @@
     "staging": "Overlay Coordinator_Moogle (Mhaura 17797321, cutscene_only; setStatus(0)) event 404 with round and phase bits in p0.",
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.52; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Fixture coordinator-moogle-talk-404 (Mhaura 17797321, reveal with setStatus(0)) starts event 404 with round and phase probes. Wording-phase bit map and reward amounts that use the parameter extension are probe_variant; an update reply may be needed."
-   }
+   },
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: One dialogue line shown at a time",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "chat: Obtain lines: item name form and plural"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 249 event 404, lines 8405-8429; fixture coordinator-moogle-talk-404."
   },
   {
    "family": "activities",
@@ -12492,7 +12546,7 @@
    "owner_bead": "kuluu-next-f6s0.27.33",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html; see kuluu-next-f6s0.27.33 for fixture and trial prerequisites.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12503,7 +12557,13 @@
     "staging": "Overlay on Bastok Markets 17740021 (events 694/695, needs placement) and inject-command 0x02A messages 15261/15264/15271.",
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.54; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Partly producible: overlays on the two unplaced Moogle actors 17740021 (694/695) and 17739949 (545/547), which need !exec setPos and setStatus, plus zone messages 15261, 15264, 15271 (zone-msg-elite-trap-*). The mounts over scripts named blank and NPC[ad] are untested. Timed traps, /stare targeting and energy are not producible (server logic)."
-   }
+   },
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; events 694/695 and 545/547, zone text 15215-15272 including trap feedback 15260-15272; traps are server logic; fixtures elite-training-bastok-markets-694-695 and zone-msg-elite-trap-*."
   },
   {
    "family": "vendor",
@@ -12533,7 +12593,7 @@
    "owner_bead": "kuluu-next-f6s0.27.34",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.27.34 for trial prerequisites. Paired reachability visits did not reach either candidate; see kuluu-next-f6s0.27.34.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12544,7 +12604,15 @@
     "staging": "Overlay on West Ronfaure Moogle 17187573 keyed by npc:getID(), events 71/72/76/77 with local-var params.",
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.53; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Overlay on West Ronfaure Moogle 17187573 (mog-cowboy-talk-71-78 extended with probe steps 7-11 for events 71, 72 and 76). Cows, calves, herding and the Cattlepult are not producible (server logic)."
-   }
+   },
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "npc: NPC Trade window: item list keeps its position after placing an item",
+    "chat: Obtain lines: item name form and plural"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 100 events 71-78, lines 8272-8330; cows are 0x00E entities; fixture mog-cowboy-talk-71-78."
   },
   {
    "family": "vendor",
@@ -12597,7 +12665,7 @@
    "owner_bead": "kuluu-next-f6s0.27.35",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40455/detail.html; see kuluu-next-f6s0.27.35 for fixture prerequisites.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12607,7 +12675,14 @@
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01_r3": "No new trace; reachable-with-staging route stands.; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Producible as settings-overlay harvest-festival-2005-settings (stock harvest_festivals.lua, 2005 flow). Treat items and NPC list come from the image script at trial time (probe_variant); NQ Pumpkin Head 13916 and Trick Staff 17565 verified in item_basic.sql."
-   }
+   },
+   "scorecard_rows": [
+    "npc: NPC Trade window: item list keeps its position after placing an item",
+    "npc: NPC Trade window: OK returns to the world with no menu open",
+    "chat: Obtain lines: item name form and plural",
+    "npc: NPC dialogue line text and continue marker"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 230 lines 7398/7399; Pink Masquerade actor 17719829 events 3542-3544 lines 16374-16394; fixture harvest-festival-2005-settings."
   },
   {
    "family": "vendor",
@@ -12664,7 +12739,7 @@
    "owner_bead": "kuluu-next-f6s0.27.36",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "https://www.playonline.com/ff11us/guide/mogtab/; see kuluu-next-f6s0.27.36 for trial prerequisites.",
    "triage": {
     "fixture_group": "mog-tablet-provider",
@@ -12674,7 +12749,13 @@
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (zone messages 22/23 already matched in row 'chat: Mog Tablet discovery and restore zone messages text (synthetic provider)'; a placed field-tablet NPC and recovery hook are not provided and no new observation was made this batch)",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.36; bundle kuluu-next-ak76"
-   }
+   },
+   "scorecard_rows": [
+    "chat: Mog Tablet discovery and restore zone messages text (synthetic provider)",
+    "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)",
+    "npc: Explorer Moogle finder greeting, signing choice and decline line (synthetic provider)"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; the field tablet actor 17187553 has no event block; the recovery line is no-prompt zone text (zone 100 line 11499, 30 field zones) and the broadcast is a 16-entry block in every zone table; no DLL string."
   },
   {
    "family": "npc",
@@ -12684,7 +12765,7 @@
    "owner_bead": "kuluu-next-f6s0.27.37",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "https://www.playonline.com/ff11us/guide/mogtab/; see kuluu-next-f6s0.27.37 for trial prerequisites. Paired actor visit produced no dialogue; server receipt unconfirmed. See kuluu-next-f6s0.27.37. The isolated Explorer provider trial did not run: a compose project-name collision briefly started the Explorer database copy under the stopped xi-nokkhi57 container name. The original container configuration was restored without copying or deleting volumes; Explorer-copy metadata requires comparison to a cold baseline before reuse. See kuluu-next-f6s0.27.37.",
    "triage": {
     "fixture_group": "mog-tablet-provider",
@@ -12692,7 +12773,14 @@
     "kuluu_state": "partial (generic event path; honorific gap is under yxn4.41)",
     "client_contract": "Event tags 10108-10114 match the pinned block (earlier comment). The 1/3/4/>=5 update-option mapping is the server's expectation of the client (inference). Menu records are in ROM/25/52.DAT 14331-14333.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "scorecard_rows": [
+    "npc: Explorer Moogle (Ru'Lude Gardens 243) event 10111 params 1,1,1: three-part reward speech (synthetic provider)",
+    "npc: Explorer Moogle finder greeting, signing choice and decline line (synthetic provider)",
+    "chat: Mog Tablet discovery and restore zone messages text (synthetic provider)",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 243 actor 17772773 events 10108-10112/10114, menus 14331-14333; Super Kupowers exist only as zone text, with no status effect, DLL string or layout."
   },
   {
    "family": "npc",
