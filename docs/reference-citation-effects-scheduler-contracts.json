@@ -1,0 +1,2548 @@
+{
+ "batch": "FX-C3",
+ "bead": "kuluu-next-dwfc.4",
+ "scope": "Effects cohort, batch FX-C3: the 122 indexed citations outside particle_sim.rs: scheduler_runtime.rs (91), audio.rs (10), lens_flare.wesl (4), rumble.rs (4), ui_element_atlas.rs (4), ffxi_particle.wesl (3), ffxi_particle_material.rs (2), lens_flare.rs (2), distortion_pass.rs (1) and kuluu-render/Cargo.toml (1). FX-C1 and FX-C2 cover particle_sim.rs.",
+ "index": {
+  "path": "docs/reference-citation-audit.json",
+  "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+  "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+ },
+ "audit_head": "ed53e2497e342f165231d7db6c64b35286707e18",
+ "sources": [
+  {
+   "path": "kuluu-render/Cargo.toml",
+   "indexed_sha256": "6951440e8376eb5ea22ade75eeda9f30bcb29287e22b29fef55d95a15232a2b5",
+   "current_sha256": "d77a40d5edea889ea01f73e3dc14057238e7477136a4216ab0fe4723ecb89a98",
+   "citations": 1,
+   "citations_in_file": 1,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/audio.rs",
+   "indexed_sha256": "6226d466407719ae130bf13c9a77081344a8658f5c62763eaa19ed6b1fa048cc",
+   "current_sha256": "b7fa2af98c82d762ff521536dad2ff607a94a3073d741ccfb9fb3cd9a75d3b65",
+   "citations": 10,
+   "citations_in_file": 10,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/distortion_pass.rs",
+   "indexed_sha256": "0810ef853d8dcd827963572a3c10ed10550133e93bc6f973b46d73de1494df76",
+   "current_sha256": "6baa3a2e78188816540ddd33aab05dae6b7dead1d05f2a5fbb28914d08e9ed40",
+   "citations": 1,
+   "citations_in_file": 1,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/ffxi_particle.wesl",
+   "indexed_sha256": "ec952d661aff71e46bbfc5be3d8ba50813782b14bd2f82498b29a14ca67dbf4e",
+   "current_sha256": "3d7bc5067e7b8771c4abea9ec80f193ae4e7b569742a6bdf3359c716e1a9ec77",
+   "citations": 3,
+   "citations_in_file": 3,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/ffxi_particle_material.rs",
+   "indexed_sha256": "5295d825e6af38b927aa17e553984d9ec70ef7c811f763dc83a944176a550350",
+   "current_sha256": "d686809ee35e2bdec4dedb1c70fef99b2ba53d42bb61730c7b79c08378d652a8",
+   "citations": 2,
+   "citations_in_file": 2,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/lens_flare.rs",
+   "indexed_sha256": "bb0232707e307c54832cdb33ac18e763e45d52f93a3f06b96973e3e380841bd2",
+   "current_sha256": "f8e146d003a6af047e7f5d48cef0f54d9ce0a43e5fabd4575539004bbcef1655",
+   "citations": 2,
+   "citations_in_file": 2,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/lens_flare.wesl",
+   "indexed_sha256": "d7b6ead61118fd7bea422b9c5bc0d929882cfa2819fd9bcf6115b2bbd79748d4",
+   "current_sha256": "0bec4a0865271e8a8714e6ca584ae6f18f42fba27e9220c1201715be4153635f",
+   "citations": 4,
+   "citations_in_file": 4,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/rumble.rs",
+   "indexed_sha256": "359bc2440155fb88f57f1fa0b8d4d973065f176b37fb4a7e6cf888e353fb7dee",
+   "current_sha256": "359bc2440155fb88f57f1fa0b8d4d973065f176b37fb4a7e6cf888e353fb7dee",
+   "citations": 4,
+   "citations_in_file": 4,
+   "drift": false
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_sha256": "312770267f69744c123a164673937635208abe40a97370e56643acd6d8ec924e",
+   "current_sha256": "679f511e9fe1460cabfcabbeed79bd514c92c70269bfe3ccd1df8e79a412b293",
+   "citations": 91,
+   "citations_in_file": 91,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/ui_element_atlas.rs",
+   "indexed_sha256": "e27108eba416372d6747c732b944eecfb65cc21692411b5d8278917dc6213ce2",
+   "current_sha256": "f2232c5b375b84d5b2669f7f1aa0dae99b89212dd82088c4d60bd668c232bc64",
+   "citations": 4,
+   "citations_in_file": 4,
+   "drift": true
+  }
+ ],
+ "skipped": [],
+ "prior_audit_check": "No earlier contracts document has citation entries for these files, so none were skipped. Reused by reference: E-C2 (docs/reference-citation-events-scene-cue-contracts.json) XiEvents opcodes 0x1F, 0x2C, 0x37, 0x39, 0x45, 0x4A, 0x5B, 0x5E, 0x66, 0x6B, 0x6C and 0x73; A-C2 (docs/reference-citation-actors-render-contracts.json) swing, flinch, knockback, AnimationMode and travelling atf0 dispositions; nameplate-color contracts site 8 (party-claim music predicate not established); FX-C1 native_contracts.frame_clock; FX-C2 kuluu-next-dwfc.4.11 texture name tiers.",
+ "authority": "research/xim, research/XIClient, research/XiEvents and research/cexi-docs keep attribution only. Claims rest on pinned static reading of build/reference-november at 4cb22de (generated/all instruction comments and the unpacked DLL) and on stored observations with recorded identities. No recomp output is copied into Kuluu or into this document beyond VAs and derived rules. Stage layouts and opcode tables are recorded as interoperability contracts.",
+ "reference_identity": {
+  "november": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+   "image_base": "0x10000000",
+   "profile": "static reads need no settings"
+  },
+  "stored_observations": "Each cited observation document and scorecard row keeps its own host, build and settings identity. docs/skeletal-port-clock-observations.json and docs/feature-census-gathering.json use other builds and are cited only as context."
+ },
+ "citations": [
+  {
+   "path": "kuluu-render/Cargo.toml",
+   "indexed_line": 98,
+   "line": 110,
+   "line_sha256": "d9cc5bc6a9e011ed732b633de8071a20773f21d232b8429f7f5ee551c07e7fdb",
+   "current_line_sha256": "d9cc5bc6a9e011ed732b633de8071a20773f21d232b8429f7f5ee551c07e7fdb",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Build comment: the character render path is a pure-Rust XIM port of per-joint pose, the animation coordinator and animation selection.",
+   "disposition": "host-only/enhancement",
+   "evidence": "Crate dependency comment; it states port provenance, not a reference behaviour. Skeleton and animation contracts are audited in the actors cohort (A-C2, docs/reference-citation-actors-render-contracts.json (A-C2)).",
+   "limits": "Provenance wording only. It still names XIM as the design source.",
+   "next_existing_work": [
+    "kuluu-next-2z6w.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/audio.rs",
+   "indexed_line": 161,
+   "line": 227,
+   "line_sha256": "0768923ce05f34670211352b9eda6a6982e3e8536d3e38320917bd4885c5157a",
+   "current_line_sha256": "0768923ce05f34670211352b9eda6a6982e3e8536d3e38320917bd4885c5157a",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Inside the Mog House the client forces BGM 126 unless a Mog House slot track arrives.",
+   "disposition": "observed contract",
+   "evidence": "Scorecard row 'Mog House entry from town: music track' matched (identity november-instrumented-audio).",
+   "limits": "Furniture-promoted 0x05F slot override not paired.",
+   "next_existing_work": [
+    "kuluu-next-zm81.19"
+   ],
+   "scorecard_rows": [
+    "Mog House entry from town: music track"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/audio.rs",
+   "indexed_line": 169,
+   "line": 248,
+   "line_sha256": "d877635da4c5fa156869fda9b5f7f06c983f108ac8902e5fbcbeea53868283dd",
+   "current_line_sha256": "d877635da4c5fa156869fda9b5f7f06c983f108ac8902e5fbcbeea53868283dd",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Zone music slots: play_index 0..6 (day, night, solo battle, party battle, mount, death, Mog House) from the zone record.",
+   "disposition": "partial",
+   "evidence": "Rows 'Day/night music in zones that change track', 'Battle music on engagement and return to the zone track', 'Party battle music versus solo battle music' matched. docs/event-music-research-20261202.md covers event music.",
+   "limits": "Slot meanings 4..6 rest on the paired rows, not on a static read of the slot table.",
+   "next_existing_work": [
+    "kuluu-next-7m8.21"
+   ],
+   "scorecard_rows": [
+    "Day/night music in zones that change track",
+    "Party battle music versus solo battle music",
+    "Battle music on engagement and return to the zone track"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/audio.rs",
+   "indexed_line": 286,
+   "line": 392,
+   "line_sha256": "58f4c71837a899d89a2de86d0d9f2f58978909ce6def09c1ece1dfb5aebcdac0",
+   "current_line_sha256": "58f4c71837a899d89a2de86d0d9f2f58978909ce6def09c1ece1dfb5aebcdac0",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Party-claimed monsters within 45 yalms start battle music before the player engages.",
+   "disposition": "unresolved caller",
+   "evidence": "docs/reference-citation-nameplate-color-contracts.json site 8 records the party-claim music predicate as not established. No pinned reader of a 45-yalm radius was found.",
+   "limits": "Radius and colour predicate unverified.",
+   "next_existing_work": [
+    "kuluu-next-7m8.21"
+   ],
+   "scorecard_rows": [
+    "Party battle music versus solo battle music"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/audio.rs",
+   "indexed_line": 292,
+   "line": 398,
+   "line_sha256": "bfb2709864acdd520cfbffb022f524f646ed7c0a3096eaec50b4b0bbf027230b",
+   "current_line_sha256": "bfb2709864acdd520cfbffb022f524f646ed7c0a3096eaec50b4b0bbf027230b",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Zone track is the night slot for Vana'diel hours outside [6, 18).",
+   "disposition": "observed contract",
+   "evidence": "Row 'Day/night music in zones that change track' matched: 113 to 109 at 06:00 and 109 to 113 at 18:00 (november-instrumented-audio).",
+   "limits": "Paired at the two boundaries only.",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "Day/night music in zones that change track"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/audio.rs",
+   "indexed_line": 306,
+   "line": 412,
+   "line_sha256": "77502115e0c6f1a6083e8aab35bc4a4eb7b3981e6821f4e8537759efb4ecb6ca",
+   "current_line_sha256": "77502115e0c6f1a6083e8aab35bc4a4eb7b3981e6821f4e8537759efb4ecb6ca",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "party_claim_in_music_range: plate in party-claim colour and inside the 45-yalm radius.",
+   "disposition": "unresolved caller",
+   "evidence": "Same as audio.rs:392; nameplate-color contracts site 8.",
+   "limits": "Predicate unverified.",
+   "next_existing_work": [
+    "kuluu-next-7m8.21"
+   ],
+   "scorecard_rows": [
+    "Party battle music versus solo battle music"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/audio.rs",
+   "indexed_line": 733,
+   "line": 947,
+   "line_sha256": "eca60da77959024652d8e9f7f4b53e33a0db8698ca9343554688ce609dffe9e0",
+   "current_line_sha256": "eca60da77959024652d8e9f7f4b53e33a0db8698ca9343554688ce609dffe9e0",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "3D sound element defaults: near 3, far 30 yalms; attached sources weight the vertical delta x3.",
+   "disposition": "observed contract",
+   "evidence": "docs/se-mixer-reference-observations-20261201.md (kuluu-next-zm81.23, pinned November DLL d809ebe3, pin 4cb22de1): defaults near 3 / far 30 when the op gives 0; vertical delta x3 for attached sources (mode 1 keeps y, mode 2 drops y).",
+   "limits": "Near/far values carried by individual scheduler ops are not censused.",
+   "next_existing_work": [
+    "kuluu-next-zm81.23"
+   ],
+   "scorecard_rows": [
+    "Spell, weapon skill and ability sound effects"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/audio.rs",
+   "indexed_line": 745,
+   "line": 959,
+   "line_sha256": "c54b8d58c65779d990cee1c57b6b7cdf75d607a033576a8395f75dcb97093c69",
+   "current_line_sha256": "c54b8d58c65779d990cee1c57b6b7cdf75d607a033576a8395f75dcb97093c69",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Calc3D distance term: 1 inside near, linear to 0 at far, 0 beyond (or index 1 with keep-audible).",
+   "disposition": "observed contract",
+   "evidence": "docs/se-mixer-reference-observations-20261201.md distance term D and placement routine 0x10036c70.",
+   "limits": "Feed into the 128-entry volume table is a separate needs-fix in that document.",
+   "next_existing_work": [
+    "kuluu-next-zm81.23"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/audio.rs",
+   "indexed_line": 1094,
+   "line": null,
+   "line_sha256": "c27e6bbbc24d714d6311cc8aeff57624ca11f1c71ddb7c49e5cf8dd42dd8e335",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "(Removed) Zone ambient bed played by XiZone::SysMove / CYySoundElem::SetZoneSound.",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed comment removed. Successor wording at audio.rs:737 ('2D cue (UI, system, zone ambient bed)') cites no source. Row 'Zone change: ambient bed sound effect for the new zone' matched under kuluu-next-zm81.4.",
+   "limits": "The successor has no pinned citation.",
+   "next_existing_work": [
+    "kuluu-next-zm81.4"
+   ],
+   "scorecard_rows": [
+    "Zone change: ambient bed sound effect for the new zone"
+   ],
+   "successor": "audio.rs:737"
+  },
+  {
+   "path": "kuluu-render/src/audio.rs",
+   "indexed_line": 1659,
+   "line": 2208,
+   "line_sha256": "69c6168130a2b2d843d4ea8b58d004ade49d26c2cc4700f1381c1d677209cdb3",
+   "current_line_sha256": "69c6168130a2b2d843d4ea8b58d004ade49d26c2cc4700f1381c1d677209cdb3",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Test: night slot chosen by Vana'diel hour.",
+   "disposition": "observed contract",
+   "evidence": "Same as audio.rs:398.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "Day/night music in zones that change track"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/audio.rs",
+   "indexed_line": 2227,
+   "line": 2919,
+   "line_sha256": "44f8954805570b38195ce09ff514a74d6c41d14b1d46e9959aa28fcd68bbb658",
+   "current_line_sha256": "44f8954805570b38195ce09ff514a74d6c41d14b1d46e9959aa28fcd68bbb658",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Test: Calc3D full inside near, linear to far.",
+   "disposition": "observed contract",
+   "evidence": "Same as audio.rs:959.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-zm81.23"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/distortion_pass.rs",
+   "indexed_line": 148,
+   "line": 150,
+   "line_sha256": "c8e928cfddf552f3564a66414f3d9b8fa5561f1f9e7061f96fe99f5790975512",
+   "current_line_sha256": "c8e928cfddf552f3564a66414f3d9b8fa5561f1f9e7061f96fe99f5790975512",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Haze fields are keyed (owner, generator id) like generators; 0x2D leaves them to play out, 0x1E force-expires them.",
+   "disposition": "partial",
+   "evidence": "0x1E and 0x2D share handler 0x10059C27 (kind-5 generator by name), branch on opcode 0x2D at 0x10059D0A/0x10059D6E. Both end in 0x10053A00 with mode 1 (0x2D, via 0x1005E1A0) or mode 0 (0x1E, via 0x1005E110(0) at 0x10059D33). In 0x10053A00 a nonzero mode stops emission (0x10053890(0)) and clamps the window to the current age; mode 0 calls 0x100538E0 (hand-off). docs/screen-distortion-research-20261202.md F3: 0x22 draw 0x100426F0.",
+   "limits": "Whether mode 0 force-expires live elements or distortion fields is not traced past 0x100538E0.",
+   "next_existing_work": [
+    "kuluu-next-fk50.31",
+    "kuluu-next-7m8.24"
+   ],
+   "scorecard_rows": [
+    "West Ronfaure gate brazier haze (0x22 distortion, effe/fir1 and fir2) by day: no haze patch at 16 and 10 yalms"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/ffxi_particle.wesl",
+   "indexed_line": 18,
+   "line": 20,
+   "line_sha256": "de9f227e5079ead44ffeeb375c2499b657ef95e534981946ae0212a85b8227e7",
+   "current_line_sha256": "de9f227e5079ead44ffeeb375c2499b657ef95e534981946ae0212a85b8227e7",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Particle draws use the NonZeroTwoTSS two-stage texture setup.",
+   "disposition": "partial",
+   "evidence": "FX-C1/FX-C2 record the element draw path (dwfc.4.9 draw alpha, dwfc.4.10 billboard). No captured texture stage state for particle draws is stored.",
+   "limits": "Stage states not captured.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/ffxi_particle.wesl",
+   "indexed_line": 28,
+   "line": 32,
+   "line_sha256": "985aa263a9c4a3f0abfc433508be53f63bc03bfa005a1a3e5e8fb138c806fdbd",
+   "current_line_sha256": "985aa263a9c4a3f0abfc433508be53f63bc03bfa005a1a3e5e8fb138c806fdbd",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "D3m particles share the zone MMB blend table (DoD3mDraw).",
+   "disposition": "partial",
+   "evidence": "Lookup doc rule 5 binds MMB fallbacks to the zone renderer upload (docs/particle-mesh-lookup-order-observations-20261129.json rule: nearest-first widening from the generator's enclosing directory through each ancestor subtree to the DAT root (0x100722c0, 0x10072270, widening entry 0x10072290), then DAT 0 'syst'.). The blend table itself is not captured.",
+   "limits": "Blend table unverified.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/ffxi_particle.wesl",
+   "indexed_line": 112,
+   "line": 129,
+   "line_sha256": "ce908a2eb3b4e7631ebe2fa996e5c2b8159981dd4404f214fe9b8786da4ae1a0",
+   "current_line_sha256": "ce908a2eb3b4e7631ebe2fa996e5c2b8159981dd4404f214fe9b8786da4ae1a0",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "CMoElem::PrepDX render state (fog, blend) for particle elements.",
+   "disposition": "partial",
+   "evidence": "ffxi_particle_material.rs:83-90 ParticleFog cites reference draw logs (fog colour 0 on fogged SRCALPHA/ONE draws).",
+   "limits": "Draw-log identity is not attached to the shader comment.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/ffxi_particle_material.rs",
+   "indexed_line": 81,
+   "line": null,
+   "line_sha256": "ce908a2eb3b4e7631ebe2fa996e5c2b8159981dd4404f214fe9b8786da4ae1a0",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "(Removed) PrepDX fog enable and colour.",
+   "disposition": "stale/drifted",
+   "evidence": "Successor ParticleFog doc (lines 83-90) cites reference draw logs: fog colour 0 on every fogged SRCALPHA/ONE draw.",
+   "limits": "Log path and identity not cited in the successor.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": [],
+   "successor": "ffxi_particle_material.rs:83"
+  },
+  {
+   "path": "kuluu-render/src/ffxi_particle_material.rs",
+   "indexed_line": 238,
+   "line": 307,
+   "line_sha256": "af1610ac7b56151dd039a8e759b00a7161f5171daecca80fdfb737bcdaf06d7e",
+   "current_line_sha256": "af1610ac7b56151dd039a8e759b00a7161f5171daecca80fdfb737bcdaf06d7e",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Particle elements draw with CULLMODE NONE.",
+   "disposition": "partial",
+   "evidence": "No stored device-state capture for particle draws.",
+   "limits": "Unverified state.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/lens_flare.rs",
+   "indexed_line": 15,
+   "line": null,
+   "line_sha256": "1302e80f917874d7008f83b7348c38e395974bfdde156d3ae985fcdd3ad4eb7f",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) Flare scale from xim width/32.",
+   "disposition": "stale/drifted",
+   "evidence": "Successor LENS_FLARE_SCREEN_UNITS = 16 cites the reference Selbina draw. docs/sun-lens-flare-research-20261202.md: flare mesh unit 1/16 of the screen (0x1032B9F0 = 0.0625), box half-size 1/32 (0x1032C088), draw 0x100548D0, quads 0x1003EBF0. The successor agrees.",
+   "limits": "Visible-sun paired row missing.",
+   "next_existing_work": [
+    "kuluu-next-67jg"
+   ],
+   "scorecard_rows": [
+    "sun flare: Selbina dock, sun about 31 deg up in the west behind the sky cloud layer: no disc, no flare and no full-screen glare in either client"
+   ],
+   "successor": "lens_flare.rs:30"
+  },
+  {
+   "path": "kuluu-render/src/lens_flare.rs",
+   "indexed_line": 28,
+   "line": null,
+   "line_sha256": "cf7f294519838a8555ef7fd2808ef617ed9a0fd691c3a149f7c9c4c07e65bcc9",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) Flare texture factor.",
+   "disposition": "stale/drifted",
+   "evidence": "Successor texture_factor doc: 0x39 generator sec2 0x16 colour; dusk alpha fade source unresolved. Research: 0x1003E330 scales TFACTOR alpha by the generator fade (+0x134 byte/255, +0x138 multiplier).",
+   "limits": "Dusk fade writer 0x10044800/0x10188330 owner not traced.",
+   "next_existing_work": [
+    "kuluu-next-67jg"
+   ],
+   "scorecard_rows": [],
+   "successor": "lens_flare.rs:45"
+  },
+  {
+   "path": "kuluu-render/src/lens_flare.wesl",
+   "indexed_line": 19,
+   "line": null,
+   "line_sha256": "64c6d652649880694732975bce018f21bcd6ef6b1f8de1e4e91d632125a9c277",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) Flare texture stage setup.",
+   "disposition": "stale/drifted",
+   "evidence": "Successor cites stage0 MODULATE2X(T,D); stage1 SELECTARG1 colour, MODULATE2X alpha; SRC_ALPHA+ONE; depth and fog off (pinned captured device state). docs/sun-lens-flare-research-20261202.md agrees. kuluu-next-dczc, dczc.1, dczc.2 closed on these.",
+   "limits": "Successor line not hashed (shader rewritten).",
+   "next_existing_work": [
+    "kuluu-next-67jg"
+   ],
+   "scorecard_rows": [],
+   "successor": "lens_flare.wesl (rewritten)"
+  },
+  {
+   "path": "kuluu-render/src/lens_flare.wesl",
+   "indexed_line": 40,
+   "line": null,
+   "line_sha256": "120f56a35d6a989ea3dba535be900bf55a91515fd04bff656b7fe2ba72197c2a",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "(Removed) Flare mesh units.",
+   "disposition": "stale/drifted",
+   "evidence": "Successor cites mesh units viewport/16. docs/sun-lens-flare-research-20261202.md agrees. kuluu-next-dczc, dczc.1, dczc.2 closed on these.",
+   "limits": "Successor line not hashed (shader rewritten).",
+   "next_existing_work": [
+    "kuluu-next-67jg"
+   ],
+   "scorecard_rows": [],
+   "successor": "lens_flare.wesl (rewritten)"
+  },
+  {
+   "path": "kuluu-render/src/lens_flare.wesl",
+   "indexed_line": 43,
+   "line": null,
+   "line_sha256": "07b1e6cfa4ded2e2d6bbd1a98f03d19c65e0d9f2cebb4c5ab1c6990d565fe7ea",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) Occlusion box size.",
+   "disposition": "stale/drifted",
+   "evidence": "Successor cites SUN_BOX 40x22.5 px at 720p, 16x9 taps (1/32 half-size; 0x1006C300/0x1006C530/0x1006C8B0). docs/sun-lens-flare-research-20261202.md agrees. kuluu-next-dczc, dczc.1, dczc.2 closed on these.",
+   "limits": "Successor line not hashed (shader rewritten).",
+   "next_existing_work": [
+    "kuluu-next-67jg"
+   ],
+   "scorecard_rows": [],
+   "successor": "lens_flare.wesl (rewritten)"
+  },
+  {
+   "path": "kuluu-render/src/lens_flare.wesl",
+   "indexed_line": 99,
+   "line": null,
+   "line_sha256": "9072ccd42ea4cb4db65ae26408097ad5055f3d42468c9b3cab0fbee25ef42ab9",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) Glare composite.",
+   "disposition": "stale/drifted",
+   "evidence": "Successor cites camera overlay additive quad 0x100132B0; glare falloff 0x1032C6D4, gain 0x1032AA08. docs/sun-lens-flare-research-20261202.md agrees. kuluu-next-dczc, dczc.1, dczc.2 closed on these.",
+   "limits": "Successor line not hashed (shader rewritten).",
+   "next_existing_work": [
+    "kuluu-next-67jg"
+   ],
+   "scorecard_rows": [],
+   "successor": "lens_flare.wesl (rewritten)"
+  },
+  {
+   "path": "kuluu-render/src/rumble.rs",
+   "indexed_line": 2,
+   "line": 2,
+   "line_sha256": "a053a4438afacadeb433ba29802b0bcd9893ba8a915968402d7dc1be5e580995",
+   "current_line_sha256": "a053a4438afacadeb433ba29802b0bcd9893ba8a915968402d7dc1be5e580995",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Generators with the sec2 0x82 / sec3 0x5F pair drive pad vibration.",
+   "disposition": "partial",
+   "evidence": "docs/controller-vibration-research-20261202.md: sec3 opcode 0x5F handler 0x1004C0D9 (interpreter 0x1004A980, table 0x1004E03C) adds to the vibration accumulator every frame; mode 0x400 with a shake factor also shakes the camera. Output 0x10007AE0/0x10007CD0.",
+   "limits": "Which effects carry 0x5F is not censused; 0x5F without 0x82 undecided.",
+   "next_existing_work": [
+    "kuluu-next-6fme.1",
+    "kuluu-next-vxne.4.3"
+   ],
+   "scorecard_rows": [
+    "input: controller vibration output scale and summing"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/rumble.rs",
+   "indexed_line": 3,
+   "line": 3,
+   "line_sha256": "b41724ed3d866ee71e9ddd0c6e3ba52b7263fb791e16d1ad8b5b5900a9ef0c90",
+   "current_line_sha256": "b41724ed3d866ee71e9ddd0c6e3ba52b7263fb791e16d1ad8b5b5900a9ef0c90",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Comment: no retail observation settles whether the pair drives the pad or the screen.",
+   "disposition": "stale/drifted",
+   "evidence": "Superseded by docs/controller-vibration-research-20261202.md: 0x5F drives the pad in every mode and the camera in mode 0x400. The comment is out of date.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-6fme.1"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/rumble.rs",
+   "indexed_line": 23,
+   "line": 23,
+   "line_sha256": "ff3de0808a00899fb7929c824753a5ed4ad494d605f5cad695d998519b8a6abd",
+   "current_line_sha256": "ff3de0808a00899fb7929c824753a5ed4ad494d605f5cad695d998519b8a6abd",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Distance law shared by 0x5F rumble and 0x2E alpha fade: full inside near, linear to 0 at far.",
+   "disposition": "partial",
+   "evidence": "Vibration research: 0x5F law full inside near, linear to 0 at far, distance from the generator origin (owner position added with element flag 4) to the camera. 0x2E fade is FX-C2's citation.",
+   "limits": "Kuluu uses the spawn origin; owner-attached follow is needs-fix on kuluu-next-6fme.1.",
+   "next_existing_work": [
+    "kuluu-next-6fme.1"
+   ],
+   "scorecard_rows": [
+    "input: controller vibration output scale and summing"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/rumble.rs",
+   "indexed_line": 25,
+   "line": 25,
+   "line_sha256": "04fb55d1cff7dfdc45ce3cf18ccb92d2e8e0dd9173674c1086ca3694b5e47354",
+   "current_line_sha256": "04fb55d1cff7dfdc45ce3cf18ccb92d2e8e0dd9173674c1086ca3694b5e47354",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "xim fallOff helper.",
+   "disposition": "partial",
+   "evidence": "Same as rumble.rs:23.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-6fme.1"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 31,
+   "line": 116,
+   "line_sha256": "d21a4b363e403802c1c3755279ffac29639893a93d05efb18de34bb087baa823",
+   "current_line_sha256": "d21a4b363e403802c1c3755279ffac29639893a93d05efb18de34bb087baa823",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Effect routines and generators run on a 60 Hz frame clock; Kuluu frames = seconds x 60.",
+   "disposition": "partial",
+   "evidence": "FX-C1 native_contracts.frame_clock: [0x1047d158]+0xeac dt seconds; +0xeb0 frame step = max(global step, 1.0) via 0x10014cf0. docs/item-use-routine-clock-observations.json: routine update rva 0x57e10, dispatch 0x57fb0, creation duration scale 0x573e0. docs/original-capped-clock-observations.json: the capped simulation delta is floored at the configured divisor and capped at 20; a separate 1/60 budget keeps fractional carry.",
+   "limits": "Kuluu ignores the divisor floor, the four-frame moving average and the 20-unit cap. Paired clock trial pending (survey-e1c4 note on dwfc.4: reference runs faster above 60 FPS).",
+   "next_existing_work": [
+    "kuluu-next-f6s0.20.18",
+    "kuluu-next-f6s0.38.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 39,
+   "line": 124,
+   "line_sha256": "06ea41e7d6936395fdac294954725f5cc1bfcfc779ac47066ed8b6715879343c",
+   "current_line_sha256": "06ea41e7d6936395fdac294954725f5cc1bfcfc779ac47066ed8b6715879343c",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Skeleton animation advances at half the routine clock (SKELETON_FRAME_DIVISOR 2).",
+   "disposition": "unresolved caller",
+   "evidence": "No pinned reader of a halved skeletal delta found. docs/animation-frame-rate-research-20261202.md covers the per-actor update throttle (option 0x40, global 0x10457DB0, reader 0x100CBDE0), not a fixed halving. docs/skeletal-port-clock-observations.json uses another build (feca21f).",
+   "limits": "Needs a static trace of the skeletal delta caller at pin 4cb22de, then a paired motion-duration trial.",
+   "next_existing_work": [
+    "kuluu-next-vxne.6.10",
+    "kuluu-next-vxne.6.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 67,
+   "line": 152,
+   "line_sha256": "bb2f9f55460d5e3c9ff03e434add0655ce8624ab52e590900c2e96e8f5a6ded9",
+   "current_line_sha256": "bb2f9f55460d5e3c9ff03e434add0655ce8624ab52e590900c2e96e8f5a6ded9",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Global effect directory is ROM/0/0.DAT (file id 0).",
+   "disposition": "observed contract",
+   "evidence": "docs/particle-mesh-lookup-order-observations-20261129.json rule: nearest-first widening from the generator's enclosing directory through each ancestor subtree to the DAT root (0x100722c0, 0x10072270, widening entry 0x10072290), then DAT 0 'syst'.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 89,
+   "line": 178,
+   "line_sha256": "54c4dcc1190f5d616724e19b7d4cd79cc19af38f34f9e937fe8c750eb79918e7",
+   "current_line_sha256": "54c4dcc1190f5d616724e19b7d4cd79cc19af38f34f9e937fe8c750eb79918e7",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A routine id resolves against the routine DAT, then the actor's directories, then the global directory.",
+   "disposition": "partial",
+   "evidence": "0x09 handler 0x100597EF: resolves the kind-7 routine named at stage+8 on the parent's target actor (0x1003B900 -> 0x1003B700, vfunc +0x1EC), then a fallback lookup 0x100CE480 on that actor, then the global tree [0x1047E2D8] (0x1005E150, 0x10052890, 0x10072290). It starts the child through 0x10056BB0 -> 0x10056CE0 with arg0 = parent target (child source via 0x10062830, owner id node+0x18) and arg1 = parent source (child target via 0x10062880). docs/particle-mesh-lookup-order-observations-20261129.json rule: nearest-first widening from the generator's enclosing directory through each ancestor subtree to the DAT root (0x100722c0, 0x10072270, widening entry 0x10072290), then DAT 0 'syst'.",
+   "limits": "The actor-tier vfunc +0x1EC search order inside the actor's DATs is not traced.",
+   "next_existing_work": [
+    "kuluu-next-7m8.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 213,
+   "line": 331,
+   "line_sha256": "11163a89b1d11f00507eac8c0cf7e50bbccb5e79ebbce576ef78acea837201dd",
+   "current_line_sha256": "11163a89b1d11f00507eac8c0cf7e50bbccb5e79ebbce576ef78acea837201dd",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "One auto-attack swing runs atk0 (voice) and the weapon swing; Kuluu merges them into one entry.",
+   "disposition": "partial",
+   "evidence": "A-C2 (docs/reference-citation-actors-render-contracts.json (A-C2)) records swing selection; the reference queue of two routines per swing is not read statically.",
+   "limits": "Merge is a Kuluu implementation choice; the reference keeps separate instances (per-instance node, 0x10056CE0).",
+   "next_existing_work": [
+    "kuluu-next-qt5o"
+   ],
+   "scorecard_rows": [
+    "Auto-attack swing cadence (hit lines per round)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 354,
+   "line": 537,
+   "line_sha256": "fb343f1961f944d64bde2ba6e2015a9fc1a4354f50e027b520471fd1a92fb193",
+   "current_line_sha256": "fb343f1961f944d64bde2ba6e2015a9fc1a4354f50e027b520471fd1a92fb193",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x75 per-stage duration folds into the actor's hidden-slot set.",
+   "disposition": "partial",
+   "evidence": "0x75 handler 0x1005BE14: duration s16 stage+6 x time scale (+0x9C) via 0x1005E590; duration 0 applies at once with no revert; duration > 0 makes timed task 0x10061960.",
+   "limits": "Kuluu applies only inside [frame, frame + duration), so a duration-0 stage is a no-op: needs-fix on kuluu-next-dwfc.4.13.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.13"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 446,
+   "line": 660,
+   "line_sha256": "91d3b89a9e675af63e1ca378b4605498b86886388badf2892c56fdb682a5057f",
+   "current_line_sha256": "91d3b89a9e675af63e1ca378b4605498b86886388badf2892c56fdb682a5057f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Ranged slot 2 starts hidden by default.",
+   "disposition": "unresolved caller",
+   "evidence": "No default hide found in handler 0x1005BE14 or the weapon part setters 0x100D5F10/0x100D60E0.",
+   "limits": "Default source unread.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.13"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 449,
+   "line": 663,
+   "line_sha256": "d2a9e24ba501205f4a35650b4d2bbc216a792f6fe79568f85a78b28102ce512b",
+   "current_line_sha256": "d2a9e24ba501205f4a35650b4d2bbc216a792f6fe79568f85a78b28102ce512b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "if_engaged applies the stage only while the actor is engaged.",
+   "disposition": "partial",
+   "evidence": "0x1005BE14: u16 stage+0xE tested != 0; then requires 0x10084390(actor) == 1 (actor+0x70 +0x170 status 1).",
+   "limits": "Kuluu tests if_engaged == 1: needs-fix on kuluu-next-dwfc.4.13.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.13"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 450,
+   "line": 664,
+   "line_sha256": "35420afcd3e1a4c75bac698ab05ba37994b95f08ba62008a517e5e5c9a113101",
+   "current_line_sha256": "35420afcd3e1a4c75bac698ab05ba37994b95f08ba62008a517e5e5c9a113101",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Slots outside 0..5 are ignored.",
+   "disposition": "partial",
+   "evidence": "Setters build the part tag 'wep'+('0'+slot) and accept any non-negative slot (0x100D60E0 range test at 0x100D60EB..0x100D60F6). The visibility byte is part entry +0xC (0x1002C730 -> 0x1002B430).",
+   "limits": "Kuluu range differs: needs-fix on kuluu-next-dwfc.4.13.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.13"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 467,
+   "line": 681,
+   "line_sha256": "a12d2e2cb355d759b233abd19252b936a53690c2af2b88450c0315e2088c54dd",
+   "current_line_sha256": "a12d2e2cb355d759b233abd19252b936a53690c2af2b88450c0315e2088c54dd",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "0x5F StopRoutine drops the named entry; StopParticle does not run.",
+   "disposition": "partial",
+   "evidence": "0x5F handler 0x10059B95 resolves the kind-7 resource (0x1005E4F0, 0x10072290) and calls 0x10056EB0, which destroys every node tagged 0x4D730000 with node+0x80 == resource on the global list [0x1047E2F0]+0xD50, with no actor filter.",
+   "limits": "Kuluu limits the stop to the same actor: needs-fix candidate on kuluu-next-dwfc.4.12. StopParticle absence not traced in 0x10074AB0.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.12"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 476,
+   "line": 700,
+   "line_sha256": "0cd5b47b4fe0712aeae5dbd221ccca7b05d505eee68fa55c27a1e598415d560f",
+   "current_line_sha256": "0cd5b47b4fe0712aeae5dbd221ccca7b05d505eee68fa55c27a1e598415d560f",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Event stop_all for 0x5E/0x6B with no tag returns the actor to its idle path.",
+   "disposition": "partial",
+   "evidence": "docs/reference-citation-events-scene-cue-contracts.json (E-C2): 0x5E 0x100B71E0, 0x6B 0x100B7070.",
+   "limits": "Idle fallback consumer not traced.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 596,
+   "line": 867,
+   "line_sha256": "7cf5038a76782d8b0c0b140487c097a2864378a234917a7223ca3bae9443c7d8",
+   "current_line_sha256": "7cf5038a76782d8b0c0b140487c097a2864378a234917a7223ca3bae9443c7d8",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "dispatch_stop_routine_stages stops the named sequence on the same actor.",
+   "disposition": "partial",
+   "evidence": "Same as scheduler_runtime.rs:681.",
+   "limits": "Same-actor limit contradicts 0x10056EB0's global walk.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.12"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 598,
+   "line": 869,
+   "line_sha256": "8a7b9f66db6a20eae40ba691c449220d28fab1a4115523abf9b370e177fa7376",
+   "current_line_sha256": "8a7b9f66db6a20eae40ba691c449220d28fab1a4115523abf9b370e177fa7376",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Stopped sequences do not run StopParticle.",
+   "disposition": "partial",
+   "evidence": "Same as scheduler_runtime.rs:681.",
+   "limits": "Destroy path 0x10074AB0 not traced for generator release.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.12"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 724,
+   "line": 1041,
+   "line_sha256": "d4017b7c732ab4043cec994233e35cb7391b30859c3938c11aa5a76b84f6bf0d",
+   "current_line_sha256": "d4017b7c732ab4043cec994233e35cb7391b30859c3938c11aa5a76b84f6bf0d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A stage's particle definition resolves from the routine's local directory first, then wider scopes.",
+   "disposition": "observed contract",
+   "evidence": "docs/particle-mesh-lookup-order-observations-20261129.json rule: nearest-first widening from the generator's enclosing directory through each ancestor subtree to the DAT root (0x100722c0, 0x10072270, widening entry 0x10072290), then DAT 0 'syst'. The stage handlers (0x5F 0x10059B95, 0x19 0x1005841C) use the same widening lookup 0x10072290.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 735,
+   "line": 1052,
+   "line_sha256": "0c2b1a648cbbf8f15e0a9a6be6205187a62f04458d771bcbff706672495c0860",
+   "current_line_sha256": "0c2b1a648cbbf8f15e0a9a6be6205187a62f04458d771bcbff706672495c0860",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A generator's linked mesh resolves from the generator's directory.",
+   "disposition": "observed contract",
+   "evidence": "docs/particle-mesh-lookup-order-observations-20261129.json rule: nearest-first widening from the generator's enclosing directory through each ancestor subtree to the DAT root (0x100722c0, 0x10072270, widening entry 0x10072290), then DAT 0 'syst'.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 755,
+   "line": 1089,
+   "line_sha256": "a4e552c929d961e2e02fc387da1afac1f7be4b5bf68619af73ab2a3509ba1545",
+   "current_line_sha256": "a4e552c929d961e2e02fc387da1afac1f7be4b5bf68619af73ab2a3509ba1545",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "D3m mesh lookup starts in the effect's directory.",
+   "disposition": "observed contract",
+   "evidence": "docs/particle-mesh-lookup-order-observations-20261129.json rule: nearest-first widening from the generator's enclosing directory through each ancestor subtree to the DAT root (0x100722c0, 0x10072270, widening entry 0x10072290), then DAT 0 'syst'.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 764,
+   "line": 1098,
+   "line_sha256": "1a7094f28e462186b40998c8de664b2d60679e2f3b4df0631e4d702806fbc357",
+   "current_line_sha256": "1a7094f28e462186b40998c8de664b2d60679e2f3b4df0631e4d702806fbc357",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Sprite sheet links use the same order.",
+   "disposition": "partial",
+   "evidence": "docs/particle-mesh-lookup-order-observations-20261129.json rule: nearest-first widening from the generator's enclosing directory through each ancestor subtree to the DAT root (0x100722c0, 0x10072270, widening entry 0x10072290), then DAT 0 'syst'. The doc covers link kinds 0x0B/0x0C/0x1F only.",
+   "limits": "Sprite-sheet kind mapping unread.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 803,
+   "line": 1137,
+   "line_sha256": "9ca092d507c8077c96a7792f30b3c6302583e92f2940ebbe1ace71fdf907dd2d",
+   "current_line_sha256": "9ca092d507c8077c96a7792f30b3c6302583e92f2940ebbe1ace71fdf907dd2d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A random block runs exactly one child per activation.",
+   "disposition": "unresolved caller",
+   "evidence": "No pinned handler for a random-pick block was identified in the stage table 0x1005DC1C. The condition opcodes 0x64/0x65/0x67/0x6A/0x6B (docs/model-routine-condition-observations.json) are deterministic.",
+   "limits": "Needs the opcode Kuluu treats as random and its handler.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 887,
+   "line": 1261,
+   "line_sha256": "22aa60ce751a05ada6cef8e05c5b3bd66a8510ebf07740c968c69f99ac3016de",
+   "current_line_sha256": "22aa60ce751a05ada6cef8e05c5b3bd66a8510ebf07740c968c69f99ac3016de",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Assets resolve on the routine DAT, then the actor model, then the global dir; Home Point bind is an actor-tier case.",
+   "disposition": "partial",
+   "evidence": "docs/home-point-bind-effect-research-20261202.md (zz43): bind tub0 resolves on the actor tier before the global tier. 0x09 handler 0x100597EF: resolves the kind-7 routine named at stage+8 on the parent's target actor (0x1003B900 -> 0x1003B700, vfunc +0x1EC), then a fallback lookup 0x100CE480 on that actor, then the global tree [0x1047E2D8] (0x1005E150, 0x10052890, 0x10072290). It starts the child through 0x10056BB0 -> 0x10056CE0 with arg0 = parent target (child source via 0x10062830, owner id node+0x18) and arg1 = parent source (child target via 0x10062880).",
+   "limits": "Tier order inside the routine DAT versus actor not traced.",
+   "next_existing_work": [
+    "kuluu-next-7m8.24"
+   ],
+   "scorecard_rows": [
+    "Home Point: set home point bind effect appearance and coarse timing (Minimum graphics, 30 FPS)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 928,
+   "line": 1350,
+   "line_sha256": "0f1ee2061e440ac2359a90f61bb91c2354add90efd859a1e56c9c36608d58f68",
+   "current_line_sha256": "0f1ee2061e440ac2359a90f61bb91c2354add90efd859a1e56c9c36608d58f68",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Kind 0x06 resources are camera routes named by the 0x04 stage.",
+   "disposition": "partial",
+   "evidence": "Stage 0x04 handler 0x1005A03C (0x1005E260 name, 0x10052870, duration via 0x1005E590, 0x1003C8A0). Row 'Title flyover: camera routes and scheduled cuts in zone 4' matched.",
+   "limits": "Resource kind byte not read in the handler.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.32.8"
+   ],
+   "scorecard_rows": [
+    "Title flyover: camera routes and scheduled cuts in zone 4"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 1137,
+   "line": 1581,
+   "line_sha256": "e125ed3665b9a763a5755eba5fccff90d0cf6ac54938a0e565eaea91b5a31089",
+   "current_line_sha256": "e125ed3665b9a763a5755eba5fccff90d0cf6ac54938a0e565eaea91b5a31089",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Resource type Sph = 74 holds sound-generator rail paths.",
+   "disposition": "partial",
+   "evidence": "File-format kind; no pinned reader recorded.",
+   "limits": "Kind value from XIClient only.",
+   "next_existing_work": [
+    "kuluu-next-zm81.23"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 1142,
+   "line": 1586,
+   "line_sha256": "f221f76ee38f48103f8277021fed69117cb968019eefc6e0f1e866bd394ede84",
+   "current_line_sha256": "f221f76ee38f48103f8277021fed69117cb968019eefc6e0f1e866bd394ede84",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "CameraFormat layout of a camera route.",
+   "disposition": "partial",
+   "evidence": "Row 'Title flyover: camera routes and scheduled cuts in zone 4' matched under kuluu-next-f6s0.32.8.",
+   "limits": "Layout fields not verified against a pinned reader.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.32.8"
+   ],
+   "scorecard_rows": [
+    "Title flyover: camera routes and scheduled cuts in zone 4"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 1400,
+   "line": 1861,
+   "line_sha256": "d442be27c431ad3ebf254bfb4e220b253942e5175d654b0f20b37afde839fb9b",
+   "current_line_sha256": "d442be27c431ad3ebf254bfb4e220b253942e5175d654b0f20b37afde839fb9b",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Kind 0x06 camera routes (second site).",
+   "disposition": "partial",
+   "evidence": "Same as scheduler_runtime.rs:1350.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.32.8"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 1692,
+   "line": 2230,
+   "line_sha256": "ed4fdbe94ec60ec0b21083a37ad51508579cf57b86b2112ebd22ca79cf868c1a",
+   "current_line_sha256": "ed4fdbe94ec60ec0b21083a37ad51508579cf57b86b2112ebd22ca79cf868c1a",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "CameraRoute drives the operator camera, scaled by the 0x45 duration against the routine end frame.",
+   "disposition": "partial",
+   "evidence": "0x04 handler 0x1005A03C reads the duration through 0x1005E590 (time scale). docs/reference-citation-events-scene-cue-contracts.json (E-C2): 0x45 loader 0x100B4390.",
+   "limits": "Ratio to the 0x45 operand not traced.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.32.8"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 1776,
+   "line": 2322,
+   "line_sha256": "b5aadc0ffd4236e5d61c6a43995ca37635a99af1a358ac97940b898f55f3505e",
+   "current_line_sha256": "b5aadc0ffd4236e5d61c6a43995ca37635a99af1a358ac97940b898f55f3505e",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Camera attach modes 1 and 3 ride the caster's EID locator.",
+   "disposition": "partial",
+   "evidence": "A-C2 and actors-camera contracts cover attach frames; docs/waypoint-activation-scheduler-observations-20261129.json mode 9 is the full source world matrix.",
+   "limits": "Modes 1/3 not read.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.32.8"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 1989,
+   "line": 2543,
+   "line_sha256": "5d2e0bd228df766d19033024a895dbc018adba581bcba70c0b88cd6eeb809522",
+   "current_line_sha256": "5d2e0bd228df766d19033024a895dbc018adba581bcba70c0b88cd6eeb809522",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Spell main links shwh / invokeWhiteMagic out of the caster's skeleton, three tiers.",
+   "disposition": "partial",
+   "evidence": "0x09 handler 0x100597EF: resolves the kind-7 routine named at stage+8 on the parent's target actor (0x1003B900 -> 0x1003B700, vfunc +0x1EC), then a fallback lookup 0x100CE480 on that actor, then the global tree [0x1047E2D8] (0x1005E150, 0x10052890, 0x10072290). It starts the child through 0x10056BB0 -> 0x10056CE0 with arg0 = parent target (child source via 0x10062830, owner id node+0x18) and arg1 = parent source (child target via 0x10062880).",
+   "limits": "Which tier holds shwh not read.",
+   "next_existing_work": [
+    "kuluu-next-ptu4"
+   ],
+   "scorecard_rows": [
+    "Spell casting animation and aura: white magic (Cure)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2203,
+   "line": 2759,
+   "line_sha256": "28676450dd696f112e8933ad9d4c1e4ac80969ad0a9992dc54fb610b9ee1ded0",
+   "current_line_sha256": "28676450dd696f112e8933ad9d4c1e4ac80969ad0a9992dc54fb610b9ee1ded0",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Resource tiers: routine DAT, actor, global.",
+   "disposition": "partial",
+   "evidence": "0x09 handler 0x100597EF: resolves the kind-7 routine named at stage+8 on the parent's target actor (0x1003B900 -> 0x1003B700, vfunc +0x1EC), then a fallback lookup 0x100CE480 on that actor, then the global tree [0x1047E2D8] (0x1005E150, 0x10052890, 0x10072290). It starts the child through 0x10056BB0 -> 0x10056CE0 with arg0 = parent target (child source via 0x10062830, owner id node+0x18) and arg1 = parent source (child target via 0x10062880). docs/particle-mesh-lookup-order-observations-20261129.json rule: nearest-first widening from the generator's enclosing directory through each ancestor subtree to the DAT root (0x100722c0, 0x10072270, widening entry 0x10072290), then DAT 0 'syst'.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7m8.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2269,
+   "line": 2855,
+   "line_sha256": "ff82491f169ce846cc5af25bd624bd233e0c08423d2e8eb7c7194f963d29153f",
+   "current_line_sha256": "ff82491f169ce846cc5af25bd624bd233e0c08423d2e8eb7c7194f963d29153f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Skill body motion comes from the skill DAT clips, then the caster's directories.",
+   "disposition": "partial",
+   "evidence": "docs/reference-citation-actors-render-contracts.json (A-C2) skill motion partial.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.7.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2311,
+   "line": 2901,
+   "line_sha256": "d2281dc26dcb28bbf5ef7ef0d614686d5582f1a503dc87abb3fa2a3c84d8bb5c",
+   "current_line_sha256": "d2281dc26dcb28bbf5ef7ef0d614686d5582f1a503dc87abb3fa2a3c84d8bb5c",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Flinch stages 0x21/0x25 play dfm?/dfi? once.",
+   "disposition": "partial",
+   "evidence": "Handlers 0x21 0x1005A6B6 and 0x25 0x1005A706 (source 0x10062770, target 0x100627D0, 0x1005E510, motion 0x100CE180/0x100CDD60). docs/reference-citation-actors-render-contracts.json (A-C2) flinch partial.",
+   "limits": "Clip choice not traced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.7.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2333,
+   "line": 2932,
+   "line_sha256": "bb8eff876fcb64db45eb7d9d6d39d3cb150fe344ebed913b754611d94c93e510",
+   "current_line_sha256": "bb8eff876fcb64db45eb7d9d6d39d3cb150fe344ebed913b754611d94c93e510",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Skip a flinch when a swing, cast or death clip holds the skeleton.",
+   "disposition": "partial",
+   "evidence": "docs/reference-citation-actors-render-contracts.json (A-C2)",
+   "limits": "Lock rule not read.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.7.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2358,
+   "line": 2961,
+   "line_sha256": "135731ebc38d267a0c9bf150362993461a8344cbfe1f764ede4a4ad798de5a93",
+   "current_line_sha256": "135731ebc38d267a0c9bf150362993461a8344cbfe1f764ede4a4ad798de5a93",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "animationDuration counts half-frames.",
+   "disposition": "partial",
+   "evidence": "FX-C1 native_contracts.frame_clock: [0x1047d158]+0xeac dt seconds; +0xeb0 frame step = max(global step, 1.0) via 0x10014cf0. docs/item-use-routine-clock-observations.json: routine update rva 0x57e10, dispatch 0x57fb0, creation duration scale 0x573e0.",
+   "limits": "Half-frame unit not traced in a stage handler.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.7.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2390,
+   "line": 2993,
+   "line_sha256": "17522535b4c68aff86cbea2ec0628575eacb6b2842d78389bef5d84d3fdf2e81",
+   "current_line_sha256": "17522535b4c68aff86cbea2ec0628575eacb6b2842d78389bef5d84d3fdf2e81",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "PendingKnockbacks are read at the knockback stage.",
+   "disposition": "partial",
+   "evidence": "Stage 0x5E 0x1005AB63 and 0xBF 0x1005ACA3. docs/reference-citation-actors-render-contracts.json (A-C2) knockback partial.",
+   "limits": "Packet-to-stage hand-off not traced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.7.7",
+    "kuluu-next-dwfc.7.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2439,
+   "line": 3042,
+   "line_sha256": "c9ced2eb661b4d94227f95f646796e75de1651ee03741c5ca956be84e9e2ecba",
+   "current_line_sha256": "c9ced2eb661b4d94227f95f646796e75de1651ee03741c5ca956be84e9e2ecba",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Knockback stage opcodes 0x5E/0xBF.",
+   "disposition": "partial",
+   "evidence": "Handlers 0x5E 0x1005AB63 (tests word +0xA, motion 0x100CE180) and 0xBF 0x1005ACA3 (0x1005E360).",
+   "limits": "Effects not traced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.7.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2502,
+   "line": 3105,
+   "line_sha256": "33543648daf7bd72e95bce084cb9426723bd453c6902a42cd72b810d0949aee8",
+   "current_line_sha256": "33543648daf7bd72e95bce084cb9426723bd453c6902a42cd72b810d0949aee8",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Animation-mode stage opcodes 0x79/0x8C/0xA4/0xA5.",
+   "disposition": "partial",
+   "evidence": "Handlers 0x79 0x1005C046, 0x8C 0x1005C07A, 0xA4 0x1005C0E1, 0xA5 0x1005C138. docs/reference-citation-actors-render-contracts.json (A-C2) AnimationMode unresolved caller.",
+   "limits": "Effects not traced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.7.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2503,
+   "line": 3106,
+   "line_sha256": "222b627a5b3c282b8db2ecdf652fb5baa2e8350d550139a912d1a260a1b4db65",
+   "current_line_sha256": "222b627a5b3c282b8db2ecdf652fb5baa2e8350d550139a912d1a260a1b4db65",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Animation-mode stage applies to the routine's actor.",
+   "disposition": "partial",
+   "evidence": "Same as scheduler_runtime.rs:3105.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.7.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2895,
+   "line": 3498,
+   "line_sha256": "00dc8fd508ab3845aa227784c1e60991685a0a82566b7129177101e9e8a7b884",
+   "current_line_sha256": "00dc8fd508ab3845aa227784c1e60991685a0a82566b7129177101e9e8a7b884",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Skill completion DAT is chosen by the s2c 0x028 animation index for finish categories.",
+   "disposition": "partial",
+   "evidence": "Packet field is an interoperability contract; the file-table offset is read from the DLL (ffxi_dat main_dll). Row 'Weapon skill by command: readies, uses and damage lines' matched (text only).",
+   "limits": "Visual completion not paired.",
+   "next_existing_work": [
+    "kuluu-next-hi4j"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2909,
+   "line": null,
+   "line_sha256": "cb7ab923bfd2fe1c2b726c73b118199ab5777d83202983a5bb3bb49616b2b342",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) MobAbilityTable getFileTableOffset.",
+   "disposition": "stale/drifted",
+   "evidence": "Successor near line 3522 maps CATEGORY_MOB_SKILL_FINISH to ffxi_vocab mob_skill_file_id.",
+   "limits": "Successor cites no pinned table read.",
+   "next_existing_work": [
+    "kuluu-next-hi4j"
+   ],
+   "scorecard_rows": [],
+   "successor": "scheduler_runtime.rs:3522"
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2915,
+   "line": 3526,
+   "line_sha256": "21305b7c92b8e91830d4de7b83da261f9866139b2e972961a4c16fafe20d56af",
+   "current_line_sha256": "21305b7c92b8e91830d4de7b83da261f9866139b2e972961a4c16fafe20d56af",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "RangedFinish carries no effect DAT.",
+   "disposition": "partial",
+   "evidence": "Row 'Ranged attack aim pose and throw animation' matched (kuluu-next-f6s0.22.2).",
+   "limits": "No static read.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.22"
+   ],
+   "scorecard_rows": [
+    "Ranged attack aim pose and throw animation"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2923,
+   "line": 3581,
+   "line_sha256": "6b8239899a23aa6f93394f829257fbc4febf158b546c02adda8a0ac201a78584",
+   "current_line_sha256": "6b8239899a23aa6f93394f829257fbc4febf158b546c02adda8a0ac201a78584",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "WS file id = race base (DLL table) + per-skill index.",
+   "disposition": "partial",
+   "evidence": "Base read from the DLL by ffxi_dat main_dll (data contract). zm81.9 paired the weapon skill motion sounds.",
+   "limits": "Base table VA not recorded here.",
+   "next_existing_work": [
+    "kuluu-next-zm81.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 2924,
+   "line": 3582,
+   "line_sha256": "05c10a38943def4a0addfe95cf4046a9731144cf438326ee4b9f917bad753827",
+   "current_line_sha256": "05c10a38943def4a0addfe95cf4046a9731144cf438326ee4b9f917bad753827",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "race is the look race byte 1..8.",
+   "disposition": "partial",
+   "evidence": "Same as scheduler_runtime.rs:3581.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-zm81.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 3189,
+   "line": 3881,
+   "line_sha256": "e899e2cd24f755f4f8fc1dd611d9d0affc0d83cd4bb82a07259210e37c7edec9",
+   "current_line_sha256": "e899e2cd24f755f4f8fc1dd611d9d0affc0d83cd4bb82a07259210e37c7edec9",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Cutscene motion cues 0x2C/0x45/0x5B/0x66.",
+   "disposition": "observed contract",
+   "evidence": "docs/reference-citation-events-scene-cue-contracts.json (E-C2): 0x2C 0x100B4C20 (actors @1/@5, key @9, width 13); 0x45 loader 0x100B4390 base 30704; 0x5B/0x66 0x100B51F0/0x100B5200 via 0x100B5210.",
+   "limits": "Consumer ordering partial in E-C2.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.1",
+    "kuluu-next-dwfc.4.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 3294,
+   "line": 3986,
+   "line_sha256": "6d19a499052009c1bbe497ec3f9bb6de8684c8db5a4969e8f32dbf656daa1e79",
+   "current_line_sha256": "6d19a499052009c1bbe497ec3f9bb6de8684c8db5a4969e8f32dbf656daa1e79",
+   "historical_sources": [
+    "research/cexi-docs"
+   ],
+   "contract": "An actor's own routine outranks a same-named bank gesture.",
+   "disposition": "unresolved caller",
+   "evidence": "cexi-docs is a community source. No pinned read of the 0x5B/0x66 lookup order.",
+   "limits": "Needs a static read of 0x100B5210.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 3441,
+   "line": 4131,
+   "line_sha256": "43b6a852cce3f7543b2a4f118cb44de26d915a1f6cf85225599921584f8e3c9b",
+   "current_line_sha256": "43b6a852cce3f7543b2a4f118cb44de26d915a1f6cf85225599921584f8e3c9b",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x6C faded set, cleared at cutscene end.",
+   "disposition": "partial",
+   "evidence": "docs/reference-citation-events-scene-cue-contracts.json (E-C2): 0x6C 0x100B7630 holds until the fade completes.",
+   "limits": "End-of-cutscene clear not traced.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 3492,
+   "line": 4219,
+   "line_sha256": "de55170ab094df2c281b5a0cf8f9d3e69fd655924e458e8a6044cf2131cfa768",
+   "current_line_sha256": "de55170ab094df2c281b5a0cf8f9d3e69fd655924e458e8a6044cf2131cfa768",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "event_to_world: 0x1F MOVE integrates x/z and snaps y.",
+   "disposition": "partial",
+   "evidence": "docs/reference-citation-events-scene-cue-contracts.json (E-C2): 0x1F 0x100B2EA0.",
+   "limits": "Axis rule partial in E-C2.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 3518,
+   "line": 4245,
+   "line_sha256": "b572636e9cf2aff0c4f658ed0c278fe6534b294f56b71e9a02e29df350c2be46",
+   "current_line_sha256": "b572636e9cf2aff0c4f658ed0c278fe6534b294f56b71e9a02e29df350c2be46",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Five client actor cues 0x1F/0x37/0x39/0x4A/0x5E.",
+   "disposition": "observed contract",
+   "evidence": "docs/reference-citation-events-scene-cue-contracts.json (E-C2): 0x1F 0x100B2EA0, 0x37 0x100B5DD0, 0x39 0x100B6140, 0x4A 0x100B6700, 0x5E 0x100B71E0.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 3672,
+   "line": 4408,
+   "line_sha256": "daaa517479c7a06edf5e32e822d8f944f41a70c7d64bad32d58c183f7eea2637",
+   "current_line_sha256": "daaa517479c7a06edf5e32e822d8f944f41a70c7d64bad32d58c183f7eea2637",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Signet 0x73 arm-raise pose release.",
+   "disposition": "partial",
+   "evidence": "docs/reference-citation-events-scene-cue-contracts.json (E-C2): 0x73 0x100B4540 'main'.",
+   "limits": "Release at event end not traced.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": [
+    "Signet: guard NPC (Arpevion, T.K.) grants the effect and icon"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 3739,
+   "line": 4469,
+   "line_sha256": "cc867b5cba3a9e7bb42874c3dcee3b17c91068149b8c20689e75da0cf58a520c",
+   "current_line_sha256": "cc867b5cba3a9e7bb42874c3dcee3b17c91068149b8c20689e75da0cf58a520c",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x6C applies to self as well.",
+   "disposition": "partial",
+   "evidence": "docs/reference-citation-events-scene-cue-contracts.json (E-C2): 0x6C 0x100B7630.",
+   "limits": "Self test not read.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 3844,
+   "line": null,
+   "line_sha256": "ab0ed8a126da648631ee028f71de3e37ea5188a44f9b529625592b8b3bd76817",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "(Removed) Signet 0x0073 event-end release.",
+   "disposition": "stale/drifted",
+   "evidence": "Successors at scheduler_runtime.rs:4408 and :4540 keep the 0x73 citation.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": [],
+   "successor": "scheduler_runtime.rs:4408"
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 3892,
+   "line": 4603,
+   "line_sha256": "63b02dde01eb3b72def16f617a5b3635e1fe0d83b866758c60090a79944eb9bd",
+   "current_line_sha256": "63b02dde01eb3b72def16f617a5b3635e1fe0d83b866758c60090a79944eb9bd",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x6C stops at the current value at event end.",
+   "disposition": "partial",
+   "evidence": "docs/reference-citation-events-scene-cue-contracts.json (E-C2): 0x6C holds until the fade completes.",
+   "limits": "Event-end interruption not traced.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 3905,
+   "line": 4616,
+   "line_sha256": "5d22ae3e35a849d43ba858020dec382b075e8869fbd89d6ac3cb2bdce752c9b2",
+   "current_line_sha256": "5d22ae3e35a849d43ba858020dec382b075e8869fbd89d6ac3cb2bdce752c9b2",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A cast start enqueues the whole model cast routine.",
+   "disposition": "partial",
+   "evidence": "Rows 'Spell casting animation and aura: white magic (Cure)' and other ptu4 schools matched.",
+   "limits": "Static start path not read.",
+   "next_existing_work": [
+    "kuluu-next-ptu4",
+    "kuluu-next-fk50.80"
+   ],
+   "scorecard_rows": [
+    "Spell casting animation and aura: white magic (Cure)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 3917,
+   "line": 4668,
+   "line_sha256": "5fe10363b25e0545d921a4c952b8a8c79fd20e78853527a0751c422d7e3e8f05",
+   "current_line_sha256": "5fe10363b25e0545d921a4c952b8a8c79fd20e78853527a0751c422d7e3e8f05",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "startCasting runs the full ca<suffix> routine; readying is category 7.",
+   "disposition": "partial",
+   "evidence": "s2c 0x028 category 7 is a wire contract. Cast rows matched under kuluu-next-ptu4.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-ptu4"
+   ],
+   "scorecard_rows": [
+    "Spell casting animation and aura: white magic (Cure)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 4013,
+   "line": 4824,
+   "line_sha256": "61619149aca4e9e5fe94e4b148cd5be1f780d186d60115268a69e2c4bd717d45",
+   "current_line_sha256": "61619149aca4e9e5fe94e4b148cd5be1f780d186d60115268a69e2c4bd717d45",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "PendingHitReaction resolves at the 0x2B stage.",
+   "disposition": "partial",
+   "evidence": "0x2B handler 0x100593B4 (0x1018DDE0, 0x1018DE40, 0x10021280, 0x1001E760/0x1001E780).",
+   "limits": "Hand-off to damage display not traced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.7.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 4246,
+   "line": 4979,
+   "line_sha256": "01bddf98bd924ab5be972ede3e108703d14bcc39ef7e9fa3e40da36556d50427",
+   "current_line_sha256": "01bddf98bd924ab5be972ede3e108703d14bcc39ef7e9fa3e40da36556d50427",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Swing routine chosen by the striking limb.",
+   "disposition": "partial",
+   "evidence": "docs/reference-citation-actors-render-contracts.json (A-C2) swing selection.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-qt5o"
+   ],
+   "scorecard_rows": [
+    "Attack swing: torso and leg motion during the strike"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 4283,
+   "line": 5016,
+   "line_sha256": "1715930f6cb10a800938701dc913c4daf4c8f727c06141a69e115d0d092fdc47",
+   "current_line_sha256": "1715930f6cb10a800938701dc913c4daf4c8f727c06141a69e115d0d092fdc47",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A travelling attacker takes the direction swing atf0.",
+   "disposition": "unresolved caller",
+   "evidence": "docs/reference-citation-actors-render-contracts.json (A-C2): travelling atf0 unresolved caller (dwfc.7.1 sector bug).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-qt5o"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 4286,
+   "line": 5019,
+   "line_sha256": "11a81fe238e4f004b9bba7d4a007404fb84f0b20342ce5bb820ebfb43e9691da",
+   "current_line_sha256": "11a81fe238e4f004b9bba7d4a007404fb84f0b20342ce5bb820ebfb43e9691da",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "H2H and unlisted skeletons answer None and keep the limb routine.",
+   "disposition": "unresolved caller",
+   "evidence": "Same as scheduler_runtime.rs:5016.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-qt5o"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 4316,
+   "line": 5049,
+   "line_sha256": "8ecf99302ae5950b440c631dc24a5b266400def5b7b2380c86853e4b5937bfcd",
+   "current_line_sha256": "8ecf99302ae5950b440c631dc24a5b266400def5b7b2380c86853e4b5937bfcd",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Standing swings vary across authored variants.",
+   "disposition": "unresolved caller",
+   "evidence": "No pinned read of the swing variant choice. A-C2 records swing selection as partial.",
+   "limits": "Randomness unread.",
+   "next_existing_work": [
+    "kuluu-next-qt5o"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 4318,
+   "line": 5051,
+   "line_sha256": "eededb66f5e6ed1a60ade92a39a2d255dd2262811573452b330107bba7b52e25",
+   "current_line_sha256": "eededb66f5e6ed1a60ade92a39a2d255dd2262811573452b330107bba7b52e25",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Retail randomisation of standing swings is unread; Kuluu follows xim.",
+   "disposition": "unresolved caller",
+   "evidence": "Same as scheduler_runtime.rs:5049.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-qt5o"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 4452,
+   "line": 5185,
+   "line_sha256": "fe1b4342a281b112e5a6d2408223930b6e8f64242a06dacd3e5f5b469777911f",
+   "current_line_sha256": "fe1b4342a281b112e5a6d2408223930b6e8f64242a06dacd3e5f5b469777911f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "atk0 voice routine runs alongside the swing.",
+   "disposition": "partial",
+   "evidence": "Row 'Sound effect ids for footsteps and weapon swing' matched (kuluu-next-zm81.8).",
+   "limits": "Static queue unread.",
+   "next_existing_work": [
+    "kuluu-next-zm81.8"
+   ],
+   "scorecard_rows": [
+    "Sound effect ids for footsteps and weapon swing"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 4548,
+   "line": 5281,
+   "line_sha256": "e2a4e79d9e7377322b85e2101073dc9c3b105e49cdf9da4aafa3d401e9c81da8",
+   "current_line_sha256": "e2a4e79d9e7377322b85e2101073dc9c3b105e49cdf9da4aafa3d401e9c81da8",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A travelling routine the model lacks falls back to ati0.",
+   "disposition": "unresolved caller",
+   "evidence": "Same as scheduler_runtime.rs:5016.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-qt5o"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 4616,
+   "line": null,
+   "line_sha256": "c5ed7439dab07d676514b839c59b0689f060b5a6157a28ba17edb601d1190cce",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) onDisplayDeath dead routine.",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed comment removed; no successor citation.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-fk50.80"
+   ],
+   "scorecard_rows": [],
+   "successor": "(none)"
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 4738,
+   "line": 5442,
+   "line_sha256": "7f0d0ab92c407f1f1d3941cb1920fc5b67bcdb74415d238c3e3384a2c67c0eba",
+   "current_line_sha256": "7f0d0ab92c407f1f1d3941cb1920fc5b67bcdb74415d238c3e3384a2c67c0eba",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x2B damage callback hands control to the hit reaction.",
+   "disposition": "partial",
+   "evidence": "Same as scheduler_runtime.rs:4824.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.7.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 4810,
+   "line": 5514,
+   "line_sha256": "9f7412bf6930e100b9bddf0b16effd69db4058e6a328120b66c7b5ad773c56a2",
+   "current_line_sha256": "9f7412bf6930e100b9bddf0b16effd69db4058e6a328120b66c7b5ad773c56a2",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A 0x09 link runs the child on the parent's target with source and target flipped; lookup follows the flip.",
+   "disposition": "observed contract",
+   "evidence": "0x09 handler 0x100597EF: resolves the kind-7 routine named at stage+8 on the parent's target actor (0x1003B900 -> 0x1003B700, vfunc +0x1EC), then a fallback lookup 0x100CE480 on that actor, then the global tree [0x1047E2D8] (0x1005E150, 0x10052890, 0x10072290). It starts the child through 0x10056BB0 -> 0x10056CE0 with arg0 = parent target (child source via 0x10062830, owner id node+0x18) and arg1 = parent source (child target via 0x10062880).",
+   "limits": "Fallback 0x100CE480 semantics not traced.",
+   "next_existing_work": [
+    "kuluu-next-7m8.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 4908,
+   "line": 5612,
+   "line_sha256": "fbb009eca6a261d5516c7a92bce399aa61a500611197d27b8f4cf6b0b5ad6e04",
+   "current_line_sha256": "fbb009eca6a261d5516c7a92bce399aa61a500611197d27b8f4cf6b0b5ad6e04",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "ActionTarget is one entity-level component; retail keeps a per-sequence target.",
+   "disposition": "observed contract",
+   "evidence": "Each routine instance holds its own source and target at instance+0x34 (0x10062830, 0x10062880, getters 0x1003B6D0/0x1003B700). Kuluu documents the single-target simplification.",
+   "limits": "No observed case where the simplification changes output.",
+   "next_existing_work": [
+    "kuluu-next-7m8.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 5042,
+   "line": 5746,
+   "line_sha256": "1944b9a0e46e2a58c68295be694156eb504938cdf273376ca1d3a6a5f181d011",
+   "current_line_sha256": "1944b9a0e46e2a58c68295be694156eb504938cdf273376ca1d3a6a5f181d011",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x1E ParticleDampen force-expires live particles.",
+   "disposition": "partial",
+   "evidence": "Shared handler 0x10059C27; 0x1E reaches 0x10053A00 mode 0 -> 0x100538E0; 0x2D mode 1 stops emission and clamps the window to age.",
+   "limits": "Force expiry under 0x100538E0 not traced (FX-C2 missing row).",
+   "next_existing_work": [
+    "kuluu-next-7m8.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 5063,
+   "line": 5767,
+   "line_sha256": "fe8c48827ab28694e3f31217b743c9b3a8880438a2149f72903be8cc38112c25",
+   "current_line_sha256": "fe8c48827ab28694e3f31217b743c9b3a8880438a2149f72903be8cc38112c25",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x19 SpellEffect runs the spell-indexed DAT's main routine as a child.",
+   "disposition": "partial",
+   "evidence": "0x19 handler 0x1005841C (source 0x10062770, target 0x100627D0, vfunc +0x2C4, 0x10072290, 0x1018C5E0).",
+   "limits": "Index-to-file mapping not traced.",
+   "next_existing_work": [
+    "kuluu-next-ptu4"
+   ],
+   "scorecard_rows": [
+    "Spell casting animation and aura: summoning magic (Carbuncle)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 5242,
+   "line": 5946,
+   "line_sha256": "9c148c0af84e834b84da34089fb9ffff98b2db5e74680f5c9dc55a46043112a7",
+   "current_line_sha256": "9c148c0af84e834b84da34089fb9ffff98b2db5e74680f5c9dc55a46043112a7",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Without an emote DAT routine, play the actor's own em0N clip.",
+   "disposition": "partial",
+   "evidence": "Emote rows matched under kuluu-next-1yjl.13 (docs/emote-motion-paired-observations-20261201.json).",
+   "limits": "Static lookup unread.",
+   "next_existing_work": [
+    "kuluu-next-1yjl.13"
+   ],
+   "scorecard_rows": [
+    "Emote motion classes for 33 emotes, own and observer view, targeted form: sigh amazed angry blush bow cheer clap comfort cry disgusted fume goodbye joy laugh no nod panic point poke praise psych salute stagger surprised think toss wave welcome yes dance1 dance2 dance3 dance4 kneel"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 5526,
+   "line": null,
+   "line_sha256": "564795ab3491a10adc780e7c4b6beb34741a2d4c17522276b43b301590ec163e",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) whirl_claws mob skill test.",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed test comment removed.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-hi4j"
+   ],
+   "scorecard_rows": [],
+   "successor": "(none)"
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 6204,
+   "line": 7514,
+   "line_sha256": "f8e2859d263e99722f02ad19ebb3c252f0cd3ebf3eb5a971745495ddbc971470",
+   "current_line_sha256": "f8e2859d263e99722f02ad19ebb3c252f0cd3ebf3eb5a971745495ddbc971470",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Test: 0x5F drops only the named entry.",
+   "disposition": "partial",
+   "evidence": "Same as scheduler_runtime.rs:681.",
+   "limits": "Test encodes the same-actor scope.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.12"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 6671,
+   "line": 7981,
+   "line_sha256": "4eca5b2358f002c775bfedab355aa2a526b3c7e7b25a36e3a4ab4514f91097e2",
+   "current_line_sha256": "4eca5b2358f002c775bfedab355aa2a526b3c7e7b25a36e3a4ab4514f91097e2",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: ranged slot default hidden; stages set their slot.",
+   "disposition": "partial",
+   "evidence": "Same as scheduler_runtime.rs:660.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.13"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 6715,
+   "line": 8025,
+   "line_sha256": "7cc6901eaa2202cc8901959a2e4f8a0d6fc8f6f7aacd519405d4c98ca886b57c",
+   "current_line_sha256": "7cc6901eaa2202cc8901959a2e4f8a0d6fc8f6f7aacd519405d4c98ca886b57c",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: ifEngaged applies only to an engaged actor.",
+   "disposition": "partial",
+   "evidence": "Same as scheduler_runtime.rs:663.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.13"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 7582,
+   "line": 8989,
+   "line_sha256": "4ea9ecf2ea50558fff8b2942a01a8b303544c68953865c2ef6d6a1c9cef5ea60",
+   "current_line_sha256": "4ea9ecf2ea50558fff8b2942a01a8b303544c68953865c2ef6d6a1c9cef5ea60",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: 60 Hz routine clock.",
+   "disposition": "partial",
+   "evidence": "Same as scheduler_runtime.rs:116.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.20.18"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 7618,
+   "line": 9025,
+   "line_sha256": "fa7a5ead450b149185169d2c89d6c09d832c43be5af1e8af28823fc215062aa8",
+   "current_line_sha256": "fa7a5ead450b149185169d2c89d6c09d832c43be5af1e8af28823fc215062aa8",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Cure tgt0 totalDelay 239 frames.",
+   "disposition": "observed contract",
+   "evidence": "DAT header field (file 2801) is a file-format contract; row 'Spell casting animation and aura: white magic (Cure)' matched.",
+   "limits": "Timing not measured.",
+   "next_existing_work": [
+    "kuluu-next-ptu4"
+   ],
+   "scorecard_rows": [
+    "Spell casting animation and aura: white magic (Cure)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 7880,
+   "line": 9287,
+   "line_sha256": "e08ff27063ee3ca94e8c396048474478375d5a35ef57030e4d58e295b0b12bb4",
+   "current_line_sha256": "e08ff27063ee3ca94e8c396048474478375d5a35ef57030e4d58e295b0b12bb4",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Emote table pinned to the DAT dump and XIM HELM points.",
+   "disposition": "unresolved caller",
+   "evidence": "docs/feature-census-gathering.json motion_provenance: point-result evidence does not establish which motion plays.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.29"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 7957,
+   "line": 9364,
+   "line_sha256": "8b1004cf85543a76120c9a9e674efa39a4f69b2a0367865c9250bceef0744ef9",
+   "current_line_sha256": "8b1004cf85543a76120c9a9e674efa39a4f69b2a0367865c9250bceef0744ef9",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Gathering motion: logging -> ono0 axe (XIM 5,0).",
+   "disposition": "unresolved caller",
+   "evidence": "docs/feature-census-gathering.json motion_provenance; rows 'Logging Point: hint, tool trade and return to world' and 'Harvesting point hint and effect' differ under kuluu-next-f6s0.29.1.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.29",
+    "kuluu-next-f6s0.29.13"
+   ],
+   "scorecard_rows": [
+    "Harvesting point hint and effect"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 7962,
+   "line": 9369,
+   "line_sha256": "0b430d702a0adc3f6894b0e3b3298fd9e98c759cc878515a006d9607f9e01904",
+   "current_line_sha256": "0b430d702a0adc3f6894b0e3b3298fd9e98c759cc878515a006d9607f9e01904",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Gathering motion: excavation -> turu pickaxe (XIM 6,0).",
+   "disposition": "unresolved caller",
+   "evidence": "docs/feature-census-gathering.json motion_provenance; rows 'Logging Point: hint, tool trade and return to world' and 'Harvesting point hint and effect' differ under kuluu-next-f6s0.29.1.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.29",
+    "kuluu-next-f6s0.29.13"
+   ],
+   "scorecard_rows": [
+    "Harvesting point hint and effect"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 7967,
+   "line": 9374,
+   "line_sha256": "f09e6af66aa4ac340e717e3f304ee8c6bf7f2a38ea5147731d92299fef273455",
+   "current_line_sha256": "f09e6af66aa4ac340e717e3f304ee8c6bf7f2a38ea5147731d92299fef273455",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Gathering motion: harvesting -> kama sickle (XIM 7,0).",
+   "disposition": "unresolved caller",
+   "evidence": "docs/feature-census-gathering.json motion_provenance; rows 'Logging Point: hint, tool trade and return to world' and 'Harvesting point hint and effect' differ under kuluu-next-f6s0.29.1.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.29",
+    "kuluu-next-f6s0.29.13"
+   ],
+   "scorecard_rows": [
+    "Harvesting point hint and effect"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 8070,
+   "line": 9477,
+   "line_sha256": "139c8c31b051c87b004185f71ba32c75e99bf9d61eeff4c4ac59c61a59860cb3",
+   "current_line_sha256": "139c8c31b051c87b004185f71ba32c75e99bf9d61eeff4c4ac59c61a59860cb3",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Texture names match qualified, then local (kuluu-7jpq).",
+   "disposition": "partial",
+   "evidence": "FX-C2 created kuluu-next-dwfc.4.11 for qualified, local-only and truncated texture names.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 8219,
+   "line": 9667,
+   "line_sha256": "56f5a3735181a47316c45c41cc769a66f6b525a9fc19440e04d4349303868e46",
+   "current_line_sha256": "56f5a3735181a47316c45c41cc769a66f6b525a9fc19440e04d4349303868e46",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Global dir ROM/0/0.DAT holds ner1/stbk.",
+   "disposition": "partial",
+   "evidence": "docs/particle-mesh-lookup-order-observations-20261129.json rule: nearest-first widening from the generator's enclosing directory through each ancestor subtree to the DAT root (0x100722c0, 0x10072270, widening entry 0x10072290), then DAT 0 'syst'.",
+   "limits": "Chunk names are DAT data not re-read here.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 8344,
+   "line": 9792,
+   "line_sha256": "326b8ac402282eba05cec022df1c37a25811c2e684be546eecb1cc3cf0c5b96d",
+   "current_line_sha256": "326b8ac402282eba05cec022df1c37a25811c2e684be546eecb1cc3cf0c5b96d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Signet spell DAT flatten keeps the arm raise from shwh.",
+   "disposition": "partial",
+   "evidence": "0x09 handler 0x100597EF: resolves the kind-7 routine named at stage+8 on the parent's target actor (0x1003B900 -> 0x1003B700, vfunc +0x1EC), then a fallback lookup 0x100CE480 on that actor, then the global tree [0x1047E2D8] (0x1005E150, 0x10052890, 0x10072290). It starts the child through 0x10056BB0 -> 0x10056CE0 with arg0 = parent target (child source via 0x10062830, owner id node+0x18) and arg1 = parent source (child target via 0x10062880).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 8393,
+   "line": 9841,
+   "line_sha256": "62e3d5489f5c132248e6d5ff7a4f401e0e65ab6c74c86cb388915fd0eb70dfc3",
+   "current_line_sha256": "62e3d5489f5c132248e6d5ff7a4f401e0e65ab6c74c86cb388915fd0eb70dfc3",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Signet release drops whatever the routine still holds.",
+   "disposition": "partial",
+   "evidence": "docs/reference-citation-events-scene-cue-contracts.json (E-C2): 0x73 0x100B4540.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 8534,
+   "line": 9983,
+   "line_sha256": "70408dffa10e22a7569ab5a3cb50dab87f7235b39351dcdaa006fcf0f74fbade",
+   "current_line_sha256": "70408dffa10e22a7569ab5a3cb50dab87f7235b39351dcdaa006fcf0f74fbade",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x50 stop-action cue strips the action in the same cue.",
+   "disposition": "unresolved caller",
+   "evidence": "0x50 is not covered by E-C2 or another contracts document.",
+   "limits": "Needs a static read of the 0x50 event opcode.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 8696,
+   "line": 10145,
+   "line_sha256": "1456f34987af06849c274e1cec5a01e742f709e723f35a7e4a7668e406cd911e",
+   "current_line_sha256": "1456f34987af06849c274e1cec5a01e742f709e723f35a7e4a7668e406cd911e",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Melee skaz flatten follows the parser order.",
+   "disposition": "partial",
+   "evidence": "docs/reference-citation-actors-render-contracts.json (A-C2)",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-qt5o"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 8756,
+   "line": 10205,
+   "line_sha256": "7073147a24b88058091b12c1642d74b563b235f039c1503e847c735379f60966",
+   "current_line_sha256": "7073147a24b88058091b12c1642d74b563b235f039c1503e847c735379f60966",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: random block, one alternative per activation.",
+   "disposition": "unresolved caller",
+   "evidence": "Same as scheduler_runtime.rs:1137.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 8783,
+   "line": 10232,
+   "line_sha256": "55950327df2169c4add7d48ea1d6121ab0b7bdb51311636fba769b10d0cf2339",
+   "current_line_sha256": "55950327df2169c4add7d48ea1d6121ab0b7bdb51311636fba769b10d0cf2339",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Conditional dam0 branches are not inlined.",
+   "disposition": "partial",
+   "evidence": "docs/model-routine-condition-observations.json: 0x64/0x65 0x1005D0D0, 0x67 0x1005D0B7, 0x6A 0x1005D1E7, 0x6B 0x1005D200 RPN conditions select branches.",
+   "limits": "Kuluu does not evaluate dam0 conditions.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 8928,
+   "line": 10377,
+   "line_sha256": "a1ca62f64c30d4769a2a156bffa641fceb7af1b331ac4737da6a5788108cbfee",
+   "current_line_sha256": "a1ca62f64c30d4769a2a156bffa641fceb7af1b331ac4737da6a5788108cbfee",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: 0x09 link flips the context onto the parent.",
+   "disposition": "observed contract",
+   "evidence": "0x09 handler 0x100597EF: resolves the kind-7 routine named at stage+8 on the parent's target actor (0x1003B900 -> 0x1003B700, vfunc +0x1EC), then a fallback lookup 0x100CE480 on that actor, then the global tree [0x1047E2D8] (0x1005E150, 0x10052890, 0x10072290). It starts the child through 0x10056BB0 -> 0x10056CE0 with arg0 = parent target (child source via 0x10062830, owner id node+0x18) and arg1 = parent source (child target via 0x10062880).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7m8.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 8981,
+   "line": 10430,
+   "line_sha256": "45a08003475b83912be653b57410f916e7c2b123bbd3d73a8b3b56f951d20b55",
+   "current_line_sha256": "45a08003475b83912be653b57410f916e7c2b123bbd3d73a8b3b56f951d20b55",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Hit chain TargetActor sparks need every tier present.",
+   "disposition": "partial",
+   "evidence": "0x09 handler 0x100597EF: resolves the kind-7 routine named at stage+8 on the parent's target actor (0x1003B900 -> 0x1003B700, vfunc +0x1EC), then a fallback lookup 0x100CE480 on that actor, then the global tree [0x1047E2D8] (0x1005E150, 0x10052890, 0x10072290). It starts the child through 0x10056BB0 -> 0x10056CE0 with arg0 = parent target (child source via 0x10062830, owner id node+0x18) and arg1 = parent source (child target via 0x10062880).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 9185,
+   "line": 10745,
+   "line_sha256": "2a876a437a7cfebfafe144d175d6ddf52072f63f48f297cc7f798f3d1ef90160",
+   "current_line_sha256": "2a876a437a7cfebfafe144d175d6ddf52072f63f48f297cc7f798f3d1ef90160",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: swing routines enqueued per auto-attack.",
+   "disposition": "partial",
+   "evidence": "Same as scheduler_runtime.rs:331.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-qt5o"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 9196,
+   "line": 10756,
+   "line_sha256": "ff3dc9efb1913619f01e52bc32c6f4282a33fc68de07bee23e6d5d284a4f2d75",
+   "current_line_sha256": "ff3dc9efb1913619f01e52bc32c6f4282a33fc68de07bee23e6d5d284a4f2d75",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: travelling selects a direction swing.",
+   "disposition": "unresolved caller",
+   "evidence": "Same as scheduler_runtime.rs:5016.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-qt5o"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 9326,
+   "line": 10887,
+   "line_sha256": "9d893593d88fc176710594051ef2ac1aa51cbe08bb53f3e398b555bbc26fafc6",
+   "current_line_sha256": "9d893593d88fc176710594051ef2ac1aa51cbe08bb53f3e398b555bbc26fafc6",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: standing swing draws over variants.",
+   "disposition": "unresolved caller",
+   "evidence": "Same as scheduler_runtime.rs:5049.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-qt5o"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 9746,
+   "line": 11307,
+   "line_sha256": "a7cc9a6c60d13a0f4ffc52b05457d93b0d7fc84cdcd3b2ea266214c612c362ae",
+   "current_line_sha256": "a7cc9a6c60d13a0f4ffc52b05457d93b0d7fc84cdcd3b2ea266214c612c362ae",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: generator mesh resolves in its directory.",
+   "disposition": "observed contract",
+   "evidence": "docs/particle-mesh-lookup-order-observations-20261129.json rule: nearest-first widening from the generator's enclosing directory through each ancestor subtree to the DAT root (0x100722c0, 0x10072270, widening entry 0x10072290), then DAT 0 'syst'.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/scheduler_runtime.rs",
+   "indexed_line": 10021,
+   "line": 11754,
+   "line_sha256": "f56dc744802d24a20363b79b1aa54b4a0cf40a4a81304f65cdbef950887b376a",
+   "current_line_sha256": "f56dc744802d24a20363b79b1aa54b4a0cf40a4a81304f65cdbef950887b376a",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Test: 0x6C hold.",
+   "disposition": "partial",
+   "evidence": "docs/reference-citation-events-scene-cue-contracts.json (E-C2): 0x6C 0x100B7630.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/ui_element_atlas.rs",
+   "indexed_line": 29,
+   "line": 35,
+   "line_sha256": "7f5adec41601c022e09ec56079963c4961c320b7192aa88c2098077b59a2ee19",
+   "current_line_sha256": "7f5adec41601c022e09ec56079963c4961c320b7192aa88c2098077b59a2ee19",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Menu UI sprites come from four static UI DATs (ROM/0/13, ROM/119/51, ROM/280/15, ROM/324/95), resolved by file id.",
+   "disposition": "partial",
+   "evidence": "DAT paths are file-format facts measured in the 30261102_0 install; matched UI rows (for example 'Map: side menu skin and cursor') draw from them. The executable's own UI DAT load list is not traced.",
+   "limits": "Reference loader and load order not read.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.9"
+   ],
+   "scorecard_rows": [
+    "Map: side menu skin and cursor"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/ui_element_atlas.rs",
+   "indexed_line": 30,
+   "line": 36,
+   "line_sha256": "b877ef5d6bbe53334f4d43a0c730a64855a4e0a68b2238bf803670c90815aaf9",
+   "current_line_sha256": "b877ef5d6bbe53334f4d43a0c730a64855a4e0a68b2238bf803670c90815aaf9",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "xim UiResourceManager uiDats path list.",
+   "disposition": "partial",
+   "evidence": "Same as ui_element_atlas.rs:35.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/ui_element_atlas.rs",
+   "indexed_line": 51,
+   "line": 57,
+   "line_sha256": "f1a2739e6815ebde66f03ca20267ba3f019b334763710b246558b75698ae0ae8",
+   "current_line_sha256": "f1a2739e6815ebde66f03ca20267ba3f019b334763710b246558b75698ae0ae8",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "UI sprites draw with alpha MODULATE2X (UIManager::InitDraw).",
+   "disposition": "unresolved caller",
+   "evidence": "No captured UI texture stage state and no pinned UI draw-state read in a contracts document. UI-C7 (docs/reference-citation-graphics-contracts.json) does not cover it.",
+   "limits": "Needs a device-state capture of a menu draw.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/ui_element_atlas.rs",
+   "indexed_line": 432,
+   "line": 496,
+   "line_sha256": "d8cf305bbeec20351da1e5bc68eeaf854f7fc85c17fe0ff456ed00e8c9045f85",
+   "current_line_sha256": "d8cf305bbeec20351da1e5bc68eeaf854f7fc85c17fe0ff456ed00e8c9045f85",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "US sheets name the group 'menu    framesus'; JP uses 'menu    frames  '.",
+   "disposition": "partial",
+   "evidence": "US name measured in installs horizonxi-2023 and retail-2026-09 (KNOWN_CLIENTS). JP alias rests on xim only.",
+   "limits": "JP install not measured.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.9"
+   ],
+   "scorecard_rows": []
+  }
+ ],
+ "disposition_counts": {
+  "host-only/enhancement": 1,
+  "observed contract": 17,
+  "partial": 71,
+  "unresolved caller": 20,
+  "stale/drifted": 13
+ },
+ "native_contracts": {
+  "stage_table": {
+   "dispatcher": "0x10057FB0",
+   "table": "0x1005DC1C",
+   "index": "opcode - 2",
+   "operand_accessors": "0x1005E1F0 opcode byte; 0x1005E200 u16 at +6",
+   "handlers": {
+    "0x02": "0x100598E1",
+    "0x04 CameraRoute": "0x1005A03C",
+    "0x09 link": "0x100597EF",
+    "0x0A": "0x1005B613",
+    "0x0B": "0x1005B5F8",
+    "0x19 SpellEffect": "0x1005841C",
+    "0x1E Dampen / 0x2D StopParticle": "0x10059C27 (shared)",
+    "0x21 flinch": "0x1005A6B6",
+    "0x22 distortion": "0x1005892B",
+    "0x25 flinch": "0x1005A706",
+    "0x2B DamageCallback": "0x100593B4",
+    "0x3C": "0x1005D9C5",
+    "0x3F": "0x10059E8E",
+    "0x52": "0x100584B0",
+    "0x57 subroutine": "0x100596CA",
+    "0x5A/0x5B defend pose": "0x1005A778 / 0x1005A7FB",
+    "0x5E knockback": "0x1005AB63",
+    "0x5F StopRoutine": "0x10059B95",
+    "0x64": "0x1005D0D0",
+    "0x6B": "0x1005D200",
+    "0x75 SetModelVisibility": "0x1005BE14",
+    "0x79/0x8C/0xA4/0xA5 anim mode": "0x1005C046 / 0x1005C07A / 0x1005C0E1 / 0x1005C138",
+    "0xBF knockback": "0x1005ACA3"
+   }
+  },
+  "stop_routine_0x5F": "0x10059B95 resolves the kind-7 resource (0x1005E4F0, 0x10072290), calls 0x10056EB0(resource) at 0x10059C13. 0x10056EB0 walks [0x1047E2F0]+0xD50, destroys (0x10074AB0) every node tagged 0x4D730000 with node+0x80 == resource and restarts the scan. No actor filter; the filtered walker 0x10056EF0 (node+0x18 == [actor+0x70]+0x78) is used elsewhere (0x10057A72, 0x100597B8, 0x10062EC6).",
+  "dampen_stop_0x1E_0x2D": "Shared 0x10059C27 resolves a kind-5 generator by name, branches on opcode 0x2D at 0x10059D0A/0x10059D6E. 0x2D: 0x1005E1A0 -> 0x10053A00 mode 1 (stop emission 0x10053890(0), window := age) or stop 0x10053890. 0x1E: 0x1005E110(0) -> 0x10053A00 mode 0 -> 0x100538E0 hand-off.",
+  "set_model_visibility_0x75": {
+   "handler": "0x1005BE14",
+   "actor": "source (0x10062770)",
+   "duration": "s16 +6 x time scale +0x9C (0x1005E590); 0 = immediate, no revert; > 0 = 0x80-byte timed task 0x10061960",
+   "value": "u32 +8; 0 -> 0x100D5F10(slot,0) show + weapon-effect re-evaluate; nonzero -> 0x100D60E0(slot,0) hide + sheathe start 0x100D6180",
+   "slot": "s16 +0xC; part tag 'wep'+('0'+slot) on actor+0x674; hide byte entry+0xC via 0x1002C730 -> 0x1002B430",
+   "if_engaged": "u16 +0xE != 0 requires 0x10084390(actor) == 1 (actor+0x70 +0x170)",
+   "kuluu_layout": "ffxi-dat scheduler.rs ID_OFFSET 8, payload 16; offsets agree"
+  },
+  "link_0x09": "0x100597EF: lookup on the parent's target actor (vfunc +0x1EC), fallback 0x100CE480, then global [0x1047E2D8]; child via 0x10056BB0 -> 0x10056CE0(arg0 = parent target -> child source and owner id node+0x18; arg1 = parent source -> child target).",
+  "per_instance_actors": "Instance+0x34 holds source and target (setters 0x10062830/0x10062880, getters 0x1003B6D0/0x1003B700; 0x1003B900 returns the target actor).",
+  "frame_clock": "Reused from FX-C1 native_contracts.frame_clock."
+ },
+ "comparison": "Two static contradictions change observable behaviour and are filed as needs-fix bugs. kuluu-next-dwfc.4.12: 0x5F stops every live instance of the named routine resource on all actors; Kuluu stops only the same actor's entry (impact depends on unverified resource sharing between same-model actors). kuluu-next-dwfc.4.13: 0x75 duration 0 is permanent in the reference and a no-op in Kuluu; any nonzero value hides; if_engaged tests != 0; any non-negative slot is accepted; the setters also drive the weapon-effect sheathe and redraw paths. The 0x09 link flip, the per-instance target context and the resource widening order are confirmed. The 60 Hz routine clock is confirmed; the skeleton halving has no pinned reader. Audio near/far, Calc3D and day/night slots are observed; the 45-yalm party-claim music trigger is not. Lens flare and distortion successors already cite pinned captures; rumble.rs:3 is out of date after the controller-vibration research.",
+ "architecture": "Scheduler stage dispatch stays in SchedulerRuntimePlugin (kuluu-render/src/scheduler_runtime.rs). dwfc.4.12 needs a stable routine-resource key inside the runtime and no boundary change. dwfc.4.13 should emit a semantic weapon-part visibility output through the kuluu-next-7m8.24 consumer split; the weapon-effect side effects belong to the Weapon Effect owner (kuluu-next-vxne.6.9). Composition checks: one writer of routine lists, one writer of part visibility, baseline profile unchanged when the Weapon Effect plugin is omitted. Audio, rumble, lens flare and distortion owners are unchanged (AudioPlugin, RumblePlugin, lens flare and distortion passes).",
+ "beads": {
+  "created": [
+   {
+    "id": "kuluu-next-dwfc.4.12",
+    "type": "bug",
+    "priority": 3,
+    "title": "Scheduler: 0x5F StopRoutine stops the named routine resource on every actor; Kuluu stops only the same actor's entry"
+   },
+   {
+    "id": "kuluu-next-dwfc.4.13",
+    "type": "bug",
+    "priority": 3,
+    "title": "Scheduler: 0x75 weapon part visibility differs from handler 0x1005BE14 (duration 0, nonzero value, if_engaged, slot range, weapon-effect side effects)"
+   }
+  ],
+  "linked": [
+   "kuluu-next-7m8.24",
+   "kuluu-next-7m8.21",
+   "kuluu-next-zm81.4",
+   "kuluu-next-zm81.8",
+   "kuluu-next-zm81.9",
+   "kuluu-next-zm81.19",
+   "kuluu-next-zm81.23",
+   "kuluu-next-6fme.1",
+   "kuluu-next-vxne.4.3",
+   "kuluu-next-67jg",
+   "kuluu-next-fk50.31",
+   "kuluu-next-fk50.80",
+   "kuluu-next-f6s0.18.11",
+   "kuluu-next-f6s0.20.18",
+   "kuluu-next-f6s0.29",
+   "kuluu-next-f6s0.32.8",
+   "kuluu-next-dwfc.4.11",
+   "kuluu-next-dwfc.7.4",
+   "kuluu-next-dwfc.7.7",
+   "kuluu-next-dwfc.9",
+   "kuluu-next-qt5o",
+   "kuluu-next-ptu4",
+   "kuluu-next-hi4j",
+   "kuluu-next-vxne.6.9",
+   "kuluu-next-vxne.6.10",
+   "kuluu-next-1yjl.13"
+  ],
+  "comments": [
+   "kuluu-next-dwfc.4.13",
+   "kuluu-next-dwfc.4"
+  ]
+ },
+ "scorecard_observations": [
+  {
+   "row": "Party battle music versus solo battle music",
+   "concern": "Matched, but the 45-yalm party-claim trigger (audio.rs:392/412) has no pinned reader; the row does not show whether the member's claim was inside or outside 45 yalms."
+  },
+  {
+   "row": "Zone change: ambient bed sound effect for the new zone",
+   "concern": "Matched; the indexed source comment was removed and the successor (audio.rs:737) cites nothing. No status change."
+  },
+  {
+   "row": "input: controller vibration output scale and summing",
+   "concern": "Different and owned by kuluu-next-6fme.1; rumble.rs:3 still says no retail observation exists, which is stale."
+  },
+  {
+   "row": "West Ronfaure gate brazier haze (0x22 distortion, effe/fir1 and fir2) by day: no haze patch at 16 and 10 yalms",
+   "concern": "Matched as an absence; it does not exercise 0x1E dampen versus 0x2D stop on a haze field."
+  }
+ ],
+ "missing_rows": [
+  "0x5F stop of a looping routine on one of two same-model actors: does the other actor's routine stop (kuluu-next-dwfc.4.12).",
+  "A shipped 0x75 stage with duration 0 or if_engaged: weapon part hide, persistence and weapon-effect glow (kuluu-next-dwfc.4.13).",
+  "Party-claimed monster beyond and inside 45 yalms: battle music start (kuluu-next-7m8.21).",
+  "Lens flare with the sun in view: chain and glare (kuluu-next-67jg, closed dczc).",
+  "ParticleDampen (0x1E) versus StopParticle (0x2D) on a live generator and haze field (kuluu-next-7m8.24).",
+  "Standing auto-attack swing variant choice over many rounds, and travelling atf0 (kuluu-next-qt5o).",
+  "Gathering motion for logging, excavation and harvesting (kuluu-next-f6s0.29).",
+  "Routine and skeleton timing at 30, 60 and 120 FPS (kuluu-next-f6s0.20.18, vxne.6.10)."
+ ],
+ "evidence_sha256": {
+  "docs/se-mixer-reference-observations-20261201.md": "81536a9960619bc96c3673127e4d7aeef11714b0a84e1c7884ea57d9977a7503",
+  "docs/controller-vibration-research-20261202.md": "ad33b546be8605a7b821feaa405de6c3047080704444d71c3818984985290af0",
+  "docs/sun-lens-flare-research-20261202.md": "3c5ac0efac608b3ded785fac1264a6aa85e595768f95cb60395f3853fd801d20",
+  "docs/screen-distortion-research-20261202.md": "567cc39de3e0f674a4457d2a867f3d7cde239cc18b191fef13a238d0818aa148",
+  "docs/weapon-effect-research-20261202.md": "53bb03e4ae24dd854673f2514ed981f9f40ae9870a3a4cc39a538913327efaf3",
+  "docs/particle-mesh-lookup-order-observations-20261129.json": "bf0b70a65548a38102e4ae00d83882755d22b98e268ede9e3c297b0243a26e6a",
+  "docs/model-routine-condition-observations.json": "e7cb8e56ee503069b7a94a5d1dde6399fcad1ceb9458f1ae849b4af7b5fee24e",
+  "docs/routine-auto-run-generator-observations-20261129.json": "92506f3b83918b1b0dc8aefb7bd3f9d4df3f3351df787e4b6079dc22f3773685",
+  "docs/waypoint-activation-scheduler-observations-20261129.json": "aaaca5673b8759b3799b31de17aae41f0a180e26e346216c9a57b3a316adb39d",
+  "docs/item-use-routine-clock-observations.json": "9aefe6c8937896bd0b5b84c4e5a29080906c4b2e3ee60b909cd8b4023a656dc1",
+  "docs/original-capped-clock-observations.json": "73d7d118428f64eee1f1b8f14c117001c9e7425f43bde7e94b75e80665329fe8",
+  "docs/animation-frame-rate-research-20261202.md": "2bfc124d7ab82a8617d900353c10ee032748556b6dc14d7e157a71a1b611aff2",
+  "docs/home-point-bind-effect-research-20261202.md": "79db962d6bdcf5c1e0d9b9cbc9bc0e8e079791a1cb7d930e4a757d5689358d2c",
+  "docs/feature-census-gathering.json": "c5784f9b12990acafa4a66457750e37a065cded1633530437eb6fe48a7facba0",
+  "docs/reference-citation-events-scene-cue-contracts.json": "b93c759753ee66691293c8a04bb0b143587c03fdfcb8d9d605e64e2f19e0c6d4",
+  "docs/reference-citation-actors-render-contracts.json": "748fe27c9d3a11268291facc8ee98564793f16c02b171c4778c5ee34322a4601",
+  "docs/reference-citation-nameplate-color-contracts.json": "a506d751fd04f81d9eac601f9c4549cebbc9a20544cd786708412bf01330dadb",
+  "docs/reference-citation-effects-particle-contracts.json": "ce30b8a7ae8f9985a341d9966c3a1ea6196679f1c0fd6b8d6d295994f96e9d8a",
+  "docs/reference-citation-effects-particle2-contracts.json": "a37936ebabfb9fcebf5b122c05a3fe28aa7fe2dac558c513ee9ad75ed17937c2",
+  "docs/parity-scorecard.json": "727f277fcfb7905aff4bf8176f3e80641d09f35932d4ac35ded48947cbeb3e29"
+ },
+ "open_questions": {
+  "Q1": "Do two actors with the same model share one routine resource object (node+0x80)? Decides dwfc.4.12's impact.",
+  "Q2": "Does 0x100538E0 (0x1E mode 0) force-expire live elements and distortion fields?",
+  "Q3": "Which reader, if any, halves the skeletal delta at pin 4cb22de?",
+  "Q4": "What resets a duration-0 0x75 hide, and does a default ranged-slot hide exist?",
+  "Q5": "Which stage, if any, is a random-pick block, and what is its handler?",
+  "Q6": "Event opcode 0x50 stop-action contract (no contracts document covers it).",
+  "Q7": "Pinned reader for the party-claim battle-music radius."
+ },
+ "coverage_exit": "All 122 FX-C3 citations have a disposition, a current line hash or a removal record with its successor, and an owner where work remains. With FX-C1 and FX-C2 this completes the effects cohort citation audit; dwfc.4 stays open for its child Beads.",
+ "priority": "kuluu-next-dwfc.4.13 first (static deltas are concrete; census shipped 0x75 stages and pair one). Then kuluu-next-dwfc.4.12 (answer Q1 statically, then a two-actor trial), the clock trial kuluu-next-f6s0.20.18, and the swing and gathering motion trials.",
+ "subsequent_batch": "None in the effects cohort. When implementing, replace research/* citations in these files with the handler VAs above and correct rumble.rs:3 and the 0x5F/0x75 comments.",
+ "resource_use": "Desk only. No client, server or account lease. Static reads of build/reference-november instruction comments and stored observation documents."
+}
