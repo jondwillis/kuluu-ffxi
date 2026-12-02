@@ -1,0 +1,150 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.27.58.7",
+ "actor": "survey-e1c4-zz10",
+ "date": "2026-12-02",
+ "status": "xi-trial paired observation; no scorecard row changed",
+ "identity": {
+  "host": "JonathaMini8044 (Mac mini), trial server xi-trial",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (4cb22de)",
+  "reference_profile": "baseline (launcher); observational Lua packet trace only (xi.events packet_out/packet_in logger)",
+  "kuluu_main": "4f1a5234",
+  "kuluu_exe": "target/idx-pool-2/debug/kuluu",
+  "kuluu_exe_sha256_prefix": "43e9e315495a97b1",
+  "kuluu_settings": "run-client.py --graphics-profile minimal-ui (Minimum, 30 FPS), --menu-profile baseline, hidden window, 1280x720, key-drive port 54320",
+  "characters": "Surveythrr charid 13 (reference), Surveythrn charid 14 (Kuluu), pair lease sv3, reference port 54300",
+  "doc": "docs/maze-monger-research-20261202.md"
+ },
+ "fixture": {
+  "items": "Maze Tabula M01 (28672) and R01 (28704) added to both characters with !additem",
+  "unlocks": "char_unlocks maze_vouchers=0300000000000000 (vouchers 01 and 02), maze_runes bytes 07 01 00 00 20 00.. (runes 001,002,003,009,038) written by SQL to my own characters; server then sent s2c 0x0AD at login (reference trace: 132 bytes). No lock-server use.",
+  "restore": "Added char_inventory rows deleted by charid/slot/itemId; char_unlocks maze_vouchers and maze_runes reset to NULL (original). Readback: both NULL; char_inventory counts 33 (char 13) and 36 (char 14) equal the saved before.sql, zero tabula rows. chars and char_stats were not changed."
+ },
+ "frames_private": "artifacts/survey-e1c4-zz10/ (gitignored): ref-30..ref-49 grid, voucher, notice and close frames; kul-23-item.png; ref-packets2.log",
+ "reference_steps": [
+  {
+   "step": "Items menu, Enter on Maze Tabula M01",
+   "observed": "Opens the picker directly. Open question 3 answered: the menu confirm (use) command opens prvdungp for M01. Window title Tabula, help line 677 'Please select a Maze Voucher.', voucher list (Maze Voucher 01 and 02) at left, voucher icon plus name and a 5x5 grid at right, description of the highlighted voucher in the help panel ('Sanitization Team Alpha' / 'Beta')."
+  },
+  {
+   "step": "Voucher confirm, then rune list",
+   "observed": "Rune list has a Type filter header row first (help 'Narrow down list of Maze Runes by type.'), then Maze Rune 001, 002, 003, 009. Hovering a rune shows text such as 'The rune reads \"Aquan.\" Aquan-type foes will be lured into the maze.' (Arcana for 009). Selecting the Type row opens the type filter (prvdunsi) and the list narrows."
+  },
+  {
+   "step": "Grid: hold rune and place",
+   "observed": "Confirm on a rune picks it up as a two-cell blue-green tile that follows the arrow keys over the grid. Confirm over a blocked (black) cell does nothing. Confirm on open cells places it (tile stays on the grid, list returns with help 677/678 text). Cancel while holding drops the hold. Rotation key not found: tried arrows, tab, shift, ctrl, numpad keys, comma, period and slash with no visible rotation."
+  },
+  {
+   "step": "Forbidden rune",
+   "observed": "After voucher 02 is chosen the rune list shows Maze Rune 038 in grey. Open question 6: a forbidden rune is listed grey, not hidden, with the filter on All. Type filter hiding was seen earlier in this session."
+  },
+  {
+   "step": "Voucher change",
+   "observed": "Cancel from the rune list returns to the voucher list. Confirm on the other voucher opens the notice 'All Maze Runes will be removed. Do you wish to proceed?' with Yes and No, cursor starting on No. Cancel or Enter (No): voucher and placed rune unchanged. Left then Enter (Yes): header icon becomes Maze Voucher 02, grid cleared of runes (blocked cells stay), rune list gains grey 038."
+  },
+  {
+   "step": "Close after a change",
+   "observed": "Cancel from voucher list closes the picker back to the Items menu. One c2s 0x0D8 sent, size 40: d8142b0600040070100000000d000000020000000000000000000000000000000000000000000000. Voucher 02 and a changed tabula payload are in it; decode belongs to the codec Bead."
+  },
+  {
+   "step": "Reopen and close without change",
+   "observed": "Picker reopens on the voucher list with Maze Voucher 01 highlighted and the voucher icon blank until a voucher is confirmed. Two Cancels close it. No new 0x0D8 (trace count stays 1)."
+  },
+  {
+   "step": "R01 view only",
+   "observed": "Not captured. After the close sequence the Items menu was dismissed and the later key batch did not reach R01. Row stays untested."
+  }
+ ],
+ "kuluu_steps": [
+  {
+   "step": "Item use",
+   "observed": "At zone login Kuluu ignores s2c 0x0AD. Using Maze Tabula M01 by chat '/item \"Maze Tabula M01\" <me>' prints 'Unable to use item.' No picker, no voucher list, no c2s 0x0D8. The Items menu route could not be driven with a target locked on an NPC (confirm keys went to targeting); an earlier session frame of the Kuluu Items list (kul-03) predates the added items. Treat the menu path as unconfirmed and the /item path as observed."
+  }
+ ],
+ "open_questions": {
+  "1": "Not answered (R01 not reached).",
+  "3": "Answered: Enter on the tabula in the Items menu opens the picker.",
+  "6": "Answered: a forbidden rune is listed grey with the All filter; hidden only when the type filter excludes its type."
+ },
+ "proposed_rows": [
+  {
+   "family": "items",
+   "scenario": "Maze Tabula M01 from the item menu opens the editable maze picker (prvdungp)",
+   "reference": "Opens picker on confirm",
+   "kuluu": "/item gives 'Unable to use item.'; menu path unconfirmed",
+   "suggested_status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker voucher list: unlocked vouchers, current-voucher emphasis, help 677 and item descriptions",
+   "reference": "Observed as described",
+   "kuluu": "Absent",
+   "suggested_status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker rune list: filter row, grey incompatible runes, held emphasis",
+   "reference": "Filter row first, 038 grey under voucher 02",
+   "kuluu": "Absent",
+   "suggested_status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker type filter sub-list narrows the rune list",
+   "reference": "Observed",
+   "kuluu": "Absent",
+   "suggested_status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker rune help text for the selected voucher",
+   "reference": "Per-rune type text observed",
+   "kuluu": "Absent",
+   "suggested_status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze tabula 5x5 grid: blocked cells and rune placement (rotation and error sound not observed)",
+   "reference": "Placement works, blocked cell refuses; rotation key not found",
+   "kuluu": "Absent",
+   "suggested_status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze voucher change asks notice 246 and clears runes on Yes",
+   "reference": "Observed, No keeps, Yes clears",
+   "kuluu": "Absent",
+   "suggested_status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker close sends c2s 0x0D8 only after a change",
+   "reference": "One 0x0D8 after change, none after unchanged reopen",
+   "kuluu": "Absent",
+   "suggested_status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze Tabula R01 opens the picker view only",
+   "reference": "Not captured",
+   "kuluu": "Not captured",
+   "suggested_status": "untested",
+   "reason_class": "undecided"
+  }
+ ],
+ "unresolved": [
+  "Rotation key and the blocked-cell error sound.",
+  "R01 view-only confirm (open question 1).",
+  "Kuluu Items menu path with the tabula present.",
+  "Rows for 0x0AD alone, Shopfront and in-maze HUD were out of scope."
+ ]
+}
