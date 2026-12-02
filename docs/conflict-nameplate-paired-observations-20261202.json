@@ -1,0 +1,160 @@
+{
+ "actor": "survey-e1c4-zz7",
+ "date": "2026-12-02",
+ "beads": [
+  "kuluu-next-f6s0.27.2.11"
+ ],
+ "recipe": [
+  "docs/conflict-nameplate-colour-research-20261202.md",
+  "docs/trial-staging-recipes-20261201.json#allegiance-nameplates"
+ ],
+ "identities": {
+  "host": "JonathaMini8044.lan",
+  "server": "xi-trial",
+  "game": "30261102_0",
+  "reference": {
+   "pin": "4cb22de (reference/xi-on-anything HEAD 4cb22de, no local changes)",
+   "profile": "run-reference.py --reference-profile baseline --accept-agreement, launch dir reference/xi-on-anything/build/milestone-evidence/launches/baseline-0c4uu411; reference-profile.json shows profile baseline, FFXI_FX* all 0, --nameplates off, --nameplate-scale 1, --ui-aspect off, --draw-distance 1x1, --lod game, --cexi off, empty texture and DAT override dirs, --fps-divisor 2 (30 fps); control port 54301; audio dummy; 1280x720. Config > Advanced not opened; no addons beyond the control adapter.",
+   "ffximain_sha256": "not re-hashed; same pin and game install as docs/weapon-effect-scope-paired-observations-20261202.json (d809ebe3...)"
+  },
+  "kuluu": {
+   "executable": "target/idx-pool-1/debug/kuluu (existing build, mtime Dec 2 05:03, not rebuilt)",
+   "sha256": "a834ab95fc2b3835ac0c9f8574b24bf741dba10dbd04bb0d66efe3aaf0b83cd9",
+   "commit": "unknown; build predates repository HEAD 9ecd886e",
+   "profile": "run-client.py --graphics-profile minimal-ui (Minimum graphics, 30 FPS), baseline menu profile, key-drive 127.0.0.1:54302"
+  },
+  "characters": "Surveyfivr (charid 17, account sv5ref1114, reference client), Surveyfivn (charid 18, account sv5nat1114, Kuluu client); both GM level 5, level 7 starting state",
+  "zone": "Southern San d'Oria (230), no zoning after staging; characters about 2.4 yalms apart, each in the other's view",
+  "frames_dir": "scratchpad survey-zz7/frames (not committed): /private/tmp/claude-501/-Volumes-Kuluu-src-kuluu/1ee689a6-c65d-4bf0-935e-85544a4912df/scratchpad/survey-zz7/frames; cropped copies in c/"
+ },
+ "scenario": {
+  "staging": "GM commands typed through the reference client chat (chat_send) for both characters: !goto, !pos -0.5 -4.5 2 (reference char only), !setallegiance <n> <name>. Reference camera locked on the remote with /target and /lockon; Kuluu camera set with key-drive camera yaw 0. Stage pairs (Kuluu char, reference char): (2,3) (3,4) (4,5) (5,6) (6,2), so every value 2..6 is seen on both characters across steps. Then both 2 with party (/pcmd add from reference, /join typed in Kuluu), /pcmd breakup, seek attempts, then !setallegiance 1 on both.",
+  "frames": {
+   "a2..a6": "r-aN.png (reference) and k-aN.png (Kuluu): pair stage per value, taken 5.5 s after the second command",
+   "b0": "r-b0.png/k-b0 not separately saved for Kuluu; k-inv.png shows both at 2 before party",
+   "b1": "r-b1.png and k-b1-joined.png: both allegiance 2, in party",
+   "b2..b5": "seek attempts: r-b2/b3/b4/b5.png, k-b2-seek-ref/b3/b4/b5.png",
+   "c1": "r-c1.png and k-c1.png: both back at allegiance 1"
+  }
+ },
+ "observations": {
+  "reference_remote_by_value": {
+   "2": "red name, red lion crest",
+   "3": "blue name, blue gear crest",
+   "4": "yellow-green name, yellow tree crest",
+   "5": "blue name, silver bird-on-blue crest",
+   "6": "green name, green lion crest"
+  },
+  "kuluu_remote_by_value": {
+   "2": "red name",
+   "3": "blue name",
+   "4": "yellow-olive name",
+   "5": "blue name",
+   "6": "green name",
+   "glyph": "always the new-player '?' marker, never a nation crest"
+  },
+  "kuluu_self_by_value": "2 red, 3 blue, 4 yellow-olive, 5 teal-blue, 6 green; '?' marker kept",
+  "reference_self_by_value": "2->blue gear look, 3->yellow tree look, 4->blue bird look, 5->green lion look, 6->blue bird look, 1->white with '?' marker; that is the remote look of value+1 for 2..5",
+  "reference_party": "both 2 and in party: remote name turns light cyan-white (party colour), nation crest kept; self keeps its team colour",
+  "kuluu_party": "both 2 and in party (party list shows both): both names stay red; no change",
+  "reference_target_window": "target box name draws in the team colour (red at value 2, blue at 3) and party white-cyan when in party"
+ },
+ "rows": [
+  {
+   "family": "nameplate",
+   "scenario": "Conflict/Ballista team colours in nameplates: remote PC colour for allegiance 2..6",
+   "reference": "red, blue, yellow-green, blue, green for 2..6",
+   "kuluu": "red, blue, yellow-olive, blue, green for 2..6",
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Hue per value equal by eye in frames a2..a6; exact RGB not measured. Only value-to-colour for a non-party remote PC is covered."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Own nameplate colour for allegiance 2..6",
+   "reference": "Own plate shows the look of value+1 for 2..5 (value 2 blue, 3 yellow, 4 blue, 5 green); value 6 blue; value 1 white",
+   "kuluu": "Own plate shows the look of the staged value, equal to the reference remote look",
+   "suggested_status": "different",
+   "suggested_reason_class": "undecided",
+   "notes": "Reference self and remote disagree for one staged value, so a self-path encoding difference exists in the server packet (0x037 against 0x00D) or in the reference. No packet capture was taken; next route: log 0x037 bytes 0x34..0x39 and 0x00D bytes 0x29 and 0x32 for these steps."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Nation crest glyph for allegiance 2..6 (self and remote)",
+   "reference": "Crest replaces the '?' marker on every team plate (red lion, gear, tree, bird, green lion)",
+   "kuluu": "'?' marker stays; no crest drawn",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Confirms D8. Owner kuluu-next-f6s0.27.2.10 (marker)."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Party member with team allegiance (both 2, in party)",
+   "reference": "Remote member shows party colour (cyan-white) with crest; self keeps team colour",
+   "kuluu": "Both stay team red",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Confirms D2."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Default allegiance 1, both PCs",
+   "reference": "white name, '?' marker",
+   "kuluu": "white name, '?' marker",
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Also the post-restore frame."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Seeking flag with team allegiance (nation glyph primary, seeking secondary)",
+   "reference": "Not observed",
+   "kuluu": "Not observed",
+   "suggested_status": "missing",
+   "suggested_reason_class": "undecided",
+   "notes": "/seekparty typed on the reference chat and in Kuluu produced no chat line and no glyph change; flag state was never confirmed, so no secondary glyph claim. Next route: set the flag through the Party menu or a typed command the client accepts, confirm with a state getter."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "GM flag over team colour (D1)",
+   "reference": "Not observed",
+   "kuluu": "Not observed",
+   "suggested_status": "missing",
+   "suggested_reason_class": "undecided",
+   "notes": "Both characters are GM level 5 yet the GM colour never appeared on their plates; no GM-visible flag was staged. Not tested."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Target window name colour (consumer beyond the nameplate)",
+   "reference": "Name in the target box takes the team colour and party colour",
+   "kuluu": "Not observed (no target selected)",
+   "suggested_status": "missing",
+   "suggested_reason_class": "undecided",
+   "notes": "Answers D9 for the target window only."
+  }
+ ],
+ "answers": {
+  "D6": "Not resolved. Value 7 cannot be staged (!setallegiance accepts 2..6). The only candidate, reference self at staged 6, showed a blue bird crest and blue name, not the previous green, so no stale-colour evidence.",
+  "D9": "Target window: the reference draws the target name in the nameplate team and party colour (frames r-a*.png bottom right). Minimap: not observed, no dots visible in the reference frames. Kuluu half not observed.",
+  "D2": "Confirmed.",
+  "D8": "Crest half confirmed; seeking-secondary half not observed.",
+  "D1": "Not observed.",
+  "open_questions": {
+   "flag 0x120 bit 9 meaning": "not observable here",
+   "forced index 0x1d8": "not observed",
+   "0x29c meaning and glyph 0xA5": "not reached",
+   "LSB encoding": "Server sets both team and ballista fields for 2..6: remote crest and colour follow value to row 18..22 for 2..5 and 6; self path differs by +1 (see own-plate row)"
+  }
+ },
+ "deviations": [
+  "The planned seeking and GM-flag steps were not observed.",
+  "Kuluu typed chat and /seekparty had no visible effect; staging was typed through the reference client chat only, so the reference character issued all GM commands.",
+  "The synthetic 0x00D, BallistaInfo and 0x20..0x2B steps were skipped as instructed.",
+  "The first before-dump (BEFORE.sql in the shared scratchpad) was overwritten by another worker, so restore used targeted UPDATEs of chars positions from the first observed state (positions only; campaign_allegiance was 0 before and after).",
+  "No second Kuluu capture of b0 (both at 2 before party) beyond k-inv.png."
+ ],
+ "fixture": {
+  "changes": "allegiance values are session state; !goto and !pos moved Surveyfivr and then both rows' saved positions; party formed and disbanded",
+  "restore": "!setallegiance 1 on both, /pcmd breakup, then UPDATE chars SET pos_* for charid 17 and 18 to the first observed position; campaign_allegiance 0 verified. Full table dump comparison is not possible (before-dump lost)."
+ }
+}
