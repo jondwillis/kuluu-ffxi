@@ -174,6 +174,155 @@ class ContentFixtures(unittest.TestCase):
         self.assertIn('entity.onTrade', text)
 
 
+class ShimFixtures(unittest.TestCase):
+    """Region Info and lobby shims (kuluu-next-f6s0.27.65 and kuluu-next-f6s0.32.3.1, survey-485f-h2)."""
+
+    @staticmethod
+    def bits(value, widths):
+        out, pos = [], 0
+        for width in widths:
+            out.append((value >> pos) & ((1 << width) - 1))
+            pos += width
+        return out
+
+    def packet(self, fixture_id):
+        registry = provider.load_registry()
+        return provider.encode_packet(provider.fixture(registry, fixture_id)['packet'])
+
+    def u32(self, packet, offset):
+        return int.from_bytes(packet[offset:offset + 4], 'little')
+
+    def test_besieged_packet_layout_and_bitfields(self):
+        item = provider.fixture(provider.load_registry(), 'besieged-0x05e-region-info')
+        packet = self.packet(item['id'])
+        self.assertEqual((len(packet), packet[0] | (packet[1] & 1) << 8, packet[1] >> 1), (180, 0x05E, 45))
+        self.assertEqual(packet[4:156], bytes(152), 'Conquest block stays zero')
+        self.assertEqual(packet[156], 1)
+        want = item['decoded']
+        names = ['astral_candescence', 'al_zahbi_orders', 'mamook_level', 'halvung_level', 'arrapago_level',
+                 'mamook_orders', 'halvung_orders', 'arrapago_orders']
+        got = self.bits(self.u32(packet, 160), [2, 2, 4, 4, 4, 3, 3, 3])
+        self.assertEqual(dict(zip(names, got)), want['overview'])
+        keys = ['orders', 'forces', 'level', 'mirror_destroyed', 'mirrors', 'prisoners']
+        for index, name in enumerate(('mamook', 'halvung', 'arrapago')):
+            fields = self.bits(self.u32(packet, 164 + 4 * index), [3, 8, 4, 1, 4, 4])
+            self.assertEqual(dict(zip(keys, fields)), want['strongholds'][name])
+        self.assertEqual(self.u32(packet, 176), want['imperial_standing'])
+        self.assertEqual(want['strongholds']['arrapago']['level'], 12)
+
+    def test_colonization_packet_layout_and_bitfields(self):
+        item = provider.fixture(provider.load_registry(), 'colonization-0x071-mode3')
+        packet = self.packet(item['id'])
+        self.assertEqual((len(packet), packet[0] | (packet[1] & 1) << 8), (204, 0x071))
+        self.assertEqual((packet[4], int.from_bytes(packet[6:8], 'little')), (3, 0x34))
+        want = item['decoded']
+        ranks = self.bits(self.u32(packet, 16), [4] * 6)
+        self.assertEqual(ranks, list(want['ranks'].values()))
+        self.assertEqual(self.u32(packet, 20), 0, 'unused zone record stays zero')
+        for index, zone in enumerate(want['zones']):
+            rate, current, maximum = self.bits(self.u32(packet, 24 + 4 * index), [7, 3, 3])
+            self.assertEqual({'rate': rate, 'current': current, 'max': maximum},
+                             {k: zone[k] for k in ('rate', 'current', 'max')})
+        self.assertEqual(int.from_bytes(packet[56:60], 'little', signed=True), want['bayld'])
+        self.assertEqual(packet[60:], bytes(144))
+
+    def test_shim_fixtures_are_consistent(self):
+        registry = provider.load_registry()
+        ids = {f['id'] for f in registry['fixtures']}
+        # The retired not-yet-producible stubs must not reappear as gap or fixture kinds.
+        self.assertFalse([f for f in registry['fixtures'] if f['id'].startswith(('besieged-0x05e', 'colonization-0x071'))
+                          and f['kind'] == 'not-yet-producible'])
+        for item in registry['fixtures']:
+            if 'shim' not in item:
+                continue
+            self.assertIn(item['kind'], registry['kinds'])
+            self.assertIn(item['shim'], provider.SHIM_CONFIGS)
+            self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+            self.assertTrue(item['probe_variant'] and item['layout_source'] and item['serve']['config'])
+            self.assertEqual(item['serve']['config'], provider.SHIM_CONFIGS[item['shim']])
+            if item['shim'] == 'region-info':
+                self.assertIn(item['serve']['replaces'], ('0x05E', '0x071-mode3'))
+                self.assertIn('packet', item)
+            else:
+                self.assertNotIn('packet', item)
+        gaps = {g['scenario']: g for g in registry['gaps']}
+        self.assertEqual(gaps['Expansion entitlement and update notices in the lobby']['fixture'], 'lobby-error-select')
+        self.assertIn('colonization-0x071-mode3', ids)
+
+    def test_sources_match_the_registry(self):
+        module = (provider.PROVIDER / 'lsb/synthetic_region_info.cpp').read_text()
+        for needle in ('0x05A', '0x05E', '0x071', 'region-info.cfg', 'REGISTER_CPP_MODULE'):
+            self.assertIn(needle, module)
+        patch = (provider.PROVIDER / 'lsb/data_session_lobby_error.patch').read_text()
+        self.assertIn('synthetic/lobby-error.cfg', patch)
+        self.assertEqual(set(provider.SHIM_CONFIGS.values()), {'region-info.cfg', 'lobby-error.cfg'})
+        for path in provider.LSB_PATCHES + provider.LSB_MODULES:
+            self.assertTrue((provider.PROVIDER / path).is_file(), path)
+
+    def test_lobby_frame_matches_the_kuluu_decoder_constants(self):
+        # generateErrorMessage writes a 0x24-byte frame with the code at 0x20; the Kuluu decoder reads the same.
+        source = (ROOT / 'kuluu-session/src/lobby_client.rs').read_text()
+        self.assertIn('const VIEW_ERROR_CODE_OFFSET: usize = 0x20;', source)
+        self.assertIn('const VIEW_REPLY_ERROR_SIZE: usize = 0x24;', source)
+        item = provider.fixture(provider.load_registry(), 'lobby-error-select')['lobby_reply']
+        self.assertEqual((item['size'], item['result'], item['code_offset']), (0x24, 4, 0x20))
+
+    def test_lobby_patch_applies_to_the_pinned_source(self):
+        shown = subprocess.run(['git', '-C', str(ROOT / 'vendor/server'), 'show',
+                                f'{provider.LSB_REVISION}:src/login/data_session.cpp'], capture_output=True)
+        if shown.returncode != 0:
+            self.skipTest('pinned LSB source is not available')
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'src/login'
+            target.mkdir(parents=True)
+            (target / 'data_session.cpp').write_bytes(shown.stdout)
+            done = subprocess.run(['git', 'apply', '--check', str(provider.PROVIDER / provider.LSB_PATCHES[0])],
+                                  cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_shim_enable_disable_and_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            (stage / 'packets').mkdir()
+            (stage / 'manifest.json').write_text(json.dumps({'shim_image': 'xi-survey-shim:test'}))
+            args = argparse.Namespace(owner='me', code=None, fixture='besieged-0x05e-region-info')
+            with mock.patch.object(provider, 'STAGE', stage), \
+                    mock.patch.object(provider, 'require_holder', return_value=True):
+                provider.shim_enable(args)
+                args.fixture = 'colonization-0x071-mode3'
+                provider.shim_enable(args)
+                provider.shim_enable(args)
+                self.assertEqual(provider.shim_lines('region-info'),
+                                 ['besieged-0x05e-region-info.bin', 'colonization-0x071-mode3.bin'])
+                with self.assertRaises(SystemExit):
+                    provider.shim_enable(argparse.Namespace(owner='me', code=0, fixture='lobby-error-select'))
+                provider.shim_enable(argparse.Namespace(owner='me', code=331, fixture='lobby-error-select'))
+                self.assertEqual((stage / 'packets/lobby-error.cfg').read_text(), '331\n')
+                provider.clear_overlays()
+                self.assertEqual([p.name for p in (stage / 'packets').iterdir()], [])
+                provider.shim_enable(args)
+                provider.shim_disable(args)
+                self.assertEqual([p.name for p in (stage / 'packets').iterdir()], [])
+
+    def test_shim_enable_needs_the_shim_image(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            (stage / 'manifest.json').write_text(json.dumps({'shim_image': None}))
+            with mock.patch.object(provider, 'STAGE', stage), \
+                    mock.patch.object(provider, 'require_holder', return_value=True):
+                with self.assertRaises(SystemExit):
+                    provider.shim_enable(argparse.Namespace(owner='me', code=1, fixture='lobby-error-select'))
+
+    def test_shim_image_override_is_opt_in(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop('XI_SURVEY_SHIM_IMAGE', None)
+            self.assertEqual(provider.shim_image_lines(), ([], []))
+            os.environ['XI_SURVEY_SHIM_IMAGE'] = 'xi-survey-shim:test'
+            map_lines, connect_lines = provider.shim_image_lines()
+            self.assertIn('    image: xi-survey-shim:test', map_lines)
+            self.assertIn('  connect:', connect_lines)
+
+
 class LockLifecycle(unittest.TestCase):
     """Drive lock acquire and release with every external step replaced by a recorder."""
 

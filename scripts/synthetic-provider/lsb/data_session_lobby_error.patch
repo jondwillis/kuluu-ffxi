@@ -1,0 +1,37 @@
+--- a/src/login/data_session.cpp
++++ b/src/login/data_session.cpp
+@@ -28,6 +28,17 @@
+ 
+ #include <asio/write.hpp>
+ 
++#include <fstream>
++
++// Synthetic trial provider (kuluu-next-f6s0.32.3.1), not LSB behaviour. The lock server writes a loginErrors
++// code to synthetic/lobby-error.cfg. While the file holds one, a character select answers with that error.
++static auto syntheticLobbyError() -> uint16_t
++{
++    std::ifstream file("synthetic/lobby-error.cfg");
++    unsigned      code = 0;
++    return (file >> code) ? static_cast<uint16_t>(code) : 0;
++}
++
+ void data_session::deleteCharFromCharInfo(uint32_t ffxi_id)
+ {
+     for (auto& charInfo : characterInfoResponse.character_info)
+@@ -456,6 +467,16 @@
+                     ShowWarning(fmt::format("data_session: account {} attempting to login when {} already has {} active session(s), limit is {}", session.accountID, ipAddress, sessionCount, loginLimit));
+                 }
+ 
++                if (const auto syntheticError = syntheticLobbyError(); syntheticError != 0)
++                {
++                    if (auto viewSession = session.view_session.get())
++                    {
++                        loginHelpers::generateErrorMessage(viewSession->buffer_.data(), syntheticError);
++                        viewSession->do_write(0x24);
++                        return;
++                    }
++                }
++
+                 if (loginHelpers::isZoneAtPlayerCap(ZoneID, isGM))
+                 {
+                     ShowWarning(fmt::format("data_session: zone {} at player cap, denying charid {} (gm={})", ZoneID, charid, isGM ? 1 : 0));

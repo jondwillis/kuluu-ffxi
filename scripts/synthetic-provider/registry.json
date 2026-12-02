@@ -21,7 +21,9 @@
     "packet-injection": "A packet recipe (opcode, size, field offsets, values, layout source). The tool encodes it into packets/<fixture>.bin; the player under test types !inject synthetic/<fixture>.bin in each client.",
     "event-overlay+packet-injection": "Both mechanisms in one scenario.",
     "not-yet-producible": "No fixture can be written yet; the reason names the missing research or the server-side mechanism outside the map server.",
-    "gm-command": "GM commands typed in each client (for example !cs, !zone, !setmusic). No mount and no packet; the registry records the exact commands and staging."
+    "gm-command": "GM commands typed in each client (for example !cs, !zone, !setmusic). No mount and no packet; the registry records the exact commands and staging.",
+    "packet-serve": "A packet recipe that a map-server shim sends as the answer to a client request. The derived shim image holds the module; `shim enable <id>` selects the fixture and `shim disable` restores LSB. `!inject` also accepts the same packet file.",
+    "lobby-shim": "A lobby-server shim in the derived shim image. `shim enable <id> --code N` makes the character select answer with loginErrors code N; `shim disable` restores LSB."
   },
   "fixtures": [
     {
@@ -4021,6 +4023,309 @@
       "probe_variant": "Each cutscene id 5-13 is a separate run; their meaning is unverified.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "besieged-0x05e-region-info",
+      "kind": "packet-serve",
+      "census_gaps": [
+        "Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD",
+        "Besieged: encounter Level 12 beastmen and their visible battle feedback"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.65",
+      "shim": "region-info",
+      "serve": {
+        "on": "c2s 0x05A (Region Info request)",
+        "replaces": "0x05E",
+        "config": "region-info.cfg",
+        "stock": "GP_SERV_COMMAND_CONQUEST"
+      },
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x05E",
+        "name": "GP_SERV_COMMAND_CONQUEST (Conquest block zero, staged Besieged block)",
+        "size": 180,
+        "fields": [
+          {
+            "offset": 156,
+            "type": "u8",
+            "name": "Unknown9C (LSB sets 1)",
+            "value": 1
+          },
+          {
+            "offset": 160,
+            "type": "u32",
+            "name": "Besieged overview (Astral Candescence 2, Al Zahbi orders 1, Mamook level 5, Halvung level 7, Arrapago level 12, orders Mamook 1, Halvung 2, Arrapago 3)",
+            "value": 13748054
+          },
+          {
+            "offset": 164,
+            "type": "u32",
+            "name": "Mamook stronghold (orders 1, forces 200, level 5, mirror destroyed 0, mirrors 3, prisoners 7)",
+            "value": 7548481
+          },
+          {
+            "offset": 168,
+            "type": "u32",
+            "name": "Halvung stronghold (orders 2, forces 120, level 7, mirror destroyed 1, mirrors 2, prisoners 4)",
+            "value": 4373442
+          },
+          {
+            "offset": 172,
+            "type": "u32",
+            "name": "Arrapago stronghold (orders 3, forces 50, level 12, mirror destroyed 0, mirrors 1, prisoners 15)",
+            "value": 15819155
+          },
+          {
+            "offset": 176,
+            "type": "u32",
+            "name": "ImperialStanding",
+            "value": 123456
+          }
+        ]
+      },
+      "decoded": {
+        "overview": {
+          "astral_candescence": 2,
+          "al_zahbi_orders": 1,
+          "mamook_level": 5,
+          "halvung_level": 7,
+          "arrapago_level": 12,
+          "mamook_orders": 1,
+          "halvung_orders": 2,
+          "arrapago_orders": 3
+        },
+        "strongholds": {
+          "mamook": {
+            "orders": 1,
+            "forces": 200,
+            "level": 5,
+            "mirror_destroyed": 0,
+            "mirrors": 3,
+            "prisoners": 7
+          },
+          "halvung": {
+            "orders": 2,
+            "forces": 120,
+            "level": 7,
+            "mirror_destroyed": 1,
+            "mirrors": 2,
+            "prisoners": 4
+          },
+          "arrapago": {
+            "orders": 3,
+            "forces": 50,
+            "level": 12,
+            "mirror_destroyed": 0,
+            "mirrors": 1,
+            "prisoners": 15
+          }
+        },
+        "imperial_standing": 123456
+      },
+      "layout_source": "Pinned recomp 4cb22de1: 0x05A is sent by Region Info request 0x10098010; the 0x05E callback copies 176 bytes from packet offset 4 (docs/survey-485f-r1-content-mechanisms-20261201.json, Besieged section). LSB src/map/packets/s2c/0x05e_conquest.h (73e01519) is the layout lead for the field order and bit widths.",
+      "values_note": "Arbitrary in-range values. The packet replaces LSB's whole 0x05E, so the Conquest block (nation ranks, regions, conquest points) is zero while the shim is on; only the Besieged pages are under test.",
+      "probe_variant": "The Conquest block is zero except Unknown9C. The meaning of Astral Candescence values (LSB STRONGHOLD enum), the orders codes and the stronghold Unused and Mirror fields is undecoded; repeat the run with other values to map them. The 176-byte copy ends at the ImperialStanding offset (0xB0), so whether the page reads ImperialStanding from the 0x05E is unconfirmed.",
+      "staging": {
+        "note": "Lock server with the shim image. shim enable besieged-0x05e-region-info, then Region Info > Besieged on each client. The reference skips the request when the last 0x05E is 120 clock units old or less; wait before the second open."
+      },
+      "limits": "Region Info pages only. No attack announcements, battle HUD, cutscenes or Level 12 monsters; those need other fixtures.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "colonization-0x071-mode3",
+      "kind": "packet-serve",
+      "census_gaps": [
+        "Delve, Skirmish and Coalition assignments (Adoulin)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.65",
+      "shim": "region-info",
+      "serve": {
+        "on": "c2s 0x05A (Region Info request)",
+        "replaces": "0x071-mode3",
+        "config": "region-info.cfg",
+        "stock": "GP_SERV_COMMAND_INFLUENCE::COLONIZATION"
+      },
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x071",
+        "name": "GP_SERV_COMMAND_INFLUENCE (Mode 3 Colonization)",
+        "size": 204,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Mode (Colonization)",
+            "value": 3
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Length (LSB value)",
+            "value": 52
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "Ranks (Pioneers 2, Peacekeepers 3, Couriers 4, Scouts 5, Inventors 6, Mummers 7; 4 bits each)",
+            "value": 7754802
+          },
+          {
+            "offset": 24,
+            "type": "u32",
+            "name": "Zones.Yahse Hunting Grounds (rate 50, current bivouacs 2, max bivouacs 3)",
+            "value": 3378
+          },
+          {
+            "offset": 28,
+            "type": "u32",
+            "name": "Zones.Ceizak Battlegrounds (rate 100, current bivouacs 1, max bivouacs 3)",
+            "value": 3300
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Zones.Foret de Hennetiel (rate 25, current bivouacs 0, max bivouacs 4)",
+            "value": 4121
+          },
+          {
+            "offset": 36,
+            "type": "u32",
+            "name": "Zones.Yorcia Weald (rate 75, current bivouacs 3, max bivouacs 3)",
+            "value": 3531
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Zones.Morimar Basalt Fields (rate 0, current bivouacs 1, max bivouacs 5)",
+            "value": 5248
+          },
+          {
+            "offset": 44,
+            "type": "u32",
+            "name": "Zones.Marjami Ravine (rate 10, current bivouacs 2, max bivouacs 4)",
+            "value": 4362
+          },
+          {
+            "offset": 48,
+            "type": "u32",
+            "name": "Zones.Kamihr Drifts (rate 99, current bivouacs 0, max bivouacs 4)",
+            "value": 4195
+          },
+          {
+            "offset": 52,
+            "type": "u32",
+            "name": "Zones.Ra'Kaznar (rate 60, current bivouacs 4, max bivouacs 5)",
+            "value": 5692
+          },
+          {
+            "offset": 56,
+            "type": "i32",
+            "name": "Bayld",
+            "value": 123456
+          }
+        ]
+      },
+      "decoded": {
+        "ranks": {
+          "pioneers": 2,
+          "peacekeepers": 3,
+          "couriers": 4,
+          "scouts": 5,
+          "inventors": 6,
+          "mummers": 7
+        },
+        "zones": [
+          {
+            "zone": "Yahse Hunting Grounds",
+            "rate": 50,
+            "current": 2,
+            "max": 3
+          },
+          {
+            "zone": "Ceizak Battlegrounds",
+            "rate": 100,
+            "current": 1,
+            "max": 3
+          },
+          {
+            "zone": "Foret de Hennetiel",
+            "rate": 25,
+            "current": 0,
+            "max": 4
+          },
+          {
+            "zone": "Yorcia Weald",
+            "rate": 75,
+            "current": 3,
+            "max": 3
+          },
+          {
+            "zone": "Morimar Basalt Fields",
+            "rate": 0,
+            "current": 1,
+            "max": 5
+          },
+          {
+            "zone": "Marjami Ravine",
+            "rate": 10,
+            "current": 2,
+            "max": 4
+          },
+          {
+            "zone": "Kamihr Drifts",
+            "rate": 99,
+            "current": 0,
+            "max": 4
+          },
+          {
+            "zone": "Ra'Kaznar",
+            "rate": 60,
+            "current": 4,
+            "max": 5
+          }
+        ],
+        "bayld": 123456
+      },
+      "layout_source": "Pinned recomp 4cb22de1: s2c 0x071 handler 0x100998d0, one-shot callback 0x101e9830 registered by Region Info request 0x10098010 (docs/survey-485f-r1-content-mechanisms-20261201.json, Coalition section). Packet offsets 0x10 ranks, 0x18..0x37 zone records, 0x38 Bayld. LSB 0x071_influence_colonization.h is the lead for field widths and the coalition order.",
+      "values_note": "Arbitrary in-range values. Zone record: rate bits 0-6, current bivouacs 7-9, max bivouacs 10-12.",
+      "probe_variant": "The coalition rank order is an LSB lead; the unknown00 and unknown01 words stay zero as in LSB; whether the zone order matches the page order is unconfirmed.",
+      "staging": {
+        "note": "Lock server with the shim image. shim enable colonization-0x071-mode3, then Region Info > Colonization. Both fixtures can be on at once: one 0x05A answers with both."
+      },
+      "limits": "Region Info colonization pages only. No Delve, Skirmish or Coalition events; the Adoulin overlays cover those.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "lobby-error-select",
+      "kind": "lobby-shim",
+      "census_gaps": [
+        "Expansion entitlement and update notices in the lobby"
+      ],
+      "owner_bead": "kuluu-next-f6s0.32.3.1",
+      "shim": "lobby-error",
+      "serve": {
+        "on": "character select (data_session, before the player-cap check)",
+        "config": "lobby-error.cfg",
+        "stock": "LSB select reply"
+      },
+      "lobby_reply": {
+        "size": 36,
+        "result": 4,
+        "code_offset": 32,
+        "code_type": "u16",
+        "code": "chosen at enable time (--code N)"
+      },
+      "layout_source": "LSB 73e01519 src/login/login_helpers.cpp generateErrorMessage (0x24 bytes: IXFF terminator, result 4, loginErrors code u16 at 0x20, MD5) and the existing select-time errors in src/login/data_session.cpp (WORLD_IS_FULL, CHARACTER_ALREADY_LOGGED_IN). Kuluu decodes the same frame in kuluu-session/src/lobby_client.rs (decode_view_error).",
+      "values_note": "The wire code that selects ROM/165/70 entries 24 and 25 is unknown. Sweep codes; the client shows FFXI-3000 plus the code (kuluu-next-7m8.27.6).",
+      "probe_variant": "Every code except the 11 in LSB login_errors.h is a probe. Sweep list: LSB codes 201 208 305 313 314 316 317 321 331 332 339, then 1-40 and 100-140 in steps until entries 24 and 25 appear.",
+      "staging": {
+        "note": "Lock server with the shim image. shim enable lobby-error-select --code N, then log in and select a character on the reference. The refusal replaces the select reply for every character; shim disable restores it."
+      },
+      "limits": "Select-time refusal only. Lobby roster flags (expansion entitlement bits) are not changed.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
     }
   ],
   "gaps": [
@@ -4102,9 +4407,10 @@
       "fixture": "coalition-task-delegator-2007",
       "also_fixtures": [
         "delve-forri-porri-7600",
-        "skirmish-ornery-dhole-7599"
+        "skirmish-ornery-dhole-7599",
+        "colonization-0x071-mode3"
       ],
-      "route": "Overlays start the pinned Coalition, Delve and Skirmish event ids with zero parameters. Colonization 0x071 Mode 3 stays not-yet-producible (kuluu-next-f6s0.27.65); stage Bayld with !addcurrency bayld."
+      "route": "Overlays start the pinned Coalition, Delve and Skirmish event ids with zero parameters. Colonization 0x071 Mode 3 comes from the region-info shim (colonization-0x071-mode3, kuluu-next-f6s0.27.65); stage Bayld with !addcurrency bayld."
     },
     {
       "scenario": "Free-trial account restrictions on tells and level",
@@ -4145,8 +4451,9 @@
       "family": "lobby",
       "owner_bead": "kuluu-next-f6s0.32.3",
       "fixture_group": "session-account-service",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Lobby protocol (connect/view server), outside the map server; !inject cannot reach it. Needs a lobby-side provider."
+      "fixture_kind": "lobby-shim",
+      "fixture": "lobby-error-select",
+      "route": "Lobby shim answers the character select with a chosen loginErrors code (kuluu-next-f6s0.32.3.1). Optional map fixture: s2c 0x04B with byte 0xc = 0xf9."
     },
     {
       "scenario": "Elevator/room restrictions: refusal lines",
