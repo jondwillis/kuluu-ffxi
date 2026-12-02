@@ -5148,6 +5148,286 @@
       "lock_bundle": "kuluu-next-4y3c"
     },
     {
+      "id": "zone-msg-besieged-48-7773",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.60",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "num[2]",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "i32",
+            "name": "num[3]",
+            "value": 0
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message index)",
+            "value": 40541
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x02a_talknumwork.h (LSB, GPL): num[4] i32 at 8, MesNum u16 at 26 (0x8000 added for a player target without name); 64 bytes with the header. Text: pinned Al Zahbi (zone 48) dialog table, file id 6468, index 7773 'Al Zahbi is under attack!' (game 30261102_0). Index alignment cross-check: LSB Al_Zahbi IDs.lua ITEM_DELIVERY_DIALOG 7861 matches the pinned table. Static trace survey-e1c4-wi in docs/synthetic-provider.md.",
+      "values_note": "The line has no number parameters; num[0..3] stay zero.",
+      "staging": {
+        "zone": 48,
+        "note": "Al Zahbi. Move with the GM command !zone 48, then inject on each client."
+      },
+      "limits": "Only the chat line. No siege state, no music change and no NPC behaviour. Retail delivery (0x02A, 0x036 or an event) is unverified.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The opcode choice is a guess: the line ends without a prompt, which fits a zone broadcast. Indices 7773-7822 hold the other announcements.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "zone-msg-besieged-48-7774",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.60",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "num[2]",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "i32",
+            "name": "num[3]",
+            "value": 0
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message index)",
+            "value": 40542
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x02a_talknumwork.h (LSB, GPL): num[4] i32 at 8, MesNum u16 at 26 (0x8000 added for a player target without name); 64 bytes with the header. Text: pinned Al Zahbi (zone 48) dialog table, file id 6468, index 7774 'The Mamool Ja Savages have breached the Balrahn Defense Line!' (game 30261102_0). Index alignment cross-check: LSB Al_Zahbi IDs.lua ITEM_DELIVERY_DIALOG 7861 matches the pinned table. Static trace survey-e1c4-wi in docs/synthetic-provider.md.",
+      "values_note": "The line has no number parameters; num[0..3] stay zero.",
+      "staging": {
+        "zone": 48,
+        "note": "Al Zahbi. Move with the GM command !zone 48, then inject on each client."
+      },
+      "limits": "Only the chat line. No siege state, no music change and no NPC behaviour. Retail delivery (0x02A, 0x036 or an event) is unverified.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The opcode choice is a guess: the line ends without a prompt, which fits a zone broadcast. Indices 7773-7822 hold the other announcements.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "zone-msg-besieged-48-7777",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.60",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "num[2]",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "i32",
+            "name": "num[3]",
+            "value": 0
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message index)",
+            "value": 40545
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x02a_talknumwork.h (LSB, GPL): num[4] i32 at 8, MesNum u16 at 26 (0x8000 added for a player target without name); 64 bytes with the header. Text: pinned Al Zahbi (zone 48) dialog table, file id 6468, index 7777 'They are advancing on the Imperial capital!' (game 30261102_0). Index alignment cross-check: LSB Al_Zahbi IDs.lua ITEM_DELIVERY_DIALOG 7861 matches the pinned table. Static trace survey-e1c4-wi in docs/synthetic-provider.md.",
+      "values_note": "The line has no number parameters; num[0..3] stay zero.",
+      "staging": {
+        "zone": 48,
+        "note": "Al Zahbi. Move with the GM command !zone 48, then inject on each client."
+      },
+      "limits": "Only the chat line. No siege state, no music change and no NPC behaviour. Retail delivery (0x02A, 0x036 or an event) is unverified.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The opcode choice is a guess: the line ends without a prompt, which fits a zone broadcast. Indices 7773-7822 hold the other announcements.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "zone-msg-besieged-48-7799",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.60",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "num[2]",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "i32",
+            "name": "num[3]",
+            "value": 0
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message index)",
+            "value": 40567
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x02a_talknumwork.h (LSB, GPL): num[4] i32 at 8, MesNum u16 at 26 (0x8000 added for a player target without name); 64 bytes with the header. Text: pinned Al Zahbi (zone 48) dialog table, file id 6468, index 7799 'The beastmen have entered the Hall of Binding! / The Astral Candescence has been taken.' (game 30261102_0). Index alignment cross-check: LSB Al_Zahbi IDs.lua ITEM_DELIVERY_DIALOG 7861 matches the pinned table. Static trace survey-e1c4-wi in docs/synthetic-provider.md.",
+      "values_note": "The line has no number parameters; num[0..3] stay zero.",
+      "staging": {
+        "zone": 48,
+        "note": "Al Zahbi. Move with the GM command !zone 48, then inject on each client."
+      },
+      "limits": "Only the chat line. No siege state, no music change and no NPC behaviour. Retail delivery (0x02A, 0x036 or an event) is unverified.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The opcode choice is a guess: the line ends without a prompt, which fits a zone broadcast. Indices 7773-7822 hold the other announcements.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "zone-msg-besieged-48-7816",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.60",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "num[2]",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "i32",
+            "name": "num[3]",
+            "value": 0
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message index)",
+            "value": 40584
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x02a_talknumwork.h (LSB, GPL): num[4] i32 at 8, MesNum u16 at 26 (0x8000 added for a player target without name); 64 bytes with the header. Text: pinned Al Zahbi (zone 48) dialog table, file id 6468, index 7816 'Our enemies have retreated behind the Balrahn Line. / The Imperial Army is victorious! ...' (game 30261102_0). Index alignment cross-check: LSB Al_Zahbi IDs.lua ITEM_DELIVERY_DIALOG 7861 matches the pinned table. Static trace survey-e1c4-wi in docs/synthetic-provider.md.",
+      "values_note": "The line has no number parameters; num[0..3] stay zero.",
+      "staging": {
+        "zone": 48,
+        "note": "Al Zahbi. Move with the GM command !zone 48, then inject on each client."
+      },
+      "limits": "Only the chat line. No siege state, no music change and no NPC behaviour. Retail delivery (0x02A, 0x036 or an event) is unverified.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The opcode choice is a guess: the line ends without a prompt, which fits a zone broadcast. Indices 7773-7822 hold the other announcements.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
       "id": "colonization-0x071-mode3",
       "kind": "packet-serve",
       "census_gaps": [
@@ -9511,6 +9791,26 @@
       "provenance": "synthetic provider (not LSB-produced behaviour)"
     },
     {
+      "id": "battle-msg-824-moogle-segments",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Odyssey: collect the additional Mog Segment award at the Otherworldly Vortex"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.10",
+      "commands": [
+        "!exec player:messageBasic(824, 0, 50)"
+      ],
+      "layout_source": "Battle message text: pinned ROM/27/72.DAT (file id 7027) entry 824 '[The ]<actor> gains <number> moogle segment[s].', number from parameter index 1 (Data2). s2c 0x029 handler 0x1009e8d0 (registered at 0x100945c1, reference 4cb22de, game 30261102_0) prints only when ActIndexCas/ActIndexTar name loaded actors whose UniqueNo matches UniqueNoCas/UniqueNoTar. Field lead: LSB 0x029_battle_message.h (Data 0x0C, Data2 0x10, ActIndexCas 0x14, ActIndexTar 0x16, MessageNum 0x18). messageBasic(id, p0, p1) sends 0x029 with the player as caster and target, Data = p0 and Data2 = p1, as shown by the paired 'fishing-skill-up-line' run in docs/mog-house-storage-paired-observations-20261201.json. Static trace survey-e1c4-wi in docs/synthetic-provider.md.",
+      "values_note": "50 segments is an arbitrary trial value. A static !inject file cannot carry the character's own UniqueNo and ActIndex, so the server-side messageBasic call is the route.",
+      "staging": {
+        "note": "Any zone. Type the command in each client of the pair; open Status > Currencies 2 afterwards only if the balance row is also under test (currency-mog-segments-0x118)."
+      },
+      "limits": "Only the battle-log line. The balance does not change, and the retail award trigger, zone and accompanying event are unknown. LSB has no producer for message 824.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Whether retail sends this battle message, a Sheol zone line (dialog index 7249 'You receive N moogle segment[s] for a total of M.') or both is unverified.",
+      "lock_bundle": "kuluu-next-jo28"
+    },
+    {
       "id": "bonanza-moogle-talk-467",
       "kind": "event-overlay",
       "census_gaps": [
@@ -13023,7 +13323,7 @@
       "owner_bead": "kuluu-next-f6s0.27.2",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "not-yet-producible",
-      "reason": "Pinned client 4cb22de1: ROM/0/1.DAT has a menu resource \"fellow\" (help ids 626, 360, 359, 26, 38, 627), but FFXiMain.dll has no \"fellow\" string, menu opener 0x10161d30 needs a name, and main-menu dispatch 0x1014fd80 has no fellow item. No client path opens it from a 0x00E entity; retail likely uses a server event script (unverified). Needs a fellow event provider or a retail capture."
+      "reason": "Pinned client 4cb22de1: ROM/0/1.DAT has a menu resource \"fellow\" (help ids 626, 360, 359, 26, 38, 627), but FFXiMain.dll has no \"fellow\" string, menu opener 0x10161d30 needs a name, and main-menu dispatch 0x1014fd80 has no fellow item. No client path opens it from a 0x00E entity; retail likely uses a server event script (unverified). Needs a fellow event provider or a retail capture. Static trace survey-e1c4-wi: the same 6-row \"fellow\" layout is in ROM/119/51.DAT (offset 0x2904a8); no DLL literal, generated-C immediate or event DAT names it. Status item 12 (fe_main, 0x1014a2e3) is Trust Ascension (help 1096, 1100-1105), not the fellow menu. Fellow talk text exists only in the five Rendezvous Point zone tables (rendezvous-point-talk-779-781)."
     },
     {
       "scenario": "Master Level Sync notifications",
@@ -13126,9 +13426,10 @@
       "owner_bead": "kuluu-next-f6s0.27.10",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "event-overlay+packet-injection",
-      "route": "Award event unidentified; 0x118 currencies_2 can show the balance.",
+      "route": "Award event unidentified; 0x118 currencies_2 can show the balance. Battle message 824 (ROM/27/72.DAT, 'gains N moogle segments') can be sent with !exec player:messageBasic (battle-msg-824-moogle-segments); the Sheol dialog line 7249 needs a Sheol zone, which LSB lacks.",
       "trial_fixtures": [
-        "currency-mog-segments-0x118"
+        "currency-mog-segments-0x118",
+        "battle-msg-824-moogle-segments"
       ],
       "fixture": "currency-mog-segments-0x118"
     },

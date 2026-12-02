@@ -173,6 +173,59 @@ python3 scripts/synthetic_provider.py shim disable                              
 - 2026-12-01: the user raised the OrbStack VM to 7.8 GiB (`docker info` MemTotal 8394125312). `xi-trial-map-1` uses about 2.7 GiB.
   The lock lifecycle now applies the memory guard and the RestartCount check (see Lock server lifecycle).
 
+## Static traces (survey-e1c4-wi)
+
+Static research of reference `4cb22de` (`generated/FFXiMain.unpacked.dll`, `generated/all/funcs_*.c`) and game `30261102_0`, 2026-12-01.
+No client ran. Addresses are guest addresses in that build. File paths are relative to the game install.
+
+### Adventuring Fellow menu (gap index 288)
+
+- The Status submenu handler `0x1014a1e0` maps item 12 to the layout `fe_main` (push at `0x1014a2e3`, opener `0x1014cb40`).
+- `fe_main` is Trust Ascension, not the fellow menu. Its title help is 1096, "alter ego points". Rows 2-7 use help 1100-1105, "Change Celestite for ... alter egos".
+- Its selection handler `0x1014cb50` opens `fp_cat` from row 1. Rows 2-7 pass category 0-5 to the `fe_equip` object.
+- `fe_main`, `fe_equip`, `fe_inven`, `fp_cat`, `fp_cat2` and `fp_info` are new in the November game data.
+- The layout `fellow` is in `ROM/119/51.DAT` at offset `0x2904a8`. It has 6 rows: help 626 Talk, 360 Magic, 359 Ability, 26 Item, 38 Trade and 627 Disband.
+- No reference to `fellow` exists in the packed or unpacked DLL, as ASCII or UTF-16. No generated-C immediate encodes it.
+- An install-wide search found the name only in layout archives (`ROM/0/1`, `118/111`, `91/15`, `178/14`, `176/75`, `119/51`). No event DAT names it.
+- 108 of the 468 layout names in `51.DAT` have no DLL literal. The discovery audit already lists `layout.fellow` as an unreferenced resource.
+- Fellow talk text exists only in the dialog tables of the five Rendezvous Point zones (50, 231, 236, 238 and 243).
+  Fixture `rendezvous-point-talk-779-781` covers that path.
+- Result: this build has no client path that opens a field fellow menu or a dismissal. A synthetic provider cannot produce it without a retail capture.
+  Gap 288 stays `not-yet-producible`.
+
+### Mog Segment award (gap index 368)
+
+- Battle message `ROM/27/72.DAT` (file id 7027) entry 824 reads "[The ]<actor> gains <number> moogle segment[s]."
+  The actor is the caster. The number is parameter index 1 (Data2), unlike experience (8) and capacity (718), which use index 0.
+- The s2c 0x029 handler `0x1009e8d0` (registered at `0x100945c1`) prints only for loaded actors.
+  ActIndexCas and ActIndexTar must name actors whose UniqueNo matches UniqueNoCas and UniqueNoTar.
+- A static `!inject` file cannot carry a character's own UniqueNo and ActIndex. Fixture `battle-msg-824-moogle-segments` uses `!exec player:messageBasic(824, 0, 50)` instead.
+- The Sheol dialog tables (file ids 68530-68537) hold "You receive N moogle segment[s] for a total of M." at index 7249 (7252 in 68537).
+  A 0x02A line resolves against the current zone's table. LSB has no Sheol zones, so this line is not producible.
+- Rabao (zone 247, file id 6667) holds Pilgrim Moogle lines: 12176 menu, 12274 "Segments owned", 12275 RP conversion query and 12280 "You receive N segments."
+  These belong to the reinforcement point exchange, not to the Vortex award.
+- The balance row needs the Currencies 2 page. Its menu init arms a one-shot callback and sends the request. The 0x118 handler `0x10099660` passes data only to an armed callback.
+  A trial opens Status > Currencies 2 and stages `char_points` in SQL (fixture `currency-mog-segments-0x118`).
+- The retail award trigger, and whether retail sends message 824, the Sheol line or both, remain unverified.
+
+### Besieged state display (gap indexes 221, 498 and 564)
+
+- The chat command table at `0x10356d00` uses 24-byte entries. `/besiegemap` and `/bmap` share command id `0x51`.
+  `/regionmap` is `0x50`, `/campaignmap` is `0x52` and `/colonizationmap` is `0x53`.
+- The dispatch table at `0x103581b8` maps `0x51` to `0x1007d330`. That handler opens the Region Info map `0x101e8f50` in mode 1.
+  It acts only when two global UI objects exist and a busy flag is clear. The flag's meaning is not decoded.
+- Mode 1 loads the map image file id 53416 (`ROM/161/34.DAT`) and a static table of 34 map markers at `0x103822b8`.
+  Modes 0, 2 and 3 load file ids 5312, 53443 and 53569.
+- The opener calls `0x101ea1d0`, which reaches the Region Info request `0x10098010` (c2s 0x05A). So `/bmap` also triggers the 0x05E shim answer.
+- Layouts `beseige1` and `beseige2` show the Besieged block of 0x05E. The `besieged-0x05e-region-info` shim serves that block.
+- No DLL string contains `morale` or `siege`, except `besiegemap`. No layout name other than `beseige1`, `beseige2` and `imperial` belongs to Besieged.
+  Evidence of absence: the client has no separate morale gauge or battle HUD. The map and the 0x05E block are the only state display.
+- Attack announcements are zone text in the Al Zahbi table (zone 48, file id 6468), indices 7773-7822.
+  Examples: 7773 "Al Zahbi is under attack!", 7774-7776 breach lines, 7799 the Candescence loss and 7816 the victory line.
+- The lines end without a prompt, which fits a zone broadcast. Fixtures `zone-msg-besieged-48-<index>` send them as 0x02A. The retail opcode is unverified.
+- Index 7861 in the same table matches LSB `ITEM_DELIVERY_DIALOG`, so the pinned indices align with the LSB zone table.
+- Imperial Standing gains use zone text, for example index 7760 "Your Imperial Standing has increased!". Battle message 54 in `ROM/27/72.DAT` is the Besieged points line.
+
 ## Known limits
 
 - `!inject` covers map-server packets only. The lobby select error shim is the only lobby provider; login and friend-service behaviour needs another one.
