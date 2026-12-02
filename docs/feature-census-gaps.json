@@ -4218,7 +4218,7 @@
    "owner_bead": "kuluu-next-vxne.24",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 1F/2F/control/persistence paired 7d28b52c; Mog House door case and table floor-probe open on kuluu-next-vxne.24.1",
+   "state": "partial: 1F/2F/control/persistence paired 7d28b52c; empty room and other furnishings paired 30dc32e2; door blocker and table floor probe at low pitch open on kuluu-next-vxne.24.4",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "reachable_on_xi_trial": "yes: Mog House furnishing placement works on LSB (moghouse rows)",
@@ -4255,11 +4255,13 @@
     "config: Config > Misc. 3: Furniture Camera Collision ON/OFF changes camera obstruction in a furnished Mog House",
     "config: Config > Misc. 3: Furniture Camera Collision in the 2F Mog House at the wardrobe yaw",
     "config: Config > Misc. 3: Furniture Camera Collision has no effect in another nation's Mog House and at yaws away from furniture",
-    "config: Config > Misc. 3: Furniture Camera Collision OFF persists across relog"
+    "config: Config > Misc. 3: Furniture Camera Collision OFF persists across relog",
+    "config: Config > Misc. 3: Furniture Camera Collision pulls the camera in at other solid furnishings (bookshelf, table corner)",
+    "config: Config > Misc. 3: Furniture Camera Collision in an empty Mog House: no pull-in at any yaw from the Moogle, player or walls"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 6, default ON; /furcc toggles and reports it. Furniture placement is server data. Recipe: docs/trial-staging-recipes-20261201.json#recipes/furniture-camera-collision. Kuluu cannot place furniture yet.",
    "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: not staged; Kuluu has no furniture placement path. A reference-only observation in a pre-furnished Mog House (layout staged by DB) is the next step.",
-   "observation_2026_12_02": "yv static: docs/furniture-camera-collision-research-20261202.md (option 0x99 bit 6; model-actor mesh test; own-nation 1F/2F only; Kuluu camera ignores furniture and the setting); paired trial queued on kuluu-next-vxne.24.1 | survey-e1c4-zt paired 7d28b52c: solid Wardrobe pulls the reference camera in with /furcc on (1F and 2F); Kuluu never does; persistence differs; control room matched; door case and table floor-probe still unobserved; Beads kuluu-next-vxne.24.2 kuluu-next-vxne.24.3"
+   "observation_2026_12_02": "yv static: docs/furniture-camera-collision-research-20261202.md (option 0x99 bit 6; model-actor mesh test; own-nation 1F/2F only; Kuluu camera ignores furniture and the setting); paired trial queued on kuluu-next-vxne.24.1 | survey-e1c4-zt paired 7d28b52c: solid Wardrobe pulls the reference camera in with /furcc on (1F and 2F); Kuluu never does; persistence differs; control room matched; door case and table floor-probe still unobserved; Beads kuluu-next-vxne.24.2 kuluu-next-vxne.24.3 | survey-e1c4-zz12 2026-12-02 (docs/furniture-camera-collision-followup-paired-observations-20261202.json): empty room no pull-in both clients; bookshelf/table pull-in reference only; floor probe not forceable at reference pitch range."
   },
   {
    "family": "config",
