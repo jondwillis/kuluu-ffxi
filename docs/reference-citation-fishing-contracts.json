@@ -1,0 +1,376 @@
+{
+ "batch": "FI-C1",
+ "bead": "kuluu-next-dwfc.2",
+ "scope": "Fishing cohort, batch FI-C1: all 10 indexed citation lines in 7 files (ffxi-proto decode/fishing.rs and fishing_messages.rs, kuluu-render fishing_spot.rs, hud/self_fishing.rs, tests fishing_pose_clips.rs and fishing_water_gate.rs, kuluu-session fishing.rs). Contract-level detail lives in docs/fishing-contract-audit.json (44 contracts); this batch re-maps each citation to the November pin and scorecard rows.",
+ "index": {
+  "path": "docs/reference-citation-audit.json",
+  "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+  "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+ },
+ "audit_head": "22aa110d2862322fde3a2e7e175931a053faf3cf",
+ "sources": [
+  {
+   "path": "ffxi-proto/src/decode/fishing.rs",
+   "indexed_sha256": "b3c8fbe8afed3aa37736877c205d1f935aedbd52cd21c07640500efc69446271",
+   "current_sha256": "ebcc1da5ec3d39f31fb8d12742bd61a72d071aec0f12a9f3c21b6f07a38d17e0",
+   "citations": 1
+  },
+  {
+   "path": "ffxi-proto/src/fishing_messages.rs",
+   "indexed_sha256": "2fc3f731082f1ac631658ea07d3642759f952e8205bb2199571e2e6e3ed30576",
+   "current_sha256": "9d194ebfd8c132ae9293ee10d7c13ef8a840a0ae6ad88af9c48ff64ee86acc57",
+   "citations": 1
+  },
+  {
+   "path": "kuluu-render/src/fishing_spot.rs",
+   "indexed_sha256": "01eaa5690902050aa4726da77b1bc12816eff6f335e28db0b78231feff477ce0",
+   "current_sha256": "5a021c3f8ce0facac4b55bf5ea286d68523f4714cd4b0554f87ccbbc1d149fe5",
+   "citations": 1
+  },
+  {
+   "path": "kuluu-render/src/hud/self_fishing.rs",
+   "indexed_sha256": "32613e1e26b2625edfe8ca604ecb0d33112ca0b0f20fddabcd676d2c48db2d4d",
+   "current_sha256": "0a752c4fcf99c1adb1846d3025247606192538f19089839deb0f54a8db1f8713",
+   "citations": 1
+  },
+  {
+   "path": "kuluu-render/tests/fishing_pose_clips.rs",
+   "indexed_sha256": "a21a8508e3c7c85fa759554a448bf65742390947ae3dab5eb169177098c238c0",
+   "current_sha256": "69a372abf459ab524fc204f6267eccabde9f2b514657020c30dfac7259d16cf8",
+   "citations": 1
+  },
+  {
+   "path": "kuluu-render/tests/fishing_water_gate.rs",
+   "indexed_sha256": "0be0c7299b5eff3f89b565b566291bedc74f4f03ec0fb4c39af1ce5e29b70c54",
+   "current_sha256": "fb39db60289c5fcab5ff0b44306a3125b59126c641c285de6b5c806d386000a2",
+   "citations": 1
+  },
+  {
+   "path": "kuluu-session/src/fishing.rs",
+   "indexed_sha256": "329263561e6e6edf24e235276f3a8f6c2f1292dd6d51316c460e5af2ed964ad3",
+   "current_sha256": "de1f2bfa83cde648266f931bedda47fc2a748c5b6c7d668a7179ecbb9e6efee2",
+   "citations": 4
+  }
+ ],
+ "authority": "research/XiPackets and research/xim keep attribution only and carry no correctness authority. Claims rest on stored observation documents with recorded identities and on the contract inventory docs/fishing-contract-audit.json. Wire layouts of s2c 0x115 and c2s 0x110 are interoperability contracts. LSB tables and vendor/server are compatibility data, not client authority. No recomp output is copied into Kuluu. No new static read of build/reference-november (4cb22de) was made for the fight arithmetic in this batch.",
+ "reference_identity": {
+  "november": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline; docs/selbina-fishing-location-observations-20261120.json, docs/fishing-rod-observations.json and scorecard craft rows"
+  },
+  "october_stale": {
+   "commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+   "game_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+   "executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+   "note": "All fight arithmetic, input, warning and recovery observations (docs/fishing-input-observations.md, fishing-recovery-*, fishing-direction-*, fishing-warning-*) were taken here. The AGENTS identity rule requires checking them against the November pin before they count as reference evidence."
+  }
+ },
+ "citations": [
+  {
+   "path": "ffxi-proto/src/decode/fishing.rs",
+   "indexed_line": 5,
+   "line": 4,
+   "line_sha256": "6404216f8df535d6bf821ade1a8e92e78258b20f7c7eaafa6bda9aecd4be1997",
+   "current_line_sha256": "3ab1339a229464e6ebb3733e6be94982b71245cc3ec4872a400558f13acb1fb1",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "s2c 0x115 body: seven LE u16 fields at 0..12, sense u16 at 14, intuition LE u32 at 16; 20-byte body.",
+   "disposition": "partial",
+   "evidence": "docs/fishing-contract-audit.json fishing.packet-layout, packet-stamina-regeneration, packet-arrow-parameters, packet-time, packet-sense, packet-intuition; static reads in docs/fishing-warning-observations.md and docs/fishing-recovery-arithmetic.md. The wire layout is an interoperability contract and the decoder matches the observed 128/130 trials. Static reads and trials predate the November pin (October identity (reference feca21f0, game f2245d1c, exe f864fbad), not the November pin).",
+   "limits": "Truncated body handling, sense bit consumers and the golden-arrow link are unread. Field-by-field November re-read is open.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.2.2"
+   ],
+   "scorecard_rows": [],
+   "drift": "line text revised by comment clarification (bc946e8a); citation retained as attribution only"
+  },
+  {
+   "path": "ffxi-proto/src/fishing_messages.rs",
+   "indexed_line": 107,
+   "line": 107,
+   "line_sha256": "fee17d7305d3c9a5410bd83218ad887bae5d4295f905254ff0710fddc5596fb5",
+   "current_line_sha256": "a728757fcd2c3691491eb83d7ef43de8bfd8fad8d9a2f6bb6c2e5734311cc9a4",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Hook-size message kinds (small/large) from LSB values drive the HUD size label.",
+   "disposition": "partial",
+   "evidence": "Per-zone message offsets come from vendored LSB tables (compatibility data, not client authority). Observed strings for no rod, no bait, location, busy and hook lines are paired (docs/selbina-fishing-location-observations-20261120.json; scorecard craft rows 'Fishing cast, wait and no-catch result line', '/fish without bait ... refuses before casting', matched). The HUD label itself differs: reference bar reads 'Fish'.",
+   "limits": "Large, item and monster labels, numeric offsets in other zones and eras, and missing-message behavior are unobserved.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.29.3",
+    "kuluu-next-f6s0.29.4"
+   ],
+   "scorecard_rows": [
+    "craft: Fishing bite: stamina gauge and direction cue presentation"
+   ],
+   "drift": "line text revised by comment clarification (bc946e8a); citation retained as attribution only"
+  },
+  {
+   "path": "kuluu-render/src/fishing_spot.rs",
+   "indexed_line": 4,
+   "line": 3,
+   "line_sha256": "31188e60d67309e0e1e107be1422d71ba4ab249ccdb42706e657968e545fca86",
+   "current_line_sha256": "5cdee1f21c557b185f336d488c8adf9d9c9e7c287d51a8ce516edf828d71052d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Fish command eligibility: Range and Ammo are fishing gear, not busy, and facing water. Dry loaded geometry overrides missing gear, and empty geometry fails open.",
+   "disposition": "partial",
+   "evidence": "docs/selbina-fishing-location-observations-20261120.json (November pin 4cb22de, game 30261102_0, 100 captures hash-checked): reference refuses at x40 and x43 and accepts at x44.5 and x45 on the z -44.5 transect; Kuluu accepted all four. Equipment refusals and dry-ground refusals are paired in scorecard. Scorecard 'Fishing location acceptance by distance to water' is different needs-fix. 7u01 coordinate fix is closed.",
+   "limits": "Reference water-distance rule, refusal precedence over missing gear, busy branches (dead, engaged, dialog) and loading-window behavior are unmeasured. Do not hard-code a depth threshold from one transect.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.29.3",
+    "kuluu-next-7m8.9.17",
+    "kuluu-next-7m8.30.7"
+   ],
+   "scorecard_rows": [
+    "craft: Fishing location acceptance by distance to water",
+    "slash-commands: /fish with no argument, outdoors",
+    "craft: Fishing: /fish refused away from water ('You cannot fish here.' pink, mode 123)",
+    "craft: Fishing: /fish without bait or with non-bait ammo refuses before casting"
+   ],
+   "drift": "line text revised by comment clarification (bc946e8a); citation retained as attribution only"
+  },
+  {
+   "path": "kuluu-render/src/hud/self_fishing.rs",
+   "indexed_line": 74,
+   "line": 72,
+   "line_sha256": "5c776c503d2828cc69ce862abb2b845db0ff8f4566d7c462e234524cdc771ba8",
+   "current_line_sha256": "1334322d24647c2eb89327887b489e4ee8b562e0bfcb1dd65dca1dd04db5c48a",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Missing fish size defaults to Small and labels the panel; the reference shows 'Fish'.",
+   "disposition": "partial",
+   "evidence": "Reference bar reads 'Fish' (docs/selbina-fishing-location-observations-20261120.json; scorecard 'Fishing bite: stamina gauge and direction cue presentation', different needs-fix). The comment already states the missing-message default is unobserved.",
+   "limits": "Reference fallback with no size message, and Large/item/monster labels, are unobserved. The panel itself has no reference counterpart while waiting.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.29.3",
+    "kuluu-next-7m8.9.13"
+   ],
+   "scorecard_rows": [
+    "craft: Fishing bite: stamina gauge and direction cue presentation",
+    "craft: Fishing wait state shows no panel"
+   ],
+   "drift": "line text revised by comment clarification (bc946e8a); citation retained as attribution only"
+  },
+  {
+   "path": "kuluu-render/tests/fishing_pose_clips.rs",
+   "indexed_line": 4,
+   "line": 3,
+   "line_sha256": "4e8a5b7949c097f31ab3d1bf39d4bea69cb94b06ca97e599ac5fb168788cfceb",
+   "current_line_sha256": "d161201f3efac978e23ae0a48bc37f12e9b1e618fff41a671497feea3d978806",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Fishing pose selector uses fsh0..fsh6 routines and each resolves to a real clip in the race DAT.",
+   "disposition": "partial",
+   "evidence": "Test is a DAT presence guard only. Rod and motion on local caster and other players are paired matched on the November pin (scorecard craft rows 'Fishing rod model and motions on the local caster' and '... on another player', Bead f6s0.29.2). The per-phase routine choice, looping and hold behavior is unread.",
+   "limits": "Rod break, line break, monster, fsh7-9 and other races or rods stay with f6s0.29.4. Asset presence is not dispatch evidence.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.29.4",
+    "kuluu-next-f6s0.29.2"
+   ],
+   "scorecard_rows": [
+    "craft: Fishing rod model and motions on the local caster",
+    "craft: Fishing rod model and motions on another player"
+   ],
+   "drift": "line text revised by comment clarification (bc946e8a); citation retained as attribution only"
+  },
+  {
+   "path": "kuluu-render/tests/fishing_water_gate.rs",
+   "indexed_line": 5,
+   "line": 3,
+   "line_sha256": "2bbc0fa279c422aac94c22266dad1cb263a572751cfc0c19615e2ad93d36837e",
+   "current_line_sha256": "91f3c0658ab6cfe2c5ebed4b131a298d50192c48c457581b928ce348d3c99f21",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Water classification in zone geometry correlates with LSB fishing areas; facing water depends on heading.",
+   "disposition": "unresolved caller",
+   "evidence": "Test correlates Kuluu geometry with vendored LSB areas, which is compatibility data. The November transect shows the reference refuses within about 4 units of the lip at that spot while Kuluu accepts, so the facing_water thresholds (2, 3, 4 forward, 12 drop, 0.5 headroom) are unconfirmed.",
+   "limits": "The client-side water rule and terrain tag semantics need a pinned static read or a depth-and-heading sweep. 7m8.9.17 owns plugin-side evaluation.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.29.3",
+    "kuluu-next-7m8.9.17"
+   ],
+   "scorecard_rows": [
+    "craft: Fishing location acceptance by distance to water"
+   ],
+   "drift": "line text revised by comment clarification (bc946e8a); citation retained as attribution only"
+  },
+  {
+   "path": "kuluu-session/src/fishing.rs",
+   "indexed_line": 10,
+   "line": 8,
+   "line_sha256": "8f260d82faaca327bc13bc84d8fda812b69267146cf5d27f5c4234ddee4ec255",
+   "current_line_sha256": "10e6d94f8f9fc33b07ee05b08369bbee85418508c4e7267207b860910d757cc8",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Machine policy: confirm and pre-confirm inputs, recovery arithmetic, prompt selection and scoring, with other timings unverified.",
+   "disposition": "partial",
+   "evidence": "docs/fishing-input-observations.md, docs/fishing-recovery-arithmetic.md, docs/fishing-direction-observations.md and verification JSONs (590f, f5dh, 07tq, tcf0, gwz6). Matched-scoped on October identity (reference feca21f0, game f2245d1c, exe f864fbad), not the November pin. Contracts fishing.manual-hook-input, passive-regeneration, hit-damage, miss-regeneration, arrow-cadence, arrow-window, golden-rule, fight-clock, timeout-warning, terminal-requests.",
+   "limits": "RNG stream, FPU precision, duplicate or late 0x115 packets and genuine zero-time packets are unobserved. November re-read is open (dwfc.2.2).",
+   "next_existing_work": [
+    "kuluu-next-dwfc.2.2",
+    "kuluu-next-dwfc.2.1"
+   ],
+   "scorecard_rows": [],
+   "drift": "line text revised by comment clarification (bc946e8a); citation retained as attribution only"
+  },
+  {
+   "path": "kuluu-session/src/fishing.rs",
+   "indexed_line": 15,
+   "line": 16,
+   "line_sha256": "60e0a4439207691f501c18c82a4cbc5b1669d6351498f9fd12e906ae9fc2abbd",
+   "current_line_sha256": "60e0a4439207691f501c18c82a4cbc5b1669d6351498f9fd12e906ae9fc2abbd",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Client request 0x110 modes and para/para2 encoding (cast, check hook, confirm, release, warning, cancel, timeout).",
+   "disposition": "partial",
+   "evidence": "Wire format is an interoperability contract. Confirm (mode 3 with percent and intuition), cancel (200,0), timeout (300,0) and warning (mode 5) payloads are paired in the October trials (fishing-contract-audit.json fishing.terminal-requests, timeout-warning). Mode 2 CheckHook zero parameters and mode 4 Release(0,0) lack raw captures.",
+   "limits": "Cast and CheckHook raw bytes, release handshake and ordering against the October identity need a November packet capture.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.2.2",
+    "kuluu-next-dwfc.2.3"
+   ],
+   "scorecard_rows": [],
+   "drift": "text unchanged, line moved"
+  },
+  {
+   "path": "kuluu-session/src/fishing.rs",
+   "indexed_line": 16,
+   "line": 17,
+   "line_sha256": "4d007f6e98f343bed2ac80500aebb6de785cb6b6f03d2521cb36b8d3ad20e145",
+   "current_line_sha256": "4d007f6e98f343bed2ac80500aebb6de785cb6b6f03d2521cb36b8d3ad20e145",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Server 0x115 fish stat semantics (stamina, regen bias 128, time, arrow delay and frequency, sense, intuition).",
+   "disposition": "partial",
+   "evidence": "Same evidence as decode/fishing.rs:5. Original initializer reads stamina to max and current, regen minus 128, time times 60 (October identity).",
+   "limits": "Golden-arrow relation and sense bit consumers unread. November re-read is open.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.2.2"
+   ],
+   "scorecard_rows": [],
+   "drift": "text unchanged, line moved"
+  },
+  {
+   "path": "kuluu-session/src/fishing.rs",
+   "indexed_line": 22,
+   "line": 24,
+   "line_sha256": "1dae520fd74c5fcb0803beb9496bd44dacf198f9016189dcd81a0517657971fb",
+   "current_line_sha256": "7d8a64196a184f3f5b59419489dfe0ff0ab2128026cc86bb8493bfb81d641f1d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "After a successful resolution the machine waits 3.25 s before Release(0,0).",
+   "disposition": "unresolved caller",
+   "evidence": "Native cancel reaches phase None and reference presentation clears (fishing-contract-audit.json fishing.resolution-release). Catch lines and release timing were seen in paired catch trials, but no timestamp measurement exists for 3.25 s.",
+   "limits": "Exact delay, all outcomes (catch, line break, rod break, lost catch, monster) and handshake order unmeasured. Needs a packet-timestamped paired catch.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.29.4",
+    "kuluu-next-dwfc.2.2"
+   ],
+   "scorecard_rows": [
+    "craft: Fishing: line break, rod break and lost catch",
+    "craft: Fishing: ordinary fish catch line and inventory delta (Selbina, Sabiki Rig)"
+   ],
+   "drift": "line text revised by comment clarification (bc946e8a); citation retained as attribution only"
+  }
+ ],
+ "disposition_counts": {
+  "partial": 8,
+  "unresolved caller": 2,
+  "observed contract": 0,
+  "host-only/enhancement": 0,
+  "stale/drifted": 0
+ },
+ "native_contracts": {
+  "fight_arithmetic": "Stamina max/current from u16, signed regen = incoming - 128, elapsed 60 Hz ticks capped at 4 per update, raw hit damage (doubled when golden), wrong-input penalty quartered when golden with minimum 1, prompt duration 10*(rand mod 2*max(delay,1))+2, center accumulation to 6000, mode 5 warning once below 7 s, timeout (300,0). Matched-scoped on the October identity only.",
+  "eligibility": "Gear gate, busy gate and facing-water rule feed FishingSpot/FishingGate; Selbina transect differs (reference refuses x40, x43; accepts x44.5, x45).",
+  "presentation": "Reference shows Fish stamina gauge and silver or gold direction cues over the actor and no waiting panel; Kuluu shows a Small Fish panel with hints. Tracked by f6s0.29.3.",
+  "hook_timer": "Reference reads the 0x037 timer as u16 at +0x4A and gates on status 0x32/0x38 transition (P-C1 note). Kuluu reads u8. Filed as dwfc.2.3.",
+  "session_boundaries": "Zone and disconnect cleanup are matched for phase 1 zone and cancel only; all phases remain with dqg and 7m8.33."
+ },
+ "comparison": "Two firm differences already have needs-fix owners: eligibility distance and presentation (f6s0.29.3, which also holds the refusal-colour row). The 590f/f5dh/07tq arithmetic is verified against the October identity and has not been rechecked on the November pin (new Bead dwfc.2.2). The 0x037 hook timer width differs from the P-C1 static read (new Bead dwfc.2.3). Pose, rod-break and other race results are owned by f6s0.29.4. No citation changes behavior; comments already disclaim fidelity.",
+ "architecture": "Input, slash and menu admission, and command dispatch stay in FishingInputPlugin (7m8.10, 7m8.30.7); FishingMachine in kuluu-session stays pure. Eligibility evaluation moves to FishingEligibilityPlugin (75da5925, 7m8.9.17 open for the remaining extraction). Presentation stays in FishingPresentationPlugin (7m8.9.13). Order: authoritative reconcile, eligibility, input and command dispatch, presentation. Cleanup at stop, despawn, zone and disconnect is tracked by dqg and 7m8.33. Baseline profile keeps only observed behavior; Agent auto-play, waiting panel hints and the Small Fish label are explicit enhancements or needs-fix. Replacing the eligibility owner needs the previous owner disabled first.",
+ "beads": {
+  "created": [
+   {
+    "id": "kuluu-next-dwfc.2.2",
+    "type": "task",
+    "priority": 3,
+    "title": "Revalidate fishing fight arithmetic against the November pin (October evidence identity differs)"
+   },
+   {
+    "id": "kuluu-next-dwfc.2.3",
+    "type": "task",
+    "priority": 3,
+    "title": "Fishing 0x037 hook timer width and status gate"
+   }
+  ],
+  "linked": [
+   "kuluu-next-c7eu",
+   "kuluu-next-7m8.9.13",
+   "kuluu-next-7m8.9.17",
+   "kuluu-next-7m8.10",
+   "kuluu-next-7m8.30.7",
+   "kuluu-next-7m8.33",
+   "kuluu-next-dqg",
+   "kuluu-next-f6s0.29",
+   "kuluu-next-f6s0.29.2",
+   "kuluu-next-f6s0.29.3",
+   "kuluu-next-f6s0.29.4",
+   "kuluu-next-f6s0.29.12",
+   "kuluu-next-dwfc.2.1",
+   "kuluu-next-ynvc"
+  ]
+ },
+ "scorecard_observations": [
+  {
+   "row": "craft: Fishing wait state shows no panel",
+   "concern": "Presentation moved into FishingPresentationPlugin (052d081b). Re-trial it with the f6s0.29.3 fix; it may already differ in a new way."
+  },
+  {
+   "row": "craft: Fishing: /fish refused away from water ('You cannot fish here.' pink, mode 123)",
+   "concern": "Duplicates slash-commands '/fish with no argument, outdoors' (both different needs-fix under f6s0.29.3); merge or re-trial together."
+  },
+  {
+   "row": "craft: Fishing cast, wait and no-catch result line",
+   "concern": "Matched with no Bead and no scenario detail beyond Selbina sea edge; the bite panel row below is different, so keep it scoped to chat lines."
+  },
+  {
+   "row": "craft: Fishing location acceptance by distance to water",
+   "concern": "Row uses 'Kuluu accepted all four positions' from before the 7u01 coordinate fix? The trial date 2026-11-20 follows 7u01, so it stands; re-trial after f6s0.29.3."
+  },
+  {
+   "row": "craft: Fishing: monster catch",
+   "concern": "Matched although the spawned mob differs (Triangle Crab vs Clipper) and the Willow rod never hooked one; the row's scope is the message order."
+  }
+ ],
+ "missing_rows": [
+  "craft: facing-water heading sweep and refusal precedence over missing gear (f6s0.29.3)",
+  "craft: fishing 0x037 hook delay timing (dwfc.2.3)",
+  "craft: fishing fight scoring, warning and timeout on the November pin (dwfc.2.2)",
+  "craft: reference fallback when no hook-size message arrives",
+  "craft: release delay after resolution (3.25 s) with packet timestamps",
+  "craft: fishing cleanup at zone, logoff and disconnect for all phases (dqg)"
+ ],
+ "open_questions": {
+  "Q1": "Does each fight rule hold on game 30261102_0 (dwfc.2.2)?",
+  "Q2": "What is the client water-distance rule behind the x43/x44.5 boundary (f6s0.29.3)?",
+  "Q3": "Which statuses start the 0x037 wait countdown and why u16 (dwfc.2.3)?",
+  "Q4": "What does the reference draw when the hook-size message is missing (f6s0.29.3)?",
+  "Q5": "Is the release delay 3.25 s on the November pin (f6s0.29.4)?"
+ },
+ "coverage_exit": "All 10 indexed citations in the 7 fishing files have a disposition, current line hash and owner. dwfc.2 stays open until dwfc.2.2, dwfc.2.3 and the f6s0.29.3 and f6s0.29.4 observations settle.",
+ "priority": "f6s0.29.3 first (filed needs-fix with November evidence), then dwfc.2.2 (identity revalidation may change closed verdicts), dwfc.2.3, then f6s0.29.4 and dqg.",
+ "resource_use": "Desk only. No client, server, lease or account. Read stored docs, scorecard and Beads; no recomp reads."
+}
