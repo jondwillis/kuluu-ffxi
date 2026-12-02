@@ -144,6 +144,19 @@ The tool writes packet files to `/server/synthetic/<id>.bin` with four bytes of 
 The padding covers opcodes at or above 0x100, where byte 1 also carries the ninth opcode bit.
 The packet goes only to the character who types the command. Two-client scenarios inject on each client separately.
 
+### Run-time values (`render`)
+
+A static fixture cannot hold ids that the server assigns at login. `render <fixture>` writes a patched copy into the staged packet directory and prints its `!inject` line.
+
+- `--id <ServerId> --index <ActIndex> [--pos X Y Z --dir D]` fill a 0x00D self or remote update.
+- `--set OFFSET:TYPE=VALUE` overwrites one field. `--bit OFFSET:BIT=0|1` changes one bit and keeps the others.
+- `--base <hex>` starts from a captured packet instead of the recipe. Only recipe fields with `"probe": true` apply, then `--set` and `--bit`.
+  A probe field with `"mask"` changes only the masked bits.
+- `--name <name>` names the output. Use one name per character, for example `<fixture>--<character>`.
+
+Capture a reference packet with the control-port `lua` call `xi.packets.last(false,0x37)`. Use the same base for both clients, with each character's own id.
+`render` is forwarded to the shared host like `stage`, so the file lands in the staged directory of the lock server.
+
 ## Verified runs
 
 - 2026-11-30, host Mac mini, image `3177d4f6`, reference pin `4cb22de` baseline profile, game `30261102_0`:

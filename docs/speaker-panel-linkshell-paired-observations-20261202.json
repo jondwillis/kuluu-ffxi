@@ -1,0 +1,27 @@
+{
+ "bead": "kuluu-next-0v2r",
+ "worker": "survey-f8a8-w1",
+ "date": "2026-12-02",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "kuluu_binary_sha256_prefix": "bf2c5c94",
+  "host": "JonathaMini8044.lan",
+  "pair": "sv4ref1114 (reference Surveyfour) / sv4nat1114 (Kuluu Surveyfoun)",
+  "server": "xi-trial zone 230",
+  "profile": "baseline"
+ },
+ "method": "Reference Config > Chat Filters Linkshell row set to Hold. Kuluu sends '/l LSHELD-N'. After the line shows in the reference chat_log, the reference floods own /echo lines (0.3 s spacing, then 1.2 s spacing) and a frame is taken every 1.5 s. Frames live under artifacts/survey-f8a8-w1 (not tracked in Git).",
+ "scenarios": {
+  "linkshell_hold_flood": {
+   "reference": "Three attempts (LSHELD-1 flood timed before arrival; LSHELD-2 13 echoes at 0.3 s; LSHELD-3 13 echoes at 1.2 s). The held linkshell line scrolled out of the 10-row log and no pinned panel row appeared at the default Resize Time. The Say Hold panel seen in docs/speaker-panel-paired-observations-20261202.json used maximum Resize Time.",
+   "kuluu": "No panel exists (known needs-fix, kuluu-next-0v2r.2)."
+  }
+ },
+ "unresolved": [
+  "Linkshell Hold panel colour not captured: retry with maximum Resize Time and 1.2 s spacing, and re-read the Config row before the flood.",
+  "splmsg2 on a second log window not attempted.",
+  "Idle shrink not attempted."
+ ],
+ "restore": "See worker handoff."
+}

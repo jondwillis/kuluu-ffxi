@@ -4589,7 +4589,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: S4-S10 text and token rows paired 2026-12-02 (zz36 35e17b9b); Gate Breach ON (full self 0x00D rendered with live ids), remote Flamme glyph (0x067 FlammeFlg) and 0x053 messages 219/227 now reachable with the render tool, trial pending in kuluu-next-ak76; Scout/Sprint/Petra location cases open",
+   "state": "partial: S4-S10 text and token rows paired 2026-12-02 (zz36 35e17b9b); Gate Breach ON (self 0x037 fixtures rendered from a captured 0x037; the self 0x00D route resets the actor), remote Flamme glyph (0x067 FlammeFlg) and 0x053 messages 219/227 now reachable with the render tool, trial pending in kuluu-next-ak76; Scout/Sprint/Petra location cases open",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: LSB has enum/brenner.lua only; no Ballista/Conflict match engine; scorecard row instances: PvP registration (Ballista, Brenner) is excluded for provider reachability.",
@@ -4615,7 +4615,8 @@
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.2.",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-ak76 Ballista HUD fixtures (survey_2026_12_01_h12/h15 in triage). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Existing synthetic fixtures and h15 bundle. Related excluded row 'content: Ballista registration' does not score Petra/chevron HUD.",
     "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: ak76 injection fixtures. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved.",
-    "survey_res1": "2026-12-02 survey-res1 (kuluu-next-f6s0.27.2.20), static only, no client launched. Self wipe cause: handler 0x10099ae0 resets the actor at ActIndex when its held id differs from UniqueNo, so the old self fixtures with wrong ids/index wiped the player. Fixtures ballista-0x00d-self-full-gatebreach-{on,off}-team3 and -on-team5 plus ballista-0x067-flammeflg-remote-{set,clear} (handler 0x1009cee0: u16@4 type 2, u16@6 index, u32@8 id, u32@20 FlammeFlg -> actor+0x29c) added; run `python3 scripts/synthetic_provider.py render` with the live ids. 0x053 (handler 0x100a2000) carries only para, para2, Number, so 219/227 extra parameters are stack residue in the reference: the carrier of full-parameter 219/227 is unidentified (follow-up Bead)."
+    "survey_res1": "2026-12-02 survey-res1 (kuluu-next-f6s0.27.2.20), static only, no client launched. Self wipe cause: handler 0x10099ae0 resets the actor at ActIndex when its held id differs from UniqueNo, so the old self fixtures with wrong ids/index wiped the player. Fixtures ballista-0x00d-self-full-gatebreach-{on,off}-team3 and -on-team5 plus ballista-0x067-flammeflg-remote-{set,clear} (handler 0x1009cee0: u16@4 type 2, u16@6 index, u32@8 id, u32@20 FlammeFlg -> actor+0x29c) added; run `python3 scripts/synthetic_provider.py render` with the live ids. 0x053 (handler 0x100a2000) carries only para, para2, Number, so 219/227 extra parameters are stack residue in the reference: the carrier of full-parameter 219/227 is unidentified (follow-up Bead).",
+    "survey_f8a8_w4": "2026-12-02 survey-f8a8-w4 (kuluu-next-f6s0.27.2.20), static only, pin 4cb22de1, game 30261102_0, no client launched. Correction to survey_res1: zz36 had already patched ids and position, and the self was still wiped. The 0x00D handler also resets the actor when +0x145 is 0 and SendFlg & 0x1F is not 0x1F (0x10099daf); only a full 0x1F update sets +0x145. New route: s2c 0x037 handler 0x1009d0f0 checks only the self id at 0x24 and copies byte 0x2E bit 0 into the Gate Breach bit; fixtures ballista-0x037-self-gatebreach-{on,off}-team3 and -on-team5, rendered with `render --base <captured 0x037 hex> --set 0x24:u32=<id>` (new --base and --bit options). 0x053 printer 0x100a1ab0 reads five numbers and two strings; handler 0x100a2000 fills two numbers, so 219/227 residue is a property of 0x053 in the original client."
    },
    "evidence": "Feature exists in the pinned client (Jugner Forest messages 7389-7390 per gap 108; Square Enix Ballista guide https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict).",
    "owner_history": [
@@ -17184,8 +17185,8 @@
    "owner_bead": "kuluu-next-0v2r",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
-   "reason": "Hold a Linkshell line with the log full and record the panel colour on both clients.",
+   "state": "partial: 2026-12-02 survey-f8a8-w1: reference Linkshell=Hold, three floods at default Resize Time (0.3 s and 1.2 s spacing) show no pinned panel row; Kuluu has no panel; colour not captured, retry at maximum Resize Time (docs/speaker-panel-linkshell-paired-observations-20261202.json) | Earlier: open",
+   "reason": "Retry the Linkshell Hold flood at maximum Resize Time and record the panel colour on both clients.",
    "residual_of": "chat: Speaker message windows: Tell and Party held-line panels",
    "triage": {
     "fixture_group": "chat-two-client",
