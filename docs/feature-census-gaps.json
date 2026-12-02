@@ -14458,7 +14458,8 @@
     "status: Network percentage response to 18-second downstream silence",
     "status: Network percentage during settled no-input baseline"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-wy static recomp research (pin 4cb22de, game 30261102_0): class a. The percentage tracks only time since the last received packet, checked about once a second; a 3 s tick (slower at low FPS) subtracts 6 when 10 s or more passed without a packet, otherwise adds 12; clamped 0..100. Partial loss or delay never lowers it while any packet arrives within 10 s. Every map connection resets to 100; the first tick can show 94. The extra drop at a silence end comes from the first packet counting the whole gap as its age. Recipe (fault_proxy.py): 30% drop stays 100; 25 s silence holds ~10 s, falls 6 per ~3 s, recovers 12 per ~3 s; zone change resets to 100 or 94 once. Owner kuluu-next-ucg3.19."
+   "static_triage_2026_12_01": "survey-e1c4-wy static recomp research (pin 4cb22de, game 30261102_0): class a. The percentage tracks only time since the last received packet, checked about once a second; a 3 s tick (slower at low FPS) subtracts 6 when 10 s or more passed without a packet, otherwise adds 12; clamped 0..100. Partial loss or delay never lowers it while any packet arrives within 10 s. Every map connection resets to 100; the first tick can show 94. The extra drop at a silence end comes from the first packet counting the whole gap as its age. Recipe (fault_proxy.py): 30% drop stays 100; 25 s silence holds ~10 s, falls 6 per ~3 s, recovers 12 per ~3 s; zone change resets to 100 or 94 once. Owner kuluu-next-ucg3.19.",
+   "observation_2026_12_02": "zb static: docs/network-indicator-research-20261202.md (age-of-fresh-packet rule, 3 s tick, -6/+12); fault-proxy lock trial queued on kuluu-next-ucg3.19.3"
   },
   {
    "family": "npc",
