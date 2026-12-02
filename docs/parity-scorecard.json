@@ -23156,6 +23156,86 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference c2s 0x5B captured (5b 0a d1 03 c7 80 0e 01 03 00 00 00 c7 00 01 00 e8 00 41 03). The Kuluu trace did not record c2s 0x5B; the paired trial must capture it with a packet trace and compare."
+  },
+  {
+   "family": "items",
+   "scenario": "Maze Tabula M01 from the item menu opens the editable maze picker (prvdungp)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.5",
+   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Opens picker on confirm. Kuluu: /item gives 'Unable to use item.'; menu path unconfirmed. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker voucher list: unlocked vouchers, current-voucher emphasis, help 677 and item descriptions",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.4",
+   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Observed as described. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker rune list: filter row, grey incompatible runes, held emphasis",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.4",
+   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Filter row first, 038 grey under voucher 02. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker type filter sub-list narrows the rune list",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.4",
+   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Observed. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker rune help text for the selected voucher",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.2",
+   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Per-rune type text observed. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+  },
+  {
+   "family": "content",
+   "scenario": "Maze tabula 5x5 grid: blocked cells and rune placement (rotation and error sound not observed)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.4",
+   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Placement works, blocked cell refuses; rotation key not found. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+  },
+  {
+   "family": "content",
+   "scenario": "Maze voucher change asks notice 246 and clears runes on Yes",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.4",
+   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Observed, No keeps, Yes clears. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+  },
+  {
+   "family": "content",
+   "scenario": "Maze picker close sends c2s 0x0D8 only after a change",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.3",
+   "evidence": "docs/maze-monger-paired-observations-20261202.json (commit 630ec1d9, pin 4cb22de, game 30261102_0, xi-trial sv3 pair, baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: One 0x0D8 after change, none after unchanged reopen. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
   }
  ]
 }

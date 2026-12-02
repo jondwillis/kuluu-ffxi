@@ -4799,7 +4799,7 @@
    "owner_bead": "kuluu-next-f6s0.27.58",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research only (140f4926); paired trial kuluu-next-f6s0.27.58.7 open",
+   "state": "partial: item path paired (630ec1d9); R01 view-only, rotation key, error sound and lock-server unlock lists/event view remain on kuluu-next-f6s0.27.58.7",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no without a server change: ENABLE_MMM = 0 in /server/settings/default/main.lua; Chatnachoq.lua calls xi.mmm shop handlers; data/maze.lua present.",
@@ -4814,7 +4814,17 @@
    },
    "evidence": "Help strings ROM/165/75.DAT 676-679 (rune filter, select voucher/rune, incompatibility) exist in the pinned build.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x0AD (0x100e6290), layouts prvdungp/prvdunsi, event opcode 0x71 sub 0x20 (0x100b93e0). Picker: Lower Jeuno Shopfront 17780944 event 20001 (operands 0x1002-0x1008, confirm 9767-9781), Duplidocs 17780947-957 events 20008-20029. Fixture maze-picker-chatnachoq-20030 probably targets the wrong actor. No row exists; bundle kuluu-next-4y3c.",
-   "observation_2026_12_02": "survey-e1c4-zz3 static research docs/maze-monger-research-20261202.md (140f4926): 0x0AD unlock bits, prvdungp/prvdunsi picker, DAT 55667 tabula/voucher/rune data, item-menu and event 0x71 open paths, c2s 0x0D8 exdata commit; fixture maze-picker-chatnachoq-20030 targets the wrong event; Beads kuluu-next-f6s0.27.58.1 kuluu-next-f6s0.27.58.2 kuluu-next-f6s0.27.58.3 kuluu-next-f6s0.27.58.4 kuluu-next-f6s0.27.58.5 kuluu-next-f6s0.27.58.6, trial kuluu-next-f6s0.27.58.7; cited h37 spec file does not exist"
+   "observation_2026_12_02": "survey-e1c4-zz3 static research docs/maze-monger-research-20261202.md (140f4926): 0x0AD unlock bits, prvdungp/prvdunsi picker, DAT 55667 tabula/voucher/rune data, item-menu and event 0x71 open paths, c2s 0x0D8 exdata commit; fixture maze-picker-chatnachoq-20030 targets the wrong event; Beads kuluu-next-f6s0.27.58.1 kuluu-next-f6s0.27.58.2 kuluu-next-f6s0.27.58.3 kuluu-next-f6s0.27.58.4 kuluu-next-f6s0.27.58.5 kuluu-next-f6s0.27.58.6, trial kuluu-next-f6s0.27.58.7; cited h37 spec file does not exist | survey-e1c4-zz10 paired item path: reference picker, filter, grey runes, notice 246 and one 0x0D8 after change; Kuluu \"Unable to use item.\"",
+   "scorecard_rows": [
+    "items: Maze Tabula M01 from the item menu opens the editable maze picker (prvdungp)",
+    "content: Maze picker voucher list: unlocked vouchers, current-voucher emphasis, help 677 and item descriptions",
+    "content: Maze picker rune list: filter row, grey incompatible runes, held emphasis",
+    "content: Maze picker type filter sub-list narrows the rune list",
+    "content: Maze picker rune help text for the selected voucher",
+    "content: Maze tabula 5x5 grid: blocked cells and rune placement (rotation and error sound not observed)",
+    "content: Maze voucher change asks notice 246 and clears runes on Yes",
+    "content: Maze picker close sends c2s 0x0D8 only after a change"
+   ]
   },
   {
    "family": "content",
