@@ -4578,7 +4578,8 @@
    "owner_history": [
     "kuluu-next-f6s0.27.2"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (HUD) + b (text). Scoreboard HUD 0x10220a90 gated at 0x10220a20 on own-entity flag 0x1d0 bit 0x400, set by 0x1008e290 when allegiance (s2c 0x037 u32@0x34>>21) is in 2..0x63 and not 0x28..0x2B. s2c 0x0E6 handler 0x100a21c0 accepts flags (u16@4&0x3F)=1, modes 1 (two u32 globals), 2 (petra, score, scoreboard, match points/set, flammes on own entity; needs zone-ready), 3 (Scout reply). LSB has no 0x0E6 sender: no-provider. Petra/Gate Breach/result lines are generic 0x029/0x053 messages (server data). Recipe: xi-survey bundle kuluu-next-ak76, Bead kuluu-next-f6s0.27.2.2: !setallegiance 2 both, inject ballista-0x0e6-mode1 then -mode2-scoreboard, capture HUD, restore !setallegiance 1. Text row: 'chat: Server system message header and colour'. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): 0x0E6 handler 0x100a21c0 needs u16@4 low 6 bits = 1; mode = bits 6-15. Mode 2 stores the scoreboard; draw 0x10220a90 rows 'Set n' (97/38 entry 99), pips/glyph/scores, Flamme row only under allegiance 5/6, Petra icon 'x %d'. Fixture under allegiance 3: 'Set 1', 0x9f ' 40 -120  ' 0x9e, 'x 3'. Kuluu has no 0x0E6 decoder or HUD."
+   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (HUD) + b (text). Scoreboard HUD 0x10220a90 gated at 0x10220a20 on own-entity flag 0x1d0 bit 0x400, set by 0x1008e290 when allegiance (s2c 0x037 u32@0x34>>21) is in 2..0x63 and not 0x28..0x2B. s2c 0x0E6 handler 0x100a21c0 accepts flags (u16@4&0x3F)=1, modes 1 (two u32 globals), 2 (petra, score, scoreboard, match points/set, flammes on own entity; needs zone-ready), 3 (Scout reply). LSB has no 0x0E6 sender: no-provider. Petra/Gate Breach/result lines are generic 0x029/0x053 messages (server data). Recipe: xi-survey bundle kuluu-next-ak76, Bead kuluu-next-f6s0.27.2.2: !setallegiance 2 both, inject ballista-0x0e6-mode1 then -mode2-scoreboard, capture HUD, restore !setallegiance 1. Text row: 'chat: Server system message header and colour'. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): 0x0E6 handler 0x100a21c0 needs u16@4 low 6 bits = 1; mode = bits 6-15. Mode 2 stores the scoreboard; draw 0x10220a90 rows 'Set n' (97/38 entry 99), pips/glyph/scores, Flamme row only under allegiance 5/6, Petra icon 'x %d'. Fixture under allegiance 3: 'Set 1', 0x9f ' 40 -120  ' 0x9e, 'x 3'. Kuluu has no 0x0E6 decoder or HUD.",
+   "observation_2026_12_02": "static research docs/ballista-brenner-match-research-20261202.md (zz25, f4d09c0a): new mechanisms f6s0.27.2.12 Gate Breach flag decode, .13 <petra>/<gatebreach> tokens, .14 FlammeFlg glyph 0xA5, .15 Petra command gate observation; S4-S10 trial f6s0.27.2.16 tracked by kuluu-next-ak76."
   },
   {
    "family": "content",
@@ -9179,7 +9180,7 @@
    "owner_bead": "kuluu-next-f6s0.27.12.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static research docs/ballista-brenner-match-research-20261202.md (zz25, f4d09c0a); repair eligibility is a server rule, client half is zone-44 text 7522/7523/7586/7587/7602 (S8); live S8 trial f6s0.27.2.16 in lock bundle kuluu-next-ak76",
    "triage": {
     "fixture_group": "brenner-provider",
     "reachable_on_xi_trial": "no: needs an active two-team Brenner match; enum/brenner.lua only.",
@@ -9208,7 +9209,8 @@
    "owner_history": [
     "kuluu-next-f6s0.27.12"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class c for repair eligibility (server rule, no client logic) + b for text 7522-7523 (zone messages). no-provider. Recipe: inject zone-msg-brenner-44-7522 and -7523 in the gap 377 hold; eligibility unobservable until a provider exists. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): Petra repair eligibility has no client-side reader beyond the Flamme/Petra rows (FlammeFlg is unread); see 377 for the HUD rules. Live behaviour needs a provider."
+   "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class c for repair eligibility (server rule, no client logic) + b for text 7522-7523 (zone messages). no-provider. Recipe: inject zone-msg-brenner-44-7522 and -7523 in the gap 377 hold; eligibility unobservable until a provider exists. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): Petra repair eligibility has no client-side reader beyond the Flamme/Petra rows (FlammeFlg is unread); see 377 for the HUD rules. Live behaviour needs a provider.",
+   "observation_2026_12_02": "static research docs/ballista-brenner-match-research-20261202.md (zz25, f4d09c0a): 7522 = disallowed, 7523 = allowed (Bead text reversed; ak76 capture agrees with DAT)."
   },
   {
    "family": "hud",
