@@ -54,7 +54,9 @@ use kuluu_render::{Action, Bindings};
 
 use crate::config_store::ConfigStore;
 
-use super::client_options::{ClientOptions, OptionConsumers, OptionSwitchSet, Switch};
+use super::client_options::{
+    ChatFilterSwitched, ClientOptions, OptionConsumers, OptionSwitchSet, Switch,
+};
 use super::config_submenus::{
     multi_window_layout, multi_window_value, timestamp_from_value, timestamp_value,
 };
@@ -81,6 +83,7 @@ impl Plugin for ConfigPagesPlugin {
         app.add_plugins(ConfigPagePresenterPlugin::new(OnEnter(AppPhase::InGame)))
             .add_message::<ConfigFieldEdited>()
             .add_message::<OptionSwitchSet>()
+            .add_message::<ChatFilterSwitched>()
             .add_plugins(term_filter::TermFilterPlugin::default())
             .init_resource::<ClientOptions>()
             .init_resource::<AudioMuteState>()
@@ -105,6 +108,7 @@ impl Plugin for ConfigPagesPlugin {
                     apply_effect_filter,
                     server_fields::dispatch_character_information,
                     server_fields::dispatch_chat_filters,
+                    server_fields::dispatch_filter_switches,
                     server_fields::dispatch_style_lock,
                     key_assignment::publish_key_tables,
                     publish_config_values,
@@ -685,7 +689,10 @@ pub(super) fn sync_config_store(
         }
         *received_filters = None;
     }
-    let server_filters = scene.snapshot.chat_filter_words.map(|words| (id, scene.snapshot.zone_generation, words));
+    let server_filters = scene
+        .snapshot
+        .chat_filter_words
+        .map(|words| (id, scene.snapshot.zone_generation, words));
     if *received_filters != server_filters {
         if let Some((_, _, words)) = server_filters {
             server_fields::restore_chat_filters(&mut res.values, words);

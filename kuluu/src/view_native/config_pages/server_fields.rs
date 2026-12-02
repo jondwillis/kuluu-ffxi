@@ -120,6 +120,33 @@ pub(super) fn dispatch_chat_filters(
     }
 }
 
+/// Sends the filter words at once after a slash filter switch, with the
+/// switch's row changed. The reference changed only that row's bit
+/// (kuluu-next-1yjl.20.1).
+pub(super) fn dispatch_filter_switches(
+    mut switched: MessageReader<crate::view_native::client_options::ChatFilterSwitched>,
+    scene: Res<kuluu_render::snapshot::SceneState>,
+    cmd_tx: Option<Res<CommandTx>>,
+    mut store: ResMut<super::ConfigStoreRes>,
+) {
+    for change in switched.read() {
+        let (Some(cmd_tx), Some(received)) = (&cmd_tx, scene.snapshot.chat_filter_words) else {
+            continue;
+        };
+        let edit = std::collections::BTreeMap::from([(change.key, u16::from(change.enabled))]);
+        let [low, high] = filter_words(&store.values, &edit, received);
+        match cmd_tx
+            .0
+            .try_send(AgentCommand::SetChatFilters { low, high })
+        {
+            Ok(()) => {
+                store.values.insert(change.key, u16::from(change.enabled));
+            }
+            Err(e) => tracing::warn!(error = %e, "slash chat filter request dropped"),
+        }
+    }
+}
+
 /// The Character Information option confirmed during the open Misc. visit.
 #[derive(Debug, Default)]
 pub(super) struct PendingCharacterInformation(Option<bool>);

@@ -18,6 +18,7 @@ fn app_on(page: ConfigPageId) -> App {
         .add_message::<PadKeyEvent>()
         .add_message::<ConfigFieldEdited>()
         .add_message::<OptionSwitchSet>()
+        .add_message::<ChatFilterSwitched>()
         .init_resource::<Bindings>()
         .init_resource::<ConfigPageCursors>()
         .init_resource::<ListPageCursors>()
@@ -43,6 +44,7 @@ fn app_on(page: ConfigPageId) -> App {
                 apply_window_pattern,
                 server_fields::dispatch_character_information,
                 server_fields::dispatch_chat_filters,
+                server_fields::dispatch_filter_switches,
                 server_fields::dispatch_style_lock,
                 key_assignment::publish_key_tables,
                 publish_config_values,
@@ -805,6 +807,92 @@ fn filter_edit_waits_for_server_words_and_survives_their_arrival() {
             high: 1 << 31
         }]
     );
+}
+
+/// One slash filter switch from the received words, as the reference
+/// trial of kuluu-next-1yjl.20.1 ran it: the sent words and the line.
+fn slash_filter(
+    app: &mut App,
+    rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>,
+    switch: Switch,
+    words: [u32; 2],
+) -> Vec<AgentCommand> {
+    use crate::view_native::client_options::{OptionCommand, OptionCommandIssued, OptionRequest};
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .chat_filter_words = Some(words);
+    app.update();
+    app.world_mut()
+        .write_message(OptionCommandIssued(OptionRequest {
+            command: OptionCommand::Switch(switch),
+            word: None,
+            line: "/filtersw".into(),
+        }));
+    app.update();
+    app.update();
+    drain(rx)
+}
+
+#[test]
+fn slash_filter_switches_send_only_their_bit_at_once() {
+    let (mut app, mut rx) = server_app(ConfigPageId::ChatFilters);
+    app.add_plugins(crate::view_native::client_options::OptionCommandsPlugin);
+    leave_page(&mut app);
+    drain(&mut rx);
+    let sent = |high| [AgentCommand::SetChatFilters { low: 2, high }];
+    assert_eq!(
+        slash_filter(&mut app, &mut rx, Switch::YellFilter, [2, 0x18_0000]),
+        sent(0x19_0000)
+    );
+    assert_eq!(
+        slash_filter(&mut app, &mut rx, Switch::YellFilter, [2, 0x19_0000]),
+        sent(0x18_0000)
+    );
+    assert_eq!(
+        slash_filter(&mut app, &mut rx, Switch::AssistJFilter, [2, 0x10_0000]),
+        sent(0x18_0000)
+    );
+    assert_eq!(
+        slash_filter(&mut app, &mut rx, Switch::AssistEFilter, [2, 0x08_0000]),
+        sent(0x18_0000)
+    );
+    let options = app.world().resource::<ClientOptions>();
+    assert!(
+        options.get(Switch::AssistEFilter),
+        "the switch follows the sent state"
+    );
+}
+
+#[test]
+fn a_slash_filter_switch_without_the_sender_still_sets_and_reports() {
+    let mut app = App::new();
+    app.add_plugins(crate::view_native::client_options::OptionCommandsPlugin)
+        .init_resource::<SceneState>();
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .chat_filter_words = Some([2, 0x18_0000]);
+    app.update();
+    assert!(!app
+        .world()
+        .resource::<ClientOptions>()
+        .get(Switch::YellFilter));
+    app.world_mut()
+        .write_message(crate::view_native::client_options::OptionCommandIssued(
+            crate::view_native::client_options::OptionRequest {
+                command: crate::view_native::client_options::OptionCommand::Switch(
+                    Switch::YellFilter,
+                ),
+                word: None,
+                line: "/yellsw".into(),
+            },
+        ));
+    app.update();
+    assert!(app
+        .world()
+        .resource::<ClientOptions>()
+        .get(Switch::YellFilter));
 }
 
 fn style_modes(commands: Vec<AgentCommand>) -> Vec<StyleLockMode> {
