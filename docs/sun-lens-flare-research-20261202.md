@@ -1,0 +1,175 @@
+# Sun disc and lens flare: static reference research
+
+Census gap: "Sun disk and lens flare: elements, visibility and occlusion by scenery".
+
+## Provenance
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-02 |
+| Actor | survey-e1c4-yi (survey mode) |
+| Method | Static reading of the recompiled guest code. No client launch. |
+| Reference | `reference/xi-on-anything` at `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2` |
+| Game | `30261102_0` (image base `0x10000000`) |
+| Kuluu commit read | `7744e2d0` (`kuluu-render/src/lens_flare.rs`, `lens_flare.wesl`, `celestial_particles.rs`, `particle_sim.rs`) |
+| Owner Bead | `kuluu-next-67jg` (scope unchanged; this doc is linked from a comment) |
+| Related evidence | `docs/sun-direction-observations-20261129.json`, `docs/reference-camera-focal-research-20261201.md`, closed Beads `kuluu-next-dczc`, `dczc.1`, `dczc.2`, `nbvt`, `esh.2` |
+
+All rules below are stated in our own words from the guest code. No generated C is copied.
+Addresses are guest virtual addresses in this build only.
+
+### Functions read
+
+| Address | Role |
+|---|---|
+| `0x10188CF0` | Celestial update. Sets the sun and moon directions (already matched, `kuluu-next-fk50.60`). |
+| `0x1003BE10` | Places the Sun and Moon attached generators. Calls getters `0x10188460` (env+0xB4) and `0x10188480` (env+0xD4). |
+| `0x100548D0` | Lens-flare generator draw (vtable slot `0x1032C564`). Projects the sun, runs the occlusion query, builds the flare and the glare. |
+| `0x1003E330` | Scales the TFACTOR alpha by the generator fade. |
+| `0x1006C300` | Occlusion query entry: box clip and grid mapping. |
+| `0x1006C530` | Draws the occlusion box into an offscreen target that shares the scene depth. |
+| `0x1006C8B0` | Reads back the 16x16 result and counts visible samples. |
+| `0x1003EBF0` | Builds and draws the flare quads in screen space. |
+| `0x10014F70`, `0x10014F90` | Add a colour with saturation into the camera overlay at camera+0x324. |
+| `0x100132B0` | Draws the camera overlay as one full-viewport additive quad. |
+| `0x10011A00` | Resets the overlay each frame from camera+0x328. |
+| `0x1004A980` | Generator init. Sets the fade multiplier at +0x138 to 1.0. |
+| `0x10044800`, `0x10188330` | Write the generator fade at +0x134 as byte/255. Owner object at `0x106330DC`. |
+| `0x1004ABD3` | Generator opcode `0x60` handler (generic distance glare into the same overlay). |
+
+### Constants read
+
+| Address | Value | Use |
+|---|---|---|
+| `0x1032C088` | 0.03125 | Box half-size per screen dimension (1/32). |
+| `0x1032B9F0` | 0.0625 | Flare mesh unit per screen dimension (1/16). |
+| `0x1032C6D4` | 0.6667 | Glare radial falloff. |
+| `0x1032AA08` | 0.5 | Glare gain. |
+| `0x1032B778` | 1/128 | Glare visibility normalise. |
+| `0x1032AE94` | 1/255 | Fade byte normalise. |
+| depth word | `0x3F7FFFFE` (0.99999988) | Occlusion box depth. |
+
+## Reference rules
+
+### 1. Sun disc
+
+- The disc and glow are DAT weather generators, not built-in art. Each weather folder `weat/<weather>` can hold `sun1`, `sun2` and `sun3`.
+- `sun1` is a large additive glow dome. Its billboard type is Camera.
+- `sun2` is a small disc in some zones, for example file 104 `fine/sun2` with init scale 2.0.
+- The generators sit at camera eye + 1000 x sun direction. The direction formula is in `docs/sun-direction-observations-20261129.json`.
+- Colour by hour comes from DAT keyframe tracks on these generators (`esh.6`: sec2 0x65/0x66, sec3 0x41/0x42).
+- Generator opcode `0x69` can also tint a generator with the environment light colours (env+0x64 or env+0x74, plus env+0x84).
+- Weather affects the disc only through which weather folder is active. No weather code path changes the disc in the draw.
+- The disc has no visibility test of its own. It draws like other generators, with depth test.
+
+### 2. Lens flare
+
+- Each weather has its own `lf0x` flare sheet. Selbina `suny/lf01` has 17 meshes and 18 quads; 7 quads are visible.
+- The draw runs each frame in `0x100548D0`. Nothing is smoothed or delayed between frames.
+- The sun anchor is projected with the scene projection and viewport.
+- When the projected depth is behind the camera, the flare and the glare are both skipped.
+- The flare line runs from the sun to its reflection through the screen centre. Call the reflection the opposite point.
+- Each mesh has one offset value. Its anchor is sun + (opposite - sun) x offset. Offset 0 is the sun; offset 1 is the opposite point.
+- Each vertex is placed at anchor + mesh vertex x (W/16, H/16). W and H are the viewport width and height.
+- So the flare stretches with the aspect ratio. Mesh units are 1/16 of each screen dimension.
+- Vertices are pre-transformed (z = 0, rhw = 1). Depth test is off. Blend is SRCALPHA + ONE.
+- Vertex colour keeps the authored RGB. Vertex alpha is the authored alpha x visible count / 256, capped at 255.
+- Texture stage 0 is MODULATE2X for colour and alpha. Stage 1 keeps colour and multiplies alpha by TFACTOR with 2x gain.
+- TFACTOR is the generator colour (+0xF8). When the generator fade is below 1, the TFACTOR alpha is multiplied by it.
+- The generator fade is +0x134 x +0x138. Init sets +0x138 to 1.0. +0x134 is written as byte/255 by `0x10044800`.
+- The fade rule is therefore: flare alpha = authored alpha x visibility, then the stage chain, then the generator fade on TFACTOR alpha.
+
+### 3. Visibility and occlusion
+
+- The test is a depth-buffer read. There is no ray test against scenery.
+- The box is centred on the projected sun. Its half-size is W/32 by H/32, so the box is W/16 by H/16.
+- At 1280x720 the box is 80x45 pixels. It scales with both width and height.
+- The box is clipped to the viewport first. An empty rectangle returns zero visibility.
+- The on-screen part maps to a 16x16 grid by integer division. Off-screen area counts as hidden.
+- The box is drawn at depth 0.99999988 into an offscreen target that shares the scene depth buffer.
+- A first pass without depth test clears the region. A second pass with depth test writes a marker colour.
+- Only geometry drawn earlier in the frame with depth writes can hide the box. Clouds and particles without depth writes do not occlude.
+- The result is copied down to 16x16. Every other pixel of every other row is read, which gives 64 samples.
+- Each visible sample adds 4. The count runs 0 to 256 in steps of 4.
+- A count of 0 skips the flare and the glare. A missing flare sheet also skips both.
+- Fade timing: none in the occlusion path. The count changes in the same frame as the scenery.
+
+### 4. Full-screen glare
+
+- The flare draw also adds a glare tint to the whole screen. Kuluu has no equivalent.
+- Let r be the sun's distance from the screen centre, with each axis normalised by its half-size.
+- Glare gain g = max(0, 1 - (2/3) r) x 0.5 x (count / 8) / 128.
+- At the screen centre with full visibility, g is 0.125. It falls to 0 at r = 1.5.
+- The glare colour is generator field +0x19C. When it is zero, the colour is 0x80808080.
+- Each RGB byte and the alpha are multiplied by g. The result is added, with saturation, into the camera overlay at camera+0x324.
+- The overlay draws later as one full-viewport quad with depth off and SRCALPHA + ONE. Its alpha is doubled and capped at 255.
+- The overlay draw is skipped when its RGB is zero.
+- With the default colour, the add at the screen centre is about 2 levels. With a full 0xFF colour it is about 7 to 8 levels.
+- The overlay is reset each frame from camera+0x328 by `0x10011A00`, which also applies a brightness term.
+- Writers of +0x19C include `0x1004E8D0` (generator data load), `0x10053080` (setter), `0x1005E6A0` and `0x10188BD0` (environment update).
+- Generator opcode `0x60` adds a separate distance-based glare into the same overlay. It is not specific to the sun.
+
+### 5. Off-screen glow
+
+- The flare and glare need part of the box on screen. Neither can draw when the sun is fully off-screen.
+- The 2026-12-01 live check saw a glow at the frame top with the disc off-screen. That glow must come from the `sun1` dome.
+- `sun1` is large and additive, so its edge can reach the frame while its centre is off-screen.
+
+### 6. Disable conditions
+
+- The flare path has no explicit night, indoor or rain test.
+- The flare draws only when all of these hold:
+  - the active weather ships a flare generator and sheet;
+  - the sun projects in front of the camera;
+  - the visible count is above 0.
+- At night the sun is below the horizon. Terrain or sea depth then hides the box in most views.
+- DAT keyframes on the weather generators can also fade the disc and glow by hour.
+- The indoor bit (bit 0 of the environment record) was not seen in the flare path.
+
+## Open questions
+
+1. Does the weather crossfade drive the generator fade at +0x134? The writer chain through `0x10188330` and `0x106330DC` is not traced to the weather switch. This matters for `kuluu-next-67jg`.
+2. Which weathers ship an `lf0x` sheet? Rain, cloud and fog folders need a DAT census.
+3. What does the environment update (`0x10188BD0`) write to +0x19C? It may tint the glare by hour.
+4. What is the effective glare colour at Selbina suny? A live readback of camera+0x324 would settle the level.
+5. Why does Kuluu lack the off-screen top glow? Compare `sun1` scale, billboard size and alpha against the reference.
+6. When the sun is above the horizon but a water plane writes depth, does the sea hide the box near sunset?
+7. What is the source of the dusk vertex-alpha change noted in `lens_flare.rs`? `kuluu-next-dczc.1` traced it to occlusion. The generator fade is a second candidate.
+8. Sprite #430 has an unresolved projection (`kuluu-next-nbvt`). It may be part of the `sun1` glow.
+
+## Kuluu comparison
+
+| # | Topic | Reference | Kuluu (`7744e2d0`) | Suggested status | Reason class |
+|---|---|---|---|---|---|
+| a | Full-screen glare | Radial glare into camera overlay, about 2 to 8 levels at centre | None | different | `undecided` until a live overlay readback sizes it |
+| b | Box size | W/16 by H/16, scales on both axes | 80x45 scaled by height/720 only (`SUN_BOX_HALF_PX`, `lens_flare.wesl:122`) | matched at 16:9; different at other aspects | `needs-fix` (low) |
+| c | Sample grid | 16x16 grid with integer clip mapping, 8x8 subsample, steps of 4/256 | 16x9 cell-centre taps | different in quantisation only | likely matched within tolerance; confirm in trial |
+| d | Where visibility applies | Scales vertex alpha before the stage clamps | Scales the summed output after the stage clamps (`lens_flare.wesl:181`) | different in saturated texels only | likely matched within tolerance; confirm in trial |
+| e | Horizon gate | No horizon test. Behind-camera test plus depth occlusion | `sky.sun_altitude > 0.0` (`lens_flare.rs:136`) | different near the horizon | `undecided` |
+| f | Generator fade | TFACTOR alpha scaled by generator fade | Static TFACTOR from the generator colour; no fade | different during fades | `needs-fix` under `kuluu-next-67jg`, pending open question 1 |
+| g | Off-screen top glow | `sun1` dome edge visible with disc off-screen | Not drawn | different | `needs-fix` once open question 5 is answered; `undecided` now |
+| h | Doc comment | Dusk change is occlusion (`dczc.1`) or generator fade | `lens_flare.rs:47-50` says the source is unresolved | doc defect | not a parity row; fix with `67jg` |
+| i | Zone tilt and clock override | Zones 291/292 tilt; 288/289/293 override the clock | Absent | different | `needs-fix` (already recorded in `docs/sun-direction-observations-20261129.json`) |
+| j | Flare layout | Anchor on sun-to-opposite line; mesh units W/16, H/16 | Same rule (`lens_flare.wesl:153-160`, `LENS_FLARE_SCREEN_UNITS`) | matched by code; already paired in `dczc` | none |
+| k | Behind-camera skip | Skips when projected depth is behind the eye | Covered by the horizon gate and off-screen taps | likely matched | none |
+| l | Occluders | Depth-writing geometry only | Scene depth taps; sky depth threshold | likely matched; check non-z-writing particles | confirm in trial |
+| m | Weather crossfade of flare | Possibly via generator fade | Flare switches sheet at once; celestial sets crossfade | different | owned by `kuluu-next-67jg` |
+
+## Paired scenarios for a later live trial
+
+Use the baseline profile, 1280x720 unless stated, and the same Vana time in both clients.
+Record camera+0x324 and the flare vertex alpha in the reference at each step.
+
+| # | Zone and position | Weather | Vana hour | Camera aim | Checks |
+|---|---|---|---|---|---|
+| 1 | Selbina dock (46, 1.04, -47.5) | suny | 11:00-13:00 | Sun at screen centre | Glare level (row a), flare brightness |
+| 2 | Same | suny | 11:00-13:00 | Sun near a screen edge | Ring positions on the opposite line, glare falloff |
+| 3 | Same | suny | 11:00-13:00 | Building edge or ship rigging over 25/50/100% of the box | Visible fraction steps (rows c, d, l) |
+| 4 | Same | suny | 11:00-13:00 | Sun half clipped at the top edge | Off-screen box share counts as hidden |
+| 5 | Selbina, open shore | suny | 16:25 | Due west, camera level, disc above the frame | Top glow with disc off-screen (row g) |
+| 6 | Selbina, open shore | suny | 17:30-18:30 | Sun on the sea horizon | Horizon gate and sea occlusion (row e, question 6) |
+| 7 | Selbina or a zone with cloud or rain | clouds, rain | 12:00 | Sun area | Whether a flare sheet exists (question 2) |
+| 8 | Selbina | suny | 00:00 | Camera aimed down toward the sun anchor | Nothing draws at night |
+| 9 | Selbina dock | suny | 12:00 | Sun at centre, window 1024x768 | Box scaling on both axes (row b) |
+| 10 | Zone 291 | fine | 12:00 | Sun area | Tilted sun placement (row i) |
+| 11 | Selbina dock | suny to clouds via `!setweather` | 12:00 | Sun at centre | Flare fade frames at matched delays (row m, `67jg`) |
