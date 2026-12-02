@@ -1137,21 +1137,23 @@ pub(crate) fn update_item_screen(
         crate::hud::item_meta::find_augments(snap, container, index, item_no)
     });
     let escutcheon = focused_instance.and_then(|key| {
-        let progress = snap
-            .item_escutcheons
+        snap.item_escutcheons
             .iter()
-            .find(|e| (e.container, e.slot, e.item) == key)?
-            .progress;
-        let text = icon_cache.escutcheon(&dat_root)?;
-        Some((
+            .find(|entry| (entry.container, entry.slot, entry.item) == key)
+    });
+    let augmented = augments.is_some() || escutcheon.is_some();
+    let (summary, second_page) = if let Some((entry, text)) =
+        escutcheon.and_then(|entry| icon_cache.escutcheon(&dat_root).map(|text| (entry, text)))
+    {
+        let progress = entry.progress;
+        (
             text.summary(progress.hundredths),
             text.objective_lines(progress.penalty, progress.objective),
-        ))
-    });
-    let (summary, second_page) = escutcheon.unwrap_or_else(|| {
+        )
+    } else {
         let line = augments.and_then(|a| ffxi_vocab::augments::description_line(&a.words));
         (None, line.into_iter().collect())
-    });
+    };
     let has_second_page = !second_page.is_empty();
     let page = presentation.page.resolve(focused_instance, has_second_page);
     let mut extra_rows = 0..0;
@@ -1162,7 +1164,7 @@ pub(crate) fn update_item_screen(
         extra_rows = first..detail_rows.len();
     } else if let Some(summary) = summary {
         summary_row = Some(detail_rows.len());
-        detail_rows.push(summary);
+        detail_rows.push(format!("<{summary}>"));
     }
     for mut node in &mut presentation.continuation {
         set_display(&mut node, has_second_page);
@@ -1183,8 +1185,8 @@ pub(crate) fn update_item_screen(
         if badges.temporary != temporary {
             badges.temporary = temporary;
         }
-        if badges.augmented != augments.is_some() {
-            badges.augmented = augments.is_some();
+        if badges.augmented != augmented {
+            badges.augmented = augmented;
         }
         right_inset = right_inset.max(badges.title_right_inset(computed));
     }

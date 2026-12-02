@@ -72,15 +72,11 @@ pub fn badges(flags: u16) -> Vec<Badge> {
     .collect()
 }
 
-/// [`badges`], then Tmp for an item in the temporary bag. Rare, Ex, Tmp is
-/// observed; Tmp's place beside Alt is not. An augmented instance reads Aug
-/// then Ex (Bronze Cap, '!additem 12448 1 1 10 9 15 23 3'); the augment adds
-/// both, since the item's own flags carry no Ex.
+/// The instance adds Aug before the item flags and grants Ex. A temporary item adds Tmp last.
 pub fn item_badges(flags: u16, temporary: bool, augmented: bool) -> Vec<Badge> {
-    let mut out = badges(flags & if augmented { !flag::EX } else { !0 });
+    let mut out = badges(if augmented { flags | flag::EX } else { flags });
     if augmented {
-        out.push(Badge::Aug);
-        out.push(Badge::Ex);
+        out.insert(0, Badge::Aug);
     }
     if temporary {
         out.push(Badge::Tmp);
@@ -94,7 +90,7 @@ pub fn item_badges(flags: u16, temporary: bool, augmented: bool) -> Vec<Badge> {
 pub struct DetailBadges {
     pub flags: u16,
     pub temporary: bool,
-    /// The focused instance carries standard augments.
+    /// The focused instance carries augment or Escutcheon detail.
     pub augmented: bool,
     drawn: Option<(u16, bool, bool, HudCursorArt, bool)>,
 }
@@ -295,6 +291,10 @@ mod tests {
         assert_eq!(item_badges(0x1804, false, false), []);
         // Ex is not drawn twice when the item's own flags carry it.
         assert_eq!(item_badges(flag::EX, false, true), [Badge::Aug, Badge::Ex]);
+        assert_eq!(
+            item_badges(flag::RARE | flag::EX, false, true),
+            [Badge::Aug, Badge::Rare, Badge::Ex]
+        );
     }
 
     #[test]
