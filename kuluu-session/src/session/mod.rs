@@ -3677,6 +3677,22 @@ async fn keepalive_loop(
 
     let mut shop_session = ShopSession::default();
 
+    // The reference sends c2s 0x118 with Active right after its first c2s 0x061 at
+    // login, even when the server holds Inactive. Only the login zone sends it.
+    // Whether a relogin follows the last setting is not observed.
+    let mut unity_login_pending = request_server_message;
+    if unity_login_pending && !zone_in_requests_deferred {
+        unity_login_pending = false;
+        let payload = build_subpacket_unity_chat_setting(sub_seq, true);
+        sub_seq = sub_seq.wrapping_add(1);
+        if let Err(e) = map
+            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+            .await
+        {
+            tracing::warn!(error = %e, "login unity chat setting send failed");
+        }
+    }
+
     let mut server_message = crate::server_message::ServerMessageFetch::default();
     // Sent with the zone-in requests; a deferred zone-in defers it too.
     let mut server_message_request_pending = request_server_message;
@@ -5957,6 +5973,10 @@ async fn keepalive_loop(
                     }
                     payload.extend(build_subpacket_clistatus(sub_seq));
                     sub_seq = sub_seq.wrapping_add(1);
+                    if std::mem::take(&mut unity_login_pending) {
+                        payload.extend(build_subpacket_unity_chat_setting(sub_seq, true));
+                        sub_seq = sub_seq.wrapping_add(1);
+                    }
                     if std::mem::take(&mut server_message_request_pending) {
                         payload.extend(build_subpacket_server_message_request(sub_seq, 0, 0));
                         sub_seq = sub_seq.wrapping_add(1);

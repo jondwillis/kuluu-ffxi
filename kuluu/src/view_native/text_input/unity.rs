@@ -6,16 +6,16 @@
 //! Chat selector reads them. The reference flow and its packets are in
 //! docs/unity-info-observations-20261201.json.
 //!
-//! The ranking and evaluation rows show labels only, and the client does
-//! not send the setting at login as the reference does: both sources are
+//! The ranking and evaluation rows show labels only: their source is
 //! unqualified.
 
 use bevy::prelude::*;
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
-    MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuVerticalPolicy,
-    ProviderMenuInputAvailable,
+    MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
+    MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
+use kuluu_render::hud::unity_info::{UnityInfoPresentationAvailable, UnityInfoView};
 use kuluu_render::{InputMode, MenuKind, SceneState};
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::Stage;
@@ -28,7 +28,7 @@ use crate::view_native::{AppPhase, DatRootRes};
 const OWNER: MenuProviderId = MenuProviderId("native-unity");
 
 /// The Unity Information page.
-pub const INFO_PAGE: MenuPageId = MenuPageId(1);
+pub const INFO_PAGE: MenuPageId = kuluu_render::hud::unity_info::UNITY_INFO_PAGE;
 
 /// The menu text entry of "no Unity". Entries 419 to 429 name Unity 1 to 11.
 const NO_UNITY_ENTRY: u16 = 418;
@@ -38,6 +38,8 @@ const UNITY_COUNT: u8 = 11;
 /// setting rows.
 const ACTIVE_ROW: usize = 6;
 const INACTIVE_ROW: usize = 7;
+const ACTIVE_ID: MenuRowId = MenuRowId(16);
+const INACTIVE_ID: MenuRowId = MenuRowId(17);
 const ACTIVE: MenuActionId = MenuActionId(1);
 const INACTIVE: MenuActionId = MenuActionId(0);
 
@@ -77,6 +79,7 @@ impl Plugin for UnityMenuPlugin {
             .expect("Unity requires one route owner");
         app.init_resource::<UnityNames>()
             .init_resource::<UnityChatPreference>()
+            .init_resource::<UnityInfoView>()
             .init_resource::<UnityRequest>()
             .init_resource::<InfoCursor>()
             .add_message::<ProviderMenuAction>()
@@ -161,22 +164,33 @@ fn row(
     }
 }
 
-fn page(title: &str, rows: Vec<MenuProviderRow>) -> MenuPageContent {
+fn page(title: &str, rows: Vec<MenuProviderRow>, surface: MenuSurface) -> MenuPageContent {
     MenuPageContent {
         title: title.into(),
         rows,
         vertical: MenuVerticalPolicy::Clamp,
-        presentation: MenuPresentation::default(),
+        presentation: MenuPresentation {
+            surface,
+            ..default()
+        },
     }
 }
 
 /// The Unity menu, and the Unity Information page: the current Unity, the
-/// ranking rows, and the Unity chat setting with a mark on the current value.
-/// Neither setting is marked before the first s2c 0x061.
+/// ranking rows, and the Unity chat setting. Neither setting is current
+/// before the first s2c 0x061.
+///
+/// With `owned` the information window draws the page and its current-setting
+/// orb. Without it the generic list marks the current setting in its label.
 ///
 /// The ranking and evaluation values come from replies that this owner
 /// does not read, so their rows show labels only.
-fn pages(name: &str, active: Option<bool>) -> [(MenuPageId, MenuPageContent); 2] {
+fn pages(name: &str, active: Option<bool>, owned: bool) -> [(MenuPageId, MenuPageContent); 2] {
+    let surface = if owned {
+        MenuSurface::FeatureOwned
+    } else {
+        MenuSurface::Generic
+    };
     let menu = page(
         "Unity",
         vec![
@@ -190,20 +204,19 @@ fn pages(name: &str, active: Option<bool>) -> [(MenuPageId, MenuPageContent); 2]
             row(2, "Ranking Info".into(), "", true, MenuRowAction::ReadOnly),
             row(3, "Unity Lists".into(), "", true, MenuRowAction::ReadOnly),
         ],
+        MenuSurface::Generic,
     );
     let info = |id, label: &str| row(id, label.into(), "", false, MenuRowAction::ReadOnly);
     let setting = |id, label: &str, current: bool, action| {
-        let mark = if current { "\u{25CF}" } else { "\u{25CB}" };
-        row(
-            id,
-            format!("{mark} {label}"),
-            "",
-            true,
-            MenuRowAction::Domain(action),
-        )
+        let label = match (owned, current) {
+            (true, _) => label.to_owned(),
+            (false, true) => format!("\u{25CF} {label}"),
+            (false, false) => format!("\u{25CB} {label}"),
+        };
+        row(id, label, "", true, MenuRowAction::Domain(action))
     };
     let info_page = page(
-        "Unity Information",
+        "Information",
         vec![
             info(10, &format!("Current Unity:  {name}")),
             info(11, "Ranking Results:"),
@@ -212,9 +225,10 @@ fn pages(name: &str, active: Option<bool>) -> [(MenuPageId, MenuPageContent); 2]
             // The reference draws this label without a colon.
             info(14, "Partial Personal Evaluation"),
             info(15, "Unity chat settings:"),
-            setting(16, "Active", active == Some(true), ACTIVE),
-            setting(17, "Inactive", active == Some(false), INACTIVE),
+            setting(ACTIVE_ID.0, "Active", active == Some(true), ACTIVE),
+            setting(INACTIVE_ID.0, "Inactive", active == Some(false), INACTIVE),
         ],
+        surface,
     );
     [(MenuPageId::ROOT, menu), (INFO_PAGE, info_page)]
 }
@@ -225,6 +239,8 @@ fn publish(
     availability: Option<Res<SelfChatAvailability>>,
     preference: Res<UnityChatPreference>,
     names: Res<UnityNames>,
+    presenter: Option<Res<UnityInfoPresentationAvailable>>,
+    view: Option<ResMut<UnityInfoView>>,
     mut providers: ResMut<MenuProviders>,
 ) {
     let ready = input.is_some()
@@ -240,7 +256,15 @@ fn publish(
         return;
     };
     let name = names.name(affiliation).unwrap_or_default();
-    for (page, content) in pages(name, preference.0) {
+    if let Some(mut view) = view {
+        let current = preference
+            .0
+            .map(|active| if active { ACTIVE_ID } else { INACTIVE_ID });
+        view.set_if_neq(UnityInfoView {
+            current_setting: current,
+        });
+    }
+    for (page, content) in pages(name, preference.0, presenter.is_some()) {
         providers
             .publish_presented(MenuRoute::Unity, OWNER, page, content)
             .expect("Unity owns its pages");
@@ -492,11 +516,28 @@ mod tests {
         assert_eq!(labels, ["Unity Info", "Ranking Info", "Unity Lists"]);
         assert_eq!(menu.rows[0].action, MenuRowAction::OpenPage(INFO_PAGE));
         let info = info(&app);
-        assert_eq!(info.title, "Unity Information");
+        assert_eq!(info.title, "Information");
         assert_eq!(info.rows[0].label, "Current Unity:  Pieuje");
         assert_eq!(info.rows[ACTIVE_ROW].label, "\u{25CF} Active");
         assert_eq!(info.rows[INACTIVE_ROW].label, "\u{25CB} Inactive");
         assert!(info.rows[..ACTIVE_ROW].iter().all(|row| !row.enabled));
+    }
+
+    #[test]
+    fn the_information_window_owns_the_page_and_marks_the_setting_by_view() {
+        let (mut app, _rx) = app();
+        app.insert_resource(UnityInfoPresentationAvailable);
+        set_preference(&mut app, 0);
+        app.update();
+        let info = info(&app);
+        assert_eq!(info.title, "Information");
+        assert_eq!(info.presentation.surface, MenuSurface::FeatureOwned);
+        assert_eq!(info.rows[ACTIVE_ROW].label, "Active");
+        assert_eq!(info.rows[INACTIVE_ROW].label, "Inactive");
+        assert_eq!(
+            app.world().resource::<UnityInfoView>().current_setting,
+            Some(INACTIVE_ID)
+        );
     }
 
     #[test]

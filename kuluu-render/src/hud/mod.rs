@@ -122,6 +122,7 @@ pub mod treasure_roll;
 pub mod treasure_window;
 pub mod typography;
 pub mod vana_clock;
+pub mod unity_info;
 pub mod view_house;
 pub mod weather_icon;
 pub mod world_commands;
