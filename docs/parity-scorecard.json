@@ -22276,11 +22276,10 @@
   {
    "family": "map",
    "scenario": "Bastok player map: first-open magnification and edge after acquiring the map",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.20.5",
-   "evidence": "docs/bastok-opening-map-observations.md; artifacts/implement-d353-map/ref-cal-{owned,second}-map.png, cold-owned-{1,2}.png and ordinary-fit.txt.",
-   "reason_class": "needs-fix",
-   "reason": "At the two matched positions, the reference map moves 0,+35 pixels. Kuluu moves +34 to +35,+40. Character zoom fitted to 4.375 and 5.000 screen pixels per sheet pixel.",
+   "evidence": "docs/ordinary-map-zoom-observations.md (44750d56); reference 4cb22de, game 30261102_0. Kuluu binary 0759133f, source 169c1422 with 5c11c4ae and 4237aee6; artifacts/implement-d353-map/joint-{ordinary,post-event}-{1,2}-settled.png and joint-{min,save-max,reopen-max}-settled.png.",
+   "reason": "At saved zoom 1750, both clients clamp the eastern edge at both positions. Three landmarks move 0,+35 pixels before and after the event. The largest origin residual at 1750 is 4.4 pixels at the interior. Minimum then maximum zoom retains the focus established by clamping, within nine vertical pixels at maximum. A fresh process restores 4000. Preserve its 16:10 viewport aspect and account for the changed player position when comparing the reopened view.",
    "identity": "november"
   },
   {
