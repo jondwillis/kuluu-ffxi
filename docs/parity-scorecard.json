@@ -371,9 +371,9 @@
    "scenario": "/jump with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.11.1",
-   "evidence": "docs/slash-command-november-followup-observations.json",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
    "reason_class": "needs-fix",
-   "reason": "Standing, the reference sent one jump request and played an airborne phase. While healing it printed the refusal without a jump request. Kuluu reported the command as unsupported.",
+   "reason": "2026-12-02 w46: reference jumps in own view (Elvaan, Mithra). Kuluu prints '/jump: not supported yet' and shows no motion for a jumping reference performer.",
    "identity": "november"
   },
   {
@@ -11984,11 +11984,12 @@
   {
    "family": "communication",
    "scenario": "Targeted emotes (/wave <t>): text names the target and the character turns",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-1yjl.13",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-21); ref2 chat_log mode 15; nat2/we1nc.png",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A4",
    "identity": "november",
-   "reason": "'/wave <t>' prints 'X waves to Y.' in both directions; heading readback unchanged in both clients (no turn observed in either)."
+   "reason": "2026-12-02 w46 from a perpendicular heading: the reference performer turns toward the target in its own view (server rotation unchanged); Kuluu's performer does not turn. Supersedes 'no turn observed in either'.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "macros",
@@ -20735,9 +20736,9 @@
    "scenario": "/jobemote war, thf, blm and rdm: pose and prop effect, own and observer view",
    "status": "different",
    "bead": "kuluu-next-1yjl.59",
-   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 2; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
    "identity": "november",
-   "reason": "The reference draws a pose with a prop effect (fire aura, flash and smoke, black wings); Kuluu draws nothing in either view, though the reference renders Kuluu's sends.",
+   "reason": "2026-12-02 w46: reference draws the rdm pose and rose particles for Elvaan, Mithra and Kuluu performers; Kuluu observer draws nothing.",
    "reason_class": "needs-fix"
   },
   {
@@ -21295,9 +21296,9 @@
    "scenario": "Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
    "status": "different",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/emote-motion-paired-observations-20261201.json; sheets artifacts/survey-485f/w17/sheets/<emote>.png; sheets doubt shocked sulk; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json), --reference-profile baseline launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 built from main at 43899303 plus uncommitted work of other sessions, minimal-ui Reference Minimum 30 FPS, menu-profile baseline, Compact2 keybinds, 2560x1440 capture; 2026-12-01 to 12-02; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16); server xi-trial; reference control port 54417, Kuluu key-drive 127.0.0.1:55417",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
    "reason_class": "needs-fix",
-   "reason": "Reference own view shows a raised hand for /doubt (frames 4-7), an arm-out turn for /shocked (frame 13) and a head turn for /sulk (frames 13-15), and the reference client renders the same gestures on the Kuluu character from behind (doubt hand raised at 1.2 s). Kuluu own view and Kuluu observer view of the reference character show no motion in 3.1 s for any of the three. Same mechanism as the existing own-view rows: the emote motion table lacks these routines. Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference).",
+   "reason": "2026-12-02 w46 dense 0.1 s bursts with controlled facing: Kuluu draws no motion for Elvaan and Mithra reference performers; the reference draws the gestures for Kuluu's sends.",
    "identity": "november"
   },
   {
@@ -21305,9 +21306,9 @@
    "scenario": "Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
    "status": "different",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/emote-motion-paired-observations-20261201.json; sheets artifacts/survey-485f/w17/sheets/<emote>.png; sheets huh hurray; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json), --reference-profile baseline launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 built from main at 43899303 plus uncommitted work of other sessions, minimal-ui Reference Minimum 30 FPS, menu-profile baseline, Compact2 keybinds, 2560x1440 capture; 2026-12-01 to 12-02; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16); server xi-trial; reference control port 54417, Kuluu key-drive 127.0.0.1:55417",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
    "reason_class": "needs-fix",
-   "reason": "/huh: reference shows open hands, Kuluu crouches then stands (own) and crouches (observer). /hurray: reference raises an arm high (own) and the reference client shows a raised hand on the Kuluu character, Kuluu sits or kneels in both roles. Confirms the own-view difference recorded earlier and extends it to the observer role. Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference).",
+   "reason": "2026-12-02 w46: /huh reference arms-out shrug (own view, and observer of Kuluu's send); Kuluu observer plays a crouch for Elvaan and Mithra performers.",
    "identity": "november"
   },
   {
@@ -22021,8 +22022,8 @@
    "status": "different",
    "bead": "kuluu-next-1yjl.62",
    "reason_class": "needs-fix",
-   "reason": "Reference Hold lines stay about 10 s (OFF about 5 s) and six Hold lines grow the bar to six rows. Kuluu treats Hold like OFF: about 5-6 s in a single bar.",
-   "evidence": "artifacts/survey-e1c4-xw/ref/; artifacts/survey-e1c4-xw/kuluu/kball.png, ksall.png, ktall.png, koall.png, fo*, fh*"
+   "reason": "2026-12-02 w46 re-trial at Resize Time level 2: reference OFF about 5 s, Hold about 10 s; Kuluu about 5 s for both.",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json B3"
   },
   {
    "family": "config",
@@ -22158,10 +22159,10 @@
    "family": "communication",
    "identity": "november",
    "scenario": "Untargeted emotes seen by the other client, both roles, 3 yalms facing (bow, cheer, wave, doubt, shocked, sulk, huh, hurray, slap, clap, laugh, bell): body motion and log lines",
-   "status": "matched",
-   "bead": "kuluu-next-1yjl.13",
-   "reason_class": null,
-   "reason": "Both clients show a body or arm motion for each untargeted emote on the actor, in both roles, and print the same actor and observer lines. Contact sheets reviewed by the coordinator. Gesture-class detail for doubt, shocked, sulk, huh, hurray and slap stays with the targeted-form rows.",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "reason_class": "needs-fix",
+   "reason": "Both clients show a body or arm motion for each untargeted emote on the actor, in both roles, and print the same actor and observer lines. Contact sheets reviewed by the coordinator. Gesture-class detail for doubt, shocked, sulk, huh, hurray and slap stays with the targeted-form rows. | 2026-12-02 coordinator re-score after w46 (docs/emote-yell-chat-filters-paired-observations-20261202.json, 0.1 s bursts with controlled facing): the Kuluu observer shows no motion for doubt, shocked and sulk, a crouch for huh, and a hand raise for slap, where the reference shows gestures and no slap motion. The earlier 5-frame bursts missed this. Bow, cheer, wave, clap, laugh and bell stay matched per the earlier contact sheets.",
    "evidence": "survey-e1c4-ye 2026-12-01, pin 4cb22de, game 30261102_0, xi-trial zone 230; artifacts/survey-e1c4-ye/sheets/*.png, s1/ frames and timing.jsonl; Kuluu 4ddfe821 Minimum 30 FPS"
   },
   {
@@ -24318,6 +24319,55 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.24",
    "evidence": "docs/mog-house-host-role-swap-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of untargeted /slap: reference no motion, Kuluu raises a hand",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-02 w46: reference shows no motion for untargeted /slap in own and observer views (Elvaan, Mithra); Kuluu observer raises a hand and points. Contradicts the slap entry of the matched untargeted-emote row.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of a targeted emote from a perpendicular heading: performer heading",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A4",
+   "reason_class": "needs-fix",
+   "reason": "Reference observer keeps the remote performer at its server heading for /point <t> and /wave <t>; Kuluu observer turns the remote performer toward the target and keeps it turned.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters Hold line lifetime at Window Resize Time maximum: reference about 30 s OFF and 60 s Hold",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.62",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json B3",
+   "reason_class": "needs-fix",
+   "reason": "Reference OFF about 30 s, Hold about 60 s. Kuluu OFF about 30-32 s, Hold about 28-30 s. Resize Time scales OFF alike; Kuluu Hold does not double.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters Yell ON and OFF: another player's yell line still prints on the receiving client",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json B1 B2",
+   "reason": "Reference prints the other client's yell for about 5 s with Yell ON and OFF (wire bit 0x10000). Kuluu prints it with ON, Hold and OFF. Hold choice stays with kuluu-next-1yjl.64.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Received yell line format on the other client: 'Name[Zone]: text'",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.19",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json B1 B2",
+   "reason_class": "needs-fix",
+   "reason": "Reference observer prints 'Lobbyrtwo[PortJeuno]: text'; Kuluu observer prints '[Lobbyrtwo] : text'.",
    "identity": "november"
   }
  ]
