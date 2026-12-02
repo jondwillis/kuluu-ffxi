@@ -1930,7 +1930,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/to1-crop.png shows the local LSB trial: after 100 seconds, neither client received an expiry line and both still showed the invitation. Official retail support says unanswered invitations expire after 90 seconds: https://support.na.square-enix.com/faqarticle.php?id=20&kid=11265. This server cannot qualify the timeout behavior; the reference route remains open. | h7 2026-12-01: The row is excluded for server reasons. The gap is open only for a server that expires invites. | w16 2026-12-01: docs/party-two-client-paired-observations-20261201.json",
    "triage": {
     "fixture_group": "party-two-client",
@@ -1952,7 +1952,9 @@
     "party: GROUP_SOLICIT_NO (0x0DE) reason 3 keeps the pending invite in both roles (synthetic provider)",
     "party: Unanswered party invitation keeps its icon with no expiry line for 270 s on the trial server"
    ],
-   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: The client has no invitation expiry timer. Pending flag 0x1066555e is set only by the 0x0DC handler and cleared only by window init or a local /join or /decline; 0x0DE does not clear it. ROM/27/76.DAT has no expiry line. Expiry is server behaviour; any text arrives through the generic system-message path covered by the listed rows."
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: The client has no invitation expiry timer. Pending flag 0x1066555e is set only by the 0x0DC handler and cleared only by window init or a local /join or /decline; 0x0DE does not clear it. ROM/27/76.DAT has no expiry line. Expiry is server behaviour; any text arrives through the generic system-message path covered by the listed rows.",
+   "alias_sample": "party: Unanswered party invitation keeps its icon with no expiry line for 270 s on the trial server",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: party: Unanswered party invitation keeps its icon with no expiry line for 270 s on the trial server is a paired observation of this feature (docs/two-client-social-paired-observations-20261201.json cases.invitation_timeout_and_decline: reference and Kuluu receivers both observed at 100-270 s, plus /decline lines both sides. Retail 90 s expiry line unobserved (xi-trial has no timer).)"
   },
   {
    "family": "party",
@@ -2374,7 +2376,7 @@
    "owner_bead": "kuluu-next-f6s0.28.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "vendor-exchange",
     "reachable_on_xi_trial": "yes for limit display and refusal: ENABLE_EXCHANGE_LIMIT = 1 in /server/settings/default/main.lua; reset needs a server clock shift on the lock server (lease server:lock).",
@@ -2413,7 +2415,9 @@
     "vendor: Unity accolades exact weekly allowance purchase and receipt",
     "vendor: Unity accolades exchange refuses a 10-cost item with 9 weekly allowance"
    ],
-   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The weekly reset is server state; the client only shows event param 6 in the header. Listed rows cover every client path."
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The weekly reset is server state; the client only shows event param 6 in the header. Listed rows cover every client path.",
+   "alias_sample": "vendor: Sparks weekly allowance: remaining-limit header, exact-cost purchase and limit refusal",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: vendor: Sparks weekly allowance: remaining-limit header, exact-cost purchase and limit refusal is a paired observation of this feature (docs/craft-commerce-paired-observations-20261128.json cases[id=sparks]: reference and kuluu fields both record the purchase and weekly-maximum line. Reset unobserved (server clock).)"
   },
   {
    "family": "vendor",
@@ -2508,7 +2512,7 @@
    "owner_bead": "kuluu-next-f6s0.27.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "chocobo-racing",
     "reachable_on_xi_trial": "yes (scripts present): Chocobo_Circuit zone with scripted NPCs (Gate_Chocobo_Circuit.lua, Dealer_Moogle.lua, ...); ENABLE_CHOCOBO_RACING = true; globals/hobbies/chocobo_racing/{race,schedule,stands}.lua.",
@@ -2547,7 +2551,9 @@
     "npc: Chocobet open counter: toteboard odds and countdowns",
     "activities: Chocobo Circuit grandstand: spectator race event with commentary and result lines"
    ],
-   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The 'race1-8' basis is lobby race layouts. Race card is event 0xB4 sub 0x11/0x12 plus s2c 0x073 (0x100ec280), covered by the Chocobet rows. Race entry (s2c 0x074, event opcode 0xBF) is owned by gap 150 / kuluu-next-f6s0.27.8."
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The 'race1-8' basis is lobby race layouts. Race card is event 0xB4 sub 0x11/0x12 plus s2c 0x073 (0x100ec280), covered by the Chocobet rows. Race entry (s2c 0x074, event opcode 0xBF) is owned by gap 150 / kuluu-next-f6s0.27.8.",
+   "alias_sample": "activities: Chocobo Circuit grandstand: spectator race event with commentary and result lines",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: activities: Chocobo Circuit grandstand: spectator race event with commentary and result lines is a paired observation of this feature (docs/events-quests-paired-observations-20261201.json cases[id=circuit-spectator]: reference commentary/result lines vs Kuluu 'No event' (paired, status missing). Race entry/card also paired in npc: Chocobet open counter rows (artifacts not on this host).)"
   },
   {
    "family": "activities",
@@ -2793,7 +2799,7 @@
    "owner_bead": "kuluu-next-zm81.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "audio-silent-log",
     "reachable_on_xi_trial": "yes: ferry Selbina-Mhaura and Port Jeuno airships run (transport rows matched)",
@@ -2811,7 +2817,9 @@
     "npc: Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)",
     "npc: Story cutscene: music suppression or change"
    ],
-   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Dock, boarding and arrival music use the normal zone-in music slots plus event and cutscene music; no voyage-specific client rule exists."
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Dock, boarding and arrival music use the normal zone-in music slots plus event and cutscene music; no voyage-specific client rule exists.",
+   "alias_sample": "audio: Ferry and airship cabin zone music",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: audio: Ferry and airship cabin zone music is a paired observation of this feature (artifacts/survey-c8a2/wq/marks.txt (zone-221/223/226), ref-launch.final.log and kuluu-launch.log present locally; instrumented silent reference plus Kuluu --sound silent. Ferry/airship music is this feature's content.)"
   },
   {
    "family": "audio",
@@ -3254,7 +3262,7 @@
    "owner_bead": "kuluu-next-f6s0.19",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "party-combat-gm",
     "reachable_on_xi_trial": "yes: AoE spells/abilities on the trial server; enemy AoE via !mobskill",
@@ -3269,7 +3277,9 @@
     "combat: Curaga recovery log lines for two party targets",
     "chat: Combat log mode: monster area skill on self (28) and on a party member (32), and party misses (26, 33)"
    ],
-   "resolution_reason": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): s2c 0x028 handler 0x1009e400 prints one main line per target in packet order at animation cues, then its additional-effect or spikes line (spikes swap actor and target); unprinted lines flush in order at action end. Mode colour comes from relation via 0x1009e700. Targets, order and message ids are server data. The two rows cover multi-target lines and relation colours; cue timing is an optional lock-server check."
+   "resolution_reason": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): s2c 0x028 handler 0x1009e400 prints one main line per target in packet order at animation cues, then its additional-effect or spikes line (spikes swap actor and target); unprinted lines flush in order at action end. Mode colour comes from relation via 0x1009e700. Targets, order and message ids are server data. The two rows cover multi-target lines and relation colours; cue timing is an optional lock-server check.",
+   "alias_sample": "combat: Curaga recovery log lines for two party targets",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: combat: Curaga recovery log lines for two party targets is a paired observation of this feature (Row text names artifacts/aoe-heal-chrm-f2c3/reference-chat.json and nat/events.jsonl (dir absent on this host; both sides named). Local corroboration: artifacts/lockhold-572a-20261201/A (ref-aoe-log.json, ref-aoe2.png, kul-aoe2.png) for monster AoE one-line-per-target, row 'chat: Combat log mode: mo)"
   },
   {
    "family": "combat",
@@ -3738,7 +3748,7 @@
    "owner_bead": "kuluu-next-1yjl.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: xi_map has one mutelist string; blacklist table exists",
@@ -3757,7 +3767,9 @@
     "communication: /mutelist opens the Mute List window and /mutelist add takes a name",
     "chat: Mute list: blacklist add and remove, and suppression of the peer's Say and Tell"
    ],
-   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: /mutelist (0x1007ca40) only opens a window and has no add path. Add, remove and suppression belong to /blacklist (0x1007c6c0, C2S 0x03C/0x03D), covered by the listed rows."
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: /mutelist (0x1007ca40) only opens a window and has no add path. Add, remove and suppression belong to /blacklist (0x1007c6c0, C2S 0x03C/0x03D), covered by the listed rows.",
+   "alias_sample": "chat: Mute list: blacklist add and remove, and suppression of the peer's Say and Tell",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: chat: Mute list: blacklist add and remove, and suppression of the peer's Say and Tell is a paired observation of this feature (docs/two-client-social-paired-observations-20261201b.json: reference /blacklist add, peer Say and Tell, remove; Kuluu same slash command (frames ref/s2_blk_win.png, kuluu/s2_kblk_add.png, s2_kblk_say.png). Also docs/two-client-social-paired-observations-20261201.json cases.mute_list (Kuluu '/mutelis)"
   },
   {
    "family": "communication",
@@ -4101,7 +4113,7 @@
    "owner_bead": "kuluu-next-vxne.9.2.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local menus",
@@ -4123,7 +4135,9 @@
    "related_rows": [
     "config: Config > Misc.: Icon Type 1 leaves the Items list icons unchanged"
    ],
-   "resolution_reason": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 2 (Type 1 sets it; Type 2 default). List rows use generic icons under Type 1; status strips switch between 16x16 ROM/287/81.DAT and 32x32 ROM/119/57.DAT with the same designs, inside tolerance. The listed rows cover every consumer; the list-icon difference is needs-fix on its row."
+   "resolution_reason": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 2 (Type 1 sets it; Type 2 default). List rows use generic icons under Type 1; status strips switch between 16x16 ROM/287/81.DAT and 32x32 ROM/119/57.DAT with the same designs, inside tolerance. The listed rows cover every consumer; the list-icon difference is needs-fix on its row.",
+   "alias_sample": "config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons is a paired observation of this feature (docs/survey-485f-w4-config-paired-observations-20261201.json case icon-type-magic (paired, status different); also matched rows Icon Type items/status icons in docs/config-client-local-paired-observations-20261130.json.)"
   },
   {
    "family": "config",
@@ -4876,7 +4890,7 @@
    "owner_bead": "kuluu-next-f6s0.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "reachable_on_xi_trial": "yes when enabled: /server/scripts/events/mog_bonanza.lua, Bonanza_Moogle.lua, commands/givebonanzapearl.lua; f6s0.27.1 enabled it for the matched top-menu row.",
@@ -4894,7 +4908,9 @@
     "content: Login Campaign: prize purchase quantity (Enter number:) and Obtained line",
     "content: Mog Bonanza Moogle event 467: 'Select my own number.' opens the 'Enter number:' bar (synthetic provider)"
    ],
-   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The marble number uses event opcode 0x71 -> passinpu (0x10207b50), the shared number-input path covered by the listed rows. Typed result is blocked on kuluu-next-yxn4.7 (fixture bonanza-moogle-talk-467)."
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The marble number uses event opcode 0x71 -> passinpu (0x10207b50), the shared number-input path covered by the listed rows. Typed result is blocked on kuluu-next-yxn4.7 (fixture bonanza-moogle-talk-467).",
+   "alias_sample": "content: Mog Bonanza Moogle event 467: 'Select my own number.' opens the 'Enter number:' bar (synthetic provider)",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: content: Mog Bonanza Moogle event 467: 'Select my own number.' opens the 'Enter number:' bar (synthetic provider) is a paired observation of this feature (Row records ref 4cb22de baseline and Kuluu a626c108 on lock xi-survey, frame artifacts/survey-485f/w12/pairs/p_b5.png (paired; status different). Marble purchase itself not covered.)"
   },
   {
    "family": "content",
@@ -5250,7 +5266,7 @@
    "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "fishing-gathering",
     "reachable_on_xi_trial": "yes: globals/hobbies/fishing/* handles bait/lure.",
@@ -5284,9 +5300,12 @@
    "evidence": "No row. | h7 2026-12-01: Rows cover consumption, lure retention and two refusals.",
    "scorecard_rows": [
     "craft: Fishing: /fish without bait or with non-bait ammo refuses before casting",
-    "craft: Fishing: /fish refused away from water ('You cannot fish here.' pink, mode 123)"
+    "craft: Fishing: /fish refused away from water ('You cannot fish here.' pink, mode 123)",
+    "craft: Fishing: bait kept on a catch and lost on a line break; lure kept on a catch"
    ],
-   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The Selbina fishing block (file 6668, lines 6578-6600) has no incompatible-bait text; any refusal is a generic server message."
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The Selbina fishing block (file 6668, lines 6578-6600) has no incompatible-bait text; any refusal is a generic server message.",
+   "alias_sample": "craft: Fishing: bait kept on a catch and lost on a line break; lure kept on a catch",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: craft: Fishing: bait kept on a catch and lost on a line break; lure kept on a catch is a paired observation of this feature (Row NOT yet linked: add to scorecard_rows. Evidence docs/chocobo-fishing-visuals-paired-observations-20261128.json case fish-bait-lure and docs/craft-commerce-paired-observations-20261128.json cases[id=fishing] (reference + Kuluu). Incompatible-bait refusal separately via linked 'craft: Fishing: /fi)"
   },
   {
    "family": "craft",
@@ -5297,7 +5316,7 @@
    "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "fishing-gathering",
     "reachable_on_xi_trial": "yes: gathering points scripted; break chance and depletion are server-side.",
@@ -5317,7 +5336,9 @@
     "craft: Gathering: NPC trade window and result line",
     "gathering: Excavation point: examine message and pickaxe trade result line"
    ],
-   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): tool breaks and point depletion are server results shown with generic lines; no dedicated client path."
+   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): tool breaks and point depletion are server results shown with generic lines; no dedicated client path.",
+   "alias_sample": "craft: Logging: hatchet break with an obtained item",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: craft: Logging: hatchet break with an obtained item is a paired observation of this feature (docs/craft-commerce-paired-observations-20261128.json cases[id=gathering]: reference and kuluu lines both recorded; outcome 'break-with-item line and point relocation matched; break-only line unpaired'.)"
   },
   {
    "family": "craft",
@@ -6387,7 +6408,7 @@
    "owner_bead": "kuluu-next-f6s0.24.17",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: Nomad_Moogle.lua in Mhaura, Kazham, La Theine, Nashmau, etc. calls player:sendMenu(xi.menuType.MOOGLE).",
@@ -6426,7 +6447,9 @@
     "mog-house: Nomad Moogle root service choices and focus wrap",
     "mog-house: Nomad Moogle storage selector omits house-only Storage"
    ],
-   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: s2c 0x02E (0x100a15f0) opens mogext (0x101d76e0), the same service menus covered by the listed rows."
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: s2c 0x02E (0x100a15f0) opens mogext (0x101d76e0), the same service menus covered by the listed rows.",
+   "alias_sample": "mog-house: Nomad Moogle storage selector omits house-only Storage",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: mog-house: Nomad Moogle storage selector omits house-only Storage is a paired observation of this feature (Row cites artifacts/survey-uncharted61/ref-storage.png vs nomad/storage.png (dir absent on this host; both sides named). Merit-from-Status near Nomad is a separate paired row 'status: Merit Points: open from Status outdoors near Nomad Moogle' (not linked).)"
   },
   {
    "family": "mog-house",
@@ -6703,7 +6726,7 @@
    "owner_bead": "kuluu-next-yxn4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "event-dialogue",
     "reachable_on_xi_trial": "yes: repeat-talk NPCs are common.",
@@ -6721,7 +6744,9 @@
     "npc: Home Point: region list rows for a character with one crystal",
     "npc: Home point region list: paging through many rows, wrap and default row on reopen"
    ],
-   "resolution_reason": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): event query opcode 0x24 hide mask (helper 0x100b25f0) omits a masked row entirely; row ids keep their numbering; the default cursor is placed only when the default row is visible; no grey or cursor-skip state exists. Repeat greeting matches the Najjar row; row omission matches the Home Point list rows (event-map-query-observations.md R4)."
+   "resolution_reason": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): event query opcode 0x24 hide mask (helper 0x100b25f0) omits a masked row entirely; row ids keep their numbering; the default cursor is placed only when the default row is visible; no grey or cursor-skip state exists. Repeat greeting matches the Najjar row; row omission matches the Home Point list rows (event-map-query-observations.md R4).",
+   "alias_sample": "npc: Najjar: first talk story pages and shorter repeat talk",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: npc: Najjar: first talk story pages and shorter repeat talk is a paired observation of this feature (docs/events-quests-paired-observations-20261201.json cases[id=repeat-greeting-najjar]: reference 4 vs 3 pages, Kuluu identical text. Disabled answer rows not found (partial).)"
   },
   {
    "family": "party",
@@ -7128,7 +7153,7 @@
    "owner_bead": "kuluu-next-f6s0.21",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "quest-progression",
     "reachable_on_xi_trial": "partial: Unity in LSB (globals/unity.lua); ranking depends on server tally.",
@@ -7169,7 +7194,9 @@
     "social: Status > Unity > Unity Info: Unity chat Active/Inactive setting",
     "status: Status > Unity submenu and points box"
    ],
-   "resolution_reason": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): 0x063 (0x10099270) and 0x110 (0x10099070), layout ranking; labels 77.DAT 395-453, 75.DAT 885-892 (888/889 member search). Search results are a server reply drawn by the same ranking path."
+   "resolution_reason": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): 0x063 (0x10099270) and 0x110 (0x10099070), layout ranking; labels 77.DAT 395-453, 75.DAT 885-892 (888/889 member search). Search results are a server reply drawn by the same ranking path.",
+   "alias_sample": "status: Status > Unity > Ranking Info: Ranking Results and Partial Ranking Results lists",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: status: Status > Unity > Ranking Info: Ranking Results and Partial Ranking Results lists is a paired observation of this feature (docs/events-quests-paired-observations-20261201.json cases[id=unity-ranking]: reference lists vs Kuluu 'Enter opens nothing' (paired, status missing). Chat status via linked paired row 'social: Status > Unity > Unity Info: Unity chat Active/Inactive setting'.)"
   },
   {
    "family": "session",
@@ -7609,7 +7636,7 @@
    "owner_bead": "kuluu-next-tbel.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: three clients or partner already trading.",
@@ -7627,7 +7654,9 @@
     "trade: Trade offer crossing a pending offer: the second offerer is refused with a red line and no window",
     "trade: Trade offer to a busy partner: refusal line and no window"
    ],
-   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: The client builds sysmes 26 from s2c 0x022 kinds 4, 5, 7 and 8 (and kind 1 for a pending offer) when the actor is its pending target or offerer (handler 0x10153810). The refusal is server choice; the listed rows cover both client roles."
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: The client builds sysmes 26 from s2c 0x022 kinds 4, 5, 7 and 8 (and kind 1 for a pending offer) when the actor is its pending target or offerer (handler 0x10153810). The refusal is server choice; the listed rows cover both client roles.",
+   "alias_sample": "trade: Trade offer to a busy partner: refusal line and no window",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: trade: Trade offer to a busy partner: refusal line and no window is a paired observation of this feature (docs/two-client-social-paired-observations-20261128.json case trade_busy and 20261201.json cases.trade_busy_partner: reference refusal 'You cannot trade with X at this time.' vs Kuluu busy-partner behaviour (paired; Kuluu-as-offerer unobserved).)"
   },
   {
    "family": "transport",
@@ -8422,7 +8451,7 @@
    "owner_bead": "kuluu-next-f6s0.30.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "evidence": "The stored Port Jeuno admission, crossing and shore trials do not cover the Avijit-to-berth route, behavior on each side of the schedule boundary, or dock announcements. Paired staged landing-to-quay edge walk matched; berth entry and natural schedule boundary remain open. See kuluu-next-f6s0.30.5. | h7 2026-12-01: Gap evidence already lists these.",
    "triage": {
     "fixture_group": "transport-schedules",
@@ -8443,7 +8472,9 @@
     "transport: Scheduled Port Jeuno airship from the berth to Port San d’Oria",
     "transport: Port Jeuno Avijit: singular and plural minutes in the sailing estimates"
    ],
-   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Remaining legs are movement, berth trigger-area events 10010/10014 and Avijit event 10024 parameters; the schedule boundary is server clock."
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Remaining legs are movement, berth trigger-area events 10010/10014 and Avijit event 10024 parameters; the schedule boundary is server clock.",
+   "alias_sample": "transport: Port Jeuno berth 474: scheduled boarding from inside the berth with an Airship Pass",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: transport: Port Jeuno berth 474: scheduled boarding from inside the berth with an Airship Pass is a paired observation of this feature (docs/transport-paired-observations-20261128.json cases[id=port-jeuno-airship]: reference and kuluu both recorded (Avijit text, berth announcements, crossing).)"
   },
   {
    "family": "movement",
@@ -9165,7 +9196,7 @@
    "owner_bead": "kuluu-next-f6s0.27.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "brenner-provider",
     "reachable_on_xi_trial": "partial: Afdeen (upper_jeuno) travel works; Pursuivant listed in abdhaljs_isle_purgonorgo npcs.yaml but absent at the return point during trial.",
@@ -9183,7 +9214,9 @@
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "zone: Zone change: Area line in the log on arrival"
    ],
-   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Instruction topics are event VM menus (need a server event update LSB lacks); Pursuivant return is event 3 then a zone change."
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Instruction topics are event VM menus (need a server event update LSB lacks); Pursuivant return is event 3 then a zone change.",
+   "alias_sample": "instances: Afdeen: choose island travel and arrive at Abdhaljs Isle-Purgonorgo",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: instances: Afdeen: choose island travel and arrive at Abdhaljs Isle-Purgonorgo is a paired observation of this feature (Row cites artifacts/conflict-census-568a/trial.json r-talk/k-talk, r-arrival/k-arrival (dir absent on this host; both sides named). Related paired docs/ak76-conflict-text-paired-observations-20261202.json exists.)"
   },
   {
    "family": "instances",
@@ -9603,7 +9636,7 @@
    "owner_bead": "kuluu-next-f6s0.30.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "transport-schedules",
     "reachable_on_xi_trial": "yes: Whitegate/Nashmau attendants and globals/ferry.lua.",
@@ -9621,7 +9654,9 @@
     "transport: Nashmau Yohj Dukonlhy: docked and departing reports",
     "transport: Humilitie ferry estimate resolves the minutes plural alternative"
    ],
-   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Remaining reports are other parameter branches of the same events 231/236 with generic event text."
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Remaining reports are other parameter branches of the same events 231/236 with generic event text.",
+   "alias_sample": "transport: Whitegate Kuhn Tsahnpri: Silver Sea arrival, imminent and docked reports",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: transport: Whitegate Kuhn Tsahnpri: Silver Sea arrival, imminent and docked reports is a paired observation of this feature (docs/transport-paired-observations-20261128.json cases[id=silver-sea-whitegate-timekeeper]: reference texts and kuluu 'Same texts and order'; also silver-sea-nashmau-timekeeper.)"
   },
   {
    "family": "npc",
@@ -10018,7 +10053,7 @@
    "owner_bead": "kuluu-next-f6s0.27.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
@@ -10058,7 +10093,9 @@
     "npc: Habitox’s Gobbie Mystery Box dial list shows ordinary and special costs and allows cancellation",
     "npc: Habitox's used Special dial label reads already opened"
    ],
-   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Used dials come from event args and grey through the normal event menu; daily rollover is server state. Campaign dials have no client date gate and no LSB provider."
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Used dials come from event args and grey through the normal event menu; daily rollover is server state. Campaign dials have no client date gate and no LSB provider.",
+   "alias_sample": "npc: Gobbie Mystery Box: choosing a used Special dial refuses with the come-back-tomorrow line",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: npc: Gobbie Mystery Box: choosing a used Special dial refuses with the come-back-tomorrow line is a paired observation of this feature (docs/npc-minigames-paired-observations-20261201.json cases[id=gobbie-used-dial]; artifacts/survey-c8a2/xb/ref/gc7-pick.png present locally; reference and kuluu both recorded.)"
   },
   {
    "family": "lobby",
@@ -10629,7 +10666,7 @@
    "owner_bead": "kuluu-next-f6s0.20.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "triage": {
     "fixture_group": "teleport-npcs",
     "reachable_on_xi_trial": "yes: Eschan_Portal_#1-#15.lua (escha_ruaun).",
@@ -10651,7 +10688,9 @@
     "transport: Ru'Aun Eschan Portal #1 with a droplet: menus, first hop to Portal #2, droplet consumed",
     "transport: Paid Eschan Portal #1 to #2 relocation in Zi’Tah and Ru’Aun"
    ],
-   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Later hops use the same event 9100 in the zone-289 global actor with generic menus; finish option 2 or 3 consumes the droplet."
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Later hops use the same event 9100 in the zone-289 global actor with generic menus; finish option 2 or 3 consumes the droplet.",
+   "alias_sample": "transport: Ru'Aun Eschan Portal #1 with a droplet: menus, first hop to Portal #2, droplet consumed",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: transport: Ru'Aun Eschan Portal #1 with a droplet: menus, first hop to Portal #2, droplet consumed is a paired observation of this feature (docs/npc-service-paired-observations-20261130.json#escha-portal-droplet-travel plus docs/transport-paired-observations-20261128.json cases[id=ruaun-droplet] (reference + kuluu; pickup and single-item limit matched).)"
   },
   {
    "family": "content",
@@ -10934,7 +10973,7 @@
    "confidence": "exists",
    "scenario": "Own-view motions for the remaining 42 emotes, including a frontal /slap replay",
    "reachability": "reachable: 0x05D",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "reason": "Only six gestures have paired motion coverage. Compare remaining emotes, including ambiguous /slap, doze, dance, aim, and job-emote variants.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
    "evidence": "artifacts/parity-survey-e366/g17 notes that /slap is ambiguous and doze, dance, dance1-4, aim, and jobemote were not covered. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. Fresh frontal own-view /laugh, /psych and /salute samples match. /smile remains ambiguous and observer views remain open. See artifacts/survey-gesture97. Fresh frontal own-view /stagger, /surprised, /think and /toss samples match. /sulk and /stare remain inconclusive; observer views remain open. See artifacts/survey-gesture100. | w9 2026-12-01: 21 swept (rows added). Remaining: close-ups of stare, smile, doze, grin, muted, dance, bell (no visible change at sampled frames), the unswept emotes, frontal /slap. | h7 2026-12-01: Gap evidence lists many more linked rows; this lists the named frontal ones.",
@@ -10957,7 +10996,9 @@
     "communication: /jobemote war, thf, blm and rdm: pose and prop effect, own and observer view",
     "communication: /jobemote whm: own-view job emote motion with the bandage prop"
    ],
-   "resolution_reason": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: s2c 0x05A handler 0x100a06e0 picks motion from three tables (mounted, chair, normal); ids 15, 17, 23, 27, 28, 30, 69-72 have no motion. /jump is command 0x34, not an emote. Variants are table entries covered by the listed rows."
+   "resolution_reason": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: s2c 0x05A handler 0x100a06e0 picks motion from three tables (mounted, chair, normal); ids 15, 17, 23, 27, 28, 30, 69-72 have no motion. /jump is command 0x34, not an emote. Variants are table entries covered by the listed rows.",
+   "alias_sample": "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm is a paired observation of this feature (docs/emote-motion-paired-observations-20261201.json per_emote slap (reference + Kuluu sheets); gap's frontal-/slap focus is directly this row. Row text names ref pin 4cb22de and Kuluu build.)"
   },
   {
    "family": "communication",
@@ -11822,7 +11863,7 @@
    "confidence": "exists",
    "scenario": "Sanction, Sigil and Ionis guard NPC interactions grant their effects and icons",
    "reachability": "The Sigil bonus, repeat and cancel branches are reachable at Miliart (zone 80) with KI 924 and Allied Notes. A normal Ionis guard has no LSB provider: Fleuricette 17826164 is registered in western_adoulin npcs.yaml, but her script and Quiri-Aliri's return 404, and only Ruth's quest event 2523 grants effect 512. That branch needs a test-only provider script or a packet replay.",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "reason": "The effect-icon row uses GM grants. Compare each guard interaction, eligibility, visible line, effect icon and cleanup.",
    "residual_of": "Signet / Sanction / Sigil / Ionis: guard NPC grants the effect and icon",
    "related_rows": [
@@ -11868,7 +11909,9 @@
     "status: Signet: guard NPC (Arpevion, T.K.) grants the effect and icon",
     "status: Sanction, Sigil and Ionis effect icons shown (granted by GM !addeffect 256/268/512)"
    ],
-   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Guard grants are an event menu with a bitmask parameter followed by a status update; the normal Ionis guard has no LSB provider."
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Guard grants are an event menu with a bitmask parameter followed by a status update; the normal Ionis guard has no LSB provider.",
+   "alias_sample": "status: Miliart grants basic Allied Sigil with Bronze Ribbon",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: status: Miliart grants basic Allied Sigil with Bronze Ribbon is a paired observation of this feature (Row cites artifacts/survey-u62 ref-sigil*.png and sigil/*.png (dir absent on this host; both sides named); further paired rows for Ruth Ionis and Asrahd Sanction.)"
   },
   {
    "family": "world-render",
@@ -13184,7 +13227,7 @@
    "owner_bead": "kuluu-next-f6s0.27.28",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40424/detail.html; observed and unobserved branches recorded in kuluu-next-f6s0.27.28. Red Pell equipment query compared in docs/festive-moogle-pell-paired-observations-20261128.json; other branches remain open. Ochre Pell list and cancellation compared in docs/festive-moogle-ochre-pell-paired-observations-20261128.json; awards and refusals remain open. Paired ochre Pell Zeid cipher award and inventory readback match; Kuluu omits the selected item card. Full-bag and other awards remain open. See artifacts/pell94 and kuluu-next-f6s0.27.28. Paired full-bag Zeid cipher refusal matches and retains the Pell in both local-provider fixtures; other rewards and refusal conditions remain open. See artifacts/pellfull94.",
    "scorecard_rows": [
     "npc: Festive Moogle ochre Pell: Zeid cipher award",
@@ -13202,7 +13245,9 @@
     "survey_2026_12_01_r3": "No new trace; existing contract stands.; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Stock LSB script, no overlay: fixture festive-moogle-pell-redeem lists the GM staging (!additem 8714 or 9158, zone 232, trade event 807). Branches not yet paired: other reward rows, full-bag refusal on the red list, ochre cipher award."
    },
-   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Normal trade event 807 in zone 232; no dedicated client path remains beyond the listed rows."
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Normal trade event 807 in zone 232; no dedicated client path remains beyond the listed rows.",
+   "alias_sample": "npc: Festive Moogle ochre Pell: Zeid cipher award",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: npc: Festive Moogle ochre Pell: Zeid cipher award is a paired observation of this feature (Row cites artifacts/pell94/{ref,kuluu}/{zeid,award}.png (absent on this host); red Pell paired in docs/festive-moogle-pell-paired-observations-20261128.json (ref + kuluu).)"
   },
   {
    "family": "session",
@@ -13374,7 +13419,7 @@
    "owner_bead": "kuluu-next-f6s0.27.32",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.27.32 for scope and trial prerequisites. Paired visit did not reach normal interaction; see kuluu-next-f6s0.27.32.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -13392,7 +13437,9 @@
     "chat: Obtain lines: item name form and plural",
     "combat: Hit, miss, skill-rise, defeat and EXP line text"
    ],
-   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The claim uses normal event 404 text lines 8422/8423/8425/8426 plus the usual EXP and obtain lines."
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The claim uses normal event 404 text lines 8422/8423/8425/8426 plus the usual EXP and obtain lines.",
+   "alias_sample": "npc: Coordinator Moogle overall rewards list 'Overall rewards (not received):' with 10000 EXP. and Back. (synthetic provider)",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: npc: Coordinator Moogle overall rewards list 'Overall rewards (not received):' with 10000 EXP. and Back. (synthetic provider) is a paired observation of this feature (Row records ref 4cb22de baseline and Kuluu on lock server, synthetic provider; paired. Same NPC and event as the claim; the claim action itself not shown.)"
   },
   {
    "family": "activities",
@@ -13402,7 +13449,7 @@
    "owner_bead": "kuluu-next-f6s0.27.33",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html; see kuluu-next-f6s0.27.33 for fixture and trial prerequisites.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -13420,7 +13467,9 @@
     "npc: NPC dialogue line text and continue marker",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker"
    ],
-   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Only event, zone-message and menu text reach the client; the timed traps are server logic."
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Only event, zone-message and menu text reach the client; the timed traps are server logic.",
+   "alias_sample": "activities: Elite Adventurer Training: trap zone messages 15261, 15264 and 15271 print in the log (synthetic provider)",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: activities: Elite Adventurer Training: trap zone messages 15261, 15264 and 15271 print in the log (synthetic provider) is a paired observation of this feature (Row records ref baseline vs Kuluu paired on lock server (synthetic zone messages). Disarm interaction not covered.)"
   },
   {
    "family": "vendor",
@@ -13462,7 +13511,7 @@
    "owner_bead": "kuluu-next-f6s0.27.34",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.27.34 for trial prerequisites. Paired reachability visits did not reach either candidate; see kuluu-next-f6s0.27.34.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -13480,7 +13529,9 @@
     "activities: Blazing Buffaloes: event 76 herd list (p6=1 p7=2) prints 'Cow [Herd1]' and 'Bull [Herd1].' (synthetic provider)",
     "npc: NPC Trade window: item list keeps its position after placing an item"
    ],
-   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Zone 100 events 71-78 are text; cows would be ordinary 0x00E entities and herding is server logic with no provider."
+   "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Zone 100 events 71-78 are text; cows would be ordinary 0x00E entities and herding is server logic with no provider.",
+   "alias_sample": "npc: Mog Cowboy (synthetic event 71): intro text, 'Lend a hand?' menu and the stampede tale pages",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: npc: Mog Cowboy (synthetic event 71): intro text, 'Lend a hand?' menu and the stampede tale pages is a paired observation of this feature (Row records ref 4cb22de baseline vs Kuluu paired (synthetic provider); event-76 herd rows also paired.)"
   },
   {
    "family": "vendor",
@@ -13622,7 +13673,7 @@
    "owner_bead": "kuluu-next-f6s0.27.36",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "evidence": "https://www.playonline.com/ff11us/guide/mogtab/; see kuluu-next-f6s0.27.36 for trial prerequisites.",
    "triage": {
     "fixture_group": "mog-tablet-provider",
@@ -13638,7 +13689,9 @@
     "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)",
     "npc: Explorer Moogle finder greeting, signing choice and decline line (synthetic provider)"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; the field tablet actor 17187553 has no event block; the recovery line is no-prompt zone text (zone 100 line 11499, 30 field zones) and the broadcast is a 16-entry block in every zone table; no DLL string."
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; the field tablet actor 17187553 has no event block; the recovery line is no-prompt zone text (zone 100 line 11499, 30 field zones) and the broadcast is a 16-entry block in every zone table; no DLL string.",
+   "alias_sample": "chat: Mog Tablet discovery and restore zone messages text (synthetic provider)",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: chat: Mog Tablet discovery and restore zone messages text (synthetic provider) is a paired observation of this feature (artifacts/synthetic-provider-wj (survey-c8a2-wj): ref-5x vs nat-5x paired, Kuluu 22d82199 baseline.)"
   },
   {
    "family": "npc",
@@ -13648,7 +13701,7 @@
    "owner_bead": "kuluu-next-f6s0.27.37",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "evidence": "https://www.playonline.com/ff11us/guide/mogtab/; see kuluu-next-f6s0.27.37 for trial prerequisites. Paired actor visit produced no dialogue; server receipt unconfirmed. See kuluu-next-f6s0.27.37. The isolated Explorer provider trial did not run: a compose project-name collision briefly started the Explorer database copy under the stopped xi-nokkhi57 container name. The original container configuration was restored without copying or deleting volumes; Explorer-copy metadata requires comparison to a cold baseline before reuse. See kuluu-next-f6s0.27.37.",
    "triage": {
     "fixture_group": "mog-tablet-provider",
@@ -13663,7 +13716,9 @@
     "chat: Mog Tablet discovery and restore zone messages text (synthetic provider)",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 243 actor 17772773 events 10108-10112/10114, menus 14331-14333; Super Kupowers exist only as zone text, with no status effect, DLL string or layout."
+   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 243 actor 17772773 events 10108-10112/10114, menus 14331-14333; Super Kupowers exist only as zone text, with no status effect, DLL string or layout.",
+   "alias_sample": "npc: Explorer Moogle (Ru'Lude Gardens 243) event 10111 params 1,1,1: three-part reward speech (synthetic provider)",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: npc: Explorer Moogle (Ru'Lude Gardens 243) event 10111 params 1,1,1: three-part reward speech (synthetic provider) is a paired observation of this feature (docs/synthetic-overlay-paired-observations-20261201.json: ref baseline vs Kuluu paired (status different). Progress/Super Kupowers menu not covered.)"
   },
   {
    "family": "npc",
@@ -13847,7 +13902,7 @@
    "owner_bead": "kuluu-next-f6s0.24.11.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "evidence": "Event-item cancellation and refusal remain unobserved; compare escrow and gil. See kuluu-next-f6s0.24.11.2. Declining a quoted withdrawal preserves escrow and gil; zero-gil refusal remains open. Paired zero-gil confirmation silently preserved escrow on the tested provider; other refusal conditions remain open.",
    "scorecard_rows": [
     "npc: Poudoruchant: event-item deposit and storage list content",
@@ -13896,7 +13951,9 @@
     "npc: Poudoruchant: withdrawal with 249 gil ends silently, item kept",
     "npc: Poudoruchant: withdrawal with a full bag refuses with the inventory line"
    ],
-   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): generic event; refusals and escrow are decided by the server."
+   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): generic event; refusals and escrow are decided by the server.",
+   "alias_sample": "npc: Poudoruchant: decline the quoted holiday-tree withdrawal",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: npc: Poudoruchant: decline the quoted holiday-tree withdrawal is a paired observation of this feature (artifacts/survey-u92-depository ref/poud-cancel.png and kuluu/poud-cancel.png; plus docs/npc-service-paired-observations-20261130.json#poudoruchant-decline and docs/craft-commerce-paired-observations-20261128.json case poudoruchant.)"
   },
   {
    "family": "npc",
@@ -14614,7 +14671,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-02",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream stands.lua option 16 admits with the key item instead of the 50 gil fee (option 17, already paired). | h7 2026-12-01: Rows cover the fee branch.",
    "triage": {
@@ -14654,7 +14711,9 @@
     "npc: Chocobo Circuit grandstand arrival: gendered address",
     "transport: Geomagnetic Fount: format the key-item name in the attunement line"
    ],
-   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The pass branch is generic event 262 with key item 908 and lines 9206, 9208-9210 (zone 70 dialog 6490); covered by the event and key-item-name rows."
+   "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: The pass branch is generic event 262 with key item 908 and lines 9206, 9208-9210 (zone 70 dialog 6490); covered by the event and key-item-name rows.",
+   "alias_sample": "npc: Chocobo Circuit Ilsoire: grandstand quote and decline",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4-zz77 alias_sample audit: npc: Chocobo Circuit Ilsoire: grandstand quote and decline is a paired observation of this feature (Row cites artifacts/grandstand94/{ref,kuluu}/ (absent on this host); paid admission and gendered arrival rows also paired (docs/retrial-yxn4-41-gender-observations-20261202.json).)"
   },
   {
    "family": "npc",
@@ -15219,7 +15278,8 @@
    "scorecard_rows": [
     "chat: Fellow speech 0x036 (Type 0, lines 6574, 6587, 6424) and 0x043: 'Synthfellow :' speaker and line text (synthetic provider, not LSB-produced behaviour)",
     "chat: Fellow speech 0x027 TALKNUMWORK2 template 6573 with flags bit 0: speaker name from UniqueNo (synthetic provider, not LSB-produced behaviour)",
-    "world-render: Dynamic NPC spawn with equipped look kind 1 (Synthfellow): body, hands and legs gear (synthetic provider, not LSB-produced behaviour)"
+    "world-render: Dynamic NPC spawn with equipped look kind 1 (Synthfellow): body, hands and legs gear (synthetic provider, not LSB-produced behaviour)",
+    "chat: Fellow speech 0x036 Type 2 line: Kuluu logs it on the say channel in the reference mode 144 white (synthetic provider, not LSB-produced behaviour)"
    ],
    "family": "chat",
    "scenario": "Adventuring Fellow: fellow speech lines from zone dialog personality groups",
@@ -15231,7 +15291,7 @@
     "provider": "synthetic-provider",
     "discovered": "2026-12-02 survey-e1c4-zz46"
    },
-   "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6)"
+   "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6) | zz75 (docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718)): Kuluu Type 2 fellow line on say channel, white; matched."
   },
   {
    "confidence": "exists",
@@ -15489,7 +15549,7 @@
     "provider": "event-overlay",
     "discovered": "2026-12-02 survey-e1c4-zz47"
    },
-   "observation_2026_12_02": "zz64 static: quiz lines ready (qm2 presets 1-3); Odin lines probe einherjar-odin-lines-17097270 (17097270 is an NPC). Key item names Bead kuluu-next-f6s0.27.69.3. | zz71 lock hold (docs/einherjar-lock-paired-observations-zz71-20261202.json, b23a8d21)"
+   "observation_2026_12_02": "zz64 static: quiz lines ready (qm2 presets 1-3); Odin lines probe einherjar-odin-lines-17097270 (17097270 is an NPC). Key item names Bead kuluu-next-f6s0.27.69.3. | zz71 lock hold (docs/einherjar-lock-paired-observations-zz71-20261202.json, b23a8d21) | zz75 (docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718)): not reached. Resume: spawn()/setStatus(0) NPC 17097270 before zoning into 78, then showText 8012-8047 and 8031 countdown."
   },
   {
    "family": "world-render",
@@ -15585,7 +15645,7 @@
     "provider": "synthetic-provider",
     "discovered": "2026-12-02 survey-e1c4-zz50"
    },
-   "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6)"
+   "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6) | zz75 (docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718)): reference sparkle stays at 29.1 yalms (zone 37 walls stop further walking); 30-yalm test, Kuluu half, !addtime and 1336 timing not run. Resume: open area or marker placed so the player ends beyond 30 yalms."
   },
   {
    "confidence": "exists",
@@ -15606,7 +15666,7 @@
     "provider": "synthetic-provider",
     "discovered": "2026-12-02 survey-e1c4-zz50"
    },
-   "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6)"
+   "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6) | zz75 (docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718)): selection retrial; reference s7/s2 unselectable and hidden, Kuluu s7 selectable with sparkle, s2 sparkle drawn. Status 2/7 row reason updated."
   },
   {
    "family": "world-render",
