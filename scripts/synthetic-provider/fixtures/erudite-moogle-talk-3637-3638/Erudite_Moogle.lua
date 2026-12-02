@@ -6,6 +6,8 @@
 -- This overlay starts original client event ids on the published actor with parameters chosen by
 -- the trial driver. No dialogue, eligibility, reward or persistence is implemented here. Event ids
 -- come from ROM/21/39.DAT. Parameters are named in the registry entry.
+-- Block 354 of this actor maps 3637 and 3638 to a single 0x00 opcode byte, so Talk here is a probe only.
+-- The coded block belongs to event actor 17719720: see blank.lua in this fixture (kuluu-next-w7m7).
 -- Selectors are per-player local variables set with GM chat, for example
 -- !exec player:setLocalVar('synS', 1). Talk uses preset synS and an update reply uses synU.
 -- With synS at 0, synE and synP0..synP7 give a free probe. With every selector at 0 each Talk starts the next default step (cycle table).
