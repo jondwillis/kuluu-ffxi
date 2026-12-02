@@ -2584,9 +2584,10 @@
     "reachable_on_xi_trial": "partial: generic racing scripts and Alangriche actor are present; matching admission handler is unqualified.",
     "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule.",
     "kuluu_state": "absent beyond generic event path",
-    "provider": "no-provider",
+    "provider": "event-overlay",
     "client_contract": "Pinned events 420-429/450 contain the racing dialogue (earlier comment). The registration conditions need decoding of those events' params.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.8; bundle kuluu-next-9mxi"
    },
    "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8."
   },
@@ -4442,17 +4443,21 @@
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "session-account-service",
     "reachable_on_xi_trial": "no natural path: grep free.?trial|TRIAL over /server/scripts finds nothing; text can only be forced as a system message.",
     "staging": "Text-only probe: GM-emitted system message ids 257-259 (e.g. !exec player:messageSystem(...)) on both clients; behavioural restriction needs a provider with trial accounts.",
     "kuluu_state": "generic text only",
-    "provider": "no-provider",
+    "provider": "none needed (alias)",
     "client_contract": "Message table ROM/27/76.DAT 257-259 (existing).",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route c; kuluu-next-f6s0.32.3; Text aliases the compared system messages 257-259; the restriction is server-side and no server has trial accounts."
    },
-   "evidence": "Exists in pinned build: ROM/27/76.DAT (30261102_0) entries 257 \"That command is not supported by the free trial version.\", 258 max-level congratulation, 259 \"Initiating tells is not supported by the free trial version...\"; decoded with XOR-0x80 string table."
+   "evidence": "Exists in pinned build: ROM/27/76.DAT (30261102_0) entries 257 \"That command is not supported by the free trial version.\", 258 max-level congratulation, 259 \"Initiating tells is not supported by the free trial version...\"; decoded with XOR-0x80 string table. survey-485f-r2 (docs/survey-485f-r2-provider-routes-20261201.json): route c; kuluu-next-f6s0.32.3; Text aliases the compared system messages 257-259; the restriction is server-side and no server has trial accounts.",
+   "scorecard_rows": [
+    "content: Free-trial system messages 257-259 (tells and level cap) text and colour"
+   ]
   },
   {
    "family": "content",
@@ -5620,10 +5625,11 @@
     "reachable_on_xi_trial": "unknown: LSB account expansion flags (accounts.expansions) and ENABLE_* settings; entitlement denial needs a disposable account with expansions cleared.",
     "staging": "Disposable account with an expansion bit cleared; attempt to enter an expansion area; record lobby notice and area refusal.",
     "kuluu_state": "partial: generic SYSTEMMES only",
-    "provider": "no-provider",
+    "provider": "not-yet-producible (lobby part); alias (in-game texts)",
     "client_contract": "The text for ROM/27/76.DAT 184-185 is already compared (colour differs: red versus pink). The refusal is ROM/165/70.DAT 24-25. The mapping from table index to wire code is unverified.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (LSB does not enforce accounts.expansions; no refusal path to compare; not re-run this session; next route: synthetic provider returning lobby errors 24 and 25)"
+    "survey_2026_12_01": "open (LSB does not enforce accounts.expansions; no refusal path to compare; not re-run this session; next route: synthetic provider returning lobby errors 24 and 25)",
+    "survey_2026_12_01_r2": "route b+c; kuluu-next-f6s0.32.3.1"
    },
    "evidence": "Not PlayOnline-only: FFXiMain message tables in the pinned build carry it — ROM/165/70.DAT errors 24 \"Expansion pack area not registered.\", 25 \"Expansion pack area not installed.\"; ROM/27/76.DAT 184-185 \"Unable to enter next area. Expansion pack not registered/installed.\" Keep open."
   },
@@ -6403,9 +6409,10 @@
     "reachable_on_xi_trial": "unknown: local provider masks the random-title choice and emitted no bard announcement (docs/npc-title-selection-observations-20261122.json).",
     "staging": "Provider fixture that emits the announcement; daily rollover on the lock server (lease server:lock).",
     "kuluu_state": "partial: generic event path only",
-    "provider": "no-provider",
+    "provider": "event-overlay",
     "client_contract": "Not established; the original behaviour comes from the Square Enix July 2005 update cited in the Bead.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-yxn4.29; bundle kuluu-next-9mxi"
    },
    "evidence": "Matched title-changer row covers peer chat during a paid change."
   },
@@ -6646,10 +6653,11 @@
     "reachable_on_xi_trial": "no: no Trust Ascension storage or command on LSB (row status: Master Levels and Trust Ascension pages with the unlocks, excluded)",
     "staging": "Needs a provider.",
     "kuluu_state": "partial: only the data-driven row label and help (kuluu-render/src/hud/status_text.rs labels 201/1099)",
-    "provider": "no-provider",
+    "provider": "packet-injection",
     "client_contract": "Upstream packet layout: 0x08F has Owned[8] bitmask for items 29424+i and Categories[7] each with Kind[10]/Equipped[10]; requested through c2s 0x0C5/0x0C6. Meaning of the Kind labels is unknown. The unlock that un-dims the pinned row is unknown.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)"
+    "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.2.5; bundle kuluu-next-ak76"
    }
   },
   {
@@ -8239,9 +8247,10 @@
     "reachable_on_xi_trial": "no: needs an active two-team Brenner match; enum/brenner.lua only.",
     "staging": "Brenner match provider.",
     "kuluu_state": "absent",
-    "provider": "no-provider",
+    "provider": "packet-injection",
     "client_contract": "Flamme state would reach the client through 0x0E6 mode 2 Flammes/FlammeFlg plus zone 44 text 7440, 7468-7478, 7482, 7567-7568; system ROM/27/76.DAT 229 refuses actions while holding a Flamme.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.12.1; bundle kuluu-next-ak76"
    },
    "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited."
   },
@@ -8260,9 +8269,10 @@
     "reachable_on_xi_trial": "no: needs an active two-team Brenner match; enum/brenner.lua only.",
     "staging": "Brenner match provider.",
     "kuluu_state": "absent",
-    "provider": "no-provider",
+    "provider": "packet-injection (text); server logic (eligibility)",
     "client_contract": "Repair-by-Petra rule values are authored in zone 44 text 7522-7523; the burner state channel would be 0x0E6 mode 2 (unimplemented upstream).",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b+c; kuluu-next-f6s0.27.12.1; bundle kuluu-next-ak76"
    },
    "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited."
   },
@@ -8388,10 +8398,11 @@
     "reachable_on_xi_trial": "no: Game_Table.lua onTrigger is \"-- TODO: Implement Venture Roll\".",
     "staging": "Multiplayer Venture Roll provider.",
     "kuluu_state": "absent",
-    "provider": "no-provider",
+    "provider": "event-overlay",
     "client_contract": "Messages 9606 and 9626-9629 in fid 6665; fee is area-specific (retail, SE 2007 update).",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (xi-trial publishes three Lower Jeuno Game Table NPCs but Game_Table.lua onTrigger is an empty TODO; both clients show nothing after Enter on the table, vr3-talk2; next route: synthetic provider event overlay on Game_Table (docs/synthetic-provider.md, registry gap already listed as event-overlay) replaying the original rules and table events from Lower Jeuno fid 6665 messages 9606 and 9626-9629; event ids still to be read from the pinned DAT; the synthetic server was not started)"
+    "survey_2026_12_01": "open (xi-trial publishes three Lower Jeuno Game Table NPCs but Game_Table.lua onTrigger is an empty TODO; both clients show nothing after Enter on the table, vr3-talk2; next route: synthetic provider event overlay on Game_Table (docs/synthetic-provider.md, registry gap already listed as event-overlay) replaying the original rules and table events from Lower Jeuno fid 6665 messages 9606 and 9626-9629; event ids still to be read from the pinned DAT; the synthetic server was not started)",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.13; bundle kuluu-next-9mxi"
    },
    "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665."
   },
@@ -8410,10 +8421,11 @@
     "reachable_on_xi_trial": "no: Game_Table.lua onTrigger is \"-- TODO: Implement Venture Roll\".",
     "staging": "Multiplayer Venture Roll provider.",
     "kuluu_state": "absent",
-    "provider": "no-provider",
+    "provider": "not-yet-producible",
     "client_contract": "Pinned Lower Jeuno fid 6665 messages 9613 and 9627-9629 identify the actions; turn ownership is multiplayer server state. No LSB flow exists to read.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (same unimplemented Game_Table; turn ownership is multiplayer server state, so the synthetic provider needs a scripted two-participant table simulation or a recorded event-and-packet replay; not producible from one event; observation vr3-talk2 shows no response in either client)"
+    "survey_2026_12_01": "open (same unimplemented Game_Table; turn ownership is multiplayer server state, so the synthetic provider needs a scripted two-participant table simulation or a recorded event-and-packet replay; not producible from one event; observation vr3-talk2 shows no response in either client)",
+    "survey_2026_12_01_r2": "route none; kuluu-next-f6s0.27.13; Requirement: multiplayer Venture Roll server state."
    },
    "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665."
   },
@@ -9529,9 +9541,10 @@
     "reachable_on_xi_trial": "no: Grimslight in npcs.yaml (escha_zitah, escha_ruaun, reisenjima) but no script under /server/scripts/zones.",
     "staging": "Provider with Geas Fete dispatch.",
     "kuluu_state": "absent",
-    "provider": "no-provider",
+    "provider": "event-overlay (admission); not-yet-producible (encounter, rewards)",
     "client_contract": "Pinned ROM/332/106.DAT 7708-7714 vocabulary and the ROM/332/104.DAT actor entries (prior notes); the event-to-text link is unidentified.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.18; bundle kuluu-next-9mxi"
    },
    "evidence": "ROM/332/109.DAT actor 0x0112022c. Pinned Zi’Tah dialog separately names eligibility, key-item removal, encounter and currency messages; current local actor lacks a qualified handler. Event 900 references generic procurement text and is not established as a Geas Fete surrogate. See kuluu-next-f6s0.27.18."
   },
@@ -9549,9 +9562,10 @@
     "reachable_on_xi_trial": "no: Dremi in escha_ruaun npcs.yaml, no script.",
     "staging": "Provider with Dremi dispatch.",
     "kuluu_state": "absent",
-    "provider": "no-provider",
+    "provider": "event-overlay (existing fixture)",
     "client_contract": "Dremi binds events 9700-9704 (prior comment); the arguments are unidentified.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.17; bundle kuluu-next-9mxi"
    },
    "evidence": "ROM/337/66.DAT actor 0x011212ef. Synthetic zero-argument event 9700 reached an introduction and two-choice menu; Kuluu emitted the same menu event but the menu was dismissed before capture. This does not establish eligibility, purchase or parity. See kuluu-next-f6s0.27.17."
   },
@@ -9614,9 +9628,10 @@
     "reachable_on_xi_trial": "yes likely: globals/hobbies/chocobo_digging/logic.lua and VCS scripts.",
     "staging": "Registered chocobo, chocograph KI, Tandjana wildgrass.",
     "kuluu_state": "absent beyond generic event dialog",
-    "provider": "no-provider",
+    "provider": "partial: event-overlay (menus); not-yet-producible (field dig)",
     "client_contract": "Retail rules (wildgrass, marker, distance reactions, fatigue, end) are only from https://www.playonline.com/pcd/update/ff11us/20060822VOL2B1/detail.html. The hunt's zone dialog lines are not yet decoded. The client side is event 546 plus server messages (inference).",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.4; bundle kuluu-next-9mxi"
    }
   },
   {
@@ -10947,10 +10962,11 @@
     "reachable_on_xi_trial": "unknown: trophy NPC not identified in scripts.",
     "staging": "Race trophies; trophy NPC.",
     "kuluu_state": "absent beyond generic event dialog",
-    "provider": "no-provider",
+    "provider": "event-overlay (existing fixture, add Trade)",
     "client_contract": "Pinned events 404/405 with text rows 9841-9857: free stands, stand choice, details, engraving confirmation; a trophy is handed in with its matching stand (from the Bead notes).",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "partial 2026-12-01 run 4: Michaela 404/405 paired, difference found (needs-fix kuluu-next-1p9h). The trophy combine itself is not reachable by Talk or startEvent; it needs trophy items traded to Michaela."
+    "survey_2026_12_01": "partial 2026-12-01 run 4: Michaela 404/405 paired, difference found (needs-fix kuluu-next-1p9h). The trophy combine itself is not reachable by Talk or startEvent; it needs trophy items traded to Michaela.",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.19; bundle kuluu-next-9mxi"
    },
    "scorecard_rows": [
     "npc: Michaela synthetic event 404 greeting and main choices",
@@ -11089,9 +11105,10 @@
     "reachable_on_xi_trial": "unknown: Al Zahbi zone scripts exist; a crowd beyond the former cap is not available locally",
     "staging": "Crowded Al Zahbi fixture.",
     "kuluu_state": "absent cap: Kuluu draws every published actor in every zone",
-    "provider": "no-provider",
+    "provider": "packet-injection (crowd provider)",
     "client_contract": "The official note says only 'the elimination of the character display limit in Al Zahbi' (playonline.com/ff11eu/topics/backnumber/202508/development.html), without saying client or server. The only known client limit is the Character Models Displayed counter (25-50). Whether the 2026-11-02 binary exempts zone 48 is unchecked, because the counter address is unknown.",
-    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-fk50.44"
    }
   },
   {
@@ -11133,9 +11150,10 @@
     "reachable_on_xi_trial": "unknown: Temenos zone scripts exist; ??? condition unknown",
     "staging": "Temenos instance with the ??? marker condition.",
     "kuluu_state": "absent/unknown: no Temenos-specific owner",
-    "provider": "no-provider",
+    "provider": "packet-injection",
     "client_contract": "Official text says the colour of the effect for the ??? that appears in Temenos 'under certain conditions' changed (forum thread 63174); no condition is given. The colour is probably chosen client-side from the model 2423 routine plus the 0x00E animation/status bytes (inference, unconfirmed).",
-    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-fk50.46; bundle kuluu-next-ak76"
    }
   },
   {
@@ -11178,10 +11196,11 @@
     "reachable_on_xi_trial": "unknown: Dynamis-Divergence zones and solo entrance not verified in scripts.",
     "staging": "Eligible mission state.",
     "kuluu_state": "absent",
-    "provider": "no-provider",
+    "provider": "not-yet-producible (entrance NPC unidentified)",
     "client_contract": "Not established statically.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open: blocker no Dynamis-Divergence zone or script in the deployed LSB tree. Next: synthetic provider with a zone and entrance fixture, or packet injection of the entry event."
+    "survey_2026_12_01": "open: blocker no Dynamis-Divergence zone or script in the deployed LSB tree. Next: synthetic provider with a zone and entrance fixture, or packet injection of the entry event.",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27"
    }
   },
   {
@@ -11193,19 +11212,24 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-11-27",
+   "state": "alias 2026-12-01",
    "reason": "The update adds exclusive spoils for characters who completed the relevant mission. Compare reward presentation and inventory results for eligible and ineligible characters.",
-   "evidence": "Official retail update only. The pinned reward predicate and paired Kuluu results have not been observed.",
+   "evidence": "Official retail update only. The pinned reward predicate and paired Kuluu results have not been observed. survey-485f-r2 (docs/survey-485f-r2-provider-routes-20261201.json): route c; kuluu-next-f6s0.27; Alias to the scored treasure-pool rows; the mission-gated predicate has no client counterpart.",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "unknown: reward predicate unverified.",
     "staging": "Two characters differing only in mission completion.",
     "kuluu_state": "absent",
-    "provider": "no-provider",
+    "provider": "none needed (alias)",
     "client_contract": "Not established; the reward predicate is server-side.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open: blocker only the mission id exists; no mission, battlefield or reward script. Next: synthetic provider fixture with a battlefield script; the reward predicate is server-side."
-   }
+    "survey_2026_12_01": "open: blocker only the mission id exists; no mission, battlefield or reward script. Next: synthetic provider fixture with a battlefield script; the reward predicate is server-side.",
+    "survey_2026_12_01_r2": "route c; kuluu-next-f6s0.27; Alias to the scored treasure-pool rows; the mission-gated predicate has no client counterpart."
+   },
+   "scorecard_rows": [
+    "combat: Treasure pool: obtain, requirements and lost lines",
+    "combat: Treasure pool lot and pass in a party"
+   ]
   },
   {
    "family": "status",
@@ -11544,10 +11568,11 @@
    "evidence": "Pinned resource identifies Shabi actor 17826177 and event 5300. A zero-parameter synthetic trial reached a final line in both clients, but local provider assigns that actor ID to Rewardox and packet/name source is unproven. No actor-bound purchase or hourly refusal is established. See kuluu-next-f6s0.28.14.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
-    "provider": "no-provider",
+    "provider": "event-overlay",
     "kuluu_state": "absent beyond generic event dialog",
     "client_contract": "Pinned dialogue 12782-12789 (earlier comment) covers offer, selection, confirmation and substituted-item repeat. The hourly limit is a retail lead only.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.14; bundle kuluu-next-9mxi"
    }
   },
   {
@@ -11626,11 +11651,12 @@
    "evidence": "https://forum.square-enix.com/ffxi/threads/64115-May-11-2026-%28JST%29-Version-Update; observed and unobserved branches recorded in kuluu-next-f6s0.21.3.",
    "triage": {
     "fixture_group": "quest-progression",
-    "provider": "no-provider",
+    "provider": "packet-injection (existing fixture)",
     "kuluu_state": "absent: no 0x111 decode",
     "client_contract": "Pinned binary reader copies 64 words from s2c 0x111; list builders iterate slots 43-62 and 43-52 (already recorded by survey-uncharted95). LSB fills only slots 0-29 and the timed slot at 63, so the automatic section has no server producer. Retail behaviour comes from the SE update only.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)"
+    "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.21.3; bundle kuluu-next-ak76"
    }
   },
   {
@@ -11776,10 +11802,11 @@
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.21.4 for scope and trial prerequisites.",
    "triage": {
     "fixture_group": "quest-progression",
-    "provider": "no-provider",
+    "provider": "packet-injection",
     "kuluu_state": "absent",
     "client_contract": "Labels 520/521 (Vana'Bout, Plaudits) in ROM/165/77.DAT, plus general RoE strings 108-135 and 525, as recorded in the 21.4 Bead. The Plaudits counter arrives in s2c 0x110. Active-round presentation is unobserved.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b (a alternative); kuluu-next-f6s0.21.4.1; bundle kuluu-next-ak76"
    }
   },
   {
@@ -11834,10 +11861,11 @@
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html; see kuluu-next-f6s0.28.17 for fixture and trial prerequisites. Paired visit found actor unlisted nearby; read-only server status was DISAPPEAR. See kuluu-next-f6s0.28.17.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
-    "provider": "no-provider",
+    "provider": "event-overlay",
     "kuluu_state": "absent beyond generic event path",
     "client_contract": "Only the retail campaign page https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html. Reward event id and params are undecoded.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.17; bundle kuluu-next-9mxi"
    }
   },
   {
@@ -11872,10 +11900,11 @@
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.28.18 for trial prerequisites. Paired visit did not reach interaction; see kuluu-next-f6s0.28.18.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
-    "provider": "no-provider",
+    "provider": "event-overlay",
     "kuluu_state": "absent beyond generic event path",
     "client_contract": "Retail lead only: https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html. The first step is resolving the Mog Cowboy actor from pinned NPC-name data.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.18; bundle kuluu-next-9mxi"
    }
   },
   {
@@ -11980,11 +12009,12 @@
    "evidence": "https://www.playonline.com/ff11us/guide/mogtab/; see kuluu-next-f6s0.27.36 for trial prerequisites.",
    "triage": {
     "fixture_group": "mog-tablet-provider",
-    "provider": "no-provider",
+    "provider": "packet-injection",
     "kuluu_state": "absent (generic event/chat path only)",
     "client_contract": "Announcement strings are base-relative messages 0 to 15 in the zone message table (LSB mog_tablets.lua header; pinned ROM/24/40.DAT idx 22-37 for Valkurm, earlier comment). LSB's intended recovery is setAnimationSub(5) fly-away then DISAPPEAR after 5 s (inference; it never runs). Retail behaviour only from the official guide https://www.playonline.com/ff11us/guide/mogtab/.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (zone messages 22/23 already matched in row 'chat: Mog Tablet discovery and restore zone messages text (synthetic provider)'; a placed field-tablet NPC and recovery hook are not provided and no new observation was made this batch)"
+    "survey_2026_12_01": "open (zone messages 22/23 already matched in row 'chat: Mog Tablet discovery and restore zone messages text (synthetic provider)'; a placed field-tablet NPC and recovery hook are not provided and no new observation was made this batch)",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.36; bundle kuluu-next-ak76"
    }
   },
   {
@@ -12237,10 +12267,11 @@
    "evidence": "Official discovery lead only. Pinned executable and Kuluu outcomes remain unobserved.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
-    "provider": "no-provider",
+    "provider": "event-overlay",
     "kuluu_state": "absent",
     "client_contract": "Only the retail lead https://forum.square-enix.com/ffxi/threads/63276-September-10-2025-%28JST%29-Version-Update?p=669718.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.22; bundle kuluu-next-9mxi"
    }
   },
   {
@@ -12701,8 +12732,9 @@
     "fixture_group": "trial-instance-content",
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
     "survey_2026_12_01": "open: blocker Greyson is registered in lower_jeuno/npcs.yaml but Lower_Jeuno/npcs has no Greyson.lua, so no event runs. Next: synthetic provider overlay with the upstream Greyson.lua (events 20082-20085).",
-    "provider": "synthetic-provider (event overlay; checked 2026-12-01 survey-e1c4): Greyson is published in lower_jeuno/npcs.yaml but the trial image has no Lower_Jeuno/npcs/Greyson.lua, so no event runs.",
-    "staging": "Lock server event overlay that attaches an onTrigger/onTrade script for Greyson (events 20082-20085), plus staged orbs/vouchers on the leased character."
+    "provider": "event-overlay",
+    "staging": "Lock server event overlay that attaches an onTrigger/onTrade script for Greyson (events 20082-20085), plus staged orbs/vouchers on the leased character.",
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.22; bundle kuluu-next-9mxi"
    }
   },
   {
@@ -12744,7 +12776,8 @@
    "triage": {
     "fixture_group": "job-combat-gm",
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
-    "provider": "reachable (two leased characters on xi-trial; checked 2026-12-01 survey-e1c4): LSB trust summon/release and party leader commands are present; battlefield entry needs a staged BCNM orb or GM !addkeyitem."
+    "provider": "reachable-with-staging",
+    "survey_2026_12_01_r2": "route a; kuluu-next-f6s0.51"
    },
    "related_rows": [
     "trust: Trust dismissal on leader pass"
@@ -12783,7 +12816,7 @@
    "triage": {
     "fixture_group": "chocobo-racing",
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
-    "provider": "reachable-with-staging (checked 2026-12-01 survey-e1c4): trial image scripts/globals/hobbies/chocobo_racing/stands.lua gates grandstand entry on key item CHOCOBO_CIRCUIT_GRANDSTAND_PASS and deletes it on entry; stage with !addkeyitem on a leased character in Chocobo Circuit (zone 70).",
+    "provider": "reachable-with-staging",
     "staging_recipe": {
      "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/chocobo-circuit-grandstand (local copy artifacts/survey-e1c4/recipes/chocobo-circuit-grandstand/)",
      "server_class": "lock server (lease server:lock): race schedule (900 s cycle: bets close +47 s, start +359 s, end +555 s) follows the server clock",
@@ -12806,7 +12839,8 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
-    "staging": "Recipe: chocobo-circuit-grandstand (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe)."
+    "staging": "Recipe: chocobo-circuit-grandstand (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
+    "survey_2026_12_01_r2": "route a; kuluu-next-f6s0.27.5"
    },
    "duplicate_note": "Same owner (kuluu-next-f6s0.27.5). The parent gap's evidence already lists 'Pass ... remain open'. Keep one of the two: either close this as a split residual or trim the parent's residual list."
   },
