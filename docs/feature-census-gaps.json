@@ -14811,16 +14811,18 @@
    "owner_bead": "kuluu-next-f6s0.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-485f-w45): appearance and coarse timing matched at Minimum 30 FPS (reference burst about 5 fps); saved-profile timing, sound, c2s 0x05B order and crystal-side effect open in kuluu-next-f6s0.20.18; see docs/logwindow-homepoint-weaponeffect-paired-observations-20261202.json | Earlier: partial: static bind rule recorded (docs/home-point-bind-effect-research-20261202.md, zz43 9241f1be); paired burst trial kuluu-next-f6s0.20.18 open",
+   "state": "partial: 2026-12-02 survey-e1c4 (zz48 ed22c4eb): sound onset/level and post-message persistence matched; event-finish timing vs effect start and sparkle anchor need a wall-clock re-trial on an unloaded host (kuluu-next-f6s0.20.18)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h55 (E-C1)"
    },
    "scorecard_rows": [
-    "Home Point: set home point"
+    "Home Point: set home point",
+    "npc: Home Point set: bind sound effect 16023 plays once at Yes, at the same level",
+    "npc: Home Point set: bind sparkle continues after \"Home point set!\" and the player can walk away before it ends"
    ],
-   "observation_2026_12_02": "2026-12-02 survey-e1c4: trial kuluu-next-f6s0.20.18; scheduler mechanisms kuluu-next-dwfc.4.1 (player fallback), kuluu-next-dwfc.4.2 (readiness guard)"
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: trial kuluu-next-f6s0.20.18; scheduler mechanisms kuluu-next-dwfc.4.1 (player fallback), kuluu-next-dwfc.4.2 (readiness guard) | 2026-12-02 survey-e1c4: docs/home-point-bind-effect-paired-observations-20261202.json (zz48 ed22c4eb), both clients near 29 fps; 60 FPS cases ran at 21-32 fps under load and test nothing."
   },
   {
    "family": "combat",
