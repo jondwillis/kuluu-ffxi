@@ -16172,14 +16172,13 @@
    "owner_bead": "kuluu-next-dwfc.5.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx2 did not reach it; needs kuluu-next-9n67 (free inventory slot) and frame-timed capture",
+   "state": "open: survey-fx3 2026-12-02 tried on pair jwref1102/jwnat1102 (chars 7/8 had free slots; !additem 5882 and 4181 work on both). Reference SCK capture works (36 fps); Kuluu window capture via scripts/capture_windows.py returns white frames (key-drive screenshots only reach about 5 fps), so a one-frame (33 ms) offset is not measurable; needs a Kuluu capture route with frame stamps, and the two characters placed apart",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-9n67"
+   "scorecard_rows": []
   },
   {
    "family": "world-render",
@@ -16207,14 +16206,13 @@
    "owner_bead": "kuluu-next-dwfc.5.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx2 did not reach it; needs kuluu-next-9n67 (free inventory slot for Instant Warp)",
+   "state": "open: survey-fx3 2026-12-02 Instant Warp 4181 used on both clients (both warp to Port San d'Oria); the two characters stood on one spot, so the animation could not be told apart, and Kuluu frames were too coarse. Needs separated characters and a Kuluu frame-stamped capture",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-9n67"
+   "scorecard_rows": []
   },
   {
    "family": "combat",

@@ -25657,6 +25657,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference pins '[1]<Name> text' in the pale linkshell colour above the log after the held line scrolls out; Kuluu shows no pinned row in any frame.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: /aj and /ae aliases send and echo like /assistj and /assiste",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.35",
+   "evidence": "docs/two-client-social-assist-reference-receiver-20261202.json#cases.A_reference_receiver; frames artifacts/survey-social2/ref1/a_recv.png, ref2/a_recv.png (ref 4cb22de baseline, game 30261102_0, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "Reference accepts /aj and /ae, echoes 'Name(J) : text' (219/221) and the other reference prints it as mode 220/222 in blue. Kuluu has no Assist send path, so the pair is missing.",
+   "identity": "november"
   }
  ]
 }
