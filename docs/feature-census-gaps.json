@@ -1044,7 +1044,8 @@
    "evidence": "w22 2026-12-01: docs/survey-485f-w22-fog-lights-lock-observations-20261201.json cases clipping_plane_fog_end, per_area_fog_classes",
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Clipping Plane option 0x3e range 0-25, default 25. Its listener sets scale (v+25)*0.02, and one reader scales zone fog near and far. Class a. The slider needs Enter first to enter edit mode, then Left/Right step it live and Enter/Esc commit; w20 probably skipped Enter. Recipe: xi-trial, West Ronfaure -400,-17.03,-214, heading 0. Misc. 2 > Clipping: Enter, Left x25, Enter. Expect far trees between the trunks to vanish, as in the stored 2026-11-20 reference; Right x25 restores. The halving above env distance 500 is an inference.",
    "triage": {
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 2]: Lease a trial char; !zone 100 then !pos -400 -17.03 -214 (West Ronfaure, heading 0, tree line ahead). Config > Misc. 2 > Clipping Plane: Enter (enter slider edit), Left x25, Enter. Capture before/after; observable: distant trees and terrain cull nearer. Character Models half covered by gap 466 recipe. Evidence: Existing row 'config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider' (different, vxne.6) covers the control only, not the renderer effect. Control port: no config getter, so record slider position by key count; Config list remembers last page."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 2]: Lease a trial char; !zone 100 then !pos -400 -17.03 -214 (West Ronfaure, heading 0, tree line ahead). Config > Misc. 2 > Clipping Plane: Enter (enter slider edit), Left x25, Enter. Capture before/after; observable: distant trees and terrain cull nearer. Character Models half covered by gap 466 recipe. Evidence: Existing row 'config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider' (different, vxne.6) covers the control only, not the renderer effect. Control port: no config getter, so record slider position by key count; Config list remembers last page.",
+    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved."
    }
   },
   {
@@ -4390,7 +4391,8 @@
    "evidence": "docs/config-distance-pitch-paired-observations-20261201.json case edge_pitch_and_focus_return",
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Shared camera integrator: yaw 0.0279244 rad/tick, eye rise 0.1066667/tick. Reference pitch is already stored (docs/screen-edge-implementation-20261127.json fresh_normal_observation, +-0.21333/frame at 2 ticks), so the pitch rate needs only a Kuluu eye-unit capture. Focus-return resume is class a and needs a pointer adapter or a CGEvent warp with foreground focus. Hold the right edge, focus out 2 s, focus in without moving, read yaw 2 s, then move 1 px and read again.",
    "triage": {
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [alias, trial, cost 2]: Partial alias. Remaining: Kuluu eye-unit pitch capture only. Focus-return case needs a pointer; reference control port has no pointer command (would need CUA/host pointer). Evidence: Matched row covers ON/OFF behavior."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [alias, trial, cost 2]: Partial alias. Remaining: Kuluu eye-unit pitch capture only. Focus-return case needs a pointer; reference control port has no pointer command (would need CUA/host pointer). Evidence: Matched row covers ON/OFF behavior.",
+    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved."
    }
   },
   {
@@ -7329,7 +7331,8 @@
     "provider": "client-local",
     "client_contract": "docs/option-command-observations.json names the same setting 'subtarget_increment' (system messages 318/319). It is the step of the cursor opened by an <st> or ground-target action.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 2]: Trial: !changejob GEO 99; /groundtargetst 1; /ma \"Geo-Regen\" <st>; hold Right and record cursor step; repeat at /groundtargetst 100. Observable: ground target movement increment. Evidence: GM commands available on leased chars."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 2]: Trial: !changejob GEO 99; /groundtargetst 1; /ma \"Geo-Regen\" <st>; hold Right and record cursor step; repeat at /groundtargetst 100. Observable: ground target movement increment. Evidence: GM commands available on leased chars.",
+    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved."
    },
    "evidence": "Row '/groundtargetst with no argument' covers readback only.",
    "scorecard_rows": [],
@@ -11140,7 +11143,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "The setting ranges 25-50 in steps of 1. A per-pass counter is compared with the threshold on one model branch; some actors at or above it are exempt and other branches bypass it (docs/config-field-consumer-trials-20261120.json, vxne.15). Which actor classes count and the drop order are unknown; getConfig in the 2026-11-02 generated code is 0x10194e20.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 6]: Needs a crowd above 26 actors: Lower Jeuno NPC area plus !spawnmob/!mobhere additions. Config > Misc. Character Models Displayed slider steps; record which actors drop. Evidence: crowd-fixture."
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 6]: Needs a crowd above 26 actors: Lower Jeuno NPC area plus !spawnmob/!mobhere additions. Config > Misc. Character Models Displayed slider steps; record which actors drop. Evidence: crowd-fixture.",
+    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved."
    },
    "scorecard_rows": [
     "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
