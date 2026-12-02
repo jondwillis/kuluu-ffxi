@@ -167,8 +167,8 @@ impl ConfigKey {
     /// Clamps a stored value to the values the field can hold.
     pub fn admit(self, value: u16) -> Option<u16> {
         let Some(field) = self.field() else {
-            let (list, _) = list::row_for(self)?;
-            return list.states.admits(value).then_some(value);
+            let (_, row) = list::row_for(self)?;
+            return row.states.admits(value).then_some(value);
         };
         match field.control {
             ConfigControl::Choice { options, .. } => options

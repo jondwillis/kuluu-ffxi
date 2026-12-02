@@ -15,18 +15,31 @@ pub static CHAT_FILTERS_PAGE: ConfigPage = ConfigPage {
 pub static CHAT_FILTERS: ListPage = ListPage {
     help_title: "Filter",
     help: HelpEntry(594),
-    states: ListStates::Tri,
     rows: &[
-        ListRow::new(ConfigKey::new("chat_filter_say"), "Say", 0).low_filter_bit(0),
-        ListRow::new(ConfigKey::new("chat_filter_tell"), "Tell", 0).sound(),
-        ListRow::new(ConfigKey::new("chat_filter_party"), "Party", 0),
-        ListRow::new(ConfigKey::new("chat_filter_linkshell"), "Linkshell", 0),
-        ListRow::new(ConfigKey::new("chat_filter_linkshell_2"), "Linkshell 2", 0),
-        ListRow::new(ConfigKey::new("chat_filter_assist_j"), "Assist J", 1).high_filter_bit(19),
-        ListRow::new(ConfigKey::new("chat_filter_assist_e"), "Assist E", 1).high_filter_bit(20),
-        ListRow::new(ConfigKey::new("chat_filter_unity"), "Unity", 0),
-        ListRow::new(ConfigKey::new("chat_filter_emotes"), "Emotes", 0).low_filter_bit(3),
-        ListRow::new(ConfigKey::new("chat_filter_shout"), "Shout", 0).low_filter_bit(1),
+        ListRow::new(ConfigKey::new("chat_filter_say"), "Say", 0)
+            .states(ListStates::Tri)
+            .low_filter_bit(0),
+        ListRow::new(ConfigKey::new("chat_filter_tell"), "Tell", 0)
+            .states(ListStates::OffHold)
+            .sound(),
+        ListRow::new(ConfigKey::new("chat_filter_party"), "Party", 0).states(ListStates::OffHold),
+        ListRow::new(ConfigKey::new("chat_filter_linkshell"), "Linkshell", 0)
+            .states(ListStates::OffHold),
+        ListRow::new(ConfigKey::new("chat_filter_linkshell_2"), "Linkshell 2", 0)
+            .states(ListStates::OffHold),
+        ListRow::new(ConfigKey::new("chat_filter_assist_j"), "Assist J", 1)
+            .states(ListStates::Tri)
+            .high_filter_bit(19),
+        ListRow::new(ConfigKey::new("chat_filter_assist_e"), "Assist E", 1)
+            .states(ListStates::Tri)
+            .high_filter_bit(20),
+        ListRow::new(ConfigKey::new("chat_filter_unity"), "Unity", 0).states(ListStates::OffHold),
+        ListRow::new(ConfigKey::new("chat_filter_emotes"), "Emotes", 0)
+            .states(ListStates::Tri)
+            .low_filter_bit(3),
+        ListRow::new(ConfigKey::new("chat_filter_shout"), "Shout", 0)
+            .states(ListStates::Tri)
+            .low_filter_bit(1),
         ListRow::new(ConfigKey::new("chat_filter_yell"), "Yell", 1).high_filter_bit(16),
         ListRow::new(
             ConfigKey::new("chat_filter_special_actions_started_on_by_you"),
@@ -269,6 +282,7 @@ pub static CHAT_FILTERS: ListPage = ListPage {
             "Messages from alter egos",
             0,
         )
+        .states(ListStates::Tri)
         .high_filter_bit(17),
         ListRow::new(
             ConfigKey::new("chat_filter_system_lv_1_check_notices"),
@@ -298,7 +312,6 @@ pub static EFFECTS_PAGE: ConfigPage = ConfigPage {
 pub static EFFECTS: ListPage = ListPage {
     help_title: "Filter",
     help: HelpEntry(599),
-    states: ListStates::OnOff,
     rows: &[
         ListRow::new(
             ConfigKey::new("effect_all_effects_during_battle"),
