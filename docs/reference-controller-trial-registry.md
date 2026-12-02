@@ -30,3 +30,10 @@ See `kuluu-next-lg9.13` for trial paths and source-qualified captures.
 
 This observation supports the trial setup only. It does not verify all controller functions, default mapping, or swapping.
 Those paired acceptance checks remain open in `kuluu-next-lg9.13` and `kuluu-next-g7j8.8`.
+
+## Force feedback override and rumble log
+
+`--padmode-force-feedback 0|1` needs `--controller-trial-seed`. It replaces only field 2 of the seeded `padmode000` value.
+The manifest records it as `controller_trial_seed.force_feedback_override`. Omitting it keeps the identified seed.
+The patched build at `build/reference-vpad-p3ap` (branch `codex/virtual-gamepad-lg9-13` plus a local rumble-log commit) writes `FFXI_RUMBLELOG=<file>`.
+Each line is `<monotonic ns> <pad index> <low> <high>` per host rumble call. Launch it with `--reference-root build/reference-vpad-p3ap`.
