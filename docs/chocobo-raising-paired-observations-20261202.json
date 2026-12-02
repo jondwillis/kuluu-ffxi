@@ -1,0 +1,185 @@
+{
+  "bead": "kuluu-next-f6s0.27.7.5",
+  "generated": "2026-12-02",
+  "worker": "survey-e1c4-zz33",
+  "identity": {
+    "host": "JonathaMini8044.lan",
+    "game": "30261102_0",
+    "ffximain_sha256_prefix": "d809ebe3...48fb",
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_build": "2026-11-02",
+    "runtime": "0.2.40",
+    "reference_profile": "launcher baseline",
+    "kuluu_exe": "target/debug/kuluu",
+    "kuluu_exe_sha256": "07d194559a2e8111dcaac908acef1c3595580f5e16f259300b8796808328560b",
+    "kuluu_exe_mtime": "2026-12-01 20:18",
+    "kuluu_source_commit": "unknown",
+    "settings": "Kuluu: isolated Minimum graphics, unfocused, muted. Reference: baseline profile, control port 54350.",
+    "server": "xi-trial",
+    "characters": "Surveyref (charid 9), Surveynat (charid 10)"
+  },
+  "fixture": {
+    "restored": true,
+    "method": "UPDATE chars plus child-table delete/insert; re-dump of 367 lines is byte-identical to the before dump (sha256 7a75325b2378312e26f1203919ede7f376b1405e543ccb40c8c78114ae4748bc).",
+    "user_dirs": "Reference USER dirs 9 and a restored from snapshot."
+  },
+  "scenarios": [
+    {
+      "scenario": "chocobo-hantileon-no-egg-talk",
+      "family": "chocobo-raising",
+      "reference_observation": "Hantileon talk without an egg (shots hi/hk).",
+      "kuluu_observation": "Same dialog text (kshots kz0-kz2).",
+      "verdict_proposal": "matched",
+      "reason": "Text matches.",
+      "proposed_reason_class": null,
+      "owning_bead": "kuluu-next-f6s0.27.7.1"
+    },
+    {
+      "scenario": "chocobo-egg-trade-dialog",
+      "family": "chocobo-raising",
+      "reference_observation": "Trade of egg 2312 to Hantileon: dialog text recorded (shots hl/hn/ho).",
+      "kuluu_observation": "Same text (kshots kt1-kt3). The trade was driven by the agent npc_trade command, not the trade window.",
+      "verdict_proposal": "matched",
+      "reason": "Text matches. Trade-window path itself is unpaired.",
+      "proposed_reason_class": null,
+      "owning_bead": "kuluu-next-f6s0.27.7.1"
+    },
+    {
+      "scenario": "chocobo-egg-menu-rows",
+      "family": "chocobo-raising",
+      "reference_observation": "Egg-stage menu rows (shots).",
+      "kuluu_observation": "Same rows and order (kshots ke3, km-montage).",
+      "verdict_proposal": "matched",
+      "reason": "Rows match.",
+      "proposed_reason_class": null,
+      "owning_bead": "kuluu-next-f6s0.27.7.2"
+    },
+    {
+      "scenario": "chocobo-hatch-intro-and-report",
+      "family": "chocobo-raising",
+      "reference_observation": "Hatch sequence shows a black fade and goes to the chick stage without the 11189 report menu (p1-p5). Detailed report 248/246 not seen; Enter presses may have skipped it.",
+      "kuluu_observation": "Intro line reads 'I have some information to relay to you regarding your egg.' and the 11189 report menu appears. Report event 823 stalled and was cancelled (kshots kg1, kh1-kh7, kq1-kq4).",
+      "verdict_proposal": "different",
+      "reason": "Intro text and menu differ; event 823 stalls. Reference report path is unconfirmed, so the report row stays partly unobserved.",
+      "proposed_reason_class": "needs-fix",
+      "owning_bead": "kuluu-next-f6s0.27.7.3"
+    },
+    {
+      "scenario": "chocobo-chick-menu-rows",
+      "family": "chocobo-raising",
+      "reference_observation": "Chick main menu, nine rows, 10585 (c10585-montage.png).",
+      "kuluu_observation": "Same nine rows and order (kcm-montage.png).",
+      "verdict_proposal": "matched",
+      "reason": "Rows match.",
+      "proposed_reason_class": null,
+      "owning_bead": "kuluu-next-f6s0.27.7.2"
+    },
+    {
+      "scenario": "chocobo-egg-chick-scene-model",
+      "family": "chocobo-raising",
+      "reference_observation": "Hatch scene shows a black fade; chick/egg scene camera not an adult leg view.",
+      "kuluu_observation": "Egg and chick scenes show an adult chocobo model close-up of the legs (kshots kn0-kn6, kc3).",
+      "verdict_proposal": "different",
+      "reason": "Wrong model or camera in the Kuluu scene.",
+      "proposed_reason_class": "needs-fix",
+      "owning_bead": "kuluu-next-f6s0.30.6.2"
+    },
+    {
+      "scenario": "chocobo-naming-flow",
+      "family": "chocobo-raising",
+      "reference_observation": "Naming flow 10696/10699/10697 completes: category menus and word lists (n0-n9, cat-montage).",
+      "kuluu_observation": "Category menus (first and last name) appear, but the word list is empty ('Choose a word.()' with Cancel and View other options). Naming cannot finish. Escape does not leave it, and a logout request is ignored while it is open, so the client had to be stopped by PID (kshots kn0-kn6).",
+      "verdict_proposal": "different",
+      "reason": "Word list empty, so naming is blocked. Condition, care, schedule and give-up could not be reached on Kuluu.",
+      "proposed_reason_class": "needs-fix",
+      "owning_bead": "kuluu-next-f6s0.27.7.4"
+    },
+    {
+      "scenario": "chocobo-condition-251",
+      "family": "chocobo-raising",
+      "reference_observation": "Condition screen captured (k1-k16).",
+      "kuluu_observation": "Not reached: blocked behind naming.",
+      "verdict_proposal": "missing",
+      "reason": "One-sided: reference only.",
+      "proposed_reason_class": "undecided",
+      "owning_bead": "kuluu-next-f6s0.27.7.4",
+      "one_sided": "reference-only"
+    },
+    {
+      "scenario": "chocobo-care-schedule-250-254",
+      "family": "chocobo-raising",
+      "reference_observation": "Schedule flow 10626/10627/10628/10630 captured (s1-s9, plan-montage).",
+      "kuluu_observation": "Not reached: blocked behind naming.",
+      "verdict_proposal": "missing",
+      "reason": "One-sided: reference only.",
+      "proposed_reason_class": "undecided",
+      "owning_bead": "kuluu-next-f6s0.27.7.4",
+      "one_sided": "reference-only"
+    },
+    {
+      "scenario": "chocobo-care-menu-243-242",
+      "family": "chocobo-raising",
+      "reference_observation": "Care menu 10685/10686 captured (c1-c5, care-montage).",
+      "kuluu_observation": "Not reached: blocked behind naming.",
+      "verdict_proposal": "missing",
+      "reason": "One-sided: reference only.",
+      "proposed_reason_class": "undecided",
+      "owning_bead": "kuluu-next-f6s0.27.7.4",
+      "one_sided": "reference-only"
+    },
+    {
+      "scenario": "chocobo-give-up-11255-11259",
+      "family": "chocobo-raising",
+      "reference_observation": "Give-up prompt captured and declined (gu0-gu4).",
+      "kuluu_observation": "Not reached: blocked behind naming.",
+      "verdict_proposal": "missing",
+      "reason": "One-sided: reference only.",
+      "proposed_reason_class": "undecided",
+      "owning_bead": "kuluu-next-f6s0.27.7.4",
+      "one_sided": "reference-only"
+    },
+    {
+      "scenario": "chocobo-retire-11273",
+      "family": "chocobo-raising",
+      "reference_observation": "Not reachable at chick stage on the reference.",
+      "kuluu_observation": "Not reached.",
+      "verdict_proposal": "missing",
+      "reason": "Unobserved on both clients; needs an older-stage fixture.",
+      "proposed_reason_class": "undecided",
+      "owning_bead": "kuluu-next-f6s0.27.7.4",
+      "one_sided": "neither"
+    },
+    {
+      "scenario": "chocobo-menu-cursor-after-go-forward",
+      "family": "chocobo-raising",
+      "reference_observation": "Reference cursor behavior after the debug 'Go forward 1 unit' not verified.",
+      "kuluu_observation": "Kuluu cursor resets after Go forward (NPC menu route).",
+      "verdict_proposal": "missing",
+      "reason": "One-sided: Kuluu only.",
+      "proposed_reason_class": "undecided",
+      "owning_bead": "kuluu-next-f6s0.32.7.2",
+      "one_sided": "kuluu-only"
+    },
+    {
+      "scenario": "chocobo-gm-debug-route-0x9D-07",
+      "family": "chocobo-raising",
+      "reference_observation": "VCS_Debug Chocobo (id 17719346) debug menu seen, with 'Control growth stages'.",
+      "kuluu_observation": "GM debug route 0x9D 07 is unimplemented; Go forward 1 unit works through the NPC menu.",
+      "verdict_proposal": "missing",
+      "reason": "Known gap, tracked by its owning Bead.",
+      "proposed_reason_class": "needs-fix",
+      "owning_bead": "kuluu-next-f6s0.32.7.2"
+    },
+    {
+      "scenario": "chocobo-report-scene-clock",
+      "family": "chocobo-raising",
+      "reference_observation": "Not captured as a separate row.",
+      "kuluu_observation": "Event 823 stalled (see hatch row).",
+      "verdict_proposal": "missing",
+      "reason": "Open: scene clock unobserved on both.",
+      "proposed_reason_class": "undecided",
+      "owning_bead": "kuluu-next-f6s0.27.7.3",
+      "one_sided": "neither"
+    }
+  ]
+}
