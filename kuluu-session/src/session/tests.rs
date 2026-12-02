@@ -20,8 +20,8 @@ fn decode_battle_message(
         0,
         &super::PartyRoster::default(),
     )
-        .into_iter()
-        .next()
+    .into_iter()
+    .next()
 }
 
 fn decode_battle2_action(
@@ -1714,7 +1714,7 @@ fn talknumwork_resolves_key_item_marker_from_zone_text() {
         &tnw(6438 | decode::MESNUM_HIDE_NAME_FLAG, [1, 0, 0, 0], ""),
         Some("Obtained key item: {KeyItem:0}.".to_string()),
         ChatChannel::System,
-        "Zeid",
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
         &crate::event_dialog::ItemWording::default(),
     );
     assert_eq!(line.text, "Obtained key item: Zeruhn Report.");
@@ -1767,7 +1767,7 @@ fn talknumwork_composes_real_keyitem_line_from_zone_dat() {
         &tnw(index | decode::MESNUM_HIDE_NAME_FLAG, [1, 0, 0, 0], ""),
         Some(zone_text),
         ChatChannel::System,
-        "Tester",
+        &crate::event_dialog::DialogPlayer::named("Tester"),
         &crate::event_dialog::ItemWording::default(),
     );
     assert_eq!(line.text, "Obtained key item: Zeruhn Report.");
@@ -1783,7 +1783,7 @@ fn a_speakerless_zone_line_keeps_the_channel_of_its_dialog_entry() {
         &tnw(100 | decode::MESNUM_HIDE_NAME_FLAG, [7, 0, 0, 0], ""),
         Some("Count {Num:0}.".to_string()),
         zone,
-        "Zeid",
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
         &crate::event_dialog::ItemWording::default(),
     );
     assert_eq!(line.channel, zone);
@@ -1791,7 +1791,7 @@ fn a_speakerless_zone_line_keeps_the_channel_of_its_dialog_entry() {
         &tnw(100, [7, 0, 0, 0], "Trion"),
         Some("Count {Num:0}.".to_string()),
         zone,
-        "Zeid",
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
         &crate::event_dialog::ItemWording::default(),
     );
     assert_eq!(spoken.channel, ChatChannel::Say);
@@ -1803,7 +1803,7 @@ fn talknumwork_shows_speaker_name_when_not_hidden() {
         &tnw(100, [7, 0, 0, 0], "Trion"),
         Some("{SpeakerName} counts {Num:0}.".to_string()),
         ChatChannel::System,
-        "Zeid",
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
         &crate::event_dialog::ItemWording::default(),
     );
     assert_eq!(line.sender, "Trion");
@@ -1817,7 +1817,7 @@ fn talknumwork_degrades_to_placeholder_without_zone_strings() {
         &tnw(6438 | decode::MESNUM_HIDE_NAME_FLAG, [512, 0, 0, 0], ""),
         None,
         ChatChannel::System,
-        "Zeid",
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
         &crate::event_dialog::ItemWording::default(),
     );
     assert!(
@@ -1842,7 +1842,7 @@ fn a_zone_message_item_prints_its_article_and_log_name() {
         &tnw(7273 | decode::MESNUM_HIDE_NAME_FLAG, [5123, 0, 0, 0], ""),
         Some("You find {ItemArticle:0} {Item:0} and toss it into your bucket.".to_string()),
         ChatChannel::System,
-        "Zeid",
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
         &items,
     );
     assert_eq!(
@@ -2133,7 +2133,6 @@ fn a_talknum_line_is_attributed_to_its_named_entity() {
             &body,
             &mut ds,
             231,
-            "Tester",
             &names,
             &tx,
         );
@@ -2166,7 +2165,6 @@ fn a_talknumwork_line_without_a_name_is_attributed_to_its_entity() {
             &body,
             &mut ds,
             230,
-            "Tester",
             &names,
             &tx,
         );
@@ -2195,7 +2193,6 @@ fn buffered_flood_talknumwork_replays_as_chat_line() {
         &body,
         &mut ds,
         230,
-        "Tester",
         &Default::default(),
         &tx,
     );
@@ -2237,7 +2234,6 @@ fn every_zone_message_opcode_emits_a_chat_line() {
             &body,
             &mut ds,
             230,
-            "Tester",
             &Default::default(),
             &tx,
         );
@@ -2271,7 +2267,7 @@ fn talknumwork2_substitutes_the_caught_item() {
         &msg,
         Some("{PlayerName} caught {Item:0}!".to_string()),
         ChatChannel::System,
-        "Kuluu",
+        &crate::event_dialog::DialogPlayer::named("Kuluu"),
         &crate::event_dialog::ItemWording::default(),
     );
     assert_eq!(line.channel, ChatChannel::System);
@@ -2329,7 +2325,6 @@ fn ferry_fishing_chat_replays_reported_catches_with_installed_dat() {
             &body,
             &mut dialog,
             FERRY_ZONE,
-            "Observer",
             &Default::default(),
             &tx,
         );
@@ -2361,7 +2356,7 @@ fn ferry_fishing_chat_replays_reported_catches_with_installed_dat() {
         },
         Some(text),
         ChatChannel::System,
-        "Observer",
+        &crate::event_dialog::DialogPlayer::named("Observer"),
         &crate::event_dialog::ItemWording::default(),
     );
     assert!(line.text.contains("Silver Shark"), "{}", line.text);
@@ -3264,7 +3259,9 @@ fn captured_time_left_message_uses_seconds_and_reference_mode() {
     assert_eq!(lines[0].text, "Time left: (1:01:01)");
     assert_eq!(
         lines[0].channel,
-        ChatChannel::GameMessage { log_mode: Some(209) }
+        ChatChannel::GameMessage {
+            log_mode: Some(209)
+        }
     );
 }
 
@@ -5067,8 +5064,17 @@ fn option_packets_equal_the_reference_bytes() {
         );
     }
     assert_eq!(
-        hex(&codec::build_subpacket_chat_filters(0x00b6, 0, 0x0001, 0x0019_0000)),
-        format!("db14b600{}0100000000001900{}", "00".repeat(8), "00".repeat(20))
+        hex(&codec::build_subpacket_chat_filters(
+            0x00b6,
+            0,
+            0x0001,
+            0x0019_0000
+        )),
+        format!(
+            "db14b600{}0100000000001900{}",
+            "00".repeat(8),
+            "00".repeat(20)
+        )
     );
     assert_eq!(
         hex(&codec::build_subpacket_job_mastery_display(0x00b5, false)),
@@ -9296,7 +9302,11 @@ fn login_conf_data_seeds_the_config_word_a_toggle_reads() {
     track_config_word(ffxi_proto::map::s2c::CHAR_PC, &[0xFF; 64], &mut word);
     assert_eq!(word, ConfigFlag::HideHeadgear.bits());
 
-    track_config_word(ffxi_proto::map::s2c::CONFIG_FLAGS, &0u32.to_le_bytes(), &mut word);
+    track_config_word(
+        ffxi_proto::map::s2c::CONFIG_FLAGS,
+        &0u32.to_le_bytes(),
+        &mut word,
+    );
     assert!(FlagChange::Toggle.raises(ConfigFlag::HideHeadgear, word));
 }
 

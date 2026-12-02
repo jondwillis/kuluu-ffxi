@@ -46,9 +46,10 @@ const CC_SET_COLOR: u8 = 0x1e;
 /// equal a double-byte lead, so the code consumes it.
 const CC_LOG_MODE: u8 = 0x1f;
 pub(crate) const CC_AUTO: u8 = 0x7f;
-/// The one 0x7f code POLUtils reads as two bytes (`7f 85`, player-gender
-/// choice); every other `7f <type>` carries one more parameter byte
-/// (POLUtils Things/DialogTableEntry.cs, the 0x7f branch).
+/// `0x7F 0x85`: the `[male/female]` alternative that follows is chosen by the
+/// local player's gender; see [`MARKER_PLAYER_GENDER`]. It is the one 0x7f code
+/// with no parameter byte (POLUtils Things/DialogTableEntry.cs, the 0x7f
+/// branch). ROM/25/41.DAT of game 30261102_0 reads `Hey, 7F 85 [mister/miss]!`.
 const AUTO_GENDER_CHOICE: u8 = 0x85;
 /// `0x7F 0x94 <n>`: numeric parameter `n` printed with at least two digits.
 const AUTO_PADDED_NUM: u8 = 0x94;
@@ -159,6 +160,9 @@ const TAG_OPERAND_WORD: u8 = 0x82;
 /// `render_markers_match_emitted_output` guards the wrapping.
 pub const MARKER_PLAYER_NAME: &str = "PlayerName";
 pub const MARKER_SPEAKER_NAME: &str = "SpeakerName";
+/// `{PlayerGender}` directly before a `[male/female]` alternative: the
+/// alternative follows the local player's gender.
+pub const MARKER_PLAYER_GENDER: &str = "PlayerGender";
 pub const MARKER_SELECTION: &str = "Selection";
 pub const MARKER_NUM: &str = "Num";
 /// A numeric parameter the game prints with at least two digits.
@@ -820,10 +824,14 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
                     ));
                     i += 2;
                 }
+                Some(&AUTO_GENDER_CHOICE) => {
+                    push_plain(&mut out, MARKER_PLAYER_GENDER);
+                    i += 1;
+                }
                 Some(&kind) => {
                     out.push_str(&format!("{{{MARKER_AUTO}:{kind}}}"));
                     i += 1;
-                    if kind != AUTO_GENDER_CHOICE && i + 1 < bytes.len() {
+                    if i + 1 < bytes.len() {
                         i += 1;
                     }
                 }
@@ -1617,6 +1625,28 @@ mod tests {
         assert_eq!(
             dat.text(0).as_deref(),
             Some("within {Num:1} minute{Plural:1}[/s].")
+        );
+    }
+
+    /// `7F 85` takes no parameter byte: the bracket after it stays whole and
+    /// the gender marker replaces the old `{Auto:133}`.
+    #[test]
+    fn the_gender_code_marks_the_bracket_that_follows() {
+        let line = [
+            b"Hey, ".as_slice(),
+            &[CC_AUTO, AUTO_GENDER_CHOICE],
+            b"[mister/miss]!",
+        ]
+        .concat();
+        let dat = StringDat::parse(&synth(&[&line])).expect("parse");
+        assert_eq!(
+            dat.text(0).as_deref(),
+            Some("Hey, {PlayerGender}[mister/miss]!")
+        );
+        assert_eq!(
+            plain_marker(MARKER_PLAYER_GENDER),
+            "{PlayerGender}",
+            "the session resolver keys off this marker"
         );
     }
 

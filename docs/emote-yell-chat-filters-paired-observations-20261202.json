@@ -1,0 +1,270 @@
+{
+ "schema": "paired-observations/v1",
+ "date": "2026-12-02",
+ "actor": "survey-485f-w46",
+ "owners": {
+  "emotes": "kuluu-next-1yjl.13",
+  "chat_filters": "kuluu-next-1yjl.20"
+ },
+ "identity": {
+  "host": "MacBookPro.lan (Darwin 27)",
+  "game": "30261102_0; FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, run-reference.py --reference-profile baseline --accept-agreement, 1280x720, control port 54461 (second instance on 54462 for B1 only), control addon only",
+  "kuluu": "target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc (main fe313e89, not rebuilt), run-client.py --menu-profile baseline, minimal-ui Reference Minimum 30 FPS, muted, captures 2560x1440, key-drive 127.0.0.1:55461",
+  "commits_since_pin": "34 commits touching kuluu/, kuluu-render/ or kuluu-session/ landed on origin/kuluu-main after fe313e89 (to e5ac4184). Only e36c3ff0 (per-row chat filter choice sets, kuluu-next-1yjl.64) and 664d67ce (chat filter words, kuluu-next-1yjl.65) touch this scenario; none touch emotes, motion or facing.",
+  "server": "xi-trial (local LSB)",
+  "settings": "Chat Filters at defaults except the states under test; Window 1 Resize Time level 2 (default) and maximum for B3, restored to level 2",
+  "leases": [
+   "account:sv8ref1128",
+   "account:sv8nat1128",
+   "reference-port:54461",
+   "reference-port:54462",
+   "kuluu-keydrive-port:55461",
+   "build:target/idx-survey-w35 (shared read)"
+  ]
+ },
+ "fixture": {
+  "chars": "26 Lobbyrone, 27 Lobbyrtwo, 28 Lobbykone, 29 Lobbyktwo, 30 Lobbymithr, 32 Lobbymithk; accounts 1021, 1022",
+  "before": "artifacts/survey-485f/w46/fixture/before.sql sha256 9dcf3293f197e0bdebb01c0ae8102f9455596fe7a1b715dcd6bbb7cf07153e98",
+  "restored": "artifacts/survey-485f/w46/fixture/restored.sql sha256 4130fa0ee95dab940f24157f06fc32bd515449f0b5a5ac6daa702e976490921e",
+  "restore": "single-column UPDATEs (artifacts/survey-485f/w46/fixture/restore.sql): positions, Lobbymithr zones, Lobbyrtwo char_exp.rdm, char_history chats_sent and distance_travelled. gmlevel and chatfilters were already back to the before values.",
+  "residual": "playtime, last_logout, lastupdate, char_recast and char_effects timestamps, char_flags.disconnecting 1->0 (27, 30), char_vars [YELL]Cooldown rows for 26 and 27 (not deleted)",
+  "memory": "bd remember 2026-12-02-survey-485f-w46-fixture"
+ },
+ "cases": {
+  "A1_ref_performs_kuluu_observes_elvaan": {
+   "census_gap": "Observer view of emote motions beyond /bow and /cheer",
+   "inputs": "Reference Lobbyrtwo (Elvaan M) performs /doubt /shocked /sulk /huh /slap /jump and /jobemote rdm (temporary RDM1, restored WHM99); Kuluu Lobbykone (Hume) observes. Kuluu screenshots every 0.1 s for 3.5 s (6 s for rdm); reference own view captured separately with the same cadence. Both characters placed with GM setPos 4 yalms apart on an east-west line in Southern San d'Oria (157,-2,158) and (161,-2,158); the performer at rot 0 or 128 faces the observer. Kuluu observer camera yaw set to 2.0-2.1 rad by key-drive (rear-offset view showing the performer's front beside the own character); reference observer camera rotated with held left-arrow keys until the performer stood clear. Daylight (game 05:00-16:00).",
+   "reference_own_view": {
+    "doubt": "visible body gesture",
+    "shocked": "visible body gesture",
+    "sulk": "visible body gesture",
+    "huh": "arms-out shrug",
+    "slap": "no visible motion (crop difference at idle level)",
+    "jump": "airborne jump at 0.3-0.9 s",
+    "jobemote rdm": "arm raise with rose-petal particles for about 5 s"
+   },
+   "kuluu_observer": {
+    "doubt": "no motion (idle sway only)",
+    "shocked": "no motion",
+    "sulk": "no motion",
+    "huh": "crouch or squat",
+    "slap": "raised hand, then a point",
+    "jump": "no motion",
+    "jobemote rdm": "no motion, no particles"
+   },
+   "frames": {
+    "kuluu": [
+     "artifacts/survey-485f/w46/kuluu/R_doubt_mont.png",
+     "artifacts/survey-485f/w46/kuluu/R_shocked_mont.png",
+     "artifacts/survey-485f/w46/kuluu/R_sulk_mont.png",
+     "artifacts/survey-485f/w46/kuluu/R_huh_mont.png",
+     "artifacts/survey-485f/w46/kuluu/R_slap_mont.png",
+     "artifacts/survey-485f/w46/kuluu/R_jump_mont.png",
+     "artifacts/survey-485f/w46/kuluu/R_jobemote_rdm_mont.png"
+    ],
+    "reference": [
+     "artifacts/survey-485f/w46/ref/RS_doubt_mont.png",
+     "artifacts/survey-485f/w46/ref/RS_shocked_mont.png",
+     "artifacts/survey-485f/w46/ref/RS_sulk_mont.png",
+     "artifacts/survey-485f/w46/ref/RS_huh_mont.png",
+     "artifacts/survey-485f/w46/ref/RS_slap_mont.png",
+     "artifacts/survey-485f/w46/ref/RS_jump_mont.png",
+     "artifacts/survey-485f/w46/ref/RS_jobemote_rdm_mont.png"
+    ]
+   },
+   "result": "different: Kuluu draws no observer motion for doubt, shocked, sulk, jump and rdm, a squat for huh and a hand raise for untargeted slap.",
+   "depends_on_landed": "No. 664d67ce and e36c3ff0 touch chat filters only; no emote, motion or facing commit landed after fe313e89.",
+   "status": "different",
+   "beads": [
+    "kuluu-next-1yjl.33",
+    "kuluu-next-1yjl.59",
+    "kuluu-next-1yjl.11.1"
+   ]
+  },
+  "A2_kuluu_performs_ref_observes_elvaan": {
+   "census_gap": "Observer view of emote motions beyond /bow and /cheer",
+   "inputs": "Kuluu Lobbyktwo (Elvaan M) performs the same emotes; reference Lobbyrtwo observes with raw captures every 0.1 s for 3.5 s (0.15 s for 6 s for rdm). Lobbykone was replaced because the reference does not draw it (char_monstrosity row). Both characters placed with GM setPos 4 yalms apart on an east-west line in Southern San d'Oria (157,-2,158) and (161,-2,158); the performer at rot 0 or 128 faces the observer. Kuluu observer camera yaw set to 2.0-2.1 rad by key-drive (rear-offset view showing the performer's front beside the own character); reference observer camera rotated with held left-arrow keys until the performer stood clear. Daylight (game 05:00-16:00).",
+   "reference_observer": {
+    "doubt": "gesture 0.5-2.1 s",
+    "shocked": "gesture 0.9-2.7 s",
+    "sulk": "gesture 0.7-3.4 s",
+    "huh": "arms-out shrug 1.0-3.3 s (the reference motion, so Kuluu sends the right emote)",
+    "slap": "no motion",
+    "jump": "no motion: Kuluu prints '/jump: not supported yet' and sends nothing",
+    "jobemote rdm": "arm raise and rose particles, as for a reference performer"
+   },
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w46/ref/K_doubt_mont.png",
+     "artifacts/survey-485f/w46/ref/K_shocked_mont.png",
+     "artifacts/survey-485f/w46/ref/K_sulk_mont.png",
+     "artifacts/survey-485f/w46/ref/K_huh_mont.png",
+     "artifacts/survey-485f/w46/ref/K_slap_mont.png",
+     "artifacts/survey-485f/w46/ref/K_jump_mont.png",
+     "artifacts/survey-485f/w46/ref/K_jobrdm_mont.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w46/kuluu/K_jump_chat.png"
+    ]
+   },
+   "result": "The reference draws the right motion for every emote Kuluu sends. Kuluu's observer defects are receive-side. Kuluu cannot send /jump.",
+   "depends_on_landed": "No.",
+   "status": "reference baseline confirms Kuluu send path; /jump missing"
+  },
+  "A3_mithra_performer": {
+   "census_gap": "Observer view of emote motions beyond /bow and /cheer",
+   "inputs": "Reference relogged as Lobbymithr (Mithra F, gmlevel 0 unchanged; moved by Kuluu GM setPos). Kuluu Lobbyktwo observes. Same emotes plus /jump and /jobemote rdm (no job change). Both characters placed with GM setPos 4 yalms apart on an east-west line in Southern San d'Oria (157,-2,158) and (161,-2,158); the performer at rot 0 or 128 faces the observer. Kuluu observer camera yaw set to 2.0-2.1 rad by key-drive (rear-offset view showing the performer's front beside the own character); reference observer camera rotated with held left-arrow keys until the performer stood clear. Daylight (game 05:00-16:00).",
+   "reference_own_view": {
+    "doubt": "gesture",
+    "shocked": "gesture",
+    "sulk": "gesture",
+    "huh": "arms-out shrug",
+    "slap": "no motion",
+    "jump": "jump 0.2-0.9 s",
+    "jobemote rdm": "pose and rose particles 0.9-4.5 s"
+   },
+   "kuluu_observer": {
+    "doubt": "no motion",
+    "shocked": "no motion",
+    "sulk": "no motion",
+    "huh": "crouch or squat 0.7-3.0 s",
+    "slap": "raised hand 0.6-3.3 s",
+    "jump": "no motion",
+    "jobemote rdm": "no motion"
+   },
+   "frames": {
+    "kuluu": [
+     "artifacts/survey-485f/w46/kuluu/M_huh_mont.png",
+     "artifacts/survey-485f/w46/kuluu/M_slap_mont.png",
+     "artifacts/survey-485f/w46/kuluu/M_doubt_mont.png"
+    ],
+    "reference": [
+     "artifacts/survey-485f/w46/ref/MS_huh_mont.png",
+     "artifacts/survey-485f/w46/ref/MS_slap_mont.png",
+     "artifacts/survey-485f/w46/ref/MS_doubt_mont.png"
+    ],
+    "kuluu_dirs": [
+     "artifacts/survey-485f/w46/kuluu/M_doubt/",
+     "artifacts/survey-485f/w46/kuluu/M_shocked/",
+     "artifacts/survey-485f/w46/kuluu/M_sulk/",
+     "artifacts/survey-485f/w46/kuluu/M_huh/",
+     "artifacts/survey-485f/w46/kuluu/M_slap/",
+     "artifacts/survey-485f/w46/kuluu/M_jump/",
+     "artifacts/survey-485f/w46/kuluu/M_jobrdm/"
+    ],
+    "reference_dirs": [
+     "artifacts/survey-485f/w46/ref/MS_doubt/",
+     "artifacts/survey-485f/w46/ref/MS_shocked/",
+     "artifacts/survey-485f/w46/ref/MS_sulk/",
+     "artifacts/survey-485f/w46/ref/MS_huh/",
+     "artifacts/survey-485f/w46/ref/MS_slap/",
+     "artifacts/survey-485f/w46/ref/MS_jump/",
+     "artifacts/survey-485f/w46/ref/MS_jobrdm/"
+    ]
+   },
+   "result": "different: the same split as the Elvaan performer. Race does not change the Kuluu observer defects.",
+   "depends_on_landed": "No.",
+   "status": "different"
+  },
+  "A4_targeted_emote_facing": {
+   "census_gap": "Observer view of emote motions beyond /bow and /cheer",
+   "inputs": "Performer set perpendicular to the observer (rot 64) with setPos. Performer targets the observer (/ta, then /point <t> and /wave <t>). Server rotation read with !exec getRotPos from the Kuluu GM character before and after.",
+   "reference_performer": "The reference performer turns to face the target in its own view and stays turned (ref/aim0.png, aim_point_after.png, aim_wave_after.png; ref/rot_aim_pair.png). Server rotation stays 64 (ROT 64, ROT2 64), so the turn is not sent to the server.",
+   "kuluu_observer_of_reference": "Kuluu turns the remote reference performer toward the target and keeps it turned (kuluu/aim0.png, aim_point_after.png, aim_wave_after.png).",
+   "kuluu_performer": "Kuluu's own character does not turn (kuluu/K_wave_own_pair.png); published self heading stays 64. Text 'points at Lobbyrtwo.' and 'waves to Lobbyrtwo.'.",
+   "reference_observer_of_kuluu": "The reference keeps the remote performer at its heading and plays the point and wave toward that heading (ref/K_point_mont.png, K_wave_mont.png, K_point_after.png).",
+   "result": "different in both views. Reference: the performer turns locally; observers keep the server heading. Kuluu: the performer does not turn; observers turn the remote performer. The scorecard row 'Targeted emotes (/wave <t>)...' was matched on 'no turn observed in either' and is contradicted for the perpendicular case.",
+   "note": "A first Kuluu /point <t> printed 'points south.' because the key-drive Escape cleared the Kuluu target; it was rerun without Escape.",
+   "depends_on_landed": "No.",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13"
+  },
+  "B1_yell_ref_observer": {
+   "census_gap": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
+   "inputs": "Port Jeuno (yell area). Reference A Lobbyrtwo sends /yell; second reference client B (Lobbykone, port 54462) observes with Chat Filters Yell ON, then Yell OFF; raw captures every 0.5 s for 16 s, log area cropped",
+   "reference": {
+    "Yell ON": "'Lobbyrtwo[PortJeuno]: w46 yell refB ON' shows in the collapsed log bar from 1.1 s to 5.6 s, then the bar is empty",
+    "Yell OFF": "'Lobbyrtwo[PortJeuno]: w46 yell refB OFF' shows from 1.1 s to 5.6 s, the same as ON",
+    "choices": "Yell offers OFF and ON only (no Hold), as recorded by w36",
+    "wire": "chars.chatfilters_2 for Lobbykone 1638400 with Yell ON, 1572864 with Yell OFF (bit 0x10000), back to 1638400 after restore"
+   },
+   "frames": [
+    "artifacts/survey-485f/w46/ref/B_yON_mont.png",
+    "artifacts/survey-485f/w46/ref/B_yOFF_mont.png",
+    "artifacts/survey-485f/w46/ref3/b8.png",
+    "artifacts/survey-485f/w46/ref3/b9.png",
+    "artifacts/survey-485f/w46/ref3/b11.png"
+   ],
+   "result": "The reference prints another player's yell with Yell ON and with Yell OFF, with the same lifetime of about 5 s at Resize Time level 2. Neither state suppresses the line on this server. This matches the Say ON pattern from w36.",
+   "status": "reference baseline recorded"
+  },
+  "B2_yell_kuluu_observer": {
+   "census_gap": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
+   "inputs": "Kuluu Lobbykone observes reference A /yell in Port Jeuno with Kuluu Yell ON, Hold, OFF in turn (w35 binary; Kuluu cannot send /yell, kuluu-next-1yjl.19)",
+   "kuluu": "The yell prints in all three states as '[Lobbyrtwo] : text'. Kuluu offers Hold for Yell; the reference does not.",
+   "frames": [
+    "artifacts/survey-485f/w46/kuluu/kyON_0.png",
+    "artifacts/survey-485f/w46/kuluu/kyHOLD_0.png",
+    "artifacts/survey-485f/w46/kuluu/kyOFF_0.png"
+   ],
+   "result": "Visibility matches. The reference also prints the yell with ON and with OFF. The Hold choice and the line format differ, and existing rows already record both: choice sets in kuluu-next-1yjl.64 (fixed by e36c3ff0, not in w35) and yell echo format in kuluu-next-1yjl.19.",
+   "depends_on_landed": "e36c3ff0 changes the Yell choice set to OFF/ON. Visibility does not depend on 664d67ce or e36c3ff0.",
+   "status": "matched (visibility); choice-set and format differences belong to existing rows"
+  },
+  "B3_hold_seconds_resize_levels": {
+   "census_gap": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
+   "inputs": "Say line from the other client, Say OFF and Say Hold, Window 1 Resize Time at level 2 (default on both clients) and at maximum; collapsed log bar captured every 0.5 s (default) or 2 s (maximum) until it empties; runs at maximum repeated after the log had emptied",
+   "reference": {
+    "level 2 OFF": "about 5 s",
+    "level 2 Hold": "about 10 s",
+    "max OFF": "about 30 s",
+    "max Hold": "about 60 s"
+   },
+   "kuluu": {
+    "level 2 OFF": "about 5 s",
+    "level 2 Hold": "about 5 s",
+    "max OFF": "about 30 to 32 s",
+    "max Hold": "about 28 to 30 s"
+   },
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w46/ref/sOFFd_mont.png",
+     "artifacts/survey-485f/w46/ref/sHOLDd_mont.png",
+     "artifacts/survey-485f/w46/ref/sOFFm_mont.png",
+     "artifacts/survey-485f/w46/ref/sHOLDm2_mont.png",
+     "artifacts/survey-485f/w46/ref/idleM_mont.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w46/kuluu/kOFFd_mont.png",
+     "artifacts/survey-485f/w46/kuluu/kHOLDd_mont.png",
+     "artifacts/survey-485f/w46/kuluu/kOFFm_mont.png",
+     "artifacts/survey-485f/w46/kuluu/kHOLDm2_mont.png",
+     "artifacts/survey-485f/w46/kuluu/kidle_mont.png"
+    ],
+    "settings": [
+     "artifacts/survey-485f/w46/ref/rm29.png",
+     "artifacts/survey-485f/w46/kuluu/km29.png"
+    ]
+   },
+   "invalid_runs": "ref/sHOLDm and kuluu/kHOLDm started with a re-expanded multi-row log and are not used",
+   "result": "Resize Time scales the OFF lifetime the same way on both clients (5 s to 30 s). In the reference, Hold doubles the lifetime at both levels. Kuluu gives Hold the same lifetime as OFF at both levels. This extends the existing Hold row of kuluu-next-1yjl.62.",
+   "depends_on_landed": "No. 664d67ce and e36c3ff0 do not change log line lifetime.",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.62"
+  },
+  "B4_unity": {
+   "census_gap": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
+   "result": "Unreached. Neither leased character is in Unity. Joining Unity changes shared character state, so it was not attempted.",
+   "status": "unreached"
+  }
+ },
+ "not_observed": [
+  "Galka and Tarutaru performers: no leased character of those races.",
+  "A reference observer of a jumping reference performer (needs two reference clients); Kuluu cannot send /jump.",
+  "Reference own view of untargeted /slap from the front (rear and observer views show no motion).",
+  "Targeted emotes at angles other than 90 degrees.",
+  "Unity chat filter: no leased character is in Unity."
+ ],
+ "scorecard_patch": "artifacts/survey-485f/w46/scorecard-patch.json"
+}

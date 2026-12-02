@@ -34,22 +34,21 @@ use spell_recasts::{ReceivedSpellRecasts, SpellMetadata};
 pub(crate) use codec::*;
 pub use codec::{
     build_subpacket_action, build_subpacket_auc_ask_commit, build_subpacket_auc_bid,
-    build_subpacket_config_flags, build_subpacket_job_mastery_display,
-    build_subpacket_search_comment,
     build_subpacket_auc_info, build_subpacket_auc_lot_cancel, build_subpacket_auc_lot_check,
     build_subpacket_auc_lot_in, build_subpacket_auc_work_check, build_subpacket_bazaar_buy,
     build_subpacket_bazaar_close, build_subpacket_bazaar_exit, build_subpacket_bazaar_itemset,
-    build_subpacket_bazaar_list, build_subpacket_bazaar_message, build_subpacket_bazaar_open, build_subpacket_buffcancel,
-    build_subpacket_camp, build_subpacket_dice, build_subpacket_emote_list_req, build_subpacket_item_search,
-    build_subpacket_sit,
-    build_subpacket_style_lock, build_subpacket_house_open, build_subpacket_layout_end, build_subpacket_equip_inspect,
-    build_subpacket_equip_set, build_subpacket_fishing, build_subpacket_item_move,
-    build_subpacket_item_stack, build_subpacket_item_use, build_subpacket_motion,
-    build_subpacket_myroom_job, build_subpacket_pbx, build_subpacket_reqlogout,
-    build_subpacket_guild_buy, build_subpacket_guild_list_req, build_subpacket_guild_sell,
-    build_subpacket_reqsubmapnum, build_subpacket_shop_buy, build_subpacket_shop_sell_req,
-    build_subpacket_shop_sell_set, build_subpacket_tracking_end, build_subpacket_tracking_list,
-    build_subpacket_tracking_start, log_action_sent,
+    build_subpacket_bazaar_list, build_subpacket_bazaar_message, build_subpacket_bazaar_open,
+    build_subpacket_buffcancel, build_subpacket_camp, build_subpacket_config_flags,
+    build_subpacket_dice, build_subpacket_emote_list_req, build_subpacket_equip_inspect,
+    build_subpacket_equip_set, build_subpacket_fishing, build_subpacket_guild_buy,
+    build_subpacket_guild_list_req, build_subpacket_guild_sell, build_subpacket_house_open,
+    build_subpacket_item_move, build_subpacket_item_search, build_subpacket_item_stack,
+    build_subpacket_item_use, build_subpacket_job_mastery_display, build_subpacket_layout_end,
+    build_subpacket_motion, build_subpacket_myroom_job, build_subpacket_pbx,
+    build_subpacket_reqlogout, build_subpacket_reqsubmapnum, build_subpacket_search_comment,
+    build_subpacket_shop_buy, build_subpacket_shop_sell_req, build_subpacket_shop_sell_set,
+    build_subpacket_sit, build_subpacket_style_lock, build_subpacket_tracking_end,
+    build_subpacket_tracking_list, build_subpacket_tracking_start, log_action_sent,
 };
 
 struct NpcNameResolver {
@@ -621,8 +620,7 @@ async fn run_map_session(
 
     let mut target_cache: std::collections::HashMap<u16, u32> = Default::default();
 
-    let mut kind_cache: std::collections::HashMap<u32, CachedEntityKind> =
-        Default::default();
+    let mut kind_cache: std::collections::HashMap<u32, CachedEntityKind> = Default::default();
 
     let mut claim_cache: std::collections::HashMap<u32, u32> = Default::default();
 
@@ -665,6 +663,8 @@ async fn run_map_session(
     // The character's config word, seeded by the login packet inside the flood and refreshed by
     // each s2c 0x0B4; a toggle command reads it (see `track_config_word`).
     let mut config_flags: u32 = 0;
+    // The race byte of the character's own appearance, from s2c 0x051 (see `track_self_race`).
+    let mut self_race: Option<u8> = None;
     let self_login_received = drain_zone_flood(
         map,
         flood_deadline,
@@ -703,6 +703,7 @@ async fn run_map_session(
         &mut blue_magic_receipts,
         &mut vana_clock,
         &mut config_flags,
+        &mut self_race,
     )
     .await;
     tracing::info!(
@@ -783,6 +784,7 @@ async fn run_map_session(
                 &mut blue_magic_receipts,
                 &mut vana_clock,
                 &mut config_flags,
+                &mut self_race,
             )
             .await;
         };
@@ -795,7 +797,9 @@ async fn run_map_session(
     let zone_in_requests_deferred = total_subs == 0;
     let mut group_list_deferred = false;
     if zone_in_requests_deferred {
-        tracing::info!("no zone-in datagram before GAMEOK; the keepalive loop sends the zone-in requests");
+        tracing::info!(
+            "no zone-in datagram before GAMEOK; the keepalive loop sends the zone-in requests"
+        );
     } else {
         {
             let payload = build_subpacket_gameok(sub_seq);
@@ -926,6 +930,7 @@ async fn run_map_session(
         blue_magic_receipts,
         vana_clock,
         config_flags,
+        self_race,
         iteration == 1,
     )
     .await
@@ -1058,6 +1063,7 @@ async fn drain_zone_flood(
     blue_magic_receipts: &mut BlueMagicReceiptScope,
     vana_clock: &mut ServerVanaClock,
     config_flags: &mut u32,
+    self_race: &mut Option<u8>,
 ) -> bool {
     let mut self_login_received = false;
     while std::time::Instant::now() < deadline {
@@ -1085,6 +1091,7 @@ async fn drain_zone_flood(
                             .is_ok_and(|login| login.unique_no == self_char_id);
                     }
                     track_config_word(sub.opcode, sub.data, config_flags);
+                    track_self_race(sub.opcode, sub.data, self_race);
                     // GP_CLI_COMMAND_GAMEOK::process answers c2s 0x00C with ENTERZONE
                     // first (vendor/server/src/map/packets/c2s/0x00c_gameok.cpp), so on a
                     // fast link it lands inside this post-GAMEOK drain instead of the
@@ -1160,6 +1167,19 @@ async fn drain_zone_flood(
 /// zone-in flood, before the keepalive loop runs, so both receive loops call this. Without the
 /// seed, a bare toggle such as `/displayhead` would read a zero word and raise a flag that is
 /// already raised.
+/// Record the race byte of the character's own appearance (s2c 0x051), which
+/// selects the gender branch of event text. The zone-in flood carries the first
+/// one, so both receive loops call this, like [`track_config_word`].
+fn track_self_race(opcode: u16, body: &[u8], self_race: &mut Option<u8>) {
+    if opcode != ffxi_proto::map::s2c::GRAP_LIST {
+        return;
+    }
+    if let Some(decode::LookData::Equipped { race, .. }) = decode::LookData::decode_grap_list(body)
+    {
+        *self_race = Some(race);
+    }
+}
+
 fn track_config_word(opcode: u16, body: &[u8], config_flags: &mut u32) {
     let word = match opcode {
         ffxi_proto::map::s2c::LOGIN => decode::ServerLogin::config_word(body),
@@ -1944,7 +1964,7 @@ fn handle_sub_packet(
                         hp_pct: Some(pet.hp_pct),
                         allegiance: None,
                         new_character: None,
-                            mentor: None,
+                        mentor: None,
                         anonymous: None,
                         away: None,
                     });
@@ -2457,13 +2477,9 @@ fn handle_sub_packet(
             name_cache,
             self_char_name,
         ),
-        s2c::TROPHY_SOLUTION => treasure::handle_trophy_solution(
-            sub.data,
-            event_tx,
-            sysmes,
-            pool,
-            self_char_name,
-        ),
+        s2c::TROPHY_SOLUTION => {
+            treasure::handle_trophy_solution(sub.data, event_tx, sysmes, pool, self_char_name)
+        }
         s2c::ABIL_RECAST => {
             let recasts = decode_abil_recast(sub.data);
             let _ = event_tx.send(AgentEvent::AbilityRecastsUpdated { recasts });
@@ -2725,7 +2741,11 @@ fn handle_sub_packet(
                 };
                 let _ = event_tx.send(AgentEvent::EventDialog { dialog });
             } else if let Some(line) = decode_chat_std(sub.data, autotranslate_names) {
-                if sub.data.first().is_some_and(|kind| has_system_header(*kind)) {
+                if sub
+                    .data
+                    .first()
+                    .is_some_and(|kind| has_system_header(*kind))
+                {
                     let _ = event_tx.send(AgentEvent::ChatLine {
                         line: ChatLine::plain(line.channel, "", SYSTEM_MESSAGE_HEADER),
                     });
@@ -3003,12 +3023,13 @@ fn handle_sub_packet(
                         index: a.index,
                         item_no: a.item_no,
                         words: decode::AugmentExtdata::decode(&a.extdata).map(|x| x.words),
-                        escutcheon: decode::EscutcheonExtdata::decode(a.item_no, &a.extdata)
-                            .map(|data| kuluu_snapshot::EscutcheonProgress {
+                        escutcheon: decode::EscutcheonExtdata::decode(a.item_no, &a.extdata).map(
+                            |data| kuluu_snapshot::EscutcheonProgress {
                                 hundredths: data.hundredths,
                                 penalty: data.penalty,
                                 objective: data.objective,
-                            }),
+                            },
+                        ),
                     },
                 });
                 if crate::furnishing::is_furnishing_item(a.item_no) {
@@ -3030,7 +3051,8 @@ fn handle_sub_packet(
                 .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
                 .and_then(|id| u16::try_from(id).ok())
                 .unwrap_or(0);
-            for line in item_search_lines(sysmes, &mog.containers_holding(item), item, self_char_name)
+            for line in
+                item_search_lines(sysmes, &mog.containers_holding(item), item, self_char_name)
             {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
@@ -3497,11 +3519,7 @@ fn apply_self_battle2_to_cast(
 /// MagicStart follows, so without this the gate would block the next spell for
 /// the whole cast time. A started cast keeps its gate; "wait longer" answers a
 /// second request and says nothing about the one in flight.
-fn release_refused_cast(
-    self_char_id: u32,
-    data: &[u8],
-    cast_in_flight: &mut Option<CastInFlight>,
-) {
+fn release_refused_cast(self_char_id: u32, data: &[u8], cast_in_flight: &mut Option<CastInFlight>) {
     if data.len() < 24 || u32::from_le_bytes(data[0..4].try_into().unwrap()) != self_char_id {
         return;
     }
@@ -3572,6 +3590,8 @@ async fn keepalive_loop(
     mut vana_clock: ServerVanaClock,
     // The config word the zone-in drain left (see `track_config_word`).
     mut config_flags: u32,
+    // The own race the zone-in drain left (see `track_self_race`).
+    mut self_race: Option<u8>,
     // The reference shows the server message in the chat log after login
     // (artifacts/nameplate-size-20261110/reference-v30-mh). Its behaviour
     // after a zone change is not observed, so only the login zone asks.
@@ -3630,6 +3650,9 @@ async fn keepalive_loop(
         npc_name_resolver.root.clone(),
         character_name.clone(),
     );
+    if let Some(race) = self_race {
+        dialog_session.set_player_race(race);
+    }
 
     for (opcode, body) in &flood_zone_messages {
         emit_zone_message_chat(
@@ -3637,7 +3660,6 @@ async fn keepalive_loop(
             body,
             &mut dialog_session,
             current_zone_id,
-            &character_name,
             &name_cache,
             &event_tx,
         );
@@ -6848,6 +6870,10 @@ async fn keepalive_loop(
                             }
 
                             track_config_word(sub.opcode, sub.data, &mut config_flags);
+                            track_self_race(sub.opcode, sub.data, &mut self_race);
+                            if let Some(race) = self_race {
+                                dialog_session.set_player_race(race);
+                            }
 
                             if sub.opcode == ffxi_proto::map::s2c::CHAR_PC {
                                 if let Ok(head) = decode::PosHead::decode(sub.data) {
@@ -6888,7 +6914,6 @@ async fn keepalive_loop(
                             &body,
                             &mut dialog_session,
                             current_zone_id,
-                            &character_name,
                             &name_cache,
                             &event_tx,
                         );
@@ -7105,7 +7130,6 @@ fn emit_zone_message_chat(
     body: &[u8],
     dialog_session: &mut crate::event_dialog::DialogSession,
     zone_id: u16,
-    character_name: &str,
     names: &std::collections::HashMap<u32, String>,
     event_tx: &EventSender,
 ) {
@@ -7203,7 +7227,7 @@ fn emit_zone_message_chat(
                     &msg,
                     zone_text,
                     zone_channel,
-                    character_name,
+                    dialog_session.player(),
                     dialog_session.item_wording(),
                 ),
             });
@@ -7241,7 +7265,7 @@ fn zone_message_chat_line(
     msg: &ZoneMessage,
     zone_text: Option<String>,
     speakerless_channel: ChatChannel,
-    player_name: &str,
+    player: &crate::event_dialog::DialogPlayer,
     items: &crate::event_dialog::ItemWording,
 ) -> ChatLine {
     let speaker = msg.speaker.clone();
@@ -7270,7 +7294,7 @@ fn zone_message_chat_line(
         crate::event_dialog::substitute_text_params(
             crate::event_dialog::substitute_names(
                 ffxi_event::clean_display(&raw, &msg.nums),
-                player_name,
+                player,
                 speaker.as_deref(),
             ),
             msg.actor.as_deref(),
@@ -7828,8 +7852,16 @@ fn decode_battle2_action(
                     continue;
                 }
                 let mut lines = build_battle2_line(
-                    mes_basic, num, &cas_name, &tar_name, cas_articleless, tar_articleless, amount,
-                    cmd_arg, cmd_no, numbers,
+                    mes_basic,
+                    num,
+                    &cas_name,
+                    &tar_name,
+                    cas_articleless,
+                    tar_articleless,
+                    amount,
+                    cmd_arg,
+                    cmd_no,
+                    numbers,
                 );
                 battle_log_mode::classify(
                     &mut lines,
@@ -8162,9 +8194,7 @@ pub(crate) struct MesBasicTables {
 }
 
 /// The install's spell names by spell id, read from the spell catalog.
-fn install_spell_names(
-    root: &ffxi_dat::DatRoot,
-) -> Option<std::collections::HashMap<u16, String>> {
+fn install_spell_names(root: &ffxi_dat::DatRoot) -> Option<std::collections::HashMap<u16, String>> {
     use ffxi_dat::spell_catalog::{OriginalSpellCatalog, SpellId, SPELL_TEXT_SLOT_COUNT};
     let catalog = OriginalSpellCatalog::open(root)
         .map_err(|e| tracing::warn!(error = %e, "no install spell names; battle lines use the built-in names"))
@@ -9459,10 +9489,7 @@ fn event_speech_item_spans(
                 ffxi_vocab::item_names::lookup(id).map(str::to_string),
                 ChatSpanKind::Item,
             ),
-            (
-                items.key_item_name(id),
-                ChatSpanKind::KeyItem,
-            ),
+            (items.key_item_name(id), ChatSpanKind::KeyItem),
         ];
         let hit = names.into_iter().find_map(|(name, kind)| {
             let name = name.filter(|n| !n.is_empty())?;
@@ -9747,12 +9774,10 @@ fn spawn_ah_search(
                     }
                 }
             }
-            AhSearchQuery::History { item_id, stack } => {
-                history_event(
-                    crate::search_client::ah_history(&endpoint, item_id, stack).await,
-                    stack,
-                )
-            }
+            AhSearchQuery::History { item_id, stack } => history_event(
+                crate::search_client::ah_history(&endpoint, item_id, stack).await,
+                stack,
+            ),
         };
         inflight.store(false, Ordering::Release);
         let _ = event_tx.send(event);
@@ -9794,7 +9819,11 @@ fn spawn_linkshell_roster(
     tokio::spawn(async move {
         let event = match crate::search_client::linkshell_roster(&endpoint, shell_id).await {
             Ok(members) => {
-                tracing::info!(shell_id, members = members.len(), "linkshell roster answered");
+                tracing::info!(
+                    shell_id,
+                    members = members.len(),
+                    "linkshell roster answered"
+                );
                 AgentEvent::LinkshellRosterResults {
                     shell_id,
                     request,
@@ -9867,10 +9896,7 @@ fn spawn_player_search(
 
 /// Map a history lookup outcome to its event. The error chain goes to tracing
 /// only; the player sees an unavailable history, never the internal text.
-fn history_event(
-    result: anyhow::Result<ffxi_proto::search::AhHistory>,
-    stack: bool,
-) -> AgentEvent {
+fn history_event(result: anyhow::Result<ffxi_proto::search::AhHistory>, stack: bool) -> AgentEvent {
     match result {
         Ok(h) => AgentEvent::AuctionHistoryResults {
             history: crate::state::AhHistoryView::from_wire(h, stack),
@@ -10095,7 +10121,8 @@ pub const SESSION_TICK_PERIOD: std::time::Duration = std::time::Duration::from_m
 
 /// Period of the event VM clock. A timed wait ends on a tick: at the session
 /// period each 0.5 s narration wait took 0.7 s.
-pub(crate) const EVENT_TICK_PERIOD: std::time::Duration = std::time::Duration::from_nanos(33_333_333);
+pub(crate) const EVENT_TICK_PERIOD: std::time::Duration =
+    std::time::Duration::from_nanos(33_333_333);
 
 const MOVE_EMISSION_PERIOD: std::time::Duration = std::time::Duration::from_millis(100);
 
