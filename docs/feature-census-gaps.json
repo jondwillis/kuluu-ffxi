@@ -16172,14 +16172,13 @@
    "owner_bead": "kuluu-next-dwfc.5.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx2 did not reach it; needs kuluu-next-9n67 (free inventory slot) and frame-timed capture",
+   "state": "open: survey-fx2 did not reach it; fixture ready (kuluu-next-9n67: free slot 30 on chars 9/10); needs frame-timed capture",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-9n67"
+   "scorecard_rows": []
   },
   {
    "family": "world-render",
@@ -16207,14 +16206,13 @@
    "owner_bead": "kuluu-next-dwfc.5.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx2 did not reach it; needs kuluu-next-9n67 (free inventory slot for Instant Warp)",
+   "state": "open: survey-fx2 did not reach it; fixture ready (kuluu-next-9n67: free slot 30 on chars 9/10); needs paired Instant Warp trial",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-9n67"
+   "scorecard_rows": []
   },
   {
    "family": "combat",
