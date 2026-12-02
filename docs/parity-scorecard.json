@@ -25112,6 +25112,92 @@
    "reason_class": "needs-fix",
    "reason": "Reference pins the held Party line in cyan above the log and drops it about 6 s after the flood; Kuluu shows it as an ordinary log row.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar fewer-than-six-members lines 8078/8079: text, log mode 142 and white colour (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario gap607-8078-8079 (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar event 5 temporary item picker: 'Nothing.' plus rows with count above 0, count-0 hiding, cursor row 0 and the pick reply (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.4",
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario gap609-event5-picker (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar event 5 temporary item picker: bottom-left menu window with 3 visible rows and a scroll bar (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario gap609-event5-picker (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference uses the standard bottom-left event menu window with 3 visible rows and a scroll bar. Kuluu opens a centred window titled '???' with every row. Same mechanism as the Dremi and Rendezvous long menus (yxn4.82); Kuluu's own event 17/18 menus already use the bottom-left window."
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar feather quiz lines 8048/8049 and Odin line 8030: two-space indent after the line break in the mode 142 chat line (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.95",
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario gap610-quiz-lines (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference indents the line after an explicit newline by two spaces in mode 142 chat lines. Kuluu keeps the break but starts the next line at the margin. The event-dialog say path does indent. zdd.95 owns the per-mode hard-newline indent rule (mode 146 no indent, mode 142 indent)."
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar feather quiz preset 3: two-row 'My name...' menu; 'I do not know.' sends option 0 and ends with no message (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario gap610-quiz-lines (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar feather quiz event 18: ten-row menu, about 3 s pause, then 8053 with key item 884 'Siegrune's feather' (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario gap608-event18 (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar trial tome event 17: review menus, Moogle's Almanack forecast lines and Trial 5 detail (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario probe-event17-trial-tome (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar event 19 (director 17097390 or qm2): cutscene advances past 8117 to the 'What do you know?' menu and ends after 8135/8136 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.85",
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario probe-event19-director (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference advances 8117 to 8118 on one Enter and reaches the menu. Kuluu streams unbounded ActorTransform cues for actor 17097391 after the first Enter and never shows 8118; Enter and Escape do nothing; only a restart clears it (3 of 3 runs)."
+  },
+  {
+   "family": "content",
+   "scenario": "Odin's Chamber lines 8030, 8031 (countdown 10) and 8012 sent as messageSpecial: text and log mode 142, no speaker name (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario probe-odin-lines (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar key item names 884 'Siegrune's feather' and 1261 'Magian trial log' in event lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.3",
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario gap608-event18 (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
+   "identity": "november"
   }
  ]
 }
