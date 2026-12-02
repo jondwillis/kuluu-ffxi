@@ -11424,7 +11424,9 @@
    "evidence": "LSB upstream GM command !besieged cs <stronghold> <start|win|loss> plays Al Zahbi events 5-13 with music 142; confirm the deployed image carries it.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
-    "static_pass": "2026-11-29 survey-503c; live paired trial required"
+    "static_pass": "2026-11-29 survey-503c; live paired trial required",
+    "provider": "no-provider (LSB 73e01519 trial image, checked 2026-12-01 survey-e1c4): scripts/globals/besieged.lua has only the Imperial Defense status NPC and stub mob/ally hooks ('hardcoded constants for now until we have a Besieged system'); Al_Zahbi/Zone.lua has no siege, music or cutscene hook. No siege engine starts the cutscenes or switches the zone music.",
+    "staging": "Event overlay on the lock server: play the Al Zahbi siege start/victory/defeat CS IDs from the pinned zone event DAT via !cs, and inject the zone music change (s2c 0x05F) to observe presentation. The siege state itself needs a provider."
    }
   },
   {
@@ -11441,7 +11443,9 @@
    "triage": {
     "fixture_group": "trial-instance-content",
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
-    "survey_2026_12_01": "open: blocker Greyson is registered in lower_jeuno/npcs.yaml but Lower_Jeuno/npcs has no Greyson.lua, so no event runs. Next: synthetic provider overlay with the upstream Greyson.lua (events 20082-20085)."
+    "survey_2026_12_01": "open: blocker Greyson is registered in lower_jeuno/npcs.yaml but Lower_Jeuno/npcs has no Greyson.lua, so no event runs. Next: synthetic provider overlay with the upstream Greyson.lua (events 20082-20085).",
+    "provider": "synthetic-provider (event overlay; checked 2026-12-01 survey-e1c4): Greyson is published in lower_jeuno/npcs.yaml but the trial image has no Lower_Jeuno/npcs/Greyson.lua, so no event runs.",
+    "staging": "Lock server event overlay that attaches an onTrigger/onTrade script for Greyson (events 20082-20085), plus staged orbs/vouchers on the leased character."
    }
   },
   {
@@ -11482,7 +11486,8 @@
    "evidence": "LSB upstream despawns trusts on these triggers; refusal lines 265/266 are in ROM/27/76.DAT. The existing gap names only zoning and party growth.",
    "triage": {
     "fixture_group": "job-combat-gm",
-    "static_pass": "2026-11-29 survey-503c; live paired trial required"
+    "static_pass": "2026-11-29 survey-503c; live paired trial required",
+    "provider": "reachable (two leased characters on xi-trial; checked 2026-12-01 survey-e1c4): LSB trust summon/release and party leader commands are present; battlefield entry needs a staged BCNM orb or GM !addkeyitem."
    }
   },
   {
@@ -11517,7 +11522,8 @@
    "evidence": "LSB upstream stands.lua option 16 admits with the key item instead of the 50 gil fee (option 17, already paired).",
    "triage": {
     "fixture_group": "chocobo-racing",
-    "static_pass": "2026-11-29 survey-503c; live paired trial required"
+    "static_pass": "2026-11-29 survey-503c; live paired trial required",
+    "provider": "reachable-with-staging (checked 2026-12-01 survey-e1c4): trial image scripts/globals/hobbies/chocobo_racing/stands.lua gates grandstand entry on key item CHOCOBO_CIRCUIT_GRANDSTAND_PASS and deletes it on entry; stage with !addkeyitem on a leased character in Chocobo Circuit (zone 70)."
    },
    "duplicate_note": "Same owner (kuluu-next-f6s0.27.5). The parent gap's evidence already lists 'Pass ... remain open'. Keep one of the two: either close this as a split residual or trim the parent's residual list."
   },
