@@ -24640,7 +24640,7 @@
    "scenario": "Kuluu host types /logout in the Mog House: a reference visitor is expelled to beside Fulchia and the host leaves the party",
    "status": "matched",
    "bead": "kuluu-next-f6s0.24",
-   "evidence": "docs/mog-house-host-exit-run-b-paired-observations-20261202.json (zz62 fd02f392)",
+   "evidence": "docs/mog-house-host-exit-run-b-paired-observations-20261202.json (zz62 fd02f392) | re-paired docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json case B2 (server logout 4.9 s, visitor at 157.579,163.164)",
    "identity": "november"
   },
   {
@@ -24881,6 +24881,48 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference capitalises the article at line start; Kuluu prints 'an Orvail box key'."
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion visitor: reference owner commits while a Kuluu visitor is inside: one s2c 0x05F slot 6 track 108 after Yes, no change during preview",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json case A1; reference side docs w29",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion visitor: Kuluu owner commits while a reference visitor is inside: visitor stays on 126 during preview, switches to 108 about 1.5-2 s after Yes",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json case A2",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion visitor enters after the owner committed (no owner re-zone): zone-in default 126 then the committed track 108",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json case A3",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Reference host types /logout in the Mog House: a Kuluu visitor is expelled beside Fulchia with only the area line and becomes party leader",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json case B1",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Host /logout in the Mog House: reference prints no chat text or countdown; session ends in about 3-5 s",
+   "status": "different",
+   "bead": "kuluu-next-vtci",
+   "evidence": "docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json case B2; frame artifacts/zz63/kuluu/lo1.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '/logout: requested (30s LeaveGame timer; movement or /logout off cancels)' in the Mog House; the reference prints nothing. Kuluu's logout status text treats the Mog House like the field (kuluu-next-vtci drops the native status lines)."
   }
  ]
 }
