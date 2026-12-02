@@ -1,0 +1,409 @@
+{
+ "batch": "UI-C9",
+ "bead": "kuluu-next-dwfc.9",
+ "scope": "Ten indexed citations across five view_native input files. Desk reconciliation of existing executable evidence, pinned November static research and current native contracts. text_input/shop.rs (two citations) was already audited in UI-C3 and is skipped.",
+ "index": {
+  "path": "docs/reference-citation-audit.json",
+  "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+  "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+ },
+ "audit_head": "2d056cb4a86bc1a3220bd0d92f855ed71b512215",
+ "sources": [
+  {
+   "path": "kuluu/src/view_native/entity_list_hud.rs",
+   "indexed_sha256": "4fa6c7ed170bc62f46cbc232de8310ae8348a603d9145ae39119e7715995079f",
+   "current_sha256": "18cd33bad5450c207bf2de47a8d5cd14525953b23a2b075869a12d1e06ee2ab0"
+  },
+  {
+   "path": "kuluu/src/view_native/slash_commands.rs",
+   "indexed_sha256": "2063142d8c876d454d37b5b03a975e05ea620661e15612f92999b9bd1a89418e",
+   "current_sha256": "388984d158ed9018b2ac6cb5d0b545105615667b1bb4c78662a2868c4894a30b"
+  },
+  {
+   "path": "kuluu/src/view_native/text_input/event_map.rs",
+   "indexed_sha256": "c3cffae13fcb7dda5f712785b515872277f27b7edb43239e68084cd8cb9e7cf5",
+   "current_sha256": "192b366d3fb6d98cc1c4eebdae63fdb6fb268e9cbd74ca87d6486677f4a1794c"
+  },
+  {
+   "path": "kuluu/src/view_native/text_input/map_screen.rs",
+   "indexed_sha256": "2f850bb20897a09e68b53dd5c3d46f3d637b27295cb46832939237aa78aeffa6",
+   "current_sha256": "0702a7859a960922a41d17b53f18bdcf99590c5fcca2322e2de4b4fecab49734"
+  },
+  {
+   "path": "kuluu/src/view_native/text_input/mod.rs",
+   "indexed_sha256": "47ece4b1f9b7c17c0ce4d917f144703a4a9e6477925a51549f0e0ce3d45d78ed",
+   "current_sha256": "6d56e9516cf405aa947f0cd8e3de8d22285531ded25ed953178d08dae96474c9"
+  }
+ ],
+ "skipped": [
+  {
+   "path": "kuluu/src/view_native/text_input/shop.rs",
+   "reason": "Lines 86 and 90 already audited in docs/reference-citation-shop-contracts.json (UI-C3)."
+  }
+ ],
+ "source_drift": "All five files changed after the index snapshot. Seven indexed lines survive verbatim at new positions. Three indexed lines no longer exist; their replacements are recorded per citation.",
+ "authority": "The historical citations preserve implementation provenance. They supply no correctness authority. Observable claims below come from identified executable captures or pinned November static research. Wire and DAT layouts are interoperability contracts; their legacy provenance still needs canonical evidence.",
+ "citations": [
+  {
+   "file": "kuluu/src/view_native/entity_list_hud.rs",
+   "line": 188,
+   "current_line": 188,
+   "line_sha256": "15c9a7d02bc9ce565d0a0104417cce58e058bd98e181e89666a7a8c38b031b9b",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Claim state on each entity is refreshed by every inbound 0x00E entity update; the debug Entity List shows a flip within one 5 Hz refresh.",
+   "disposition": "host-only/enhancement",
+   "observed": "The panel belongs to DeveloperOverlaysPlugin in ClientDiagnosticsPlugins, default off, read-only over EntityTable. The reference has no counterpart. Baseline claim presentation is scored separately: rows 1026 and 1228 matched (own claim red), rows 1027 and 1028 different, other-player and party claim colours (kuluu-next-f6s0.36.1).",
+   "limits": [
+    "No capture ties a specific 0x00E field to the claim flip timing. The 0x00E claim field layout keeps legacy provenance until the protocol cohort audit."
+   ],
+   "next_existing_work": [
+    "kuluu-next-7m8.19",
+    "kuluu-next-f6s0.36.1",
+    "kuluu-next-dwfc.6"
+   ],
+   "scorecard_rows": [
+    "combat :: Claim name colour: unclaimed mob cream, own claim red in nameplate and Target box",
+    "combat :: Own-claimed mob nameplate turns red after a ranged hit"
+   ]
+  },
+  {
+   "file": "kuluu/src/view_native/slash_commands.rs",
+   "line": 833,
+   "current_line": null,
+   "line_sha256": "3a28feb225e5a64f21938593b42bbcb5b11829d694f09e3b82ad84b3ace51394",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "indexed_text": "// (research/xim FishingStartEvent.kt).",
+   "replacement": {
+    "lines": [
+     1071,
+     1072
+    ],
+    "line_sha256": [
+     "2076762aa67b0c836f0896fc91da06351d12b1589b3df8f6c7793e7fb0f94137",
+     "15157243e83619bc25df207ab54a929f8d7c2091f299263b8bacb586f39cddbe"
+    ],
+    "text": "The native preflight follows research/xim FishingStartEvent.kt implementation history. Target effects use the recorded outcome contract."
+   },
+   "contract": "Indexed claim: retail refuses /fish locally; rod, bait and water checks never leave the client. Current code: FISHING_COMMANDS registered by FishingInputPlugin returns FishingAttempt(gate); slash_apply clears the target for Ready/NoRod/NoBait, prints the refusal as a system chat line, and sends AgentCommand::Fish only when Ready.",
+   "disposition": "stale/drifted",
+   "contract_status": "partial",
+   "observed": "November paired rows match refusal text and order: /fish without bait or with non-bait ammo (row 2158, 2026-12-01) and dry-ground 'You cannot fish here.' text (rows 38 and 1498). docs/fishing-contract-audit.json records target effects matched-scoped and leaves the reference check origin unresolved.",
+   "limits": [
+    "No bounded packet capture shows whether the reference sends a request before refusing. The 'never leave the client' claim is unverified.",
+    "Row 38 (2026-11-21) records pink reference versus yellow Kuluu colour; the current native path uses a system chat line.",
+    "Location acceptance by distance to water differs (row 811)."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.29.3",
+    "kuluu-next-dwfc.2",
+    "kuluu-next-7m8.30.7"
+   ],
+   "scorecard_rows": [
+    "slash-commands :: /fish with no argument, outdoors",
+    "craft :: Fishing: /fish refused away from water ('You cannot fish here.' pink, mode 123)",
+    "craft :: Fishing: /fish without bait or with non-bait ammo refuses before casting",
+    "craft :: Fishing location acceptance by distance to water"
+   ]
+  },
+  {
+   "file": "kuluu/src/view_native/slash_commands.rs",
+   "line": 3269,
+   "current_line": 4524,
+   "line_sha256": "3468c1cbd11602d8f374e4e025de2e4d7b4821ca84cd904f5df212a290db92b0",
+   "historical_sources": [
+    "research/xi-tools"
+   ],
+   "contract": "//subarea accepts decimal or 0x-prefixed hex sub-area ids because external notes quote ids in hex.",
+   "disposition": "host-only/enhancement",
+   "observed": "//subarea and //subareas are CommandSet::Dev extension commands. docs/feature-census-discovery-audit.json classifies both as excluded host-only with no reference counterpart.",
+   "limits": [
+    "Argument radix is a host convenience. It has no baseline behavior to compare."
+   ],
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "file": "kuluu/src/view_native/slash_commands.rs",
+   "line": 4401,
+   "current_line": 6994,
+   "line_sha256": "9fe95183ddf04185c4da4bcf4acc59451c5295fd013bb910213e917c779a7773",
+   "historical_sources": [
+    "research/xi-tools"
+   ],
+   "contract": "Test fixture comment: sub-area 0x1CE is the Lower Jeuno food-shop interior in zone 245 (ROM/1/41).",
+   "disposition": "host-only/enhancement",
+   "observed": "Only a parser test uses 0x1CE; the assertion is radix equivalence. No zone data is loaded.",
+   "limits": [
+    "The zone-245 sub-area identity is an unverified DAT data claim. It does not affect the test or any baseline behavior."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "file": "kuluu/src/view_native/text_input/event_map.rs",
+   "line": 4,
+   "current_line": null,
+   "line_sha256": "225ec7da29c62a2cdf76bcd95049dfa7f8cffc3cdb20e13fee7c7142bfeb8142",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "indexed_text": "/// (research/XiEvents/OpCodes/0x008B.md).",
+   "replacement": {
+    "lines": [
+     159,
+     161
+    ],
+    "file": "kuluu-render/src/minimap/retail.rs",
+    "note": "MILLI_PER_UNIT was removed. event_marker_world now scales by 0.001 with truncated sheet quantisation and cites docs/bastok-opening-map-observations.md."
+   },
+   "contract": "0x8B MAP_MARKER carries east/north in thousandths of a world unit; retail scales by 0.001.",
+   "disposition": "stale/drifted",
+   "contract_status": "observed contract",
+   "observed": "docs/bastok-opening-map-observations.md: November event DAT ROM/21/43.DAT operands (234, 0, -40211, -8110); placement path 0x101fa360 quantises with truncation; December 2 paired trial fits Arva at (504.1, 359.1) reference and (501.6, 361.5) Kuluu. docs/port-bastok-event-map-observations.md adds a foreign-zone marker (Gwinar).",
+   "reference_identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "FFXiMain_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+   },
+   "limits": [
+    "Covers category 1 markers in two maps at 1280x720. Other categories and aspect ratios need separate captures."
+   ],
+   "next_existing_work": [
+    "kuluu-next-7m8.20.8",
+    "kuluu-next-rvly"
+   ],
+   "scorecard_rows": [
+    "map :: Bastok Mines opening event map: zoom, focus, dialogue and side menu",
+    "map :: Bastok Mines opening event map: Arva marker and roster colors"
+   ]
+  },
+  {
+   "file": "kuluu/src/view_native/text_input/event_map.rs",
+   "line": 10,
+   "current_line": null,
+   "line_sha256": "a5830784b5f683665d51f38e5f42dd107cda705555198bbb2ed4b497c9338ef7",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "indexed_text": "/// semantics: research/XiEvents/OpCodes/0x00C8.md, 0x008B.md, 0x008A.md).",
+   "replacement": {
+    "line": 9,
+    "line_sha256": "a49646058251fcf6a7b1eff45085ea8e47985a7b5e62ccd48281b26556e36bff",
+    "text": "/// Applies event map requests in the order published by the VM."
+   },
+   "contract": "Event opcodes 0xC8 open the event map, 0x8B upserts a marker, 0x8A closes the map; the sync applies them in VM publication order.",
+   "disposition": "stale/drifted",
+   "contract_status": "partial",
+   "observed": "0xC8 and 0x8B: docs/bastok-opening-map-observations.md identifies the tutorial handler 0x100b9370 and marker handler 0x100b9490 from dispatcher 0x100bc280 and records the open wrapper skip rule. 0x8A: this batch resolved jump-table entry 0x8A to case 0x100bc6df, handler 0x100b93c0. That handler calls a helper which acts only when an event-map zone request is cached; it then closes the map window and clears the cached mode, zone and submap. The instruction advances one byte without waiting.",
+   "reference_identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "FFXiMain_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+   },
+   "limits": [
+    "Native close_event_map closes any Map at the top of the menu stack, including one the player opened. The original guard is the cached event request. A visible difference needs a reachable scenario with a manual Map open during an event.",
+    "No capture isolates 0x8A timing; the Bastok paired trial shows dismissal only."
+   ],
+   "next_existing_work": [
+    "kuluu-next-rvly.30",
+    "kuluu-next-dwfc.3",
+    "kuluu-next-7m8.43"
+   ],
+   "scorecard_rows": [
+    "map :: Bastok Mines opening event map: zoom, focus, dialogue and side menu"
+   ]
+  },
+  {
+   "file": "kuluu/src/view_native/text_input/event_map.rs",
+   "line": 251,
+   "current_line": 486,
+   "line_sha256": "adf6e6350d0cef3544dbdc274ce063d05c470a0a20165cc759597a49d073023c",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Test comment: a same-tick open, marker and close burst ends in World mode and keeps the marker for a later Map. Event 503 instead parks on MESWAIT between marker and close, so the map stays open over the coupon line.",
+   "disposition": "unresolved caller",
+   "observed": "No identified capture of event 503. November zone-230 event DAT ROM/21/39.DAT lists event id 503 in the zone master block and in many NPC blocks, so '503' alone does not identify one program. Manual marker persistence is matched (row 1918) but event-placed persistence is not captured.",
+   "limits": [
+    "The burst case is a native robustness test, not a reference scenario.",
+    "MESWAIT pacing and the coupon line order need the fixed actor and a live trial."
+   ],
+   "next_existing_work": [
+    "kuluu-next-rvly.30",
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "map :: Manual map marker persists across a zone change and logout/login"
+   ]
+  },
+  {
+   "file": "kuluu/src/view_native/text_input/map_screen.rs",
+   "line": 331,
+   "current_line": 476,
+   "line_sha256": "983cd8761467ba002bc9c5be0342b7225372dfdd6a6fb72d69f71f4eb4b343b4",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Closing the Map does not send c2s 0x0F6 TRACKING_END; an active Wide Scan track survives and keeps driving the compass pointer. Only an explicit stop sends 0x0F6.",
+   "disposition": "partial",
+   "observed": "docs/wide-scan-tracking-observations-20261120.json (November baseline): Track closes the map; the cyan rim arrow and clock name persist beyond 151 yalms and on return; reopening the map and choosing Wide Scan asks whether to stop tracking. Row 1512 matched after 4ff9d734.",
+   "reference_identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36"
+   },
+   "limits": [
+    "No packet capture bounds the absence of 0x0F6 at map close.",
+    "An Escape close of a reopened map while tracking is not captured separately.",
+    "Native doc discrepancy: the close_map_screen summary says 'stop tracking (0x0F6)' but the body and the following comment send nothing."
+   ],
+   "next_existing_work": [
+    "kuluu-next-rvly.16",
+    "kuluu-next-dwfc.6"
+   ],
+   "scorecard_rows": [
+    "map :: Wide Scan: tracking presentation (map closes, compass arrow, name beside clock)",
+    "map :: Wide Scan: tracking a living actor out of local view and back, and clearing a true despawn"
+   ]
+  },
+  {
+   "file": "kuluu/src/view_native/text_input/mod.rs",
+   "line": 1922,
+   "current_line": 2379,
+   "line_sha256": "faf938379d87a1466a2ff212f24a2dc2b78ff871d073cbd61c2516b480ec70ef",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Opcode 0x42 disarms event cancel; while disarmed, Escape in the dialog key handler sends nothing and the event continues.",
+   "disposition": "partial",
+   "observed": "docs/event-cancel-binding-observations.json and docs/event-cancel-marker-ownership-observations.json: opcode 66 (0x42) clears desired and, when ready, current cancellation enable; opcode 46 (0x2E) sets them; the markers are shared across actor contexts. The November retrial (kuluu-next-f6s0.18.22) executed original instructions: only an active, enabled, ready event with the message marker clear queries input and reaches the cancellation service. This batch confirmed jump-table entries 0x42 -> 0x100b5600 and 0x2E -> 0x100b55d0.",
+   "reference_identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "FFXiMain_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+   },
+   "limits": [
+    "Offline original execution only; no live capture.",
+    "Physical Escape mapping is unqualified; f6s0.18.22 forbids labelling the logical input Escape by assumption.",
+    "The original late cancel branch requires the message marker clear. The native handler applies cancel_armed inside the dialog-choice path; enabled-state behavior with an open message is outside this citation."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.22",
+    "kuluu-next-rvly.30",
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "file": "kuluu/src/view_native/text_input/mod.rs",
+   "line": 2753,
+   "current_line": 3110,
+   "line_sha256": "99e9e6705a9717e2b3da5b69732c5ea25974f23c2c2385377e71586a6ba3a0ee",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Test comment: event 503's master block runs 0x42 as its second opcode, so Escape must send no command while cancel_armed is false.",
+   "disposition": "unresolved caller",
+   "observed": "The disarm semantics share the evidence of line 2379. The event-specific claim is unverified: event 503 occurs in many zone-230 actor blocks and no block has been decoded for this audit.",
+   "limits": [
+    "Fix the actor and decode its opening instructions from the DAT before using event 503 as a fixture."
+   ],
+   "next_existing_work": [
+    "kuluu-next-rvly.30",
+    "kuluu-next-f6s0.18.22"
+   ],
+   "scorecard_rows": []
+  }
+ ],
+ "static_research": {
+  "identity": {
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "FFXiMain_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+   "generated_source": "build/reference-november/generated/all/funcs_012.c",
+   "generated_source_sha256": "7c2bc83256010bff46c9d8d6207d89ad864e0d0fdae9ef10803a6bf261586211"
+  },
+  "method": "Read the event dispatcher jump table at 0x100bc960 from the unpacked DLL and followed the case targets in the generated translation. Only addresses and behavior summaries are recorded.",
+  "jump_table": {
+   "0x2E": "0x100bc3ff -> 0x100b55d0",
+   "0x42": "0x100bc49f -> 0x100b5600",
+   "0x8A": "0x100bc6df -> 0x100b93c0",
+   "0x8B": "0x100bc6e7 -> 0x100b9490",
+   "0xC8": "0x100bc8cf -> 0x100b9370"
+  },
+  "findings": [
+   "0xC8 reads three operands and requests event-map mode 1 with zone, submap and a nonzero-tutorial flag, then advances seven bytes.",
+   "0x8A closes only when an event-map zone request is cached, clears that request and advances one byte without waiting."
+  ],
+  "zone_230_event_dat": {
+   "path": "build/game-installs/30261102_0/ROM/21/39.DAT",
+   "sha256": "9af8ffee2523e77e3bb857303fa6e39df2a573081d7a619a30c5599a120caa81",
+   "finding": "Event id 503 is indexed by the zone master block and at least nine NPC blocks."
+  }
+ },
+ "native_contracts": {
+  "debug_entity_list": [
+   "DeveloperOverlaysPlugin spawns and refreshes the Entity List at 5 Hz while HudPanels.entity_list is on. Rows are id-sorted and read claim state from EntityTable."
+  ],
+  "fishing_slash": [
+   "FishingInputPlugin registers /fish once through the shared SlashCommandRegistry. Omission leaves the word unclaimed.",
+   "FishingAttempt clears the target for Ready, NoRod and NoBait. A refusal prints a system chat line. Ready sends AgentCommand::Fish; a full queue prints a drop line."
+  ],
+  "subarea_dev": [
+   "//subarea [id|here] lists or loads sub-area overlays in the Dev set. Ids parse as decimal or 0x hex."
+  ],
+  "event_map": [
+   "event_map_sync_system walks EventLog entries after its cursor in order.",
+   "MapOpen/MapOpenOnSubmap open Map mode with the record for the requested submap, reuse the active selection for the same zone and matching or negative submap, and close when no record exists.",
+   "Marker events open or reuse the event map when the event view is active; otherwise they resolve the record without changing mode. Markers store world positions in the event category page, by slot or by label.",
+   "MapClosed returns to World only when Map is the top menu level."
+  ],
+  "map_close": [
+   "close_map_screen resets MapScreenState and pops one menu level. It sends no Wide Scan stop."
+  ],
+  "event_cancel": [
+   "In the dialog-choice handler, Cancel answers a custom menu with no option, does nothing while cancel_armed is false, and otherwise sends EndEventBack."
+  ]
+ },
+ "comparison": "Event map: require exact open/marker/close order, zone, submap, marker slot, category and label; reuse the Bastok fit tolerance only for its own scene. Cancel lock: require exact command count (zero) and event continuation at a disarmed point; name the physical key only after qualification. Tracking: bound 0x0F6 absence with a complete packet capture and a positive stop control. Fishing: compare request presence before refusal with bounded capture; refusal text and colour per scorecard rows. No unmeasured pixel, timing or range tolerance is granted.",
+ "architecture": "Debug overlay stays in ClientDiagnosticsPlugins outside the baseline profile. Fishing slash ownership stays in FishingInputPlugin (7m8.30.7). //subarea stays a Dev extension command. event_map_sync_system remains in the central bootstrap Update tuple and Map key handling remains in shared text_input dispatch; kuluu-next-7m8.43 extracts them into one Map input plugin beside MapPlugins with a named SystemSet, omission and single-owner checks. Event cancel stays with DialogUiPlugin and the event lifecycle through 7m8.25 and f6s0.18.22. Preserve WideScanInputOwner tracking and unrelated chat/dialog input.",
+ "new_beads": {
+  "kuluu-next-rvly.30": "Observe Southern San d'Oria event 503: fix the actor, cancel lock, event map open/marker/close and marker persistence.",
+  "kuluu-next-7m8.43": "Extract event-map request sync and Map screen input from the central bootstrap into a Map input plugin."
+ },
+ "scorecard_findings": [
+  {
+   "rows": [
+    "slash-commands :: /fish with no argument, outdoors",
+    "craft :: Fishing: /fish refused away from water ('You cannot fish here.' pink, mode 123)"
+   ],
+   "finding": "Conflict. The craft row is matched from survey 61fc g5 (2026-11-15, Kuluu build prefix 2730534749, pink). The slash-commands row is different from the Selbina trial (2026-11-21, Kuluu 10e78103, yellow). Current slash_apply prints the refusal as a system chat line. The matched craft row looks stale; re-trial both together under kuluu-next-f6s0.29.3. Not edited."
+  }
+ ],
+ "evidence_sha256": {
+  "docs/bastok-opening-map-observations.md": "fd2da62c94e7bdf4dc5d4c055093abf32231130da2743bc6484bfa434688d4c6",
+  "docs/port-bastok-event-map-observations.md": "d31a5a4966db2c98e3740346c06fd9d3544fced44c7e042c9ce0c46a34a6df65",
+  "docs/wide-scan-tracking-observations-20261120.json": "789550ec838f3898248976c525580454e7132c6d23170db80f372ae411c2ab7d",
+  "docs/event-cancel-binding-observations.json": "bcdb97bac6c2593e0ed2ab21b7fff5c5dc1865ca6fc4e51394a4c18c1849fc89",
+  "docs/event-cancel-marker-ownership-observations.json": "e79bb2d9ca88879a79f1d35b4685b37ac1ad2cffa1a9c2e82cc78c1f81164532",
+  "docs/fishing-contract-audit.json": "a0ede0577529ce987da3a50b1c39e334114d54ff08254f53e44e67d63e665ae2",
+  "docs/selbina-fishing-location-observations-20261120.json": "928914da55b9712fa416612285645dd4916d410712a899b78ed71ca6a16639cf",
+  "docs/feature-census-discovery-audit.json": "a97ac09f354208ba38a5a183dff7bb34bb61b4b02d8ac366af528d2ba3bae174",
+  "docs/reference-citation-map-contracts.json": "c0bc131bd2280f99b4af7b996a1a93c23e7126abb34a20e774c3185b21a418bf",
+  "docs/parity-scorecard.json": "1d8de532bfaf5cec247ccf37790d8b0a51924741e692d20370458e3bc9ceefd8"
+ },
+ "coverage_exit": "All ten scoped citations have dispositions, evidence or named gaps, and owners. UI-C1..C7 and UI-C9 review 15 of 22 UI-cohort files and 46 indexed citation lines. The parallel UI-C8 batch covers the six nameplate/target-cursor files. kuluu/src/view_native/text_input/target_action.rs and unmatched contracts keep dwfc.9 open.",
+ "priority": "Event 503 observation (rvly.30) and the Map input extraction (7m8.43) are P3. Re-trial the conflicting /fish refusal rows with the next fishing batch. No other new implementation queue.",
+ "subsequent_batch": "kuluu/src/view_native/text_input/target_action.rs line 67 (one citation, research/xim) after UI-C8 lands.",
+ "resource_use": "Desk-only. No client launch, GPU work, build, settings change or server mutation."
+}
