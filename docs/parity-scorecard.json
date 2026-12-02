@@ -20835,6 +20835,15 @@
    "bead": "kuluu-next-zdd.96",
    "evidence": "docs/survey-485f-w1-paired-observations-20261201.json chat_sender_name; artifacts/survey-485f/w1/ref/chat_log_refA.json: a Kuluu line and a line from a second reference client both print '(urveynat ...' on a reference receiver, so Kuluu's outbound chat matches a reference sender's effect. The dropped first letter in chat_log text is a reference-host decoder artifact (kuluu-next-zdd.115, kuluu-next-gug5); rendered frame artifacts/survey-485f/w1/ref/11_chat.png shows full names.",
    "identity": "november"
+  },
+  {
+   "family": "emote",
+   "scenario": "Observer view of /clap, /laugh, /sulk, /salute, /panic and /joy: chat text",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (identity as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, no addons/texture/font pack beyond launcher control addon, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu at main a25397ab (exe built by another session), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), zone 107 South Gustaberg x585-593 y-340..-337; server xi-trial; frames artifacts/survey-485f/w3/kuluu/E_ref_*_3.png and txt.png",
+   "reason": "Kuluu text for all six equals the rendered reference Log Window line (inj_mw1.png) with the actor name.",
+   "identity": "november"
   }
  ]
 }
