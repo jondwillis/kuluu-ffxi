@@ -3981,7 +3981,7 @@
    "bead": "kuluu-next-smjg.7",
    "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/mh0.png, pairs/mh7.png, pairs/mh11.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu camera points at the fireplace or floor with the Moogle out of frame; a stray yellow disc is drawn.",
+   "reason": "Kuluu camera points at the fireplace or floor with the Moogle out of frame; a stray yellow disc is drawn. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays.",
    "identity": "november"
   },
   {
@@ -5028,7 +5028,7 @@
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/dw-ref3.png; pairs/dw-nat2.png; nat2/dw27.png; pairs/md-ref4.png; pairs/md-nat3.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws player characters and nameplates, omits the opening black fade and lacks the close ship shots (Selbina and Mhaura departures)."
+   "reason": "Kuluu draws player characters and nameplates, omits the opening black fade and lacks the close ship shots (Selbina and Mhaura departures). FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays."
   },
   {
    "family": "transport",
@@ -5074,7 +5074,7 @@
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/ar-ref4.png; pairs/ar-nat3.png; pairs/ar2-ref4.png; pairs/ar2-nat3.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The sampled Kuluu arrival used raised shots where the reference showed water-level docking shots. Kuluu's passenger was knocked out. The approximate 12-second control-return difference needs a paired trial with both passengers conscious."
+   "reason": "The sampled Kuluu arrival used raised shots where the reference showed water-level docking shots. Kuluu's passenger was knocked out. The approximate 12-second control-return difference needs a paired trial with both passengers conscious. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays."
   },
   {
    "family": "transport",
@@ -8079,7 +8079,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json, reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
-   "reason": "The reference and Kuluu traversed all 12 ex1c camera shots in scheduler order. Both clients selected the route naturally. A separate Kuluu replay captured the last shots.",
+   "reason": "The reference and Kuluu traversed all 12 ex1c camera shots in scheduler order. Both clients selected the route naturally. A separate Kuluu replay captured the last shots. FM-C1: covers attach mode 0 only.",
    "identity": "november"
   },
   {
@@ -8097,7 +8097,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json, reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
-   "reason": "The reference selected ex3a during its normal expansion cycle. A controlled Kuluu replay matched camera motion on all 11 shots in scheduler order.",
+   "reason": "The reference selected ex3a during its normal expansion cycle. A controlled Kuluu replay matched camera motion on all 11 shots in scheduler order. FM-C1: covers attach mode 0 only.",
    "identity": "november"
   },
   {
@@ -8106,7 +8106,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
-   "reason": "Paired live samples followed all 11 mov4 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "reason": "Paired live samples followed all 11 mov4 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
    "identity": "november"
   },
   {
@@ -8115,7 +8115,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
-   "reason": "Paired live samples followed all 12 mov5 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "reason": "Paired live samples followed all 12 mov5 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
    "identity": "november"
   },
   {
@@ -8124,7 +8124,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
-   "reason": "Paired live samples followed all 12 ex2a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "reason": "Paired live samples followed all 12 ex2a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
    "identity": "november"
   },
   {
@@ -8133,7 +8133,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
-   "reason": "Paired live samples followed all 12 ex3d shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "reason": "Paired live samples followed all 12 ex3d shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
    "identity": "november"
   },
   {
@@ -8142,7 +8142,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/dat/mov1/motion-first-pass.json",
-   "reason": "Paired live samples followed all 11 mov1 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "reason": "Paired live samples followed all 11 mov1 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
    "identity": "november"
   },
   {
@@ -8151,7 +8151,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/dat/mov2/motion-coverage.json",
-   "reason": "Paired live samples followed all 16 mov2 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "reason": "Paired live samples followed all 16 mov2 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
    "identity": "november"
   },
   {
@@ -8160,7 +8160,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/mov7/comparison.json",
-   "reason": "Paired live samples followed all 12 mov7 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "reason": "Paired live samples followed all 12 mov7 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
    "identity": "november"
   },
   {
@@ -8169,7 +8169,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/mov8/comparison.json",
-   "reason": "Paired live samples followed all 16 mov8 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "reason": "Paired live samples followed all 16 mov8 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
    "identity": "november"
   },
   {
@@ -8178,7 +8178,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/ex1a/comparison.json",
-   "reason": "Paired live samples followed all 14 ex1a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "reason": "Paired live samples followed all 14 ex1a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
    "identity": "november"
   },
   {
@@ -8187,7 +8187,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/ex1b/comparison.json",
-   "reason": "Paired live samples followed all 14 ex1b shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "reason": "Paired live samples followed all 14 ex1b shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
    "identity": "november"
   },
   {
@@ -8196,7 +8196,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.8",
    "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json and route-inventory.json",
-   "reason": "The paired trial matched camera motion and shot order across all 16 ex2d shots. The reference selected zone 4 normally. A controlled Kuluu replay retained the installed camera data.",
+   "reason": "The paired trial matched camera motion and shot order across all 16 ex2d shots. The reference selected zone 4 normally. A controlled Kuluu replay retained the installed camera data. FM-C1: covers attach mode 0 only.",
    "identity": "november"
   },
   {
@@ -16208,7 +16208,7 @@
    "bead": "kuluu-next-yxn4.11",
    "evidence": "docs/transport-paired-observations-20261128.json case silver-sea-boarding-ride-arrival; artifacts/survey-8409-f/cases/fa/06-departure",
    "identity": "november",
-   "reason": "Kuluu draws the player nameplate and a foreground NPC, has no wake and no fade, and uses different shots.",
+   "reason": "Kuluu draws the player nameplate and a foreground NPC, has no wake and no fade, and uses different shots. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays.",
    "reason_class": "needs-fix"
   },
   {
@@ -16256,7 +16256,7 @@
    "bead": "kuluu-next-yxn4.11",
    "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-purgonorgo; artifacts/survey-8409-f/cases/mc/10-depart-1730",
    "identity": "november",
-   "reason": "Reference: deck shot and ship leaving past a foreground palm tree; Kuluu: fixed shots over very bright water, no palm-tree shots.",
+   "reason": "Reference: deck shot and ship leaving past a foreground palm tree; Kuluu: fixed shots over very bright water, no palm-tree shots. FM-C1: may involve camera route attach modes 2, 3, 6 or 15 (dwfc.5.1); confirm which route this cutscene plays.",
    "reason_class": "needs-fix"
   },
   {
