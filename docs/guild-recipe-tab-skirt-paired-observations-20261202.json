@@ -1,0 +1,82 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-485f-w61",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline (run-reference.py --reference-profile baseline --accept-agreement), 1280x720, no-device audio",
+   "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-a27cn062/runtime/reference-profile.json",
+   "control_port": 54610,
+   "settings_note": "Baseline manifest label only; effective FX getters not read back."
+  },
+  "kuluu": {
+   "main_commit": "58f18444",
+   "exe": "target/idx-survey-w55/debug/kuluu",
+   "exe_sha256": "9954448019f22af61282a6ffed75a4ad01df55e85bb4d8544f573f2ad742e9f0",
+   "profile": "run-client.py minimal-ui 30 FPS, window hidden, key-drive 55610; screenshots 2560x1440 vs reference 1280x720",
+   "landed_since_58f18444_touching_scenario": [
+    "f1355dda area-line zone names (chat text)",
+    "e8937912 chat date codes",
+    "fce35a5d battle chat filter",
+    "none touches event VM, targeting or PC equipment look"
+   ]
+  },
+  "server": "xi-trial",
+  "host": "MacBookPro",
+  "pair": "Shadecheck char 7 (reference), Shadenative char 8 (Kuluu); both gmlevel 5 already; both in zone 230 at !pos -176 -2 6 (tab) and -179.5 -2 6.5 (guild talk)"
+ },
+ "fixture": {
+  "changes": "GM !setplayervar Guild_Member 32 (Leathercraft guild bit 5) on both chars; !additem 10252 and 23833 on both; /equip body ruby robe on both. No Mog Safe move needed: chars 7 and 8 hold 15 and 14 of 30 inventory slots.",
+  "restore": "gen_restore.py restore.sql (DELETE/INSERT on charid tables, UPDATE on chars); fresh dump md5 1cdcfebe774f4ea2544f3c765762ffaa equals before.sql; recorded with bd remember",
+  "dumps": "artifacts/survey-485f/w61/db/"
+ },
+ "cases": {
+  "A_guild_recipe_0x8C_sub0": {
+   "scenario": "Orechiniel (Leathercraft Adv. Synthesis Image Support, event 650). Server startEvent passes Guild_Member as param 4; w59 had no guild bit, so only the 'Are you blind, boy?' line ran. With Guild_Member=32 the event opens a Request menu.",
+   "reference": "Menu 'Request...?' with rows 'Advanced synthesis image support.', 'Information on synthesis materials.', 'Nothing.' (cursor starts on Nothing, bottom-left window). Up then Enter on 'Information on synthesis materials.' prints in Window 2: 'Orechiniel : For a leather vest, you'll need...', 'Necessary skills: Leatherworking', 'Necessary crystal: Earth crystal', 'Necessary items:', '3 x squares of sheep leather', '1 x lizard skin', then 'Orechiniel : I have other tasks that need my tending. If you have finished, depart promptly.' Each line needed one Enter; the event then ends and the player menu opens on the last Enter.",
+   "kuluu": "Same Request menu (centered window with NPC name header, cursor on Nothing). Enter on 'Information on synthesis materials.' stalls at once: log 'event VM stopped mid-dialog; releasing with the cancel line op=0x8C zone=230 event_id=650', chat line 'Cutscene error: event 650 in zone 230 stalled at 0x8C (offset 147, unsupported opcode); cancelled.', cutscene session closed exit=Cancelled, server 0x052 follows, input_mode returns to world. No recipe lines. No 0x058 request was sent.",
+   "status": "different",
+   "kuluu_stall": "event 650 offset 147 op 0x8C sub 0; input recovers immediately (cancel line, session closed, world input)",
+   "not_observed": "packet bytes of 0x058 mode 1 and 0x031 reply (no packet capture on the reference); work values 0x1040-0x1055; the 'Advanced synthesis image support' branch; other sub 0 NPCs; sub 1-3 (Faulpie)",
+   "frames": [
+    "artifacts/survey-485f/w61/ref/a2.png",
+    "artifacts/survey-485f/w61/ref/a4.png",
+    "artifacts/survey-485f/w61/ref/a5_1.png",
+    "artifacts/survey-485f/w61/kuluu/a2.png",
+    "artifacts/survey-485f/w61/kuluu/a4.png"
+   ],
+   "log": "artifacts/survey-485f/w61/kuluu.err lines 1513-1536"
+  },
+  "B_tab_cycle": {
+   "scenario": "Zone 230 at (-176, 6), no target (Escape twice), Tab pressed repeatedly; the other leased PC is in the zone.",
+   "reference": "Camera facing the guild NPCs: period 20 (press 1 Shadenative, the other PC): Door Taumila's Sundries x2, Kueh Igunahmori, Kipopo, Cletae, Faulpie, Door Raimbroy's Grocery, Door Tanners' Guild x2, Door Raimbroy's Grocery, Synergy Furnace x2, Alivatand, Synergy Engineer, Hanaa Punaa, Ephemeral Moogle, Wolden-Bolden, Tek Lengyon, Orechiniel. Order is a sweep around the camera, not distance order (Faulpie 4.8 yalms sits after Cletae 15.6). Doors 32 yalms away and actors behind the camera are included. Camera turned about 180 degrees (Left held 1.5 s): period 12: Shadenative, Ephemeral Moogle, Home Point #4, Lusiane, Door Taumila's Sundries x2, Paunelie, Door Tanners' Guild, Taumila, Door Tanners' Guild, Ostalie, Capucine. Parvipon (7.6 yalms) is in neither list.",
+   "kuluu": "Candidate set depends on camera yaw. Yaw 4.71 (facing guild): period 11: Shadecheck (other PC), Orechiniel, Faulpie, Wolden-Bolden, Tek Lengyon, Kipopo, Ephemeral Moogle, Cletae, Kueh Igunahmori, Door Tanners' Guild, Door Tanners' Guild (second door drops out on some laps). Yaw 1.57: same without the second door. Yaw 0.0: only the other PC, Wolden-Bolden, Ephemeral Moogle. Yaw 3.14: same three. Yaw 3.93: Capucine, Paunelie, Ostalie, Taumila. Kipopo IS reached (press 6) when the camera faces the guild; the w59 skip was a camera-yaw effect.",
+   "difference": "Both clients select by camera direction and start on the other PC. Kuluu sets are smaller and ordered differently: missing Alivatand, Hanaa Punaa, Synergy Furnace/Engineer, Door Raimbroy's, Door Taumila's and the rear-camera entries; ordering is Orechiniel-first versus reference Door-first. Home Point #4 and Lusiane appear in the reference rear cycle; Kuluu rear set at yaw 3.93 differs. Matches existing row targeting: Tab cycle set and order after the first press (different).",
+   "status": "different (existing row and Bead kuluu-next-nhp9; no new Bead)",
+   "frames": [
+    "artifacts/survey-485f/w61/ref/tabcycle.png",
+    "artifacts/survey-485f/w61/ref/tabcycle2.png",
+    "artifacts/survey-485f/w61/ref/tabcycle3.png"
+   ],
+   "data": [
+    "artifacts/survey-485f/w61/tab_kuluu2.json",
+    "artifacts/survey-485f/w61/tab_kuluu.json"
+   ],
+   "caveat": "Reference camera yaw was not readable; Kuluu yaw was set through key-drive, so camera poses are not identical. In the first run (Kuluu char still in Bastok Mines because the first !zone 230 typed into a menu) the reference cycle excluded the other PC."
+  },
+  "C_skirt_table_2_and_model_fallback": {
+   "scenario": "!additem 10252 (decennial_dress, server MId 332, rslot 64, slot body) and 23833 (ruby_robe, MId 0), /equip body.",
+   "result": "10252: the reference answered 'You were unable to change your equipped items.' (Hume male, race 1); the same text appeared for Kuluu's chars (Kuluu chat showed Equipment changed only for the robe). The server item_equipment table has no race column, so the restriction source is unknown. No skirt body was worn: selector table 2 NOT reached. 23833: 'Equipment changed.' in both. The worn robe did not change the visible body in either client (default blue tunic and orange skirt unchanged); Kuluu draws the reference PC with the robe the same way as the reference draws itself. Idle and run frames captured but the guild room is dark and the run frames are small.",
+   "status": "partial: model-less body fallback looks alike; table 2 unreached",
+   "frames": [
+    "artifacts/survey-485f/w61/ref/rr_idle.png",
+    "artifacts/survey-485f/w61/kuluu/rr_idle.png",
+    "artifacts/survey-485f/w61/ref/rr_run1.png",
+    "artifacts/survey-485f/w61/kuluu/rr_run1.png",
+    "artifacts/survey-485f/w61/rr_run_pair.png"
+   ],
+   "next": "find a body item whose server model id maps to selector 2 and that a male Hume can equip (or use a female character); compare in a lit zone"
+  }
+ }
+}
