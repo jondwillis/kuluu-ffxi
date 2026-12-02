@@ -22403,11 +22403,11 @@
   {
    "family": "inventory",
    "scenario": "Unfinished Escutcheon item detail: Craftsmanship percent on page 1, penalty and craftsmanship-upgrade objective on page 2",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.14",
-   "evidence": "Reference live 2026-11-24 on kuluu-next-f6s0.29.10 (83.33%, 86.66%, -5 penalty, second page); rule docs/escutcheon-display-research-20261202.md (survey-e1c4-yo, pin 4cb22de, game 30261102_0). Kuluu 021f0969: augment decoder rejects extdata sub-kind 0x0b, so no summary, arrow or page 2.",
-   "reason_class": "needs-fix",
-   "reason": "Reference item detail shows Craftsmanship, the synthesis penalty and the upgrade objective; Kuluu shows only the base shield detail.",
+   "evidence": "docs/escutcheon-detail-paired-20261202.json; November reference 4cb22de1 and Kuluu d2c2e1eb, cases S1, S2, S3 and S15.",
+   "reason_class": null,
+   "reason": "Percentage, augmented badges, both detail pages, page turn, same-slot refresh and the ordinary shield control agree.",
    "identity": "november"
   },
   {
