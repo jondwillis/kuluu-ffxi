@@ -10250,7 +10250,7 @@
    "basis": "FFXiMain.dll 30261102_0 imports LoadCursorFromFileA/SetCursor and carries menu_cursor_* and oncursor_window_frame_* settings, so the game sets its own pointer; no scorecard row compares the pointer image, its contextual change or hiding. Found by the native-composition discovery audit (CursorPlugin lead).",
    "existing_row": "input: Mouse click targeting of an NPC",
    "reachability": "Client-local. The original game loads 18 .ani cursors (mousenor, mousehit, arw_*/oarw_*). The pinned reference stubs LoadCursorFromFileA/SetCursor, so it shows the OS arrow. Needs screencapture -C with both windows visible.",
-   "owner_bead": "kuluu-next-lg9",
+   "owner_bead": "kuluu-next-lg9.18",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -10262,9 +10262,9 @@
     "kuluu_state": "partial: kuluu-render/src/cursor.rs CursorPlugin uses system Default/Pointer/Grabbing icons",
     "client_contract": "The original FFXiMain loader 0x100091b0 loads mousenor.ani, mousehit.ani and 16 directional arw_/oarw_ .ani files from the install root, with an IDC_ARROW fallback. Selector 0x100097f0 picks normal (0), hit (1) or an arrow index; 0x10009780 hides the pointer via D3D ShowCursor and SetCursor(NULL). A hardware-cursor global gates all of it (static, generated/all build 2026-11-02). The reference port returns opaque handles and ignores SetCursor (runtime/portable/user32.c:1196-1211; d3d8.c:1055), so the pinned reference shows the OS default arrow and only its visibility follows the game.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "decision": "2026-11-29 user decision: baseline follows the pinned reference (OS arrow, visibility follows the game); the original animated cursor set is not baseline. Pair visibility only."
+    "decision": "2026-11-29 user decision: baseline follows the pinned reference (OS arrow, visibility follows the game); the original animated cursor set is not baseline. Pair visibility only. | 2026-12-01 survey-aabd reconciliation: docs/pointer-hover-observations.md shows the pinned reference draws an in-frame game pointer sprite (arrow; ring over actors and UI; hidden during keyboard play). The static OS-arrow finding covers only the stubbed hardware .ani cursors. Under the 'follow the pinned reference' decision, the baseline target is the in-frame sprite; implementation owner kuluu-next-lg9.18. Still open: whether the host OS arrow is also visible (screencapture -C)."
    },
-   "evidence": "Not run: needs both windows visible and an OS capture that includes the cursor (screencapture -C); the harness runs Kuluu hidden and control-port screenshots omit the OS pointer. | w9 2026-12-01 not run (shared desktop, real cursor). Conflict: docs/pointer-hover-observations.md (2026-11-30) records the reference drawing its own arrow sprite, while the 2026-11-29 user decision says the baseline follows the OS arrow; recheck before scoring."
+   "evidence": "Not run: needs both windows visible and an OS capture that includes the cursor (screencapture -C); the harness runs Kuluu hidden and control-port screenshots omit the OS pointer. | w9 2026-12-01 not run (shared desktop, real cursor). Conflict: docs/pointer-hover-observations.md (2026-11-30) records the reference drawing its own arrow sprite, while the 2026-11-29 user decision says the baseline follows the OS arrow; recheck before scoring. | survey-aabd 2026-12-01: conflict resolved in favour of observed reference behaviour; owner moved to kuluu-next-lg9.18. Paired Kuluu capture still needed to score."
   },
   {
    "family": "world-render",
@@ -11539,7 +11539,15 @@
    "priority": 3,
    "confidence": "exists",
    "state": "open",
-   "evidence": "Baseline, startup and 18 s downstream silence are paired (ucg3.19). Packet loss and delay are unobserved in both clients."
+   "evidence": "Baseline, startup and 18 s downstream silence are paired (ucg3.19). Packet loss and delay are unobserved in both clients.",
+   "triage": {
+    "fixture_group": "network-private-proxy",
+    "provider": "reachable-with-staging",
+    "staging": "Isolated private backend plus a loopback UDP proxy with configurable loss and delay (survey-network61 method, see kuluu-next-ucg3.19 comments). Never impair the shared xi-trial server.",
+    "kuluu_state": "Network percentage owner tracked by kuluu-next-ucg3.19.1 (startup) and ucg3.19.2 (silence).",
+    "client_contract": "Sample both clients' network percentage at fixed intervals under 5%, 20% loss and 200 ms added delay, then recovery.",
+    "static_pass": "2026-12-01 survey-aabd: triage added; trial not run."
+   }
   },
   {
    "family": "npc",
@@ -11550,7 +11558,15 @@
    "priority": 3,
    "confidence": "exists",
    "state": "open",
-   "evidence": "Pre-submission cancel and event 772 Escape/Enter are matched. Zone-out before event finish was not run."
+   "evidence": "Pre-submission cancel and event 772 Escape/Enter are matched. Zone-out before event finish was not run.",
+   "triage": {
+    "fixture_group": "item-storage",
+    "provider": "reachable-with-staging",
+    "staging": "Leased pair character with a full five-piece eligible armor set and gil in Northern San d'Oria; trade the set to Taulenne, then zone out (walk to the zone line) before event 772 finishes.",
+    "kuluu_state": "Generic trade/event path only (kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs).",
+    "client_contract": "Whether the deposit commits depends on the server receiving the event-finish; zone-out interrupts it. Observe item ownership after re-entry in both clients.",
+    "static_pass": "2026-12-01 survey-aabd: triage added; trial not run."
+   }
   },
   {
    "family": "communication",
