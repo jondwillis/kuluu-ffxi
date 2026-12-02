@@ -1,0 +1,890 @@
+{
+  "batch": "P-C1",
+  "bead": "kuluu-next-dwfc.6",
+  "scope": "32 indexed citations in nine ffxi-proto/src/decode files (entity, status, treasure, pending, animation, messages, assist, death_menu, party). Desk verification of wire layouts and handler conditions against the pinned recomp handlers by opcode, plus reuse of stored executable evidence. No client, server, build or production edit.",
+  "index": {
+    "path": "docs/reference-citation-audit.json",
+    "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+    "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+  },
+  "sources": [
+    {
+      "path": "ffxi-proto/src/decode/animation.rs",
+      "indexed_sha256": "b0f8633f2df09a25d82d92013a9587f1f78411b6681afcbd415d269b1959fc47",
+      "current_sha256": "b0f8633f2df09a25d82d92013a9587f1f78411b6681afcbd415d269b1959fc47",
+      "citations": 2,
+      "drift": "unchanged"
+    },
+    {
+      "path": "ffxi-proto/src/decode/assist.rs",
+      "indexed_sha256": "dd8e21c621479049d9f81e0c2f4868507ba4abc7febfda3d88eba3d2a7ee7359",
+      "current_sha256": "dd8e21c621479049d9f81e0c2f4868507ba4abc7febfda3d88eba3d2a7ee7359",
+      "citations": 1,
+      "drift": "unchanged"
+    },
+    {
+      "path": "ffxi-proto/src/decode/death_menu.rs",
+      "indexed_sha256": "600481b9606255709525f71efd14782e345ff530d91b89bf4e8caf36e3eee2fa",
+      "current_sha256": "600481b9606255709525f71efd14782e345ff530d91b89bf4e8caf36e3eee2fa",
+      "citations": 1,
+      "drift": "unchanged"
+    },
+    {
+      "path": "ffxi-proto/src/decode/entity.rs",
+      "indexed_sha256": "fe8239dc269136d47e4811da9393d25296c7f846ecf7dd5a1409bdfe22d446be",
+      "current_sha256": "742ba5a11880f39443e42932d3e727dff2e131429f4db147af59d29998923e8a",
+      "citations": 11,
+      "drift": "file changed; every indexed line text found once, relocated"
+    },
+    {
+      "path": "ffxi-proto/src/decode/messages.rs",
+      "indexed_sha256": "1539f43a22486d6484f01265904170a85501ec54c501a49d55a5c904d16adabc",
+      "current_sha256": "1539f43a22486d6484f01265904170a85501ec54c501a49d55a5c904d16adabc",
+      "citations": 2,
+      "drift": "unchanged"
+    },
+    {
+      "path": "ffxi-proto/src/decode/party.rs",
+      "indexed_sha256": "0eb5c2f181a85322fa8f627ca662a9beed03dbc86a5a7623070d6677d4bb4923",
+      "current_sha256": "5e9ed83f894479ef08d93060df8317c8e2536915284af71bf3a72088d36e8b30",
+      "citations": 1,
+      "drift": "file changed; every indexed line text found once, same line numbers"
+    },
+    {
+      "path": "ffxi-proto/src/decode/pending.rs",
+      "indexed_sha256": "935b50c84247506ff4d736244acbfb169ebf45c0ea84c99ff0e19380928cf3e1",
+      "current_sha256": "b59bd98e29597c5802a9b34844bac10cb3a48ff0cbe03d1f4581f93fe95c3ea8",
+      "citations": 3,
+      "drift": "file changed; every indexed line text found once, same line numbers"
+    },
+    {
+      "path": "ffxi-proto/src/decode/status.rs",
+      "indexed_sha256": "b6aaf5bdde2bc5b079323973118828ab78994752f74817a8e28cbb2aee1af1ab",
+      "current_sha256": "f1e4f15104eeb180bcf96d21a2e6c0a97d069fac4d9853c12d0e93a42ee0b9fe",
+      "citations": 6,
+      "drift": "file changed; every indexed line text found once, relocated"
+    },
+    {
+      "path": "ffxi-proto/src/decode/treasure.rs",
+      "indexed_sha256": "2b66719b7b7f47b8e96a8f1723072c4ce98d1a7ff3aedbb382503001b7d07b7e",
+      "current_sha256": "2b66719b7b7f47b8e96a8f1723072c4ce98d1a7ff3aedbb382503001b7d07b7e",
+      "citations": 5,
+      "drift": "unchanged"
+    }
+  ],
+  "audit_head": "ff21718ae9c34ef6304b9bf8555bdf501afb9cc4",
+  "prior_audit_check": "No earlier docs/reference-citation-*-contracts.json lists any of these nine files (checked dialog-items, graphics, map, nameplate-color, nameplate-target, shop, target-action, ui, view-native-input, weather-zone). UI-C8 and conflict research F6 are reused as evidence for marker identities only.",
+  "authority": "research/XIClient, research/XiClient, research/XiPackets, research/xim and vendor/server citations keep attribution only. Packet and DAT layouts are interoperability contracts; each claim below rests on the pinned s2c handler for its opcode in build/reference-november (pin 4cb22de1) or on named stored executable captures. Handler addresses are evidence locators. Only instruction comments were read; no generated code is copied.",
+  "reference_identity": {
+    "november": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game": "30261102_0",
+      "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "executable": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+      "profile": "launcher baseline (stored captures only; no launch in this batch)"
+    },
+    "static": {
+      "tree": "build/reference-november/generated/all (pin 4cb22de)",
+      "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+      "file_sha256": {
+        "funcs_010.c": "564538b124849ecd19a0070acc75792033f2b2b65657f2d9bd7dcda58cca2fc8",
+        "funcs_011.c": "554bf3aaf3e816ff9ca711a7b16154b4162eac5a3ceb169e96c39dc9359545d1",
+        "funcs_015.c": "592be3d89245ccf80ee6f44f6c7ef47d1397a446aaa961de9a23f05e5cd29da3",
+        "funcs_016.c": "95276992a5158b1a7b3d8b941729647595d7f42d52f3ba4709689f800f21ec0b"
+      },
+      "handler_registration": "World s2c handlers register through 0x100fc4f0 from 0x10094430 and through 0x100fc500; opcode-to-handler map regenerated locally (artifacts/survey-485f/r1/s2c-handler-map-4cb22de1.txt, not committed; cited by docs/survey-485f-r1-content-mechanisms-20261201.json).",
+      "handlers": {
+        "0x0A": "0x100fae40",
+        "0x0D": "0x10099ae0",
+        "0x0E": "0x1009b550",
+        "0x027": "0x100a1dc0",
+        "0x036": "0x100a0ef0",
+        "0x037": "0x1009d0f0",
+        "0x058": "0x1009fed0",
+        "0x05C": "0x100a00f0",
+        "0x05D": "0x100a0110",
+        "0x061": "0x100994a0",
+        "0x062": "0x10099400",
+        "0x0D2": "0x100ecc70",
+        "0x0D3": "0x100ed0c0",
+        "0x0DD": "0x100ea4c0 (jmp 0x100ea4d0)",
+        "0x0F9": "0x100a2540"
+      },
+      "offset_rule": "Handlers receive the packet with its 4-byte header; Kuluu body offset X is packet offset X+4."
+    }
+  },
+  "citations": [
+    {
+      "path": "ffxi-proto/src/decode/animation.rs",
+      "indexed_line": 15,
+      "line": 15,
+      "line_sha256": "38a08004f7eb7ca74a4a5e1d3ccfc2273e72ec7aaec776e47b043b13d3b5e892",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "The door byte is the actor GameStatus value D_OPEN 8 / D_CLOSE 9; the swing comes from the zone DAT open/clos routines.",
+      "disposition": "partial",
+      "evidence": "s2c 0x0D handler 0x10099ae0 (registered at 10094437; packet pointer includes the 4-byte header, so Kuluu body X = packet X+4) stores packet+0x1F (body 27) at actor +0x16c at 0x1009a4f4 unless +0x120 bit 1; s2c 0x0E handler 0x1009b550 (registered at 10094443) does the same at 0x1009c16d, skipping 0x21, 0x2F and statuses 0x10095790 accepts when packet+0x28 bit 0 is set. The scorecard door row is matched in a paired trial.",
+      "limits": [
+        "Values 8 and 9 and the open/clos routine trigger were not traced statically."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.31.2"
+      ],
+      "scorecard_rows": [
+        "world-render :: Door opens, shows the far side and closes after about 7 seconds"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/animation.rs",
+      "indexed_line": 51,
+      "line": 51,
+      "line_sha256": "b2edfc4f10b32c425ac840ddcfd1babf8b34ca23f44b58aaf862d56b2dc890f3",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Fishing server_status values 38..43, 50 and 56..62 map to fsh0..fsh6 clips.",
+      "disposition": "unresolved caller",
+      "evidence": "docs/fishing-contract-audit.json fishing.pose-phases and fishing.pose-resource-chain stay unverified; the status->routine selector was not traced.",
+      "limits": [
+        "research/xim is not an authority; 0x037 stores the status at +0x16c (0x1009d4e6) but the clip consumer is open."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-f6s0.29.4"
+      ],
+      "scorecard_rows": [
+        "craft :: Fishing rod model and motions on the local caster",
+        "craft :: Fishing rod model and motions on another player",
+        "craft :: Fishing: line break, rod break and lost catch"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/assist.rs",
+      "indexed_line": 13,
+      "line": 13,
+      "line_sha256": "d8aa86fc55d2d175855e157a1069e52f9814544c30feb82045febff6ce464884",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "0x058 ActIndex (body 8) is the player own targid and RecvAssist ignores it.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x058 handler 0x1009fed0 (registered at 100946f5) checks own actor +0x78 against packet+4, reads AssistNo at packet+8 (exit when 0), scans the actor table for +0x120 bit 9 and +0x78 == AssistNo, then retargets via 0x10159230. packet+0xC is never read.",
+      "limits": [
+        "Type checks inside the scan were read only in part."
+      ],
+      "next_existing_work": [
+        "kuluu-next-n2df.2"
+      ],
+      "scorecard_rows": [
+        "targeting :: /assist <name>: takes the engaged player's battle target",
+        "targeting :: /assist <name> when the player has no battle target"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/death_menu.rs",
+      "indexed_line": 42,
+      "line": 42,
+      "line_sha256": "e70770bde1585baad3d1982cefd54ddca0b40dd501caa81a664271b168111661",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "0x0F9 Type 1 raise, 2 tractor, any other value the default home-point menu.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x0F9 handler 0x100a2540 (registered at 10094761) reads u16 packet+0xA (body 6): 1 -> 0x104871a8 = 2, 2 -> 3, else 0. UniqueNo and ActIndex are not read.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-3kjx",
+        "kuluu-next-f6s0.20.2"
+      ],
+      "scorecard_rows": [
+        "combat :: Reraise: Revival prompt after the fall and revive on Yes",
+        "combat :: Tractor on a K.O.'d player: 'Accept Tractor?' Yes/No prompt with cursor on No; cast lines"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/entity.rs",
+      "indexed_line": 135,
+      "line": 152,
+      "line_sha256": "b4856b35f6b0f387c8c54752ae1c137abc66baa986b3fa97a82c1c9ec014a1fa",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "PosHead::monstrosity reads MonstrosityFlags as int16 at body 0x3A and says it rides the 0x0D Model block (SendFlg 0x10).",
+      "disposition": "stale/drifted",
+      "evidence": "s2c 0x0D handler 0x10099ae0 (registered at 10094437; packet pointer includes the 4-byte header, so Kuluu body X = packet X+4): packet+0x3E u16 is read only inside the SendFlg & 0x04 block (test 0x1009a0ed, block 0x1009a0f7..0x1009aaa6). 0x1009a979 passes it to 0x1009acb0, which stores actor +0x210 and sets +0x12c bit 7 on change; 0x1009a185 gates packet+0x2A bits into +0x124 when it is nonzero. The Model block (test 0x1009a0d4) only calls 0x1009afe0 with packet+0x48.",
+      "limits": [
+        "Offset and width match; the block claim is contradicted. kuluu-session session/mod.rs gates Entity.monstrosity on UPDATE_MODEL 0x10.",
+        "Static reading only; no live 0x04-only or 0x10-only packet was injected."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.6.2",
+        "kuluu-next-fk50.4",
+        "kuluu-next-f6s0.27.23.13"
+      ],
+      "scorecard_rows": [
+        "content :: Monstrosity: monster form, nameplate and party name in the Feretory"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/entity.rs",
+      "indexed_line": 145,
+      "line": 162,
+      "line_sha256": "2cdbe03e4e03b63cf4a173837336a5e6af17fe8b43754ef9e076fee7e9bd7581",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "A nonzero MonstrosityFlags (actor +0x210) selects the Monstrosity name marker glyph 0xAB.",
+      "disposition": "observed contract",
+      "evidence": "docs/conflict-nameplate-colour-research-20261202.md F6 (pinned static selector: +0x210 != 0 gives 0xAB), re-read under UI-C8. kuluu-next-fk50.4 records the reference Feretory capture with the Monstrosity icon on the plate (pin 4cb22de, game 30261102_0, baseline).",
+      "limits": [
+        "Kuluu draws no Monstrosity form yet; marker parity stays with fk50.4."
+      ],
+      "next_existing_work": [
+        "kuluu-next-fk50.4",
+        "kuluu-next-dwfc.6.2"
+      ],
+      "scorecard_rows": [
+        "content :: Monstrosity: monster form, nameplate and party name in the Feretory"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/entity.rs",
+      "indexed_line": 159,
+      "line": 176,
+      "line_sha256": "4745257102997ca2665351cabd8cf78c838b1c98afe23431b5bfd1e609007c46",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Flags4 byte at body 0x2F is read on every non-despawn 0x0D outside the SendFlg blocks; bit 6 is JobMasterFlag.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x0D handler 0x10099ae0 (registered at 10094437; packet pointer includes the 4-byte header, so Kuluu body X = packet X+4): packet+0x33 is read at 0x10099d15, 0x10099d33 and 0x10099d5e after the despawn (0x20) test and before any mask block. Bit 0 -> actor +0x130 bit 25, bit 1 -> +0x130 bit 14, bit 6 -> +0x13c bit 7. Bits 2..5 are read only in the 0x04 block (0x1009a9c8/0x1009a9e8) into +0x13c bits 2..5. docs/nameplate-bazaar-star-observations.json records the remote job-master star run.",
+      "limits": [
+        "Bits 2..5 ride the 0x04 block, not every update; Kuluu decodes only bit 6 here."
+      ],
+      "next_existing_work": [
+        "kuluu-next-upe3"
+      ],
+      "scorecard_rows": [
+        "nameplate :: Job master stars above the local player name"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/entity.rs",
+      "indexed_line": 172,
+      "line": 189,
+      "line_sha256": "4e90a303448eba27b881a4ca8da99a54a5b6f077361d7ad92f8b5a9d6419bd02",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "The nameplate star is keyed off Flags3 LfgMasterFlag (actor +0x140 bit 3).",
+      "disposition": "stale/drifted",
+      "evidence": "s2c 0x0D handler 0x10099ae0 (registered at 10094437; packet pointer includes the 4-byte header, so Kuluu body X = packet X+4): 0x1009a439 moves (packet+0x28 >> 1) & 1, Kuluu flags3 bit 1 LFG_MASTER, into actor +0x140 bit 3 inside the 0x04 block. This traces the writer UI-C8 left open. UI-C8 (docs/reference-citation-nameplate-target-contracts.json) shows glyph 0xAC is a green bubble, not a star, and +0x140 bit 3 also feeds the seeking colour.",
+      "limits": [
+        "Wire bit observed; the star identity is contradicted."
+      ],
+      "next_existing_work": [
+        "kuluu-next-upe3",
+        "kuluu-next-fk50.91",
+        "kuluu-next-f6s0.27.2.10"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-proto/src/decode/entity.rs",
+      "indexed_line": 279,
+      "line": 296,
+      "line_sha256": "5e5790269b1807e7c90ebf756050c5ab92225fd4ac322623aa36e6cf9e7f900f",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "CharFlags (flags0..flags3) drive NameColorSet.",
+      "disposition": "partial",
+      "evidence": "s2c 0x0D handler 0x10099ae0 (registered at 10094437; packet pointer includes the 4-byte header, so Kuluu body X = packet X+4), 0x04 block: flags1 (packet+0x20) bit 11 LFG -> +0x124 bit 20, bit 12 anonymous -> bit 23, bit 17 linkshell -> bit 27, bits 9..10 GraphSize -> +0x120 bits 30..31; byte packet+0x23 bits 0..2 (GM level) -> +0x128 bits 11..13; flags2 bit 31 -> +0x124 bit 21; flags3 bit 23 -> +0x130 bit 13 (new character); packet+0x2B bit 0 (mentor) -> +0x130 bit 12; packet+0x29 -> +0x1ff (allegiance). Every Kuluu constant matches its bit.",
+      "limits": [
+        "Colour priority order belongs to UI-C6 (docs/reference-citation-nameplate-color-contracts.json), which left original ordering open."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.36.1",
+        "kuluu-next-f6s0.27.2.8",
+        "kuluu-next-f6s0.27.2.9"
+      ],
+      "scorecard_rows": [
+        "combat :: Claim name colour: mob claimed by a party member",
+        "nameplate :: Conflict: own nameplate colour under allegiance 2..6",
+        "nameplate :: Conflict: party member with a team allegiance takes the party colour"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/entity.rs",
+      "indexed_line": 281,
+      "line": 298,
+      "line_sha256": "db0707fe9cf53be0638d269577e109ea8ab08adcf6224792edb0c8189e8e2cd7",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "CharFlags drive GetPrimaryActorNameMarker.",
+      "disposition": "partial",
+      "evidence": "Same 0x04-block bit map as line 296. Marker priority: UI-C8 native_contracts.markers and conflict research F6 (static).",
+      "limits": [
+        "The 0xAC identity and team-rank branches are stale per UI-C8; non-PC branches are open under kuluu-next-kege."
+      ],
+      "next_existing_work": [
+        "kuluu-next-kege",
+        "kuluu-next-f6s0.27.2.10",
+        "kuluu-next-p67v"
+      ],
+      "scorecard_rows": [
+        "communication :: Mentor icon after the mentor flag is unlocked",
+        "communication :: Remote New Adventurer marker after reference-driven status cancellation"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/entity.rs",
+      "indexed_line": 303,
+      "line": 320,
+      "line_sha256": "3d39d161a42a95b950b9a284ef5abfd7546d49bc7886a328279f1b1d2adfc716",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "GraphSize (flags1 bits 9..10) indexes the four authored character-size scales.",
+      "disposition": "partial",
+      "evidence": "s2c 0x0D handler 0x10099ae0 (registered at 10094437; packet pointer includes the 4-byte header, so Kuluu body X = packet X+4): 0x1009a24b reads packet+0x20 bits 9..10 into actor +0x120 bits 30..31. docs/first-person-eye-pose.md records medium Galka at 96% and large at 100% on the local login size path (pinned reference).",
+      "limits": [
+        "Remote CHAR_PC and NPC size paths were not observed; the scale table consumer was not traced."
+      ],
+      "next_existing_work": [
+        "kuluu-next-wws.16.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-proto/src/decode/entity.rs",
+      "indexed_line": 467,
+      "line": 484,
+      "line_sha256": "c5b8d154d117e232140fbf45b1ed5111564669191805ebb9055e9f6932ae2ec6",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Door actors carry their DoorId FourCC as a u32 at body 0x30 of 0x0E SubKind 2.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x0E handler 0x1009b550 (registered at 10094443): the SubKind dispatch at 0x1009c907 runs on every non-despawn 0x0E unless actor +0x138 bit 31 is set; SubKind 2 arm 0x1009cb37 reads dword packet+0x34 into actor +0xF8 and sets Type 3 at 0x1009cb72.",
+      "limits": [
+        "Reference selects the arm by (size & 7); Kuluu matches size == 2 exactly.",
+        "Static only."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.31.2",
+        "kuluu-next-0cy.5"
+      ],
+      "scorecard_rows": [
+        "world-render :: Door opens, shows the far side and closes after about 7 seconds"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/entity.rs",
+      "indexed_line": 497,
+      "line": 514,
+      "line_sha256": "ab53ef5f0f413f8f5954e486818ced7b9b5343828572293c555f80f0fe1a2a95",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "BlockID group prefix resolution (InitUnderscoreAtStructs) for door and element names.",
+      "disposition": "unresolved caller",
+      "evidence": "This is an MZB layout consumer, not a packet handler. The original routine was not located in the pinned tree during this batch.",
+      "limits": [
+        "No executable evidence."
+      ],
+      "next_existing_work": [
+        "kuluu-next-0cy.5"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-proto/src/decode/entity.rs",
+      "indexed_line": 561,
+      "line": 586,
+      "line_sha256": "e299b688ae0d4b0b72ffee0a3ab0b9fb66e8e42d123999ab548e185dfa22eed4",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "0x0E SubKind 2 at body 0x30 is the door constant.",
+      "disposition": "observed contract",
+      "evidence": "Same SubKind 2 arm as line 484 (0x1009cb37 -> Type 3).",
+      "limits": [
+        "Exact-match versus (size & 7) limit as line 484."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.31.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-proto/src/decode/entity.rs",
+      "indexed_line": 631,
+      "line": 663,
+      "line_sha256": "16436b1ddf7da15f1f5b8fa7d74f8174fc4dabf54501996c03e079e112a9f950",
+      "historical_sources": [
+        "research/XiClient"
+      ],
+      "contract": "retail_type_of_look_size maps 0x0E SubKind to actor Type: 0->2, 1->1, 2->3, 3->4, 4->5, 5->6, 6->7, 7->8.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x0E handler 0x1009b550 (registered at 10094443): jump table at 0x1009ce88 = [0x1009c99c, 0x1009c91d, 0x1009cb37, 0x1009cbd6, 0x1009cc43, 0x1009cd38, 0x1009cda2, 0x1009ce50] (read from FFXiMain.unpacked.dll). The arms give SubKind 0->2, 1->1 (0 when +0x12c bit 30), 2->3, 3->4, 4->5, 5->6, 6->7, 7->8.",
+      "limits": [
+        "Stores are guarded by actor +0x120 bit 5, and SubKind 1 also by +0x210 == 0; Kuluu omits those guards."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.7"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-proto/src/decode/messages.rs",
+      "indexed_line": 95,
+      "line": 95,
+      "line_sha256": "13d235adf92cc6b84ddd8a527d1f98d05054aea353985dd05fc39a830644749c",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "TALKNUM-family Type -> chat mode table [8E A1 90 91 92 A1 94 95]; Type >= 8 falls back to entry 0.",
+      "disposition": "stale/drifted",
+      "evidence": "s2c 0x036 handler 0x100a0ef0 (0x100a0faa) and s2c 0x027 handler 0x100a1dc0 (0x100a1e77) index the table at 0x1035c944 for Type < 8; the bytes match. For Type >= 8 both store 0, not 0x8E.",
+      "limits": [
+        "talk_chat_mode has no production caller, so the fallback difference is decode-only today.",
+        "0x02A and 0x043 handlers were not re-read."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.6.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-proto/src/decode/messages.rs",
+      "indexed_line": 181,
+      "line": 181,
+      "line_sha256": "1971f28f65f82702ade467e075be0982ebc7e52e1bcef882cc86d06a97372483",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "0x027 flags bit 0 selects the looked-up entity name over string1; bit 1 lets string2 name the speaker when MesNum hide-name is set.",
+      "disposition": "partial",
+      "evidence": "s2c 0x027 handler 0x100a1dc0: hide-name clear -> string1 unless string2 is non-empty or flags bit 0; then UniqueNo with a nonzero high byte resolves via 0x100a1d50, else string2, else 0x100a1770(UniqueNo). Hide-name set -> string2 only when non-empty and flags bit 1 (0x100a1f8a). Slots 4..7 of the number table come from packet+0x60 (num2[4..8]); packet+0x50..0x5F is not read.",
+      "limits": [
+        "Bit 1 is confirmed. Bit 0 is incomplete: a non-empty string2 also selects the lookup branch.",
+        "Kuluu ignores flags and chains num1 with all of num2."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.6.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-proto/src/decode/party.rs",
+      "indexed_line": 137,
+      "line": 137,
+      "line_sha256": "484a864c6c6a94d022357a19f157391358def4baef4f75b4699754ad0e784013",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "GAttr.PartyNo (bits 0..1 of the GroupList GAttr word) separates an alliance-mate claim from a party-mate claim in NameColorSet.",
+      "disposition": "partial",
+      "evidence": "s2c 0x0DD handler 0x100ea4c0 -> 0x100ea4d0 (registered at 100e8aab) stores the whole GAttr dword packet+0x14 (body 16) at member +0x34 and, for the local member, at 0x97f8. UI-C6 records the mob-claim branch as own-party row 6, other row 7 or an alliance-party row 6/7 mean (static).",
+      "limits": [
+        "The NameColorSet read of PartyNo was not traced in this batch; UI-C6 left original ordering open."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.36.1"
+      ],
+      "scorecard_rows": [
+        "combat :: Claim name colour: mob claimed by a party member",
+        "pets :: Mob fighting a party member's charmed pet: name drawn in the party-claim red (reference 248,128,128; Kuluu 216,112,112, same hue)"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/pending.rs",
+      "indexed_line": 5,
+      "line": 5,
+      "line_sha256": "508b3115dcb088ba607ef7e253009880077be7f18f4bdc4378ca3ebaceb44c00",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "0x05C copies int32 num[8] into the event number buffer read as loop conditions (Work_Zone from index 2).",
+      "disposition": "partial",
+      "evidence": "s2c 0x05C handler 0x100a00f0 (registered at 10094560) copies 8 dwords from packet+4 into 0x104899b0..0x104899cf. s2c 0x027 (0x100a1dc0) saves, overwrites and restores the same table as its message number parameters.",
+      "limits": [
+        "The Work_Zone index-2 mapping and the event VM reader were not traced."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.27.13.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-proto/src/decode/pending.rs",
+      "indexed_line": 13,
+      "line": 13,
+      "line_sha256": "9aaa674c22a09d1aac3a26399b591e4c994dd257beffdce2d5ebdf24b43db4de",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "0x05C body is 32 bytes (36 on the wire).",
+      "disposition": "observed contract",
+      "evidence": "0x100a00f0 reads exactly 8 dwords from packet+4.",
+      "limits": [],
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-proto/src/decode/pending.rs",
+      "indexed_line": 33,
+      "line": 33,
+      "line_sha256": "705c2cab24241c9d2e5721e1238f197268a595d1c7b4dab5526f3b143ff29ffe",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "0x05D: num[9] ignored, then four 16-byte strings copied into the event string table read by event VM 0xB4 case 1.",
+      "disposition": "partial",
+      "evidence": "s2c 0x05D handler 0x100a0110 (registered at 1009456c) skips packet+4..0x27 and copies four 16-byte strings from packet+0x28 into 0x10489eb8+i*0x100 and 0x10489468+i*0x100, each NUL-terminated at +0x10.",
+      "limits": [
+        "Two destination tables, not one; the 0xB4 case 1 reader was not traced."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.27.13.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-proto/src/decode/status.rs",
+      "indexed_line": 41,
+      "line": 42,
+      "line_sha256": "c84516a2192c9b8987601d08422fd90f6bb29de7a95ebea67035699e24cafa72",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Self New Adventurer flag: 0x037 body 0x34 bit 3 feeds the same actor bit as 0x0D flags3 NEW_CHARACTER.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x037 handler 0x1009d0f0 (registered at 100944f1): packet+0x38 bit 3 -> own actor +0x130 bit 13 at 0x1009d6f8 (the bit 0x0D flags3 bit 23 sets); bit 4 (mentor) -> +0x130 bit 12.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-p67v",
+        "kuluu-next-zdd.63"
+      ],
+      "scorecard_rows": [
+        "communication :: Mentor icon after the mentor flag is unlocked"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/status.rs",
+      "indexed_line": 62,
+      "line": 79,
+      "line_sha256": "8f57e8e9538c74b00ca7d5a93c68b3ea152f811e7ad4d0d50c19cba5c3c8f8d2",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Allegiance is (0x037 Flags2 word at body 0x30 >> 21) & 0xFF.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x037 handler 0x1009d0f0 (registered at 100944f1): packet+0x34 >> 21 is stored as the byte at own actor +0x1ff at 0x1009d509.",
+      "limits": [
+        "The comment wording \"MoreFlags.dummy & 0xFF\" is imprecise; shift 21 is what the handler does."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.27.2.8"
+      ],
+      "scorecard_rows": [
+        "nameplate :: Conflict: own nameplate colour under allegiance 2..6"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/status.rs",
+      "indexed_line": 73,
+      "line": 91,
+      "line_sha256": "0d39be9f56da0430dcfd28447f56dc2e69777f0f563296cfa9c93cfc5ac967df",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Self mount index is the byte at 0x037 body 0x57.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x037 handler 0x1009d0f0 (registered at 100944f1): packet+0x5B -> own actor +0x1db at 0x1009d92c, the field 0x0D MountIndex also fills.",
+      "limits": [
+        "Also seen: packet+0x58 bit 7 -> own +0x13c bit 7 (self job master), which Kuluu does not decode (comment on kuluu-next-upe3)."
+      ],
+      "next_existing_work": [
+        "kuluu-next-upe3"
+      ],
+      "scorecard_rows": [
+        "nameplate :: Job master stars above the local player name"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/status.rs",
+      "indexed_line": 113,
+      "line": 143,
+      "line_sha256": "abf8d809a33fe3ca98a0bd6b3bfccda53deef906c884f8cd4055cccc8e4d966d",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Dead counters are seconds x 60 on the wire; the client divides by 60.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x0A handler 0x100fae40: packet+0xA4 / 60 (multiply by 0x88888889) plus now at 0x100fb10a. s2c 0x037 handler 0x1009d0f0 (registered at 100944f1): packet+0x3C > 0 gives now + value/60, else packet+0x40 when it exceeds now (0x1009d976..0x1009d9b1).",
+      "limits": [
+        "The 6-minute padding is server behaviour and not a client contract."
+      ],
+      "next_existing_work": [
+        "kuluu-next-3kjx"
+      ],
+      "scorecard_rows": [
+        "combat :: Reraise: Revival prompt after the fall and revive on Yes"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/status.rs",
+      "indexed_line": 143,
+      "line": 173,
+      "line_sha256": "bcde1b53c9e7a75d852adef2c5357390d013935a25fc669c74ec7e760c9791de",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "0x061 CLISTATUS body layout: hp_max 0, mp_max 4, jobs 8..11, exp 12/14, bp_base 16+2i x7, bp_adj 30+2i x7, atk 44, def 46, def_elem 48 x8, rank 66 u16, nation 76, su_lv 78, ilvl 81.",
+      "disposition": "partial",
+      "evidence": "s2c 0x061 handler 0x100994a0 (registered at 100945ff) reads every listed offset at its width; ilvl byte is stored at 0x10486839.",
+      "limits": [
+        "The handler copies fields; their meanings (stat order, element order) are not established by it."
+      ],
+      "next_existing_work": [
+        "kuluu-next-jo28",
+        "kuluu-next-6cdn"
+      ],
+      "scorecard_rows": [
+        "status :: Status > Profile: title, rank and allegiance details with rank 6 and an earned title"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/status.rs",
+      "indexed_line": 221,
+      "line": 270,
+      "line_sha256": "ebc1271d65755627a80a6c32fd0619c055b636a00522eb7f7c5a7c539bd5da89",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "0x062 CLISTATUS2: 64 u16 skill words at body 124.",
+      "disposition": "partial",
+      "evidence": "s2c 0x062 handler 0x10099400 (registered at 1009460b) copies 64 u16 from packet+0x80.",
+      "limits": [
+        "Skill value/cap bit encoding not traced."
+      ],
+      "next_existing_work": [
+        "kuluu-next-2mo6",
+        "kuluu-next-0a68",
+        "kuluu-next-ucg3.16"
+      ],
+      "scorecard_rows": [
+        "status :: Status > Combat Skills page labels",
+        "status :: Status > Combat Skills values after GM skill changes",
+        "status :: Status > Combat Skills capped values drawn blue"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/treasure.rs",
+      "indexed_line": 8,
+      "line": 8,
+      "line_sha256": "ccbd2cdd3e01b7c02722d85d9058860cdaf3856c652f4a1a678ca2f2c7f0da64",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "TrophyEntryKind: Entry 0 none, 1 passed, 2 lotted.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x0D2 handler 0x100ecc70 (registered at 100eb521) stores packet+0x15 (body 17) as the slot entry dword (pool +0x1954c). s2c 0x0D3 handler 0x100ed0c0 (registered at 100eb583) writes the same field for the local player: 2 when packet+0x11 bit 7 (EntryFlg) is set, else 1 (0x100ed156..0x100ed16f).",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-yxn4.17"
+      ],
+      "scorecard_rows": [
+        "combat :: Treasure pool lot and pass in a party",
+        "combat :: Treasure pool: obtain, requirements and lost lines"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/treasure.rs",
+      "indexed_line": 100,
+      "line": 100,
+      "line_sha256": "4e9b0e3a6943eaa9332b99303c49956cd47053c5510f67282e4c297e792e8cf0",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "TrophyJudge: JudgeFlg 0 pending, 1 won, 2 winner ineligible, >= 3 silent clear.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x0D3 handler 0x100ed0c0 (registered at 100eb583): switch on packet+0x15 at 0x100ed1fc: 0 -> 0x100ed42c (pending, lot line), 1 -> 0x100ed305 (won), 2 -> 0x100ed250 (lost message 0xF or 0x1F, then clear), default -> 0x100ed212 (clear slot, no message).",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-f6s0.26"
+      ],
+      "scorecard_rows": [
+        "combat :: Treasure pool: obtain, requirements and lost lines",
+        "items :: Full inventory: a lot winner whose bag is full gets the requirements line and the item is lost"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/treasure.rs",
+      "indexed_line": 183,
+      "line": 183,
+      "line_sha256": "a0cade5617ceb7083efe0c0a38aaabfa3883ac0a123ab2c537971aa311972c0f",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "announces_lot: print the roll only when entry_point > 0 and an entry name is present; passes are silent.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x0D3 handler 0x100ed0c0 (registered at 100eb583): the lot line needs a pool item (slot item id nonzero), packet+0x12 (body 14) i16 not -1 and > 0, and packet+0x26 (body 34) first byte nonzero. Message 0x82 when packet+8 (entry UniqueNo) is 0, else 0x11. The same rule runs for JudgeFlg 0 and 1.",
+      "limits": [
+        "The slot-item precondition lives in session state, not in announces_lot."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.26"
+      ],
+      "scorecard_rows": [
+        "combat :: Treasure pool lot and pass in a party"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/treasure.rs",
+      "indexed_line": 245,
+      "line": 245,
+      "line_sha256": "ca708dc4c080c485ff3110b513fb89ef354fd3052d6bf928bdc7fd3ddcb68608",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "Own lot (Point, body 26) counts only when IsLocallyLotted (body 24) is nonzero.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x0D2 handler 0x100ecc70 (registered at 100eb521): packet+0x1C != 0 selects movsx packet+0x1E, else 0, into pool +0x19550 (0x100ece22..0x100ece41).",
+      "limits": [
+        "Reference reads Point as signed i16; Kuluu reads u16. No lot value above 999 was observed."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.26"
+      ],
+      "scorecard_rows": [
+        "combat :: Treasure pool: roll column on the party list"
+      ]
+    },
+    {
+      "path": "ffxi-proto/src/decode/treasure.rs",
+      "indexed_line": 321,
+      "line": 321,
+      "line_sha256": "e39eb5dea0ec1c6ffc31f0492f3ecef65e5bba723f4bfed59db699939cfb906d",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "Every JudgeFlg >= 3 clears the slot and prints nothing.",
+      "disposition": "observed contract",
+      "evidence": "Same switch as line 100: default arm 0x100ed212 clears 0xB dwords of the slot and sets state 3 with no message call.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-f6s0.26"
+      ],
+      "scorecard_rows": []
+    }
+  ],
+  "disposition_counts": {
+    "partial": 10,
+    "unresolved caller": 2,
+    "observed contract": 17,
+    "stale/drifted": 3,
+    "host-only/enhancement": 0
+  },
+  "native_contracts": {
+    "entity": [
+      "PosHead decodes 0x0D/0x0E bodies; session/mod.rs applies SendFlg gates (POS 0x01, STATUS 0x02, HP/General 0x04, NAME 0x08, MODEL 0x10, DESPAWN 0x20).",
+      "Entity.monstrosity is gated on MODEL 0x10 (reference: 0x04). Flags4 job master is read on every non-despawn update (reference agrees).",
+      "retail_type_of_look_size matches the reference SubKind table; door FourCC from SubKind 2 at body 0x30."
+    ],
+    "status": [
+      "CharStatus 0x037: allegiance shift 21, new_character bit 3 and mentor bit 4 of body 0x34, mount body 0x57, dead counters /60, fishing_timer u8 at body 0x46 (reference reads u16 at the same offset, stored x60 on entry into status 0x32 or 0x38).",
+      "Self job-master bit (body 0x54 bit 7) is not decoded.",
+      "0x061 and 0x062 layouts match the handlers."
+    ],
+    "treasure": [
+      "TrophyList/TrophySolution offsets match 0x0D2/0x0D3; the 0x0D2 flags byte (body 52) has bits 2..7 that the reference passes to per-actor calls and Kuluu ignores."
+    ],
+    "pending": [
+      "PendingNum and PendingStr layouts match; destinations are shared message/event tables."
+    ],
+    "messages": [
+      "TalkNumWork2 layout matches; parameter slot order, name selection and Type >= 8 fallback differ (kuluu-next-dwfc.6.3)."
+    ],
+    "assist_death_party": [
+      "Assist ignores ActIndex; DeathMenu maps 1/2/other; GroupList GAttr at body 16 matches."
+    ],
+    "animation": [
+      "server_status byte is actor GameStatus in both clients; door and fishing value meanings remain open."
+    ]
+  },
+  "comparison": "Wire contracts: exact offset, width, signedness and SendFlg block per field, checked against the handler by opcode. Behaviour: a matched decode needs a paired packet capture or a unit fixture built from a recorded reference packet, plus the visible result in both clients. Static agreement alone keeps scorecard rows unchanged.",
+  "architecture": "Protocol decoders (ffxi-proto) stay pure and Bevy-free; kuluu-session reconciliation applies SendFlg gates and publishes semantic snapshots through SessionBridgePlugin. Corrections touch only the decoder or the reconciliation gate: dwfc.6.2 changes the Monstrosity gate; dwfc.6.3 adds a reference-shaped parameter view and name selector consumed by zone-message dispatch. Presentation stays with NameplateIconsPlugin/NameColorPlugin (7m8.18), the chat log owner and the fishing machine (dwfc.2). Order: decode, reconciliation, semantic evaluation, presentation. Cleanup is per packet or on despawn/zone/disconnect as today. No new plugin boundary and no profile split; all findings are baseline behaviour.",
+  "beads": {
+    "created": [
+      "kuluu-next-dwfc.6.2",
+      "kuluu-next-dwfc.6.3"
+    ],
+    "linked": [
+      "kuluu-next-fk50.4",
+      "kuluu-next-upe3",
+      "kuluu-next-dwfc.2",
+      "kuluu-next-f6s0.27.13.2",
+      "kuluu-next-f6s0.36.1",
+      "kuluu-next-f6s0.27.2.8",
+      "kuluu-next-f6s0.27.2.9",
+      "kuluu-next-f6s0.27.2.10",
+      "kuluu-next-fk50.91",
+      "kuluu-next-kege",
+      "kuluu-next-p67v",
+      "kuluu-next-zdd.63",
+      "kuluu-next-wws.16.1",
+      "kuluu-next-f6s0.31.2",
+      "kuluu-next-0cy.5",
+      "kuluu-next-dwfc.7",
+      "kuluu-next-jo28",
+      "kuluu-next-6cdn",
+      "kuluu-next-2mo6",
+      "kuluu-next-0a68",
+      "kuluu-next-ucg3.16",
+      "kuluu-next-yxn4.17",
+      "kuluu-next-f6s0.26",
+      "kuluu-next-n2df.2",
+      "kuluu-next-3kjx",
+      "kuluu-next-f6s0.20.2",
+      "kuluu-next-f6s0.29.4",
+      "kuluu-next-f6s0.27.23.13"
+    ],
+    "commented": [
+      "kuluu-next-upe3 (self job-master bit in 0x037)",
+      "kuluu-next-fk50.4 (Model-block design line)",
+      "kuluu-next-dwfc.2 (fishing timer width and transition rule)",
+      "kuluu-next-f6s0.27.13.2 (0x05D destination tables)"
+    ]
+  },
+  "scorecard_observations": [
+    {
+      "row": "pets :: Mob fighting a party member's charmed pet: name drawn in the party-claim red (reference 248,128,128; Kuluu 216,112,112, same hue)",
+      "concern": "Matched with a recorded 32-per-channel RGB gap. The 0.9 colour tolerance used is not stated in the row. Not edited."
+    },
+    {
+      "row": "content :: Monstrosity: monster form, nameplate and party name in the Feretory",
+      "concern": "Owner fk50.4 design assumes the Model-block flag; the handler reads it in the General block (dwfc.6.2). Row status unaffected. Not edited."
+    },
+    {
+      "row": "(none)",
+      "concern": "No row covers remote job-master stars, the 0x027 parameter slots 4..7, or Monstrosity marker refresh on a General-only update. Not added."
+    }
+  ],
+  "evidence_sha256": {
+    "docs/nameplate-bazaar-star-observations.json": "07399691d6387656898c7db9e0a4d31d2cebb31c5816c49bc4c61b7afe00e6ad",
+    "docs/first-person-eye-pose.md": "ac841b3b5aa7d5e72aeb74b2ecd476e32a667dd236aa02e8cd41a119e286948b",
+    "docs/conflict-nameplate-colour-research-20261202.md": "02cf15e328077f3cc1c92c15e52a57613970ac864f54faf29d6b846f281dbfa2",
+    "docs/reference-citation-nameplate-color-contracts.json": "a506d751fd04f81d9eac601f9c4549cebbc9a20544cd786708412bf01330dadb",
+    "docs/reference-citation-nameplate-target-contracts.json": "5b4be3db3a504193563b45e7403502c0b806c07afbb61ff23bc5c53e6c74c79f",
+    "docs/fishing-contract-audit.json": "a0ede0577529ce987da3a50b1c39e334114d54ff08254f53e44e67d63e665ae2",
+    "docs/survey-485f-r1-content-mechanisms-20261201.json": "d4187ca28459c8699764f474bb4a06778b15372eb5ace666459ca550747d7002"
+  },
+  "coverage_exit": "All 32 indexed citations in the nine files have a disposition, current line hash, handler evidence or explicit open question, and an owner. The protocol cohort has 27 files and 156 citations; P-C1 covers 9 files and 32 citations. 18 files and 124 citations remain, so dwfc.6 stays open.",
+  "priority": "dwfc.6.2 (Monstrosity gate) and the self job-master bit for upe3 change visible nameplates; take them before dwfc.6.3, whose slot-order difference only shows for 0x027 messages that use parameter 4 or higher.",
+  "subsequent_batch": "P-C2: kuluu-session/src/session/mod.rs (17), kuluu-session/src/state.rs (25) and kuluu-session/src/session/treasure.rs (1), which consume the P-C1 decoders. Then P-C3: lobby_client.rs, lobby_wire.rs, ffxi-proto login/map/search/autotranslate/build.rs and decode/login.rs; then kuluu-snapshot/src/lib.rs (29) and the remaining session files."
+}
