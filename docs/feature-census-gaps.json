@@ -7698,7 +7698,7 @@
    "owner_bead": "kuluu-next-fk50.15.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: lava tint and glow matched at one pit pose; waterfall different (camera pose mismatch, kuluu-next-fk50.15.6); rivers, La Theine spray, Kuluu UV scroll rate and fade distance unmeasured",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "yes: zones with waterfalls/rivers/lava exist on LSB",
@@ -7709,7 +7709,11 @@
     "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required",
     "survey_2026_12_01": "open: waterfall scored earlier (row 'North Gustaberg waterfall surface'); the census river and pond coordinates are not walkable water (wo 2026-12-01) and lava is unmapped (DAT 305). Next: find a river tile by scanning North Gustaberg ROM/0/123.DAT kawa placements for a position, then pair a frame sheet; map Ifrit's Cauldron DAT before a lava trial."
    },
-   "evidence": "Row 'world-render: Harbour water colour, opacity and ripple scale' covers harbour water only. | Needs walkable lava-pool and river coordinates in Ifrit's Cauldron or another zone; arrival basalt matches (w5 20261201c)."
+   "evidence": "Row 'world-render: Harbour water colour, opacity and ripple scale' covers harbour water only. | Needs walkable lava-pool and river coordinates in Ifrit's Cauldron or another zone; arrival basalt matches (w5 20261201c).",
+   "scorecard_rows": [
+    "world-render: Lava surface sheets at Ifrit's Cauldron: orange tint (op 0x16 channel order) and glow cracks over the pit",
+    "world-render: Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose"
+   ]
   },
   {
    "family": "zone",

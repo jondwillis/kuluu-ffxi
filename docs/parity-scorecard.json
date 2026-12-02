@@ -21048,6 +21048,25 @@
    "reason_class": "needs-fix",
    "reason": "The reference lamps show a bright glare halo. Kuluu's glow is small and dim.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lava surface sheets at Ifrit's Cauldron: orange tint (op 0x16 channel order) and glow cracks over the pit",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.3",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (effective settings match=true), 1280x720, host MacBookPro; Kuluu target/debug/kuluu (existing build, not rebuilt), --graphics-profile saved with matched explicit settings (30 FPS, AA off, vanilla filtering, draw distance 1.0, lights/shadows/bloom/fog off), 2560x1440 capture; 2026-12-01; pair jwref1102/jwnat1102 chars 7/8; server xi-trial; frames artifacts/survey-485f/w11/lava-ref/p10.png vs artifacts/survey-485f/w11/lava-nat/p10.png (identical camera), arrival lava-ref/a0.png vs lava-nat/a0.png; reference live elements ref/lava-uv-t0.txt (element colour 80b23a26 for a DAT op value 0x80263ab2)",
+   "reason": "Reference live element colour is the DAT u32 with bytes swapped (op 0x80263ab2 -> 0x80b23a26, R=b2), so byte 0 is red as Kuluu reads it. Both frames show the same orange crack positions and hue. Reference sheets scroll at the authored op rates at about 60 ticks per second (V -0.001 and U 0.0002 per tick). Kuluu scroll rate and fade were not measured numerically. TFACTOR was inferred from the element colour and frames, not read at draw time (the draw log does not print it).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose",
+   "status": "different",
+   "bead": "kuluu-next-fk50.15.6",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (effective settings match=true), 1280x720, host MacBookPro; Kuluu target/debug/kuluu (existing build, not rebuilt), --graphics-profile saved with matched explicit settings (30 FPS, AA off, vanilla filtering, draw distance 1.0, lights/shadows/bloom/fog off), 2560x1440 capture; 2026-12-01; pair jwref1102/jwnat1102 chars 7/8; server xi-trial; frames artifacts/survey-485f/w11/wf-ref2/w0.png, p10.png vs artifacts/survey-485f/w11/wf-nat/p10.png and burst-00..07.png; reference rates artifacts/survey-485f/w11/ref/wf-uv-t0.txt and wf-uv-t10.txt",
+   "reason_class": "needs-fix",
+   "reason": "Reference camera sits level with white spray fog filling the view. Kuluu camera looks down (chase pitch 0.359) at a grey tiled sheet. The camera poses differ, so the cause is not isolated: camera seat, sheet layering or blend. Reference V rates are -0.0098 to -0.0244 per tick at about 60 ticks per second.",
+   "identity": "november"
   }
  ]
 }
