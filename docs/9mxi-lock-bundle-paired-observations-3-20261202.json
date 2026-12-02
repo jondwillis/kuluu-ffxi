@@ -1,0 +1,117 @@
+{
+ "identities": {
+  "date": "2026-12-02",
+  "worker": "survey-e1c4-zz45",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-9mxi",
+  "server": "lock server xi-survey; evidence is synthetic provider, not LSB-produced behaviour.",
+  "reference": "reference/xi-on-anything pin 4cb22de1 (runtime.json build 2026-11-02), launched with --reference-root reference/xi-on-anything because build/reference-november had no runtime.json; baseline profile, 1280x720, game 30261102_0",
+  "kuluu": "target/idx-pool-2/debug/kuluu sha256 da3dd1d1d3e2e70810a2c3585d31d42290d8ad36e958134a25e43c1182bbc9f6, built from the working tree near HEAD d909d33d; cargo reported 'Sources changed during Cargo', so the build provenance is weak. --menu-profile baseline, Minimum graphics, 30 FPS",
+  "characters": "reference Surveyfour (id 15), Kuluu Surveyfoun (id 16); zone 289 Escha - Ru'Aun at dremi-talk-9700-9704",
+  "evidence_dir": "artifacts/survey-e1c4-zz45/ref and /kuluu (gitignored)",
+  "limits": "Host load 24-50 delayed launches (one reference launch exited 75 after 901 s). Blind key scripts drifted through Dremi menu state in Kuluu, so Kuluu scenarios 4, 7 and later ones were not completed. The hold ran out of budget after the Dremi group."
+ },
+ "scenarios": [
+  {
+   "id": "dremi-ineligible-gratuity-menu",
+   "member_bead": "kuluu-next-f6s0.27.17.2",
+   "inputs": "vsScen 1 (silt 9), Talk, skip intro, Hear various explanations, Yes on gratuity prompt",
+   "reference": "Two-row query (Nothing in particular, Hear various explanations). Gratuity prompt 'Pay silt? (current silt: 9)' with 'Yes. (pay 10 silt)' and 'Maybe not.' (default Maybe not). Refusal: 'Whoa there, big guy! Looks like you're a little short on silt.'",
+   "kuluu": "Intro, two-row menu and prompt match. Refusal prints 'Whoa there, [big guy/Sweetie]! ...' with the gender token unresolved.",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "synthetic provider, not LSB-produced behaviour. Same mechanism as the earlier Shiftrix '[/-lady]' finding: the event text gender selector is not resolved.",
+   "proposed_row": "content: Dremi gratuity refusal line gender token",
+   "frames": "ref/d1a..d1g.png kuluu/k1a..k1e.png"
+  },
+  {
+   "id": "dremi-paid-gratuity-explanations",
+   "member_bead": "kuluu-next-f6s0.27.17.2",
+   "inputs": "vsScen 2 (silt 100), Talk, Hear various explanations, Yes",
+   "reference": "Prompt shows 'current silt: 100'. Yes gives 'Huh... You really believe what people tell you, don't you? That's cute. Don't worry, with this I think we can get things done.' then 'Ask about what?' menu: Nothing., What is this place?, What are eschan portals?, ... scrollable.",
+   "kuluu": "Same line text and same 'Ask about what?' menu with the same first three rows and a scrollbar.",
+   "suggested_status": "matched",
+   "suggested_reason_class": "",
+   "notes": "synthetic provider, not LSB-produced behaviour. Row text, order and default cursor match.",
+   "proposed_row": "content: Dremi paid gratuity and explanations menu",
+   "frames": "ref/d2a.png d2b.png kuluu/k2a.png k2b.png"
+  },
+  {
+   "id": "dremi-eligible-menu",
+   "member_bead": "kuluu-next-f6s0.27.17.2",
+   "inputs": "vsScen 3 (silt 200000), Talk, skip intro, scroll the query menu",
+   "reference": "8 rows, 3 visible with scrollbar: Nothing in particular; Receive key items; View grisly trinket notes; Receive vorseals; Return vorseals; Check vorseal effects; Receive temporary items; Hear various explanations. No area-blessing row.",
+   "kuluu": "Row 2 is 'Check area blessings.', then Receive key items, ... Receive temporary items visible after scrolling. The blessing row is extra against the reference.",
+   "suggested_status": "different",
+   "suggested_reason_class": "undecided",
+   "notes": "synthetic provider, not LSB-produced behaviour. Question: does the reference hide the blessing row through a menu parameter bit that the fixture does not set for Kuluu, or does Kuluu add it unconditionally? The server sends identical event parameters to both clients, so the difference looks client-side, but the reference parameter bit was not read. Next check: repeat with vsXFlags set to vary the flag bits on both clients.",
+   "proposed_row": "content: Dremi eligible query menu rows",
+   "frames": "ref/d3a..d3e.png kuluu/k3g.png k3i.png"
+  },
+  {
+   "id": "dremi-key-item-purchase",
+   "member_bead": "kuluu-next-f6s0.27.17.2",
+   "inputs": "vsScen 4, Receive key items, Reaper, Yes",
+   "reference": "'Choose which item? (silt: 200000)' with Never mind, Tribulens 1000 silt, Reaper 50 silt. Reaper text, 'One reaper can be yours for only 50 silt. How about it?', prompt, 'Here you go...', 'Obtained key item: Reaper.', menu reopens at 199950 with Reaper still listed (probably fixture mapping).",
+   "kuluu": "Not run.",
+   "suggested_status": "missing",
+   "suggested_reason_class": "undecided",
+   "notes": "synthetic provider, not LSB-produced behaviour. Question: Kuluu leg not collected. Reference caveat: Reaper stays listed after purchase; confirm whether the fixture or the client causes it.",
+   "proposed_row": "content: Dremi key item purchase",
+   "frames": "ref/d4a..d4g.png"
+  },
+  {
+   "id": "dremi-vorseal-purchase",
+   "member_bead": "kuluu-next-f6s0.27.17.2",
+   "inputs": "vsScen 7, Receive vorseals, HP+/MP+, 2 seals",
+   "reference": "'Which do you choose? (200000 silt)' rows No vorseals for now, HP+, MP+: 0/11, Acc.+, Eva.+: 0/11. Quantity menu with None for now, 1 seal: 1200 silt, 2 seals: 2400 silt. Result lines 'Looks like it's all here...' and 'The vorseal begins to pulse a vibrant blue!'; menu reopens at 197600 silt with 2/11.",
+   "kuluu": "Not completed: blind key scripts drifted through menu state.",
+   "suggested_status": "missing",
+   "suggested_reason_class": "undecided",
+   "notes": "synthetic provider, not LSB-produced behaviour. Question: needs a Kuluu leg with per-step screenshots.",
+   "proposed_row": "content: Dremi vorseal purchase",
+   "frames": "ref/d7a..d7g.png"
+  }
+ ],
+ "not_run": [
+  {
+   "id": "dremi return/effects/temporary/status (scenarios 8-14)",
+   "member_bead": "kuluu-next-f6s0.27.17.2",
+   "reason": "Budget: the hold was spent on launch delays and the Dremi legs."
+  },
+  {
+   "id": "Shabi and Rabao",
+   "member_bead": "kuluu-next-f6s0.28.14.1",
+   "reason": "Not reached."
+  },
+  {
+   "id": "Erudite Moogle",
+   "member_bead": "kuluu-next-w7m7 and kuluu-next-f6s0.28.17.1",
+   "reason": "Not reached."
+  },
+  {
+   "id": "Venture Roll",
+   "member_bead": "kuluu-next-f6s0.27.13.6",
+   "reason": "Not reached."
+  },
+  {
+   "id": "Rendezvous Point",
+   "member_bead": "kuluu-next-f6s0.27.15.2",
+   "reason": "Not reached."
+  }
+ ],
+ "open_questions_answered": [
+  "/target Dremi works in Kuluu, so no target-by-name Bead is needed for this actor.",
+  "GM chat !exec echoes as Say text in the Kuluu log but still runs; vsScen applies at the next Talk."
+ ],
+ "proposed_new_beads": [
+  {
+   "title": "Resolve event text gender selector in Kuluu",
+   "reason": "Dremi refusal prints '[big guy/Sweetie]'; same mechanism as the Shiftrix finding."
+  },
+  {
+   "title": "Check Kuluu query menu row visibility against reference flag bits (area blessings row)",
+   "reason": "Kuluu shows an extra row; cause undecided."
+  }
+ ]
+}
