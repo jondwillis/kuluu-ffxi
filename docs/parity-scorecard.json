@@ -25647,6 +25647,16 @@
    "evidence": "docs/effects-scheduler-paired-observations-20261202.json cases.levelup_0x22_follow; artifacts/survey-fx2/sheet_ref_lvl2.png, artifacts/survey-fx2/sheet_k_lvl.png",
    "reason": "Level Up!! text and sparkles stay over the running character in both clients. Duration about 2.6 s reference against about 2 s Kuluu, not frame-aligned; inside tolerance for this question. 0x15, 0x16 and 0x23 not covered.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: /aj and /ae aliases send and echo like /assistj and /assiste",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.35",
+   "evidence": "docs/two-client-social-assist-reference-receiver-20261202.json#cases.A_reference_receiver; frames artifacts/survey-social2/ref1/a_recv.png, ref2/a_recv.png (ref 4cb22de baseline, game 30261102_0, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "Reference accepts /aj and /ae, echoes 'Name(J) : text' (219/221) and the other reference prints it as mode 220/222 in blue. Kuluu has no Assist send path, so the pair is missing.",
+   "identity": "november"
   }
  ]
 }

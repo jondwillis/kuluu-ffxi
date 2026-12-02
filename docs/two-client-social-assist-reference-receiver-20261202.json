@@ -1,0 +1,34 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-social2",
+ "bead": "kuluu-next-1yjl.35",
+ "scope": "Assist J/E reference-to-reference delivery (reference receiver line) and xi-trial zoning probe",
+ "identities": {
+  "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline", "ports": [54571, 54572], "window": "1280x720"},
+  "kuluu": {"exe": "target/idx-survey-w35/debug/kuluu", "exe_sha256": "a1077cedd42f87dd5d5c8c205a8a11fa06acc428dc9ae0753120800262f57771", "source_revision": "unavailable (prebuilt 14:20 binary)", "profile": "minimal-ui, key-drive 55571"},
+  "server": "xi-trial"
+ },
+ "zoning_probe": {
+  "result": "single reference login plus '!zone 235' worked (230 to 235 in under 15 s); a second reference zoned 7 to 235 alone also worked.",
+  "stall": "Re-zoning both references to the same zone 235 at the same instant stalled both at 'Downloading data'; map log showed repeated 'recv_parse: 0x00A ... ignored, no session or pending session' for both charids, then FFXI-3001. Same signature as survey-social1. Cause class: simultaneous same-zone re-zone by two clients, not a general server failure.",
+  "other": "xi-trial database and all containers restarted at 22:58:44 UTC ('Normal shutdown, initiated by: unknown'); not caused by this worker. Relaunching killed references within about 60 s of a SIGTERM lost their fresh login to map session cleanup of the stale session; relaunch after the cleanup worked.",
+  "workaround": "Zone one client at a time; for eligibility after '!completerecord 1448', log out and in again (login at zone 235 prints the mode 121 notice)."
+ },
+ "fixture": {
+  "chars": "Surveyfivr 17 (reference), Surveysixr 20 (reference), Surveyfivn 18 (Kuluu), Bastok Markets 235",
+  "staging": "chars.mentor=1 (17, 20), '!completerecord 1448' (17, 20), char_vars [ASSIST]Eligible set by the server at login; temporarily char_look.race 17=Galka(8), 18=Tarutaru(5), chars.pos_zone 18=235",
+  "restore": "mentor 0, char_look.race 1, eminence blob, positions and zones restored from before.sql; [ASSIST] char_vars deleted; dump diff differs only in timestamps, recast, effects, stats; artifacts/survey-social2/before.sql and after.sql"
+ },
+ "cases": {
+  "A_reference_receiver": {
+   "result": "Surveyfivr sends '/assistj hello J from five' and '/assiste hello E from five'; Surveysixr sends '/aj alias J from six' and '/ae alias E from six'. Sender echo (modes 219/221): 'Surveyfivr(J) : hello J from five', '(E)'. Receiver lines (modes 220/222): '[GM]Surveysixr(J) : alias J from six', '[GM]Surveysixr(E) : ...' (the [GM] prefix comes from the sender being a GM fixture; the raw text begins with '[GM]' and a 1-char rank-icon gap). Receiver line colours: J and E in the same blue as the sender echo in frames; ordinary say stays white. The aliases /aj and /ae are accepted and behave like the full commands. Both lines are delivered in both directions with no warning.",
+   "frames": "artifacts/survey-social2/ref1/a_recv.png, ref2/a_recv.png",
+   "kuluu": "Not re-observed. Kuluu cannot send (w54: '/assistj: not supported yet'); the Kuluu receiver half is in docs/two-client-social-paired-observations-20261202.json#B_assist."
+  },
+  "emote_motion_galka": {
+   "result": "Inconclusive. Galka performer (char_look.race 8) /bow and /cheer: text 'Surveyfivr bows.' and 'cheers!' (mode 15) in the reference observer; Kuluu observer showed the same text. 0.8 s polled screenshots in both clients did not catch a distinct motion pose; no row scored. Kuluu self avatar stayed Hume although char_look.race was 5 for Surveyfivn (server look not honoured for the local avatar, or the look needs an equipment resend); unverified.",
+   "frames": "artifacts/survey-social2/ref2/c_bow_*, c_cheer_*, kuluu/k_bow_*, k_cheer_*; sheets ref_bow.png, k_bow.png",
+   "need": "A frame-accurate capture tool (capture-on-event or video) for observer emote motion."
+  }
+ }
+}
