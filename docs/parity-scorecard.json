@@ -19454,7 +19454,7 @@
    "scenario": "Lift deck carries a rider standing on it (Palborough lift)",
    "status": "different",
    "evidence": "artifacts/survey-c8a2/wo/ref/lift-pull2.txt, lift-pull5.txt; kuluu/liftk-sheet.png, lift-after-k.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --graphics-profile saved; 2026-12-01 survey-c8a2-wo; docs/world-zones-paired-observations-20261201.json key wo_survey)",
-   "reason": "The reference rider stays on the deck through the 33.1-yalm travel. A Kuluu character placed on the deck falls through at the upper height, or is left in the pit when the deck rises from the lower height. Placement was by !pos; walk-on boarding is untested.",
+   "reason": "The reference rider stays on the deck through the 33.1-yalm travel. A Kuluu character placed on the deck falls through at the upper height, or is left in the pit when the deck rises from the lower height. Placement was by !pos; walk-on boarding is untested. EN-C1 notes the walk-on row matches in the same capture window, so deck height (f6s0.31.3) is the likelier cause than rider capture.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-7ox.3"
@@ -22327,7 +22327,7 @@
    "bead": "kuluu-next-fk50.15.5",
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
    "reason_class": "needs-fix",
-   "reason": "Kuluu scene mean luminance jumps about +25% within 4 s at 18:01; reference falls smoothly.",
+   "reason": "Kuluu scene mean luminance jumps about +25% within 4 s at 18:01; reference falls smoothly. EN-C1 notes Kuluu has blended the swap linearly over about 24 s real time since 2021d91d; the fk50.15.5 re-trial must say which light still steps.",
    "identity": "november"
   },
   {

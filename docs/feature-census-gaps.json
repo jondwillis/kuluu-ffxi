@@ -14901,6 +14901,108 @@
     "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scene light at 06:00 Vana: moon-to-sun light swap",
+   "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: only the 18:00 swap row exists; reference blends 0.1 per update",
+   "existing_row": null,
+   "reachability": "Lock server: !addtime to just before 06:00 in an open zone; burst-capture the light change in both clients",
+   "owner_bead": "kuluu-next-fk50.15.5",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vana-time-gm",
+    "provider": "lock-server",
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone placement LOD level switch distance",
+   "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: LOD band selection is not traced (dwfc.8.1)",
+   "existing_row": null,
+   "reachability": "Solo: walk away from a large zone placement along a fixed line; record the distance where the model level changes in both clients",
+   "owner_bead": "kuluu-next-dwfc.8.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone textures with '#' prefix (clamped, alpha test off) and '_' cutout foliage edges",
+   "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: reference treats '#' textures as clamped with alpha test off; Kuluu has no '#' branch (dwfc.8.2 Q1)",
+   "existing_row": null,
+   "reachability": "Solo: frame a zone surface using a '#' texture and a '_' foliage cutout at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.8.2",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mirrored zone placement face winding (model word +0xd4)",
+   "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: +0xd4 chooses CW or CCW culling; its writer is not traced (dwfc.8.2 Q2)",
+   "existing_row": null,
+   "reachability": "Solo: frame a known mirrored placement in both clients and check for missing or inside-out faces",
+   "owner_bead": "kuluu-next-dwfc.8.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Indoor lighting when the zone environment record sets the indoor bit",
+   "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: indoor light block caller unresolved",
+   "existing_row": null,
+   "reachability": "Solo: stand in an indoor zone (a Mog House or Ru'Lude Gardens palace interior) and compare lighting in both clients",
+   "owner_bead": "kuluu-next-fk50.53",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Moon tint across weekdays at a fixed moon phase",
+   "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: moon tint tables 0x4E/0x4F; the HUD moon row does not cover them; Kuluu has a fallback weekday tint",
+   "existing_row": null,
+   "reachability": "Lock server: fix the moon phase and step !addtime across weekdays at night; capture the moon in both clients",
+   "owner_bead": "kuluu-next-fk50.15.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vana-time-gm",
+    "provider": "lock-server",
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+   },
+   "scorecard_rows": []
   }
  ]
 }
