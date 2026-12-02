@@ -24654,12 +24654,11 @@
   {
    "family": "world-render",
    "scenario": "Temenos ??? marker after s2c 0x00E (model 2423): marker model and green '???' name label (synthetic)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.46.3",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey)",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json temenos_offset_test (zz73, a07b4ff6): with the model at packet offset 50 (marker-gate-0x00e-std-2423-s0) both clients draw the amber sparkle and select '???'. Earlier: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a creature-like marker model behind the furnace with a green '???' label; Kuluu draws a white disc and no label. In-place model change and status gate not run. Caveat (zz72, docs/fellow-marker-fixtures-zz72-20261202.md): the fixture may write the model at offset 52 instead of 50; re-check the model id before relying on this row."
+   "note": "The zz60 difference came from fixture temenos-qqq-0x00e, which writes the model at offset 52; the reference then reads model 0 and draws a mob model. Label colour was not compared separately."
   },
   {
    "family": "quests-roe",
@@ -25321,6 +25320,134 @@
    "reason_class": "needs-fix",
    "reason": "Reference scrolls the Change to what song list three rows at a time ending in Next page; Kuluu draws 15 rows in one window.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Archanne default Talk (event 10007, all parameters 0): price text prints '0 gil' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.87",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne default Talk' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'For a mere 0 gil'. Kuluu prints the literal '{Num:6}'. Rows, order and title match."
+  },
+  {
+   "family": "npc",
+   "scenario": "Archanne memory recall preset 1: 'Nothing.' and 'Fellow Points.' rows, price 10 and 'You do not have enough gil.' reply (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne overlay preset 1' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Archanne memory recall preset 4: refusal text and no menu (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne preset 4' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Archanne Other Quests submenu 12941 lists all 20-21 rows to Trust (Maat) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.88",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne preset 2 and 3' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists 21 rows (masks 0) or 20 (mask 32), ending Trust (Maat). Kuluu's cursor stops near row 16, hiding the last rows."
+  },
+  {
+   "family": "npc",
+   "scenario": "Archanne memory recall row choice with update p0=0: screen fades to black and the event ends with no text (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.89",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne update preset 2' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference fades to black and ends the event. Kuluu ends it with no fade. The black screen that persists afterwards follows from the overlay sending no follow-up, so only the fade is scored."
+  },
+  {
+   "family": "chat",
+   "scenario": "Fellow speech 0x036 (Type 0, lines 6574, 6587, 6424) and 0x043: 'Synthfellow :' speaker and line text (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.51.2",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Fellow speech 0x036 line 6574' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Fellow speech 0x027 TALKNUMWORK2 template 6573 with flags bit 0: speaker name from UniqueNo (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.6.3",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Fellow speech 0x027' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Synthfellow : You called? / I'm ready to go.'. Kuluu prints the text without the speaker prefix; it ignores the flags-bit-0 UniqueNo name rule (dwfc.6.3 part 3)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dynamic NPC spawn with equipped look kind 1 (Synthfellow): body, hands and legs gear (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.107",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Synthfellow dynamic NPC spawn' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference renders a dark top and wristguards. Kuluu renders a white top and shorts for the same 0x00E slot ids."
+  },
+  {
+   "family": "chat",
+   "scenario": "Fellow refusal zone messages 6403, 6633, 8004 and 12385: text and colour (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Fellow refusal zone messages' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "??? marker models 2423, 52 and 1336 at status 0 (Type 2): drawn and selectable as '???' (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.46.2",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Marker gate Type 2, status 0' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "??? marker model 2423 at status 2 and status 7: hidden and not selectable (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.2",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Marker gate by status' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the sparkle and blocks selection at status 2 and 7. Kuluu blocks status 2 but draws and selects the status 7 marker."
+  },
+  {
+   "family": "world-render",
+   "scenario": "??? marker with look kind 6 (reference Type 7): sparkle drawn, '???' selectable with an HP bar (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.46.2",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Marker gate by Type' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Gathering sparkle model colours: 2423 amber, 2422 green, 2424 blue (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Sparkle model colours' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "2423 and 2422 match. Reference 2424 is blue; Kuluu draws it amber-white with a blue star."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Gathering sparkle 2423 hidden at status 3; removed on SendFlg 0x20 despawn (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Sparkle hidden at status 3' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Despawn matches. Reference hides the sparkle at status 3; Kuluu keeps it visible."
   }
  ]
 }

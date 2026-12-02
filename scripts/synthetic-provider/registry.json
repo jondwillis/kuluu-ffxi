@@ -7355,7 +7355,7 @@
         ]
       },
       "layout_source": "docs/survey-485f-r2-provider-routes-20261201.json gap 497 and the kuluu-next-fk50.46 comment of survey-485f-r2 (2026-12-01): UniqueNo 16929269 (npcs.yaml qm1), ActIndex 0x1F5, zone 37, model 2423 at packet offset 0x34 (handler 0x1009b550 reads body+0x30). The other offsets (position at 12-20, SendFlg bits, animation byte at 32, name at 56) follow the LSB entity update convention and are NOT confirmed by the pinned reading; treat them as probes.",
-      "values_note": "Position (590, 0.5, 62) is near the Temenos Furnace staging coordinate. Animation byte offset 32 and SendFlg 0x1F are guesses. Vary byte 32 over 0-3 by editing the registry value between stages.",
+      "values_note": "DO NOT USE for the marker model: zz73 (docs/fellow-marker-lock-paired-observations-zz73-20261202.json temenos_offset_test) showed the reference reads model 0 from this layout. Use marker-gate-0x00e-std-2423-s0 (model u16 at packet offset 50). Position (590, 0.5, 62) is near the Temenos Furnace staging coordinate. Animation byte offset 32 and SendFlg 0x1F are guesses. Vary byte 32 over 0-3 by editing the registry value between stages.",
       "staging": {
         "zone": 37,
         "pos": [

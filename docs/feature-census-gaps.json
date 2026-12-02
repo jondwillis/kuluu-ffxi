@@ -15189,8 +15189,12 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-02 (survey-e1c4-zz73): 0x036/0x043 speech matched; 0x027 speaker needs-fix dwfc.6.3; spawn look needs-fix fk50.107. Unreached: Kuluu chat mode for 0x036 Type 2 (reference mode 144). | Earlier: open",
+   "scorecard_rows": [
+    "chat: Fellow speech 0x036 (Type 0, lines 6574, 6587, 6424) and 0x043: 'Synthfellow :' speaker and line text (synthetic provider, not LSB-produced behaviour)",
+    "chat: Fellow speech 0x027 TALKNUMWORK2 template 6573 with flags bit 0: speaker name from UniqueNo (synthetic provider, not LSB-produced behaviour)",
+    "world-render: Dynamic NPC spawn with equipped look kind 1 (Synthfellow): body, hands and legs gear (synthetic provider, not LSB-produced behaviour)"
+   ],
    "family": "chat",
    "scenario": "Adventuring Fellow: fellow speech lines from zone dialog personality groups",
    "basis": "docs/adventuring-fellow-points-summon-research-20261202.md (zz46 97dba866) static DAT scan",
@@ -15200,13 +15204,20 @@
     "fixture_group": "fellow-provider",
     "provider": "synthetic-provider",
     "discovered": "2026-12-02 survey-e1c4-zz46"
-   }
+   },
+   "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6)"
   },
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-02 (survey-e1c4-zz73): 'Fellow Points.' row and preset 1/4 matched; {Num:6} zero yxn4.87, row cap yxn4.88, fade yxn4.89. Unreached: Fellow Points row position in the long submenu. | Earlier: open",
+   "scorecard_rows": [
+    "npc: Archanne default Talk (event 10007, all parameters 0): price text prints '0 gil' (synthetic provider, not LSB-produced behaviour)",
+    "npc: Archanne memory recall preset 1: 'Nothing.' and 'Fellow Points.' rows, price 10 and 'You do not have enough gil.' reply (synthetic provider, not LSB-produced behaviour)",
+    "npc: Archanne memory recall preset 4: refusal text and no menu (synthetic provider, not LSB-produced behaviour)",
+    "npc: Archanne Other Quests submenu 12941 lists all 20-21 rows to Trust (Maat) (synthetic provider, not LSB-produced behaviour)",
+    "npc: Archanne memory recall row choice with update p0=0: screen fades to black and the event ends with no text (synthetic provider, not LSB-produced behaviour)"
+   ],
    "family": "npc",
    "scenario": "Ru'Lude Gardens memory recall menu: 'Fellow Points.' row (zone 243 dialog 12941)",
    "basis": "docs/adventuring-fellow-points-summon-research-20261202.md (zz46 97dba866)",
@@ -15216,13 +15227,16 @@
     "fixture_group": "fellow-provider",
     "provider": "synthetic-provider",
     "discovered": "2026-12-02 survey-e1c4-zz46"
-   }
+   },
+   "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6)"
   },
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-02 (survey-e1c4-zz73): refusal lines matched in text and colour. | Earlier: open",
+   "scorecard_rows": [
+    "chat: Fellow refusal zone messages 6403, 6633, 8004 and 12385: text and colour (synthetic provider, not LSB-produced behaviour)"
+   ],
    "family": "content",
    "scenario": "Adventuring Fellow: party content refusal lines while a fellow is called (6403, 6633, 8004, 12385)",
    "basis": "docs/adventuring-fellow-points-summon-research-20261202.md (zz46 97dba866)",
@@ -15232,7 +15246,8 @@
     "fixture_group": "fellow-provider",
     "provider": "synthetic-provider",
     "discovered": "2026-12-02 survey-e1c4-zz46"
-   }
+   },
+   "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6)"
   },
   {
    "confidence": "exists",
@@ -15529,8 +15544,11 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "partial 2026-12-02 (survey-e1c4-zz73): colours and status 3 needs-fix fk50.46.3; despawn matched. Unreached: anim/sub effects, 30-yalm walk-away, one game hour wait, efon/efof/pop0/dead replay. | Earlier: open",
+   "scorecard_rows": [
+    "world-render: Gathering sparkle model colours: 2423 amber, 2422 green, 2424 blue (synthetic provider, not LSB-produced behaviour)",
+    "world-render: Gathering sparkle 2423 hidden at status 3; removed on SendFlg 0x20 despawn (synthetic provider, not LSB-produced behaviour)"
+   ],
    "family": "world-render",
    "scenario": "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
    "basis": "docs/temenos-qqq-marker-research-20261202.md (zz50 a703126e) static",
@@ -15540,13 +15558,18 @@
     "fixture_group": "trial-instance-content",
     "provider": "synthetic-provider",
     "discovered": "2026-12-02 survey-e1c4-zz50"
-   }
+   },
+   "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6)"
   },
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-02 (survey-e1c4-zz73): status 0 and Type 7 matched; status 7 gate needs-fix. Kuluu was selected by name; a /targetnpc selection re-trial will test the Type gate. | Earlier: open",
+   "scorecard_rows": [
+    "world-render: ??? marker models 2423, 52 and 1336 at status 0 (Type 2): drawn and selectable as '???' (synthetic provider, not LSB-produced behaviour)",
+    "world-render: ??? marker model 2423 at status 2 and status 7: hidden and not selectable (synthetic provider, not LSB-produced behaviour)",
+    "world-render: ??? marker with look kind 6 (reference Type 7): sparkle drawn, '???' selectable with an HP bar (synthetic provider, not LSB-produced behaviour)"
+   ],
    "family": "targeting",
    "scenario": "Marker-class models hidden or untargetable at entity status 2 or 7",
    "basis": "docs/temenos-qqq-marker-research-20261202.md (zz50 a703126e) static",
@@ -15556,7 +15579,8 @@
     "fixture_group": "trial-instance-content",
     "provider": "synthetic-provider",
     "discovered": "2026-12-02 survey-e1c4-zz50"
-   }
+   },
+   "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6)"
   },
   {
    "family": "world-render",
