@@ -9657,7 +9657,7 @@
    "owner_bead": "kuluu-next-0x8c.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Items list order and static producer rule recorded (row on kuluu-next-kg6z); reference producer routes (login, AH, battle, bazaar, eviction, logout) open for a live trial",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "solo-gm-items",
     "reachable_on_xi_trial": "yes: inventory, auction and battle items on LSB",
@@ -9676,7 +9676,7 @@
    "scorecard_rows": [
     "chat: Auto-translate: Items category lists recently seen items in name order"
    ],
-   "observation_2026_12_02": "survey-e1c4-yj static research docs/auto-translate-items-research-20261202.md: 200-slot FIFO item-name cache, any lookup adds, name sort, filter '.' and 0x7400-0xFFFE; token FD type lang hi lo FD."
+   "observation_2026_12_02": "survey-e1c4-yj static research docs/auto-translate-items-research-20261202.md: 200-slot FIFO item-name cache, any lookup adds, name sort, filter '.' and 0x7400-0xFFFE; token FD type lang hi lo FD. | survey-e1c4-ym live reference: login fills from bag and safe, log line adds before menus, AH category adds every item, received token adds, survives relogin, restart resets, sort case-insensitive, Gil listed. Unobserved (re-trial on kg6z): 0x7400-0xFFFE filter, 200 eviction, loot/trade/shop/synthesis routes."
   },
   {
    "family": "npc",
