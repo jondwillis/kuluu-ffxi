@@ -1,0 +1,76 @@
+{
+  "bead": "survey-485f-w43",
+  "date": "2026-12-02",
+  "scope": "Landed-commit re-trial of rows flagged awaiting a Kuluu check. Kuluu only; the reference was not launched. Compared against stored reference evidence.",
+  "identity": {
+    "kuluu": {
+      "executable": "target/idx-survey-w35/debug/kuluu",
+      "sha256": "98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc",
+      "commit": "fe313e89",
+      "profile": "run-client.py minimal-ui Reference Minimum 30 FPS, hidden window, key-drive 127.0.0.1:55436",
+      "character": "Surveytwon (charid 12, account sv2nat1114), xi-trial, game 30261102_0",
+      "fixture": "!changejob 4 99 (BLM99), !addspell 210, !zone 100, West Ronfaure Forest Hare; Config > Effects Screen shaking ON; character restored byte-identically (dump before and after diff empty)"
+    },
+    "reference_evidence": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; per-row stored sources named below"
+  },
+  "rows": [
+    {
+      "row": "Ability recast refusal 'Time left: (h:mm:ss)'",
+      "bead": "kuluu-next-0x8c.4",
+      "commit": "c5ff0af3 (mode 209 purple), value printing from earlier work",
+      "reference": "artifacts/parity-survey-61fc/w4/pairs/p11.png (PUP Activate during recast: 'Unable to use job ability.' yellow, 'Time left: (0:16:43)' purple); docs/time-left-message-observations.json",
+      "kuluu": "BLM99 /ja \"Elemental Seal\" <me> twice inside the 10 minute recast: 'Unable to use job ability.' yellow then 'Time left: (0:09:52)' purple",
+      "frames": ["artifacts/survey-485f/w43/kuluu/r1.png", "artifacts/survey-485f/w43/kuluu/r2.png"],
+      "result": "matched",
+      "limits": "Different ability (Elemental Seal versus Activate); same refusal path and message. Reference value differs only by the ability recast."
+    },
+    {
+      "row": "Battlefield forced time-up: time-left duration text",
+      "bead": "kuluu-next-0x8c.4",
+      "result": "unreached",
+      "reason": "Needs a solo Charming Trio battlefield fixture (Burning Circle trade, forced time-up); not stageable on the shared world without moving shared entities. Controlled basic message 202 text is covered by the ability row above and docs/time-left-message-observations.json."
+    },
+    {
+      "row": "Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider",
+      "bead": "kuluu-next-vxne.6",
+      "commit": "6752e5d7",
+      "result": "not re-trialable",
+      "reason": "6752e5d7 only fixes the 26 slider positions. The row is about visible clipping and model membership, which Kuluu does not consume yet (no renderer consumer; reference effect owned by vxne.15). Row stays different."
+    },
+    {
+      "row": "/attack <stnpc> while engaged opens the Switch Target selection with its help line",
+      "bead": "kuluu-next-f6s0.19",
+      "commit": "a841184b is log colours only; the typed-attack fix 44411c0a (merge 34e83ac5) is not in binary fe313e89",
+      "result": "needs newer build",
+      "reason": "Owner f6s0.19.4 is running the paired live comparison on 34e83ac5. No Kuluu capture made."
+    },
+    {
+      "row": "Config > Effects: source and target relation toggles suppress battle effects; You->you and All effects scope on a self Cure out of battle",
+      "bead": "kuluu-next-vxne.4",
+      "commit": "889198d5",
+      "result": "unrelated",
+      "reason": "889198d5 changes chat filter offsets, Keyboard Size default, Config category memory and the opening Enter. It touches no effect rendering. Later effect-scope checks (cea2054a, vxne.4.4) are owned by other sessions. Rows stay different."
+    },
+    {
+      "row": "Level-up sound: mixer gain and positional cue",
+      "bead": "kuluu-next-zm81.6",
+      "result": "needs instrumented paired trial",
+      "reason": "Gain and pan are observable only in instrumented audio logs on both clients. Commit 6b7fbbcc is a K.O. animation fix. Not scored."
+    },
+    {
+      "census_gap": "config: Config > Effects: Screen shaking toggle controls the screen-shake effect",
+      "bead": "kuluu-next-vxne.4.3",
+      "reference": "docs/config-visuals-decisive-paired-observations-20261202.json case screen-shaking: reference Quake with row ON 0 of 486 and 0 of 368 frames displaced; OFF 82 of 486 frames displaced",
+      "kuluu": "Screen shaking row ON (Effects page row 21, screenshot artifacts/survey-485f/w43/kuluu/e4_on.png). Quake (spell 210, BLM99, Forest Hare in range) cast and landed ('Surveytwon casts Quake. The Forest Hare takes 1232 points of damage.', qo_2.png). view_rotation_quat_xyzw over 353 polls over 12 s: maximum component deviation 3.2e-6, float noise; reference OFF displacement starts at 4e-4 (artifacts/survey-485f/w43/kuluu/cam_quake_on5.json). An earlier run with out-of-range cast was discarded.",
+      "result": "ON branch matched (no displacement in both clients). OFF branch still different: Kuluu has no shake consumer (existing row vxne.4.3).",
+      "frames": ["artifacts/survey-485f/w43/kuluu/e4_on.png", "artifacts/survey-485f/w43/kuluu/qo_1.png", "artifacts/survey-485f/w43/kuluu/qo_2.png"]
+    }
+  ],
+  "not_observed": [
+    "Battlefield forced time-up text",
+    "Clipping/model-membership visible effect (no Kuluu consumer)",
+    "/attack <stnpc> on a build containing 44411c0a",
+    "Level-up mixer gain and pan",
+    "Effects relation/scope rows (889198d5 unrelated)"
+  ]
+}
