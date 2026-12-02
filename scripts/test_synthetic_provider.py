@@ -526,10 +526,12 @@ class SeasonalEventFixtures(unittest.TestCase):
 class FellowAndGardenFixtures(unittest.TestCase):
     """Fellow and Mog Garden provider fixtures (survey-485f-h3)."""
 
-    IDS = ('rendezvous-point-talk-779-781', 'ajahkeem-fellow-points-10104-10106', 'mog-garden-furrow-1012-1014',
+    IDS = ('rendezvous-point-talk-779-781', 'rendezvous-point-talk-347-351', 'rendezvous-point-talk-903-915',
+           'rendezvous-point-talk-10069-10072', 'rendezvous-point-talk-964-966', 'ajahkeem-fellow-points-10104-10106', 'mog-garden-furrow-1012-1014',
            'mog-garden-grove-1017-1032', 'mog-garden-vein-1041-1056', 'mog-garden-pond-dredger-1003',
            'mog-garden-coastal-net-1005', 'mog-garden-flotsam-1065', 'mog-garden-chacharoon-1075')
-    DATS = {280: 'ROM/303/28.DAT', 243: 'ROM/21/52.DAT', 231: 'ROM/21/40.DAT'}
+    DATS = {280: 'ROM/303/28.DAT', 243: 'ROM/21/52.DAT', 231: 'ROM/21/40.DAT', 236: 'ROM/21/45.DAT',
+            238: 'ROM/21/47.DAT', 50: 'ROM4/0/55.DAT'}
 
     @staticmethod
     def rows(text, name):
