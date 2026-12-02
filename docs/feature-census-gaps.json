@@ -4328,7 +4328,7 @@
    "basis": "docs/feature-census-battle-messages.json battle-message.expedition (Besieged points); docs/feature-census-layout-data.json beseige1/2, imperial; Square Enix May 12, 2025 and Aug. 12, 2025 updates: https://www.playonline.com/ff11us/topics/backnumber/202505/development.html and https://www.playonline.com/ff11eu/topics/backnumber/202508/development.html",
    "existing_row": "menus-level-2: Region Info > Besieged map and status panel",
    "reachability": "partial (LSB upstream 76de4fbc, checked 2026-11-29): '!besieged cs <mamool|troll|undead> <start|win|loss> [leader]' in Al Zahbi plays siege cutscenes 5-13 with music 142; besieged_system.cpp returns fixed stub values; no attack engine, morale gauge or battle HUD. Check the image carries the command.",
-   "owner_bead": "kuluu-next-f6s0.27",
+   "owner_bead": "kuluu-next-f6s0.27.60",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -4339,7 +4339,8 @@
     "kuluu_state": "partial: Region Info Besieged panel kuluu-render/src/hud/region_maps.rs (labels only); generic event path for cutscenes; no battle HUD",
     "provider": "reachable-with-staging",
     "client_contract": "Attack announcement = Al Zahbi event cutscenes (csids 5-13 per stronghold/outcome) plus 0x05F music change to 142 (lsb tests/systems/besieged/siege_events.lua). Besieged points line is battle msg ROM/27/72.DAT 54; morale gauge and battle HUD have no LSB data source; Besieged restriction text ROM/165/70.DAT 187. Region Info status is 0x05E conquest data (stubbed upstream).",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract: 0x05E Besieged block via pending Region Info request only; Imperial Standing 0x113; non-zero state not injectable; LSB zero state observable"
    },
    "evidence": "Square Enix May/Aug 2025 updates (cited in basis) establish the morale gauge; layout data beseige1/2, imperial."
   },
@@ -4349,7 +4350,7 @@
    "basis": "docs/feature-census-layout-data.json camparea, campresu, allied",
    "existing_row": "menus: Region Info > Campaign map view",
    "reachability": "partial (LSB upstream 76de4fbc, checked 2026-11-29): no Campaign battle engine; campaign::SendUpdate never called and c2s 0x05A has the 0x071 CAMPAIGN sends commented out, so Region Info results/allied pages get no data; Allied Notes balance (0x113) and sigil NPC menus reachable.",
-   "owner_bead": "kuluu-next-f6s0.27",
+   "owner_bead": "kuluu-next-f6s0.27.61",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -4360,7 +4361,8 @@
     "kuluu_state": "partial: region_maps.rs Campaign labels without data; Allied Notes row in currencies.rs; no 0x071 s2c decoder",
     "provider": "no-provider",
     "client_contract": "campresu and allied layouts are Region Info Campaign sub-windows opened by 101e9c80 (docs/feature-census-discovery-audit.json) fed by s2c 0x071 influence mode CAMPAIGN (nation morale/prosperity/reconnaissance, zone owner/fortifications/resources/heroism/influence, AlliedNotes). Allied Notes also arrive in 0x113 currencies. Ops/results need a provider or 0x071 replay.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract established: 0x071 Mode 2 two-part, persistent callback; provider: synthetic injection"
    },
    "evidence": "Layout data camparea, campresu, allied."
   },
@@ -4370,7 +4372,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": "menus: Region Info > Colonization map with Coalition Rank and Bayld boxes",
    "reachability": "LSB upstream: instance.lua comments out Skirmish/Fractures/Alluvion entries; Coalition exists only as quest-log enum PROCURE_*; no assignment NPC scripts in either Adoulin city.",
-   "owner_bead": "kuluu-next-f6s0.27",
+   "owner_bead": "kuluu-next-f6s0.27.59",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -4381,7 +4383,8 @@
     "kuluu_state": "absent: only the Colonization map in kuluu-render/src/hud/region_maps.rs",
     "provider": "no-provider",
     "client_contract": "Not established statically; it would need original event IDs and arguments for the Coalition assignment NPCs and the Delve/Skirmish entry events. The Coalition currency is already in s2c 0x118 per upstream (inference that this is the currency source).",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract established: event-driven Task_Delegator/Forri-Porri/Ornery_Dhole menus; colonization data 0x071 Mode 3 one-shot; provider: synthetic overlays"
    },
    "evidence": "Region Info Colonization row covers the map, not assignments."
   },
@@ -4482,7 +4485,7 @@
    "basis": "docs/feature-census-menu-data.json menu-data.maze",
    "existing_row": null,
    "reachability": "partial (LSB upstream 76de4fbc, checked 2026-11-29): ENABLE_MMM=0 gates Goldagrik 20004/20006 and Chatnachoq 10095; s2c 0x0AD voucher/rune bitsets are sent at login regardless and after learnMazeVoucher/learnMazeRune; no tabula rune-attach event provider.",
-   "owner_bead": "kuluu-next-f6s0.27",
+   "owner_bead": "kuluu-next-f6s0.27.58",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -4493,7 +4496,8 @@
     "kuluu_state": "absent: no 0x0AD decoder in kuluu-session; Moblin Marbles row in currencies.rs",
     "provider": "reachable-with-staging",
     "client_contract": "The client learns unlocked vouchers and runes from s2c 0x0AD GP_SERV_COMMAND_DUNGEON {Vouchers[8], Runes[64]} (lsb packets/s2c/0x0ad_dungeon.h, sent from c2s 0x00C gameok and SaveMazeUnlocks). Help ROM/165/75.DAT 676-679 cover rune filter, voucher/rune pickers and incompatibility; pouch lines are battle msgs ROM/27/72.DAT 567-568. The picker's opening event is unidentified.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract established: s2c 0x0AD bitsets (handler 0x100e6290), picker via event opcode 0x71/0x20; provider: synthetic (0x0AD inject + candidate overlay)"
    },
    "evidence": "Help strings ROM/165/75.DAT 676-679 (rune filter, select voucher/rune, incompatibility) exist in the pinned build."
   },
@@ -4580,7 +4584,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "Odyssey/Sortie: no provider upstream. Domain Invasion: GM '!naga' (perm 5, Escha Ru'Aun) gives ELVORSEAL and a blue s2c 0x075 fence with GateId 13 around Naga Raja; no phase or points gauge.",
-   "owner_bead": "kuluu-next-f6s0.27",
+   "owner_bead": "kuluu-next-f6s0.27.64",
    "priority": 3,
    "confidence": "verify existence",
    "state": "open",
@@ -4591,7 +4595,8 @@
     "kuluu_state": "absent: no 0x075 decoder (ffxi-proto/src/map.rs); new owner kuluu-next-ucg3.20",
     "provider": "reachable-with-staging",
     "client_contract": "The only gauge-shaped server contract found is s2c 0x075 (XiPackets 0x0075; LSB 0x075_battlefield.cpp): countdown, up to six named u32 progress rows, help ids into ROM/333/16.DAT, and fence. Pinned ROM/333/16.DAT holds 'Objectives' and 'Phase 1'-'Phase 6' titles. Whether retail draws Odyssey, Sortie or Domain Invasion gauges through it is inference.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): only gauge-shaped contract is 0x075 owned by kuluu-next-ucg3.20; content-specific titles stay open; disposition proposal: proposed-alias (gauge contract)"
    },
    "evidence": "Pinned build has the currencies: ROM/165/75.DAT help 1041-1042 (Domain Points, NPC Zurim), 1086 (Gallimaufry, Sortie, NPCs Ruspix/Gama-Shama), 1087 (Moogle Segments, Pilgrim Moogle); labels ROM/165/77.DAT 513-514, 518-519. No \"gauge\" artefact identified. Overlaps gaps 101-103 (Odyssey) and 134 (Domain Invasion)."
   },
@@ -4624,7 +4629,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": "content: Reive entry (Colonization Reives, Ceizak Battlegrounds)",
    "reachability": "LSB upstream colonization_reives.lua still has TODOs for announcement, fence and rewards; no momentum data and no Wildskeeper script.",
-   "owner_bead": "kuluu-next-f6s0.27",
+   "owner_bead": "kuluu-next-f6s0.27.62",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -4635,7 +4640,8 @@
     "kuluu_state": "absent (only bug kuluu-next-ptu4.5 about melee lines on reive obstacles)",
     "provider": "no-provider",
     "client_contract": "Unknown. A synthetic 0x075 progress-row replay is a candidate fixture only if the pinned client is shown to draw momentum through 0x075 (inference).",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): momentum is zone text (ROM9/5/106.DAT 7194-7219), no gauge layout or handler; propose scenario 'Reive momentum score and bonus lines' with zone-text fixture"
    },
    "evidence": "No momentum gauge observable on the trial server."
   },
@@ -4645,7 +4651,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": "content: Voidwatch entry",
    "reachability": "LSB upstream: ENABLE_VOIDWATCH '(Not Implemented)'; no Planar Rift or Riftworn Pyxis scripts, only quest enums 100-105.",
-   "owner_bead": "kuluu-next-f6s0.27",
+   "owner_bead": "kuluu-next-f6s0.27.63",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -4656,7 +4662,8 @@
     "kuluu_state": "absent: generic event path only (kuluu-session/src/event_dialog.rs)",
     "provider": "no-provider",
     "client_contract": "Not established; it would need original rift and pyxis event IDs and arguments from the pinned zone event DATs.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract: Planar Rift events 6000-6002, Riftworn Pyxis 6003-6005, text ROM/24/63.DAT 11544-11672; provider: synthetic overlays"
    },
    "evidence": "Not an exclusion of the feature, only of the trial path."
   },
@@ -6974,7 +6981,8 @@
     "kuluu_state": "absent beyond generic event path (kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/event_query.rs); Kinetic Units not decoded",
     "provider": "no-provider",
     "client_contract": "Not established from the client. BG Wiki (not proof): 5 devices attuned by the quest Researchers from the West, 30 Kinetic Units between them, 100 to Geomagnetic Founts, cap 50,000. The event id and param layout are unobserved; do not infer them from LSB Waypoint.lua.",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract: actor 17793139 events 10012/10013, menu ROM/25/57.DAT 7848; provider: synthetic overlay"
    },
    "evidence": "Adoulin Waypoints are a different device. The Selbina reference selected Proto-Waypoint actor 17793139 at 2.1 yalms; Enter produced no visible menu or chat in the tested provider. The zone handler is absent, but receipt was not traced. No original-client behavior inferred. See kuluu-next-f6s0.20.12."
   },
@@ -11001,7 +11009,7 @@
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "existing_row": null,
    "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no Campaign battle engine or troop actors.",
-   "owner_bead": "kuluu-next-f6s0.27",
+   "owner_bead": "kuluu-next-f6s0.27.61",
    "priority": 3,
    "confidence": "exists",
    "state": "open 2026-11-27",
@@ -11014,7 +11022,8 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Unobserved; would arrive as ordinary actor and action packets. No static contract identified.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): no campaign-specific s2c handler beyond 0x071; candidate alias of generic NPC action presentation rows; disposition proposal: proposed-alias (confirm in trial)"
    }
   },
   {
@@ -11023,7 +11032,7 @@
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "existing_row": null,
    "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no Campaign battle engine or general actors.",
-   "owner_bead": "kuluu-next-f6s0.27",
+   "owner_bead": "kuluu-next-f6s0.27.61",
    "priority": 3,
    "confidence": "exists",
    "state": "open 2026-11-27",
@@ -11036,7 +11045,8 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Unobserved; would arrive as ordinary actor and action packets. No static contract identified.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): as physicians; generic 0x028 action path; disposition proposal: proposed-alias (confirm in trial)"
    }
   },
   {
@@ -11134,7 +11144,7 @@
    "basis": "Square Enix Aug. 12, 2025 version update: https://www.playonline.com/ff11eu/topics/backnumber/202508/development.html. Retail lead only; verify the pinned build.",
    "existing_row": null,
    "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no Besieged battle spawns; besieged_system.cpp level getters return 0.",
-   "owner_bead": "kuluu-next-f6s0.27",
+   "owner_bead": "kuluu-next-f6s0.27.60",
    "priority": 3,
    "confidence": "exists",
    "state": "open 2026-11-27",
@@ -11147,7 +11157,8 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Unobserved; would arrive as ordinary actor/action packets. No static contract.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): level is a 4-bit 0x05E overview field; battle feedback via generic actor/action packets; needs server-side source"
    }
   },
   {
@@ -11554,7 +11565,8 @@
     "provider": "no-provider",
     "kuluu_state": "absent",
     "client_contract": "Not established; it would need the original box model, event and text resources.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): static text search negative; route still unknown"
    }
   },
   {
@@ -12659,7 +12671,7 @@
    "family": "content",
    "scenario": "Besieged: siege start, victory and defeat cutscenes with the music change in Al Zahbi",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
-   "owner_bead": "kuluu-next-f6s0.27",
+   "owner_bead": "kuluu-next-f6s0.27.60",
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
@@ -12670,7 +12682,8 @@
     "fixture_group": "unsupported-content-provider",
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
     "provider": "no-provider (LSB 73e01519 trial image, checked 2026-12-01 survey-e1c4): scripts/globals/besieged.lua has only the Imperial Defense status NPC and stub mob/ally hooks ('hardcoded constants for now until we have a Besieged system'); Al_Zahbi/Zone.lua has no siege, music or cutscene hook. No siege engine starts the cutscenes or switches the zone music.",
-    "staging": "Event overlay on the lock server: play the Al Zahbi siege start/victory/defeat CS IDs from the pinned zone event DAT via !cs, and inject the zone music change (s2c 0x05F) to observe presentation. The siege state itself needs a provider."
+    "staging": "Event overlay on the lock server: play the Al Zahbi siege start/victory/defeat CS IDs from the pinned zone event DAT via !cs, and inject the zone music change (s2c 0x05F) to observe presentation. The siege state itself needs a provider.",
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): provider: GM !cs 5-13 + !setmusic 142 (reachable-with-staging)"
    }
   },
   {
