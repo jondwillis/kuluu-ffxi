@@ -226,6 +226,31 @@ No client ran. Addresses are guest addresses in that build. File paths are relat
 - Index 7861 in the same table matches LSB `ITEM_DELIVERY_DIALOG`, so the pinned indices align with the LSB zone table.
 - Imperial Standing gains use zone text, for example index 7760 "Your Imperial Standing has increased!". Battle message 54 in `ROM/27/72.DAT` is the Besieged points line.
 
+## Static triage (survey-e1c4-wk)
+
+Static triage of the open `unsupported-content-provider` gaps with provider `no-provider` or `unknown`, 2026-12-01.
+Sources: reference `4cb22de`, game `30261102_0`, and the survey-485f-r1 handler map. No client ran.
+Each gap has a `static_triage_2026_12_01` triage key with the class, evidence and covering rows.
+Classes: (a) packet or command path with a fixture; (b) generic event or action path; (c) no client path; (d) undetermined.
+
+### Packet paths (class a)
+
+- Ballista scoreboard, Scout and Rook lines use s2c 0x0E6 (handler `0x100a21c0`). Trial `kuluu-next-f6s0.27.2.2` runs the existing fixtures.
+- Ballista check-window chevrons use s2c 0x0C9 OptionFlag 1 (draw `0x10135380`). New trial `kuluu-next-f6s0.27.2.6` runs `ballista-0x0c9-general-chevrons`.
+- Campaign Allied Notes use s2c 0x071 mode 2. Coalition ranks use 0x071 mode 3. Both stay in lock bundle `kuluu-next-4y3c`.
+
+### Generic event and action paths (class b)
+
+- Voidwatch, Proto-Waypoints, Limbus furnace and coffers, and Odyssey Rabao menus are event actors. No feature handler or layout exists.
+- Campaign physicians and generals and Limbus notorious monsters use generic 0x00E entities and 0x028 actions.
+- Reive momentum lines are zone dialog text. The reive gauge has no handler and no layout (class c).
+- Moogle Amplifier is status effect 629 in `ROM/180/102.DAT`. It is not an item or a key item.
+- Reinforcement-point lines are Sheol dialog text (file ids 68536 and 68537, lines 7251-7260). LSB has no Sheol zones.
+- Adoulin notorious monster boxes are "Treasure Box" NPCs in the Adoulin field zones. Each has one Talk event, 5004-5007.
+  The NPC name lists are file ids 86491 + zone - 256. The event DATs are file ids 84735 + zone.
+- No box, key, expiry or eligibility text exists in those zones beyond the generic "It won't open." (7072).
+- LSB places the Ceizak box (17846757) at the origin with no script. A probe overlay must also move the actor.
+
 ## Known limits
 
 - `!inject` covers map-server packets only. The lobby select error shim is the only lobby provider; login and friend-service behaviour needs another one.
