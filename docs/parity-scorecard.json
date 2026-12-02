@@ -22768,6 +22768,15 @@
    "reason_class": "needs-fix",
    "reason": "Same class split as the existing own/observer /huh /hurray row, now seen in the reference-performer, Kuluu-observer direction.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "sun flare: Selbina dock, sun about 31 deg up in the west behind the sky cloud layer: no disc, no flare and no full-screen glare in either client",
+   "status": "matched",
+   "bead": "kuluu-next-67jg",
+   "evidence": "docs/sun-flare-water-paired-observations-20261202.json scenarios sun-a (survey-e1c4-yy, cc2b43f9; reference glare overlay camera+0x324 = (0,0,0,128))",
+   "reason": "Both clients hide the sun behind the cloud layer with no flare; the reference overlay reads no glare. Says nothing about glare strength when the sun is visible.",
+   "identity": "november"
   }
  ]
 }
