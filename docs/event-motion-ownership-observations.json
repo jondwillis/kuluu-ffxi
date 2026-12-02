@@ -218,5 +218,88 @@
     "Qualify external action clocks, complete entity/model projection, position submission and acknowledgement, and effective port frame-delta behavior.",
     "Replay matched reached reference/native motion, preemption and cleanup with qualified baseline settings and account ownership.",
     "Keep measured timing, collision geometry, rendered output, packet delivery and whole-client fidelity unverified."
-  ]
+  ],
+  "event_end_position": {
+    "bead": "kuluu-next-f6s0.18.11.8.2.1.2",
+    "question": "Which position an event-moved NPC keeps after the event ends, and what replaces it later.",
+    "identity": {
+      "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "reference_runtime": "0.2.40",
+      "generated_build": "2026-11-02",
+      "game_version": "30261102_0",
+      "original_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+      "local_reference_changes": "none (clean submodule status)",
+      "adapter_overlap": "No generated patch, build.h wrapper or host hook names an examined function.",
+      "settings": "Static reading of the original-instruction comments in the pinned generated translation. No launch, account, server, rendering or timing."
+    },
+    "method": "Read the instruction comments of the generated translation for the event-end actor loop, actor detachment, opcode 0xAC, the s2c 0x00E handler, the s2c 0x032/0x033/0x034 mode store and one work/entity transform consumer. Behavior is described below; no code is reproduced.",
+    "state_terms": {
+      "entity_position": "The entity's own position and orientation. The s2c 0x00E position branch writes it; non-event consumers read it.",
+      "server_position": "A separate entity copy of the last raw 0x00E position, kept before any ground correction.",
+      "actor_work": "Event-owned transform. MOVE 0x1F, MOVE2 0x5A and SMOVE 0x31 advance only this transform, never the entity position.",
+      "participant": "Entity marker for an attached event context. While it is set and an event is active, consumers read actor work instead of the entity position.",
+      "keep_flag": "Entity flag set by opcode 0xAC case 2 and cleared by case 3. Default clear. Event end does not clear it.",
+      "lock_flag": "Low bit of a second entity flag word, ORed in by opcode 0xAC case 4. Entity reinitialization clears it.",
+      "restore_mode": "Bit 0x8000 of the event mode word. The client stores the mode word from s2c 0x032 +0x0E, 0x033 +0x0E or 0x034 +0x2E, ORed with 0x2000. Opcode 0x38 can set a second mode word that is also tested."
+    },
+    "event_end": {
+      "traversal": "At event end the client visits all 2304 entity slots in table order. Then it clears the event mode words.",
+      "restore": "If restore_mode is set and the keep flag is clear, or both keep and lock flags are set, it writes server_position into the entity position. NPC ids get the terrain height correction; PC ids use a different ground query; other id classes keep the raw height.",
+      "skip_restore": "If the keep flag is set and the lock flag is clear, the entity position is not restored.",
+      "detach": "For each participant, detachment resets idle animation, clears the moving flag and releases the event context.",
+      "walked_copy": "Detachment copies actor work position and orientation into both entity position slots only when the keep flag is set. This copy runs after any restore, so it wins.",
+      "no_copy": "With the keep flag clear, detachment discards actor work. The entity position still holds the last server position from 0x00E, or the restored value.",
+      "speed_values": "With the keep flag set, two entity values receive the value staged by opcode 0xAC case 1. Their meaning is not qualified here."
+    },
+    "observable_result": {
+      "default": "The default (no 0xAC case 2 on the NPC) returns the NPC to its server position at event end. The walked event position is not kept.",
+      "kept": "After 0xAC case 2 on the NPC during the event, the NPC keeps its walked event position and orientation at event end.",
+      "player": "The local player follows a separate end path when its keep flag is clear. This research does not cover it."
+    },
+    "after_event": {
+      "position_update": "An s2c 0x00E with update-mask bit 0x01 writes server_position and both entity position slots, with heading from +0x0B. It is skipped only while both keep and lock flags are set.",
+      "despawn": "While the keep flag is set, update-mask bit 0x20 (despawn) is ignored. With the flag clear the despawn path runs normally.",
+      "keep_release": "Opcode 0xAC case 3 clears the keep flag and sends c2s 0x016 with the u16 entity index at +0x04 (8-byte packet). This asks the server to resend that entity. If no packet buffer is available, the instruction yields and retries.",
+      "reinitialize": "Entity reinitialization clears the keep and lock flags. It runs when 0x00E carries a different server id for the slot, or a partial update reaches an uninitialized entity, or another slot claims the same id.",
+      "zone": "Leaving the zone or logging out runs the event cleanup, then destroys every entity. New entities start with both flags clear."
+    },
+    "kuluu_difference": {
+      "kuluu_commit": "ac83d03c",
+      "kuluu_behavior": "kuluu-render resets every touched actor to its server position at CutsceneEnded. ffxi-event skips opcode 0xAC by width only, so keep and lock flags are not modelled.",
+      "default_case": "Matches the reference default when the server position is current: the walked position is dropped.",
+      "difference": "Kuluu drops the walked position after 0xAC case 2, still honors despawn under the keep flag, and never sends c2s 0x016 for 0xAC case 3.",
+      "reason_class": "needs-fix",
+      "followup": "kuluu-next-f6s0.18.11.8.2.1.3"
+    },
+    "evidence_locators": {
+      "note": "Guest addresses in the 30261102_0 image. They locate evidence only; they are not a Kuluu contract.",
+      "event_end_loop": "0x100ae3f0 (reached from the game-state update through 0x100ae960 and from world teardown 0x10093b70); generated/all/funcs_012.c",
+      "detach": "0x1008ee30; generated/all/funcs_010.c",
+      "opcode_0xac": "dispatch table 0x100bc960 entry 0xAC -> 0x100bb180; case table 0x100bb324",
+      "entity_update_request": "0x100aec70 (c2s 0x016 builder)",
+      "s2c_0x00e": "handler 0x1009b550 registered for 0x0E; keep-flag read at 0x1009b632, despawn gate 0x1009b7e4, position gate 0x1009b9e2..0x1009ba0e, entity writes 0x1009baa8..0x1009bb2f",
+      "mode_word": "0x032 handler 0x100a0200, 0x034 handler 0x100a02d0, 0x033 handler 0x100a03c0; opcode 0x38 handler 0x100b6180",
+      "move": "opcode 0x1F handler 0x100b2ea0 writes actor work only",
+      "consumer": "0x10087f00 reads actor work while participant and event active, otherwise the entity position",
+      "entity_reinit": "0x1008a350; callers in 0x1009b550, 0x10099ae0, 0x10099a40, 0x1008a120, 0x1008a140"
+    },
+    "prior_wording": "cleanup.work_transform above is right that detachment copies actor work, but it omits the keep-flag gate. The 'saved position' wording in docs/event-global-init-observations.json teardown is inaccurate: the copied value is the event actor work, and only under the keep flag.",
+    "confidence": "High for the control flow and the gates in this image. Medium for runtime prevalence: which event scripts use 0xAC case 2, and whether the trial server sets mode bit 0x8000, are unobserved.",
+    "unverified": [
+      "Rendered snap timing at event end and any model-side smoothing toward the new entity position.",
+      "The meaning of the two speed-like values staged by 0xAC cases 0 and 1.",
+      "The s2c 0x00D (PC) handler and the local-player end path.",
+      "The server response to c2s 0x016 on the trial server."
+    ],
+    "paired_retrial": {
+      "family": "event motion end handoff",
+      "settings": "Reference launcher baseline profile at pin 4cb22de1, game 30261102_0. Kuluu baseline profile with --graphics-profile saved and matched settings.",
+      "server": "xi-survey under the lock; packet capture needed.",
+      "case_default": "Run an event that walks an NPC with MOVE or MOVE2 and has no 0xAC case 2 for it, for example Bastok Mines (zone 234) event 1 via !exec player:startEvent(1). Record the NPC position for 2 s after event end in both clients. Expected: server position, not the walked position.",
+      "case_kept": "Run an event whose bytecode applies 0xAC case 2 to a walked NPC (to be located with Kuluu VM tracing). Expected: walked position and orientation persist until the next 0x00E position update.",
+      "capture": "Log s2c 0x032/0x034 mode words, s2c 0x00E masks and positions for the NPC, and any c2s 0x016 after the event.",
+      "tolerance": "Final NPC position within 0.1 yalm and heading within 5 degrees of the reference after the event ends; same presence (despawned or not)."
+    }
+  }
 }
