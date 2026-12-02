@@ -4327,7 +4327,7 @@
    "owner_bead": "kuluu-next-vxne.6.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: w35 2026-12-02: with Fermion Sword on WAR 99; Naegling and the weapon-skill case not tried; reference OFF-while-drawn observed directly. | earlier: open; w32 2026-12-01: reference Spharai 75 and 99 drawn (MNK 99, engaged) showed no glow or particle with Weapon Effect ON in the baseline Minimum capture, so nothing to gate; Excalibur 75, Mandau 99, Conqueror 99 and weapon-skill frames not tried; Kuluu has no consumer (source); not scored",
+   "state": "partial: w44 2026-12-02 (survey-485f-w44): reference Naegling drawn with Weapon Effect ON and OFF captured at 1280x720 without a distinguishable glow (one faint haze frame, possibly motion blur); weapon-skill case and Kuluu half not observed; see docs/weapon-effect-distortion-logwindow-paired-observations-20261202.json | Earlier: partial: w35 2026-12-02: with Fermion Sword on WAR 99; Naegling and the weapon-skill case not tried; reference OFF-while-drawn observed directly. | earlier: open; w32 2026-12-01: reference Spharai 75 and 99 drawn (MNK 99, engaged) showed no glow or particle with Weapon Effect ON in the baseline Minimum capture, so nothing to gate; Excalibur 75, Mandau 99, Conqueror 99 and weapon-skill frames not tried; Kuluu has no consumer (source); not scored",
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: weapons with glow need relic/empyrean items via !additem",
