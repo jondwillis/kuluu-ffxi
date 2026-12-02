@@ -4437,7 +4437,7 @@
     "static_pass_h20": "survey-485f-h20 2026-12-01 [alias, trial, cost 2]: Partial alias. Remaining: Kuluu eye-unit pitch capture only. Focus-return case needs a pointer; reference control port has no pointer command (would need CUA/host pointer). Evidence: Matched row covers ON/OFF behavior.",
     "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved."
    },
-   "observation_2026_12_02": "za static: docs/screen-edge-panning-research-20261202.md (eye-height top/bottom, corners, inversion-independent, focus resume predicted); pointer-drive recipe via CGEvent and --focus on kuluu-next-vxne.33"
+   "observation_2026_12_02": "za static: docs/screen-edge-panning-research-20261202.md (eye-height top/bottom, corners, inversion-independent, focus resume predicted); pointer-drive recipe via CGEvent and --focus on kuluu-next-vxne.33 | survey-e1c4-zu (35f25869, docs/screen-edge-config-memory-reference-observations-20261202.json): pitch rates, focus-return resume and Compact 2/Type 2 not observed on the Mac mini (no Accessibility permission for synthetic pointer events); follow-up kuluu-next-vxne.33 holds the resume path"
   },
   {
    "family": "config",
