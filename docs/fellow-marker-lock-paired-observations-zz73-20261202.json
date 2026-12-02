@@ -1,0 +1,290 @@
+{
+ "schema": "kuluu.paired-observations.v1",
+ "date": "2026-12-02",
+ "actor": "survey-e1c4-zz73",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "Mac mini (/Volumes/Kuluu)",
+  "game": "30261102_0 (FFXiMain d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, FFXi.dll 4174a494067c058d9190b73a0212deb934625838f625ac360b5784c43bd8ffd7)",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_launch": "run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline (build/reference-november absent on this host; runtime.json matches pin, v0.2.40), launch dir reference/xi-on-anything/build/milestone-evidence/launches/baseline-f1_q4xpg, control port 54310",
+  "kuluu": "target/idx-pool-1/debug/kuluu sha256 98bd1ece671b1bdfe288350829667464e4fc9ffbefc7d62a9b49e6f925476929 (built before main 7a078a82; main HEAD at start 7a078a82), run-client.py --menu-profile baseline, key drive 54473",
+  "characters": "Surveytwor (reference, charid 11, account sv2ref1114), Surveytwon (Kuluu, charid 12, account sv2nat1114)",
+  "server": "synthetic provider lock server xi-survey; zone_settings.zoneip 192.168.107.6 for zones 243, 102, 37",
+  "fixture_changes": "none"
+ },
+ "notes": [
+  "Surveytwor logged in inside a Mog House because chars.moghouse was nonzero; fixed with an in-game !pos. Reference-side only.",
+  "Reference control target call returns a sentinel index; /targetnpc plus a frame was the selectable test. Kuluu selection used '/target <name>', which does not test a Type gate.",
+  "Talk alternates between the image default (event 10007) and the overlay, so every overlay Talk needed a prior default Talk after a reset.",
+  "Kuluu menu key presses can drop at the 0.35 s cadence; the preset 2 row count is a lower bound.",
+  "Evidence frames are under artifacts/zz73/ (uncommitted)."
+ ],
+ "temenos_offset_test": {
+  "question": "Which fixture shows a ??? marker with model 2423: marker-gate-0x00e-std-2423-s0 (model u16 at packet offset 50) or temenos-qqq-0x00e (offset 52)?",
+  "reference": "std-2423-s0: entity 501 Type 2, Look.Hair (model u16) 2423, HPPercent 100, amber sparkle, /targetnpc selects '???'. temenos-qqq-0x00e: Type 2, model 0, HPPercent 0; a mob model (Yagudo-like) is drawn, not the sparkle.",
+  "kuluu": "std-2423-s0: amber sparkle, selectable '???'. temenos-qqq-0x00e: white blob placeholder, no sparkle, '/target ???' selects nothing.",
+  "result": "Offset 50 is correct. temenos-qqq-0x00e puts the model at offset 52 and does not produce model 2423. The older fixture should not be used for the marker.",
+  "evidence": [
+   "artifacts/zz73/ref-C-qqq-tgt.png",
+   "artifacts/zz73/ref-C-2423s0-targetnpc.png",
+   "artifacts/zz73/nat/C-qqq-tgt.png",
+   "artifacts/zz73/nat/C-view.png"
+  ]
+ },
+ "unreached": [
+  "Gap 598 preset 2/3: Fellow Points row presence in the long submenu (not located in the reference; Kuluu list truncated).",
+  "Gap 615: walk away more than 30 yalms and back; one game hour wait; routine replay (init, pop0, efon, efof, dead).",
+  "Gap 597: Kuluu chat mode numbers (colour comparison by mode)."
+ ],
+ "proposed_rows": [
+  {
+   "gap": 598,
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "family": "event",
+   "scenario": "Archanne default Talk (event 10007, params 0): speech text with price 0",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reasoning": "Reference prints 'For a mere 0 gil'. Kuluu prints the literal placeholder '{Num:6}' when the parameter is 0. Rows, order and menu title match (7 top rows ending Rhapsodies of Vana'diel).",
+   "evidence": [
+    "artifacts/zz73/ref-A-talk1.png",
+    "artifacts/zz73/nat/A-talk1.png",
+    "artifacts/zz73/nat/A-talk1-menu.png",
+    "artifacts/zz73/nat/A-t1-d6.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 598,
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "family": "event",
+   "scenario": "Archanne overlay preset 1: Nothing / Fellow Points menu, price 10, update reply 'You do not have enough gil.'",
+   "status": "matched",
+   "reason_class": "none",
+   "reasoning": "Both clients show the same text with 10 gil, the two-row menu, and the same 'You do not have enough gil.' line after Fellow Points with synU=1.",
+   "evidence": [
+    "artifacts/zz73/ref-A-p1-menu0.png",
+    "artifacts/zz73/ref-A-p1-fp.png",
+    "artifacts/zz73/nat/A-p1-talk.png",
+    "artifacts/zz73/nat/A-p1-menu.png",
+    "artifacts/zz73/nat/A-p1-fp.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 598,
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "family": "event",
+   "scenario": "Archanne preset 2 and 3: Other Quests submenu 12941 row count (reference 21 rows preset 2, 20 rows preset 3)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reasoning": "Reference lists 20 or 21 rows ending Trust (Maat). Kuluu cursor stops at row 16 (preset 3: ends at 'No Rest for the Weary (pt.1)'; preset 2 stopped at 'A New Menace (pt.2)' and a later key may have been dropped). Kuluu appears to cap the menu near 16 rows, which hides Glimmer of Hope and the Trust rows. Fellow Points row visibility could not be checked in either client for presets 2 and 3. Preset 3 straight-to-submenu path and first rows match.",
+   "evidence": [
+    "artifacts/zz73/ref-A-p3-menu0.png",
+    "artifacts/zz73/ref-A-p3-row17.png",
+    "artifacts/zz73/nat/A-p3-menu0.png",
+    "artifacts/zz73/nat/A-p3b-d25.png",
+    "artifacts/zz73/nat/A-p2c-end.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 598,
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "family": "event",
+   "scenario": "Archanne update preset 2 (synU=2): choosing a row",
+   "status": "different",
+   "reason_class": "undecided",
+   "reasoning": "Reference fades the screen to black, ends the event with no text, and the black screen persists until a zone reload. Kuluu ends the event (ScriptEnded) with no text and no fade. The fade-out presentation is missing in Kuluu. Whether the persistent black screen is an original behaviour or a recomp-host artefact is not settled.",
+   "evidence": [
+    "artifacts/zz73/ref-A-p2-sub-end.png",
+    "artifacts/zz73/ref-A-p2-row-4s.png",
+    "artifacts/zz73/nat/A-p2c-fade2.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 598,
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "family": "event",
+   "scenario": "Archanne preset 4: refusal text, no menu",
+   "status": "matched",
+   "reason_class": "none",
+   "reasoning": "Both clients show 'For a mere 10 gil I'd recall your past. But I find that you're lacking in cash or in fame, So until that time, my kind offer will last.' and no menu.",
+   "evidence": [
+    "artifacts/zz73/ref-A-p4-d.png",
+    "artifacts/zz73/nat/A-p4-b.png",
+    "artifacts/zz73/nat/A-p4-c.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 597,
+   "bead": "kuluu-next-f6s0.27.51.2",
+   "family": "chat",
+   "scenario": "Fellow speech 0x036 line 6574 (Type 0), 6587, 6424 and 0x043 line 6574 with speaker Synthfellow",
+   "status": "matched",
+   "reason_class": "none",
+   "reasoning": "Same speaker prefix and line text in both clients ('Synthfellow : You called? / I'm ready to go.', 'Meow!', 'I'm ready. / I suppose.'). Reference modes 142 (Type 0 and 0x043) and 144 (Type 2); Kuluu shows the same text. Chat colour of the NPC mode could not be separated in Kuluu frames.",
+   "evidence": [
+    "artifacts/zz73/ref-B-chat.txt",
+    "artifacts/zz73/nat/B-1.png",
+    "artifacts/zz73/nat/B-3.png",
+    "artifacts/zz73/nat/B-5.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 597,
+   "bead": "kuluu-next-f6s0.27.51.2",
+   "family": "chat",
+   "scenario": "Fellow speech 0x036 Type 2 (reference chat mode 144, other types 142)",
+   "status": "undecided",
+   "reason_class": "undecided",
+   "reasoning": "Reference uses mode 144 for Type 2. Kuluu prints the same text; its chat mode was not read. Mode/colour comparison needs a Kuluu chat-mode readback.",
+   "evidence": [
+    "artifacts/zz73/ref-B-chat.txt",
+    "artifacts/zz73/nat/B-2.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 597,
+   "bead": "kuluu-next-f6s0.27.51.2",
+   "family": "chat",
+   "scenario": "Fellow speech 0x027 TALKNUMWORK2 template 6573 choice 1 (speaker from UniqueNo)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reasoning": "Reference prints 'Synthfellow : You called? / I'm ready to go.' (mode 142). Kuluu prints the text with no speaker prefix.",
+   "evidence": [
+    "artifacts/zz73/ref-B-chat.txt",
+    "artifacts/zz73/nat/B-6.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 597,
+   "bead": "kuluu-next-f6s0.27.51.2",
+   "family": "actor",
+   "scenario": "Synthfellow dynamic NPC spawn (Hume female, equipped look, long-name path)",
+   "status": "different",
+   "reason_class": "undecided",
+   "reasoning": "Both clients spawn the NPC with the green name Synthfellow. The reference renders the dark shirt and wrist gear of the equipped look; Kuluu shows a white top and shorts, so the equipment slots render differently. The fixture gear ids are arbitrary trial values.",
+   "evidence": [
+    "artifacts/zz73/ref-B-spawn.png",
+    "artifacts/zz73/nat/B-spawn.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 599,
+   "bead": "kuluu-next-f6s0.2",
+   "family": "chat",
+   "scenario": "Fellow refusal zone messages 6403, 6633, 8004, 12385",
+   "status": "matched",
+   "reason_class": "none",
+   "reasoning": "Text and layout match. 6403 prints in the NPC-say colour with no speaker (mode 142); 6633, 8004 and 12385 print in the pink system colour in both clients (reference mode 123).",
+   "evidence": [
+    "artifacts/zz73/ref-B-chat.txt",
+    "artifacts/zz73/ref-B-end.png",
+    "artifacts/zz73/nat/B-10.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 616,
+   "bead": "kuluu-next-fk50.46.2",
+   "family": "actor",
+   "scenario": "Marker gate Type 2, status 0: ??? marker selectable (std-2423-s0, std-52-s0, std-1336-s0)",
+   "status": "matched",
+   "reason_class": "none",
+   "reasoning": "Reference reads Type 2 and model 2423/52/1336, /targetnpc selects '???' with a target arrow. Kuluu selects '???' and shows the arrow for all three. Kuluu was driven with '/target ???' by name, which does not exercise a selection gate by Type.",
+   "evidence": [
+    "artifacts/zz73/ref-C-2423s0-targetnpc.png",
+    "artifacts/zz73/ref-C-std-52-s0-tgt.png",
+    "artifacts/zz73/ref-C-std-1336-s0-tgt.png",
+    "artifacts/zz73/nat/C-view.png",
+    "artifacts/zz73/nat/C-std-52-s0-tgt.png",
+    "artifacts/zz73/nat/C-std-1336-s0-tgt.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 616,
+   "bead": "kuluu-next-fk50.46.2",
+   "family": "actor",
+   "scenario": "Marker gate by status: status 2 and status 7 (std-2423-s2, std-2423-s7)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reasoning": "Reference: no sparkle, no selection (no target window) for both. Kuluu: status 2 is not selectable; status 7 shows the sparkle and is selectable. Kuluu has no status 7 gate.",
+   "evidence": [
+    "artifacts/zz73/ref-C-std-2423-s2-tgt.png",
+    "artifacts/zz73/ref-C-std-2423-s7-tgt.png",
+    "artifacts/zz73/nat/C-std-2423-s7-tgt.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 616,
+   "bead": "kuluu-next-fk50.46.2",
+   "family": "actor",
+   "scenario": "Marker gate by Type: look kind 6 (Type 7)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reasoning": "Reference reads Type 7 and shows the sparkle; /targetnpc selects '???' with a health bar in the target window. Kuluu shows the sparkle and a selectable '???' with a health bar. Reference Type byte 7 is distinct from Type 2; Kuluu has no Type gate. Treat as needs-fix only if the Type gate is added; selection outcome matched here.",
+   "evidence": [
+    "artifacts/zz73/ref-C-kind6-2423-s0-tgt.png",
+    "artifacts/zz73/nat/C-kind6-2423-s0-tgt.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 615,
+   "bead": "kuluu-next-fk50.46.3",
+   "family": "actor",
+   "scenario": "Sparkle model colours: 2423 amber, 2424, 2422",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reasoning": "Reference: 2423 amber, 2424 blue, 2422 green. Kuluu: 2423 amber, 2422 green, 2424 amber/white with a blue star (not clearly blue).",
+   "evidence": [
+    "artifacts/zz73/ref-S2.png",
+    "artifacts/zz73/ref-S3.png",
+    "artifacts/zz73/nat/S2.png",
+    "artifacts/zz73/nat/S3.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 615,
+   "bead": "kuluu-next-fk50.46.3",
+   "family": "actor",
+   "scenario": "Sparkle hidden at status 3, despawn by SendFlg 0x20",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reasoning": "Despawn matches (sparkle removed in both). Status 3 (std-2423-s3) hides the sparkle in the reference; Kuluu keeps it visible.",
+   "evidence": [
+    "artifacts/zz73/ref-S4.png",
+    "artifacts/zz73/ref-S8.png",
+    "artifacts/zz73/nat/S4.png",
+    "artifacts/zz73/nat/S8.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  {
+   "gap": 615,
+   "bead": "kuluu-next-fk50.46.3",
+   "family": "actor",
+   "scenario": "Sparkle animation, animationsub, 30-yalm walk-away, game-hour wait",
+   "status": "missing",
+   "reason_class": "undecided",
+   "reasoning": "anim1 and sub1 were injected on both clients; no frame difference was visible within a few seconds (frames ref-S6/S7, nat/S6/S7). The 30-yalm walk-away, the one-hour wait and the pale control model 1336 timing were not run (unreached).",
+   "evidence": [
+    "artifacts/zz73/ref-S6.png",
+    "artifacts/zz73/ref-S7.png",
+    "artifacts/zz73/nat/S6.png",
+    "artifacts/zz73/nat/S7.png"
+   ],
+   "label": "synthetic provider (not LSB-produced behaviour)"
+  }
+ ]
+}
