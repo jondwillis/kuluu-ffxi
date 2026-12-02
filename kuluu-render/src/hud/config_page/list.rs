@@ -30,6 +30,8 @@ pub const STATE_HOLD: u16 = 2;
 pub enum ListStates {
     /// OFF, ON.
     OnOff,
+    /// OFF, Hold.
+    OffHold,
     /// OFF, ON, Hold.
     Tri,
 }
@@ -38,6 +40,7 @@ impl ListStates {
     /// The state after `state`, wrapping to OFF.
     pub const fn next(self, state: u16) -> u16 {
         match (self, state) {
+            (Self::OffHold, STATE_OFF) => STATE_HOLD,
             (_, STATE_OFF) => STATE_ON,
             (Self::Tri, STATE_ON) => STATE_HOLD,
             _ => STATE_OFF,
@@ -48,6 +51,7 @@ impl ListStates {
         match self {
             Self::OnOff => state <= STATE_ON,
             Self::Tri => state <= STATE_HOLD,
+            Self::OffHold => matches!(state, STATE_OFF | STATE_HOLD),
         }
     }
 }
@@ -57,6 +61,7 @@ pub struct ListRow {
     pub key: ConfigKey,
     pub label: &'static str,
     pub initial: u16,
+    pub states: ListStates,
     /// A small sound mark follows the state icon.
     pub sound: bool,
     /// The bits owned by this row in the two server chat-filter words.
@@ -69,9 +74,15 @@ impl ListRow {
             key,
             label,
             initial,
+            states: ListStates::OnOff,
             sound: false,
             filter_mask: [0, 0],
         }
+    }
+
+    pub const fn states(mut self, states: ListStates) -> Self {
+        self.states = states;
+        self
     }
 
     pub const fn low_filter_bit(mut self, bit: u8) -> Self {
@@ -96,7 +107,6 @@ pub struct ListPage {
     pub help_title: &'static str,
     /// The one help sentence every row shows.
     pub help: HelpEntry,
-    pub states: ListStates,
     pub rows: &'static [ListRow],
 }
 
@@ -158,7 +168,7 @@ impl ListCursor {
                     let state = values.get(row.key);
                     return PageOutcome::Edit(ConfigFieldEdited {
                         key: row.key,
-                        value: list.states.next(state),
+                        value: row.states.next(state),
                     });
                 }
             }
@@ -336,6 +346,31 @@ mod tests {
             cursor.press(&EFFECTS, &values, PageKey::Cancel),
             PageOutcome::Close
         );
+    }
+
+    #[test]
+    fn every_chat_filter_cycles_its_observed_choices() {
+        for (index, row) in CHAT_FILTERS.rows.iter().enumerate() {
+            let states: &[u16] = match index + 1 {
+                1 | 6 | 7 | 9 | 10 | 52 => &[STATE_OFF, STATE_ON, STATE_HOLD],
+                2..=5 | 8 => &[STATE_OFF, STATE_HOLD],
+                _ => &[STATE_OFF, STATE_ON],
+            };
+            let mut cursor = ListCursor { row: index, top: 0 };
+            let mut values = ConfigFieldValues::default();
+            for (i, &state) in states.iter().enumerate() {
+                values.set(row.key, state);
+                let PageOutcome::Edit(edit) = cursor.press(&CHAT_FILTERS, &values, PageKey::Confirm)
+                else {
+                    panic!("Confirm did not edit {}", row.label);
+                };
+                assert_eq!(edit.key, row.key);
+                assert_eq!(edit.value, states[(i + 1) % states.len()], "{}", row.label);
+            }
+            for state in STATE_OFF..=STATE_HOLD {
+                assert_eq!(row.key.admit(state).is_some(), states.contains(&state), "{}", row.label);
+            }
+        }
     }
 
     #[test]
