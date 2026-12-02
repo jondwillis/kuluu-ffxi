@@ -1,0 +1,95 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-485f-w54",
+ "scope": "two-client-social census gaps A-F",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "control_port": 54561,
+   "window": "1280x720"
+  },
+  "kuluu": {
+   "main_commit": "fe313e89",
+   "exe": "target/idx-survey-w35/debug/kuluu",
+   "exe_sha256": "98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc",
+   "profile": "minimal-ui 30 FPS, key-drive 55561, hidden window"
+  },
+  "landed_since_fe313e89_touching_scenario": [
+   "a817c175 Send the chat filter words at once after /yellsw, /assistjsw and /assistesw (1yjl.20.1)",
+   "e36c3ff0 Cycle and restore the choices each chat filter supports (1yjl.64)",
+   "664d67ce Restore server chat filter words (1yjl.65)"
+  ],
+  "note_commits": "None adds /assistj or /assiste sending; the w35 binary prints '/assistj: not supported yet'.",
+  "server": "xi-trial",
+  "host": "MacBookPro (load 20-35 during launch wait)",
+  "date": "2026-12-02",
+  "worker": "survey-485f-w54"
+ },
+ "fixture": {
+  "chars": "Surveyfivr(17) reference, Surveyfivn(18) Kuluu, accounts 1014/1015",
+  "changes": "char_vars [ASSIST]Eligible, chars.mentor=1, char_flags.muted (temporarily), level 99 via !exec setLevel, Dream Bell item, RoE 1448, reference chat filters Tell/Party Hold (cycled back to OFF)",
+  "restore": "artifacts/survey-485f/w54/restore.sql (delete+insert child tables, single-column chars UPDATEs); artifacts after.sql cmp-identical to before.sql"
+ },
+ "cases": {
+  "B_assist": {
+   "gap": "Assist channel (/assistj, /assiste) delivery and Assist chat warnings",
+   "fixture": "chars 17,18 in Bastok Markets (235), one party; RoE 1448 completed, char_vars [ASSIST]Eligible=864000, mentor=1, re-zoned with !zone 235 for eligibility",
+   "results": {
+    "reference_sender_echo": "modes 219/221 'Surveyfivr(J) : hello from ref J' / '(E)'; also printed 'You will be able to use the Assist Channel until 12/9/2026 at 4:48 (JST).' (mode 121) on zone entry",
+    "kuluu_receiver": "xi-trial delivered the reference Assist text to Kuluu; Kuluu shows dim grey 'Surveyfivr : hello from ref J' and '... E' with no (J)/(E) tag (reference sender line carries the tag). Matches existing row 'received /assistj line ... (J) tag' (different).",
+    "kuluu_sender": "'/assistj: not supported yet' and '/assiste: not supported yet' (existing row missing); reference receiver of a Kuluu line therefore not observable.",
+    "warning_muted": "char_flags.muted=1 on reference char, re-zoned: /assistj and /assiste still echoed to the sender and still delivered to Kuluu; no warning or thumbs line on either client. Restored to 0.",
+    "not_observed": "reference receiver line (needs second reference client); warning/thumbs text from the server for non-eligible or flooding senders; Kuluu non-eligible receiver"
+   },
+   "frames": [
+    "artifacts/survey-485f/w54/kuluu/b2.png",
+    "artifacts/survey-485f/w54/kuluu/b3.png",
+    "artifacts/survey-485f/w54/kuluu/c1.png",
+    "artifacts/survey-485f/w54/kuluu/i1.png"
+   ]
+  },
+  "D_speaker": {
+   "gap": "Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered",
+   "fixture": "Reference Config > Chat Filters Tell=Hold and Party=Hold (restored to OFF); Kuluu sends /p and /t; reference floods /echo",
+   "results": {
+    "reference": "Held tell promoted to a bordered pinned top row of the log frame in its lavender colour (frame ref/f_08.png, sheet ref/f_sheet.png); held party line did not appear in the log or as a panel after a 3 s idle gap (log collapses; earlier line 'PARTYHELD one' seen in chat_log only); in the second flood the tell panel was gone within about 5 s of arrival at 0.3 s flood spacing. Party panel colour not captured.",
+    "kuluu": "No panel; held tell and party lines are ordinary log rows (kuluu/i1.png). Kuluu Party/Tell filters not set to Hold in this run (existing scorecard rows already record the missing panel).",
+    "not_observed": "Party panel colour, Window 2 splmsg2, Linkshell, idle-shrink inhibition"
+   },
+   "frames": [
+    "artifacts/survey-485f/w54/ref/e1.png",
+    "artifacts/survey-485f/w54/ref/e_f8.png",
+    "artifacts/survey-485f/w54/ref/f_sheet.png",
+    "artifacts/survey-485f/w54/ref/h3.png"
+   ]
+  },
+  "F_dream_bell": {
+   "gap": "Dream Bell: nearby listeners hear the selected pitches only when bell sounds are enabled",
+   "fixture": "Dream Bell 18863 granted to reference char 17, main slot; char set to level 99 (level 7 produced no performance); Kuluu char 18 beside it as listener",
+   "results": {
+    "delivery": "reference /bell c4 at level 99: Kuluu listener renders the performer's bell-ringing pose with the bell in hand (kuluu/j1.png). At level 7 the reference printed nothing and no motion.",
+    "audio": "Not captured: no silent sound-log reference build (zm81.1) and no loopback audio capture; /bellsw on/off not exercised.",
+    "not_observed": "pitch-to-sound mapping, /bellsw off effect on listener"
+   },
+   "frames": [
+    "artifacts/survey-485f/w54/kuluu/j1.png",
+    "artifacts/survey-485f/w54/ref/j1.png",
+    "artifacts/survey-485f/w54/ref/i3.png"
+   ]
+  },
+  "A_party_icon": {
+   "gap": "Config > Misc. 3: Party Icon Display ON/OFF effect",
+   "results": "Not run. All two-character cells are scored; the open cell (alliance peer) needs four characters (vxne.20.1). Party formed and Config page confirmed reachable (ref/d5.png)."
+  },
+  "C_term_filter": {
+   "gap": "Config > Misc. 4: Term Filter On/Display Name Only/Off changes displayed names",
+   "results": "Not run. Blocked on kuluu-next-vxne.39 (reference \\ffxiuser mount). Missing-file behaviour is already matched."
+  },
+  "E_orchestrion_mog_visit": {
+   "gap": "Mog House Orchestrion visitor playback; Open Mog visit",
+   "results": "Not run: host load kept both clients queued about 20 minutes and the session was spent on B, D and F."
+  }
+ }
+}
