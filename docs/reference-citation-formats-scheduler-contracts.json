@@ -1,0 +1,2189 @@
+{
+  "batch": "FM-C4",
+  "bead": "kuluu-next-dwfc.5",
+  "scope": "Formats cohort, batch FM-C4: the 116 indexed citations in ffxi-dat/src/scheduler.rs. FM-C1 covered the other format files before particle_gen.rs, FM-C2/FM-C3 cover particle_gen.rs, and FM-C5 covers pol1.rs onward.",
+  "index": {
+    "path": "docs/reference-citation-audit.json",
+    "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+    "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+  },
+  "audit_head": "693e7e64ce445cbdc8c19e36d2c14b4d3212d949",
+  "sources": [
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_sha256": "261ff08cdf853ed5824d3300457fb3561d9d713dafbd39446b827aa97f21c539",
+      "current_sha256": "18545d1765ebb569b7a8e450022032a54c130fd8b9d49849980b049261958f52",
+      "citations": 116,
+      "citations_in_file": 116,
+      "drift": true
+    }
+  ],
+  "skipped": [],
+  "prior_audit_check": "No earlier contracts document has citation entries for ffxi-dat/src/scheduler.rs, so none were skipped. Reused by reference: FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) stage table, 0x09 link, 0x5F stop scope, 0x75 handler, 0x1E/0x2D dampen and the resource widening order; E-C2 (docs/reference-citation-events-scene-cue-contracts.json) event-side scheduler opcodes; A-C2 (docs/reference-citation-actors-render-contracts.json) flinch, knockback and AnimationMode consumer dispositions. FM-C4 corrects one FX-C3 label: 0x1005892B serves 0x22/0x23 position proxies, not distortion.",
+  "authority": "research/xim, research/XIClient and research/cexi-docs keep attribution only. Claims rest on pinned static reading of build/reference-november at 4cb22de (generated instruction comments and the unpacked DLL), on read-only DAT scans of the local 30261102_0 install and on stored documents with recorded identities. No recomp output is copied into Kuluu or into this document beyond VAs and derived rules. Stage layouts and opcode widths are recorded as interoperability contracts.",
+  "reference_identity": {
+    "november": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game": "30261102_0",
+      "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+      "image_base": "0x10000000",
+      "profile": "static reads and DAT scans need no settings"
+    },
+    "install_scans": "Local build/game-installs/30261102_0 on the audit host: 53591 DATs, 29422 with kind-7 chunks (2 with an inexact chunk walk skipped), 304285 routines, 1359838 stages. Every routine starts with 0x01 and ends with 0x00; no zero-length stage, overrun or section-2 fallback. Scripts artifacts/fmc4-survey/scan.py and scan2.py; output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c. Scripts and outputs stay outside Git.",
+    "stored_observations": "Each cited contracts document and scorecard row keeps its own host, build and settings identity."
+  },
+  "citations": [
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 7,
+      "line": 7,
+      "line_sha256": "08bbf3841afe34e7415b0d88267c282bf38bb24456623fa9250dbaff96ee0a04",
+      "current_line_sha256": "08bbf3841afe34e7415b0d88267c282bf38bb24456623fa9250dbaff96ee0a04",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Routine header: after four zero dwords, three u32 section offsets measured from the kind-7 chunk header, not from the body.",
+      "disposition": "observed contract",
+      "evidence": "Resource init 0x100569D0 and fixup 0x10056A50 add the chunk start to each section offset; walker f_10057E10 starts at instance cursor +0x88 (section 2). DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): all 304285 routines decode from the section-2 offset with no fallback.",
+      "limits": "Sections 1 and 3 are not consumed by the walker; their roles rest on naming only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 16,
+      "line": 16,
+      "line_sha256": "9bbc06613775ebc720ccc7f0db8df537ce84ce7cf0edc20500b70c606f9a11e8",
+      "current_line_sha256": "9bbc06613775ebc720ccc7f0db8df537ce84ce7cf0edc20500b70c606f9a11e8",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Stage length is (u16 at +1) & 0x1F dwords, counted from the opcode dword.",
+      "disposition": "observed contract",
+      "evidence": "Walker f_10057E10 advances by ((dword >> 8) & 0x1F) words. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): no zero-length stage and no overrun in 1359838 stages.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 20,
+      "line": 20,
+      "line_sha256": "23037a7abf305c77785f776697ab6de2ad789058aa3989d55ef9fc8b64293f2f",
+      "current_line_sha256": "23037a7abf305c77785f776697ab6de2ad789058aa3989d55ef9fc8b64293f2f",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Opcode 0x00 ends the routine.",
+      "disposition": "observed contract",
+      "evidence": "Walker f_10057E10 sets the cursor to NULL on opcode 0. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): all 304285 routines terminate with 0x00.",
+      "limits": "The indexed citation also covers the retail-2026-09 0x4A RVA on line 23, which names another build; FX-C3 owns the 0x4A gate.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 28,
+      "line": 28,
+      "line_sha256": "fb3e40dff868c8b2ecf9f495889fab071ee3925051f5a0c7204a53fbd219a18c",
+      "current_line_sha256": "fb3e40dff868c8b2ecf9f495889fab071ee3925051f5a0c7204a53fbd219a18c",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x64/0x67 are control-flow branches, 0x69/0x6A block delimiters and 0x6B the condition stage.",
+      "disposition": "partial",
+      "evidence": "Table 0x1005DC1C: 0x64/0x65 share 0x1005D0D0 (pops the condition stack at 0x1047CEA8; true forks a child 0x10074920 inside the block, false skips to the matching close via 0x1003DE40); 0x67 0x1005D0B7 and 0x6A 0x1005D1E7 destroy the instance and return 1; 0x69 is the default no-op 0x1005AC96; 0x6B 0x1005D200 runs a condition VM (sub-op u16 read by 0x10060910, switch 0x1005DF80). 0x65 never ships (DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c)).",
+      "limits": "Not every 0x6B sub-op is traced; shipped sub-ops are 12, 0x1001C, 0x3001C, 14, 15 and 17. \"True/false branch\" are Kuluu labels: 0x67 is the else block after a 0x64 block.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 37,
+      "line": 37,
+      "line_sha256": "e53115c2dd2391c354dbd01099e7d856f4c994d4a34a11bd87a23497e33568ff",
+      "current_line_sha256": "e53115c2dd2391c354dbd01099e7d856f4c994d4a34a11bd87a23497e33568ff",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Argument-less stages: 0x01, 0x15, 0x2E, 0x2F, 0x31 and 0x32 are two dwords.",
+      "disposition": "observed contract",
+      "evidence": "DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 0x01 304285, 0x15 3503, 0x2E 6960, 0x2F 12294, 0x31 2795 and 0x32 4639 stages, all two dwords. 0x31 is the default no-op; 0x32 has handler 0x1005D8DD.",
+      "limits": "The 0x31/0x32 meaning is owned by StageKind::TargetLoopLabel and not re-audited here.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 91,
+      "line": 99,
+      "line_sha256": "7916b66e2c27868ddb6bb94b2173e2cea88ac6fb68f8d8110bed4cc36159d8b1",
+      "current_line_sha256": "7916b66e2c27868ddb6bb94b2173e2cea88ac6fb68f8d8110bed4cc36159d8b1",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x75 payload: hidden u32 == 1, slot u16, if_engaged u16 == 1; four dwords, no DatId.",
+      "disposition": "partial",
+      "evidence": "Layout agrees with handler 0x1005BE14 (FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) set_model_visibility_0x75): value u32 +8, slot s16 +0xC, if_engaged u16 +0xE. The handler hides on any nonzero value and tests if_engaged != 0. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 3268 stages, all four dwords; value 0 on 901 and 1 on 2367; if_engaged 0 on 2291 and 1 on 977; slots 0..7.",
+      "limits": "The \"== 1\" tests differ from the handler but no shipped value exceeds 1.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.4.13"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 96,
+      "line": 104,
+      "line_sha256": "37fa0532d6caaae01850f50389d6d1a8fdd32591829a91023ecb0595ebca3112",
+      "current_line_sha256": "37fa0532d6caaae01850f50389d6d1a8fdd32591829a91023ecb0595ebca3112",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x22 JointSnapshot: the +8 u32 is unused and the handler only sets a joint-snapshot flag.",
+      "disposition": "stale/drifted",
+      "evidence": "Handler 0x1005892B (shared by 0x22/0x23) reads no stage field past the header, so +8 is unused. It does not set a flag: it builds a 0x440-byte proxy actor (0x100ABEA0, vtable 0x10330938), copies position (vfunc +0x1BC) and rotation (+0x1C0), rebinds the caster (0x10062830) or target (0x10062880), and with flag 1 registers the proxy in the task list [0x1047E2F0] (0x100749F0). FX-C3 labelled 0x1005892B \"0x22 distortion\"; that label is wrong.",
+      "limits": "Per-frame proxy behaviour (freeze or follow) is not traced.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.11"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 100,
+      "line": 108,
+      "line_sha256": "fe793e5aee668d4efdf3eba16063dbcbd97d12a9b111199ad9a654ec7576fa9b",
+      "current_line_sha256": "fe793e5aee668d4efdf3eba16063dbcbd97d12a9b111199ad9a654ec7576fa9b",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x1E ParticleDampen payload: generator name + zero32; four dwords.",
+      "disposition": "observed contract",
+      "evidence": "DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 32567 stages, all four dwords. Handler 0x10059C27 (shared with 0x2D) resolves a kind-5 generator by the +8 name (FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) dampen_stop_0x1E_0x2D).",
+      "limits": "What 0x1E does to live elements is FX-C3 Q2.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 103,
+      "line": 111,
+      "line_sha256": "a14c22e764c58eb5a76f6d3c1f911725590eccad5b8f57f9df057d53c80e5194",
+      "current_line_sha256": "a14c22e764c58eb5a76f6d3c1f911725590eccad5b8f57f9df057d53c80e5194",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x19 SpellEffect: +8 is a spell animation index; the handler resolves it to a DAT and runs its main routine on the actor.",
+      "disposition": "partial",
+      "evidence": "Handler 0x1005841C calls source-actor vfunc +0x2C4 with (u32 +8, target actor, name \"main\", 0x103D4D84, 0). DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 327 stages, all three dwords.",
+      "limits": "The file-table resolution inside vfunc +0x2C4 is not traced.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 137,
+      "line": 154,
+      "line_sha256": "b2db2be647833930ff84a82e5a3357994514d0e800a862ea01563d23fdc92fc5",
+      "current_line_sha256": "b2db2be647833930ff84a82e5a3357994514d0e800a862ea01563d23fdc92fc5",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Every stage carries delay at +4 and duration at +6; the shortest stage is 8 bytes.",
+      "disposition": "partial",
+      "evidence": "Walker f_10057E10 adds s16 [stage+4] x time scale (+0x9C) to the balance before each dispatch; handlers read duration through accessor 0x1005E200 (s16 +6). DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): every stage is at least two dwords.",
+      "limits": "Both fields are signed s16 in the reference; Kuluu reads u16. 11 shipped stages carry negative values.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.8"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 146,
+      "line": 163,
+      "line_sha256": "2b144aafc367713c3cc7da37ccc9b567bd6820cdc2c425355beebdabc8abe845",
+      "current_line_sha256": "2b144aafc367713c3cc7da37ccc9b567bd6820cdc2c425355beebdabc8abe845",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x05 Motion payload: transitionIn u16 +24, zero u16 +26, transitionOut u16 +28, maxLoop u16 +30.",
+      "disposition": "partial",
+      "evidence": "Handler 0x1005CB23: u16 +0x18 transition in and u16 +0x1C transition out agree. The loop count is byte +0x1E & 0x7F, and dword +0x1C >> 28 selects a half-clip mode (1: end frame (frames+1) x 0.5 - 1; 2: start frame (frames+1) x 0.5). DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 71521 stages, all ten dwords; mode 1 on 431, mode 2 on 424, loop bit 7 on 38; 893 stages differ from a u16 read.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.10"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 154,
+      "line": 180,
+      "line_sha256": "1d318a7f1cd05849d426cdcd14afccbf93b9701ccf20939eb4010f29d47d13a2",
+      "current_line_sha256": "1d318a7f1cd05849d426cdcd14afccbf93b9701ccf20939eb4010f29d47d13a2",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x0C/0x0D payload: Vector3f then u32 index, six dwords.",
+      "disposition": "observed contract",
+      "evidence": "Handlers 0x1005A21F (0x0C) and 0x1005A1BE (0x0D) pass stage +8 (vector) and u32 +0x14 with round(duration x scale) to a 0x98-byte model task (0x10043BB0). DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 12267 0x0C and 5582 0x0D stages, all six dwords.",
+      "limits": "The index semantics are not traced.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 162,
+      "line": 188,
+      "line_sha256": "43e057db16a703f49d0ac9ba0a9e3413107b94327f6edbe0ed4f422618e953dc",
+      "current_line_sha256": "43e057db16a703f49d0ac9ba0a9e3413107b94327f6edbe0ed4f422618e953dc",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Flinch payload: f32, f32, u32, f32, f32 animationDuration, u32, u32 (nine dwords); animationDuration/2 drives each transition.",
+      "disposition": "partial",
+      "evidence": "Handlers 0x1005A6B6 (0x21) and 0x1005A706 (0x25) pass +8..+0x18 (five dwords) to 0x100CE180 and +0x1C to 0x100CDD60. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 3776 0x21 and 7368 0x25 stages, all nine dwords; typical payload 1.0, 1.0, 2, 1.0, 24.0, 0.",
+      "limits": "The +0x18 value is the fifth argument of a motion selector; its use as a transition time is not traced. A-C2 (docs/reference-citation-actors-render-contracts.json) holds the flinch selection dispositions.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 170,
+      "line": 203,
+      "line_sha256": "327d6e1291609be0427f2a77e45a2e1a63beeb70811dcb8acf4cf8c843a36548",
+      "current_line_sha256": "327d6e1291609be0427f2a77e45a2e1a63beeb70811dcb8acf4cf8c843a36548",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x0A sound emitter payload: name +8, zero32 +12, unused +16, far f32 +20, near f32 +24, unused +28.",
+      "disposition": "observed contract",
+      "evidence": "Handler 0x1005B613 plays a Sep sound for every 0x0A stage with the +0x14/+0x18 range pair. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 102104 0x0A stages, all eight dwords.",
+      "limits": "The Calc3D default substitution for 0.0 is not re-traced here.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 178,
+      "line": 211,
+      "line_sha256": "7c895be4fea2d47252eea2794e22308f1c823841d79f6cbcebcf6aed9019b30e",
+      "current_line_sha256": "7c895be4fea2d47252eea2794e22308f1c823841d79f6cbcebcf6aed9019b30e",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x5E/0xBF knockback payload: u16, u16, f32 animationDuration, f32, u32; duration spans the knock-down before stand-up.",
+      "disposition": "partial",
+      "evidence": "Handler 0x1005AB63 (0x5E) reads u16 +8, s16 +0xA (index into byte table 0x1005DF2C), f32 +0xC (duration, matches Kuluu), +0x10 and f32 +0x14. 0xBF is a separate handler 0x1005ACA3 with the same layout. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 410 0x5E and 49 0xBF stages, all six dwords.",
+      "limits": "The +0x14 field is f32, not u32. The bf0/bf1 clip sequence is not traced.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4",
+        "kuluu-next-dwfc.7.7"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 195,
+      "line": 228,
+      "line_sha256": "1dd6a44792de71f6f3f9ddfb615857f93dcd4744fb5e0cb57cf9f8399fa4b7b9",
+      "current_line_sha256": "1dd6a44792de71f6f3f9ddfb615857f93dcd4744fb5e0cb57cf9f8399fa4b7b9",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "The screen colour composite uses MODULATE2X, so 0x80 is the untinted value.",
+      "disposition": "unresolved caller",
+      "evidence": "Handler 0x10058E96 (0x0F) drives a singleton task relative to [0x10457AAC]+0x320. The compositing blend state is not traced in this batch.",
+      "limits": "Needs the draw path that consumes [0x10457AAC]+0x320.",
+      "next_existing_work": [
+        "kuluu-next-faa5"
+      ],
+      "scorecard_rows": [
+        "Zone arrival: self fade-in and staged NPC arrival"
+      ]
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 240,
+      "line": 273,
+      "line_sha256": "7dd42208add89610bf6c7a70edd911b20ad4133c7a9b2066fbd36fc32971d92d",
+      "current_line_sha256": "7dd42208add89610bf6c7a70edd911b20ad4133c7a9b2066fbd36fc32971d92d",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Model transform final_value is an offset from the authored placement transform, reached over duration_frames.",
+      "disposition": "unresolved caller",
+      "evidence": "Handlers 0x1005A21F/0x1005A1BE pass the stage vector and index to task class 0x10043BB0; absolute versus relative application is inside that task and not traced.",
+      "limits": "Door rows in the scorecard do not isolate this rule.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 274,
+      "line": 307,
+      "line_sha256": "4f6e8aa0c86210e4d6d42742a8852fb63e198dec98e77e6662555b131c679215",
+      "current_line_sha256": "4f6e8aa0c86210e4d6d42742a8852fb63e198dec98e77e6662555b131c679215",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x75 SetModelVisibility shows or hides one model slot for the stage duration.",
+      "disposition": "partial",
+      "evidence": "Handler 0x1005BE14 (FX-C3 (docs/reference-citation-effects-scheduler-contracts.json)): duration 0 applies permanently with no revert; nonzero value hides and starts the weapon sheathe path.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.4.13"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 276,
+      "line": 309,
+      "line_sha256": "12e1966c1cb67b226a2c2782c82cbecdd482801d704ed1dfe2e74d6d26e72150",
+      "current_line_sha256": "12e1966c1cb67b226a2c2782c82cbecdd482801d704ed1dfe2e74d6d26e72150",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Slot 2 (weapon) is hidden by default; if_engaged limits the override to engaged actors.",
+      "disposition": "unresolved caller",
+      "evidence": "if_engaged != 0 requires 0x10084390(actor) == 1 (FX-C3 (docs/reference-citation-effects-scheduler-contracts.json)). No default slot-2 hide is traced (FX-C3 Q4). DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 0x75 slots 0..7.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.4.13"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 286,
+      "line": 356,
+      "line_sha256": "263914737b42ce1e181fbed83f7097997451c0fa40bffbef9222c3ba61a8ff07",
+      "current_line_sha256": "263914737b42ce1e181fbed83f7097997451c0fa40bffbef9222c3ba61a8ff07",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "AnimationMode slots: 0 battle, 1 idle, 2 walking, 3 running.",
+      "disposition": "partial",
+      "evidence": "Table 0x1005DC1C gives one handler per opcode: 0x79 0x1005C046, 0x8C 0x1005C07A, 0xA4 0x1005C0E1, 0xA5 0x1005C138. The slot meanings rest on A-C2 consumer dispositions.",
+      "limits": "The slot-to-pose mapping is not traced in the handlers.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 308,
+      "line": 378,
+      "line_sha256": "c50ece96b04becfc5f2e9c79704d76e95d7cc90655bb4c2cb45dabfa2445d5c2",
+      "current_line_sha256": "c50ece96b04becfc5f2e9c79704d76e95d7cc90655bb4c2cb45dabfa2445d5c2",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Animation-mode stages carry one payload dword (the variant).",
+      "disposition": "observed contract",
+      "evidence": "DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 0x79 670, 0x8C 684, 0xA4 468 and 0xA5 470 stages, all three dwords.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 378,
+      "line": 448,
+      "line_sha256": "30616ae6559d8a9328524d76bda0a3e334c855838483f8d0d172de884c367f6e",
+      "current_line_sha256": "30616ae6559d8a9328524d76bda0a3e334c855838483f8d0d172de884c367f6e",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Motion transition values are half-frame units.",
+      "disposition": "partial",
+      "evidence": "Handler 0x1005CB23 reads the transitions as u16; it uses 0.5 (0x1032AA08) for the half-clip mode, not for transitions.",
+      "limits": "The unit of the transition fields is not traced.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.10"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 390,
+      "line": 460,
+      "line_sha256": "3285e6db9356ca0988cff4b4783bd203f78c099220199e8ec57ebd9bb9890066",
+      "current_line_sha256": "3285e6db9356ca0988cff4b4783bd203f78c099220199e8ec57ebd9bb9890066",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "0x0F carries the destination RGBA in the +8 dword, so id is not a DatId.",
+      "disposition": "observed contract",
+      "evidence": "Handler 0x10058E96 copies bytes +8..+0xB into the colour task (fields +0x44..+0x47). DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 457 stages, all three dwords.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 396,
+      "line": 466,
+      "line_sha256": "a8b0ef8c890a213d9c4c8958219c9046b55fabf26e3bef74a4b2ad437ef90eb6",
+      "current_line_sha256": "a8b0ef8c890a213d9c4c8958219c9046b55fabf26e3bef74a4b2ad437ef90eb6",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x29/0x2A ActorFade: the +8 dword is a colour, not a DatId.",
+      "disposition": "observed contract",
+      "evidence": "Handler 0x1005BD1C (0x29) passes cursor+8 and round(duration x scale) to task 0x1005F6C0 on the source actor; 0x2A is 0x1005BD7A. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 8854 0x29 and 1858 0x2A stages, all four dwords.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 400,
+      "line": 470,
+      "line_sha256": "e2840b5a76d5f7ce286d7205dd5e29d01cd6aff00b2b6c1e8172acbb51b24ccd",
+      "current_line_sha256": "e2840b5a76d5f7ce286d7205dd5e29d01cd6aff00b2b6c1e8172acbb51b24ccd",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "0x28 TransitionToIdle: the +8 dword is an f32 transition time.",
+      "disposition": "partial",
+      "evidence": "Handler 0x1005B0C8 passes the +8 dword to 0x100CD920 beside 1.0 constants. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 7023 stages, all three dwords.",
+      "limits": "Its use as a time is not traced.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 404,
+      "line": 474,
+      "line_sha256": "dd435554b55c83de67290818df27ffcfd32840aa736bd1d6d38792f658930afe",
+      "current_line_sha256": "dd435554b55c83de67290818df27ffcfd32840aa736bd1d6d38792f658930afe",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Flinch f32 at +24 is the animationDuration; knockback f32 at +12.",
+      "disposition": "partial",
+      "evidence": "Knockback +0xC is read as f32 by 0x1005AB63. Flinch +0x18 is the fifth selector argument to 0x100CE180.",
+      "limits": "Flinch duration semantics not traced.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 412,
+      "line": 486,
+      "line_sha256": "9a2043243437b833b980df588bfedf1b0c8b48a891cc4fd2b3e9f9ca19c0a32f",
+      "current_line_sha256": "9a2043243437b833b980df588bfedf1b0c8b48a891cc4fd2b3e9f9ca19c0a32f",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x75 payload occupies the id dwords, so id is NO_STAGE_ID.",
+      "disposition": "observed contract",
+      "evidence": "Handler 0x1005BE14 reads +8 as a u32 value, not a name (FX-C3 (docs/reference-citation-effects-scheduler-contracts.json)).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 433,
+      "line": 507,
+      "line_sha256": "9ff419aed7411ed6de137447d6c10da99c47cf7ae6f64a10da28693f2b5e3a65",
+      "current_line_sha256": "9ff419aed7411ed6de137447d6c10da99c47cf7ae6f64a10da28693f2b5e3a65",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x19 +8 is a spell index, not a DatId.",
+      "disposition": "observed contract",
+      "evidence": "Handler 0x1005841C passes u32 +8 as a value with the routine name \"main\" to vfunc +0x2C4; no name lookup on +8.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 438,
+      "line": 512,
+      "line_sha256": "8a084186350c5f4e6b1958556eff902a89e2becdeea9dd89436adbff9bf32f49",
+      "current_line_sha256": "8a084186350c5f4e6b1958556eff902a89e2becdeea9dd89436adbff9bf32f49",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "The authored sound range (far, near); a shipped 0.0 takes the Calc3D class defaults.",
+      "disposition": "partial",
+      "evidence": "Range offsets agree with handler 0x1005B613.",
+      "limits": "The 0.0 default substitution is not traced in this batch.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 446,
+      "line": 523,
+      "line_sha256": "b36c496026dd425faf47900086e994afa8686960233c07a3a8118727dbd4da81",
+      "current_line_sha256": "b36c496026dd425faf47900086e994afa8686960233c07a3a8118727dbd4da81",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Stages between 0x3D and 0x3E are alternatives; one runs per activation.",
+      "disposition": "partial",
+      "evidence": "Handler 0x1005D7D9 (0x3D and 0xAF) counts members up to the 0x3E closer, gates on account mask (0x10457B34+0x14, getter 0x1005E020) and install mask (+0x10, getter 0x1005E000), picks r = 0x1006BF60(count) and dispatches one member. It removes the opener delay and charges the closer delay. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 8017 0x3D blocks (7796 with opener delay 1); 0xAF only in ROM/0/23.DAT loop (bits 1, 2, 3).",
+      "limits": "Kuluu charges the opener delay and runs every 0xAF member.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.9"
+      ],
+      "scorecard_rows": [
+        "Title flyover: camera motion and shot order in zone 130"
+      ]
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 452,
+      "line": 529,
+      "line_sha256": "0157df2bd5d10b275515aa5bdc484161fa5a3ba8956245003319025b3bf19508",
+      "current_line_sha256": "0157df2bd5d10b275515aa5bdc484161fa5a3ba8956245003319025b3bf19508",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Stage names resolve against the routine own chunk directory before wider scopes.",
+      "disposition": "observed contract",
+      "evidence": "FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) confirmed the resource widening order (0x100597EF lookup chain, fallback 0x100CE480, then global [0x1047E2D8]).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 477,
+      "line": 554,
+      "line_sha256": "30f37755b63114a68d31d50775c8e161a5161dd5e488b41e93201eb64d3b0943",
+      "current_line_sha256": "30f37755b63114a68d31d50775c8e161a5161dd5e488b41e93201eb64d3b0943",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x0C ModelTranslation / 0x0D ModelRotation drive door leaves (open to 80 degrees about Y, close to 0).",
+      "disposition": "partial",
+      "evidence": "Handlers 0x1005A21F/0x1005A1BE identified; opcode mapping agrees.",
+      "limits": "The 80-degree door values are DAT data not re-scanned here.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.31.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 483,
+      "line": 560,
+      "line_sha256": "39c7a166b7fb23fdcd50a09fe234bd8006809cc0c7658dd3c059e5279d920fde",
+      "current_line_sha256": "39c7a166b7fb23fdcd50a09fe234bd8006809cc0c7658dd3c059e5279d920fde",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "0x0F drives the full-screen colour linearly over duration_frames, then latches.",
+      "disposition": "partial",
+      "evidence": "Handler 0x10058E96 allocates a 0x4C task (vtable 0x1032C8BC), destroys the previous one in [0x1047D0D8], stores deltas from [0x10457AAC]+0x320 and duration round(s16 +6 x scale).",
+      "limits": "Linear interpolation and the latch are inside the task update and destructor, not traced.",
+      "next_existing_work": [
+        "kuluu-next-faa5"
+      ],
+      "scorecard_rows": [
+        "Zone arrival: self fade-in and staged NPC arrival"
+      ]
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 502,
+      "line": 577,
+      "line_sha256": "52580ebed3ad65fed37db4ad6ea9aa527e9cb0d941aa712d127705255de3d613",
+      "current_line_sha256": "52580ebed3ad65fed37db4ad6ea9aa527e9cb0d941aa712d127705255de3d613",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x09 links a child sequence whose source is the primary target.",
+      "disposition": "observed contract",
+      "evidence": "FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) link_0x09: 0x100597EF swaps parent target and source for the child.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 512,
+      "line": 594,
+      "line_sha256": "de549aae8daff38516c68430497cc5757f1af9c3a7d81b5d7521425f1d8919f7",
+      "current_line_sha256": "de549aae8daff38516c68430497cc5757f1af9c3a7d81b5d7521425f1d8919f7",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x1E force-expires live particles as well as stopping emission.",
+      "disposition": "unresolved caller",
+      "evidence": "FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) Q2: 0x1E calls 0x10053A00 mode 0 then 0x100538E0; whether that expires live elements is open.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 523,
+      "line": 605,
+      "line_sha256": "24061f98173f4c5946ffb13623b3e2cc5a3eb1ef49fede0e8711a2bc551e03f6",
+      "current_line_sha256": "24061f98173f4c5946ffb13623b3e2cc5a3eb1ef49fede0e8711a2bc551e03f6",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "0x07 and 0x59 are the same AnimationLock; refcounted across routines.",
+      "disposition": "partial",
+      "evidence": "0x07 (0x1005A280) builds a 0x7C task (ctor 0x100607E0, vtable 0x1032CB54); 0x59 (0x1005C907) builds a 0x78 task (ctor 0x10062650, vtable 0x1032D048) that also calls 0x10083300. Both call source-actor vfunc +0x160.",
+      "limits": "The two forms are separate handlers; the 0x10083300 difference and the refcount are not traced.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 528,
+      "line": 610,
+      "line_sha256": "c1cfed44953ea27d160d0722f2959a06e81552026807b79c91e3fb916fe2ff33",
+      "current_line_sha256": "c1cfed44953ea27d160d0722f2959a06e81552026807b79c91e3fb916fe2ff33",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x2E MovementLock withholds movement for duration_frames; pose untouched.",
+      "disposition": "partial",
+      "evidence": "Handler 0x1005C86D builds a 0x78 task (ctor 0x10062310, vtable 0x1032CFB8) with round(duration x scale) and calls source-actor vfunc +0x30C(1).",
+      "limits": "What vfunc +0x30C withholds is not traced.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.7"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 533,
+      "line": 615,
+      "line_sha256": "e49ee3c95f4812e19cbf2576b675936bf428eeed61f1aee42765f5dda2395d3c",
+      "current_line_sha256": "e49ee3c95f4812e19cbf2576b675936bf428eeed61f1aee42765f5dda2395d3c",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x2F HoldRotation stops copying wire orientation for duration_frames (one orientation refcount).",
+      "disposition": "partial",
+      "evidence": "Handler 0x1005C8BA builds a 0x78 task (ctor 0x100624B0, vtable 0x1032D000) with round(duration x scale) and calls source-actor vfunc +0x314(1).",
+      "limits": "The retail-2026-09 RVAs in the comment name another build. The refcount is not traced.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 580,
+      "line": 662,
+      "line_sha256": "1148b2fa860dc340d519a74d4a3852843638e6d9f61d40015a90ac19c7471e5e",
+      "current_line_sha256": "1148b2fa860dc340d519a74d4a3852843638e6d9f61d40015a90ac19c7471e5e",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Animation-mode stages switch a slot to a variant family with the unmarked id as fallback.",
+      "disposition": "partial",
+      "evidence": "Per-opcode handlers identified (see 286). Fallback rule rests on A-C2.",
+      "limits": "Consumer not traced in the handlers.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 588,
+      "line": 670,
+      "line_sha256": "41021b67c1d4eca2dab5be2670e4e3e9f25c4a92f73a4220bffcf71629952820",
+      "current_line_sha256": "41021b67c1d4eca2dab5be2670e4e3e9f25c4a92f73a4220bffcf71629952820",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x75 hides for the stage duration.",
+      "disposition": "partial",
+      "evidence": "Duration 0 is permanent in handler 0x1005BE14 (FX-C3 (docs/reference-citation-effects-scheduler-contracts.json)). DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): duration 0 on 2846 of 3268 stages.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.4.13"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 610,
+      "line": 692,
+      "line_sha256": "b53d0b7d34afe52ee7079f042f60e6b1f25534417600457a39c78b760ee96d26",
+      "current_line_sha256": "b53d0b7d34afe52ee7079f042f60e6b1f25534417600457a39c78b760ee96d26",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x15 ActorPositionSnapshot: effects spawned later anchor where the routine fired.",
+      "disposition": "partial",
+      "evidence": "Handler 0x10058ACD (0x15/0x16) builds a 0x440-byte proxy with the source position and rotation and rebinds the caster (0x15) or target (0x16) with flag 0.",
+      "limits": "Freeze versus follow is not traced. Kuluu maps 0x16 to Unknown and kuluu-render has no consumer.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.11"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 616,
+      "line": 698,
+      "line_sha256": "460862ca5e9515cba0013fa59dd0c9d7cf0b967608c122a463ed5d71f999e4c3",
+      "current_line_sha256": "460862ca5e9515cba0013fa59dd0c9d7cf0b967608c122a463ed5d71f999e4c3",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x22 handler only sets the joint-snapshot flag.",
+      "disposition": "stale/drifted",
+      "evidence": "Handler 0x1005892B builds and registers a proxy actor (see 96).",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.11"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 617,
+      "line": 699,
+      "line_sha256": "08bb3019e98de949a5c7bc433e4c32ffaf2b57dc5c66bb89020c9dd9cf7b6a40",
+      "current_line_sha256": "08bb3019e98de949a5c7bc433e4c32ffaf2b57dc5c66bb89020c9dd9cf7b6a40",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x22 calls applyJointSnapshot(true).",
+      "disposition": "stale/drifted",
+      "evidence": "Handler 0x1005892B builds and registers a proxy actor (see 96).",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.11"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 623,
+      "line": 705,
+      "line_sha256": "393f2d4c836bcb3122ec76e269b9f048fd0647e58d68655a44980ccdac8115c9",
+      "current_line_sha256": "393f2d4c836bcb3122ec76e269b9f048fd0647e58d68655a44980ccdac8115c9",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x19 runs the spell DAT main routine on the actor as a child sequence.",
+      "disposition": "partial",
+      "evidence": "Handler 0x1005841C passes name \"main\" to vfunc +0x2C4.",
+      "limits": "Child versus independent instance is not traced.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 628,
+      "line": 723,
+      "line_sha256": "84b79cab1ff10255b66a37241ef12295e444f43e715f862b4f8680461d00d6f7",
+      "current_line_sha256": "84b79cab1ff10255b66a37241ef12295e444f43e715f862b4f8680461d00d6f7",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x01 StartRoutineMarker is a no-op that marks the start.",
+      "disposition": "observed contract",
+      "evidence": "The dispatcher treats 0x01 as a no-op. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): every one of 304285 routines starts with 0x01.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 632,
+      "line": 743,
+      "line_sha256": "6c9ad7b1cd7db8436db33a8361c48834b462adb3434dbac344e9ddec82c1939b",
+      "current_line_sha256": "6c9ad7b1cd7db8436db33a8361c48834b462adb3434dbac344e9ddec82c1939b",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x5F stops the running routine named by id.",
+      "disposition": "partial",
+      "evidence": "FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) stop_routine_0x5F: it stops every live instance of that resource on all actors.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.4.12"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 637,
+      "line": 748,
+      "line_sha256": "db997c0f7a01728a3e8380af3f4f61b22a6aba05aebb27a2814fad2833aa975c",
+      "current_line_sha256": "db997c0f7a01728a3e8380af3f4f61b22a6aba05aebb27a2814fad2833aa975c",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Flinch clip picked by hit direction (GetDamageDirId: dfi/dbi/dfm/dbm).",
+      "disposition": "unresolved caller",
+      "evidence": "Selector 0x100CE180 not traced in this batch.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 643,
+      "line": 759,
+      "line_sha256": "c12aff188e8b014627f637a8c4fc45503621017ed8ffebb2249dc31c5d9e0628",
+      "current_line_sha256": "c12aff188e8b014627f637a8c4fc45503621017ed8ffebb2249dc31c5d9e0628",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x5E/0xBF knockback.",
+      "disposition": "partial",
+      "evidence": "0x5E 0x1005AB63 and 0xBF 0x1005ACA3 are separate handlers with one layout.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 647,
+      "line": 763,
+      "line_sha256": "e2fdea07e5b60f89bf66ca70944aee6177d64a5601c0db12b8f23ac150b122d5",
+      "current_line_sha256": "e2fdea07e5b60f89bf66ca70944aee6177d64a5601c0db12b8f23ac150b122d5",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x78 DisplayDead: the actor is dead from this stage on.",
+      "disposition": "stale/drifted",
+      "evidence": "Handler 0x1005BF72 builds a four-character name from fields at actor+0x878, looks up a kind-0x3D resource and plays it at the actor position (vfunc +0x1BC) with stage +8/+0xC. No death flag is set. Agrees with kuluu-next-3njr. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 1694 stages, all five dwords.",
+      "limits": "Resource playback lifecycle not traced.",
+      "next_existing_work": [
+        "kuluu-next-3njr"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 651,
+      "line": 767,
+      "line_sha256": "98e714175dee160ee530508b277253df03f3c3a1ece19490532330f616690893",
+      "current_line_sha256": "98e714175dee160ee530508b277253df03f3c3a1ece19490532330f616690893",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x28 TransitionToIdle with an f32 transition time.",
+      "disposition": "partial",
+      "evidence": "See 400.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 657,
+      "line": 773,
+      "line_sha256": "25810e5aea0be2af9a16062f1dc3cdd7aa853edca21a7a1ac53eaad44129b1cb",
+      "current_line_sha256": "25810e5aea0be2af9a16062f1dc3cdd7aa853edca21a7a1ac53eaad44129b1cb",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "ActorFade drives a colour (ActorColorDriveTask); 0x80808080 is neutral.",
+      "disposition": "partial",
+      "evidence": "Handler 0x1005BD1C passes the +8 colour and duration to task 0x1005F6C0.",
+      "limits": "The neutral value is not traced.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 663,
+      "line": 779,
+      "line_sha256": "4bba23cde40ab5681e6938c3dfd65ad52c964154a92ceaf589efe04fdbd727d0",
+      "current_line_sha256": "4bba23cde40ab5681e6938c3dfd65ad52c964154a92ceaf589efe04fdbd727d0",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "0x04 looks up the camera resource by name and creates a camera task.",
+      "disposition": "partial",
+      "evidence": "FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) handler 0x1005A03C (shared with 0x81). DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 81270 0x04 stages, all six dwords.",
+      "limits": "Attach modes 2, 3, 6 and 15 differ.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 669,
+      "line": 785,
+      "line_sha256": "3e3ca305ba3d42b812b13da59db513a5216de41458d94a7d6e8f2bf056a76511",
+      "current_line_sha256": "3e3ca305ba3d42b812b13da59db513a5216de41458d94a7d6e8f2bf056a76511",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x1D elevator stages (mv01/mv10/mv00/mv11); length is the lift travel time.",
+      "disposition": "partial",
+      "evidence": "Handler 0x100586DB uses the target actor (0x100627D0), resolves the routine resource and builds a 0x88 task with round(duration x scale). DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 66 stages, all six dwords.",
+      "limits": "Route names and travel use rest on xim and zone DATs.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.31.3"
+      ],
+      "scorecard_rows": [
+        "Lift: standing height on the deck"
+      ]
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 678,
+      "line": 794,
+      "line_sha256": "6226beb34e624ee51d88bb250598208419a66b680a85b3cee8c7151f85b3f3dc",
+      "current_line_sha256": "6226beb34e624ee51d88bb250598208419a66b680a85b3cee8c7151f85b3f3dc",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x0A is overloaded: length 8 is a caster sound, other lengths a sub-routine.",
+      "disposition": "stale/drifted",
+      "evidence": "Handler 0x1005B613 always plays a Sep sound; it has no length branch. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): all 102104 0x0A stages are eight dwords, so the SubRoutine branch is dead and has no observable effect.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 679,
+      "line": 795,
+      "line_sha256": "8ddfc0713dd90473fefd640fece7fdd388adc1976f5b89d20f3dd4413a3b865d",
+      "current_line_sha256": "8ddfc0713dd90473fefd640fece7fdd388adc1976f5b89d20f3dd4413a3b865d",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Continuation of the 0x0A overload claim.",
+      "disposition": "stale/drifted",
+      "evidence": "See 678.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 707,
+      "line": 823,
+      "line_sha256": "73f3d18c3d8013cbb6ba76b56fa93c86ff9f7e29ffdf1e35bfdaf44ab03b756c",
+      "current_line_sha256": "73f3d18c3d8013cbb6ba76b56fa93c86ff9f7e29ffdf1e35bfdaf44ab03b756c",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Argument-less arms read nothing past delay/duration.",
+      "disposition": "observed contract",
+      "evidence": "See 37 and 2239: shipped widths are two dwords.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 736,
+      "line": 854,
+      "line_sha256": "dfee14f3fb3fd172ff3f7cad7da90dccd93c055dbcd6b902042e7c65e88bb25f",
+      "current_line_sha256": "dfee14f3fb3fd172ff3f7cad7da90dccd93c055dbcd6b902042e7c65e88bb25f",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "0x04 camera route: id is a kind-0x06 chunk name in the same file.",
+      "disposition": "partial",
+      "evidence": "FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) handler 0x1005A03C.",
+      "limits": "Attach modes differ.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 740,
+      "line": 858,
+      "line_sha256": "ebeb74513e4fc0cc71d9862150719741d1292652b5985c63969c135c6de3f226",
+      "current_line_sha256": "ebeb74513e4fc0cc71d9862150719741d1292652b5985c63969c135c6de3f226",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x09 SubRoutineOnTarget; 0x0A length 8 SoundOnCaster; other 0x0A SubRoutine.",
+      "disposition": "partial",
+      "evidence": "0x09 agrees with FX-C3 (docs/reference-citation-effects-scheduler-contracts.json); the 0x0A length split is dead code (see 678).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 749,
+      "line": 867,
+      "line_sha256": "fce2bf6ee5a82a65900490fb24b3bdac8a63b8307997d2c4181bd0978362bd1b",
+      "current_line_sha256": "fce2bf6ee5a82a65900490fb24b3bdac8a63b8307997d2c4181bd0978362bd1b",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x2D stops a particle generator by name.",
+      "disposition": "observed contract",
+      "evidence": "FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) dampen_stop_0x1E_0x2D (0x10059C27 0x2D path). DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 9297 stages, all four dwords.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 752,
+      "line": 873,
+      "line_sha256": "f3d46cb7227be494163f33a5c8e7033e7e1bf2e0adc27cb5b96b09e1507b31fd",
+      "current_line_sha256": "f3d46cb7227be494163f33a5c8e7033e7e1bf2e0adc27cb5b96b09e1507b31fd",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x1E force-expires live particles.",
+      "disposition": "unresolved caller",
+      "evidence": "FX-C3 Q2.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 756,
+      "line": 877,
+      "line_sha256": "c0348722f2e209996941e4600bf260b98645a3f20888815a1bbfca9a2d4c4da0",
+      "current_line_sha256": "c0348722f2e209996941e4600bf260b98645a3f20888815a1bbfca9a2d4c4da0",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x2B DamageCallback; every spell tail-calls an mdam routine holding it.",
+      "disposition": "partial",
+      "evidence": "FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) handler 0x100593B4. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): only 7 shipped 0x2B stages.",
+      "limits": "The \"every spell\" claim is not checked against spell DATs.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 760,
+      "line": 881,
+      "line_sha256": "2e08e111f129dc3c962b0bf3b066f7d5e0c2cfe8d8e77356cc54e38f9e1c2d18",
+      "current_line_sha256": "2e08e111f129dc3c962b0bf3b066f7d5e0c2cfe8d8e77356cc54e38f9e1c2d18",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x07/0x59 are the same AnimationLock.",
+      "disposition": "partial",
+      "evidence": "Separate handlers (see 523).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 761,
+      "line": 882,
+      "line_sha256": "337fff27c6d6786d46411889502d94fe8dbdda993f3965e36b54087a7a90a822",
+      "current_line_sha256": "337fff27c6d6786d46411889502d94fe8dbdda993f3965e36b54087a7a90a822",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "0x07/0x59 lock is refcounted; first form has a zero dword, magic form is argument-less.",
+      "disposition": "partial",
+      "evidence": "DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 0x07 941 stages, three dwords, +8 always 0; 0x59 17848 stages, two dwords. Handlers differ (see 523).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 765,
+      "line": 886,
+      "line_sha256": "f9c36d4a78c2dc2edfb6a0515b4fd7facafdee3d5a7b2f3eb48e1a0c64797d85",
+      "current_line_sha256": "f9c36d4a78c2dc2edfb6a0515b4fd7facafdee3d5a7b2f3eb48e1a0c64797d85",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x2E is argument-less.",
+      "disposition": "observed contract",
+      "evidence": "DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 6960 stages, all two dwords.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 771,
+      "line": 892,
+      "line_sha256": "5fb3082de1303612984c3dc9531d29b68cd1b61353d4c51099c10058c7b7d270",
+      "current_line_sha256": "5fb3082de1303612984c3dc9531d29b68cd1b61353d4c51099c10058c7b7d270",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x75 layout: hidden u32, slot u16, ifEngaged u16; no DatId.",
+      "disposition": "observed contract",
+      "evidence": "Agrees with handler 0x1005BE14 (FX-C3 (docs/reference-citation-effects-scheduler-contracts.json)).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 776,
+      "line": 897,
+      "line_sha256": "b8508e3ac86a65d0105159341febe6c6a4257f3bd0d79334a0589e8b69bb36d3",
+      "current_line_sha256": "b8508e3ac86a65d0105159341febe6c6a4257f3bd0d79334a0589e8b69bb36d3",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x15 is argument-less.",
+      "disposition": "observed contract",
+      "evidence": "DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 3503 stages, two dwords; handler 0x10058ACD reads no field past the header.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 779,
+      "line": 900,
+      "line_sha256": "e0f1797d0c41c2eb1eb637a474d1ee0e2d7bcb3747169ba9c3592d1330da3de6",
+      "current_line_sha256": "e0f1797d0c41c2eb1eb637a474d1ee0e2d7bcb3747169ba9c3592d1330da3de6",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x22 +8 is consumed and unused, not a DatId.",
+      "disposition": "observed contract",
+      "evidence": "Handler 0x1005892B reads no field past the header. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 849 stages, three dwords.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 782,
+      "line": 903,
+      "line_sha256": "49127cacb3286d7cc084617e3ed1046e1f420bc0ec42858933e96b4f5d2ae514",
+      "current_line_sha256": "49127cacb3286d7cc084617e3ed1046e1f420bc0ec42858933e96b4f5d2ae514",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x19 +8 is a spell index, not a DatId.",
+      "disposition": "observed contract",
+      "evidence": "See 433.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 785,
+      "line": 906,
+      "line_sha256": "8bc8105ddaf4eb5be2d9339c312f7c628cbbf860e6e8e666bd39bce2a3f0b7f5",
+      "current_line_sha256": "8bc8105ddaf4eb5be2d9339c312f7c628cbbf860e6e8e666bd39bce2a3f0b7f5",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x01 is argument-less and a no-op.",
+      "disposition": "observed contract",
+      "evidence": "See 628.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 788,
+      "line": 913,
+      "line_sha256": "e1dbded61f8f9b9189b68d155f5e1624b9d689d7970ebb8cd77c6e33593aba2f",
+      "current_line_sha256": "e1dbded61f8f9b9189b68d155f5e1624b9d689d7970ebb8cd77c6e33593aba2f",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Flinch clip chosen by hit direction.",
+      "disposition": "unresolved caller",
+      "evidence": "See 637.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 792,
+      "line": 919,
+      "line_sha256": "7f652d963767bcccc66d33e2f2b0a4674ff1d22c316cc6303050408c5b61b839",
+      "current_line_sha256": "7f652d963767bcccc66d33e2f2b0a4674ff1d22c316cc6303050408c5b61b839",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x28 f32 at +8 is the transition time.",
+      "disposition": "partial",
+      "evidence": "See 400.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 795,
+      "line": 922,
+      "line_sha256": "e0d3b2e1540fe3775560afbc120c8f9d37e98bd5da4d65fb8c9c744c9f813574",
+      "current_line_sha256": "e0d3b2e1540fe3775560afbc120c8f9d37e98bd5da4d65fb8c9c744c9f813574",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "ActorFade to the RGBA at +8 over duration_frames.",
+      "disposition": "observed contract",
+      "evidence": "Handler 0x1005BD1C passes cursor+8 and round(duration x scale).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 799,
+      "line": 926,
+      "line_sha256": "010f91630cb9073aacfbd8fc21022c2e9b756b4203358728535b984501fb4b09",
+      "current_line_sha256": "010f91630cb9073aacfbd8fc21022c2e9b756b4203358728535b984501fb4b09",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0xBF dispatches the same knockback payload as 0x5E.",
+      "disposition": "partial",
+      "evidence": "0xBF is a separate handler 0x1005ACA3 with the same layout.",
+      "limits": "Behavioural equivalence not traced.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 802,
+      "line": 929,
+      "line_sha256": "f97c1d485965d9724e417c3aa8d131c85170a24bd528cb4220eb20a83503384d",
+      "current_line_sha256": "f97c1d485965d9724e417c3aa8d131c85170a24bd528cb4220eb20a83503384d",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x5F stops the running routine named by id.",
+      "disposition": "partial",
+      "evidence": "See 632.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.4.12"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 806,
+      "line": 933,
+      "line_sha256": "0fb07b52262eab2f1a67ef0de2a1994ac9d813f2d58a42888a9ef2b98c91fea2",
+      "current_line_sha256": "0fb07b52262eab2f1a67ef0de2a1994ac9d813f2d58a42888a9ef2b98c91fea2",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x78 DisplayDead.",
+      "disposition": "stale/drifted",
+      "evidence": "See 647.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-3njr"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 810,
+      "line": 937,
+      "line_sha256": "aae2e68f6a6722ebd1d8214d832507d7c88baf51b07bfbd89314297ed591972c",
+      "current_line_sha256": "aae2e68f6a6722ebd1d8214d832507d7c88baf51b07bfbd89314297ed591972c",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x3B/0x3C are blocking LinkedEffectRoutines on the caster.",
+      "disposition": "partial",
+      "evidence": "0x3B 0x1005DB0B resolves on the routine resource chain, spawns via 0x10056C70 and returns 2 (blocks). 0x3C 0x1005D9C5 resolves on the parent target (vfunc +0x1EC, fallback 0x100CE480), spawns via 0x10056BB0 with source/target swapped as 0x09, then joins the 0x3B blocking tail at 0x1005DBEA. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 12909 0x3B and 1112 0x3C stages, all four dwords.",
+      "limits": "Kuluu inlines 0x3C on the caster.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.14"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 815,
+      "line": null,
+      "line_sha256": "23aed851db0ff3f3b3cefe728fe0ce18810f5588eab68be21bff406408ea48f5",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "(Removed) 0x4A PlayerOnly and 0x60 Global share the 0x0A/0x0B sound payload, mixed at the listener.",
+      "disposition": "stale/drifted",
+      "evidence": "Indexed comment removed. Successors: line 942 (\"The local-player gate changes who hears this target-sited sound.\") and line 23 (retail-2026-09 RVA 0x5B5DA). Pinned handlers: 0x4A 0x1005B5DA, 0x60 0x1005B7F0, 0x0B 0x1005B5F8. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 0x4A 4 stages and 0x60 6989 stages, all eight dwords.",
+      "limits": "The successor cites another build; FX-C3 owns the 0x4A gate.",
+      "next_existing_work": [],
+      "scorecard_rows": [],
+      "successor": "scheduler.rs:942"
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 823,
+      "line": 945,
+      "line_sha256": "c9064b9e20a609b3c3fabe2354d4c0b00b4fde39d1e338c0cf23ced3ccfc65eb",
+      "current_line_sha256": "c9064b9e20a609b3c3fabe2354d4c0b00b4fde39d1e338c0cf23ced3ccfc65eb",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x57 is a plain non-blocking LinkedEffectRoutine.",
+      "disposition": "partial",
+      "evidence": "Handler 0x100596CA is shared with 0x85: it resolves +8 on the instance actor (0x1003B8B0, vfunc +0x1EC) with fallbacks; 0x57 spawns via 0x10056BB0 and returns 0; 0x85 instead stops the matching instance through the actor-pair walker 0x10056EF0. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 25497 0x57 stages, four dwords.",
+      "limits": "The lookup actor 0x1003B8B0 is not identified.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 827,
+      "line": 949,
+      "line_sha256": "2a78349f58b5cf80b1e3ba212b03961f2de4487d15de2049978609b6a8c657d8",
+      "current_line_sha256": "2a78349f58b5cf80b1e3ba212b03961f2de4487d15de2049978609b6a8c657d8",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Animation-mode +8 dword is the variant value, not a DatId.",
+      "disposition": "observed contract",
+      "evidence": "See 308.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 865,
+      "line": 987,
+      "line_sha256": "207529718f99c8e85b5f83230bdd1117b16ecf58557bb8feb52f208868c9fc93",
+      "current_line_sha256": "207529718f99c8e85b5f83230bdd1117b16ecf58557bb8feb52f208868c9fc93",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Four AdjustAnimationMode opcodes, one per slot.",
+      "disposition": "observed contract",
+      "evidence": "Table 0x1005DC1C: four separate handlers (see 286).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 910,
+      "line": 1054,
+      "line_sha256": "94f01fb8a1fe4318aff543b11152976a907a4c58ef05678fae4e7d3018176488",
+      "current_line_sha256": "94f01fb8a1fe4318aff543b11152976a907a4c58ef05678fae4e7d3018176488",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Stage dword: opcode(8), unkCombo(16), unk0(8); length (unkCombo & 0x1F) dwords.",
+      "disposition": "observed contract",
+      "evidence": "See 16. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): length high bits are set only on 3118 0x01 stages.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 919,
+      "line": 1063,
+      "line_sha256": "d51bbf8640d8583a1d87f6eea8981548a3be81fbfc369f25f963a7b52d4e08a4",
+      "current_line_sha256": "d51bbf8640d8583a1d87f6eea8981548a3be81fbfc369f25f963a7b52d4e08a4",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "The 0x3E closer is not a member of its block.",
+      "disposition": "observed contract",
+      "evidence": "Handler 0x1005D7D9 counts members up to the closer and excludes it.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 937,
+      "line": 1081,
+      "line_sha256": "8335f72fd74ac94e107d3fc8e90e528afb781046ecbd0151807bdd7c207d914d",
+      "current_line_sha256": "8335f72fd74ac94e107d3fc8e90e528afb781046ecbd0151807bdd7c207d914d",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x69/0x6A delay is forced to 0.",
+      "disposition": "observed contract",
+      "evidence": "0x1003DE40 writes delay 0 into every 0x69/0x6A it crosses when 0x64 scans for the matching close. DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 22847 0x69/0x6A stages carry a nonzero delay in the file.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 976,
+      "line": 1120,
+      "line_sha256": "772cfd5d44536b45e188308a0009237504ee5c1a34704dad4c5f2a24aa47b360",
+      "current_line_sha256": "772cfd5d44536b45e188308a0009237504ee5c1a34704dad4c5f2a24aa47b360",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "+8 of fade and transition kinds is a colour or time, not a DatId.",
+      "disposition": "observed contract",
+      "evidence": "See 396 and 400.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 987,
+      "line": 1131,
+      "line_sha256": "d2baedda56c7c5df5cde6150e5680b0ea0def6774d00fea6325cbd91f387d184",
+      "current_line_sha256": "d2baedda56c7c5df5cde6150e5680b0ea0def6774d00fea6325cbd91f387d184",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x75 payload follows delay/duration directly.",
+      "disposition": "observed contract",
+      "evidence": "See 771.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 1047,
+      "line": 1191,
+      "line_sha256": "e94e404120812d1e9f5c5aeea338503e0379c6725fda697da29d65e34e96afbc",
+      "current_line_sha256": "e94e404120812d1e9f5c5aeea338503e0379c6725fda697da29d65e34e96afbc",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "0x19 +8 is the spell index, not a DatId.",
+      "disposition": "observed contract",
+      "evidence": "See 433.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 1052,
+      "line": 1198,
+      "line_sha256": "868db49399cfa53d189a3da46f79d8d5115b3a8acda1bdb200c029cea46e036e",
+      "current_line_sha256": "868db49399cfa53d189a3da46f79d8d5115b3a8acda1bdb200c029cea46e036e",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Sound emitter payload: id +8, zero32 +12, unused +16, far +20, near +24.",
+      "disposition": "observed contract",
+      "evidence": "See 170.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 1086,
+      "line": 1235,
+      "line_sha256": "4943883877f98b7c6d0e281540c64b157d5056e4978fa4a5c86ce58342c5528d",
+      "current_line_sha256": "4943883877f98b7c6d0e281540c64b157d5056e4978fa4a5c86ce58342c5528d",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Flinch and knockback id slots are not DatIds.",
+      "disposition": "observed contract",
+      "evidence": "0x1005A6B6/0x1005A706 pass +8.. as values; 0x1005AB63 reads u16 +8.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 1123,
+      "line": 1274,
+      "line_sha256": "c43f034f3f5b59536fa387eeb03d51f4e7005b50c6774fc2eea3cff662f75da1",
+      "current_line_sha256": "c43f034f3f5b59536fa387eeb03d51f4e7005b50c6774fc2eea3cff662f75da1",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A stage fires at the sum of the prior delays; its own delay gates later stages.",
+      "disposition": "observed contract",
+      "evidence": "Walker f_10057E10 dispatches, then charges the delay (0x10057F0D..27) and continues while the balance allows. A negative balance clamps to 0 at 0x10057EB0, carries the excess and reruns the walk in the same frame (0x10057F8C).",
+      "limits": "Negative delays differ in Kuluu.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.8"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 1366,
+      "line": 1519,
+      "line_sha256": "4a3a4d0885341599b1d2a357ef2ac24a20c0e920cab601761c78b618a0293223",
+      "current_line_sha256": "4a3a4d0885341599b1d2a357ef2ac24a20c0e920cab601761c78b618a0293223",
+      "historical_sources": [
+        "research/cexi-docs"
+      ],
+      "contract": "Title-screen route names in ROM/0/23.DAT are two lowercase hex digits plus a two-digit decimal index.",
+      "disposition": "observed contract",
+      "evidence": "DAT parse of build/game-installs/30261102_0/ROM/0/23.DAT (sha256 b7b58bf3b1c430669c3356d245ea8cc27337a6c8eb8f45cffa09735f790d38ad): 184 of 317 kind-0x06 chunks match [0-9a-f]{2}[0-9]{2} (for example 8c01..8c13); the others are named cgn*, crz* and similar.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-f6s0.32.9"
+      ],
+      "scorecard_rows": [
+        "Title flyover: camera motion and shot order in zone 130"
+      ]
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 1377,
+      "line": 1530,
+      "line_sha256": "bf4cb90fec43ec9dc49d769142d609dbde868198e386e304df53674c05192a90",
+      "current_line_sha256": "bf4cb90fec43ec9dc49d769142d609dbde868198e386e304df53674c05192a90",
+      "historical_sources": [
+        "research/cexi-docs"
+      ],
+      "contract": "zone_camera_route_name builds the route name from a zone id and index.",
+      "disposition": "host-only/enhancement",
+      "evidence": "The naming matches the DAT (see 1366). No pinned reader that builds names from a zone id was traced; the title loop in ROM/0/23.DAT names its routes through stage fields. The function is a Kuluu lookup.",
+      "limits": "Title flyover rows matched under kuluu-next-f6s0.32.9.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.32.9"
+      ],
+      "scorecard_rows": [
+        "Title flyover: camera motion and shot order in zone 130"
+      ]
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 1434,
+      "line": 1587,
+      "line_sha256": "df85d62d77b1262aa85b721fff3c749151763821ce3662295bb4294e6eaf6f31",
+      "current_line_sha256": "df85d62d77b1262aa85b721fff3c749151763821ce3662295bb4294e6eaf6f31",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test fixture: flinch payload mirrors Rarab damg (ROM/4/109.DAT), delay 2, duration 10.0.",
+      "disposition": "partial",
+      "evidence": "Nine-dword width agrees (see 162).",
+      "limits": "The fixture values are not re-read from the DAT.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 1577,
+      "line": 1773,
+      "line_sha256": "01f1d4b0ff8c54817d7ad7ece9101be960a1a9b1ba3f68bef09efd214f193d01",
+      "current_line_sha256": "01f1d4b0ff8c54817d7ad7ece9101be960a1a9b1ba3f68bef09efd214f193d01",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: a lone delayed Motion fires at frame 0.",
+      "disposition": "observed contract",
+      "evidence": "See 1123.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 1674,
+      "line": 1902,
+      "line_sha256": "c250836c03cfc3a69a17b427d34ec8baecc5d07a14b53c88913d2f82ef188f48",
+      "current_line_sha256": "c250836c03cfc3a69a17b427d34ec8baecc5d07a14b53c88913d2f82ef188f48",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: 0x2B DamageCallback and 0x3B/0x3C blocking links.",
+      "disposition": "partial",
+      "evidence": "0x3C is target-side (see 810).",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.14"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 1800,
+      "line": 2059,
+      "line_sha256": "d40fb6d3acfdc4d64c85a55d65ff1e7f1c66170ff03972eafaf49066150a7661",
+      "current_line_sha256": "d40fb6d3acfdc4d64c85a55d65ff1e7f1c66170ff03972eafaf49066150a7661",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: a stage runs in the iteration that charges its own delay.",
+      "disposition": "observed contract",
+      "evidence": "See 1123.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 1994,
+      "line": 2253,
+      "line_sha256": "e986945c921660adb586bb6572ca3b46bd6c227c5673bbfb8605689c871a31ef",
+      "current_line_sha256": "e986945c921660adb586bb6572ca3b46bd6c227c5673bbfb8605689c871a31ef",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: the effect list starts at the section-2 offset (raw 0x3C, body 0x2C).",
+      "disposition": "observed contract",
+      "evidence": "See 7.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2017,
+      "line": 2276,
+      "line_sha256": "e488d61374c7ed8abcdc37772146187d5bfbc45a339ac7f426fcacfaafc34507",
+      "current_line_sha256": "e488d61374c7ed8abcdc37772146187d5bfbc45a339ac7f426fcacfaafc34507",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: 0x09 and 0x57 are sub-routine links.",
+      "disposition": "partial",
+      "evidence": "0x09 agrees (FX-C3 (docs/reference-citation-effects-scheduler-contracts.json)); 0x57 shares its handler with the 0x85 stop (see 823).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2033,
+      "line": 2292,
+      "line_sha256": "96331a3dbe2a4fe0fdd69ad2ae934cb40c23a127618b58f11c4ed54865a378c1",
+      "current_line_sha256": "96331a3dbe2a4fe0fdd69ad2ae934cb40c23a127618b58f11c4ed54865a378c1",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: high combo bits are not length.",
+      "disposition": "observed contract",
+      "evidence": "See 910.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2052,
+      "line": 2311,
+      "line_sha256": "e44a80317ad91fb1b6e82ac0246d0982225ac7b178f9d303fa42917ac2653361",
+      "current_line_sha256": "e44a80317ad91fb1b6e82ac0246d0982225ac7b178f9d303fa42917ac2653361",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: 0x3D block members share one group; one runs per activation.",
+      "disposition": "partial",
+      "evidence": "See 446.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.5.9"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2091,
+      "line": 2350,
+      "line_sha256": "ea6beb6015fd02282a1fd8ecc610e85926fd6365e154022a74f30e2fa52b0510",
+      "current_line_sha256": "ea6beb6015fd02282a1fd8ecc610e85926fd6365e154022a74f30e2fa52b0510",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: a reaction switch on four hitTypeFlag cases ordered Hit/Miss/Guard/Parry.",
+      "disposition": "unresolved caller",
+      "evidence": "The 0x6B condition VM (0x1005D200, sub-op switch 0x1005DF80) is identified; the hit-type sub-op and its mapping to resolution values are not traced. vendor/server enums are not an authority.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.4"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2239,
+      "line": 2498,
+      "line_sha256": "1abfcd7b163bdf7d4e02cab0e9f2ae7106659a5fac5182a950c3255063e8b676",
+      "current_line_sha256": "1abfcd7b163bdf7d4e02cab0e9f2ae7106659a5fac5182a950c3255063e8b676",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: the magic AnimationLock is an argument-less two-dword stage.",
+      "disposition": "observed contract",
+      "evidence": "DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 0x59 17848 stages, all two dwords.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2253,
+      "line": 2512,
+      "line_sha256": "d2be45bf034d76cc2f4c50b701bdec2068d2f9ba7797679a29a9799168571e11",
+      "current_line_sha256": "d2be45bf034d76cc2f4c50b701bdec2068d2f9ba7797679a29a9799168571e11",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: synthetic lock, stop of init and neutral fade decode.",
+      "disposition": "partial",
+      "evidence": "Widths agree; 0x5F scope differs (see 632).",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-dwfc.4.12"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2268,
+      "line": 2527,
+      "line_sha256": "ec6d439844b76955d6f000ed6e7bd192c66424335f6ef5284e480a137c2a46c8",
+      "current_line_sha256": "ec6d439844b76955d6f000ed6e7bd192c66424335f6ef5284e480a137c2a46c8",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Test bytes: zero dword after the 0x07 lock header.",
+      "disposition": "observed contract",
+      "evidence": "DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 0x07 +8 is always 0 (941 stages).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2276,
+      "line": 2535,
+      "line_sha256": "ec6d439844b76955d6f000ed6e7bd192c66424335f6ef5284e480a137c2a46c8",
+      "current_line_sha256": "ec6d439844b76955d6f000ed6e7bd192c66424335f6ef5284e480a137c2a46c8",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Test bytes: zero dword at +12 of a 0x5F stop stage.",
+      "disposition": "partial",
+      "evidence": "DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 0x5F stages are four dwords (6211).",
+      "limits": "The +12 value was not tallied.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2284,
+      "line": 2543,
+      "line_sha256": "ec6d439844b76955d6f000ed6e7bd192c66424335f6ef5284e480a137c2a46c8",
+      "current_line_sha256": "ec6d439844b76955d6f000ed6e7bd192c66424335f6ef5284e480a137c2a46c8",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Test bytes: zero dword at +12 of a 0x29 fade stage.",
+      "disposition": "partial",
+      "evidence": "DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 0x29 stages are four dwords (8854).",
+      "limits": "The +12 value was not tallied.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2363,
+      "line": 2678,
+      "line_sha256": "c47ddbd79a75c15cca79cbe792be1da25fbd03e8c51243164a67f509059623d6",
+      "current_line_sha256": "c47ddbd79a75c15cca79cbe792be1da25fbd03e8c51243164a67f509059623d6",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: 0x75 payload is not a DatId.",
+      "disposition": "observed contract",
+      "evidence": "See 771.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2387,
+      "line": 2702,
+      "line_sha256": "c3a3e0682f61b4f70cb9d8883d51df5abf8ccf0b9ffc7580eb98ace71c22d673",
+      "current_line_sha256": "c3a3e0682f61b4f70cb9d8883d51df5abf8ccf0b9ffc7580eb98ace71c22d673",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: 0x19 payload is not a DatId.",
+      "disposition": "observed contract",
+      "evidence": "See 433.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2402,
+      "line": 2717,
+      "line_sha256": "5ed4c161a8a8a63a476f98f23fee370f56edd13c32cea1e8b6376be8623dfb49",
+      "current_line_sha256": "5ed4c161a8a8a63a476f98f23fee370f56edd13c32cea1e8b6376be8623dfb49",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: flinch and knockback payloads are not DatIds.",
+      "disposition": "observed contract",
+      "evidence": "See 1086.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2430,
+      "line": 2745,
+      "line_sha256": "666b1d9f00b20a2934c2dc1ba79e79ed8b31c38581ec6814833cd806552154fe",
+      "current_line_sha256": "666b1d9f00b20a2934c2dc1ba79e79ed8b31c38581ec6814833cd806552154fe",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: 0x5E animationDuration f32 sits at +12.",
+      "disposition": "observed contract",
+      "evidence": "Handler 0x1005AB63 reads f32 +0xC.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2452,
+      "line": 2767,
+      "line_sha256": "73598ec91a515702d1dc30b9d28d124369924baa72f300b76cb3b9bcc3526621",
+      "current_line_sha256": "73598ec91a515702d1dc30b9d28d124369924baa72f300b76cb3b9bcc3526621",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: 0x28 f32 in the id slot.",
+      "disposition": "partial",
+      "evidence": "See 400.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2467,
+      "line": 2782,
+      "line_sha256": "40448f1af1d69b354ca5fe399fcf3e33d86778a4deddae866401cdfd71ac09b0",
+      "current_line_sha256": "40448f1af1d69b354ca5fe399fcf3e33d86778a4deddae866401cdfd71ac09b0",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: the magic lock form is two dwords.",
+      "disposition": "observed contract",
+      "evidence": "See 2239.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2557,
+      "line": 2872,
+      "line_sha256": "fea3329656a0963f1fd92eaca6d2474fe5306318db6bbcce31e1e1ed980fba25",
+      "current_line_sha256": "fea3329656a0963f1fd92eaca6d2474fe5306318db6bbcce31e1e1ed980fba25",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: an argument-less stage still advances the routine clock.",
+      "disposition": "observed contract",
+      "evidence": "Walker f_10057E10 charges s16 +4 for every stage (see 1123).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2585,
+      "line": 2900,
+      "line_sha256": "1e84262a7095269c9621508122efad1dd9d0d22d9649a6001fddc23fde2b8e6c",
+      "current_line_sha256": "1e84262a7095269c9621508122efad1dd9d0d22d9649a6001fddc23fde2b8e6c",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Test: 0x0F is three dwords with RGBA in the third.",
+      "disposition": "observed contract",
+      "evidence": "See 390.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2625,
+      "line": 2940,
+      "line_sha256": "1de887524c1b933728897d6b67573b14a1207b27dcfb13f7e7c5cd2cc93c2abb",
+      "current_line_sha256": "1de887524c1b933728897d6b67573b14a1207b27dcfb13f7e7c5cd2cc93c2abb",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: control-flow branches are two-dword stages.",
+      "disposition": "observed contract",
+      "evidence": "DAT scan of build/game-installs/30261102_0 (artifacts/fmc4-survey/scan.py, output sha256 7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c): 0x64 11557 and 0x67 11398 stages, all two dwords.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2660,
+      "line": 2975,
+      "line_sha256": "75f3623702e2515812d59872d4d7dfda957f636bbb26729a7c8f869b09466919",
+      "current_line_sha256": "75f3623702e2515812d59872d4d7dfda957f636bbb26729a7c8f869b09466919",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: block delay forced to 0.",
+      "disposition": "observed contract",
+      "evidence": "See 937.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-dat/src/scheduler.rs",
+      "indexed_line": 2678,
+      "line": 2993,
+      "line_sha256": "1855a6629c3d1f67c3c09d8c296e7fbe73dbe8326d16a1887bb1a241677f02ef",
+      "current_line_sha256": "1855a6629c3d1f67c3c09d8c296e7fbe73dbe8326d16a1887bb1a241677f02ef",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: the closer is not an alternative.",
+      "disposition": "observed contract",
+      "evidence": "See 919.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    }
+  ],
+  "disposition_counts": {
+    "host-only/enhancement": 1,
+    "observed contract": 52,
+    "partial": 47,
+    "stale/drifted": 8,
+    "unresolved caller": 8
+  },
+  "native_contracts": {
+    "walker": {
+      "function": "f_10057E10",
+      "cursor": "instance +0x88 (section 2, offset from the chunk header; init 0x100569D0, fixup 0x10056A50)",
+      "balance": "+0x98",
+      "time_scale": "+0x9C",
+      "rule": "Dispatch the stage, then add s16 [stage+4] x scale to the balance (0x10057F0D..27). Length (dword >> 8) & 0x1F words. Opcode 0 sets the cursor to NULL. A stage fires at the sum of prior delays.",
+      "negative": "A negative balance clamps to 0 at 0x10057EB0 and carries the excess; at 0x10057F8C the walk reruns in the same frame; at 0x10057F7C the carry is subtracted from the next positive balance. Delays 10, -4, 3, 0 fire at 0, 10, 10, 10."
+    },
+    "dispatcher": {
+      "function": "0x10057FB0",
+      "table": "0x1005DC1C (opcodes 2..0xC3)",
+      "default": "0x1005AC96 returns 0",
+      "default_group": "31 33..3A 3E 4B..4F 50 61 63 66 68 69 6C 6D 74 A2 (0x00/0x01 handled before the table)"
+    },
+    "handlers": {
+      "0x03/0x73": "0x1005946D",
+      "0x04/0x81": "0x1005A03C",
+      "0x05": "0x1005CB23",
+      "0x07": "0x1005A280",
+      "0x09": "0x100597EF",
+      "0x0A": "0x1005B613",
+      "0x0B": "0x1005B5F8",
+      "0x0C": "0x1005A21F",
+      "0x0D": "0x1005A1BE",
+      "0x0E": "0x10058D94",
+      "0x0F": "0x10058E96",
+      "0x15/0x16": "0x10058ACD",
+      "0x19": "0x1005841C",
+      "0x1D": "0x100586DB",
+      "0x1E/0x2D": "0x10059C27",
+      "0x21": "0x1005A6B6",
+      "0x22/0x23": "0x1005892B",
+      "0x25": "0x1005A706",
+      "0x28": "0x1005B0C8",
+      "0x29": "0x1005BD1C",
+      "0x2A": "0x1005BD7A",
+      "0x2B": "0x100593B4",
+      "0x2E": "0x1005C86D",
+      "0x2F": "0x1005C8BA",
+      "0x32": "0x1005D8DD",
+      "0x3B": "0x1005DB0B",
+      "0x3C": "0x1005D9C5",
+      "0x3D/0xAF": "0x1005D7D9",
+      "0x3F": "0x10059E8E",
+      "0x4A": "0x1005B5DA",
+      "0x57/0x85": "0x100596CA",
+      "0x59": "0x1005C907",
+      "0x5E": "0x1005AB63",
+      "0x5F": "0x10059B95",
+      "0x60": "0x1005B7F0",
+      "0x64/0x65": "0x1005D0D0",
+      "0x67": "0x1005D0B7",
+      "0x6A": "0x1005D1E7",
+      "0x6B": "0x1005D200",
+      "0x75": "0x1005BE14",
+      "0x78": "0x1005BF72",
+      "0x79/0x8C/0xA4/0xA5": "0x1005C046 / 0x1005C07A / 0x1005C0E1 / 0x1005C138",
+      "0x80": "0x1005BAA0",
+      "0xBF": "0x1005ACA3"
+    },
+    "random_block": {
+      "handler": "0x1005D7D9",
+      "members": "Counted up to the 0x3E closer; no closer means no-op.",
+      "gate": "0x3D tests bit 0; 0xAF tests bit u32 [stage+8]. The bit must be set in the account mask (0x10457B34+0x14, getter 0x1005E020) and the install mask (+0x10, getter 0x1005E000); failure runs nothing. Static writes: install mask bit 0 only (0x10015782, 0x10001322); account mask bits 1..31 (0x100EDE58..7F) and all bits (0x100ED870).",
+      "timing": "Removes the opener delay, moves the cursor to the closer, adds the closer delay, dispatches member r = 0x1006BF60(count) recursively, restores the cursor to the closer. A blocking member (0x3B returns 2) leaves the cursor at the closer, so the closer delay is charged again on resume."
+    },
+    "control_flow": {
+      "0x64/0x65": "Pop the condition stack 0x1047CEA8 (0x10069D30, test 0x10069970); true forks a child (0x10074920) inside the block; the parent skips the 0x69..0x6A block. 0x1003DE40 finds the close and writes delay 0 into every 0x69/0x6A it crosses. A following 0x67 block is the else branch.",
+      "0x67/0x6A": "Destroy the instance, return 1.",
+      "0x69": "Default no-op.",
+      "0x6B": "Condition VM; sub-op u16 read by 0x10060910 (0x1C special), switch 0x1005DF80."
+    },
+    "event_0x50": "Event opcode 0x50 handler 0x100B4D10 calls vfunc +0x29C (0x10084CC0), then the filtered walker 0x10056EF0, stopping only scheduler nodes of the actor1/actor2 pair. Scheduler stage byte 0x50 is a default no-op filler (11757 shipped, two dwords).",
+    "position_proxy": "0x15/0x16 (0x10058ACD) and 0x22/0x23 (0x1005892B) build a 0x440-byte proxy actor (0x100ABEA0, vtable 0x10330938) with the source position (vfunc +0x1BC) and rotation (+0x1C0) and rebind the caster (0x10062830, 0x15/0x22) or target (0x10062880, 0x16/0x23). 0x22/0x23 pass flag 1 and register the proxy in [0x1047E2F0] (0x100749F0). No stage field past the header is read.",
+    "links": "0x3B resolves on the routine resource chain, spawns via 0x10056C70, returns 2. 0x3C resolves on the parent target (vfunc +0x1EC, fallback 0x100CE480), spawns via 0x10056BB0 with swapped source/target, then shares the 0x3B blocking tail at 0x1005DBEA. 0x57 spawns non-blocking via 0x10056BB0; 0x85 (same handler) stops the pair's instance through 0x10056EF0.",
+    "motion_0x05": "u16 +0x18 transition in, u16 +0x1C transition out, byte +0x1E & 0x7F loop count, dword +0x1C >> 28 mode (1: end frame (frames+1) x 0.5 - 1; 2: start frame (frames+1) x 0.5; frames s16 +0x34; constants 0x1032A61C = 1.0, 0x1032AA08 = 0.5).",
+    "screen_colour": "0x0F 0x10058E96: 0x4C task (vtable 0x1032C8BC), singleton [0x1047D0D8], RGBA bytes +8..+0xB, deltas from [0x10457AAC]+0x320, duration round(s16 +6 x scale). 0x0E 0x10058D94: 0x50 task (vtable 0x1032C8E8), singleton [0x1047D0D0], deltas from +0x32C, also copies +0x330 and stage +0xC (8553 shipped, five dwords).",
+    "flinch_knockback": "0x21/0x25 pass +8..+0x18 to 0x100CE180 and +0x1C to 0x100CDD60. 0x5E reads u16 +8, s16 +0xA (byte table 0x1005DF2C), f32 +0xC, +0x10, f32 +0x14; 0xBF is a separate handler with that layout.",
+    "locks": "0x07: 0x7C task, ctor 0x100607E0; 0x59: 0x78 task, ctor 0x10062650 plus 0x10083300; both call actor vfunc +0x160. 0x2E: ctor 0x10062310, vfunc +0x30C(1). 0x2F: ctor 0x100624B0, vfunc +0x314(1).",
+    "display_dead_0x78": "0x1005BF72 builds a name from actor+0x878 fields, looks up a kind-0x3D resource and plays it at the actor position with stage +8/+0xC; no death flag (agrees with kuluu-next-3njr)."
+  },
+  "comparison": "Four static contradictions change observable behaviour and are filed as needs-fix bugs: kuluu-next-dwfc.5.8 (delay and duration are signed s16; 11 shipped negative stages stall in Kuluu), kuluu-next-dwfc.5.9 (random blocks charge only the closer delay; 0xAF is an expansion-gated random block), kuluu-next-dwfc.5.10 (Motion loop byte and half-clip mode; 893 shipped stages) and kuluu-next-dwfc.5.14 (0x3C is a target-side blocking link). kuluu-next-dwfc.5.11 records the 0x15/0x16/0x22/0x23 proxy stages that Kuluu partly maps to Unknown and never consumes. Confirmed: section offsets, length mask, termination, fire frame, 0x69/0x6A zero delay, argument-less widths, 0x0C/0x0D/0x0F/0x19/0x29/0x75/0x5E layouts and the 0x0A range offsets. Contradicted with no shipped effect: the 0x0A length overload (all 102104 stages are eight dwords). Contradicted labels: 0x22 joint-snapshot flag (a proxy actor) and 0x78 DisplayDead (a resource playback, owned by kuluu-next-3njr).",
+  "architecture": "Parsing stays in ffxi-dat scheduler.rs and stage dispatch in SchedulerRuntimePlugin (kuluu-render/src/scheduler_runtime.rs). dwfc.5.8 and dwfc.5.10 change field reads only. dwfc.5.9 changes block timing and needs an expansion-mask input contract from the account or install state (a resource, not a new plugin). dwfc.5.14 reuses the 0x09 target link path and adds the blocking stall. dwfc.5.11 adds a per-instance caster/target anchor override in the runtime context. Composition checks: one writer of routine lists; baseline profile unchanged when optional effect plugins are omitted.",
+  "beads": {
+    "created": [
+      {
+        "id": "kuluu-next-dwfc.5.8",
+        "type": "bug",
+        "priority": 3,
+        "title": "Scheduler: stage delay and duration are signed s16 in the reference; Kuluu reads u16, so 11 shipped negative stages stall about 18 minutes"
+      },
+      {
+        "id": "kuluu-next-dwfc.5.9",
+        "type": "bug",
+        "priority": 3,
+        "title": "Scheduler: random blocks charge only the 0x3E closer delay, and 0xAF opens an expansion-gated random block; Kuluu charges the 0x3D delay and runs every 0xAF member"
+      },
+      {
+        "id": "kuluu-next-dwfc.5.10",
+        "type": "bug",
+        "priority": 3,
+        "title": "Scheduler: 0x05 Motion loop count is byte +0x1E & 0x7F and the +0x1F high nibble plays half the clip; Kuluu reads u16 +30"
+      },
+      {
+        "id": "kuluu-next-dwfc.5.11",
+        "type": "task",
+        "priority": 3,
+        "title": "Scheduler: record the 0x15/0x16/0x22/0x23 position-proxy stages; Kuluu has no runtime consumer and maps the target forms 0x16/0x23 to Unknown"
+      },
+      {
+        "id": "kuluu-next-dwfc.5.14",
+        "type": "bug",
+        "priority": 3,
+        "title": "Scheduler: 0x3C is a blocking target-side link (resolves on the parent's target like 0x09); Kuluu inlines it on the caster as 0x3B"
+      }
+    ],
+    "linked": [
+      "kuluu-next-dwfc.4.12",
+      "kuluu-next-dwfc.4.13",
+      "kuluu-next-dwfc.5.1",
+      "kuluu-next-dwfc.7.4",
+      "kuluu-next-dwfc.7.7",
+      "kuluu-next-7m8.24",
+      "kuluu-next-3njr",
+      "kuluu-next-faa5",
+      "kuluu-next-f6s0.31.2",
+      "kuluu-next-f6s0.31.3",
+      "kuluu-next-f6s0.32.9",
+      "kuluu-next-f6s0.18.50",
+      "kuluu-next-f6s0.32.13"
+    ],
+    "comments": [
+      "kuluu-next-dwfc.4.13",
+      "kuluu-next-dwfc.4.12",
+      "kuluu-next-f6s0.18.50",
+      "kuluu-next-f6s0.32.13",
+      "kuluu-next-dwfc.4",
+      "kuluu-next-dwfc.5"
+    ]
+  },
+  "scorecard_observations": [
+    {
+      "row": "Title flyover: camera motion and shot order in zone 130",
+      "concern": "Matched under kuluu-next-f6s0.32.9 (one of 12 per-zone rows). The title loop in ROM/0/23.DAT picks mov1..mov8 through a 0x3D block and one ex1/ex2/ex3 clip through an expansion-gated 0xAF block; Kuluu runs every 0xAF member (kuluu-next-dwfc.5.9). The per-zone rows do not cover the loop order across clips."
+    },
+    {
+      "row": "Zone arrival: self fade-in and staged NPC arrival",
+      "concern": "Different under kuluu-next-faa5. The fade is a 0x0F/0x0E screen-colour drive; the interpolation, latch and MODULATE2X composite are not traced statically, so this row needs the paired trial it already has."
+    },
+    {
+      "row": "Lift: standing height on the deck",
+      "concern": "Different under kuluu-next-f6s0.31.3. 0x1D runs on the target actor with round(duration x scale); the row does not test travel time."
+    }
+  ],
+  "missing_rows": [
+    "Title screen loop over several cycles: order of the mov* picks and which ex* clip plays under the baseline account (kuluu-next-dwfc.5.9).",
+    "A routine with a 0x3D block whose opener delay is 1: timing of the stage after the block (kuluu-next-dwfc.5.9).",
+    "One of the 11 negative-delay routines, for example ROM4/0/1.DAT into (0x0D -5400) (kuluu-next-dwfc.5.8).",
+    "A Motion stage with mode 1, mode 2 or loop bit 7, for example ROM/192/98.DAT main (kuluu-next-dwfc.5.10).",
+    "A shipped 0x3C link: which actor plays the child (kuluu-next-dwfc.5.14).",
+    "A routine with 0x15 or 0x22 followed by caster movement: does the effect stay or follow (kuluu-next-dwfc.5.11)."
+  ],
+  "evidence_sha256": {
+    "docs/reference-citation-effects-scheduler-contracts.json": "b4861db86a6db207842b34e56599f700ab3c1a4e02ba7f895a622a3c74b8bf9b",
+    "docs/reference-citation-events-scene-cue-contracts.json": "b93c759753ee66691293c8a04bb0b143587c03fdfcb8d9d605e64e2f19e0c6d4",
+    "docs/reference-citation-actors-render-contracts.json": "748fe27c9d3a11268291facc8ee98564793f16c02b171c4778c5ee34322a4601",
+    "docs/reference-citation-formats-dat-contracts.json": "b540989d33c07fb722a00cd33316ad5095b6b1e1c26dd10d651735cca275ddb1",
+    "docs/parity-scorecard.json": "21d75faa66a0e6c71bc6f71a214d1b055610cfd6c09986b9860de6da6cae9d27",
+    "artifacts/fmc4-survey/scan_out.json (not in Git)": "7127547d31554368722e9f1e2b7c650e8bb2083536337170f704a5e90132f60c",
+    "build/game-installs/30261102_0/ROM/0/23.DAT (not in Git)": "b7b58bf3b1c430669c3356d245ea8cc27337a6c8eb8f45cffa09735f790d38ad"
+  },
+  "open_questions": {
+    "FX-C3 Q1": "Unsettled. The parser side shows routine resources live per kind-7 chunk; whether two same-model actors share one resource object (node+0x80) depends on model loading, not on scheduler parsing. Still decides kuluu-next-dwfc.4.12.",
+    "FX-C3 Q4": "Partly settled. Shipped 0x75: duration 0 on 2846 of 3268 stages, value 1 on 2367, slots 0..7. The handler applies duration 0 permanently; what later resets it (another 0x75, the weapon redraw path or model reload) is not traced (kuluu-next-dwfc.4.13).",
+    "FX-C3 Q5": "Settled: 0x3D/0xAF handler 0x1005D7D9 (native_contracts.random_block).",
+    "FX-C3 Q6": "Settled: event 0x50 stops the scheduler nodes of the actor1/actor2 pair (native_contracts.event_0x50).",
+    "Q-M1": "Runtime value of the install mask (only bit 0 is written statically) and of the account mask for the baseline account (kuluu-next-dwfc.5.9).",
+    "Q-M2": "Handler-specific effect of a negative duration (2 shipped stages) (kuluu-next-dwfc.5.8).",
+    "Q-M3": "Proxy freeze versus follow for flag 0 and flag 1 (kuluu-next-dwfc.5.11).",
+    "Q-M4": "0x0C/0x0D: absolute or relative application inside task 0x10043BB0 (kuluu-next-dwfc.5)."
+  },
+  "coverage_exit": "All 116 FM-C4 citations have a disposition, a current line hash or a removal record with its successor, and an owner where work remains. dwfc.5 stays open for FM-C5 and its child Beads.",
+  "priority": "kuluu-next-dwfc.5.9 first (random blocks reach every melee grunt and the title loop), then kuluu-next-dwfc.5.10 and kuluu-next-dwfc.5.14, then kuluu-next-dwfc.5.8 (11 stages) and kuluu-next-dwfc.5.11.",
+  "subsequent_batch": "FM-C5: pol1.rs onward. When implementing, replace research/* citations in scheduler.rs with the handler VAs above and correct the 0x0A, 0x22 and 0x78 comments.",
+  "resource_use": "Desk only. No client, server or account lease. Static reads of build/reference-november instruction comments and the unpacked DLL, read-only DAT scans of the local install, and stored contracts documents."
+}
