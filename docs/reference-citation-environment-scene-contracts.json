@@ -1,0 +1,1578 @@
+{
+ "batch": "EN-C1",
+ "bead": "kuluu-next-dwfc.8",
+ "scope": "Environment cohort, batch EN-C1: all 64 indexed citations in kuluu-render/src atmosphere.rs, celestial_particles.rs, character_shadow.rs, dat_mmb.rs, dat_mzb.rs, elevators.rs, ffxi_zone_material.rs, minimap/mod.rs, minimap/retail.rs, moon_material.rs, scene.rs, skybox.rs and sun_moon.rs. The other environment files belong to the parallel batch EN-C2.",
+ "index": {
+  "path": "docs/reference-citation-audit.json",
+  "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+  "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+ },
+ "audit_head": "d4823497a34613a8c918e1070b59b0a202cd13bb",
+ "sources": [
+  {
+   "path": "kuluu-render/src/atmosphere.rs",
+   "indexed_sha256": "1d2dc210414d9d7545ec2e7032db4f5daee8f5f9970dc6bd13629d7642e8563b",
+   "current_sha256": "1d2dc210414d9d7545ec2e7032db4f5daee8f5f9970dc6bd13629d7642e8563b",
+   "citations": 1,
+   "drift": false
+  },
+  {
+   "path": "kuluu-render/src/celestial_particles.rs",
+   "indexed_sha256": "41ba2261d93aeb4f37798b476095be9d3d5959832c58e35934c08acd8633ace7",
+   "current_sha256": "2ac6af7dcee48edfea3dc0d3bc1d17a5da500f3797878d7c9c9fd8ff3544e83b",
+   "citations": 5,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/character_shadow.rs",
+   "indexed_sha256": "d4aa7b207acd3cb8f00992f552d78d91b8f1ca184518d3dcb898f536b02e40b7",
+   "current_sha256": "2adc3ef638ca7a6c058fb7da2ea66d1ed31d3e332548e577a84962af420c9256",
+   "citations": 2,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/dat_mmb.rs",
+   "indexed_sha256": "12f4086dedff3dce2e9cbf78b14aba5c04c8bcb131a8d04efbea307b2c748a0f",
+   "current_sha256": "fe382ea73b74772c3cc8eb0c372f65424a1ba059708a23cf077c2085149aee85",
+   "citations": 7,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/dat_mzb.rs",
+   "indexed_sha256": "f6c42928023ff2b84310382f2c98888577075cc1e7a80bb53bf63649a337b01c",
+   "current_sha256": "d7eaa48ff86c6858238b8ad3d39b23fcb0a9df8daeca6e90e551ee45ce19225d",
+   "citations": 10,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/elevators.rs",
+   "indexed_sha256": "0b54623c3d6191dec1167d674e35cca6bb0e1c7b0b4eb0effb7328b06a356eb1",
+   "current_sha256": "c6eb505c24fcf70fe9b3a24264e71733f94eca558379138864107ad5ed37937b",
+   "citations": 2,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/ffxi_zone_material.rs",
+   "indexed_sha256": "d4b1a213c003b143f010025fb32b2d1f6cccb31ceed1d66ec9ed6563dff56eb6",
+   "current_sha256": "c0c9c0344450cdeae969af5712a2c6b16c8defe8bf13a4d4ad254b72c12f85e7",
+   "citations": 9,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/minimap/mod.rs",
+   "indexed_sha256": "6e0b747ee0a663f6238134dfc4ed452621f7dfe54ee52ea1b12fadfa8529abdd",
+   "current_sha256": "f548854a3e04a3639130cfc9591c01957e2cdde6284cc5a902e212aec5ceb868",
+   "citations": 1,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/minimap/retail.rs",
+   "indexed_sha256": "305e088389bbfbbc0e61ca4b15114ce01ec432d4982227984e1b179539894e54",
+   "current_sha256": "2a3cbcd6363e0ab8bfbf53942546fcb8c68ff3ba745d7efcfaa2c285aa024f88",
+   "citations": 1,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/moon_material.rs",
+   "indexed_sha256": "145fe981c7f0098b19075f294223109b416bc3d003280a0595e9457661278a43",
+   "current_sha256": "145fe981c7f0098b19075f294223109b416bc3d003280a0595e9457661278a43",
+   "citations": 2,
+   "drift": false
+  },
+  {
+   "path": "kuluu-render/src/scene.rs",
+   "indexed_sha256": "c5d45e6ac4833caa142321c754922caa5c0fe3a0d1eba031775b56014c5fd6f2",
+   "current_sha256": "13ec2589d107abd95a95851cf295e627086f42a3e1108790c4da813c2d13fbe6",
+   "citations": 4,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/skybox.rs",
+   "indexed_sha256": "2a5e839b2a987779ce9256a5a0f8e44940b5b5707bc9663629f24400b0650e41",
+   "current_sha256": "209dc13de25626071f1b5b70b242d75b0bb7ebd8a5bc63e19f5a7a73800246d5",
+   "citations": 2,
+   "drift": true
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_sha256": "c9ef53de510c4b65c932cec9916d9ec68524d55464a690944657debe8c213eca",
+   "current_sha256": "157d28c1b25167791935642b0a49ab5a229306038a49785dc8be7305f8f8e875",
+   "citations": 18,
+   "drift": true
+  }
+ ],
+ "skipped": [],
+ "prior_audit_check": "UI-C5 (docs/reference-citation-weather-zone-contracts.json) covers hud/weather_icon.rs and hud/zone_flash.rs only. UI-C7 (docs/reference-citation-graphics-contracts.json) covers graphics/settings.rs; this batch reuses its CharacterShadowReceive VanillaOn, zone shadow cast, projection 192/350 and filtering contracts for character_shadow.rs and sun_moon.rs. UI-C2 covers hud/map_screen.rs only. The actors-render contracts keep actor lighting citations with kuluu-next-fk50.39 and uv06. No earlier contracts document has citation entries for these 13 files, so none were skipped.",
+ "authority": "research/XIClient, research/xim, research/xi-model-viewer and research/XiZone keep attribution only. Claims rest on pinned static reading of build/reference-november at 4cb22de and on stored observations with recorded identities. No recomp output is copied into Kuluu.",
+ "reference_identity": {
+  "november": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+   "profile": "static reads need no settings"
+  },
+  "stored_observations": "Each cited observation document and scorecard row keeps its own host, build and settings identity."
+ },
+ "citations": [
+  {
+   "path": "kuluu-render/src/atmosphere.rs",
+   "indexed_line": 82,
+   "line": 82,
+   "line_sha256": "1f67e63b401843c3f73eb6e7d5564fca44104ead44230440716cdcc312d9525f",
+   "current_line_sha256": "1f67e63b401843c3f73eb6e7d5564fca44104ead44230440716cdcc312d9525f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Indoor flag comes from the 0x2F environment record (xim indoorFlag); the outdoor seed is only the record-less fallback.",
+   "disposition": "partial",
+   "evidence": "docs/particle-environment-light-op90-observations-20261129.json: bit 0 of 0x2F record +0 is the indoor flag and gates the moon branch; the place-code shelter flag selects the indo records. docs/sun-direction-observations-20261129.json: the celestial update skips when that bit is set (static, 0x10188CF0).",
+   "limits": "Static only. No live capture with the bit set; the record-less fallback has no reference counterpart.",
+   "next_existing_work": [
+    "kuluu-next-7m8.22",
+    "kuluu-next-fk50.53",
+    "kuluu-next-f6s0.30.12"
+   ],
+   "scorecard_rows": [
+    "Silver Sea ferry cabin: lamp-lit interior lighting and shadow"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/celestial_particles.rs",
+   "indexed_line": 16,
+   "line": null,
+   "line_sha256": "8615756e0402ab3af564931892402e27202abf4d684b7c799d73d1b3d764450a",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Celestial generators sit at sunMoonDistance 900 (one CELESTIAL_DISTANCE).",
+   "disposition": "stale/drifted",
+   "evidence": "Line removed in 49e2f03c. Successor SUN_DISTANCE 1000.0 and MOON_DISTANCE 900.0 (celestial_particles.rs:24-25) match docs/sun-direction-observations-20261129.json anchors camera_eye + 1000*S and + 900*M (generator placement 0x1003C555..0x1003C5EE).",
+   "limits": "Successor is observed; the removed 900-for-both claim was wrong for the sun.",
+   "next_existing_work": [
+    "kuluu-next-fk50.60"
+   ],
+   "scorecard_rows": [
+    "Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)"
+   ],
+   "successor": "celestial_particles.rs:24-25"
+  },
+  {
+   "path": "kuluu-render/src/celestial_particles.rs",
+   "indexed_line": 59,
+   "line": 85,
+   "line_sha256": "761e286e60b26b435542505ddfaa95825d2989362149f5bae92ad69cbcbc252a",
+   "current_line_sha256": "761e286e60b26b435542505ddfaa95825d2989362149f5bae92ad69cbcbc252a",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "The lens flare is drawn from the projected sun (xim drawLensFlare); lens_flare.rs owns it.",
+   "disposition": "observed contract",
+   "evidence": "Flare chain, 80x45 visible-fraction box and depth occlusion are paired and closed under kuluu-next-dczc, dczc.1, dczc.2; docs/sun-lens-flare-research-20261202.md; row matched under kuluu-next-67jg.",
+   "limits": "Only the ownership pointer is cited here. Weather crossfade stays open on kuluu-next-67jg.",
+   "next_existing_work": [
+    "kuluu-next-67jg"
+   ],
+   "scorecard_rows": [
+    "sun flare: Selbina dock, sun about 31 deg up in the west behind the sky cloud layer: no disc, no flare and no full-screen glare in either client"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/celestial_particles.rs",
+   "indexed_line": 205,
+   "line": null,
+   "line_sha256": "bc3525eacd1affc4fffbf6ef7b16da9feb59625698843a37baae05957e0ba6b8",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xi-model-viewer"
+   ],
+   "contract": "The attached generator sits at body position plus camera (xi-model-viewer note).",
+   "disposition": "stale/drifted",
+   "evidence": "Removed in 1c3b5731 (kuluu-next-fk50.60). Successor anchors at camera_eye + 1000*S / 900*M follow docs/sun-direction-observations-20261129.json.",
+   "limits": "Successor observed.",
+   "next_existing_work": [
+    "kuluu-next-fk50.60"
+   ],
+   "scorecard_rows": [
+    "Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)"
+   ],
+   "successor": "celestial_particles.rs anchor at camera eye"
+  },
+  {
+   "path": "kuluu-render/src/celestial_particles.rs",
+   "indexed_line": 216,
+   "line": 313,
+   "line_sha256": "92502f2379cdc8c1bfbeb2adae7b3028a2e09f582823d7d11ff7b792171906c7",
+   "current_line_sha256": "92502f2379cdc8c1bfbeb2adae7b3028a2e09f582823d7d11ff7b792171906c7",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "day_fraction = hour/24 drives the generator ClockValueUpdater curves.",
+   "disposition": "partial",
+   "evidence": "docs/particle-environment-light-op90-observations-20261129.json: environment records interpolate byte by byte between keyframes. docs/vanatime-lamps-moon-sky-paired-observations-20261201.json: 06:00-12:00 sky and lamp frames within tolerance, night darker in Kuluu.",
+   "limits": "The hour/24 normalisation and keyframe units are not traced in the pinned recomp.",
+   "next_existing_work": [
+    "kuluu-next-8nbt",
+    "kuluu-next-45l.4",
+    "kuluu-next-rq2o"
+   ],
+   "scorecard_rows": [
+    "Night sky and ground brightness outdoors",
+    "Selbina dusk (17:20-17:50) sky and scene brightness",
+    "Selbina night sky brightness at 19:00, 21:00, 00:00 and 03:00 Vana"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/celestial_particles.rs",
+   "indexed_line": 303,
+   "line": 527,
+   "line_sha256": "80097b59350b003e076491f366ff75a4a1c9ba20ab28d4cf22530bca65134d54",
+   "current_line_sha256": "80097b59350b003e076491f366ff75a4a1c9ba20ab28d4cf22530bca65134d54",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: the moon direction is the negated sun direction.",
+   "disposition": "observed contract",
+   "evidence": "docs/sun-direction-observations-20261129.json: M = -S, observed live in Selbina 248 and zones 291/288.",
+   "limits": "Covers tilt 0 and 36 deg cases only.",
+   "next_existing_work": [
+    "kuluu-next-fk50.60"
+   ],
+   "scorecard_rows": [
+    "Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/character_shadow.rs",
+   "indexed_line": 7,
+   "line": 7,
+   "line_sha256": "54c0e47964c9ce07725978b555176b9e49d656f0015717af3ec26233a008c5fb",
+   "current_line_sha256": "54c0e47964c9ce07725978b555176b9e49d656f0015717af3ec26233a008c5fb",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Retail ShadowRenderer draws terrain, system (kage_tex blob) and projected-texture shadows; own actor silhouette, others a blob flattened beyond 20 yalms (XIClient).",
+   "disposition": "partial",
+   "evidence": "kuluu-next-6z3 (closed) observed the reference per-actor ground shadow; UI-C7 graphics contracts record the CharacterShadowReceive VanillaOn flag. Rows 7x9q and ctw2.3.1 show live differences.",
+   "limits": "Draw-path names, the 20-yalm flatten distance and multiply blend have no pinned static trace or paired timing.",
+   "next_existing_work": [
+    "kuluu-next-ctw2.3.1",
+    "kuluu-next-7x9q",
+    "kuluu-next-lxgn",
+    "kuluu-next-u7y1"
+   ],
+   "scorecard_rows": [
+    "Own shadow stays on the floor near a wall",
+    "Config > Misc.: Shadows High, Normal and Off change the character ground shadow"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/character_shadow.rs",
+   "indexed_line": 8,
+   "line": 8,
+   "line_sha256": "8bebc39f5d35cc288ce3b9ff9cf879acf88c69a5501a797b655724315d950d73",
+   "current_line_sha256": "8bebc39f5d35cc288ce3b9ff9cf879acf88c69a5501a797b655724315d950d73",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Retail ShadowRenderer draws terrain, system (kage_tex blob) and projected-texture shadows; own actor silhouette, others a blob flattened beyond 20 yalms (XIClient).",
+   "disposition": "partial",
+   "evidence": "kuluu-next-6z3 (closed) observed the reference per-actor ground shadow; UI-C7 graphics contracts record the CharacterShadowReceive VanillaOn flag. Rows 7x9q and ctw2.3.1 show live differences.",
+   "limits": "Draw-path names, the 20-yalm flatten distance and multiply blend have no pinned static trace or paired timing.",
+   "next_existing_work": [
+    "kuluu-next-ctw2.3.1",
+    "kuluu-next-7x9q",
+    "kuluu-next-lxgn",
+    "kuluu-next-u7y1"
+   ],
+   "scorecard_rows": [
+    "Own shadow stays on the floor near a wall",
+    "Config > Misc.: Shadows High, Normal and Off change the character ground shadow"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/dat_mmb.rs",
+   "indexed_line": 276,
+   "line": 283,
+   "line_sha256": "541373035c5da70c43683c51bf59e69d55525b4f3a8d616975a621b83d003432",
+   "current_line_sha256": "541373035c5da70c43683c51bf59e69d55525b4f3a8d616975a621b83d003432",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Header bytes 16..32 hold the texture name; a leading '_' marks a cutout texture.",
+   "disposition": "observed contract",
+   "evidence": "docs/texture-alpha-upload-observations-20261129.json: name byte 0 test at 0x1017c6a5-0x1017c6c5: '_' alpha test on with WRAP, '#' test off with CLAMP, other test off with WRAP; zone default ALPHAFUNC GREATER, ALPHAREF 0x60 (0x1017cd65-0x1017ce36).",
+   "limits": "Kuluu has no '#' CLAMP branch (open question Q1).",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/dat_mmb.rs",
+   "indexed_line": 364,
+   "line": 373,
+   "line_sha256": "61e9f874f5cb1c840cfb7e4b827ab85863f54d4ff0e0df32a1b3b8f84c0ad89b",
+   "current_line_sha256": "61e9f874f5cb1c840cfb7e4b827ab85863f54d4ff0e0df32a1b3b8f84c0ad89b",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Header bytes 16..32 hold the texture name; a leading '_' marks a cutout texture.",
+   "disposition": "observed contract",
+   "evidence": "docs/texture-alpha-upload-observations-20261129.json: name byte 0 test at 0x1017c6a5-0x1017c6c5: '_' alpha test on with WRAP, '#' test off with CLAMP, other test off with WRAP; zone default ALPHAFUNC GREATER, ALPHAREF 0x60 (0x1017cd65-0x1017ce36).",
+   "limits": "Kuluu has no '#' CLAMP branch (open question Q1).",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/dat_mmb.rs",
+   "indexed_line": 729,
+   "line": 784,
+   "line_sha256": "413b5f8849f59763a031ae272c1765da2a62b9dee3178d1b89e931d41de81716",
+   "current_line_sha256": "413b5f8849f59763a031ae272c1765da2a62b9dee3178d1b89e931d41de81716",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Front face rides the pipeline key per placement so mirrored placements flip winding (GLDrawer glFrontFace).",
+   "disposition": "partial",
+   "evidence": "funcs_026.c (pinned static, this batch): piece word +0x10 splits at 0x101717a4-0x101717e6 into a 28-bit vertex count and flags bit31->+0x20, bit30->+0x22, bit29->+0x24, bit28->+0x26 (Kuluu u16 at +18: 0x8000/0x4000/0x2000/0x1000). Draw at 0x1017f0a1-0x1017f130: +0x20 set gives ALPHABLENDENABLE 1, ZWRITEENABLE 0, ZBIAS from [0x106330d0]; clear gives blend 0, z-write 1, ZBIAS from [0x106331f0]. 0x1017f136-0x1017f176: +0x24 set gives CULLMODE 1 (none), else the model value. 0x1017ef67-0x1017ef94: model word +0xd4 nonzero gives CULLMODE 2 (CW), zero gives 3 (CCW); its writer is untraced.",
+   "limits": "The +0xd4 writer is untraced, so the link to Kuluu determinant<0 is open.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/dat_mmb.rs",
+   "indexed_line": 925,
+   "line": 980,
+   "line_sha256": "1d1bad947a8aa04300550638762ab86eb9e95f6305d88ba8f7e8a3c701da6f4a",
+   "current_line_sha256": "1d1bad947a8aa04300550638762ab86eb9e95f6305d88ba8f7e8a3c701da6f4a",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "submesh_alpha_mode maps the name prefix and blend flag to mask or blend.",
+   "disposition": "observed contract",
+   "evidence": "docs/texture-alpha-upload-observations-20261129.json and funcs_026.c (pinned static, this batch): piece word +0x10 splits at 0x101717a4-0x101717e6 into a 28-bit vertex count and flags bit31->+0x20, bit30->+0x22, bit29->+0x24, bit28->+0x26 (Kuluu u16 at +18: 0x8000/0x4000/0x2000/0x1000). Draw at 0x1017f0a1-0x1017f130: +0x20 set gives ALPHABLENDENABLE 1, ZWRITEENABLE 0, ZBIAS from [0x106330d0]; clear gives blend 0, z-write 1, ZBIAS from [0x106331f0]. 0x1017f136-0x1017f176: +0x24 set gives CULLMODE 1 (none), else the model value. 0x1017ef67-0x1017ef94: model word +0xd4 nonzero gives CULLMODE 2 (CW), zero gives 3 (CCW); its writer is untraced.",
+   "limits": "Static; no paired foliage edge frame.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/dat_mmb.rs",
+   "indexed_line": 928,
+   "line": 983,
+   "line_sha256": "204160e16406f1052dbefebe7cf906344ec9886c4c380fb3ed0681f0c1b99603",
+   "current_line_sha256": "204160e16406f1052dbefebe7cf906344ec9886c4c380fb3ed0681f0c1b99603",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "'_' gives discard threshold 0.375; flag 0x8000 gives alpha blend.",
+   "disposition": "observed contract",
+   "evidence": "docs/texture-alpha-upload-observations-20261129.json: ALPHAREF 0x60 on sat(4*Ta*Da), Kuluu Mask(0.375) kept. funcs_026.c (pinned static, this batch): piece word +0x10 splits at 0x101717a4-0x101717e6 into a 28-bit vertex count and flags bit31->+0x20, bit30->+0x22, bit29->+0x24, bit28->+0x26 (Kuluu u16 at +18: 0x8000/0x4000/0x2000/0x1000). Draw at 0x1017f0a1-0x1017f130: +0x20 set gives ALPHABLENDENABLE 1, ZWRITEENABLE 0, ZBIAS from [0x106330d0]; clear gives blend 0, z-write 1, ZBIAS from [0x106331f0]. 0x1017f136-0x1017f176: +0x24 set gives CULLMODE 1 (none), else the model value. 0x1017ef67-0x1017ef94: model word +0xd4 nonzero gives CULLMODE 2 (CW), zero gives 3 (CCW); its writer is untraced.",
+   "limits": "0.375 vs 96/255 = 0.3765 is inside tolerance.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/dat_mmb.rs",
+   "indexed_line": 1099,
+   "line": 1213,
+   "line_sha256": "666d84daa01d28355894dcc6dff7702fd89fc4825ae1cccf694845fe300f6ed5",
+   "current_line_sha256": "666d84daa01d28355894dcc6dff7702fd89fc4825ae1cccf694845fe300f6ed5",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Test: '_' prefix gives Mask(0.375).",
+   "disposition": "observed contract",
+   "evidence": "docs/texture-alpha-upload-observations-20261129.json",
+   "limits": "Unit test of the observed rule.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/dat_mmb.rs",
+   "indexed_line": 1107,
+   "line": 1221,
+   "line_sha256": "ad7e16cf44cde8bf1f6f49fe9844ef028b6577731a7661a7a369cb0c01d71d9b",
+   "current_line_sha256": "ad7e16cf44cde8bf1f6f49fe9844ef028b6577731a7661a7a369cb0c01d71d9b",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Test: flag 0x8000 gives Blend.",
+   "disposition": "observed contract",
+   "evidence": "funcs_026.c (pinned static, this batch): piece word +0x10 splits at 0x101717a4-0x101717e6 into a 28-bit vertex count and flags bit31->+0x20, bit30->+0x22, bit29->+0x24, bit28->+0x26 (Kuluu u16 at +18: 0x8000/0x4000/0x2000/0x1000). Draw at 0x1017f0a1-0x1017f130: +0x20 set gives ALPHABLENDENABLE 1, ZWRITEENABLE 0, ZBIAS from [0x106330d0]; clear gives blend 0, z-write 1, ZBIAS from [0x106331f0]. 0x1017f136-0x1017f176: +0x24 set gives CULLMODE 1 (none), else the model value. 0x1017ef67-0x1017ef94: model word +0xd4 nonzero gives CULLMODE 2 (CW), zero gives 3 (CCW); its writer is untraced.",
+   "limits": "Unit test of the observed rule.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/dat_mzb.rs",
+   "indexed_line": 154,
+   "line": 186,
+   "line_sha256": "30fa298648636de6463c04673d2ebaac914110f28b2109905ad25f95dc341043",
+   "current_line_sha256": "30fa298648636de6463c04673d2ebaac914110f28b2109905ad25f95dc341043",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "ZONE_BLOCK_SLOTS = 2: retail keeps the main block and one sub-area interior loaded (MAX_ZONE_LOAD_COUNT).",
+   "disposition": "unresolved caller",
+   "evidence": "No pinned static trace or observation of the load-slot count.",
+   "limits": "Observable only through sub-area interior drawing.",
+   "next_existing_work": [
+    "kuluu-next-7r2t"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/dat_mzb.rs",
+   "indexed_line": 419,
+   "line": 468,
+   "line_sha256": "977e08ac91fb0b7987547b3db55541dfae84a80a94536a7782de97be8adbfabc",
+   "current_line_sha256": "977e08ac91fb0b7987547b3db55541dfae84a80a94536a7782de97be8adbfabc",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "FLOOR_NORMAL_MIN 0.708 separates floor from wall.",
+   "disposition": "observed contract",
+   "evidence": "docs/convex-wall-contact-research-20261202.md: |n.y| <= 0.708 is a wall (constants 0x10337784 = 0.708, 0x10337780 = -0.708; test at 0x10170a8a).",
+   "limits": "Static; contact behaviour stays with kuluu-next-0cy.11.",
+   "next_existing_work": [
+    "kuluu-next-0cy.11",
+    "kuluu-next-0cy"
+   ],
+   "scorecard_rows": [
+    "Zone-in at a below-ground position lands on the floor"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/dat_mzb.rs",
+   "indexed_line": 770,
+   "line": 961,
+   "line_sha256": "49780b4de23618d8aa2354e94df00e89da243509c286bf6a2abb9fc7763835fc",
+   "current_line_sha256": "49780b4de23618d8aa2354e94df00e89da243509c286bf6a2abb9fc7763835fc",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "lighting_at returns the chunk light set for a position (CollisionQuery).",
+   "disposition": "partial",
+   "evidence": "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json: zone chunk draws enable up to 4 lights, e.g. 3311 (two directional, two point); actor draws carry directional lights only.",
+   "limits": "The chunk lookup rule and box choice are not traced.",
+   "next_existing_work": [
+    "kuluu-next-45l.4",
+    "kuluu-next-45l.2",
+    "kuluu-next-fk50.39"
+   ],
+   "scorecard_rows": [
+    "Night street lamps and distance haze in Northern San d'Oria"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/dat_mzb.rs",
+   "indexed_line": 989,
+   "line": 1259,
+   "line_sha256": "caee78259a888b0964e54f3a45c9b7055feaae3d7e88fafaf5d1d2cf97ed5082",
+   "current_line_sha256": "caee78259a888b0964e54f3a45c9b7055feaae3d7e88fafaf5d1d2cf97ed5082",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Fishing probes at 2, 3 and 4 yalms ahead with a 12-yalm drop limit (xim canFish).",
+   "disposition": "unresolved caller",
+   "evidence": "docs/fishing-contract-audit.json fishing.water-facing-threshold verdict unverified; docs/selbina-fishing-location-observations-20261120.json paired nine positions and found a needs-fix difference.",
+   "limits": "No pinned trace of probe distances, drop or headroom.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.29.3",
+    "kuluu-next-7m8.9.17"
+   ],
+   "scorecard_rows": [
+    "Fishing location acceptance by distance to water",
+    "Fishing: /fish refused away from water ('You cannot fish here.' pink, mode 123)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/dat_mzb.rs",
+   "indexed_line": 1616,
+   "line": 1877,
+   "line_sha256": "b9abd919d31792fa8f9128fc3fc09affa6b36c2138b1c05852b1dab0fef1506c",
+   "current_line_sha256": "b9abd919d31792fa8f9128fc3fc09affa6b36c2138b1c05852b1dab0fef1506c",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Chunk LightReferences[4] bind to D3D light slots 2-5 at load.",
+   "disposition": "partial",
+   "evidence": "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json: maximum 4 enabled lights per draw; at most 2 point lights on one chunk; slots 0-1 directional.",
+   "limits": "Four point slots (six lights) were never seen; the scenes may not have had more nearby lamps (open question Q3).",
+   "next_existing_work": [
+    "kuluu-next-45l.4",
+    "kuluu-next-fk50.39"
+   ],
+   "scorecard_rows": [
+    "Night street lamps and distance haze in Northern San d'Oria"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/dat_mzb.rs",
+   "indexed_line": 1673,
+   "line": 1934,
+   "line_sha256": "6341b53b43ba29b984e3eb79276671057e5575b4e8266c938510e4bd553ee469",
+   "current_line_sha256": "6341b53b43ba29b984e3eb79276671057e5575b4e8266c938510e4bd553ee469",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "ZoneMeshLod picks the mesh variant per frame (RenderChunk2).",
+   "disposition": "unresolved caller",
+   "evidence": "No pinned trace or observation of LOD bands.",
+   "limits": "Far-cull half is kuluu-next-1gn1.2.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.1",
+    "kuluu-next-1gn1.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/dat_mzb.rs",
+   "indexed_line": 1706,
+   "line": 1967,
+   "line_sha256": "ebd935d1e09b48f345b1902e15cf779a13b2639428444c1bfc111acdee1a906b",
+   "current_line_sha256": "ebd935d1e09b48f345b1902e15cf779a13b2639428444c1bfc111acdee1a906b",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Placement world matrix is scale*Rx*Ry*Rz*translate in row-vector form (glam extrinsic XYZ).",
+   "disposition": "partial",
+   "evidence": "Indirect: matched zone-scene rows (for example Beaucedine Glacier terrain, trees and daylight on zone-in) would show misrotated placements if the order were wrong.",
+   "limits": "No static trace of the matrix build.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.1"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/dat_mzb.rs",
+   "indexed_line": 3111,
+   "line": 3133,
+   "line_sha256": "080458b15f9b9d7f5ecd06d31154ff7bfccdd0947de962ccef5cebdb96ef24dc",
+   "current_line_sha256": "080458b15f9b9d7f5ecd06d31154ff7bfccdd0947de962ccef5cebdb96ef24dc",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "SetRenderTypes demotes interior shell placements.",
+   "disposition": "unresolved caller",
+   "evidence": "No pinned trace.",
+   "limits": "Sub-area shell behaviour is open.",
+   "next_existing_work": [
+    "kuluu-next-7r2t"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/dat_mzb.rs",
+   "indexed_line": 3258,
+   "line": 3276,
+   "line_sha256": "33a9d932a6d5dcbce0d6c26ebb6faef1576154bd623e75e7f20cabb13a181e3a",
+   "current_line_sha256": "33a9d932a6d5dcbce0d6c26ebb6faef1576154bd623e75e7f20cabb13a181e3a",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "RenderChunk2 takes the squared eye-to-placement distance and picks LOD h/m/l.",
+   "disposition": "unresolved caller",
+   "evidence": "No pinned trace or observation.",
+   "limits": "See dwfc.8.1 acceptance.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.1"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/dat_mzb.rs",
+   "indexed_line": 4821,
+   "line": 5054,
+   "line_sha256": "2ec998ea7fa9236a6973e65c857636956e1f51034b3a3b465cdb7f2ff77996b2",
+   "current_line_sha256": "2ec998ea7fa9236a6973e65c857636956e1f51034b3a3b465cdb7f2ff77996b2",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "A fall stops on any up-facing triangle, even one too steep to stand on (KO_CharaCollision).",
+   "disposition": "partial",
+   "evidence": "docs/convex-wall-contact-research-20261202.md: the movement sphere floor branch outputs projection - 0.5 and walls push along the face normal; zone-in below ground lands on the floor (row matched, kuluu-next-f6s0.33).",
+   "limits": "Landing on a steep bank during a fall is not observed.",
+   "next_existing_work": [
+    "kuluu-next-0cy"
+   ],
+   "scorecard_rows": [
+    "Zone-in at a below-ground position lands on the floor"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/elevators.rs",
+   "indexed_line": 9,
+   "line": null,
+   "line_sha256": "81aec25eb6408878dca1ff6340b84dd29d117129d7345e935852cbfde7e53680",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Elevator display follows xim Actor.kt updateElevatorDisplay.",
+   "disposition": "stale/drifted",
+   "evidence": "Removed in e2159767. Successor poses decks by server label and leg bytes from docs/lift-observations.md (pin 4cb22de, 2026-11-15).",
+   "limits": "Successor observed for Palborough, Metalworks, Ghelsba rest positions.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.31.8"
+   ],
+   "scorecard_rows": [
+    "Lift deck carries a rider standing on it (Palborough lift)",
+    "Lift deck carries a walk-on rider (Palborough lift), up and down"
+   ],
+   "successor": "elevators.rs label and leg-byte pose"
+  },
+  {
+   "path": "kuluu-render/src/elevators.rs",
+   "indexed_line": 50,
+   "line": 55,
+   "line_sha256": "9c87f664106443862cf620536fcd67effdce59aa4208c1db590607c81e6f4341",
+   "current_line_sha256": "9c87f664106443862cf620536fcd67effdce59aa4208c1db590607c81e6f4341",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "RIDE_CAPTURE_YALMS 1.5: a window around the platform captures riders (inference; XIM snaps every actor in the box).",
+   "disposition": "partial",
+   "evidence": "docs/lift-observations.md; walk-on rider row matched (kuluu-next-7ox.2), standing rider row different (kuluu-next-7ox.3).",
+   "limits": "Window size is Kuluu inference; no reference capture rule traced.",
+   "next_existing_work": [
+    "kuluu-next-7ox.3",
+    "kuluu-next-f6s0.31.3"
+   ],
+   "scorecard_rows": [
+    "Lift deck carries a rider standing on it (Palborough lift)",
+    "Lift deck carries a walk-on rider (Palborough lift), up and down"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/ffxi_zone_material.rs",
+   "indexed_line": 30,
+   "line": 30,
+   "line_sha256": "8f4bc828e54f9db7377dc9c0a10c35e38758dee67e49bc1785e84ae519a0eb12",
+   "current_line_sha256": "8f4bc828e54f9db7377dc9c0a10c35e38758dee67e49bc1785e84ae519a0eb12",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "CMoElem::PrepDX bit 0x2000000 turns fog off for the element.",
+   "disposition": "unresolved caller",
+   "evidence": "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json logs per-draw FOGENABLE but does not tie it to this bit.",
+   "limits": "Bit source untraced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2",
+    "kuluu-next-fk50.95"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/ffxi_zone_material.rs",
+   "indexed_line": 53,
+   "line": 53,
+   "line_sha256": "e0803721fa943f06b2ddf7d9ffd12487847c344877cb8ad8d2199c5af096bddb",
+   "current_line_sha256": "e0803721fa943f06b2ddf7d9ffd12487847c344877cb8ad8d2199c5af096bddb",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Blended zone meshes use high ZBias, no depth write, cull unless 0x2000, CW front face (xim).",
+   "disposition": "partial",
+   "evidence": "funcs_026.c (pinned static, this batch): piece word +0x10 splits at 0x101717a4-0x101717e6 into a 28-bit vertex count and flags bit31->+0x20, bit30->+0x22, bit29->+0x24, bit28->+0x26 (Kuluu u16 at +18: 0x8000/0x4000/0x2000/0x1000). Draw at 0x1017f0a1-0x1017f130: +0x20 set gives ALPHABLENDENABLE 1, ZWRITEENABLE 0, ZBIAS from [0x106330d0]; clear gives blend 0, z-write 1, ZBIAS from [0x106331f0]. 0x1017f136-0x1017f176: +0x24 set gives CULLMODE 1 (none), else the model value. 0x1017ef67-0x1017ef94: model word +0xd4 nonzero gives CULLMODE 2 (CW), zero gives 3 (CCW); its writer is untraced.",
+   "limits": "Blend, z-write and cull bits verified; ZBIAS values and the CW source remain open.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/ffxi_zone_material.rs",
+   "indexed_line": 67,
+   "line": 67,
+   "line_sha256": "3f6587c72b31817b3038293ec00a3838cce58eaade4ecefa63b157ce4ab34047",
+   "current_line_sha256": "3f6587c72b31817b3038293ec00a3838cce58eaade4ecefa63b157ce4ab34047",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Zone geometry winds clockwise.",
+   "disposition": "partial",
+   "evidence": "funcs_026.c (pinned static, this batch): piece word +0x10 splits at 0x101717a4-0x101717e6 into a 28-bit vertex count and flags bit31->+0x20, bit30->+0x22, bit29->+0x24, bit28->+0x26 (Kuluu u16 at +18: 0x8000/0x4000/0x2000/0x1000). Draw at 0x1017f0a1-0x1017f130: +0x20 set gives ALPHABLENDENABLE 1, ZWRITEENABLE 0, ZBIAS from [0x106330d0]; clear gives blend 0, z-write 1, ZBIAS from [0x106331f0]. 0x1017f136-0x1017f176: +0x24 set gives CULLMODE 1 (none), else the model value. 0x1017ef67-0x1017ef94: model word +0xd4 nonzero gives CULLMODE 2 (CW), zero gives 3 (CCW); its writer is untraced.",
+   "limits": "+0xd4 writer untraced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/ffxi_zone_material.rs",
+   "indexed_line": 179,
+   "line": 179,
+   "line_sha256": "db53a6921e4bb6063d8fd79d904791f262c8cf9c54e0df46592bbdc4d8a74dd9",
+   "current_line_sha256": "db53a6921e4bb6063d8fd79d904791f262c8cf9c54e0df46592bbdc4d8a74dd9",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Time-of-day tint comes from sec3 ClockValueUpdaters.",
+   "disposition": "partial",
+   "evidence": "docs/particle-environment-light-op90-observations-20261129.json; docs/vanatime-lamps-moon-sky-paired-observations-20261201.json day frames inside tolerance, night darker.",
+   "limits": "Tint source chain not traced.",
+   "next_existing_work": [
+    "kuluu-next-8nbt",
+    "kuluu-next-45l.4",
+    "kuluu-next-rq2o"
+   ],
+   "scorecard_rows": [
+    "Night sky and ground brightness outdoors",
+    "Selbina dusk (17:20-17:50) sky and scene brightness",
+    "Selbina night sky brightness at 19:00, 21:00, 00:00 and 03:00 Vana"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/ffxi_zone_material.rs",
+   "indexed_line": 185,
+   "line": 185,
+   "line_sha256": "8baf424477120213a4a06dc50c2a0aa58b835e2c24e01405d8fd1abaeb35b588",
+   "current_line_sha256": "8baf424477120213a4a06dc50c2a0aa58b835e2c24e01405d8fd1abaeb35b588",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "TextureCoordinateUpdater scrolls UVs.",
+   "disposition": "partial",
+   "evidence": "docs/port-water-draw-observations-20261129.json: sec3 ops 0x27/0x28 rates observed live on sea elements (row matched, kuluu-next-7nw4).",
+   "limits": "Observed for particle sea elements, not for zone MMB pieces.",
+   "next_existing_work": [
+    "kuluu-next-7nw4"
+   ],
+   "scorecard_rows": [
+    "Harbour water colour, opacity and surface ripple texture scale"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/ffxi_zone_material.rs",
+   "indexed_line": 617,
+   "line": 617,
+   "line_sha256": "d66e1c4453cd669ba221ba37e9c29f615a3de73a9379478da1676d9bd88c4fe7",
+   "current_line_sha256": "d66e1c4453cd669ba221ba37e9c29f615a3de73a9379478da1676d9bd88c4fe7",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Back faces cull unless flag 0x2000; CW front face, CCW when mirrored.",
+   "disposition": "partial",
+   "evidence": "funcs_026.c (pinned static, this batch): piece word +0x10 splits at 0x101717a4-0x101717e6 into a 28-bit vertex count and flags bit31->+0x20, bit30->+0x22, bit29->+0x24, bit28->+0x26 (Kuluu u16 at +18: 0x8000/0x4000/0x2000/0x1000). Draw at 0x1017f0a1-0x1017f130: +0x20 set gives ALPHABLENDENABLE 1, ZWRITEENABLE 0, ZBIAS from [0x106330d0]; clear gives blend 0, z-write 1, ZBIAS from [0x106331f0]. 0x1017f136-0x1017f176: +0x24 set gives CULLMODE 1 (none), else the model value. 0x1017ef67-0x1017ef94: model word +0xd4 nonzero gives CULLMODE 2 (CW), zero gives 3 (CCW); its writer is untraced.",
+   "limits": "0x2000 verified; mirror rule open.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/ffxi_zone_material.rs",
+   "indexed_line": 698,
+   "line": 698,
+   "line_sha256": "9e03cf8f65de3346e2815e6baab4a22bb6c474e6dbf4886b86a068f66dc565af",
+   "current_line_sha256": "9e03cf8f65de3346e2815e6baab4a22bb6c474e6dbf4886b86a068f66dc565af",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x2F landscape ambient is the per-hour base.",
+   "disposition": "partial",
+   "evidence": "docs/particle-environment-light-op90-observations-20261129.json: zone-wide head node, byte-wise keyframe interpolation, weather blend.",
+   "limits": "Hour keying not traced; night rows differ.",
+   "next_existing_work": [
+    "kuluu-next-7m8.22",
+    "kuluu-next-8nbt",
+    "kuluu-next-3ac9",
+    "kuluu-next-rq2o"
+   ],
+   "scorecard_rows": [
+    "Night sky and ground brightness outdoors",
+    "Selbina dusk (17:20-17:50) sky and scene brightness",
+    "Selbina night sky brightness at 19:00, 21:00, 00:00 and 03:00 Vana"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/ffxi_zone_material.rs",
+   "indexed_line": 731,
+   "line": 731,
+   "line_sha256": "e9e74f1d319f8c6f3fd679d33c5714ced41c1eb116a541330fa47ef7f0d4b15c",
+   "current_line_sha256": "e9e74f1d319f8c6f3fd679d33c5714ced41c1eb116a541330fa47ef7f0d4b15c",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Zone geometry takes sun (dir0) and moon (dir1) terrain diffuse.",
+   "disposition": "partial",
+   "evidence": "docs/sun-direction-observations-20261129.json: one active light takes the sun direction while up, else the moon, with a 0.1-per-update blend in mode 0x60. docs/survey-485f-w22-fog-lights-lock-observations-20261201.json: chunks carry two directional lights.",
+   "limits": "The two-slot sun/moon assignment is not traced; the swap shape is owned by kuluu-next-fk50.15.5.",
+   "next_existing_work": [
+    "kuluu-next-fk50.15.5"
+   ],
+   "scorecard_rows": [
+    "Scene light at 18:00 Vana: sun-to-moon swap is smooth in the reference, a step in Kuluu"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/ffxi_zone_material.rs",
+   "indexed_line": 1124,
+   "line": 1189,
+   "line_sha256": "f5a14ead2d039e5a045ca368b219b1dc22ae464cb980b32eb826cf9810c89e1c",
+   "current_line_sha256": "f5a14ead2d039e5a045ca368b219b1dc22ae464cb980b32eb826cf9810c89e1c",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Test: ApplyDefaultRenderState MODULATE2X chain ((vertex_rgb*irradiance).min(1)*texel*gain).min(1).",
+   "disposition": "unresolved caller",
+   "evidence": "docs/texture-alpha-upload-observations-20261129.json gives fragment alpha sat(4*Ta*Da) only; the colour op is untraced.",
+   "limits": "Colour gain unverified.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/minimap/mod.rs",
+   "indexed_line": 109,
+   "line": null,
+   "line_sha256": "605ce88a5e0113175721849cad056f855309317f08495cc71f78f23e08c636b0",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Map grid index floor(15*pos/512), last index 15 (MapDrawer).",
+   "disposition": "stale/drifted",
+   "evidence": "Removed in f745119a. Successor MAP_GRID_CELLS_PER_SPAN 16, MAP_GRID_LAST_CELL 14, floor(16t-0.5) clamped 0..14 (mod.rs:109-114); rows matched (kuluu-next-y646, ajou).",
+   "limits": "Successor paired.",
+   "next_existing_work": [
+    "kuluu-next-y646"
+   ],
+   "scorecard_rows": [
+    "Compass map grid label in Bibiki Bay (multi-map zone)",
+    "Clock position label in Garlaige Citadel (multi-map dungeon)",
+    "Clock position label on an upper floor"
+   ],
+   "successor": "minimap/mod.rs:109-114"
+  },
+  {
+   "path": "kuluu-render/src/minimap/retail.rs",
+   "indexed_line": 80,
+   "line": null,
+   "line_sha256": "b3d798ced1f3d2010592432987effd9c599dd08407baaf095ccd3269f1419536",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "zone_map_for_player picks the map by containment (getCollision note).",
+   "disposition": "stale/drifted",
+   "evidence": "Removed in 7d8b7382. Successor update_current_map_cell via map_number_at uses docs/map-cell-selection-observations.md: map number from collision flags at +0xA4, ((f>>26)&3)<<3 | (f>>3)&7, two segment casts, table at 0x103832B8 stride 0x0E.",
+   "limits": "Successor paired.",
+   "next_existing_work": [
+    "kuluu-next-y646"
+   ],
+   "scorecard_rows": [
+    "Compass map grid label in Bibiki Bay (multi-map zone)",
+    "Clock position label in Garlaige Citadel (multi-map dungeon)",
+    "Clock position label on an upper floor"
+   ],
+   "successor": "minimap/retail.rs:248-271"
+  },
+  {
+   "path": "kuluu-render/src/moon_material.rs",
+   "indexed_line": 53,
+   "line": 53,
+   "line_sha256": "fcded79ee90a896d6872d63b5783c007400282f47e7b63e70bbcd94503e17fe8",
+   "current_line_sha256": "fcded79ee90a896d6872d63b5783c007400282f47e7b63e70bbcd94503e17fe8",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x4E day-of-week (8 RGBA) and 0x4F moon-phase (12 RGBA) tables tint the moon with 2x modulate.",
+   "disposition": "partial",
+   "evidence": "Moon shape, size and tint rows matched (docs/moon-phase-sheet-observations.md, docs/vanatime-lamps-moon-sky-paired-observations-20261201.json, kuluu-next-f6s0.39.4 and fk50.96).",
+   "limits": "Table opcodes and the 2x modulate are untraced; no weekday tint trial.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.39.4"
+   ],
+   "scorecard_rows": [
+    "Night sky: new moon draws no disc (Selbina dock, west, 03:58)",
+    "Night sky: first-quarter moon terminator orientation and position (Selbina dock, west, 03:58)",
+    "Night sky: waxing crescent and quarter moon shape, tint and position (Selbina dock, west, 03:00, 7-day steps)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/moon_material.rs",
+   "indexed_line": 72,
+   "line": 72,
+   "line_sha256": "0fce2630dcc804b82acd9ea1c54dcd63b1e141b97118e8bcfeca832e88f5edce",
+   "current_line_sha256": "0fce2630dcc804b82acd9ea1c54dcd63b1e141b97118e8bcfeca832e88f5edce",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "The moon sprite sheet carries 12 phase frames from the zone DAT.",
+   "disposition": "observed contract",
+   "evidence": "docs/moon-phase-sheet-observations.md: DXT3 atlas frame 3 at first quarter and frame 6 at full moon in both clients; phase frame set at 0x1004DB92-0x1004DBE6.",
+   "limits": "Frames 3 and 6 directly identified.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.39.4"
+   ],
+   "scorecard_rows": [
+    "Night sky: new moon draws no disc (Selbina dock, west, 03:58)",
+    "Night sky: first-quarter moon terminator orientation and position (Selbina dock, west, 03:58)",
+    "Night sky: waxing crescent and quarter moon shape, tint and position (Selbina dock, west, 03:00, 7-day steps)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scene.rs",
+   "indexed_line": 180,
+   "line": 297,
+   "line_sha256": "f305cb03019fcb77cfced499dbfde4af2e68b8fa9fcd7cc8e23b302271693f94",
+   "current_line_sha256": "f305cb03019fcb77cfced499dbfde4af2e68b8fa9fcd7cc8e23b302271693f94",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "A held lock follows the target as a flag on the one target slot; an 0x058 assist or server retarget carries the lock (xim PlayerTargetSelector).",
+   "disposition": "partial",
+   "evidence": "Related rows matched (phx5 release, n2df.2 assist) and one differs (f6s0.19.5 Switch Target). No row covers a held lock across a server retarget.",
+   "limits": "Targeting contract, outside environment; no pinned trace of the lock flag.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.37",
+    "kuluu-next-f6s0.19.5"
+   ],
+   "scorecard_rows": [
+    "Party member defeats my target: target, lock and engage are released",
+    "/assist <name>: takes the engaged player's battle target",
+    "Engaged command menu stays open after Switch Target moves the lock"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scene.rs",
+   "indexed_line": 181,
+   "line": 298,
+   "line_sha256": "607a34556ef0da192a9bc1963bc4d4e766ac6f715b0e164de245e3f70bb3f05a",
+   "current_line_sha256": "607a34556ef0da192a9bc1963bc4d4e766ac6f715b0e164de245e3f70bb3f05a",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A held lock follows the target as a flag on the one target slot; an 0x058 assist or server retarget carries the lock (xim PlayerTargetSelector).",
+   "disposition": "partial",
+   "evidence": "Related rows matched (phx5 release, n2df.2 assist) and one differs (f6s0.19.5 Switch Target). No row covers a held lock across a server retarget.",
+   "limits": "Targeting contract, outside environment; no pinned trace of the lock flag.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.37",
+    "kuluu-next-f6s0.19.5"
+   ],
+   "scorecard_rows": [
+    "Party member defeats my target: target, lock and engage are released",
+    "/assist <name>: takes the engaged player's battle target",
+    "Engaged command menu stays open after Switch Target moves the lock"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scene.rs",
+   "indexed_line": 182,
+   "line": 299,
+   "line_sha256": "8da06d050229c0e58131db44f27f64c2d6b9e07d45a040b12dd536d0932b3f7c",
+   "current_line_sha256": "8da06d050229c0e58131db44f27f64c2d6b9e07d45a040b12dd536d0932b3f7c",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "A held lock follows the target as a flag on the one target slot; an 0x058 assist or server retarget carries the lock (xim PlayerTargetSelector).",
+   "disposition": "partial",
+   "evidence": "Related rows matched (phx5 release, n2df.2 assist) and one differs (f6s0.19.5 Switch Target). No row covers a held lock across a server retarget.",
+   "limits": "Targeting contract, outside environment; no pinned trace of the lock flag.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.37",
+    "kuluu-next-f6s0.19.5"
+   ],
+   "scorecard_rows": [
+    "Party member defeats my target: target, lock and engage are released",
+    "/assist <name>: takes the engaged player's battle target",
+    "Engaged command menu stays open after Switch Target moves the lock"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/scene.rs",
+   "indexed_line": 1575,
+   "line": 1996,
+   "line_sha256": "457d86748425ed4a0e613a5a8b4ee691c6f26265e57bc859f3d57caae1f3f686",
+   "current_line_sha256": "457d86748425ed4a0e613a5a8b4ee691c6f26265e57bc859f3d57caae1f3f686",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: a held lock follows the server retarget.",
+   "disposition": "partial",
+   "evidence": "As scene.rs:297-299.",
+   "limits": "Unit test of an unobserved rule.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.37"
+   ],
+   "scorecard_rows": [
+    "Party member defeats my target: target, lock and engage are released",
+    "/assist <name>: takes the engaged player's battle target",
+    "Engaged command menu stays open after Switch Target moves the lock"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/skybox.rs",
+   "indexed_line": 48,
+   "line": 48,
+   "line_sha256": "02145ba5adbe761fd689bcb01722af28573489c608bbb3b8218966a818de84bc",
+   "current_line_sha256": "02145ba5adbe761fd689bcb01722af28573489c608bbb3b8218966a818de84bc",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Sky size is (Far-Near)*0.8 (XiZone DrawSky); Kuluu instead sizes CAMERA_FAR from SKYBOX_RADIUS.",
+   "disposition": "partial",
+   "evidence": "No pinned trace of the 0.8 factor. Kuluu diverges in implementation on purpose.",
+   "limits": "Observable only as sky clipping or fog against the dome.",
+   "next_existing_work": [
+    "kuluu-next-3ac9"
+   ],
+   "scorecard_rows": [
+    "Selbina dusk (17:20-17:50) sky and scene brightness"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/skybox.rs",
+   "indexed_line": 194,
+   "line": 194,
+   "line_sha256": "476e99cdab8dec36566c2c0ae2e0dbf5308e582d9073a2ff0eb095037827624d",
+   "current_line_sha256": "476e99cdab8dec36566c2c0ae2e0dbf5308e582d9073a2ff0eb095037827624d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "One shared per-frame environment sample (computeInterpolatedEnvResource).",
+   "disposition": "partial",
+   "evidence": "docs/particle-environment-light-op90-observations-20261129.json: zone-wide head node, interpolated byte-wise, blended across weather.",
+   "limits": "Single-sample-per-frame timing not traced.",
+   "next_existing_work": [
+    "kuluu-next-7m8.22"
+   ],
+   "scorecard_rows": [
+    "Night sky and ground brightness outdoors",
+    "Selbina dusk (17:20-17:50) sky and scene brightness",
+    "Selbina night sky brightness at 19:00, 21:00, 00:00 and 03:00 Vana"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 30,
+   "line": null,
+   "line_sha256": "43852816c3c562ac715ec749f17bdab5ce84d763c455a6dc8a02977d9e0d55ed",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sun_angular_radius and an occlusion query gate the flare (xim renderHazeTexture).",
+   "disposition": "stale/drifted",
+   "evidence": "Removed in d17e07f1. Successor occludes from scene depth over the sun box (kuluu-next-dczc.2, docs/sun-lens-flare-research-20261202.md).",
+   "limits": "Successor paired.",
+   "next_existing_work": [
+    "kuluu-next-67jg"
+   ],
+   "scorecard_rows": [
+    "sun flare: Selbina dock, sun about 31 deg up in the west behind the sky cloud layer: no disc, no flare and no full-screen glare in either client"
+   ],
+   "successor": "lens_flare.rs depth occlusion"
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 56,
+   "line": 48,
+   "line_sha256": "1fa47ff6744149a6e3523ab2ad3239ac69bbcdaac0bd1d868c953046ff95a2f9",
+   "current_line_sha256": "1fa47ff6744149a6e3523ab2ad3239ac69bbcdaac0bd1d868c953046ff95a2f9",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "The shadow light elevation clamps at ANGLE_PI_OVER_3 (about 40.9 deg).",
+   "disposition": "unresolved caller",
+   "evidence": "No pinned trace of the shadow light clamp.",
+   "limits": "Affects ground shadow length and direction.",
+   "next_existing_work": [
+    "kuluu-next-ctw2.3.1",
+    "kuluu-next-fk50.53"
+   ],
+   "scorecard_rows": [
+    "Own shadow stays on the floor near a wall",
+    "Config > Misc.: Shadows High, Normal and Off change the character ground shadow"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 60,
+   "line": 52,
+   "line_sha256": "29ffa2c2a310e068cab1da39499dbccfdfcc2b4d83effe7411f9c09a21ec3e1f",
+   "current_line_sha256": "29ffa2c2a310e068cab1da39499dbccfdfcc2b4d83effe7411f9c09a21ec3e1f",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "The shadow light elevation clamps at ANGLE_PI_OVER_3 (about 40.9 deg).",
+   "disposition": "unresolved caller",
+   "evidence": "No pinned trace of the shadow light clamp.",
+   "limits": "Affects ground shadow length and direction.",
+   "next_existing_work": [
+    "kuluu-next-ctw2.3.1",
+    "kuluu-next-fk50.53"
+   ],
+   "scorecard_rows": [
+    "Own shadow stays on the floor near a wall",
+    "Config > Misc.: Shadows High, Normal and Off change the character ground shadow"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 109,
+   "line": null,
+   "line_sha256": "9087a5fa395644f9645d80b00edc57d333bb8aef0298ddf43b32fb8a4bddc5ef",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sun_direction follows xim getSunPosition.",
+   "disposition": "stale/drifted",
+   "evidence": "Removed in 1c3b5731. Successor tilted_sun_direction(hour, tilt) (sun_moon.rs:111-123) follows docs/sun-direction-observations-20261129.json including tilt env+0x1CC.",
+   "limits": "Successor observed.",
+   "next_existing_work": [
+    "kuluu-next-fk50.60"
+   ],
+   "scorecard_rows": [
+    "Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)"
+   ],
+   "successor": "sun_moon.rs:111-123"
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 262,
+   "line": 367,
+   "line_sha256": "485d2eadaba63eea9852444ab1bc74485cf51917e23e8ba67a776ccf868352aa",
+   "current_line_sha256": "485d2eadaba63eea9852444ab1bc74485cf51917e23e8ba67a776ccf868352aa",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Celestial generators clear fog (flags 0x02C400C0, CMoElem::PrepDX).",
+   "disposition": "partial",
+   "evidence": "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json logs FOGENABLE per draw; no celestial draw singled out.",
+   "limits": "Bit meaning untraced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 375,
+   "line": 481,
+   "line_sha256": "db24a31f1569528fb08b3cf721137eb786c1a9835ac64ff322551e0762cdbe30",
+   "current_line_sha256": "db24a31f1569528fb08b3cf721137eb786c1a9835ac64ff322551e0762cdbe30",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "The indoor moon slot carries a signed direction.",
+   "disposition": "unresolved caller",
+   "evidence": "No pinned trace.",
+   "limits": "Indoor light records not observed set.",
+   "next_existing_work": [
+    "kuluu-next-fk50.53"
+   ],
+   "scorecard_rows": [
+    "Silver Sea ferry cabin: lamp-lit interior lighting and shadow"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 423,
+   "line": 531,
+   "line_sha256": "0a143f78a198ea7863b520436ef13c1a6b8b30c870b0ea8a5e235d35fdcee8d4",
+   "current_line_sha256": "0a143f78a198ea7863b520436ef13c1a6b8b30c870b0ea8a5e235d35fdcee8d4",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "model_light_mix ramps over 355/365 and 1075/1085 minutes.",
+   "disposition": "partial",
+   "evidence": "docs/sun-direction-observations-20261129.json: the reference blends 0.1 per update in mode 0x60; the shapes differ on paper.",
+   "limits": "Contradiction owned by kuluu-next-fk50.15.5; no new bug.",
+   "next_existing_work": [
+    "kuluu-next-fk50.15.5"
+   ],
+   "scorecard_rows": [
+    "Scene light at 18:00 Vana: sun-to-moon swap is smooth in the reference, a step in Kuluu"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 518,
+   "line": 626,
+   "line_sha256": "373815c9641011096c0a227399c28ae2a0be31dbab134cda04727d347612305a",
+   "current_line_sha256": "373815c9641011096c0a227399c28ae2a0be31dbab134cda04727d347612305a",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "moon_phase_frame maps phase to frame, 0 New, 6 Full.",
+   "disposition": "observed contract",
+   "evidence": "docs/moon-phase-sheet-observations.md: frame 6 at full moon; new moon draws no disc (row matched).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.39.4"
+   ],
+   "scorecard_rows": [
+    "Night sky: new moon draws no disc (Selbina dock, west, 03:58)",
+    "Night sky: first-quarter moon terminator orientation and position (Selbina dock, west, 03:58)",
+    "Night sky: waxing crescent and quarter moon shape, tint and position (Selbina dock, west, 03:00, 7-day steps)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 525,
+   "line": 633,
+   "line_sha256": "f8fbc99c9d0215293031eaac0c41e887d4a5597d4b1cb6c2be1376ec2d439f7f",
+   "current_line_sha256": "f8fbc99c9d0215293031eaac0c41e887d4a5597d4b1cb6c2be1376ec2d439f7f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "WEEKDAY_MOON_TINT is a fallback when the DAT table is absent.",
+   "disposition": "host-only/enhancement",
+   "evidence": "The reference always loads the zone DAT table; the fallback has no reference counterpart.",
+   "limits": "Must not engage in the baseline with game data present.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 538,
+   "line": 646,
+   "line_sha256": "6ac2a3f467948f9bd27fa11189efab906b9b5d95ed299218dd83c6658114d551",
+   "current_line_sha256": "6ac2a3f467948f9bd27fa11189efab906b9b5d95ed299218dd83c6658114d551",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Moon colour is 2x modulate of the day-of-week then moon-phase tint.",
+   "disposition": "partial",
+   "evidence": "As moon_material.rs:53.",
+   "limits": "Untraced.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.39.4"
+   ],
+   "scorecard_rows": [
+    "Night sky: new moon draws no disc (Selbina dock, west, 03:58)",
+    "Night sky: first-quarter moon terminator orientation and position (Selbina dock, west, 03:58)",
+    "Night sky: waxing crescent and quarter moon shape, tint and position (Selbina dock, west, 03:00, 7-day steps)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 708,
+   "line": 821,
+   "line_sha256": "641a181b16c1bc1c93859d68ff2b3181346dc564849b7c4e80fad43329183506",
+   "current_line_sha256": "641a181b16c1bc1c93859d68ff2b3181346dc564849b7c4e80fad43329183506",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x2F sun and moon diffuse is authoritative.",
+   "disposition": "partial",
+   "evidence": "docs/particle-environment-light-op90-observations-20261129.json",
+   "limits": "Colour channel use not traced.",
+   "next_existing_work": [
+    "kuluu-next-7m8.22",
+    "kuluu-next-fk50.15.5"
+   ],
+   "scorecard_rows": [
+    "Night sky and ground brightness outdoors",
+    "Selbina dusk (17:20-17:50) sky and scene brightness",
+    "Selbina night sky brightness at 19:00, 21:00, 00:00 and 03:00 Vana"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 716,
+   "line": 829,
+   "line_sha256": "bcdeb3bdd45f7dbf6cb10d43d30b78bd41b7b648e20b8ce830ffee6e5933cb20",
+   "current_line_sha256": "bcdeb3bdd45f7dbf6cb10d43d30b78bd41b7b648e20b8ce830ffee6e5933cb20",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Indoors uses one static diffuse and no shadow cascade.",
+   "disposition": "partial",
+   "evidence": "docs/particle-environment-light-op90-observations-20261129.json indoor bit; docs/sun-direction-observations-20261129.json skip on bit 0.",
+   "limits": "Cascade is a Kuluu structure; indoor light not observed.",
+   "next_existing_work": [
+    "kuluu-next-fk50.53",
+    "kuluu-next-f6s0.30.12"
+   ],
+   "scorecard_rows": [
+    "Silver Sea ferry cabin: lamp-lit interior lighting and shadow"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 825,
+   "line": 940,
+   "line_sha256": "92e7d9fbeeb750b9cca8364508e8f5a6885944b78cbf56dea322a7368fb7e897",
+   "current_line_sha256": "92e7d9fbeeb750b9cca8364508e8f5a6885944b78cbf56dea322a7368fb7e897",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Model light blends sun and moon by model_light_mix.",
+   "disposition": "partial",
+   "evidence": "docs/sun-direction-observations-20261129.json",
+   "limits": "Owned by kuluu-next-fk50.15.5.",
+   "next_existing_work": [
+    "kuluu-next-fk50.15.5"
+   ],
+   "scorecard_rows": [
+    "Scene light at 18:00 Vana: sun-to-moon swap is smooth in the reference, a step in Kuluu"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 835,
+   "line": 949,
+   "line_sha256": "2d612ac2ba8b5b3e7a47919aab5cb2aa4b682dbdb4b392408f62ee1e57cbaffb",
+   "current_line_sha256": "2d612ac2ba8b5b3e7a47919aab5cb2aa4b682dbdb4b392408f62ee1e57cbaffb",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Indoor model light block.",
+   "disposition": "unresolved caller",
+   "evidence": "No pinned trace.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-fk50.53"
+   ],
+   "scorecard_rows": [
+    "Silver Sea ferry cabin: lamp-lit interior lighting and shadow"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 1089,
+   "line": 1229,
+   "line_sha256": "e9fea0cc4fb9639a159369e9d8766ba1570c53ba490053f7185e0993d7d65b91",
+   "current_line_sha256": "e9fea0cc4fb9639a159369e9d8766ba1570c53ba490053f7185e0993d7d65b91",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: model_light_mix ramp.",
+   "disposition": "partial",
+   "evidence": "docs/sun-direction-observations-20261129.json",
+   "limits": "Tests the unverified ramp.",
+   "next_existing_work": [
+    "kuluu-next-fk50.15.5"
+   ],
+   "scorecard_rows": [
+    "Scene light at 18:00 Vana: sun-to-moon swap is smooth in the reference, a step in Kuluu"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 1253,
+   "line": 1441,
+   "line_sha256": "dda13c58eadec991d386103bd0d8a897db34d91e7b8246b3162b9c78f8accf61",
+   "current_line_sha256": "dda13c58eadec991d386103bd0d8a897db34d91e7b8246b3162b9c78f8accf61",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Test: the indoor flag comes from its own record.",
+   "disposition": "partial",
+   "evidence": "docs/particle-environment-light-op90-observations-20261129.json",
+   "limits": "Static support only.",
+   "next_existing_work": [
+    "kuluu-next-fk50.53"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 1410,
+   "line": 1607,
+   "line_sha256": "7bcbdb08648787e12ccde78eb3b6128fca153ee038fbbd08383e9aff4383a662",
+   "current_line_sha256": "7bcbdb08648787e12ccde78eb3b6128fca153ee038fbbd08383e9aff4383a662",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: the sun arc is untilted at phi 0.",
+   "disposition": "observed contract",
+   "evidence": "docs/sun-direction-observations-20261129.json",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-fk50.60"
+   ],
+   "scorecard_rows": [
+    "Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/sun_moon.rs",
+   "indexed_line": 1495,
+   "line": 1777,
+   "line_sha256": "c3fe8a77245366c3f66ecf6f5cf40a7a9d67f7a9d6257c1fec3dfbcefaa6c211",
+   "current_line_sha256": "c3fe8a77245366c3f66ecf6f5cf40a7a9d67f7a9d6257c1fec3dfbcefaa6c211",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Test: shadow elevation clamp.",
+   "disposition": "unresolved caller",
+   "evidence": "No pinned trace.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-ctw2.3.1"
+   ],
+   "scorecard_rows": [
+    "Own shadow stays on the floor near a wall",
+    "Config > Misc.: Shadows High, Normal and Off change the character ground shadow"
+   ]
+  }
+ ],
+ "disposition_counts": {
+  "partial": 32,
+  "stale/drifted": 7,
+  "observed contract": 12,
+  "unresolved caller": 12,
+  "host-only/enhancement": 1
+ },
+ "native_contracts": {
+  "zone_mmb_piece_state": {
+   "routine": "zone MMB loader 0x101712a0; draw setup 0x1017ef31-0x1017f176 (funcs_026.c)",
+   "flags": "piece u32 +0x10: low 28 bits vertex count; bit31 blend (ALPHABLENDENABLE 1, ZWRITEENABLE 0, ZBIAS [0x106330d0]); bit29 CULLMODE none; bit30 and bit28 stored at +0x22/+0x26, consumer untraced",
+   "winding": "model word +0xd4: nonzero CULLMODE 2 (CW), zero 3 (CCW); writer untraced",
+   "lighting_state": "byte +0xe sets render state 0x8f at 0x1017ef31-0x1017ef61",
+   "alpha": "name byte 0: _ test on WRAP, # test off CLAMP, else test off WRAP (0x1017c6a5-0x1017c6c5); ALPHAFUNC GREATER, ALPHAREF 0x60; fragment alpha sat(4*Ta*Da) (kuluu-next-fk50.64)"
+  },
+  "celestial": {
+   "direction": "S = (sin t, cos t cos phi, cos t sin phi), M = -S; anchors eye + 1000 S and eye + 900 M",
+   "tilt": "env+0x1CC from stage 0xC3 (0x1005809B)",
+   "clock_override": "env+0x1C8 from stage 0xC0 (0x10058079)",
+   "active_light": "sun while up else moon, 0.1 per update in mode 0x60",
+   "vas": "0x10188CF0, 0x10188BD0, 0x1018D880, 0x10057FB0, 0x1003C555..0x1003C5EE",
+   "source": "docs/sun-direction-observations-20261129.json"
+  },
+  "environment_record": {
+   "indoor": "0x2F record +0 bit 0 gates the moon branch and skips the celestial update",
+   "selection": "zone-wide head node; place-code shelter flag selects indo records",
+   "interpolation": "byte-wise between keyframes, blended across weather",
+   "source": "docs/particle-environment-light-op90-observations-20261129.json"
+  },
+  "collision_floor": {
+   "threshold": "|n.y| <= 0.708 is wall (0x10337784, 0x10337780, test 0x10170a8a)",
+   "floor_output": "projection - 0.5",
+   "source": "docs/convex-wall-contact-research-20261202.md"
+  },
+  "map_cell": {
+   "map_number": "collision flags +0xA4: ((f>>26)&3)<<3 | (f>>3)&7",
+   "casts": "y-0.51..y+9.49 then y+0.51..y-14.49",
+   "table": "0x103832B8 stride 0x0E",
+   "vas": "0x101827A0, 0x1016B011, 0x101F8A40, 0x101F8C10, 0x101F8D40, 0x101F8E20",
+   "source": "docs/map-cell-selection-observations.md"
+  },
+  "lights_per_draw": {
+   "observed": "max 4 enabled lights per draw; chunks up to two directional plus two point; actors directional only",
+   "source": "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json"
+  },
+  "moon_sheet": {
+   "frames": "frame 3 first quarter, frame 6 full; phase frame and quarter-turn roll at 0x1004DB92-0x1004DBE6",
+   "source": "docs/moon-phase-sheet-observations.md"
+  },
+  "lift": {
+   "binding": "server label binds the shaft; animation 11 upper plus mv01, 10 lower plus mv10",
+   "source": "docs/lift-observations.md"
+  }
+ },
+ "comparison": "No new contradiction warrants a needs-fix bug. Kuluu matches the observed sun arc, moon = -S, 1000/900 anchors, MMB '_' cutout and 0.375 mask, blend bit 0x8000, no-cull bit 0x2000, floor threshold 0.708, moon phase frames, map grid and map cell. Known differences stay with their owners: the sun/moon swap shape and single active light (kuluu-next-fk50.15.5), ground shadow presence and options (7x9q, ctw2.3.1), lamps and chunk lights (45l.4, fk50.39), lift riding (7ox.3, f6s0.31.3), fishing location (f6s0.29.3). Open on paper: Kuluu has no '#' CLAMP texture branch (Q1), and chunk light slots claim four point lights where the draw log saw at most two (Q3). Seven citations point at removed lines; each successor is observed or paired.",
+ "architecture": "Zone draw state stays in FfxiZoneMaterialPlugin (ffxi_zone_material.rs) and zone spawn and visibility in dat_mzb.rs; no boundary change is needed for the static contracts. Environment sampling, sky and celestial consumers stay pending the split in kuluu-next-7m8.22. Map data and presentation are already separated under kuluu-next-7m8.20. Character shadow profiles stay with ctw2.3 and its children. The scene.rs lock contract belongs to targeting (EventTargetPlugin area) under kuluu-next-f6s0.37, not this cohort. New evidence Beads dwfc.8.1 and dwfc.8.2 name the existing zone plugins as owners and need composition checks only if they change behaviour.",
+ "beads": {
+  "created": [
+   "kuluu-next-dwfc.8.1",
+   "kuluu-next-dwfc.8.2"
+  ],
+  "linked": [
+   "kuluu-next-fk50.60",
+   "kuluu-next-fk50.15.5",
+   "kuluu-next-fk50.64",
+   "kuluu-next-67jg",
+   "kuluu-next-7m8.22",
+   "kuluu-next-8nbt",
+   "kuluu-next-45l.4",
+   "kuluu-next-45l.2",
+   "kuluu-next-fk50.39",
+   "kuluu-next-fk50.53",
+   "kuluu-next-fk50.95",
+   "kuluu-next-1gn1.2",
+   "kuluu-next-7r2t",
+   "kuluu-next-0cy",
+   "kuluu-next-0cy.11",
+   "kuluu-next-ctw2.3.1",
+   "kuluu-next-7x9q",
+   "kuluu-next-lxgn",
+   "kuluu-next-u7y1",
+   "kuluu-next-7ox.3",
+   "kuluu-next-f6s0.31.3",
+   "kuluu-next-f6s0.31.8",
+   "kuluu-next-y646",
+   "kuluu-next-f6s0.39.4",
+   "kuluu-next-f6s0.29.3",
+   "kuluu-next-7m8.9.17",
+   "kuluu-next-f6s0.37",
+   "kuluu-next-f6s0.19.5",
+   "kuluu-next-3ac9",
+   "kuluu-next-rq2o",
+   "kuluu-next-7nw4",
+   "kuluu-next-f6s0.30.12"
+  ],
+  "comments": [
+   "kuluu-next-dwfc.8"
+  ]
+ },
+ "scorecard_observations": [
+  {
+   "row": "Scene light at 18:00 Vana: sun-to-moon swap is smooth in the reference, a step in Kuluu",
+   "concern": "Wording 'a step in Kuluu' may be stale or imprecise: sun_moon.rs has had a 24 s real-time linear ramp (model_light_mix, 355/365 and 1075/1085 minutes) since 2021d91d. The re-trial under kuluu-next-fk50.15.5 should name which light steps."
+  },
+  {
+   "row": "Moon phase on the HUD (no icon in either)",
+   "concern": "Matched on absence only; it does not cover the moon tint tables 0x4E/0x4F cited at moon_material.rs:53."
+  },
+  {
+   "row": "Lift deck carries a rider standing on it (Palborough lift)",
+   "concern": "Same RIDE_CAPTURE_YALMS window as the matched walk-on row; the difference likely lies in deck height (f6s0.31.3), not capture."
+  }
+ ],
+ "missing_rows": [
+  "Scene light at 06:00 Vana: moon-to-sun swap (only the 18:00 row exists; kuluu-next-fk50.15.5 covers both).",
+  "Zone LOD band switch distance at one placement with distinct h/m/l meshes (kuluu-next-dwfc.8.1).",
+  "Foliage cutout edge on a '_' texture and a '#' clamped texture (kuluu-next-dwfc.8.2).",
+  "Mirrored zone placement winding (kuluu-next-dwfc.8.2).",
+  "Indoor zone lighting with the 0x2F indoor bit set, for example a Mog House or Metalworks interior (kuluu-next-fk50.53).",
+  "Held lock across a server retarget or assist while locked (kuluu-next-f6s0.37).",
+  "Moon tint across weekdays at a fixed phase (kuluu-next-f6s0.39.4).",
+  "Fall onto a bank steeper than the floor threshold stops on it (kuluu-next-0cy).",
+  "Sub-area interior shell drawn from outside (kuluu-next-7r2t)."
+ ],
+ "evidence_sha256": {
+  "docs/sun-direction-observations-20261129.json": "7756c546584dc3f3fe4c0244689d762f7581d3e142aa9985332be1c6c310e4c0",
+  "docs/particle-environment-light-op90-observations-20261129.json": "2878b12013e9a2a221e76a17e481f0de146f464ba811fe41d745baac3c483a19",
+  "docs/texture-alpha-upload-observations-20261129.json": "f6a7ba6378d80fad3a45165a4d4c7c3064cf188a65408f323f49ec718bc7d07f",
+  "docs/moon-phase-sheet-observations.md": "a4a4ccf08d0e1c94bf700fd81a1cd572aa1d7984e483c4f1407b4bb04fb810cc",
+  "docs/lift-observations.md": "dfb57425ec5ed7f35e856546474941dcb8faa5188753dfdfd0aa648b8ee99e22",
+  "docs/map-cell-selection-observations.md": "ec1fdffc6e9d65c738c081e5c2f3e7da5cd6d940792506e7a3b4801eaa9197f8",
+  "docs/convex-wall-contact-research-20261202.md": "ad49170d713960b05ee28cfb6fc255a6e7bca0cfae73517716fa295604c0a70c",
+  "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json": "1e67968306d148b756f89be81a3a5808df5ecc2ac8371ebc10e03ccbba80df7b",
+  "docs/port-water-draw-observations-20261129.json": "d36840ff1e72246be24d6fa6cea1117c338bc8987af1a95032e9c7e49230a5d2",
+  "docs/fishing-contract-audit.json": "a0ede0577529ce987da3a50b1c39e334114d54ff08254f53e44e67d63e665ae2",
+  "docs/selbina-fishing-location-observations-20261120.json": "928914da55b9712fa416612285645dd4916d410712a899b78ed71ca6a16639cf",
+  "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json": "56f7b51c5742bc78d3d453e0b2de416a91843a6c56d129c82bfe395320ad13b6",
+  "docs/sun-lens-flare-research-20261202.md": "3c5ac0efac608b3ded785fac1264a6aa85e595768f95cb60395f3853fd801d20",
+  "docs/parity-scorecard.json": "353a080e8bbedaba34eaf93a811efd818a79d2b42da4a397f9c4715d7cc5471d"
+ },
+ "open_questions": {
+  "Q1": "The reference gives '#'-prefixed zone textures CLAMP addressing with alpha test off; Kuluu has no '#' branch. Observable only at texture edges; dwfc.8.2 should confirm before any bug.",
+  "Q2": "Who writes model word +0xd4, and does it equal the placement mirror determinant?",
+  "Q3": "Chunk LightReferences: four point slots claimed, at most two point lights observed per chunk draw.",
+  "Q4": "ZBIAS values at 0x106330d0 and 0x106331f0 versus Kuluu high depth bias."
+ },
+ "coverage_exit": "All 64 indexed citations in the 13 EN-C1 files have a disposition, a current line hash or a removal record with its successor, and an owner where work remains. dwfc.8 stays open for EN-C2 and the new evidence Beads.",
+ "priority": "kuluu-next-fk50.15.5 first (paired trial at 06:00 and 18:00; the contradiction is on paper). Then kuluu-next-dwfc.8.2 (static trace of +0xd4, stage chain and fog bit), kuluu-next-dwfc.8.1, and the indoor light trial under kuluu-next-fk50.53.",
+ "subsequent_batch": "EN-C2 (parallel, other environment files). After both: correct the research/* citations in implementing Beads as their contracts gain evidence.",
+ "resource_use": "Desk only. No client, server or account lease. Static reads of generated/all/funcs_026.c and stored observation documents."
+}

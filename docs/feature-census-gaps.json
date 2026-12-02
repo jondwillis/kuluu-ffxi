@@ -14901,6 +14901,210 @@
     "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scene light at 06:00 Vana: moon-to-sun light swap",
+   "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: only the 18:00 swap row exists; reference blends 0.1 per update",
+   "existing_row": null,
+   "reachability": "Lock server: !addtime to just before 06:00 in an open zone; burst-capture the light change in both clients",
+   "owner_bead": "kuluu-next-fk50.15.5",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vana-time-gm",
+    "provider": "lock-server",
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone placement LOD level switch distance",
+   "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: LOD band selection is not traced (dwfc.8.1)",
+   "existing_row": null,
+   "reachability": "Solo: walk away from a large zone placement along a fixed line; record the distance where the model level changes in both clients",
+   "owner_bead": "kuluu-next-dwfc.8.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone textures with '#' prefix (clamped, alpha test off) and '_' cutout foliage edges",
+   "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: reference treats '#' textures as clamped with alpha test off; Kuluu has no '#' branch (dwfc.8.2 Q1)",
+   "existing_row": null,
+   "reachability": "Solo: frame a zone surface using a '#' texture and a '_' foliage cutout at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.8.2",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mirrored zone placement face winding (model word +0xd4)",
+   "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: +0xd4 chooses CW or CCW culling; its writer is not traced (dwfc.8.2 Q2)",
+   "existing_row": null,
+   "reachability": "Solo: frame a known mirrored placement in both clients and check for missing or inside-out faces",
+   "owner_bead": "kuluu-next-dwfc.8.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Indoor lighting when the zone environment record sets the indoor bit",
+   "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: indoor light block caller unresolved",
+   "existing_row": null,
+   "reachability": "Solo: stand in an indoor zone (a Mog House or Ru'Lude Gardens palace interior) and compare lighting in both clients",
+   "owner_bead": "kuluu-next-fk50.53",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Moon tint across weekdays at a fixed moon phase",
+   "basis": "EN-C1 environment audit docs/reference-citation-environment-scene-contracts.json: moon tint tables 0x4E/0x4F; the HUD moon row does not cover them; Kuluu has a fallback weekday tint",
+   "existing_row": null,
+   "reachability": "Lock server: fix the moon phase and step !addtime across weekdays at night; capture the moon in both clients",
+   "owner_bead": "kuluu-next-fk50.15.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vana-time-gm",
+    "provider": "lock-server",
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Door opened by an event: animation, render gate and state after the event ends",
+   "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: event-written door status values and the +0x120 render-bit gate are not traced; the existing door row is server-driven only",
+   "existing_row": null,
+   "reachability": "Solo: trigger an event that opens a door (a mission or quest cutscene door), capture during and after the event in both clients",
+   "owner_bead": "kuluu-next-dwfc.8.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cutscene weather override with opcode 0x77 and restore with 0x78",
+   "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: the reference restores zone weather on 0x78 (0x100940f0); Kuluu thaw does not",
+   "existing_row": null,
+   "reachability": "Lock server: play a cutscene that sets the clock and weather, then capture weather after it ends in both clients",
+   "owner_bead": "kuluu-next-dwfc.6.4",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mog House and indoor background clear colour",
+   "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: the indoor clear colour has no pinned reader (dwfc.8.3)",
+   "existing_row": null,
+   "reachability": "Solo: in a Mog House and an indoor zone, frame open background at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.8.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone texture shimmer at distance on the baseline profile (mip chain depth)",
+   "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: f_10039830 stores 1 or 2 mip levels from config byte [0x10457aac]+0xB; Kuluu comment claims mip 0 only",
+   "existing_row": null,
+   "reachability": "Solo: frame a long ground texture run at matched camera on the baseline profile; compare distant aliasing in both clients",
+   "owner_bead": "kuluu-next-dwfc.8.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cloud layer drift speed",
+   "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: cloud UV scroll time base is not traced (dwfc.8.6)",
+   "existing_row": null,
+   "reachability": "Solo: frame the sky in an open zone for 60 s at matched camera; measure cloud displacement in both clients",
+   "owner_bead": "kuluu-next-dwfc.8.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "outdoor-daytime-sky",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Distant fog under overcast cld2 weather versus clear cld1",
+   "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: the per-generator fog-off bit is not identified (fk50.95)",
+   "existing_row": null,
+   "reachability": "Lock server: set clear then cloudy weather in an open zone; capture distant fog at matched camera in both clients",
+   "owner_bead": "kuluu-next-fk50.95",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vana-time-gm",
+    "provider": "lock-server",
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+   },
+   "scorecard_rows": []
   }
  ]
 }
