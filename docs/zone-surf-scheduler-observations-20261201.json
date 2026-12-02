@@ -111,7 +111,7 @@
     },
     "limit": "The pixel comparison measures visible motion. It does not identify the contributing draws."
   },
-  "next_check": "At c403, identify live umi3 generators and their draws. Compare the scheduled swell against the static uma1 base sheet.",
+  "next_check": "Compare c403 fixed-camera surf motion on Kuluu with the directly observed reference cycle and repeat in the player world.",
   "western_surf": {
     "path": "f_ki/effe/umi3/umi1",
     "repeat_after_ticks": 1800,
@@ -162,5 +162,38 @@
       "local_generator",
       "duration"
     ]
+  },
+  "draw_attribution": {
+    "scenario": "Baseline November client at stationary c403, mov2 selected through the title-scene DAT overlay. All 36 scalar settings matched.",
+    "selector_sha256": "bdce4856068ecb565aa440e809be7f52f4204456728b3645f6f656ceba784447",
+    "camera": {
+      "eye": [
+        -724.827,
+        -9.60012,
+        210.038
+      ],
+      "target": [
+        -742.738,
+        -13.6,
+        214.774
+      ]
+    },
+    "frame": 9060,
+    "draws": [
+      {
+        "draw": 249,
+        "mesh": "nmsb",
+        "index_count": 705,
+        "first_vertex_z": 2.0245
+      },
+      {
+        "draw": 250,
+        "mesh": "nmsa",
+        "index_count": 705,
+        "first_vertex_z": 3.8245
+      }
+    ],
+    "identification": "Both triangle-strip signatures resolve uniquely in the installed Valkurm DAT. The live umi3 scheduler was at tick 706 with 294 remaining. Its generator instances included ums2 and ums3.",
+    "captures": "artifacts/d353-surf/launcher2/{fixed-resolved-gens.json,fixed-resolved-pose.json,fixed-resolved.png,drawlog/fixed.txt,live-settings.json}"
   }
 }
