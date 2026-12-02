@@ -19,6 +19,16 @@ entity.onTrigger = function(player, npc)
     player:startEvent(ids[n + 1], 0, 0, 0, 0, 0, 0, 0, 0)
 end
 
+-- Trade starts 404 with a stand parameter probe: the n-th Trade sets parameter slot n (1-8, then wraps) to 1.
+-- The slot that carries the stand choice is undecoded (kuluu-next-f6s0.27.19).
+entity.onTrade = function(player, npc, trade)
+    local n = player:getLocalVar('syntheticTrade')
+    player:setLocalVar('syntheticTrade', (n + 1) % 8)
+    local p = { 0, 0, 0, 0, 0, 0, 0, 0 }
+    p[n + 1] = 1
+    player:startEvent(404, p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8])
+end
+
 entity.onEventUpdate = function(player, csid, option, npc)
 end
 
