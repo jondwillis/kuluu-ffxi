@@ -11067,21 +11067,17 @@
   {
    "family": "items",
    "scenario": "Potion use: drink motion and purple burst",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.38.2",
-   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*",
-   "reason_class": "needs-fix",
-   "reason": "The reference Potion sequence includes a hand-to-mouth motion, raised arm and purple swirl. The cited Kuluu food trial lacked the motion and burst; a matched Potion sequence still needs confirmation.",
+   "evidence": "artifacts/itemuse-572a-20261201/ A2 (Potion; README): paired trial 2026-12-01, Kuluu 71ef3bde saved graphics; arm +0.40/+0.32 s, burst +1.37/+1.35 s, ring end +2.59/+2.69 s (Kuluu/reference)",
    "identity": "november"
   },
   {
    "family": "items",
    "scenario": "Food use: eat motion and white burst",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.38.2",
-   "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*",
-   "reason_class": "needs-fix",
-   "reason": "The reference Apple Pie use shows a hand-to-mouth motion followed by a white-blue burst. Kuluu printed the use line but showed neither motion nor burst in the five-second capture.",
+   "evidence": "artifacts/itemuse-572a-20261201/ A3 (Apple Pie; README): paired trial 2026-12-01, Kuluu 71ef3bde saved graphics; eat motion and white burst +1.5..1.65/+1.65..1.75 s (Kuluu/reference)",
    "identity": "november"
   },
   {
