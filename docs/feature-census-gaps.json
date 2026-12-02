@@ -4261,7 +4261,7 @@
    "owner_bead": "kuluu-next-vxne.6.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Not run in this trial: needs --graphics-profile saved and a cadence trace on both clients. Static 2026-12-01 recipe. w27 2026-12-01: reference measured at all four levels (1.00, 0.74, 0.51, 0.49; local player exempt); Kuluu Max measured 1.00, Kuluu has no throttle consumer, Kuluu Min not captured live",
+   "state": "scored 2026-12-02",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local",
@@ -4278,8 +4278,10 @@
    "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0x40 values 0..3, default 3; throttle 3-v in 0x100cbde0 with per-actor phase; actor-class exemptions unresolved. Recipe: fix FFXI_FPS_LIMIT, record a static idle actor per value, frame-difference the crop for pose cadence.",
    "scorecard_rows": [
     "config: Config > Misc. 2: Animation Frame Rate Max: an idle NPC changes pose on every frame",
-    "config: Config > Misc. 2: Animation Frame Rate Level 2, Level 1 and Min throttle other actors' pose updates"
-   ]
+    "config: Config > Misc. 2: Animation Frame Rate Level 2, Level 1 and Min throttle other actors' pose updates",
+    "config: Config > Misc. 2: Animation Frame Rate slider has four positions (Min, 2 middle levels, Max) and opens on Max"
+   ],
+   "observation_2026_12_02": "survey-e1c4-ze static docs/animation-frame-rate-research-20261202.md: phase buckets, no consecutive skips, local player exempt; implementation kuluu-next-vxne.6.10, slider kuluu-next-vxne.6.11. Kuluu Min live capture still open."
   },
   {
    "family": "config",

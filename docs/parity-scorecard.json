@@ -21843,7 +21843,7 @@
    "family": "config",
    "scenario": "Config > Misc. 2: Animation Frame Rate Level 2, Level 1 and Min throttle other actors' pose updates",
    "status": "different",
-   "bead": "kuluu-next-vxne.6.3",
+   "bead": "kuluu-next-vxne.6.10",
    "evidence": "docs/config-macro-anim-paired-observations-20261201.json case A; ref ref1.log; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (Config > Misc. 2 Animation Frame Rate stepped by Enter and Left/Right), Kuluu target/debug/kuluu (repo bf04cfbf) 30 FPS, chars Surveyref/Surveynat, xi-trial, 2026-12-01; artifacts under artifacts/survey-485f/w27/",
    "reason_class": "needs-fix",
    "reason": "Reference pose-change fraction for the idle NPC is 1.00 at Max, 0.74 at Level 2, 0.51 at Level 1 and 0.49 at Min, and the local player stays at every frame. Kuluu animation_frame_rate is only a field in kuluu-render/src/hud/config_page/pages/misc2.rs with no consumer, so other actors stay at 1.00 at every level. Live Kuluu capture at Min not taken (no consumer found statically).",
@@ -22620,6 +22620,16 @@
    "evidence": "docs/chat-filters-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (baseline-kvrj4kbk), Kuluu main ca9ac92e binary sha256 98ed9689 (built by w35, minimal-ui 30 FPS baseline menus); chars Lobbyrone/Lobbykone, South Gustaberg, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w36/",
    "reason_class": "needs-fix",
    "reason": "Reference Cure II cast: both lines hidden, 'Unable to cast spells at this time.' (mode 122) prints. Kuluu with both rows ON still prints 'starts casting Cure II', 'casts Cure II.' and 'recovers 0 HP.'.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Animation Frame Rate slider has four positions (Min, 2 middle levels, Max) and opens on Max",
+   "status": "different",
+   "bead": "kuluu-next-vxne.6.11",
+   "evidence": "docs/config-macro-anim-paired-observations-20261201.json case A (reference stepped four levels, w27, pin 4cb22de, game 30261102_0, baseline, xi-trial, 2026-12-01); docs/config-page-observations.md row 193; Kuluu kuluu-render/src/hud/config_page/pages/misc2.rs slider(209, LEVELS) at d1934aeb; static docs/animation-frame-rate-research-20261202.md s1",
+   "reason_class": "needs-fix",
+   "reason": "Reference option 0x40 has four positions, default Max. Kuluu offers a 101-position slider that opens on 100. Information and behavior differ, so this is outside tolerance.",
    "identity": "november"
   }
  ]
