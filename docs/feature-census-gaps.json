@@ -15162,7 +15162,7 @@
    "owner_bead": "kuluu-next-dwfc.8.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: survey-485f-w58 paired 60 s sky captures at 2.5 s steps found no coherent translation; reference sky decorrelates faster in an indicative comparison; matched-angle capture still needed | Earlier: open",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "client-local",
@@ -15482,7 +15482,7 @@
    "owner_bead": "kuluu-next-dwfc.4.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: survey-485f-w58 2026-12-02 paired capture at the wta2 emitter: neither client draws spray in daylight Wind weather, so sway is not comparable; a time or weather gate would need lock-server | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -15519,7 +15519,7 @@
    "owner_bead": "kuluu-next-dwfc.5.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: survey-485f-w58 found La Theine zone 0x2E emitters carry bit 0 clear and draw nothing visible in the reference; the flag-set branch is in spell effect DATs and was not walked | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -15829,7 +15829,7 @@
    "owner_bead": "kuluu-next-dwfc.5.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open; survey-485f-w58 could not stage the body pieces (inventory full); no frames | Earlier: open",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",
@@ -16231,7 +16231,7 @@
    "owner_bead": "kuluu-next-7m8.22",
    "priority": "P4",
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: survey-485f-w58 framed La Theine and West Ronfaure in both clients; no table 2 selection visible; caller untraced | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
