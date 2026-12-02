@@ -6908,7 +6908,7 @@
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-yxn4.29; bundle kuluu-next-9mxi",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-9mxi NPC title event fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r2 route b, bundle kuluu-next-9mxi (event overlays).",
-    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved. No fixture produces lines 8990/8994 yet; prerequisite kuluu-next-ce2h."
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved. Lines 8990/8994 come from s2c 0x027; fixtures title-announce-0x027-8990/-8994/-8994-hidden were added by kuluu-next-ce2h (d2502df5, survey-485f-h32), and are unobserved live."
    },
    "evidence": "Matched title-changer row covers peer chat during a paid change.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Moozo-Koozo 17719498 events 674/675, fee menu 8988 includes 'Let the bard decide your title.'; announcement candidate 8994 is referenced only by Urbiolaine 17719643 event 3529; the daily random title is server state. Fixture title-npc-talk-674-675. Missing row for the random row and announcement."
@@ -13075,7 +13075,7 @@
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.17; bundle kuluu-next-9mxi",
     "survey_2026_12_01_h5": "survey-485f-h5: erudite-moogle-talk-3637-3638 has 8 Talk and 3 update presets (events 3637 and 3638 only in ROM/21/39.DAT block 354); balance and reward slots are probe_variant.",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: Lua event overlay for Erudite Moogle (no LSB script); retarget to actor 17719720. Evidence: No LSB script.",
-    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved. The fixture probably targets an empty actor; prerequisite kuluu-next-w7m7."
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved. The fixture now starts events on actor 17719720 (kuluu-next-w7m7, eb864b99, survey-485f-h32). Unobserved live."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 230 actor 17719720 (nameless) event 3637 registration 16732-16745, event 3638 exchange 16746-16778. Fixture erudite-moogle-talk-3637-3638 targets 17719722, which has empty event code; retarget to 17719720."
   },
