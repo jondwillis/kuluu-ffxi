@@ -1,0 +1,362 @@
+{
+ "title": "Message codes and item help paired observations (survey-485f-w49)",
+ "date": "2026-12-02",
+ "worker": "survey-485f-w49",
+ "beads": [
+  "kuluu-next-yxn4.73",
+  "kuluu-next-yxn4.74",
+  "kuluu-next-yxn4.75",
+  "kuluu-next-yxn4.77",
+  "kuluu-next-yxn4.78",
+  "kuluu-next-f6s0.27.51.1",
+  "kuluu-next-f6s0.27.69.1"
+ ],
+ "identity": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "ffximain_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_launch": "build/reference-november/build/milestone-evidence/launches/baseline-ucf1h8hk (profile baseline, live_verified false; recomp host enhancements off per baseline profile)",
+  "reference_control_port": 54481,
+  "kuluu_binary": "target/idx-survey-w35/debug/kuluu",
+  "kuluu_binary_sha256": "98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc",
+  "kuluu_source": "main fe313e89 (w35 survey build)",
+  "kuluu_settings": "isolated runtime artifacts/verification-runtime/native-ui-trxpk9ne: graphics minimal-ui, Reference Minimum, 30 FPS, UI scale 1.0, KULUU_WINDOW_HIDDEN=1, key-drive port 55481",
+  "server": "xi-trial (LSB) on the Mac mini",
+  "characters": {
+   "reference": "Surveyref (charid 9, account 1006)",
+   "kuluu": "Surveynat (charid 10, account 1007)"
+  },
+  "fixture": "before dump artifacts/survey-485f/w49/before.sql (sha256 853c928b373f56b6a85d428b93ea817c4545ba608ee1e919b3dff666dfe3b64f), gmlevel 5 on both, start zone 100/234 then GM travel",
+  "landed_commits_after_fe313e89": [
+   {
+    "commit": "79d73375",
+    "touches": "ffxi-dat/src/dmsg.rs",
+    "effect": "event-menu row ids and row split; does not change codes 7F 93, A4-A8, AB, AC, B0, B1, B4"
+   },
+   {
+    "commit": "1dccc7a4",
+    "touches": "ffxi-dat/src/dmsg.rs, kuluu-session/src/event_dialog.rs",
+    "effect": "7F 85 player-gender alternative only; no change to the codes or fishing routing in this survey"
+   },
+   {
+    "commit": "93088270",
+    "touches": "kuluu-render/src/hud/item_detail.rs",
+    "effect": "Escutcheon progress lines only; no pearl charge or hourglass line change"
+   }
+  ],
+  "landed_fix_note": "No case here is fixed by a landed commit; all cases score against the w35 binary."
+ },
+ "method": "One character per client, same zone and GM command per step. Reference text from chat_log (seq, mode, text); Kuluu text read from window-only key-drive screenshots with log crops. Item detail read from inventory (Ctrl+I) frames. Frame names: <tag>.png full window, <tag>-log.png / -detail.png crops; reference lines in ref/<tag>-lines.json. Reference chat_log text ends with a trailing prompt glyph rendered as '1'; it is not part of the line.",
+ "notes": [
+  "Reference expander keeps two numeric arrays: basic/battle (0x029, 0x02D) and event (0x02A, 0x033/0x034). 7F B4 reads the basic array even in zone dialog.",
+  "Reference date codes show host local time (PST on this host)."
+ ],
+ "cases": [
+  {
+   "id": "A1",
+   "gap": "chat: Zone dialog lines using code 7F 93 keep the following character (e.g. name then comma)",
+   "bead": "kuluu-next-yxn4.73",
+   "scenario": "Zone 101 (East Ronfaure), !messagespecial 11011 0 (Smilebringer line with 7F 93 then comma)",
+   "reference": "Hi there! I'm , your friendly neighborhood smile sergeant!\nI'm in charge of running the beginner level Smilebringer Boot Camp in this area. (mode 142)",
+   "kuluu": "Hi there! I'm  your friendly neighborhood smile sergeant! ... (comma after the code dropped)",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w49/ref/A1-11011.png",
+     "artifacts/survey-485f/w49/ref/A1-11011-log.png",
+     "artifacts/survey-485f/w49/ref/A1-11011-lines.json"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w49/kuluu/A1-11011.png",
+     "artifacts/survey-485f/w49/kuluu/A1-11011-log.png"
+    ]
+   }
+  },
+  {
+   "id": "A2",
+   "gap": "chat: Zone dialog lines using code 7F 93 keep the following character (e.g. name then comma)",
+   "bead": "kuluu-next-yxn4.73",
+   "scenario": "Zone 101, !exec player:messageName(11011, player, 0) (0x027 name message)",
+   "reference": "Same text as A1, mode 146; 0x027 does not fill the 7F 93 string, so the name stays empty",
+   "kuluu": "Same as A1 (comma dropped)",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "unobserved": "The filled-name branch: no LSB message path that fills the 7F 93 string was found.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w49/ref/A2-11011-name.png",
+     "artifacts/survey-485f/w49/ref/A2-11011-name-log.png",
+     "artifacts/survey-485f/w49/ref/A2-11011-name-lines.json"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w49/kuluu/A2-11011-name.png",
+     "artifacts/survey-485f/w49/kuluu/A2-11011-name-log.png"
+    ]
+   }
+  },
+  {
+   "id": "D1",
+   "gap": "chat: Zone dialog date, Earth time and Vana'diel time strings (codes 7F A4-A8, AB, AC)",
+   "bead": "kuluu-next-yxn4.77",
+   "scenario": "Zone 110, !messagespecial 12275 789012345",
+   "reference": "Month: 1, Day: 1, Year: 2027\nTime: 9:5:45.",
+   "kuluu": "Month: 01, Day: 01, Year: 2027\nTime: 09::.",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "detail": "Minute and second fields (A4, A5) are empty in Kuluu. Kuluu also zero-pads month, day and hour; the reference does not pad these fields.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w49/ref/D1-12275.png",
+     "artifacts/survey-485f/w49/ref/D1-12275-log.png",
+     "artifacts/survey-485f/w49/ref/D1-12275-lines.json"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w49/kuluu/D1-12275.png",
+     "artifacts/survey-485f/w49/kuluu/D1-12275-log.png"
+    ]
+   }
+  },
+  {
+   "id": "D2",
+   "gap": "chat: Zone dialog date, Earth time and Vana'diel time strings (codes 7F A4-A8, AB, AC)",
+   "bead": "kuluu-next-yxn4.77",
+   "scenario": "Zone 182, !messagespecial 7283 789012345 789099999 3600 0",
+   "reference": "--- time(real) ---\nnow :2027/01/01 09:05:45\nnext:2027/01/02 09:26:39\nexit:2001/12/31 08:00:00\nout :2001/12/31 07:00:00",
+   "kuluu": "now :2027// :05:45 / next:2027// :26:39 / exit:2001// :00:00 / out :2001// :00:00",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "detail": "Month, day and hour (A6, A7, A8) are empty in Kuluu.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w49/ref/D2-7283.png",
+     "artifacts/survey-485f/w49/ref/D2-7283-log.png",
+     "artifacts/survey-485f/w49/ref/D2-7283-lines.json"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w49/kuluu/D2-7283.png",
+     "artifacts/survey-485f/w49/kuluu/D2-7283-log.png"
+    ]
+   }
+  },
+  {
+   "id": "D3",
+   "gap": "chat: Zone dialog date, Earth time and Vana'diel time strings (codes 7F A4-A8, AB, AC)",
+   "bead": "kuluu-next-yxn4.77",
+   "scenario": "Zone 230, !messagespecial 10020 0 789012345",
+   "reference": "You won't be able to encounter that particular ENM until 1520/3/3 4:23 (2027, Jan. 1 9:05:45 Earth time).",
+   "kuluu": "You won't be able to encounter that particular ENM until  ( Earth time).",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "detail": "Vana'diel date (AC) and Earth date (AB) are empty in Kuluu.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w49/ref/D3-10020.png",
+     "artifacts/survey-485f/w49/ref/D3-10020-log.png",
+     "artifacts/survey-485f/w49/ref/D3-10020-lines.json"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w49/kuluu/D3-10020.png",
+     "artifacts/survey-485f/w49/kuluu/D3-10020-log.png"
+    ]
+   }
+  },
+  {
+   "id": "D4",
+   "gap": "chat: Zone dialog date, Earth time and Vana'diel time strings (codes 7F A4-A8, AB, AC)",
+   "bead": "kuluu-next-yxn4.77",
+   "scenario": "Zone 80, !messagespecial 12964 789012345 x4 (line reads event param 8, which stays 0)",
+   "reference": "Your current Sigil will expire on 886/1/1 0:00 (2001, Dec. 31 7:00:00 Earth time).",
+   "kuluu": "Your current Sigil will expire on  ( Earth time).",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "detail": "Zero-valued AC/AB still print the epoch date in the reference; Kuluu prints nothing.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w49/ref/D4-12964.png",
+     "artifacts/survey-485f/w49/ref/D4-12964-log.png",
+     "artifacts/survey-485f/w49/ref/D4-12964-lines.json"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w49/kuluu/D4-12964.png",
+     "artifacts/survey-485f/w49/kuluu/D4-12964-log.png"
+    ]
+   }
+  },
+  {
+   "id": "E1",
+   "gap": "chat: Zone dialog gil amounts (code 7F B4)",
+   "bead": "kuluu-next-yxn4.78",
+   "scenario": "Zone 280 (Mog Garden), !messagebasic 565 1500 0 then !messagespecial 7592 77",
+   "reference": "Surveyref obtains 1,500 gil. (mode 131); GIL:1,500 gil (mode 142, 7F B4 reads basic param 0 = 1500)",
+   "kuluu": "Surveynat obtains 1,500 gil.; (F)NextIdx: 77 (text of entry 7593)",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "detail": "The basic 565 line matches. For 7592 Kuluu prints the neighbouring entry 7593. Candidate cause: kuluu-session fishing_chat era reconciliation remaps the index in fishing zones before zone_chat_text. Filed separately.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w49/ref/E1-7592.png",
+     "artifacts/survey-485f/w49/ref/E1-7592-log.png",
+     "artifacts/survey-485f/w49/ref/E1-7592-lines.json"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w49/kuluu/E1-7592.png",
+     "artifacts/survey-485f/w49/kuluu/E1-7592-log.png"
+    ]
+   }
+  },
+  {
+   "id": "E2",
+   "gap": "control for E1",
+   "bead": "kuluu-next-yxn4.78",
+   "scenario": "Zone 280, !messagespecial 7588 5",
+   "reference": "Check：5 (full-width colon)",
+   "kuluu": "Check:5",
+   "result": "matched",
+   "detail": "Control: an adjacent decodable entry is not shifted. The colon glyph difference is presentation inside tolerance.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w49/ref/E2-7588.png",
+     "artifacts/survey-485f/w49/ref/E2-7588-log.png",
+     "artifacts/survey-485f/w49/ref/E2-7588-lines.json"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w49/kuluu/E2-7588.png",
+     "artifacts/survey-485f/w49/kuluu/E2-7588-log.png"
+    ]
+   }
+  },
+  {
+   "id": "BC1",
+   "gap": "chat: Merit point category names in basic messages 380 and 381 (code 7F B0); chat: Job point category name in basic message 720 (code 7F B1)",
+   "bead": "kuluu-next-yxn4.74, kuluu-next-yxn4.75",
+   "scenario": "Zone 280, outside the Merit Points and Job Points menus: !messagebasic 380 64 1, !messagebasic 381 64 0, !messagebasic 720 32 1",
+   "reference": "No line for any of the three (the 7F B0 / 7F B1 category tables are not loaded outside their menus; the line is dropped)",
+   "kuluu": "381: 'Your <merit> modification has dropped to level <level>'; 720: 'Your <job point category> modification has risen to level <level>.'; the 380 line scrolled out of the 4-line log and was not captured",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w49/ref/BC1-basic.png",
+     "artifacts/survey-485f/w49/ref/BC1-basic-log.png",
+     "artifacts/survey-485f/w49/ref/BC1-basic-lines.json"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w49/kuluu/BC1-basic.png",
+     "artifacts/survey-485f/w49/kuluu/BC1-basic-log.png",
+     "artifacts/survey-485f/w49/kuluu/BC1-basic-log2.png"
+    ]
+   }
+  },
+  {
+   "id": "BC2",
+   "gap": "same as BC1 (menu branch)",
+   "bead": "kuluu-next-yxn4.74, kuluu-next-yxn4.75, kuluu-next-f6s0.23.1",
+   "scenario": "Natural menu path: raise and lower a merit; spend a job point",
+   "reference": "Stored evidence, same pin and game: 'Your Max HP modification has risen to level 1.' and 'Your Max HP modification has dropped to level 0.' (docs/merit-spend-observations-20261122.json); 'Your Mighty Strikes Effect modification has risen to level 1.' mode 132 (artifacts/parity-survey-61fc/g5/notes.md)",
+   "kuluu": "Not reachable: Kuluu has no Merit Points or Job Points menu (scorecard rows missing under kuluu-next-f6s0.23.1)",
+   "result": "missing",
+   "reason_class": "needs-fix",
+   "frames": null
+  },
+  {
+   "id": "F1",
+   "gap": "items: Signal Pearl and Tactics Pearl item detail: charges and reuse display",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "scenario": "Zone 280, bag grown by 3, !additem 14810 and !additem 14811, Items (Ctrl+I) focus each pearl, not equipped",
+   "reference": "Signal pearl: '<1/1 0:10/[6:00:00, 0:10]>'; Tactics pearl: '<50/50 0:10/[3:00, 0:10]>' (right-aligned, cyan, last help line)",
+   "kuluu": "Signal pearl: '<1/1 0:00:00/[6:00:00]>'; Tactics pearl: '<50/50 0:00:00/[0:03:00]>' (left-aligned, white)",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "detail": "Kuluu omits the equip delay (', 0:10' inside the brackets) and shows 0:00:00 remaining where the reference shows the 0:10 equip delay. The reference prints m:ss below one hour (3:00, 0:10) and h:mm:ss at or above one hour (6:00:00); Kuluu always prints h:mm:ss. Title, slot, description, level line and Rare/Ex badges agree.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w49/ref/F2-pearl-a.png",
+     "artifacts/survey-485f/w49/ref/F2-pearl-a-detail.png",
+     "artifacts/survey-485f/w49/ref/F2-pearl-signal.png",
+     "artifacts/survey-485f/w49/ref/F2-pearl-signal-detail.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w49/kuluu/F2-pearl-a.png",
+     "artifacts/survey-485f/w49/kuluu/F2-pearl-a-detail.png",
+     "artifacts/survey-485f/w49/kuluu/F2-pearl-signal.png",
+     "artifacts/survey-485f/w49/kuluu/F2-pearl-signal-detail.png"
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "gap": "items: Signal Pearl and Tactics Pearl item detail: charges and reuse display",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "scenario": "/equip ear1 \"Tactics Pearl\", wait 12 s, Items focus Tactics Pearl (equipped)",
+   "reference": "'<50/50 0:00/[3:00, 0:10]>'",
+   "kuluu": "'<50/50 0:00:00/[0:03:00]>'",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w49/ref/F3-equipped-detail.png",
+     "artifacts/survey-485f/w49/ref/F3-equipped-enter.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w49/kuluu/F3-equipped-detail.png",
+     "artifacts/survey-485f/w49/kuluu/F3-equipped-enter.png"
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "gap": "items: Signal Pearl and Tactics Pearl item detail (use without a fellow)",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "scenario": "Equipped Tactics Pearl, no adventuring fellow: Items > Tactics Pearl > Use > self (and /item \"Tactics Pearl\" <me>)",
+   "reference": "Item action menu rows Use and Drop. Use shows the casting bar; server sends 0x029 message 56, actor = target = self, param 14811 (captured by a packet_in hook); the reference prints no log line. Charges stay 50/50. /item with <me> did nothing visible.",
+   "kuluu": "Item action menu row Use only (no Drop row). Use shows the casting bar and the log prints 'Unable to use item.' Charges stay 50/50 (DB exdata unchanged).",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "detail": "The pearl is not usable without a fellow on this server in either client. The reference suppresses basic message 56 in this case; the reason is not established. The missing Drop row is a separate item-menu difference.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w49/ref/F3-use-menu-1.png",
+     "artifacts/survey-485f/w49/ref/F3-use-menu-2.png",
+     "artifacts/survey-485f/w49/ref/F3-use-r-grid.png",
+     "artifacts/survey-485f/w49/ref/F3-use-r-after.png",
+     "artifacts/survey-485f/w49/ref/F3-after-close-log.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w49/kuluu/F3-use-menu-1.png",
+     "artifacts/survey-485f/w49/kuluu/F3-use-menu-2.png",
+     "artifacts/survey-485f/w49/kuluu/F3-use-log.png"
+    ]
+   }
+  },
+  {
+   "id": "G1",
+   "gap": "items: Perpetual Hourglass item help: zone name and end time line",
+   "bead": "kuluu-next-f6s0.27.69.1",
+   "scenario": "Zone 280: !exec local i=player:addItem({id=4237,quantity=1}) i:setExData({flags=1,startTime=1796000000,endTime=1796001800,zoneId=185}); Items focus Perpetual Hrglass.",
+   "exdata_hex": "000001000000000008D00C6B00C90C6BB900000000000000",
+   "reference": "Extra help line '<DynamisSan : 2026, Nov. 29 17:23:20>' after the description",
+   "kuluu": "No extra line; description only",
+   "result": "missing",
+   "reason_class": "needs-fix",
+   "unobserved": "Void (grey) state with flags 0 was not trialled.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-485f/w49/ref/G1-hourglass.png",
+     "artifacts/survey-485f/w49/ref/G1-hourglass-detail.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-485f/w49/kuluu/G1-hourglass.png",
+     "artifacts/survey-485f/w49/kuluu/G1-hourglass-detail.png"
+    ]
+   }
+  }
+ ],
+ "cleanup": {
+  "items": "pearls and hourglass removed with !delitem after /equip ear1; bag size restored to 30 with changeContainerSize(0, -3)",
+  "clients": "both shut down with /shutdown; pids exited",
+  "fixture": "chars rows restored with scripts/fixture_restore_sql.py; char_look.main (char 10), char_history.distance_travelled and char_recast.time restored by single-column UPDATE. After dump sha256 97cd7b151f0ae03076a3eb9d9fa36210e758f08834242d4013e7368cdc190024 equals before.sql except one server-created all-zero char_style row for char 10 (left in place; no DELETE).",
+  "leases": "released account:svref1111, account:svnat1111, reference-port:54481, kuluu-keydrive-port:55481, build:target/idx-survey-w35"
+ }
+}
