@@ -25669,6 +25669,16 @@
    "identity": "november"
   },
   {
+   "family": "world-render",
+   "scenario": "Cloud layer drift speed at a matched sky view (West Ronfaure, 4 s decorrelation)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.6",
+   "evidence": "docs/outdoor-sky-cloud-drift-paired-observations-20261202.json#cases.sky_patch_decorrelation (ref 4cb22de baseline, game 30261102_0, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "Reference sky patch decorrelates faster (normalized correlation 0.10 at 4.0 s) than Kuluu (0.36). Kuluu advances cloud UV per rendered frame at 30 FPS; the reference time base is not traced, so the rate gap is unquantified.",
+   "identity": "november"
+  },
+  {
    "family": "chat",
    "scenario": "Conflict: <gatebreach> chat token ON and OFF after a self 0x037 with Gate Breach (synthetic provider)",
    "status": "different",

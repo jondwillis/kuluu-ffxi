@@ -15262,13 +15262,15 @@
    "owner_bead": "kuluu-next-dwfc.8.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-485f-w58 paired 60 s sky captures at 2.5 s steps found no coherent translation; reference sky decorrelates faster in an indicative comparison; matched-angle capture still needed | Earlier: open",
+   "state": "scored 2026-12-02 (survey-f8a8-w3): matched-camera paired capture shows the reference sky decorrelates faster than Kuluu (nc 0.10 versus 0.36 at 4.0 s); needs-fix dwfc.8.6. Residual gap: per-layer UV rate/direction and cld1/cld2 identity. | Earlier: partial (survey-485f-w58)",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Cloud layer drift speed at a matched sky view (West Ronfaure, 4 s decorrelation)"
+   ]
   },
   {
    "family": "world-render",
@@ -17354,6 +17356,23 @@
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cloud layer UV scroll rate, direction and layer identity (residual of cloud drift speed)",
+   "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: cloud UV scroll time base is not traced (dwfc.8.6)",
+   "existing_row": null,
+   "reachability": "Solo: track a single cloud feature across frames at fixed camera in both clients, or trace the UV scroll time base",
+   "owner_bead": "kuluu-next-dwfc.8.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: needs a trace or pixel-flow measure of each cloud layer; evidence docs/outdoor-sky-cloud-drift-paired-observations-20261202.json",
+   "triage": {
+    "fixture_group": "outdoor-daytime-sky",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
    },
    "scorecard_rows": []
   }

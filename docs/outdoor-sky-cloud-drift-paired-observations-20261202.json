@@ -1,0 +1,48 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-f8a8-w3",
+ "bead": "kuluu-next-dwfc.8.6",
+ "scope": "Cloud layer drift speed in an open zone at a matched camera (resolves survey-485f-w58 matched-angle residual)",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de baseline profile, game 30261102_0, run-reference.py --reference-root reference/xi-on-anything",
+  "kuluu": "main a2c07710 isolated Minimum graphics, key-drive",
+  "server": "xi-trial",
+  "accounts": "sv3ref1114 / sv3nat1114 leased"
+ },
+ "scenario": "West Ronfaure (zone 100), !pos 480 69 235 on both characters, same camera heading and arrow-key tilt on both, sky patch x5-50 y80-200 (rock-free), frames at 0.8 s steps, normalized correlation of the patch versus lag",
+ "cases": {
+  "sky_patch_decorrelation": {
+   "lag_s": [
+    0.8,
+    1.6,
+    2.4,
+    4.0,
+    6.4,
+    12.8
+   ],
+   "reference_nc_mean": [
+    0.74,
+    0.53,
+    0.38,
+    0.1,
+    -0.21,
+    -0.29
+   ],
+   "kuluu_nc_mean": [
+    0.85,
+    0.66,
+    0.52,
+    0.36,
+    -0.01,
+    -0.54
+   ],
+   "reading": "Reference patch decorrelates about 1.4-2x faster at 2.4-4.0 s. Direction of scroll and absolute UV rate are not measured."
+  }
+ },
+ "unreached": [
+  "UV scroll rate and direction per layer",
+  "cld1 versus cld2 layer identity and which layer is visible at the patch",
+  "reference time base (frame versus wall clock) not traced"
+ ],
+ "cleanup": "Both clients shut down with /shutdown. Characters stay in West Ronfaure at 480 69 235 (originally Southern San d'Oria). Leases released."
+}
