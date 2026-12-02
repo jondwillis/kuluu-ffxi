@@ -1,0 +1,56 @@
+{
+  "bead": "kuluu-next-zm81.6",
+  "date": "2026-12-01",
+  "worker": "implement-9367-wd",
+  "follow_up_bead": "kuluu-next-zm81.23",
+  "identity": {
+    "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "root": "/Volumes/Kuluu/src/xi-ref-audio", "local_changes": "silent-sound-diagnostics.patch + silent-sound-volume-log.patch (scripts/reference-patches)", "app_sha256": "30aaa6257530725e83e6e207b60d704a28255c8ba61519e3e75f1f7f25d94815", "game": "30261102_0", "profile": "baseline, --silent-audio null sink (log line 'null audio sink (FFXI_NULL_AUDIO=1)'), FFXI_SOUND_LOG=1", "account_char": "jwref1102 / Shadecheck (charid 7), South Gustaberg then Port San d'Oria", "control_port": 54411},
+    "kuluu": {"binary": "target/debug/kuluu", "sha256": "a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08", "repo_head_at_run": "e2a7775c", "built_from": "a25397ab per caller", "game": "30261102_0", "settings": "baseline menus, saved graphics profile with private empty HOME (Low defaults), --sound with audio.json master 0.01 (near silent; no Kuluu null sink exists), effects 1.0 or 0.6", "account_char": "jwnat1102 / Shadenative (charid 8), Southern San d'Oria 234"},
+    "host_load": "load average 10-19 on 10 CPUs during the reference run (frames 180-320 ms); about 10 during Kuluu runs; reference chat-to-effect latency 12-20 s is host/command latency, not a cue offset",
+    "gm_commands": "!changejob <job> 10, !givexp 2000 (level-up); !hp 0 (K.O.); commands under server scripts/commands: changejob.lua, givexp.lua, setplayerlevel.lua also available; !raise is refused for the reference while unconscious"
+  },
+  "level_up": {
+    "reference_hundredths_dB": {
+      "slider_max_center": [[-367, -547], [-308, -367]],
+      "slider_max_offset_camera_about_90deg": [[-298, -350], [-298, -357]],
+      "slider_lowered_center": [[-1302, -1463]],
+      "slider_lowered_offset": [[-1221, -1280]],
+      "pan": "0 for both cues in all 6 trials",
+      "order": "se012094 (hash 73cbd22a) then se000007 within 1-5 ms",
+      "third_positional_se012094": "not observed in 8 s windows in any trial",
+      "slider_note": "lowered slider position is about 60 percent fill (screenshot ref/vol-c.png); key presses did not step the slider one-to-one under load"
+    },
+    "kuluu": {
+      "ids_order": "12094 then 7, once each, 0-3 ms apart, in all 6 trials; no third cue",
+      "request_to_chat_ms": "448-875",
+      "volume_linear": {"effects_1.0_center": 0.01, "effects_1.0_offset": [0.01, 0.01], "effects_0.6_center": 0.006, "effects_0.6_offset": 0.006},
+      "note": "volume equals master*effects exactly; no per-cue gain; no pan; camera yaw -4.688 (center) vs -3.068 (offset, 1.62 rad)"
+    },
+    "verdict": "ids and order match; gain differs (reference per-cue attenuation about -3 dB at max slider, Kuluu none) and Kuluu has no pan (reference pan 0 here, so a pan term cannot be checked at self-sited cues). Row candidate: Level-up sound: mixer gain and positional cue stays different, needs-fix (kuluu-next-zm81.23). ids/order row stays matched."
+  },
+  "ko": {
+    "reference": [
+      {"trial": "K1 South Gustaberg 107", "voice": "se501015 +67 ms (play +71, -367 mB pan 0)", "music111_open_ms": 1369, "music111_play_ms": 1381, "footstep": "se101010 +1613"},
+      {"trial": "K2 Port San d'Oria 232", "voice": "se501016 +65 ms (play +67, -547 mB pan 0)", "music111_open_ms": 1370, "music111_play_ms": 1404, "footstep": "se101010-family +1623"}
+    ],
+    "reference_anchor": "first state poll reporting hp 0 (poll gap about 100 ms under load), so offsets are upper bounds by that gap",
+    "kuluu": [
+      {"trial": "KO1", "voice": "se501016 +41 ms", "music111_transition_ms": 1334, "footstep": "se101005 +719"},
+      {"trial": "KO2", "voice": "se501014 +60 ms", "music111_transition_ms": 1336, "footstep": "se101005 +755"}
+    ],
+    "kuluu_anchor": "first self 0x0DF hp=0 log line",
+    "verdict": "one random death voice (501014/15/16 family) at about 0.05 s and music 111 at about 1.34-1.38 s in both clients: music offset within 0.04 s of reference (limit 0.3 s). Footstep timing differs (terrain differs; owned by zm81.7). Kuluu music start observed from the audio::bgm transition log in an unmuted (master 0.01) run."
+  },
+  "revive_before_cue": {
+    "reference": "not collectable: '!raise' returns 'You cannot use that command while unconscious' and the home point revive takes more than 1.4 s, so no revive lands before the voice (about 0.07 s) or the music (1.37 s)",
+    "kuluu": "!raise at +0.11 s and Enter at +0.63 s did not revive before the music (music111 transition at +1.336 s, voice at +0.06 s); the raise prompt did not complete in time, so cancellation was not exercised live. Unit coverage exists from 117703d1 (a_revive_or_despawn_before_the_voice_frame_cancels_the_voice).",
+    "status": "open: needs a second GM character to raise the first, or a faster accept path"
+  },
+  "fixture": {
+    "reference_char_7": "WAR 1 exp 0, WHM 99 exp 53599, position 107 579/0.764/-305 restored via GM and SQL; heading 61 became 0; mp stat full",
+    "kuluu_char_8": "MNK 1 exp 0, COR 99, hp 1293, zone 234 117/0.994/-75.46 restored; heading unchanged",
+    "snapshots": ["artifacts/zm81.6-paired-audio/fixture7-before.txt", "artifacts/zm81.6-paired-audio/fixture8-before.txt"],
+    "note": "the first leased pair (Readability, Banktrial) had gmlevel 0; its gmlevel was not changed and the pair was released unused"
+  },
+  "evidence": "artifacts/zm81.6-paired-audio/ (ref/client.log, ref/*.txt, nat/n3, nat/n4 client.log and *.txt, drivers zr.py lvl.py ko.py nat.py klvl.py kko.py)"
+}

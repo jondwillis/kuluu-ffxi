@@ -13157,6 +13157,89 @@
       "probe_variant": "The retail tally disclosure and bonus thresholds are checked against pinned messages 10331-10344 only.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "einherjar-runtime-enable",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Einherjar: enter Wings I-III through a reservation and Glowing Lamp admission"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27",
+      "commands": [
+        "!exec xi.einherjar.settings.EINHERJAR_ENABLED = true   # not a key of settings/default/main.lua, so no XI_MAIN_ override reaches it",
+        "Check the main level: it must be 60 or more (EINHERJAR_LEVEL_MIN)",
+        "!addmission toau immortal_sentries then !completemission toau immortal_sentries",
+        "!additem 5413 1   # Smoldering Lamp; keep at least one free slot for the Glowing Lamp (5414)",
+        "!zone 78 then !pos 486 -227.6 -20 78 (Entry Gate _260, actor 17097343)  # Hazhalm Testing Grounds",
+        "Trade the Smoldering Lamp: event 2, pick a chamber option 65-74; the Glowing Lamp 5414 is issued; trade it back: event 3, option 1 enters the chamber"
+      ],
+      "layout_source": "LSB 73e01519 scripts/zones/Hazhalm_Testing_Grounds/npcs/_260.lua (events 2 and 3, onTrade, instanceEntry), scripts/globals/einherjar/settings.lua and reservation.lua (meetsRequirementsForReservation: level, ToAU Immortal Sentries, lockout), data/zones/hazhalm_testing_grounds/npcs.yaml (actor 17097343), sql/item_basic.sql (5413, 5414). Zone ids 78 and 246 are from data/enums/zone.yaml. Staging only.",
+      "staging": {
+        "zone": 78,
+        "pos": [
+          486.0,
+          -227.6,
+          -20.0
+        ],
+        "note": "Gate position from npcs.yaml; stand 2.5 yalms from it and confirm the zone id with !zone before trusting it. The gate ignores trades while EINHERJAR_ENABLED is false."
+      },
+      "limits": "The runtime flag lasts until the map restarts or the hold ends. Only the entry gate is staged; chamber content and the second participant need their own trial.",
+      "probe_variant": "Chamber options 65-74 are separate runs; refusals (REQUIREMENTS_UNMET, ENTRY_PROHIBITED, CHAMBER_OCCUPIED) need a second character or a missing prerequisite.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "airship-berth-clock-jeuno",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Port Jeuno to San d’Oria airship: Avijit-to-berth walk, schedule boundary and dock announcements"
+      ],
+      "owner_bead": "kuluu-next-f6s0.30.5",
+      "commands": [
+        "!addkeyitem 8   # Airship Pass; !delkeyitem 8 for the ashore run (event 10014)",
+        "!zone 246 then !pos -76.8 10 69.42 246 (corridor point recorded in docs/port-jeuno-airship-crossing-observations-20261122.json)",
+        "Walk to Avijit (actor 17784851 at -67.575 10.999 76.017), Talk (event 10024), then walk into berth area 474 (x -84.1..-51.9, y 7.1..12.9, z 113.1..141.2)",
+        "!addtime 0 then !time to read Vana'diel time; !addtime <seconds> to land inside and outside the docked window; each call is absolute from the real clock"
+      ],
+      "layout_source": "LSB 73e01519 scripts/zones/Port_Jeuno/Zone.lua (berths table: San d'Oria board 10010, ashore 10014; trigger areas 474-477), scripts/zones/Port_Jeuno/npcs/Avijit.lua (event 10024, seconds param), data/enums/key_item.yaml (airship_pass 8, for Kazham 9), scripts/commands/addtime.lua. Docked-window timing comes from the server transport table, not from a script.",
+      "staging": {
+        "zone": 246,
+        "pos": [
+          -76.8,
+          10.0,
+          69.42,
+          0
+        ],
+        "note": "Corridor point from the 2026-11-22 crossing observations; Avijit is 6.7 yalms north. Stand inside area 474 for the berth run."
+      },
+      "limits": "The ship is a server transport entity. Boarding or ashore is decided on the real docked window; the script only picks the event.",
+      "probe_variant": "Pass held versus not held; clock before and after the boarding boundary.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-3uul"
+    },
+    {
+      "id": "transport-timekeeper-clock",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Airship timetable attendants: remaining terminals, docked departure and imminent reports",
+        "Ferry timetable attendants: compare the named ship’s arrival, departure and imminent reports in Whitegate and Nashmau"
+      ],
+      "owner_bead": "kuluu-next-f6s0.30.6",
+      "commands": [
+        "!addtime 0 then !time; compute N = round(((target - now) mod 1440 Vana'diel minutes) * 2.4) and type !addtime N; aim 5 Vana'diel minutes early and Talk within 10 s",
+        "Airship attendants (event, actor, zone, position): Bodaway 45 17743895 Port Bastok (-29.579 7.363 -54.363 104); Bruno 364 17743896 Port Bastok (-98.028 -2.615 -10.733 130); Majjih Bakrhamab 261 17801250 Kazham (-6.129 -2.5 15.308 39); Shey Wayatih 303 17801251 Kazham (-15.614 -4 -21.134 74); Kameel 193 17760328 Port Windurst (220.994 -5.834 89.828 168); Martin 628 Port Windurst; Louis 763 17727597 Port San d'Oria (-37.297 -8 30.338 117); Nazar 703 Port San d'Oria",
+        "Airship param 0 is floor(2.4 * ((hour mod 6) * 60 + minute)); every terminal uses the same phase, so one target set serves them all: Vana'diel 00:05, 01:00, 03:00, 05:30, 05:55",
+        "Ferry attendants (event, actor, zone): Kuhn Tsahnpri 236 16982040 Whitegate (12.082 1.999 143.392 64); Baya Hiramayuh 232 16982041 Whitegate (-12.082 1.999 -143.367 192); Yohj Dukonlhy 231 16994324 Nashmau (10.049 1.999 -103.451 191); Dieh Yamilsiah 231 17797178 Mhaura (8.257 -1.364 2.197 193); Humilitie 231 17793084 Selbina (17.979 -1.39 -58.8 191)",
+        "Ferry params are (timeLeft seconds, action 0 arrive or 1 depart, 0, target); Silver Sea legs end 05:00 arrive, 08:00 depart, 13:00 arrive, 16:00 depart, 21:00 arrive, 24:00 depart; sample 04:45, 05:30, 07:50, 10:00"
+      ],
+      "layout_source": "LSB 73e01519 scripts/globals/transport.lua (dockTable, scheduleTable, onDockTimekeeperTrigger), scripts/zones/{Port_Bastok/npcs/Bodaway,Bruno; Kazham/npcs/Majjih_Bakrhamab,Shey_Wayatih; Port_Windurst/npcs/Kameel,Martin; Port_San_dOria/npcs/Louis,Nazar}.lua, the ferry NPC scripts and data/zones/*/npcs.yaml for ids and positions. The attendant scripts take their seconds value from VanadielHour() and VanadielMinute(); !addtime <seconds> resets the earth-clock offset, so each call is absolute from the real clock.",
+      "staging": {
+        "note": "One zone per terminal. After each !zone or !pos set the clock again, because the Vana'diel clock runs 25 times faster than the earth clock."
+      },
+      "limits": "Which attendant branch (arrival, docked, imminent) a seconds value selects is client-side text logic; the script sends no branch id. Pair on the seconds value and record it.",
+      "probe_variant": "Phase samples; the terminal list is the variable.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-3uul"
     }
   ],
   "gaps": [
@@ -14006,6 +14089,58 @@
       "fixture_kind": "gm-command",
       "route": "Image Mileon flow after setting the NPC tally and clearing char vars.",
       "fixture": "lucky-roll-mileon-staging"
+    },
+    {
+      "scenario": "Einherjar: enter Wings I-III through a reservation and Glowing Lamp admission",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27",
+      "fixture_group": "trial-instance-content",
+      "fixture_kind": "gm-command",
+      "fixture": "einherjar-runtime-enable",
+      "route": "Image _260 script runs once the runtime flag is set; stage level, ToAU mission and lamp with GM commands."
+    },
+    {
+      "scenario": "Port Jeuno to San d’Oria airship: Avijit-to-berth walk, schedule boundary and dock announcements",
+      "family": "transport",
+      "owner_bead": "kuluu-next-f6s0.30.5",
+      "fixture_group": "transport-schedules",
+      "fixture_kind": "gm-command",
+      "fixture": "airship-berth-clock-jeuno",
+      "route": "Image Avijit and berth scripts; shift the lock-server clock with !addtime."
+    },
+    {
+      "scenario": "Airship timetable attendants: remaining terminals, docked departure and imminent reports",
+      "family": "transport",
+      "owner_bead": "kuluu-next-f6s0.30.6",
+      "fixture_group": "transport-schedules",
+      "fixture_kind": "gm-command",
+      "fixture": "transport-timekeeper-clock",
+      "route": "Image attendant scripts exist for Port Bastok, Kazham, Port Windurst and Port San d'Oria; shift the clock."
+    },
+    {
+      "scenario": "Ferry timetable attendants: compare the named ship’s arrival, departure and imminent reports in Whitegate and Nashmau",
+      "family": "transport",
+      "owner_bead": "kuluu-next-f6s0.30.6",
+      "fixture_group": "transport-schedules",
+      "fixture_kind": "gm-command",
+      "fixture": "transport-timekeeper-clock",
+      "route": "Image dock timekeeper scripts; shift the clock."
+    },
+    {
+      "scenario": "A.M.A.N. Trove: enter a battlefield and choose whether to exit",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.22",
+      "fixture_group": "trial-instance-content",
+      "fixture_kind": "not-yet-producible",
+      "reason": "The pinned image (LSB 73e01519) has no aman_trove script, no Mars or Venus Orb item enum and no Trove text ids in the Horlais Peak, Waughroon Shrine or Balga's Dais IDs.lua. An overlay alone cannot start it; it needs a derived image on a newer LSB tree."
+    },
+    {
+      "scenario": "A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.22",
+      "fixture_group": "trial-instance-content",
+      "fixture_kind": "not-yet-producible",
+      "reason": "The pinned image (LSB 73e01519) has no aman_trove script, no Mars or Venus Orb item enum and no Trove text ids in the Horlais Peak, Waughroon Shrine or Balga's Dais IDs.lua. An overlay alone cannot start it; it needs a derived image on a newer LSB tree."
     }
   ]
 }
