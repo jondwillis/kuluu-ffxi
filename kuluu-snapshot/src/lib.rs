@@ -4344,7 +4344,30 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+
+    #[test]
+    fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
+        let mut snapshot = sample_snapshot();
+        snapshot.item_escutcheons.push(ItemEscutcheon {
+            container: 0,
+            slot: 5,
+            item: 26423,
+            progress: EscutcheonProgress {
+                hundredths: 8333,
+                penalty: 5,
+                objective: 2,
+            },
+        });
+        let bytes = postcard::to_allocvec(&snapshot).unwrap();
+        let decoded: SceneSnapshot = postcard::from_bytes(&bytes).unwrap();
+        assert_eq!(decoded.item_escutcheons, snapshot.item_escutcheons);
+
+        let mut legacy = serde_json::to_value(&snapshot).unwrap();
+        legacy.as_object_mut().unwrap().remove("item_escutcheons");
+        let decoded: SceneSnapshot = serde_json::from_value(legacy).unwrap();
+        assert!(decoded.item_escutcheons.is_empty());
+    }
 
     #[test]
     fn conquest_receipts_roundtrip_and_legacy_json_is_unknown() {
