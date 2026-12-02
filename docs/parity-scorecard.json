@@ -24151,6 +24151,22 @@
    "bead": "kuluu-next-fk50.45",
    "evidence": "docs/yorcia-removed-bush-paired-observations-20261202.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: bind sound effect 16023 plays once at Yes, at the same level",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.18",
+   "evidence": "docs/home-point-bind-effect-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: bind sparkle continues after \"Home point set!\" and the player can walk away before it ends",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.18",
+   "evidence": "docs/home-point-bind-effect-paired-observations-20261202.json",
+   "identity": "november"
   }
  ]
 }
