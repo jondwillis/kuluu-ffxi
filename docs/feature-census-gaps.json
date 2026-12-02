@@ -10537,7 +10537,7 @@
    "owner_bead": "kuluu-next-f6s0.27.18",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static research docs/geas-fete-research-20261202.md; live trial kuluu-next-f6s0.27.18.2 via overlay kuluu-next-f6s0.27.18.1 on lock bundle 9mxi",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Grimslight in npcs.yaml (escha_zitah, escha_ruaun, reisenjima) but no script under /server/scripts/zones.",
@@ -10552,7 +10552,8 @@
     "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 9mxi hold step G. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
    },
    "evidence": "ROM/332/109.DAT actor 0x0112022c. Pinned Zi’Tah dialog separately names eligibility, key-item removal, encounter and currency messages; current local actor lacks a qualified handler. Event 900 references generic procurement text and is not established as a Geas Fete surrogate. See kuluu-next-f6s0.27.18.",
-   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Escha Zi'Tah event 900, ROM/332/106.DAT 7708-7714, fixture grimslight-talk-900; bead totals on Currencies 2 (0x118, 0x10099660)."
+   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Escha Zi'Tah event 900, ROM/332/106.DAT 7708-7714, fixture grimslight-talk-900; bead totals on Currencies 2 (0x118, 0x10099660).",
+   "observation_2026_12_02": "survey-e1c4-zz11 static (pin 4cb22de, game 30261102_0): ??? 9200 offer menu with bitmask rows, two-step admission 2|level<<16 then 1|KI<<16, no 0x075 timer; Grimslight is procurement (new gap kuluu-next-f6s0.27.18.3)."
   },
   {
    "family": "content",
