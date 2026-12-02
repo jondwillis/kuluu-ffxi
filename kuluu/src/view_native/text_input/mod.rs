@@ -1175,6 +1175,8 @@ fn apply_chat_action(
                                 pet: &scene_state.snapshot.pet_abilities_known,
                             },
                         ),
+                        attack_stance: scene_state.snapshot.self_server_status
+                            == ffxi_proto::decode::animation::ATTACK,
                         mounted: scene_state.snapshot.self_mount.is_some(),
                         in_event: scene_state.snapshot.dialog.is_some(),
                         focus_target: slash_writers
