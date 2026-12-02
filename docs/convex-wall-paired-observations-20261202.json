@@ -1,0 +1,253 @@
+{
+ "bead": "kuluu-next-0cy.13",
+ "recorded": "2026-12-02",
+ "actor": "survey-e1c4-zx",
+ "identities": {
+  "host": "JonathaMini8044 (reference and Kuluu on the same host)",
+  "game": "30261102_0 (FFXiMain d809ebe3...)",
+  "reference_commit": "4cb22de (reference/xi-on-anything pin)",
+  "kuluu_commit": "9d47e4fd (HEAD at recording; binary target/idx-pool-1/debug/kuluu built before, from the then-HEAD; not rebuilt)",
+  "settings": "Kuluu: scripts/run-client.py --executable, Minimum graphics, about 30 FPS target, achieved 18-29 samples/s under host load. Reference: launcher baseline profile via --reference-root reference/xi-on-anything, about 29 samples/s observer.",
+  "scenario": "Zone 232 Port San d'Oria, stand (55.58,-93.84), camera yaw set so W bearing is about 1.30-1.34 rad toward the fitted obstacle site (centre (51.83,-107.82) r 8.48); both characters placed with GM !pos x y z inside the zone; leased trial characters Surveysixn (Kuluu) and the reference survey character.",
+  "observers": "Reference: Lua observer xi.tasks.repeatingf per frame, memory readback of entity position, Heading, actor float fields. Kuluu: key-drive world_input plus kuluu_render::self_facing trace (interpolated render position and yaw, not the 30 Hz frame displacement).",
+  "contact_normal_trace": "Absent in Kuluu. kuluu-next-0cy.12 owns it. Contact is inferred from position and heading only."
+ },
+ "deviations": [
+  "Held duration was 8 s for the Kuluu cases and 16 s for the reference cases, not 4 s: the reference walked at about 1.66 u/s against about 4.9 u/s in Kuluu, so 4 s did not reach the wall in the reference.",
+  "Reference W/A/D/E are camera-relative movement keys, so the turn case uses key e (camera turn plus request change) in the reference and key d (TurnRight) in Kuluu. The turn timing was placed at the pocket arrival in each client (reference 10.0-10.85 s, Kuluu 3.5-4.3 s). The turn keys are not equivalent.",
+  "Kuluu has no strafe key bound in the WASD or Numpad presets, so the forward plus strafe case was collected only in the reference (3 runs, 8 s, key d held with W; camera-relative, so it is not a pure strafe) and not in Kuluu.",
+  "The fitted circle is not the wall. Both clients reach a concave pocket near (58.4,-108.8), not a convex slide surface, so the convex path rows could not be observed at this site.",
+  "Reference collision-triangle dump for zone 232 did not finish; wall geometry was not mapped."
+ ],
+ "cases": {
+  "plain_hold_W": {
+   "reference_runs_16s": {
+    "plain_1": {
+     "pocket_arrival_s": 9.05,
+     "end": [
+      58.44,
+      -108.85
+     ],
+     "end_heading": 1.152,
+     "peak_heading": 2.348,
+     "heading_sd_in_pocket": 0.298,
+     "pos_spread_pocket": 0.11,
+     "max_3sample_heading_change": 0.91,
+     "avg_speed_first3s": 1.66
+    },
+    "plain_2": {
+     "pocket_arrival_s": 9.02,
+     "end": [
+      58.4,
+      -108.82
+     ],
+     "end_heading": 1.448,
+     "peak_heading": 2.399,
+     "heading_sd_in_pocket": 0.314,
+     "pos_spread_pocket": 0.15,
+     "max_3sample_heading_change": 0.6,
+     "avg_speed_first3s": 1.66
+    },
+    "plain_3": {
+     "pocket_arrival_s": 9.02,
+     "end": [
+      58.28,
+      -108.78
+     ],
+     "end_heading": 2.485,
+     "peak_heading": 2.485,
+     "heading_sd_in_pocket": 0.271,
+     "pos_spread_pocket": 0.12,
+     "max_3sample_heading_change": 1.24,
+     "avg_speed_first3s": 1.67
+    }
+   },
+   "kuluu_runs_8s": {
+    "plain_1": {
+     "pocket_arrival_s": 3.42,
+     "end": [
+      58.38,
+      -108.86
+     ],
+     "end_heading": 1.174,
+     "peak_heading": 2.388,
+     "heading_sd_in_pocket": 0.317,
+     "pos_spread_pocket": 0.43,
+     "max_3sample_heading_change": 0.89,
+     "avg_speed_first2s": 4.85
+    },
+    "plain_2": {
+     "pocket_arrival_s": 3.46,
+     "end": [
+      58.42,
+      -108.74
+     ],
+     "end_heading": 1.386,
+     "peak_heading": 2.458,
+     "heading_sd_in_pocket": 0.368,
+     "pos_spread_pocket": 0.28,
+     "max_3sample_heading_change": 1.18,
+     "avg_speed_first2s": 4.99
+    },
+    "plain_3": {
+     "pocket_arrival_s": 3.35,
+     "end": [
+      58.42,
+      -108.8
+     ],
+     "end_heading": 1.186,
+     "peak_heading": 2.338,
+     "heading_sd_in_pocket": 0.403,
+     "pos_spread_pocket": 0.49,
+     "max_3sample_heading_change": 0.95,
+     "avg_speed_first2s": 4.97
+    }
+   },
+   "summary": "Both clients walk straight at the request bearing, then deflect at (58.4,-108.8). Facing rotates from about 1.34 to a peak of 2.3-2.5 rad (about +1 rad) while the position slides about 1 unit, then settles into a pocket with positional jitter under 0.5 u (Kuluu) and under 0.15 u (reference) and heading jitter sd 0.27-0.31 (reference) against 0.32-0.40 (Kuluu). Maximum heading change in 3 samples is 0.6-1.24 rad in the reference and 0.89-1.18 in Kuluu, so one run in each client crossed 1 rad. After the key release facing is stationary in both (reference end headings 1.15, 1.45, 2.49; Kuluu 1.17, 1.39, 1.19)."
+  },
+  "W_plus_turn": {
+   "reference_runs_16s": {
+    "turn_1": {
+     "pocket_arrival_s": 9.02,
+     "end": [
+      49.98,
+      -105.82
+     ],
+     "end_heading": -2.844,
+     "peak_heading": 3.072,
+     "heading_sd_in_pocket": 2.204,
+     "pos_spread_pocket": 6.29,
+     "max_3sample_heading_change": 0.58,
+     "avg_speed_first3s": 1.66
+    },
+    "turn_2": {
+     "pocket_arrival_s": 9.04,
+     "end": [
+      50.12,
+      -107.37
+     ],
+     "end_heading": -3.001,
+     "peak_heading": 3.096,
+     "heading_sd_in_pocket": 2.255,
+     "pos_spread_pocket": 5.37,
+     "max_3sample_heading_change": 0.7,
+     "avg_speed_first3s": 1.67
+    },
+    "turn_3": {
+     "pocket_arrival_s": 8.67,
+     "end": [
+      51.12,
+      -108.12
+     ],
+     "end_heading": -3.126,
+     "peak_heading": 3.087,
+     "heading_sd_in_pocket": 2.261,
+     "pos_spread_pocket": 4.46,
+     "max_3sample_heading_change": 0.51,
+     "avg_speed_first3s": 1.65
+    }
+   },
+   "kuluu_runs_8s": {
+    "turn_1_during_pocket": {
+     "pocket_arrival_s": 3.39,
+     "end": [
+      58.39,
+      -108.76
+     ],
+     "end_heading": 1.438,
+     "peak_heading": 2.651,
+     "heading_sd_in_pocket": 0.368,
+     "pos_spread_pocket": 0.49,
+     "max_3sample_heading_change": 0.77,
+     "avg_speed_first2s": 4.89
+    },
+    "turn_2_during_pocket": {
+     "pocket_arrival_s": 3.45,
+     "end": [
+      58.45,
+      -108.84
+     ],
+     "end_heading": 1.18,
+     "peak_heading": 2.272,
+     "heading_sd_in_pocket": 0.321,
+     "pos_spread_pocket": 0.46,
+     "max_3sample_heading_change": 0.97,
+     "avg_speed_first2s": 4.86
+    },
+    "turn_3_during_pocket": {
+     "pocket_arrival_s": 3.37,
+     "end": [
+      58.32,
+      -108.82
+     ],
+     "end_heading": 1.866,
+     "peak_heading": 2.331,
+     "heading_sd_in_pocket": 0.285,
+     "pos_spread_pocket": 0.44,
+     "max_3sample_heading_change": 0.72,
+     "avg_speed_first2s": 4.97
+    }
+   },
+   "summary": "Reference: the turn key at 10 s turns the request, the character leaves the pocket and travels away from the wall (end positions about (50-51,-106 to -108), heading -2.84 to -3.13 equal to the travel direction at the release). Kuluu: TurnRight during the pocket did not free the character in 3 of 3 runs (end (58.3-58.5,-108.8), same as plain). Not comparable: the turn amounts differ. Needs a matched turn amount."
+  },
+  "forward_plus_strafe": {
+   "reference_runs_8s": "ref/strafe_1..3 in scratchpad; key d held with W (camera-relative). The character approached a different contact at about (54.7,-95.2) at 1.0 s with travel heading 2.1 rad; position radius fit 1.9-2.1, rms 0.12-0.16; one run had 3 reversals over 1 rad in 3 frames. Per-run traces were not committed.",
+   "kuluu_runs": "not collected: no strafe key in Kuluu presets (Strafe unbound)."
+  }
+ },
+ "speed_difference": {
+  "reference_u_per_s": 1.66,
+  "kuluu_u_per_s": 4.9,
+  "note": "Reference ran at about a third of the Kuluu speed. The cause is not identified (possible host load or reference timing). Needs a separate re-trial before treating it as a client difference."
+ },
+ "candidate_rows": [
+  {
+   "row": "convex slide path",
+   "status": "missing",
+   "reason_class": "undecided",
+   "reasoning": "Neither client slid along a convex surface here. Both ended in a concave pocket at the same position (58.4,-108.8) within 0.1 u. A convex site with a verified wall model is needed first. The shared pocket position is weak evidence of equal collision geometry."
+  },
+  {
+   "row": "rendered facing follows tangent without reversal",
+   "status": "missing",
+   "reason_class": "undecided",
+   "reasoning": "Not observed on a convex wall. In the pocket both clients show the same pattern: facing swings about +1 rad, then jitters with sd about 0.3, and one run of three in each client has a 3-sample change over 1 rad. This looks matched for the pocket but the row targets convex tangent following."
+  },
+  {
+   "row": "facing when tangent passes 90 deg from request",
+   "status": "missing",
+   "reason_class": "undecided",
+   "reasoning": "The slide before the pocket was too short (about 1 u). Peak facing offset from request was about 1.0 rad (57 deg) in both, never past 90 deg in a controlled way. Needs a longer convex wall."
+  },
+  {
+   "row": "held-W request yaw during slide",
+   "status": "missing",
+   "reason_class": "undecided",
+   "reasoning": "Kuluu camera yaw stayed near the request during the runs (-2.871 to -3.05) but the reference camera yaw was not recorded. The turn-case key difference leaves this open."
+  },
+  {
+   "row": "seam lateral kick",
+   "status": "missing",
+   "reason_class": "undecided",
+   "reasoning": "No lateral kick was seen in 6 plain and 6 turn runs on either client. The site has no known seam. Needs a seam site from the triangle dump."
+  },
+  {
+   "row": "forward run speed (new)",
+   "status": "different",
+   "reason_class": "undecided",
+   "reasoning": "About 1.66 u/s in the reference against about 4.9 u/s in Kuluu, over 3 runs each. Suspected reference host throttling. Re-trial with a load check before assigning a reason class."
+  },
+  {
+   "row": "pocket corner contact at (58.4,-108.8) (new)",
+   "status": "matched",
+   "reason_class": "not-applicable",
+   "reasoning": "Suggested matched within tolerance for position, deflection and settle; reason class is not applicable to a matched row. The 'needs-fix' value is a placeholder; the coordinator should leave it unset."
+  }
+ ],
+ "unresolved": [
+  "Kuluu contact normal and per-30Hz-frame position trace are absent (0cy.12).",
+  "Zone 232 collision-triangle dump did not complete.",
+  "Camera-relative reference keys do not map to Kuluu turn and strafe keys.",
+  "The reference speed difference."
+ ]
+}
