@@ -210,7 +210,7 @@
    "steps": [
     "Lease one reference-side and one Kuluu-side char; put both in the same outdoor zone (!zone then !gotoid or !pos).",
     "!setallegiance 2 <Kuluu char>; screenshot the nameplate in both clients; !setallegiance 3 <Kuluu char>, !setallegiance 2 <ref char>; repeat for every n in 2..6.",
-    "Reset with !setallegiance 0 <name> (or relog) before release."
+    "Reset with !setallegiance 1 <name> before release (0 is the monster allegiance; see docs/conflict-nameplate-colour-research-20261202.md)."
    ],
    "observe": [
     "Nameplate colour of self and remote PC per team value in each client"
