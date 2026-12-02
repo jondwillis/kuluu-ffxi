@@ -1,0 +1,36 @@
+{
+ "identity": {
+  "worker": "survey-485f-w65",
+  "date": "2026-12-02",
+  "reference": "xi-on-anything 4cb22de baseline profile, game 30261102_0, FFXiMain.dll d809ebe3, control port 54642",
+  "kuluu": "target/idx-survey-w35/debug/kuluu main a2b0824c sha256 a1077cedd42f87dd5d5c8c205a8a11fa06acc428dc9ae0753120800262f57771, --graphics-profile saved with HOME=artifacts/survey-485f/w65/home (Minimum, fps_cap 30), window 1280x720",
+  "kuluu_commits_since_a2b0824c_touching_scenario": "none (no kuluu, kuluu-render or kuluu-session commits on origin/kuluu-main)",
+  "server": "xi-trial",
+  "characters": {"reference": "Surveyfour (15, acct sv4ref1114)", "kuluu": "Surveyfoun (16, acct sv4nat1114)"},
+  "capture": "scripts/capture_windows.py, both windows, one clock, 10 fps requested, achieved 11.9 fps, max gap 94 ms",
+  "fixture": "gmlevel already 5 (no raise). Both chars are level 99 (!setlevel would be needed for !givexp). Restored from before.sql with restore.sql; after.sql differs from before.sql only by two stale accounts_sessions rows left by the forced client exits (chars rows and all other tables match).",
+  "cleanup_note": "Both clients ignored /shutdown while in or after the cutscene; the reference host closed its control port but kept running. Both owned processes (pids 43122, 44063) were ended with SIGTERM. Possible stale server reservation (accounts_sessions rows for accids 1012 and 1013)."
+ },
+ "cases": [
+  {
+   "gap": "Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
+   "bead": "kuluu-next-dwfc.5.1",
+   "observed_file": "ROM/231/64.DAT (file 57184) via !zone 80, !cs 175 80 72",
+   "result": "unresolved",
+   "detail": "Reference played event 175 and held in a dialogue scene (Southern San d'Oria [S], interior with armoured figures) for the rest of the capture without input. In the Kuluu capture window the world view stayed unchanged for 150 s while Enter was sent each second; a later screenshot showed a dusk exterior scene with two figures and a banner mast, so the event started late or under a different block, and the two captures do not cover the same shot sequence. No shot-by-shot comparison of mode 3 or 6 cuts was possible, so no row.",
+   "frames": ["artifacts/survey-485f/w65/cs175_ref_sheet.png", "artifacts/survey-485f/w65/cs175_kul_sheet.png", "artifacts/survey-485f/w65/kuluu/s1.png", "artifacts/survey-485f/w65/kuluu/s2.png"]
+  }
+ ],
+ "not_observed": [
+  "Mode 2 (zone 230 event 955); mode 15 unreachable per the map",
+  "dwfc.5.11 position proxies (!givexp needs a level below 99; Fira)",
+  "dwfc.5.10 motion loop byte (item 4181)",
+  "dwfc.5.3 dis1 facing the waterfall",
+  "dwfc.5.6 kinds 0x23, 0x2C, 0x5A, 0x5C (melee hit/miss)",
+  "dwfc.5.7 batched 0x56 with sec3 0x2C (Qufim hub3/hub4, Yahse mos1)",
+  "dwfc.5.12 eased tracks per-frame alpha",
+  "dwfc.5.9 title-screen 0xAF loop and 0x3D opener delay",
+  "dwfc.5.8 negative stage delay"
+ ],
+ "stopped_reason": "Coordinator requested wrap-up after the first scenario group."
+}
