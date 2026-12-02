@@ -7706,7 +7706,8 @@
     "survey_2026_12_01": "open: the walk-on lift case was not run. Existing rows: reference rider stays on the deck at the same height (wo 2026-12-01); Kuluu carries a remote rider but a teleport-placed local rider is not carried (row 'world-render: Lift deck carries a rider standing on it (Palborough lift)', kuluu-next-7ox.3). Next: walk both characters onto the Palborough deck from the lower floor, pull the lever from the deck, sample z at 70 ms, and ride a ferry deck for sway."
    },
    "evidence": "Split 2026-12-01 survey-d4e1 from the moving-platform gap; the ship passage was not run (needs a natural ferry schedule; transport-natural-schedule fixture group).",
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "static_triage_2026_12_01": "survey-e1c4-ww static recomp research (pin 4cb22de, game 30261102_0): class b mechanism. Every passenger crossing moves the rider into a separate static ship zone; no code compares the ship zone ids (0xdc, 0xdd, 0xe3, 0xe4), so sea and backdrop motion come from zone data and the rider grounds on ordinary deck collision. Docked ship entities (animations 18-25, spline paths) are scenery. Related rows: 'transport: Ship deck during the voyage: deck, rail, weather and sky' (matched, screenshot pair), 'world-render: Lift deck carries a walk-on rider (Palborough lift), up and down' (matched), 'world-render: Lift: standing height on the deck' (needs-fix). Kept open: deck height through the crossing and sway are unmeasured. Recipe: Selbina-Mhaura ferry on its natural 1152 s schedule, sample z and camera eye every 70 ms mid-voyage on both clients."
   },
   {
    "family": "world-render",
