@@ -19477,6 +19477,2025 @@
         "Capture the log for 8012-8016, 8030, the 8031 countdown, 8032 and 8047 in both clients (about 4 min per run)",
         "python3 scripts/synthetic_provider.py lock release"
       ]
+    },
+    {
+      "id": "marker-gate-0x00e-std-2423-s0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
+        "Marker-class models hidden or untargetable at entity status 2 or 7"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg",
+            "value": 23
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 590.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.5
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 62.0
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "animation",
+            "value": 0
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status (LSB convention; low byte of flags1)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size (kind = size & 7)",
+            "value": 0
+          },
+          {
+            "offset": 50,
+            "type": "u16",
+            "name": "model id",
+            "value": 2423
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look, 0x20 despawn, 0x40 name2), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31 (NpcState::ANIMATION_OFFSET 0x1B), status u8 @32 (NpcState::STATUS_OFFSET 0x1C), animationsub u8 @42 (0x26), look.size u16 @48 (LookData::LOOK_BODY_OFFSET 0x2C; kind = size & 7), model u16 @50. Recomp pin 4cb22de1 (game 30261102_0) read by survey-e1c4-zz72 on 2026-12-02 as evidence only: the 0x00E handler dispatches on look.size & 7 and stores the entity Type byte (entity+0xEE; kind 0 gives Type 2, kind 6 gives Type 7; locators 0x1009c907, 0x1009c916); the kind-0 arm stores the model at entity+0xFC (0x1009ca35) and sets an entity+0x128 bit for marker-class models (0x1009caff). Actor: Temenos qm1 16929269 (vendor/server data/zones/temenos/npcs.yaml, actor lead only), ActIndex 501.",
+      "values_note": "Standard look (kind 0), model 2423 (amber sparkle), status 0. Also the spawn and init step of the sparkle sequence.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37), about 5 yalms from the injected position (590, 0.5, 62). Inject in the order of docs/fellow-marker-fixtures-zz72-20261202.md. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The census wording \"status 2 or 7\" matches the entity Type byte from look kind (0 -> Type 2, 6 -> Type 7), not the LSB status byte @32. The status values are a probe for the other reading.",
+      "expected_reference": "Marker gate (recomp 0x10098210, evidence only): Type 0, 1, 2, 6, 7 or 8 passes unless Type is 2 or 7 and the model at entity+0xFC is in 50-59, 814-817, 960-969, 1847-1862 or 2420-2499 in four 5-wide bands (2420-2429, 2490-2499; predicate 0x10098180). Target set 0x1007e1d9 calls the gate first. Expected: amber sparkle visible; /targetnpc, Tab and click do not select it (Type 2 with a marker model). Sparkle runs init on load.",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "marker-gate-0x00e-std-2423-s2",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Marker-class models hidden or untargetable at entity status 2 or 7"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg",
+            "value": 23
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 590.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.5
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 62.0
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "animation",
+            "value": 0
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status (LSB convention; low byte of flags1)",
+            "value": 2
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size (kind = size & 7)",
+            "value": 0
+          },
+          {
+            "offset": 50,
+            "type": "u16",
+            "name": "model id",
+            "value": 2423
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look, 0x20 despawn, 0x40 name2), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31 (NpcState::ANIMATION_OFFSET 0x1B), status u8 @32 (NpcState::STATUS_OFFSET 0x1C), animationsub u8 @42 (0x26), look.size u16 @48 (LookData::LOOK_BODY_OFFSET 0x2C; kind = size & 7), model u16 @50. Recomp pin 4cb22de1 (game 30261102_0) read by survey-e1c4-zz72 on 2026-12-02 as evidence only: the 0x00E handler dispatches on look.size & 7 and stores the entity Type byte (entity+0xEE; kind 0 gives Type 2, kind 6 gives Type 7; locators 0x1009c907, 0x1009c916); the kind-0 arm stores the model at entity+0xFC (0x1009ca35) and sets an entity+0x128 bit for marker-class models (0x1009caff). Actor: Temenos qm1 16929269 (vendor/server data/zones/temenos/npcs.yaml, actor lead only), ActIndex 501.",
+      "values_note": "Standard look (kind 0), model 2423, status 2 (LSB convention: cutscene-only).",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37), about 5 yalms from the injected position (590, 0.5, 62). Inject in the order of docs/fellow-marker-fixtures-zz72-20261202.md. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The census wording \"status 2 or 7\" matches the entity Type byte from look kind (0 -> Type 2, 6 -> Type 7), not the LSB status byte @32. The status values are a probe for the other reading.",
+      "expected_reference": "Marker gate (recomp 0x10098210, evidence only): Type 0, 1, 2, 6, 7 or 8 passes unless Type is 2 or 7 and the model at entity+0xFC is in 50-59, 814-817, 960-969, 1847-1862 or 2420-2499 in four 5-wide bands (2420-2429, 2490-2499; predicate 0x10098180). Target set 0x1007e1d9 calls the gate first. Expected if the gate reads the Type byte: same as std-2423-s0 (visible, untargetable). Expected if it reads status: hidden or untargetable only at this value.",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "marker-gate-0x00e-std-2423-s3",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Marker-class models hidden or untargetable at entity status 2 or 7",
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg",
+            "value": 23
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 590.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.5
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 62.0
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "animation",
+            "value": 0
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status (LSB convention; low byte of flags1)",
+            "value": 3
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size (kind = size & 7)",
+            "value": 0
+          },
+          {
+            "offset": 50,
+            "type": "u16",
+            "name": "model id",
+            "value": 2423
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look, 0x20 despawn, 0x40 name2), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31 (NpcState::ANIMATION_OFFSET 0x1B), status u8 @32 (NpcState::STATUS_OFFSET 0x1C), animationsub u8 @42 (0x26), look.size u16 @48 (LookData::LOOK_BODY_OFFSET 0x2C; kind = size & 7), model u16 @50. Recomp pin 4cb22de1 (game 30261102_0) read by survey-e1c4-zz72 on 2026-12-02 as evidence only: the 0x00E handler dispatches on look.size & 7 and stores the entity Type byte (entity+0xEE; kind 0 gives Type 2, kind 6 gives Type 7; locators 0x1009c907, 0x1009c916); the kind-0 arm stores the model at entity+0xFC (0x1009ca35) and sets an entity+0x128 bit for marker-class models (0x1009caff). Actor: Temenos qm1 16929269 (vendor/server data/zones/temenos/npcs.yaml, actor lead only), ActIndex 501.",
+      "values_note": "Standard look (kind 0), model 2423, status 3 (LSB convention: hidden).",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37), about 5 yalms from the injected position (590, 0.5, 62). Inject in the order of docs/fellow-marker-fixtures-zz72-20261202.md. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The census wording \"status 2 or 7\" matches the entity Type byte from look kind (0 -> Type 2, 6 -> Type 7), not the LSB status byte @32. The status values are a probe for the other reading.",
+      "expected_reference": "Marker gate (recomp 0x10098210, evidence only): Type 0, 1, 2, 6, 7 or 8 passes unless Type is 2 or 7 and the model at entity+0xFC is in 50-59, 814-817, 960-969, 1847-1862 or 2420-2499 in four 5-wide bands (2420-2429, 2490-2499; predicate 0x10098180). Target set 0x1007e1d9 calls the gate first. Expected: hidden (status 3 hides the entity per docs/temenos-qqq-marker-research-20261202.md); after a later s0 injection the sparkle returns and init runs again.",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "marker-gate-0x00e-std-2423-s7",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Marker-class models hidden or untargetable at entity status 2 or 7"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg",
+            "value": 23
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 590.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.5
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 62.0
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "animation",
+            "value": 0
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status (LSB convention; low byte of flags1)",
+            "value": 7
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size (kind = size & 7)",
+            "value": 0
+          },
+          {
+            "offset": 50,
+            "type": "u16",
+            "name": "model id",
+            "value": 2423
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look, 0x20 despawn, 0x40 name2), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31 (NpcState::ANIMATION_OFFSET 0x1B), status u8 @32 (NpcState::STATUS_OFFSET 0x1C), animationsub u8 @42 (0x26), look.size u16 @48 (LookData::LOOK_BODY_OFFSET 0x2C; kind = size & 7), model u16 @50. Recomp pin 4cb22de1 (game 30261102_0) read by survey-e1c4-zz72 on 2026-12-02 as evidence only: the 0x00E handler dispatches on look.size & 7 and stores the entity Type byte (entity+0xEE; kind 0 gives Type 2, kind 6 gives Type 7; locators 0x1009c907, 0x1009c916); the kind-0 arm stores the model at entity+0xFC (0x1009ca35) and sets an entity+0x128 bit for marker-class models (0x1009caff). Actor: Temenos qm1 16929269 (vendor/server data/zones/temenos/npcs.yaml, actor lead only), ActIndex 501.",
+      "values_note": "Standard look (kind 0), model 2423, status 7.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37), about 5 yalms from the injected position (590, 0.5, 62). Inject in the order of docs/fellow-marker-fixtures-zz72-20261202.md. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The census wording \"status 2 or 7\" matches the entity Type byte from look kind (0 -> Type 2, 6 -> Type 7), not the LSB status byte @32. The status values are a probe for the other reading.",
+      "expected_reference": "Marker gate (recomp 0x10098210, evidence only): Type 0, 1, 2, 6, 7 or 8 passes unless Type is 2 or 7 and the model at entity+0xFC is in 50-59, 814-817, 960-969, 1847-1862 or 2420-2499 in four 5-wide bands (2420-2429, 2490-2499; predicate 0x10098180). Target set 0x1007e1d9 calls the gate first. Expected if the gate reads the Type byte: same as std-2423-s0 (visible, untargetable). Expected if it reads status: hidden or untargetable only at this value.",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "marker-gate-0x00e-kind6-2423-s0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Marker-class models hidden or untargetable at entity status 2 or 7"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg",
+            "value": 23
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 590.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.5
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 62.0
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "animation",
+            "value": 0
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status (LSB convention; low byte of flags1)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size (kind = size & 7)",
+            "value": 6
+          },
+          {
+            "offset": 50,
+            "type": "u16",
+            "name": "model id",
+            "value": 2423
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look, 0x20 despawn, 0x40 name2), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31 (NpcState::ANIMATION_OFFSET 0x1B), status u8 @32 (NpcState::STATUS_OFFSET 0x1C), animationsub u8 @42 (0x26), look.size u16 @48 (LookData::LOOK_BODY_OFFSET 0x2C; kind = size & 7), model u16 @50. Recomp pin 4cb22de1 (game 30261102_0) read by survey-e1c4-zz72 on 2026-12-02 as evidence only: the 0x00E handler dispatches on look.size & 7 and stores the entity Type byte (entity+0xEE; kind 0 gives Type 2, kind 6 gives Type 7; locators 0x1009c907, 0x1009c916); the kind-0 arm stores the model at entity+0xFC (0x1009ca35) and sets an entity+0x128 bit for marker-class models (0x1009caff). Actor: Temenos qm1 16929269 (vendor/server data/zones/temenos/npcs.yaml, actor lead only), ActIndex 501.",
+      "values_note": "Look kind 6 (Type 7), model 2423, status 0.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37), about 5 yalms from the injected position (590, 0.5, 62). Inject in the order of docs/fellow-marker-fixtures-zz72-20261202.md. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Look kind 6 with a marker model is unobserved on retail; it is a probe for the Type 7 branch.",
+      "expected_reference": "Marker gate (recomp 0x10098210, evidence only): Type 0, 1, 2, 6, 7 or 8 passes unless Type is 2 or 7 and the model at entity+0xFC is in 50-59, 814-817, 960-969, 1847-1862 or 2420-2499 in four 5-wide bands (2420-2429, 2490-2499; predicate 0x10098180). Target set 0x1007e1d9 calls the gate first. Expected: untargetable like kind 0 (Type 7 with a marker model). Kind 6 stores model|0x9000 at entity+0x10E (0x1009cd92), so the drawn model may differ.",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "marker-gate-0x00e-std-1336-s0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
+        "Marker-class models hidden or untargetable at entity status 2 or 7"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg",
+            "value": 23
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 590.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.5
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 62.0
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "animation",
+            "value": 0
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status (LSB convention; low byte of flags1)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size (kind = size & 7)",
+            "value": 0
+          },
+          {
+            "offset": 50,
+            "type": "u16",
+            "name": "model id",
+            "value": 1336
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look, 0x20 despawn, 0x40 name2), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31 (NpcState::ANIMATION_OFFSET 0x1B), status u8 @32 (NpcState::STATUS_OFFSET 0x1C), animationsub u8 @42 (0x26), look.size u16 @48 (LookData::LOOK_BODY_OFFSET 0x2C; kind = size & 7), model u16 @50. Recomp pin 4cb22de1 (game 30261102_0) read by survey-e1c4-zz72 on 2026-12-02 as evidence only: the 0x00E handler dispatches on look.size & 7 and stores the entity Type byte (entity+0xEE; kind 0 gives Type 2, kind 6 gives Type 7; locators 0x1009c907, 0x1009c916); the kind-0 arm stores the model at entity+0xFC (0x1009ca35) and sets an entity+0x128 bit for marker-class models (0x1009caff). Actor: Temenos qm1 16929269 (vendor/server data/zones/temenos/npcs.yaml, actor lead only), ActIndex 501.",
+      "values_note": "Standard look, model 1336 (pale sparkle, outside the marker ranges), status 0. Control.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37), about 5 yalms from the injected position (590, 0.5, 62). Inject in the order of docs/fellow-marker-fixtures-zz72-20261202.md. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Control row; 1336 is outside every predicate range.",
+      "expected_reference": "Marker gate (recomp 0x10098210, evidence only): Type 0, 1, 2, 6, 7 or 8 passes unless Type is 2 or 7 and the model at entity+0xFC is in 50-59, 814-817, 960-969, 1847-1862 or 2420-2499 in four 5-wide bands (2420-2429, 2490-2499; predicate 0x10098180). Target set 0x1007e1d9 calls the gate first. Expected: pale sparkle visible and targetable (model outside the predicate ranges).",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "marker-gate-0x00e-std-52-s0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Marker-class models hidden or untargetable at entity status 2 or 7"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg",
+            "value": 23
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 590.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.5
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 62.0
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "animation",
+            "value": 0
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status (LSB convention; low byte of flags1)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size (kind = size & 7)",
+            "value": 0
+          },
+          {
+            "offset": 50,
+            "type": "u16",
+            "name": "model id",
+            "value": 52
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look, 0x20 despawn, 0x40 name2), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31 (NpcState::ANIMATION_OFFSET 0x1B), status u8 @32 (NpcState::STATUS_OFFSET 0x1C), animationsub u8 @42 (0x26), look.size u16 @48 (LookData::LOOK_BODY_OFFSET 0x2C; kind = size & 7), model u16 @50. Recomp pin 4cb22de1 (game 30261102_0) read by survey-e1c4-zz72 on 2026-12-02 as evidence only: the 0x00E handler dispatches on look.size & 7 and stores the entity Type byte (entity+0xEE; kind 0 gives Type 2, kind 6 gives Type 7; locators 0x1009c907, 0x1009c916); the kind-0 arm stores the model at entity+0xFC (0x1009ca35) and sets an entity+0x128 bit for marker-class models (0x1009caff). Actor: Temenos qm1 16929269 (vendor/server data/zones/temenos/npcs.yaml, actor lead only), ActIndex 501.",
+      "values_note": "Standard look, model 52 (invisible ??? model, inside range 50-59), status 0.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37), about 5 yalms from the injected position (590, 0.5, 62). Inject in the order of docs/fellow-marker-fixtures-zz72-20261202.md. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Model 52 is the stock invisible ??? model; the result separates the gate from other targeting paths.",
+      "expected_reference": "Marker gate (recomp 0x10098210, evidence only): Type 0, 1, 2, 6, 7 or 8 passes unless Type is 2 or 7 and the model at entity+0xFC is in 50-59, 814-817, 960-969, 1847-1862 or 2420-2499 in four 5-wide bands (2420-2429, 2490-2499; predicate 0x10098180). Target set 0x1007e1d9 calls the gate first. Expected: nothing drawn and not targetable (Type 2, model in 50-59). Stock invisible ??? NPCs use this model and are targetable on retail through events, so a targetable result here questions the gate reading.",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "sparkle-0x00e-2424-s0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.3",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg",
+            "value": 23
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 590.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.5
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 62.0
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "animation",
+            "value": 0
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status (LSB convention; low byte of flags1)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size (kind = size & 7)",
+            "value": 0
+          },
+          {
+            "offset": 50,
+            "type": "u16",
+            "name": "model id",
+            "value": 2424
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look, 0x20 despawn, 0x40 name2), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31 (NpcState::ANIMATION_OFFSET 0x1B), status u8 @32 (NpcState::STATUS_OFFSET 0x1C), animationsub u8 @42 (0x26), look.size u16 @48 (LookData::LOOK_BODY_OFFSET 0x2C; kind = size & 7), model u16 @50. Recomp pin 4cb22de1 (game 30261102_0) read by survey-e1c4-zz72 on 2026-12-02 as evidence only: the 0x00E handler dispatches on look.size & 7 and stores the entity Type byte (entity+0xEE; kind 0 gives Type 2, kind 6 gives Type 7; locators 0x1009c907, 0x1009c916); the kind-0 arm stores the model at entity+0xFC (0x1009ca35) and sets an entity+0x128 bit for marker-class models (0x1009caff). Actor: Temenos qm1 16929269 (vendor/server data/zones/temenos/npcs.yaml, actor lead only), ActIndex 501.",
+      "values_note": "In-place model change 2423 -> 2424 (blue) on the same actor, status 0. Inject after marker-gate-0x00e-std-2423-s0.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37), about 5 yalms from the injected position (590, 0.5, 62). Inject in the order of docs/fellow-marker-fixtures-zz72-20261202.md. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Whether a model change replays init or pop0 is the probe.",
+      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. f_100c9c10 copies render state between two actors and also computes a game-clock term (call 0x1031326c, divide by 15) and a distance comparison. The flag source is not traced. pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: model reloads blue and init runs again (kind-0 arm stores the new model and marks it dirty, 0x1009ca35).",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "sparkle-0x00e-2422-s0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.3",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg",
+            "value": 23
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 590.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.5
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 62.0
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "animation",
+            "value": 0
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status (LSB convention; low byte of flags1)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size (kind = size & 7)",
+            "value": 0
+          },
+          {
+            "offset": 50,
+            "type": "u16",
+            "name": "model id",
+            "value": 2422
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look, 0x20 despawn, 0x40 name2), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31 (NpcState::ANIMATION_OFFSET 0x1B), status u8 @32 (NpcState::STATUS_OFFSET 0x1C), animationsub u8 @42 (0x26), look.size u16 @48 (LookData::LOOK_BODY_OFFSET 0x2C; kind = size & 7), model u16 @50. Recomp pin 4cb22de1 (game 30261102_0) read by survey-e1c4-zz72 on 2026-12-02 as evidence only: the 0x00E handler dispatches on look.size & 7 and stores the entity Type byte (entity+0xEE; kind 0 gives Type 2, kind 6 gives Type 7; locators 0x1009c907, 0x1009c916); the kind-0 arm stores the model at entity+0xFC (0x1009ca35) and sets an entity+0x128 bit for marker-class models (0x1009caff). Actor: Temenos qm1 16929269 (vendor/server data/zones/temenos/npcs.yaml, actor lead only), ActIndex 501.",
+      "values_note": "In-place model change to 2422 (green), status 0.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37), about 5 yalms from the injected position (590, 0.5, 62). Inject in the order of docs/fellow-marker-fixtures-zz72-20261202.md. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Third colour for the in-place change.",
+      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. f_100c9c10 copies render state between two actors and also computes a game-clock term (call 0x1031326c, divide by 15) and a distance comparison. The flag source is not traced. pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: model reloads green and init runs.",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "sparkle-0x00e-2423-anim1",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.3",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg",
+            "value": 23
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 590.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.5
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 62.0
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "animation",
+            "value": 1
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status (LSB convention; low byte of flags1)",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size (kind = size & 7)",
+            "value": 0
+          },
+          {
+            "offset": 50,
+            "type": "u16",
+            "name": "model id",
+            "value": 2423
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look, 0x20 despawn, 0x40 name2), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31 (NpcState::ANIMATION_OFFSET 0x1B), status u8 @32 (NpcState::STATUS_OFFSET 0x1C), animationsub u8 @42 (0x26), look.size u16 @48 (LookData::LOOK_BODY_OFFSET 0x2C; kind = size & 7), model u16 @50. Recomp pin 4cb22de1 (game 30261102_0) read by survey-e1c4-zz72 on 2026-12-02 as evidence only: the 0x00E handler dispatches on look.size & 7 and stores the entity Type byte (entity+0xEE; kind 0 gives Type 2, kind 6 gives Type 7; locators 0x1009c907, 0x1009c916); the kind-0 arm stores the model at entity+0xFC (0x1009ca35) and sets an entity+0x128 bit for marker-class models (0x1009caff). Actor: Temenos qm1 16929269 (vendor/server data/zones/temenos/npcs.yaml, actor lead only), ActIndex 501.",
+      "values_note": "Model 2423, status 0, animation byte @31 = 1.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37), about 5 yalms from the injected position (590, 0.5, 62). Inject in the order of docs/fellow-marker-fixtures-zz72-20261202.md. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Animation byte is a candidate efon/efof flag source; untraced.",
+      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. f_100c9c10 copies render state between two actors and also computes a game-clock term (call 0x1031326c, divide by 15) and a distance comparison. The flag source is not traced. pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: no colour change (research doc point 3). Watch for efon/efof or pop0.",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "sparkle-0x00e-2423-sub1",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.3",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg",
+            "value": 23
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 590.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.5
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 62.0
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "animation",
+            "value": 0
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status (LSB convention; low byte of flags1)",
+            "value": 0
+          },
+          {
+            "offset": 42,
+            "type": "u8",
+            "name": "animationsub",
+            "value": 1
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size (kind = size & 7)",
+            "value": 0
+          },
+          {
+            "offset": 50,
+            "type": "u16",
+            "name": "model id",
+            "value": 2423
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look, 0x20 despawn, 0x40 name2), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31 (NpcState::ANIMATION_OFFSET 0x1B), status u8 @32 (NpcState::STATUS_OFFSET 0x1C), animationsub u8 @42 (0x26), look.size u16 @48 (LookData::LOOK_BODY_OFFSET 0x2C; kind = size & 7), model u16 @50. Recomp pin 4cb22de1 (game 30261102_0) read by survey-e1c4-zz72 on 2026-12-02 as evidence only: the 0x00E handler dispatches on look.size & 7 and stores the entity Type byte (entity+0xEE; kind 0 gives Type 2, kind 6 gives Type 7; locators 0x1009c907, 0x1009c916); the kind-0 arm stores the model at entity+0xFC (0x1009ca35) and sets an entity+0x128 bit for marker-class models (0x1009caff). Actor: Temenos qm1 16929269 (vendor/server data/zones/temenos/npcs.yaml, actor lead only), ActIndex 501.",
+      "values_note": "Model 2423, status 0, animationsub @42 = 1.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37), about 5 yalms from the injected position (590, 0.5, 62). Inject in the order of docs/fellow-marker-fixtures-zz72-20261202.md. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Animationsub is a candidate efon/efof flag source; untraced.",
+      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. f_100c9c10 copies render state between two actors and also computes a game-clock term (call 0x1031326c, divide by 15) and a distance comparison. The flag source is not traced. pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: Kuluu maps animationsub 1 to ini1 (ffxi-actor/src/actor_state.rs SPECIAL_ROUTINE_TABLE); reference behaviour unknown.",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "sparkle-0x00e-despawn",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change"
+      ],
+      "owner_bead": "kuluu-next-fk50.46.3",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x20 despawn)",
+            "value": 32
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 590.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.5
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 62.0
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look, 0x20 despawn, 0x40 name2), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31 (NpcState::ANIMATION_OFFSET 0x1B), status u8 @32 (NpcState::STATUS_OFFSET 0x1C), animationsub u8 @42 (0x26), look.size u16 @48 (LookData::LOOK_BODY_OFFSET 0x2C; kind = size & 7), model u16 @50. Recomp pin 4cb22de1 (game 30261102_0) read by survey-e1c4-zz72 on 2026-12-02 as evidence only: the 0x00E handler dispatches on look.size & 7 and stores the entity Type byte (entity+0xEE; kind 0 gives Type 2, kind 6 gives Type 7; locators 0x1009c907, 0x1009c916); the kind-0 arm stores the model at entity+0xFC (0x1009ca35) and sets an entity+0x128 bit for marker-class models (0x1009caff). Actor: Temenos qm1 16929269 (vendor/server data/zones/temenos/npcs.yaml, actor lead only), ActIndex 501.",
+      "values_note": "Despawn: SendFlg 0x20 only, same actor.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "Temenos (zone 37), about 5 yalms from the injected position (590, 0.5, 62). Inject in the order of docs/fellow-marker-fixtures-zz72-20261202.md. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The server keeps its own state for the actor and can overwrite the injected look on its next update.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Whether despawn runs dead, efof or nothing is the probe.",
+      "expected_reference": "efon/efof toggle (recomp 0x100ca273-0x100ca2da in f_100c9c10, evidence only): a local flag is compared with bit 0x04 of actor+0x8ac; 0 -> 1 runs efon, 1 -> 0 runs efof. f_100c9c10 copies render state between two actors and also computes a game-clock term (call 0x1031326c, divide by 15) and a distance comparison. The flag source is not traced. pop0 push at 0x10090a54, dead pushes at 0x10091abd. Expected: the sparkle leaves; dead (kill) or efof may run first. A later std-2423-s0 injection respawns it (pop0 or init).",
+      "cleanup": "Inject marker-gate-0x00e-std-2423-s0 last, or zone out; the server state is unchanged.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "fellow-0x00e-spawn-zone102",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Adventuring Fellow: fellow speech lines from zone dialog personality groups",
+        "Adventuring Fellow: party content refusal lines while a fellow is called (6403, 6633, 8004, 12385)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.51.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 84,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17197040
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 2032
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg",
+            "value": 87
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 347.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 24.1
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -30.0
+          },
+          {
+            "offset": 24,
+            "type": "u8",
+            "name": "long-name marker (packet 0x18)",
+            "value": 1
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size (1 = equipped)",
+            "value": 1
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "face",
+            "value": 1
+          },
+          {
+            "offset": 51,
+            "type": "u8",
+            "name": "race (2 = Hume female)",
+            "value": 2
+          },
+          {
+            "offset": 52,
+            "type": "u16",
+            "name": "head (slot nibble, model 0)",
+            "value": 4096
+          },
+          {
+            "offset": 54,
+            "type": "u16",
+            "name": "body (slot nibble, model 0)",
+            "value": 8192
+          },
+          {
+            "offset": 56,
+            "type": "u16",
+            "name": "hands (slot nibble, model 0)",
+            "value": 12288
+          },
+          {
+            "offset": 58,
+            "type": "u16",
+            "name": "legs (slot nibble, model 0)",
+            "value": 16384
+          },
+          {
+            "offset": 60,
+            "type": "u16",
+            "name": "feet (slot nibble, model 0)",
+            "value": 20480
+          },
+          {
+            "offset": 62,
+            "type": "u16",
+            "name": "main (slot nibble, model 0)",
+            "value": 24576
+          },
+          {
+            "offset": 64,
+            "type": "u16",
+            "name": "sub (slot nibble, model 0)",
+            "value": 28672
+          },
+          {
+            "offset": 66,
+            "type": "u16",
+            "name": "ranged (slot nibble, model 0)",
+            "value": 32768
+          },
+          {
+            "offset": 68,
+            "type": "cstr",
+            "name": "name (packet 0x44)",
+            "value": "Synthfellow"
+          }
+        ]
+      },
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10 (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look, 0x20 despawn, 0x40 name2), dir u8 @11, x/z/y f32 @12/16/20, hpp u8 @30, animation u8 @31 (NpcState::ANIMATION_OFFSET 0x1B), status u8 @32 (NpcState::STATUS_OFFSET 0x1C), animationsub u8 @42 (0x26), look.size u16 @48 (LookData::LOOK_BODY_OFFSET 0x2C; kind = size & 7), model u16 @50. Recomp pin 4cb22de1 (game 30261102_0) read by survey-e1c4-zz72 on 2026-12-02 as evidence only: the 0x00E handler dispatches on look.size & 7 and stores the entity Type byte (entity+0xEE; kind 0 gives Type 2, kind 6 gives Type 7; locators 0x1009c907, 0x1009c916); the kind-0 arm stores the model at entity+0xFC (0x1009ca35) and sets an entity+0x128 bit for marker-class models (0x1009caff). Equipped look (kind 1) and long name per entity.rs LookData::decode_char_npc and the name rule at lines 241-285: SendFlg 0x57, byte 0x01 at packet 0x18, name at packet 0x44, packet longer than 0x48. Dynamic id 0x1000000 + 102 * 0x1000 + 0x7F0.",
+      "values_note": "Speaker stand-in for fellow speech: UniqueNo 17197040, ActIndex 0x7F0, Hume female, slot-nibble gear ids with model 0, name Synthfellow.",
+      "staging": {
+        "zone": 102,
+        "pos": [
+          345.0,
+          24.1,
+          -33.5,
+          64
+        ],
+        "note": "La Theine Plateau (zone 102), near the ??? at (345.677, 24.101, -31.757). Inject fellow-0x00e-spawn-zone102 first so the speaker entity exists."
+      },
+      "limits": "Client entity only. No party membership, fellow AI, summon or despawn timer. The server does not know the entity.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Retail fellow spawn layout is uncaptured. The gear ids, long-name rule and dynamic index follow LSB conventions mirrored in the Kuluu decoder.",
+      "expected_reference": "A Hume female named Synthfellow stands near (347, 24.1, -30). If the reference ignores the long name it shows no name.",
+      "cleanup": "Zone out; the server never knew the entity.",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "fellow-speech-0x036-6574",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Adventuring Fellow: fellow speech lines from zone dialog personality groups"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.51.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x036",
+        "name": "GP_SERV_COMMAND_TALKNUM",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (Synthfellow)",
+            "value": 17197040
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 2032
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNum",
+            "value": 6574
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Type (0 = chat mode 0x8e)",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "s2c 0x036 GP_SERV_COMMAND_TALKNUM: UniqueNo u32 @4, ActIndex u16 @8, MesNum u16 @10 (low 15 bits = zone dialog index, bit 15 hides the speaker), Type u8 @12 (chat mode table 0x8E, 0xA1, 0x90, 0x91, 0x92, 0xA1, 0x94, 0x95); 16 bytes. Kuluu decoder ffxi-proto/src/decode/messages.rs TalkNum; LSB vendor/server/src/map/packets/s2c/0x036_talknum.h is a lead only. Text: La Theine Plateau dialog ROM/24/39.DAT (file 6522, game 30261102_0) groups of docs/adventuring-fellow-points-summon-research-20261202.md: arrival 6573 (template, <0c><00> choice on number slot 0, option 0 empty) and lines 6574-6587; weapon-skill-ready 6423 and lines 6424-6437.",
+      "values_note": "Zone 102 line 6574 (personality 1 arrival), Type 0.",
+      "staging": {
+        "zone": 102,
+        "pos": [
+          345.0,
+          24.1,
+          -33.5,
+          64
+        ],
+        "note": "La Theine Plateau (zone 102), near the ??? at (345.677, 24.101, -31.757). Inject fellow-0x00e-spawn-zone102 first so the speaker entity exists."
+      },
+      "limits": "Text only. The retail carrier opcode and chat mode of fellow speech are uncaptured.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Carrier opcode and Type are probes (research open question 6); compare the chat colour and filter class with the Type 0 variant.",
+      "expected_reference": "'Synthfellow : You called?' and 'I'm ready to go.' in the NPC chat colour.",
+      "cleanup": "None.",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "fellow-speech-0x036-6574-type2",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Adventuring Fellow: fellow speech lines from zone dialog personality groups"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.51.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x036",
+        "name": "GP_SERV_COMMAND_TALKNUM",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (Synthfellow)",
+            "value": 17197040
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 2032
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNum",
+            "value": 6574
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Type (2 = chat mode 0x90)",
+            "value": 2
+          }
+        ]
+      },
+      "layout_source": "s2c 0x036 GP_SERV_COMMAND_TALKNUM: UniqueNo u32 @4, ActIndex u16 @8, MesNum u16 @10 (low 15 bits = zone dialog index, bit 15 hides the speaker), Type u8 @12 (chat mode table 0x8E, 0xA1, 0x90, 0x91, 0x92, 0xA1, 0x94, 0x95); 16 bytes. Kuluu decoder ffxi-proto/src/decode/messages.rs TalkNum; LSB vendor/server/src/map/packets/s2c/0x036_talknum.h is a lead only. Text: La Theine Plateau dialog ROM/24/39.DAT (file 6522, game 30261102_0) groups of docs/adventuring-fellow-points-summon-research-20261202.md: arrival 6573 (template, <0c><00> choice on number slot 0, option 0 empty) and lines 6574-6587; weapon-skill-ready 6423 and lines 6424-6437.",
+      "values_note": "Zone 102 line 6574, Type 2 (chat mode 0x90).",
+      "staging": {
+        "zone": 102,
+        "pos": [
+          345.0,
+          24.1,
+          -33.5,
+          64
+        ],
+        "note": "La Theine Plateau (zone 102), near the ??? at (345.677, 24.101, -31.757). Inject fellow-0x00e-spawn-zone102 first so the speaker entity exists."
+      },
+      "limits": "Text only. The retail carrier opcode and chat mode of fellow speech are uncaptured.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Carrier opcode and Type are probes (research open question 6); compare the chat colour and filter class with the Type 0 variant.",
+      "expected_reference": "Same text; chat mode 0x90 colour and filter.",
+      "cleanup": "None.",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "fellow-speech-0x036-6587",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Adventuring Fellow: fellow speech lines from zone dialog personality groups"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.51.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x036",
+        "name": "GP_SERV_COMMAND_TALKNUM",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (Synthfellow)",
+            "value": 17197040
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 2032
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNum",
+            "value": 6587
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Type (0 = chat mode 0x8e)",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "s2c 0x036 GP_SERV_COMMAND_TALKNUM: UniqueNo u32 @4, ActIndex u16 @8, MesNum u16 @10 (low 15 bits = zone dialog index, bit 15 hides the speaker), Type u8 @12 (chat mode table 0x8E, 0xA1, 0x90, 0x91, 0x92, 0xA1, 0x94, 0x95); 16 bytes. Kuluu decoder ffxi-proto/src/decode/messages.rs TalkNum; LSB vendor/server/src/map/packets/s2c/0x036_talknum.h is a lead only. Text: La Theine Plateau dialog ROM/24/39.DAT (file 6522, game 30261102_0) groups of docs/adventuring-fellow-points-summon-research-20261202.md: arrival 6573 (template, <0c><00> choice on number slot 0, option 0 empty) and lines 6574-6587; weapon-skill-ready 6423 and lines 6424-6437.",
+      "values_note": "Zone 102 line 6587 (personality 14, \"Meow!\"), Type 0.",
+      "staging": {
+        "zone": 102,
+        "pos": [
+          345.0,
+          24.1,
+          -33.5,
+          64
+        ],
+        "note": "La Theine Plateau (zone 102), near the ??? at (345.677, 24.101, -31.757). Inject fellow-0x00e-spawn-zone102 first so the speaker entity exists."
+      },
+      "limits": "Text only. The retail carrier opcode and chat mode of fellow speech are uncaptured.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Carrier opcode and Type are probes (research open question 6); compare the chat colour and filter class with the Type 0 variant.",
+      "expected_reference": "'Synthfellow : Meow!'.",
+      "cleanup": "None.",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "fellow-speech-0x036-6424",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Adventuring Fellow: fellow speech lines from zone dialog personality groups"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.51.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x036",
+        "name": "GP_SERV_COMMAND_TALKNUM",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (Synthfellow)",
+            "value": 17197040
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 2032
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNum",
+            "value": 6424
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Type (0 = chat mode 0x8e)",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "s2c 0x036 GP_SERV_COMMAND_TALKNUM: UniqueNo u32 @4, ActIndex u16 @8, MesNum u16 @10 (low 15 bits = zone dialog index, bit 15 hides the speaker), Type u8 @12 (chat mode table 0x8E, 0xA1, 0x90, 0x91, 0x92, 0xA1, 0x94, 0x95); 16 bytes. Kuluu decoder ffxi-proto/src/decode/messages.rs TalkNum; LSB vendor/server/src/map/packets/s2c/0x036_talknum.h is a lead only. Text: La Theine Plateau dialog ROM/24/39.DAT (file 6522, game 30261102_0) groups of docs/adventuring-fellow-points-summon-research-20261202.md: arrival 6573 (template, <0c><00> choice on number slot 0, option 0 empty) and lines 6574-6587; weapon-skill-ready 6423 and lines 6424-6437.",
+      "values_note": "Zone 102 line 6424 (weapon-skill-ready personality 1), Type 0.",
+      "staging": {
+        "zone": 102,
+        "pos": [
+          345.0,
+          24.1,
+          -33.5,
+          64
+        ],
+        "note": "La Theine Plateau (zone 102), near the ??? at (345.677, 24.101, -31.757). Inject fellow-0x00e-spawn-zone102 first so the speaker entity exists."
+      },
+      "limits": "Text only. The retail carrier opcode and chat mode of fellow speech are uncaptured.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Carrier opcode and Type are probes (research open question 6); compare the chat colour and filter class with the Type 0 variant.",
+      "expected_reference": "'Synthfellow : I'm ready.' and 'I suppose.'.",
+      "cleanup": "None.",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "fellow-speech-0x043-6574",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Adventuring Fellow: fellow speech lines from zone dialog personality groups"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.51.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x043",
+        "name": "GP_SERV_COMMAND_TALKNUMNAME",
+        "size": 32,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (Synthfellow)",
+            "value": 17197040
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 2032
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNum",
+            "value": 6574
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Type (0 = chat mode 0x8e)",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "cstr",
+            "name": "sName",
+            "value": "Synthfellow"
+          }
+        ]
+      },
+      "layout_source": "s2c 0x043 GP_SERV_COMMAND_TALKNUMNAME: UniqueNo u32 @4, ActIndex u16 @8, MesNum u16 @10 (low 15 bits = zone dialog index, bit 15 hides the speaker), Type u8 @12 (chat mode table 0x8E, 0xA1, 0x90, 0x91, 0x92, 0xA1, 0x94, 0x95), sName[16] @16; 32 bytes. Kuluu decoder ffxi-proto/src/decode/messages.rs TalkNumName; LSB vendor/server/src/map/packets/s2c/0x043_talknumname.h is a lead only. Text: La Theine Plateau dialog ROM/24/39.DAT (file 6522, game 30261102_0) groups of docs/adventuring-fellow-points-summon-research-20261202.md: arrival 6573 (template, <0c><00> choice on number slot 0, option 0 empty) and lines 6574-6587; weapon-skill-ready 6423 and lines 6424-6437.",
+      "values_note": "Zone 102 line 6574 with sName Synthfellow, Type 0.",
+      "staging": {
+        "zone": 102,
+        "pos": [
+          345.0,
+          24.1,
+          -33.5,
+          64
+        ],
+        "note": "La Theine Plateau (zone 102), near the ??? at (345.677, 24.101, -31.757). Inject fellow-0x00e-spawn-zone102 first so the speaker entity exists."
+      },
+      "limits": "Text only. The retail carrier opcode and chat mode of fellow speech are uncaptured.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Carrier opcode and Type are probes (research open question 6); compare the chat colour and filter class with the Type 0 variant.",
+      "expected_reference": "'Synthfellow : You called?' even without the spawned entity, if 0x043 takes the speaker from sName.",
+      "cleanup": "None.",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "fellow-speech-0x027-6573-choice1",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Adventuring Fellow: fellow speech lines from zone dialog personality groups"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.51.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x027",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK2",
+        "size": 112,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (Synthfellow)",
+            "value": 17197040
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 2032
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNum (template 6573)",
+            "value": 6573
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Type",
+            "value": 0
+          },
+          {
+            "offset": 14,
+            "type": "u8",
+            "name": "Flags (bit 0: speaker from UniqueNo)",
+            "value": 1
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "Num1[0] (choice: personality 1)",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "TALKNUMWORK2 layout as title-announce-0x027-8994 (survey-485f-h32): UniqueNo u32 @4, ActIndex u16 @8, MesNum u16 @10, Type u16 @12, Flags u8 @14 (bit 0: speaker from UniqueNo), Num1[4] i32 @16. Text: La Theine Plateau dialog ROM/24/39.DAT (file 6522, game 30261102_0) groups of docs/adventuring-fellow-points-summon-research-20261202.md: arrival 6573 (template, <0c><00> choice on number slot 0, option 0 empty) and lines 6574-6587; weapon-skill-ready 6423 and lines 6424-6437.",
+      "values_note": "Template 6573 with number slot 0 = 1.",
+      "staging": {
+        "zone": 102,
+        "pos": [
+          345.0,
+          24.1,
+          -33.5,
+          64
+        ],
+        "note": "La Theine Plateau (zone 102), near the ??? at (345.677, 24.101, -31.757). Inject fellow-0x00e-spawn-zone102 first so the speaker entity exists."
+      },
+      "limits": "Text only. The retail carrier opcode and chat mode of fellow speech are uncaptured.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Whether retail uses the template with a number or the expanded line is the probe.",
+      "expected_reference": "'Synthfellow : You called?' and 'I'm ready to go.' (choice option 1 of each bracket), the same text as line 6574.",
+      "cleanup": "None.",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "zone-msg-fellow-refusal-102-6403",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Adventuring Fellow: party content refusal lines while a fellow is called (6403, 6633, 8004, 12385)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 102 message 6403)",
+            "value": 39171
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead). Text: La Theine Plateau dialog ROM/24/39.DAT (file 6522, game 30261102_0) entry 6403, read by survey-e1c4-zz72 on 2026-12-02.",
+      "values_note": "Zone 102 message 6403; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 102,
+        "pos": [
+          345.0,
+          24.1,
+          -33.5,
+          64
+        ],
+        "note": "Inject in the zone 102 visit. No fellow is needed: the server picks the refusal line and the client only formats it."
+      },
+      "limits": "Text line only. The refusal condition (a fellow in the party) and the blocked action are server state and are not simulated.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The real carrier (0x02A, 0x036 or 0x029) and speaker are unobserved; MesNum bit 15 hides any speaker.",
+      "expected_reference": "'A party member has an NPC called up. / You cannot take part in this event.' in the chat log.",
+      "cleanup": "None.",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "zone-msg-fellow-refusal-102-6633",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Adventuring Fellow: party content refusal lines while a fellow is called (6403, 6633, 8004, 12385)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 102 message 6633)",
+            "value": 39401
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead). Text: La Theine Plateau dialog ROM/24/39.DAT (file 6522, game 30261102_0) entry 6633, read by survey-e1c4-zz72 on 2026-12-02.",
+      "values_note": "Zone 102 message 6633; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 102,
+        "pos": [
+          345.0,
+          24.1,
+          -33.5,
+          64
+        ],
+        "note": "Inject in the zone 102 visit. No fellow is needed: the server picks the refusal line and the client only formats it."
+      },
+      "limits": "Text line only. The refusal condition (a fellow in the party) and the blocked action are server state and are not simulated.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The real carrier (0x02A, 0x036 or 0x029) and speaker are unobserved; MesNum bit 15 hides any speaker.",
+      "expected_reference": "'You are unable to disband with your fellow at this time.' in the chat log in the system colour (<1f> prefix).",
+      "cleanup": "None.",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "zone-msg-fellow-refusal-102-8004",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Adventuring Fellow: party content refusal lines while a fellow is called (6403, 6633, 8004, 12385)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 102 message 8004)",
+            "value": 40772
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead). Text: La Theine Plateau dialog ROM/24/39.DAT (file 6522, game 30261102_0) entry 8004, read by survey-e1c4-zz72 on 2026-12-02.",
+      "values_note": "Zone 102 message 8004; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 102,
+        "pos": [
+          345.0,
+          24.1,
+          -33.5,
+          64
+        ],
+        "note": "Inject in the zone 102 visit. No fellow is needed: the server picks the refusal line and the client only formats it."
+      },
+      "limits": "Text line only. The refusal condition (a fellow in the party) and the blocked action are server state and are not simulated.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The real carrier (0x02A, 0x036 or 0x029) and speaker are unobserved; MesNum bit 15 hides any speaker.",
+      "expected_reference": "'One or more party/alliance members has a fellow active.' in the chat log in the system colour (<1f> prefix).",
+      "cleanup": "None.",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "zone-msg-fellow-refusal-102-12385",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Adventuring Fellow: party content refusal lines while a fellow is called (6403, 6633, 8004, 12385)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 102 message 12385)",
+            "value": 45153
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead). Text: La Theine Plateau dialog ROM/24/39.DAT (file 6522, game 30261102_0) entry 12385, read by survey-e1c4-zz72 on 2026-12-02.",
+      "values_note": "Zone 102 message 12385; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 102,
+        "pos": [
+          345.0,
+          24.1,
+          -33.5,
+          64
+        ],
+        "note": "Inject in the zone 102 visit. No fellow is needed: the server picks the refusal line and the client only formats it."
+      },
+      "limits": "Text line only. The refusal condition (a fellow in the party) and the blocked action are server state and are not simulated.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The real carrier (0x02A, 0x036 or 0x029) and speaker are unobserved; MesNum bit 15 hides any speaker.",
+      "expected_reference": "'You must dismiss your fellow first.' in the chat log in the system colour (<1f> prefix).",
+      "cleanup": "None.",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "archanne-memory-recall-10007",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Ru'Lude Gardens memory recall menu: 'Fellow Points.' row (zone 243 dialog 12941)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.51.1",
+      "zone": {
+        "id": 243,
+        "name": "Ru'Lude Gardens"
+      },
+      "actor": {
+        "id": 17772665,
+        "name": "Archanne",
+        "script": "Archanne",
+        "source": "vendor/server data/zones/rulude_gardens/npcs.yaml (actor lead only)"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/archanne-memory-recall-10007/Archanne.lua",
+          "mount": "/server/scripts/zones/RuLude_Gardens/npcs/Archanne.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Talk 10007 (memory recall menu) by preset",
+        "params": "p0..p5 hide rows of menus 12939..12944 (Missions, Jeuno Quests, Other Quests, Promathia, Aht Urhgan, Rhapsodies); bit n hides row n; 0xFFFFFFFE (4294967294) also hides the category in 12938. p6 gil price, p7 held gil. Update reply p0 nonzero shows 6540."
+      },
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "Other Quests only, rows Nothing and Fellow Points.",
+            "p": [
+              4294967294,
+              4294967294,
+              4294967262,
+              4294967294,
+              4294967294,
+              4294967294,
+              10,
+              100000
+            ],
+            "e": {
+              "Archanne": 10007
+            }
+          },
+          {
+            "n": 2,
+            "name": "every category and row",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              10,
+              100000
+            ],
+            "e": {
+              "Archanne": 10007
+            }
+          },
+          {
+            "n": 3,
+            "name": "Other Quests without Fellow Points.",
+            "p": [
+              4294967294,
+              4294967294,
+              32,
+              4294967294,
+              4294967294,
+              4294967294,
+              10,
+              100000
+            ],
+            "e": {
+              "Archanne": 10007
+            }
+          },
+          {
+            "n": 4,
+            "name": "price above held gil (10921 refusal)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              10,
+              0
+            ],
+            "e": {
+              "Archanne": 10007
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "p0 zero: fade-out path",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "p0 nonzero: 6540 not enough gil",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "layout_source": "Pinned event file ROM/21/52.DAT (SHA256 e73aa76b1a886d772983f5302edd313e127167a8f152af5f759b1b535f2cc330), text ROM/25/52.DAT (SHA256 df5de3dbe1fe6da8223b34bc23696336e05a2ce70d47b02cf75d6fb3a5a49e23), game 30261102_0. Archanne 17772665 is block 110 with event 10007 only; its immediate table holds 12938-12944, and no other block names 12938. Read by survey-e1c4-zz72 on 2026-12-02. Event flow (own reading of the opcode stream, no code copied): param 6 (price) above param 7 (gil) shows 10921 and ends; otherwise a category mask starts at 126 and each category whose param is not 0xFFFFFFFE is cleared; mask 126 shows 10921, else 10920 (price on number slot 6) and menu 12938 with that mask; the chosen category opens menu 12939+n with param n as the row mask; the choice goes to the server in an event update, and a nonzero reply p0 shows 6540. The image default is DefaultActions.lua ['Archanne'] = { event = 10007 } with no parameters.",
+      "staging": {
+        "zone": 243,
+        "pos": [
+          -52.6,
+          12.0,
+          -35.6,
+          162
+        ],
+        "note": "About 2 yalms from the actor (-54.104, 11.999, -34.144). Talk alternates between the image default (10007, all parameters 0) and this overlay; talk twice per preset."
+      },
+      "limits": "Menu text only. No recall cutscene plays, no gil is charged and no memory is unlocked.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The mask polarity (bit set hides a row), the parameter slots and the update reply meaning follow a static reading; the trial confirms them. Gil values are arbitrary.",
+      "expected_reference": "Preset 1: 10920 with price 10, menu 12938 with only Nothing and Other Quests, then 12941 with only Nothing and 'Fellow Points.'. Preset 2: all 7 top rows, 12941 with all 21 rows. Preset 3: 12941 without 'Fellow Points.'. Preset 4: 10921 only.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> archanne-memory-recall-10007",
+        "!exec player:setLocalVar('synS',1) then !exec player:setLocalVar('synU',1)  (Talk twice: image default, then preset 1; pick Other Quests, then Fellow Points.)",
+        "!exec player:setLocalVar('synS',2) / 3 / 4  (compare the 12941 rows and the 10921 refusal)",
+        "!exec player:setLocalVar('synU',2)  (choose a row: expect 6540 'You do not have enough gil.')"
+      ],
+      "cleanup": "!exec player:setLocalVar('synS',0) and synU 0; the lock release resets the database.",
+      "lock_bundle": "kuluu-next-43ya"
     }
   ],
   "gaps": [
@@ -20480,6 +22499,82 @@
       "fixture_group": "seasonal-event-provider",
       "fixture_kind": "not-yet-producible",
       "route": "GM staging under server:lock on xi-survey: !exec GetNPCByID(17719826):setStatus(xi.status.NORMAL) in zone 230, view from -150,-2,60, then restore DISAPPEAR. Needs no overlay; the seasonal gate is the per-NPC 0x00E spawn (docs/survey-485f-h6-seasonal-gate-research-20261201.json)."
+    },
+    {
+      "scenario": "Adventuring Fellow: fellow speech lines from zone dialog personality groups",
+      "family": "chat",
+      "owner_bead": "kuluu-next-f6s0.27.51.2",
+      "fixture_group": "fellow-provider",
+      "fixture_kind": "packet-injection",
+      "fixtures": [
+        "fellow-0x00e-spawn-zone102",
+        "fellow-speech-0x036-6574",
+        "fellow-speech-0x036-6574-type2",
+        "fellow-speech-0x036-6587",
+        "fellow-speech-0x036-6424",
+        "fellow-speech-0x043-6574",
+        "fellow-speech-0x027-6573-choice1"
+      ],
+      "route": "Zone 102: inject the Synthfellow 0x00E spawn, then the speech lines from that speaker. Carrier opcode and chat mode are probes."
+    },
+    {
+      "scenario": "Ru'Lude Gardens memory recall menu: 'Fellow Points.' row (zone 243 dialog 12941)",
+      "family": "npc",
+      "owner_bead": "kuluu-next-f6s0.27.51.1",
+      "fixture_group": "fellow-provider",
+      "fixture_kind": "event-overlay",
+      "fixture": "archanne-memory-recall-10007",
+      "route": "Mount the Archanne overlay (actor 17772665, event 10007) and select presets 1-4 with synS; Other Quests opens 12941 with the 'Fellow Points.' row."
+    },
+    {
+      "scenario": "Adventuring Fellow: party content refusal lines while a fellow is called (6403, 6633, 8004, 12385)",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "fixture_group": "fellow-provider",
+      "fixture_kind": "packet-injection",
+      "fixtures": [
+        "zone-msg-fellow-refusal-102-6403",
+        "zone-msg-fellow-refusal-102-6633",
+        "zone-msg-fellow-refusal-102-8004",
+        "zone-msg-fellow-refusal-102-12385",
+        "fellow-0x00e-spawn-zone102"
+      ],
+      "route": "Zone 102: inject the four 0x02A refusal lines. They are server-chosen zone dialog lines, so no fellow in party is needed; gap 37 (summon) stays not-yet-producible."
+    },
+    {
+      "scenario": "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
+      "family": "world-render",
+      "owner_bead": "kuluu-next-fk50.46.3",
+      "fixture_group": "trial-instance-content",
+      "fixture_kind": "packet-injection",
+      "fixtures": [
+        "marker-gate-0x00e-std-2423-s0",
+        "sparkle-0x00e-2424-s0",
+        "sparkle-0x00e-2422-s0",
+        "marker-gate-0x00e-std-2423-s3",
+        "sparkle-0x00e-2423-anim1",
+        "sparkle-0x00e-2423-sub1",
+        "sparkle-0x00e-despawn",
+        "marker-gate-0x00e-std-1336-s0"
+      ],
+      "route": "Zone 37: inject the Temenos ??? 0x00E sequence (spawn 2423, in place 2424 and 2422, hide and show, animation and animationsub probes, despawn and respawn) and record each routine. The efon/efof flag source is untraced."
+    },
+    {
+      "scenario": "Marker-class models hidden or untargetable at entity status 2 or 7",
+      "family": "targeting",
+      "owner_bead": "kuluu-next-fk50.46.2",
+      "fixture_group": "trial-instance-content",
+      "fixture_kind": "packet-injection",
+      "fixtures": [
+        "marker-gate-0x00e-std-2423-s0",
+        "marker-gate-0x00e-std-2423-s2",
+        "marker-gate-0x00e-std-2423-s3",
+        "marker-gate-0x00e-std-2423-s7",
+        "marker-gate-0x00e-kind6-2423-s0",
+        "marker-gate-0x00e-std-1336-s0",
+        "marker-gate-0x00e-std-52-s0"
+      ],
+      "route": "Zone 37: inject the matrix on the Temenos ??? and test /targetnpc, Tab and click after each. The gate reads the look-kind Type byte (2 or 7), so status values are the alternative-reading probe."
     }
   ]
 }
