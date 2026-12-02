@@ -1,0 +1,126 @@
+{
+ "bead": "kuluu-next-vxne.4, kuluu-next-vxne.4.4, kuluu-next-vxne.26",
+ "date": "2026-12-02",
+ "worker": "survey-485f-w38",
+ "scope": "Gap 196 (All effects during battle scope) and gap 457 (Damage Display x Effects cells D1-D4), second attempt after w35",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "profile": "run-reference.py baseline, control port 55435, no local changes; option readback via xi.memory with live addresses from kuluu-next-1tch comment (singleton ptr 0x10663884): entry = read_int32(read_uint32(read_uint32(0x10663884)+4)+44*N+8)"
+  },
+  "kuluu": {
+   "executable": "target/idx-survey-w35/debug/kuluu",
+   "sha256": "98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc",
+   "commit": "fe313e8903a4fa09321fab743f6caa189b60d28b",
+   "profile": "run-client.py minimal-ui Reference Minimum 30 FPS, key-drive 127.0.0.1:55436, KULUU_ANIM_LOG=1",
+   "main_drift": "git log fe313e89..origin/kuluu-main -- kuluu kuluu-render kuluu-session shows later commits (map input, Check menu, raw mouse, Mog House walking); none touch effect_filter, combat_popup, or Config Effects/Misc pages by title"
+  },
+  "settings": "All other Config options at launch defaults; Effects and Damage Display as listed per cell; Kuluu launch reset its Effects page to All ON / You->monster OFF after a relaunch (observed)",
+  "server": "xi-trial",
+  "pair": "jwref1102/jwnat1102, Shadecheck (7, reference) and Shadenative (8, Kuluu)"
+ },
+ "fixture": {
+  "zone": "East Ronfaure (101), open grass by the north gate area, daylight on the Kuluu side and mixed light on the reference side (server clock moved on between runs)",
+  "mobs": "Forest Hare 17191308 (reference) and 17191307 (Kuluu), NO_MOVE and unkillable, player setPos 2 to 4 yalms from the hare, /facetarget before engage",
+  "engage": "!exec player:engage(GetMobByID(id):getTargID()); reference status took about 1 s (second try) up to 6 s to reach 1; first tries gave 'out of range' or 'Unable to see'. Setting the player 3 yalms short and 2 yalms off in height worked",
+  "restore": "chars rows restored by single-column UPDATE (fixture_restore_sql.character_update_from_dump), children by DELETE/REPLACE; before and after dumps equal except mysqldump timestamp comments",
+  "files": "artifacts/survey-485f/w38/fixture/"
+ },
+ "cases": [
+  {
+   "id": "A-all-effects-scope",
+   "gap": 196,
+   "reference": {
+    "idle_status": 0,
+    "engaged_status": 1,
+    "engaged_confirmed_before_cast": true,
+    "cells_run": [
+     "All ON + You->monster ON, engaged Dia (readback 0x92=0x20005)",
+     "All ON + You->monster OFF, engaged Dia (control, 0x92=0x20001)"
+    ],
+    "result": "Dia cast was completed in both cells (chat 'casts Dia' and 3 points of damage) but no target sparkle is visible on the hare in either crop series at 2.5 to 3.5 yalms and 1280x720; the difference could not be isolated. Not run: All OFF idle and engaged cells, because the target effect stayed invisible in the matched All ON control",
+    "frames": "artifacts/survey-485f/w38/ref/A_allON_eng_*.png, artifacts/survey-485f/w38/ref/A_allON_ymOFF_eng_*.png, crops artifacts/survey-485f/w38/ref/crop_on.png and crop_ctrl.png"
+   },
+   "kuluu": {
+    "config": "All ON + You->monster ON (Config page screenshot kuluu/j4.png)",
+    "engage": "ANIM_STATUS self_server_status 0x00 -> 0x01 drawn=true at 11:44:05 (13 s after the engage command, the server engage byte arrived late), then 0x01 -> 0x00 at 11:44:23",
+    "engage_signals_line": "Not reprinted at engage. Last line at 11:30:26 shows self_bt_target_id=0 self_status_byte=0 reactor_goal_engaged=false and stays so while the 0x37 byte went to 0x01. This supports the vxne.4.4 prediction by readback (EffectFilter reads self bt_target_id, which never changes on engage). The visual effect of the defect was not shown",
+    "cast": "Dia cast failed ('A command error occurred' / hare out of range, a Wild Sheep stood beside the player); no Dia effect frames. Kuluu cast not scored",
+    "frames": "artifacts/survey-485f/w38/kuluu/K_allON_eng_*.png"
+   },
+   "result": "unresolved visually; vxne.4.4 defect supported by readback only. No scorecard row"
+  },
+  {
+   "id": "B-damage-matrix",
+   "gap": 457,
+   "note_D1": "D1 as run was Both with You->monster ON on both sides (a menu step toggled the row ON after D4 cleanup; reference readback 0x13=1, 0x92=0x20004). Pure all-OFF D1 not run",
+   "cells": {
+    "D2 Screen, You->monster ON": {
+     "reference_readback": {
+      "0x13": 2,
+      "0x92": "0x20004"
+     },
+     "reference": "popups present (Miss!, damage numbers); own hit/miss lines absent for the whole 20 s (only evasion skill-up lines, Forest Hare hit lines also absent: chat showed none of the battle lines); hit sparks visible at the start",
+     "kuluu": "popups present (2, 16 etc.) and own plus hare hit lines present (Damage Display set to Screen on the page; no consumer)",
+     "result": "different: Kuluu prints battle lines under Screen; reference hides them",
+     "frames": [
+      "artifacts/survey-485f/w38/ref/sheet_D2.png",
+      "artifacts/survey-485f/w38/kuluu/sheet_D2.png"
+     ]
+    },
+    "D3 Log, You->monster ON": {
+     "reference_readback": {
+      "0x13": 0,
+      "0x92": "0x20004"
+     },
+     "reference": "lines present (3 own hit lines, 3 hare hit lines, 2 misses); no popup seen in 6 sampled frames of 17; hit sparks on the hare visible at frames 14 and 16 (not removed by You->monster ON)",
+     "kuluu": "popups present (17, Miss!, 19) and lines present; red hit burst visible",
+     "result": "different on popups (Kuluu draws them under Log); popup absence on the reference is from 6 sampled frames only",
+     "frames": [
+      "artifacts/survey-485f/w38/ref/sheet_D3.png",
+      "artifacts/survey-485f/w38/kuluu/sheet_D3.png"
+     ]
+    },
+    "D4 Both, Monster->you ON": {
+     "reference_readback": {
+      "0x13": 1,
+      "0x92": "0x20020"
+     },
+     "reference": "popup (18) and lines present for 20 s; hare spark on me not isolated",
+     "kuluu": "popups and lines present (Kuluu Damage Display was still Screen from D2; no consumer)",
+     "result": "not scored: spark removal for the relation not visible in either client",
+     "frames": [
+      "artifacts/survey-485f/w38/ref/sheet_D4.png",
+      "artifacts/survey-485f/w38/kuluu/sheet_D4.png",
+      "artifacts/survey-485f/w38/ref/pop_D4_D1.png"
+     ]
+    },
+    "D1' Both, You->monster ON": {
+     "reference_readback": {
+      "0x13": 1,
+      "0x92": "0x20004"
+     },
+     "reference": "lines present, own crit and miss lines; purple Dia-like burst and red hit burst visible in frames",
+     "kuluu": "run, frames captured",
+     "result": "not scored; control for D2 and D3",
+     "frames": [
+      "artifacts/survey-485f/w38/ref/sheet_D1.png",
+      "artifacts/survey-485f/w38/kuluu/sheet_D1.png"
+     ]
+    }
+   },
+   "engaged_state": "reference status 1 at cell start for D2, D3, D4 (D1 read 0 at start, 1 at end); Kuluu engage observed by popups and battle lines; ANIM_STATUS log lines in kuluu.log",
+   "party_cells_T5_T7": "unreached: the second leased char was on the other client; no party formed",
+   "result": "D2 different (lines); D3 probable difference (popups). T5, T7, WS and spark gating stay open"
+  }
+ ],
+ "tooling_notes": [
+  "Reference engage via GM took 1 to 6 s to reach status 1; wait on the readback.",
+  "Kuluu Config menu: '-' opens, 'left' flips Commands page, the page and cursor are remembered; Config is 5 above Log Out on page 2.",
+  "Reference Config menu cursor memory resets after relaunch; step with the menu name from state (configwi, fxfilter).",
+  "Reference and Kuluu clients each hit 'no server packets' / FFXI-4001 once after 25 to 40 minutes of GM activity; relaunch needs the stale account session to clear (about 3 minutes)."
+ ],
+ "cleanup": "Clients shut down, DB restored (diff clean), leases released."
+}
