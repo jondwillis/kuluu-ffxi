@@ -22370,6 +22370,26 @@
    "reason_class": "needs-fix",
    "reason": "Reference picker offers an Items category of recently looked-up items, sorted by name; Kuluu has no picker, cache or item-token encoder.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters System Lv. 1, 2 and 3 suppress 'Equipment removed.' (mode 121); OFF shows it",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.48",
+   "evidence": "artifacts/survey-e1c4-yg/ (MANIFEST.txt); Bastok Markets 235, ref char 13 Surveythrr, Kuluu char 14 Surveythrn, partied; pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu Minimum 30 FPS; xi-trial",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the line at every level and shows it at OFF (frames rlv0_c-rlv3_c, ref/e0r-e3r logs). Kuluu shows it at every level (klv0_c, klv1_c, klv3_c).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist J/E Chat Filters rows do not hide server-printed assist lines (modes 220/222) at OFF, ON or Hold",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.35",
+   "evidence": "artifacts/survey-e1c4-yg/ (MANIFEST.txt); Bastok Markets 235, ref char 13 Surveythrr, Kuluu char 14 Surveythrn, partied; pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu Minimum 30 FPS; xi-trial",
+   "reason_class": null,
+   "reason": "Both clients display injected printToPlayer kind 34/35 lines in every filter state (InjOn/InjOff2/InjHold_pair vs DDkhold/EEkoff_pair). Line style differs and is scored on its own row. Real sender-to-receiver filtering still unobserved.",
+   "identity": "november"
   }
  ]
 }
