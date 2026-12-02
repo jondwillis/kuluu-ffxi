@@ -21987,6 +21987,36 @@
    "reason_class": "needs-fix",
    "reason": "Cast pose, pre-cast streaks and finish column match. The resolution burst differs in two paired casts: reference draws a radial pink-white starburst at the chest; Kuluu draws a large violet sphere and a small pink star. A visible effect difference, not a remaster choice.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Chat Filters Say, Shout and Tell Hold open no held-speaker panel; the other player's lines stay in the normal log bar",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "reason_class": null,
+   "reason": "Neither client opens a speaker panel for Hold; both show the partner lines in the normal collapsed bar (reference state.menu empty).",
+   "evidence": "artifacts/survey-e1c4-xw/ref/rsh*, rshout*, rtell*; artifacts/survey-e1c4-xw/kuluu/kh*, ks*, kt*; pin 4cb22de, game 30261102_0, xi-trial"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Chat Filters Hold keeps another player's lines in the collapsed log bar about 10 s, twice the OFF time, with no row cap",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.62",
+   "reason_class": "needs-fix",
+   "reason": "Reference Hold lines stay about 10 s (OFF about 5 s) and six Hold lines grow the bar to six rows. Kuluu treats Hold like OFF: about 5-6 s in a single bar.",
+   "evidence": "artifacts/survey-e1c4-xw/ref/; artifacts/survey-e1c4-xw/kuluu/kball.png, ksall.png, ktall.png, koall.png, fo*, fh*"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Chat Filters Attacks by others, Missed attacks by others and Missed attacks by foes ON do not hide monster lines against another player",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "reason_class": null,
+   "reason": "Observer view of a monster fighting the non-party partner: no line was suppressed in either client with these filters ON. The partner's own attack lines and 'by party' rows are not covered.",
+   "evidence": "artifacts/survey-e1c4-xw/ref/x1-6, y1-4, z1-2; artifacts/survey-e1c4-xw/kuluu/f1_s.png, gall.png, h1_s.png, p1_s.png"
   }
  ]
 }

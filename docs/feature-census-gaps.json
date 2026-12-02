@@ -10760,7 +10760,7 @@
    "confidence": "exists",
    "scenario": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
    "reachability": "reachable",
-   "state": "partial: Say ON, Shout ON and Emotes Hold keep lines visible in single and multi-window logs on both clients; Say and Shout OFF keep lines visible in the single log window on both clients (survey-485f-w23); held-line release unobserved (nothing was held), Yell, Linkshell, Unity OFF unobserved",
+   "state": "partial: Say/Shout/Emotes ON/Hold visibility (survey-485f-w23) and Hold panel and duration (survey-e1c4-xw) scored 2026-12-01; Yell, Linkshell, Unity OFF and Hold seconds per resize level open",
    "reason": "The paired evidence records controls and one Say trial with no visible change in single-window mode. Test the listed channels and each state.",
    "residual_of": "Config > Chat Filters: Say/Shout/Yell/Tell/Party/Linkshell/Emote/Unity channel filters and Window 1/Window 2 routing",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md records fields and one inconclusive Say trial. | h7 2026-12-01: Rows cover the chooser and three channels. | w23 2026-12-01: docs/chat-filter-retry-paired-observations-20261201.json",
@@ -10782,9 +10782,12 @@
     "config: Chat Filters Say/Party/Tell ON and Hold keep the other player's lines in the single log window",
     "config: Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
     "config: Config > Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
-    "config: Chat Filters Say and Shout OFF keep the other player's and own Say/Shout lines in the single log window"
+    "config: Chat Filters Say and Shout OFF keep the other player's and own Say/Shout lines in the single log window",
+    "config: Chat Filters Say, Shout and Tell Hold open no held-speaker panel; the other player's lines stay in the normal log bar",
+    "config: Chat Filters Hold keeps another player's lines in the collapsed log bar about 10 s, twice the OFF time, with no row cap"
    ],
-   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): The only client reader of the 0x0B4 filter words is on the battle-message path; s2c 0x017 chat never passes it, so OFF/ON chat suppression is server-side. Hold mask is config 0x34 and opens spoolmsg/splmsg2 (overlaps gap 511). Remaining: Hold release. Set Say Hold, partner sends /s; expect spoolmsg and a panel of at most 4 lines. Repeat for Shout and Tell Hold. Yell OFF in a yell zone: server-side suppression only. Hold bits for other rows are unknown."
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): The only client reader of the 0x0B4 filter words is on the battle-message path; s2c 0x017 chat never passes it, so OFF/ON chat suppression is server-side. Hold mask is config 0x34 and opens spoolmsg/splmsg2 (overlaps gap 511). Remaining: Hold release. Set Say Hold, partner sends /s; expect spoolmsg and a panel of at most 4 lines. Repeat for Shout and Tell Hold. Yell OFF in a yell zone: server-side suppression only. Hold bits for other rows are unknown.",
+   "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 paired (artifacts/survey-e1c4-xw/): Hold opens no speaker panel in either client (matched); reference Hold lines stay ~10 s, no row cap, time out with no release; Kuluu Hold = OFF ~5 s (different, kuluu-next-1yjl.62)."
   },
   {
    "family": "config",
@@ -10820,7 +10823,8 @@
     "config: Log Window custom routing: Window 1 Say and Shout ON, Window 2 Tell and Shout OFF",
     "Log Window default routing under Multi-window Vertical: own and monster battle lines in Window 1, chat in Window 2"
    ],
-   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Log routing is client-local; the option storage is not fully decoded. Recipe: xi-trial pair, Multi-window Vertical. Log > Window 2 > For Self evade/effects row ON, Window 1 same row OFF. Fight the hare. Expect own evade and effect lines only in Window 2. The full For Self list may scroll; check it."
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Log routing is client-local; the option storage is not fully decoded. Recipe: xi-trial pair, Multi-window Vertical. Log > Window 2 > For Self evade/effects row ON, Window 1 same row OFF. Fight the hare. Expect own evade and effect lines only in Window 2. The full For Self list may scroll; check it.",
+   "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 Kuluu only: with Multi-window Vertical, For Self evade row ON in Window 2 and OFF in Window 1 routes \"misses\" lines to Window 2 only, hits to Window 1. Reference For Self routing not observed (before-values unrecorded, mob not aimed at the reference char)."
   },
   {
    "family": "config",
@@ -10830,7 +10834,7 @@
    "confidence": "exists",
    "scenario": "Config > Chat Filters battle-message categories suppress their matching lines",
    "reachability": "reachable",
-   "state": "partial: category list observed; System Lv. 1 examine suppression (different); Attacks by you and Missed attacks by you ON hide own attack lines on the reference but not in Kuluu (survey-485f-w23, different); other categories open; survey-485f-w10 had no readable comparison",
+   "state": "partial: category list, System Lv. 1, Attacks/Missed by you (survey-485f-w23) and by-others/foes against monster lines (survey-e1c4-xw) scored 2026-12-01; partner own attacks, by party, allies, NPC, synthesis, lot and spam categories open",
    "reason": "The reference category list is recorded, but no category was toggled during a battle-message trial. Toggle representative categories and compare affected lines.",
    "residual_of": "Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, others, foes, NPCs) suppress their lines",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md says suppression was not observed. | h7 2026-12-01: Rows cover the list and one system level. | w23 2026-12-01: docs/chat-filter-retry-paired-observations-20261201.json",
@@ -10849,9 +10853,11 @@
    "scorecard_rows": [
     "config: Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, foes, others, NPCs; synthesis, lot, campaign, spam, alter ego, System Lv. 1-3) list",
     "config: Chat Filters System Lv. 1 suppresses examine notices",
-    "config: Chat Filters Attacks by you and Missed attacks by you ON hide new own attack lines during a fight"
+    "config: Chat Filters Attacks by you and Missed attacks by you ON hide new own attack lines during a fight",
+    "config: Chat Filters Attacks by others, Missed attacks by others and Missed attacks by foes ON do not hide monster lines against another player"
    ],
-   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Battle categories map to selectors in the 0x0B4 words: the top 2 bits pick the word and the low 30 bits the mask. The line is suppressed before Damage Display. Recipe: two clients; the second client fights a nearby mob. Toggle Attacks by party / by others ON. Expect their hit lines suppressed and their monster's lines kept."
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Battle categories map to selectors in the 0x0B4 words: the top 2 bits pick the word and the low 30 bits the mask. The line is suppressed before Damage Display. Recipe: two clients; the second client fights a nearby mob. Toggle Attacks by party / by others ON. Expect their hit lines suppressed and their monster's lines kept.",
+   "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 paired observer: Attacks/Missed by others and Missed by foes ON suppress no monster lines against a non-party partner in either client (matched). Partner own attack lines and by-party rows open; Kuluu agent engage had no effect."
   },
   {
    "family": "config",
