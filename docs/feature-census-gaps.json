@@ -15819,6 +15819,176 @@
     "discovered": "2026-12-02 survey-e1c4 (zz57)"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Eased keyframe tracks (track flags & 0xF nonzero) on effect fades, for example ROM9/0/8.DAT 1nma and ROM9/0/12.DAT i1da",
+   "basis": "FM-C3 formats audit docs/reference-citation-formats-particle-gen2-contracts.json: reference selects eased samplers 0x100546f0/0x100547a0 (w = 2f^2 per half) for 84275 of 483031 track records; Kuluu samples all tracks linearly",
+   "existing_row": null,
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-dwfc.5.12",
+   "priority": "P3",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h71 (FM-C3)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Position-track effects with a nonzero base or spread offset the spawn position (ROM9/0/9.DAT 4bl1, 3os1)",
+   "basis": "FM-C3 formats audit docs/reference-citation-formats-particle-gen2-contracts.json: reference adds the track to the spawn position (sec2 0x21-0x23, sec3 0x0F-0x11); Kuluu treats keys as absolute; 4947 of 5765 position-track generators affected",
+   "existing_row": null,
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-dwfc.5.13",
+   "priority": "P3",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h71 (FM-C3)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Batched 0x56 ambient cloud with a sec3 0x2C factor (ROM9/0/7.DAT mos1)",
+   "basis": "FM-C3 formats audit docs/reference-citation-formats-particle-gen2-contracts.json: 0x56 batching copies a sec3 0x2C factor that Kuluu omits",
+   "existing_row": null,
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-dwfc.5.7",
+   "priority": "P3",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h71 (FM-C3)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun and sky generator eased colour at dawn and dusk (ROM4/0/14.DAT sun2)",
+   "basis": "FM-C3 formats audit docs/reference-citation-formats-particle-gen2-contracts.json: sun and sky generators use eased time-of-day tracks; Kuluu samples them linearly",
+   "existing_row": null,
+   "reachability": "lock-server",
+   "owner_bead": "kuluu-next-dwfc.5.12",
+   "priority": "P3",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vana-time-gm",
+    "provider": "xi-survey",
+    "discovered": "2026-12-02 survey-485f-h71 (FM-C3)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Title screen loop over several cycles: mov* picks and the expansion-gated 0xAF ex* clip in ROM/0/23.DAT",
+   "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: 0xAF is a random block gated by account and install expansion masks; Kuluu runs every member",
+   "existing_row": null,
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-dwfc.5.9",
+   "priority": "P3",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduler timing after a 0x3D random block whose opening delay is nonzero",
+   "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: reference charges only the closing stage delay; Kuluu charges the opening delay",
+   "existing_row": null,
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-dwfc.5.9",
+   "priority": "P3",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduler routine with a negative stage delay or duration (for example ROM4/0/1.DAT into)",
+   "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: reference reads delay and duration as signed 16-bit; Kuluu reads unsigned, so 11 shipped negative stages stall",
+   "existing_row": null,
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-dwfc.5.8",
+   "priority": "P3",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "combat",
+   "scenario": "Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
+   "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: loop count is one byte (+0x1E & 0x7F) and +0x1F top nibble selects half-clip; Kuluu reads two bytes, 893 shipped stages loop wrongly",
+   "existing_row": null,
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-dwfc.5.10",
+   "priority": "P3",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "combat",
+   "scenario": "Scheduler 0x3C blocking link: which actor plays the child routine",
+   "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: 0x3C runs on the target like 0x09; Kuluu runs it on the caster as 0x3B; 1112 shipped stages",
+   "existing_row": null,
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-dwfc.5.14",
+   "priority": "P3",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "party-combat",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Effect attached through a 0x15 or 0x22 position proxy while the caster moves: stays or follows",
+   "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: stages 0x15/0x16/0x22/0x23 build a position proxy actor; Kuluu ignores 0x16/0x23 and no runtime uses them",
+   "existing_row": null,
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-dwfc.5.11",
+   "priority": "P3",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
+   },
+   "scorecard_rows": []
   }
  ]
 }

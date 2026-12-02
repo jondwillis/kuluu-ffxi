@@ -2960,7 +2960,7 @@
    "bead": "kuluu-next-ptu4.6",
    "evidence": "artifacts/parity-survey-61fc/w11/pairs/sc2-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc2-nat-sheet.png; Kuluu 8b11d4d0 artifacts/ptu4.6-c7a1/det2-sheet.png",
    "identity": "november",
-   "reason": "Within tolerance: re-trial 2026-11-23. Kuluu now draws gold vertical beams for the weapon skill ready step and the green slash and swirl for Gust Slash, as in the reference (sc2-ref-sheet.png)."
+   "reason": "Within tolerance: re-trial 2026-11-23. Kuluu now draws gold vertical beams for the weapon skill ready step and the green slash and swirl for Gust Slash, as in the reference (sc2-ref-sheet.png). | FM-C3 2026-12-02: scenario text still names the old difference (blue crystal shards); status matched stands."
   },
   {
    "family": "slash-commands",
@@ -5145,7 +5145,7 @@
    "status": "matched",
    "bead": "kuluu-next-fk50.84",
    "evidence": "Same-time paired session 2026-11-30 (implement-3cb8-w29): reference pin 4cb22de1 app 34e15b01 baseline, Kuluu 081ae20e (ae9223a0, merged aa5ba516), zone 111 r16 pose, 6 paired cycles at offsets 7/17/21/11/5/22, 18 settled bursts; artifacts/fk50-w29/ (score-w1c0-w2c.json, drift-pooled.json); snow drift artifacts/fk50-w25/drift/",
-   "reason": "Paired re-trial: pooled settled p90 0.397 vs 0.413 (0.96x, bootstrap 0.90-1.04), median 0.156 vs 0.176 (0.89x, bootstrap 0.74-1.01, Kuluu the weaker side), colour within 3 levels and snow min within 3 levels in every cycle; snow drift within 5 deg of r26 at five yaws; Blizzards flake flow follows the reference rule as often as the reference does in the same session (share within 20 deg 0.52-0.57 vs 0.50-0.66).",
+   "reason": "Paired re-trial: pooled settled p90 0.397 vs 0.413 (0.96x, bootstrap 0.90-1.04), median 0.156 vs 0.176 (0.89x, bootstrap 0.74-1.01, Kuluu the weaker side), colour within 3 levels and snow min within 3 levels in every cycle; snow drift within 5 deg of r26 at five yaws; Blizzards flake flow follows the reference rule as often as the reference does in the same session (share within 20 deg 0.52-0.57 vs 0.50-0.66). | FM-C3 2026-12-02: snow is batched (0x56); the sec3 0x2C factor and eased 0x2D alpha may apply (dwfc.5.7, dwfc.5.12); unchecked.",
    "identity": "november"
   },
   {
@@ -5916,7 +5916,7 @@
    "bead": "kuluu-next-faa5",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)",
    "reason_class": "needs-fix",
-   "reason": "Reference fades the own character in and shows zone NPCs about 12 s after the first world frame; Kuluu draws the character solid at once with NPCs present in the first frame.",
+   "reason": "Reference fades the own character in and shows zone NPCs about 12 s after the first world frame; Kuluu draws the character solid at once with NPCs present in the first frame. | FM-C4 2026-12-02: screen-colour interpolation and blend are not traced statically.",
    "identity": "november"
   },
   {
@@ -7365,7 +7365,7 @@
    "bead": null,
    "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina; sheet dawn2",
    "identity": "november",
-   "reason": " EN-C2: this 2026-11-13 match has no recorded scenario; the later Selbina night brightness row differs (rq2o). Re-trial with a recorded zone and time when rq2o lands."
+   "reason": " EN-C2: this 2026-11-13 match has no recorded scenario; the later Selbina night brightness row differs (rq2o). Re-trial with a recorded zone and time when rq2o lands. | FM-C3 2026-12-02: sun and sky generators use eased time-of-day tracks (dwfc.5.12); re-trial after it lands."
   },
   {
    "family": "world-render",
@@ -8054,7 +8054,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/reference-motion.jsonl, kuluu-batch1.log, route-inventory.json",
-   "reason": "The reference advanced from mov5 in zone 106 to ex1c in zone 130. Kuluu advanced from mov7 in zone 126 to ex1c in zone 130.",
+   "reason": "The reference advanced from mov5 in zone 106 to ex1c in zone 130. Kuluu advanced from mov7 in zone 126 to ex1c in zone 130. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8081,7 +8081,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json, reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
-   "reason": "The reference and Kuluu traversed all 12 ex1c camera shots in scheduler order. Both clients selected the route naturally. A separate Kuluu replay captured the last shots. FM-C1: covers attach mode 0 only.",
+   "reason": "The reference and Kuluu traversed all 12 ex1c camera shots in scheduler order. Both clients selected the route naturally. A separate Kuluu replay captured the last shots. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8090,7 +8090,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
-   "reason": "Both clients advanced from expansion group one to expansion group two. The reference selected ex1c then ex2d. Kuluu selected ex1a then ex2b.",
+   "reason": "Both clients advanced from expansion group one to expansion group two. The reference selected ex1c then ex2d. Kuluu selected ex1a then ex2b. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8099,7 +8099,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json, reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
-   "reason": "The reference selected ex3a during its normal expansion cycle. A controlled Kuluu replay matched camera motion on all 11 shots in scheduler order. FM-C1: covers attach mode 0 only.",
+   "reason": "The reference selected ex3a during its normal expansion cycle. A controlled Kuluu replay matched camera motion on all 11 shots in scheduler order. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8108,7 +8108,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
-   "reason": "Paired live samples followed all 11 mov4 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
+   "reason": "Paired live samples followed all 11 mov4 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8117,7 +8117,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
-   "reason": "Paired live samples followed all 12 mov5 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
+   "reason": "Paired live samples followed all 12 mov5 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8126,7 +8126,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
-   "reason": "Paired live samples followed all 12 ex2a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
+   "reason": "Paired live samples followed all 12 ex2a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8135,7 +8135,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
-   "reason": "Paired live samples followed all 12 ex3d shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
+   "reason": "Paired live samples followed all 12 ex3d shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8144,7 +8144,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/dat/mov1/motion-first-pass.json",
-   "reason": "Paired live samples followed all 11 mov1 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
+   "reason": "Paired live samples followed all 11 mov1 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8153,7 +8153,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/dat/mov2/motion-coverage.json",
-   "reason": "Paired live samples followed all 16 mov2 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
+   "reason": "Paired live samples followed all 16 mov2 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8162,7 +8162,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/mov7/comparison.json",
-   "reason": "Paired live samples followed all 12 mov7 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
+   "reason": "Paired live samples followed all 12 mov7 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8171,7 +8171,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/mov8/comparison.json",
-   "reason": "Paired live samples followed all 16 mov8 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
+   "reason": "Paired live samples followed all 16 mov8 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8180,7 +8180,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/ex1a/comparison.json",
-   "reason": "Paired live samples followed all 14 ex1a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
+   "reason": "Paired live samples followed all 14 ex1a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8189,7 +8189,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
    "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/ex1b/comparison.json",
-   "reason": "Paired live samples followed all 14 ex1b shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only.",
+   "reason": "Paired live samples followed all 14 ex1b shots in scheduler order on the November baseline. The controlled selection retained the installed motion data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8198,7 +8198,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.8",
    "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json and route-inventory.json",
-   "reason": "The paired trial matched camera motion and shot order across all 16 ex2d shots. The reference selected zone 4 normally. A controlled Kuluu replay retained the installed camera data. FM-C1: covers attach mode 0 only.",
+   "reason": "The paired trial matched camera motion and shot order across all 16 ex2d shots. The reference selected zone 4 normally. A controlled Kuluu replay retained the installed camera data. FM-C1: covers attach mode 0 only. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8216,7 +8216,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.8",
    "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09",
-   "reason": "The paired beach captures show the same alternating four-row bands, phase, and graded tint beneath the interface at 1280 by 720.",
+   "reason": "The paired beach captures show the same alternating four-row bands, phase, and graded tint beneath the interface at 1280 by 720. | FM-C4 2026-12-02: the expansion-gated 0xAF block in ROM/0/23.DAT picks the ex* clip; loop order over several cycles is not covered by this row (dwfc.5.9 census gap).",
    "identity": "november"
   },
   {
@@ -8440,7 +8440,7 @@
    "bead": "kuluu-next-f6s0.31.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; -9.98 vs -9.40; pairs/el-l",
    "reason_class": "needs-fix",
-   "reason": "Reference stands on the lift deck (height -9.98); Kuluu stands 0.6 lower (-9.40), sunk to the waist in the deck.",
+   "reason": "Reference stands on the lift deck (height -9.98); Kuluu stands 0.6 lower (-9.40), sunk to the waist in the deck. | FM-C4 2026-12-02: this row does not test 0x1D travel time.",
    "identity": "november"
   },
   {
@@ -22333,7 +22333,7 @@
    "bead": "kuluu-next-fk50.15.5",
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
    "reason_class": "needs-fix",
-   "reason": "Kuluu scene mean luminance jumps about +25% within 4 s at 18:01; reference falls smoothly. EN-C1 notes Kuluu has blended the swap linearly over about 24 s real time since 2021d91d; the fk50.15.5 re-trial must say which light still steps.",
+   "reason": "Kuluu scene mean luminance jumps about +25% within 4 s at 18:01; reference falls smoothly. EN-C1 notes Kuluu has blended the swap linearly over about 24 s real time since 2021d91d; the fk50.15.5 re-trial must say which light still steps. | FM-C3 2026-12-02: sun and sky generators use eased time-of-day tracks (dwfc.5.12); re-trial after it lands.",
    "identity": "november"
   },
   {
