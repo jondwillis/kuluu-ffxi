@@ -126,6 +126,8 @@ pub struct SlashFacts<'a> {
     /// The player's job and pet abilities. `None` until the server's lists
     /// arrive; `/pet` and `/bstpet` then name nothing.
     pub abilities: Option<AbilityFacts<'a>>,
+    /// The server reports the drawn-weapon stance even when the battle target has disappeared.
+    pub attack_stance: bool,
     /// The player rides a mount, as the server's own status reports it.
     pub mounted: bool,
     /// An event frame is up.
@@ -1325,39 +1327,8 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 names: &["attack"],
                 set: CommandSet::Retail,
                 usage: "[on|off|name]",
-                summary: "engage target (reactor goal)",
-
-                // The reference ends the fight on `/attack off` and prints
-                // nothing. It needs no target, so a stale or vanished target
-                // can still be released. Cancel is the Disengage row's command.
-                // A target token such as `<t>` resolves like any action
-                // command's; a bare word is still a name.
-                handler: |c| match match c.rest {
-                    "off" => return SlashOutcome::Command(AgentCommand::Cancel),
-                    "on" => resolve_action_target("", c.entities, c.self_pos, c.current_target),
-                    token if token.starts_with('<') => resolve_target_token(token, c).ok(),
-                    name => resolve_action_target(name, c.entities, c.self_pos, c.current_target),
-                } {
-                    Some((id, _idx)) => {
-                        let Some(ent) = c.entities.iter().find(|e| e.id == id) else {
-                            return SILENT;
-                        };
-                        if let Some(rejection) = crate::view_native::engage::rejection(
-                            ent,
-                            c.self_pos,
-                            c.self_char_id,
-                            c.party,
-                        ) {
-                            return SlashOutcome::Feedback(rejection.feedback(ent));
-                        }
-                        if c.rest == "on" {
-                            SlashOutcome::AttackOnCurrentTarget { target_id: id }
-                        } else {
-                            SlashOutcome::Command(AgentCommand::Engage { target_id: id })
-                        }
-                    }
-                    None => SILENT,
-                },
+                summary: "engage, switch targets, or disengage",
+                handler: parse_attack,
             },
             // The install's command table has no such word, so it is Kuluu's.
             Command {
@@ -3405,6 +3376,40 @@ fn parse_weaponskill(ctx: &SlashCtx) -> SlashOutcome {
         target_index,
         kind: ActionKind::Weaponskill { skill_id },
     })
+}
+
+fn parse_attack(c: &SlashCtx) -> SlashOutcome {
+    let engaged = c.facts.attack_stance || c.battle_target.is_some();
+    if c.rest == "off" || (engaged && c.rest.is_empty()) {
+        return SlashOutcome::Command(AgentCommand::Cancel);
+    }
+    let target = match c.rest {
+        "on" => resolve_action_target("", c.entities, c.self_pos, c.current_target),
+        token if token.starts_with('<') => resolve_target_token(token, c).ok(),
+        name => resolve_action_target(name, c.entities, c.self_pos, c.current_target),
+    };
+    let Some((id, index)) = target else {
+        return SILENT;
+    };
+    let Some(ent) = c.entities.iter().find(|e| e.id == id) else {
+        return SILENT;
+    };
+    if let Some(rejection) =
+        crate::view_native::engage::rejection(ent, c.self_pos, c.self_char_id, c.party)
+    {
+        return SlashOutcome::Feedback(rejection.feedback(ent));
+    }
+    if c.rest == "on" {
+        return SlashOutcome::AttackOnCurrentTarget { target_id: id };
+    }
+    if engaged && c.rest.eq_ignore_ascii_case("<t>") {
+        return SlashOutcome::Command(AgentCommand::Action {
+            target_id: id,
+            target_index: index,
+            kind: ActionKind::ChangeTarget,
+        });
+    }
+    SlashOutcome::Command(AgentCommand::Engage { target_id: id })
 }
 
 /// `/ra [target]` -- ranged attack (the Shoot action). Takes no id, only a
@@ -7258,6 +7263,47 @@ pub(crate) mod tests {
             None,
             None
         )));
+    }
+
+    #[test]
+    fn engaged_attack_switches_the_selected_target_and_bare_attack_disengages() {
+        let mut mob = ent(42, "Wild Sheep", EntityKind::Mob, 5.0, 0.0);
+        mob.act_index = 17;
+        for (attack_stance, battle_target) in [(true, None), (false, Some(41))] {
+            let parse = |line, current_target| {
+                parse_slash_with(
+                    line,
+                    &all_plugin_commands(),
+                    &test_surface(),
+                    std::slice::from_ref(&mob),
+                    origin(),
+                    current_target,
+                    None,
+                    Some(7),
+                    &[],
+                    kuluu_render::fishing_spot::FishingGate::Ready,
+                    battle_target,
+                    None,
+                    SlashFacts {
+                        attack_stance,
+                        ..Default::default()
+                    },
+                )
+            };
+            assert!(matches!(
+                parse("/attack <T>", Some(42)),
+                SlashOutcome::Command(AgentCommand::Action {
+                    target_id: 42,
+                    target_index: 17,
+                    kind: ActionKind::ChangeTarget,
+                })
+            ));
+            assert!(is_silent(&parse("/attack <t>", None)));
+            assert!(matches!(
+                parse("/attack", None),
+                SlashOutcome::Command(AgentCommand::Cancel)
+            ));
+        }
     }
 
     #[test]
