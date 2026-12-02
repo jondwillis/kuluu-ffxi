@@ -1,0 +1,557 @@
+{
+ "bead_actor": "survey-485f-r2",
+ "identities": {
+  "recomp": "build/reference-november 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (generated C read as evidence only)",
+  "game": "30261102_0",
+  "host": "jw main worktree, static only (no client launched)",
+  "date": "2026-12-01"
+ },
+ "method": "Static trace of the pinned recomp (function addresses are locators only) and pinned DATs (zone string, event and NPC tables via a scratch reader). No client launched; no Kuluu source changed. Routes: a = staging on the LSB trial server; b = synthetic provider on the lock server (event-overlay or packet-injection); c = static disposition (alias or exclusion).",
+ "scope": "Census gaps outside unsupported-content-provider with provider no-provider/unknown in the target groups. Gaps changed by commit 637cf3a0 are reused, not redone.",
+ "reused_from_637cf3a0": [
+  411,
+  412,
+  488,
+  489,
+  521,
+  525,
+  527,
+  528,
+  530
+ ],
+ "already_fixtured": [
+  294
+ ],
+ "lock_bundles": {
+  "kuluu-next-ak76": "synthetic packet-injection batch",
+  "kuluu-next-9mxi": "event-overlay NPC batch"
+ },
+ "new_beads": {
+  "kuluu-next-f6s0.27.12.1": "Brenner 0x0E6 mode 2 Flamme HUD",
+  "kuluu-next-f6s0.27.2.5": "Trust Ascension 0x08F",
+  "kuluu-next-f6s0.21.4.1": "Vana'Bout 0x110 Plaudits",
+  "kuluu-next-f6s0.32.3.1": "lobby-side synthetic provider"
+ },
+ "gaps": [
+  {
+   "index": 150,
+   "scenario": "National Chocobo Races: registration, Official Race and Private Race",
+   "group": "chocobo-racing-synthetic",
+   "owner_bead": "kuluu-next-f6s0.27.8",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "event-overlay",
+   "evidence": [
+    "Alangriche 17063941 zone 70 (zone 70 NPC list)",
+    "events 420-429, 450 in the zone 70 event DAT"
+   ],
+   "fixture_recipe": "Overlay fixture alangriche-talk-420-429-450: Talk cycles events 420-429 and 450 with zero params.",
+   "live_trial_cases": [
+    "event-to-menu mapping",
+    "race scenes need race server state"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27.8",
+   "lock_bundle": "kuluu-next-9mxi"
+  },
+  {
+   "index": 225,
+   "scenario": "Free-trial account restrictions on tells and level",
+   "group": "session-account-service",
+   "owner_bead": "kuluu-next-f6s0.32.3",
+   "previous_provider": "no-provider",
+   "route": "c",
+   "proposed_provider": "alias",
+   "disposition": "Text aliases the compared system messages 257-259; the restriction is server-side and no server has trial accounts.",
+   "evidence": [
+    "/tell path 0x100785a0 gates on [0x1047e640]>=3, name check 0x10077c30 and 0x100e0a50, then sender f_100e3570; no trial gate",
+    "ROM/27/76.DAT 257-259"
+   ],
+   "fixture_recipe": null,
+   "live_trial_cases": [
+    "colour of messages 257-259 (red vs pink) remains on the existing rows"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.32.3"
+  },
+  {
+   "index": 272,
+   "scenario": "Expansion entitlement and update notices in the lobby",
+   "group": "session-account-service",
+   "owner_bead": "kuluu-next-f6s0.32.3",
+   "previous_provider": "no-provider",
+   "route": "b+c",
+   "proposed_provider": "not-yet-producible (lobby part); alias (in-game texts)",
+   "evidence": [
+    "ROM/27/76.DAT 184 'Expansion pack not registered', 185 'not installed'",
+    "s2c 0x04B handler 0x100a38b0: byte pkt+0xc 0xf9 -> message 185, 0xfa -> 45",
+    "message 184 at 0x1020955e and 0x1020a832 (funcs_036.c)",
+    "lobby refusal ROM/165/70.DAT 24-25; wire code unverified"
+   ],
+   "fixture_recipe": "Lobby shim on the lock server replies with a chosen lobby error code (kuluu-next-f6s0.32.3.1). Optional map fixture: s2c 0x04B with byte 0xc = 0xf9.",
+   "live_trial_cases": [
+    "lobby code to ROM/165/70 index mapping",
+    "sysmes table identity for 0x04B result 0xfa (message 45 is a DEBUG line)"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.32.3.1"
+  },
+  {
+   "index": 304,
+   "scenario": "NPC title selection: nearby announcement and daily random selection",
+   "group": "event-dialogue",
+   "owner_bead": "kuluu-next-yxn4.29",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "event-overlay",
+   "evidence": [
+    "Moozo-Koozo 17719498 zone 230; events 674, 675",
+    "param 7 bit 31 shows the seventh option; zone 230 string 8988 is the bard option"
+   ],
+   "fixture_recipe": "Overlay fixture title-npc-talk-674-675 with fixed params (bit 31 of param 7 set and clear).",
+   "live_trial_cases": [
+    "nearby announcement packet (0x02A or 0x036)",
+    "daily random selection is server state"
+   ],
+   "mechanism_bead": "kuluu-next-yxn4.29",
+   "lock_bundle": "kuluu-next-9mxi"
+  },
+  {
+   "index": 313,
+   "scenario": "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion",
+   "group": "retail-only-content",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "packet-injection",
+   "evidence": [
+    "0x08E handler f_100e51b0; 0x08F handler f_100e5290 (176 bytes)",
+    "received bits at [0x104e0f48]+0x40e65; getters 0x1014cc00, 0x10117ad0, 0x10117af0",
+    "window init 0x101173d0 sends c2s 0x0C6 (f_100e5260) when 0x08F is absent",
+    "edit gate: +0x3c40c bit 0x100 from 0x00A pkt+0x80, and 0x10097d50() false",
+    "no LSB 0x08F sender"
+   ],
+   "fixture_recipe": "Fixtures trust-ascension-equipment-0x08f-zero and -probe (u16 1..86 across the 172-byte body), after trust-ascension-points-0x08e, inside and outside a Mog House.",
+   "live_trial_cases": [
+    "0x08F field semantics",
+    "meaning of 0x00A byte +0x80",
+    "Celestite registration and slot expansion replies"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27.2.5",
+   "lock_bundle": "kuluu-next-ak76"
+  },
+  {
+   "index": 347,
+   "scenario": "Crafting Escutcheon quest: natural customer-order assignment, proximity reminder and on-site synthesis",
+   "group": "craft-synthesis",
+   "owner_bead": "kuluu-next-f6s0.29.8",
+   "previous_provider": "no-provider",
+   "route": "none",
+   "proposed_provider": "blocked (unchanged)",
+   "disposition": "Kept blocked: needs upstream support or user authorization of a private synthetic handler.",
+   "evidence": [
+    "user decision 2026-11-30"
+   ],
+   "fixture_recipe": null,
+   "live_trial_cases": [],
+   "mechanism_bead": "kuluu-next-f6s0.29.8"
+  },
+  {
+   "index": 377,
+   "scenario": "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring",
+   "group": "brenner-provider",
+   "owner_bead": "kuluu-next-f6s0.27.12",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "packet-injection",
+   "evidence": [
+    "s2c 0x0E6 handler 0x100a21c0 (low 6 bits of u16@4 must be 1)",
+    "HUD 0x10220d58-0x10220e9c funcs_037.c: allegiance entity+0x1ff in 5..6; count = bits 2,5,8,11,14 of Flammes (+0x298); bit 3i per 16-bit half lights burner i",
+    "FlammeFlg (+0x29c): no reader found",
+    "zone 44 strings 7440, 7468-7484; ROM/27/76.DAT 229"
+   ],
+   "fixture_recipe": "brenner-0x0e6-mode2-flammes (u16@4=129, u32@32=0x00080025) and -none (0x00000024) under !setallegiance 5 and 6; restore 1. Zone-44 lines via s2c 0x02A MesNum 0x8000+index.",
+   "live_trial_cases": [
+    "which half is the own team",
+    "FlammeFlg effect",
+    "carrier model effect"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27.12.1",
+   "lock_bundle": "kuluu-next-ak76"
+  },
+  {
+   "index": 378,
+   "scenario": "Brenner: switch repair by Petra and observe burner repair eligibility",
+   "group": "brenner-provider",
+   "owner_bead": "kuluu-next-f6s0.27.12",
+   "previous_provider": "no-provider",
+   "route": "b+c",
+   "proposed_provider": "packet-injection (text); server logic (eligibility)",
+   "evidence": [
+    "zone 44 strings 7522-7523 (Petra repair allowed/disallowed), 7470-7471"
+   ],
+   "fixture_recipe": "s2c 0x02A MesNum 0x8000+7522/7523/7470/7471 in the Brenner hold.",
+   "live_trial_cases": [
+    "repair eligibility is server logic"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27.12.1",
+   "lock_bundle": "kuluu-next-ak76"
+  },
+  {
+   "index": 385,
+   "scenario": "Venture Roll: read the rules and join or leave a table with its area-specific entry fee",
+   "group": "npc-minigames",
+   "owner_bead": "kuluu-next-f6s0.27.13",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "event-overlay",
+   "evidence": [
+    "Game Table 17780925-17780927 zone 245; events 10073-10075"
+   ],
+   "fixture_recipe": "Overlay fixture venture-roll-game-table-talk-10073-10075.",
+   "live_trial_cases": [
+    "param slot for the entry fee"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27.13",
+   "lock_bundle": "kuluu-next-9mxi"
+  },
+  {
+   "index": 386,
+   "scenario": "Venture Roll: double up, hold fast, bust and collect the table payout",
+   "group": "npc-minigames",
+   "owner_bead": "kuluu-next-f6s0.27.13",
+   "previous_provider": "no-provider",
+   "route": "none",
+   "proposed_provider": "not-yet-producible",
+   "disposition": "Requirement: multiplayer Venture Roll server state.",
+   "evidence": [
+    "turn state is server-side; no client event drives it"
+   ],
+   "fixture_recipe": null,
+   "live_trial_cases": [
+    "needs a Venture Roll server"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "index": 440,
+   "scenario": "Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards",
+   "group": "escha-provider",
+   "owner_bead": "kuluu-next-f6s0.27.18",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "event-overlay (admission); not-yet-producible (encounter, rewards)",
+   "evidence": [
+    "Grimslight 17957420 zone 288; event 900; ROM/332/106.DAT 7708-7714"
+   ],
+   "fixture_recipe": "Overlay fixture grimslight-talk-900.",
+   "live_trial_cases": [
+    "param slots for key-item costs and bead totals"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27.18",
+   "lock_bundle": "kuluu-next-9mxi"
+  },
+  {
+   "index": 441,
+   "scenario": "Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation",
+   "group": "escha-provider",
+   "owner_bead": "kuluu-next-f6s0.27.17",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "event-overlay (existing fixture)",
+   "evidence": [
+    "registry fixture dremi-talk-9700-9704"
+   ],
+   "fixture_recipe": "Re-run dremi-talk-9700-9704 after confirming Kuluu spawns and targets Dremi.",
+   "live_trial_cases": [
+    "Kuluu targeting of Dremi"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27.17",
+   "lock_bundle": "kuluu-next-9mxi"
+  },
+  {
+   "index": 444,
+   "scenario": "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending",
+   "group": "chocobo-raising-synthetic",
+   "owner_bead": "kuluu-next-f6s0.27.4",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "partial: event-overlay (menus); not-yet-producible (field dig)",
+   "evidence": [
+    "Keturah 17735852 zone 234; events 546-550"
+   ],
+   "fixture_recipe": "Overlay fixture keturah-talk-546-550.",
+   "live_trial_cases": [
+    "field marker needs 0x00E plus zone messages; distance logic server-side"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27.4",
+   "lock_bundle": "kuluu-next-9mxi"
+  },
+  {
+   "index": 490,
+   "scenario": "Chocobo Racing: combine same-type race trophies into one display",
+   "group": "chocobo-racing",
+   "owner_bead": "kuluu-next-f6s0.27.19",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "event-overlay (existing fixture, add Trade)",
+   "evidence": [
+    "registry fixture michaela-talk-404-405; Michaela 17064140 zone 70"
+   ],
+   "fixture_recipe": "Add a Trade handler to the overlay that starts 404 with a stand param.",
+   "live_trial_cases": [
+    "stand param slot"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27.19",
+   "lock_bundle": "kuluu-next-9mxi"
+  },
+  {
+   "index": 495,
+   "scenario": "Al Zahbi crowd: render active characters without the former display cap",
+   "group": "crowd-fixture",
+   "owner_bead": "kuluu-next-fk50.44",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "packet-injection (crowd provider)",
+   "evidence": [
+    "no zone-48 constant found near pinned zone reads (inconclusive)"
+   ],
+   "fixture_recipe": "Crowd provider kuluu-next-gqop: 0x00D PCs in zone 48 above the former cap and in a control zone.",
+   "live_trial_cases": [
+    "whether the cap removal is client- or server-side"
+   ],
+   "mechanism_bead": "kuluu-next-fk50.44"
+  },
+  {
+   "index": 497,
+   "scenario": "Temenos Limbus: display the updated color for ??? markers",
+   "group": "update-specific-zones",
+   "owner_bead": "kuluu-next-fk50.46",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "packet-injection",
+   "evidence": [
+    "0x00E handler 0x1009b550 reads model at body+0x30 (packet 0x34)"
+   ],
+   "fixture_recipe": "temenos-qqq-0x00e: UniqueNo 16929269, ActIndex 0x1F5, zone 37, model 2423; vary the animation byte.",
+   "live_trial_cases": [
+    "colour per animation state"
+   ],
+   "mechanism_bead": "kuluu-next-fk50.46",
+   "lock_bundle": "kuluu-next-ak76"
+  },
+  {
+   "index": 499,
+   "scenario": "Dynamis-Divergence: enter the shared area through the solo entrance",
+   "group": "trial-instance-content",
+   "owner_bead": "kuluu-next-f6s0.27",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "not-yet-producible (entrance NPC unidentified)",
+   "evidence": [
+    "entry rules text: zone 230 16691-16698, 234 16724-16731, 239 10932-10939, 243 16032-16039 ('Dynamis - Divergence')"
+   ],
+   "fixture_recipe": "Identify the entrance NPC that owns these rows (event DAT of zones 230/234/239/243), then an event overlay; zones [D] have no LSB scripts.",
+   "live_trial_cases": [
+    "entrance NPC and event ids",
+    "solo vs shared entrance branch"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27"
+  },
+  {
+   "index": 500,
+   "scenario": "The Orb's Radiance: award mission-gated exclusive battlefield spoils",
+   "group": "trial-instance-content",
+   "owner_bead": "kuluu-next-f6s0.27",
+   "previous_provider": "no-provider",
+   "route": "c",
+   "proposed_provider": "alias",
+   "disposition": "Alias to the scored treasure-pool rows; the mission-gated predicate has no client counterpart.",
+   "evidence": [
+    "reward predicate is server-side; client sees the standard treasure pool (s2c 0x0D2/0x0D3) and loot lines"
+   ],
+   "fixture_recipe": null,
+   "live_trial_cases": [
+    "mission gate itself is not client-observable"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27"
+  },
+  {
+   "index": 515,
+   "scenario": "Orvail Box Key: purchase and one-per-hour refusal",
+   "group": "vendor-exchange-synthetic",
+   "owner_bead": "kuluu-next-f6s0.28.14",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "event-overlay",
+   "evidence": [
+    "Shabi 17826177 zone 256; event 5300; dialog 12782-12789"
+   ],
+   "fixture_recipe": "Overlay fixture shabi-talk-5300 (purchase branch, then refusal branch).",
+   "live_trial_cases": [
+    "param slots for the hourly refusal"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.28.14",
+   "lock_bundle": "kuluu-next-9mxi"
+  },
+  {
+   "index": 519,
+   "scenario": "Records of Eminence: automatically accepted development objectives",
+   "group": "quest-progression",
+   "owner_bead": "kuluu-next-f6s0.21.3",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "packet-injection (existing fixture)",
+   "evidence": [
+    "registry fixture roe-activelog-0x111-slots-43-62"
+   ],
+   "fixture_recipe": "Inject, then open the Quests view from a clean idle state.",
+   "live_trial_cases": [
+    "list rendering of slots 43-62"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.21.3",
+   "lock_bundle": "kuluu-next-ak76"
+  },
+  {
+   "index": 526,
+   "scenario": "Vana’Bout: active objectives, Plaudits and personal reward selection",
+   "group": "quest-progression",
+   "owner_bead": "kuluu-next-f6s0.21.4",
+   "previous_provider": "no-provider",
+   "route": "b (a alternative)",
+   "proposed_provider": "packet-injection",
+   "evidence": [
+    "0x110 handler 0x10099070: u32@4, u16@8, u16@10, 8 bytes @12",
+    "Plaudits getter 0x102321a0 returns u16 0x10481686 (packet offset 10); only caller window f_10234b70",
+    "labels cat 0xc strings 520/521 when 0x1011a050(5)==5"
+   ],
+   "fixture_recipe": "vanabout-plaudits-0x110 (size 20; Plaudits=1234, other fields copied from the character). Alternative: stage char_points.plaudits and zone.",
+   "live_trial_cases": [
+    "which menu mode shows the row",
+    "reward selection is server state"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.21.4.1",
+   "lock_bundle": "kuluu-next-ak76"
+  },
+  {
+   "index": 529,
+   "scenario": "Erudite Moogle: exchange Elite Adventurer points for rewards",
+   "group": "vendor-exchange-synthetic",
+   "owner_bead": "kuluu-next-f6s0.28.17",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "event-overlay",
+   "evidence": [
+    "Erudite Moogle 17719722 zone 230; events 3637, 3638; zone 230 strings 16746, 16786"
+   ],
+   "fixture_recipe": "Overlay fixture erudite-moogle-talk-3637-3638 with trial point params.",
+   "live_trial_cases": [
+    "point param slots"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.28.17",
+   "lock_bundle": "kuluu-next-9mxi"
+  },
+  {
+   "index": 531,
+   "scenario": "Mog Cowboy: exchange bovine brands for rewards",
+   "group": "vendor-exchange-synthetic",
+   "owner_bead": "kuluu-next-f6s0.28.18",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "event-overlay",
+   "evidence": [
+    "'Moogle' 17187573 zone 100; events 71, 72, 75-78; zone 100 strings 8280-8330 (8329 prize menu); same text in zones 101, 106, 107, 115, 116"
+   ],
+   "fixture_recipe": "Overlay fixture mog-cowboy-talk-71-78.",
+   "live_trial_cases": [
+    "event-to-menu mapping"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.28.18",
+   "lock_bundle": "kuluu-next-9mxi"
+  },
+  {
+   "index": 535,
+   "scenario": "Mog Tablet: discover a field tablet and announce its recovery",
+   "group": "mog-tablet-provider",
+   "owner_bead": "kuluu-next-f6s0.27.36",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "packet-injection",
+   "evidence": [
+    "Mog-Tablet 17187553 zone 100",
+    "registry fixtures zone-msg-mog-tablet-discovery-22 and -restored-23"
+   ],
+   "fixture_recipe": "Spawn the tablet with s2c 0x00E, then inject zone messages 22 and 23.",
+   "live_trial_cases": [
+    "recovery fly-away unobserved"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27.36",
+   "lock_bundle": "kuluu-next-ak76"
+  },
+  {
+   "index": 545,
+   "scenario": "Ancestry Moogle: inspect equipment affected by a gender change",
+   "group": "vendor-exchange-synthetic",
+   "owner_bead": "kuluu-next-f6s0.28.22",
+   "previous_provider": "no-provider",
+   "route": "b",
+   "proposed_provider": "event-overlay",
+   "evidence": [
+    "Ancestry Moogle zone 236 17744239 events 479/480; zone 232 17727687 events 832/833; zone 239 17756513 events 579/580; zone 236 strings 14179-14207"
+   ],
+   "fixture_recipe": "Overlay fixture ancestry-moogle-talk-479-480 in zone 236.",
+   "live_trial_cases": [
+    "inspection list params"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.28.22",
+   "lock_bundle": "kuluu-next-9mxi"
+  },
+  {
+   "index": 565,
+   "scenario": "Greyson: A.M.A.N. Trove orb and voucher exchange",
+   "group": "trial-instance-content",
+   "owner_bead": "kuluu-next-f6s0.27.22",
+   "previous_provider": "synthetic-provider (event overlay; checked 2026-12-01 survey-e1c4): Greyson is published in lower_jeuno/npcs.yaml but the trial image has no Lower_Jeuno/npcs/Greyson.lua, so no event runs.",
+   "route": "b",
+   "proposed_provider": "event-overlay",
+   "evidence": [
+    "Greyson 17781000 zone 245 (NPC list ROM/27/54.DAT idx 261); no Greyson.lua deployed"
+   ],
+   "fixture_recipe": "Overlay fixture greyson-talk-20082-20085.",
+   "live_trial_cases": [
+    "orb and voucher params"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.27.22",
+   "lock_bundle": "kuluu-next-9mxi"
+  },
+  {
+   "index": 567,
+   "scenario": "Trust dismissal on leader pass, battlefield entry and Mog House entry, and the alter-ego-present invite refusal lines",
+   "group": "job-combat-gm",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "previous_provider": "reachable (two leased characters on xi-trial; checked 2026-12-01 survey-e1c4): LSB trust summon/release and party leader commands are present; battlefield entry needs a staged BCNM orb or GM !addkeyitem.",
+   "route": "a",
+   "proposed_provider": "reachable-with-staging",
+   "evidence": [
+    "LSB implements Trust dismissal; lines 265/266"
+   ],
+   "fixture_recipe": "Call a Trust, then pass leadership, enter a battlefield, enter the Mog House.",
+   "live_trial_cases": [
+    "dismissal line timing"
+   ],
+   "mechanism_bead": "kuluu-next-f6s0.51"
+  },
+  {
+   "index": 569,
+   "scenario": "Chocobo Circuit: grandstand entry with a Grandstand Pass key item",
+   "group": "chocobo-racing",
+   "owner_bead": "kuluu-next-f6s0.27.5",
+   "previous_provider": "reachable-with-staging (checked 2026-12-01 survey-e1c4): trial image scripts/globals/hobbies/chocobo_racing/stands.lua gates grandstand entry on key item CHOCOBO_CIRCUIT_GRANDSTAND_PASS and deletes it on entry; stage with !addkeyitem on a leased character in Chocobo Circuit (zone 70).",
+   "route": "a",
+   "proposed_provider": "reachable-with-staging",
+   "evidence": [
+    "Grandstand Pass key item"
+   ],
+   "fixture_recipe": "!addkeyitem Grandstand Pass, then enter the grandstand.",
+   "live_trial_cases": [],
+   "mechanism_bead": "kuluu-next-f6s0.27.5"
+  }
+ ]
+}
