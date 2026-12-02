@@ -1,3 +1,5 @@
+mod event_view;
+pub use event_view::EventMapSelection;
 #[cfg(test)]
 mod event_view_tests;
 mod marker_menu;
@@ -372,6 +374,7 @@ pub struct MapScreenState {
     /// An event script opened this map and set its mode, map and focus. The
     /// open-edge reset leaves such a map as the event set it.
     pub event_view: bool,
+    pub event_selection: Option<EventMapSelection>,
     /// The player's map zoom while an event view overrides it. The event view
     /// ends by restoring it.
     pub zoom_before_event: Option<MapZoom>,
@@ -395,12 +398,9 @@ impl MapZoom {
     pub const MAX: f32 = 4.0;
     /// The magnification of the first map opened in a session.
     pub const DEFAULT: f32 = 2.0;
-    /// The magnification of the Bastok Mines opening's map view: 4.35 px per
-    /// texel over the 2.5 px per texel of [`Self::MIN`]
-    /// (docs/event-mines-opening-live-observations.json). The 0xC8 request
-    /// carries no scale that the observations established, so it is derived
-    /// from the paired frames.
-    pub const EVENT: f32 = 4.35 / 2.5;
+    /// The November event map draws 4.375 screen pixels per sheet pixel at 1280-wide.
+    /// See `docs/bastok-opening-map-observations.md`.
+    pub const EVENT: f32 = 1.75;
     /// Change per second while a zoom key is held: 0.04 per frame at 30 FPS.
     pub const RATE_PER_SEC: f32 = 1.2;
 
@@ -445,8 +445,8 @@ pub fn map_pan_offset(dir: Vec2, secs: f32, window_width: f32) -> Vec2 {
 }
 
 /// Where the focus point draws, as a share of the window from its top left.
-/// Observed at 1280x720 only: column 505 of 1280, the centre row.
-pub const MAP_FOCUS_ANCHOR: Vec2 = Vec2::new(505.0 / 1280.0, 0.5);
+/// The November map view uses 200 out of 512 horizontal units and the vertical midpoint.
+pub const MAP_FOCUS_ANCHOR: Vec2 = Vec2::new(200.0 / 512.0, 0.5);
 
 /// Window height over width when the map surface has no layout yet.
 const MAP_FALLBACK_ASPECT: f32 = 9.0 / 16.0;
@@ -459,25 +459,6 @@ impl MapScreenState {
             zoom: self.zoom_before_event.unwrap_or(self.zoom),
             ..Self::default()
         };
-    }
-
-    /// Enter the event-opened view: opaque Markers list at the event zoom,
-    /// without the Map command menu. Keeps the player's zoom for the exit.
-    pub fn enter_event_view(&mut self) {
-        if !self.event_view {
-            self.zoom_before_event = Some(self.zoom);
-        }
-        self.zoom = MapZoom(MapZoom::EVENT);
-        self.mode = MapSubMode::Markers;
-        self.event_view = true;
-    }
-
-    /// Leave the event-opened view and give the player's zoom back.
-    pub fn leave_event_view(&mut self) {
-        if let Some(zoom) = self.zoom_before_event.take() {
-            self.zoom = zoom;
-        }
-        self.event_view = false;
     }
 
     /// The marker slot under the Markers list cursor.
@@ -1778,10 +1759,14 @@ pub(crate) fn update_map_placed_markers(
         Some((z, _)) => (z, viewed.aabb),
         None => (live_zone, map_view.visible_aabb),
     };
-    let markers = map_markers.for_zone(zone);
+    let markers = map_markers.slots(zone);
 
     for (dot, mut node) in dot_q.iter_mut() {
-        let world = markers.get(dot.slot).and_then(|m| m.world);
+        let world = markers
+            .get(dot.slot)
+            .copied()
+            .flatten()
+            .and_then(|m| m.world);
         let uv = world
             .zip(aabb)
             .and_then(|(w, a)| a.world_to_uv_or_offscreen(Vec3::new(w.x, w.y, w.z)));
@@ -1790,6 +1775,8 @@ pub(crate) fn update_map_placed_markers(
     for (label, mut text) in label_q.iter_mut() {
         let want = markers
             .get(label.slot)
+            .copied()
+            .flatten()
             .map(|m| m.label.as_str())
             .unwrap_or("");
         if text.as_str() != want {

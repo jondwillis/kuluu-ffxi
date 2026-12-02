@@ -1,0 +1,38 @@
+use super::{MapScreenState, MapSubMode, MapZoom};
+
+#[derive(Clone, Copy)]
+pub struct EventMapSelection {
+    pub requested_submap: i16,
+    pub record: ffxi_dat::main_dll::ZoneMapRecord,
+}
+
+impl MapScreenState {
+    /// Enter the event-opened view: opaque Markers list at the event zoom,
+    /// without the Map command menu. Keeps the player's zoom for the exit.
+    pub fn enter_event_view(&mut self) {
+        if !self.event_view {
+            self.zoom_before_event = Some(self.zoom);
+        }
+        self.zoom = if self
+            .event_selection
+            .is_some_and(|map| map.record.key_item.is_none())
+        {
+            MapZoom::fit()
+        } else {
+            MapZoom(MapZoom::EVENT)
+        };
+        self.mode = MapSubMode::Markers;
+        self.marker_page = 1;
+        self.cursor = 0;
+        self.event_view = true;
+    }
+
+    /// Leave the event-opened view and give the player's zoom back.
+    pub fn leave_event_view(&mut self) {
+        if let Some(zoom) = self.zoom_before_event.take() {
+            self.zoom = zoom;
+        }
+        self.event_view = false;
+        self.event_selection = None;
+    }
+}

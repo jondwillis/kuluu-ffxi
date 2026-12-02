@@ -1,60 +1,116 @@
 use super::*;
 
-/// 0x8B MAP_MARKER carries x/y in milli-units; retail scales by `0.001`
-/// (research/XiEvents/OpCodes/0x008B.md).
-const MILLI_PER_UNIT: f32 = 1000.0;
+use ffxi_dat::main_dll::ZoneMapRecord;
+use kuluu_render::hud::map_screen::{
+    EventMapSelection, MapMarker, MapMarkers, MapScreenState, MARKER_SLOT_ROWS,
+};
+use kuluu_render::minimap::retail::{event_marker_world, MapCalibration, MinimapDatRoot};
 
-/// Drives the Map screen from event-script map opcodes, which arrive as
-/// edge-triggered ViewerEvents on the snapshot's event ring (0xC8 MAP_TUTORIAL
-/// opens, 0x8B MAP_MARKER upserts a marker, 0x8A CLOSE_MAP closes; the opcode
-/// semantics: research/XiEvents/OpCodes/0x00C8.md, 0x008B.md, 0x008A.md).
+/// Applies event map requests in the order published by the VM.
 pub fn event_map_sync_system(
     state: Res<SceneState>,
     events: Res<kuluu_render::EventLog>,
     mut cursor: Local<u64>,
     mut mode: ResMut<InputMode>,
-    mut map_state: ResMut<kuluu_render::hud::map_screen::MapScreenState>,
-    mut markers: ResMut<kuluu_render::hud::map_screen::MapMarkers>,
+    mut map_state: ResMut<MapScreenState>,
+    mut markers: ResMut<MapMarkers>,
+    root: Option<Res<MinimapDatRoot>>,
+    mut calibration: Option<ResMut<MapCalibration>>,
+) {
+    apply_event_maps(
+        state.snapshot.zone_id,
+        &events,
+        &mut cursor,
+        &mut mode,
+        &mut map_state,
+        &mut markers,
+        |zone, submap| {
+            calibration
+                .as_mut()?
+                .event_record(root.as_deref()?, zone, submap)
+        },
+    );
+}
+
+fn apply_event_maps(
+    live_zone: Option<u16>,
+    events: &kuluu_render::EventLog,
+    cursor: &mut u64,
+    mode: &mut InputMode,
+    map_state: &mut MapScreenState,
+    markers: &mut MapMarkers,
+    mut record: impl FnMut(u16, i16) -> Option<(u8, ZoneMapRecord)>,
 ) {
     let total = events.pushed_total;
     let len = events.recent.len() as u64;
     let first_global = total - len;
     for i in (*cursor).max(first_global)..total {
-        match &events.recent[(i - first_global) as usize] {
-            kuluu_snapshot::ViewerEvent::MapOpen { map_id, .. } => {
-                open_event_map(*map_id, state.snapshot.zone_id, &mut mode, &mut map_state)
+        use kuluu_snapshot::ViewerEvent;
+        let event = &events.recent[(i - first_global) as usize];
+        match event {
+            ViewerEvent::MapOpen { map_id, .. } | ViewerEvent::MapOpenOnSubmap { map_id, .. } => {
+                let requested = match event {
+                    ViewerEvent::MapOpenOnSubmap { submap, .. } => *submap,
+                    _ => 0,
+                };
+                open_event_map(*map_id, requested, live_zone, mode, map_state, &mut record);
             }
-            kuluu_snapshot::ViewerEvent::MapMarkerPlaced {
+            ViewerEvent::MapMarkerPlaced {
                 map_id,
                 x_milli,
                 y_milli,
                 label,
+            }
+            | ViewerEvent::MapMarkerInSlot {
+                map_id,
+                x_milli,
+                y_milli,
+                label,
+                ..
             } => {
-                let world =
-                    upsert_event_marker(*map_id, *x_milli, *y_milli, label.clone(), &mut markers);
-                if map_state.event_view {
-                    // The reference event view draws the placed marker at the focus
-                    // anchor (Bastok Mines event 1, marker "Arva").
-                    map_state.focus = Some(Vec2::new(world.x, world.z));
+                let slot = match event {
+                    ViewerEvent::MapMarkerInSlot { slot, .. } => Some(*slot),
+                    _ => None,
+                };
+                let row = if map_state.event_view {
+                    open_event_map(*map_id, -1, live_zone, mode, map_state, &mut record)
+                } else {
+                    record(*map_id, -1).map(|(_, row)| row)
+                };
+                let position = row.map(|row| event_marker_world(&row, *x_milli, *y_milli));
+                if let Some(world) = store_event_marker(markers, *map_id, slot, position, label) {
+                    if map_state.event_view {
+                        map_state.focus = Some(Vec2::new(world.x, world.z));
+                    }
                 }
             }
-            kuluu_snapshot::ViewerEvent::MapClosed => close_event_map(&mut mode, &mut map_state),
+            kuluu_snapshot::ViewerEvent::MapClosed => close_event_map(mode, map_state),
             _ => {}
         }
     }
     *cursor = total;
 }
 
-/// Open (or keep open) the Map screen on the event's map, on its marker list:
-/// the reference event view shows the Markers list and no command menu.
-/// `viewed` stays None when the authored zone is the live one, so the surface
-/// shows the live map rather than a Change-Map override.
+/// The event opens the Markers list and keeps the live surface for its main floor.
 fn open_event_map(
     map_id: u16,
+    requested_submap: i16,
     live_zone: Option<u16>,
     mode: &mut InputMode,
-    map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
-) {
+    map_state: &mut MapScreenState,
+    record: &mut impl FnMut(u16, i16) -> Option<(u8, ZoneMapRecord)>,
+) -> Option<ZoneMapRecord> {
+    if let Some(active) = map_state.event_selection {
+        if active.record.zone_id == map_id
+            && (requested_submap < 0 || active.requested_submap == requested_submap)
+        {
+            return Some(active.record);
+        }
+    }
+    let Some((index, row)) = record(map_id, requested_submap) else {
+        close_event_map(mode, map_state);
+        return None;
+    };
     let already_open = matches!(
         mode,
         InputMode::Menu(stack) if stack.current().is_some_and(|l| l.kind == MenuKind::Map)
@@ -64,31 +120,43 @@ fn open_event_map(
         stack.push(MenuKind::Map);
         *mode = InputMode::Menu(stack);
     }
-    map_state.viewed = (live_zone != Some(map_id)).then_some((map_id, 0));
+    map_state.viewed = (live_zone != Some(map_id) || index != 0).then_some((map_id, index));
+    map_state.event_selection = Some(EventMapSelection {
+        requested_submap,
+        record: row,
+    });
     map_state.enter_event_view();
+    Some(row)
 }
 
-/// Place or move the event's marker and return its world position. Re-running
-/// the event replaces a same-label marker instead of stacking duplicates on
-/// top of it.
-fn upsert_event_marker(
-    map_id: u16,
-    x_milli: i32,
-    y_milli: i32,
-    label: String,
-    markers: &mut kuluu_render::hud::map_screen::MapMarkers,
-) -> kuluu_snapshot::Vec3 {
-    let world = kuluu_snapshot::Vec3 {
-        x: x_milli as f32 / MILLI_PER_UNIT,
-        y: 0.0,
-        z: y_milli as f32 / MILLI_PER_UNIT,
+fn store_event_marker(
+    markers: &mut MapMarkers,
+    zone: u16,
+    slot: Option<u16>,
+    position: Option<kuluu_snapshot::Vec3>,
+    label: &str,
+) -> Option<kuluu_snapshot::Vec3> {
+    let slots = markers.slots(zone);
+    let event_slots = &slots[MARKER_SLOT_ROWS..2 * MARKER_SLOT_ROWS];
+    let index = match slot {
+        Some(index) => usize::from(index),
+        // Previous snapshots omitted the slot. Keep repeated labels on the same event page.
+        None => event_slots
+            .iter()
+            .position(|marker| marker.is_some_and(|marker| marker.label == label))
+            .or_else(|| event_slots.iter().position(Option::is_none))?,
     };
-    let zone = markers.by_zone.entry(map_id).or_default();
-    if let Some(slot) = zone.iter_mut().find(|m| m.label == label) {
-        slot.world = Some(world);
-    } else {
-        zone.push(kuluu_render::hud::map_screen::MapMarker::at(world, label));
-    }
+    let previous = event_slots.get(index)?;
+    let world = position.or_else(|| previous.and_then(|marker| marker.world));
+    markers.set_slot(
+        zone,
+        MARKER_SLOT_ROWS + index,
+        Some(MapMarker {
+            world,
+            label: label.to_owned(),
+            slot: None,
+        }),
+    );
     world
 }
 
@@ -140,7 +208,29 @@ mod tests {
         )>::new(world);
         let (scene, events, cursor, mode, map_state, markers) =
             state.get_mut(world).expect("event-map params");
-        event_map_sync_system(scene, events, cursor, mode, map_state, markers);
+        let (mut cursor, mut mode, mut map_state, mut markers) = (cursor, mode, map_state, markers);
+        apply_event_maps(
+            scene.snapshot.zone_id,
+            &events,
+            &mut cursor,
+            &mut mode,
+            &mut map_state,
+            &mut markers,
+            |zone, _| {
+                Some((
+                    0,
+                    ZoneMapRecord {
+                        zone_id: zone,
+                        sub_zone_id: 0,
+                        file_id: 5481,
+                        key_item: Some(386),
+                        size: 640,
+                        x_offset: -272,
+                        y_offset: -208,
+                    },
+                ))
+            },
+        );
     }
 
     fn mode_is_map_open(world: &World) -> bool {
@@ -164,8 +254,9 @@ mod tests {
         let mut world = world_with_zone(Some(230));
         push(
             &mut world,
-            ViewerEvent::MapOpen {
+            ViewerEvent::MapOpenOnSubmap {
                 map_id: 230,
+                submap: 0,
                 tutorial: true,
             },
         );
@@ -181,17 +272,19 @@ mod tests {
         let mut world = world_with_zone(Some(234));
         push(
             &mut world,
-            ViewerEvent::MapOpen {
+            ViewerEvent::MapOpenOnSubmap {
                 map_id: 234,
+                submap: 0,
                 tutorial: true,
             },
         );
         push(
             &mut world,
-            ViewerEvent::MapMarkerPlaced {
+            ViewerEvent::MapMarkerInSlot {
                 map_id: 234,
-                x_milli: 12_500,
-                y_milli: -40_250,
+                slot: 0,
+                x_milli: -40_211,
+                y_milli: -8_110,
                 label: "Arva".into(),
             },
         );
@@ -200,7 +293,67 @@ mod tests {
         let map_state = world.resource::<MapScreenState>();
         assert_eq!(map_state.mode, MapSubMode::Markers);
         assert!(map_state.event_view);
-        assert_eq!(map_state.focus, Some(Vec2::new(12.5, -40.25)));
+        assert_eq!(map_state.focus, Some(Vec2::new(-39.375, 6.875)));
+    }
+
+    #[test]
+    fn authored_slots_keep_identical_labels_separate_and_replace_by_index() {
+        let mut markers = MapMarkers::default();
+        let position = Some(kuluu_snapshot::Vec3::default());
+        assert_eq!(
+            store_event_marker(&mut markers, 234, Some(0), position, "Arva"),
+            position
+        );
+        store_event_marker(&mut markers, 234, Some(1), position, "Arva");
+        assert_eq!(
+            store_event_marker(&mut markers, 234, Some(0), None, "Changed"),
+            position
+        );
+        assert_eq!(
+            store_event_marker(&mut markers, 234, Some(2), None, "Empty"),
+            None
+        );
+        let slots = markers.slots(234);
+        assert!(slots[0].is_none());
+        assert_eq!(slots[MARKER_SLOT_ROWS].unwrap().label, "Changed");
+        assert_eq!(slots[MARKER_SLOT_ROWS + 1].unwrap().label, "Arva");
+        assert_eq!(slots[MARKER_SLOT_ROWS + 2].unwrap().world, None);
+        assert_eq!(
+            store_event_marker(&mut markers, 234, Some(u16::MAX), position, "Outside"),
+            None
+        );
+    }
+
+    #[test]
+    fn same_map_reuses_the_requested_floor_and_missing_map_closes_it() {
+        let mut mode = InputMode::World;
+        let mut map = MapScreenState::default();
+        let floor_zero = ZoneMapRecord {
+            zone_id: 234,
+            sub_zone_id: 0,
+            file_id: 5481,
+            key_item: None,
+            size: 640,
+            x_offset: -272,
+            y_offset: -208,
+        };
+        open_event_map(234, 7, Some(234), &mut mode, &mut map, &mut |_, _| {
+            Some((0, floor_zero))
+        });
+        assert_eq!(map.zoom.get(), 1.0);
+        map.zoom.hold(1.0, 0.5);
+        let zoom = map.zoom;
+        for request in [-1, 7] {
+            let row = open_event_map(234, request, Some(234), &mut mode, &mut map, &mut |_, _| {
+                panic!("same request must retain its row")
+            });
+            assert_eq!(row, Some(floor_zero));
+            assert_eq!(map.zoom, zoom);
+        }
+        let absent = open_event_map(239, -1, Some(234), &mut mode, &mut map, &mut |_, _| None);
+        assert_eq!(absent, None);
+        assert!(!map.event_view);
+        assert!(matches!(mode, InputMode::World));
     }
 
     #[test]
@@ -209,8 +362,9 @@ mod tests {
         let player = world.resource::<MapScreenState>().zoom;
         push(
             &mut world,
-            ViewerEvent::MapOpen {
+            ViewerEvent::MapOpenOnSubmap {
                 map_id: 234,
+                submap: 0,
                 tutorial: true,
             },
         );
@@ -233,8 +387,8 @@ mod tests {
             &mut world,
             ViewerEvent::MapMarkerPlaced {
                 map_id: 234,
-                x_milli: 12_500,
-                y_milli: -40_250,
+                x_milli: -40_211,
+                y_milli: -8_110,
                 label: "Arva".into(),
             },
         );
@@ -248,8 +402,9 @@ mod tests {
         let mut world = world_with_zone(Some(230));
         push(
             &mut world,
-            ViewerEvent::MapOpen {
+            ViewerEvent::MapOpenOnSubmap {
                 map_id: 150,
+                submap: 0,
                 tutorial: false,
             },
         );
@@ -275,8 +430,8 @@ mod tests {
         let markers = world.resource::<MapMarkers>();
         assert_eq!(markers.for_zone(230).len(), 1);
         assert_eq!(markers.for_zone(230)[0].label, "Ailevia");
-        assert_eq!(markers.for_zone(230)[0].world.unwrap().x, -10.264);
-        assert_eq!(markers.for_zone(230)[0].world.unwrap().z, -0.363);
+        assert_eq!(markers.for_zone(230)[0].world.unwrap().x, -9.375);
+        assert_eq!(markers.for_zone(230)[0].world.unwrap().z, 0.625);
 
         push(
             &mut world,
@@ -291,7 +446,7 @@ mod tests {
 
         let markers = world.resource::<MapMarkers>();
         assert_eq!(markers.for_zone(230).len(), 1);
-        assert_eq!(markers.for_zone(230)[0].world.unwrap().x, -10.0);
+        assert_eq!(markers.for_zone(230)[0].world.unwrap().x, -9.375);
     }
 
     #[test]
@@ -299,8 +454,9 @@ mod tests {
         let mut world = world_with_zone(Some(230));
         push(
             &mut world,
-            ViewerEvent::MapOpen {
+            ViewerEvent::MapOpenOnSubmap {
                 map_id: 150,
+                submap: 0,
                 tutorial: false,
             },
         );
@@ -336,8 +492,9 @@ mod tests {
         let mut world = world_with_zone(Some(230));
         push(
             &mut world,
-            ViewerEvent::MapOpen {
+            ViewerEvent::MapOpenOnSubmap {
                 map_id: 230,
+                submap: 0,
                 tutorial: true,
             },
         );
@@ -361,7 +518,7 @@ mod tests {
             "the marker persists for the player's later /map"
         );
         assert_eq!(markers.for_zone(230)[0].label, "Ailevia");
-        assert_eq!(markers.for_zone(230)[0].world.unwrap().x, -10.264);
-        assert_eq!(markers.for_zone(230)[0].world.unwrap().z, -0.363);
+        assert_eq!(markers.for_zone(230)[0].world.unwrap().x, -9.375);
+        assert_eq!(markers.for_zone(230)[0].world.unwrap().z, 0.625);
     }
 }

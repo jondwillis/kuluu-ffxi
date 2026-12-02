@@ -18,6 +18,22 @@ pub struct MapCalibration {
 }
 
 impl MapCalibration {
+    pub fn event_record(
+        &mut self,
+        root: &MinimapDatRoot,
+        zone: u16,
+        submap: i16,
+    ) -> Option<(u8, ZoneMapRecord)> {
+        let dll = self.ensure_dll(root.0.as_ref()?.root())?;
+        let rows = dll.zone_maps(zone);
+        let floor = u8::try_from(submap).ok();
+        let index = rows
+            .iter()
+            .position(|row| Some(row.sub_zone_id) == floor)
+            .or_else(|| rows.iter().position(|row| row.sub_zone_id == 0))?;
+        Some((u8::try_from(index).ok()?, rows[index]))
+    }
+
     pub(crate) fn ensure_dll(&mut self, root: &std::path::Path) -> Option<std::sync::Arc<MainDll>> {
         if self.root.as_deref() != Some(root) {
             self.root = Some(root.to_path_buf());
@@ -134,6 +150,24 @@ pub(crate) fn zone_map_to_aabb(rec: &ZoneMapRecord) -> MinimapAabb {
     MinimapAabb {
         min: Vec2::new(min_x, min_y),
         max: Vec2::new(min_x + size, min_y + size),
+    }
+}
+
+/// Project the event's east and north milli-units onto the integer map sheet.
+/// The marker store uses world coordinates so both map surfaces share it.
+/// See `docs/bastok-opening-map-observations.md` for the November projection.
+pub fn event_marker_world(record: &ZoneMapRecord, east: i32, north: i32) -> kuluu_snapshot::Vec3 {
+    let scale = MENUMAP_TEX / f32::from(record.size);
+    let offset = |milli: i32| (milli as f32 * 0.001 * scale + 0.5).trunc();
+    let sheet = Vec2::new(
+        offset(east) - f32::from(record.x_offset),
+        -offset(north) - f32::from(record.y_offset),
+    );
+    let world = zone_map_to_aabb(record).uv_to_world(sheet / MENUMAP_TEX);
+    kuluu_snapshot::Vec3 {
+        x: world.x,
+        y: 0.0,
+        z: world.y,
     }
 }
 
