@@ -15648,6 +15648,57 @@
     "provider": "client-local",
     "discovered": "2026-12-02 survey-e1c4-zz53"
    }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
+   "basis": "FM-C1 formats audit docs/reference-citation-formats-dat-contracts.json: jump table 0x1003c650 has handlers for all 28 modes; Kuluu treats modes 2, 3, 6 and 15 as world space or caster-relative; 25 shipped routes use them",
+   "existing_row": null,
+   "reachability": "Solo: identify a cutscene or spell that plays a route with mode 3 or 6 (statically first); capture camera framing in both clients",
+   "owner_bead": "kuluu-next-dwfc.5.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h68 (FM-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "movement",
+   "scenario": "Floor placement over collision triangles with the second-word 0x4000 flag",
+   "basis": "FM-C1 formats audit docs/reference-citation-formats-dat-contracts.json: reference down-cast f_1016ff00 skips those triangles; existing floor rows do not say whether they cross one",
+   "existing_row": null,
+   "reachability": "Solo: find a flagged triangle statically in a zone MZB, walk over it in both clients and record player height",
+   "owner_bead": "kuluu-next-0cy",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h68 (FM-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "PC model skirt selector table 2 and equipment model fallback",
+   "basis": "FM-C1 formats audit docs/reference-citation-formats-dat-contracts.json: the skirt selector, third table at 0x1035e7a0 and slot<<12 fallback are not covered by the armour rows",
+   "existing_row": null,
+   "reachability": "Solo: equip a body piece that uses skirt table 2 and one with no model entry; capture idle and run in both clients",
+   "owner_bead": "kuluu-next-dwfc.5.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-gm-targeting",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h68 (FM-C1)"
+   },
+   "scorecard_rows": []
   }
  ]
 }
