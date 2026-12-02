@@ -1,0 +1,78 @@
+{
+ "schema": "kuluu.party-two-client-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w6",
+ "identities": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; reference run from instrumented root /Volumes/Kuluu/src/xi-ref-audio (pin + silent-sound-diagnostics.patch + silent-sound-volume-log.patch), --reference-profile baseline --silent-audio, FFXI_SOUND_LOG=1, manifest /Volumes/Kuluu/src/xi-ref-audio/build/milestone-evidence/launches/baseline-k2z4kd0x/runtime/reference-profile.json, 1280x720; Kuluu target/debug/kuluu sha256 a626c1082e2b6448.. built by another session, main d123e891, menu-profile baseline, minimal-ui 30 FPS, 2560x1440 capture; host MacBookPro; server xi-trial; 2026-12-01; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16), Southern San d'Oria 230 near (160,159)",
+ "fixture": {
+  "snapshot": "artifacts/survey-485f/w6/fixture/before.sql.private (sha256 b2f4af204507f72195fe18087efd6537854dc58f3edea050d67f38a67efc77d6, private, not in Git)",
+  "mutations": "chars 16 position set next to char 15 (UPDATE); !additem 12600 on both; !addeffect Protect/Refresh; config changes (Party Icon Display OFF then ON, Alarm Type 1-7, Style Lock unchanged, accidental Party-menu row toggles) and equipment body slot",
+  "restore": "/tmp/w6/fixture.py restore --apply: PASS exact rows restored across 32 tables; accounts_sessions empty before restore"
+ },
+ "methods": {
+  "reference_sound_log": "The instrumented root logs '[sound] t=<ms> open|play|stop' to the launcher stderr; non-music 'open se<NNNNNN>.spw' lines and 'play' hashes identify the effect. Preview on selecting an Alarm Type value and the invitation sound share one play hash.",
+  "reference_menu": "minus opens Commands (cursor at Status); Party is the 7th row (down x6); Alarm Type is the 7th Party row; the list opens at the current value. Config is on page 2 of Commands (right, then up x5 from Log Out); Misc. 3 is down x7 in the Config list. Party submenu cursor is remembered; escape x8 before reopening.",
+  "kuluu_input": "key-drive {text:'/'}, backspace, {text:'/pcmd add Name'}, Enter via /tmp/w6/kc.py cmd()",
+  "invite_gate": "A reference character that was kicked from its own party keeps a party record: Kuluu /pcmd add returned 'You cannot invite that person at this time.' until the reference ran /pcmd leave."
+ },
+ "cases": {
+  "party_nameplate_colour": {
+   "bead": "kuluu-next-f6s0.36.1",
+   "reference": "Reference frame ref/r_party.png: party member Surveyfoun name (194,254,254) pale cyan, self Surveyfour (131,194,254) blue, non-party Surveytwor white (255,255,255).",
+   "kuluu": "kuluu/k_party_np.png: self (137,185,234); party member Surveyfour at frame edge (172,225,225), cyan family, clipped by the frame edge.",
+   "result": "Same class (member cyan, self blue) in both clients. The census states the party half already matched (survey-8409-k); no new row. Alliance half not reached: needs four characters and one leased pair was available. Claimed-mob Target box colour not attempted (no mob staged)."
+  },
+  "party_icon_display": {
+   "bead": "kuluu-next-vxne.20",
+   "reference": "With Protect/Refresh on both members and F2 targeting Surveyfoun the reference shows the lower-left member panel with icons (ref/r_f2.png). After Config > Misc. 3 > Party Icon Display OFF and F2 again no panel is shown (ref/r_off_f2.png). ON again by the same route (ref/r_icon_on.png).",
+   "kuluu": "Kuluu with F2 on Surveyfour (Protect and Refresh) shows no member panel (kuluu/k_f2.png), as in the existing row config: Party Icon Display shows selected party member status icons (kuluu-next-vxne.31).",
+   "result": "No new row. OFF in the reference confirmed through Config; Kuluu OFF not toggled this session."
+  },
+  "party_invite_sound": {
+   "bead": "kuluu-next-8s0",
+   "reference": "Default Off: no non-music sound at invitation. Alarm Type 1: selection previews se000027.spw and a later invitation plays the same buffer hash 6430b46e. Type 2: se000031.spw preview and invitation hash b7120bf9. Type 3: se000033.spw opened on selection. Types 4-7 were not verified: the menu cursor desynchronised in the scripted loop (r_alarm4..7_*.png show wrong menus), so their sounds are not claimed. File numbers 27, 31, 33 match the static table 0,27,31,33,34,38,29,22 in the Bead.",
+   "kuluu": "No audio consumer: AgentEvent::PartyInvitation (kuluu-session/src/session/mod.rs:2546) is only handled in state.rs:2464; the Party menu Alarm Type row has no sound effect (source inspection; no Kuluu audio log taken).",
+   "result": "Proposed missing row for Types 1 and 2; alliance and negative controls untested."
+  },
+  "invitation_timeout": {
+   "bead": "kuluu-next-f6s0.27.2",
+   "result": "Not attempted. The trial server never expires an invitation (already recorded at 100 s and 270 s) so a new wait gives no new information."
+  },
+  "style_lock_command": {
+   "bead": "kuluu-next-vxne.25",
+   "reference": "Wearer Surveyfour: /equip body Hume Tunic, /lockstyle on ('Style lock mode enabled.'), /equip body Robe: look stays the tunic at 0.8 s and 4 s (ref/r_sl1_*.png); /lockstyle off ('Style lock mode disabled.'): wearer shows the robe (ref/r_sl2_ref_unlock_4.png). Kuluu observer sees Surveyfour in the tunic in both (kuluu/k_sl1_*, k_sl2_*).",
+   "kuluu": "Wearer Surveyfoun, same order: locked tunic after robe equip, robe after /lockstyle off (kuluu/k_sl3_k_lock_robe_4.png, k_sl4_k_unlock_4.png). Reference observer sees Surveyfoun in the tunic in both frames (ref/r_sl3_*, r_sl4_*), partly occluded and far.",
+   "result": "Wearer and observer identical in both roles over the 4 s window. Observer does not update on unlock within 4 s in either client. Equipment-removal attack not attempted (no safe route)."
+  }
+ },
+ "proposed_rows": [
+  {
+   "family": "party",
+   "scenario": "Party invite sound: Alarm Type 1 and 2 play distinct sounds on invitation",
+   "status": "missing",
+   "bead": "kuluu-next-8s0",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "equipment",
+   "scenario": "/lockstyle on keeps the worn body look for wearer and observer after another body is equipped; /lockstyle off shows it to the wearer",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.25"
+  }
+ ],
+ "gap_states": {
+  "party: Party invite sound selection": "partial: Types Off, 1, 2, 3 observed in the reference; Kuluu has no consumer; 4-7, alliance and persistence open.",
+  "nameplate: Party and alliance member name colour in nameplates": "partial: party half re-observed; alliance needs four characters.",
+  "config: Config > Misc. 3: Party Icon Display ON/OFF effect": "partial: reference OFF hides the panel via Config; Kuluu panel missing (existing row); target switching, expiry open.",
+  "party: Invitation timeout lines for both sides": "open: unchanged, not retried.",
+  "config: Style Lock: alternate equipment appearance for wearer and observer without zoning": "partial: /lockstyle command cross-check paired in both roles; removal attack and observer timing beyond 4 s open."
+ },
+ "not_reached": "Alliance nameplate colour (four characters), claimed-mob Target box colour, Alarm Type 4-7, equipment-removal unlock, invitation timeout retry.",
+ "beads_created": [],
+ "beads_updated": [
+  "kuluu-next-8s0",
+  "kuluu-next-vxne.25",
+  "kuluu-next-vxne.20",
+  "kuluu-next-f6s0.36.1",
+  "kuluu-next-f6s0.27.2"
+ ]
+}
