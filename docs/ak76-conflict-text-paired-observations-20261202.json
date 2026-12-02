@@ -1,0 +1,270 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "date": "2026-12-02",
+ "actor": "survey-e1c4-zz36",
+ "bead": "kuluu-next-f6s0.27.2.16",
+ "evidence_label": "synthetic provider (not LSB-produced behaviour); injected packets, not retail",
+ "identities": {
+  "host": "JonathaMini8044",
+  "game": "30261102_0",
+  "reference_commit": "4cb22de (reference/xi-on-anything, --reference-root, baseline profile)",
+  "kuluu_binary": "target/idx-pool-3/debug/kuluu sha256 7d34d9d08c35936a7eccb3fcfd321540f255bbf76e3f22c75cedf26991242e92",
+  "repo_head": "be97ac0f at start; 201fbdf0 at finish",
+  "kuluu_launch": "--menu-profile baseline, minimal-ui 30 FPS, 1280x720, hidden window",
+  "server": "xi-survey (server:lock hold)",
+  "accounts": {
+   "reference": "sv4ref1114",
+   "kuluu": "sv4nat1114"
+  },
+  "characters": {
+   "reference": "Surveyfour",
+   "kuluu": "Surveyfoun"
+  }
+ },
+ "deviations": [
+  "Reference launched with --reference-root because build/reference-november is absent.",
+  "zone_settings.zoneip set to 192.168.107.6 (lock release resets it).",
+  "Ports 54370 (reference) and 54371 (Kuluu key-drive).",
+  "Self 0x00D and 0x029 fixtures patched per character (ids, indices, live position); copies live in the gitignored packet dir.",
+  "Reference SIGBUS three times on 7379; reference relaunched each time, allegiance re-issued.",
+  "Reference log adds stray leading y or trailing 1 characters; ignored.",
+  "Frames kept only under gitignored artifacts/zz36/."
+ ],
+ "scenarios": [
+  {
+   "id": "S4",
+   "member_bead": "kuluu-next-f6s0.13",
+   "inputs": [
+    "!setallegiance 3",
+    "ballista-0x0e6-mode2-scoreboard (PetraCount 3)",
+    "/echo <petra>"
+   ],
+   "reference": "echo prints 3",
+   "kuluu": "echo prints the literal <petra>",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Token not expanded in a Ballista zone.",
+   "proposed_row": "chat-tokens: <petra> with PetraCount 3 in a Ballista zone",
+   "frames": []
+  },
+  {
+   "id": "S5",
+   "member_bead": "kuluu-next-f6s0.13",
+   "inputs": [
+    "!setallegiance 3",
+    "/echo <gatebreach> before and after ballista-0x00d-self-gatebreach-on/off-team3"
+   ],
+   "reference": "OFF before injection. After any self 0x00D fixture the reference local player is wiped (id 0, empty name, pos 0), so <gatebreach> stays literal and ON was not observed.",
+   "kuluu": "Literal <gatebreach> before and after.",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "ON state and allegiance 5/6 suppression NOT run: the stripped self 0x00D fixtures corrupt the reference self. A fixture with a full real 0x00D block is needed. Partly answers open questions 1 and 2: the token expands in zone 104 at allegiance 3.",
+   "proposed_row": "chat-tokens: <gatebreach> OFF state in a Ballista zone",
+   "frames": []
+  },
+  {
+   "id": "S6",
+   "member_bead": "kuluu-next-f6s0.14",
+   "inputs": [
+    "!setallegiance 5",
+    "brenner-0x0e6-flammes-team0",
+    "ballista-0x0e6-mode2-flammes-none",
+    "scoreboard 0x0E6 mode 2"
+   ],
+   "reference": "Scoreboard shows Set 1 75 -60, pips, Flamme glyphs, x 2 after flammes-team0; 0-0 / x 0 after flammes-none. The partner nameplate glyph is unchanged in all frames, so 0xA5 is not observable through a mode 2 0x0E6.",
+   "kuluu": "No scoreboard shown at all. Nameplate carries a red ? marker (self versus remote, not like-for-like).",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Scoreboard different. FlammeFlg nameplate glyph is missing (not covered): a 0x067/0x068 remote-actor fixture is needed.",
+   "proposed_row": "ballista-scoreboard: Flamme display in mode 2 scoreboard",
+   "frames": [
+    "artifacts/zz36/s6_ref.png",
+    "artifacts/zz36/s6_kul.png"
+   ]
+  },
+  {
+   "id": "S7a",
+   "member_bead": "kuluu-next-f6s0.13",
+   "inputs": [
+    "zone-msg-ballista-104-{7389,7390,7392,7403,7404,7405,7410,7416}"
+   ],
+   "reference": "Texts: Petra obtained/not possessed, Take out an opponent..., Disengaging Gate Breach..., last approx 3 minutes, 30 seconds, You obtain 2 Petras / now possess 5, defeat a member of the opposition...",
+   "kuluu": "Identical text.",
+   "suggested_status": "matched",
+   "suggested_reason_class": "",
+   "notes": "Eight zone texts identical.",
+   "proposed_row": "ballista-zone-text: Gate Breach and Petra messages 7389-7416",
+   "frames": []
+  },
+  {
+   "id": "S7b",
+   "member_bead": "kuluu-next-f6s0.12",
+   "inputs": [
+    "zone-msg-ballista-104-7396 (num 0)"
+   ],
+   "reference": "Well done!  receives 2 points. (empty name)",
+   "kuluu": "Name filled with San d'Oria",
+   "suggested_status": "different",
+   "suggested_reason_class": "undecided",
+   "notes": "Placeholder substitution with a zero parameter differs.",
+   "proposed_row": "ballista-zone-text: name placeholder with zero parameter",
+   "frames": []
+  },
+  {
+   "id": "S7c",
+   "member_bead": "kuluu-next-f6s0.12",
+   "inputs": [
+    "zone-msg-ballista-104-7380..7388 with zero num[]"
+   ],
+   "reference": "7380-7383,7388 plain text identical. 7384-7387 names empty: 'The forces of  have defeated the forces of !'; 'The  have defeated the !'.",
+   "kuluu": "Names filled: San d'Oria / Wyverns. 7379 text: San d'Oria is victorious!.",
+   "suggested_status": "different",
+   "suggested_reason_class": "undecided",
+   "notes": "Same placeholder-zero difference as S7b. 7379 was not run on the reference (crashes it).",
+   "proposed_row": "ballista-zone-text: victory/defeat names with zero parameter",
+   "frames": []
+  },
+  {
+   "id": "S7d",
+   "member_bead": "kuluu-next-f6s0.12",
+   "inputs": [
+    "zone-msg-ballista-104-7379 injected on reference"
+   ],
+   "reference": "Reference process dies with SIGBUS (EXC_BAD_ACCESS at 0x330312d61, wr32 from f_10313690 via f_101aea80, f_10080dc0_body, wrap_parse_input) three times; relaunch needed. 7380-7388 inject fine.",
+   "kuluu": "Prints San d'Oria is victorious!",
+   "suggested_status": "missing",
+   "suggested_reason_class": "undecided",
+   "notes": "Possible reference-defect candidate (translation or fixture num=0 trigger). Cause unconfirmed; investigate before any parity claim.",
+   "proposed_row": "ballista-zone-text: 7379 victory message crash",
+   "frames": []
+  },
+  {
+   "id": "S8a",
+   "member_bead": "kuluu-next-f6s0.12",
+   "inputs": [
+    "!setallegiance 5",
+    "!zone 44",
+    "zone-msg-brenner-44-{7488,7489,7490,7522,7523,7586}"
+   ],
+   "reference": "Match Over!/Final Score: 3 vs 1/draw texts; repair allowed/disallowed; 7586 info text.",
+   "kuluu": "Identical text.",
+   "suggested_status": "matched",
+   "suggested_reason_class": "",
+   "notes": "Six texts identical.",
+   "proposed_row": "brenner-zone-text: match and repair messages",
+   "frames": []
+  },
+  {
+   "id": "S8b",
+   "member_bead": "kuluu-next-f6s0.12",
+   "inputs": [
+    "zone-msg-brenner-44-7587"
+   ],
+   "reference": "Menu text: Repair by Petra? / Return. / Information. / No. / Yes.",
+   "kuluu": "Prints the 7586 information text",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Menu-style text not decoded.",
+   "proposed_row": "brenner-zone-text: 7587 repair menu",
+   "frames": []
+  },
+  {
+   "id": "S8c",
+   "member_bead": "kuluu-next-f6s0.13",
+   "inputs": [
+    "zone-msg-brenner-44-7602"
+   ],
+   "reference": "The Flammen-Brenner consumes 2 Petras from  and recovers 300 HP! (empty name)",
+   "kuluu": "Literal {ChocoboName:0} left in the text",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Placeholder token not substituted.",
+   "proposed_row": "brenner-zone-text: 7602 consume Petras placeholder",
+   "frames": []
+  },
+  {
+   "id": "S9a",
+   "member_bead": "kuluu-next-f6s0.13",
+   "inputs": [
+    "battle-msg-{124,399,65}-ballista-{self,other}",
+    "patched with each client's ids"
+   ],
+   "reference": "124: X achieves Gate Breach status!; 399: X uses a fire crystal / All of <target>'s Petras vanish!; 65: not carrying Petras.",
+   "kuluu": "Same text with each client's names.",
+   "suggested_status": "matched",
+   "suggested_reason_class": "",
+   "notes": "Texts and actor/target names agree.",
+   "proposed_row": "ballista-battle-message: 124, 399, 65",
+   "frames": []
+  },
+  {
+   "id": "S9b",
+   "member_bead": "kuluu-next-f6s0.13",
+   "inputs": [
+    "battle-msg-133-ballista-{self,other}"
+   ],
+   "reference": "X uses . / X steals 3 Petras from Y. (empty ability name)",
+   "kuluu": "X uses ability #1. / X steals 3 Petras from Y.",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Ability 1 placeholder name differs.",
+   "proposed_row": "ballista-battle-message: 133 steal Petras",
+   "frames": []
+  },
+  {
+   "id": "S10a",
+   "member_bead": "kuluu-next-f6s0.13",
+   "inputs": [
+    "ballista-sysmes-{209,210,211,212,213,214,215,229}-0x053"
+   ],
+   "reference": "Texts in log mode 200 (a stray leading y is a log artifact).",
+   "kuluu": "Identical text.",
+   "suggested_status": "matched",
+   "suggested_reason_class": "",
+   "notes": "Eight system messages identical.",
+   "proposed_row": "ballista-system-message: 209-215, 229",
+   "frames": []
+  },
+  {
+   "id": "S10b",
+   "member_bead": "kuluu-next-f6s0.13",
+   "inputs": [
+    "ballista-sysmes-219-0x053"
+   ],
+   "reference": "Chevrons earned with Silver 531353608 Bronze 1640492003 Job 15864834001 (reads past the fixture)",
+   "kuluu": "Same with Silver/Bronze/Job 0, split in two lines",
+   "suggested_status": "different",
+   "suggested_reason_class": "undecided",
+   "notes": "Reference reads uninitialised data; probably a short-fixture artifact, recheck with full-length parameters.",
+   "proposed_row": "ballista-system-message: 219 chevrons",
+   "frames": []
+  },
+  {
+   "id": "S10c",
+   "member_bead": "kuluu-next-f6s0.13",
+   "inputs": [
+    "ballista-sysmes-227-0x053"
+   ],
+   "reference": "Garbled name bytes then 'checks your Ballista data.'",
+   "kuluu": "' checks your Ballista data.'",
+   "suggested_status": "different",
+   "suggested_reason_class": "undecided",
+   "notes": "Fixture lacks a name; reference prints leftover buffer bytes.",
+   "proposed_row": "ballista-system-message: 227 checks Ballista data",
+   "frames": []
+  }
+ ],
+ "not_run": [
+  "S5 ON state and allegiance 5/6 suppression (self 0x00D fixture wipes the reference self).",
+  "S6 FlammeFlg nameplate glyph on a remote actor (needs 0x067/0x068 fixture).",
+  "7379 on the reference (crash).",
+  "kuluu-next-fk50.46 Temenos ??? (temenos-qqq-0x00e): not run, out of time under host load."
+ ],
+ "proposed_new_mechanism_beads": [
+  "Reference SIGBUS when injecting zone-msg-ballista-104-7379 (investigate: translation defect versus zero-parameter fixture).",
+  "Name placeholder substitution with zero or empty parameters differs (7396, 7384-7387, battle 133): Kuluu fills names, reference leaves them empty.",
+  "Kuluu 0x029 message 133 prints 'ability #1' where the reference prints an empty name.",
+  "Kuluu zone text 7587 (Brenner repair menu) and 7602 {ChocoboName:0} token.",
+  "Fixture redesign: self 0x00D with a full real block, plus 0x067/0x068 remote Flamme fixture."
+ ]
+}
