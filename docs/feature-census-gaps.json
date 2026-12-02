@@ -12397,10 +12397,10 @@
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "existing_row": null,
    "reachability": "reachable-with-staging (LSB upstream 76de4fbc, checked 2026-11-29): globals/einherjar implemented; set EINHERJAR_ENABLED true (settings or runtime !exec), level >= 60 and TOAU Immortal Sentries; _260 Smoldering Lamp trade -> event 2 reservation (Glowing Lamp), Glowing Lamp trade -> event 3 entry.",
-   "owner_bead": "kuluu-next-f6s0.27",
+   "owner_bead": "kuluu-next-f6s0.27.69",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-11-27",
+   "state": "partial: static rule recorded (docs/einherjar-entry-research-20261202.md, zz47 b2bf0fa2); lamp help line needs-fix kuluu-next-f6s0.27.69.1; paired trial kuluu-next-f6s0.27.69.2 in lock bundle kuluu-next-4y3c",
    "reason": "The official update describes entry for participants by trading a Glowing Lamp, except the reservation holder. Observe admission, item consumption, refusal and party entry on the pinned client; Valgrind feather rules remain a separate case.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded.",
    "triage": {
@@ -12416,7 +12416,8 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Follow the h8 recipe: EINHERJAR_ENABLED, level 60+, ToAU immortal_sentries, !additem 5413, trade at _260. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8 recipe and fixture einherjar-runtime-enable, bundle kuluu-next-4y3c.",
     "static_pass_h37": "2026-12-02 survey-485f-h37 [trial]: shared xi-trial pair, einherjar-runtime-enable, tracked by 4y3c. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 78 Entry Gate 17097343 event 2 (chamber menu 8054-8056, rules 8086-8116); zone actor 2147483632 event 3 (entry 8057-8059, refusals 8069/8073/8081). Fixture einherjar-runtime-enable. Missing row for the chamber menu and refusals."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 78 Entry Gate 17097343 event 2 (chamber menu 8054-8056, rules 8086-8116); zone actor 2147483632 event 3 (entry 8057-8059, refusals 8069/8073/8081). Fixture einherjar-runtime-enable. Missing row for the chamber menu and refusals.",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: owner moved to Einherjar epic kuluu-next-f6s0.27.69"
   },
   {
    "family": "world-render",
@@ -15269,6 +15270,86 @@
     "discovered": "2026-12-02 survey-485f-h65 (FX-C1)"
    },
    "scorecard_rows": []
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "open",
+   "scorecard_rows": [],
+   "family": "items",
+   "scenario": "Perpetual Hourglass item help: zone name and end time line",
+   "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
+   "reachability": "reachable-with-staging: staged hourglass exdata on a leased character",
+   "owner_bead": "kuluu-next-f6s0.27.69.1",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-e1c4-zz47"
+   }
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "open",
+   "scorecard_rows": [],
+   "family": "content",
+   "scenario": "Einherjar: fewer-than-six-members lines 8078 and 8079",
+   "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
+   "reachability": "LSB never sends them; synthetic message injection on the lock server",
+   "owner_bead": "kuluu-next-f6s0.27.69.2",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "synthetic-provider",
+    "discovered": "2026-12-02 survey-e1c4-zz47"
+   }
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "open",
+   "scorecard_rows": [],
+   "family": "content",
+   "scenario": "Einherjar gate events 17, 18 and 19 (possibly Odin or The Rider Cometh)",
+   "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
+   "reachability": "event overlay on the Entry Gate; lock server",
+   "owner_bead": "kuluu-next-f6s0.27.69.2",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "event-overlay",
+    "discovered": "2026-12-02 survey-e1c4-zz47"
+   }
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "open",
+   "scorecard_rows": [],
+   "family": "content",
+   "scenario": "Einherjar event 5 temporary item picker",
+   "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
+   "reachability": "event overlay; lock server",
+   "owner_bead": "kuluu-next-f6s0.27.69.2",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "event-overlay",
+    "discovered": "2026-12-02 survey-e1c4-zz47"
+   }
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "open",
+   "scorecard_rows": [],
+   "family": "content",
+   "scenario": "Einherjar feather quiz and Odin's Chamber lines (8012-8053)",
+   "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
+   "reachability": "event overlay; lock server",
+   "owner_bead": "kuluu-next-f6s0.27.69.2",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "event-overlay",
+    "discovered": "2026-12-02 survey-e1c4-zz47"
+   }
   }
  ]
 }
