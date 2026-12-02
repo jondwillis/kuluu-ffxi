@@ -22929,6 +22929,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so the exit row is unreachable.",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the zone 232 concave pocket at (58.4, -108.8): deflection, settle point and jitter",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/convex-wall-paired-observations-20261202.json cases.plain_hold_W (685a28c2, survey-e1c4-zx)",
+   "reason_class": "needs-fix",
+   "reason": "Both clients deflect about +1 rad and settle within 0.1 u of the same corner with similar heading jitter (sd 0.27-0.31 vs 0.29-0.40). Kuluu position jitter in the pocket is 0.28-0.49 u against 0.11-0.15 u in the reference, the same wider-range difference as the indoor concave corner row.",
+   "identity": "november"
   }
  ]
 }
