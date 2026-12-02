@@ -9105,9 +9105,9 @@
    "scenario": "Costume: creature model for self and other players",
    "status": "missing",
    "bead": "kuluu-next-f6s0.35.2",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects; re-trialled docs/survey-485f-w25-harvest-festival-observations-20261201.json case A ; ref 4cb22de1 game 30261102_0 baseline, Kuluu a626c108 baseline menu, lock server xi-survey with harvest-festival-2005-settings, Southern San d'Oria, chars Surveyfour/Surveyfoun, 2026-12-01 survey-485f-w25; frames artifacts/survey-485f/w25/pairs",
    "reason_class": "needs-fix",
-   "reason": "Costume power 31 changed both players to mandragora models in the reference. Kuluu retained both normal player models despite showing the status icon.",
+   "reason": "Costume power 31 changed both players to mandragora models in the reference. Kuluu retained both normal player models despite showing the status icon. Re-trial 2026-12-01 survey-485f-w25 with the Harvest Festival treat costume (random server-chosen model): reference draws a creature model, Kuluu draws the normal race model while showing the icon; same on the current Kuluu build.",
    "identity": "november"
   },
   {
@@ -21662,6 +21662,43 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "reason": "Reference performer sound follows the note (C4 se006142, C5 se006149) and /bellsw off silences it; Kuluu plays fixed se 101005 for every pitch, also after /bellsw off. Wrong mapping, so needs-fix."
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: first trade of a treat to a costumed NPC says 'Thank you... And now for your treat...' and applies the Costume effect (icon, 59 minutes)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.35",
+   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json case A ; ref 4cb22de1 game 30261102_0 baseline, Kuluu a626c108 baseline menu, lock server xi-survey with harvest-festival-2005-settings, Southern San d'Oria, chars Surveyfour/Surveyfoun, 2026-12-01 survey-485f-w25; frames artifacts/survey-485f/w25/pairs",
+   "reason": "Same two-line text in mode 142, same Costume icon and duration, treat consumed in both. The costume model is a separate row (status: Costume: creature model).",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: trading an already traded treat says only 'Thank you...'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.35",
+   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json case B ; ref 4cb22de1 game 30261102_0 baseline, Kuluu a626c108 baseline menu, lock server xi-survey with harvest-festival-2005-settings, Southern San d'Oria, chars Surveyfour/Surveyfoun, 2026-12-01 survey-485f-w25; frames artifacts/survey-485f/w25/pairs",
+   "reason": "Both clients print 'Thank you...' with no costume and no reward.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: reward branch prints 'Here, take this...' then 'Obtained: Horror head.' and adds Horror Head when wearing Pumpkin Head",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.35",
+   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json case C ; ref 4cb22de1 game 30261102_0 baseline, Kuluu a626c108 baseline menu, lock server xi-survey with harvest-festival-2005-settings, Southern San d'Oria, chars Surveyfour/Surveyfoun, 2026-12-01 survey-485f-w25; frames artifacts/survey-485f/w25/pairs",
+   "reason": "Same two messages in the same order and the same item (13917) in both inventories. The 33 percent roll landed on different treats, so lines were compared per branch. Trick Staff to Treat Staff upgrade not produced.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: /equip and /item <t> are refused while the Costume effect is active ('That command cannot be performed while wearing a costume.')",
+   "status": "different",
+   "bead": "kuluu-next-m6m8",
+   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json case D ; ref 4cb22de1 game 30261102_0 baseline, Kuluu a626c108 baseline menu, lock server xi-survey with harvest-festival-2005-settings, Southern San d'Oria, chars Surveyfour/Surveyfoun, 2026-12-01 survey-485f-w25; frames artifacts/survey-485f/w25/pairs",
+   "reason_class": "needs-fix",
+   "reason": "The reference refuses both commands with a mode 123 line and changes nothing. Kuluu equips normally under Costume and prints no refusal for /item. Reference behaviour with a client rule, so it must be matched.",
+   "identity": "november"
   }
  ]
 }

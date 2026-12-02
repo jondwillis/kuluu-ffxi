@@ -4882,7 +4882,7 @@
    "owner_bead": "kuluu-next-f6s0.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "alias 2026-12-01",
+   "state": "alias 2026-12-01; Harvest Festival part scored 2026-12-01 survey-485f-w25 (see the Harvest Festival gap; the Harvest NPC models and decorations were not framed, and no Harvest-only decoration actors exist in the LSB data); Sunbreeze, Doll Festival and flower viewing not run (no LSB script).",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "reachable_on_xi_trial": "yes with GM/setting enable: HALLOWEEN_2005/HALLOWEEN_YEAR_ROUND = 0, EGG_HUNT eras false in /server/settings/default/main.lua; needs disposable provider settings.",
@@ -4895,12 +4895,13 @@
     "survey_2026_12_01_r3": "Split recommended: Harvest Festival is covered by kuluu-next-f6s0.27.35; Sunbreeze, Doll Festival and Hanami need one gap each; their client data were not traced in this pass.; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Harvest Festival part is producible as settings-overlay harvest-festival-2005-settings (XI_MAIN_HALLOWEEN_2005 and XI_MAIN_HALLOWEEN_YEAR_ROUND via lock acquire --settings; key names unverified until the map log shows the event). Sunbreeze, Doll Festival and flower viewing have no LSB script and no traced client gate: not producible, reason class undecided. Split the row per event."
    },
-   "evidence": "Bundle of several events; split per event when trialled.",
+   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json",
    "scorecard_rows": [
     "content: Seasonal event NPCs: Starlight Celebration decorations (Starlight trees as nameless dynamic NPCs, Southern San d'Oria)",
     "content: Seasonal event NPCs: Egg Hunt Moogle greeting and initial egg (Southern San d'Oria)",
     "npc: NPC dialogue line text and continue marker",
-    "npc: Event choice menu placement above the chat log; log kept; no target box or marker"
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "activities: Harvest Festival: first trade of a treat to a costumed NPC says 'Thank you... And now for your treat...' and applies the Costume effect (icon, 59 minutes)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; Doll Festival (zone 230 lines 9989-10011, 10399-10406, actor 17719703 event 32740) and Sunbreeze (zone 230 lines 10414-10419, 13512-13521, actor 17719823 events 32711/32712) are generic event NPCs; Harvest Festival is gap 533. Flower viewing has no event text or actor in any zone dialog table of this game, so it has no reference counterpart."
   },
@@ -13040,8 +13041,8 @@
    "owner_bead": "kuluu-next-f6s0.27.35",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
-   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40455/detail.html; see kuluu-next-f6s0.27.35 for fixture prerequisites.",
+   "state": "alias 2026-12-01; scored 2026-12-01 survey-485f-w25 (lock hold with harvest-festival-2005-settings): first treat trade text and Costume effect, repeat 'Thank you...', Horror Head reward branch matched; costume command gating different (kuluu-next-m6m8) and costume model different (kuluu-next-f6s0.35.2). Not produced: costumed NPC model framing (Machielle, Corua, Phamelise, Apairemant, Pourette), IF_YOU_WEAR_THIS hint, Treat Staff upgrade, full-bag refusal, other nations, menu trade window.",
+   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "provider": "reachable-with-staging",
@@ -13055,7 +13056,12 @@
     "npc: NPC Trade window: item list keeps its position after placing an item",
     "npc: NPC Trade window: OK returns to the world with no menu open",
     "chat: Obtain lines: item name form and plural",
-    "npc: NPC dialogue line text and continue marker"
+    "npc: NPC dialogue line text and continue marker",
+    "activities: Harvest Festival: first trade of a treat to a costumed NPC says 'Thank you... And now for your treat...' and applies the Costume effect (icon, 59 minutes)",
+    "activities: Harvest Festival: trading an already traded treat says only 'Thank you...'",
+    "activities: Harvest Festival: reward branch prints 'Here, take this...' then 'Obtained: Horror head.' and adds Horror Head when wearing Pumpkin Head",
+    "activities: Harvest Festival: /equip and /item <t> are refused while the Costume effect is active ('That command cannot be performed while wearing a costume.')",
+    "status: Costume: creature model for self and other players"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 230 lines 7398/7399; Pink Masquerade actor 17719829 events 3542-3544 lines 16374-16394; fixture harvest-festival-2005-settings."
   },
