@@ -2595,6 +2595,65 @@ fn char_status_attack_promotes_the_pending_engage() {
     assert!(engaged_goal_event(&derived, 99));
 }
 
+/// A server-side disengage ("You lose sight of the Tunnel Worm.") sends no
+/// 0x058; the 0x037 leaving ATTACK ends the engaged goal so the next
+/// `/attack` engages afresh.
+#[test]
+fn leaving_attack_status_drops_the_engaged_goal() {
+    use ffxi_proto::decode::animation::ATTACK;
+    let mut r = Reactor::new(ReactorConfig::default());
+    r.observe_event(&connected(1));
+    r.handle_command(AgentCommand::Engage { target_id: 99 });
+    r.observe_event(&AgentEvent::SelfServerStatus {
+        status: ATTACK,
+        mount_id: 0,
+    });
+    r.observe_event(&AgentEvent::SelfServerStatus {
+        status: ATTACK,
+        mount_id: 0,
+    });
+    assert!(matches!(
+        r.current_goal(),
+        Goal::Engaged { target_id: 99, .. }
+    ));
+
+    let derived = r.observe_event(&AgentEvent::SelfServerStatus {
+        status: 0,
+        mount_id: 0,
+    });
+    assert!(matches!(r.current_goal(), Goal::Idle));
+    assert!(emits_idle_goal(&derived));
+}
+
+/// An idle 0x037 already in flight when the engage is sent must not cancel
+/// it: only a move out of ATTACK ends the goal.
+#[test]
+fn idle_status_keeps_a_pending_or_unconfirmed_engage() {
+    let mut r = Reactor::new(ReactorConfig::default());
+    r.observe_event(&connected(1));
+    r.handle_command(AgentCommand::Engage { target_id: 99 });
+    r.observe_event(&AgentEvent::SelfServerStatus {
+        status: 0,
+        mount_id: 0,
+    });
+    assert!(matches!(
+        r.current_goal(),
+        Goal::Engaging { target_id: 99, .. }
+    ));
+
+    r.observe_event(&AgentEvent::TargetChanged {
+        target_id: Some(99),
+    });
+    r.observe_event(&AgentEvent::SelfServerStatus {
+        status: 0,
+        mount_id: 0,
+    });
+    assert!(matches!(
+        r.current_goal(),
+        Goal::Engaged { target_id: 99, .. }
+    ));
+}
+
 /// "You must wait longer to perform that action." and the rest of the
 /// CPlayerController::Engage refusals leave the server unengaged, so the
 /// pending goal goes back to Idle, is emitted, and is not retried.

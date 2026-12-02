@@ -432,6 +432,7 @@ impl Reactor {
                 expiry: Instant::now() + Duration::from_millis(*duration_ms as u64),
             });
         }
+        let was_attacking = self.state.self_server_status == ffxi_proto::decode::animation::ATTACK;
         self.state.apply_event(ev);
 
         if matches!(
@@ -483,17 +484,30 @@ impl Reactor {
 
         // 0x037 is the byte's authority (state.rs SelfServerStatus); should the
         // 0x058 be missed, the ATTACK byte still promotes the pending engage.
+        // Leaving ATTACK ends the engagement the server dropped on its own,
+        // such as "You lose sight of": no 0x058 clears the battle target then.
+        // Only the transition counts, so an idle status that is still in
+        // flight cannot cancel a pending engage.
         if let AgentEvent::SelfServerStatus { status, .. } = ev {
-            if let Goal::Engaging { target_id, .. } = self.goal {
-                if *status == ffxi_proto::decode::animation::ATTACK {
+            let attacking = *status == ffxi_proto::decode::animation::ATTACK;
+            let changed = match self.goal {
+                Goal::Engaging { target_id, .. } if attacking => {
                     self.goal = Goal::Engaged {
                         target_id,
                         attack_issued: true,
                     };
-                    out.push(AgentEvent::ReactorGoalChanged {
-                        goal: snapshot_goal(&self.goal),
-                    });
+                    true
                 }
+                Goal::Engaged { .. } if was_attacking && !attacking => {
+                    self.goal = Goal::Idle;
+                    true
+                }
+                _ => false,
+            };
+            if changed {
+                out.push(AgentEvent::ReactorGoalChanged {
+                    goal: snapshot_goal(&self.goal),
+                });
             }
         }
 
