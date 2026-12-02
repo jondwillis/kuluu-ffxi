@@ -1,0 +1,85 @@
+{
+ "schema_version": 1,
+ "survey": "survey-485f-w20",
+ "date": "2026-12-01",
+ "beads": [
+  "kuluu-next-vxne.15",
+  "kuluu-next-vxne.33",
+  "kuluu-next-f6s0.27.67"
+ ],
+ "identity": {
+  "host": "MacBookPro.lan (client host); trial server xi-trial on the Mac mini",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_tracked_changes": false,
+  "game": "30261102_0",
+  "reference_profile": "baseline (launch baseline-1i7ses5h, live_verified false; modern.cfg fps_divisor=2, ui_aspect=0, nameplates=0)",
+  "reference_window": "1280x720",
+  "kuluu": "target/debug/kuluu from main 244b903f, --graphics-profile saved (window 2560x1600, not matched to the reference 1280x720; retained caller graphics, Kuluu menu shows an extra Graphics Config page)",
+  "characters": {
+   "reference": "Surveysixr (charid 20)",
+   "kuluu": "Surveysixn (charid 21)"
+  },
+  "leases": [
+   "account:sv6ref1114",
+   "account:sv6nat1114",
+   "reference-port:54420",
+   "kuluu-keydrive-port:55420"
+  ]
+ },
+ "fixture": {
+  "zone": "West Ronfaure (100) x -400 y -17.03 z -214 heading 0 (staged by SQL), later !zone 109 Pashhow Marshlands in-game",
+  "restore": "before.sql restore verified: char 20 zone 7 (-551,-4.615,-7.5), char 21 zone 230 (46.5,2,-35); artifacts/survey-485f/w20/fixture/before.sql (not committed)",
+  "kuluu_client_config": "~/Library/Application Support/kuluu/client-config.json unchanged (mtime 2026-11-29, no entry for char 21)"
+ },
+ "frames_dir": "artifacts/survey-485f/w20/ (ref/, kuluu/; local only)",
+ "cases": {
+  "config_option_rows": {
+   "bead": "kuluu-next-vxne.15",
+   "inputs": "Main menu key, second page, Config, Misc. and Misc. 2 on both clients.",
+   "observed": "Misc. lists Damage Display, Character Information, Shadows, Weather Effects, Character Models Displayed slider, Icon Type, PC Armor Display in that order on both clients. Misc. 2 lists Clipping Plane slider, Footstep Effects, Animation Frame Rate slider, Keyboard Size, Background Aspect Ratio slider, Key Assignment, Macro Palette Size and Position in that order on both. Kuluu adds a Graphics Config page below Advanced (port addition seen with the default menu profile). Reference slider fill looks the same at every key position; no value is drawn.",
+   "frames": [
+    "ref/r8.png",
+    "ref/r11_misc2.png",
+    "kuluu/k5.png",
+    "kuluu/kc_clip_min.png"
+   ]
+  },
+  "clipping_visible_effect": {
+   "bead": "kuluu-next-vxne.15",
+   "status": "not observed",
+   "inputs": "Reference: 26 Left then 26 Right holds on Clipping Plane in West Ronfaure and Pashhow Marshlands, menu closed before each capture. Kuluu: 26 Left then 26 Right in West Ronfaure.",
+   "observed": "Reference scenery frames at the two key sequences were pixel-identical apart from moving mobs (ref/c_ref_min_ui.png vs ref/t3.png, ref/p_ref_clip_min.png vs ref/p_ref_clip_max.png). Pashhow rain fog also hides the distance. The November trial (docs/config-field-consumer-trials-20261120.json) measured a clear response through a private memory observer, so the key sequences here did not demonstrably move the slider, or the response is not visible in these scenes. No value readback exists in the baseline control surface (xi.ui has no config getter; d3d8_stats covers only the overlay list). Kuluu frames differ only by moving mobs and shadows; Kuluu has no clipping consumer per vxne.6.",
+   "unresolved": "Slider value is unread on both clients; needs the instrumented observer root named in vxne.15 or a documented slider input that provably moves the value."
+  },
+  "models_displayed_membership": {
+   "bead": "kuluu-next-vxne.15",
+   "status": "not observed",
+   "observed": "West Ronfaure holds fewer than 25 actors, so no membership change can occur. Lower Jeuno crossing fixture and per-model observer were not built in this window.",
+   "frames": [
+    "ref/r9_models_max_ui.png",
+    "ref/p_ref_models_restore.png",
+    "kuluu/k5.png",
+    "kuluu/k6_models_min_ui.png"
+   ]
+  },
+  "edge_pitch_and_focus_return": {
+   "bead": "kuluu-next-vxne.33",
+   "status": "not observed",
+   "observed": "The pinned reference control port offers keys, key hold, gamepad-free state, lua and capture only; it has no pointer-position command. The November edge trials used a private pointer adapter and focused windows (docs/screen-edge-panning-prerequisites-observations.json, phase 5 refusal without focus). A real OS pointer would need foreground focus on a shared desktop used by other workers. Top, bottom pitch rates, focus-return resume, Compact 2 and Type 2 therefore remain unobserved.",
+   "incidental": "Reference Config list memory persists across a zone change: after closing Config in West Ronfaure and zoning to Pashhow, Config reopened with Misc. 2 highlighted (ref/p_cfg_list.png). Kuluu was not tested across a zone change; scored row 'Config list reopens on the last used page' already differs for Kuluu (zdd.38)."
+  },
+  "weather_chip": {
+   "bead": "kuluu-next-f6s0.27.67",
+   "status": "different, confirmed in a second zone",
+   "inputs": "Both clients in West Ronfaure (sunny) then !zone 109 on both clients on xi-trial (leased characters only; no !setweather used).",
+   "observed": "West Ronfaure sunny: neither client shows a weather indicator (ref/zc.png, kuluu/k0.png). Pashhow Marshlands: Kuluu log weather rain and a bordered chip with a drop icon and the word Rain right of the clock at bottom left (kuluu/z109k.png); reference shows only a small rain drop icon above the compass, no text (ref/z109r.png). The chip therefore appears in every weather zone tested (Nyzul Auroras, Pashhow Rain), so this is the general row 'Weather indicator for rain, snow and thunder' (kuluu-next-f6s0.39.1), not Nyzul specific.",
+   "frames": [
+    "ref/z109r.png",
+    "kuluu/z109k.png",
+    "ref/zc.png",
+    "kuluu/k0.png"
+   ]
+  }
+ },
+ "cleanup": "Both clients stopped, sessions cleared, fixture restored; Config slider keys sent on both clients may have changed Clipping Plane and Character Models Displayed from their initial values (initial values unreadable). Reference settings are launch-local and discarded; Kuluu config store untouched."
+}
