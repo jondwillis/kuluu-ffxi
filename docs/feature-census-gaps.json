@@ -10573,7 +10573,7 @@
    "owner_bead": "kuluu-next-f6s0.27.17",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static research docs/escha-vorseal-research-20261202.md; paired trial kuluu-next-f6s0.27.17.2 on lock bundle 9mxi (Kuluu legs need n2df.17)",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Dremi in escha_ruaun npcs.yaml, no script.",
@@ -10588,7 +10588,8 @@
     "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 9mxi hold step H1; Kuluu leg blocked by n2df.17. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
    },
    "evidence": "ROM/337/66.DAT actor 0x011212ef. Synthetic zero-argument event 9700 reached an introduction and two-choice menu; Kuluu emitted the same menu event but the menu was dismissed before capture. This does not establish eligibility, purchase or parity. See kuluu-next-f6s0.27.17.",
-   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Dremi events 9700-9704, fixture dremi-talk-9700-9704; Vorseal is a generic status effect."
+   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Dremi events 9700-9704, fixture dremi-talk-9700-9704; Vorseal is a generic status effect.",
+   "observation_2026_12_02": "survey-e1c4-zz17 static (pin 4cb22de, game 30261102_0): eligibility p2 bit 25, options decoded, prices and caps, status 602; earlier zero-arg 9700 end was expected."
   },
   {
    "family": "content",
