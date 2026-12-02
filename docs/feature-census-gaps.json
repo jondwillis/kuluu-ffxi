@@ -4547,7 +4547,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: flagged synthetic s2c 0x0E6 trial kuluu-next-f6s0.27.2.2 in lock bundle kuluu-next-ak76; earlier Flags=0 trial (f6s0.27.2.1) showed the reference discards unflagged packets; Rook lines paired (85831b37) (survey-485f 2026-12-02 bookkeeping) | Earlier: open",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: LSB has enum/brenner.lua only; no Ballista/Conflict match engine; scorecard row instances: PvP registration (Ballista, Brenner) is excluded for provider reachability.",
@@ -14535,7 +14535,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "synthetic-provider (packet-injection): fixture ballista-0x0c9-general-chevrons",
-   "state": "open 2026-11-29",
+   "state": "partial: static contract recorded (kuluu-next-f6s0.27.2 comment by survey-aabd-r1; pinned 4cb22de1, check window draw 0x10135380); synthetic 0x0C9 trial kuluu-next-f6s0.27.2.6 in lock bundle kuluu-next-ak76 (survey-485f 2026-12-02 bookkeeping) | Earlier: open 2026-11-29",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "The 0x0C9 inspect packet carries BallistaChevronCount/Flags (LSB header) and ROM/27/76.DAT 227 holds the line; no provider qualified.",
    "triage": {
