@@ -61,17 +61,7 @@ pub(super) fn restore_chat_filters(
         let value = values.entry(row.key).or_insert(row.initial);
         if enabled {
             *value = 1;
-        } else if *value != 2
-            || !matches!(
-                row.key.name(),
-                "chat_filter_say"
-                    | "chat_filter_shout"
-                    | "chat_filter_emotes"
-                    | "chat_filter_assist_j"
-                    | "chat_filter_assist_e"
-                    | "chat_filter_messages_from_alter_egos"
-            )
-        {
+        } else if *value != 2 || !row.states.admits(*value) {
             *value = 0;
         }
     }
