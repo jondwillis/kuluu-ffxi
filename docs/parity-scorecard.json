@@ -24835,6 +24835,52 @@
    "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_dampen_0x1E_vs_stop_0x2D; artifacts/survey-485f/w50/pairs/C_icespikes.png, artifacts/survey-485f/w50/pairs/E_haste.png",
    "reason": "Tails of the 0x1E generators end at matching times in both clients. No 0x2D stop element was isolated.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi Orvail Box Key offer: menu rows, order and default (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.14",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi Orvail Box Key purchase: success lines and gil debit (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.14",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi offer menu window: bottom-left menu window, not a centred window titled with the NPC name (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the offer menu in the bottom-left menu window; Kuluu draws a centred window titled 'Shabi'."
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi offer menu: item-description pane beside the rows (synthetic provider)",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.71",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows an item-description pane with the offer menu; Kuluu shows none."
+  },
+  {
+   "family": "npc",
+   "scenario": "Shabi offer line: {ItemArticle} at sentence start is capitalised ('An Orvail box key will run you 10000 gil.')",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.46",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference capitalises the article at line start; Kuluu prints 'an Orvail box key'."
   }
  ]
 }

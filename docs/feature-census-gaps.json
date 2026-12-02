@@ -13013,7 +13013,7 @@
    "owner_bead": "kuluu-next-f6s0.28.14",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: static research docs/orvail-odyssey-segment-research-20261202.md (df519358); blank-row menu ids kuluu-next-yxn4.69; paired trial kuluu-next-f6s0.28.14.1 (9mxi)",
+   "state": "partial: 2026-12-02 survey-e1c4 zz65: Shabi offer, purchase scored; refusal silent on the reference but Kuluu refusal choice unconfirmed; Rabao Mog Segment exchange not run. Earlier: partial: static research docs/orvail-odyssey-segment-research-20261202.md (df519358); blank-row menu ids kuluu-next-yxn4.69; paired trial kuluu-next-f6s0.28.14.1 (9mxi)",
    "evidence": "Pinned resource identifies Shabi actor 17826177 and event 5300. A zero-parameter synthetic trial reached a final line in both clients, but local provider assigns that actor ID to Rewardox and packet/name source is unproven. No actor-bound purchase or hourly refusal is established. See kuluu-next-f6s0.28.14.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -13028,7 +13028,14 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture shabi-talk-5300. Overlay has no reward, so purchase result and hourly refusal cannot score; dialogue 12782-12789 only. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 256 actor 17826177 event 5300, lines 12782-12789; the server chooses the hourly refusal.",
-   "observation_2026_12_02": "survey-e1c4-zz22 static 2026-12-02 via Kuluu event VM on retail bytecode; not observed in the reference yet."
+   "observation_2026_12_02": "survey-e1c4-zz22 static 2026-12-02 via Kuluu event VM on retail bytecode; not observed in the reference yet. | 2026-12-02 survey-e1c4: docs/9mxi-lock-bundle-paired-observations-zz65-20261202.json shabi-orvail-key-offer-purchase-refusal (zz65 6d2dac9f, synthetic provider, xi-survey): Shabi offer, purchase scored; refusal silent on the reference but Kuluu refusal choice unconfirmed; Rabao Mog Segment exchange not run",
+   "scorecard_rows": [
+    "npc: Shabi Orvail Box Key offer: menu rows, order and default (synthetic provider)",
+    "npc: Shabi Orvail Box Key purchase: success lines and gil debit (synthetic provider)",
+    "npc: Shabi offer menu window: bottom-left menu window, not a centred window titled with the NPC name (synthetic provider)",
+    "npc: Shabi offer menu: item-description pane beside the rows (synthetic provider)",
+    "npc: Shabi offer line: {ItemArticle} at sentence start is capitalised ('An Orvail box key will run you 10000 gil.')"
+   ]
   },
   {
    "family": "content",
