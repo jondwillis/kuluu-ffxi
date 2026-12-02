@@ -77,6 +77,27 @@ The base view sets its horizontal anchor to the viewport width times 200/512, tr
 
 The reference's bright green Arva glyph centers near (502.6, 363.3), about (−1.5, +4.2) screenshot pixels from the fitted sheet point. The marker drawing path rounds the zoomed position and centers the sprite using its frame bounds when marker flag 0x10 is clear. Its bright core can differ from the sprite's geometric center. The viewport clamp in this capture remains unverified.
 
+### Parchment opacity
+
+The settled reference event map conceals the world behind the parchment. Its rendered colors are approximately half the corresponding map sheet's sRGB channel values.
+
+The comparison sampled a grid outside the roster and chat log. It excluded horizontal edges where a three-pixel step changed the decoded red channel by more than one.
+
+| Median rendered channel divided by sheet channel | Red | Green | Blue |
+|---|---:|---:|---:|
+| November reference | 0.498 | 0.500 | 0.506 |
+| Kuluu with the ordinary map backdrop | 0.550 | 0.549 | 0.545 |
+
+The Kuluu executable SHA-256 was `0759133fff607c64eb7e43ce89400fa36432b1b57da17c7f3476b359228b20f3`. Its fitted Arva sheet position was within 2.6 pixels per axis of the reference at 1280 × 720.
+
+### Marker colors
+
+The November position and focus routines address slot `10 × category + index`. Arva occupies slot zero of category one. The event opens that green marker page. Its first roster dot and the dot beside Arva on the map both have light green bodies, dark rims and white highlights. Other roster dots on the page are dark green with smaller highlights.
+
+In West Ronfaure, the player's first saved marker occupies slot zero of category zero. The map and roster dots are pale pink with dark rims and white highlights. Empty slots on that page are dark crimson. The selected row's frame surrounds its dot and name. Both occupied and empty rows retain the color of their category.
+
+The West Ronfaure captures are `parity-survey-ad08/ref-marker-saved-20261127.png` and `ref-two-markers-saved-20261127.png`. The Bastok capture is `implement-d353-map/ref-map-settled-b.png`. Each frame measures 1280 × 720. These observations cover categories zero and one.
+
 ### Original executable evidence
 
 The inspected November unpacked DLL has SHA-256 `9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869`. Its dispatcher at `0x100bc280` identifies the tutorial and marker handlers at `0x100b9370` and `0x100b9490`. Map initialization at `0x101fb1e0` selects the table record with `0x101f8a40`.
