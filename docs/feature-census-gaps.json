@@ -12438,7 +12438,7 @@
    "owner_bead": "kuluu-next-67jg",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static rule recorded (docs/sun-lens-flare-research-20261202.md); paired lock trial queued on kuluu-next-fk50.101",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "reachable_on_xi_trial": "yes: any outdoor zone, daytime via !addtime (lease server:lock on the lock server)",
@@ -12450,7 +12450,8 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, Selbina (248), '!setweather 0', '!addtime' to 12:00 Vana, zone. Face the sun, capture the flare elements, then pan so the lighthouse or cliffs cover the sun and capture again. Share the session with the 336 sweep. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The sun disk position row matched; the flare elements and occlusion are unpaired."
    },
    "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk: position different (needs-fix kuluu-next-fk50.60). Missing: flare-ring elements and scenery occlusion at midday (natural Vana'diel 10:00-14:00). | w7 2026-12-01 not observed: sun never unobstructed on screen. Next natural 16:00 window: raise both cameras into the reference FOV and pass the sun behind the pier posts.",
-   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: 'suny' immediate 0x796e7573 used in 0x10168af0, 0x102442e0, 0x102470a0, 0x1018bd70, 0x1023ad30. Midday trial in a lock bundle (!addtime)."
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: 'suny' immediate 0x796e7573 used in 0x10168af0, 0x102442e0, 0x102470a0, 0x1018bd70, 0x1023ad30. Midday trial in a lock bundle (!addtime).",
+   "observation_2026_12_02": "survey-e1c4-yi static: flare from DAT weather sheets, depth-buffer box W/16xH/16 (64 samples), full-screen glare g=max(0,1-2r/3)*0.5*count/1024 Kuluu lacks, no horizon gate (Kuluu altitude>0), off-screen top glow is the sun1 dome. Rows wait for the paired trial (fk50.101)."
   },
   {
    "family": "input",
