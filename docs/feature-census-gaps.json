@@ -2576,7 +2576,8 @@
     "npc: Chocobet open counter: first three menu options",
     "npc: Chocobet open counter: entrant list card",
     "npc: Chocobet open counter: toteboard odds and countdowns"
-   ]
+   ],
+   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): event opcode 0xB4 sub 0x0F/0x10 opens/closes layout chocobor (0x1020aa40/0x1020aae0), sub 0x11/0x12 racecard; c2s 0x09B kind 1 and s2c 0x073 reply (0x100ec280). Clerks 17064070-17064094 zone 70 events 212-337. Ticket purchase and redeem are event dialogue. Related rows: Chocobet open counter menu, entrant list card, toteboard odds. Needs a 0x073 fixture: kuluu-next-f6s0.27.8.1 (bundle kuluu-next-9mxi)."
   },
   {
    "family": "activities",
@@ -2598,7 +2599,8 @@
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.8; bundle kuluu-next-9mxi"
    },
-   "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8."
+   "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8.",
+   "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): registration is event dialogue (Alangriche 17063941 events 420-429/450, fixture alangriche-talk-420-429-450); the race uses s2c 0x074 (0x100ec2d0) read by event opcode 0xBF (0x100bbd80) in broadcast event 210. Needs a 0x074 fixture: kuluu-next-f6s0.27.8.1."
   },
   {
    "family": "activities",
@@ -2641,7 +2643,8 @@
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     }
    },
-   "evidence": "No scorecard row covers this workflow."
+   "evidence": "No scorecard row covers this workflow.",
+   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): layouts chocobat/choconor/chocopc have no DLL reference; trainer Hantileon 17719570 zone 230 events 817, 821-831, 852; dialog 6650 care plan 10638/10788-10790, growth 10763/10939, hatch 11101, feeding 11846-11864. Partly covered by rows 'npc: Chocobo trainer Hantileon without a chocobo: trade-an-egg greeting' and 'transport: Chocobo stable debug menu header for an unnamed chocobo'; the care-plan and growth branches need a staged chocobo."
   },
   {
    "family": "activities",
@@ -5851,7 +5854,8 @@
     "survey_2026_12_01": "open (LSB does not enforce accounts.expansions; no refusal path to compare; not re-run this session; next route: synthetic provider returning lobby errors 24 and 25)",
     "survey_2026_12_01_r2": "route b+c; kuluu-next-f6s0.32.3.1"
    },
-   "evidence": "Not PlayOnline-only: FFXiMain message tables in the pinned build carry it — ROM/165/70.DAT errors 24 \"Expansion pack area not registered.\", 25 \"Expansion pack area not installed.\"; ROM/27/76.DAT 184-185 \"Unable to enter next area. Expansion pack not registered/installed.\" Keep open."
+   "evidence": "Not PlayOnline-only: FFXiMain message tables in the pinned build carry it — ROM/165/70.DAT errors 24 \"Expansion pack area not registered.\", 25 \"Expansion pack area not installed.\"; ROM/27/76.DAT 184-185 \"Unable to enter next area. Expansion pack not registered/installed.\" Keep open.",
+   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): lobby 0x04 error reply (f_10115ea0) shows FFXI-(code+3000) through table 0x10351988 and ROM/165/70.DAT: 214 'Expansion pack area not registered.' (24), 215 not installed (25), 331 data updated (55). Fixture lobby-error-select; sweep codes 214/215/331."
   },
   {
    "family": "macros",
@@ -6814,7 +6818,8 @@
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (CLIENT_VER, VER_LOCK, MAINT_MODE and LOGIN_LIMIT are read when xi_connect starts; changing them needs a restart of the shared xi-trial-connect, which other workers depend on, and the coordinator had to recreate it twice this session; reference-only incidental frames FFXI-3113 and FFXI-3101 recorded; next route: private compose project on its own ports or the xi-survey stack once its owner releases it)"
    },
-   "evidence": "Pinned ROM/165/70.DAT 22-23 congestion lines, 34 world unavailable."
+   "evidence": "Pinned ROM/165/70.DAT 22-23 congestion lines, 34 world unavailable.",
+   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same lobby error path: 208 world congested (22), 206 area congested (23), 308 maintenance (34), 331 version (55). scripts/lobby_provider.py accepts --login-error N and --select-error N; sweep 206/208/308/331/332 paired."
   },
   {
    "family": "session",
@@ -6936,7 +6941,8 @@
    },
    "owner_history": [
     "kuluu-next-f6s0.27.2"
-   ]
+   ],
+   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): s2c 0x08E (0x100e51b0) and 0x08F (0x100e5290); layouts fe_main (opener 0x1014cb40), fe_equip, fe_inven, fp_cat, fp_cat2, fp_info. trust-ascension-* fixtures exist; trial in lock bundle kuluu-next-ak76."
   },
   {
    "family": "status",
@@ -9231,7 +9237,8 @@
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     }
    },
-   "evidence": "Matched two-person-party requirement row covers the refusal only."
+   "evidence": "Matched two-person-party requirement row covers the refusal only.",
+   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Ambleon 17727573 zone 232 event 710, dialog 6652 lines 6753-6766. No fixture covers the reward branches; a provider overlay of event 710 params is needed."
   },
   {
    "family": "chat",
@@ -9537,7 +9544,8 @@
     "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Presets set race/name/personality bits in p7; update menu 7 is answered with p6 = level | style << 8 (synU 1-3). The combat-style acknowledgement may need synUA 1. Hide masks p1/p2 are undecoded. Live paired trial pending.",
     "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.15."
    },
-   "evidence": "Texts cited in basis."
+   "evidence": "Texts cited in basis.",
+   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): zone 231 events 779-781, dialog 6651; fixture rendezvous-point-talk-779-781 (bundle kuluu-next-43ya). The fellow layout has no client reference."
   },
   {
    "family": "content",
@@ -9562,7 +9570,8 @@
     "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Same overlay; the Appearances row leads to query 13951 and 13965. Selection lists beyond 13965 are untraced. Live paired trial pending.",
     "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.15."
    },
-   "evidence": "Texts cited in basis."
+   "evidence": "Texts cited in basis.",
+   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same events as the combat-style gap; fixture rendezvous-point-talk-779-781 (bundle kuluu-next-43ya)."
   },
   {
    "family": "npc",
@@ -10059,7 +10068,8 @@
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.18; bundle kuluu-next-9mxi"
    },
-   "evidence": "ROM/332/109.DAT actor 0x0112022c. Pinned Zi’Tah dialog separately names eligibility, key-item removal, encounter and currency messages; current local actor lacks a qualified handler. Event 900 references generic procurement text and is not established as a Geas Fete surrogate. See kuluu-next-f6s0.27.18."
+   "evidence": "ROM/332/109.DAT actor 0x0112022c. Pinned Zi’Tah dialog separately names eligibility, key-item removal, encounter and currency messages; current local actor lacks a qualified handler. Event 900 references generic procurement text and is not established as a Geas Fete surrogate. See kuluu-next-f6s0.27.18.",
+   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Escha Zi'Tah event 900, ROM/332/106.DAT 7708-7714, fixture grimslight-talk-900; bead totals on Currencies 2 (0x118, 0x10099660)."
   },
   {
    "family": "content",
@@ -10080,7 +10090,8 @@
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.17; bundle kuluu-next-9mxi"
    },
-   "evidence": "ROM/337/66.DAT actor 0x011212ef. Synthetic zero-argument event 9700 reached an introduction and two-choice menu; Kuluu emitted the same menu event but the menu was dismissed before capture. This does not establish eligibility, purchase or parity. See kuluu-next-f6s0.27.17."
+   "evidence": "ROM/337/66.DAT actor 0x011212ef. Synthetic zero-argument event 9700 reached an introduction and two-choice menu; Kuluu emitted the same menu event but the menu was dismissed before capture. This does not establish eligibility, purchase or parity. See kuluu-next-f6s0.27.17.",
+   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Dremi events 9700-9704, fixture dremi-talk-9700-9704; Vorseal is a generic status effect."
   },
   {
    "family": "content",
@@ -10116,7 +10127,8 @@
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-jo28"
     }
-   }
+   },
+   "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): objective fence s2c 0x075 (0x10098e90); zone text generic; di-* fixtures and unity-tabulation-begin-7041 exist."
   },
   {
    "family": "equipment",
@@ -11503,7 +11515,8 @@
    },
    "owner_history": [
     "kuluu-next-f6s0.27.2"
-   ]
+   ],
+   "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Currencies page via 0x113 (0x10099640), fixture currency-fellow-points-0x113; exchange is zone 243 event 10105, fixture ajahkeem-fellow-points-10104-10106."
   },
   {
    "family": "content",
@@ -11540,7 +11553,7 @@
    "owner_bead": "kuluu-next-f6s0.27.19",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-11-27",
+   "state": "alias 2026-12-01",
    "reason": "The official update describes an NPC that combines race trophies of a similar type into one display. Observe eligibility, same-type combination, mixed-type refusal, cancellation, inventory changes and the resulting display in the pinned client.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded. Michaela actor and pinned events 404/405 located; targeting did not succeed. See kuluu-next-f6s0.27.19. Settled actor-bound Talk produced no visible dialogue; exact packet trace and limits on kuluu-next-f6s0.27.19. Paired synthetic 404/405 text and defaults match; actual trophy-plus-stand admission, settlement and persistence remain open. See kuluu-next-f6s0.27.19. Synthetic stand submenu presentation differs and Never mind closes without an item; actual service admission and settlement remain open.",
    "triage": {
@@ -11558,9 +11571,9 @@
    "scorecard_rows": [
     "npc: Michaela synthetic event 404 greeting and main choices",
     "npc: Michaela synthetic event 405 engraving confirmation",
-    "npc: Michaela synthetic stand submenu presentation",
-    "npc: Michaela synthetic stand choice Never mind closes without an item"
-   ]
+    "activities: Michaela (Chocobo Circuit 70) events 404/405: trophy stand greeting, menu and explanation lines (synthetic provider)"
+   ],
+   "resolution_reason": "survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Michaela 17064140 events 404/405 contain no 0xB4 or 0xBF instruction; generic event dialogue; fixture michaela-talk-404-405."
   },
   {
    "family": "activities",
@@ -11571,8 +11584,8 @@
    "owner_bead": "kuluu-next-f6s0.27.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-11-27",
-   "reason": "The official update describes fodder that makes a reared chocobo forget learned abilities. Observe item acquisition, use eligibility, refusal, cancellation, ability removal and inventory delta; do not infer the event route from the update.",
+   "state": "excluded 2026-12-01",
+   "reason": "The official update describes fodder that makes a reared chocobo forget learned abilities. Observe item acquisition, use eligibility, refusal, cancellation, ability removal and inventory delta; do not infer the event route from the update. Static recomp triage survey-e1c4-wn (pin 4cb22de, game 30261102_0): trainer dialogs 6650/6654/6661 have no forget-ability line, only feeding and 'learns the ability' lines; Lethe Potage and Lethe Consomme item text says only 'Standard chocobo fodder.' Fodder uses the generic feeding lines, so this build has no forget-ability counterpart. Reopen if a retail capture shows a server-sent forget line.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded. The local provider recognizes Lethe Consommé and Lethe Potage with a probabilistic forget branch. A synthetic adult bird reached Hantileon’s care interface; no fodder was traded and an accidental retirement prompt was declined. Do not infer retail probability. See kuluu-next-f6s0.27.20.",
    "triage": {
     "fixture_group": "chocobo-raising",
@@ -11756,7 +11769,8 @@
     "provider": "reachable",
     "client_contract": "The pinned game postdates the Aug 2025 update, so the removal should already be in the zone 263 MMB/MZB data that both clients load (inference). Official text: 'Someone has sprayed herbicide in Yorcia Weald, causing some obstacles located within it (bushes) to die off' (forum.square-enix.com/ffxi/threads/63174). Parity reduces to generic DAT placement and collision.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): geometry and collision come from zone DATs through generic code; game 30261102_0 (2026-11-02) post-dates the 12 Aug 2025 update, so its data is post-update. No row exists; score with a paired traversal."
   },
   {
    "family": "world-render",
@@ -11779,7 +11793,8 @@
     "client_contract": "Official text says the colour of the effect for the ??? that appears in Temenos 'under certain conditions' changed (forum thread 63174); no condition is given. The colour is probably chosen client-side from the model 2423 routine plus the 0x00E animation/status bytes (inference, unconfirmed).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-fk50.46; bundle kuluu-next-ak76"
-   }
+   },
+   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): model 2423 via generic 0x00E (0x1009b550); colour probably model or effect data selected by the animation byte (unconfirmed). DATs post-update. Fixture temenos-qqq-0x00e; no row exists."
   },
   {
    "family": "content",
@@ -11897,7 +11912,8 @@
      "lock_bundle": "kuluu-next-ak76"
     },
     "survey_2026_12_01_h12": "Keep open. Existing_row is the excluded 'Master Levels and Trust Ascension pages' row, not coverage. Reachability shows 0x08E points and c2s 0x0C1 validate paths exist, so this is closer to reachable-with-staging than the sibling gap; refresh reachability at the next trial."
-   }
+   },
+   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same handlers and layouts; fixture trust-ascension-points-0x08e; bundle kuluu-next-ak76."
   },
   {
    "family": "delivery",
