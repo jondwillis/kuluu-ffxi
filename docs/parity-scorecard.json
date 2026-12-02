@@ -22147,6 +22147,45 @@
    "reason_class": null,
    "reason": "Both clients show a body or arm motion for each untargeted emote on the actor, in both roles, and print the same actor and observer lines. Contact sheets reviewed by the coordinator. Gesture-class detail for doubt, shocked, sulk, huh, hurray and slap stays with the targeted-form rows.",
    "evidence": "survey-e1c4-ye 2026-12-01, pin 4cb22de, game 30261102_0, xi-trial zone 230; artifacts/survey-e1c4-ye/sheets/*.png, s1/ frames and timing.jsonl; Kuluu 4ddfe821 Minimum 30 FPS"
+  },
+  {
+   "family": "config",
+   "scenario": "Style Lock Static keeps the Robe look for wearer and observer after the tunic is equipped; Normal then shows the tunic to the wearer while the observer still shows the Robe, reference wearer seen by Kuluu and Kuluu wearer seen by reference",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.25",
+   "evidence": "docs/party-two-client-paired-observations-20261201.json case style_lock_alternate_body_both_directions (e1 to e4); ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 99a9334a (repo 943662a0, executable built by another session) minimal-ui 30 FPS baseline menus; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w33/",
+   "reason": "Both clients drew the same looks at each step in the wearer and observer views: Normal equip Robe shows the Robe to both, Static keeps the Robe after the tunic is worn, Normal shows the tunic to the wearer only. Menu lines for Kuluu not in frames.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Party Icon Display ON, OFF and ON again with a held peer target: the lower-left member panel with the peer's effect icons appears, hides and returns",
+   "status": "different",
+   "bead": "kuluu-next-vxne.31",
+   "evidence": "docs/party-two-client-paired-observations-20261201.json case party_icon_display_peer_panel (p2, p3_off_tgt, p4); ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 99a9334a (repo 943662a0, executable built by another session) minimal-ui 30 FPS baseline menus; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w33/",
+   "reason_class": "needs-fix",
+   "reason": "Reference ON shows the peer panel with Protect and Refresh icons, OFF removes it and ON restores it. Kuluu draws only a name label (Shadecheck) at the lower left in all three states and no icons. Config help lines match.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Party Icon Display peer panel draws no timer digits on the peer's icons while an effect has 14 to 6 s left",
+   "status": "different",
+   "bead": "kuluu-next-vxne.31",
+   "evidence": "docs/party-two-client-paired-observations-20261201.json case party_icon_display_peer_panel (p6_4 to p6_7, p7_0 to p7_6); ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 99a9334a (repo 943662a0, executable built by another session) minimal-ui 30 FPS baseline menus; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w33/",
+   "reason_class": "needs-fix",
+   "reason": "Reference peer panel shows icons without digits at about 14, 12, 9 and 6 s remaining; Kuluu draws no peer icons. The Kuluu panel, once added, must not draw timer digits on peer icons.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party > Alarm Type: Enter opens a list OFF, 1 to 7 with the default OFF selected",
+   "status": "different",
+   "bead": "kuluu-next-8s0",
+   "evidence": "docs/party-two-client-paired-observations-20261201.json case party_invite_sound_kuluu_half (a6, a7, r2); ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 99a9334a (repo 943662a0, executable built by another session) minimal-ui 30 FPS baseline menus; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w33/",
+   "reason_class": "needs-fix",
+   "reason": "Reference Enter on Alarm Type opens a list OFF, 1 to 7 with help 'Turn off audio alerts for party invitations (default).'. Kuluu accepts Enter and opens nothing, so no selection and no invite sound is possible.",
+   "identity": "november"
   }
  ]
 }
