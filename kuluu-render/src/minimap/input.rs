@@ -15,15 +15,19 @@ use super::{
 #[derive(Resource, Debug, Clone, Copy, Default)]
 pub struct MinimapHoverGate {
     pub hovered: bool,
+    available: bool,
 }
 
 pub fn update_minimap_hover_gate(
     q: Query<&RelativeCursorPosition, With<MinimapRoot>>,
+    mode: Res<crate::input_mode::InputMode>,
+    visible: Res<super::MinimapVisible>,
     mut gate: ResMut<MinimapHoverGate>,
 ) {
-    let hovered = q.single().map(|r| r.cursor_over()).unwrap_or(false);
-    if gate.hovered != hovered {
-        gate.hovered = hovered;
+    let available = visible.0 && !crate::hud::map_screen::map_open(&mode);
+    let hovered = available && q.single().is_ok_and(|cursor| cursor.cursor_over());
+    if gate.available != available || gate.hovered != hovered {
+        *gate = MinimapHoverGate { hovered, available };
     }
 }
 
@@ -73,25 +77,30 @@ pub fn handle_minimap_zoom_input(
 
 #[derive(Resource, Debug, Default, Clone, Copy)]
 pub struct MinimapDrag {
-    pub active: bool,
+    generation: Option<u64>,
+}
+
+impl MinimapDrag {
+    pub fn active(&self) -> bool {
+        self.generation.is_some()
+    }
 }
 
 pub fn handle_minimap_drag_input(
     mut pointer: ResMut<MousePointer>,
+    buttons: Res<ButtonInput<MouseButton>>,
+    scene: Res<crate::snapshot::SceneState>,
     hover_gate: Res<MinimapHoverGate>,
     zoom: Res<MinimapZoom>,
     mut drag: ResMut<MinimapDrag>,
     mut view: ResMut<MinimapView>,
 ) {
-    if pointer.left && hover_gate.hovered && !drag.active {
-        drag.active = true;
+    let generation = scene.snapshot.zone_generation;
+    if buttons.just_pressed(MouseButton::Left) && pointer.left && hover_gate.hovered {
+        drag.generation = Some(generation);
     }
-
-    if !pointer.left {
-        drag.active = false;
-        return;
-    }
-    if !drag.active {
+    if !pointer.left || !hover_gate.available || drag.generation != Some(generation) {
+        drag.generation = None;
         return;
     }
 
@@ -119,7 +128,7 @@ pub fn recenter_minimap_view(
     zoom: Res<MinimapZoom>,
     mut view: ResMut<MinimapView>,
 ) {
-    if drag.active || zoom.radius_yalms.is_none() {
+    if drag.active() || zoom.radius_yalms.is_none() {
         return;
     }
 
@@ -163,12 +172,73 @@ mod tests {
             .init_resource::<CameraMode>()
             .init_resource::<ChaseCamera>()
             .init_resource::<ViewFov>()
-            .insert_resource(MinimapHoverGate { hovered })
+            .insert_resource(MinimapHoverGate {
+                hovered,
+                available: true,
+            })
             .insert_resource(MousePointer {
                 wheel: 5.0,
                 ..Default::default()
             });
         app
+    }
+
+    #[test]
+    fn a_held_press_cannot_acquire_the_widget_or_cross_a_zone_or_full_map() {
+        let mut app = zoom_test_app(false);
+        app.init_resource::<MinimapDrag>()
+            .init_resource::<ButtonInput<MouseButton>>()
+            .insert_resource(super::super::MinimapVisible(true))
+            .add_systems(
+                Update,
+                (update_minimap_hover_gate, handle_minimap_drag_input).chain(),
+            );
+        let widget = app
+            .world_mut()
+            .spawn((MinimapRoot, RelativeCursorPosition::default()))
+            .id();
+        app.world_mut().resource_mut::<MousePointer>().left = true;
+        app.world_mut()
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Left);
+        app.update();
+        let active = |app: &App| app.world().resource::<MinimapDrag>().active();
+        assert!(!active(&app));
+
+        app.world_mut()
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .clear();
+        app.world_mut()
+            .get_mut::<RelativeCursorPosition>(widget)
+            .unwrap()
+            .cursor_over = true;
+        app.update();
+        assert!(!active(&app));
+
+        let press = |app: &mut App| {
+            let mut buttons = app.world_mut().resource_mut::<ButtonInput<MouseButton>>();
+            buttons.release(MouseButton::Left);
+            buttons.press(MouseButton::Left);
+            app.update();
+            app.world_mut()
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .clear();
+        };
+        press(&mut app);
+        assert!(active(&app));
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        app.update();
+        assert!(!active(&app));
+        press(&mut app);
+        assert!(active(&app));
+        let mut stack = crate::input_mode::MenuStack::root();
+        stack.push(crate::input_mode::MenuKind::Map);
+        app.insert_resource(crate::input_mode::InputMode::Menu(stack));
+        app.update();
+        assert!(!active(&app));
     }
 
     fn write_scroll_up(app: &mut App) {

@@ -32,7 +32,7 @@ pub struct MoveEnvParams<'w, 's> {
     /// Debug noclip: when on, the wall clamp in dispatch_movement is bypassed
     /// (grounding stays on). Toggled from the Debug menu NoClip row or /noclip.
     pub hud_panels: Res<'w, kuluu_render::hud::HudPanels>,
-    pub minimap_hover: Res<'w, kuluu_render::minimap::input::MinimapHoverGate>,
+    pub minimap_hover: Option<Res<'w, kuluu_render::minimap::input::MinimapHoverGate>>,
     pub pointer: Res<'w, kuluu_render::MousePointer>,
     pub pad: Res<'w, super::gamepad_input::PadStickIntent>,
     /// A third-person left drag's walk presses, taken where the stick is not deflected.
@@ -1484,7 +1484,10 @@ pub fn dispatch_movement_system(
         }
     }
 
-    if matches!(*camera_mode, CameraMode::Chase) && !in_picker && !env.minimap_hover.hovered {
+    if matches!(*camera_mode, CameraMode::Chase)
+        && !in_picker
+        && !env.minimap_hover.as_deref().is_some_and(|gate| gate.hovered)
+    {
         // Retail's whole zoom block in one place: two keys (`0x4F` lengthens the focal toward 900,
         // `0x50` shortens it toward 242), then — only if neither key ran — the frames the mouse wheel
         // owes. Both arms apply the identical `tick × 6.0`, and a key frame throws the owed frames
