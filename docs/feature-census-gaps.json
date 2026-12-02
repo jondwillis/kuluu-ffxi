@@ -15677,13 +15677,15 @@
    "owner_bead": "kuluu-next-dwfc.4.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w63): overlapping white Cure auras on two party characters match in both clients; Stone and fishing variants not run | Earlier: open",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Scheduler StopRoutine (0x5F) with two same-model actors on screen: overlapping Cure auras"
+   ]
   },
   {
    "family": "combat",
@@ -15763,20 +15765,22 @@
   },
   {
    "family": "world-render",
-   "scenario": "Scheduler routine and skeleton timing at 30, 60 and 120 FPS",
+   "scenario": "Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
    "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: Kuluu SKELETON_FRAME_DIVISOR 2 has no identified reference counterpart",
    "existing_row": null,
    "reachability": "Solo: run one emote or spell routine at each frame cap in Kuluu and the reference default; compare durations",
    "owner_bead": "kuluu-next-dwfc.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w63): narrowed to the Cure gauge real-time branch, matched; other branches split as residual gaps | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "menus-level-2: Magic: Casting Time gauge fill rate and close at server finish (Cure self-cast, light capture)"
+   ]
   },
   {
    "family": "chat",
@@ -16197,13 +16201,15 @@
    "owner_bead": "kuluu-next-dwfc.5.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w63): Cure on a party member, caster runs release motion and burst in both clients | Earlier: open",
    "triage": {
     "fixture_group": "party-combat",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "combat: Scheduler 0x3C blocking link: Cure on a party member plays release motion and burst on the caster and sparkle on the target"
+   ]
   },
   {
    "family": "world-render",
@@ -16359,13 +16365,15 @@
    "owner_bead": "kuluu-next-ptu4",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w63): Cure gauge fills 36%/s (byte x 20 ticks) in both and closes near full at the server finish; Dia and Fire not sampled | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h72 (FM-C5)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "menus-level-2: Magic: Casting Time gauge fill rate and close at server finish (Cure self-cast, light capture)"
+   ]
   },
   {
    "family": "transport",
@@ -16454,6 +16462,56 @@
    "state": "retail-only",
    "residual_of": "content: Odyssey: collect the additional Mog Segment award at the Otherworldly Vortex",
    "reason": "The line is sent only from Sheol zones, which LSB does not have; its event parameters are server-chosen. Needs a retail capture of the Vortex award event in Sheol (h83, docs/provider-gap-staging-recipes-20261202.md). The balance and line 824 parts stay with the parent gap in lock bundle kuluu-next-jo28."
+  },
+  {
+   "family": "world-render",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: Kuluu SKELETON_FRAME_DIVISOR 2 has no identified reference counterpart",
+   "owner_bead": "kuluu-next-dwfc.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
+   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
+   "scenario": "Scheduler timing: auto-attack swing (at00) duration matches at 30 FPS in both clients",
+   "reason": "w63 engaged a Wild Rabbit but 5 fps capture could not resolve the swing; needs >= 30 fps paired capture.",
+   "needs": "kuluu-next-qemt"
+  },
+  {
+   "family": "world-render",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: Kuluu SKELETON_FRAME_DIVISOR 2 has no identified reference counterpart",
+   "owner_bead": "kuluu-next-dwfc.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
+   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
+   "scenario": "Scheduler timing: Kuluu capped at 30 FPS matches the reference 30 FPS for routine and skeleton timing",
+   "reason": "Run Kuluu --graphics-profile saved with a HOME whose graphics.json caps 30 FPS (route used by w62), then compare a timed routine and the swing.",
+   "needs": "kuluu-next-qemt"
+  },
+  {
+   "family": "world-render",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: Kuluu SKELETON_FRAME_DIVISOR 2 has no identified reference counterpart",
+   "owner_bead": "kuluu-next-dwfc.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
+   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
+   "scenario": "Scheduler timing: reference under host load (FFXI_FPS_LIMIT=24 arm) slows while Kuluu keeps real time",
+   "reason": "The baseline launcher forces FFXI_FPS_LIMIT=0; run a non-baseline reference arm and record it. h81 expects the reference to slow (candidate intentional/reference-defect)."
+  },
+  {
+   "family": "world-render",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: Kuluu SKELETON_FRAME_DIVISOR 2 has no identified reference counterpart",
+   "owner_bead": "kuluu-next-dwfc.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
+   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
+   "scenario": "Scheduler timing: routine and skeleton timing at 120 FPS in both clients",
+   "reason": "The reference needs a non-baseline host frame option for 120 FPS; record the option and compare a timed routine and the swing."
   }
  ]
 }
