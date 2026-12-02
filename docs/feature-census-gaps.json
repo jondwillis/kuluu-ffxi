@@ -4589,7 +4589,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: S4-S10 text and token rows paired 2026-12-02 (zz36 35e17b9b); Gate Breach ON, remote Flamme glyph and messages 219/227 open in kuluu-next-f6s0.27.2.20; Scout/Sprint/Petra location cases open",
+   "state": "partial: S4-S10 text and token rows paired 2026-12-02 (zz36 35e17b9b); Gate Breach ON (full self 0x00D rendered with live ids), remote Flamme glyph (0x067 FlammeFlg) and 0x053 messages 219/227 now reachable with the render tool, trial pending in kuluu-next-ak76; Scout/Sprint/Petra location cases open",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: LSB has enum/brenner.lua only; no Ballista/Conflict match engine; scorecard row instances: PvP registration (Ballista, Brenner) is excluded for provider reachability.",
@@ -4614,7 +4614,8 @@
     "survey_2026_12_01_h12": "Why open: the only cover is existing_row 'instances: PvP registration (Ballista, Brenner)', which has status excluded and no reason_class. census_errors accepts scored/alias links only to matched rows or different/missing rows with reason_class needs-fix or intentional, so an excluded row is not coverage. A gap-level 'excluded' would need to be a census exclusion (misdescribed, duplicate, host-only, absent from pinned client); a missing provider is not that, and AGENTS.md says missing evidence is a task to collect. Disposition: keep open, no-provider, packet-injection route. Owner refined from the umbrella .27.2 to the 0x0E6 observation Bead .27.2.2 (already open; implementation Beads .27.2.3/.27.2.4 wait on it). Same treatment applies to Conflict (shares this gap and the nameplate gap).",
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.2.",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-ak76 Ballista HUD fixtures (survey_2026_12_01_h12/h15 in triage). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Existing synthetic fixtures and h15 bundle. Related excluded row 'content: Ballista registration' does not score Petra/chevron HUD.",
-    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: ak76 injection fixtures. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
+    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: ak76 injection fixtures. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved.",
+    "survey_res1": "2026-12-02 survey-res1 (kuluu-next-f6s0.27.2.20), static only, no client launched. Self wipe cause: handler 0x10099ae0 resets the actor at ActIndex when its held id differs from UniqueNo, so the old self fixtures with wrong ids/index wiped the player. Fixtures ballista-0x00d-self-full-gatebreach-{on,off}-team3 and -on-team5 plus ballista-0x067-flammeflg-remote-{set,clear} (handler 0x1009cee0: u16@4 type 2, u16@6 index, u32@8 id, u32@20 FlammeFlg -> actor+0x29c) added; run `python3 scripts/synthetic_provider.py render` with the live ids. 0x053 (handler 0x100a2000) carries only para, para2, Number, so 219/227 extra parameters are stack residue in the reference: the carrier of full-parameter 219/227 is unidentified (follow-up Bead)."
    },
    "evidence": "Feature exists in the pinned client (Jugner Forest messages 7389-7390 per gap 108; Square Enix Ballista guide https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict).",
    "owner_history": [
@@ -4631,8 +4632,7 @@
     "combat: Ballista: battle messages 124, 399 and 65, self and other (synthetic provider)",
     "combat: Ballista: battle message 133 with no ability name (synthetic provider)",
     "instances: Ballista: system messages 209-215 and 229 (synthetic provider)"
-   ],
-   "needs": "kuluu-next-f6s0.27.2.20"
+   ]
   },
   {
    "family": "content",
@@ -7092,12 +7092,11 @@
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-yxn4.29; bundle kuluu-next-9mxi",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-9mxi NPC title event fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r2 route b, bundle kuluu-next-9mxi (event overlays).",
-    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved. Lines 8990/8994 come from s2c 0x027; fixtures title-announce-0x027-8990/-8994/-8994-hidden were added by kuluu-next-ce2h (d2502df5, survey-485f-h32), and are unobserved live.",
+    "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved. Lines 8990/8994 come from s2c 0x027; fixtures title-announce-0x027-8990/-8994/-8994-hidden were added by kuluu-next-ce2h (d2502df5, survey-485f-h32), and are unobserved live. survey-res1: ce2h closed; delivery path 0x027 recorded, fixtures verified by test_title_announcement_0x027_fields; the live check runs in the 9mxi hold.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixtures title-npc-talk-674-675 and title-announce-0x027-*. Daily random branch is masked by the overlay: unreachable without a real title_changer handler across the JST rollover. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Matched title-changer row covers peer chat during a paid change.",
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Moozo-Koozo 17719498 events 674/675, fee menu 8988 includes 'Let the bard decide your title.'; announcement candidate 8994 is referenced only by Urbiolaine 17719643 event 3529; the daily random title is server state. Fixture title-npc-talk-674-675. Missing row for the random row and announcement.",
-   "needs": "kuluu-next-ce2h"
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Moozo-Koozo 17719498 events 674/675, fee menu 8988 includes 'Let the bard decide your title.'; announcement candidate 8994 is referenced only by Urbiolaine 17719643 event 3529; the daily random title is server state. Fixture title-npc-talk-674-675. Missing row for the random row and announcement."
   },
   {
    "family": "quests-roe",

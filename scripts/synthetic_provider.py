@@ -421,6 +421,69 @@ def cmd_inject_command(args):
         print(line)
 
 
+PATCH_FORMATS = {'u8': '<B', 'u16': '<H', 'i16': '<h', 'u32': '<I', 'i32': '<i', 'f32': '<f'}
+
+
+def parse_patch(text):
+    """Parse OFFSET:TYPE=VALUE into (offset, type, value). OFFSET and integer VALUE accept 0x prefixes."""
+    try:
+        place, value = text.split('=', 1)
+        offset, kind = place.split(':', 1)
+        offset = int(offset, 0)
+    except ValueError:
+        raise SystemExit(f'bad --set {text!r}; use OFFSET:TYPE=VALUE, for example 4:u32=0x1000e')
+    if kind not in PATCH_FORMATS:
+        raise SystemExit(f'bad --set type {kind!r}; use one of {", ".join(PATCH_FORMATS)}')
+    return offset, kind, float(value) if kind == 'f32' else int(value, 0)
+
+
+def render_packet(recipe, patches):
+    """Encode a fixture recipe, then overwrite fields at run time.
+
+    A static fixture cannot hold ids that the server assigns at login. This patches the encoded bytes.
+    """
+    data = bytearray(encode_packet(recipe))
+    for offset, kind, value in patches:
+        raw = struct.pack(PATCH_FORMATS[kind], value)
+        if offset < 4 or offset + len(raw) > len(data):
+            raise SystemExit(f'--set at {offset} does not fit in {len(data)} bytes')
+        data[offset:offset + len(raw)] = raw
+    return bytes(data)
+
+
+def self_patches(unique_no, act_index, pos=None, direction=0):
+    """Patches that make a General or Position 0x00D describe the live local player.
+
+    The reference client resets the actor at ActIndex when the packet UniqueNo differs from the id it
+    holds there, so both ids must be the live ones. `pos` is (x, y, z) in world axes; the packet stores x, z, y.
+    """
+    patches = [(4, 'u32', unique_no), (8, 'u16', act_index)]
+    if pos is not None:
+        x, y, z = pos
+        patches += [(11, 'u8', direction), (12, 'f32', x), (16, 'f32', z), (20, 'f32', y)]
+    return patches
+
+
+def cmd_render(args):
+    """Write a patched copy of a packet fixture into the staged packet directory and print its !inject line."""
+    item = fixture(load_registry(), args.fixture)
+    if 'packet' not in item:
+        raise SystemExit(f'{args.fixture} is not a packet fixture')
+    patches = [parse_patch(text) for text in args.set]
+    if args.id is not None or args.index is not None:
+        if args.id is None or args.index is None:
+            raise SystemExit('--id and --index go together')
+        pos = tuple(args.pos) if args.pos else None
+        patches = self_patches(args.id, args.index, pos, args.dir) + patches
+    packet = render_packet(item['packet'], patches)
+    name = args.name or f"{item['id']}-rendered"
+    out = Path(args.out) if args.out else STAGE / 'packets' / f'{name}.bin'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(injection_file(packet))
+    print(f'wrote {out}')
+    print(f'!inject synthetic/{out.name}')
+
+
 def cmd_encode(args):
     item = fixture(load_registry(), args.fixture)
     print(encode_packet(item['packet']).hex())
@@ -1153,6 +1216,16 @@ def main():
     inject.add_argument('fixture', nargs='+')
     inject.add_argument('--delay', type=float, help='schedule the injections after this many seconds with one !exec timer')
     inject.set_defaults(func=cmd_inject_command)
+    render = sub.add_parser('render', help='write a fixture with run-time ids or fields patched in')
+    render.add_argument('fixture')
+    render.add_argument('--id', type=lambda v: int(v, 0), help='UniqueNo (offset 4) of the live actor')
+    render.add_argument('--index', type=lambda v: int(v, 0), help='ActIndex (offset 8) of the live actor')
+    render.add_argument('--pos', type=float, nargs=3, metavar=('X', 'Y', 'Z'), help='live position for the Position block')
+    render.add_argument('--dir', type=lambda v: int(v, 0), default=0, help='direction byte at offset 11')
+    render.add_argument('--set', action='append', default=[], help='OFFSET:TYPE=VALUE patch, repeatable')
+    render.add_argument('--name', help='output name under the staged packet directory (default FIXTURE-rendered)')
+    render.add_argument('--out', help='write to this absolute path instead')
+    render.set_defaults(func=cmd_render)
     encode = sub.add_parser('encode', help='print the encoded packet as hex')
     encode.add_argument('fixture')
     encode.set_defaults(func=cmd_encode)

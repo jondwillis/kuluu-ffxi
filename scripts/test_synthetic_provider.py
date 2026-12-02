@@ -1112,6 +1112,49 @@ class ShimFixtures(unittest.TestCase):
             self.assertIn('  connect:', connect_lines)
 
 
+class RenderFixtures(unittest.TestCase):
+    def test_self_patches_fill_ids_and_position(self):
+        registry = provider.load_registry()
+        recipe = provider.fixture(registry, 'ballista-0x00d-self-full-gatebreach-on-team3')['packet']
+        patches = provider.self_patches(0x1000e, 1025, (1.5, 2.5, 3.5), 64)
+        data = provider.render_packet(recipe, patches)
+        self.assertEqual(int.from_bytes(data[4:8], 'little'), 0x1000e)
+        self.assertEqual(int.from_bytes(data[8:10], 'little'), 1025)
+        self.assertEqual(data[10], 5)
+        self.assertEqual(data[11], 64)
+        import struct
+        self.assertEqual(struct.unpack_from('<fff', data, 12), (1.5, 3.5, 2.5))
+        self.assertEqual(data[39] & 1, 1)
+        self.assertEqual(int.from_bytes(data[40:44], 'little') >> 8 & 0xFF, 3)
+
+    def test_gate_breach_off_clears_the_bit_and_team5_sets_team(self):
+        registry = provider.load_registry()
+        off = provider.encode_packet(provider.fixture(registry, 'ballista-0x00d-self-full-gatebreach-off-team3')['packet'])
+        on5 = provider.encode_packet(provider.fixture(registry, 'ballista-0x00d-self-full-gatebreach-on-team5')['packet'])
+        self.assertEqual(off[39] & 1, 0)
+        self.assertEqual(int.from_bytes(on5[40:44], 'little') >> 8 & 0xFF, 5)
+
+    def test_flammeflg_0x067_layout(self):
+        registry = provider.load_registry()
+        recipe = provider.fixture(registry, 'ballista-0x067-flammeflg-remote-set')['packet']
+        data = provider.render_packet(recipe, [provider.parse_patch('6:u16=1030'), provider.parse_patch('8:u32=0x10010')])
+        self.assertEqual(int.from_bytes(data[0:2], 'little') & 0x1FF, 0x067)
+        word = int.from_bytes(data[4:6], 'little')
+        self.assertEqual(word & 0x3F, 2)
+        self.assertGreaterEqual(word & 0xFFC0, 0x900)
+        self.assertEqual(int.from_bytes(data[6:8], 'little'), 1030)
+        self.assertEqual(int.from_bytes(data[8:12], 'little'), 0x10010)
+        self.assertEqual(int.from_bytes(data[20:24], 'little'), 1)
+        clear = provider.encode_packet(provider.fixture(registry, 'ballista-0x067-flammeflg-remote-clear')['packet'])
+        self.assertEqual(int.from_bytes(clear[20:24], 'little'), 0)
+
+    def test_patch_rejects_bad_spec_and_overflow(self):
+        with self.assertRaises(SystemExit):
+            provider.parse_patch('4=1')
+        with self.assertRaises(SystemExit):
+            provider.render_packet({'opcode': '0x009', 'size': 8, 'fields': []}, [(6, 'u32', 1)])
+
+
 class LockLifecycle(unittest.TestCase):
     """Drive lock acquire and release with every external step replaced by a recorder."""
 

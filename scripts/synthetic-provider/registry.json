@@ -18476,6 +18476,354 @@
       "lock_bundle": "kuluu-next-ak76"
     },
     {
+      "id": "ballista-0x00d-self-full-gatebreach-on-team3",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.20",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (self, Position and General blocks)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the live self (placeholder, render --id)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the live self (placeholder, render --index)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (Position 0x01 | General 0x04)",
+            "value": 5
+          },
+          {
+            "offset": 28,
+            "type": "u8",
+            "name": "speed (trial value)",
+            "value": 40
+          },
+          {
+            "offset": 29,
+            "type": "u8",
+            "name": "speed base (trial value)",
+            "value": 40
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1 (PlayOnline bit 16)",
+            "value": 65536
+          },
+          {
+            "offset": 39,
+            "type": "u8",
+            "name": "Flags2 high byte = packet byte 0x27, bit 0 = Gate Breach",
+            "value": 1
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (BallistaTeam 3 in bits 8..15)",
+            "value": 768
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (game 30261102_0), survey-res1 2026-12-02, evidence only. The 0x00D handler 0x10099ae0 resets the actor at ActIndex (u16@8) when the id it holds there is nonzero and differs from UniqueNo (u32@4), so a self packet with a wrong id or index wipes the local player. That explains the wiped self of survey-e1c4-zz36 (docs/ak76-conflict-text-paired-observations-20261202.json S5). Field offsets as ballista-0x00d-self-gatebreach-on-team3 and the Kuluu PosHead decoder (dir @11, x @12, z @16, y @20, speeds @28/29, hpp @30).",
+      "values_note": "Do not inject this file as is. Render it with the live ids and position: python3 scripts/synthetic_provider.py render ballista-0x00d-self-full-gatebreach-on-team3 --id <ServerId> --index <ActIndex> --pos X Y Z --dir D, then type the printed !inject line. ServerId and ActIndex come from the reference control port (game.entity(<idx>,'ServerId')) or the Kuluu entity log; PosHead speed bytes and Flags1 are trial values, copy the live ones when they are known.",
+      "staging": {
+        "zone": 104,
+        "note": "Stage !setallegiance 3 in zone 104, inject ballista-0x0e6-mode2-scoreboard, type /echo <gatebreach> before and after the rendered packet.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Client response to one self update. The position in the packet moves the player; a stale position snaps it. Render from a position read just before injection.",
+      "expected_reference": "Self entity survives (id, name and position unchanged). ON variant prints ON for /echo <gatebreach> at allegiance 3; at allegiance 5 or 6 the token is suppressed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-0x00d-self-full-gatebreach-off-team3",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.20",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (self, Position and General blocks)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the live self (placeholder, render --id)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the live self (placeholder, render --index)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (Position 0x01 | General 0x04)",
+            "value": 5
+          },
+          {
+            "offset": 28,
+            "type": "u8",
+            "name": "speed (trial value)",
+            "value": 40
+          },
+          {
+            "offset": 29,
+            "type": "u8",
+            "name": "speed base (trial value)",
+            "value": 40
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1 (PlayOnline bit 16)",
+            "value": 65536
+          },
+          {
+            "offset": 39,
+            "type": "u8",
+            "name": "Flags2 high byte = packet byte 0x27, bit 0 = Gate Breach",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (BallistaTeam 3 in bits 8..15)",
+            "value": 768
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (game 30261102_0), survey-res1 2026-12-02, evidence only. The 0x00D handler 0x10099ae0 resets the actor at ActIndex (u16@8) when the id it holds there is nonzero and differs from UniqueNo (u32@4), so a self packet with a wrong id or index wipes the local player. That explains the wiped self of survey-e1c4-zz36 (docs/ak76-conflict-text-paired-observations-20261202.json S5). Field offsets as ballista-0x00d-self-gatebreach-on-team3 and the Kuluu PosHead decoder (dir @11, x @12, z @16, y @20, speeds @28/29, hpp @30).",
+      "values_note": "Do not inject this file as is. Render it with the live ids and position: python3 scripts/synthetic_provider.py render ballista-0x00d-self-full-gatebreach-off-team3 --id <ServerId> --index <ActIndex> --pos X Y Z --dir D, then type the printed !inject line. ServerId and ActIndex come from the reference control port (game.entity(<idx>,'ServerId')) or the Kuluu entity log; PosHead speed bytes and Flags1 are trial values, copy the live ones when they are known.",
+      "staging": {
+        "zone": 104,
+        "note": "Stage !setallegiance 3 in zone 104, inject ballista-0x0e6-mode2-scoreboard, type /echo <gatebreach> before and after the rendered packet.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Client response to one self update. The position in the packet moves the player; a stale position snaps it. Render from a position read just before injection.",
+      "expected_reference": "Self entity survives (id, name and position unchanged). ON variant prints ON for /echo <gatebreach> at allegiance 3; at allegiance 5 or 6 the token is suppressed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-0x00d-self-full-gatebreach-on-team5",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.20",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (self, Position and General blocks)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the live self (placeholder, render --id)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the live self (placeholder, render --index)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (Position 0x01 | General 0x04)",
+            "value": 5
+          },
+          {
+            "offset": 28,
+            "type": "u8",
+            "name": "speed (trial value)",
+            "value": 40
+          },
+          {
+            "offset": 29,
+            "type": "u8",
+            "name": "speed base (trial value)",
+            "value": 40
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1 (PlayOnline bit 16)",
+            "value": 65536
+          },
+          {
+            "offset": 39,
+            "type": "u8",
+            "name": "Flags2 high byte = packet byte 0x27, bit 0 = Gate Breach",
+            "value": 1
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (BallistaTeam 5 in bits 8..15)",
+            "value": 1280
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (game 30261102_0), survey-res1 2026-12-02, evidence only. The 0x00D handler 0x10099ae0 resets the actor at ActIndex (u16@8) when the id it holds there is nonzero and differs from UniqueNo (u32@4), so a self packet with a wrong id or index wipes the local player. That explains the wiped self of survey-e1c4-zz36 (docs/ak76-conflict-text-paired-observations-20261202.json S5). Field offsets as ballista-0x00d-self-gatebreach-on-team3 and the Kuluu PosHead decoder (dir @11, x @12, z @16, y @20, speeds @28/29, hpp @30).",
+      "values_note": "Do not inject this file as is. Render it with the live ids and position: python3 scripts/synthetic_provider.py render ballista-0x00d-self-full-gatebreach-on-team5 --id <ServerId> --index <ActIndex> --pos X Y Z --dir D, then type the printed !inject line. ServerId and ActIndex come from the reference control port (game.entity(<idx>,'ServerId')) or the Kuluu entity log; PosHead speed bytes and Flags1 are trial values, copy the live ones when they are known.",
+      "staging": {
+        "zone": 104,
+        "note": "Stage !setallegiance 5 in zone 104, inject ballista-0x0e6-mode2-scoreboard, type /echo <gatebreach> before and after the rendered packet.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Client response to one self update. The position in the packet moves the player; a stale position snaps it. Render from a position read just before injection.",
+      "expected_reference": "Self entity survives (id, name and position unchanged). ON variant prints ON for /echo <gatebreach> at allegiance 3; at allegiance 5 or 6 the token is suppressed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-0x067-flammeflg-remote-set",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.20",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x067",
+        "name": "GP_SERV_COMMAND_ENTITY_UPDATE1 (FlammeFlg of a remote actor)",
+        "size": 32,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "type 2 in the low 6 bits, high bits >= 0x900",
+            "value": 2306
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "ActIndex of the remote actor (placeholder, render --set 6:u16=)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "UniqueNo of the remote actor (placeholder, render --set 8:u32=)",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u32",
+            "name": "FlammeFlg",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (game 30261102_0), survey-res1 2026-12-02, evidence only. s2c 0x067 and 0x068 share handler 0x1009cee0 (registered 0x10094448, 0x10094454). It reads u16 at packet 4: low 6 bits select the branch and the branch for 2 needs (u16 & 0xffc0) >= 0x900. It looks up the actor at u16@6, requires its id to equal u32@8, then stores u16@12 into actor+0x2a0 and u32@20 into actor+0x29c (FlammeFlg). Marker selector 0x10097500 turns glyph 0xA3 (BallistaInfo 6) or 0xA4 (7) into 0xA5 when +0x29c is nonzero (docs/ballista-brenner-match-research-20261202.md section 2.4).",
+      "values_note": "Placeholders for ActIndex and UniqueNo are zero. Render with the remote ids: python3 scripts/synthetic_provider.py render ballista-0x067-flammeflg-remote-set --set 6:u16=<ActIndex> --set 8:u32=<ServerId>. u16@12 is left zero. All values are trial values, not retail values.",
+      "staging": {
+        "note": "Two lock accounts in zone 104, in view. On the observer first inject a rendered nameplate-0x00d-remote-alleg6-bi6 (glyph 0xA3 expected), capture, then inject this fixture and capture again (glyph 0xA5 expected). Repeat with -bi7 for 0xA4 then 0xA5. Do not zone between steps.",
+        "restore": "!setallegiance 1 on both characters"
+      },
+      "limits": "Client state of one remote actor. A later real 0x00D clears BallistaInfo; re-inject the bi6 packet if one arrives.",
+      "expected_reference": "Remote nameplate marker glyph changes to 0xA5 after FlammeFlg 1 and back to 0xA3 after the -clear fixture (static prediction).",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-0x067-flammeflg-remote-clear",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.20",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x067",
+        "name": "GP_SERV_COMMAND_ENTITY_UPDATE1 (FlammeFlg of a remote actor)",
+        "size": 32,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "type 2 in the low 6 bits, high bits >= 0x900",
+            "value": 2306
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "ActIndex of the remote actor (placeholder, render --set 6:u16=)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "UniqueNo of the remote actor (placeholder, render --set 8:u32=)",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u32",
+            "name": "FlammeFlg",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (game 30261102_0), survey-res1 2026-12-02, evidence only. s2c 0x067 and 0x068 share handler 0x1009cee0 (registered 0x10094448, 0x10094454). It reads u16 at packet 4: low 6 bits select the branch and the branch for 2 needs (u16 & 0xffc0) >= 0x900. It looks up the actor at u16@6, requires its id to equal u32@8, then stores u16@12 into actor+0x2a0 and u32@20 into actor+0x29c (FlammeFlg). Marker selector 0x10097500 turns glyph 0xA3 (BallistaInfo 6) or 0xA4 (7) into 0xA5 when +0x29c is nonzero (docs/ballista-brenner-match-research-20261202.md section 2.4).",
+      "values_note": "Placeholders for ActIndex and UniqueNo are zero. Render with the remote ids: python3 scripts/synthetic_provider.py render ballista-0x067-flammeflg-remote-clear --set 6:u16=<ActIndex> --set 8:u32=<ServerId>. u16@12 is left zero. All values are trial values, not retail values.",
+      "staging": {
+        "note": "Two lock accounts in zone 104, in view. On the observer first inject a rendered nameplate-0x00d-remote-alleg6-bi6 (glyph 0xA3 expected), capture, then inject this fixture and capture again (glyph 0xA5 expected). Repeat with -bi7 for 0xA4 then 0xA5. Do not zone between steps.",
+        "restore": "!setallegiance 1 on both characters"
+      },
+      "limits": "Client state of one remote actor. A later real 0x00D clears BallistaInfo; re-inject the bi6 packet if one arrives.",
+      "expected_reference": "Remote nameplate marker glyph changes to 0xA5 after FlammeFlg 1 and back to 0xA3 after the -clear fixture (static prediction).",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
       "id": "zone-msg-ballista-104-7389",
       "kind": "packet-injection",
       "census_gaps": [
@@ -20281,7 +20629,7 @@
         "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging.",
         "restore": "!setallegiance 1"
       },
-      "limits": "Only the system line. No match or Petra state changes.",
+      "limits": "Only the system line. No match or Petra state changes. The 0x053 handler 0x100a2000 copies only para, para2 and Number into the message struct; the slots after them appear to be uninitialised stack (read from the handler, not observed in isolation), so 219 Silver/Bronze/Job and 227 name print residue however long the fixture is (survey-res1, kuluu-next-f6s0.27.2.20). A full-parameter carrier is a different opcode and is unidentified.",
       "expected_reference": "System line: Chevrons earned (Gold/Mythril/Silver/Bronze/Job)",
       "trials": [],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
@@ -20315,7 +20663,7 @@
         "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging.",
         "restore": "!setallegiance 1"
       },
-      "limits": "Only the system line. No match or Petra state changes.",
+      "limits": "Only the system line. No match or Petra state changes. The 0x053 handler 0x100a2000 copies only para, para2 and Number into the message struct; the slots after them appear to be uninitialised stack (read from the handler, not observed in isolation), so 219 Silver/Bronze/Job and 227 name print residue however long the fixture is (survey-res1, kuluu-next-f6s0.27.2.20). A full-parameter carrier is a different opcode and is unidentified.",
       "expected_reference": "System line: {name} checks your Ballista data.",
       "trials": [],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
@@ -22877,7 +23225,7 @@
       "owner_bead": "kuluu-next-f6s0.27.2",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "packet-injection",
-      "route": "Stage allegiance 2 (!setallegiance 2), then inject 0x0E6 mode 2 (u16@4 = 129) for the scoreboard HUD; system lines 76.DAT 209-215, 219 and battle lines 72.DAT need message injection. Match entry is not simulated. Trial f6s0.27.2.16 (S5, S7, S9, S10): !setallegiance 3 in zone 104, inject ballista-0x0e6-mode2-scoreboard, then ballista-0x00d-self-gatebreach-{off,on}-team3 with /echo <gatebreach>, zone-msg-ballista-104-* text, battle-msg-*-ballista-{self,other} and ballista-sysmes-*-0x053.",
+      "route": "Stage allegiance 2 (!setallegiance 2), then inject 0x0E6 mode 2 (u16@4 = 129) for the scoreboard HUD; system lines 76.DAT 209-215, 219 and battle lines 72.DAT need message injection. Match entry is not simulated. Trial f6s0.27.2.16 (S5, S7, S9, S10): !setallegiance 3 in zone 104, inject ballista-0x0e6-mode2-scoreboard, then ballista-0x00d-self-gatebreach-{off,on}-team3 with /echo <gatebreach>, zone-msg-ballista-104-* text, battle-msg-*-ballista-{self,other} and ballista-sysmes-*-0x053. Self and remote ids are live: use `synthetic_provider.py render` with --id/--index/--pos for ballista-0x00d-self-full-gatebreach-{on,off}-team3, -on-team5 and --set for ballista-0x067-flammeflg-remote-{set,clear} (kuluu-next-f6s0.27.2.20).",
       "fixture": "ballista-0x0e6-mode2-scoreboard",
       "also_fixtures": [
         "ballista-0x00d-self-gatebreach-on-team3",
@@ -22920,7 +23268,12 @@
         "ballista-sysmes-215-0x053",
         "ballista-sysmes-219-0x053",
         "ballista-sysmes-227-0x053",
-        "ballista-sysmes-229-0x053"
+        "ballista-sysmes-229-0x053",
+        "ballista-0x00d-self-full-gatebreach-on-team3",
+        "ballista-0x00d-self-full-gatebreach-off-team3",
+        "ballista-0x00d-self-full-gatebreach-on-team5",
+        "ballista-0x067-flammeflg-remote-set",
+        "ballista-0x067-flammeflg-remote-clear"
       ]
     },
     {
