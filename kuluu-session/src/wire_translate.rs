@@ -167,6 +167,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         emote_jobs: s.emote_jobs,
         emote_chairs: s.emote_chairs,
 
+        chat_filter_words: s.chat_filter_words,
         check: s.check_result.as_ref().map(check_to_wire),
 
         check_message: s.check_message.as_ref().map(|m| wire::CheckMessage {

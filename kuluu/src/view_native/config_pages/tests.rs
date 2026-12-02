@@ -672,6 +672,12 @@ fn the_window_pattern_is_kept_per_character_across_a_restart() {
 
 fn server_app(page: ConfigPageId) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
     let mut app = app_on(page);
+    if page == ConfigPageId::ChatFilters {
+        let scene = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
+        scene.self_char_id = Some(11);
+        scene.chat_filter_words = Some([0, 0x19_0000]);
+        app.update();
+    }
     let (tx, rx) = tokio::sync::mpsc::channel(16);
     app.insert_resource(crate::view_native::input::CommandTx(tx));
     crate::view_native::style_lock::add_style_lock_state(&mut app);
@@ -752,6 +758,53 @@ fn say_filter_is_sent_when_the_chat_filters_page_closes() {
     press(&mut app, &[Key::ArrowDown, Key::Enter]);
     leave_page(&mut app);
     assert!(drain(&mut rx).is_empty(), "another row sends nothing");
+}
+
+#[test]
+fn battle_filter_restore_and_edit_keep_unassigned_bits() {
+    let (mut app, mut rx) = server_app(ConfigPageId::ChatFilters);
+    let scene = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
+    scene.self_char_id = Some(11);
+    scene.chat_filter_words = Some([0x8000_0110, 0x8000_0001]);
+    app.update();
+    let row = |index: usize| ConfigPageId::ChatFilters.list().unwrap().rows[index].key;
+    assert_eq!(value(&app, row(11)), 1);
+    assert_eq!(value(&app, row(15)), 1);
+    assert_eq!(value(&app, row(39)), 1);
+    assert_eq!(value(&app, row(10)), 0);
+    press(&mut app, &[Key::Enter]);
+    leave_page(&mut app);
+    assert_eq!(
+        drain(&mut rx),
+        [AgentCommand::SetChatFilters {
+            low: 0x8000_0111,
+            high: 0x8000_0001,
+        }]
+    );
+}
+
+#[test]
+fn filter_edit_waits_for_server_words_and_survives_their_arrival() {
+    let (mut app, mut rx) = server_app(ConfigPageId::ChatFilters);
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .chat_filter_words = None;
+    press(&mut app, &[Key::Enter]);
+    leave_page(&mut app);
+    assert!(drain(&mut rx).is_empty());
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .chat_filter_words = Some([1 << 9, 1 << 31]);
+    app.update();
+    assert_eq!(
+        drain(&mut rx),
+        [AgentCommand::SetChatFilters {
+            low: (1 << 9) | 1,
+            high: 1 << 31
+        }]
+    );
 }
 
 fn style_modes(commands: Vec<AgentCommand>) -> Vec<StyleLockMode> {

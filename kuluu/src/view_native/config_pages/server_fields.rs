@@ -10,9 +10,7 @@
 //! `/anon` and `/lockstyle` share their senders and state.
 
 use bevy::prelude::*;
-use kuluu_render::hud::config_page::{
-    open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageId,
-};
+use kuluu_render::hud::config_page::{open_page, ConfigFieldEdited, ConfigKey, ConfigPageId};
 use kuluu_render::input_mode::InputMode;
 use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange, StyleLockMode};
 
@@ -21,27 +19,68 @@ use crate::view_native::style_lock::{StyleLockState, StyleLockWait};
 
 pub(super) const CHARACTER_INFORMATION: ConfigKey = ConfigKey::new("character_information");
 pub(super) const STYLE_LOCK: ConfigKey = ConfigKey::new("style_lock");
-/// The rows whose state the 0x0DB filter words carry, with their bit. Say is
-/// bit 0 of `chatfilters_1`. The reference kept Yell, Assist J and Assist E in
-/// `chatfilters_2` (ON at their initial state, 0x190000 together) and
-/// stored them again with every send (artifacts/w46). The bits of the other
-/// rows are unobserved and stay zero.
-const LOW_ROWS: [(&str, u32); 1] = [("chat_filter_say", 1)];
-const HIGH_ROWS: [(&str, u32); 3] = [
-    ("chat_filter_yell", 0x1_0000),
-    ("chat_filter_assist_j", 0x8_0000),
-    ("chat_filter_assist_e", 0x10_0000),
-];
+fn filter_rows() -> &'static [kuluu_render::hud::config_page::ListRow] {
+    ConfigPageId::ChatFilters
+        .list()
+        .expect("Chat Filters is a list")
+        .rows
+}
 
-/// The filter words for the current row states. Only ON sets a bit; Hold and
-/// OFF clear it.
-fn filter_words(values: &ConfigFieldValues) -> (u32, u32) {
-    let word = |rows: &[(&'static str, u32)]| {
-        rows.iter()
-            .filter(|(key, _)| values.get(ConfigKey::new(key)) == 1)
-            .fold(0, |word, (_, bit)| word | bit)
-    };
-    (word(&LOW_ROWS), word(&HIGH_ROWS))
+fn filter_words(
+    values: &std::collections::BTreeMap<ConfigKey, u16>,
+    edits: &std::collections::BTreeMap<ConfigKey, u16>,
+    mut words: [u32; 2],
+) -> [u32; 2] {
+    for row in filter_rows() {
+        let value = edits
+            .get(&row.key)
+            .copied()
+            .or_else(|| values.get(&row.key).copied())
+            .unwrap_or(row.initial);
+        for (word, mask) in words.iter_mut().zip(row.filter_mask) {
+            if value == 1 {
+                *word |= mask;
+            } else {
+                *word &= !mask;
+            }
+        }
+    }
+    words
+}
+
+/// Hold is local. A clear server bit preserves a locally held row on login.
+pub(super) fn restore_chat_filters(
+    values: &mut std::collections::BTreeMap<ConfigKey, u16>,
+    words: [u32; 2],
+) {
+    for row in filter_rows().iter().filter(|r| r.filter_mask != [0, 0]) {
+        let enabled = words
+            .iter()
+            .zip(row.filter_mask)
+            .any(|(word, mask)| word & mask != 0);
+        let value = values.entry(row.key).or_insert(row.initial);
+        if enabled {
+            *value = 1;
+        } else if *value != 2
+            || !matches!(
+                row.key.name(),
+                "chat_filter_say"
+                    | "chat_filter_shout"
+                    | "chat_filter_emotes"
+                    | "chat_filter_assist_j"
+                    | "chat_filter_assist_e"
+                    | "chat_filter_messages_from_alter_egos"
+            )
+        {
+            *value = 0;
+        }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct PendingFilterEdits {
+    character: Option<(u32, u64)>,
+    values: std::collections::BTreeMap<ConfigKey, u16>,
 }
 
 /// Sends the filter state when the Chat Filters page closes after a filter
@@ -49,31 +88,45 @@ fn filter_words(values: &ConfigFieldValues) -> (u32, u32) {
 pub(super) fn dispatch_chat_filters(
     mut edits: MessageReader<ConfigFieldEdited>,
     mode: Res<InputMode>,
-    values: Res<ConfigFieldValues>,
+    scene: Res<kuluu_render::snapshot::SceneState>,
     cmd_tx: Option<Res<CommandTx>>,
-    mut pending: Local<bool>,
+    mut pending: Local<PendingFilterEdits>,
+    mut store: ResMut<super::ConfigStoreRes>,
 ) {
+    let character = scene
+        .snapshot
+        .self_char_id
+        .map(|id| (id, scene.snapshot.zone_generation));
+    if pending.character != character {
+        pending.values.clear();
+        pending.character = character;
+    }
     for edit in edits.read() {
-        if LOW_ROWS
-            .iter()
-            .chain(&HIGH_ROWS)
-            .any(|(key, _)| edit.key == ConfigKey::new(key))
+        if character.is_some()
+            && filter_rows()
+                .iter()
+                .any(|row| row.key == edit.key && row.filter_mask != [0, 0])
         {
-            *pending = true;
+            pending.values.insert(edit.key, edit.value);
         }
     }
-    if open_page(&mode) == Some(ConfigPageId::ChatFilters) || !std::mem::take(&mut *pending) {
+    if pending.values.is_empty() || open_page(&mode) == Some(ConfigPageId::ChatFilters) {
         return;
     }
-    let Some(cmd_tx) = cmd_tx else {
+    let (Some(cmd_tx), Some(received)) = (cmd_tx, scene.snapshot.chat_filter_words) else {
         return;
     };
-    let (low, high) = filter_words(&values);
-    if let Err(e) = cmd_tx
+    let [low, high] = filter_words(&store.values, &pending.values, received);
+    match cmd_tx
         .0
         .try_send(AgentCommand::SetChatFilters { low, high })
     {
-        tracing::warn!(error = %e, "Config: chat filter request dropped");
+        Ok(()) => store.values.append(&mut pending.values),
+        Err(tokio::sync::mpsc::error::TrySendError::Full(_)) => {}
+        Err(e) => {
+            pending.values.clear();
+            tracing::warn!(error = %e, "Config: chat filter request dropped");
+        }
     }
 }
 

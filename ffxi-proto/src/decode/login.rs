@@ -1,6 +1,14 @@
 use super::*;
 use crate::s2c_layout::login as lsb;
 
+/// Reads words B and C of the player options shared by LOGIN ConfData and CONFIG.
+pub fn player_chat_filter_words(conf_data: &[u8]) -> Option<[u32; 2]> {
+    Some([
+        u32::from_le_bytes(conf_data.get(4..8)?.try_into().ok()?),
+        u32::from_le_bytes(conf_data.get(8..12)?.try_into().ok()?),
+    ])
+}
+
 /// s2c 0x00A Mog House cluster. Body offsets follow
 /// vendor/server/src/map/packets/s2c/0x00a_login.h GP_SERV_COMMAND_LOGIN LoginState; `login_state` values are
 /// the SAVE_LOGIN_STATE enum (h:50-59). `map_number` is the MH interior MODEL id
@@ -662,6 +670,13 @@ mod server_login_tests {
 
     // The config word rides at ConfData; HideHeadgear (0x08000000) raised there must reach a
     // toggle before any 0x0B4 arrives.
+    #[test]
+    fn config_filter_words_require_both_words_and_keep_unknown_bits() {
+        let words = [0, 1, 2, 3, 0x11, 0, 0, 0x80, 0, 0, 0x19, 0x40];
+        assert_eq!(player_chat_filter_words(&words), Some([0x8000_0011, 0x4019_0000]));
+        assert_eq!(player_chat_filter_words(&words[..11]), None);
+    }
+
     #[test]
     fn server_login_config_word_reads_conf_data() {
         let mut buf = vec![0u8; ServerLogin::CONF_DATA_OFFSET + 12];

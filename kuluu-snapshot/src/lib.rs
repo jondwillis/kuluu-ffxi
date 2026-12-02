@@ -186,7 +186,8 @@ pub use self_chat::*;
 // v101: Event map openers carry an authored submap and placed markers carry their slot.
 // v102: Check replies include the equipped linkshell icon and tint.
 // v103: Inventory instances carry Unfinished Escutcheon progress.
-pub const PROTOCOL_VERSION: u32 = 103;
+// v104: server chat-filter words accompany the character snapshot.
+pub const PROTOCOL_VERSION: u32 = 104;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1413,6 +1414,10 @@ pub struct SceneSnapshot {
     /// exist client-side).
     #[serde(default)]
     pub emote_chairs: Option<u16>,
+
+    /// The most recent complete pair from the server, including unassigned bits.
+    #[serde(default)]
+    pub chat_filter_words: Option<[u32; 2]>,
 
     /// Accumulated /check answer (s2c 0x0C9 EQUIP_INSPECT) for the last checked
     /// PC; drives the Check panel grid and job ribbon.
@@ -3456,6 +3461,7 @@ mod tests {
             voyage: None,
             emote_jobs: None,
             emote_chairs: None,
+            chat_filter_words: None,
             check: None,
             check_message: None,
             widescan: WidescanList::default(),
@@ -3716,7 +3722,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 103;
+        const VERSION: u32 = 104;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -4106,6 +4112,7 @@ mod tests {
             "zone_generation",
             "chat",
             "chat_base_seq",
+            "chat_filter_words",
             "diagnostics",
             "net_stats",
             "current_goal",
@@ -4344,7 +4351,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

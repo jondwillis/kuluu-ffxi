@@ -637,12 +637,14 @@ impl ConfigStoreRes {
 pub(super) fn sync_config_store(
     scene: Res<SceneState>,
     mut res: ResMut<ConfigStoreRes>,
-    map: Option<ResMut<kuluu_render::hud::map_screen::MapScreenState>>,
+    mut received_filters: Local<Option<(u32, u64, [u32; 2])>>,
+    mut map: Option<ResMut<kuluu_render::hud::map_screen::MapScreenState>>,
     mode: Option<Res<InputMode>>,
 ) {
     use crate::config_store::MAP_ZOOM;
     use kuluu_render::hud::map_screen::{map_open, MapZoom};
     let Some(id) = scene.snapshot.self_char_id else {
+        *received_filters = None;
         return;
     };
     let current = match res.loaded {
@@ -668,7 +670,7 @@ pub(super) fn sync_config_store(
                 res.loaded = StoreLoad::Failed(id);
             }
         }
-        if let Some(mut map) = map {
+        if let Some(map) = map.as_deref_mut() {
             let zoom = res
                 .values
                 .get(&MAP_ZOOM)
@@ -681,6 +683,16 @@ pub(super) fn sync_config_store(
                 map.zoom = zoom;
             }
         }
+        *received_filters = None;
+    }
+    let server_filters = scene.snapshot.chat_filter_words.map(|words| (id, scene.snapshot.zone_generation, words));
+    if *received_filters != server_filters {
+        if let Some((_, _, words)) = server_filters {
+            server_fields::restore_chat_filters(&mut res.values, words);
+        }
+        *received_filters = server_filters;
+    }
+    if current != Some(id) {
         return;
     }
     // The reference saves the player's magnification when the ordinary map closes.
