@@ -1,0 +1,95 @@
+{
+ "schema": "kuluu.social-sounds-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w26",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "root": "/Volumes/Kuluu/src/xi-ref-audio",
+   "local_changes": "silent-sound-diagnostics.patch (2d842690) + silent-sound-volume-log.patch (8a543464)",
+   "app_sha256": "30aaa6257530725e83e6e207b60d704a28255c8ba61519e3e75f1f7f25d94815",
+   "game": "30261102_0; FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "profile": "run-reference.py --reference-profile baseline --silent-audio (null sink), FFXI_SOUND_LOG=1, 1280x720, control port 54426",
+   "character": "Shadecheck (char 7, GM 5)"
+  },
+  "kuluu": {
+   "binary": "target/debug/kuluu (sha256 not re-measured; same build as w16/w18, a626c108)",
+   "settings": "run-client.py --sound --menu-profile baseline --graphics-profile saved with private HOME (graphics.json Low preset copied from w18, audio.json master 0.0 bgm/sfx true), RUST_LOG info,kuluu_render=info,audio=info; key-drive port 55426",
+   "character": "Shadenative (char 8, GM 5)",
+   "audio_log": "'audio::sfx: sfx requested se_id=N muted=true' lines in artifacts/survey-485f/w26/kuluu/client.log"
+  },
+  "host": "MacBookPro.lan (Darwin 27)",
+  "server": "xi-trial (local LSB), both chars set to Southern San d'Oria (230) beside each other by UPDATE",
+  "leases": [
+   "account:jwref1102",
+   "account:jwnat1102",
+   "reference-port:54426",
+   "kuluu-keydrive-port:55426",
+   "active:survey-485f-w26"
+  ]
+ },
+ "clock_note": "Reference [sound] t= is epoch ms from the launcher log; drivers print epoch s at command send. Command typing takes 0.5-5 s, so event time is the first sound after the send. Reference SE ids come from 'open ...se000NNN.spw' lines; a repeat of the same buffer logs only play, so the play hash identifies it (hash equals the Config preview hash).",
+ "fixture": {
+  "snapshot": "artifacts/survey-485f/w26/fixture/before.sql (private, not in Git)",
+  "mutations": "chars 7 and 8 moved to zone 230; !additem 18863 on char 7, !giveitem to char 8; Dream Bell equipped main hand on both; reference Alarm Type changed to 7/6/5/4 and /bellsw toggled (launch-local client config)",
+  "restore": "fixture.py restore after accounts_sessions cleared (first restore was overwritten by the logout save; second restore verified): dumps equal except mysqldump timestamps; no item 18863, chars at prior zones, no sessions"
+ },
+ "cases": {
+  "A_party_invite_sound": {
+   "owner_bead": "kuluu-next-8s0",
+   "reference_invitee_Shadecheck_inviter_Kuluu": {
+    "off_default": "/pcmd add Shadecheck from Kuluu: invitation line 'invites you to join a party.' (mode 135), no non-music sound",
+    "preview_on_select": {
+     "4": "se000034 hash 0839042d",
+     "5": "se000038 hash 817cd765",
+     "6": "se000029 hash 194ffe9c",
+     "7": "se000022 hash 191a3f5d"
+    },
+    "invitation_sound": {
+     "7": "play hash 191a3f5d (se000022) 1796191279.078, invite sent about 1796191278.5",
+     "6": "play hash 194ffe9c (se000029) 1796191338.929 and again 1796191406.878",
+     "5": "play hash 817cd765 (se000038) 1796191496.259",
+     "4": "play hash 0839042d (se000034) 1796191649.866"
+    },
+    "result": "Each invitation plays exactly the preview buffer of its Alarm Type, about 1.0-1.5 s after the Enter that sent it (one play, fixed level vol -298). Types 4-7 map to se000034, 38, 29, 22 as the static table says. Combined with w6 (1,2,3) all of Off and 1-7 are observed."
+   },
+   "kuluu_invitee_inviter_reference": "Reference /pcmd add Shadenative at 1796191667.57: Kuluu shows 'Shadecheck invites you to join a party.' (frame kuluu/inv_recv.png) and logs no 'sfx requested' line; Kuluu has no Alarm Type consumer.",
+   "alliance": "Not observed: needs a second party leader (four characters); one pair leased. Static rule from survey-e1c4-xa (kind 5 no sound) remains unverified live."
+  },
+  "B_tell_chime": {
+   "owner_bead": "kuluu-next-zm81.16",
+   "reference_recipient_Kuluu_sender": "Kuluu /tell Shadecheck at 1796191109 (Enter about 1796191115.0): reference open se000040.spw and play hash e529987d at 1796191115.031-.037, level -298, stop 1.5 s later; chat line mode 12.",
+   "reference_sender": "Reference /tell Shadenative at 1796191125.63: reference log shows no non-music sound (sender line '>>Shadenative : chime-two' mode 4).",
+   "kuluu_recipient": "Reference /tell Shadenative (twice: chime-two, chime-three): no 'sfx requested' line on Kuluu in either; Kuluu chat line not visible in the frames, so receipt was not independently confirmed in this session.",
+   "system_notices": "Invitation line (system notice mode 135) played no sound in the reference at Alarm Type Off; other notice triggers not exercised (static: only mode 12 and call tags 5/13 have chat sounds).",
+   "result": "Matches c8a2-wn: se000040 once for the recipient only; Kuluu requests none (zm81.18)."
+  },
+  "C_dream_bell": {
+   "owner_bead": "kuluu-next-1yjl.42",
+   "item": "Dream Bell 18863 main hand on both",
+   "reference_listener_bellsw_on": {
+    "kuluu_C4": "se006142.spw hash d370d7e6 play 1796191796.121 (command sent 1796191790.8, Enter about 1796191795.5), vol -850",
+    "kuluu_C5": "se006169.spw hash 52f6a4db play 1796191812.254"
+   },
+   "reference_listener_bellsw_off": "Kuluu /bell C4 at 1796191817.7: no non-music sound over 5 s",
+   "reference_performer": {
+    "bellsw_off_C4": "no sound",
+    "bellsw_on_C4": "se006142 hash d370d7e6 at 1796191843.792, vol -809",
+    "bellsw_on_C5": "se006149.spw hash e9f1145b at 1796191850.009"
+   },
+   "kuluu_performer": "/bell C4, C5, C4 (bellsw not toggled) each log 'sfx requested se_id=101005' once (06:09:56, 06:10:12, 06:10:23 UTC); after Kuluu /bellsw off then /bell C4 it still logged se_id=101005 (06:11:19); /bellsw on then /bell C4 logged it (06:11:33). The id is the same for every pitch.",
+   "kuluu_listener": "Reference performer C4 (bellsw off then on) and C5 produced no sfx request on Kuluu (client.log 06:10:34-06:10:52).",
+   "open": "Reference listener C5 (se006169) differs from reference performer C5 (se006149): not resolved whether pitch maps differ by role or Kuluu sends another param; the pitch-to-file mapping is not scored.",
+   "new_beads": [
+    "kuluu-next-i828",
+    "kuluu-next-jcwm"
+   ]
+  }
+ },
+ "artifacts": {
+  "ref_log": "artifacts/survey-485f/w26/ref/launch.log",
+  "kuluu_log": "artifacts/survey-485f/w26/kuluu/client.log",
+  "frames": "artifacts/survey-485f/w26/ref and artifacts/survey-485f/w26/kuluu",
+  "driver": "artifacts/survey-485f/w26/D.py"
+ }
+}
