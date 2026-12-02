@@ -581,13 +581,24 @@ fn message_text(strings: &StringDat, message_id: u32, params: &[i32]) -> String 
 
 /// Split a menu entry into its prompt and selectable options via the faithful
 /// Selection marker (`StringDat::menu`); falls back to the first-line-is-prompt
-/// heuristic for entries that lack it. Each option carries its index in the
-/// message; empty options are not counted, as before the hide mask existed.
+/// heuristic for entries that lack it. Each option carries its row index in
+/// the message. Blank rows are not shown, but they keep their index, so the
+/// hide mask and the reply address the same row as the menu data.
 fn choice_text(
     strings: &StringDat,
     message_id: u32,
     params: &[i32],
 ) -> (String, Vec<(u32, String)>) {
+    if let Some((prompt, options)) = strings.menu(message_id as usize) {
+        let options = options
+            .iter()
+            .map(|o| clean_display(o, params))
+            .zip(0u32..)
+            .filter(|(o, _)| !o.is_empty())
+            .map(|(option, id)| (id, option))
+            .collect();
+        return (clean_display(&prompt, params), options);
+    }
     let numbered = |options: Vec<String>| {
         options
             .into_iter()
@@ -596,10 +607,6 @@ fn choice_text(
             .map(|(option, id)| (id, option))
             .collect()
     };
-    if let Some((prompt, options)) = strings.menu(message_id as usize) {
-        let options = options.iter().map(|o| clean_display(o, params)).collect();
-        return (clean_display(&prompt, params), numbered(options));
-    }
     let raw = clean_display(
         &strings.text(message_id as usize).unwrap_or_default(),
         params,
@@ -1272,6 +1279,51 @@ mod tests {
 
     fn install() -> Option<DatRoot> {
         ffxi_dat::archive::open_test_install()
+    }
+
+    /// The zone's dialog entry at `index`, when the install's DAT has one
+    /// whose text contains `marker`. Older installs number or lack it.
+    fn installed_menu(root: &DatRoot, zone: u16, index: usize, marker: &str) -> Option<StringDat> {
+        let loc = root
+            .resolve(ffxi_dat::zone_dat::string_dat_file_id(zone))
+            .ok()?;
+        let strings = StringDat::parse(&std::fs::read(loc.path_under(root)).ok()?).ok()?;
+        if strings.text(index)?.contains(marker) {
+            Some(strings)
+        } else {
+            eprintln!("skipping: zone {zone} entry {index} is not {marker:?} in this install");
+            None
+        }
+    }
+
+    /// Shabi's menu 12784 in zone 256 has two U+3000 rows before
+    /// "Never mind.", which keeps row id 3 (game 30261102_0).
+    #[test]
+    fn installed_menu_with_blank_rows_keeps_raw_row_ids() {
+        let Some(strings) = install().and_then(|r| installed_menu(&r, 256, 12784, "What say you?"))
+        else {
+            return;
+        };
+        let (_, options) = choice_text(&strings, 12784, &[1]);
+        let ids: Vec<u32> = options.iter().map(|(id, _)| *id).collect();
+        assert_eq!(ids, vec![0, 3], "{options:?}");
+        assert_eq!(options[1].1, "Never mind.");
+    }
+
+    /// The Erudite Moogle reward list 16768 in zone 230 has 12 rows; rows 2-4
+    /// carry `{Num:7}`, whose parameter byte is the newline byte
+    /// (game 30261102_0).
+    #[test]
+    fn installed_menu_keeps_num_seven_inside_its_row() {
+        let Some(strings) =
+            install().and_then(|r| installed_menu(&r, 230, 16768, "Purchase which?"))
+        else {
+            return;
+        };
+        let (_, options) = choice_text(&strings, 16768, &[]);
+        let ids: Vec<u32> = options.iter().map(|(id, _)| *id).collect();
+        assert_eq!(ids, (0..12).collect::<Vec<u32>>(), "{options:?}");
+        assert_eq!(options[11].1, "Back.");
     }
 
     /// Run real event bytecode from the install through the VM + dialog DAT and
