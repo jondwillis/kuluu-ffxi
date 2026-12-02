@@ -4022,7 +4022,7 @@
    "owner_bead": "kuluu-next-vxne.23",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: scored 2026-12-01 for sub-target cursor pulse (reference NPC and mob, Kuluu self); hard target shows no change; Config page toggle itself not driven",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "reachable_on_xi_trial": "yes: any target",
@@ -4033,7 +4033,10 @@
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open: not attempted (needs a subtarget or AoE cast on a mob; the trial DB has no field mobs)."
    },
-   "evidence": "For self Cure <stpc>, the pinned reference visibly brightened the active subtarget with Target Expressions ON and not OFF; the blue subtarget remained. Kuluu captures suggest no brightness toggle, but binary source identity, reference live FX and temporal sampling remain unqualified. See kuluu-next-vxne.23.1 for captures and next check. NPC and monster target cases remain open."
+   "evidence": "For self Cure <stpc>, the pinned reference visibly brightened the active subtarget with Target Expressions ON and not OFF; the blue subtarget remained. Kuluu captures suggest no brightness toggle, but binary source identity, reference live FX and temporal sampling remain unqualified. See kuluu-next-vxne.23.1 for captures and next check. NPC and monster target cases remain open.",
+   "scorecard_rows": [
+    "targeting: Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged"
+   ]
   },
   {
    "family": "config",
@@ -6975,7 +6978,7 @@
    "owner_bead": "kuluu-next-f6s0.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: no ground-target action found; increments 1 and 50 gave no separable effect on the <st> cursor in the reference; Kuluu half not run",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "reachable_on_xi_trial": "yes: ground-target spells (e.g. GEO Geo-spells) via !changejob GEO 99",
@@ -6985,7 +6988,8 @@
     "client_contract": "docs/option-command-observations.json names the same setting 'subtarget_increment' (system messages 318/319). It is the step of the cursor opened by an <st> or ground-target action.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row '/groundtargetst with no argument' covers readback only."
+   "evidence": "Row '/groundtargetst with no argument' covers readback only.",
+   "scorecard_rows": []
   },
   {
    "family": "targeting",
@@ -7731,7 +7735,7 @@
    "owner_bead": "kuluu-next-3clu",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "reason": "The closed R-toggle trial established activation and toggle-off only. Movement, menu, target-lock and chat-focus cancellation remain unobserved; this follow-up owns those paired checks.",
    "triage": {
     "fixture_group": "movement-autorun",
@@ -7742,7 +7746,11 @@
     "client_contract": "The movement, menu, chat and Heal branches already matched (survey-8409-l). One bounded, uninstrumented reference run (survey-uncharted95, comment on 3clu) suggests auto-run continues after the NumpadMultiply lock (inference). No lock-on code in Kuluu touches AutoRun.phantom_forward (kuluu/src/view_native/input.rs:630, 1329, 1607), so Kuluu should also keep running.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Movement, menu, chat and Heal triggers matched (movement: Auto-run on the compact keyboard: S stops, W continues, menu and chat keep it, Heal stops it). Blocker: target lock not paired (reference /lockon confounded; Kuluu lacks /lockon, kuluu-next-rpig)."
+   "evidence": "Movement, menu, chat and Heal triggers matched (movement: Auto-run on the compact keyboard: S stops, W continues, menu and chat keep it, Heal stops it). Blocker: target lock not paired (reference /lockon confounded; Kuluu lacks /lockon, kuluu-next-rpig).",
+   "scorecard_rows": [
+    "movement: Auto-run on the compact keyboard: S stops, W continues, menu and chat keep it, Heal stops it",
+    "movement: Auto-run continues when target lock engages and the heading turns to the target"
+   ]
   },
   {
    "family": "trade",
@@ -11720,7 +11728,7 @@
    "owner_bead": "kuluu-next-lg9.18",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: in-frame sprite scored 2026-12-01; OS arrow visibility and hide-on-keyboard not paired",
    "triage": {
     "fixture_group": "mouse-pointer",
     "reachable_on_xi_trial": "yes: any zone",
@@ -11731,7 +11739,10 @@
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "decision": "2026-11-29 user decision: baseline follows the pinned reference (OS arrow, visibility follows the game); the original animated cursor set is not baseline. Pair visibility only. | 2026-12-01 survey-aabd reconciliation: docs/pointer-hover-observations.md shows the pinned reference draws an in-frame game pointer sprite (arrow; ring over actors and UI; hidden during keyboard play). The static OS-arrow finding covers only the stubbed hardware .ani cursors. Under the 'follow the pinned reference' decision, the baseline target is the in-frame sprite; implementation owner kuluu-next-lg9.18. Still open: whether the host OS arrow is also visible (screencapture -C)."
    },
-   "evidence": "Not run: needs both windows visible and an OS capture that includes the cursor (screencapture -C); the harness runs Kuluu hidden and control-port screenshots omit the OS pointer. | w9 2026-12-01 not run (shared desktop, real cursor). Conflict: docs/pointer-hover-observations.md (2026-11-30) records the reference drawing its own arrow sprite, while the 2026-11-29 user decision says the baseline follows the OS arrow; recheck before scoring. | survey-aabd 2026-12-01: conflict resolved in favour of observed reference behaviour; owner moved to kuluu-next-lg9.18. Paired Kuluu capture still needed to score."
+   "evidence": "Not run: needs both windows visible and an OS capture that includes the cursor (screencapture -C); the harness runs Kuluu hidden and control-port screenshots omit the OS pointer. | w9 2026-12-01 not run (shared desktop, real cursor). Conflict: docs/pointer-hover-observations.md (2026-11-30) records the reference drawing its own arrow sprite, while the 2026-11-29 user decision says the baseline follows the OS arrow; recheck before scoring. | survey-aabd 2026-12-01: conflict resolved in favour of observed reference behaviour; owner moved to kuluu-next-lg9.18. Paired Kuluu capture still needed to score.",
+   "scorecard_rows": [
+    "input: Game pointer sprite over world and actors"
+   ]
   },
   {
    "family": "world-render",

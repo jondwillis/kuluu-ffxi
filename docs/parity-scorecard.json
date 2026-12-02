@@ -20964,6 +20964,34 @@
    "reason_class": "needs-fix",
    "reason": "The original client masks vulgar2.dic terms at log-write time for chat modes 0,1,3,4,5,8,26,27,33-35 (body) and 13-16,28 (whole line). Kuluu stores the option but applies no mask. Bead kuluu-next-vxne.37.",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run continues when target lock engages and the heading turns to the target",
+   "status": "matched",
+   "bead": "kuluu-next-3clu",
+   "evidence": "docs/survey-485f-w7-targeting-paired-observations-20261201.json case autorun_target_lock",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged",
+   "status": "different",
+   "bead": "kuluu-next-vxne.23.1",
+   "evidence": "docs/survey-485f-w7-targeting-paired-observations-20261201.json case target_expressions",
+   "reason_class": "needs-fix",
+   "reason": "Reference model brightness pulses for an <stnpc> cursor target ON and is flat OFF; Kuluu shows no pulse for the <stpc> self cursor in either state.",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Game pointer sprite over world and actors",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/survey-485f-w7-targeting-paired-observations-20261201.json case pointer",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws an arrow sprite (ring over actors) in the frame; Kuluu draws none in internal captures.",
+   "identity": "november"
   }
  ]
 }
