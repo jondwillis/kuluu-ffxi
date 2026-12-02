@@ -21818,6 +21818,25 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "reason": "Reference: targeting the trust Shantotto in the party shows no lower-left member panel (tr frames), as the static rule excludes trusts, alter egos and fellows. Kuluu shows a 'Shantotto' name label for the targeted trust, even with the option OFF (k3)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Animation Frame Rate Max: an idle NPC changes pose on every frame",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.6.3",
+   "evidence": "docs/config-macro-anim-paired-observations-20261201.json case A; ref ref1.log, kuluu kuluu/kmax kfd.py; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (Config > Misc. 2 Animation Frame Rate stepped by Enter and Left/Right), Kuluu target/debug/kuluu (repo bf04cfbf) 30 FPS, chars Surveyref/Surveynat, xi-trial, 2026-12-01; artifacts under artifacts/survey-485f/w27/",
+   "reason": "Reference fraction of 30 Hz frames with a pose change at Max is 1.00 (Aaveleon, about 7 yalms, West Ronfaure). Kuluu 120 captured frames give 1.00 (119 of 119). Max only; lower levels are a separate row.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Animation Frame Rate Level 2, Level 1 and Min throttle other actors' pose updates",
+   "status": "different",
+   "bead": "kuluu-next-vxne.6.3",
+   "evidence": "docs/config-macro-anim-paired-observations-20261201.json case A; ref ref1.log; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (Config > Misc. 2 Animation Frame Rate stepped by Enter and Left/Right), Kuluu target/debug/kuluu (repo bf04cfbf) 30 FPS, chars Surveyref/Surveynat, xi-trial, 2026-12-01; artifacts under artifacts/survey-485f/w27/",
+   "reason_class": "needs-fix",
+   "reason": "Reference pose-change fraction for the idle NPC is 1.00 at Max, 0.74 at Level 2, 0.51 at Level 1 and 0.49 at Min, and the local player stays at every frame. Kuluu animation_frame_rate is only a field in kuluu-render/src/hud/config_page/pages/misc2.rs with no consumer, so other actors stay at 1.00 at every level. Live Kuluu capture at Min not taken (no consumer found statically).",
+   "identity": "november"
   }
  ]
 }

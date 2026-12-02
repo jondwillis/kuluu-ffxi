@@ -4226,7 +4226,7 @@
    "owner_bead": "kuluu-next-vxne.6.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: Not run in this trial: needs --graphics-profile saved and a cadence trace on both clients. Static 2026-12-01 recipe. w27 2026-12-01: reference measured at all four levels (1.00, 0.74, 0.51, 0.49; local player exempt); Kuluu Max measured 1.00, Kuluu has no throttle consumer, Kuluu Min not captured live",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local",
@@ -4238,8 +4238,12 @@
     "trial_pass": "2026-11-30 untouched: Cadence trace (120 consecutive frames per setting on walking actors) not run (budget). The reference fixture shows the slider at Max.",
     "survey_2026_12_01": "open: not run; needs per-frame sampling that screenshots cannot give (see case animation-frame-rate)."
    },
-   "evidence": "Not run in this trial: needs --graphics-profile saved and a cadence trace on both clients.",
-   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0x40 values 0..3, default 3; throttle 3-v in 0x100cbde0 with per-actor phase; actor-class exemptions unresolved. Recipe: fix FFXI_FPS_LIMIT, record a static idle actor per value, frame-difference the crop for pose cadence."
+   "evidence": "docs/config-macro-anim-paired-observations-20261201.json",
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0x40 values 0..3, default 3; throttle 3-v in 0x100cbde0 with per-actor phase; actor-class exemptions unresolved. Recipe: fix FFXI_FPS_LIMIT, record a static idle actor per value, frame-difference the crop for pose cadence.",
+   "scorecard_rows": [
+    "config: Config > Misc. 2: Animation Frame Rate Max: an idle NPC changes pose on every frame",
+    "config: Config > Misc. 2: Animation Frame Rate Level 2, Level 1 and Min throttle other actors' pose updates"
+   ]
   },
   {
    "family": "config",
@@ -6025,7 +6029,7 @@
    "owner_bead": "kuluu-next-3l5b",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: Inconclusive: Tab opened no picker in the reference macro line editor by DirectInput or SDL Tab. w27 2026-12-01: reference stored bytes and run output observed for a phrase line and a non-ASCII line; Kuluu half is static only (no live macro run); picker opens only from the chat line; rows withheld until a live Kuluu macro run (survey-485f review: static Kuluu evidence only); Kuluu macro text encoding filed as kuluu-next-uohs",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local macro storage; sending needs the server",
@@ -6037,8 +6041,9 @@
     "trial_pass": "2026-11-30 untouched: Picker route in the reference macro editor not retried (budget).",
     "survey_2026_12_01": "stay open: not attempted (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
-   "evidence": "Inconclusive: Tab opened no picker in the reference macro line editor by DirectInput or SDL Tab. Needs another route to open the picker in a macro line (for example a gamepad or the reference's chat-line picker key).",
-   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): fp_cat opens only from item 1 of the fe_main text-input menu (dispatcher index 0xc); Tab path in the macro field unresolved. Recipe: in a macro line try the fe_main route and prefix+Tab, save, reopen, execute."
+   "evidence": "docs/config-macro-anim-paired-observations-20261201.json",
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): fp_cat opens only from item 1 of the fe_main text-input menu (dispatcher index 0xc); Tab path in the macro field unresolved. Recipe: in a macro line try the fe_main route and prefix+Tab, save, reopen, execute.",
+   "scorecard_rows": []
   },
   {
    "family": "macros",
@@ -6099,7 +6104,7 @@
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static 2026-12-01 recipe (errors record 200). w27 2026-12-01: Kuluu shows no notice; live reference with a 10-byte mcr.dat showed no notice at login, notice text unconfirmed live; row withheld: the live reference showed no notice, so the trigger condition needs a recomp re-read (header vs size check) before scoring",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local with a corrupted macro file in an isolated USER directory",
@@ -6111,8 +6116,9 @@
     "trial_pass": "2026-11-30 partial: Inconclusive: truncating mcr.dat produced no notice in either client, and the reference still showed the full set from another source. Try a checksum-corrupted header or a set file corrupted after login.",
     "survey_2026_12_01": "stay open: not attempted (needs an isolated USER copy and relaunch) (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
-   "evidence": "Not run: needs an isolated reference USER directory with a corrupted mcr file.",
-   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): errors record 200 (file 55646, ROM/165/70.DAT) 'Macro Book %u Set %u contains invalid data and has been reset.' (1-based) to the chat log. Loader 0x101bb190: missing file silent reset; size 0-24 bytes notice then reset; header version or MD5 mismatch silent; unexpected body size silently cleared. Recipe: isolated USER copy, truncate mcrN.dat to 0-24 bytes, load that set; expect the exact line and an empty set."
+   "evidence": "docs/config-macro-anim-paired-observations-20261201.json",
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): errors record 200 (file 55646, ROM/165/70.DAT) 'Macro Book %u Set %u contains invalid data and has been reset.' (1-based) to the chat log. Loader 0x101bb190: missing file silent reset; size 0-24 bytes notice then reset; header version or MD5 mismatch silent; unexpected body size silently cleared. Recipe: isolated USER copy, truncate mcrN.dat to 0-24 bytes, load that set; expect the exact line and an empty set.",
+   "scorecard_rows": []
   },
   {
    "family": "map",
