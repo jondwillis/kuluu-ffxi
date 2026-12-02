@@ -884,7 +884,7 @@
     "docs/fishing-contract-audit.json": "a0ede0577529ce987da3a50b1c39e334114d54ff08254f53e44e67d63e665ae2",
     "docs/survey-485f-r1-content-mechanisms-20261201.json": "d4187ca28459c8699764f474bb4a06778b15372eb5ace666459ca550747d7002"
   },
-  "coverage_exit": "All 32 indexed citations in the nine files have a disposition, current line hash, handler evidence or explicit open question, and an owner. The protocol cohort has 27 files and 156 citations; P-C1 covers 9 files and 32 citations. 18 files and 124 citations remain, so dwfc.6 stays open.",
+  "coverage_exit": "All 32 indexed citations in the nine files have a disposition, current line hash, handler evidence or explicit open question, and an owner. The protocol cohort has 27 files and 156 citations. P-C1 covers 9 files and 32 citations; P-C2 (docs/reference-citation-protocol-lobby-contracts.json) covers 9 files and 39. 9 files and 85 citations remain, so dwfc.6 stays open.",
   "priority": "dwfc.6.2 (Monstrosity gate) and the self job-master bit for upe3 change visible nameplates; take them before dwfc.6.3, whose slot-order difference only shows for 0x027 messages that use parameter 4 or higher.",
-  "subsequent_batch": "P-C2: kuluu-session/src/session/mod.rs (17), kuluu-session/src/state.rs (25) and kuluu-session/src/session/treasure.rs (1), which consume the P-C1 decoders. Then P-C3: lobby_client.rs, lobby_wire.rs, ffxi-proto login/map/search/autotranslate/build.rs and decode/login.rs; then kuluu-snapshot/src/lib.rs (29) and the remaining session files."
+  "subsequent_batch": "P-C3: kuluu-session/src/session/mod.rs (17), kuluu-session/src/state.rs (25), kuluu-session/src/session/treasure.rs (1), local_menu.rs (3) and reactor.rs (3), which consume the P-C1 decoders. Then P-C4: kuluu-snapshot/src/lib.rs (29), kuluu-session/src/session/tests.rs (4), tests/bastok_intro_live.rs (1) and tests/install_conformance.rs (2)."
 }
