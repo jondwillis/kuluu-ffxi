@@ -1,0 +1,1547 @@
+{
+  "batch": "A-C1",
+  "bead": "kuluu-next-dwfc.7",
+  "scope": "Actors cohort, batch A-C1: all 71 indexed citations in ffxi-actor (Cargo.toml, actor_state.rs, look_bend.rs, skeleton_instance.rs) and in kuluu-render camera.rs, combat_stance.rs, cutscene_camera.rs, input_mode.rs, lock_on.rs, look_at_gates.rs, look_resolver.rs, skinned_ffxi.wesl and skinned_ffxi_material.rs. Desk verification of actor motion, look-at, skeleton locator, chase camera, cutscene camera, target lock, model-file and actor lighting contracts against pinned static research and stored paired observations. kuluu-render/src/ffxi_actor_render.rs (A-C2) and kuluu/src/view_native (A-C3) are out of scope.",
+  "index": {
+    "path": "docs/reference-citation-audit.json",
+    "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+    "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+  },
+  "audit_head": "fc5b12055f8e9e825566725c674b2f4a695a6e75",
+  "sources": [
+    {
+      "path": "ffxi-actor/Cargo.toml",
+      "indexed_sha256": "b5b6142d893de36efbc7267931c9634f3d1606b7c6a94fb340fc20532374bef5",
+      "current_sha256": "e4bd2fc1a0c2019f9f59c4280b3d9e35976801f398074c25fb46b6a03d24d197",
+      "citations": 1,
+      "drift": "File changed since the index snapshot. Lines were relocated by exact text match. 1 of 1 citations map to a current line with an identical hash."
+    },
+    {
+      "path": "ffxi-actor/src/actor_state.rs",
+      "indexed_sha256": "81e0aa93a87bfeff1ee4f38064cb14a5fb4f189c481ae991c7a3ae1367e58db7",
+      "current_sha256": "81e0aa93a87bfeff1ee4f38064cb14a5fb4f189c481ae991c7a3ae1367e58db7",
+      "citations": 10,
+      "drift": "Unchanged since the index snapshot; every citation keeps its line and hash."
+    },
+    {
+      "path": "ffxi-actor/src/look_bend.rs",
+      "indexed_sha256": "cee407536a82b19e9dfeba57c6dede964e73e7e2c07ede4e460a32bf5123b824",
+      "current_sha256": "d803f4ade7c64bb9b0811c00381bd65a2af6ddfcf7855173ad3499565a8c5696",
+      "citations": 2,
+      "drift": "File changed since the index snapshot. Lines were relocated by exact text match. 2 of 2 citations map to a current line with an identical hash."
+    },
+    {
+      "path": "ffxi-actor/src/skeleton_instance.rs",
+      "indexed_sha256": "5c831b890aa33cdf4c908b3bf3ad975971e670655bfbcd72daab57e8e7f95a29",
+      "current_sha256": "004314b87c6844f1eab43e8f942f1136531a5b273903bf56670cd6c431942592",
+      "citations": 4,
+      "drift": "File changed since the index snapshot. Lines were relocated by exact text match. 4 of 4 citations map to a current line with an identical hash (4 relocated)."
+    },
+    {
+      "path": "kuluu-render/src/camera.rs",
+      "indexed_sha256": "276d0178748652f2916f23498ef35fb214c21595d52248d77f88f7d341b22b93",
+      "current_sha256": "c441edb00a07d18105cb42bfe0ddebe3752e2180642b93f8af98bbb77fa0d433",
+      "citations": 5,
+      "drift": "File changed since the index snapshot. Lines were relocated by exact text match. 2 of 5 citations map to a current line with an identical hash (2 relocated). Removed or rewritten indexed lines: 190, 226, 259."
+    },
+    {
+      "path": "kuluu-render/src/combat_stance.rs",
+      "indexed_sha256": "93eeec895174182f6ff8e06b7ac15970b74e3f339bdc16fc4f686ca0dfdeff28",
+      "current_sha256": "37306f34e67a7918d6aae71bd81969ca75417d55b243bf550caee7534e064aaa",
+      "citations": 9,
+      "drift": "File changed since the index snapshot. Lines were relocated by exact text match. 7 of 9 citations map to a current line with an identical hash (6 relocated). Removed or rewritten indexed lines: 1068, 1395."
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_sha256": "b969acd6fe683c76aaaab6df3f366da338065f62995376fa6f3cea9fe69745fe",
+      "current_sha256": "2a8175089bcefa17e3fd611b12f5423769ed49a0c73b1af4242a524ab8451255",
+      "citations": 18,
+      "drift": "File changed since the index snapshot. Lines were relocated by exact text match. 16 of 18 citations map to a current line with an identical hash (12 relocated). Removed or rewritten indexed lines: 46, 62."
+    },
+    {
+      "path": "kuluu-render/src/input_mode.rs",
+      "indexed_sha256": "5d9464c0f323d03cc64313487efd83b03f65489e50b876f7899fddf674cb6f4e",
+      "current_sha256": "ad5b1615180a59a888de540704d1726a3295a0e990a217517113c04695a8a64e",
+      "citations": 3,
+      "drift": "File changed since the index snapshot. Lines were relocated by exact text match. 3 of 3 citations map to a current line with an identical hash (2 relocated)."
+    },
+    {
+      "path": "kuluu-render/src/lock_on.rs",
+      "indexed_sha256": "300c15f84351692c8b6c3004cea9cab49390394431a34cf0a7ede8264998430b",
+      "current_sha256": "c211bf2d89da617d47598a6be4b61ee7e8929300619d28bd0d35713d4a07818d",
+      "citations": 2,
+      "drift": "File changed since the index snapshot. Lines were relocated by exact text match. 2 of 2 citations map to a current line with an identical hash (2 relocated)."
+    },
+    {
+      "path": "kuluu-render/src/look_at_gates.rs",
+      "indexed_sha256": "0aeb5a9e8baf534d5dc3698e690828a0be259cbc83e01673aaa905e03d4f84df",
+      "current_sha256": "0aeb5a9e8baf534d5dc3698e690828a0be259cbc83e01673aaa905e03d4f84df",
+      "citations": 1,
+      "drift": "Unchanged since the index snapshot; every citation keeps its line and hash."
+    },
+    {
+      "path": "kuluu-render/src/look_resolver.rs",
+      "indexed_sha256": "a883b87b7057c0d01a69f6039f6c3596aeb70cafe25b2600495a6402a8abed03",
+      "current_sha256": "4c4d57f46785b1ba059d1c298c067ede851db1d72fdb1050fdd3e634dcbde36c",
+      "citations": 8,
+      "drift": "File changed since the index snapshot. Lines were relocated by exact text match. 6 of 8 citations map to a current line with an identical hash (5 relocated). Removed or rewritten indexed lines: 204, 307."
+    },
+    {
+      "path": "kuluu-render/src/skinned_ffxi.wesl",
+      "indexed_sha256": "fc3cbc644861cb3cef6afdfe5fd6c40a726b7779438f146e80e18709501639ef",
+      "current_sha256": "5437aad4d24225724887ba6539f2fd6e7bdd0d7780b8561cba56dcb97308cfbf",
+      "citations": 7,
+      "drift": "File changed since the index snapshot. Lines were relocated by exact text match. 6 of 7 citations map to a current line with an identical hash (5 relocated). Removed or rewritten indexed lines: 305."
+    },
+    {
+      "path": "kuluu-render/src/skinned_ffxi_material.rs",
+      "indexed_sha256": "f1df5118b862242c86a081630b1f19cda4fdbfcc5ac13a4fa01089ae119e2153",
+      "current_sha256": "0b50f8b3743846162876a265bd64f6087ae6f5a4fecfd160d2994ab80c7194ab",
+      "citations": 1,
+      "drift": "File changed since the index snapshot. Lines were relocated by exact text match. 1 of 1 citations map to a current line with an identical hash."
+    }
+  ],
+  "skipped": [],
+  "prior_audit_check": "No earlier docs/reference-citation-*-contracts.json has a citations entry for these files. The shop contracts list kuluu-render/src/input_mode.rs only as a lifecycle source hash. Reused handler addresses: s2c 0x0E 0x1009b550 and 0x058 0x1009fed0 (P-C1/P-C4), event VM 0x45 0x100b44c0 (loader 0x100b4390) and 0x46 0x100b6440 (E-C2/E-C3).",
+  "authority": "research/xim, research/XIClient, research/XiPackets, research/XiEvents, research/xi-tools and research/AGENTS.md keep attribution only. Claims rest on pinned static reading of build/reference-november at 4cb22de and on stored paired observations with recorded identities. \"FFXiMain.dll retail-2026-09 RVA X\" in Kuluu comments was checked to equal pin VA 0x10000000 + X for the cited addresses. DAT skeleton, model table, camera resource and wire layouts are interoperability contracts; behaviour needs executable evidence. No generated code is copied; addresses are evidence locators.",
+  "reference_identity": {
+    "november": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game": "30261102_0",
+      "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+      "profile": "static reads need no settings"
+    },
+    "static": {
+      "tree": "build/reference-november/generated/all (pin 4cb22de)",
+      "file_sha256": {
+        "funcs_002.c": "c8dc294f95af42fbf70193eddfc958e69c557870d29da2370bc06fa226f950b5",
+        "funcs_003.c": "a20d5e52a25b18fd8e4503c722eacf3c56cb74ce7e3aa0fd5321b52ce71c6891",
+        "funcs_010.c": "564538b124849ecd19a0070acc75792033f2b2b65657f2d9bd7dcda58cca2fc8",
+        "funcs_011.c": "554bf3aaf3e816ff9ca711a7b16154b4162eac5a3ceb169e96c39dc9359545d1",
+        "funcs_012.c": "7c2bc83256010bff46c9d8d6207d89ad864e0d0fdae9ef10803a6bf261586211",
+        "funcs_013.c": "75a99bd8841431bd1847b6d5c8229f42cdaa84619f39835c9bfd00c75685429e",
+        "funcs_028.c": "66a448805ce05a85620b2884d06d9b228fc8340b369876bb642ae01e0884b130"
+      }
+    }
+  },
+  "citations": [
+    {
+      "path": "ffxi-actor/Cargo.toml",
+      "indexed_line": 6,
+      "line": 6,
+      "line_sha256": "7427d8fc41f386b76a0e9d3fdbf2b557db4de03222ef4121ee78598dfb40e7ad",
+      "current_line_sha256": "7427d8fc41f386b76a0e9d3fdbf2b557db4de03222ef4121ee78598dfb40e7ad",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Crate description: a port of XIM runtime actor pose, animation and selection logic.",
+      "disposition": "stale/drifted",
+      "evidence": "Provenance wording, not a behaviour claim. The crate now carries pinned-binary citations (look_bend.rs RVA 0x2AC60 family, actor_state.rs RVA 0xA80D0).",
+      "limits": "Reword the description so it does not present XIM as the source of the behaviour.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/actor_state.rs",
+      "indexed_line": 263,
+      "line": 263,
+      "line_sha256": "13fe1daf2bf34e107a5a35407da5483874be2ed7dd644b9ab3c02a8bb2012ac0",
+      "current_line_sha256": "13fe1daf2bf34e107a5a35407da5483874be2ed7dd644b9ab3c02a8bb2012ac0",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Fishing macro phases 0..6 map to fsh<n> clips; phases 0 and 1 loop, later phases hold the final frame.",
+      "disposition": "partial",
+      "evidence": "docs/fishing-rod-observations.json decodes the angler routines from ROM/90/15.DAT: fsh0 = AnimationLock 2700, fh0? once then fh1? x19; fsh1 = fh8? once then fh2? looping; fsh2 = fh3? then fh4?. Rows 809/810 (rod model and motions, local and remote) are matched.",
+      "limits": "The routine bodies are DAT data. The loop flag for phase 0 is a Kuluu simplification of \"fh1? x19\"; fsh7..9 and the resolution holds are unpaired. docs/fishing-contract-audit.json keeps fishing.pose-phases unverified.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.29.4"
+      ],
+      "scorecard_rows": [
+        "craft: Fishing rod model and motions on the local caster",
+        "craft: Fishing rod model and motions on another player"
+      ]
+    },
+    {
+      "path": "ffxi-actor/src/actor_state.rs",
+      "indexed_line": 315,
+      "line": 315,
+      "line_sha256": "251fe047f0e36db555a490edabbdcb6528e9804ce9a979fb7bcbe08ea9a5427f",
+      "current_line_sha256": "251fe047f0e36db555a490edabbdcb6528e9804ce9a979fb7bcbe08ea9a5427f",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Travel slower than a still threshold (Kuluu squared speed 1e-5) classifies to no direction.",
+      "disposition": "partial",
+      "evidence": "Pinned classifier f_100a80d0 (funcs_011.c) returns 0 when the travel length is below 0.001 (0x1032b22c), takes the bearing from actor +0xd4/+0xd8/+0xdc to the argument point, rotates it by +pi/4 and -pi/4 (push 0x3f490e56 / 0xbf490e56, helper 0x10027bd0) and classifies by the signs of two dot products against 0.0 (0x1032a5d8): four 90-degree sectors split at the diagonals, buckets 1..4. Chooser f_100c8bb0 (0x100c8d9e..0x100c8dbf) maps bucket 2 to mvr, 3 to mvb, 4 to mvl; caller f_100a7b80 stores it (0x100a7ef1/0x100a7ef9) and applies the 2<->4 flip latch (byte +0x5b1).",
+      "limits": "Contradiction: Kuluu bands (forward cos >= 0.25, backward cos <= -0.75, still below squared speed 1e-5) differ from the reference sectors and 0.001 length (bug kuluu-next-dwfc.7.1). No scorecard row covers motion choice at diagonal travel.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/actor_state.rs",
+      "indexed_line": 319,
+      "line": 319,
+      "line_sha256": "887ba5bbcfc42810c1b86c0f7a115ef5f6290bd13590209cc50f46ef49b0903d",
+      "current_line_sha256": "887ba5bbcfc42810c1b86c0f7a115ef5f6290bd13590209cc50f46ef49b0903d",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Direction bucketing applies forward > horizontal > backward preference to two cosines on the reference axes.",
+      "disposition": "partial",
+      "evidence": "Pinned classifier f_100a80d0 (funcs_011.c) returns 0 when the travel length is below 0.001 (0x1032b22c), takes the bearing from actor +0xd4/+0xd8/+0xdc to the argument point, rotates it by +pi/4 and -pi/4 (push 0x3f490e56 / 0xbf490e56, helper 0x10027bd0) and classifies by the signs of two dot products against 0.0 (0x1032a5d8): four 90-degree sectors split at the diagonals, buckets 1..4. Chooser f_100c8bb0 (0x100c8d9e..0x100c8dbf) maps bucket 2 to mvr, 3 to mvb, 4 to mvl; caller f_100a7b80 stores it (0x100a7ef1/0x100a7ef9) and applies the 2<->4 flip latch (byte +0x5b1).",
+      "limits": "Contradiction: Kuluu bands (forward cos >= 0.25, backward cos <= -0.75, still below squared speed 1e-5) differ from the reference sectors and 0.001 length (bug kuluu-next-dwfc.7.1). No scorecard row covers motion choice at diagonal travel.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/actor_state.rs",
+      "indexed_line": 320,
+      "line": 320,
+      "line_sha256": "9f1cd4e39102794dec18902d8bc2fb835abb191ebfe209bbe3f4218407863793",
+      "current_line_sha256": "9f1cd4e39102794dec18902d8bc2fb835abb191ebfe209bbe3f4218407863793",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Preference order forward > horizontal > backward (FORWARD_COS_MIN 0.25, BACKWARD_COS_MAX -0.75).",
+      "disposition": "partial",
+      "evidence": "Pinned classifier f_100a80d0 (funcs_011.c) returns 0 when the travel length is below 0.001 (0x1032b22c), takes the bearing from actor +0xd4/+0xd8/+0xdc to the argument point, rotates it by +pi/4 and -pi/4 (push 0x3f490e56 / 0xbf490e56, helper 0x10027bd0) and classifies by the signs of two dot products against 0.0 (0x1032a5d8): four 90-degree sectors split at the diagonals, buckets 1..4. Chooser f_100c8bb0 (0x100c8d9e..0x100c8dbf) maps bucket 2 to mvr, 3 to mvb, 4 to mvl; caller f_100a7b80 stores it (0x100a7ef1/0x100a7ef9) and applies the 2<->4 flip latch (byte +0x5b1).",
+      "limits": "Contradiction: Kuluu bands (forward cos >= 0.25, backward cos <= -0.75, still below squared speed 1e-5) differ from the reference sectors and 0.001 length (bug kuluu-next-dwfc.7.1). No scorecard row covers motion choice at diagonal travel.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/actor_state.rs",
+      "indexed_line": 348,
+      "line": 348,
+      "line_sha256": "eaa1f85777b6428de55ccba1e5db851a55571314ed036ead9a260905b12c6b88",
+      "current_line_sha256": "eaa1f85777b6428de55ccba1e5db851a55571314ed036ead9a260905b12c6b88",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Movement direction measures travel against the bearing from the actor to its target.",
+      "disposition": "observed contract",
+      "evidence": "f_100a80d0 builds the bearing from the actor position (+0xd4/+0xd8/+0xdc) to the argument point before the sector test.",
+      "limits": "The sector thresholds on top of this bearing are contradicted (see lines 315-320, kuluu-next-dwfc.7.1).",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/actor_state.rs",
+      "indexed_line": 351,
+      "line": 351,
+      "line_sha256": "dbd9565256627975d62479b27258f0a7fcbce9953158bcf2608976b131dd81e6",
+      "current_line_sha256": "dbd9565256627975d62479b27258f0a7fcbce9953158bcf2608976b131dd81e6",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "With no locked target and no strafe, the classifier answers None.",
+      "disposition": "partial",
+      "evidence": "Caller f_100a7b80 calls f_100a80d0 at 0x100a7ef1 on its locked/strafe path; the no-target branch was not traced.",
+      "limits": "Which caller state skips classification is not recorded.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/actor_state.rs",
+      "indexed_line": 366,
+      "line": 366,
+      "line_sha256": "1557bc94f5dc0196eba4881be26641385ab393a690db4283004936db3a9d537e",
+      "current_line_sha256": "1557bc94f5dc0196eba4881be26641385ab393a690db4283004936db3a9d537e",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Lateral axis is bearing x UP = (-bearing.z, bearing.x) in the XZ plane.",
+      "disposition": "partial",
+      "evidence": "Pinned classifier f_100a80d0 (funcs_011.c) returns 0 when the travel length is below 0.001 (0x1032b22c), takes the bearing from actor +0xd4/+0xd8/+0xdc to the argument point, rotates it by +pi/4 and -pi/4 (push 0x3f490e56 / 0xbf490e56, helper 0x10027bd0) and classifies by the signs of two dot products against 0.0 (0x1032a5d8): four 90-degree sectors split at the diagonals, buckets 1..4. Chooser f_100c8bb0 (0x100c8d9e..0x100c8dbf) maps bucket 2 to mvr, 3 to mvb, 4 to mvl; caller f_100a7b80 stores it (0x100a7ef1/0x100a7ef9) and applies the 2<->4 flip latch (byte +0x5b1).",
+      "limits": "The reference uses two diagonal axes (bearing rotated by +/-pi/4), not one lateral axis. The left/right sign mapping against mvl/mvr is not yet confirmed (kuluu-next-dwfc.7.1).",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/actor_state.rs",
+      "indexed_line": 885,
+      "line": 885,
+      "line_sha256": "efea6c768e15fd7dce51589875d8dd437389b3b8fac831b3c98d66a0a9911124",
+      "current_line_sha256": "efea6c768e15fd7dce51589875d8dd437389b3b8fac831b3c98d66a0a9911124",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Test: travel along +Z against the lateral axis (-b.z, b.x) gives the expected side.",
+      "disposition": "partial",
+      "evidence": "Pinned classifier f_100a80d0 (funcs_011.c) returns 0 when the travel length is below 0.001 (0x1032b22c), takes the bearing from actor +0xd4/+0xd8/+0xdc to the argument point, rotates it by +pi/4 and -pi/4 (push 0x3f490e56 / 0xbf490e56, helper 0x10027bd0) and classifies by the signs of two dot products against 0.0 (0x1032a5d8): four 90-degree sectors split at the diagonals, buckets 1..4. Chooser f_100c8bb0 (0x100c8d9e..0x100c8dbf) maps bucket 2 to mvr, 3 to mvb, 4 to mvl; caller f_100a7b80 stores it (0x100a7ef1/0x100a7ef9) and applies the 2<->4 flip latch (byte +0x5b1).",
+      "limits": "The reference uses two diagonal axes (bearing rotated by +/-pi/4), not one lateral axis. The left/right sign mapping against mvl/mvr is not yet confirmed (kuluu-next-dwfc.7.1).",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/actor_state.rs",
+      "indexed_line": 896,
+      "line": 896,
+      "line_sha256": "8bb875bacfe4604215fee3c024b0c592c4f96f43cad769eeca0e33fd4c07442b",
+      "current_line_sha256": "8bb875bacfe4604215fee3c024b0c592c4f96f43cad769eeca0e33fd4c07442b",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Test: cos 0.5 is still Forward and cos -0.9 is Backward under the preference band.",
+      "disposition": "partial",
+      "evidence": "Pinned classifier f_100a80d0 (funcs_011.c) returns 0 when the travel length is below 0.001 (0x1032b22c), takes the bearing from actor +0xd4/+0xd8/+0xdc to the argument point, rotates it by +pi/4 and -pi/4 (push 0x3f490e56 / 0xbf490e56, helper 0x10027bd0) and classifies by the signs of two dot products against 0.0 (0x1032a5d8): four 90-degree sectors split at the diagonals, buckets 1..4. Chooser f_100c8bb0 (0x100c8d9e..0x100c8dbf) maps bucket 2 to mvr, 3 to mvb, 4 to mvl; caller f_100a7b80 stores it (0x100a7ef1/0x100a7ef9) and applies the 2<->4 flip latch (byte +0x5b1).",
+      "limits": "Contradiction: cos 0.5 (60 degrees off the bearing) is a lateral sector in the reference. The test pins the XIM band (kuluu-next-dwfc.7.1).",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/actor_state.rs",
+      "indexed_line": 919,
+      "line": 919,
+      "line_sha256": "be6d6a7b8ada491c19d8cd8e307b455272b4bc60e0013a363ef783ecb5d0ac29",
+      "current_line_sha256": "be6d6a7b8ada491c19d8cd8e307b455272b4bc60e0013a363ef783ecb5d0ac29",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Test: walk/run gait is speed versus speed_base from the 0x0E position update; a run lifts speed only.",
+      "disposition": "partial",
+      "evidence": "s2c 0x0E handler 0x1009b550 stores packet+0x1C (Speed) x0.1 to actor +0x15c and packet+0x1D (SpeedBase) x0.1 to +0x9c (0x1009bb32..0x1009bb78); 0x1008e3f0 passes them to model vtable +0x1a4 and +0x1ac (P-C4 docs/reference-citation-protocol-snapshot-contracts.json).",
+      "limits": "The rule that compares the two bytes to choose the walk or run motion was not located.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.31",
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/look_bend.rs",
+      "indexed_line": 19,
+      "line": 19,
+      "line_sha256": "1e2b6d8079fcd64ae5e914220effba43dc2ff23a55cfe5d5a3b1b64d23728741",
+      "current_line_sha256": "1e2b6d8079fcd64ae5e914220effba43dc2ff23a55cfe5d5a3b1b64d23728741",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "The bend measures both shared vectors from reference slot 4, fetched beside slot 3.",
+      "disposition": "observed contract",
+      "evidence": "f_1002ac60 (funcs_003.c): push 3 / call 0x1002a750 at 0x1002ac74..0x1002ac84 and push 4 / call 0x1002a750 at 0x1002ac8e..0x1002ac92. The XIM text supplies the EID name only.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/look_bend.rs",
+      "indexed_line": 54,
+      "line": 54,
+      "line_sha256": "3fe5a9ff399dd924fd722e48805a86175ae2b74ccede5c40fcb8e6a50b2650fb",
+      "current_line_sha256": "3fe5a9ff399dd924fd722e48805a86175ae2b74ccede5c40fcb8e6a50b2650fb",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "The bend records reference slots {3, 7}; slot 7 is the parent of slot 3 on shipped rigs.",
+      "disposition": "observed contract",
+      "evidence": "f_1002ac60 writes the byte pair 3 and 7 at 0x1002ac7a/0x1002ac7f and resolves each through the reference table (0x1002a9b0). Parentage is DAT skeleton data (interoperability).",
+      "limits": "The XIM names EID_NECK/EID_CHEST are labels only.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/skeleton_instance.rs",
+      "indexed_line": 29,
+      "line": 109,
+      "line_sha256": "fe1ac47921747aece93241fe9551404d957d935415d412ff02320d096df864dd",
+      "current_line_sha256": "fe1ac47921747aece93241fe9551404d957d935415d412ff02320d096df864dd",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "A mounted rider is pinned to joint 2 (the hip).",
+      "disposition": "partial",
+      "evidence": "Joint order is DAT skeleton data. No pinned function was traced for the mount attach joint.",
+      "limits": "The rider joint and offset are unverified; the mounted rider pose comparisons are open.",
+      "next_existing_work": [
+        "kuluu-next-7m8.23.1",
+        "kuluu-next-f6s0.30.8",
+        "kuluu-next-sbci"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/skeleton_instance.rs",
+      "indexed_line": 309,
+      "line": 550,
+      "line_sha256": "85a1180b30af2173ed0a85b808d5400ae3d8f6786842253d367582bca8e27e69",
+      "current_line_sha256": "85a1180b30af2173ed0a85b808d5400ae3d8f6786842253d367582bca8e27e69",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Locator 2 (nameplate point) bypasses animated bones and uses the bind position.",
+      "disposition": "observed contract",
+      "evidence": "f_1002c400 (funcs_003.c) tests cmp edi,2 at 0x1002c40c and branches to 0x1002b5a0 for that locator.",
+      "limits": "The nameplate height itself has paired coverage only through nameplate rows that are not locator-specific.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/skeleton_instance.rs",
+      "indexed_line": 326,
+      "line": 567,
+      "line_sha256": "03f53450254fc303cb0b896970894e0f2b9cf4c9391560fc4e3f019e0f8f45a1",
+      "current_line_sha256": "03f53450254fc303cb0b896970894e0f2b9cf4c9391560fc4e3f019e0f8f45a1",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Skeleton references 49..51 are selectors for the nearest of ring references 13..20 to the other actor.",
+      "disposition": "unresolved caller",
+      "evidence": "The DAT facts (49..51 joint 0 offset zero, 13..20 at torso height) are pinned by real-DAT tests. No pinned function that resolves 49..51 was located.",
+      "limits": "The rule decides hit spark side; 50 and 51 differences are unknown.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "ffxi-actor/src/skeleton_instance.rs",
+      "indexed_line": 333,
+      "line": 574,
+      "line_sha256": "85e6bf29ecaee78bde9e9e946e0e2610a6eae5fdc8eece47ffc2a72259a497af",
+      "current_line_sha256": "85e6bf29ecaee78bde9e9e946e0e2610a6eae5fdc8eece47ffc2a72259a497af",
+      "historical_sources": [
+        "research/AGENTS"
+      ],
+      "contract": "The nearest-of-eight rule is XIM's and is unverified.",
+      "disposition": "unresolved caller",
+      "evidence": "The DAT facts (49..51 joint 0 offset zero, 13..20 at torso height) are pinned by real-DAT tests. No pinned function that resolves 49..51 was located.",
+      "limits": "The rule decides hit spark side; 50 and 51 differences are unknown.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.2"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/camera.rs",
+      "indexed_line": 120,
+      "line": 168,
+      "line_sha256": "1554371d8d6bfe2cfd9ae7ea0d11befd6c1a69a96959472f2a0c32115784ff6a",
+      "current_line_sha256": "1554371d8d6bfe2cfd9ae7ea0d11befd6c1a69a96959472f2a0c32115784ff6a",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "A mounted rider nameplate anchor rises MOUNTED_ANCHOR_RISE 1.3 above the chocobo root bone.",
+      "disposition": "unresolved caller",
+      "evidence": "f_1002c400 (nameplate locator path) has no 1.3 constant. The only 1.3f in the DLL (0x10337d8c) is read at 0x1019a472 in f_1019a3d0, 2D UI code.",
+      "limits": "No paired still of a mounted nameplate.",
+      "next_existing_work": [
+        "kuluu-next-dwfc.7.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/camera.rs",
+      "indexed_line": 190,
+      "line": null,
+      "line_sha256": "4f63828fcdd443fbd79428efb53f6d80d4e9e80c5f8c0b0f646f3587c76e41f5",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Retail has no pitch clamp: a tilt adds to the eye height and leaves the horizontal offset alone.",
+      "disposition": "stale/drifted",
+      "evidence": "The cited line was removed. Current lines 252-261 keep the claim without a citation and set PITCH_MIN/PITCH_MAX to pi/2 - 0.05.",
+      "limits": "Rows 798 and 896 (arrow-key pitch rate and limits) are matched; the uncited claim rests on them.",
+      "next_existing_work": [
+        "kuluu-next-7m8.17"
+      ],
+      "scorecard_rows": [
+        "movement: Camera pitch with arrow keys: rate and limits",
+        "camera: Down arrow pitches the camera"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/camera.rs",
+      "indexed_line": 223,
+      "line": 283,
+      "line_sha256": "41e655c09ebcd3ae61a50098ecf18321f5971dedae127af5234b203b117f22ea",
+      "current_line_sha256": "41e655c09ebcd3ae61a50098ecf18321f5971dedae127af5234b203b117f22ea",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Chase radius 6: the orbit rate is normalised by 6/distance and the follow easing changes regime above 6.",
+      "disposition": "partial",
+      "evidence": "f_1001ee60 (funcs_002.c) loads 6.0 (0x1032b3e8) at 0x1001f090 and 0x1001f1f8; at 0x1001fd32 it tests distance >= 6 and scales (distance - 6). The 3.0 floors (0x1032ad38) are a 3D floor at 0x1001fd89 and an XZ floor at 0x1001fe04, which corroborate DIST_MIN and MIN_XZ_STANDOFF = 3.",
+      "limits": "The hard DIST_MAX = 6 clamp is a Kuluu inference; the reference pulls back with easing above 6 rather than clamping. docs/mouse-cam-view-and-mouse-control-observations.json measures horizontal distance 4.9 in Normal.",
+      "next_existing_work": [
+        "kuluu-next-7m8.17",
+        "kuluu-next-wws",
+        "kuluu-next-wws.1"
+      ],
+      "scorecard_rows": [
+        "combat: Lock-on camera distance and pitch",
+        "camera: Camera moves close when a wall is directly behind the character"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/camera.rs",
+      "indexed_line": 226,
+      "line": null,
+      "line_sha256": "1f35b3d507ca6b365da2db5fb97333aabe7fdb5b1b8a2654029c9c24bf6d9635",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "XIM PolarCamera maximumRadius = 6.",
+      "disposition": "stale/drifted",
+      "evidence": "The cited line was removed; the radius claim now rests on line 283.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-7m8.17"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/camera.rs",
+      "indexed_line": 259,
+      "line": null,
+      "line_sha256": "7eeb0c96ff2f8a2fff971098113f0436f7e82ce863814e4e29509d9b42196d19",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "The chase camera rests fully zoomed out, as XIM does.",
+      "disposition": "stale/drifted",
+      "evidence": "The cited line was removed; RESTING_STANDOFF replaced the XIM rule.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-7m8.17"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/combat_stance.rs",
+      "indexed_line": 27,
+      "line": 27,
+      "line_sha256": "398449807f73cd4faea78f597ee3e43eaf41d1aac0a0c98502a5932fcdb10837",
+      "current_line_sha256": "398449807f73cd4faea78f597ee3e43eaf41d1aac0a0c98502a5932fcdb10837",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Main battle animation directory comes from per-race DLL tables.",
+      "disposition": "observed contract",
+      "evidence": "Pinned getters f_100d2e30 (cmp edi,9), f_100d1970 and f_100d16c0 (funcs_013.c) read the tables; the values are DLL data (interoperability) and the test at line 1987 pins the Hume male values.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/combat_stance.rs",
+      "indexed_line": 498,
+      "line": 502,
+      "line_sha256": "20bcf9853a4a67d74cdc9f2f155a544539fde8418c97999e94a617d44c7abb50",
+      "current_line_sha256": "20bcf9853a4a67d74cdc9f2f155a544539fde8418c97999e94a617d44c7abb50",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "Remote motion follows 0x0E updates: speed, update spacing and jump distance decide the chase.",
+      "disposition": "partial",
+      "evidence": "Speed = packet+0x1C x0.1 yalms/s at 0x1009bb32..0x1009bb54 (P-C4). docs/remote-npc-motion-observations.md and docs/npc-motion-port-verification.json record the remote chase.",
+      "limits": "Update spacing and jump-distance thresholds were not located in the pinned code.",
+      "next_existing_work": [
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/combat_stance.rs",
+      "indexed_line": 780,
+      "line": 787,
+      "line_sha256": "9d160f69f496de8029e7da44baead8b86abad5b40b92f139d28509ef5076f628",
+      "current_line_sha256": "9d160f69f496de8029e7da44baead8b86abad5b40b92f139d28509ef5076f628",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "No velocity smoothing or enter/exit hysteresis on the remote chase path.",
+      "disposition": "partial",
+      "evidence": "The 0x0E handler 0x1009b550 writes speed and position directly; no hysteresis state was seen in the handler.",
+      "limits": "The per-frame mover that consumes +0x15c was not traced, so absence of smoothing is not established.",
+      "next_existing_work": [
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/combat_stance.rs",
+      "indexed_line": 939,
+      "line": 945,
+      "line_sha256": "49f9de444a937fa9d6d50209a4da515446d0f49944091396518614f397e704c8",
+      "current_line_sha256": "49f9de444a937fa9d6d50209a4da515446d0f49944091396518614f397e704c8",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "The 0x0E speed byte is yalms per second times 10.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x0E handler 0x1009b550: packet+0x1C x0.1 (0x1032b378) to actor +0x15c at 0x1009bb32..0x1009bb54 (P-C4 observed contract).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/combat_stance.rs",
+      "indexed_line": 965,
+      "line": 983,
+      "line_sha256": "afc0ac8543d1efd1ec52147ba405085a9fe09546f259c7a88f9621ea532215f4",
+      "current_line_sha256": "afc0ac8543d1efd1ec52147ba405085a9fe09546f259c7a88f9621ea532215f4",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "Last 0x0E speed byte observed for the entity, in the same tenth-yalm unit.",
+      "disposition": "observed contract",
+      "evidence": "Same handler evidence as line 945 (0x1009b550, 0x1009bb32..0x1009bb54).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/combat_stance.rs",
+      "indexed_line": 1068,
+      "line": null,
+      "line_sha256": "848f0584931532d9939f3d38f331bf9b81177648b7b0972aecbabc01a7e9ed91",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "Remote motion stops on arrival with no speed hysteresis.",
+      "disposition": "stale/drifted",
+      "evidence": "The cited line was removed.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/combat_stance.rs",
+      "indexed_line": 1395,
+      "line": null,
+      "line_sha256": "f633adc37f124f75c60458f719e8d861d622db7d94d39a4c549aef36c0dac444",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "No velocity state, so a stop can never overshoot.",
+      "disposition": "stale/drifted",
+      "evidence": "The cited line was removed.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-7m8.23"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/combat_stance.rs",
+      "indexed_line": 1733,
+      "line": 1987,
+      "line_sha256": "162f8a263a3a409d059ccc3b9ffb3b437b8c4b1907576924df28a69c8d070916",
+      "current_line_sha256": "162f8a263a3a409d059ccc3b9ffb3b437b8c4b1907576924df28a69c8d070916",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Test: base battle animation index tables give the waist/cloth pair per race.",
+      "disposition": "observed contract",
+      "evidence": "The test reads the installed DLL tables (interoperability data) through the getters f_100d1970/f_100d16c0 identified at the pin.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/combat_stance.rs",
+      "indexed_line": 1738,
+      "line": 1992,
+      "line_sha256": "926b2d66b67ec42b1c539c379e7379397e00fc5af2322570fb2ab62ef7f7eeaa",
+      "current_line_sha256": "926b2d66b67ec42b1c539c379e7379397e00fc5af2322570fb2ab62ef7f7eeaa",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "The partner index uses a stride-4 read at index*4 + 2.",
+      "disposition": "partial",
+      "evidence": "Table layout is DLL data; the test pins the expected values.",
+      "limits": "The stride-4 read instruction was not located in f_100d1970/f_100d16c0.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 2,
+      "line": 2,
+      "line_sha256": "d98f287518281b5624423e07f302f204a8a82fc21096e94e195e89603e8e2cf9",
+      "current_line_sha256": "d98f287518281b5624423e07f302f204a8a82fc21096e94e195e89603e8e2cf9",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Cutscene camera routes are kind 0x06 camera resources a scheduler routine drives along a spline path.",
+      "disposition": "observed contract",
+      "evidence": "docs/launcher-camera-observations.md: 40 title flyover poses agree within 0.0008 units in the reference and Kuluu reproduces them within 0.001; rows 902-916 matched; row 1535 (CoP csid 758) matched on stills.",
+      "limits": "Attached routes are not covered by the matched rows.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": [
+        "lobby: Title flyover: camera motion and shot order in zone 130",
+        "lobby: Character selection: opening camera and idle close-up",
+        "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 16,
+      "line": 16,
+      "line_sha256": "ddf1922d22d531d40d51c7cd91334d25bc51a1b79f0b2472e88ae2ec52abf696",
+      "current_line_sha256": "ddf1922d22d531d40d51c7cd91334d25bc51a1b79f0b2472e88ae2ec52abf696",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "A zero chord takes a floor length (0.01) so chordal parameterisation stays finite.",
+      "disposition": "partial",
+      "evidence": "docs/launcher-camera-observations.md: 40 title flyover poses agree within 0.0008 units in the reference and Kuluu reproduces them within 0.001; rows 902-916 matched; row 1535 (CoP csid 758) matched on stills.",
+      "limits": "No observed route has stacked control points; the floor value is unobserved.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 20,
+      "line": 20,
+      "line_sha256": "5619a03f804d884f3a0512b1c2ea76497666f04f35800775fea3925cd097d7e7",
+      "current_line_sha256": "5619a03f804d884f3a0512b1c2ea76497666f04f35800775fea3925cd097d7e7",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "The default chase eye stands 3.0 behind the actor along its facing.",
+      "disposition": "partial",
+      "evidence": "f_1001ee60 uses 3.0 (0x1032ad38) as distance floors at 0x1001fd89 and 0x1001fe04. docs/event-mines-opening-live-observations.json records the END_AT_CURRENT_POS scenario.",
+      "limits": "The default endpoint function was not traced; 3.0 as the endpoint distance is inferred.",
+      "next_existing_work": [
+        "kuluu-next-7m8.17",
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 24,
+      "line": 24,
+      "line_sha256": "f92ec093960ba3abd346010860eea5033408208d3fa0a876d2ee3178c556c49c",
+      "current_line_sha256": "f92ec093960ba3abd346010860eea5033408208d3fa0a876d2ee3178c556c49c",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Five authored progression curves over normalised time; linear when the smoothing resource is absent.",
+      "disposition": "observed contract",
+      "evidence": "docs/launcher-camera-observations.md: 40 title flyover poses agree within 0.0008 units in the reference and Kuluu reproduces them within 0.001; rows 902-916 matched; row 1535 (CoP csid 758) matched on stills.",
+      "limits": "Only the curves used by the title flyover and csid 758 are covered.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": [
+        "lobby: Title flyover: camera motion and shot order in zone 130",
+        "lobby: Character selection: opening camera and idle close-up"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 46,
+      "line": null,
+      "line_sha256": "83eab9d9c08b3e6827618c1ca23e250ea371a4e374d5f77af78b601736949839",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "One of three chordal Catmull-Rom splines.",
+      "disposition": "stale/drifted",
+      "evidence": "The cited line was removed (commit 572b8393 replaced the spline module; Bead kuluu-next-f6s0.18.37 closed).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 62,
+      "line": null,
+      "line_sha256": "cb4530b0b5d52dacb6df8194c164112865d6097368df5d7ae728e59125700b3e",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Per-segment Hermite basis matrices.",
+      "disposition": "stale/drifted",
+      "evidence": "The cited line was removed with the same spline rewrite.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 197,
+      "line": 135,
+      "line_sha256": "0434c062cff3e6454ccb0ed1bcd4408e7d8f1ca0afa38fb3f75260f1492bf3a8",
+      "current_line_sha256": "0434c062cff3e6454ccb0ed1bcd4408e7d8f1ca0afa38fb3f75260f1492bf3a8",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "A straight-path endpoint or locked point carries roll and focal length in Param.",
+      "disposition": "partial",
+      "evidence": "Control point fields are DAT camera resource data (interoperability). docs/launcher-camera-observations.md: 40 title flyover poses agree within 0.0008 units in the reference and Kuluu reproduces them within 0.001; rows 902-916 matched; row 1535 (CoP csid 758) matched on stills.",
+      "limits": "Roll and focal from Param are not checked separately.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 231,
+      "line": 169,
+      "line_sha256": "84e6a498b4d9be286143bd9f29b98664114e2471431e4604c504e704d9167ccf",
+      "current_line_sha256": "84e6a498b4d9be286143bd9f29b98664114e2471431e4604c504e704d9167ccf",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "START_AT_CURRENT_POS substitutes the operator camera state at route start.",
+      "disposition": "partial",
+      "evidence": "Commit 3011f121 implements it from docs/event-mines-opening-live-observations.json (Bead kuluu-next-f6s0.18.37, closed).",
+      "limits": "No scorecard row pairs the substitution.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 260,
+      "line": 209,
+      "line_sha256": "89f13c50097fa88aba49f6a66f2649fa854ed2bf45cba0c31b31a6e336214185",
+      "current_line_sha256": "89f13c50097fa88aba49f6a66f2649fa854ed2bf45cba0c31b31a6e336214185",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "An attached route seeds the smoothed attach matrix at task creation and chases it at InterpFactor/255 per frame.",
+      "disposition": "partial",
+      "evidence": "InterpFactor is a camera resource field (interoperability).",
+      "limits": "The chase rate was not observed or traced.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24",
+        "kuluu-next-smjg.7"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 292,
+      "line": 241,
+      "line_sha256": "a0e9b6e41001bf3f867d88dd276236d0d05b27af804741a0e68db007c1b20add",
+      "current_line_sha256": "a0e9b6e41001bf3f867d88dd276236d0d05b27af804741a0e68db007c1b20add",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "A running route outputs eye, look-at, roll and focal per frame over a scaled duration.",
+      "disposition": "observed contract",
+      "evidence": "docs/launcher-camera-observations.md: 40 title flyover poses agree within 0.0008 units in the reference and Kuluu reproduces them within 0.001; rows 902-916 matched; row 1535 (CoP csid 758) matched on stills.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": [
+        "lobby: Title flyover: camera motion and shot order in zone 130",
+        "lobby: Character selection: opening camera and idle close-up",
+        "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 316,
+      "line": 265,
+      "line_sha256": "82e7d0ddbf576581b909a023441cb7b4e1d482c3d0a019956a173ab002fb78a8",
+      "current_line_sha256": "82e7d0ddbf576581b909a023441cb7b4e1d482c3d0a019956a173ab002fb78a8",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "A new task replaces the running one; a zero-duration locked route is a hard cut.",
+      "disposition": "partial",
+      "evidence": "docs/event-mines-opening-live-observations.json (route replacement in the Mines opening).",
+      "limits": "The zero-duration hard cut is not paired.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 502,
+      "line": 451,
+      "line_sha256": "6aca35f3971a8fb0dd743eb94d369f64cfae703c9ca2c9fbc42d7f1d1473a7c6",
+      "current_line_sha256": "6aca35f3971a8fb0dd743eb94d369f64cfae703c9ca2c9fbc42d7f1d1473a7c6",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Attach mode 1: origin at the caster EID point, rotation the caster yaw.",
+      "disposition": "partial",
+      "evidence": "EID points are skeleton reference data (interoperability).",
+      "limits": "No attached route observed; the attach matrix builder was not traced.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24",
+        "kuluu-next-smjg.7"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 517,
+      "line": 466,
+      "line_sha256": "f6930adf60f017f34cc651ef5e82686f5c441b966f0bf728ce92641345fc4298",
+      "current_line_sha256": "f6930adf60f017f34cc651ef5e82686f5c441b966f0bf728ce92641345fc4298",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "A locator resolves through the skeleton EID table, else a fraction of actor height.",
+      "disposition": "partial",
+      "evidence": "The skeleton reference table is DAT data.",
+      "limits": "The height-fraction fallback is a Kuluu choice for unloaded models.",
+      "next_existing_work": [
+        "kuluu-next-7m8.11.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 543,
+      "line": 492,
+      "line_sha256": "3dcef875521f3dfc498e4e1a8a3711f5e5c4a4c5952bc841c5e7da9930c90c5c",
+      "current_line_sha256": "3dcef875521f3dfc498e4e1a8a3711f5e5c4a4c5952bc841c5e7da9930c90c5c",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Named EID body point indices and height fractions.",
+      "disposition": "partial",
+      "evidence": "Indices are DAT skeleton reference slots.",
+      "limits": "Height fractions are Kuluu stand-ins.",
+      "next_existing_work": [
+        "kuluu-next-7m8.11.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 593,
+      "line": 542,
+      "line_sha256": "ea1867444a21f7abb8017e19ed0cd4c71985b780f293532021bc94ae419c8ce6",
+      "current_line_sha256": "ea1867444a21f7abb8017e19ed0cd4c71985b780f293532021bc94ae419c8ce6",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "0x46 DEFCAMERA case 1 disables control and holds the last frame; only case 0 kills tasks and re-seats the chase.",
+      "disposition": "partial",
+      "evidence": "Event VM 0x46 handler 0x100b6440 has four cases that save and restore camera globals 0x1035dff0..0x1035dffc and 0x10223240 (E-C2/E-C3 audits).",
+      "limits": "The hold of the last frame after a finished route is not paired.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24",
+        "kuluu-next-7m8.17"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 661,
+      "line": 610,
+      "line_sha256": "5619a03f804d884f3a0512b1c2ea76497666f04f35800775fea3925cd097d7e7",
+      "current_line_sha256": "5619a03f804d884f3a0512b1c2ea76497666f04f35800775fea3925cd097d7e7",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "END_AT_CURRENT_POS substitutes the default chase state; focal is 280 first person and 350 otherwise.",
+      "disposition": "partial",
+      "evidence": "docs/reference-camera-focal-research-20261201.md records the 350 default and 280 first-person focal.",
+      "limits": "The 3.0 standoff is inferred (see line 20).",
+      "next_existing_work": [
+        "kuluu-next-7m8.24",
+        "kuluu-next-7m8.17"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 701,
+      "line": 650,
+      "line_sha256": "52e832174a40cd1aa7efb892684f73420645b0b2a098b176bc674bb4af84108e",
+      "current_line_sha256": "52e832174a40cd1aa7efb892684f73420645b0b2a098b176bc674bb4af84108e",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Event VM 0x45 starts a camera route for the scheduler routine.",
+      "disposition": "partial",
+      "evidence": "0x45 handler 0x100b44c0 with loader 0x100b4390 (E-C3).",
+      "limits": "Route start timing against the scheduler is not paired.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24"
+      ],
+      "scorecard_rows": [
+        "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "indexed_line": 747,
+      "line": 696,
+      "line_sha256": "2ce156095b2ef138a5e6043745953447d117ec7424ed91afdef94139364a3434",
+      "current_line_sha256": "2ce156095b2ef138a5e6043745953447d117ec7424ed91afdef94139364a3434",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "DEFCAMERA case 0 kills every camera task and re-seats the chase at the player.",
+      "disposition": "partial",
+      "evidence": "0x46 handler 0x100b6440 case table (E-C2/E-C3).",
+      "limits": "The re-seat pose is not paired.",
+      "next_existing_work": [
+        "kuluu-next-7m8.24",
+        "kuluu-next-7m8.17"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/input_mode.rs",
+      "indexed_line": 68,
+      "line": 68,
+      "line_sha256": "68b23b3d4aa254efe2355fdf2d78072547d92f5366ac79bb0380e7a7de64d50c",
+      "current_line_sha256": "68b23b3d4aa254efe2355fdf2d78072547d92f5366ac79bb0380e7a7de64d50c",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "Switch Target confirm asks the server to move the battle target; it becomes main target when 0x058 lands.",
+      "disposition": "partial",
+      "evidence": "s2c 0x058 handler 0x1009fed0 retargets through 0x10159230 (P-C decode audit). Row 1423 matched.",
+      "limits": "The c2s request, the hold until 0x058 and the lapse timeout are not paired.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.19",
+        "kuluu-next-n2df.18"
+      ],
+      "scorecard_rows": [
+        "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/input_mode.rs",
+      "indexed_line": 96,
+      "line": 143,
+      "line_sha256": "68b23b3d4aa254efe2355fdf2d78072547d92f5366ac79bb0380e7a7de64d50c",
+      "current_line_sha256": "68b23b3d4aa254efe2355fdf2d78072547d92f5366ac79bb0380e7a7de64d50c",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "The picker holds until 0x058 commits the candidate; cycling cancels the wait.",
+      "disposition": "partial",
+      "evidence": "s2c 0x058 handler 0x1009fed0 retargets through 0x10159230 (P-C decode audit). Row 1423 matched.",
+      "limits": "The c2s request, the hold until 0x058 and the lapse timeout are not paired.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.19",
+        "kuluu-next-n2df.18"
+      ],
+      "scorecard_rows": [
+        "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/input_mode.rs",
+      "indexed_line": 100,
+      "line": 147,
+      "line_sha256": "68b23b3d4aa254efe2355fdf2d78072547d92f5366ac79bb0380e7a7de64d50c",
+      "current_line_sha256": "68b23b3d4aa254efe2355fdf2d78072547d92f5366ac79bb0380e7a7de64d50c",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "The pending switch lapses if no 0x058 lands.",
+      "disposition": "partial",
+      "evidence": "s2c 0x058 handler 0x1009fed0 retargets through 0x10159230 (P-C decode audit). Row 1423 matched.",
+      "limits": "The c2s request, the hold until 0x058 and the lapse timeout are not paired. The lapse is a Kuluu safeguard with no traced reference counterpart.",
+      "next_existing_work": [
+        "kuluu-next-f6s0.19",
+        "kuluu-next-n2df.18"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/lock_on.rs",
+      "indexed_line": 32,
+      "line": 69,
+      "line_sha256": "ece2201ff29f515db22be784817ffea420182f76954d636f54de68b6d75c2d7d",
+      "current_line_sha256": "ece2201ff29f515db22be784817ffea420182f76954d636f54de68b6d75c2d7d",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "While engaged or locked, clear, party-slot, tab-cycle and click-target input cannot move or drop the target; /disengage releases it.",
+      "disposition": "partial",
+      "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json: Tab while engaged keeps the battle target (row 2398 matched); disengage restores the Target box (row 1390 matched).",
+      "limits": "Clear, party-slot and click-target while engaged are not paired.",
+      "next_existing_work": [
+        "kuluu-next-n2df.18",
+        "kuluu-next-f6s0.19"
+      ],
+      "scorecard_rows": [
+        "combat: Tab while engaged with no sub-target open keeps the battle target and the Locked tag",
+        "combat: Disengage from the engaged command menu: stance, gauge and Target box return"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/lock_on.rs",
+      "indexed_line": 33,
+      "line": 70,
+      "line_sha256": "47fd90ed5b59fa04302753cc6d9b32d88298cd946ae3058e189d1583e63f26b0",
+      "current_line_sha256": "47fd90ed5b59fa04302753cc6d9b32d88298cd946ae3058e189d1583e63f26b0",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "While engaged or locked, clear, party-slot, tab-cycle and click-target input cannot move or drop the target; /disengage releases it.",
+      "disposition": "partial",
+      "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json: Tab while engaged keeps the battle target (row 2398 matched); disengage restores the Target box (row 1390 matched).",
+      "limits": "Clear, party-slot and click-target while engaged are not paired.",
+      "next_existing_work": [
+        "kuluu-next-n2df.18",
+        "kuluu-next-f6s0.19"
+      ],
+      "scorecard_rows": [
+        "combat: Tab while engaged with no sub-target open keeps the battle target and the Locked tag",
+        "combat: Disengage from the engaged command menu: stance, gauge and Target box return"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/look_at_gates.rs",
+      "indexed_line": 4,
+      "line": 4,
+      "line_sha256": "ae05fa821eef65d61a9cf7fe37ebbe76d07c104b7b56925622722c43f6c744bc",
+      "current_line_sha256": "ae05fa821eef65d61a9cf7fe37ebbe76d07c104b7b56925622722c43f6c744bc",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Both look-at gates read the actor game status byte.",
+      "disposition": "observed contract",
+      "evidence": "f_100d5b10 (funcs_013.c): 0x100d5b90 tests [esi+0x840]&2, 0x100d5b9e writes -1.0 to +0x854, 0x100d5c01.. calls the status getter 0x10084390; 0x10095790 accepts the sit/chair status range.",
+      "limits": "No scorecard row pairs look-at gating.",
+      "next_existing_work": [
+        "kuluu-next-7m8.11.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/look_resolver.rs",
+      "indexed_line": 16,
+      "line": 16,
+      "line_sha256": "0c0e9e6199779a512adcfa80b1739e293edc646456400ac1b586e968b1f7cb12",
+      "current_line_sha256": "0c0e9e6199779a512adcfa80b1739e293edc646456400ac1b586e968b1f7cb12",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Equipment slot numbering for per-slot CIB bytes: 2 body, 5 feet, 6 main, 7 sub, 8 ranged; slot 0 is face.",
+      "disposition": "partial",
+      "evidence": "Slot layout is DLL table data (interoperability). Style-lock rows 2286/2422/2483 matched.",
+      "limits": "The switch that collects CIB bytes was not traced.",
+      "next_existing_work": [],
+      "scorecard_rows": [
+        "equipment: /lockstyle on keeps the worn body look for wearer and observer after another body is equipped; /lockstyle off shows it to the wearer"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/look_resolver.rs",
+      "indexed_line": 36,
+      "line": 57,
+      "line_sha256": "47fd6b1f3e500c6f7f87852b7f49a8775d60f89bf06f1cb28ea91ba59d46b947",
+      "current_line_sha256": "47fd6b1f3e500c6f7f87852b7f49a8775d60f89bf06f1cb28ea91ba59d46b947",
+      "historical_sources": [
+        "research/xi-tools"
+      ],
+      "contract": "NPC model id to DAT file id: ranges split at 1500/3000/3500; top range is (m - 3500) + 101739.",
+      "disposition": "observed contract",
+      "evidence": "f_100c51c0 (funcs_013.c) from 0x100c5209: base 1300 below 1500; 0xbb8 (3000) maps to 0x18643 (99907); 0xdac (3500) maps to 0x18d6b (101739). Kuluu NPC_DAT_ID_BASES agrees.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/look_resolver.rs",
+      "indexed_line": 60,
+      "line": 110,
+      "line_sha256": "49cfdecf3fe951f40df3480d1fac1174b5e8bef4e6a24a96aaae84ed36799261",
+      "current_line_sha256": "49cfdecf3fe951f40df3480d1fac1174b5e8bef4e6a24a96aaae84ed36799261",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "NPC model file formula (rustdoc copy of the same table).",
+      "disposition": "observed contract",
+      "evidence": "Same as line 57: f_100c51c0 at 0x100c5209.",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/look_resolver.rs",
+      "indexed_line": 104,
+      "line": 152,
+      "line_sha256": "2ddd25d38f5cc70cd7ad7f3ceffb60d6ba8b0381d38f231f97b28b3da176e5b2",
+      "current_line_sha256": "2ddd25d38f5cc70cd7ad7f3ceffb60d6ba8b0381d38f231f97b28b3da176e5b2",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Face file = race Face row base + face byte (0-based).",
+      "disposition": "partial",
+      "evidence": "Equipment table rows are DLL data (interoperability).",
+      "limits": "Face byte indexing was not traced in code; no face-specific paired row.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/look_resolver.rs",
+      "indexed_line": 115,
+      "line": 161,
+      "line_sha256": "ed3d76809a1aa5391d1fa543d1c1bfbd22ebdace413ceb289059713c324749d3",
+      "current_line_sha256": "ed3d76809a1aa5391d1fa543d1c1bfbd22ebdace413ceb289059713c324749d3",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "An out-of-band model id renders the slot model 0 (\"wrong GRP number\" clamp).",
+      "disposition": "unresolved caller",
+      "evidence": "A \"[GRP]\" string exists in the DLL; the clamp logic was not located.",
+      "limits": "No observation of an out-of-band model id.",
+      "next_existing_work": [
+        "kuluu-next-7m8.11.1"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/look_resolver.rs",
+      "indexed_line": 204,
+      "line": null,
+      "line_sha256": "96a8d14a967111f4d14c93fa020b243e21912a60b0363e310f33bafa31a94db1",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Mounting hides weapon slots (XIM ActorMountEvent.apply).",
+      "disposition": "stale/drifted",
+      "evidence": "The cited line was removed. Commit ea51e4bc keeps the main weapon model on a mounted rider, reversing the XIM claim.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-f6s0.30.8"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/look_resolver.rs",
+      "indexed_line": 307,
+      "line": null,
+      "line_sha256": "5764fe83a1f7d72d0e220d8887a179dfa52b8c44c1f15f9fbdd3ac1eec56142b",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Hidden weapon slots per XIM ActorModel.",
+      "disposition": "stale/drifted",
+      "evidence": "The cited line was removed (commits ea51e4bc and 609187e8).",
+      "limits": "",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/look_resolver.rs",
+      "indexed_line": 373,
+      "line": 415,
+      "line_sha256": "6580b093999da79de133372059811baec614c4cc30f58afa1043aa0f87e70a43",
+      "current_line_sha256": "6580b093999da79de133372059811baec614c4cc30f58afa1043aa0f87e70a43",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Monster and beastmen models nest the skinned mesh under a \"mode\" subdirectory.",
+      "disposition": "partial",
+      "evidence": "DAT directory layout (interoperability); the real-DAT loader recurses.",
+      "limits": "No pinned function traced.",
+      "next_existing_work": [],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/skinned_ffxi.wesl",
+      "indexed_line": 15,
+      "line": 15,
+      "line_sha256": "b6db5e6164d2f4ba7bd195903403974b873b696607b0d3423b667ee0c3712eac",
+      "current_line_sha256": "b6db5e6164d2f4ba7bd195903403974b873b696607b0d3423b667ee0c3712eac",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Two-position skinning per vertex, as the FFXI skinned shader does.",
+      "disposition": "partial",
+      "evidence": "The vertex layout is DAT data (interoperability).",
+      "limits": "Shader math cross-referenced to XIM only.",
+      "next_existing_work": [
+        "kuluu-next-fk50.39"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/skinned_ffxi.wesl",
+      "indexed_line": 63,
+      "line": 64,
+      "line_sha256": "0882e76b4a34f8b4ae1a4b553fbf60b523fbf97d988cb66d292b8175ace57081",
+      "current_line_sha256": "0882e76b4a34f8b4ae1a4b553fbf60b523fbf97d988cb66d292b8175ace57081",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Point-light attenuation 1/(c + l d + q d^2) with actor const 0.5.",
+      "disposition": "host-only/enhancement",
+      "evidence": "Baseline folds point lights into a directional term (actor_directional_point_light, range < 0 path); the falloff path runs only when settings.point_shadows() is on. docs/survey-485f-w22-fog-lights-lock-observations-20261201.json shows reference actor draws enable only directional lights near lamps.",
+      "limits": "Must stay out of the reference baseline profile.",
+      "next_existing_work": [
+        "kuluu-next-fk50.39"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/skinned_ffxi.wesl",
+      "indexed_line": 81,
+      "line": 82,
+      "line_sha256": "6ac30bae2ac07d1d6f37239f1ea5ea69a26cf58f5dcad6ea9a2ceb658d528778",
+      "current_line_sha256": "6ac30bae2ac07d1d6f37239f1ea5ea69a26cf58f5dcad6ea9a2ceb658d528778",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Per-mesh tint is the t_factor modulation, neutral at 1.0.",
+      "disposition": "partial",
+      "evidence": "Roster lighting row 1893 matched.",
+      "limits": "The actor texture-stage table was not traced.",
+      "next_existing_work": [
+        "kuluu-next-fk50.39"
+      ],
+      "scorecard_rows": [
+        "lobby: Character selection: sunny afternoon lighting on roster entry"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/skinned_ffxi.wesl",
+      "indexed_line": 155,
+      "line": 179,
+      "line_sha256": "69957949a3a32f5c7c247e9b18560d5672ed49d9ec86eeff8ba3f88fc2f8722d",
+      "current_line_sha256": "69957949a3a32f5c7c247e9b18560d5672ed49d9ec86eeff8ba3f88fc2f8722d",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Vertex light sums directional and point light without ambient (Direct3D8 render states).",
+      "disposition": "partial",
+      "evidence": "Row 1893 matched. Reference actor draws use directional lights only (w22 doc).",
+      "limits": "Render state blocks were not traced.",
+      "next_existing_work": [
+        "kuluu-next-fk50.39"
+      ],
+      "scorecard_rows": [
+        "lobby: Character selection: sunny afternoon lighting on roster entry"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/skinned_ffxi.wesl",
+      "indexed_line": 193,
+      "line": 218,
+      "line_sha256": "1378e8858ac8f45ba506f7e690b94766a80819ba23b443bc2f577eb09935e168",
+      "current_line_sha256": "1378e8858ac8f45ba506f7e690b94766a80819ba23b443bc2f577eb09935e168",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "XIM pointLightCalc: diffuse N.L, falloff, hard cut past range.",
+      "disposition": "host-only/enhancement",
+      "evidence": "Baseline folds point lights into a directional term (actor_directional_point_light, range < 0 path); the falloff path runs only when settings.point_shadows() is on. docs/survey-485f-w22-fog-lights-lock-observations-20261201.json shows reference actor draws enable only directional lights near lamps.",
+      "limits": "Enhancement path only.",
+      "next_existing_work": [
+        "kuluu-next-fk50.39"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/skinned_ffxi.wesl",
+      "indexed_line": 196,
+      "line": 221,
+      "line_sha256": "371c5facaec282dc3b5213caceb534da8f0cad0b988dc0763013684f343fdf28",
+      "current_line_sha256": "371c5facaec282dc3b5213caceb534da8f0cad0b988dc0763013684f343fdf28",
+      "historical_sources": [
+        "xim-unqualified"
+      ],
+      "contract": "Unlike XIM, the point term returns pure light; vertex colour applies in the caller.",
+      "disposition": "host-only/enhancement",
+      "evidence": "Baseline folds point lights into a directional term (actor_directional_point_light, range < 0 path); the falloff path runs only when settings.point_shadows() is on. docs/survey-485f-w22-fog-lights-lock-observations-20261201.json shows reference actor draws enable only directional lights near lamps.",
+      "limits": "Enhancement path only.",
+      "next_existing_work": [
+        "kuluu-next-fk50.39"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/skinned_ffxi.wesl",
+      "indexed_line": 305,
+      "line": null,
+      "line_sha256": "c0cea59b68e0a481607b1a32e8c12dd83c3d9a240fab191f9edf1757710d0dcd",
+      "current_line_sha256": null,
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "MODULATE2X texture stage (Direct3D8Manager).",
+      "disposition": "stale/drifted",
+      "evidence": "The cited line was removed.",
+      "limits": "",
+      "next_existing_work": [
+        "kuluu-next-fk50.39"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/skinned_ffxi_material.rs",
+      "indexed_line": 133,
+      "line": 133,
+      "line_sha256": "6e5727587ce9c97995efa668836ac98b41a594774b39d849ebf834e701e1a141",
+      "current_line_sha256": "6e5727587ce9c97995efa668836ac98b41a594774b39d849ebf834e701e1a141",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "t_factor 0x80 is the neutral multiplier.",
+      "disposition": "partial",
+      "evidence": "docs/sandoria-lamp-draw-observations-20261129.json shows MODULATE2X with 0x80 for particles.",
+      "limits": "Not evidenced for the actor stage table.",
+      "next_existing_work": [
+        "kuluu-next-fk50.39",
+        "kuluu-next-7m8.11.1"
+      ],
+      "scorecard_rows": []
+    }
+  ],
+  "disposition_counts": {
+    "observed contract": 14,
+    "partial": 39,
+    "unresolved caller": 4,
+    "host-only/enhancement": 3,
+    "stale/drifted": 11
+  },
+  "native_contracts": {
+    "movement_direction": {
+      "classifier": "f_100a80d0 (funcs_011.c): still when travel length < 0.001 (0x1032b22c); bearing from actor +0xd4/+0xd8/+0xdc to the argument point; bearing rotated by +pi/4 and -pi/4 (0x3f490e56 / 0xbf490e56, helper 0x10027bd0); two dot-product signs against 0.0 (0x1032a5d8) give four 90-degree sectors, buckets 1..4.",
+      "caller": "f_100a7b80 calls it at 0x100a7ef1, stores the bucket at 0x100a7ef9 and applies the 2<->4 flip latch with byte +0x5b1.",
+      "chooser": "f_100c8bb0 (funcs_013.c) 0x100c8d9e..0x100c8dbf: bucket 2 -> mvr, 3 -> mvb, 4 -> mvl.",
+      "kuluu": "actor_state.rs uses cos bands 0.25 / -0.75 and still squared speed 1e-5: strafe from about 76 degrees and backpedal past about 139 degrees, against 45 and 135 in the reference (kuluu-next-dwfc.7.1)."
+    },
+    "look_bend": "f_1002ac60 (funcs_003.c): reference slots 3 and 4 fetched through 0x1002a750 (0x1002ac74..0x1002ac92); byte pair {3, 7} at 0x1002ac7a/0x1002ac7f; reference table resolve 0x1002a9b0.",
+    "locator": "f_1002c400 (funcs_003.c): locator 2 (cmp edi,2 at 0x1002c40c) branches to 0x1002b5a0, the bind-position path. No 1.3 constant on this path.",
+    "look_at_gate": "f_100d5b10 (funcs_013.c): [esi+0x840]&2 test at 0x100d5b90, -1.0 to +0x854 at 0x100d5b9e, status getter 0x10084390 from 0x100d5c01, sit/chair range 0x10095790.",
+    "chase_camera": "f_1001ee60 (funcs_002.c): 6.0 (0x1032b3e8) at 0x1001f090 and 0x1001f1f8; regime test distance >= 6 with (distance - 6) scaling at 0x1001fd32; 3.0 floors (0x1032ad38) in 3D at 0x1001fd89 and in XZ at 0x1001fe04.",
+    "battle_animation_tables": "f_100d2e30 (cmp edi,9), f_100d1970 and f_100d16c0 (funcs_013.c) read per-race DLL tables.",
+    "npc_model_file": "f_100c51c0 (funcs_013.c) from 0x100c5209: base 1300 below 1500; 3000 -> 99907 (0x18643); 3500 -> 101739 (0x18d6b).",
+    "s2c": {
+      "0x0E": "0x1009b550: Speed packet+0x1C x0.1 to +0x15c and SpeedBase packet+0x1D x0.1 to +0x9c (0x1009bb32..0x1009bb78); 0x1008e3f0 forwards to model vtable +0x1a4/+0x1ac (P-C4).",
+      "0x058": "0x1009fed0 retargets through 0x10159230 (P-C decode)."
+    },
+    "event_vm": {
+      "0x45": "0x100b44c0, loader 0x100b4390 (E-C3).",
+      "0x46": "0x100b6440: four cases save and restore camera globals 0x1035dff0..0x1035dffc and 0x10223240 (E-C2/E-C3)."
+    },
+    "ui_1p3": "1.3f at 0x10337d8c is read only at 0x1019a472 in f_1019a3d0 (funcs_028.c), 2D UI code."
+  },
+  "comparison": "One Kuluu behaviour is contradicted statically and filed as a bug: the movement direction classifier uses XIM cosine bands and a squared-speed still threshold, while the pinned classifier splits four 90-degree sectors at the diagonals with a 0.001 length threshold (kuluu-next-dwfc.7.1). The flip latch, the look-bend slots, the locator-2 bind path, the look-at status gate, the NPC model-file formula, the battle animation tables and the 0x0E speed scale agree with the pinned code. The chase camera radius 6 and the 3.0 floors agree, but the reference eases above 6 where Kuluu clamps. Cutscene route paths and progression agree through matched rows; attached routes, the zero-duration cut and the DEFCAMERA hold are unpaired. The point-light falloff with actor const 0.5 is an enhancement path; baseline actors use directional terms only, as the reference does. Two rules have no evidence: the 49..51 nearest-ring attach selector (kuluu-next-dwfc.7.2) and the 1.3 mounted nameplate rise (kuluu-next-dwfc.7.3).",
+  "architecture": "The movement classifier stays a pure function in ffxi-actor actor_state.rs; ffxi_actor_render consumes it under the actor motion contract owned by kuluu-next-7m8.11.1 and kuluu-next-7m8.23. Chase camera constants stay in kuluu-render camera.rs pending the camera plugin extraction kuluu-next-7m8.17. Cutscene camera tasks stay in cutscene_camera.rs under the scheduler stage consumer work kuluu-next-7m8.24. Target lock gating moves with TargetSelectionPlugin (kuluu-next-n2df.18). The point-light falloff must stay outside the reference baseline profile (kuluu-next-fk50.39). No new plugin extraction subtask is needed for this batch.",
+  "beads": {
+    "created": [
+      {
+        "id": "kuluu-next-dwfc.7.1",
+        "type": "bug",
+        "priority": 2,
+        "title": "Movement direction classifier: four 90-degree sectors at the diagonals and a 0.001 still length, not 0.25/-0.75 cosine bands"
+      },
+      {
+        "id": "kuluu-next-dwfc.7.2",
+        "type": "task",
+        "priority": 3,
+        "title": "Particles: establish the 49..51 attach selector rule (nearest of ring references 13..20) against the reference"
+      },
+      {
+        "id": "kuluu-next-dwfc.7.3",
+        "type": "task",
+        "priority": 3,
+        "title": "Nameplate: establish the chocobo rider nameplate height (Kuluu MOUNTED_ANCHOR_RISE 1.3) against the reference"
+      }
+    ],
+    "linked": [
+      "kuluu-next-7m8.11.1",
+      "kuluu-next-7m8.17",
+      "kuluu-next-7m8.23",
+      "kuluu-next-7m8.23.1",
+      "kuluu-next-7m8.24",
+      "kuluu-next-f6s0.19",
+      "kuluu-next-f6s0.29.4",
+      "kuluu-next-f6s0.30.8",
+      "kuluu-next-f6s0.31",
+      "kuluu-next-fk50.39",
+      "kuluu-next-n2df.18",
+      "kuluu-next-sbci",
+      "kuluu-next-smjg.7",
+      "kuluu-next-wws",
+      "kuluu-next-wws.1"
+    ]
+  },
+  "scorecard_observations": [
+    {
+      "row": "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)",
+      "concern": "Status matched, but the reason records that the reference keeps the engaged command menu open while Kuluu opens none, citing a note on the closed kuluu-next-f6s0.22.12. Either re-trial the menu state or record why the difference is inside tolerance."
+    },
+    {
+      "row": "movement: Locked-on D strafe: sampled displacement and heading",
+      "concern": "Status different is right for displacement (kuluu-next-f6s0.37.3). Pure lateral travel falls in the strafe sector in both classifiers, so dwfc.7.1 does not explain it. No row covers motion choice at diagonal locked travel; dwfc.7.1 acceptance needs one."
+    },
+    {
+      "row": "movement: Camera pitch with arrow keys: rate and limits",
+      "concern": "Matched. camera.rs now carries the \"no pitch clamp\" claim without a citation; this row and the Down-arrow row are its only evidence."
+    }
+  ],
+  "evidence_sha256": {
+    "docs/reference-citation-protocol-snapshot-contracts.json": "bd3f35b87b8c3bd9b999ff8c0541bed09497029f29b9d16736cf20539cafa989",
+    "docs/reference-citation-protocol-decode-contracts.json": "2ff78c9330ccf7ff18f4bc76beddd6952090ed0aeb23180fffaa1e7b01b90dbb",
+    "docs/reference-citation-events-scene-cue-contracts.json": "b93c759753ee66691293c8a04bb0b143587c03fdfcb8d9d605e64e2f19e0c6d4",
+    "docs/reference-citation-events-vm2-contracts.json": "14629b627ccdb2e8618f8db94f30bed9052dcfa670ad7d6a702ec1f51e568908",
+    "docs/fishing-rod-observations.json": "b585fff8c6b80e238d2c3e0c04b066867548ed0d8dc39ee0a5672f47e33b4de7",
+    "docs/fishing-contract-audit.json": "a0ede0577529ce987da3a50b1c39e334114d54ff08254f53e44e67d63e665ae2",
+    "docs/launcher-camera-observations.md": "c5c8d866440987e3fd309ca8e173743a1826e21d226e829bae36581ed4842956",
+    "docs/reference-camera-focal-research-20261201.md": "f4fa6a6ccd4b5a5d6615d137f9b2c3c1be66bfc8f68ee30f8ef57dfe0db20ac8",
+    "docs/event-mines-opening-live-observations.json": "a47ac7dcf489437cf0a295d9c896f3a91734a7d3debe6225e710393407e0cd0f",
+    "docs/mouse-cam-view-and-mouse-control-observations.json": "e2b2e98144048359d7296d603e87261592e5e1bdb1ad9b80dc96a4b42b544701",
+    "docs/combat-attack-spell-aura-paired-observations-20261201.json": "d3176411298092aafebafdd57d097efc6386a9b5a75533236de3da75de54d7e7",
+    "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json": "1e67968306d148b756f89be81a3a5808df5ecc2ac8371ebc10e03ccbba80df7b",
+    "docs/sandoria-lamp-draw-observations-20261129.json": "36a0f78a21f94a7eb3a65da8a3fd036008cdc96a28ab4407ade18261a8479075",
+    "docs/remote-npc-motion-observations.md": "1d6b4b86e2dad7a35c3716e17756ffc3aab2423294200cabe55cf03306464514",
+    "docs/npc-motion-port-verification.json": "c760c0b455803fa9e45bd561b1e37e763a458f384d844aace955a03d4adbb75f",
+    "docs/parity-scorecard.json": "71249a1b7fc7f7576a0ed85f15280cd1928b21de998e52db9667a8fbfa3aa6f4"
+  },
+  "open_questions": {
+    "Q1 classifier sides": "Which reference bucket (2 or 4) is the left side relative to the bearing; confirm in the dwfc.7.1 paired trial.",
+    "Q2 chase above 6": "How the f_1001ee60 easing above 6 compares with Kuluu DIST_MAX clamping at long range (kuluu-next-7m8.17, kuluu-next-wws).",
+    "Q3 walk/run gait": "Where the reference compares Speed and SpeedBase to choose walk or run motion (kuluu-next-f6s0.31).",
+    "Q4 GRP clamp": "Where the \"wrong GRP\" clamp to model 0 lives, if it exists (kuluu-next-7m8.11.1).",
+    "Q5 attach routes": "InterpFactor chase rate and attach mode 1 for attached cutscene routes (kuluu-next-7m8.24, kuluu-next-smjg.7)."
+  },
+  "coverage_exit": "All 71 indexed citations in the 13 A-C1 files have a disposition, a current line hash or a removal record, and an owner where work remains. kuluu-render/src/ffxi_actor_render.rs (A-C2) and kuluu/src/view_native (A-C3) remain; dwfc.7 stays open.",
+  "priority": "kuluu-next-dwfc.7.1 first: a pure-function fix with pinned evidence that changes which motion a locked actor plays. Then kuluu-next-dwfc.7.3 (a cheap paired still), then kuluu-next-dwfc.7.2 (needs function research and a melee trial).",
+  "subsequent_batch": "A-C2: kuluu-render/src/ffxi_actor_render.rs indexed citations; check its consumption of the classifier (dwfc.7.1) and the point_shadows enhancement gate. Then A-C3: kuluu/src/view_native.",
+  "resource_use": "Desk only. No client, server or trial account lease. Static reads of generated/all funcs_002.c, funcs_003.c, funcs_010.c, funcs_011.c, funcs_012.c, funcs_013.c and funcs_028.c, constant reads from the unpacked DLL, and stored observation documents."
+}
