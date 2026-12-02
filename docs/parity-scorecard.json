@@ -16790,12 +16790,12 @@
   {
    "family": "vendor",
    "scenario": "Guild shop Sell: count control before the sale",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28.12",
-   "evidence": "docs/craft-commerce-paired-observations-20261128.json case guild-shop-sell; artifacts/survey-8409-j/ref/gshop-partial-qty2.png; artifacts/survey-8409-j/k1/gshop-k-list.png; artifacts/survey-8409-j/cases/gshop-*",
+   "evidence": "artifacts/survey-e1c4-xo/; 2026-12-01 survey-e1c4-xo pair sv2, reference pin 4cb22de, game 30261102_0, baseline, Kuluu Minimum 30 FPS, xi-trial, Chaupire. ref/rg3-rg12.png, kuluu/kg1-kg6.png",
    "identity": "november",
-   "reason": "Reference opens 'All < n/2 > 1' after Enter on a stack row; Kuluu sells one item at once.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-01 survey-e1c4-xo: both open the count control 'All < 1 /12 > 1' with help 'Sell merchandise.' after Enter on Elm Log x12, and Up raises it to 2. Earlier: Kuluu sold one item at once. No sale was submitted.",
+   "reason_class": null
   },
   {
    "family": "auction",
@@ -18989,7 +18989,7 @@
    "bead": "kuluu-next-f6s0.28.8",
    "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sell2.png,s2-r-q1.png,s2-r-q2.png,s2-r-q3.png vs artifacts/survey-503c-t3/kuluu/s2-k-sell1.png,s2-k-inv1.png,s2-k-q1.png,s2-k-conf.png",
    "identity": "november",
-   "reason": "Same rows, order, 512 G price and default Cancel"
+   "reason": "Same rows, order, 512 G price and default Cancel 2026-12-01 survey-e1c4-xo: in the whole-inventory Sell list Kuluu showed no price on the listed Elm Log row; scored separately (kuluu-next-f6s0.28.24)."
   },
   {
    "family": "communication",
@@ -21737,6 +21737,26 @@
    "evidence": "docs/social-sounds-paired-observations-20261201.json (survey-485f-w26 reference listener of Kuluu C5 vs reference performer C5); static note table survey-485f-h22 (pin 4cb22de1, game 30261102_0, artifacts/survey-485f/h22/spec.txt)",
    "reason_class": "needs-fix",
    "reason": "Kuluu counts semitones from c4=6, so c5 sends 18, which the reference note table decodes as A4+. Reference c5 sends 13. Wrong wire value, so needs-fix.",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop Sell from whole inventory: listed row price and unlisted Enter no-op",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.24",
+   "evidence": "artifacts/survey-e1c4-xo/; 2026-12-01 survey-e1c4-xo pair sv2, reference pin 4cb22de, game 30261102_0, baseline, Kuluu Minimum 30 FPS, xi-trial, Chaupire. ref/rg3-rg12.png, kuluu/kg1-kg6.png",
+   "reason_class": "needs-fix",
+   "reason": "Both list the whole inventory and ignore Enter on the unlisted Hume M Boots (no prompt, no chat). The reference shows '512 G' on the listed Elm Log row; Kuluu shows no price. Needs-fix: missing price information. Item order differed with different staged inventories and is not scored.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Adventuring Fellow creation: name confirm, list-again loop, final dialog and quest begin",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15",
+   "evidence": "artifacts/survey-e1c4-xo/; 2026-12-01 survey-e1c4-xo pair sv2, reference pin 4cb22de, game 30261102_0, baseline, Kuluu Minimum 30 FPS, xi-trial, Luto Mewrilah (Windurst). ref/r-luto1..24.png, kuluu/k-luto1..23.png",
+   "reason_class": null,
+   "reason": "Both show the name confirmation, 'Let me see the list again' loop, final dialog and quest begin with the same text; char_vars Quest[3][77]Data is 15728640 for both. Camera framing is tracked by kuluu-next-f6s0.27.43.",
    "identity": "november"
   }
  ]

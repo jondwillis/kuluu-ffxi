@@ -11571,7 +11571,7 @@
    "confidence": "exists",
    "scenario": "Adventuring Fellow: choose face, personality and height; confirm a name and review remaining race/name pages",
    "reachability": "reachable-with-staging (LSB upstream 76de4fbc, checked 2026-11-29): Unlisted_Qualities.lua with addQuest(3,77) and Quest[3][77]Data=15728640; Akta 10103 height, Kuah 20000 face, Red Ghost 320 personality; remaining rows, rejection and name confirmation unpaired.",
-   "state": "partial: height, personality and face-1A menus matched (rows npc: Adventuring Fellow; Fellow face choice); name confirmation and remaining pages open",
+   "state": "scored 2026-12-01",
    "reason": "The existing paired row covers only the Hume male name list. The official update confirms appearance choices, but it does not establish pinned-reference menu order, cancellation, confirmation, or resulting fellow state. Pair those behaviors in the reference and Kuluu.",
    "residual_of": "Adventuring Fellow: select a race and name through Luto Mewrilah’s recruitment quest",
    "related_rows": [
@@ -11595,7 +11595,8 @@
     "npc: Fellow face choice: 1A menu and confirmation",
     "npc: Adventuring Fellow: Red Ghost personality menu and Passionate confirmation"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a for name confirm and reject (no row); b for the rest. Generic event dialog (event 10031, Unlisted Qualities), no dedicated handler. Staging: addQuest(3,77), Quest[3][77] data 15728640. At Luto pick a name and confirm; repeat and pick No; expect the confirmation prompt and return to the name page."
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a for name confirm and reject (no row); b for the rest. Generic event dialog (event 10031, Unlisted Qualities), no dedicated handler. Staging: addQuest(3,77), Quest[3][77] data 15728640. At Luto pick a name and confirm; repeat and pick No; expect the confirmation prompt and return to the name page.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xo: name confirmation, list-again loop, final dialog and quest begin matched (row npc: Adventuring Fellow creation: name confirm...). Later fellow management pages belong to their own rows."
   },
   {
    "family": "npc",
@@ -12373,7 +12374,8 @@
    "scorecard_rows": [
     "input: Game pointer sprite over world and actors"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a. Pointer .ani loader 0x100091b0, selector 0x100097f0, hide 0x10009780. The reference port stubs SetCursor (runtime/portable/user32.c, d3d8.c), so its host arrow is not authoritative. Recipe: both windows visible, capture with screencapture -C; hover the world, press a movement key, recapture; check host arrow presence and keyboard hide. Owner kuluu-next-lg9.18."
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a. Pointer .ani loader 0x100091b0, selector 0x100097f0, hide 0x10009780. The reference port stubs SetCursor (runtime/portable/user32.c, d3d8.c), so its host arrow is not authoritative. Recipe: both windows visible, capture with screencapture -C; hover the world, press a movement key, recapture; check host arrow presence and keyboard hide. Owner kuluu-next-lg9.18.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xo: OS arrow not observable on the shared desktop (no Accessibility or Quartz access, windows stacked). Needs screencapture -C on an isolated desktop."
   },
   {
    "family": "world-render",
@@ -13692,7 +13694,7 @@
    "owner_bead": "kuluu-next-f6s0.28.8",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: listed-item sell list, row price, quantity step and Sell/Cancel matched at Chaupire; Kuluu lacks the count control (rows vendor: Guild shop); unlisted-item selection open",
+   "state": "scored 2026-12-01",
    "evidence": "Provisional pair: unlisted item remains on list; single listed item opens Sell/Cancel and stack opens quantity in both. Reference showed row price while Kuluu did not. Kuluu source and reference settings require qualification, and packet trace is open. See kuluu-next-f6s0.28.8. | h7 2026-12-01: Rows cover listed items.",
    "triage": {
     "fixture_group": "vendor-exchange",
@@ -13729,7 +13731,8 @@
     "vendor: Guild shop sell list, inventory row price, quantity step and Sell/Cancel at Chaupire",
     "vendor: Guild shop Sell: count control before the sale"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. S2C 0x085 handler 0x100eb180 fills the sell list; list window 0x101ee2e0 skips entries with price high bit set, greys unowned or count>=max rows, shows (price & 0x7fffffff)+1. Whole-inventory view choice of an item absent from 0x085 not located. Recipe vendor-guild-sell-shami (Chaupire): !additem a listed item x12 and an unlisted item x1; open Sell in the Inventory view and select the unlisted row; capture listing, price, refusal and 0x085 pages."
+   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. S2C 0x085 handler 0x100eb180 fills the sell list; list window 0x101ee2e0 skips entries with price high bit set, greys unowned or count>=max rows, shows (price & 0x7fffffff)+1. Whole-inventory view choice of an item absent from 0x085 not located. Recipe vendor-guild-sell-shami (Chaupire): !additem a listed item x12 and an unlisted item x1; open Sell in the Inventory view and select the unlisted row; capture listing, price, refusal and 0x085 pages.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xo: count control now matched; unlisted Enter no-op matched; listed inventory row price missing in Kuluu (kuluu-next-f6s0.28.24). Sale submission (gil, DB, chat line) not run."
   },
   {
    "family": "npc",
