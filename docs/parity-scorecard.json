@@ -22077,21 +22077,21 @@
    "family": "world-render",
    "identity": "november",
    "scenario": "Night sky: first-quarter moon terminator orientation and position (Selbina dock, west, 03:58)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.96",
-   "reason_class": "needs-fix",
-   "reason": "Coordinator review of the crops: reference lit limb faces lower-right with the terminator from lower-left to upper-right; Kuluu terminator runs upper-left to lower-right, and the disc sits about 20 px left and 25 px higher. Size about 50 px in both.",
-   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01: pin 4cb22de, game 30261102_0, baseline, xi-survey image 3177d4f6, Selbina dock west 03:58, matched camera yaw -77.2 pitch 17.9 focal 350, 1280x720, Kuluu 3100c893 saved profile; artifacts/survey-e1c4-ya/ref_m5_crop.png, kul_m5_crop.png, ref/m5_1.png, kul/m5_1.png"
+   "reason_class": null,
+   "reason": "At 03:58, both lit limbs face lower right. The interior registration differs by 1.1 degrees. Disc centres differ by 7.4 px horizontally and 0.4 px vertically.",
+   "evidence": "Paired fixed-date Selbina replay on xi-survey 2026-12-02. Stored November baseline 4cb22de1 / 30261102_0; Kuluu 9ac3f751, binary 7ed0f961, saved graphics, 1280x720 comparison. Yaw -77.2, pitch 17.92 at capture. See docs/moon-phase-sheet-observations.md, artifacts/survey-e1c4-ya/ref/m5_{1,2,3}.png and artifacts/implement-d353-moon/m5_{1,2,3}.png."
   },
   {
    "family": "world-render",
    "identity": "november",
    "scenario": "Night sky: full-moon disc brightness and edge (Selbina dock, west, 03:58)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.96",
-   "reason_class": "needs-fix",
-   "reason": "Full Moon 93%: reference disc about 62 px, brighter with a crisp edge; Kuluu about 58 px, visibly dimmer with a soft edge. The brightness gap is outside the presentation tolerance.",
-   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01: pin 4cb22de, game 30261102_0, baseline, xi-survey image 3177d4f6, Selbina dock west 03:58, matched camera yaw -77.2 pitch 17.9 focal 350, 1280x720, Kuluu 3100c893 saved profile; artifacts/survey-e1c4-ya/ref/m8_1.png, kul/m8_1.png"
+   "reason_class": null,
+   "reason": "At 03:58, reference and Kuluu diameters are 60.0 and 58.9 px. Disc luminance medians are 87.1 and 85.8. Radial edge contrasts are 28.8 and 31.8 levels.",
+   "evidence": "Paired fixed-date Selbina replay on xi-survey 2026-12-02. Stored November baseline 4cb22de1 / 30261102_0; Kuluu 9ac3f751, binary 7ed0f961, saved graphics, 1280x720 comparison. Yaw -77.2, pitch 17.92 at capture. See docs/moon-phase-sheet-observations.md, artifacts/survey-e1c4-ya/ref/m8_{1,2,3}.png and artifacts/implement-d353-moon/m8_{1,2,3}.png."
   },
   {
    "family": "world-render",

@@ -35,3 +35,24 @@ Sampling the installed DXT3 atlas identified frame 3 at first quarter and frame 
 Full-moon median radial contrast over a four-pixel edge was 27.1 luminance levels in the reference and 14.3 in Kuluu.
 Interior luminance medians were 82.9 and 76.5. The exterior rings were 53.8 and 60.2.
 These values use Rec. 709 luma on encoded sRGB samples. The clouds differed between clients.
+
+## Calibrated Kuluu replay
+
+On December 2, 2026, Kuluu commit `9ac3f751` ran on the MacBook Pro against the private xi-survey clock.
+The executable SHA-256 was `7ed0f961e3c12b4a439e92774b2978aa80ffe8a05b483aaf3321ed28a2d82ff4`.
+The saved graphics used a 57.49583° field of view, 1.0 render scale, AA off and bloom 0.08.
+The earlier Kuluu trial recorded its saved-profile selection only.
+Every accepted capture reported camera yaw −77.20° and pitch 17.92°.
+The private clock, zone and character pose reproduced the two November reference sequences above.
+Measurements use 1280 × 720 samples.
+
+| Phase at 03:58 | Reference centre | Kuluu centre | Reference diameter | Kuluu diameter | Interior registration angle |
+| --- | --- | --- | --- | --- | --- |
+| First quarter | (504.4, 211.8) | (511.8, 211.4) | 55.5 px | 53.1 px | 1.1° |
+| Full moon | (501.2, 209.2) | (508.4, 207.5) | 60.0 px | 58.9 px | −0.3° |
+
+The quarter-moon terminator rose from lower left to upper right across three frames.
+Interior registration correlations were 0.94–0.97 at first quarter and 0.85–0.88 at full moon.
+Full-moon interior median luminance was 87.1 in the reference and 85.8 in Kuluu at 03:58.
+The surrounding ring measured 55.0 and 52.9 respectively. The four-pixel radial edge contrasts were 28.8 and 31.8.
+The new-moon control at the same clock and camera showed sky in both clients.
