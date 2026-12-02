@@ -9700,7 +9700,8 @@
       "cleanup": "Inject objective-clear-empty.",
       "limits": "The h:mm:ss branch is static reading only, never observed. The hour figure depends on the client clock, so compare the format, not the digits.",
       "trials": [],
-      "provenance": "synthetic provider (not LSB-produced behaviour)"
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-jo28"
     },
     {
       "id": "objective-rows-ffff",
@@ -10709,7 +10710,8 @@
       "cleanup": "Inject objective-clear-empty, then objective-help-close.",
       "limits": "Inference: ROM/333/16.DAT has no Odyssey, Sortie or Domain Invasion text and the renderer has no content branch. This proves only the generic phase strip plus one row.",
       "trials": [],
-      "provenance": "synthetic provider (not LSB-produced behaviour)"
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-jo28"
     },
     {
       "id": "di-fence-blue-naga",
@@ -10816,7 +10818,8 @@
       "cleanup": "Inject di-fence-clear.",
       "limits": "Fence only; no elvorseal status or teleport.",
       "trials": [],
-      "provenance": "synthetic provider (not LSB-produced behaviour)"
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-jo28"
     },
     {
       "id": "di-fence-clear",
