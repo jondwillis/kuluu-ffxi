@@ -101,13 +101,15 @@ pub fn index_amplitude(index: u8, pan: u8) -> f32 {
     amplitude(level_hundredths(index, pan))
 }
 
-/// Pan byte for a source at a horizontal screen position, `-1.0` (left edge) to `1.0`.
+/// Camera-to-source distance below which the reference skips the pan step.
+pub const PAN_MIN_DISTANCE: f32 = 0.1;
+
+/// Pan byte for a scaled horizontal offset, `-1.0` (full left) to `1.0` (full right).
 ///
-/// The reference scales view-space x by an unrecorded projection constant. Kuluu reads the
-/// normalized screen position instead. Trial B in the specification document would settle it.
-pub fn pan_byte(screen_x: f32) -> u8 {
-    let offset = (screen_x.clamp(-1.0, 1.0) * 64.0).trunc();
-    (f32::from(CENTRE_PAN) + offset).clamp(0.0, 127.0) as u8
+/// The caller scales view-space x by the focal length over 512 and divides by the depth.
+/// The reference clamps the offset, then truncates `64 + 64 * offset` to a byte.
+pub fn pan_byte(offset: f32) -> u8 {
+    (f32::from(CENTRE_PAN) + 64.0 * offset.clamp(-1.0, 1.0)).clamp(0.0, 127.0) as u8
 }
 
 #[cfg(test)]
@@ -214,6 +216,8 @@ mod tests {
         assert_eq!(pan_byte(1.0), 127);
         assert_eq!(pan_byte(-1.0), 0);
         assert_eq!(pan_byte(5.0), 127);
+        // The sum truncates, so a small left offset lands on byte 63, still centred.
+        assert_eq!(pan_byte(-0.001), 63);
         assert_eq!(pan_hundredths(pan_byte(-0.001)), 0);
     }
 }

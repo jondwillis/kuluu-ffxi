@@ -21,6 +21,8 @@
 //!   {"query":"chat_sources"} read published Chat sources; queued read waits at most two seconds
 //!   {"query":"world_input"} read local target/mode and published pose through the same queue;
 //!     `camera` adds the chase rig and operator view rotation (null outside the game)
+//!   {"camera":{"pitch":0.2,"yaw":1.5}} set the chase rig angles in radians; either field alone is
+//!     accepted, pitch clamps to the chase range, and `world_input` camera reads both back
 //!   {"cursor":[640,360]}     move the pointer in logical window pixels
 //!   {"button":"left","down":true} press a mouse button; use `up` to release
 //!   {"key":"a","modifiers":["ctrl"]} tap a chord; `down` and `up` hold or release
@@ -36,8 +38,10 @@
 //!
 //! Wait for the capture output before requesting closure. These are native host controls, not game commands.
 
+mod camera_set;
 mod input_injection;
 
+use camera_set::CameraSet;
 use input_injection::{Injection, Request, SyntheticInput};
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -163,6 +167,8 @@ pub enum KeyMsg {
     /// Scroll in lines, `y` positive away from the user.
     Wheel(Vec2),
     Screenshot(PathBuf),
+    /// Set the chase rig angles in radians; a missing field stays unchanged.
+    Camera(CameraSet),
     Close,
     /// Print one local Echo line without typing, for repeatable log trials.
     Echo(String),
@@ -201,6 +207,9 @@ impl KeyMsg {
                 "world_input" => Some(Self::QueryWorldInput),
                 _ => None,
             };
+        }
+        if v.get("camera").is_some() {
+            return CameraSet::parse(line).map(Self::Camera);
         }
         if let Some(size) = v.get("resize") {
             // Bound accidental render allocations; resize cannot share a line with another operation.
@@ -776,7 +785,7 @@ pub fn key_drive_system(
     target: Option<Res<kuluu_render::Target>>,
     mode: Option<Res<kuluu_render::InputMode>>,
     phase: Option<Res<State<super::AppPhase>>>,
-    chase: Option<Res<kuluu_render::ChaseCamera>>,
+    mut chase: Option<ResMut<kuluu_render::ChaseCamera>>,
     cameras: Query<&Transform, With<kuluu_render::OperatorCamera>>,
 ) {
     let mut primary = windows.single_mut().ok();
@@ -814,6 +823,12 @@ pub fn key_drive_system(
         if matches!(msg, KeyMsg::QueryChatSources | KeyMsg::QueryWorldInput) {
             continue;
         }
+        if let KeyMsg::Camera(set) = msg {
+            if let Some(chase) = chase.as_deref_mut() {
+                set.apply(chase);
+            }
+            continue;
+        }
         if let KeyMsg::Echo(text) = msg {
             if let Some(echoes) = controls.echoes.as_mut() {
                 echoes.write(kuluu_render::ToastEvent {
@@ -842,6 +857,7 @@ pub fn key_drive_system(
         let window = *window;
         match msg {
             KeyMsg::Echo(_)
+            | KeyMsg::Camera(_)
             | KeyMsg::QueryChatSources
             | KeyMsg::ReadChatSources(_)
             | KeyMsg::QueryWorldInput
