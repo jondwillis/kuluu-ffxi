@@ -1016,6 +1016,7 @@ pub(crate) fn update_item_screen(
             &mut TextColor,
             &mut Node,
             &mut TextFont,
+            &mut TextLayout,
         ),
         Without<ItemIcon>,
     >,
@@ -1135,13 +1136,33 @@ pub(crate) fn update_item_screen(
     let augments = focused_instance.and_then(|(container, index, item_no)| {
         crate::hud::item_meta::find_augments(snap, container, index, item_no)
     });
-    let augment_line = augments.and_then(|a| ffxi_vocab::augments::description_line(&a.words));
-    let has_second_page = augment_line.is_some();
+    let escutcheon = focused_instance.and_then(|key| {
+        let progress = snap
+            .item_escutcheons
+            .iter()
+            .find(|e| (e.container, e.slot, e.item) == key)?
+            .progress;
+        let text = icon_cache.escutcheon(&dat_root)?;
+        Some((
+            text.summary(progress.hundredths),
+            text.objective_lines(progress.penalty, progress.objective),
+        ))
+    });
+    let (summary, second_page) = escutcheon.unwrap_or_else(|| {
+        let line = augments.and_then(|a| ffxi_vocab::augments::description_line(&a.words));
+        (None, line.into_iter().collect())
+    });
+    let has_second_page = !second_page.is_empty();
     let page = presentation.page.resolve(focused_instance, has_second_page);
-    let mut augment_row = None;
-    if let (1, Some(line)) = (page, augment_line) {
-        detail_rows = item_detail::augment_page_rows(&detail_rows, line);
-        augment_row = Some(detail_rows.len() - 1);
+    let mut extra_rows = 0..0;
+    let mut summary_row = None;
+    if page == 1 {
+        let first = detail_rows.len().min(1);
+        detail_rows = item_detail::augment_page_rows(&detail_rows, second_page);
+        extra_rows = first..detail_rows.len();
+    } else if let Some(summary) = summary {
+        summary_row = Some(detail_rows.len());
+        detail_rows.push(summary);
     }
     for mut node in &mut presentation.continuation {
         set_display(&mut node, has_second_page);
@@ -1193,7 +1214,7 @@ pub(crate) fn update_item_screen(
         }
     }
 
-    for (tag, mut text, mut color, mut node, mut font) in text_q.iter_mut() {
+    for (tag, mut text, mut color, mut node, mut font, mut layout) in text_q.iter_mut() {
         if tag.0 == ItemRole::DetailName && font.font_size != bevy::text::FontSize::Px(title_size) {
             font.font_size = title_size.into();
         }
@@ -1219,8 +1240,27 @@ pub(crate) fn update_item_screen(
         if value.visible && **text != value.text {
             **text = value.text;
         }
+        if let ItemRole::DetailRow(i) = tag.0 {
+            let is_summary = summary_row == Some(i);
+            let justify = if is_summary {
+                Justify::Right
+            } else {
+                Justify::Left
+            };
+            if layout.justify != justify {
+                layout.justify = justify;
+            }
+            let space = if is_summary && has_second_page {
+                Val::Em(1.0)
+            } else {
+                Val::ZERO
+            };
+            if node.padding.right != space {
+                node.padding.right = space;
+            }
+        }
         let line_color = match tag.0 {
-            ItemRole::DetailRow(i) if Some(i) == augment_row => AUGMENT_LINE,
+            ItemRole::DetailRow(i) if extra_rows.contains(&i) => AUGMENT_LINE,
             _ => value.color,
         };
         if color.0 != line_color {

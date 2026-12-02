@@ -17,6 +17,7 @@ pub struct ItemIconCache {
     source: Option<Arc<DatRoot>>,
 
     table: Option<Arc<ItemTable>>,
+    escutcheon: Option<ffxi_dat::escutcheon_text::EscutcheonText>,
 
     unavailable: bool,
 
@@ -68,6 +69,18 @@ impl ItemIconCache {
         Some(arc)
     }
 
+    pub fn escutcheon(
+        &mut self,
+        root: &ItemDatRoot,
+    ) -> Option<&ffxi_dat::escutcheon_text::EscutcheonText> {
+        self.sync_source(root);
+        let root = self.source.as_deref()?;
+        Some(
+            self.escutcheon
+                .get_or_insert_with(|| ffxi_dat::escutcheon_text::EscutcheonText::open(root)),
+        )
+    }
+
     pub fn unavailable(&self) -> bool {
         self.unavailable
     }
@@ -83,6 +96,7 @@ impl ItemIconCache {
         }
         self.source = root.0.clone();
         self.table = None;
+        self.escutcheon = None;
         self.icons.clear();
         self.unavailable = false;
     }
@@ -177,6 +191,7 @@ mod tests {
         let mut images = Assets::<Image>::default();
         let icon = images.add(Image::default());
         let mut cache = ItemIconCache {
+            escutcheon: None,
             source: Some(source.clone()),
             table: Some(table.clone()),
             icons: HashMap::from([(536, Some(icon.clone()))]),
@@ -200,6 +215,7 @@ mod tests {
         let mut images = Assets::<Image>::default();
         let stale = images.add(Image::default());
         let mut cache = ItemIconCache {
+            escutcheon: None,
             source: Some(source),
             table: Some(table),
             icons: HashMap::from([(536, Some(stale))]),

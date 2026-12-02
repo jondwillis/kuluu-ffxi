@@ -2991,10 +2991,16 @@ fn handle_sub_packet(
                 });
                 let _ = event_tx.send(AgentEvent::InventoryUpdated {
                     container: a.category,
-                    update: InventoryUpdate::AugmentsChanged {
+                    update: InventoryUpdate::EquipmentDetailChanged {
                         index: a.index,
                         item_no: a.item_no,
                         words: decode::AugmentExtdata::decode(&a.extdata).map(|x| x.words),
+                        escutcheon: decode::EscutcheonExtdata::decode(a.item_no, &a.extdata)
+                            .map(|data| kuluu_snapshot::EscutcheonProgress {
+                                hundredths: data.hundredths,
+                                penalty: data.penalty,
+                                objective: data.objective,
+                            }),
                     },
                 });
                 if crate::furnishing::is_furnishing_item(a.item_no) {

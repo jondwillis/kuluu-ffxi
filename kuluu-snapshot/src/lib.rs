@@ -185,7 +185,8 @@ pub use self_chat::*;
 // v100: CutsceneCue::ActorTransform - the event NPC current work transform.
 // v101: Event map openers carry an authored submap and placed markers carry their slot.
 // v102: Check replies include the equipped linkshell icon and tint.
-pub const PROTOCOL_VERSION: u32 = 102;
+// v103: Inventory instances carry Unfinished Escutcheon progress.
+pub const PROTOCOL_VERSION: u32 = 103;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1339,6 +1340,9 @@ pub struct SceneSnapshot {
     pub item_augments: Vec<ItemAugments>,
 
     #[serde(default)]
+    pub item_escutcheons: Vec<ItemEscutcheon>,
+
+    #[serde(default)]
     pub stats: Option<CharStats>,
 
     /// The bazaar currently being browsed (View Wares from the Check window).
@@ -2221,6 +2225,21 @@ pub struct ItemAugments {
     pub slot: u8,
     pub item: u16,
     pub words: [u16; 5],
+}
+
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
+pub struct EscutcheonProgress {
+    pub hundredths: u16,
+    pub penalty: u8,
+    pub objective: u8,
+}
+
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
+pub struct ItemEscutcheon {
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+    pub progress: EscutcheonProgress,
 }
 
 #[derive(Debug, Clone, Default, Eq, PartialEq, Serialize, Deserialize)]
@@ -3418,6 +3437,7 @@ mod tests {
             containers: Vec::new(),
             furnishings: Vec::new(),
             item_augments: Vec::new(),
+            item_escutcheons: Vec::new(),
             stats: None,
             bazaar: None,
             auction: sample_auction(),
@@ -3696,7 +3716,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 102;
+        const VERSION: u32 = 103;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -4167,6 +4187,7 @@ mod tests {
             "conquest_points",
             "furnishings",
             "item_augments",
+            "item_escutcheons",
             "synthesis_result",
             "zones_visited",
         ];
