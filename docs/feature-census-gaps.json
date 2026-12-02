@@ -3896,7 +3896,8 @@
     "trial_pass": "2026-11-30 untouched: Skipped per brief: needs the aspect-off reference variant (kuluu-next-vxne.6.7).",
     "survey_2026_12_01": "open: blocked on the aspect-off reference host variant (kuluu-next-vxne.6.7, user decision 2026-11-29); the pinned host overwrites scene+0x2f0. Next: build that variant, then capture one scene at each of the six values in both clients."
    },
-   "evidence": "blocker: the reference host default --aspect auto overrides the scene aspect and the baseline launcher does not pass --aspect off. Neither client changed at 1280x720. Needs a reference launch with --aspect off."
+   "evidence": "blocker: the reference host default --aspect auto overrides the scene aspect and the baseline launcher does not pass --aspect off. Neither client changed at 1280x720. Needs a reference launch with --aspect off.",
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0x43 values 0..5 (4:3, 15:9, 15:10, 16:9, 16:10, 5:4), default 0; applier 0x10002e80 -> 0x100153a0 sets the camera aspect term; vertical FOV fixed 57.5 deg, horizontal 72.4/84.9/78.9/88.6/82.6/69.0 deg; image fills the window, so a mismatched level stretches. Host fix_aspect is a host addition. Recipe: vxne.6.7 variant with FFXI_ASPECT=off, read projection transform 3 at each level."
   },
   {
    "family": "config",
@@ -4141,7 +4142,8 @@
     "trial_pass": "2026-11-30 untouched: Cadence trace (120 consecutive frames per setting on walking actors) not run (budget). The reference fixture shows the slider at Max.",
     "survey_2026_12_01": "open: not run; needs per-frame sampling that screenshots cannot give (see case animation-frame-rate)."
    },
-   "evidence": "Not run in this trial: needs --graphics-profile saved and a cadence trace on both clients."
+   "evidence": "Not run in this trial: needs --graphics-profile saved and a cadence trace on both clients.",
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0x40 values 0..3, default 3; throttle 3-v in 0x100cbde0 with per-actor phase; actor-class exemptions unresolved. Recipe: fix FFXI_FPS_LIMIT, record a static idle actor per value, frame-difference the crop for pose cadence."
   },
   {
    "family": "config",
@@ -5365,7 +5367,8 @@
    "evidence": "Not run: needs reference relaunches at other --window sizes.",
    "related_rows": [
     "hud: Chat log, self box, compass/clock and network indicator keep their anchors at 960x720, 1280x720 and 1680x720"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): menu resolution registry 0037/0038 (run-reference.py sets it to the window). Recipe: --window 960x720, 1280x720, 1680x720 with a treasure pool from a kill; related row 'hud: Chat log, self box, compass/clock and network indicator keep their anchors at 960x720, 1280x720 and 1680x720'."
   },
   {
    "family": "input",
@@ -5895,7 +5898,8 @@
     "trial_pass": "2026-11-30 untouched: Picker route in the reference macro editor not retried (budget).",
     "survey_2026_12_01": "stay open: not attempted (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
-   "evidence": "Inconclusive: Tab opened no picker in the reference macro line editor by DirectInput or SDL Tab. Needs another route to open the picker in a macro line (for example a gamepad or the reference's chat-line picker key)."
+   "evidence": "Inconclusive: Tab opened no picker in the reference macro line editor by DirectInput or SDL Tab. Needs another route to open the picker in a macro line (for example a gamepad or the reference's chat-line picker key).",
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): fp_cat opens only from item 1 of the fe_main text-input menu (dispatcher index 0xc); Tab path in the macro field unresolved. Recipe: in a macro line try the fe_main route and prefix+Tab, save, reopen, execute."
   },
   {
    "family": "macros",
@@ -5961,7 +5965,8 @@
     "trial_pass": "2026-11-30 partial: Inconclusive: truncating mcr.dat produced no notice in either client, and the reference still showed the full set from another source. Try a checksum-corrupted header or a set file corrupted after login.",
     "survey_2026_12_01": "stay open: not attempted (needs an isolated USER copy and relaunch) (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
-   "evidence": "Not run: needs an isolated reference USER directory with a corrupted mcr file."
+   "evidence": "Not run: needs an isolated reference USER directory with a corrupted mcr file.",
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): errors record 200 (file 55646, ROM/165/70.DAT) 'Macro Book %u Set %u contains invalid data and has been reset.' (1-based) to the chat log. Loader 0x101bb190: missing file silent reset; size 0-24 bytes notice then reset; header version or MD5 mismatch silent; unexpected body size silently cleared. Recipe: isolated USER copy, truncate mcrN.dat to 0-24 bytes, load that set; expect the exact line and an empty set."
   },
   {
    "family": "map",
@@ -6357,7 +6362,7 @@
    "owner_bead": "kuluu-next-yxn4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "event-dialogue",
     "reachable_on_xi_trial": "yes: repeat-talk NPCs are common.",
@@ -6369,7 +6374,13 @@
     "survey_2026_12_01": "partial: repeat greeting paired and matched (Najjar); disabled answer rows not found (docs/events-quests-paired-observations-20261201.json)"
    },
    "evidence": "No row.",
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b+d: repeat greeting matches 'npc: Najjar: first talk story pages and shorter repeat talk'. Whether masked menu rows are greyed or hidden is undecided; a static read of the event-menu row mask or a masked-menu trial (Moozo-Koozo fee rows) decides it."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b+d: repeat greeting matches 'npc: Najjar: first talk story pages and shorter repeat talk'. Whether masked menu rows are greyed or hidden is undecided; a static read of the event-menu row mask or a masked-menu trial (Moozo-Koozo fee rows) decides it.",
+   "scorecard_rows": [
+    "npc: Najjar: first talk story pages and shorter repeat talk",
+    "npc: Home Point: region list rows for a character with one crystal",
+    "npc: Home point region list: paging through many rows, wrap and default row on reopen"
+   ],
+   "resolution_reason": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): event query opcode 0x24 hide mask (helper 0x100b25f0) omits a masked row entirely; row ids keep their numbering; the default cursor is placed only when the default row is visible; no grey or cursor-skip state exists. Repeat greeting matches the Najjar row; row omission matches the Home Point list rows (event-map-query-observations.md R4)."
   },
   {
    "family": "party",
@@ -11477,7 +11488,8 @@
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72 (docs/config-command-leftovers-paired-observations-20261201.json)",
     "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity; still needs a repeatable screen-shaking trigger."
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0x92 bit 17 (set = suppress, default shake ON); effect opcode 0x5F (0x1004c0d9) strength = curve x scale x distance falloff (owner to camera, full inside inner radius, linear to zero at outer); also feeds controller vibration; only 4-dword commands with nonzero third parameter shake the camera; ignored while 0x10087070(0) (likely event override, unconfirmed). Recipe: Comet (spell 219) near the camera, ON/OFF, with and without gamepad, and inside an event."
   },
   {
    "family": "audio",
