@@ -1610,7 +1610,7 @@
    "owner_bead": "kuluu-next-rvly.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "open 2026-12-01 (survey-e1c4-wb): the reference full Map opened with /map in the alliance, dots too small to tell allied from own-party; Kuluu not run (alliance lost when partners logged out).",
+   "state": "partial: full-Map static rule recorded (docs/alliance-map-marker-research-20261202.md, zz42 29df6e49); compass rule and paired alliance trial kuluu-next-rvly.5 open",
    "reason": "Settle visibility and presentation for allied-party members on each map surface. Do not infer alliance behavior from same-party dots.",
    "evidence": "No paired pinned-reference observation covers allied-party dots. Kuluu's shared overlay labels Party markers as an unverified baseline inference. The official manual says Map displays the current area but does not specify alliance-dot behavior: https://support.na.square-enix.com/document/manual/20/FFXI_manual_vc09_AE5.pdf.",
    "triage": {
@@ -1624,7 +1624,8 @@
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Reuse alliance-three-client fixture (docs/alliance-three-client-paired-observations-20261201.json: SQL partyid/allianceid staging, headless Kuluu partners, zone 230). Place the ally >20 yalms away with !pos; open Map (full) and minimap; capture ally marker kind and radar dot on both clients. Evidence: Fixture before.sql artifacts/survey-e1c4/wb/fixture/before.sql; party-map rows exist only for own party.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [alliance three-client]: Group F runs 1-2: SQL-staged alliance, members more than 20 yalms apart, reference then Kuluu subject. Kuluu has no /acmd, so SQL staging is required; check that 0x0C8/0x0DD alliance rows reach PartyMember. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): map open 0x101fb060 -> 0x101f93c0 walks the full alliance list (world positions, skip self, same zone and map page); party marker kind 5, ally kind 6, one group of 10 party-first, overflow allies in a 4th group; snapshot at open (no refresh path found). Ally icon/colour and radar dot code unresolved. Recipe: xi-trial, three leased chars in a two-party alliance >20 yalms apart on an open street; open Map, cycle marker groups, Markers list; move ally and reopen; compare radar dots; leave and repeat. Existing map rows cover same-party only."
+   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): map open 0x101fb060 -> 0x101f93c0 walks the full alliance list (world positions, skip self, same zone and map page); party marker kind 5, ally kind 6, one group of 10 party-first, overflow allies in a 4th group; snapshot at open (no refresh path found). Ally icon/colour and radar dot code unresolved. Recipe: xi-trial, three leased chars in a two-party alliance >20 yalms apart on an open street; open Map, cycle marker groups, Markers list; move ally and reopen; compare radar dots; leave and repeat. Existing map rows cover same-party only.",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: mechanism Beads kuluu-next-rvly.31 (0x0D2/0x0A0 snapshot), .32 (zone and region filter), .33 (own vs allied sprites)"
   },
   {
    "family": "map",
