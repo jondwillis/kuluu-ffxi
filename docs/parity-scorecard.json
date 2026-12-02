@@ -19223,10 +19223,8 @@
   {
    "family": "combat",
    "scenario": "/attack <stnpc> while engaged opens the Switch Target selection with its help line",
-   "status": "different",
-   "evidence": "docs/solo-command-paired-observations-20261201.json case c04-attack-stnpc (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi)",
-   "reason": "Reference shows the selection arrow and 'Select a target to auto-attack.'; Kuluu shows no cursor, help or menu.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/engaged-attack-subtarget-observations-20261202.json checks and kuluu_paired (reference 4cb22de baseline, game 30261102_0; Kuluu sha256 30d94237 and 5d63a22e; 2026-12-02 implement-f472)",
    "identity": "november",
    "bead": "kuluu-next-f6s0.19"
   },

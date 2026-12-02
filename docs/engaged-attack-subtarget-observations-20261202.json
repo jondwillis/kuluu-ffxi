@@ -117,5 +117,36 @@
     "g-confirm.png": "b1bcc6d2eaaa071c30fbbe5b1eee87b8772909675b315732a55ab7c67b262886",
     "g-after-server.png": "8ce639f44b0941f28bbcc4e933c505623c132eb10a50ca4b6f9017bc2b996235",
     "g-after-5s.png": "6b5bb8c7738e60a8f532bfd29a0857ad5462a447f5ba7d1c1e610dc3daeaab60"
+  },
+  "kuluu_paired": {
+    "date": "2026-12-02",
+    "host": "MacBook Pro",
+    "owner": "implement-f472",
+    "binaries": {
+      "30d94237": "cancel, same-target and distant-target cases (d353 verified build with 44411c0a)",
+      "5d63a22e": "different-target-in-range case; built at d4823497 with 44411c0a and 54cda14e"
+    },
+    "character": "Surveyfivn (18), West Ronfaure (100) on shared xi-trial",
+    "profile": "minimal-ui graphics, baseline menu profile",
+    "checks": [
+      {
+        "case": "initial-and-cancel",
+        "observed": "Purple selector on the current enemy at open. Commands keeps Switch Target and 'Select a target to auto-attack.'. Escape sends no 0x01A and restores the locked target and menu."
+      },
+      {
+        "case": "same-target",
+        "observed": "Enter sends one category 15 to the current enemy (17186866/50). Still engaged five seconds later with Commands and the help line."
+      },
+      {
+        "case": "different-target-in-range",
+        "observed": "Engaged Tunnel Worm 17186869/53. Tab moves the purple in-range selector to Tunnel Worm 17186872/56. Enter sends one category 15 to it. Five seconds later the last 0x037 status is ATTACK, Commands stays on Switch Target, and the locked arrow and target window show 17186872."
+      },
+      {
+        "case": "distant-target",
+        "observed": "Cycled confirm sends one category 15 to the cycled mob (17186911/95, 17186871/55). The server reports loss of sight and disengages."
+      }
+    ],
+    "result": "Matches every reference case within the 0.9 tolerance. The scorecard row is matched.",
+    "artifact_directory": "artifacts/implement-f472-stnpc"
   }
 }
