@@ -110,10 +110,10 @@ The getters read the game copy at `[0x104e0920]+0x13824+i*0x8C`.
 | --- | --- | --- |
 | +0x00 | u32 content id | `100efde0` |
 | +0x04 | u16 char id, bits 0-15 | `100efee0` |
-| +0x06 | u16, probably the world id | `100efdb0`; meaning not confirmed |
-| +0x08 | u16 status: 1 listed, 2 listed with view +0x98 set, other values hidden | `100ef920`, `f_1023f1c0` |
+| +0x06 | u16 world id, below 256 | `100efdb0`, `100efee0`; see [Recomp answers](#recomp-answers-survey-e1c4-wh) |
+| +0x08 | u16 status: 1 listed, 2 listed but locked (view +0x98), other values hidden | `100ef920`, `f_1023f1c0` |
 | +0x0A bit0 | rename required | `100ef950`; `f_10244c00` at `0x10244f70` opens the name entry |
-| +0x0A bit1 | race change, by elimination | `100ef980` to view +0x94; no consumer found |
+| +0x0A bit1 | race change | `100ef980` to view +0x94; `f_10243020` draws the mark |
 | +0x0B | u8 char id, bits 16-23 | `100efee0` |
 | +0x0C | name[16] | `100ef900` |
 | +0x1C | world name[16] | `100efe00` |
@@ -140,9 +140,9 @@ A new entry copies bytes +0x2C..+0x8C from `appearance_from`, then sets the name
 | 0x2B world pick | 0x44 | +0x1C content id, +0x20 u32 world id | Answers `replies.world_pick` |
 
 The 0x07 rewrite keeps the +0x48 checksum. LSB does not check it (`docs/lobby-login-bytes.md`).
-0x2B evidence: `f_10246240` lists worlds 1..199 by name and skips the character's own world.
+0x2B evidence: `f_10246240` lists worlds 1..199 by name. It skips the world whose name matches entry +0x1C.
 It stores the chosen id with `f_10116650` at ctx+0x1A18. Then `1023cb60` sends the request.
-`f_10244c00` at `0x10244f50` calls it when view +0x2C is not 0.
+`f_10244c00` at `0x10244f50` calls it when view +0x2C is not 0. No code sets that field; see the recomp answers.
 
 ### Data port list (LSB format, not from the recomp)
 
@@ -199,7 +199,7 @@ Schema id: `kuluu-lobby-provider/1`.
 | `multi-character.json` | Eight added characters, race values 1..8, on two worlds. | `kuluu-next-f6s0.32`, `kuluu-next-f6s0.32.6` |
 | `lobby-error.json` | One added character whose select gets a chosen 0x04 code. | `kuluu-next-f6s0.32.3`, `kuluu-next-f6s0.32.3.1` |
 
-No fixture stages a settings-backup record. See the open questions.
+No fixture stages a settings-backup record. The Server slot uses the PlayOnline gamecore, not the lobby. See the recomp answers.
 
 ## Live acceptance
 
@@ -216,15 +216,91 @@ Do these steps for each fixture. Use one leased trial account pair.
 9. For `lobby-error.json`, sweep `--select-error` codes. Record the message each code selects.
 10. Record the host, game hash, reference pin, settings, fixture and log path on the owner Bead.
 
+## Recomp answers (survey-e1c4-wh)
+
+Evidence: pinned recomp `4cb22de`, game `30261102_0`, static research only. No client ran.
+Message texts come from the game DATs named below. "Table 8" is lobby text `ROM/97/36.DAT`.
+An error code shows as FFXI-(code + 3000). Error text is in `ROM/165/70.DAT`, through table `0x10351988`.
+The view is the roster screen object at `[0x1066a238]`. Row i starts at view + i*0xB0.
+
+### Settings Management backup and restore (`kuluu-next-f6s0.32.4`)
+
+Answer: local file I/O for slots 1..4, and PlayOnline gamecore account storage for the Server slot. No lobby packet. Confidence high.
+
+- Owner: the character-select loop `f_10244c00`. View +0x30 is a save request, +0x31 a load request, +0x32 a delete request.
+- The slot picker is `10245520`. The dispatcher `f_10245600` takes the content id, slot, direction and character name.
+- Slot 0 is the Server slot: save `10246170`, load `10245fa0`. Slot n is local file `FFXI<n-1>.DAT`: save `10245df0`, load `10245750`.
+- Local path: PlayOnline path id 0x24, `<viewer>/pub/homeNN/open/ContentsData/FinalFantasyXI/FFXI0.DAT` to `FFXI3.DAT`.
+- The local file uses the gamecore file cipher (`101c5f80`, `101c21e0`). Data is padded to 8 bytes.
+- Delete (`101c62d0`) removes the character's settings. It shows table 8 0xdf or 0xe0.
+
+Archive contents (`10245e80`): the game walks `USER/<content id hex>` and packs each file.
+It skips `is.dat`, `is_2.dat`, `bs.dat`, `cl.dat`, `ti.dat`, `mb.dat`, `sb.dat`, `sk.dat`, `ca.dat`.
+It also skips `wr.dat` to `wr_8.dat`, `mix.dat`, `aix.dat`, `eix.dat`, `moix.dat`, `timestamp.dat` and `slot.dat`.
+It also skips names that start with `cmb` or `newui_`.
+
+Archive layout (interoperability contract, writer `10212dc0`, `10212fa0`, `10212e40`):
+- A ZIP container: local headers `PK\x03\x04`, version 0x0A, method 0, then a central directory and an end record.
+- Each header has CRC32 (`101ca220`), DOS time and date (`101ca260`), sizes and the member name.
+- Member data uses zero-run encoding. A nonzero byte is literal. Zero bytes become 0x00 and a count of 1 to 255.
+- Pass one sizes each member as 2*size + 0x80. Pass two reads and appends each file.
+
+Server slot: the record name is `<character name>-<n>`. The number comes from gamecore +0xAC4, probably the account.
+- Save: gamecore slot 1535 uploads the archive. Slot 465 is polled until it returns 100. Text 0xf2 shows with a progress bar.
+- Load: slot 464 queries the size, and 0 gives "File not found". Slot 1536 downloads, then `102457f0` unpacks.
+- The reference host has no storage server. Slots 1535 and 1536 fail, so the Server slot fails at once.
+- Result texts, table 8: save 0xdb, 0xdc, 0xef; load 0xdd, 0xde, 0xf0. Picker help is 0x102 to 0x10d.
+- The q8gx lobby provider cannot stage this channel. A gamecore storage stand-in in the reference host is needed.
+
+### Entry +0x0A bit1, race change
+
+Answer: it draws the race-change mark left of the name. It gates nothing. Confidence high.
+- Path: `100ef980` reads bit1. `f_1023f1c0` copies it to row +0x94 at `0x1023f409`.
+- The only reader is the row drawer `f_10243020` at `0x1024318b`.
+- It draws one icon from the `menu    lobbywin` resource, 22 units left of the row text, with neutral colour.
+- This matches the gold star seen live (`kuluu-next-7m8.27.10`).
+
+### Entry +0x06, world id
+
+Answer: +0x06 is the world id of the character. Confidence medium-high.
+- `100efdb0` reads it. Callers use it as a world value, not as a character value.
+- `100efee0` passes the content id, +0x06 and the char id to `100eff30`.
+- `100eff30` matches the 64 gamecore character records (slot 177, `103115e1`).
+- A record matches when bit0 is set, type is 1, content id is equal and the packed id is equal.
+- Packed id: char id bits 0-15, +0x06 in bits 16-23, char id bits 16-23 in bits 24-31.
+- This is the same dword as the data port list: u16 char id, u8 world id, u8 char id bits 16-23.
+- `100e3070` keeps only friend records whose u8 world field equals +0x06.
+- `100ef600` stores it at game context +0x130 when the character enters the world.
+- The 0x2B world picker compares names (+0x1C), not +0x06. The provider sets both.
+- Correction: earlier text said `100efdb0` calls `100eff30`. It does not; `100efee0` does.
+
+### Status 2, locked character
+
+Answer: the row is listed but locked. Confidence high.
+- `f_1023f1c0` sets row +0x98 and does not count the row as a used slot.
+- The row drawer shows the name in dim grey (0x50 of 0x80). A rename row is yellow, and others are neutral.
+- Select (`f_10244c00` at `0x10244d69`) and delete (`f_1023c840` at `0x1023c8d8`) show error 0x74 instead.
+- 0x74 is FFXI-3116: "Cannot select this character. Character's content ID is no longer valid."
+- The full text adds "Please restore the content ID to select this character."
+
+### 0x2B world pick, character transfer
+
+Answer: 0x2B is a character world transfer. No input sets view +0x2C in this build. Confidence high for both.
+- Only zero is written to view +0x2C: `10165dd0`, `f_1023f1c0` and the command handler `10243670`.
+- The command table at `0x10243798` has nine cases. None sets +0x2C. So the transfer branch is dormant.
+- If reached, `f_10246240` lists the other worlds and stores the choice. `1023cb60` runs operation 6.
+- Operation 6 runs network mode 0x17 (`100eef20`). It shows table 8 0x19, "Transferring character."
+- `10115e10` sends 0x2B for the roster index. The waiter `10115ea0` then expects one reply.
+- Reply 0x03 OK: `f_10116f30` accepts it. The game runs gamecore slots 175 and 176, then 0x1F for a new list.
+- Reply 0x04: the code shows as an error. Another reply type gives code 0x65.
+- After any failure, the game also shows 0x73, FFXI-3115: "Connection to the FINAL FANTASY XI server lost."
+- Rename uses the same sequence with mode 0x16 and 0x28. Its status text is 0x18, "Checking name."
+
 ## Open questions
 
-- Settings backup: no lobby packet for it is found in `f_10116760` or `f_10116f30`.
-  The feature may use another channel. Find its menu owner in the reference before a fixture can exist.
-- Entry +0x0A bit1: `100ef980` copies it to roster view +0x94. No reader of that field is found yet.
-  Confirm the race-change mark with `race-change.json` in a live trial.
-- Entry +0x06: `100efdb0` passes it with the content id to `100eff30`. Is it the world id?
-- Status 2: `f_1023f1c0` lists the entry and sets view +0x98 to 1. What does the screen show?
-- 0x2B: which menu mode sets view +0x2C to a value other than 0? What does the server reply?
+- Settings backup, race-change flag, entry +0x06, status 2 and 0x2B: answered in the recomp answers above.
+  Live trials still confirm the race-change mark and the status 2 row.
+- 0x2B: the world transfer path has no trigger in this build. Is a hidden input or a later build the trigger?
 - 0x03 OK body: the game reads no field. The provider sends size 0x20 with zero body.
 - The 0x0B reply for an aliased select names the real character. Kuluu may show that name after hand-off.
 - Error code meanings come from live trials only. The provider does not interpret codes.

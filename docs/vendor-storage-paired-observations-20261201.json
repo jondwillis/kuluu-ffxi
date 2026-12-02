@@ -1,0 +1,67 @@
+{
+ "bead": "survey-e1c4-wf",
+ "date": "2026-12-01",
+ "host": "JonathaMini8044.lan (Mac mini, load 17-80 from concurrent workers; capacity gate overridden with KULUU_LOAD_LIMIT=3)",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_runtime": "0.2.40",
+  "reference_app_sha256": "6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0",
+  "reference_profile": "baseline (manifest reference/xi-on-anything/build/milestone-evidence/launches/baseline-gpg6aa6t/runtime/reference-profile.json, live_verified false): FX off, bundled textures off, nameplates off, fps-divisor 2, draw distance 1x1, empty texture/DAT overrides, 1280x720",
+  "kuluu": "target/debug/kuluu from main a890db48 (hub-synced), run-client.py minimal-ui, Reference Minimum, 30 FPS, 1280x720, menu-profile baseline",
+  "server": "xi-trial (shared)"
+ },
+ "fixture": {
+  "characters": "Cleanup (charid 3, reference), Launchone (charid 4, Kuluu); accounts 1001, 1002",
+  "before_dump": "artifacts/survey-e1c4/wf/before.sql (sha1 6c02ee4b9978a57c301f5aef552212ffc928a36e)",
+  "staging": "gil 5000; spark_of_eminence=500, unity_accolades=500; weekly_sparks_spent/weekly_accolades_spent=99940; inventory slots 8-16 hold Fighter's armor set, SD holiday tree, 12 elm logs, two Dancer's tiaras; gmlevel 5; key item MEMORANDOLL",
+  "recipe_fix": "sparks-unity-weekly-limit trial slots 60-65 exceed the 30-slot bag; slots 8-16 used instead. gmlevel is not in the dump set and was reset by hand."
+ },
+ "cases": [
+  {
+   "case": "sparks-weekly-allowance",
+   "gap": "vendor: Sparks and Unity weekly exchange allowance",
+   "ordered_inputs": [
+    "target Rolandienne (Southern San d'Oria)",
+    "Enter (category menu)",
+    "Enter (Items)",
+    "Enter on first row, Enter on No (default)",
+    "Up, Enter (Yes)",
+    "buy Instant Warp again",
+    "buy Instant Reraise",
+    "set weekly_sparks_spent near cap (reference 99990, Kuluu 99995 via !exec)",
+    "attempt a 10-spark purchase"
+   ],
+   "reference": {
+    "header_remaining": "Exchange up to 60 Spa. (Sparks: 500), 50 after one 10-spark buy, 0 after the cap is reached",
+    "prompts": "Are you sure you want to expend 10 sparks of eminence on this? then Make the exchange? Yes/No, default No",
+    "success": "Obtained: Scroll of Instant Warp.; sparks 500 to 490",
+    "rare_refusal": "You cannot obtain the scroll of Instant Warp. Come back after sorting your inventory.; no spark deduction",
+    "exact_cost": "Instant Reraise bought, weekly_sparks_spent 100000, sparks 480",
+    "limit_refusal": "You have reached the maximum number of sparks that you can exchange this week (100000). Your ability to purchase skill books and equipment will be restricted until next week.; sparks stay 480",
+    "frames": "artifacts/survey-e1c4/wf/ref/{c01..c14,sparks-m}.png"
+   },
+   "kuluu": {
+    "header_remaining": "Equ. rows show (Up to 60) and the item list shows Exchange up to 50 Spa. (Sparks: 490) after one buy",
+    "prompts": "same text and Yes/No with default No",
+    "success": "Obtained: Scroll of Instant Warp.; sparks 490; weekly_sparks_spent 99950",
+    "rare_refusal": "same text, sparks unchanged",
+    "exact_cost": "Instant Reraise obtained, sparks 480",
+    "limit_refusal": "same text with 100000; sparks unchanged at 480",
+    "frames": "artifacts/survey-e1c4/wf/kuluu/{s02..s10}.png (menus are drawn as a right-of-centre Kuluu window; reference draws a lower-left query window, already tracked by kuluu-next-yxn4.10)"
+   },
+   "result": "Display, success, Rare refusal, exact-cost and limit refusal match the existing scored rows (vendor: Sparks weekly allowance ...). No new row. Unity vendor refusal and the weekly reset were not re-run; the reset needs the lock server clock, so the gap stays open."
+  }
+ ],
+ "not_run": {
+  "reason": "Shared host load 17-80 made each launch wait 6-15 minutes, and the Taulenne trade-grid automation drifts, so the remaining gaps were not observed.",
+  "gaps": [
+   "npc: Poudoruchant cancel or refuse event-item storage (owner kuluu-next-f6s0.24.11.2)",
+   "npc: Ancestry Moogle exchange gender-specific equipment (kuluu-next-f6s0.28.22)",
+   "vendor: Guild Sell whole inventory listed and unlisted (kuluu-next-f6s0.28.8)",
+   "npc: Taulenne zone out before the armor-set deposit event finishes (kuluu-next-f6s0.24.11.1)",
+   "mog-house: Nomad Moogle storage and merit access (kuluu-next-f6s0.24.17)"
+  ],
+  "resume": "Lease a fresh account pair, stage with artifacts/survey-e1c4/wf/stage.sql (slots 8-16 hold the items), look up NPC ids with !exec queryEntitiesByName, then trade with the agent NpcTrade command on Kuluu and the reference trade grid. Server facts: Poudoruchant stores silently when the item is listed and not already stored; withdrawal costs 250 gil; a full bag gives ITEM_CANNOT_BE_OBTAINED; Taulenne onEventFinish gives the key item for any option."
+ }
+}

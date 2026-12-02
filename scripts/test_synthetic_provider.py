@@ -165,6 +165,29 @@ class PacketEncoding(unittest.TestCase):
         self.assertEqual((len(segments), int.from_bytes(segments[0x8C:0x90], 'little')), (160, 6789))
 
 
+class StaticTraceFixtures(unittest.TestCase):
+    """Fixtures from the static traces of survey-e1c4-wi (docs/synthetic-provider.md)."""
+
+    def test_besieged_announcements_use_the_al_zahbi_table_indices(self):
+        registry = provider.load_registry()
+        for index in (7773, 7774, 7777, 7799, 7816):
+            item = provider.fixture(registry, f'zone-msg-besieged-48-{index}')
+            packet = provider.encode_packet(item['packet'])
+            self.assertEqual(packet[:2], bytes.fromhex('2a20'))
+            self.assertEqual(int.from_bytes(packet[26:28], 'little'), 0x8000 + index)
+            self.assertEqual(packet[8:24], bytes(16))
+            self.assertEqual((item['staging']['zone'], item['lock_bundle']), (48, 'kuluu-next-4y3c'))
+
+    def test_moogle_segment_battle_message_goes_through_message_basic(self):
+        registry = provider.load_registry()
+        item = provider.fixture(registry, 'battle-msg-824-moogle-segments')
+        self.assertEqual(item['kind'], 'gm-command')
+        self.assertNotIn('packet', item)
+        self.assertEqual(item['commands'], ['!exec player:messageBasic(824, 0, 50)'])
+        self.assertLessEqual(len(item['commands'][0].encode()), provider.GM_LINE_LIMIT)
+        self.assertTrue(item.get('probe_variant'))
+
+
 class InjectCommand(unittest.TestCase):
     def test_plain_lines_one_per_fixture(self):
         registry = provider.load_registry()

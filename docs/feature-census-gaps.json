@@ -2356,7 +2356,7 @@
     "fixture_group": "vendor-exchange",
     "reachable_on_xi_trial": "yes for limit display and refusal: ENABLE_EXCHANGE_LIMIT = 1 in /server/settings/default/main.lua; reset needs a server clock shift on the lock server (lease server:lock).",
     "staging": "Stage weekly spend near the cap via char vars; exact-cost purchase; one over-limit attempt; reset after weekly rollover on the lock server (lease server:lock). Recipe: sparks-unity-weekly-limit (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
-    "kuluu_state": "partial: limit rows scored; reset open",
+    "kuluu_state": "partial: limit rows scored; reset open; survey-e1c4-wf 2026-12-01 re-trial matched display, purchase, Rare refusal, limit refusal (docs/vendor-storage-paired-observations-20261201.json); weekly reset and Unity re-run still need server:lock",
     "provider": "reachable-with-staging",
     "client_contract": "The allowance display is server-authoritative via event params; refusal text comes from the zone message table. Retail reset timing per https://forum.square-enix.com/ffxi/threads/56924.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",

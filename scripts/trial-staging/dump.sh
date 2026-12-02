@@ -9,5 +9,5 @@ mariadb-dump -uroot -p$MARIADB_ROOT_PASSWORD --hex-blob --skip-dump-date --skip-
 mariadb-dump -uroot -p$MARIADB_ROOT_PASSWORD --hex-blob --skip-dump-date --skip-extended-insert --no-create-info --compact --order-by-primary $DB accounts_sessions --where="accid in ('"$AC"')"
 ' > "$1"
 docker --context xi-trial exec -i xi-trial-database-1 sh -c '
-mariadb-dump -uroot -p$MARIADB_ROOT_PASSWORD --hex-blob --skip-dump-date --skip-extended-insert --no-create-info --compact --order-by-primary $MARIADB_DATABASE chars --where="charid in ('"$CH"')"
+mariadb-dump -uroot -p$MARIADB_ROOT_PASSWORD --hex-blob --skip-dump-date --skip-extended-insert --no-create-info --complete-insert --compact --order-by-primary $MARIADB_DATABASE chars --where="charid in ('"$CH"')"
 ' >> "$1"
