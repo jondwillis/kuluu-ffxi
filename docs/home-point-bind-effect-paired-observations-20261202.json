@@ -1,0 +1,217 @@
+{
+  "bead": "kuluu-next-f6s0.20.18",
+  "kind": "paired-observation-survey",
+  "date": "2026-12-02",
+  "actor": "survey-e1c4-zz48",
+  "research": "docs/home-point-bind-effect-research-20261202.md",
+  "scorecard_rows": [
+    "npc: Home Point: set home point bind effect appearance and timing",
+    "census gap 578"
+  ],
+  "identity": {
+    "host": "JonathaMini8044.lan (Mac mini, shared with other workers)",
+    "game": "30261102_0 (retail-2026-11)",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference": {
+      "pin": "xi-on-anything 4cb22de1",
+      "worktree": "/Volumes/Kuluu/src/xi-ref-audio (4cb22de, uncommitted silent-sound-diagnostics and silent-sound-volume-log patches, equal to scripts/reference-patches)",
+      "profile": "launcher baseline, silent working audio sink with FFXI_SOUND_LOG=1, 1280x720",
+      "fps_divisor": "2 (30 FPS target) and 1 (60 FPS target)",
+      "account_character": "Surveyfivr (charid 17)"
+    },
+    "kuluu": {
+      "commit": "e61268b8 (after hub_push.py --sync), debug-optimized build, features native-window,relay, no local source changes",
+      "profile": "--graphics-profile saved with a private HOME holding the Reference Minimum cell, fps_cap 30 and 60, 1280x800, sound on (audio request log only), KULUU_SCREENSHOT_PROVENANCE=1, KULUU_SCREENSHOT_BURST=1, KULUU_WINDOW_HIDDEN=1",
+      "account_character": "Surveyfivn (charid 18)"
+    },
+    "server": "xi-trial (shared), no server wrapper, no effect packet tap",
+    "fixture": "Both characters staged at Bastok Markets (zone 235) -342,-10,-154 rot 109 beside Home Point #1 (act index 84). Rows restored from artifacts/zz48/before.sql by UPDATE after logout; home point and homepoints unlock bits verified back to zone 230 46.5,2,-35 and 0x13...",
+    "artifact_root": "artifacts/zz48/ (private, not in Git)"
+  },
+  "deviations": [
+    "Audio was not audible in either client. Reference sound is the null sink log of open, play, stop and volume lines. Kuluu sound is the 'sfx requested' log. Onset, duration and attenuation come from those logs only.",
+    "Host load per CPU was 10 to 22 during all runs (shared host plus my own build). Wall clock is noisy. Reference timing is therefore given in game frames and ticks; Kuluu timing in wall seconds.",
+    "Neither client reached 60 FPS. Reference div 1 ran about 21 fps median (frame 48 ms). Kuluu fps_cap 60 ran about 31.6 fps. The 60 FPS cases do not test the tick mapping at 60 FPS.",
+    "Burst density was limited by capture cost: about 9 to 10 frames per second for Kuluu and reference at 30 FPS, about 6 per second for reference at div 1. The 90 frame target was not met in the screenshot series. Per-frame timing comes from the reference Lua frame log and Kuluu capture provenance frames.",
+    "Reference frames are 1280x720; Kuluu frames are 1280x800. Compare grouping and proportion only.",
+    "Kuluu c2s 0x05B send time was not observed directly because no packet tap exists. The agent socket gives event_ended and the 'Home point set!' chat line time, which bound it.",
+    "Only game 30261102_0 is installed, so the DAT comparison with 30261006_0 could not run."
+  ],
+  "cases": [
+    {
+      "id": "ref-30",
+      "client": "reference",
+      "target_fps": 30,
+      "achieved_fps": 28.8,
+      "frames_dir": "artifacts/zz48/ref30/yes1/ (45 .png converted from .xif, names are ms from burst start)",
+      "key_frames": ["000853.png before effect", "001229.png", "001540.png", "002128.png", "003574.png"],
+      "log": "artifacts/zz48/ref30/yes1/wt.log, artifacts/zz48/ref30/launch.log, driver.json",
+      "timing": {
+        "yes_enter_sent_host_epoch": [1796234321.4906, 1796234321.7266],
+        "se_16023_open_and_play_host_epoch": 1796234321.671,
+        "se_start_after_yes_s": "0.0 to 0.2 (bracketed by control call)",
+        "se_16023_stop_after_play_s": 3.585,
+        "c2s_0x05B_frame_after_se_start": 8,
+        "c2s_0x05B_game_ticks_after_se_start": 16,
+        "s2c_0x02A_home_point_set_frames_after_05B": 7,
+        "move_key_down_to_first_position_change_frames": "not logged at 30 FPS; character visibly walking by frame 001229 (about 0.4 s after Yes)"
+      },
+      "audio": {
+        "se_16023": "se016023.spw opened and played once, buf 5, vol -611 (hundredths of a dB, 0.495 linear), pan 0",
+        "attenuation": "volume lines for buf 5 changed from -584 to -552 and the stop line shows pan -476 while the player walked, so the sound is positioned (3D) and updates",
+        "footstep": "se101005.spw first at host 1796234322.552"
+      },
+      "packets": [
+        "OUT 0x05B (20 bytes) frame 23662",
+        "IN 0x02A (64 bytes) frame 23669, IN 0x052 (8 bytes) same frame",
+        "IN 0x0DF (40 bytes) frame 23679 (character update)",
+        "No other server effect packet between Yes and the 0x02A reply (0x015 position out and 0x00D/0x00E/0x00F/0x037/0x01B/0x00A in were filtered)"
+      ]
+    },
+    {
+      "id": "kuluu-30",
+      "client": "Kuluu",
+      "target_fps": 30,
+      "achieved_fps": 28.6,
+      "frames_dir": "artifacts/zz48/k30/yes1/ (49 .png with .capture.json provenance)",
+      "key_frames": ["000879.png", "001238.png", "001589.png", "002193.png", "003537.png"],
+      "log": "artifacts/zz48/k30/events.log (agent socket), artifacts/zz48/k30/launch.keep.log",
+      "timing": {
+        "yes_enter_sent_host_epoch": 1796234647.0892,
+        "cutscene_cue_actor_motion_bind_after_yes_s": 0.066,
+        "se_16023_requested_after_yes_s": 0.130,
+        "se_16023_requested_after_cue_s": 0.064,
+        "event_ended_after_cue_s": 0.030,
+        "home_point_set_chat_after_cue_s": 0.128,
+        "w_down_to_first_position_change_s": 0.006
+      },
+      "audio": {
+        "se_16023": "sfx requested se_id=16023 volume 0.4949 index 93 pan 64 (centre), once",
+        "footstep": "se_id 101005 volume 0.7096 index 127 first request 0.205 s after W down; reference footstep volume was -589 (0.51)",
+        "duration": "not logged"
+      },
+      "packets": [
+        "agent socket order: cutscene_cue ActorMotion bind (crystal id 17739860, partner local_player, key 'bind'), dialog_dismissed, cutscene_ended, event_ended, chat 'Home point set!'",
+        "c2s 0x05B not tapped; sent between event_ended and the chat line"
+      ]
+    },
+    {
+      "id": "ref-60",
+      "client": "reference",
+      "target_fps": 60,
+      "achieved_fps": 20.8,
+      "frames_dir": "artifacts/zz48/ref60/yes1/ (28 .png)",
+      "log": "artifacts/zz48/ref60/yes1/wt.log, artifacts/zz48/ref60/launch.log",
+      "timing": {
+        "se_16023_open_and_play_host_epoch": 1796235495.258,
+        "c2s_0x05B_frame_after_se_start": 17,
+        "c2s_0x05B_game_ticks_after_se_start": 17,
+        "s2c_0x02A_frames_after_05B": 17,
+        "first_position_change_frames_after_se_start": 10
+      },
+      "audio": { "se_16023": "se016023.spw opened and played once; footstep se101005 at host 1796235496.251" },
+      "note": "Frame rate was below 30, so this case checks that the 0x05B offset is tick based, not that 60 FPS works."
+    },
+    {
+      "id": "kuluu-60",
+      "client": "Kuluu",
+      "target_fps": 60,
+      "achieved_fps": 31.6,
+      "frames_dir": "artifacts/zz48/k60/yes1/ (45 .png with .capture.json)",
+      "log": "artifacts/zz48/k60/events.log, artifacts/zz48/k60/launch.log",
+      "timing": {
+        "yes_enter_sent_host_epoch": 1796234900.9360,
+        "cutscene_cue_after_yes_s": 0.048,
+        "se_16023_requested_after_cue_s": 0.062,
+        "event_ended_after_cue_s": 0.019,
+        "home_point_set_chat_after_cue_s": 0.205
+      },
+      "audio": { "se_16023": "sfx requested once, volume 0.4949" }
+    }
+  ],
+  "answers_to_open_questions": [
+    {
+      "q": 1,
+      "topic": "look and timeline",
+      "answer": "Both clients show the same effect family: a pale blue sparkle sheet rising from the player's feet and legs with bright motes, starting about 0.3 to 0.4 s after the Yes press and lasting past 3 s. Kuluu's column is denser and wider and also shows a thin floor ring and a hard-edged bright quad at the feet; the reference shows the same hard-edged quad at the feet at about 1.0 s but a less dense column. Judged by information, grouping and proportion, the look is inside tolerance. Fine ordering of the three components (tub0, pou0, sil2) cannot be separated in the frames."
+    },
+    {
+      "q": 2,
+      "topic": "attach points",
+      "answer": "Partly answered. The reference crystal generator runs from the crystal and the player effect from the player's feet. In the reference the sparkle sheet stays where it was created: after the player walks 2.9 yalms, the sheet remains at the old spot (ref30 frame 003574). In Kuluu the player moved only 1.1 yalms in the probe, so the sheet looked centred on the player at all times and anchoring could not be decided. Needs a longer movement probe."
+    },
+    {
+      "q": 3,
+      "topic": "duration meaning",
+      "answer": "Visible reference sparkle lasts beyond 3 s after Yes, longer than the 0.97 s end stage, so the end stage is not the visible lifetime. The reference SE plays for 3.585 s (play to stop log). Kuluu duration of the SE is not logged and its visible sparkle also lasts past 3 s."
+    },
+    {
+      "q": 4,
+      "topic": "routine stops at event end",
+      "answer": "No. In the reference the event finish (c2s 0x05B) is sent about 16 to 17 game ticks after the SE starts, and the effect continues for seconds after the 'Home point set!' message. In Kuluu the effect also continues past event_ended. Both are non-blocking."
+    },
+    {
+      "q": 5,
+      "topic": "3D sound at the crystal",
+      "answer": "Reference: yes. se016023 play volume -611 (0.495) with later volume updates and a stop pan of -476 while the player walked, so it is positioned and attenuated. Kuluu: requests the sound with volume 0.4949 (equal) and index 93, pan 64 centre. Positioned playback in Kuluu is not shown by the log; unresolved."
+    },
+    {
+      "q": 6,
+      "topic": "frame of c2s 0x05B against effect start",
+      "answer": "Reference: 05B is 16 ticks (0.27 s of game time) after the SE start at 30 FPS (8 frames) and 17 ticks at the slow div-1 run (17 frames), so the offset is tick based. Kuluu: event_ended is 0.02 to 0.03 s after the bind cue and the finish is sent then, so it precedes the SE request. Difference of about 0.25 s."
+    },
+    {
+      "q": 7,
+      "topic": "DAT equality 30261006_0 and 30261102_0",
+      "answer": "Not answerable. Only 30261102_0 is installed. All reference and Kuluu observations here use 30261102_0."
+    },
+    {
+      "q": 8,
+      "topic": "player moves before effect ends",
+      "answer": "Yes in both. Reference: movement key held 0.5 s after Yes gives a first position change 10 ticks after the SE start and the player walks while the effect plays. Kuluu: the first position change follows W down by 6 ms and the effect plays on."
+    }
+  ],
+  "proposed_rows": [
+    {
+      "family": "npc",
+      "scenario": "Home Point: set home point bind effect, appearance (frames)",
+      "status": "matched",
+      "reason_class": null,
+      "reason": "Paired frames at 30 FPS show the same sparkle sheet around the legs with motes and the crystal in the same place. Differences are density and the floor ring. This is inside the 0.9 tolerance by information, grouping and proportion. Anchor behaviour (q2) stays unchecked, so this match applies to the first 2 s only.",
+      "caveat": "Resolution and window height differ; the anchor test is open."
+    },
+    {
+      "family": "npc",
+      "scenario": "Home Point: set home point bind effect, sound onset and level",
+      "status": "matched",
+      "reason_class": null,
+      "reason": "SE 16023 plays once within 0.13 s of the Yes press in both, at the same linear volume (0.495 against 0.4949). Logs only; no audible capture.",
+      "caveat": "Positioning and duration unverified in Kuluu."
+    },
+    {
+      "family": "npc",
+      "scenario": "Home Point: set home point, event finish timing against effect start",
+      "status": "different",
+      "reason_class": "undecided",
+      "reason": "The reference sends the finish option 16 to 17 ticks after the effect starts and shows 'Home point set!' about 7 frames later. Kuluu ends the event 0.02 to 0.03 s after the cue and shows the message 0.13 to 0.21 s after it. The observable difference is about 0.1 to 0.25 s of message timing. It may be inside the tolerance; a human or a wall-clock trial at an unloaded host should decide.",
+      "candidate_bead": "needs-fix candidate: Kuluu ends the Home Point event when the bind cue starts. The reference ends it about 16 ticks (0.27 s) after SE start. Owner: Home Point event handler in the event plugin."
+    },
+    {
+      "family": "npc",
+      "scenario": "Home Point: set home point bind effect, anchor and duration",
+      "status": "undecided",
+      "reason_class": "undecided",
+      "reason": "The reference sheet stays at the cast point while the player walks away. The Kuluu probe moved the player 1.1 yalms, which is too little to decide. Kuluu SE duration is not logged. Another trial with a longer W hold (3 s) is needed.",
+      "candidate_bead": null
+    }
+  ],
+  "gap_578": {
+    "proposed_status": "partly answered",
+    "answered": ["q1", "q3", "q4", "q5 reference side", "q6", "q8"],
+    "unanswered": ["q2 anchor", "q5 Kuluu positioning", "q7 DAT equality"]
+  },
+  "other_observations": [
+    "Registration of a new home point (first Enter on Home Point #1) shows a similar sparkle effect in both clients before the 'What will you do?' menu.",
+    "Kuluu Home Point menu appeared about 5 s after Enter under host load; the reference menu appeared in about 3 s. Not tested under quiet load."
+  ]
+}
