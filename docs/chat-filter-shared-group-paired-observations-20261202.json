@@ -1,0 +1,28 @@
+{
+  "bead": "kuluu-next-1yjl.20",
+  "worker": "survey-f8a8-w8",
+  "date": "2026-12-02",
+  "identities": {
+    "host": "JonathaMini8044.lan",
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline, 1280x720",
+    "pair": "sv2 (chars 11 Surveytwor, 12 Surveytwon)",
+    "ports": {"reference_control": 54480, "kuluu_key_drive": 54481},
+    "zone": 107,
+    "kuluu_binary": "bf2c5c94"
+  },
+  "result": "no scored rows",
+  "summary": "Both clients reached South Gustaberg and formed a party. No filter toggle or battle-category trial completed, so no row changes status.",
+  "blockers_observed": [
+    "Kuluu cannot engage a visible mob: engage reports Unable to see (facing and target lock go to a hidden Tunnel Worm). Reference engage hit the same worm.",
+    "Kuluu /target does nothing and /lockon is unsupported; Tab with camera yaw is the only target route. No reference comparison done, so not filed as needs-fix."
+  ],
+  "residual_gaps": [
+    "Config OFF/ON/Hold per channel: Linkshell, Unity, Yell OFF need a city zone; Hold release for Say/Shout/Tell.",
+    "Battle categories (party, others, foes, allies) need a paired actor and observer in combat.",
+    "Log Window routing of battle lines to Window 2.",
+    "Spam and System Lv 1-3 need server:lock; tracked by kuluu-next-ak76."
+  ],
+  "fixture": "Chars 11 and 12 restored to before.sql values; re-dump differs only in playtime counters. Leases released."
+}

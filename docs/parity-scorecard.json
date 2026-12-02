@@ -25881,6 +25881,25 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints the Chevrons earned line (lock2 control chat_log). Kuluu, with the chat log visible and the 0x0C9 packet received, printed only the title line 'Surveythrr's title: New Adventurer'; no chevron line."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Trust summon (Curilla) appearance burst",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.14",
+   "evidence": "docs/effects-particle-w9-paired-observations-20261202.json; artifacts/survey-f8a8-w9/cur_cmp.png, artifacts/survey-f8a8-w9/ref/cur_r_012.png, artifacts/survey-f8a8-w9/kuluu/cur_k_013.png",
+   "reason": "Reference shows a large white-gold radial flash with swirling rings and the trust fading in inside it. Kuluu shows the same sparkle column and rings but only a small glow, and the trust is already solid under the rings. Sampled at 2 to 3 frames per second.",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Self-cast Enblizzard (spell 101) effect stages",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.4",
+   "evidence": "docs/effects-particle-w9-paired-observations-20261202.json; artifacts/survey-f8a8-w9/enb_r_sheet.png, artifacts/survey-f8a8-w9/enb_k_sheet.png",
+   "reason": "Both clients show orbiting sparkles, rising light columns, a ground ring, upper swirl rings and the closing ice star in the same order and rough proportion. The 0x06 spawn radius value was not isolated.",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-02",
+  "worker": "survey-f8a8-w9",
+  "scope": "Effects-particle census gaps dwfc.4.7 (op 0x1A colour, gap 703) and dwfc.5.4 (0x06 base radius, gap 706); enemy-target branches of dwfc.4.5 (gap 701) and dwfc.4.9 (gaps 704, 705) not reached.",
+  "identities": {
+    "host": "Mac mini (Kuluu host); server xi-trial",
+    "game": "30261102_0 (build/game-installs/30261102_0)",
+    "reference": "reference/xi-on-anything submodule app (runtime.json 0.2.40, commit 4cb22de1, no local changes), launched with scripts/run-reference.py --reference-profile baseline --reference-root reference/xi-on-anything because build/reference-november does not exist on this host; effective settings: fps-divisor 2, nameplates off, empty texture and DAT overrides, control port 54561",
+    "kuluu": "target/idx-pool-2/debug/kuluu sha256 f07cd481..., main bc548b72, scripts/run-client.py minimal-ui profile (Reference Minimum, 30 FPS), key-drive port 55561",
+    "accounts": "sv4ref1114 (char 15 Surveyfour, reference) and sv4nat1114 (char 16 Surveyfoun, Kuluu), a different pair from w3 sv3",
+    "capture": "scripts/capture_windows.py needs Quartz, absent on this host; frames came from t_screenshot (reference, about 3 fps) and key-drive shot (Kuluu, about 2 fps) with host timestamps in artifacts/survey-f8a8-w9/*_r.log and *_k.log. Camera distances differ (Kuluu chase 4.0)."
+  },
+  "fixture": {
+    "staging": "scripts/trial-staging/dump.sh of chars 15 and 16 and accounts 1012 and 1013 (artifacts/survey-f8a8-w9/fixture/before.sql). GM commands !changejob BRD 99 / RDM 99, !addspell 368, 902, 101, !pos. West Ronfaure at 147,-49.7,116 (the height argument of !pos must match the ground, otherwise the reference character floats in a grey void).",
+    "restore": "scripts/trial-staging/gen_restore.py then sql.sh; a fresh dump equals before.sql byte for byte except accounts_sessions."
+  },
+  "cases": {
+    "curilla_0x1A": {
+      "gap": 703,
+      "owner": "kuluu-next-dwfc.4.7",
+      "spell": "Trust Curilla (902) self-cast, BRD99",
+      "static": "ROM/289/41.DAT generators rg00, rg03, rg04 carry sec2 0x1A payload c0ffc0ffc0ff0000 (signed -64 rgb); rg03 also 0x17.",
+      "reference": "Gold sparkle column, ground rings, then a large white-gold radial flash with swirling rings covers the caster; Curilla fades in inside it (ref/cur_r_012.png to cur_r_017.png).",
+      "kuluu": "Same sparkle column and rings; only a small glow; Curilla already solid under the rings (kuluu/cur_k_013.png, cur_k_014.png). Side by side: cur_cmp.png.",
+      "verdict": "different, needs-fix, bead kuluu-next-dwfc.4.14. The cause is not isolated to op 0x1A; 0x1A stays an open sub-question under dwfc.4.7."
+    },
+    "enblizzard_0x06": {
+      "gap": 706,
+      "owner": "kuluu-next-dwfc.5.4",
+      "spell": "Enblizzard (101) self-cast, RDM99; g003 carries sec2 0x06 base about 0.2 (ROM/10/109.DAT).",
+      "reference": "Orbiting sparkles, rising light columns, ground ring, upper swirl rings, ice star at the end (ref/enb_r_000 to enb_r_023).",
+      "kuluu": "Same stages in the same order (kuluu/enb_k_000 to enb_k_015).",
+      "verdict": "matched at the visible tier (stage order and rough proportion). The 0.2 yalm spawn spread is not measurable by eye at this sampling rate, so the numeric 0x06 radius stays unobserved."
+    }
+  },
+  "unreached": [
+    "Foe Requiem (368) parent-death burst (g003 sec4 op-1 children g006, g005) and 0x06 base about 0.5: the song targets an enemy; xi-trial has no mob spawns in zones 100 to 109 or in the zone the !pos 56 request reached (Caedarva Mire, 79). Needs a lock-server (xi-survey) spawn. Other sec4 op-1 spells: Firaga IV, Stonega II, Anemohelix, Breakga, all enemy targets.",
+    "Player normal hit1 g010 (gap 704) and effect stop 0x2D (gap 705): need a mob; 0x2D is a scheduler stage op and was not scanned statically.",
+    "Other 0x1A spells (Carbuncle 296, Fenrir 297, Ifrit 298, Leviathan 300, Sleepga II 274, Aera 832, Breakga 365): not run; Curilla was the only self-targeted one reachable with BRD or RDM.",
+    "Gaps 612, 614, 634, 635, 637 to 639, 642 to 644, 702, 707: not attempted this run (see gap states)."
+  ],
+  "cleanup": {
+    "processes": "Both clients stopped with /shutdown and exited.",
+    "leases": "account:sv4ref1114, account:sv4nat1114, reference-port:54561, kuluu-keydrive-port:55561, build:target/idx-pool-2 released.",
+    "fixture": "restored and verified (see fixture.restore)."
+  }
+}

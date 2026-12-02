@@ -17252,7 +17252,7 @@
    "owner_bead": "kuluu-next-dwfc.4.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: Curaga parent-death burst was not isolated in w50; pick a generator with a death burst and capture its last frames in both clients",
+   "state": "open (survey-f8a8-w9 2026-12-02): static candidate Foe Requiem g003 sec4 op-1 children g006, g005 (ROM/12/43.DAT); the song targets an enemy and xi-trial has no mob in reachable zones, so it needs a lock-server spawn. docs/effects-particle-w9-paired-observations-20261202.json",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17287,13 +17287,14 @@
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: 0x1A was not isolated in w50; identify a spell or ability generator that carries it statically, then paired burst capture",
+   "state": "partial 2026-12-02 (survey-f8a8-w9): Curilla summon paired; visible burst differs (needs-fix kuluu-next-dwfc.4.14, docs/effects-particle-w9-paired-observations-20261202.json). Cause not isolated to 0x1A; other 0x1A spells not run.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-fx1 (split)"
    },
-   "residual_of": "world-render: Particle colour from ops 0x17, 0x1A and 0x0B (signed random spread, u8 wrap, alpha drift)"
+   "residual_of": "world-render: Particle colour from ops 0x17, 0x1A and 0x0B (signed random spread, u8 wrap, alpha drift)",
+   "observation_2026_12_02_w9": "Curilla (902): reference large white-gold flash with the trust fading in; Kuluu small glow."
   },
   {
    "family": "combat",
@@ -17339,7 +17340,7 @@
    "owner_bead": "kuluu-next-dwfc.5.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: 0x06 base radius not isolated in w50; example ROM9/0/13.DAT gw33; identify the action statically then paired burst capture",
+   "state": "partial 2026-12-02 (survey-f8a8-w9): Enblizzard (g003 base 0.2) paired, stage order matches; numeric radius not observable by eye. Foe Requiem (base 0.5) needs an enemy target (lock-server spawn). docs/effects-particle-w9-paired-observations-20261202.json",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
