@@ -1,0 +1,57 @@
+{
+ "batch": "UI-C10",
+ "bead": "kuluu-next-dwfc.9",
+ "scope": "The last indexed UI-cohort citation: kuluu/src/view_native/text_input/target_action.rs line 67 (research/xim). Desk reconciliation against current source and existing paired captures.",
+ "index": {
+  "path": "docs/reference-citation-audit.json",
+  "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+  "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+ },
+ "sources": [
+  {
+   "path": "kuluu/src/view_native/text_input/target_action.rs",
+   "indexed_sha256": "99a4a3d630c5b5473cb2d74d0c3d9f72d4f9a182c42dbb92e65aaf54751dcd66",
+   "current_sha256": "6ab92558c8ed2b70c74ace904ce37a3e9fb78ca3b18ea9e83a9f6318ef5d90ba"
+  }
+ ],
+ "source_drift": "Commits e4eafa94 (n2df.4), b81287d2 (7m8.39) and f2fcbd3b (7m8.13.1) rewrote handle_world_key. The cited comment and the None-returning opener no longer exist.",
+ "authority": "The historical citation preserves implementation provenance only. Observable claims come from identified executable captures.",
+ "citations": [
+  {
+   "file": "kuluu/src/view_native/text_input/target_action.rs",
+   "line": 67,
+   "current_line": null,
+   "line_sha256": "46f04aec5dca8ac82fdd8c9d79573fb2717b34d55d182a7d51a78b04bfce362e",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Confirm with nothing selected opens the Commands menu in its untargeted form (Magic, Abilities, Items, Fish). The opener returned None when the list would be empty.",
+   "disposition": "stale/drifted",
+   "replacement": {
+    "current_line": 63,
+    "line_sha256": "c28bf02f9c6a7bdf44cadea25d3718e2ffe388dc7fa92fe5303f5c2c9bf1d5f4",
+    "contract": "After the physical confirm binding matches and the press did not just select a target, CommandsContext::observe builds the context; an NPC target talks or reports out of range; otherwise MenuStack::commands opens. observe returns None before the player is in a zone."
+   },
+   "evidence": [
+    "docs/parity-scorecard.json row 'menus-level-2 :: Untargeted Commands pointer: Items hover, inventory and Chat return routes' (matched, kuluu-next-zdd.32.3; artifacts/zdd32-3-foreground-20261123, artifacts/zdd32-3-kuluu-20261123)",
+    "docs/parity-scorecard.json row 'Enter with no target selects a nearer player ahead and Fulchia when the nearer player is behind' (matched, kuluu-next-7m8.13.1; docs/nearest-target-paired-20261202.json)"
+   ],
+   "gaps": [
+    "The empty-list case (no command available) has no reference capture. The current code has no empty-list branch, so no Kuluu contract depends on it. No Bead: the untargeted list always holds Items on the reference captures."
+   ]
+  }
+ ],
+ "native_contracts": {
+  "world_confirm": [
+   "Commands opens only from the physical confirm binding (n2df.4).",
+   "The press that selects a target does not act on it (7m8.39).",
+   "An NPC in range receives Talk; out of range prints 'Target out of range.' (7m8.13.1)."
+  ]
+ },
+ "comparison": "Untargeted Commands: same rows, order and pointer routes as the reference capture; scored by row zdd.32.3.",
+ "architecture": "World confirm handling stays in shared text_input dispatch. kuluu-next-7m8.43 records the analogous Map input extraction; no new boundary change is needed for this citation.",
+ "coverage_exit": "UI-C1..C10 review all 22 UI-cohort files and all 69 indexed citations. Unmatched contracts stay with their named Beads; dwfc.9 can close its citation-audit scope.",
+ "priority": "None new.",
+ "subsequent_batch": "None in the UI cohort.",
+ "resource_use": "Desk-only. No client launch, build or server mutation."
+}

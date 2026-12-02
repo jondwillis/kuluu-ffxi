@@ -66,7 +66,7 @@ Open or partly scored entries still require survey work even when they have an o
 
 The [completeness review](feature-census-completeness.json) separates named candidates, executable observations, native implementation leads and paired acceptance. It ranks remaining player workflows and explains why closed scenario counts cannot establish global coverage.
 
-The [UI citation contract audit](reference-citation-ui-contracts.json) separates executable witnesses from inherited implementation claims. Seven batches review 36 indexed citations across 10 of 22 cohort files. The linked audits cover target actions, maps, shops, dialog/items, weather/zone transitions, nameplate colors and graphics. Reviewed citations can retain unresolved behavioral contracts. Twelve cohort files remain unaudited; Beads retains those evidence gaps.
+The [UI citation contract audit](reference-citation-ui-contracts.json) separates executable witnesses from inherited implementation claims. Ten batches (UI-C1 to UI-C10) review all 69 indexed citations across the 22 cohort files. The linked audits cover target actions, maps, shops, dialog/items, weather/zone transitions, nameplates, target cursors, view_native input and graphics. Reviewed citations can retain unresolved behavioral contracts; their Beads keep those evidence gaps.
 
 1. Identify the source build, language and enumeration method for every included discovery surface.
 2. Give every candidate a stable disposition: observed contract, alias, shared mechanism, explicit exclusion, or unresolved caller.
