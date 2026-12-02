@@ -2331,8 +2331,8 @@
    "state": "open",
    "triage": {
     "fixture_group": "vendor-exchange",
-    "reachable_on_xi_trial": "yes for limit display and refusal: ENABLE_EXCHANGE_LIMIT = 1 in /server/settings/default/main.lua; reset needs server clock (lease server-clock).",
-    "staging": "Stage weekly spend near the cap via char vars; exact-cost purchase; one over-limit attempt; reset after weekly rollover with leased server-clock.",
+    "reachable_on_xi_trial": "yes for limit display and refusal: ENABLE_EXCHANGE_LIMIT = 1 in /server/settings/default/main.lua; reset needs a server clock shift on the lock server (lease server:lock).",
+    "staging": "Stage weekly spend near the cap via char vars; exact-cost purchase; one over-limit attempt; reset after weekly rollover on the lock server (lease server:lock).",
     "kuluu_state": "partial: limit rows scored; reset open",
     "provider": "reachable-with-staging",
     "client_contract": "The allowance display is server-authoritative via event params; refusal text comes from the zone message table. Retail reset timing per https://forum.square-enix.com/ffxi/threads/56924.",
@@ -2443,7 +2443,7 @@
    "triage": {
     "fixture_group": "chocobo-racing",
     "reachable_on_xi_trial": "yes (scripts present): Chocobo_Circuit zone with scripted NPCs (Gate_Chocobo_Circuit.lua, Dealer_Moogle.lua, ...); ENABLE_CHOCOBO_RACING = true; globals/hobbies/chocobo_racing/{race,schedule,stands}.lua.",
-    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; leased server-clock for race schedule.",
+    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule.",
     "kuluu_state": "absent for racing packets (no decoder for 0x069/0x073/0x074/0x09B); generic event path only",
     "provider": "reachable",
     "client_contract": "S2C 0x069/0x073/0x074 and C2S 0x09B carry the race state (LSB packet headers). The event 210 option sequence 5/274/530/17/-5 is the server's expectation of the client (inference).",
@@ -2471,7 +2471,7 @@
    "triage": {
     "fixture_group": "chocobo-racing",
     "reachable_on_xi_trial": "yes (scripts present): globals/hobbies/chocobo_racing/betting.lua, toteboard.lua, chocobucks.lua; ENABLE_CHOCOBO_RACING = true.",
-    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; leased server-clock for race schedule.",
+    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule.",
     "kuluu_state": "absent for 0x073/0x09B; that explains the missing odds matrix",
     "provider": "reachable",
     "client_contract": "C2S 0x09B (kind 1 = odds) is answered by S2C 0x073 {SlotIndex, Ident=(grade<<18)|raceNo, pad, Odds[28]} (LSB 0x073_chocobo_toteboard.h, citing atom0s XiPackets). Countdowns follow the schedule constants above.",
@@ -2498,7 +2498,7 @@
    "triage": {
     "fixture_group": "chocobo-racing-synthetic",
     "reachable_on_xi_trial": "partial: generic racing scripts and Alangriche actor are present; matching admission handler is unqualified.",
-    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; leased server-clock for race schedule.",
+    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule.",
     "kuluu_state": "absent beyond generic event path",
     "provider": "no-provider",
     "client_contract": "Pinned events 420-429/450 contain the racing dialogue (earlier comment). The registration conditions need decoding of those events' params.",
@@ -2519,7 +2519,7 @@
    "triage": {
     "fixture_group": "chocobo-raising",
     "reachable_on_xi_trial": "yes (scripts present): ENABLE_CHOCOBO_RAISING = true; VCS trainers (e.g. Southern_San_dOria/npcs/Hantileon.lua -> xi.chocoboRaising.*).",
-    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; leased server-clock for race schedule.",
+    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule.",
     "kuluu_state": "absent beyond generic event dialog",
     "provider": "reachable",
     "client_contract": "The server event VM replays retail captures (event_vm.lua). Menu and report text come from the pinned event tables; layout is not yet decoded.",
@@ -5367,7 +5367,7 @@
    "triage": {
     "fixture_group": "mog-house-own",
     "reachable_on_xi_trial": "yes: gardening in LSB (flowerpots).",
-    "staging": "Planted pot from prior fixture; feed crystal; examine stages (leased server-clock); harvest; dry/abandon.",
+    "staging": "Planted pot from prior fixture; feed crystal; examine stages (lock-server clock (lease server:lock)); harvest; dry/abandon.",
     "kuluu_state": "partial: Gardening menu and safe chooser only; rg finds no 0x0FC-0x0FF handling in kuluu-session or ffxi-proto",
     "provider": "reachable",
     "client_contract": "Examine text, feed prompts and harvest results are client strings (unobserved beyond sowing). Growth is server clock.",
@@ -5864,8 +5864,8 @@
    "state": "scored 2026-11-28",
    "triage": {
     "fixture_group": "quest-progression",
-    "reachable_on_xi_trial": "partial: weekly tally requires conquest update; server-clock lease and possibly GM conquest update.",
-    "staging": "Leased server-clock across the weekly tally; observe lines in a region zone.",
+    "reachable_on_xi_trial": "partial: weekly tally requires conquest update; server:lock lease on the lock server and possibly GM conquest update.",
+    "staging": "Lock-server clock (lease server:lock) across the weekly tally; observe lines in a region zone.",
     "kuluu_state": "Conquest: kuluu/src/view_native/conquest.rs, kuluu-render/src/hud/conquest_map.rs, conquest_presenter.rs."
    },
    "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json (t00-t03)",
@@ -5928,7 +5928,7 @@
    "triage": {
     "fixture_group": "event-dialogue",
     "reachable_on_xi_trial": "unknown: local provider masks the random-title choice and emitted no bard announcement (docs/npc-title-selection-observations-20261122.json).",
-    "staging": "Provider fixture that emits the announcement; daily rollover with leased server-clock.",
+    "staging": "Provider fixture that emits the announcement; daily rollover on the lock server (lease server:lock).",
     "kuluu_state": "partial: generic event path only",
     "provider": "no-provider",
     "client_contract": "Not established; the original behaviour comes from the Square Enix July 2005 update cited in the Bead.",
@@ -6389,7 +6389,7 @@
    "triage": {
     "fixture_group": "transport-schedules",
     "reachable_on_xi_trial": "yes: /server/scripts/globals/manaclipper.lua, globals/ferry.lua, zones Silver_Sea_route_to_Nashmau and Silver_Sea_route_to_Al_Zahbi.",
-    "staging": "Tickets via GM; board at scheduled time with leased server-clock.",
+    "staging": "Tickets via GM; board at scheduled time on the lock server (lease server:lock).",
     "kuluu_state": "Transport: kuluu-render/src/transport.rs, kuluu-session/src/session/event_transport.rs and event_transport/contracts.rs, plus the generic event path."
    },
    "evidence": "Whitegate to Nashmau boarding, ride and arrival; Manaclipper Dhalmel Rock tour and Sunset Docks to Purgonorgo boarding, ride and arrival; ticket refusal. docs/transport-paired-observations-20261128.json",
@@ -6633,7 +6633,7 @@
    "scenario": "Day/night full cycle: sky colours at every hour",
    "basis": "docs/feature-census-world.json unverified (full-day coverage)",
    "existing_row": "world-render: Dusk sky colour",
-   "reachability": "Client-local; a server-clock lease plus GM time, with !setweather holding the weather. Fixture: Selbina sea edge.",
+   "reachability": "Client-local; a server:lock lease on the lock server plus GM time, with !setweather holding the weather. Fixture: Selbina sea edge.",
    "owner_bead": "kuluu-next-fk50.15.2",
    "priority": 3,
    "confidence": "exists",
@@ -6679,7 +6679,7 @@
    "scenario": "Moon phase and moon size in the night sky",
    "basis": "docs/feature-census-world.json unverified (moon phases)",
    "existing_row": "hud: Moon phase on the HUD (no icon in either)",
-   "reachability": "Client-local. Phase follows the Vana day count (84-day cycle), so it needs a GM date advance under a server-clock lease, or natural time. Use a weather whose sky set has a moon (not Selbina clod).",
+   "reachability": "Client-local. Phase follows the Vana day count (84-day cycle), so it needs a GM date advance under a server:lock lease on the lock server, or natural time. Use a weather whose sky set has a moon (not Selbina clod).",
    "owner_bead": "kuluu-next-f6s0.39.4",
    "priority": 3,
    "confidence": "exists",
@@ -7037,7 +7037,7 @@
    "triage": {
     "fixture_group": "transport-schedules",
     "reachable_on_xi_trial": "yes: Avijit.lua (Port Jeuno), prior admission/crossing pairs.",
-    "staging": "Leased server-clock; walk Avijit to berth on both sides of the boarding boundary; capture dock announcements.",
+    "staging": "Lock-server clock (lease server:lock); walk Avijit to berth on both sides of the boarding boundary; capture dock announcements.",
     "kuluu_state": "partial: kuluu-render/src/transport.rs, kuluu-session/src/session/event_transport.rs. Berth entry and the ashore event are uncovered.",
     "provider": "reachable",
     "client_contract": "Event 10024 param 0 is seconds, floor(2.4 * ((VanadielHour mod 6) * 60 + minute)). Boarding is pass-gated and tied to the docked window. The C++ caller and the dock-announcement text ids were not read.",
@@ -7828,7 +7828,7 @@
    "triage": {
     "fixture_group": "transport-schedules",
     "reachable_on_xi_trial": "yes: port attendants scripted (Port San d'Oria Louis paired).",
-    "staging": "Leased server-clock; one terminal per phase in both clients.",
+    "staging": "Lock-server clock (lease server:lock); one terminal per phase in both clients.",
     "kuluu_state": "partial: generic event text plus the transport owners (kuluu-render/src/transport.rs, kuluu-session/src/session/event_transport.rs)",
     "provider": "reachable-with-staging",
     "client_contract": "Texts are zone 232 strings 7928-7929, Port Bastok 7238-7239 and Port Windurst 3574-3576 (existing evidence). Whether the unit comes from the event param or the text is the open comparison.",
@@ -8024,7 +8024,7 @@
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
-    "staging": "Character age >= 45 days (SQL), tally points, items/keys; full inventory; leased server-clock for daily rollover.",
+    "staging": "Character age >= 45 days (SQL), tally points, items/keys; full inventory; lock-server clock (lease server:lock) for daily rollover.",
     "kuluu_state": "absent",
     "provider": "reachable-with-staging",
     "client_contract": "Key trade starts KEY_TRADE (tradeID, dial); a full bag gives FULL_INV. The anniversary key is just returned (table TODO).",
@@ -8047,7 +8047,7 @@
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
-    "staging": "Character age >= 45 days (SQL), tally points, items/keys; full inventory; leased server-clock for daily rollover.",
+    "staging": "Character age >= 45 days (SQL), tally points, items/keys; full inventory; lock-server clock (lease server:lock) for daily rollover.",
     "kuluu_state": "absent beyond generic event dialog",
     "provider": "reachable-with-staging",
     "client_contract": "onTrigger events: INTRO (new), HOLDING_ITEM, DEFAULT with args (4 dial-used bits, 0, 0, hideOptionFlags, tally). Spin reply carries the item, and the finish option exits.",
@@ -8066,7 +8066,7 @@
    "scenario": "Gobbie Mystery Box: limited-time and daily dial availability",
    "basis": "Pinned zone text and Square Enix campaign guides. See artifacts/gobbie-box-568a/trial.json and https://www.playonline.com/pcd2/topics/ff11us/detail/40213/detail.html.",
    "existing_row": null,
-   "reachability": "Dial availability is char var gobbieBoxUsed bits 0-3 (special, Adoulin, Pictlogica, Wanted), once per bit rather than by date, plus the daily_tally rollover, which needs the server-clock lease.",
+   "reachability": "Dial availability is char var gobbieBoxUsed bits 0-3 (special, Adoulin, Pictlogica, Wanted), once per bit rather than by date, plus the daily_tally rollover, which needs the server:lock lease on the lock server.",
    "owner_bead": "kuluu-next-f6s0.27.14",
    "priority": 3,
    "confidence": "exists",
@@ -8074,12 +8074,12 @@
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
-    "staging": "Character age >= 45 days (SQL), tally points, items/keys; full inventory; leased server-clock for daily rollover.",
+    "staging": "Character age >= 45 days (SQL), tally points, items/keys; full inventory; lock-server clock (lease server:lock) for daily rollover.",
     "kuluu_state": "absent",
     "provider": "reachable-with-staging",
     "client_contract": "Used-bit flags are args 1-4 of the DEFAULT event, and the client greys used dials. Campaign dials such as the #FES festival dial have no key mapping in LSB keyToDial.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (used-dial bit paired: label different via kuluu-next-f6s0.27.14.1, refusal matched; daily tally rollover needs a server-clock lease and campaign or anniversary dials need an identified active campaign; tracked in kuluu-next-f6s0.27.14.2)"
+    "survey_2026_12_01": "open (used-dial bit paired: label different via kuluu-next-f6s0.27.14.1, refusal matched; daily tally rollover needs a server:lock lease on the lock server and campaign or anniversary dials need an identified active campaign; tracked in kuluu-next-f6s0.27.14.2)"
    },
    "evidence": "artifacts/gobbie-box-568a/trial.json."
   },
@@ -10235,7 +10235,7 @@
    "state": "open",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
-    "reachable_on_xi_trial": "yes: any outdoor zone, daytime via !addtime (lease server-clock)",
+    "reachable_on_xi_trial": "yes: any outdoor zone, daytime via !addtime (lease server:lock on the lock server)",
     "staging": "Outdoor zone (e.g. Selbina or West Ronfaure) at Vana time 10:00-14:00; turn the camera to the sun, then pan so scenery covers it.",
     "provider": "client-local",
     "kuluu_state": "present: kuluu-render/src/lens_flare.rs + lens_flare.wesl depth-tap box; the paired midday comparison of flare elements and occlusion is still missing",

@@ -1,11 +1,19 @@
+import importlib.util
 import os
+import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).with_name("wait_for.py")
+
+
+_spec = importlib.util.spec_from_file_location("wait_for", SCRIPT)
+wait_for = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(wait_for)
 
 
 def run(*args):
@@ -30,7 +38,7 @@ class WaitForTest(unittest.TestCase):
     def test_met_file_contains_prints_line(self):
         f = self.dir / "log"
         f.write_text("a\nzoned in ok\n")
-        r = run("--timeout", "2", "--file-contains", str(f), "zoned")
+        r = run("--timeout", "2", "--from-start", "--file-contains", str(f), "zoned")
         self.assertEqual(r.returncode, 0)
         self.assertIn("zoned in ok", r.stdout)
 
@@ -74,10 +82,49 @@ class WaitForTest(unittest.TestCase):
     def test_failure_regex(self):
         f = self.dir / "log"
         f.write_text("start\nTraceback (most recent call last)\n")
-        r = run("--timeout", "5", "--interval", "0.1", "--log", str(f),
+        r = run("--timeout", "5", "--interval", "0.1", "--from-start", "--log", str(f),
                 "--fail-regex", "Traceback", "--file-exists", str(self.dir / "never"))
         self.assertEqual(r.returncode, 5)
         self.assertIn("Traceback", r.stdout)
+
+    def test_existing_content_is_ignored_by_default(self):
+        f = self.dir / "log"
+        f.write_text("zoned old\nTraceback old\n")
+        r = run("--timeout", "0.6", "--interval", "0.1", "--log", str(f),
+                "--fail-regex", "Traceback", "--file-contains", str(f), "zoned")
+        self.assertEqual(r.returncode, 3)
+
+    def test_appended_content_matches(self):
+        f = self.dir / "log"
+        f.write_text("zoned old\n")
+        proc = subprocess.Popen([sys.executable, str(SCRIPT), "--timeout", "10", "--interval", "0.1",
+                                 "--file-contains", str(f), "zoned"], stdout=subprocess.PIPE, text=True)
+        time.sleep(0.5)
+        with open(f, "a") as fh:
+            fh.write("zoned new\n")
+        out, _ = proc.communicate(timeout=15)
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn("zoned new", out)
+
+    def test_truncation_and_rotation_reset_the_offset(self):
+        for rotate in (False, True):
+            f = self.dir / f"log{rotate}"
+            f.write_text("a long first line of old content\n")
+            scan = wait_for.LogScanner(str(f), re.compile("fresh"))
+            self.assertIsNone(scan.find())
+            if rotate:
+                f.rename(self.dir / "old")
+            f.write_text("fresh\n")
+            self.assertEqual(scan.find(), "fresh")
+
+    def test_unterminated_tail_matches_once_without_loss(self):
+        f = self.dir / "log"
+        f.write_text("")
+        scan = wait_for.LogScanner(str(f), re.compile("ready"))
+        f.write_text("rea")
+        self.assertIsNone(scan.find())
+        f.write_text("ready\n")
+        self.assertEqual(scan.find(), "ready")
 
     def test_usage_errors(self):
         self.assertEqual(run("--file-exists", "x").returncode, 2)

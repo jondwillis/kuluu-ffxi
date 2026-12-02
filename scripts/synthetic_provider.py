@@ -7,23 +7,32 @@ It runs as Compose project `xi-survey` and never touches the shared `xi-trial` p
 except for a read-only database dump and read-only mesh volumes.
 docs/synthetic-provider.md describes the recipe; scripts/synthetic-provider/registry.json lists the fixtures.
 
-Typical use (take the `xi-survey-server` lease first):
+The stack is the exclusive lock server. Its lifecycle is bound to the `server:lock` lease:
 
-    python3 scripts/synthetic_provider.py up            # stage fixtures, seed the database once, start
+    python3 scripts/synthetic_provider.py lock acquire --note <bead>   # queue, lease, reset, start, probe
     python3 scripts/synthetic_provider.py creds survey3-ref-login.json /abs/out/ref.json
     python3 scripts/synthetic_provider.py place Surveythrr smithy-moogle-talk-1057
     python3 scripts/synthetic_provider.py inject-command std-message-324-master-level-sync
-    python3 scripts/synthetic_provider.py down          # remove containers and the private database
+    python3 scripts/synthetic_provider.py lock release                 # reset to baseline, stop, free the lease
+
+The docker steps need the host that runs OrbStack with `xi-trial`. On any other host the
+lock, stage, seed, up, stop, down, status, place and sql commands run over ssh on that host.
+KULUU_LOCK_SSH names the ssh target (default 100.83.177.9).
+KULUU_LOCK_CLONE names the repository clone there (default /Volumes/Kuluu/src/kuluu).
+KULUU_LOCK_NO_FORWARD=1 disables forwarding.
 """
 
 import argparse
+import datetime
 import json
 import os
 from pathlib import Path
 import hashlib
 import re
+import shlex
 import secrets
 import shutil
+import signal
 import socket
 import stat
 import struct
@@ -44,16 +53,24 @@ CREDENTIALS_ROOT = ROOT / 'reference/xi-on-anything/build/milestone-evidence'
 # shared-server account. LSB limits accounts.login to 16 characters.
 ACCOUNT_PREFIX = 'xs'
 MAP_READY_TEXT = 'ready to work'
-# One place for the address the lock server is reached at. The compose file may publish ports on
-# the tailnet address instead of loopback; set XI_SURVEY_HOST to match it.
-LOCK_HOST = os.environ.get('XI_SURVEY_HOST', '127.0.0.1')
-LOCK_ZONE_IP = os.environ.get('XI_SURVEY_HOST', '127.0.0.1')
+def _tailnet_host():
+    try:
+        return json.loads((ROOT / 'docs/trial-characters.json').read_text())['host']
+    except (OSError, ValueError, KeyError):
+        return '100.83.177.9'
+
+
+# The compose file publishes ports on this address by default.
+TAILNET_HOST = _tailnet_host()
 AUTH_PORT = 59431
 DATA_PORT = 59430
 LOCK_RESOURCE = 'server:lock'
 SHARED_MAP = 'xi-trial-map-1'
-# Each map server holds about 2.7 GiB. Starting a second one needs that plus headroom for the VM.
-MEMORY_FLOOR_GIB = 3.0
+# A second map server holds about 2.8 GiB. The floor adds the other services and headroom for the VM.
+MEMORY_FLOOR_GIB = 4.5
+FORWARDED_COMMANDS = {'lock', 'stage', 'seed', 'up', 'stop', 'down', 'status', 'sql', 'place'}
+DEFAULT_SSH = '100.83.177.9'
+DEFAULT_CLONE = '/Volumes/Kuluu/src/kuluu'
 BASELINE_DIR = STAGE / 'baseline'
 # Tables whose rows a trial can change. accounts_sessions is excluded: it changes on every login.
 CHECKSUM_TABLES = ['accounts', 'chars', 'char_stats', 'char_look', 'char_jobs', 'char_inventory',
@@ -113,6 +130,7 @@ def compose(*args, check=True, capture=False):
     env = os.environ.copy()
     env.update(read_env())
     env['XI_SURVEY_ROOT'] = str(STAGE)
+    env['XI_SURVEY_HOST'] = survey_host()
     command = ['docker', 'compose', '-p', PROJECT, '-f', str(COMPOSE)]
     override = STAGE / 'overlays.compose.yaml'
     if override.exists():
@@ -128,6 +146,14 @@ def read_env():
     return dict(line.split('=', 1) for line in path.read_text().splitlines() if '=' in line)
 
 
+def survey_host():
+    """Return the address the lock server is reached at, resolved at use time.
+
+    The process environment wins, then the staging .env, then the tailnet default.
+    """
+    return os.environ.get('XI_SURVEY_HOST') or read_env().get('XI_SURVEY_HOST') or TAILNET_HOST
+
+
 def stage(registry):
     """Copy overlays and encoded packets to the staging root and write the overlay mounts."""
     STAGE.mkdir(parents=True, exist_ok=True)
@@ -136,6 +162,9 @@ def stage(registry):
         env_path.write_text(f'MARIADB_PASSWORD={secrets.token_hex(16)}\n'
                             f'MARIADB_ROOT_PASSWORD={secrets.token_hex(16)}\n')
         env_path.chmod(0o600)
+    if 'XI_SURVEY_HOST' not in read_env():
+        text = env_path.read_text()
+        env_path.write_text(text + ('' if text.endswith('\n') else '\n') + f'XI_SURVEY_HOST={TAILNET_HOST}\n')
     packets = STAGE / 'packets'
     overlays = STAGE / 'overlays'
     for directory in (packets, overlays):
@@ -203,7 +232,7 @@ def seed(force=False):
         subprocess.run(PRIVATE_MARIADB, stdin=source, check=True)
     dump.unlink()
     private_sql(
-        f"UPDATE zone_settings SET zoneip='{LOCK_ZONE_IP}', zoneport={DATA_PORT};"
+        f"UPDATE zone_settings SET zoneip='{survey_host()}', zoneport={DATA_PORT};"
         f"UPDATE accounts SET login=CONCAT('{ACCOUNT_PREFIX}', login) WHERE CHAR_LENGTH(login) <= 14;"
         "DELETE FROM accounts_sessions;"
         # !inject and !cs need GM level 1. These are private copies of trial characters.
@@ -211,11 +240,22 @@ def seed(force=False):
     print('seeded private database from a read-only xi-trial dump')
 
 
-def wait_map(timeout=240):
-    """Wait for the map server's ready log line. Return whether it appeared."""
+def utc_now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def wait_map(timeout=240, since=None):
+    """Wait for the map server's ready log line. Return whether it appeared.
+
+    `since` is a UTC timestamp taken before compose up. It keeps lines from an earlier run of the
+    same container from satisfying the wait.
+    """
     deadline = time.time() + timeout
     while time.time() < deadline:
-        logs = subprocess.run(['docker', 'logs', '--tail', '400', f'{PROJECT}-map-1'],
+        command = ['docker', 'logs']
+        if since:
+            command += ['--since', since]
+        logs = subprocess.run(command + ['--tail', '400', f'{PROJECT}-map-1'],
                               capture_output=True, text=True)
         if MAP_READY_TEXT in (logs.stdout + logs.stderr):
             print('map server ready')
@@ -229,8 +269,9 @@ def cmd_up(args):
     registry = load_registry()
     stage(registry)
     seed()
+    since = utc_now()
     compose('up', '-d')
-    wait_map()
+    wait_map(since=since)
 
 
 def cmd_creds(args):
@@ -311,6 +352,38 @@ def lease_release(owner):
     return lease_cli('release', LOCK_RESOURCE, '--owner', owner).returncode == 0
 
 
+def lock_holder():
+    """Return the current holder of the lock lease, or None when nobody holds it.
+
+    This parses the `server:lock: held by <owner> ...` line of `lease.py list`.
+    """
+    out = run_cmd([sys.executable, str(ROOT / 'scripts/lease.py'), 'list'], capture_output=True)
+    if out.returncode:
+        # An unreadable lease store must not read as a free lock.
+        raise LockError(f'cannot read {LOCK_RESOURCE} holder (lease.py list exit {out.returncode}); refusing')
+    for line in (out.stdout or '').splitlines():
+        match = re.match(rf'{re.escape(LOCK_RESOURCE)}: held by (\S+)', line)
+        if match:
+            return match.group(1)
+    return None
+
+
+def require_holder(owner, force, action):
+    """Allow `action` only for the lock holder. --force also allows it when nobody holds the lock.
+
+    Return true when `owner` holds the lock.
+    """
+    holder = lock_holder()
+    if holder == owner:
+        return True
+    if holder is not None:
+        raise LockError(f'{LOCK_RESOURCE} is held by {holder}, not {owner}; refusing to {action}')
+    if not force:
+        raise LockError(f'{LOCK_RESOURCE} is not held by {owner}; refusing to {action} '
+                        '(an operator can use --force when no one holds the lock)')
+    return False
+
+
 def restart_count(container=SHARED_MAP):
     """Return the container's RestartCount, or None when it cannot be read."""
     out = run_cmd(['docker', 'inspect', '-f', '{{.RestartCount}}', container], capture_output=True)
@@ -335,7 +408,7 @@ def parse_size(text):
 def available_memory_gib():
     """Estimate free VM memory as docker's MemTotal minus the sum of container usage.
 
-    The estimate ignores page cache and non-container use, so it errs toward refusing to start.
+    The result is an estimate from docker stats. It ignores page cache and non-container use.
     A real /proc/meminfo reading would need a container, which costs memory itself.
     """
     total = run_cmd(['docker', 'info', '-f', '{{.MemTotal}}'], capture_output=True, check=True)
@@ -346,7 +419,7 @@ def available_memory_gib():
 
 
 def memory_guard():
-    """Refuse to start when starting would push the shared server toward OOM."""
+    """Refuse to start when the estimate falls below the floor."""
     available = available_memory_gib()
     if available < MEMORY_FLOOR_GIB:
         raise LockError(f'refusing to start: {available:.1f} GiB available, floor is '
@@ -354,11 +427,15 @@ def memory_guard():
     print(f'memory guard ok: {available:.1f} GiB available')
 
 
-def start_stack():
+def start_stack(first_time=False):
     stage(load_registry())
     seed()
+    if first_time:
+        # Right after seeding a fresh volume nothing else has written to it yet.
+        write_baseline()
+    since = utc_now()
     compose('up', '-d')
-    if not wait_map():
+    if not wait_map(since=since):
         raise LockError('map server did not become ready')
 
 
@@ -373,7 +450,7 @@ def login_probe(timeout=120):
     while pending and time.time() < deadline:
         for port in sorted(pending):
             try:
-                socket.create_connection((LOCK_HOST, port), timeout=3).close()
+                socket.create_connection((survey_host(), port), timeout=3).close()
                 pending.discard(port)
             except OSError:
                 pass
@@ -386,25 +463,64 @@ def stop_stack():
     compose('stop', check=False)
 
 
+def dirty_marker():
+    return STAGE / 'lock.dirty'
+
+
+def stack_running():
+    out = run_cmd(['docker', 'ps', '-q', '--filter', f'label=com.docker.compose.project={PROJECT}'],
+                  capture_output=True)
+    return bool(out.stdout and out.stdout.strip())
+
+
+def prepare_clean_state():
+    """Restore the baseline when a previous holder left the stack running or dirty.
+
+    Return true on the first-time path: no baseline and no database volume yet, so start_stack
+    must record the baseline right after seeding.
+    """
+    if all(path.exists() for path in baseline_files()):
+        if dirty_marker().exists() or stack_running():
+            print('previous holder left the stack dirty; restoring the baseline')
+            stop_stack()
+            restore_baseline()
+            dirty_marker().unlink(missing_ok=True)
+        return False
+    if database_present():
+        raise LockError(f'no baseline in {BASELINE_DIR} but the private database volume exists; '
+                        'inspect it, then run `lock baseline --force`')
+    return True
+
+
 def lock_acquire(args):
     owner = args.owner
+    # A second acquire by the holder would reset its own live trial. Extend with lease.py renew.
+    if lock_holder() == owner:
+        raise LockError(f'{owner} already holds {LOCK_RESOURCE}; extend it with '
+                        f'lease.py renew {LOCK_RESOURCE} --owner {owner}')
     lease_acquire(owner, args.ttl, args.wait_timeout, args.note)
     try:
+        first_time = prepare_clean_state()
         before = restart_count()
+        if before is None:
+            raise LockError(f'cannot read RestartCount of {SHARED_MAP}; refusing to start')
         memory_guard()
         began = time.time()
-        start_stack()
+        start_stack(first_time)
         if not login_probe():
             raise LockError('login probe failed: auth/data ports did not accept connections')
         print(f'lock server start seconds: {time.time() - began:.1f}')
         after = restart_count()
-        if before is not None and after is not None and after > before:
-            raise LockError(f'{SHARED_MAP} RestartCount rose {before} -> {after}: '
-                            'starting the lock server pushed the shared server into OOM')
+        if after is None or after > before:
+            raise LockError(f'{SHARED_MAP} RestartCount is {after} after {before}: '
+                            'starting the lock server may have pushed the shared server into OOM')
+        dirty_marker().write_text('held\n')
     except BaseException:
         # A half-started stack must not hold memory or the lease after a failed acquire.
-        stop_stack()
-        lease_release(owner)
+        try:
+            stop_stack()
+        finally:
+            lease_release(owner)
         raise
     print(f'{LOCK_RESOURCE} held by {owner}')
 
@@ -434,21 +550,48 @@ def baseline_files():
     return BASELINE_DIR / 'xidb.sql', BASELINE_DIR / 'baseline.sha256', BASELINE_DIR / 'baseline.tables.json'
 
 
-def lock_baseline(args):
-    """Dump the seeded private database once and record its checksums. Keep the files out of Git."""
+def write_baseline():
+    """Dump the private database and record its checksums. The game services must be stopped.
+
+    Files go to temporary names and are renamed together, so a failed dump keeps the old baseline.
+    """
+    if not database_present():
+        raise LockError(f'private database volume {PROJECT}_database is missing; seed it first')
     dump, sha_file, tables_file = baseline_files()
-    if dump.exists() and not args.force:
-        raise LockError(f'{dump} exists; use --force to replace the baseline')
     BASELINE_DIR.mkdir(parents=True, exist_ok=True)
     BASELINE_DIR.chmod(0o700)
-    with dump.open('w') as out:
-        run_cmd(['docker', 'exec', f'{PROJECT}-database-1', 'sh', '-c',
-                 'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --single-transaction xidb'],
-                stdout=out, check=True)
-    dump.chmod(0o600)
-    write_private(sha_file, f'{file_sha256(dump)}  {dump.name}\n')
-    write_private(tables_file, json.dumps({'tables': CHECKSUM_TABLES, 'checksum': table_checksum()}) + '\n')
+    compose('stop', *GAME_SERVICES, check=False)
+    compose('up', '-d', 'database')
+    wait_healthy(f'{PROJECT}-database-1')
+    checksum = table_checksum()
+    temp = dump.with_name(dump.name + '.tmp')
+    sha_temp = sha_file.with_name(sha_file.name + '.tmp')
+    tables_temp = tables_file.with_name(tables_file.name + '.tmp')
+    try:
+        with temp.open('w') as out:
+            run_cmd(['docker', 'exec', f'{PROJECT}-database-1', 'sh', '-c',
+                     'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --single-transaction xidb'],
+                    stdout=out, check=True)
+        temp.chmod(0o600)
+        write_private(sha_temp, f'{file_sha256(temp)}  {dump.name}\n')
+        write_private(tables_temp, json.dumps({'tables': CHECKSUM_TABLES, 'checksum': checksum}) + '\n')
+    except BaseException:
+        for leftover in (temp, sha_temp, tables_temp):
+            leftover.unlink(missing_ok=True)
+        raise
+    temp.replace(dump)
+    sha_temp.replace(sha_file)
+    tables_temp.replace(tables_file)
     print(f'baseline written to {BASELINE_DIR}')
+
+
+def lock_baseline(args):
+    """Record the baseline from the seeded private database. Keep the files out of Git."""
+    dump, _, _ = baseline_files()
+    if dump.exists() and not args.force:
+        raise LockError(f'{dump} exists; use --force to replace the baseline')
+    require_holder(args.owner, args.force, 'write the baseline')
+    write_baseline()
 
 
 def database_present():
@@ -487,10 +630,13 @@ def clear_overlays():
 def lock_release(args):
     """Reset, stop, release. Safe to run after a failed acquire or when nothing started.
 
+    Only the lease holder may release. --force lets an operator clean up an orphaned stack when
+    nobody holds the lock; it never overrides another holder.
     A failed reset keeps the lease held: the next holder must not inherit a dirty database.
     The !addtime offset is process state in the map server, not a database row, so stopping the
     stack clears it; the stop below is therefore required, not optional.
     """
+    held = require_holder(args.owner, args.force, 'release')
     failure = None
     if database_present():
         try:
@@ -504,7 +650,8 @@ def lock_release(args):
     if failure is not None:
         print(f'lock release failed, lease {LOCK_RESOURCE} kept: {failure}', file=sys.stderr)
         raise LockError(1)
-    if not lease_release(args.owner):
+    dirty_marker().unlink(missing_ok=True)
+    if held and not lease_release(args.owner):
         print(f'{LOCK_RESOURCE} was not held by {args.owner}')
     print('lock server released')
 
@@ -532,14 +679,42 @@ def add_lock_parser(sub):
     acquire.set_defaults(func=lock_acquire)
     release = group.add_parser('release', help='reset the database to baseline, stop, release')
     owned(release)
+    release.add_argument('--force', action='store_true',
+                         help='clean up an orphaned stack when no one holds the lock')
     release.set_defaults(func=lock_release)
     baseline = group.add_parser('baseline', help='record the baseline dump from the seeded database')
+    owned(baseline)
     baseline.add_argument('--force', action='store_true')
     baseline.set_defaults(func=lock_baseline)
     group.add_parser('status').set_defaults(func=lock_status)
 
 
+def forward_command(argv):
+    """Build the ssh command that runs this script with `argv` on the host that runs xi-trial."""
+    target = os.environ.get('KULUU_LOCK_SSH') or DEFAULT_SSH
+    clone = os.environ.get('KULUU_LOCK_CLONE') or DEFAULT_CLONE
+    # NO_FORWARD stops the remote copy from forwarding back if its own docker check fails.
+    prefix = 'KULUU_LOCK_NO_FORWARD=1 '
+    if os.environ.get('BEADS_ACTOR'):
+        prefix += f'BEADS_ACTOR={shlex.quote(os.environ["BEADS_ACTOR"])} '
+    remote = (f'cd {shlex.quote(clone)} && {prefix}python3 scripts/synthetic_provider.py '
+              + ' '.join(shlex.quote(arg) for arg in argv))
+    # -tt gives the remote command a terminal, so a closed local session sends it SIGHUP.
+    return ['ssh', '-tt', target, remote]
+
+
+def should_forward(argv):
+    if os.environ.get('KULUU_LOCK_NO_FORWARD') == '1' or not argv or argv[0] not in FORWARDED_COMMANDS:
+        return False
+    try:
+        return run_cmd(['docker', 'inspect', TRIAL_DB], capture_output=True).returncode != 0
+    except OSError:
+        return True
+
+
 def main():
+    if should_forward(sys.argv[1:]):
+        sys.exit(subprocess.run(forward_command(sys.argv[1:])).returncode)
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('stage', help='copy overlays and packets to the staging root').set_defaults(
@@ -572,6 +747,9 @@ def main():
     sql.set_defaults(func=lambda a: private_sql(a.statement))
     add_lock_parser(sub)
     args = parser.parse_args()
+    # Turn SIGTERM and SIGHUP into SystemExit, so a killed lock acquire still stops its stack and releases.
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, lambda number, frame: sys.exit(128 + number))
     args.func(args)
 
 

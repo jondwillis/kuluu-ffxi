@@ -23,6 +23,17 @@ class PortSetTest(unittest.TestCase):
         self.assertEqual(len(relay.PORTS), len(set(relay.PORTS)))
 
 
+class CheckPortsTest(unittest.TestCase):
+    def test_default_skips_the_lock_server(self):
+        self.assertEqual(relay.check_ports(), relay.SERVER_PORTS["trial"])
+
+    def test_lock_flag_adds_the_lock_ports(self):
+        self.assertEqual(relay.check_ports(lock=True), relay.PORTS)
+
+    def test_only_selects_one_server(self):
+        self.assertEqual(relay.check_ports("lock"), relay.SERVER_PORTS["lock"])
+
+
 class CheckTest(unittest.TestCase):
     def test_check_reports_open_and_closed_ports(self):
         listener = socket.socket()

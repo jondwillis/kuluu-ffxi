@@ -64,7 +64,8 @@ Build directory and port leases belong to one host. Every other lease is shared 
 python3 scripts/lease.py acquire --pool pair --note kuluu-next-abcd   # one reference and one Kuluu account
 python3 scripts/lease.py acquire --pool kuluu --note kuluu-next-abcd  # one Kuluu account
 python3 scripts/lease.py acquire reference-port:54300 --ttl 30m
-python3 scripts/lease.py acquire server-clock --ttl 20m --note "!addtime for dusk lighting"
+python3 scripts/lease.py acquire server:lock --wait --wait-timeout 30m --note "!addtime for dusk lighting"
+python3 scripts/lease.py queue
 python3 scripts/lease.py list
 python3 scripts/lease.py release reference-port:54300
 ```
@@ -85,7 +86,15 @@ Record fixture changes in Beads memories. The registry holds identities only.
   Wait and retry, or try another port. To end a stale reference you own, run `lease.py clear reference-port:<port>`.
   Without `--yes` it only shows the process. It ends only reference executables, and never one under another owner's live lease.
   Record each clear in Beads; a forced exit can leave the account logged in on the server until timeout.
-- Trial server clock: `!addtime` shifts time for every session. Lease `server-clock`, restore `!addtime 0`, and note it in Beads.
+- Server choice: classify each trial before you start it.
+  - Shared-server work uses `xi-trial`: UI, menus, inventory, chat inside a leased pair, and GM commands that touch only leased characters.
+  - Lock-server work uses `xi-survey`: `!addtime`, `!setweather`, spawns in shared zones, map restarts, Lua overlays, synthetic packets,
+    timing and packet-order trials, DB edits beyond your own fixture, and scenarios that need no other players.
+  - Never run these on `xi-trial`. The `server-clock` lease is retired and `lease.py` refuses it.
+  - Take lock-server work through `python3 scripts/synthetic_provider.py lock acquire`. It leases `server:lock`, waits in a FIFO queue, and starts the server.
+    Run `lock release` when done. It resets the database from the baseline. `lock status` shows the holder and queue.
+  - Beads with label `lock-bundle` group trials that share one acquisition. Run the bundle and its ready children in one hold.
+    `scripts/next_batch.py` lists them.
 - Build directories: reuse a suitable target with its `build:<path>` lease. Allocate an auxiliary target when concurrent runs need isolation.
   Never rebuild a target directory while a client runs from it. Launch with `scripts/run-client.py --executable`.
   `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means the build is waiting.
@@ -201,7 +210,7 @@ A goal check-in asks for this check, not only for a status report.
 Workers apply the same rule inside their scope:
 
 - During a long sample, build, or lease wait, prepare the next scenario, write evidence, or read recomp source.
-- Wait with one background command that has a deadline and checks that the producer still runs. Never run several loops on one condition.
+- Wait with `scripts/wait_for.py --timeout SECONDS --pid PID CONDITION`. It has a deadline and fails when the producer dies. Never write until-loops or run several waiters on one condition.
 - Use the harness's completion notifications. Check intermediate output only when a decision depends on it.
 
 Choose each worker's capability from the expected difficulty of its task, not from the parent's model:
