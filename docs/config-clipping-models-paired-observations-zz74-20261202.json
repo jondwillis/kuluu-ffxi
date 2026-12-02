@@ -11,10 +11,14 @@
     "kuluu_executable": "target/idx-pool-2/debug/kuluu",
     "kuluu_sha256": "f07cd4814655f8f05fe6be0dd764180679d5d35d29b14f7e3e776179dfd5b881",
     "kuluu_graphics_profile": "saved",
-    "characters": {"reference": "Surveythrr (charid 13)", "kuluu": "Surveythrn (charid 14)"},
+    "characters": {
+      "reference": "Surveythrr (charid 13)",
+      "kuluu": "Surveythrn (charid 14)"
+    },
     "zone": "East Ronfaure (101), both at pos -200/-10/-100 rot 64, camera pitch about 0.3588 yaw about -3.1416",
     "settings_restored": "Reference distance restored to 10 (slider 25). Kuluu clipping slider unchanged at Max. Fixture rows 13 and 14 restored to zone 230 positions. Kuluu client-config.json char 14 section removed (it did not exist before).",
-    "evidence_dir": "artifacts/zz74/ (uncommitted)"
+    "evidence_dir": "artifacts/zz74/ (uncommitted)",
+    "round2": "Same identities as round 1; Kuluu not rebuilt (sha256 unchanged). Hub sync fast-forwarded the tree after the first commit. Reference distance restored to 10 and charanum to 50. Kuluu clipping slider returned to 25. Fixture rows 13 and 14 restored (diff of pos, gmlevel, home, settings, chatfilters, mjob, nameflags equal). Kuluu client-config.json restored from the saved copy."
   },
   "checks": [
     {
@@ -23,7 +27,17 @@
       "scenario": "East Ronfaure horizon at Config Clipping Plane 25, 24 and 0, same eye and bearing",
       "reference_result": "The Clipping Plane response is smooth. No visible jump between slider 25 and 24. The forest horizon thins progressively and is gone from about slider 12 downward. Slider 0 shows only fog. The sweep was driven with /localsettings distance values (option 0x3e).",
       "kuluu_result": "Config > Misc. 2 > Clipping Plane focused (cursor on slider). Left taps and a 0.3 s and 6 s Left hold changed neither the slider thumb nor the horizon. Dark forest pixels in the top band stayed at about 41.8k, 41.2k across 25 and the held-Left frames, while the reference forest vanishes at low values. Kuluu has a ClippingPlane consumer (config_pages/clipping_plane.rs) but no response was reachable through key-drive input.",
-      "frames": ["artifacts/zz74/r_40_d10.png", "artifacts/zz74/r_41_d9p8.png", "artifacts/zz74/r_44_d8.png", "artifacts/zz74/r_47_d2.png", "artifacts/zz74/m_r_sweep.png", "artifacts/zz74/k_25.png", "artifacts/zz74/k_26_left1.png", "artifacts/zz74/k_28_hold.png", "artifacts/zz74/k_29_min.png"],
+      "frames": [
+        "artifacts/zz74/r_40_d10.png",
+        "artifacts/zz74/r_41_d9p8.png",
+        "artifacts/zz74/r_44_d8.png",
+        "artifacts/zz74/r_47_d2.png",
+        "artifacts/zz74/m_r_sweep.png",
+        "artifacts/zz74/k_25.png",
+        "artifacts/zz74/k_26_left1.png",
+        "artifacts/zz74/k_28_hold.png",
+        "artifacts/zz74/k_29_min.png"
+      ],
       "suggested_status": "different",
       "suggested_reason_class": "undecided",
       "reasoning": "Kuluu showed no clipping change and the slider thumb did not move under keyboard drive. This may be a slider input defect (needs-fix) or a limit of the driver, as earlier key-hold trials also showed no effect. Retrial needs mouse drag or a gamepad axis on the slider, or a world_input readout of ClippingPlane. The reference is smooth, so the expected 25-to-24 jump from static reading did not occur on the observed scene."
@@ -45,10 +59,69 @@
       "scenario": "Slash command that sets draw distance",
       "reference_result": "The command is /localsettings. Subcommands: distance, charanum, shadows, footeffect, hidearmor, blureffect. /localsettings distance <n> changes the clipping plane (option 0x3e, value 10 = default) silently with no chat reply. /distance is not a command.",
       "kuluu_result": "/localsettings and /distance send no visible change. /localsettings is listed in BARE_COMMAND_ERRORS and answers 'not supported yet' (slash_commands.rs). The horizon did not change after /localsettings distance 4 or /localsettings charanum 25.",
-      "frames": ["artifacts/zz74/r_03_dist4.png", "artifacts/zz74/r_12_d0.png", "artifacts/zz74/k_11_bare.png", "artifacts/zz74/k_12_arg.png", "artifacts/zz74/k_13_charanum.png", "artifacts/zz74/k_14_distance.png"],
+      "frames": [
+        "artifacts/zz74/r_03_dist4.png",
+        "artifacts/zz74/r_12_d0.png",
+        "artifacts/zz74/k_11_bare.png",
+        "artifacts/zz74/k_12_arg.png",
+        "artifacts/zz74/k_13_charanum.png",
+        "artifacts/zz74/k_14_distance.png"
+      ],
       "suggested_status": "different",
       "suggested_reason_class": "needs-fix",
       "reasoning": "A reference command with live effect has no Kuluu handler. charanum and the other subcommands are not yet checked on the reference."
+    },
+    {
+      "id": "clipping-distance-retrial-slider",
+      "family": "config",
+      "scenario": "East Ronfaure, same eye and bearing; Kuluu Config > Misc. 2 Clipping Plane grabbed with Enter, Left/Right step one position, Enter releases; reference /localsettings distance 10, 9.6, 0",
+      "reference_result": "Smooth response. Top-band std 36.8 (10), 36.0 (9.6), 17.1 (0), 36.8 (10 again). Dark fraction 0.15, 0.145, 0.036, 0.15. No jump between 10 and 9.6. Distance 0 leaves only fog.",
+      "kuluu_result": "The earlier no-effect result was a method error: a slider needs Enter to grab it first. With the grab, the thumb moves one step per Left tap (fill x 295 at 25, 287 at 24, 8 px per step, empty at 0). At slider 0 the forest horizon is gone, as on the reference at distance 0. Slider 24 versus 25 shows no clear jump. Top-band std 49.2 (25), 53.0 (24), 38.4 (0), 41.8 (25 again); these are confounded by the game clock lighting and the open menu panel. Scale in code is (position+25)*0.02.",
+      "frames": [
+        "artifacts/zz74/r_90_d10.png",
+        "artifacts/zz74/r_91_d9p6.png",
+        "artifacts/zz74/r_92_d0.png",
+        "artifacts/zz74/r_93_d10.png",
+        "artifacts/zz74/k_90_s25.png",
+        "artifacts/zz74/k_91_s24.png",
+        "artifacts/zz74/k_98_s0.png",
+        "artifacts/zz74/k_99_s25.png"
+      ],
+      "suggested_status": "different",
+      "suggested_reason_class": "undecided",
+      "reasoning": "Both clients respond and both lose the horizon at the minimum. This corrects the round 1 row (no response). Fine gradient equality is not shown because lighting differs between captures. A paired capture with the server clock held, at slider positions 5, 12 and 20, would settle matched. Kuluu has no /localsettings distance path, see the slash-command check."
+    },
+    {
+      "id": "models-displayed-limit-retrial",
+      "family": "config",
+      "scenario": "Lower Jeuno (245), the pair partied, reference /localsettings charanum 25 or Config slider 25; count drawn PCs and NPCs",
+      "reference_result": "Not exercisable. Loaded actors in Lower Jeuno peaked at 23 to 24 and in Port Jeuno at 11. The minimum limit is 25, so no actor is ever over the limit with two PCs and no spawns. The party-member exemption cannot be tested.",
+      "kuluu_result": "Static finding: the character_models slider (25..50, default 50) is defined in kuluu-render/src/hud/config_page/pages/misc.rs and no code reads its value. Kuluu has no draw budget for actors. Kuluu drawn counts were not compared because the reference limit never binds.",
+      "frames": [
+        "artifacts/zz74/r_71.png",
+        "artifacts/zz74/k_40.png",
+        "artifacts/zz74/k_51.png",
+        "artifacts/zz74/ref_entities_245_a.json"
+      ],
+      "suggested_status": "missing",
+      "suggested_reason_class": "needs-fix",
+      "reasoning": "The Kuluu setting has no consumer, so the feature is absent even though the reference effect is unobserved. Resume needs a zone with more than 25 loaded actors (a busy town with extra PCs on other trial accounts, or a zone where many NPCs load), both partied characters inside, then charanum 25 on the reference and the slider at 25 on Kuluu, with a drawn-actor count and a check that the party member still draws."
+    },
+    {
+      "id": "localsettings-subcommand-replies",
+      "family": "config",
+      "scenario": "Reference chat replies for /localsettings charanum, shadows, footeffect, hidearmor, blureffect",
+      "reference_result": "charanum: no reply for values 24 to 99, with no range error observed. shadows and footeffect: a value of off gives no reply; on, 0 to 3 and banana give an error line. hidearmor and blureffect: a bare call toggles the setting and I re-toggled each to enabled. A successful call is silent, so only a bad argument proves the command was submitted.",
+      "kuluu_result": "/localsettings answers 'not supported yet' (BARE_COMMAND_ERRORS in slash_commands.rs). No subcommand is handled.",
+      "frames": [
+        "artifacts/zz74/r_61_*.png",
+        "artifacts/zz74/r_62_*.png",
+        "artifacts/zz74/r_63*.png",
+        "artifacts/zz74/r_64*.png"
+      ],
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "reasoning": "The reference has six working subcommands and Kuluu has none. The exact accepted ranges for charanum, and the accepted argument words for shadows and footeffect, are not fully determined; the exact error text is in the listed frames."
     }
   ]
 }
