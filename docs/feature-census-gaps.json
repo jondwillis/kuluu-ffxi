@@ -1041,7 +1041,8 @@
    "scorecard_rows": [
     "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
    ],
-   "evidence": "w22 2026-12-01: docs/survey-485f-w22-fog-lights-lock-observations-20261201.json cases clipping_plane_fog_end, per_area_fog_classes"
+   "evidence": "w22 2026-12-01: docs/survey-485f-w22-fog-lights-lock-observations-20261201.json cases clipping_plane_fog_end, per_area_fog_classes",
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Clipping Plane option 0x3e range 0-25, default 25. Its listener sets scale (v+25)*0.02, and one reader scales zone fog near and far. Class a. The slider needs Enter first to enter edit mode, then Left/Right step it live and Enter/Esc commit; w20 probably skipped Enter. Recipe: xi-trial, West Ronfaure -400,-17.03,-214, heading 0. Misc. 2 > Clipping: Enter, Left x25, Enter. Expect far trees between the trunks to vanish, as in the stored 2026-11-20 reference; Right x25 restores. The halving above env distance 500 is an inference."
   },
   {
    "family": "config",
@@ -3803,7 +3804,8 @@
    },
    "scorecard_rows": [
     "config: Config > Effects: You->you and All effects during battle scope on a self Cure out of battle"
-   ]
+   ],
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Effects option 0x92 bit 0: relation rows apply only while player state is 1 (engaged) or 3 (dead); readers are particles, self effect, hov1 and shake. Class a. Recipe: vxne.4.2 T5 on the w9 hare fixture (xi-trial). Set Effects bit 0 and You->monster ON. Dia while idle: effect kept. /attack, then Dia while engaged: effect removed. Controls: bit 0 alone, You->monster alone."
   },
   {
    "family": "config",
@@ -4338,7 +4340,8 @@
    "scorecard_rows": [
     "config: Config > Mouse/Cam.: Screen Edge Panning ON/OFF behavior"
    ],
-   "evidence": "docs/config-distance-pitch-paired-observations-20261201.json case edge_pitch_and_focus_return"
+   "evidence": "docs/config-distance-pitch-paired-observations-20261201.json case edge_pitch_and_focus_return",
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Shared camera integrator: yaw 0.0279244 rad/tick, eye rise 0.1066667/tick. Reference pitch is already stored (docs/screen-edge-implementation-20261127.json fresh_normal_observation, +-0.21333/frame at 2 ticks), so the pitch rate needs only a Kuluu eye-unit capture. Focus-return resume is class a and needs a pointer adapter or a CGEvent warp with foreground focus. Hold the right edge, focus out 2 s, focus in without moving, read yaw 2 s, then move 1 px and read again."
   },
   {
    "family": "config",
@@ -10655,7 +10658,8 @@
     "config: Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
     "config: Config > Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
     "config: Chat Filters Say and Shout OFF keep the other player's and own Say/Shout lines in the single log window"
-   ]
+   ],
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): The only client reader of the 0x0B4 filter words is on the battle-message path; s2c 0x017 chat never passes it, so OFF/ON chat suppression is server-side. Hold mask is config 0x34 and opens spoolmsg/splmsg2 (overlaps gap 511). Remaining: Hold release. Set Say Hold, partner sends /s; expect spoolmsg and a panel of at most 4 lines. Repeat for Shout and Tell Hold. Yell OFF in a yell zone: server-side suppression only. Hold bits for other rows are unknown."
   },
   {
    "family": "config",
@@ -10689,7 +10693,8 @@
     "config: Config > Log > Default asks to reset all log windows and restores the default routing",
     "config: Log Window custom routing: Window 1 Say and Shout ON, Window 2 Tell and Shout OFF",
     "Log Window default routing under Multi-window Vertical: own and monster battle lines in Window 1, chat in Window 2"
-   ]
+   ],
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Log routing is client-local; the option storage is not fully decoded. Recipe: xi-trial pair, Multi-window Vertical. Log > Window 2 > For Self evade/effects row ON, Window 1 same row OFF. Fight the hare. Expect own evade and effect lines only in Window 2. The full For Self list may scroll; check it."
   },
   {
    "family": "config",
@@ -10718,7 +10723,8 @@
     "config: Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, foes, others, NPCs; synthesis, lot, campaign, spam, alter ego, System Lv. 1-3) list",
     "config: Chat Filters System Lv. 1 suppresses examine notices",
     "config: Chat Filters Attacks by you and Missed attacks by you ON hide new own attack lines during a fight"
-   ]
+   ],
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Battle categories map to selectors in the 0x0B4 words: the top 2 bits pick the word and the low 30 bits the mask. The line is suppressed before Damage Display. Recipe: two clients; the second client fights a nearby mob. Toggle Attacks by party / by others ON. Expect their hit lines suppressed and their monster's lines kept."
   },
   {
    "family": "config",
@@ -10750,7 +10756,8 @@
     "config: Config > Misc.: On-screen damage display Log/Both/Screen choice",
     "config: Config > Effects: source and target relation toggles suppress battle effects",
     "config: Config > Misc.: Damage Display Screen shows popups and keeps hit, miss, critical and damage lines out of the rendered log"
-   ]
+   ],
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Damage Display option 0x13: Log 0 / Both 1 / Screen 2, default 1. Its sole reader runs after the chat-filter gate; Effects 0x92 never gates popups or lines. Recipe: vxne.4.2 cells on the w9 hare. T2 Log: lines, no popup. T3 Both plus Attacks by you ON: neither. T4 Both plus You->monster: popup and line kept, spark gone. T6 Screen plus self Cure (id 7) and WS (id 185): popups, no lines. T7 party member hit: partner sees popup and line in Both."
   },
   {
    "family": "config",
@@ -10972,7 +10979,8 @@
    },
    "scorecard_rows": [
     "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
-   ]
+   ],
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Models Displayed option 0x3c, page range 25-50, default 50. Each frame the client orders the actor list by distance; draw counts actors and skips at count >= limit unless exempt. Inference: the nearest N are drawn. Actor classes in the list and the exemption rule are unresolved. Recipe: a crowd of more than 26 actors in range (ctw2.3/gqop route). Misc. > Models: Enter, Left x25, Enter. Expect actors beyond the nearest 25 undrawn; Right x25 restores."
   },
   {
    "family": "config",
@@ -13102,7 +13110,8 @@
     "kuluu_state": "partial: kuluu/src/style_lock_store.rs",
     "client_contract": "Style Lock is option 191, Normal 0 and Static 1. The Misc. 3 handler then calls 0x101a9600 with mode 4/1/0, depending on the previous value, which drives the lock logic. Readers include 0x1007f820, likely the /lockstyle command, and 0x101a9xxx. Live behaviour is already recorded in the Bead; this pass added no new behaviour.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Style Lock option 0xbf: Normal 0 / Static 1. Writers: Misc. 3, /lockstyle, job change. Server push s2c 0x11B sets 0xbf from byte +4. Vendored LSB has no 0x11B writer, so check server capability first. Recipe: xi-survey under server:lock. Wearer Static with an alternate body, observer near; the server removes the worn body. Capture s2c 0x11B, Misc. 3 readback and both looks. Expect byte 0 to mean Normal with the real look shown; without 0x11B the lock stays Static."
   },
   {
    "family": "chat",
