@@ -227,6 +227,16 @@ The pinned control adapter accepts modifier chords through `game_keys`, such as 
 Its existing `keys` command also accepts `keys:["ctrl+a"]` with bounded hold and gap durations.
 Use the owned control connection and observe the result after each input.
 
+### Chat line and picker input
+
+`keys` and `key` inject DirectInput state only. The chat line reads characters as WM_CHAR and Tab or Backspace as WM_KEYDOWN.
+The host posts those only from SDL events. Injected keys therefore act on the world, even when `xi.chat.input()` reports open.
+Typing state is `xi_chat_typing` (chat state 4 or 5); `chat_input` sets the buffer and never opens the line.
+Until the host has a typed text command (`kuluu-next-e4n2`), push SDL key and text events through the `lua` command.
+Use `artifacts/parity-survey-61fc/g1/rtext.py` for text and `rseq.py` for scancodes (Tab 43, Enter 40, Backspace 42).
+Open the line with `RTEXT_KEYS=1 rtext.py <trial> '/p '`, then `rseq.py <trial> tab` opens menu `fep`.
+Observe `state` after each step. Close menus first; a menu can stop the line from opening.
+
 The default pinned reference does not expose a virtual gamepad control API.
 Use that API only with an explicitly selected, patched reference build and confirmed adapter capability.
 The isolated host patch at commit `128034859f2465bf0c1cd0873df624cb9d85e738` documents its protocol in `docs/control-gamepad.md`.
