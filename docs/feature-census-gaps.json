@@ -3146,7 +3146,7 @@
    "owner_bead": "kuluu-next-zm81.16",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "alias 2026-12-01",
+   "state": "alias 2026-12-01; w26 repeated the paired Tell (recipient se000040, sender silent, Kuluu none); system-notice triggers: the invitation notice played no sound at Type Off; other notices not exercised",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
@@ -3162,7 +3162,8 @@
    "scorecard_rows": [
     "audio: Incoming Tell chime",
     "chat: Call sounds <call1>-<call21> in party/linkshell chat play a sound",
-    "party: Party invite sound: Alarm Type 1 and 2 play distinct sounds on invitation"
+    "party: Party invite sound: Alarm Type 1 and 2 play distinct sounds on invitation",
+    "audio: Incoming Tell chime plays on the recipient only"
    ],
    "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The only chat-line sound path is line add 0x10129090 -> 0x100380f0 with decider 0x10128e20: mode 12 plays se 0040 (config 0x47), modes 5 and 13 play call tags, every other mode (system notices included) returns 0. Other sounds are the alarm path (0x0DC invite) and menu wrappers."
   },
@@ -6639,7 +6640,7 @@
    "owner_bead": "kuluu-next-8s0",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Off, 1, 2, 3 observed in the reference; Kuluu has no consumer; 4-7 and alliance open",
+   "state": "partial: scored 2026-12-01 Off, 1-7 all observed in the reference (w6 Off,1,2,3; w26 4-7 plus invitation sounds); Kuluu has no consumer (different, needs-fix); alliance invitation not observed live (needs a second party leader)",
    "evidence": "Official update documents Party > Alarm Type, Off/1-7 and an invitation sound. kuluu-next-8s0 records the original binary table and both unpacked FFXiMain hashes. Current Kuluu session source emits AgentEvent::PartyInvitation, but no sound consumer was found. Reference playback, effective settings, volume, persistence and party-versus-alliance routing still need a paired live trial.",
    "triage": {
     "fixture_group": "party-two-client",
@@ -6651,7 +6652,9 @@
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
    "scorecard_rows": [
-    "party: Party invite sound: Alarm Type 1 and 2 play distinct sounds on invitation"
+    "party: Party invite sound: Alarm Type 1 and 2 play distinct sounds on invitation",
+    "party: Party invite sound: Alarm Types 4, 5, 6 and 7 each play their own sound on a party invitation",
+    "party: Party invite sound: Alarm Type Off plays no sound on a party invitation"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a. 0x0DC handler 0x10205060 reads kind at body +0x0B. Kind 0 (party) prints the line unless flag bit 1 of +0x0A is set, then plays the config 0xC7 sound through 0x10038070. Kind 5 (alliance, inferred) prints its line with no sound. Types 4-7 map to se000034, se000038, se000029, se000022. Recipe: xi-survey under server:lock with the sound-log root; inject party-invite-pending-0x0dc kind 0 for Types 4-7, then kind 5 with Type 1; expect one sound per kind-0 injection and none for kind 5."
   },
@@ -9937,7 +9940,7 @@
    "owner_bead": "kuluu-next-1yjl.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: scored 2026-12-01 listener and performer sounds with bellsw on/off for C4 and C5, both clients (different, needs-fix); other pitches and the C5 listener-versus-performer file difference not resolved",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: Dream Bell handling not located in server scripts (no dream_bell item script)",
@@ -9950,7 +9953,11 @@
     "survey_2026_12_01_xh2": "blocked: the trial server has no Dream Bell script, so no event can be raised."
    },
    "evidence": "Blocked: needs the silent sound-log reference (kuluu-next-zm81.1 rebuild) to show listener pitches with bell sounds on and off.",
-   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): /bellsw cmd 0x97 toggles config slot 0x99 bit 1 (set = on), prints 55648 #0xF4/#0xF5; 0x05A handler 0x100a06e0 has no emote-73 case; motion-script opcode 0xB3 plays the note only when the bit is set, so OFF silences the bell for performer and listener while motion and emote text play. Recipe: xi-trial pair with Dream Bell, /bell C4 with listener off/on then performer off; needs the zm81.1 sound log. Existing slash-commands row covers text only."
+   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): /bellsw cmd 0x97 toggles config slot 0x99 bit 1 (set = on), prints 55648 #0xF4/#0xF5; 0x05A handler 0x100a06e0 has no emote-73 case; motion-script opcode 0xB3 plays the note only when the bit is set, so OFF silences the bell for performer and listener while motion and emote text play. Recipe: xi-trial pair with Dream Bell, /bell C4 with listener off/on then performer off; needs the zm81.1 sound log. Existing slash-commands row covers text only.",
+   "scorecard_rows": [
+    "slash-commands: Dream Bell: a nearby listener hears the performed note (C4 se006142, C5 se006169) and nothing with /bellsw off",
+    "slash-commands: Dream Bell: performer's own bell sound follows the note and /bellsw off silences it"
+   ]
   },
   {
    "family": "npc",

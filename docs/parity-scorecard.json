@@ -21614,6 +21614,50 @@
    "evidence": "docs/social-visitor-lsbreak-paired-observations-20261201.json B1 B2, ref rd2 rp10, kuluu kp4 kd6; disposable shells Wlsr and Wlsn; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 minimal-ui 30 FPS baseline menus; chars Surveyref/Surveynat, Southern San d'Oria, xi-trial, 2026-12-01, survey-485f-w24; frames under artifacts/survey-485f/w24/",
    "reason": "In both directions the member client prints the same two-line error without input and lists the pearlsack as Broken; the pearlsack item stays in the bag. Owner windows lose the dropped shell row and print 'You throw away a linkshell.'",
    "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party invite sound: Alarm Types 4, 5, 6 and 7 each play their own sound on a party invitation",
+   "status": "different",
+   "bead": "kuluu-next-8s0",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case A",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party invite sound: Alarm Type Off plays no sound on a party invitation",
+   "status": "matched",
+   "bead": "kuluu-next-8s0",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case A",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Incoming Tell chime plays on the recipient only",
+   "status": "different",
+   "bead": "kuluu-next-zm81.18",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case B",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Dream Bell: a nearby listener hears the performed note (C4 se006142, C5 se006169) and nothing with /bellsw off",
+   "status": "different",
+   "bead": "kuluu-next-i828",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case C",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Dream Bell: performer's own bell sound follows the note and /bellsw off silences it",
+   "status": "different",
+   "bead": "kuluu-next-jcwm",
+   "evidence": "docs/social-sounds-paired-observations-20261201.json; ref 4cb22de1 + sound-log patches (null sink), game 30261102_0, baseline profile; Kuluu target/debug/kuluu --sound master 0.0 saved Low graphics; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; logs under artifacts/survey-485f/w26/ case C",
+   "reason_class": "needs-fix",
+   "identity": "november"
   }
  ]
 }
