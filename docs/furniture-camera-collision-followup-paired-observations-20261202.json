@@ -1,0 +1,128 @@
+{
+ "actor": "survey-e1c4-zz12",
+ "date": "2026-12-02",
+ "beads": [
+  "kuluu-next-vxne.24.1"
+ ],
+ "follows": "docs/furniture-camera-collision-paired-observations-20261202.json (7d28b52c)",
+ "identities": {
+  "host": "JonathaMini8044 (macOS arm64, Metal)",
+  "game": "30261102_0 (retail-2026-11)",
+  "reference_pin": "reference/xi-on-anything 4cb22de, scripts/run-reference.py --reference-profile baseline, audio no-device, /furcc readable in chat log",
+  "kuluu": "target/idx-pool-1/debug/kuluu, sha256 a834ab95fc2b3835ac0c9f8574b24bf741dba10dbd04bb0d66efe3aaf0b83cd9 (built 2026-12-02 05:03), scripts/run-client.py minimal-ui (Minimum graphics, 30 FPS, baseline profile)",
+  "server": "xi-trial (docker context xi-trial), sv5 pair",
+  "characters": {
+   "reference": "Surveyfivr charid 17 account sv5ref1114 (accid 1014)",
+   "kuluu": "Surveyfivn charid 18 account sv5nat1114 (accid 1015)",
+   "zone": "230 Southern San d'Oria own-nation Mog House 1F (mhflag 167), spawn (0,0), Moogle at (0,1.5)"
+  },
+  "furniture_layout_A": {
+   "note": "chars 17 and 18 until the layout-B step; char 17 only then switched to B",
+   "items": [
+    {
+     "item": 124,
+     "name": "wardrobe",
+     "cell": "col 10,row 10",
+     "footprint": "2x2 h240",
+     "world_xz": [
+      0.6,
+      -0.6
+     ]
+    },
+    {
+     "item": 24,
+     "name": "oak table",
+     "cell": "col 13,row 13",
+     "footprint": "3x4 h100",
+     "world_xz": [
+      2.7,
+      1.8
+     ]
+    },
+    {
+     "item": 77,
+     "name": "bookshelf",
+     "cell": "col 4,row 11",
+     "footprint": "5x2 h180",
+     "world_xz": [
+      -2.1,
+      0.0
+     ]
+    }
+   ],
+   "world_xz_source": "reference control-port entities list for the reference; the cell formula center=(col-10)*0.6+w*0.3, (row-12)*0.6+d*0.3 for the footprints; footprints from the 74/21 DAT table kind 0x59"
+  },
+  "furniture_layout_B": "no furniture: char 17 slots 12-14 removed and original placed items 2 and 217 unplaced (extra zeroed)",
+  "fixture": "layout A staged by INSERT into char_inventory location 1 slots 12-14 and unplacing slots 2 and 4; restored by saved-row UPDATE/INSERT, then charid-table dump compared: before and after dumps byte identical (138637 bytes, sha256 prefix 90b0b37ab495abb2); accounts_sessions empty for accids 1014 and 1015",
+  "readback": "reference: xi.memory view matrix from camera object, eye_horiz and eye_dy (yaw from R, mirrored: eye=(3 sin y,-3 cos y)); Kuluu: world_input camera.view_translation norm and chase_yaw"
+ },
+ "deviations": [
+  "Reference eye_horiz base was 2.99 in layout A and 3.516 in layout B (zoom state differed after relog); only ON vs OFF and yaw dependence are compared, never absolute distances against Kuluu (4.798 norm of view_translation).",
+  "Reference yaw is derived from the view matrix and is mirrored; the yaw-to-object mapping below is approximate. Yaw sometimes jumps after an ON pull, so scans turned in OFF and read OFF, ON, OFF at each step.",
+  "Reference camera pitch range is tiny (eye_dy -1.09 to -1.15), so a low-pitch floor probe could not be forced.",
+  "Kuluu camera request {camera:{yaw,pitch}} not used; held left arrow, 300 ms per step (about 0.47 rad per step).",
+  "Port collision: Kuluu key-drive port 54321 equalled the reference control port, so the Kuluu client was relaunched on leased kuluu-keydrive-port:54322. Several relaunches were needed for host capacity and the stale server session (FFXI-3201).",
+  "Layout B was applied to the reference character only; the Kuluu run used layout A."
+ ],
+ "scenarios": [
+  {
+   "id": "furcc-case-c-no-furniture-control",
+   "inputs": "layout B (empty own-nation 1F Mog House with Moogle and player), /furcc off, turn right 100 ms taps, at each yaw read OFF, ON, OFF",
+   "reference": {
+    "results": "28 yaws covering a full turn (-164 to +178 and back to -120): eye_horiz 3.516 at every yaw in OFF, ON and OFF; no pull-in, no yaw jumps",
+    "artifact": "scratchpad zz12/ref/pair2R_B.jsonl (not committed)"
+   },
+   "kuluu": "not applicable: Kuluu has no furniture camera collision (see case a-d Kuluu rows); layout A Kuluu sweep is the comparison",
+   "suggested_status": "observation only (attribution result)",
+   "reason_class": null,
+   "reasoning": "Moogle and player models do not pull the camera in. The pull-ins in layout A are therefore caused by the placed furniture, not by NPC or player models. Resolves the prior attribution_open item for the pull-in cause (the specific object per yaw is below)."
+  },
+  {
+   "id": "furcc-case-d-solid-items-yaw-dependence",
+   "inputs": "layout A, wardrobe + oak table + bookshelf, /furcc off scan over 90 yaws (left and right turns), ON read at each yaw",
+   "reference": {
+    "results": "OFF 2.99 at all yaws. ON pulls in only on some arcs: yaw -64 to -106 (bookshelf side at x -2.1): eye_horiz 0.295, 0.633, 0.591, 1.525; yaw -60 to -61 (right scan): 0.32; yaw 132.6 (table corner side): 2.75; yaw 175.0: 0.059. Other yaws unchanged. The wardrobe sector (yaw about 9 to 57, wardrobe at (0.6,-0.6)) gave no pull-in.",
+    "artifacts": "scratchpad zz12/ref/pair2_A.jsonl pair2R_A.jsonl (not committed)"
+   },
+   "kuluu": {
+    "results": "sweep of about 4.5 turns (60 steps): norm(view_translation) 4.798 and chase_distance 4.0 constant at every yaw, /furcc on (40) and off (20); chat confirmed 'Furnishing camera collision has been turned off.'; screenshot shows the camera next to the bookshelf with no pull-in",
+    "artifact": "scratchpad zz12/kuluu/sweep_A.jsonl, a_mh.png, a_furcc.png (not committed)"
+   },
+   "suggested_status": "different",
+   "reason_class": "needs-fix",
+   "reasoning": "Reference pulls the eye in toward the look point when the camera ray crosses placed furniture, and the pull is yaw dependent and tied to /furcc. The bookshelf (a second solid item) pulls in strongly and the table corner slightly, so the effect generalises beyond one wardrobe. Kuluu ignores furniture at every yaw. The wardrobe sector showing no pull-in is unexplained and may indicate that the wardrobe, not the prior attribution, was not the earlier blocker."
+  },
+  {
+   "id": "furcc-case-a-door-direction",
+   "inputs": "layout B, full yaw circle including the door side, ON vs OFF",
+   "reference": {
+    "results": "no pull-in at any of 28 yaws with /furcc on, so no door model blocks the camera in the empty room",
+    "artifact": "zz12/ref/pair2R_B.jsonl"
+   },
+   "kuluu": "no pull-in at any yaw (same as reference for the empty room)",
+   "suggested_status": "matched for the empty-room door side (no effect either way); door geometry as a blocker is not observed",
+   "reason_class": null,
+   "reasoning": "The door location was not tested separately: it is inferred to lie inside the swept circle. Whether door MMBs participate in the mesh test remains unobserved with furniture-free rooms only."
+  },
+  {
+   "id": "furcc-case-b-table-floor-probe",
+   "inputs": "layout A, camera over the oak table at (2.7,1.8), yaws near 132 and 175, ON vs OFF, eye_dy as the floor-probe indicator",
+   "reference": {
+    "results": "eye_dy -1.15 OFF and ON at the tested yaws; one sample at yaw 132.6 had ON -1.093 vs OFF -1.15, but a similar 0.057 difference occurred with the reverse sign at yaw -60.2, so it is within pitch noise",
+    "artifact": "zz12/ref/pair2_A.jsonl"
+   },
+   "kuluu": "eye height constant (view_translation y 2.65) in the sweep",
+   "suggested_status": "undecided",
+   "reason_class": "undecided",
+   "reasoning": "The reference pitch range is too small to force the floor probe. No floor-probe effect was observed, but the probe was not exercised, so this stays unresolved rather than matched."
+  }
+ ],
+ "unresolved": [
+  "The pull-in at yaw 175 (eye toward +z near the Moogle) appears in layout A (0.059) but not at yaw 178.4 in layout B, where the Moogle was also present; which object causes it is unknown.",
+  "The wardrobe sector produced no pull-in, which conflicts with the prior single-yaw wardrobe attribution.",
+  "Floor probe with forced low pitch and the door MMB as a blocker are untested.",
+  "Layout B was not run on Kuluu."
+ ],
+ "suggested_rows_note": "Do not edit the scorecard from this file; the owner Bead decides. The furniture camera collision row stays different with needs-fix.",
+ "cleanup": "both clients stopped via /shutdown; restore verified byte identical; leases released at the end of the session"
+}
