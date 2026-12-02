@@ -6405,7 +6405,7 @@
    "owner_bead": "kuluu-next-f6s0.24",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: visitor Items list and Mog House row refusal observed earlier; w19 attempt to reach the Visit NPC blocked (party invite does not cross the Mog House instance, unfocused reference could not walk to the door); scored 2026-12-01 survey-485f-w24 both directions: party formed outside, host opens Mog, visitor visits through Fulchia (reference) or GM call (Kuluu, visit option missing); reference visitor restrictions recorded (Mog House row dim, Moogle silent, door menu, Leave Mog House and host Close Mog return the visitor to Fulchia); Kuluu visitor door and Close Mog expulsion not observed",
+   "state": "partial: Kuluu visitor door and host Close Mog expulsion paired 2026-12-02 (zz39 dbfc8b78); role swap (Kuluu host Open/Close Mog with a reference visitor) open on kuluu-next-f6s0.24",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: two leased accounts; Open Mog via Mog House menu.",
@@ -6424,10 +6424,12 @@
     "mog-house: Items list as a visitor in another Mog House: one list, no container tabs",
     "mog-house: Visitor: Mog House row refused in another person's Mog House",
     "mog-house: Visit NPC dialog offers 'Visit the Mog House of a party member' and a host list when a party member's Mog House is open",
-    "mog-house: Open Mog: Mog House menu row flips to Close Mog with help text and Layout greys while the house is open"
+    "mog-house: Open Mog: Mog House menu row flips to Close Mog with help text and Layout greys while the house is open",
+    "mog-house: Visitor exit door menu: Stay, 'Leave Mog House.', dimmed Change floors and Select an area",
+    "mog-house: Host Close Mog expels the visitor to the outdoor point they entered from"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: class a. Visitor refusal check not located. Single-client recipe on xi-trial with one leased char (as ref-sh37/sh38): before-dump; set chars.moghouse to another leased char id and pos_zone to a Mog House zone (230); log in; try Mog House > 2F, the Mog Garden exit, talking to the Moogle and Layout; expect each refused; restore. Fulchia (event 893) needs two clients: host sets Open Mog (c2s 0x0CB); a closed house shows MOG_HOUSE_NOT_OPEN.",
-   "observation_2026_12_02": "2026-12-01 survey-e1c4-xl: visitor via chars.moghouse: reference Mog House row dim with refusal help; Kuluu opens the full Mog Menu and Layout. Existing row reason updated (kuluu-next-q9fn). Kuluu visitor door and Close Mog expulsion still open."
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xl: visitor via chars.moghouse: reference Mog House row dim with refusal help; Kuluu opens the full Mog Menu and Layout. Existing row reason updated (kuluu-next-q9fn). Kuluu visitor door and Close Mog expulsion still open. | 2026-12-02 survey-e1c4: visitor door menu needs-fix kuluu-next-f6s0.24.22; Close Mog expulsion matched"
   },
   {
    "family": "movement",

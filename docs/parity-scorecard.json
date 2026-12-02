@@ -23898,6 +23898,24 @@
    "bead": "kuluu-next-f6s0.27.2.16",
    "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S10a (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
    "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visitor exit door menu: Stay, 'Leave Mog House.', dimmed Change floors and Select an area",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.22",
+   "evidence": "docs/mog-house-visitor-door-paired-observations-20261202.json (survey-e1c4-zz39 dbfc8b78; xi-trial, pin 4cb22de, game 30261102_0, baseline; reference visitor menu from survey-485f-w24)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu visitor door is not Tab-targetable and opens the owner 'Where to?' list with Change floors enabled and no Stay row; the leave destination matches."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Host Close Mog expels the visitor to the outdoor point they entered from",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-visitor-door-paired-observations-20261202.json (survey-e1c4-zz39 dbfc8b78; xi-trial, pin 4cb22de, game 30261102_0, baseline; reference visitor menu from survey-485f-w24); reference host, Kuluu visitor; both at 157.579/163.164, party kept",
+   "identity": "november"
   }
  ]
 }
