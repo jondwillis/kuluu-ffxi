@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "worker": "survey-e1c4-wa",
+  "date": "2026-12-01",
+  "scope": "Census gaps solo-combat-gm and job-combat-gm: trust leader-pass dismissal paired; /attack second mob, magic schools, petrify pose, party-grow, battlefield and Mog House trust dismissal not reached.",
+  "identity": {
+    "reference": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game": "30261102_0",
+      "profile": "baseline",
+      "control_port": 54351
+    },
+    "kuluu": "target/debug/kuluu key-drive port 54494, agent socket artifacts/survey-e1c4/wa/agent.sock",
+    "server": "shared xi-trial LSB, pair chars 7 (Shadecheck) and 8 (Shadenative), West Ronfaure"
+  },
+  "fixture": {
+    "recipe": "!zone 100, !pos near held Forest Hares (unkillable, NO_MOVE, NO_LINK via drv/stage.sh and drv/hold.sh), !addspell 896 (Shantotto) on char 7, changejob, party via /pcmd add.",
+    "before": "artifacts/survey-e1c4/wa/fixture/before.sql (sha a328dc44)",
+    "restore": "artifacts/survey-e1c4/wa/fixture/restore.sql (UPDATE/INSERT/DELETE built by restore.py); restored.sql diff against before.sql is empty (byte identical)",
+    "mobs": "Hares 17187108, 17187090, 17187093 and Grappler 17187124 keep unkillable/NO_MOVE flags in server memory until respawn or server restart; not stored in the database."
+  },
+  "ordered_inputs": [
+    "both: launch baseline reference and Kuluu, !zone 100",
+    "ref: char 7 /pcmd add Shadenative, wait 165 s, /ma Shantotto <me> as leader, /pcmd leader Shadenative",
+    "kuluu: char 8 leader casts Shantotto, types /pcmd leader Shadecheck",
+    "both: capture frames before and after, DB party rows"
+  ],
+  "cases": {
+    "trust-leader-pass": {
+      "owner": "kuluu-next-f6s0.51",
+      "reference": "Trust vanishes silently after /pcmd leader; no chat line; party list drops from 3 rows to 2; partyflag moves (ref/lpair.png, ref/rcmp.png).",
+      "kuluu": "Trust model absent after /pcmd leader (kuluu/npair.png); DB partyflag moved (char 7 flag 4, char 8 flag 0). Party-list row text was not captured at readable size.",
+      "result": "matched for the visible despawn and silent chat; party-row text unverified in Kuluu."
+    },
+    "trust-lsb-rules": {
+      "observed": "Reference only: only a leader can summon; /pcmd add with a trust out is refused ('not authorized'); a trust cast after /pcmd add is refused for about 105 to 165 s. Kuluu refusal text for the same sequences not captured.",
+      "result": "partial"
+    },
+    "not_reached": [
+      "typed /attack <t> second-mob pair (owner f6s0.19)",
+      "magic schools Slow/Banish/dark/blue aura pair (ptu4)",
+      "petrified pose freeze timing (f6s0.35.13)",
+      "trust dismissal on battlefield entry and Mog House entry",
+      "trust dismissal when a PC joins (party grow) in Kuluu"
+    ]
+  },
+  "follow_up_suggestions": [
+    "Trust refusal lines 265/266 need a Kuluu capture with a trust out and invite sequence.",
+    "Run the not-reached branches in a session with spare capacity; scripts in artifacts/survey-e1c4/wa/drv are reusable."
+  ]
+}
