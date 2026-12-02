@@ -10295,8 +10295,8 @@
         ],
         "note": "Port San d'Oria, position used by the 2026-11-28 pell trials."
       },
-      "limits": "Real LSB reward logic runs; this is staging only. Paired already: red pell Echad ring, ochre cipher list and cancel.",
-      "probe_variant": "Branches not yet paired: other reward rows, full-bag refusal on the red list, ochre cipher award.",
+      "limits": "Stock LSB handles rewards. Paired cases include the red Pell Echad ring and ochre cipher list, cancellation, Zeid award, and full-bag Zeid refusal.",
+      "probe_variant": "Compare a red Pell reward with a full inventory. Check the refusal dialogue and inventory counts for the Pell and reward.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-57fz"
     },
