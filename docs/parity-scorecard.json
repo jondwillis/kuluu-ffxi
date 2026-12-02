@@ -7138,7 +7138,8 @@
    "status": "matched",
    "bead": null,
    "evidence": "Survey trials ref-sh18 and nat-sh18, 2026-11-13, November build",
-   "identity": "november"
+   "identity": "november",
+   "reason": " EN-C2: this 2026-11-13 match has no recorded scenario; the later Selbina night brightness row differs (rq2o). Re-trial with a recorded zone and time when rq2o lands."
   },
   {
    "family": "world-render",
@@ -7360,7 +7361,8 @@
    "status": "matched",
    "bead": null,
    "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina; sheet dawn2",
-   "identity": "november"
+   "identity": "november",
+   "reason": " EN-C2: this 2026-11-13 match has no recorded scenario; the later Selbina night brightness row differs (rq2o). Re-trial with a recorded zone and time when rq2o lands."
   },
   {
    "family": "world-render",
@@ -7526,7 +7528,8 @@
    "status": "matched",
    "bead": null,
    "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; sheet door2",
-   "identity": "november"
+   "identity": "november",
+   "reason": " EN-C2: scope is a server-driven door only; event-opened doors are a separate census gap (dwfc.8.5)."
   },
   {
    "family": "targeting",
@@ -13640,7 +13643,7 @@
    "bead": "kuluu-next-fk50.65",
    "evidence": "artifacts/retrial-wr-6500/mid-sandstorm-sheet.png, artifacts/retrial-wr-6500/dawn-sandstorm-sheet.png (paired live trial 2026-11-28, implement-6500-r6); re-trial 2026-11-28 implement-6500: reference artifacts/fk50.65-r7/ref/ss10.png, ss30.png (canyon 260.09, 7.99, 320.454, Sand Storm, pin 4cb22de1 baseline); Kuluu artifacts/fk50.52-6500/g65/canyon-sand12.png, canyon-sand30-*.png (commit 2435c9fd tree, saved graphics); pair artifacts/fk50.64-6500/canyon-ss30-pair.png",
    "identity": "november-instrumented-audio",
-   "reason": "2026-11-28 re-trial after kuluu-next-fk50.65 (place-code shelter gate): at the canyon fixture neither client draws a sheet under Sand Storm at 12 s and 30 s. Matched. Sheet strength where it does draw (open sky) is not scored here; Blizzards strength is kuluu-next-fk50.64."
+   "reason": "2026-11-28 re-trial after kuluu-next-fk50.65 (place-code shelter gate): at the canyon fixture neither client draws a sheet under Sand Storm at 12 s and 30 s. Matched. Sheet strength where it does draw (open sky) is not scored here; Blizzards strength is kuluu-next-fk50.64. EN-C2: scope is the weather particle transition; lens flare, tint, fog and star dome during the transition stay open under 67jg."
   },
   {
    "family": "world-render",

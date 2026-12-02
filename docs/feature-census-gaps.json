@@ -15003,6 +15003,108 @@
     "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Door opened by an event: animation, render gate and state after the event ends",
+   "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: event-written door status values and the +0x120 render-bit gate are not traced; the existing door row is server-driven only",
+   "existing_row": null,
+   "reachability": "Solo: trigger an event that opens a door (a mission or quest cutscene door), capture during and after the event in both clients",
+   "owner_bead": "kuluu-next-dwfc.8.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cutscene weather override with opcode 0x77 and restore with 0x78",
+   "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: the reference restores zone weather on 0x78 (0x100940f0); Kuluu thaw does not",
+   "existing_row": null,
+   "reachability": "Lock server: play a cutscene that sets the clock and weather, then capture weather after it ends in both clients",
+   "owner_bead": "kuluu-next-dwfc.6.4",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mog House and indoor background clear colour",
+   "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: the indoor clear colour has no pinned reader (dwfc.8.3)",
+   "existing_row": null,
+   "reachability": "Solo: in a Mog House and an indoor zone, frame open background at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.8.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone texture shimmer at distance on the baseline profile (mip chain depth)",
+   "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: f_10039830 stores 1 or 2 mip levels from config byte [0x10457aac]+0xB; Kuluu comment claims mip 0 only",
+   "existing_row": null,
+   "reachability": "Solo: frame a long ground texture run at matched camera on the baseline profile; compare distant aliasing in both clients",
+   "owner_bead": "kuluu-next-dwfc.8.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cloud layer drift speed",
+   "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: cloud UV scroll time base is not traced (dwfc.8.6)",
+   "existing_row": null,
+   "reachability": "Solo: frame the sky in an open zone for 60 s at matched camera; measure cloud displacement in both clients",
+   "owner_bead": "kuluu-next-dwfc.8.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "outdoor-daytime-sky",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Distant fog under overcast cld2 weather versus clear cld1",
+   "basis": "EN-C2 environment audit docs/reference-citation-environment-weather-contracts.json: the per-generator fog-off bit is not identified (fk50.95)",
+   "existing_row": null,
+   "reachability": "Lock server: set clear then cloudy weather in an open zone; capture distant fog at matched camera in both clients",
+   "owner_bead": "kuluu-next-fk50.95",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vana-time-gm",
+    "provider": "lock-server",
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+   },
+   "scorecard_rows": []
   }
  ]
 }
