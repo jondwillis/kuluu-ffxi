@@ -1,3 +1,5 @@
+#[cfg(test)]
+mod event_view_tests;
 mod marker_menu;
 mod placed_marker;
 mod self_marker;
@@ -370,6 +372,9 @@ pub struct MapScreenState {
     /// An event script opened this map and set its mode, map and focus. The
     /// open-edge reset leaves such a map as the event set it.
     pub event_view: bool,
+    /// The player's map zoom while an event view overrides it. The event view
+    /// ends by restoring it.
+    pub zoom_before_event: Option<MapZoom>,
     /// The cursor on [`WIDESCAN_ACTIONS`] after the player chooses a Wide Scan
     /// row. `None` while the list owns `cursor`.
     pub widescan_action: Option<usize>,
@@ -390,6 +395,12 @@ impl MapZoom {
     pub const MAX: f32 = 4.0;
     /// The magnification of the first map opened in a session.
     pub const DEFAULT: f32 = 2.0;
+    /// The magnification of the Bastok Mines opening's map view: 4.35 px per
+    /// texel over the 2.5 px per texel of [`Self::MIN`]
+    /// (docs/event-mines-opening-live-observations.json). The 0xC8 request
+    /// carries no scale that the observations established, so it is derived
+    /// from the paired frames.
+    pub const EVENT: f32 = 4.35 / 2.5;
     /// Change per second while a zoom key is held: 0.04 per frame at 30 FPS.
     pub const RATE_PER_SEC: f32 = 1.2;
 
@@ -445,9 +456,28 @@ impl MapScreenState {
     /// stays: the reference reopens the map at the zoom it was closed with.
     pub fn reset(&mut self) {
         *self = Self {
-            zoom: self.zoom,
+            zoom: self.zoom_before_event.unwrap_or(self.zoom),
             ..Self::default()
         };
+    }
+
+    /// Enter the event-opened view: opaque Markers list at the event zoom,
+    /// without the Map command menu. Keeps the player's zoom for the exit.
+    pub fn enter_event_view(&mut self) {
+        if !self.event_view {
+            self.zoom_before_event = Some(self.zoom);
+        }
+        self.zoom = MapZoom(MapZoom::EVENT);
+        self.mode = MapSubMode::Markers;
+        self.event_view = true;
+    }
+
+    /// Leave the event-opened view and give the player's zoom back.
+    pub fn leave_event_view(&mut self) {
+        if let Some(zoom) = self.zoom_before_event.take() {
+            self.zoom = zoom;
+        }
+        self.event_view = false;
     }
 
     /// The marker slot under the Markers list cursor.
@@ -1305,8 +1335,9 @@ pub(crate) fn reset_map_screen_on_open(
         state.reset();
     }
     if !open && state.event_view {
-        // The event map closed by a route that did not reset the state.
-        state.event_view = false;
+        // The event map closed by a route that did not reset the state: zone
+        // change, disconnect or a menu close.
+        state.leave_event_view();
     }
     *was_open = open;
 }

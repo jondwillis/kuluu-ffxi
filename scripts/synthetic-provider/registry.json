@@ -1154,6 +1154,124 @@
       "limits": "Only the client response to the packet. The sender is not a real actor."
     },
     {
+      "id": "chat-shout-spam-rule-match",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages"
+      ],
+      "owner_bead": "kuluu-next-1yjl.20",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x017",
+        "name": "GP_SERV_COMMAND_CHAT_STD",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Kind",
+            "value": 1
+          },
+          {
+            "offset": 5,
+            "type": "u8",
+            "name": "Attr",
+            "value": 0
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Data",
+            "value": 237
+          },
+          {
+            "offset": 8,
+            "type": "cstr",
+            "name": "sName",
+            "value": "Spamsender"
+          },
+          {
+            "offset": 23,
+            "type": "cstr",
+            "name": "Mes",
+            "value": "kuluuspamprobe synthetic shout line"
+          }
+        ]
+      },
+      "layout_source": "Pinned s2c 0x017 handler 0x100e37a0 (xi-on-anything 4cb22de1, game 30261102_0; read 2026-12-01 by survey-e1c4-wl): Kind u8 at 4, Attr u8 at 5 (bit 0 adds the [GM] tag; bit 3 makes the text start with a comma-separated hex block parsed by 0x100fda60), u16 at 6, sender name 15 bytes at 8, text from 0x17. Kinds 1, 0x1A, 0x22 and 0x23 go through the spam matcher 0x100da5e0 (config 0xCE: 0 off, 1 drop, 2 replace with category 9 message 0x159). The matcher 0x101be480 compares the sender name and normalised text with rules that 0x101bedf0 loads from the client files prohibited.txt and allowed.txt (UTF-8). No Attr bit or other packet field marks spam. Tell (kind 3) does not reach the matcher; only the blacklist check 0x100e0a50 applies to it.",
+      "values_note": "Shout (kind 1) whose text holds the token kuluuspamprobe. With config 0xCE at 1 the reference drops it; at 2 it prints category 9 message 0x159 instead (prediction from the static trace). With the row at 0 the line prints as a control.",
+      "staging": {
+        "note": "Before the client starts, put a UTF-8 prohibited.txt that holds the single line kuluuspamprobe in the client user-data folder (base path of the file helper at [0x10663f84]+0x4f4; the exact folder per host is still to confirm). Then set the Shout/Yell spam row (config 0xCE) to 1, then to 2. The client resets the row to 0 when the rule file does not load, so read the row back before each inject.",
+        "order": [
+          "chat-shout-control",
+          "chat-shout-spam-rule-match",
+          "chat-tell-spam-rule-match"
+        ]
+      },
+      "limits": "Only the client response to one injected line. The sender is not a real actor. Rule-file syntax beyond one plain token per line is not decoded.",
+      "lock_bundle": "kuluu-next-ak76",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "chat-tell-spam-rule-match",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages"
+      ],
+      "owner_bead": "kuluu-next-1yjl.20",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x017",
+        "name": "GP_SERV_COMMAND_CHAT_STD",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Kind",
+            "value": 3
+          },
+          {
+            "offset": 5,
+            "type": "u8",
+            "name": "Attr",
+            "value": 0
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Data",
+            "value": 237
+          },
+          {
+            "offset": 8,
+            "type": "cstr",
+            "name": "sName",
+            "value": "Spamsender"
+          },
+          {
+            "offset": 23,
+            "type": "cstr",
+            "name": "Mes",
+            "value": "kuluuspamprobe synthetic tell line"
+          }
+        ]
+      },
+      "layout_source": "Pinned s2c 0x017 handler 0x100e37a0 (xi-on-anything 4cb22de1, game 30261102_0; read 2026-12-01 by survey-e1c4-wl): Kind u8 at 4, Attr u8 at 5 (bit 0 adds the [GM] tag; bit 3 makes the text start with a comma-separated hex block parsed by 0x100fda60), u16 at 6, sender name 15 bytes at 8, text from 0x17. Kinds 1, 0x1A, 0x22 and 0x23 go through the spam matcher 0x100da5e0 (config 0xCE: 0 off, 1 drop, 2 replace with category 9 message 0x159). The matcher 0x101be480 compares the sender name and normalised text with rules that 0x101bedf0 loads from the client files prohibited.txt and allowed.txt (UTF-8). No Attr bit or other packet field marks spam. Tell (kind 3) does not reach the matcher; only the blacklist check 0x100e0a50 applies to it.",
+      "values_note": "Tell (kind 3) with the same token. The static trace predicts that the spam row never hides it, because the 0x017 handler sends only kinds 1, 0x1A, 0x22 and 0x23 to the matcher.",
+      "staging": {
+        "note": "Before the client starts, put a UTF-8 prohibited.txt that holds the single line kuluuspamprobe in the client user-data folder (base path of the file helper at [0x10663f84]+0x4f4; the exact folder per host is still to confirm). Then set the Shout/Yell spam row (config 0xCE) to 1, then to 2. The client resets the row to 0 when the rule file does not load, so read the row back before each inject.",
+        "order": [
+          "chat-shout-control",
+          "chat-shout-spam-rule-match",
+          "chat-tell-spam-rule-match"
+        ]
+      },
+      "limits": "Only the client response to one injected line. The sender is not a real actor. Rule-file syntax beyond one plain token per line is not decoded.",
+      "lock_bundle": "kuluu-next-ak76",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
       "id": "zone-msg-mog-tablet-discovery-22",
       "kind": "packet-injection",
       "census_gaps": [
@@ -13711,12 +13829,14 @@
       "owner_bead": "kuluu-next-1yjl.20",
       "fixture_group": "two-client-social",
       "fixture_kind": "packet-injection",
-      "route": "Inject a 0x017 chat packet with the spam-flag bits (word2 bits 11/12) set from a second actor; layout from the existing Kuluu 0x017 contract and XiPackets lead.",
+      "route": "Static trace survey-e1c4-wl 2026-12-01: the pinned client decides spam itself. It matches shout, yell and kinds 0x22/0x23 of s2c 0x017 against the local rule files prohibited.txt and allowed.txt when config 0xCE is 1 or 2. Stage a prohibited.txt token, set the row, and inject chat-shout-spam-rule-match and chat-tell-spam-rule-match after chat-shout-control.",
       "fixture": "chat-shout-control",
       "also_fixtures": [
         "chat-shout-attr-fe",
         "chat-tell-control",
-        "chat-tell-attr-fe"
+        "chat-tell-attr-fe",
+        "chat-shout-spam-rule-match",
+        "chat-tell-spam-rule-match"
       ]
     },
     {

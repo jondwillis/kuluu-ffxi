@@ -20870,6 +20870,16 @@
    "identity": "november"
   },
   {
+   "family": "chat",
+   "scenario": "Combat log mode: monster area skill on self (28) and on a party member (32), and party misses (26, 33)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.19.2",
+   "evidence": "artifacts/lockhold-572a-20261201/A (README; ref-aoe-log.json, ref-aoe2.png, kul-aoe2.png): !mobskill 463 Whirlwind, xi-survey lock hold 2026-12-01, ref pin 4cb22de1 baseline game 30261102_0, Kuluu 71ef3bde Minimum, Surveysevr/Surveysevn",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same three lines in both clients. Reference draws the skill line with self damage as mode 28 and a member's secondary damage as mode 32; Kuluu draws all three in the default battle colour."
+  },
+  {
    "family": "config",
    "scenario": "Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
    "status": "matched",

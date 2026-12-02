@@ -65,8 +65,7 @@ fn open_event_map(
         *mode = InputMode::Menu(stack);
     }
     map_state.viewed = (live_zone != Some(map_id)).then_some((map_id, 0));
-    map_state.mode = kuluu_render::hud::map_screen::MapSubMode::Markers;
-    map_state.event_view = true;
+    map_state.enter_event_view();
 }
 
 /// Place or move the event's marker and return its world position. Re-running
@@ -202,6 +201,29 @@ mod tests {
         assert_eq!(map_state.mode, MapSubMode::Markers);
         assert!(map_state.event_view);
         assert_eq!(map_state.focus, Some(Vec2::new(12.5, -40.25)));
+    }
+
+    #[test]
+    fn the_event_close_restores_the_player_map_zoom() {
+        let mut world = world_with_zone(Some(234));
+        let player = world.resource::<MapScreenState>().zoom;
+        push(
+            &mut world,
+            ViewerEvent::MapOpen {
+                map_id: 234,
+                tutorial: true,
+            },
+        );
+        run(&mut world);
+        let zoom = world.resource::<MapScreenState>().zoom.get();
+        assert_eq!(zoom, kuluu_render::hud::map_screen::MapZoom::EVENT);
+
+        push(&mut world, ViewerEvent::MapClosed);
+        run(&mut world);
+        let map_state = world.resource::<MapScreenState>();
+        assert!(!map_state.event_view);
+        assert_eq!(map_state.zoom, player);
+        assert_eq!(map_state.mode, MapSubMode::Command);
     }
 
     #[test]

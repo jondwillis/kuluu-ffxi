@@ -188,6 +188,29 @@ class StaticTraceFixtures(unittest.TestCase):
         self.assertTrue(item.get('probe_variant'))
 
 
+class StaticTriageFixtures(unittest.TestCase):
+    """Chat spam-rule fixtures from the static triage of survey-e1c4-wl (docs/synthetic-provider.md)."""
+
+    def test_spam_rule_lines_match_the_0x017_reads(self):
+        registry = provider.load_registry()
+        for fixture_id, kind in (('chat-shout-spam-rule-match', 1), ('chat-tell-spam-rule-match', 3)):
+            item = provider.fixture(registry, fixture_id)
+            packet = provider.encode_packet(item['packet'])
+            self.assertEqual(len(packet), 64)
+            self.assertEqual(packet[:2], bytes.fromhex('1720'))
+            self.assertEqual((packet[4], packet[5]), (kind, 0), fixture_id)
+            self.assertEqual(packet[8:18], b'Spamsender')
+            self.assertTrue(packet[0x17:].startswith(b'kuluuspamprobe '), fixture_id)
+            self.assertEqual(item['lock_bundle'], 'kuluu-next-ak76')
+
+    def test_spam_gap_lists_the_rule_fixtures(self):
+        registry = provider.load_registry()
+        gap = next(g for g in registry['gaps']
+                   if g['scenario'].startswith('Config > Chat Filters: Shout/Yell and Tell spam'))
+        self.assertIn('chat-shout-spam-rule-match', gap['also_fixtures'])
+        self.assertIn('chat-tell-spam-rule-match', gap['also_fixtures'])
+
+
 class InvitationTimeoutFixtures(unittest.TestCase):
     """Invitation-timeout fixtures of kuluu-next-f6s0.27.2 (survey-485f-h9)."""
 

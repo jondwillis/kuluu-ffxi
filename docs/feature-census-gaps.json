@@ -3691,6 +3691,7 @@
     "survey_2026_12_01": "open (controls matched for shout; incoming tell format differs, row 'chat: Incoming tell format' kuluu-next-iaz9; reference SIGBUS on Attr 0x0C/0xFC/0xFE filed as kuluu-next-axig, so the spam marker is still unknown and the Config spam rows were not toggled. Next: resolve kuluu-next-axig, then inject the marker with the spam rows ON and OFF in both clients)",
     "survey_2026_12_01_xh": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture.",
     "survey_2026_12_01_xh2": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture.",
+    "static_triage_2026_12_01": "case a. The client decides spam itself. s2c 0x017 handler 0x100e37a0 sends kinds 1, 0x1A, 0x22 and 0x23 to matcher 0x100da5e0 when config 0xCE is 1 (drop) or 2 (replace with category 9 message 0x159). The matcher compares sender and text with the local files prohibited.txt and allowed.txt. No Attr bit marks spam; Tell (kind 3) is never matched. Recipe (lock server, bundle kuluu-next-ak76): 1) put prohibited.txt with the token kuluuspamprobe in the client user-data folder; 2) set the Shout/Yell spam row to 1 and read it back; 3) inject chat-shout-control, chat-shout-spam-rule-match, chat-tell-spam-rule-match; 4) repeat with the row at 2 and at 0. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl",
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-1yjl.20. Marker unknown until kuluu-next-axig (reference SIGBUS on Attr 0x0C/0xFC/0xFE) is resolved."
    },
    "evidence": "Rows 'Config page Chat Filters opens with reference fields' (matched) and the Chat Filters list rows (missing/needs-fix) cover fields only."
@@ -3741,7 +3742,8 @@
     "provider": "reachable",
     "client_contract": "Option 146 (0x92) holds 18 Effects bits. Bits 1-16 are the relation matrix (0x100adee0) and bit 17 is screen shake (0x100adf70), per the Bead. This pass lists four more config_get readers of the word as candidate routes for bit 0 (static lead only).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72 (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72 (docs/config-command-leftovers-paired-observations-20261201.json)",
+    "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity (exit 75); in-battle scope needs a '!mobhere' fight with relation rows ON and OFF."
    },
    "scorecard_rows": [
     "config: Config > Effects: You->you and All effects during battle scope on a self Cure out of battle"
@@ -4199,7 +4201,8 @@
      "restore": "Log out; replay common restore for @c (DELETE/INSERT children, UPDATE chars). Items added by stage.sql disappear because char_inventory is replaced from the dump.",
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
-    }
+    },
+    "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity (clients queued 1807 s, exit 75). Staging now possible: GM '!mobhere' pulls a field mob; leased pair needs gmlevel 5. See docs/fishing-visuals-paired-observations-20261201.json method_notes."
    },
    "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'."
   },
@@ -4377,6 +4380,17 @@
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)",
     "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): 0x0E6 needs u16@4 low 6 bits = 1 (the 2026-11-30 fixtures had 0); mode 2 only stores values and the scoreboard HUD draws while own allegiance is 2..0x63 and not 0x28..0x2B. Fixture ballista-0x0e6-mode2-scoreboard corrected to 129 with !setallegiance 2 staging; trial kuluu-next-f6s0.27.2.2, implementation kuluu-next-f6s0.27.2.4.",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "a",
+     "evidence": "s2c 0x0E6 handler 0x100a21c0 (Flags low 6 bits must be 1); mode 2 stores the scoreboard values, drawn by 0x10220a90 behind the allegiance gate 0x10220a20. Petra, Gate Breach and result lines found no separate handler; they use generic message packets.",
+     "fixtures": [
+      "ballista-0x0e6-mode1",
+      "ballista-0x0e6-mode2-scoreboard"
+     ],
+     "recipe": "kuluu-next-f6s0.27.2.2 description (lock bundle kuluu-next-ak76).",
+     "remaining": "Server-side Petra and Gate Breach text ids are not traced."
+    },
     "survey_2026_12_01_h12": "Why open: the only cover is existing_row 'instances: PvP registration (Ballista, Brenner)', which has status excluded and no reason_class. census_errors accepts scored/alias links only to matched rows or different/missing rows with reason_class needs-fix or intentional, so an excluded row is not coverage. A gap-level 'excluded' would need to be a census exclusion (misdescribed, duplicate, host-only, absent from pinned client); a missing provider is not that, and AGENTS.md says missing evidence is a task to collect. Disposition: keep open, no-provider, packet-injection route. Owner refined from the umbrella .27.2 to the 0x0E6 observation Bead .27.2.2 (already open; implementation Beads .27.2.3/.27.2.4 wait on it). Same treatment applies to Conflict (shares this gap and the nameplate gap).",
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.2."
    },
@@ -4435,6 +4449,17 @@
      "trial_recipe": "Lock server (server:lock), one leased pair, any town zone (e.g. Upper Jeuno 244); no other preconditions. 1) Open Region Info > Campaign map before any injection, select an area and capture the empty-data line (getter 0x101e9e50 prints message table 9 entry 6). Close the map. 2) Send the line from synthetic_provider.py inject-command --delay 10 camp-0x071-z00 camp-0x071-z13, then open Region Info > Campaign map within 10 s and keep it open. Opening the window clears earlier data. 3) Capture: 26 campaign areas coloured; areas 0, 5, 13 and 21 in battle (colour 0x16); owner icons by owner = area % 5. campresu shows counts 7/6/5/8; allied shows 12345 right-aligned; camparea for area 0 shows 100/400 fortifications, 50/500 resources and influence bars 40/30/20/10. 4) Partial path: relog, open the map, inject camp-0x071-z00 alone; expect no recolour (callback runs only when offset + 13 >= 26), then inject camp-0x071-z13. 5) Update path: inject camp-0x071-hdr; allied shows 54321 and areas keep their values. Cleanup: relog. Compare reference and Kuluu frames per step.",
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-4y3c"
+    },
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "a",
+     "evidence": "s2c 0x071 mode 2 handler 0x100998d0 stores Allied Notes, controlled areas and zone records; no other campaign handler in the survey-485f-r1 s2c map.",
+     "fixtures": [
+      "camp-0x071-z00",
+      "camp-0x071-z13",
+      "camp-0x071-hdr"
+     ],
+     "recipe": "synthetic_fixtures_2026_12_01 recipe in this triage (lock bundle kuluu-next-4y3c)."
     }
    },
    "evidence": "Layout data camparea, campresu, allied."
@@ -4457,7 +4482,25 @@
     "provider": "no-provider",
     "client_contract": "Not established statically; it would need original event IDs and arguments for the Coalition assignment NPCs and the Delve/Skirmish entry events. The Coalition currency is already in s2c 0x118 per upstream (inference that this is the currency source).",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract established: event-driven Task_Delegator/Forri-Porri/Ornery_Dhole menus; colonization data 0x071 Mode 3 one-shot; provider: synthetic overlays"
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract established: event-driven Task_Delegator/Forri-Porri/Ornery_Dhole menus; colonization data 0x071 Mode 3 one-shot; provider: synthetic overlays",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "a",
+     "evidence": "Coalition ranks and bivouacs: s2c 0x071 mode 3 through the one-shot Region Info callback 0x101e9830. Delve, Skirmish and Coalition NPC menus are generic events.",
+     "fixtures": [
+      "colonization-0x071-mode3",
+      "coalition-task-delegator-2007",
+      "delve-forri-porri-7600",
+      "skirmish-ornery-dhole-7599"
+     ],
+     "covering_rows_for_event_part": [
+      "npc: NPC dialogue line text and continue marker",
+      "npc: One dialogue line shown at a time",
+      "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+      "npc: Event choice menus keep the chat log drawn while open"
+     ],
+     "recipe": "synthetic_fixtures_2026_12_01 recipe in this triage; 0x071 mode 3 trial kuluu-next-f6s0.27.65 (lock bundle kuluu-next-4y3c)."
+    }
    },
    "evidence": "Region Info Colonization row covers the map, not assignments."
   },
@@ -4729,7 +4772,7 @@
    "owner_bead": "kuluu-next-f6s0.27.62",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: scorecard row content: Reive entry is excluded because colonization_reives.lua marks announcement, confrontation and lockout TODO; no Wildskeeper Reive.",
@@ -4755,9 +4798,24 @@
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-4y3c"
     },
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "b (lines); c (gauge)",
+     "evidence": "Momentum score and bonus are zone dialog text (Ceizak ROM9/5/106.DAT 7194-7219) sent by generic zone-message packets. No reive handler in the s2c map and no gauge layout in the layout census.",
+     "covering_rows": [
+      "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)",
+      "npc: NPC dialogue line text and continue marker"
+     ],
+     "absence_searched": "s2c handler map (survey-485f-r1), census layout names, dialog strings 'momentum' and 'Reive' in Adoulin field zones: text only, no gauge resource."
+    },
     "survey_2026_12_01_h12": "Keep open, owner .27.62 is right. Cover is the excluded row 'content: Reive entry (Colonization Reives, Ceizak Battlegrounds)' only. Static evidence in .27.62 says momentum is zone dialog text, so the scenario wording 'gauge' may be misdescribed; reword at next edit rather than exclude."
    },
-   "evidence": "No momentum gauge observable on the trial server."
+   "evidence": "No momentum gauge observable on the trial server.",
+   "scorecard_rows": [
+    "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)",
+    "npc: NPC dialogue line text and continue marker"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; momentum lines are zone text (Ceizak ROM9/5/106.DAT 7194-7219). No reive s2c handler and no gauge layout exist in build 30261102_0, so the gauge has no reference counterpart."
   },
   {
    "family": "content",
@@ -4768,7 +4826,7 @@
    "owner_bead": "kuluu-next-f6s0.27.63",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: ENABLE_VOIDWATCH = 1 but settings comment \"(Not Implemented)\"; scorecard Voidwatch entry excluded for the same reason.",
@@ -4778,9 +4836,33 @@
     "client_contract": "Not established; it would need original rift and pyxis event IDs and arguments from the pinned zone event DATs.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract: Planar Rift events 6000-6002, Riftworn Pyxis 6003-6005, text ROM/24/63.DAT 11544-11672; provider: synthetic overlays",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "b",
+     "evidence": "Planar Rift and Riftworn Pyxis are event actors (Qufim events 6000-6005, text ROM/24/63.DAT 11544-11672). No Voidwatch handler or layout.",
+     "covering_rows": [
+      "npc: NPC dialogue line text and continue marker",
+      "npc: One dialogue line shown at a time",
+      "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+      "npc: Event choice menus keep the chat log drawn while open",
+      "vendor: Shami: Deimos Orb selection item card"
+     ],
+     "fixtures_existing": [
+      "voidwatch-planar-rift-6000",
+      "voidwatch-riftworn-pyxis-6003"
+     ]
+    },
     "survey_2026_12_01_h12": "Keep open, owner .27.63 is right. Cover is the excluded row 'content: Voidwatch entry' only; no scoreable row exists until a synthetic provider runs."
    },
-   "evidence": "Not an exclusion of the feature, only of the trial path."
+   "evidence": "Not an exclusion of the feature, only of the trial path.",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: One dialogue line shown at a time",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "vendor: Shami: Deimos Orb selection item card"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; rift and pyxis are event actors (Qufim events 6000-6005, ROM/24/63.DAT 11544-11672)."
   },
   {
    "family": "craft",
@@ -4908,7 +4990,8 @@
      "restore": "Replay common restore for @c; for the contest run also restore fishing_contest and fishing_contest_entries (WHERE charid=@c) from a SELECT dump taken before the UPDATE.",
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
-    }
+    },
+    "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: incompatible-bait refusal not run, host capacity. Contest half is lock server (xi-survey, held by another session): not run."
    },
    "evidence": "No row. | h7 2026-12-01: Rows cover consumption, lure retention and two refusals.",
    "scorecard_rows": [
@@ -4933,7 +5016,8 @@
     "kuluu_state": "partial: results via the generic message path; no tool-break code",
     "provider": "reachable",
     "client_contract": "Original break line and actor disappearance are unobserved. Point lifecycle comes from server actor publication (inference).",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity. Matched rows already cover hatchet break, pickaxe break and Logging Point relocation; open: low-level no-yield break and other tool kinds."
    },
    "evidence": "Existing gathering rows cover result line and effects, not breaks or depletion."
   },
@@ -7167,7 +7251,7 @@
    "owner_bead": "kuluu-next-f6s0.20.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: Proto-Waypoint actors listed in npcs.yaml (mhaura, norg, rabao, rulude_gardens, selbina) but no Proto-Waypoint lua script under /server/scripts/zones.",
@@ -7176,9 +7260,36 @@
     "provider": "no-provider",
     "client_contract": "Not established from the client. BG Wiki (not proof): 5 devices attuned by the quest Researchers from the West, 30 Kinetic Units between them, 100 to Geomagnetic Founts, cap 50,000. The event id and param layout are unobserved; do not infer them from LSB Waypoint.lua.",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract: actor 17793139 events 10012/10013, menu ROM/25/57.DAT 7848; provider: synthetic overlay"
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract: actor 17793139 events 10012/10013, menu ROM/25/57.DAT 7848; provider: synthetic overlay",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "b",
+     "evidence": "Selbina actor 17793139 events 10012/10013, text ROM/25/57.DAT 7834-7848. No feature handler or layout; the Adoulin Waypoint menus use the same event path.",
+     "covering_rows": [
+      "npc: NPC dialogue line text and continue marker",
+      "npc: One dialogue line shown at a time",
+      "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+      "npc: Event choice menus keep the chat log drawn while open",
+      "menu: Waypoint (Lower Jeuno): destination menu rows and order (What will you do? (Kinetic Units: 0), Nothing., Read an explanation., Go to Western Adoulin., Decline destination confirmation.)",
+      "menu: Waypoint (Lower Jeuno): warp confirmation (Warp to your destination? Yes./No., cursor on No.) and Yes with 0 units ends the event without a warp",
+      "menu: Waypoint: Kinetic Unit cost and expended lines resolve the plural ('(15 units)', 'You have expended 15 kinetic units ...')"
+     ],
+     "fixtures_existing": [
+      "proto-waypoint-selbina-10012"
+     ]
+    }
    },
-   "evidence": "Adoulin Waypoints are a different device. The Selbina reference selected Proto-Waypoint actor 17793139 at 2.1 yalms; Enter produced no visible menu or chat in the tested provider. The zone handler is absent, but receipt was not traced. No original-client behavior inferred. See kuluu-next-f6s0.20.12."
+   "evidence": "Adoulin Waypoints are a different device. The Selbina reference selected Proto-Waypoint actor 17793139 at 2.1 yalms; Enter produced no visible menu or chat in the tested provider. The zone handler is absent, but receipt was not traced. No original-client behavior inferred. See kuluu-next-f6s0.20.12.",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: One dialogue line shown at a time",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "menu: Waypoint (Lower Jeuno): destination menu rows and order (What will you do? (Kinetic Units: 0), Nothing., Read an explanation., Go to Western Adoulin., Decline destination confirmation.)",
+    "menu: Waypoint (Lower Jeuno): warp confirmation (Warp to your destination? Yes./No., cursor on No.) and Yes with 0 units ends the event without a warp",
+    "menu: Waypoint: Kinetic Unit cost and expended lines resolve the plural ('(15 units)', 'You have expended 15 kinetic units ...')"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Selbina actor 17793139, events 10012/10013, ROM/25/57.DAT 7834-7848; same event mechanism as Waypoints."
   },
   {
    "family": "transport",
@@ -7514,7 +7625,6 @@
    "family": "world-render",
    "scenario": "Relic/Empyrean weapon glow (Weapon Effect)",
    "basis": "docs/feature-census-october-config-effects.json Weapon Effect",
-   "existing_row": null,
    "reachability": "LSB upstream: !additem relic/empyrean, !gotoid beside a low mob. Glow is the '!w01'/'!w11' scheduler started from actor field +0x840 pending bits.",
    "owner_bead": "kuluu-next-vxne.6.5",
    "priority": 3,
@@ -7551,6 +7661,7 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
+    "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity; resume with the Config Weapon Effect gap using '!mobhere' (docs/fishing-visuals-paired-observations-20261201.json).",
     "survey_2026_12_01_h12": "Duplicate. Same owner kuluu-next-vxne.6.5, same fixture and same mechanism as config gap 'Config > Misc. 3: Weapon Effect ON/OFF changes weapon glow during idle and action visuals' (the !w01/!w11 scheduler started by the ON branch). Precedent: 'input: Software keyboard text entry' was excluded as a duplicate. An alias is not possible because gap-to-gap alias is not a census state; alias needs classified scorecard_rows and neither gap has any."
    },
    "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case relic-glow incomplete: both WHM99 with Mjollnir 21077 equipped; sheathed idle captured; Kuluu did not engage and the second mob was out of sight. Resume: stand both beside one low mob (!gotoid), target it in both (ktarget.sh), /attack, capture drawn idle and one weapon skill with Weapon Effect ON and OFF.",
@@ -7653,7 +7764,7 @@
    "owner_bead": "kuluu-next-f6s0.29.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "craft-synthesis",
     "reachable_on_xi_trial": "unknown: natural assignment requires an eligible server fixture (kuluu-next-f6s0.29.8 blocked).",
@@ -7661,9 +7772,15 @@
     "kuluu_state": "absent (generic event path only, kuluu-session/src/event_dialog.rs)",
     "provider": "no-provider",
     "client_contract": "Server-authoritative: the order text and event ids come from the event, and the client only renders them (existing replay evidence). Radius and eligibility are server-side (inference from the Bead's design).",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_triage_2026_12_01": "case b. Southern San d'Oria event DAT file 6050, actor 17719379 (Faulpie): entry event 3581 with events 3576 and 3582 on the shared selector; dialog file 6650 entries 16584-16589 (branch map in docs/escutcheon-proximity-observations-20261122.json). The pinned client has no Escutcheon-specific opcode or radius check; on-site synthesis uses the generic synthesis packets and the server decides the radius. Covering rows: 'craft: Crafting Escutcheon: qualified proximity reminder message and continuation', 'craft: Forced Escutcheon assignment replay names West Ronfaure'. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl"
    },
-   "evidence": "Matched proximity reminder row covers replayed text only."
+   "evidence": "Matched proximity reminder row covers replayed text only.",
+   "scorecard_rows": [
+    "craft: Crafting Escutcheon: qualified proximity reminder message and continuation",
+    "craft: Forced Escutcheon assignment replay names West Ronfaure"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; assignment and reminder are generic events (event DAT 6050, NPC 17719379, events 3576/3581/3582, dialog DAT 6650 16584-16589)."
   },
   {
    "family": "mog-house",
@@ -8234,7 +8351,7 @@
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Otherworldly Vortex or Pilgrim Moogle actor or script on the trial server (Swirling_Vortex.lua files are Al'Taieu/CoP vortexes, unrelated).",
@@ -8242,9 +8359,31 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Pinned Rabao fid 6667 vocabulary only (prior note); no packet contract can be established without a provider.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "b",
+     "evidence": "Moogle Amplifier is status effect 629 (ROM/180/102.DAT), not an item or key item. Rabao fid 6667 lines 12176-12280 are Pilgrim Moogle event menus. RP lines are Sheol zone text (fid 68536/68537 lines 7251-7260).",
+     "covering_rows": [
+      "npc: NPC dialogue line text and continue marker",
+      "npc: One dialogue line shown at a time",
+      "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+      "npc: Event choice menus keep the chat log drawn while open",
+      "status: Status icons with countdown appear for ailments and enhancements"
+     ],
+     "absence_searched": "Item DATs (rotated) for 'Amplifier': only automaton attachments. Key item names: none. Battle messages ROM/27/72.DAT: segments only (824). No Odyssey handler in the s2c map.",
+     "remaining": "Sheol zones have no LSB provider; zone-to-string-fid mapping for fids 68530-68537 is not traced. Icon 629 staging via !addeffect is untested."
+    }
    },
-   "evidence": "Square Enix May 10, 2021 update https://forum.square-enix.com/ffxi/threads/58129; Rabao fid 6667."
+   "evidence": "Square Enix May 10, 2021 update https://forum.square-enix.com/ffxi/threads/58129; Rabao fid 6667.",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: One dialogue line shown at a time",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "status: Status icons with countdown appear for ailments and enhancements"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Moogle Amplifier is status effect 629; Rabao event menus fid 6667 12176-12280; RP lines are Sheol zone text (fid 68536/68537), which LSB cannot serve."
   },
   {
    "family": "content",
@@ -8255,7 +8394,7 @@
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Otherworldly Vortex or Pilgrim Moogle actor or script on the trial server (Swirling_Vortex.lua files are Al'Taieu/CoP vortexes, unrelated).",
@@ -8263,9 +8402,30 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Not established; server-owned qualification line only (Square Enix May 2021 update).",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "b",
+     "evidence": "Qualification is Sheol zone text 7259 ('You will be able to receive more RP ... / You now receive more RP because you used <item>') in fid 68536/68537, plus Rabao event menus 12208/12239.",
+     "covering_rows": [
+      "npc: NPC dialogue line text and continue marker",
+      "npc: One dialogue line shown at a time",
+      "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+      "npc: Event choice menus keep the chat log drawn while open",
+      "status: Status icons with countdown appear for ailments and enhancements"
+     ],
+     "remaining": "Same as the amplifier gap: no Sheol provider."
+    }
    },
-   "evidence": "Square Enix May 10, 2021 update https://forum.square-enix.com/ffxi/threads/58129; Rabao fid 6667."
+   "evidence": "Square Enix May 10, 2021 update https://forum.square-enix.com/ffxi/threads/58129; Rabao fid 6667.",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: One dialogue line shown at a time",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "status: Status icons with countdown appear for ailments and enhancements"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Sheol zone text 7259 and Rabao event menus 12208/12239."
   },
   {
    "family": "craft",
@@ -8410,7 +8570,6 @@
    "family": "instances",
    "scenario": "Ballista: Scout, Sprint and Rook location with and without a Petra",
    "basis": "Square Enix Ballista rules https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict and Jugner Forest English messages 7389–7390, ROM/24/41.DAT (30261102_0).",
-   "existing_row": null,
    "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode3-rook, -mode3-no-rook",
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
@@ -8425,6 +8584,16 @@
     "client_contract": "Jugner Forest text 7389/7390 toggles Scout vs Sprint availability on Petra possession; help ROM/165/75.DAT 596-598. Scout returns Rook identity, position and distance in 0x0E6 mode 3; system ROM/27/76.DAT 209-210 refuse actions with/without a Petra.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): mode 3 prints 'The nearest Rook is <round(d*0.914)>[Ym], dir: <16-point compass>.' (ROM/165/73.DAT 57, 81.DAT 8-23) for nonzero RookUniqueNo, else 'There are no Rooks nearby.' (72.DAT 223). Fixtures ballista-0x0e6-mode3-rook (193) and -mode3-no-rook; trial kuluu-next-f6s0.27.2.2, implementation kuluu-next-f6s0.27.2.3.",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "a",
+     "evidence": "s2c 0x0E6 mode 3 prints the Scout answer on receipt (ROM/165/73.DAT entry 57, compass ROM/165/81.DAT 8-23).",
+     "fixtures": [
+      "ballista-0x0e6-mode3-rook",
+      "ballista-0x0e6-mode3-no-rook"
+     ],
+     "recipe": "kuluu-next-f6s0.27.2.2 description (lock bundle kuluu-next-ak76)."
+    },
     "survey_2026_12_01_h12": "Keep open (no scorecard row at all; the excluded rows 'content: Ballista registration' and 'instances: PvP registration (Ballista, Brenner)' do not cover Scout). Reassign to the Bead that already holds the Scout line / no-Rook line observation: kuluu-next-f6s0.27.2.2. Not an alias of the match gap: the match gap does not name Scout/Sprint.",
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.2."
    },
@@ -8672,7 +8841,7 @@
    "owner_bead": "kuluu-next-f6s0.27.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "no: Game_Table.lua onTrigger is \"-- TODO: Implement Venture Roll\".",
@@ -8683,9 +8852,16 @@
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (same unimplemented Game_Table; turn ownership is multiplayer server state, so the synthetic provider needs a scripted two-participant table simulation or a recorded event-and-packet replay; not producible from one event; observation vr3-talk2 shows no response in either client)",
     "survey_2026_12_01_r2": "route none; kuluu-next-f6s0.27.13; Requirement: multiplayer Venture Roll server state.",
-    "survey_2026_12_01_h5": "survey-485f-h5: still not-yet-producible; the Game Table actors carry one event each (10073-10075) so double up, hold and bust have no separate pinned event; turn ownership is multiplayer server state."
+    "survey_2026_12_01_h5": "survey-485f-h5: still not-yet-producible; the Game Table actors carry one event each (10073-10075) so double up, hold and bust have no separate pinned event; turn ownership is multiplayer server state.",
+    "static_triage_2026_12_01": "case b. Lower Jeuno event DAT file 6065 blocks 155-157, actors 17780925-17780927, one event each (10073, 10074, 10075). Each event holds every Venture Roll line of dialog file 6665 (9606-9608, 9610-9623, 9625-9634): roll 9611, 'Double up?' 9612, double up 9613, bust 9614, hold fast 9615, complete 9616, results 9617-9621. The whole game runs inside one event per table; server event updates (0x05C) drive the turns. No separate opcode. Covering rows: 'npc: NPC dialogue line text and continue marker', 'npc: Event choice menu placement above the chat log; log kept; no target box or marker', 'npc: Lucky Roll: Play states the roll and the shared running total'. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl"
    },
-   "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665."
+   "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665.",
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Lucky Roll: Play states the roll and the shared running total"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; generic event menus (event DAT 6065, actors 17780925-17780927, events 10073-10075, dialog DAT 6665 9606-9634)."
   },
   {
    "family": "map",
@@ -11209,7 +11385,8 @@
     "provider": "reachable",
     "client_contract": "The screen-shake path checks bit 17 of the Effects word, option 146 (Bead comment, binary). This pass found no new trigger. A repeatable reference action that shakes the screen still has to be found.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72 (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72 (docs/config-command-leftovers-paired-observations-20261201.json)",
+    "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity; still needs a repeatable screen-shaking trigger."
    }
   },
   {
@@ -11285,7 +11462,6 @@
    "family": "content",
    "scenario": "Adventuring Fellow: summon in eligible past areas and refuse while under Allied Tag",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
-   "existing_row": null,
    "reachability": "synthetic-provider (packet-injection): 0x00E fellow spawn recipe plus !setallegiance staging for Allied Tag; not yet a fixture",
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
@@ -11303,6 +11479,7 @@
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01_r3": "spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Stays not-yet-producible. Summon is signal-pearl item use plus a summoned-fellow entity on the map server, not an NPC event, so a Lua overlay cannot produce it. Smallest alternative: a 0x00E fellow spawn packet recipe (layout from the pinned reader) plus !setallegiance staging for the Allied Tag refusal; no refusal text exists in the pinned DATs.",
+    "static_triage_2026_12_01": "case d. Absent from the client: no Allied Tag refusal and no fellow-summon refusal string in any ROM DAT or in the DLL (the item-use send path was not traced). Present: unlock line 8386 'You can now summon your adventuring fellow to certain areas of past Vana'diel!' in dialog file 6518 (zone 98), used by an event of actor 17179412 (event DAT 5918, events 109/110/113); party-size refusal 9187 in dialog file 6664. Summon and refusal are server decisions on signal pearl use; the refusal message id is not knowable from the client. Needed: a retail capture of the refusal, or a provider choice of message for a 0x00E fellow spawn fixture. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl",
     "survey_2026_12_01_h12": "Keep open with owner kuluu-next-f6s0.27.2. Only cover is the excluded row 'content: Adventuring Fellow'. Triage says no fellow-specific refusal string exists and the reason class is undecided; do not exclude: the signal-pearl summon path exists in the pinned DATs, so a summoned-fellow packet replay is the route.",
     "survey_2026_12_01_h15": "New member kuluu-next-f6s0.27.2.7 in bundle kuluu-next-43ya. Event overlay cannot produce it (pearl item use)."
    }
@@ -11386,12 +11563,11 @@
    "family": "content",
    "scenario": "Campaign battle: physician NPCs heal and enhance nearby allied troops",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
-   "existing_row": null,
    "reachability": "synthetic-provider (mob-overlay): GM-spawned mob script drives generic 0x028 action; likely alias of generic NPC action rows",
    "owner_bead": "kuluu-next-f6s0.27.61",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-11-27",
+   "state": "alias 2026-12-01",
    "reason": "The official update describes Campaign physicians healing and enhancing friendly troops nearby. Identify admission, visible targeting, effect messages and state changes on the pinned client before classifying the feature.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded.",
    "triage": {
@@ -11403,19 +11579,36 @@
     "client_contract": "Unobserved; would arrive as ordinary actor and action packets. No static contract identified.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): no campaign-specific s2c handler beyond 0x071; candidate alias of generic NPC action presentation rows; disposition proposal: proposed-alias (confirm in trial)",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "b",
+     "evidence": "Allied troops are ordinary NPC entities (0x00E) whose actions arrive as generic 0x028. No campaign-specific handler beyond 0x071.",
+     "covering_rows": [
+      "trust: Trust combat: trust engages, casts and speaks during a fight",
+      "world-render: Spell casting animation and aura: white magic (Cure)",
+      "combat: Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)",
+      "status: Status icons with countdown appear for ailments and enhancements"
+     ]
+    },
     "survey_2026_12_01_h15": "New member kuluu-next-f6s0.27.61.1 in bundle kuluu-next-4y3c."
-   }
+   },
+   "scorecard_rows": [
+    "trust: Trust combat: trust engages, casts and speaks during a fight",
+    "world-render: Spell casting animation and aura: white magic (Cure)",
+    "combat: Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)",
+    "status: Status icons with countdown appear for ailments and enhancements"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; physicians are generic 0x00E entities using 0x028 actions."
   },
   {
    "family": "content",
    "scenario": "Campaign battle: Allied Forces generals use their unique abilities",
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
-   "existing_row": null,
    "reachability": "synthetic-provider (mob-overlay): GM-spawned mob script uses an ability; likely alias of generic NPC action rows",
    "owner_bead": "kuluu-next-f6s0.27.61",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-11-27",
+   "state": "alias 2026-12-01",
    "reason": "The official update says each Allied Forces general gained abilities. Observe the general-specific action, target, messages and battle-state result on the pinned client; record which generals the fixture can reach.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. The update does not enumerate abilities or establish pinned behavior; no paired observation is recorded.",
    "triage": {
@@ -11427,8 +11620,26 @@
     "client_contract": "Unobserved; would arrive as ordinary actor and action packets. No static contract identified.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): as physicians; generic 0x028 action path; disposition proposal: proposed-alias (confirm in trial)",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "b",
+     "evidence": "Generals use generic 0x00E entities and 0x028 actions with ordinary ability animations and battle messages. No general-specific handler.",
+     "covering_rows": [
+      "trust: Trust combat: trust engages, casts and speaks during a fight",
+      "combat: Monster ability use line (Sandspin)",
+      "world-render: Monster special-move preparation: orange ready rays and gold points around Forest Funguar preparing Frogkick",
+      "combat: Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)"
+     ]
+    },
     "survey_2026_12_01_h15": "New member kuluu-next-f6s0.27.61.1 in bundle kuluu-next-4y3c."
-   }
+   },
+   "scorecard_rows": [
+    "trust: Trust combat: trust engages, casts and speaks during a fight",
+    "combat: Monster ability use line (Sandspin)",
+    "world-render: Monster special-move preparation: orange ready rays and gold points around Forest Funguar preparing Frogkick",
+    "combat: Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; generals are generic 0x00E entities using 0x028 actions."
   },
   {
    "family": "content",
@@ -11463,8 +11674,8 @@
    "owner_bead": "kuluu-next-fk50.44",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-11-27",
-   "reason": "The official update says Al Zahbi no longer has the character display limit. Compare actor visibility with other zones and record the effective crowd-display setting; do not assume a numeric cap.",
+   "state": "excluded 2026-12-01",
+   "reason": "The official update says Al Zahbi no longer has the character display limit. Compare actor visibility with other zones and record the effective crowd-display setting; do not assume a numeric cap. Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de): the 0x3C display-limit consumer 0x100cbde0 compares no zone id, so Al Zahbi has no special client path. The general behaviour stays covered by the open gap 'Config > Misc. Character Models Displayed threshold changes named crowd membership'.",
    "evidence": "Official retail update only. The pinned reference and current-source Kuluu have not been compared in a high-density Al Zahbi fixture.",
    "triage": {
     "fixture_group": "crowd-fixture",
@@ -11474,7 +11685,8 @@
     "provider": "packet-injection (crowd provider)",
     "client_contract": "The official note says only 'the elimination of the character display limit in Al Zahbi' (playonline.com/ff11eu/topics/backnumber/202508/development.html), without saying client or server. The only known client limit is the Character Models Displayed counter (25-50). Whether the 2026-11-02 binary exempts zone 48 is unchecked, because the counter address is unknown.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_r2": "route b; kuluu-next-fk50.44"
+    "survey_2026_12_01_r2": "route b; kuluu-next-fk50.44",
+    "static_triage_2026_12_01": "case c for a client-side Al Zahbi exemption. Config 0x3C (Character Models Displayed, 25-50, menu handler 0x1019bfe0) has one reader, 0x10082d70, which resets the per-pass counter [0x1048b500] and limit [0x1048b504]. The only consumer, 0x100cbde0 (0x100ccd3c-0x100ccd92), exempts actors only by per-actor flags and links; no zone id is compared. The retail change is server-side. Visible crowd membership is covered by gap 'Config > Misc. Character Models Displayed threshold changes named crowd membership'. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl"
    }
   },
   {
@@ -11555,7 +11767,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-11-27",
+   "state": "alias 2026-12-01",
    "reason": "The official update adds a shared area for solo Dynamis-Divergence entry. Observe the entry route, eligibility, instance state, exit and return behavior on the pinned client.",
    "evidence": "Official retail update only. No pinned reference admission or paired Kuluu transition is recorded.",
    "triage": {
@@ -11568,8 +11780,15 @@
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open: blocker no Dynamis-Divergence zone or script in the deployed LSB tree. Next: synthetic provider with a zone and entrance fixture, or packet injection of the entry event.",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27",
-    "survey_2026_12_01_h8": "not producible: only IDs.lua and Zone.lua in LSB 73e01519; entrance NPC and event id unknown; next evidence is the pinned DAT entrance. Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01)."
-   }
+    "survey_2026_12_01_h8": "not producible: only IDs.lua and Zone.lua in LSB 73e01519; entrance NPC and event id unknown; next evidence is the pinned DAT entrance. Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01).",
+    "static_triage_2026_12_01": "case b. One entrance event per city, each a 688-byte block whose menu is 'Enter D. <city> (Shared)?': zone 230 actor 17720015 event 3636 (dialog 6650: 16695 menu, 16696 about sharing, 16704 proceed, 16705 decline); zone 234 actor 17736064 event 691 (6654: 16728, 16737); zone 239 actor 17756500 event 581 (6659: 10936, 10945); zone 243 actor 17772869 event 10299 (6663: 16036, 16045). Entry then follows the generic zone change. Covering rows: 'npc: Event choice menu placement above the chat log; log kept; no target box or marker', 'npc: NPC dialogue line text and continue marker', 'zone: Zone change: Area line in the log on arrival'. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl"
+   },
+   "scorecard_rows": [
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: NPC dialogue line text and continue marker",
+    "zone: Zone change: Area line in the log on arrival"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; entry is a generic event plus zone change (zones 230/234/239/243 entrance actors)."
   },
   {
    "family": "content",
@@ -11967,7 +12186,7 @@
    "owner_bead": "kuluu-next-f6s0.27.27",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "Official discovery lead https://forum.square-enix.com/ffxi/threads/64574-August-12-2026-%28JST%29-Version-Update; no paired executable trial. Key purchase tracked separately by kuluu-next-f6s0.28.14.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -11975,8 +12194,30 @@
     "kuluu_state": "absent",
     "client_contract": "Not established; it would need the original box model, event and text resources.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): static text search negative; route still unknown"
-   }
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): static text search negative; route still unknown",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "b",
+     "evidence": "Box actors are 'Treasure Box' NPCs in Adoulin field zones (NPC lists fid 86491+zone-256). Ceizak 17846757, Yahse 17850874/5, Hennetiel 17854939/40, Morimar 17863372/3, Yorcia 17867135/6, Marjami 17871174/5. Each has one Talk event 5004-5007 (event DATs fid 84735+zone).",
+     "covering_rows": [
+      "npc: NPC dialogue line text and continue marker",
+      "npc: One dialogue line shown at a time",
+      "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+      "npc: Event choice menus keep the chat log drawn while open",
+      "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)"
+     ],
+     "absence_searched": "No box, casket, coffer, key, expire or eligibility text in zones 256-291 dialog beyond generic 7072 'It won't open.'. Orvail Box Key is item 1065; Shabi sells it (fid 85591 12782-12789).",
+     "remaining": "Event bytecode text references not decoded. LSB places 17846757 at the origin with no script, so a probe overlay must also move the actor."
+    }
+   },
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: One dialogue line shown at a time",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Treasure Box actors in zones 260-267 with one Talk event each (5004-5007); only generic text 7072. Event bytecode text not decoded."
   },
   {
    "family": "content",
@@ -12088,7 +12329,7 @@
    "owner_bead": "kuluu-next-f6s0.27.29",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "excluded 2026-12-01",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40424/detail.html; observed and unobserved branches recorded in kuluu-next-f6s0.27.29.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12097,8 +12338,10 @@
     "client_contract": "Retail behaviour only from the SE September 2026 announcement. The client-visible effect would be an item-obtained message at relog or zone.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01_r3": "No client event; only the standard item-obtained message after zone-in or relog. Stays not-yet-producible.; spec and recipe in the owner Bead comment of 2026-12-01",
-    "survey_2026_12_01_h4": "No fixture. Only the standard item-obtained message would be visible after a zone-in or relog and there is no LSB hook; staying not-yet-producible. Smallest alternative: !additem on a relogged character shows the same message but does not exercise the deferral, so it would not score this row."
-   }
+    "survey_2026_12_01_h4": "No fixture. Only the standard item-obtained message would be visible after a zone-in or relog and there is no LSB hook; staying not-yet-producible. Smallest alternative: !additem on a relogged character shows the same message but does not exercise the deferral, so it would not score this row.",
+    "static_triage_2026_12_01": "case c. No support-gift string in any ROM DAT or in the DLL, so the client holds no gift-specific text or menu. Delivery and its deferral are server decisions; the client shows only the generic obtain line. Covering rows: 'items: Obtain line item name form (Warp ring)', 'chat: Obtain lines: item name form and plural', 'items: Obtain an item with a full bag and a partial stack: refusal line'. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl"
+   },
+   "reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de): no support-gift string exists in any DAT or FFXiMain.dll, so delivery and deferral are server-side. Visible lines are generic and covered by 'items: Obtain line item name form (Warp ring)', 'chat: Obtain lines: item name form and plural' and 'items: Obtain an item with a full bag and a partial stack: refusal line'."
   },
   {
    "family": "vendor",
@@ -12782,7 +13025,7 @@
    "owner_bead": "kuluu-next-f6s0.27.40",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "Paired synthetic Temenos event 1033 with zero arguments: reference showed 0 Temenos Units and empty item names; Kuluu displayed literal parameter markers on a binary with unrecorded source identity. Both presented Proceed? Yes/No, default No, and No closed. No ordinary furnace transaction was observed. See kuluu-next-f6s0.27.40 and artifacts/ancestry-retrial94/limbus. Qualify valid parameters and a current source-proven Kuluu build before deciding a row. A later nonzero synthetic probe rendered both item names and 42 in both clients, but only the reference showed an output item card. The tested Kuluu source remains unqualified, and the parameters are not an actual recipe. See kuluu-next-f6s0.27.40.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -12790,8 +13033,33 @@
     "kuluu_state": "partial: generic event text; item card missing on unqualified binary (kuluu-next-f6s0.27.40)",
     "client_contract": "Furnace events Temenos 1033-1039 and Apollyon 132-145 (Bead); line 'Fusing your <item> with N Temenos Units to create <item>' then Proceed? Yes/No default No; reference shows an output item card. Units arrive in 0x118.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "b",
+     "evidence": "Furnace is an event actor (Temenos 1033-1039, Apollyon 132-145); units arrive in 0x118. No furnace handler or layout.",
+     "covering_rows": [
+      "npc: NPC dialogue line text and continue marker",
+      "npc: One dialogue line shown at a time",
+      "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+      "npc: Event choice menus keep the chat log drawn while open",
+      "vendor: Shami: Deimos Orb selection item card",
+      "npc: Festive Moogle: red Pell equipment list and selected-item card"
+     ],
+     "fixtures_existing": [
+      "limbus-furnace-temenos-1033-1039"
+     ]
+    },
     "survey_2026_12_01_h15": "Bundle kuluu-next-4y3c member kuluu-next-f6s0.27.40 (held by survey-uncharted95)."
-   }
+   },
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: One dialogue line shown at a time",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "vendor: Shami: Deimos Orb selection item card",
+    "npc: Festive Moogle: red Pell equipment list and selected-item card"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; furnace is an event actor (Temenos 1033-1039, Apollyon 132-145); units arrive in 0x118."
   },
   {
    "family": "content",
@@ -12801,7 +13069,7 @@
    "owner_bead": "kuluu-next-f6s0.27.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "Official discovery lead only. Reference and Kuluu behavior and fixture prerequisites remain unobserved. Pinned zone dialogue describes 22 player-data-derived NM types, four appearing per Earth day, and delayed coffer influence. This is authored text, not observed spawn, timing or reward behavior. See kuluu-next-f6s0.27.42.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -12809,8 +13077,28 @@
     "kuluu_state": "partial: generic combat paths",
     "client_contract": "Pinned dialog (Temenos 7287-7291, Apollyon 7295-7299) describes 22 types, four per Earth day; spawn and battle feedback use generic actor/action packets.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "b",
+     "evidence": "NMs are generic entities and 0x028 actions; zone text Temenos 7287-7291, Apollyon 7295-7299. No Limbus battle handler.",
+     "covering_rows": [
+      "combat: Monster ability use line (Sandspin)",
+      "world-render: Monster special-move preparation: orange ready rays and gold points around Forest Funguar preparing Frogkick",
+      "combat: Monster death: fall animation and fade-out of the corpse",
+      "combat: Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)",
+      "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)"
+     ]
+    },
     "survey_2026_12_01_h15": "New member kuluu-next-f6s0.27.61.1 in bundle kuluu-next-4y3c; owner kuluu-next-f6s0.27.42."
-   }
+   },
+   "scorecard_rows": [
+    "combat: Monster ability use line (Sandspin)",
+    "world-render: Monster special-move preparation: orange ready rays and gold points around Forest Funguar preparing Frogkick",
+    "combat: Monster death: fall animation and fade-out of the corpse",
+    "combat: Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)",
+    "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; generic entities and 0x028 actions; zone text Temenos 7287-7291, Apollyon 7295-7299."
   },
   {
    "family": "content",
@@ -12820,7 +13108,7 @@
    "owner_bead": "kuluu-next-f6s0.27.41",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "Official discovery lead only. Reference and Kuluu behavior and fixture prerequisites remain unobserved. Local YAML registers four model-969 coffers in each zone; pinned DAT actor blocks identify candidate event ranges 1027–1030 and 124–127. Their purpose and relation to matter are not established. See kuluu-next-f6s0.27.41 for resource hashes. Pinned zone text describes unlocking coffers and delayed notorious-monster tally effects; operator blocks reference those entries. The eight coffer event bodies share an open motion and do not directly reference those text IDs. No live menu, eligibility or reward path is established. See kuluu-next-f6s0.27.41. A synthetic event 1027 emitted an open-motion cue in Kuluu, but sampled frames missed the transition in both clients; no animation parity or matter/reward verdict is supported. See kuluu-next-f6s0.27.41.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -12828,8 +13116,32 @@
     "kuluu_state": "partial: event motion cue dispatched (Kuluu events.jsonl per Bead)",
     "client_contract": "Coffer events 1027-1030 / 124-127 share an open-motion body; tally text is reached from operator events (Bead). Reward and refusal unobserved.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "b",
+     "evidence": "Coffers are event actors (Temenos 1027-1030, Apollyon 124-127). No coffer handler or layout.",
+     "covering_rows": [
+      "npc: NPC dialogue line text and continue marker",
+      "npc: One dialogue line shown at a time",
+      "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+      "npc: Event choice menus keep the chat log drawn while open",
+      "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)"
+     ],
+     "fixtures_existing": [
+      "limbus-coffer-temenos-1027-1030",
+      "limbus-coffer-apollyon-124-127"
+     ]
+    },
     "survey_2026_12_01_h15": "Bundle kuluu-next-4y3c member kuluu-next-f6s0.27.41 (held by survey-uncharted95)."
-   }
+   },
+   "scorecard_rows": [
+    "npc: NPC dialogue line text and continue marker",
+    "npc: One dialogue line shown at a time",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open",
+    "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)"
+   ],
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; chests are event actors (Temenos 1027-1030, Apollyon 124-127)."
   },
   {
    "family": "communication",
@@ -13329,6 +13641,15 @@
     "fixture_group": "unsupported-content-provider",
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
     "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): 0x0C9 general record BallistaFlags u16@0x32 in 2..6 shows a chevron icon and 'x <BallistaChevronCount u32@0x2C>' in the check window; ChevronFlags bit0 adds a second icon, bit1 prints MesNo u32@0x34 with five params (likely 76.DAT 219). Fixture ballista-0x0c9-general-chevrons; recipe in kuluu-next-f6s0.27.2 comment 2026-12-01.",
+    "static_triage_2026_12_01": {
+     "by": "survey-e1c4-wk 2026-12-01, static only (pinned recomp 4cb22de1, FFXiMain sha256 d809ebe3..., game 30261102_0); no client launched",
+     "class": "a",
+     "evidence": "s2c 0x0C9 OptionFlag 1 chevron fields (u32@0x2C, u8@0x30, u16@0x32, MesNo u32@0x34); check window draw 0x10135380. Target-side line ROM/27/76.DAT 227 is server-sent.",
+     "fixtures": [
+      "ballista-0x0c9-general-chevrons"
+     ],
+     "recipe": "kuluu-next-f6s0.27.2.6 (new trial Bead, tracked by lock bundle kuluu-next-ak76): pair, !setallegiance 2 both, A /checks B, fill UniqNo/ActIndex, inject, capture, !setallegiance 1."
+    },
     "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6."
    }
   },

@@ -226,6 +226,68 @@ No client ran. Addresses are guest addresses in that build. File paths are relat
 - Index 7861 in the same table matches LSB `ITEM_DELIVERY_DIALOG`, so the pinned indices align with the LSB zone table.
 - Imperial Standing gains use zone text, for example index 7760 "Your Imperial Standing has increased!". Battle message 54 in `ROM/27/72.DAT` is the Besieged points line.
 
+## Static triage (survey-e1c4-wk)
+
+Static triage of the open `unsupported-content-provider` gaps with provider `no-provider` or `unknown`, 2026-12-01.
+Sources: reference `4cb22de`, game `30261102_0`, and the survey-485f-r1 handler map. No client ran.
+Each gap has a `static_triage_2026_12_01` triage key with the class, evidence and covering rows.
+Classes: (a) packet or command path with a fixture; (b) generic event or action path; (c) no client path; (d) undetermined.
+
+### Packet paths (class a)
+
+- Ballista scoreboard, Scout and Rook lines use s2c 0x0E6 (handler `0x100a21c0`). Trial `kuluu-next-f6s0.27.2.2` runs the existing fixtures.
+- Ballista check-window chevrons use s2c 0x0C9 OptionFlag 1 (draw `0x10135380`). New trial `kuluu-next-f6s0.27.2.6` runs `ballista-0x0c9-general-chevrons`.
+- Campaign Allied Notes use s2c 0x071 mode 2. Coalition ranks use 0x071 mode 3. Both stay in lock bundle `kuluu-next-4y3c`.
+
+### Generic event and action paths (class b)
+
+- Voidwatch, Proto-Waypoints, Limbus furnace and coffers, and Odyssey Rabao menus are event actors. No feature handler or layout exists.
+- Campaign physicians and generals and Limbus notorious monsters use generic 0x00E entities and 0x028 actions.
+- Reive momentum lines are zone dialog text. The reive gauge has no handler and no layout (class c).
+- Moogle Amplifier is status effect 629 in `ROM/180/102.DAT`. It is not an item or a key item.
+- Reinforcement-point lines are Sheol dialog text (file ids 68536 and 68537, lines 7251-7260). LSB has no Sheol zones.
+- Adoulin notorious monster boxes are "Treasure Box" NPCs in the Adoulin field zones. Each has one Talk event, 5004-5007.
+  The NPC name lists are file ids 86491 + zone - 256. The event DATs are file ids 84735 + zone.
+- No box, key, expiry or eligibility text exists in those zones beyond the generic "It won't open." (7072).
+- LSB places the Ceizak box (17846757) at the origin with no script. A probe overlay must also move the actor.
+
+## Static triage (survey-e1c4-wl)
+
+Static triage of the open `no-provider` gaps outside the unsupported-content and lobby groups, 2026-12-01.
+Sources: reference `4cb22de` (`generated/all/funcs_*.c`, `generated/FFXiMain.unpacked.dll`) and game `30261102_0`. No client ran.
+Each gap has a `static_triage_2026_12_01` triage key. The classes are the same as in the survey-e1c4-wk section.
+
+### Shout/Yell spam filter (class a)
+
+- The s2c 0x017 handler `0x100e37a0` reads Kind at 4, Attr at 5, a u16 at 6, the sender (15 bytes) at 8 and the text from 0x17.
+- Attr bit 0 adds the `[GM]` tag. Attr bit 3 makes the text start with a hex block of 7 comma-separated fields (parser `0x100fda60`).
+- No other Attr bit is read, and no packet field marks spam.
+- Kinds 1, 0x1A, 0x22 and 0x23 go to the spam check `0x100da5e0`. Config 0xCE selects its mode: 0 off, 1 drop the line, 2 print category 9 message 0x159 instead.
+- The check compares the sender and the normalised text with rules from the client files `prohibited.txt` and `allowed.txt` (loader `0x101bedf0`, UTF-8).
+- When the files do not load, the config callback `0x1019d490` sets 0xCE back to 0. Tell (kind 3) never reaches the check.
+- Fixtures `chat-shout-spam-rule-match` and `chat-tell-spam-rule-match` carry the token `kuluuspamprobe`. They are in lock bundle `kuluu-next-ak76`.
+- Open points: the user-data folder of the rule files, the rule syntax, and the text of message 0x159.
+- An Attr bit 3 line without a hex block leaves the parser output undefined. This can explain the reference SIGBUS in the attr-fe trials.
+
+### Generic event paths (class b)
+
+- Venture Roll: Lower Jeuno event DAT 6065, actors 17780925-17780927, events 10073-10075. Each event holds all game lines of dialog file 6665 (9606-9634).
+- Crafting Escutcheon: Faulpie (17719379) events 3576, 3581 and 3582 in zone 230, dialog entries 16584-16589. The radius check is server-side.
+- Dynamis-Divergence shared entry: one 688-byte event per city, menu "Enter D. <city> (Shared)?".
+  Zone 230 actor 17720015 event 3636 (dialog 16695-16705). Zone 234 actor 17736064 event 691 (16728).
+  Zone 239 actor 17756500 event 581 (10936). Zone 243 actor 17772869 event 10299 (16036).
+
+### No client path (class c)
+
+- Al Zahbi crowd: config 0x3C (Character Models Displayed) has one reader, `0x10082d70`. It sets the per-pass limit and resets the counter.
+- The only consumer, `0x100cbde0`, exempts actors by per-actor flags and links only. It compares no zone id. The retail change is server-side.
+- Login support gifts: no DAT or DLL string names them. The client shows only the generic obtain line.
+
+### Undetermined (class d)
+
+- Adventuring Fellow in past areas: unlock line 8386 is in dialog file 6518 (zone 98), used by actor 17179412 (events 109, 110, 113).
+- No DAT or DLL string names an Allied Tag summon refusal. The server picks the refusal message, so a retail capture is needed.
+
 ## Known limits
 
 - `!inject` covers map-server packets only. The lobby select error shim is the only lobby provider; login and friend-service behaviour needs another one.
