@@ -1917,7 +1917,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: both invitee roles keep the invitation at 95 to 100 s with no expiry line on the local LSB server (survey-485f-w16); expiry text needs a synthetic provider",
+   "state": "alias 2026-12-01",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/to1-crop.png shows the local LSB trial: after 100 seconds, neither client received an expiry line and both still showed the invitation. Official retail support says unanswered invitations expire after 90 seconds: https://support.na.square-enix.com/faqarticle.php?id=20&kid=11265. This server cannot qualify the timeout behavior; the reference route remains open. | h7 2026-12-01: The row is excluded for server reasons. The gap is open only for a server that expires invites. | w16 2026-12-01: docs/party-two-client-paired-observations-20261201.json",
    "triage": {
     "fixture_group": "party-two-client",
@@ -1934,9 +1934,12 @@
     "survey_2026_12_01_h12": "Keep as partial. Both scorecard_rows are the excluded row 'party: Invitation timeout lines', so the gap cannot become scored. Cleanest end state: if the 0x0DE reason 0/1/2/4 injection produces observed lines, add matched/different rows and re-link."
    },
    "scorecard_rows": [
-    "party: Invitation timeout lines",
-    "party: Invitation left unanswered for 95 s: invitee keeps the invite icon and no expiry line appears, Kuluu and reference invitees (local LSB server)"
-   ]
+    "party: Invitation decline (/decline): inviter and invitee lines",
+    "party: GROUP_SOLICIT_NO (0x0DE) reasons 0, 1, 2 and 4 keep the pending invite (synthetic provider)",
+    "party: GROUP_SOLICIT_NO (0x0DE) reason 3 keeps the pending invite in both roles (synthetic provider)",
+    "party: Unanswered party invitation keeps its icon with no expiry line for 270 s on the trial server"
+   ],
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: The client has no invitation expiry timer. Pending flag 0x1066555e is set only by the 0x0DC handler and cleared only by window init or a local /join or /decline; 0x0DE does not clear it. ROM/27/76.DAT has no expiry line. Expiry is server behaviour; any text arrives through the generic system-message path covered by the listed rows."
   },
   {
    "family": "party",
@@ -5300,7 +5303,8 @@
    "evidence": "Layout gmtell present in docs/feature-census-layout-data.json. | w8 2026-12-01: GM-flagged /tell is an ordinary Tell line in both clients (row matched). The gmtell window needs another trigger, likely a GM call reply; find its caller in the recomp source. | Trigger found 2026-12-01 (docs/speaker-gmtell-trigger-research-20261201.md): gmtell is a GM multiple-choice prompt opened by s2c 0x017 kind 0x0C (title plus up to 8 choices, 4-slot queue, automatic 0x0B6 replies). Next: paired trial with GM !menu and printToPlayer(...,12,...). | h7 2026-12-01: The row covers the tell path. The trigger note in the gap evidence says the gmtell window needs a different packet.",
    "scorecard_rows": [
     "help-desk: Tell from a GM-flagged character arrives as an ordinary Tell line with no GM window"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a. s2c 0x017 kind 0x0C, handler 0x100e37a0 (case 0x100e3cb7), prompt store 0x100a40a0 (docs/speaker-gmtell-trigger-research-20261201.md). Recipe on xi-trial with an own leased GM character: type !menu; expect the gmtell window 'Test Menu (Play Effect)' with 3 choices; a pick prints 'Option N Selected', cancel prints 'Test Menu Cancelled'. Variant: !exec player:printToPlayer('Survey Yes No', 12, '<partner>'); 5 rapid prompts give the slots-full reply. No row yet."
   },
   {
    "family": "help-desk",
@@ -6370,7 +6374,8 @@
    "scorecard_rows": [
     "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue",
     "npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a (logout, /attack) and b (damage). /logout handler 0x1007cd60 sends c2s 0x0E7 only for actor status 0, 7 or 0x21 and returns silently otherwise. The slash dispatcher refuses with client message 67 'You cannot use that command at this time.' when check 0x10133bd0 rejects the command (check not traced). Recipe on xi-trial, Southern San d'Oria: !exec player:startEvent(17); open the Kuluu chat input properly (the earlier key drive advanced the event); type /logout then /attack; expect line 67 and the event stays open. Damage is covered by 'npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open'."
   },
   {
    "family": "npc",
@@ -6508,7 +6513,8 @@
    "scorecard_rows": [
     "party: Master Level Sync message 324 (synthetic 0x009)",
     "party: Level Sync restriction and wear-off line colors"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a. The state text is stale on lines 235-238: 'party: Level Sync system messages 235-238 (synthetic 0x009)' is matched. Master-level fields come in s2c 0x061 (handler 0x100994a0; Status item 0x10149ff0); message 324 comes through 0x009. Recipe: fixtures master-level-{locked,unlocked,highlight}-0x061 on xi-survey under server:lock (bundle kuluu-next-jo28). 0x0DD/0x0DF per-member master-level fields not inspected."
   },
   {
    "family": "party",
@@ -6579,7 +6585,8 @@
    },
    "scorecard_rows": [
     "party: Party invite sound: Alarm Type 1 and 2 play distinct sounds on invitation"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a. 0x0DC handler 0x10205060 reads kind at body +0x0B. Kind 0 (party) prints the line unless flag bit 1 of +0x0A is set, then plays the config 0xC7 sound through 0x10038070. Kind 5 (alliance, inferred) prints its line with no sound. Types 4-7 map to se000034, se000038, se000029, se000022. Recipe: xi-survey under server:lock with the sound-log root; inject party-invite-pending-0x0dc kind 0 for Types 4-7, then kind 5 with Type 1; expect one sound per kind-0 injection and none for kind 5."
   },
   {
    "family": "party",
@@ -6931,7 +6938,7 @@
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: system messages 8 and 35 and /shutdown countdown lines observed, colours differ (rows session: Temporary logout and shutdown countdown; /shutdown countdown lines and kneel); maintenance warning from server open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "session-account-service",
     "reachable_on_xi_trial": "unknown: needs a server-side announcement or shutdown broadcast.",
@@ -6944,9 +6951,10 @@
    },
    "evidence": "No row. | h7 2026-12-01: Rows cover client-side shutdown lines.",
    "scorecard_rows": [
-    "session: Temporary logout and shutdown countdown system messages 8 and 35 text and colour",
-    "session: /shutdown countdown lines and kneel"
-   ]
+    "chat: Server system message header and colour",
+    "slash-commands: /servmes with no argument, solo outdoors"
+   ],
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: ROM/27/76.DAT has no maintenance line; its shutdown family is 7, 8 and 35. s2c 0x017 kinds 6 and 7 print the SystemMessage banner; login text comes through 0x04D servmes. Warning text is server data shown through these generic paths."
   },
   {
    "family": "slash-commands",
@@ -7255,7 +7263,7 @@
    "owner_bead": "kuluu-next-tbel.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: offer to a busy partner observed (row trade: Trade offer to a busy partner; different); partner already in an open trade (third client) open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: three clients or partner already trading.",
@@ -7270,8 +7278,10 @@
    },
    "evidence": "No row. | w8 2026-12-01: in-event partner matched both directions. Remaining: offer to a partner already in an open trade (needs a third client); Kuluu typed /trade <name> does nothing, reference slash form not tried. | h7 2026-12-01: Gap evidence lists the same remainder.",
    "scorecard_rows": [
+    "trade: Trade offer crossing a pending offer: the second offerer is refused with a red line and no window",
     "trade: Trade offer to a busy partner: refusal line and no window"
-   ]
+   ],
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: The client builds sysmes 26 from s2c 0x022 kinds 4, 5, 7 and 8 (and kind 1 for a pending offer) when the actor is its pending target or offerer (handler 0x10153810). The refusal is server choice; the listed rows cover both client roles."
   },
   {
    "family": "transport",
@@ -7488,7 +7498,7 @@
    "owner_bead": "kuluu-next-f6s0.51",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: dismissal on zoning and on leader pass matched (rows trust: Trust dismissal on zoning; Trust dismissal on leader pass); dismissal when the party grows open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "job-combat-gm",
     "reachable_on_xi_trial": "yes.",
@@ -7502,7 +7512,8 @@
    "scorecard_rows": [
     "trust: Trust dismissal on zoning",
     "trust: Trust dismissal on leader pass"
-   ]
+   ],
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: Growth dismissal uses the same despawn plus party-list update as the matched triggers; refusals arrive as sysmes 265/266 through 0x009. No client-side trust check exists. LSB refuses invites while a trust is out, so growth cannot be staged."
   },
   {
    "family": "vendor",
