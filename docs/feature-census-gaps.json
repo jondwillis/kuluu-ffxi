@@ -2361,7 +2361,7 @@
    "owner_bead": "kuluu-next-f6s0.28.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Sparks header, exact-cost purchase and limit refusal, and Unity exact-allowance purchase and nine-allowance refusal matched; the paired weekly reset is open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "vendor-exchange",
     "reachable_on_xi_trial": "yes for limit display and refusal: ENABLE_EXCHANGE_LIMIT = 1 in /server/settings/default/main.lua; reset needs a server clock shift on the lock server (lease server:lock).",
@@ -2396,11 +2396,11 @@
    },
    "evidence": "Official June 10, 2020 update (forum.square-enix.com/ffxi/threads/56924); Rolandienne frame shows only the initial allowance. Fresh Kuluu Unity exact-cap state and retained reference transaction are recorded on kuluu-next-f6s0.28.6; fresh reference menu and reset remain open. Live-settings-qualified nine-allowance refusal matches; list/card differs. Fresh exact-cap and weekly reset remain open. See kuluu-next-f6s0.28.6. Fresh live-settings-qualified exact-cap purchase matched; weekly reset remains open. See kuluu-next-f6s0.28.6. Isolated reset trial observed Kuluu online reset and reference offline-on-load reset in separate scenarios; paired live reset remains open. See kuluu-next-f6s0.28.6. | w7 2026-12-01 not started. | h7 2026-12-01: Gap evidence already records that only paired live reset remains.",
    "scorecard_rows": [
-    "vendor: Unity accolades exchange refuses a 10-cost item with 9 weekly allowance",
-    "vendor: Unity accolades exchange item list and selected-item card",
+    "vendor: Sparks weekly allowance: remaining-limit header, exact-cost purchase and limit refusal",
     "vendor: Unity accolades exact weekly allowance purchase and receipt",
-    "vendor: Sparks weekly allowance: remaining-limit header, exact-cost purchase and limit refusal"
-   ]
+    "vendor: Unity accolades exchange refuses a 10-cost item with 9 weekly allowance"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The weekly reset is server state; the client only shows event param 6 in the header. Listed rows cover every client path."
   },
   {
    "family": "vendor",
@@ -2762,7 +2762,7 @@
    "owner_bead": "kuluu-next-zm81.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: cabin zone music matched (row audio: Ferry and airship cabin zone music); dock, boarding and arrival music of a real crossing open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "audio-silent-log",
     "reachable_on_xi_trial": "yes: ferry Selbina-Mhaura and Port Jeuno airships run (transport rows matched)",
@@ -2774,8 +2774,13 @@
    },
    "evidence": "Transport rows (e.g. 'transport: Ship deck during the voyage: deck, rail, weather and sky', matched) do not cover music. | h7 2026-12-01: The row reason states that dock, boarding and arrival are not covered.",
    "scorecard_rows": [
-    "audio: Ferry and airship cabin zone music"
-   ]
+    "audio: Ferry and airship cabin zone music",
+    "audio: Zone change: music track selected for the new zone",
+    "audio: Day/night music in zones that change track",
+    "npc: Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)",
+    "npc: Story cutscene: music suppression or change"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Dock, boarding and arrival music use the normal zone-in music slots plus event and cutscene music; no voyage-specific client rule exists."
   },
   {
    "family": "audio",
@@ -3140,7 +3145,7 @@
    "owner_bead": "kuluu-next-zm81.16",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "partial: incoming tell chime observed (row audio: Incoming Tell chime, missing/needs-fix zm81.18); system-notice sounds untested",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
@@ -3154,8 +3159,11 @@
    },
    "evidence": "Blocked: same silent sound-log reference as the call-sound gap; kuluu-next-zm81.1 owns the rebuild. | h7 2026-12-01: The reference plays se000040 once for the recipient; Kuluu requests no sound. System-notice sounds are not covered.",
    "scorecard_rows": [
-    "audio: Incoming Tell chime"
-   ]
+    "audio: Incoming Tell chime",
+    "chat: Call sounds <call1>-<call21> in party/linkshell chat play a sound",
+    "party: Party invite sound: Alarm Type 1 and 2 play distinct sounds on invitation"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The only chat-line sound path is line add 0x10129090 -> 0x100380f0 with decider 0x10128e20: mode 12 plays se 0040 (config 0x47), modes 5 and 13 play call tags, every other mode (system notices included) returns 0. Other sounds are the alarm path (0x0DC invite) and menu wrappers."
   },
   {
    "family": "combat",
@@ -3666,7 +3674,7 @@
    "owner_bead": "kuluu-next-1yjl.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: /mutelist window and blacklist add/remove with Say and Tell suppression observed in both clients (rows communication: /mutelist opens; chat: Mute list: blacklist add and remove); both rows show Kuluu unsupported; Mute List add by name is not paired",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: xi_map has one mutelist string; blacklist table exists",
@@ -3681,9 +3689,11 @@
    },
    "evidence": "Row '/mutelist with no argument' is missing/needs-fix, readback only. | h7 2026-12-01: Rows record the reference behaviour and the Kuluu gap. The Mute List name add and remove commands are not separately covered.",
    "scorecard_rows": [
+    "communication: /mutelist add <name> opens Search Results and does not mute the player",
     "communication: /mutelist opens the Mute List window and /mutelist add takes a name",
     "chat: Mute list: blacklist add and remove, and suppression of the peer's Say and Tell"
-   ]
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: /mutelist (0x1007ca40) only opens a window and has no add path. Add, remove and suppression belong to /blacklist (0x1007c6c0, C2S 0x03C/0x03D), covered by the listed rows."
   },
   {
    "family": "communication",
@@ -6578,7 +6588,8 @@
    },
    "scorecard_rows": [
     "party: Party Request receiver: received line, View Request list, Invite and Delete Request"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. /partyrequestcmd (0x1007d9c0) sends C2S 0x11C; /recruitlist clear (0x1007d910, subcommand 0x200) changes local history only. Tell and Send Message start from the View Request list. Recipe on xi-trial with leased A (sender) and B (receiver): A /partyrequestcmd add B; B View Request -> Tell, then Send Message, then Clear History; B /recruitlist; expect Tell and compose prompts, then empty history. Repeat with a Kuluu receiver."
   },
   {
    "family": "party",
@@ -9312,7 +9323,8 @@
    "scorecard_rows": [
     "npc: Ambleon opens the Gold World Pass vendor menu",
     "npc: Ambleon’s Gold World Pass price quote and purchase confirmation"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. Dedicated path is event VM opcodes 0x87/0x88 (Kuluu returns Unimplemented: ffxi-event vm.rs OP_FRIENDPASS_87/_88); reference handler not located. Recipe gold-world-pass: xi-trial, two leased accounts in a party, Ambleon event 710 Port San d'Oria: talk, choose the pass, Yes; expect 1000 gil quote then 167 hours left and a 10-digit code. Stage char_world_passes rows for outstanding and expiry lines; capture 0x032/0x034 params and 0x87/0x88 operands."
   },
   {
    "family": "npc",
@@ -9561,7 +9573,7 @@
    "owner_bead": "kuluu-next-f6s0.27.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: used Special dial refuses with the come-back-tomorrow line and the dial list shows ordinary and special costs (rows npc: Gobbie Mystery Box); limited-time dial availability open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
@@ -9598,8 +9610,10 @@
    "evidence": "artifacts/gobbie-box-568a/trial.json. | h7 2026-12-01: Rows cover the daily Special dial.",
    "scorecard_rows": [
     "npc: Gobbie Mystery Box: choosing a used Special dial refuses with the come-back-tomorrow line",
-    "npc: Habitox’s Gobbie Mystery Box dial list shows ordinary and special costs and allows cancellation"
-   ]
+    "npc: Habitox’s Gobbie Mystery Box dial list shows ordinary and special costs and allows cancellation",
+    "npc: Habitox's used Special dial label reads already opened"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Used dials come from event args and grey through the normal event menu; daily rollover is server state. Campaign dials have no client date gate and no LSB provider."
   },
   {
    "family": "lobby",
@@ -12524,15 +12538,14 @@
    "owner_bead": "kuluu-next-f6s0.27.28",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: Trizek ring confirmation paired; other reward rows, ochre cipher award and full-bag refusal use earlier rows",
+   "state": "alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40424/detail.html; observed and unobserved branches recorded in kuluu-next-f6s0.27.28. Red Pell equipment query compared in docs/festive-moogle-pell-paired-observations-20261128.json; other branches remain open. Ochre Pell list and cancellation compared in docs/festive-moogle-ochre-pell-paired-observations-20261128.json; awards and refusals remain open. Paired ochre Pell Zeid cipher award and inventory readback match; Kuluu omits the selected item card. Full-bag and other awards remain open. See artifacts/pell94 and kuluu-next-f6s0.27.28. Paired full-bag Zeid cipher refusal matches and retains the Pell in both local-provider fixtures; other rewards and refusal conditions remain open. See artifacts/pellfull94.",
    "scorecard_rows": [
-    "npc: Festive Moogle: red Pell equipment list and selected-item card",
     "npc: Festive Moogle ochre Pell: Zeid cipher award",
     "npc: Festive Moogle ochre Pell: full-bag Zeid cipher refusal",
-    "chat: Obtain lines: item name form and plural",
-    "npc: NPC Trade window: OK returns to the world with no menu open",
-    "npc: Festive Moogle red Pell: Trizek ring confirmation, item card and 'Obtained: Trizek ring.' (synthetic provider)"
+    "npc: Festive Moogle red Pell: Trizek ring confirmation, item card and 'Obtained: Trizek ring.' (synthetic provider)",
+    "npc: Festive Moogle: red Pell equipment list and selected-item card",
+    "chat: Obtain lines: item name form and plural"
    ],
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12543,7 +12556,7 @@
     "survey_2026_12_01_r3": "No new trace; existing contract stands.; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Stock LSB script, no overlay: fixture festive-moogle-pell-redeem lists the GM staging (!additem 8714 or 9158, zone 232, trade event 807). Branches not yet paired: other reward rows, full-bag refusal on the red list, ochre cipher award."
    },
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 232 trade event 807; generic event menu, item card and obtain line."
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: Normal trade event 807 in zone 232; no dedicated client path remains beyond the listed rows."
   },
   {
    "family": "session",
@@ -12709,7 +12722,7 @@
    "owner_bead": "kuluu-next-f6s0.27.32",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: talk, category menu and overall-reward list paired; claim award not producible",
+   "state": "alias 2026-12-01",
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.27.32 for scope and trial prerequisites. Paired visit did not reach normal interaction; see kuluu-next-f6s0.27.32.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -12722,15 +12735,12 @@
     "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Fixture coordinator-moogle-talk-404 (Mhaura 17797321, reveal with setStatus(0)) starts event 404 with round and phase probes. Wording-phase bit map and reward amounts that use the parameter extension are probe_variant; an update reply may be needed."
    },
    "scorecard_rows": [
-    "npc: NPC dialogue line text and continue marker",
-    "npc: One dialogue line shown at a time",
-    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
-    "npc: Event choice menus keep the chat log drawn while open",
-    "chat: Obtain lines: item name form and plural",
+    "npc: Coordinator Moogle overall rewards list 'Overall rewards (not received):' with 10000 EXP. and Back. (synthetic provider)",
     "npc: Coordinator Moogle (synthetic event 404, round 5): distribution line and 'How can I help you?' menu",
-    "npc: Coordinator Moogle overall rewards list 'Overall rewards (not received):' with 10000 EXP. and Back. (synthetic provider)"
+    "chat: Obtain lines: item name form and plural",
+    "combat: Hit, miss, skill-rise, defeat and EXP line text"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; zone 249 event 404, lines 8405-8429; fixture coordinator-moogle-talk-404."
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The claim uses normal event 404 text lines 8422/8423/8425/8426 plus the usual EXP and obtain lines."
   },
   {
    "family": "activities",
@@ -13538,7 +13548,8 @@
    "scorecard_rows": [
     "vendor: Guild shop sell list, inventory row price, quantity step and Sell/Cancel at Chaupire",
     "vendor: Guild shop Sell: count control before the sale"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. S2C 0x085 handler 0x100eb180 fills the sell list; list window 0x101ee2e0 skips entries with price high bit set, greys unowned or count>=max rows, shows (price & 0x7fffffff)+1. Whole-inventory view choice of an item absent from 0x085 not located. Recipe vendor-guild-sell-shami (Chaupire): !additem a listed item x12 and an unlisted item x1; open Sell in the Inventory view and select the unlisted row; capture listing, price, refusal and 0x085 pages."
   },
   {
    "family": "npc",
@@ -13839,7 +13850,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private, two or more characters",
-   "state": "partial: leader pass matched (row trust: Trust dismissal on leader pass); battlefield entry, Mog House entry and invite refusal lines open",
+   "state": "alias 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream despawns trusts on these triggers; refusal lines 265/266 are in ROM/27/76.DAT. The existing gap names only zoning and party growth. | h7 2026-12-01: The state note already says so.",
    "triage": {
@@ -13852,8 +13863,11 @@
     "trust: Trust dismissal on leader pass"
    ],
    "scorecard_rows": [
-    "trust: Trust dismissal on leader pass"
-   ]
+    "trust: Trust dismissal on zoning",
+    "trust: Trust dismissal on leader pass",
+    "party: Level Sync system messages 235-238 (synthetic 0x009)"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The server despawns trusts at battlefield and Mog House entry; the client shows normal party and entity removal. Lines 265/266 come from ROM/27/76.DAT through the same 0x009 mode as 235-238."
   },
   {
    "family": "chat",
@@ -14007,7 +14021,7 @@
    "reachability": "LSB trial, one character with a five-piece set",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: cancel and Escape/Enter on event 772 matched (rows npc: Taulenne); zone-out before finish not run",
+   "state": "alias 2026-12-01",
    "evidence": "Pre-submission cancel and event 772 Escape/Enter are matched. Zone-out before event finish was not run. | h7 2026-12-01: Gap evidence says zone-out was not run.",
    "triage": {
     "fixture_group": "item-storage",
@@ -14043,9 +14057,10 @@
     }
    },
    "scorecard_rows": [
-    "npc: Taulenne event 772: Escape leaves claim dialogue open; Enter completes the offer",
-    "npc: Taulenne: cancel a filled five-piece trade offer"
-   ]
+    "npc: GM forced warp during an open event closes the event and completes the zone change",
+    "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue"
+   ],
+   "resolution_reason": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: The player is locked during event 772, so only a GM warp or disconnect can zone out; deposit retention is server state."
   },
   {
    "family": "communication",
