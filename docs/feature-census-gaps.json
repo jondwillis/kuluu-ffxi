@@ -1041,7 +1041,8 @@
    "scorecard_rows": [
     "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
    ],
-   "evidence": "w22 2026-12-01: docs/survey-485f-w22-fog-lights-lock-observations-20261201.json cases clipping_plane_fog_end, per_area_fog_classes"
+   "evidence": "w22 2026-12-01: docs/survey-485f-w22-fog-lights-lock-observations-20261201.json cases clipping_plane_fog_end, per_area_fog_classes",
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Clipping Plane option 0x3e range 0-25, default 25. Its listener sets scale (v+25)*0.02, and one reader scales zone fog near and far. Class a. The slider needs Enter first to enter edit mode, then Left/Right step it live and Enter/Esc commit; w20 probably skipped Enter. Recipe: xi-trial, West Ronfaure -400,-17.03,-214, heading 0. Misc. 2 > Clipping: Enter, Left x25, Enter. Expect far trees between the trunks to vanish, as in the stored 2026-11-20 reference; Right x25 restores. The halving above env distance 500 is an inference."
   },
   {
    "family": "config",
@@ -1822,7 +1823,7 @@
    "owner_bead": "kuluu-next-f6s0.36.1",
    "priority": 2,
    "confidence": "verify existence",
-   "state": "partial: party half scored 2026-12-01 in both roles (survey-485f-w16); alliance half needs four characters",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
@@ -1838,8 +1839,10 @@
    ],
    "scorecard_rows": [
     "nameplate: Party member's nameplate turns party colour for the other client after joining",
-    "nameplate: Party member name colour in both roles: member pale cyan, non-party and self blue, reverts to blue after party breakup"
-   ]
+    "nameplate: Party member name colour in both roles: member pale cyan, non-party and self blue, reverts to blue after party breakup",
+    "party: Alliance formation by '/acmd add' and '/join' between two two-member parties"
+   ],
+   "resolution_reason": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: NameColorSet 0x1008db40 colours group members through iterator mode 5, which has no own-party filter, so every alliance member gets ncol row 1 (PARTY), the same rule Kuluu name_color_choice applies to any party-list member. Static reading; no alliance nameplate capture."
   },
   {
    "family": "npc",
@@ -3801,7 +3804,8 @@
    },
    "scorecard_rows": [
     "config: Config > Effects: You->you and All effects during battle scope on a self Cure out of battle"
-   ]
+   ],
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Effects option 0x92 bit 0: relation rows apply only while player state is 1 (engaged) or 3 (dead); readers are particles, self effect, hov1 and shake. Class a. Recipe: vxne.4.2 T5 on the w9 hare fixture (xi-trial). Set Effects bit 0 and You->monster ON. Dia while idle: effect kept. /attack, then Dia while engaged: effect removed. Controls: bit 0 alone, You->monster alone."
   },
   {
    "family": "config",
@@ -3988,7 +3992,7 @@
    "owner_bead": "kuluu-next-vxne.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: reference panel ON/OFF via /statusparty re-observed 2026-12-01 (survey-485f-w16), Kuluu panel still missing (kuluu-next-vxne.31); expiry, sub-target and alliance controls open",
+   "state": "partial: reference ON/OFF, self-target and wear-off scored 2026-12-01 (survey-e1c4-xh); low-time timer text, trust and alliance peers, and Kuluu OFF state open",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: parties form on the trial server",
@@ -4003,7 +4007,8 @@
    "scorecard_rows": [
     "config: Party Icon Display shows selected party member status icons"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xc2 default ON; Timer Display 0xc3. Shows the selected member's icons (held slot, else target, else party cursor); excludes self, alliance slots and trusts/alter egos/fellows; timer shows at <=15 units remaining. Recipe: two leased chars in a party plus an alliance member and a trust; target peer, self, alliance member, trust, then let an effect expire, under ON and OFF; expect icons only for the own-party peer."
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xc2 default ON; Timer Display 0xc3. Shows the selected member's icons (held slot, else target, else party cursor); excludes self, alliance slots and trusts/alter egos/fellows; timer shows at <=15 units remaining. Recipe: two leased chars in a party plus an alliance member and a trust; target peer, self, alliance member, trust, then let an effect expire, under ON and OFF; expect icons only for the own-party peer.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xh: row 'config: Party Icon Display: /statusparty off/on lines...' different, kuluu-next-vxne.31."
   },
   {
    "family": "config",
@@ -4336,7 +4341,8 @@
    "scorecard_rows": [
     "config: Config > Mouse/Cam.: Screen Edge Panning ON/OFF behavior"
    ],
-   "evidence": "docs/config-distance-pitch-paired-observations-20261201.json case edge_pitch_and_focus_return"
+   "evidence": "docs/config-distance-pitch-paired-observations-20261201.json case edge_pitch_and_focus_return",
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Shared camera integrator: yaw 0.0279244 rad/tick, eye rise 0.1066667/tick. Reference pitch is already stored (docs/screen-edge-implementation-20261127.json fresh_normal_observation, +-0.21333/frame at 2 ticks), so the pitch rate needs only a Kuluu eye-unit capture. Focus-return resume is class a and needs a pointer adapter or a CGEvent warp with foreground focus. Hold the right edge, focus out 2 s, focus in without moving, read yaw 2 s, then move 1 px and read again."
   },
   {
    "family": "config",
@@ -5299,7 +5305,7 @@
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: GM-flagged /tell shows as an ordinary Tell line with no GM window in both clients (rows help-desk: Tell from a GM-flagged character); the gmtell multiple-choice prompt (s2c 0x017 kind 0x0C) is not yet paired",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "session-account-service",
     "reachable_on_xi_trial": "partial: GM-flagged tell from a GM account (gmlevel) to the test character; dedicated gmtell window trigger unverified.",
@@ -5330,9 +5336,14 @@
    },
    "evidence": "Layout gmtell present in docs/feature-census-layout-data.json. | w8 2026-12-01: GM-flagged /tell is an ordinary Tell line in both clients (row matched). The gmtell window needs another trigger, likely a GM call reply; find its caller in the recomp source. | Trigger found 2026-12-01 (docs/speaker-gmtell-trigger-research-20261201.md): gmtell is a GM multiple-choice prompt opened by s2c 0x017 kind 0x0C (title plus up to 8 choices, 4-slot queue, automatic 0x0B6 replies). Next: paired trial with GM !menu and printToPlayer(...,12,...). | h7 2026-12-01: The row covers the tell path. The trigger note in the gap evidence says the gmtell window needs a different packet.",
    "scorecard_rows": [
-    "help-desk: Tell from a GM-flagged character arrives as an ordinary Tell line with no GM window"
+    "help-desk: GM tell window: !menu custom menu pick and cancel log lines",
+    "help-desk: GM tell window placement: left panel above the chat log with a hand cursor",
+    "help-desk: GM tell window: a kind-12 prompt from a normal sender opens a choice window",
+    "help-desk: GM tell window: reply tell 'GMTELL(name): Question(title): Result (choice)' and 'Result (Canceled.)'",
+    "help-desk: GM tell window: four-slot queue and the slots-full invalidation tell"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a. s2c 0x017 kind 0x0C, handler 0x100e37a0 (case 0x100e3cb7), prompt store 0x100a40a0 (docs/speaker-gmtell-trigger-research-20261201.md). Recipe on xi-trial with an own leased GM character: type !menu; expect the gmtell window 'Test Menu (Play Effect)' with 3 choices; a pick prints 'Option N Selected', cancel prints 'Test Menu Cancelled'. Variant: !exec player:printToPlayer('Survey Yes No', 12, '<partner>'); 5 rapid prompts give the slots-full reply. No row yet."
+   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a. s2c 0x017 kind 0x0C, handler 0x100e37a0 (case 0x100e3cb7), prompt store 0x100a40a0 (docs/speaker-gmtell-trigger-research-20261201.md). Recipe on xi-trial with an own leased GM character: type !menu; expect the gmtell window 'Test Menu (Play Effect)' with 3 choices; a pick prints 'Option N Selected', cancel prints 'Test Menu Cancelled'. Variant: !exec player:printToPlayer('Survey Yes No', 12, '<partner>'); 5 rapid prompts give the slots-full reply. No row yet.",
+   "resolution_reason": "survey-e1c4-xf paired, ref 4cb22de, game 30261102_0, 2026-12-01: GM tell window observed in both clients for !menu and a normal-sender kind-12 prompt; differences assigned to kuluu-next-f6s0.32.11."
   },
   {
    "family": "help-desk",
@@ -5929,7 +5940,8 @@
    "scorecard_rows": [
     "lobby: Character list with several characters: Down changes the selection and the preview follows the selected character",
     "lobby: Character list with several characters: all models stand in the scene and the camera pans to the selected one"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (world list), c (world switch: 0x2B transfer dormant, no input sets view +0x2C). s2c 0x23 world list at 0x1011703d; roster entry world id +0x06, name +0x1C; row drawer 0x10243020. Recipe under server:lock: lease proxy-port:54310; python3 scripts/lobby_provider.py run --fixture scripts/lobby-provider/two-worlds.json --listen 54310,54311,54312,54313 --upstream 59431,59430,59001,59002; reference --server-ports 54310,54311,54312, Kuluu --server-ports 54310,54311,54312,54313; open character select and step Down; expect two worlds and per-row world names."
   },
   {
    "family": "lobby",
@@ -6402,7 +6414,7 @@
    "owner_bead": "kuluu-next-yxn4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: a zone change ends an open NPC event dialogue, and a hit-point loss leaves it open, in both clients (rows npc: Dialogue interrupted); logout during dialogue and engaging combat not covered",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "event-dialogue",
     "reachable_on_xi_trial": "yes: any NPC event; aggro mob near NPC, /logout and zone line.",
@@ -6415,10 +6427,12 @@
    },
    "evidence": "No row. | h7 2026-12-01: Rows cover zoning and damage only.",
    "scorecard_rows": [
-    "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue",
-    "npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open"
+    "npc: /logout and /attack typed during an open NPC event print message 67 and keep the event open",
+    "npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open",
+    "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a (logout, /attack) and b (damage). /logout handler 0x1007cd60 sends c2s 0x0E7 only for actor status 0, 7 or 0x21 and returns silently otherwise. The slash dispatcher refuses with client message 67 'You cannot use that command at this time.' when check 0x10133bd0 rejects the command (check not traced). Recipe on xi-trial, Southern San d'Oria: !exec player:startEvent(17); open the Kuluu chat input properly (the earlier key drive advanced the event); type /logout then /attack; expect line 67 and the event stays open. Damage is covered by 'npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open'."
+   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a (logout, /attack) and b (damage). /logout handler 0x1007cd60 sends c2s 0x0E7 only for actor status 0, 7 or 0x21 and returns silently otherwise. The slash dispatcher refuses with client message 67 'You cannot use that command at this time.' when check 0x10133bd0 rejects the command (check not traced). Recipe on xi-trial, Southern San d'Oria: !exec player:startEvent(17); open the Kuluu chat input properly (the earlier key drive advanced the event); type /logout then /attack; expect line 67 and the event stays open. Damage is covered by 'npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open'.",
+   "resolution_reason": "survey-e1c4-xf paired, ref 4cb22de, game 30261102_0, 2026-12-01: Logout and /attack during an event paired (kuluu-next-yxn4.64); combat damage and zoning already scored."
   },
   {
    "family": "npc",
@@ -6519,7 +6533,8 @@
    "scorecard_rows": [
     "party: Party: '/acmd leader' hands the alliance leader mark to another party leader",
     "party: '/acmd breakup' dissolves the alliance and removes the list"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (kick). /acmd kick (0x1007d4cc) -> name check 0x10077c30 -> 0x100e9360 sends c2s 0x071 kind 5 with the name; no client leader check; bad name prints msg (9,0x65). Recipe under server:lock with the alliance-three-client fixture (docs/alliance-three-client-paired-observations-20261201.json): reference alliance leader /acmd add party B leader, partner /join, then /acmd kick <party B leader>; expect c2s 0x071 kind 5 and party B removed."
   },
   {
    "family": "party",
@@ -6583,7 +6598,7 @@
    "owner_bead": "kuluu-next-1yjl.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Party Request receiver list observed (row party: Party Request receiver); creating and clearing requests open",
+   "state": "scored 2026-12-01",
    "evidence": "The paired command sweep covers only the bare /partyrequestcmd response and party-menu row labels. It does not cover /recruit request submission, /recruitlist history, View Request actions, accept/delete, or history clearing. Official feature flow: https://forum.square-enix.com/ffxi/threads/48564-Sep-16-2015-%28JST%29-Version-Update. | w8 2026-12-01: reference refuses a request to a solo player with red mode-123 'You were unable to make a request to join.' from the command and from the Link menu. Clear History, Tell and Send Message need a second reference as receiver (Kuluu cannot send). | h7 2026-12-01: Row covers the receiving side.",
    "related_rows": [
     "party: Party submenu rows not leader / solo: Seek Party, Find Member, Request, View Request, Autogroup, Languages",
@@ -6605,7 +6620,8 @@
    "scorecard_rows": [
     "party: Party Request receiver: received line, View Request list, Invite and Delete Request"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. /partyrequestcmd (0x1007d9c0) sends C2S 0x11C; /recruitlist clear (0x1007d910, subcommand 0x200) changes local history only. Tell and Send Message start from the View Request list. Recipe on xi-trial with leased A (sender) and B (receiver): A /partyrequestcmd add B; B View Request -> Tell, then Send Message, then Clear History; B /recruitlist; expect Tell and compose prompts, then empty history. Repeat with a Kuluu receiver."
+   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. /partyrequestcmd (0x1007d9c0) sends C2S 0x11C; /recruitlist clear (0x1007d910, subcommand 0x200) changes local history only. Tell and Send Message start from the View Request list. Recipe on xi-trial with leased A (sender) and B (receiver): A /partyrequestcmd add B; B View Request -> Tell, then Send Message, then Clear History; B /recruitlist; expect Tell and compose prompts, then empty history. Repeat with a Kuluu receiver.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xh: sender line, View Request options, Tell, Send Message, Clear History and /recruitlist scored (row party: Party Request sender line...). Invite and Delete Request stay on row 'party: Party Request receiver: received line, View Request list, Invite and Delete Request' (kuluu-next-1yjl.12.1)."
   },
   {
    "family": "party",
@@ -7875,7 +7891,8 @@
    "scorecard_rows": [
     "world-render: Lava surface sheets at Ifrit's Cauldron: orange tint (op 0x16 channel order) and glow cracks over the pit",
     "world-render: Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class b mechanism (zone-static auto-run generators kind 5 with linked MMB 0x0B; scroll ops 0x27/0x28 per 1/60 s tick; fade op 0x2E), same as the matched waterfall and lava, but scroll rate, scale and fade numbers are unmeasured. Use kuluu-next-fk50.15.3 recipe case 2 (North Gustaberg tk01..03 near (-220..-300, 101, 456..470)) and case 3 (La Theine wta2 to wta4); camera pose mismatch is kuluu-next-fk50.15.6."
   },
   {
    "family": "zone",
@@ -9317,7 +9334,7 @@
    "owner_bead": "kuluu-next-f6s0.32.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Ambleon service menu and the two-person-party requirement matched; the price quote and purchase confirmation are missing in Kuluu (rows npc: Ambleon); issuance, inspection and expiry open",
+   "state": "partial: outstanding-pass inspection, expired-row quote and issuance scored 2026-12-01 (survey-e1c4-xh); one-time use at character creation and Kuluu no-pass branch open",
    "triage": {
     "fixture_group": "gold-world-pass",
     "reachable_on_xi_trial": "yes: Ambleon.lua (Port San d'Oria).",
@@ -9355,7 +9372,8 @@
     "npc: Ambleon opens the Gold World Pass vendor menu",
     "npc: Ambleon’s Gold World Pass price quote and purchase confirmation"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. Dedicated path is event VM opcodes 0x87/0x88 (Kuluu returns Unimplemented: ffxi-event vm.rs OP_FRIENDPASS_87/_88); reference handler not located. Recipe gold-world-pass: xi-trial, two leased accounts in a party, Ambleon event 710 Port San d'Oria: talk, choose the pass, Yes; expect 1000 gil quote then 167 hours left and a 10-digit code. Stage char_world_passes rows for outstanding and expiry lines; capture 0x032/0x034 params and 0x87/0x88 operands."
+   "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. Dedicated path is event VM opcodes 0x87/0x88 (Kuluu returns Unimplemented: ffxi-event vm.rs OP_FRIENDPASS_87/_88); reference handler not located. Recipe gold-world-pass: xi-trial, two leased accounts in a party, Ambleon event 710 Port San d'Oria: talk, choose the pass, Yes; expect 1000 gil quote then 167 hours left and a 10-digit code. Stage char_world_passes rows for outstanding and expiry lines; capture 0x032/0x034 params and 0x87/0x88 operands.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xh: row 'npc: Gold World Pass purchase with an outstanding pass...' different, kuluu-next-yxn4.65 (opcode 0x87). Recipe fix: code base 9000000000 overflows char_world_passes.code (int unsigned); use 3000000000 + charid*100."
   },
   {
    "family": "npc",
@@ -10472,7 +10490,7 @@
    "confidence": "exists",
    "scenario": "Own-view motions for the remaining 42 emotes, including a frontal /slap replay",
    "reachability": "reachable: 0x05D",
-   "state": "partial: 2026-12-01 survey-485f-w17 captured 46 emotes own view in both clients (Kuluu frontal, reference rear or profile); /slap with a target: reference no motion, Kuluu extends an arm, decided needs-fix on kuluu-next-1yjl.33 pending a contact-range retrial; aim, bell, jobemote, jump and untargeted forms unobserved",
+   "state": "alias 2026-12-01",
    "reason": "Only six gestures have paired motion coverage. Compare remaining emotes, including ambiguous /slap, doze, dance, aim, and job-emote variants.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
    "evidence": "artifacts/parity-survey-e366/g17 notes that /slap is ambiguous and doze, dance, dance1-4, aim, and jobemote were not covered. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. Fresh frontal own-view /laugh, /psych and /salute samples match. /smile remains ambiguous and observer views remain open. See artifacts/survey-gesture97. Fresh frontal own-view /stagger, /surprised, /think and /toss samples match. /sulk and /stare remain inconclusive; observer views remain open. See artifacts/survey-gesture100. | w9 2026-12-01: 21 swept (rows added). Remaining: close-ups of stare, smile, doze, grin, muted, dance, bell (no visible change at sampled frames), the unswept emotes, frontal /slap. | h7 2026-12-01: Gap evidence lists many more linked rows; this lists the named frontal ones.",
@@ -10488,32 +10506,14 @@
     "survey_2026_12_01_xh2": "partial: /dance1 and /kneel captured on both clients from the own-view camera. The other 4 of the 6-emote sample and the /slap frontal replay were not captured."
    },
    "scorecard_rows": [
-    "communication: /angry: sampled own and observer motion",
-    "communication: /blush: sampled own and observer motion",
-    "communication: /clap: sampled own and observer motion",
-    "communication: /comfort: sampled own and observer motion",
-    "communication: /cry: sampled own and observer motion",
-    "communication: /fume: sampled own and observer motion",
-    "communication: /dance1: sampled own and observer motion",
-    "communication: /dance2: sampled own and observer motion",
-    "communication: /dance3: sampled own and observer motion",
-    "communication: /dance4: sampled own and observer motion",
-    "communication: /kneel: sampled own and observer motion",
-    "communication: /poke: sampled own and observer motion",
-    "communication: /praise: sampled own and observer motion",
-    "communication: /laugh: sampled frontal own-view motion",
-    "communication: /psych: sampled frontal own-view motion",
-    "communication: /salute: sampled frontal own-view motion",
-    "communication: /stagger: sampled frontal own-view motion",
-    "communication: /surprised: sampled frontal own-view motion",
-    "communication: /think: sampled frontal own-view motion",
-    "communication: /toss: sampled frontal own-view motion",
-    "communication: Emote motion classes for 33 emotes, own and observer view, targeted form: sigh amazed angry blush bow cheer clap comfort cry disgusted fume goodbye joy laugh no nod panic point poke praise psych salute stagger surprised think toss wave welcome yes dance1 dance2 dance3 dance4 kneel",
+    "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm",
     "communication: Emote motion for /smile, /stare, /doze, /grin, /muted and /dance (targeted form): no visible body motion",
-    "communication: Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
     "communication: Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
-    "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm"
-   ]
+    "slash-commands: /jump with no argument, outdoors",
+    "communication: /jobemote war, thf, blm and rdm: pose and prop effect, own and observer view",
+    "communication: /jobemote whm: own-view job emote motion with the bandage prop"
+   ],
+   "resolution_reason": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: s2c 0x05A handler 0x100a06e0 picks motion from three tables (mounted, chair, normal); ids 15, 17, 23, 27, 28, 30, 69-72 have no motion. /jump is command 0x34, not an emote. Variants are table entries covered by the listed rows."
   },
   {
    "family": "communication",
@@ -10561,7 +10561,8 @@
     "communication: Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
     "communication: Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
     "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (/aim with a ranged weapon, /bell body motion); b (races, text forms). Normal-table codes 0x7a aim (item +0x2c, motion 0xe0+v) and 0x7c bell (param+0x68) skip the facing loop. Recipe under server:lock with an observer pair: equip a bow, /aim <t>, then /aim without a ranged weapon; equip Dream Bell, /bell C4; compare own and observer views."
   },
   {
    "family": "communication",
@@ -10660,7 +10661,8 @@
     "config: Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
     "config: Config > Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
     "config: Chat Filters Say and Shout OFF keep the other player's and own Say/Shout lines in the single log window"
-   ]
+   ],
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): The only client reader of the 0x0B4 filter words is on the battle-message path; s2c 0x017 chat never passes it, so OFF/ON chat suppression is server-side. Hold mask is config 0x34 and opens spoolmsg/splmsg2 (overlaps gap 511). Remaining: Hold release. Set Say Hold, partner sends /s; expect spoolmsg and a panel of at most 4 lines. Repeat for Shout and Tell Hold. Yell OFF in a yell zone: server-side suppression only. Hold bits for other rows are unknown."
   },
   {
    "family": "config",
@@ -10694,7 +10696,8 @@
     "config: Config > Log > Default asks to reset all log windows and restores the default routing",
     "config: Log Window custom routing: Window 1 Say and Shout ON, Window 2 Tell and Shout OFF",
     "Log Window default routing under Multi-window Vertical: own and monster battle lines in Window 1, chat in Window 2"
-   ]
+   ],
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Log routing is client-local; the option storage is not fully decoded. Recipe: xi-trial pair, Multi-window Vertical. Log > Window 2 > For Self evade/effects row ON, Window 1 same row OFF. Fight the hare. Expect own evade and effect lines only in Window 2. The full For Self list may scroll; check it."
   },
   {
    "family": "config",
@@ -10723,7 +10726,8 @@
     "config: Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, foes, others, NPCs; synthesis, lot, campaign, spam, alter ego, System Lv. 1-3) list",
     "config: Chat Filters System Lv. 1 suppresses examine notices",
     "config: Chat Filters Attacks by you and Missed attacks by you ON hide new own attack lines during a fight"
-   ]
+   ],
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Battle categories map to selectors in the 0x0B4 words: the top 2 bits pick the word and the low 30 bits the mask. The line is suppressed before Damage Display. Recipe: two clients; the second client fights a nearby mob. Toggle Attacks by party / by others ON. Expect their hit lines suppressed and their monster's lines kept."
   },
   {
    "family": "config",
@@ -10755,7 +10759,8 @@
     "config: Config > Misc.: On-screen damage display Log/Both/Screen choice",
     "config: Config > Effects: source and target relation toggles suppress battle effects",
     "config: Config > Misc.: Damage Display Screen shows popups and keeps hit, miss, critical and damage lines out of the rendered log"
-   ]
+   ],
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Damage Display option 0x13: Log 0 / Both 1 / Screen 2, default 1. Its sole reader runs after the chat-filter gate; Effects 0x92 never gates popups or lines. Recipe: vxne.4.2 cells on the w9 hare. T2 Log: lines, no popup. T3 Both plus Attacks by you ON: neither. T4 Both plus You->monster: popup and line kept, spark gone. T6 Screen plus self Cure (id 7) and WS (id 185): popups, no lines. T7 party member hit: partner sees popup and line in Both."
   },
   {
    "family": "config",
@@ -10977,7 +10982,8 @@
    },
    "scorecard_rows": [
     "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
-   ]
+   ],
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Models Displayed option 0x3c, page range 25-50, default 50. Each frame the client orders the actor list by distance; draw counts actors and skips at count >= limit unless exempt. Inference: the nearest N are drawn. Actor classes in the list and the exemption rule are unresolved. Recipe: a crowd of more than 26 actors in range (ctw2.3/gqop route). Misc. > Models: Enter, Left x25, Enter. Expect actors beyond the nearest 25 undrawn; Right x25 restores."
   },
   {
    "family": "config",
@@ -11452,7 +11458,8 @@
     "world-render: Spell casting animation and aura: songs (Valor Minuet)",
     "world-render: Spell casting animation and aura: geomancy (Indi-Regen)",
     "world-render: Spell casting animation and aura: enhancing magic (Protect on self)"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class b for all schools except blue: s2c 0x028 handler 0x1009e400 selects cast motion per spell data, no per-school branch; existing cast rows cover white, black, summoning, songs, geomancy, enhancing and ninjutsu. Blue magic is class a: needs set_blue_spells staging (kuluu-next-xfr0), then one blue spell observed from the observer view."
   },
   {
    "family": "content",
@@ -11484,7 +11491,8 @@
     "npc: Fellow face choice: selected 1A character preview",
     "npc: Fellow face choice: 1A menu and confirmation",
     "npc: Adventuring Fellow: Red Ghost personality menu and Passionate confirmation"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a for name confirm and reject (no row); b for the rest. Generic event dialog (event 10031, Unlisted Qualities), no dedicated handler. Staging: addQuest(3,77), Quest[3][77] data 15728640. At Luto pick a name and confirm; repeat and pick No; expect the confirmation prompt and return to the name page."
   },
   {
    "family": "npc",
@@ -12250,7 +12258,8 @@
    "evidence": "Not run: needs both windows visible and an OS capture that includes the cursor (screencapture -C); the harness runs Kuluu hidden and control-port screenshots omit the OS pointer. | w9 2026-12-01 not run (shared desktop, real cursor). Conflict: docs/pointer-hover-observations.md (2026-11-30) records the reference drawing its own arrow sprite, while the 2026-11-29 user decision says the baseline follows the OS arrow; recheck before scoring. | survey-aabd 2026-12-01: conflict resolved in favour of observed reference behaviour; owner moved to kuluu-next-lg9.18. Paired Kuluu capture still needed to score.",
    "scorecard_rows": [
     "input: Game pointer sprite over world and actors"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a. Pointer .ani loader 0x100091b0, selector 0x100097f0, hide 0x10009780. The reference port stubs SetCursor (runtime/portable/user32.c, d3d8.c), so its host arrow is not authoritative. Recipe: both windows visible, capture with screencapture -C; hover the world, press a movement key, recapture; check host arrow presence and keyboard hide. Owner kuluu-next-lg9.18."
   },
   {
    "family": "world-render",
@@ -13104,7 +13113,8 @@
     "kuluu_state": "partial: kuluu/src/style_lock_store.rs",
     "client_contract": "Style Lock is option 191, Normal 0 and Static 1. The Misc. 3 handler then calls 0x101a9600 with mode 4/1/0, depending on the previous value, which drives the lock logic. Readers include 0x1007f820, likely the /lockstyle command, and 0x101a9xxx. Live behaviour is already recorded in the Bead; this pass added no new behaviour.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Style Lock option 0xbf: Normal 0 / Static 1. Writers: Misc. 3, /lockstyle, job change. Server push s2c 0x11B sets 0xbf from byte +4. Vendored LSB has no 0x11B writer, so check server capability first. Recipe: xi-survey under server:lock. Wearer Static with an alternate body, observer near; the server removes the worn body. Capture s2c 0x11B, Misc. 3 readback and both looks. Expect byte 0 to mean Normal with the real look shown; without 0x11B the lock stays Static."
   },
   {
    "family": "chat",
