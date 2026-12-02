@@ -11295,7 +11295,8 @@
     "config: Config > Mouse/Cam.: keyboard camera keys follow each third- and first-person X/Y Normal/Inverted setting",
     "config: Config > Mouse/Cam.: mouse drag (Type 1, right button) turns the camera in the direction set by each third-person X/Y Normal/Inverted setting"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Options 139-142 (third X/Y default Inverted, first X/Y default Normal). Keys, stick and mouse drag share one sign flip; option 143 is Screen Edge Panning; no drag-rate slot exists. Remainder is the pad stick only: patched reference control-gamepad with the stick commands in the kuluu-next-lg9.5 comment of 2026-11-08, under each X/Y setting."
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Options 139-142 (third X/Y default Inverted, first X/Y default Normal). Keys, stick and mouse drag share one sign flip; option 143 is Screen Edge Panning; no drag-rate slot exists. Remainder is the pad stick only: patched reference control-gamepad with the stick commands in the kuluu-next-lg9.5 comment of 2026-11-08, under each X/Y setting.",
+   "observation_2026_12_02": "survey-e1c4-zc static docs/virtual-gamepad-trial-route-20261202.md: stick dead zone per axis |v|<42 of 127, no rescale; keys count only when both stick axes are 0; 139/140 (third) and 141/142 (first) negate stick X/Y; Kuluu uses radial 0.20 rescaled, sums keys and stick. Rows wait for the p3ap pad trial."
   },
   {
    "family": "targeting",
@@ -12801,7 +12802,7 @@
     "input: chat call tags pulse the controller",
     "input: Config > Effects Screen shaking filter also stops controller vibration"
    ],
-   "observation_2026_12_02": "survey-e1c4-yh static research docs/controller-vibration-research-20261202.md; setting is padmode000 field 2 (no in-game row, default on); host forwards via SDL_RumbleGamepad; live needs a pad (poll guest 0x10456de0)."
+   "observation_2026_12_02": "survey-e1c4-yh static research docs/controller-vibration-research-20261202.md; setting is padmode000 field 2 (no in-game row, default on); host forwards via SDL_RumbleGamepad; live needs a pad (poll guest 0x10456de0). | survey-e1c4-zc: rumble witness is input_rumble behind FFXI_RUMBLELOG (route on p3ap); Kuluu readback needs wuti."
   },
   {
    "family": "vendor",
