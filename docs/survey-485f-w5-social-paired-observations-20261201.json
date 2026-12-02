@@ -1,0 +1,148 @@
+{
+ "schema": "kuluu.two-client-social-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w5",
+ "identities": {
+  "summary": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu (built by another session, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), Southern San d'Oria (230) then South Gustaberg (107); server xi-trial; reference control port 54353, Kuluu key-drive 127.0.0.1:55353",
+  "reference_control_port": 54353,
+  "kuluu_key_drive": "127.0.0.1:55353"
+ },
+ "fixture": {
+  "accounts": {
+   "reference": "sv2ref1114 accid 1008 char Surveytwor charid 11",
+   "kuluu": "sv2nat1114 accid 1009 char Surveytwon charid 12"
+  },
+  "staging": "Chat filters set in both Config pages (Say ON, Shout ON, Emotes and Unity Hold, Yell OFF); Log Window 1 and 2 routing edited and reset with Log > Default; Multi-window Vertical on and off; GM !zone 107 and !pos on both chars. Client settings are launch-local.",
+  "restore": "artifacts/survey-485f/w5/fixture/before.sql and after4.sql identical (cmp) after UPDATE of chars via scratch table w5_scratch (dropped by the restore), delete+insert of char_effects, char_flags, char_history, char_recast, and a second UPDATE of chars 12 position, playtime, last_logout and lastupdate that the Kuluu logout rewrote after the first restore. Clients were shut down before the final restore; the first restore overlapped the Kuluu logout and needed the second pass. A stuck restore shell (about 50 minutes) was stopped by the coordinator."
+ },
+ "methods": {
+  "kuluu_input": "Key-drive {text:'/'} opens the chat line; kc.say2 sends escape, enter, text, enter and works for lines and slash commands. Config route: '-' then Enter, page cursor is remembered, so view after every step.",
+  "reference_input": "Control-port keys with 80 ms hold and 250 ms gap for menus; chat_send for chat lines; SDL key and text events through the control lua command (artifacts/parity-survey-61fc/g1/rtext.py and rseq.py, wrapped in artifacts/survey-485f/w5/at.py) for the chat line and picker.",
+  "chat_log": "chat_log is pre-filter and drops name bytes (kuluu-next-gug5); every line was scored from rendered frames."
+ },
+ "cases": {
+  "chat_filters_on_hold_kuluu_pair": {
+   "bead": "kuluu-next-1yjl.20",
+   "result": "Both clients show the same filter states and display say, shout, tell and emote lines in single and Vertical logs; matched row proposed. Linkshell, Unity, Yell and OFF suppression not exercised (no linkshell or Unity fixture; the Yell probe did not produce a frame comparison).",
+   "frames": "ref q8, m10, n2, t3; kuluu q7, m9, n1, s6, s10"
+  },
+  "log_window_default_and_reset": {
+   "bead": "kuluu-next-1yjl.20",
+   "result": "Log > Default prompt text, help line and resulting routing identical; lines already in the log re-sort at once on both clients.",
+   "frames": "ref y3 y4; kuluu y7 y8"
+  },
+  "log_window_custom_routing": {
+   "bead": "kuluu-next-vxne.35",
+   "result": "Window 1 Say+Shout ON makes Window 2 Say OFF on both; Shout stays ON in Window 2 on both (a line shows in both windows). With Window 2 Tell and Shout OFF: Window 2 emotes only, tells in neither window, on both. Window 1 history differs (Kuluu shows two newest lines, then hides; reference keeps 10 rows).",
+   "frames": "ref v4 v5 v12 x2 x3; kuluu v8 v9 v11 v20 x2 x3"
+  },
+  "auto_translate": {
+   "bead": "kuluu-next-0x8c.9",
+   "result": "Reference route worked on the first try (rtext.py and rseq.py through lua): '/s ' + Tab opens menu 'fep' 1/44 (Greetings, Questions, Answers, Check, Tactics, Controller, Keyboard), Enter shows 1/20 phrases, Enter inserts; chat_input '/s {All right!}'; Backspace via rtext '\\b' gives '/s All right'; Enter sends 'Surveytwor : All right' (plain). A second token followed by 'ok' sends '{All right!}ok' drawn with green and red braces; the Kuluu receiver draws the same braces. Kuluu Tab in the chat line opens no picker. Outbound packet bytes were not read; the receiver text and chat_input readbacks are the evidence.",
+   "frames": "ref o4 o5 o6 o7 p4; kuluu p1 p3"
+  },
+  "emote_motion_own_view": {
+   "bead": "kuluu-next-1yjl.13",
+   "result": "Frontal own-view frames (10 ref frames over 2 s via e7 route, 7 Kuluu frames over 2.7 s) for /salute, /clap, /sigh, /stare, /slap, /laugh, /wave, /panic, /joy, /jump, /dance2. Observations: /salute arm out then hand to chest in both; /clap hands together in front in both; /sigh head bows in both; /dance2 both dance (Kuluu waltz text, reference waltz text); /stare no visible body motion in either; /wave reference capture caught only the final lift, unresolved; /slap reference showed no arm motion in 2.1 s while Kuluu extends an arm (existing different row kuluu-next-1yjl.33 covers slap); /jump Kuluu prints '/jump: not supported yet' (existing row kuluu-next-1yjl.11.1); reference jump leaves the ground. No new row scored because the 0.9 comparison needs timing-matched frames.",
+   "frames": "ref e7_*_ref_*, e6_*_ref_*, em_*_ref_*; kuluu e6_*_kuluu_*, em_*_kuluu_*"
+  },
+  "emote_observer_side_on": {
+   "bead": "kuluu-next-1yjl.13",
+   "result": "not reached: the observer camera stayed behind or in front of the actor; no side-on frame was framed."
+  }
+ },
+ "proposed_rows": [
+  {
+   "family": "config",
+   "scenario": "Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu (built by another session, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), Southern San d'Oria (230) then South Gustaberg (107); server xi-trial; reference control port 54353, Kuluu key-drive 127.0.0.1:55353; frames artifacts/survey-485f/w5/ref/q8.png vs artifacts/survey-485f/w5/kuluu/q7.png (single window), artifacts/survey-485f/w5/ref/m10.png vs artifacts/survey-485f/w5/kuluu/m9.png and ref/n2.png vs kuluu/n1.png (Multi-window Vertical); filter pages artifacts/survey-485f/w5/ref/t3.png and artifacts/survey-485f/w5/kuluu/s6.png",
+   "identity": "november",
+   "reason": "With Say ON, Tell OFF, Shout ON, Emotes Hold and Yell OFF on both clients, the other player's say, shout, tell and emote lines all appear, in the same windows and colours, in single and Vertical logs. Linkshell, Unity and Yell lines were not exercised; OFF suppression and held-line release are not covered."
+  },
+  {
+   "family": "config",
+   "scenario": "Log Window default routing with Multi-window Vertical: chat to Window 2, system to Window 1",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu (built by another session, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), Southern San d'Oria (230) then South Gustaberg (107); server xi-trial; reference control port 54353, Kuluu key-drive 127.0.0.1:55353; frames artifacts/survey-485f/w5/ref/y4.png vs artifacts/survey-485f/w5/kuluu/y8.png after Config > Log > Default; earlier artifacts/survey-485f/w5/ref/m4.png",
+   "identity": "november",
+   "reason": "After Log > Default on both clients, say, shout, tell and emote lines (own and other player's) are in Window 2 and area, welcome, effect and local error lines are in Window 1; the lines already in the log re-sort at once on both. Battle lines are not covered."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log > Default asks to reset all log windows and restores the default routing",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu (built by another session, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), Southern San d'Oria (230) then South Gustaberg (107); server xi-trial; reference control port 54353, Kuluu key-drive 127.0.0.1:55353; frames artifacts/survey-485f/w5/ref/y3.png, y4.png vs artifacts/survey-485f/w5/kuluu/y7.png, y8.png",
+   "identity": "november",
+   "reason": "Both clients show the prompt 'Reset all log windows to their initial settings?' with Yes/No, then the help line 'Reset log window settings to the default state.' and the default routing."
+  },
+  {
+   "family": "config",
+   "scenario": "Log Window custom routing: Window 1 Say and Shout ON, Window 2 Tell and Shout OFF",
+   "status": "different",
+   "bead": "kuluu-next-vxne.35",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu (built by another session, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), Southern San d'Oria (230) then South Gustaberg (107); server xi-trial; reference control port 54353, Kuluu key-drive 127.0.0.1:55353; frames artifacts/survey-485f/w5/ref/x2.png, x3.png, v12.png vs artifacts/survey-485f/w5/kuluu/x2.png, x3.png, v11.png, v20.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Window 2 shows emotes only and tells appear in neither window on both clients. The reference Window 1 keeps 10 rows of Say and Shout history at 2 s and 27 s after F; Kuluu Window 1 shows only the two newest lines at 2 s and is not drawn at 27 s. Cause unestablished; Bead kuluu-next-vxne.35."
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Backspace after an inserted phrase leaves plain text without braces, and typing after it keeps the phrase",
+   "status": "missing",
+   "bead": "kuluu-next-3l5b",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu (built by another session, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), Southern San d'Oria (230) then South Gustaberg (107); server xi-trial; reference control port 54353, Kuluu key-drive 127.0.0.1:55353; reference artifacts/survey-485f/w5/ref/o4.png, o5.png, o6.png, o7.png, p4.png (SDL key and text events through the control lua command, artifacts/parity-survey-61fc/g1/rtext.py and rseq.py); Kuluu artifacts/survey-485f/w5/kuluu/p1.png, p3.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: '/s ' then Tab opens the category list (1/44), Enter then Enter inserts '/s {All right!}'; one Backspace gives '/s All right' (braces and '!' removed) and Enter sends it as plain 'Surveytwor : All right'; typing 'ok' after a fresh token and sending shows '{All right!}ok' with green and red braces. Kuluu Tab opens no picker ('Say> /s _' unchanged), so neither the insert nor the Backspace edit exists (kuluu-next-3l5b). Kuluu draws the received braces like the reference."
+  }
+ ],
+ "census_gaps": [
+  {
+   "census_gap": "chat: Auto-Translate: backspace an inserted dictionary term and send the remaining text without translation",
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "chat: Auto-translate: Backspace after an inserted phrase leaves plain text without braces, and typing after it keeps the phrase"
+   ]
+  },
+  {
+   "census_gap": "config: Config > Log Window 1/Window 2 routing effects for chat, battle and system lines",
+   "state": "partial: chat and system lines paired for default routing, Log > Default and one custom assignment; battle lines unobserved",
+   "scorecard_rows": [
+    "config: Log Window default routing with Multi-window Vertical: chat to Window 2, system to Window 1",
+    "config: Config > Log > Default asks to reset all log windows and restores the default routing",
+    "config: Log Window custom routing: Window 1 Say and Shout ON, Window 2 Tell and Shout OFF"
+   ]
+  },
+  {
+   "census_gap": "config: Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
+   "state": "partial: Say ON, Shout ON and Emotes Hold keep lines visible in single and multi-window logs on both clients; OFF suppression and held-line release unobserved",
+   "scorecard_rows": [
+    "config: Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs"
+   ]
+  },
+  {
+   "census_gap": "communication: Observer view of emote motions beyond /bow and /cheer",
+   "state": "partial: no side-on observer camera was reached; own-view frontal frames for /salute /wave /clap /laugh /sigh /stare /slap /panic /joy /jump /dance2 recorded in the evidence file",
+   "scorecard_rows": []
+  },
+  {
+   "census_gap": "communication: Own-view motions for the remaining 42 emotes, including a frontal /slap replay",
+   "state": "partial: 11 emotes sampled on both clients, /slap frontal replay captured but unresolved (reference showed no arm motion in 2.1 s); no new row scored",
+   "scorecard_rows": []
+  }
+ ],
+ "not_reached": "Chat Filter OFF suppression and hold-release, battle categories, spam filters, Yell routing, Linkshell and Unity lines, side-on observer emotes, 31 further own-view emotes, and the rest of two-client-social. Cause: Config menu cursor memory needed a frame after every step on both clients, one Kuluu launch queue, and the fixture restore stall.",
+ "beads_created": [
+  "kuluu-next-vxne.35"
+ ],
+ "beads_updated": [
+  "kuluu-next-1yjl.20",
+  "kuluu-next-0x8c.9",
+  "kuluu-next-1yjl.13",
+  "kuluu-next-3l5b"
+ ]
+}
