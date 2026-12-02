@@ -14828,7 +14828,7 @@
     "discovered": "2026-12-02 survey-485f-h55 (E-C1)"
    },
    "scorecard_rows": [
-    "Home Point: set home point",
+    "npc: Home Point: set home point",
     "npc: Home Point set: bind sound effect 16023 plays once at Yes, at the same level",
     "npc: Home Point set: bind sparkle continues after \"Home point set!\" and the player can walk away before it ends",
     "npc: Home Point set: bind sparkle stays at the cast point while the player walks away",
