@@ -16440,12 +16440,11 @@
   {
    "family": "chat",
    "scenario": "Area line names a zone above id 255 (Escha - Ru'Aun)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.44",
-   "evidence": "docs/transport-paired-observations-20261128.json case ruaun-droplet; artifacts/survey-8409-f/cases/ru/03-droplet-pickup",
+   "evidence": "docs/retrial-chat-config-landed-paired-observations-20261202.json; Kuluu main a2b0824c binary sha256 a1077ced (idx-survey-w35), minimal-ui 30 FPS baseline menus; stored reference text from the row's earlier evidence; char Surveyfivn, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w67/kuluu/",
    "identity": "november",
-   "reason": "Reference '=== Area: Escha - Ru'Aun ==='; Kuluu '=== Area: Escha RuAun ==='.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu now prints '=== Area: Escha - Ru'Aun ===' after !zone 289, equal to the stored reference text."
   },
   {
    "family": "world-render",
@@ -20196,11 +20195,10 @@
   {
    "family": "chat",
    "scenario": "Area line: Abyssea - La Theine arrival",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.61",
-   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/at0.png, artifacts/survey-c8a2/xd/kuluu/at0.png",
-   "reason": "Reference '=== Area: Abyssea - La Theine ==='; Kuluu '=== Area: Abyssea-La Theine ===' (spaced hyphen lost).",
+   "evidence": "docs/retrial-chat-config-landed-paired-observations-20261202.json; Kuluu main a2b0824c binary sha256 a1077ced (idx-survey-w35), minimal-ui 30 FPS baseline menus; stored reference text from the row's earlier evidence; char Surveyfivn, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w67/kuluu/",
+   "reason": "Kuluu now prints '=== Area: Abyssea - La Theine ===' with the spaced hyphen, equal to the stored reference text.",
    "identity": "november"
   },
   {
@@ -20209,8 +20207,8 @@
    "status": "different",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-yxn4.61",
-   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/m1.png, artifacts/survey-c8a2/xd/kuluu/m1.png",
-   "reason": "Reference '=== Area: Feretory ==='; Kuluu '=== Area: Mog House 1F ==='. Kuluu came from Rolanberry Fields, not a Mog House.",
+   "evidence": "docs/retrial-chat-config-landed-paired-observations-20261202.json; Kuluu main a2b0824c binary sha256 a1077ced (idx-survey-w35), minimal-ui 30 FPS baseline menus; stored reference text from the row's earlier evidence; char Surveyfivn, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w67/kuluu/",
+   "reason": "Reference '=== Area: Feretory ==='; Kuluu a2b0824c still prints '=== Area: Mog House 1F ===' after Rolanberry Fields then GM !pos into zone 285.",
    "identity": "november"
   },
   {
