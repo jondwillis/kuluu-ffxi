@@ -20,7 +20,10 @@
     "event-overlay": "A Lua NPC script bind-mounted over a missing script path. It starts the original event id on the published actor, with zero or minimal parameters and no invented text.",
     "packet-injection": "A packet recipe (opcode, size, field offsets, values, layout source). The tool encodes it into packets/<fixture>.bin; the player under test types !inject synthetic/<fixture>.bin in each client.",
     "event-overlay+packet-injection": "Both mechanisms in one scenario.",
-    "not-yet-producible": "No fixture can be written yet; the reason names the missing research or the server-side mechanism outside the map server."
+    "not-yet-producible": "No fixture can be written yet; the reason names the missing research or the server-side mechanism outside the map server.",
+    "gm-command": "GM commands typed in each client (for example !cs, !zone, !setmusic). No mount and no packet; the registry records the exact commands and staging.",
+    "packet-serve": "A packet recipe that a map-server shim sends as the answer to a client request. The derived shim image holds the module; `shim enable <id>` selects the fixture and `shim disable` restores LSB. `!inject` also accepts the same packet file.",
+    "lobby-shim": "A lobby-server shim in the derived shim image. `shim enable <id> --code N` makes the character select answer with loginErrors code N; `shim disable` restores LSB."
   },
   "fixtures": [
     {
@@ -187,7 +190,8 @@
       },
       "events": {
         "trigger": "404 then 405 on alternate Talks by the same player",
-        "params": "all zero"
+        "params": "all zero",
+        "trade": "404 on Trade with one of eight parameter slots set to 1 (slot advances each Trade)"
       },
       "layout_source": "Event ids 404 and 405 for actor key 17064140 (0x010460cc) in pinned event file ROM4/0/75.DAT, SHA256 8c131c30dedcb8983887c6a80f0b69d6d6b5b0b4a2df3ce48a65f9cf7307b6b4, game 30261102_0 (kuluu-next-f6s0.27.19, survey-u93 2026-11-29). The image ships no Michaela.lua.",
       "staging": {
@@ -200,14 +204,17 @@
         ],
         "note": "2.5 yalms south of the actor (-319.419, 0, -524.51). Target Michaela index 204 and Talk."
       },
-      "limits": "No trophy trade, stand choice settlement or storage. Talk alternates 404 and 405 for each player whatever the player holds.",
+      "limits": "No trophy trade, stand choice settlement or storage. Talk alternates 404 and 405 for each player whatever the player holds. Trade starts 404 with parameter slot n (n advances 1..8 per Trade, per player) set to 1 as a stand-parameter probe (kuluu-next-f6s0.27.19, gap 490).",
       "trials": [
         {
           "date": "2026-11-30",
           "result": "Both clients: Talk starts 404 (greeting, three choices, default Hear the details) and 405 (engraving text, Continue with the engraving? default No, thank you). Texts and rows match. With zero parameters the 405 line shows empty item slots in the reference and '.' in Kuluu. Frames artifacts/synthetic-provider-wf/ref-03-talk.png ref-04-menu.png ref-09-405b.png nat-12-talk404.png nat-14-menu404.png nat-04-end405.png.",
           "bead": "kuluu-next-f6s0.27.2.1"
         }
-      ]
+      ],
+      "probe_variant": "The stand parameter slot is undecoded; Trade advances which of eight slots carries 1.",
+      "lock_bundle": "kuluu-next-9mxi",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
     },
     {
       "id": "abyssea-campaign-talk-362-364",
@@ -363,7 +370,7 @@
       "id": "dremi-talk-9700-9704",
       "kind": "event-overlay",
       "census_gaps": [
-        "Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation"
+        "Escha Ru\u2019Aun Vorseal eligibility, purchase, activation and reactivation"
       ],
       "owner_bead": "kuluu-next-f6s0.27.17",
       "zone": {
@@ -1717,7 +1724,7 @@
       "id": "escha-ruaun-ids-text",
       "kind": "event-overlay",
       "census_gaps": [
-        "Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
+        "Ru\u2019Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
         "Ru'Aun Eschan Droplet pickup, single-item limit and sequential portal travel"
       ],
       "owner_bead": "kuluu-next-f6s0.20.16",
@@ -1791,6 +1798,2534 @@
       },
       "limits": "No eligibility, gem selection, key item or claim.",
       "trials": []
+    },
+    {
+      "id": "maze-picker-chatnachoq-20030",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Maze Monger runes and vouchers"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.58",
+      "zone": {
+        "id": 245,
+        "name": "Lower Jeuno"
+      },
+      "actor": {
+        "id": 17780943,
+        "name": "Chatnachoq",
+        "script": "Chatnachoq",
+        "source": "vendor/server data/zones/lower_jeuno/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/maze-picker-chatnachoq-20030/Chatnachoq.lua",
+        "mount": "/server/scripts/zones/Lower_Jeuno/npcs/Chatnachoq.lua"
+      },
+      "events": {
+        "trigger": "20030 on Talk; second Talk 20070",
+        "params": "all zero"
+      },
+      "layout_source": "Actor 17780943 block in ROM/21/54.DAT (events 10095, 20030, 20070) holds two 0x71 0x20 byte pairs; event VM opcode 0x71 sub 0x20 opens prvdungp (handler 0x100b93e0). Which event holds the instruction is unverified. Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json fixture_recipes (survey-485f-r1, pinned recomp 4cb22de1).",
+      "staging": {
+        "zone": 245,
+        "pos": [
+          -52.5,
+          5.9,
+          -108.0,
+          68
+        ],
+        "note": "Chatnachoq at (-53.457, 5.899, -109.398). Inject maze-0x0ad-vouchers-runes first."
+      },
+      "limits": "Candidate event only. If neither event opens the picker, record the negative result and look for the item-use path 0x101fe570.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Which of events 20030 and 20070 holds the picker instruction is unverified.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "coalition-task-delegator-2007",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Delve, Skirmish and Coalition assignments (Adoulin)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.59",
+      "zone": {
+        "id": 256,
+        "name": "Western Adoulin"
+      },
+      "actor": {
+        "id": 17825848,
+        "name": "Task Delegator",
+        "script": "Task_Delegator",
+        "source": "vendor/server data/zones/western_adoulin/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/coalition-task-delegator-2007/Task_Delegator.lua",
+        "mount": "/server/scripts/zones/Western_Adoulin/npcs/Task_Delegator.lua"
+      },
+      "events": {
+        "trigger": "by npc id: 17825848->2007, 17825849->2009, 17825850->2011, 17825851->2012",
+        "params": "all zero"
+      },
+      "layout_source": "ROM9/5/53.DAT actor blocks 17825848-17825851 (events 2007, 2009, 2011, 2012); each refers to dialog 7334-7349. Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
+      "staging": {
+        "zone": 256,
+        "pos": [
+          -86.6,
+          3.324,
+          18.0,
+          192
+        ],
+        "note": "Stand at the first Task Delegator (-86.6, 3.324, 16.45). The other three are at (-27.4, -0.676, 37.95), (99.1, -0.651, -85.6) and (-42.2, -0.65, -104.8)."
+      },
+      "limits": "No imprimatur, assignment or referendum state.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "delve-forri-porri-7600",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Delve, Skirmish and Coalition assignments (Adoulin)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.59",
+      "zone": {
+        "id": 256,
+        "name": "Western Adoulin"
+      },
+      "actor": {
+        "id": 17826147,
+        "name": "Forri-Porri",
+        "script": "Forri-Porri",
+        "source": "vendor/server data/zones/western_adoulin/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/delve-forri-porri-7600/Forri-Porri.lua",
+        "mount": "/server/scripts/zones/Western_Adoulin/npcs/Forri-Porri.lua"
+      },
+      "events": {
+        "trigger": "7600 on Talk; alternate 7548",
+        "params": "all zero"
+      },
+      "layout_source": "ROM9/5/53.DAT block 252 (events 7600, 7548, 5118). Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
+      "staging": {
+        "zone": 256,
+        "pos": [
+          59.3,
+          -0.75,
+          -68.5,
+          0
+        ]
+      },
+      "limits": "Menu only.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "skirmish-ornery-dhole-7599",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Delve, Skirmish and Coalition assignments (Adoulin)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.59",
+      "zone": {
+        "id": 256,
+        "name": "Western Adoulin"
+      },
+      "actor": {
+        "id": 17826146,
+        "name": "Ornery Dhole",
+        "script": "Ornery_Dhole",
+        "source": "vendor/server data/zones/western_adoulin/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/skirmish-ornery-dhole-7599/Ornery_Dhole.lua",
+        "mount": "/server/scripts/zones/Western_Adoulin/npcs/Ornery_Dhole.lua"
+      },
+      "events": {
+        "trigger": "7599 on Talk; alternate 7547, 7613",
+        "params": "all zero"
+      },
+      "layout_source": "ROM9/5/53.DAT block 251 (events 7599, 7547, 7613). Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
+      "staging": {
+        "zone": 256,
+        "pos": [
+          72.5,
+          -0.75,
+          -82.5,
+          218
+        ]
+      },
+      "limits": "Menu only.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "voidwatch-planar-rift-6000",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Voidwatch: rift, pyxis rewards and cruor/light lines"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.63",
+      "zone": {
+        "id": 126,
+        "name": "Qufim Island"
+      },
+      "actor": {
+        "id": 17293808,
+        "name": "Planar Rift",
+        "script": "Planar_Rift",
+        "source": "vendor/server data/zones/qufim_island/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/voidwatch-planar-rift-6000/Planar_Rift.lua",
+        "mount": "/server/scripts/zones/Qufim_Island/npcs/Planar_Rift.lua"
+      },
+      "events": {
+        "trigger": "6000 on Talk (17293809->6001, 17293810->6002)",
+        "params": "all zero"
+      },
+      "layout_source": "ROM/20/63.DAT actor blocks 17293808-17293810; they refer to dialog 11547 in ROM/24/63.DAT. Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
+      "staging": {
+        "zone": 126,
+        "pos": [
+          150.0,
+          -20.0,
+          148.0,
+          64
+        ],
+        "note": "Published position (150,-20,150) may be a placeholder; confirm the actor appears. The other rifts are at (-120, -19.304, 375) and (73, -20, 244)."
+      },
+      "limits": "No voidstone, abyssite or battle.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "voidwatch-riftworn-pyxis-6003",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Voidwatch: rift, pyxis rewards and cruor/light lines"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.63",
+      "zone": {
+        "id": 126,
+        "name": "Qufim Island"
+      },
+      "actor": {
+        "id": 17293811,
+        "name": "Riftworn Pyxis",
+        "script": "Riftworn_Pyxis",
+        "source": "vendor/server data/zones/qufim_island/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/voidwatch-riftworn-pyxis-6003/Riftworn_Pyxis.lua",
+        "mount": "/server/scripts/zones/Qufim_Island/npcs/Riftworn_Pyxis.lua"
+      },
+      "events": {
+        "trigger": "6003 on Talk",
+        "params": "all zero"
+      },
+      "layout_source": "ROM/20/63.DAT actor 17293811 (event 6003); refers to 11631, 11637, 11665. Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
+      "staging": {
+        "zone": 126,
+        "pos": [
+          150.1,
+          -20.0,
+          148.0,
+          64
+        ]
+      },
+      "limits": "Empty reward list expected with zero params.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "proto-waypoint-selbina-10012",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Proto-Waypoints: menu, cost and teleport"
+      ],
+      "owner_bead": "kuluu-next-f6s0.20.12",
+      "zone": {
+        "id": 248,
+        "name": "Selbina"
+      },
+      "actor": {
+        "id": 17793139,
+        "name": "Proto-Waypoint",
+        "script": "Proto-Waypoint",
+        "source": "vendor/server data/zones/selbina/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/proto-waypoint-selbina-10012/Proto-Waypoint.lua",
+        "mount": "/server/scripts/zones/Selbina/npcs/Proto-Waypoint.lua"
+      },
+      "events": {
+        "trigger": "10012 on Talk; 10013 on second Talk",
+        "params": "all zero"
+      },
+      "layout_source": "ROM/21/57.DAT block 96 (actor 17793139, events 10012, 10013); refers to 7845, 7847, 7848 in ROM/25/57.DAT. Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
+      "staging": {
+        "zone": 248,
+        "pos": [
+          -29.5,
+          -0.777,
+          -28.0,
+          171
+        ]
+      },
+      "limits": "No warp; an onEventFinish without setPos.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "limbus-furnace-temenos-1033-1039",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Limbus furnace: craft and reinforce equipment with area units and matter"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.40",
+      "zone": {
+        "id": 37,
+        "name": "Temenos"
+      },
+      "actor": {
+        "id": 16929280,
+        "name": "Temenos Furnace",
+        "script": "Temenos_Furnace",
+        "source": "vendor/server data/zones/temenos/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/limbus-furnace-temenos-1033-1039/Temenos_Furnace.lua",
+        "mount": "/server/scripts/zones/Temenos/npcs/Temenos_Furnace.lua"
+      },
+      "events": {
+        "trigger": "1033 to 1039 on successive Talks; 1033 with params 16138, 42, 16139",
+        "params": "1033 as the 2026-11-29 probe, others zero"
+      },
+      "layout_source": "Temenos furnace event ids 1033-1039 for actor 16929280 in ROM3/0/103.DAT (SHA256 6f7476fe29755783399fb74ac30b9b62685e37e8f11b6b543117276c7325fddf, game 30261102_0) and ROM3/0/104.DAT for Apollyon, from kuluu-next-f6s0.27.40 comments (survey-retrial94 and survey-uncharted95, 2026-11-29). Parameters 16138, 42, 16139 reproduce the probe that rendered the Fusing line in both clients; they are item ids and an amount chosen as a probe, not a recipe.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          60.0,
+          128
+        ],
+        "note": "The 2026-11-29 trials stood at the furnace coordinate (588, 0.5, 60). Target the Temenos Furnace and Talk."
+      },
+      "limits": "No inventory, unit deduction or creation. Only the dialogue and menu paths with probe parameters.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Parameter meanings of events 1034-1039 are undecoded and sent as zero. Parameters of 1033 are a probe taken from the earlier GM !cs trial.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "limbus-coffer-temenos-1027",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Limbus: inspect and open matter treasure chests under different tally states"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.41",
+      "zone": {
+        "id": 37,
+        "name": "Temenos"
+      },
+      "actor": {
+        "id": 16929362,
+        "name": "Temenos Coffer #1",
+        "script": "Temenos_Coffer_#1",
+        "source": "vendor/server data/zones/temenos/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/limbus-coffer-temenos-1027/Temenos_Coffer_#1.lua",
+        "mount": "/server/scripts/zones/Temenos/npcs/Temenos_Coffer_#1.lua"
+      },
+      "events": {
+        "trigger": "1027 on Talk",
+        "params": "all zero"
+      },
+      "layout_source": "Coffer actor 16929362 block with event 1027 (plus wildcard 65535) in ROM3/0/103.DAT (SHA256 6f7476fe29755783399fb74ac30b9b62685e37e8f11b6b543117276c7325fddf, game 30261102_0), from kuluu-next-f6s0.27.41 comment of survey-unch94, 2026-11-29. Structurally present candidate events; not proof they are the matter chest mechanism.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          -600.0,
+          84.0,
+          453.5,
+          64
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "No tally, reward or refusal state. Candidate events only.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Whether these events are the matter chest mechanism is unverified.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "limbus-coffer-temenos-1028",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Limbus: inspect and open matter treasure chests under different tally states"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.41",
+      "zone": {
+        "id": 37,
+        "name": "Temenos"
+      },
+      "actor": {
+        "id": 16929363,
+        "name": "Temenos Coffer #2",
+        "script": "Temenos_Coffer_#2",
+        "source": "vendor/server data/zones/temenos/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/limbus-coffer-temenos-1028/Temenos_Coffer_#2.lua",
+        "mount": "/server/scripts/zones/Temenos/npcs/Temenos_Coffer_#2.lua"
+      },
+      "events": {
+        "trigger": "1028 on Talk",
+        "params": "all zero"
+      },
+      "layout_source": "Coffer actor 16929363 block with event 1028 (plus wildcard 65535) in ROM3/0/103.DAT (SHA256 6f7476fe29755783399fb74ac30b9b62685e37e8f11b6b543117276c7325fddf, game 30261102_0), from kuluu-next-f6s0.27.41 comment of survey-unch94, 2026-11-29. Structurally present candidate events; not proof they are the matter chest mechanism.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          -600.0,
+          4.0,
+          173.5,
+          64
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "No tally, reward or refusal state. Candidate events only.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Whether these events are the matter chest mechanism is unverified.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "limbus-coffer-temenos-1029",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Limbus: inspect and open matter treasure chests under different tally states"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.41",
+      "zone": {
+        "id": 37,
+        "name": "Temenos"
+      },
+      "actor": {
+        "id": 16929364,
+        "name": "Temenos Coffer #3",
+        "script": "Temenos_Coffer_#3",
+        "source": "vendor/server data/zones/temenos/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/limbus-coffer-temenos-1029/Temenos_Coffer_#3.lua",
+        "mount": "/server/scripts/zones/Temenos/npcs/Temenos_Coffer_#3.lua"
+      },
+      "events": {
+        "trigger": "1029 on Talk",
+        "params": "all zero"
+      },
+      "layout_source": "Coffer actor 16929364 block with event 1029 (plus wildcard 65535) in ROM3/0/103.DAT (SHA256 6f7476fe29755783399fb74ac30b9b62685e37e8f11b6b543117276c7325fddf, game 30261102_0), from kuluu-next-f6s0.27.41 comment of survey-unch94, 2026-11-29. Structurally present candidate events; not proof they are the matter chest mechanism.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          -600.0,
+          84.0,
+          -106.5,
+          64
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "No tally, reward or refusal state. Candidate events only.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Whether these events are the matter chest mechanism is unverified.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "limbus-coffer-temenos-1030",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Limbus: inspect and open matter treasure chests under different tally states"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.41",
+      "zone": {
+        "id": 37,
+        "name": "Temenos"
+      },
+      "actor": {
+        "id": 16929365,
+        "name": "Temenos Coffer #4",
+        "script": "Temenos_Coffer_#4",
+        "source": "vendor/server data/zones/temenos/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/limbus-coffer-temenos-1030/Temenos_Coffer_#4.lua",
+        "mount": "/server/scripts/zones/Temenos/npcs/Temenos_Coffer_#4.lua"
+      },
+      "events": {
+        "trigger": "1030 on Talk",
+        "params": "all zero"
+      },
+      "layout_source": "Coffer actor 16929365 block with event 1030 (plus wildcard 65535) in ROM3/0/103.DAT (SHA256 6f7476fe29755783399fb74ac30b9b62685e37e8f11b6b543117276c7325fddf, game 30261102_0), from kuluu-next-f6s0.27.41 comment of survey-unch94, 2026-11-29. Structurally present candidate events; not proof they are the matter chest mechanism.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          -280.0,
+          -162.0,
+          -426.5,
+          64
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "No tally, reward or refusal state. Candidate events only.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Whether these events are the matter chest mechanism is unverified.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "limbus-coffer-apollyon-124-127",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Limbus: inspect and open matter treasure chests under different tally states"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.41",
+      "zone": {
+        "id": 38,
+        "name": "Apollyon"
+      },
+      "actor": {
+        "id": 16933563,
+        "name": "Apollyon Coffer #1",
+        "script": "Apollyon_Coffer_#1",
+        "source": "vendor/server data/zones/apollyon/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/limbus-coffer-apollyon-124-127/Apollyon_Coffer_#1.lua",
+        "mount": "/server/scripts/zones/Apollyon/npcs/Apollyon_Coffer_#1.lua"
+      },
+      "events": {
+        "trigger": "Coffer #1 124 on Talk (second overlay not mounted)",
+        "params": "all zero"
+      },
+      "layout_source": "Apollyon coffer blocks with event ids 124, 125, 126, 127 in ROM3/0/104.DAT (SHA256 8d20cc8a59092ed59bf7a9328e412ac4c5ee8dfca530c999fb837c077cc5cf04, game 30261102_0), from the kuluu-next-f6s0.27.41 comment of survey-unch94, 2026-11-29. Only coffer #1 is mounted; the other three actors have their own script names and are not staged.",
+      "staging": {
+        "zone": 38,
+        "pos": [
+          -212.0,
+          0.0,
+          539.5,
+          96
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "Candidate event only; no tally or reward.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Whether event 124 is the matter chest mechanism is unverified.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "alangriche-talk-420-429-450",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "National Chocobo Races: registration, Official Race and Private Race"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.8",
+      "zone": {
+        "id": 70,
+        "name": "Chocobo Circuit"
+      },
+      "actor": {
+        "id": 17063941,
+        "name": "Alangriche",
+        "script": "Alangriche",
+        "source": "vendor/server data/zones/chocobo_circuit/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/alangriche-talk-420-429-450/Alangriche.lua",
+        "mount": "/server/scripts/zones/Chocobo_Circuit/npcs/Alangriche.lua"
+      },
+      "events": {
+        "trigger": "420-429 then 450 on successive Talks",
+        "params": "all zero"
+      },
+      "layout_source": "Alangriche 17063941 events 420-429 and 450 in the zone 70 event DAT. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
+      "staging": {
+        "zone": 70,
+        "pos": [
+          -499.454,
+          0.0,
+          -371.542,
+          64
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "No registration or race state. Race scenes need server state.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case; any nonzero value is an arbitrary probe, not a retail value.",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "title-npc-talk-674-675",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "NPC title selection: nearby announcement and daily random selection"
+      ],
+      "owner_bead": "kuluu-next-yxn4.29",
+      "zone": {
+        "id": 230,
+        "name": "Southern San d'Oria"
+      },
+      "actor": {
+        "id": 17719498,
+        "name": "Moozo-Koozo",
+        "script": "Moozo-Koozo",
+        "source": "vendor/server data/zones/southern_san_doria/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/title-npc-talk-674-675/Moozo-Koozo.lua",
+        "mount": "/server/scripts/zones/Southern_San_dOria/npcs/Moozo-Koozo.lua"
+      },
+      "events": {
+        "trigger": "successive Talks: 674 clear, 674 bit 31 of param index 7, 674 bit 31 of param index 6, 675 clear, 675 index 7, 675 index 6",
+        "params": "bit 31 (0x80000000) of one parameter, zero otherwise"
+      },
+      "layout_source": "Moozo-Koozo 17719498 events 674 and 675; the bead notes that param 7 bit 31 shows the seventh option and zone 230 string 8988 is the bard option. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          83.91,
+          -0.011,
+          117.566,
+          29
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "No nearby announcement packet and no daily selection state.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Whether \"param 7\" counts from 0 or 1 is unrecorded, so both parameter indices 7 and 6 (0-based) carry the bit in separate steps.",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "venture-roll-game-table-talk-10073-10075",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Venture Roll: read the rules and join or leave a table with its area-specific entry fee"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.13",
+      "zone": {
+        "id": 245,
+        "name": "Lower Jeuno"
+      },
+      "actor": {
+        "id": 17780925,
+        "name": "Game Table",
+        "script": "Game_Table",
+        "source": "vendor/server data/zones/lower_jeuno/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/venture-roll-game-table-talk-10073-10075/Game_Table.lua",
+        "mount": "/server/scripts/zones/Lower_Jeuno/npcs/Game_Table.lua"
+      },
+      "events": {
+        "trigger": "by npc id: 17780925->10073, 17780926->10074, 17780927->10075",
+        "params": "all zero"
+      },
+      "layout_source": "Game Tables 17780925-17780927 with events 10073-10075. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor. The actor-to-event pairing is in id order and is an assumption.",
+      "staging": {
+        "zone": 245,
+        "pos": [
+          -55.0,
+          4.999,
+          -69.3,
+          227
+        ],
+        "note": "First table at (-55, 4.999, -66.8). The others are at (-59, 4.999, -73.7) and (-40.4, -1, -42.7)."
+      },
+      "limits": "No table, entry fee or turn state.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Event-to-table pairing and the entry fee parameter slot are unverified.",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "grimslight-talk-900",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.18",
+      "zone": {
+        "id": 288,
+        "name": "Escha - Zi'tah"
+      },
+      "actor": {
+        "id": 17957420,
+        "name": "Grimslight",
+        "script": "Grimslight",
+        "source": "vendor/server data/zones/escha_zitah/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/grimslight-talk-900/Grimslight.lua",
+        "mount": "/server/scripts/zones/Escha_ZiTah/npcs/Grimslight.lua"
+      },
+      "events": {
+        "trigger": "900 on Talk",
+        "params": "all zero"
+      },
+      "layout_source": "Grimslight 17957420 event 900; dialog ROM/332/106.DAT 7708-7714. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
+      "staging": {
+        "zone": 288,
+        "pos": [
+          -494.02,
+          -0.34,
+          136.41,
+          64
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "Admission only. No key-item cost, encounter or bead reward.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case; any nonzero value is an arbitrary probe, not a retail value.",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "keturah-talk-546-550",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "zone": {
+        "id": 234,
+        "name": "Bastok Mines"
+      },
+      "actor": {
+        "id": 17735852,
+        "name": "Keturah",
+        "script": "Keturah",
+        "source": "vendor/server data/zones/bastok_mines/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/keturah-talk-546-550/Keturah.lua",
+        "mount": "/server/scripts/zones/Bastok_Mines/npcs/Keturah.lua"
+      },
+      "events": {
+        "trigger": "546-550 on successive Talks",
+        "params": "all zero"
+      },
+      "layout_source": "Keturah 17735852 events 546-550. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
+      "staging": {
+        "zone": 234,
+        "pos": [
+          26.761,
+          0.871,
+          -92.187,
+          44
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "Menus only. The field marker and dig feedback are not producible.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case; any nonzero value is an arbitrary probe, not a retail value.",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "shabi-talk-5300",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Orvail Box Key: purchase and one-per-hour refusal"
+      ],
+      "owner_bead": "kuluu-next-f6s0.28.14",
+      "zone": {
+        "id": 256,
+        "name": "Western Adoulin"
+      },
+      "actor": {
+        "id": 17826177,
+        "name": "Shabi",
+        "script": "Rewardox",
+        "source": "vendor/server data/zones/western_adoulin/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/shabi-talk-5300/Rewardox.lua",
+        "mount": "/server/scripts/zones/Western_Adoulin/npcs/Rewardox.lua"
+      },
+      "events": {
+        "trigger": "5300 on Talk, three times: zero params, param 0 = 1, param 0 = 2",
+        "params": "param 0 varied as a probe"
+      },
+      "layout_source": "Shabi 17826177 event 5300; dialog 12782-12789. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor. Server data names this actor Rewardox (display name), so the mount uses that script name.",
+      "staging": {
+        "zone": 256,
+        "pos": [
+          26.0,
+          -0.15,
+          -99.0,
+          128
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "No purchase, key item or hourly refusal state.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The purchase and refusal branch selector is undecoded; param 0 values 1 and 2 are probes.",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "erudite-moogle-talk-3637-3638",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Erudite Moogle: exchange Elite Adventurer points for rewards"
+      ],
+      "owner_bead": "kuluu-next-f6s0.28.17",
+      "zone": {
+        "id": 230,
+        "name": "Southern San d'Oria"
+      },
+      "actor": {
+        "id": 17719722,
+        "name": "Erudite Moogle",
+        "script": "Erudite_Moogle",
+        "source": "vendor/server data/zones/southern_san_doria/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/erudite-moogle-talk-3637-3638/Erudite_Moogle.lua",
+        "mount": "/server/scripts/zones/Southern_San_dOria/npcs/Erudite_Moogle.lua"
+      },
+      "events": {
+        "trigger": "3637, 3638, then 3637 and 3638 with param 0 = 1234",
+        "params": "param 0 = 1234 as a probe"
+      },
+      "layout_source": "Erudite Moogle 17719722 events 3637 and 3638; zone 230 strings 16746, 16786. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          26.0,
+          2.1,
+          -5.1,
+          216
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "No point balance or reward.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The point balance parameter slot is undecoded; 1234 in param 0 is a probe.",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "mog-cowboy-talk-71-78",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Mog Cowboy: exchange bovine brands for rewards"
+      ],
+      "owner_bead": "kuluu-next-f6s0.28.18",
+      "zone": {
+        "id": 100,
+        "name": "West Ronfaure"
+      },
+      "actor": {
+        "id": 17187573,
+        "name": "'Moogle'",
+        "script": "Moogle",
+        "source": "vendor/server data/zones/west_ronfaure/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/mog-cowboy-talk-71-78/Moogle.lua",
+        "mount": "/server/scripts/zones/West_Ronfaure/npcs/Moogle.lua"
+      },
+      "events": {
+        "trigger": "71, 72, 75, 76, 77, 78 on successive Talks",
+        "params": "all zero"
+      },
+      "layout_source": "'Moogle' 17187573 events 71, 72, 75-78; zone 100 strings 8280-8330 (8329 prize menu). Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
+      "staging": {
+        "zone": 100,
+        "pos": [
+          -143.343,
+          -59.835,
+          233.347,
+          193
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "No brand count or reward.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case; any nonzero value is an arbitrary probe, not a retail value.",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "ancestry-moogle-talk-479-480",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Ancestry Moogle: inspect equipment affected by a gender change"
+      ],
+      "owner_bead": "kuluu-next-f6s0.28.22",
+      "zone": {
+        "id": 236,
+        "name": "Port Bastok"
+      },
+      "actor": {
+        "id": 17744239,
+        "name": "Ancestry Moogle",
+        "script": "Ancestry_Moogle",
+        "source": "vendor/server data/zones/port_bastok/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/ancestry-moogle-talk-479-480/Ancestry_Moogle.lua",
+        "mount": "/server/scripts/zones/Port_Bastok/npcs/Ancestry_Moogle.lua"
+      },
+      "events": {
+        "trigger": "479, 480 on successive Talks",
+        "params": "all zero"
+      },
+      "layout_source": "Ancestry Moogle 17744239 events 479 and 480; zone 236 strings 14179-14207. Other zones: 232 actor 17727687 events 832/833, 239 actor 17756513 events 579/580 (not mounted). Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
+      "staging": {
+        "zone": 236,
+        "pos": [
+          52.0,
+          8.5,
+          -223.5,
+          64
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "No gender-change equipment list.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The inspection list parameters are undecoded.",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "greyson-talk-20082-20085",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Greyson: A.M.A.N. Trove orb and voucher exchange"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.22",
+      "zone": {
+        "id": 245,
+        "name": "Lower Jeuno"
+      },
+      "actor": {
+        "id": 17781000,
+        "name": "Greyson",
+        "script": "Greyson",
+        "source": "vendor/server data/zones/lower_jeuno/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/greyson-talk-20082-20085/Greyson.lua",
+        "mount": "/server/scripts/zones/Lower_Jeuno/npcs/Greyson.lua"
+      },
+      "events": {
+        "trigger": "20082-20085 on successive Talks",
+        "params": "all zero"
+      },
+      "layout_source": "Greyson 17781000 (NPC list ROM/27/54.DAT idx 261) events 20082-20085. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
+      "staging": {
+        "zone": 245,
+        "pos": [
+          -92.0,
+          -0.255,
+          -168.0,
+          151
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "No orb or voucher state.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case; any nonzero value is an arbitrary probe, not a retail value.",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "maze-0x0ad-vouchers-runes",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Maze Monger runes and vouchers"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.58",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0AD",
+        "name": "GP_SERV_COMMAND_DUNGEON (voucher/rune bitsets)",
+        "size": 132,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Vouchers[0] (bits 0,1: items 28736, 28737)",
+            "value": 3
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Runes[0] (bits 0-2: items 28800-28802)",
+            "value": 7
+          },
+          {
+            "offset": 13,
+            "type": "u8",
+            "name": "Runes[1] (bit 0: item 28808)",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1, s2c 0x0AD handler 0x100e6290 (128-byte copy from offset 4) and list builders 0x101ffc60/0x101ffd70 (item = 0x7040+bit, 0x7080+bit). LSB 0x0ad_dungeon.h is a layout lead only. Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json.",
+      "values_note": "Arbitrary owned bits; not a retail inventory.",
+      "staging": {
+        "note": "Any zone. Inject first, then run maze-picker-chatnachoq-20030 to show the lists."
+      },
+      "limits": "State only; no visible output expected until a picker opens.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "campaign-0x071-mode2-part0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Campaign battle: Allied Notes, campaign results and ops"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.61",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x071",
+        "name": "GP_SERV_COMMAND_INFLUENCE (Mode 2 Campaign, zones 0-12)",
+        "size": 204,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Mode",
+            "value": 2
+          },
+          {
+            "offset": 9,
+            "type": "u8",
+            "name": "ZoneOffset",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "AlliedNotes",
+            "value": 1234
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "ControlledAreas (Sandoria 3, Bastok 2, Windurst 1, Beastman 4; 5 bits each)",
+            "value": 132163
+          },
+          {
+            "offset": 20,
+            "type": "u32",
+            "name": "Nations.Sandoria (Morale 50 <<18, Prosperity 60 <<25)",
+            "value": 2026373120
+          },
+          {
+            "offset": 48,
+            "type": "u32",
+            "name": "Zones[0] Owner 1 (bits 1-3)",
+            "value": 2
+          },
+          {
+            "offset": 60,
+            "type": "u32",
+            "name": "Zones[1] Owner 2",
+            "value": 4
+          },
+          {
+            "offset": 72,
+            "type": "u32",
+            "name": "Zones[2] Owner 4 + flag bit 0",
+            "value": 9
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1, s2c 0x071 handler 0x100998d0 and map callback 0x101e97d0. LSB 0x071_influence_campaign.h is a layout lead only. Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json.",
+      "values_note": "Arbitrary in-range values.",
+      "staging": {
+        "note": "Open Region Info > Campaign once and close it (registers the persistent callback). Inject part0 then part1, then reopen the Campaign map, results and allied pages."
+      },
+      "limits": "No battle, no ops. Part0 alone does not call the map callback.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "campaign-0x071-mode2-part1",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Campaign battle: Allied Notes, campaign results and ops"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.61",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x071",
+        "name": "GP_SERV_COMMAND_INFLUENCE (Mode 2 Campaign, zones 13-25)",
+        "size": 204,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Mode",
+            "value": 2
+          },
+          {
+            "offset": 9,
+            "type": "u8",
+            "name": "ZoneOffset",
+            "value": 13
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "AlliedNotes",
+            "value": 1234
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "ControlledAreas (Sandoria 3, Bastok 2, Windurst 1, Beastman 4; 5 bits each)",
+            "value": 132163
+          },
+          {
+            "offset": 20,
+            "type": "u32",
+            "name": "Nations.Sandoria (Morale 50 <<18, Prosperity 60 <<25)",
+            "value": 2026373120
+          },
+          {
+            "offset": 48,
+            "type": "u32",
+            "name": "Zones[13] Owner 3",
+            "value": 6
+          }
+        ]
+      },
+      "layout_source": "As campaign-0x071-mode2-part0; ZoneOffset+13 >= 26 triggers the callback. Pinned recomp 4cb22de1, s2c 0x071 handler 0x100998d0 and map callback 0x101e97d0. LSB 0x071_influence_campaign.h is a layout lead only. Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json.",
+      "values_note": "Arbitrary.",
+      "staging": {
+        "note": "Inject directly after part0."
+      },
+      "limits": "As part0.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "reive-momentum-score-7194",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Reive momentum gauge and Wildskeeper Reives"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.62",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message 7194)",
+            "value": 39962
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as fixture zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h, GPL lead; ROM9/5/106.DAT zone message 7194). Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
+      "values_note": "Zone message 7194 (momentum score text); UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 261,
+        "note": "!zone 261 then inject on each client."
+      },
+      "limits": "Text line only.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "reive-momentum-text-7176",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Reive momentum gauge and Wildskeeper Reives"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.62",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message 7176)",
+            "value": 39944
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as fixture zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h, GPL lead; ROM9/5/106.DAT zone message 7176). Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
+      "values_note": "Zone message 7176 (eligibility text); UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 261,
+        "note": "!zone 261 then inject on each client."
+      },
+      "limits": "Text line only.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message selector parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "reive-momentum-text-7207",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Reive momentum gauge and Wildskeeper Reives"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.62",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message 7207)",
+            "value": 39975
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as fixture zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h, GPL lead; ROM9/5/106.DAT zone message 7207). Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
+      "values_note": "Zone message 7207 (momentum 14 text); UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 261,
+        "note": "!zone 261 then inject on each client."
+      },
+      "limits": "Text line only.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message selector parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "reive-momentum-text-7209",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Reive momentum gauge and Wildskeeper Reives"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.62",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message 7209)",
+            "value": 39977
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as fixture zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h, GPL lead; ROM9/5/106.DAT zone message 7209). Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
+      "values_note": "Zone message 7209 (bonus HP recovery text); UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 261,
+        "note": "!zone 261 then inject on each client."
+      },
+      "limits": "Text line only.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message selector parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "trust-ascension-equipment-0x08f-zero",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.5",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x08F",
+        "name": "GP_SERV_COMMAND_ALTER_EGO_EQUIPMENT (field layout unknown)",
+        "size": 176,
+        "fields": []
+      },
+      "layout_source": "Recipe: docs/survey-485f-r2-provider-routes-20261201.json gap 313 (survey-485f-r2): 0x08E handler f_100e51b0, 0x08F handler f_100e5290 (176 bytes), received bits at [0x104e0f48]+0x40e65, getters 0x1014cc00, 0x10117ad0, 0x10117af0; the window init 0x101173d0 sends c2s 0x0C6 when 0x08F is absent. No LSB 0x08F sender exists. The 172-byte body layout is not decoded.",
+      "values_note": "All 172 body bytes zero.",
+      "staging": {
+        "note": "Mog House first (edit gate: 0x00A byte 0x80 bit 0x100 and 0x10097d50() false), then outside it. Inject trust-ascension-points-0x08e first. Open Status > Trust Ascension."
+      },
+      "limits": "Only the client response. No server state.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Body field meanings unknown; this is the zero control.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "trust-ascension-equipment-0x08f-probe",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.5",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x08F",
+        "name": "GP_SERV_COMMAND_ALTER_EGO_EQUIPMENT (field layout unknown)",
+        "size": 176,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "bytes",
+            "name": "Body: u16 1..86 (offset probe)",
+            "value": "0100020003000400050006000700080009000a000b000c000d000e000f0010001100120013001400150016001700180019001a001b001c001d001e001f0020002100220023002400250026002700280029002a002b002c002d002e002f0030003100320033003400350036003700380039003a003b003c003d003e003f0040004100420043004400450046004700480049004a004b004c004d004e004f005000510052005300540055005600"
+          }
+        ]
+      },
+      "layout_source": "Recipe: docs/survey-485f-r2-provider-routes-20261201.json gap 313 (survey-485f-r2): 0x08E handler f_100e51b0, 0x08F handler f_100e5290 (176 bytes), received bits at [0x104e0f48]+0x40e65, getters 0x1014cc00, 0x10117ad0, 0x10117af0; the window init 0x101173d0 sends c2s 0x0C6 when 0x08F is absent. No LSB 0x08F sender exists. The 172-byte body layout is not decoded.",
+      "values_note": "u16 values 1..86 across the 172-byte body, so a displayed value names its source offset (value n at body offset 2*(n-1)). Not retail values.",
+      "staging": {
+        "note": "As the zero fixture; read which slot or value appears and map it to its offset."
+      },
+      "limits": "Only the client response. No server state.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "All fields are an offset probe.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "brenner-0x0e6-mode2-flammes",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0E6",
+        "name": "GP_SERV_COMMAND_BALLISTA (Mode 2 SCOREBOARD, Brenner burners)",
+        "size": 40,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "Flags(=1)|Mode<<6 (Mode 2)",
+            "value": 129
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flammes",
+            "value": 524325
+          }
+        ]
+      },
+      "layout_source": "docs/survey-485f-r2-provider-routes-20261201.json gap 377 (survey-485f-r2), pinned recomp 4cb22de1: s2c 0x0E6 handler 0x100a21c0 (low 6 bits of u16@4 must be 1); HUD 0x10220d58-0x10220e9c: allegiance entity+0x1ff in 5..6, count = bits 2,5,8,11,14 of Flammes (+0x298), bit 3i per 16-bit half lights burner i; FlammeFlg (+0x29c) has no reader found. Field offsets as ballista-0x0e6-mode2-scoreboard.",
+      "values_note": "Flammes 0x00080025: low half bits 0, 2, 5; high half bit 3 (bit 19). Arbitrary trial value.",
+      "staging": {
+        "zone": 44,
+        "note": "Run !setallegiance 5, inject, then !setallegiance 6 and inject again. Restore with !setallegiance 1.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Client response only. Which half is the own team and the FlammeFlg effect are unobserved.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Which 16-bit half of Flammes is the own team is unknown; compare allegiance 5 and 6.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "brenner-0x0e6-mode2-flammes-none",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0E6",
+        "name": "GP_SERV_COMMAND_BALLISTA (Mode 2 SCOREBOARD, Brenner burners)",
+        "size": 40,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "Flags(=1)|Mode<<6 (Mode 2)",
+            "value": 129
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flammes",
+            "value": 36
+          }
+        ]
+      },
+      "layout_source": "docs/survey-485f-r2-provider-routes-20261201.json gap 377 (survey-485f-r2), pinned recomp 4cb22de1: s2c 0x0E6 handler 0x100a21c0 (low 6 bits of u16@4 must be 1); HUD 0x10220d58-0x10220e9c: allegiance entity+0x1ff in 5..6, count = bits 2,5,8,11,14 of Flammes (+0x298), bit 3i per 16-bit half lights burner i; FlammeFlg (+0x29c) has no reader found. Field offsets as ballista-0x0e6-mode2-scoreboard.",
+      "values_note": "Flammes 0x00000024: bits 2 and 5 only. Arbitrary trial value; the no-burner control.",
+      "staging": {
+        "zone": 44,
+        "note": "Run !setallegiance 5, inject, then !setallegiance 6 and inject again. Restore with !setallegiance 1.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Client response only. Which half is the own team and the FlammeFlg effect are unobserved.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Which 16-bit half of Flammes is the own team is unknown; compare allegiance 5 and 6.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7440",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7440)",
+            "value": 40208
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7440; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7468",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7468)",
+            "value": 40236
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7468; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7469",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7469)",
+            "value": 40237
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7469; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7470",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7470)",
+            "value": 40238
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7470; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7471",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7471)",
+            "value": 40239
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7471; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7472",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7472)",
+            "value": 40240
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7472; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7473",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7473)",
+            "value": 40241
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7473; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7474",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7474)",
+            "value": 40242
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7474; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7475",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7475)",
+            "value": 40243
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7475; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7476",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7476)",
+            "value": 40244
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7476; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7477",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7477)",
+            "value": 40245
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7477; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7478",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7478)",
+            "value": 40246
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7478; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7479",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7479)",
+            "value": 40247
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7479; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7480",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7480)",
+            "value": 40248
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7480; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7481",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7481)",
+            "value": 40249
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7481; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7482",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7482)",
+            "value": 40250
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7482; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7483",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7483)",
+            "value": 40251
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7483; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7484",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7484)",
+            "value": 40252
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7484; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7522",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: switch repair by Petra and observe burner repair eligibility"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7522)",
+            "value": 40290
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7522; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7523",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: switch repair by Petra and observe burner repair eligibility"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7523)",
+            "value": 40291
+          }
+        ]
+      },
+      "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
+      "values_note": "Zone 44 message 7523; UniqueNo, ActIndex and num[] are zero.",
+      "staging": {
+        "zone": 44,
+        "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "vanabout-plaudits-0x110",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Vana\u2019Bout: active objectives, Plaudits and personal reward selection"
+      ],
+      "owner_bead": "kuluu-next-f6s0.21.4.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x110",
+        "name": "GP_SERV_COMMAND_UNITY",
+        "size": 20,
+        "fields": [
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "Plaudits",
+            "value": 1234
+          }
+        ]
+      },
+      "layout_source": "docs/survey-485f-r2-provider-routes-20261201.json gap 526 (survey-485f-r2), pinned recomp 4cb22de1: 0x110 handler 0x10099070 reads u32 at 4, u16 at 8, u16 at 10 and 8 bytes at 12; the Plaudits getter 0x102321a0 returns the u16 stored from packet offset 10 (only caller: window f_10234b70); labels use category 0xc strings 520 and 521 when 0x1011a050(5)==5. Field names at 4-8 and 12 follow LSB 0x110_unity.h (lead): Sparks u24, Deeds u16, RoEUnityShared, RoEUnityLeader.",
+      "values_note": "Plaudits 1234 is arbitrary. The recipe says other fields are copied from the character; they are zero here (Sparks, Deeds and the Unity flags are not staged), so those rows may differ from a real character.",
+      "staging": {
+        "note": "Any town. Inject, then open Quests and the Vana\u2019Bout views. The alternative is to stage char_points.plaudits and zone with !exec or sql."
+      },
+      "limits": "Only the client response. Reward selection is server state.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Sparks, Deeds and the Unity bytes are zero because the character values are not read here; which menu mode shows the Plaudits row is unobserved.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "temenos-qqq-0x00e",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Temenos Limbus: display the updated color for ??? markers"
+      ],
+      "owner_bead": "kuluu-next-fk50.46",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 16929269
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 501
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x1F: position, status, name, look)",
+            "value": 31
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": 590.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z",
+            "value": 0.5
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 62.0
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "Animation (vary per injection)",
+            "value": 0
+          },
+          {
+            "offset": 52,
+            "type": "u16",
+            "name": "Model id (body+0x30)",
+            "value": 2423
+          },
+          {
+            "offset": 56,
+            "type": "cstr",
+            "name": "Name",
+            "value": "???"
+          }
+        ]
+      },
+      "layout_source": "docs/survey-485f-r2-provider-routes-20261201.json gap 497 and the kuluu-next-fk50.46 comment of survey-485f-r2 (2026-12-01): UniqueNo 16929269 (npcs.yaml qm1), ActIndex 0x1F5, zone 37, model 2423 at packet offset 0x34 (handler 0x1009b550 reads body+0x30). The other offsets (position at 12-20, SendFlg bits, animation byte at 32, name at 56) follow the LSB entity update convention and are NOT confirmed by the pinned reading; treat them as probes.",
+      "values_note": "Position (590, 0.5, 62) is near the Temenos Furnace staging coordinate. Animation byte offset 32 and SendFlg 0x1F are guesses. Vary byte 32 over 0-3 by editing the registry value between stages.",
+      "staging": {
+        "zone": 37,
+        "pos": [
+          588.0,
+          0.5,
+          57.5,
+          64
+        ],
+        "note": "!zone 37, place near the furnace coordinate, inject, and compare the marker with a stock ??? in another zone."
+      },
+      "limits": "Client response only. The condition that changes the marker colour is unknown.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Offsets of position, SendFlg, animation and name are LSB-convention guesses. Only UniqueNo, ActIndex and the model offset follow the pinned reading.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "mog-tablet-0x00e-spawn-17187553",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Mog Tablet: discover a field tablet and announce its recovery"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.36",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17187553
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 737
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x1F: position, status, name, look)",
+            "value": 31
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -141.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z",
+            "value": -59.835
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 235.847
+          },
+          {
+            "offset": 52,
+            "type": "u16",
+            "name": "Model id (body+0x30)",
+            "value": 50
+          },
+          {
+            "offset": 56,
+            "type": "cstr",
+            "name": "Name",
+            "value": "Mog-Tablet"
+          }
+        ]
+      },
+      "layout_source": "The kuluu-next-f6s0.27.36 comment of survey-485f-r2 (2026-12-01) and docs/survey-485f-r2-provider-routes-20261201.json gap 535: actor Mog-Tablet 17187553, zone 100 (ActIndex 0x2E1 = id - 0x1064000). Model 50 from vendor server data npcs.yaml (type standard); the pinned NPC DAT model was not read. Packet offsets other than UniqueNo, ActIndex and the model offset 0x34 follow the LSB entity update convention and are probes.",
+      "values_note": "Position is 2 yalms from the Mog Cowboy staging point. Not a retail tablet position.",
+      "staging": {
+        "zone": 100,
+        "pos": [
+          -143.343,
+          -59.835,
+          233.347,
+          193
+        ],
+        "note": "!zone 100, inject this fixture, then zone-msg-mog-tablet-discovery-22 and -restored-23."
+      },
+      "limits": "Spawns the actor model only. No pick-up or fly-away is simulated.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Packet offsets other than UniqueNo, ActIndex and model are LSB-convention guesses; model 50 is from server data, not the pinned DAT.",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "besieged-cutscenes-alzahbi",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Besieged: siege start, victory and defeat cutscenes with the music change in Al Zahbi"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.60",
+      "commands": [
+        "!zone 48",
+        "!setmusic 0 142",
+        "!cs 5 ... !cs 13 (one per run)"
+      ],
+      "layout_source": "Cutscene ids 5-13 and music 142 for Al Zahbi (zone 48) as recorded in docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1). No registry mount; the commands are typed in each client.",
+      "staging": {
+        "zone": 48
+      },
+      "limits": "Cutscene and music only; no siege state.",
+      "probe_variant": "Each cutscene id 5-13 is a separate run; their meaning is unverified.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "besieged-0x05e-region-info",
+      "kind": "packet-serve",
+      "census_gaps": [
+        "Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD",
+        "Besieged: encounter Level 12 beastmen and their visible battle feedback"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.65",
+      "shim": "region-info",
+      "serve": {
+        "on": "c2s 0x05A (Region Info request)",
+        "replaces": "0x05E",
+        "config": "region-info.cfg",
+        "stock": "GP_SERV_COMMAND_CONQUEST"
+      },
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x05E",
+        "name": "GP_SERV_COMMAND_CONQUEST (Conquest block zero, staged Besieged block)",
+        "size": 180,
+        "fields": [
+          {
+            "offset": 156,
+            "type": "u8",
+            "name": "Unknown9C (LSB sets 1)",
+            "value": 1
+          },
+          {
+            "offset": 160,
+            "type": "u32",
+            "name": "Besieged overview (Astral Candescence 2, Al Zahbi orders 1, Mamook level 5, Halvung level 7, Arrapago level 12, orders Mamook 1, Halvung 2, Arrapago 3)",
+            "value": 13748054
+          },
+          {
+            "offset": 164,
+            "type": "u32",
+            "name": "Mamook stronghold (orders 1, forces 200, level 5, mirror destroyed 0, mirrors 3, prisoners 7)",
+            "value": 7548481
+          },
+          {
+            "offset": 168,
+            "type": "u32",
+            "name": "Halvung stronghold (orders 2, forces 120, level 7, mirror destroyed 1, mirrors 2, prisoners 4)",
+            "value": 4373442
+          },
+          {
+            "offset": 172,
+            "type": "u32",
+            "name": "Arrapago stronghold (orders 3, forces 50, level 12, mirror destroyed 0, mirrors 1, prisoners 15)",
+            "value": 15819155
+          },
+          {
+            "offset": 176,
+            "type": "u32",
+            "name": "ImperialStanding",
+            "value": 123456
+          }
+        ]
+      },
+      "decoded": {
+        "overview": {
+          "astral_candescence": 2,
+          "al_zahbi_orders": 1,
+          "mamook_level": 5,
+          "halvung_level": 7,
+          "arrapago_level": 12,
+          "mamook_orders": 1,
+          "halvung_orders": 2,
+          "arrapago_orders": 3
+        },
+        "strongholds": {
+          "mamook": {
+            "orders": 1,
+            "forces": 200,
+            "level": 5,
+            "mirror_destroyed": 0,
+            "mirrors": 3,
+            "prisoners": 7
+          },
+          "halvung": {
+            "orders": 2,
+            "forces": 120,
+            "level": 7,
+            "mirror_destroyed": 1,
+            "mirrors": 2,
+            "prisoners": 4
+          },
+          "arrapago": {
+            "orders": 3,
+            "forces": 50,
+            "level": 12,
+            "mirror_destroyed": 0,
+            "mirrors": 1,
+            "prisoners": 15
+          }
+        },
+        "imperial_standing": 123456
+      },
+      "layout_source": "Pinned recomp 4cb22de1: 0x05A is sent by Region Info request 0x10098010; the 0x05E callback copies 176 bytes from packet offset 4 (docs/survey-485f-r1-content-mechanisms-20261201.json, Besieged section). LSB src/map/packets/s2c/0x05e_conquest.h (73e01519) is the layout lead for the field order and bit widths.",
+      "values_note": "Arbitrary in-range values. The packet replaces LSB's whole 0x05E, so the Conquest block (nation ranks, regions, conquest points) is zero while the shim is on; only the Besieged pages are under test.",
+      "probe_variant": "The Conquest block is zero except Unknown9C. The meaning of Astral Candescence values (LSB STRONGHOLD enum), the orders codes and the stronghold Unused and Mirror fields is undecoded; repeat the run with other values to map them. The 176-byte copy ends at the ImperialStanding offset (0xB0), so whether the page reads ImperialStanding from the 0x05E is unconfirmed.",
+      "staging": {
+        "note": "Lock server with the shim image. shim enable besieged-0x05e-region-info, then Region Info > Besieged on each client. The reference skips the request when the last 0x05E is 120 clock units old or less; wait before the second open."
+      },
+      "limits": "Region Info pages only. No attack announcements, battle HUD, cutscenes or Level 12 monsters; those need other fixtures.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "colonization-0x071-mode3",
+      "kind": "packet-serve",
+      "census_gaps": [
+        "Delve, Skirmish and Coalition assignments (Adoulin)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.65",
+      "shim": "region-info",
+      "serve": {
+        "on": "c2s 0x05A (Region Info request)",
+        "replaces": "0x071-mode3",
+        "config": "region-info.cfg",
+        "stock": "GP_SERV_COMMAND_INFLUENCE::COLONIZATION"
+      },
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x071",
+        "name": "GP_SERV_COMMAND_INFLUENCE (Mode 3 Colonization)",
+        "size": 204,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Mode (Colonization)",
+            "value": 3
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Length (LSB value)",
+            "value": 52
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "Ranks (Pioneers 2, Peacekeepers 3, Couriers 4, Scouts 5, Inventors 6, Mummers 7; 4 bits each)",
+            "value": 7754802
+          },
+          {
+            "offset": 24,
+            "type": "u32",
+            "name": "Zones.Yahse Hunting Grounds (rate 50, current bivouacs 2, max bivouacs 3)",
+            "value": 3378
+          },
+          {
+            "offset": 28,
+            "type": "u32",
+            "name": "Zones.Ceizak Battlegrounds (rate 100, current bivouacs 1, max bivouacs 3)",
+            "value": 3300
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Zones.Foret de Hennetiel (rate 25, current bivouacs 0, max bivouacs 4)",
+            "value": 4121
+          },
+          {
+            "offset": 36,
+            "type": "u32",
+            "name": "Zones.Yorcia Weald (rate 75, current bivouacs 3, max bivouacs 3)",
+            "value": 3531
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Zones.Morimar Basalt Fields (rate 0, current bivouacs 1, max bivouacs 5)",
+            "value": 5248
+          },
+          {
+            "offset": 44,
+            "type": "u32",
+            "name": "Zones.Marjami Ravine (rate 10, current bivouacs 2, max bivouacs 4)",
+            "value": 4362
+          },
+          {
+            "offset": 48,
+            "type": "u32",
+            "name": "Zones.Kamihr Drifts (rate 99, current bivouacs 0, max bivouacs 4)",
+            "value": 4195
+          },
+          {
+            "offset": 52,
+            "type": "u32",
+            "name": "Zones.Ra'Kaznar (rate 60, current bivouacs 4, max bivouacs 5)",
+            "value": 5692
+          },
+          {
+            "offset": 56,
+            "type": "i32",
+            "name": "Bayld",
+            "value": 123456
+          }
+        ]
+      },
+      "decoded": {
+        "ranks": {
+          "pioneers": 2,
+          "peacekeepers": 3,
+          "couriers": 4,
+          "scouts": 5,
+          "inventors": 6,
+          "mummers": 7
+        },
+        "zones": [
+          {
+            "zone": "Yahse Hunting Grounds",
+            "rate": 50,
+            "current": 2,
+            "max": 3
+          },
+          {
+            "zone": "Ceizak Battlegrounds",
+            "rate": 100,
+            "current": 1,
+            "max": 3
+          },
+          {
+            "zone": "Foret de Hennetiel",
+            "rate": 25,
+            "current": 0,
+            "max": 4
+          },
+          {
+            "zone": "Yorcia Weald",
+            "rate": 75,
+            "current": 3,
+            "max": 3
+          },
+          {
+            "zone": "Morimar Basalt Fields",
+            "rate": 0,
+            "current": 1,
+            "max": 5
+          },
+          {
+            "zone": "Marjami Ravine",
+            "rate": 10,
+            "current": 2,
+            "max": 4
+          },
+          {
+            "zone": "Kamihr Drifts",
+            "rate": 99,
+            "current": 0,
+            "max": 4
+          },
+          {
+            "zone": "Ra'Kaznar",
+            "rate": 60,
+            "current": 4,
+            "max": 5
+          }
+        ],
+        "bayld": 123456
+      },
+      "layout_source": "Pinned recomp 4cb22de1: s2c 0x071 handler 0x100998d0, one-shot callback 0x101e9830 registered by Region Info request 0x10098010 (docs/survey-485f-r1-content-mechanisms-20261201.json, Coalition section). Packet offsets 0x10 ranks, 0x18..0x37 zone records, 0x38 Bayld. LSB 0x071_influence_colonization.h is the lead for field widths and the coalition order.",
+      "values_note": "Arbitrary in-range values. Zone record: rate bits 0-6, current bivouacs 7-9, max bivouacs 10-12.",
+      "probe_variant": "The coalition rank order is an LSB lead; the unknown00 and unknown01 words stay zero as in LSB; whether the zone order matches the page order is unconfirmed.",
+      "staging": {
+        "note": "Lock server with the shim image. shim enable colonization-0x071-mode3, then Region Info > Colonization. Both fixtures can be on at once: one 0x05A answers with both."
+      },
+      "limits": "Region Info colonization pages only. No Delve, Skirmish or Coalition events; the Adoulin overlays cover those.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "lobby-error-select",
+      "kind": "lobby-shim",
+      "census_gaps": [
+        "Expansion entitlement and update notices in the lobby"
+      ],
+      "owner_bead": "kuluu-next-f6s0.32.3.1",
+      "shim": "lobby-error",
+      "serve": {
+        "on": "character select (data_session, before the player-cap check)",
+        "config": "lobby-error.cfg",
+        "stock": "LSB select reply"
+      },
+      "lobby_reply": {
+        "size": 36,
+        "result": 4,
+        "code_offset": 32,
+        "code_type": "u16",
+        "code": "chosen at enable time (--code N)"
+      },
+      "layout_source": "LSB 73e01519 src/login/login_helpers.cpp generateErrorMessage (0x24 bytes: IXFF terminator, result 4, loginErrors code u16 at 0x20, MD5) and the existing select-time errors in src/login/data_session.cpp (WORLD_IS_FULL, CHARACTER_ALREADY_LOGGED_IN). Kuluu decodes the same frame in kuluu-session/src/lobby_client.rs (decode_view_error).",
+      "values_note": "The wire code that selects ROM/165/70 entries 24 and 25 is unknown. Sweep codes; the client shows FFXI-3000 plus the code (kuluu-next-7m8.27.6).",
+      "probe_variant": "Every code except the 11 in LSB login_errors.h is a probe. Sweep list: LSB codes 201 208 305 313 314 316 317 321 331 332 339, then 1-40 and 100-140 in steps until entries 24 and 25 appear.",
+      "staging": {
+        "note": "Lock server with the shim image. shim enable lobby-error-select --code N, then log in and select a character on the reference. The refusal replaces the select reply for every character; shim disable restores it."
+      },
+      "limits": "Select-time refusal only. Lobby roster flags (expansion entitlement bits) are not changed.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
     }
   ],
   "gaps": [
@@ -1809,7 +4344,8 @@
       "owner_bead": "kuluu-next-f6s0.27.8",
       "fixture_group": "chocobo-racing-synthetic",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on the Chocobo Circuit registrar starting pinned events 420-429/450; registration params need decoding first."
+      "route": "Overlay on the Chocobo Circuit registrar starting pinned events 420-429/450; registration params need decoding first.",
+      "fixture": "alangriche-talk-420-429-450"
     },
     {
       "scenario": "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows",
@@ -1856,15 +4392,25 @@
       "owner_bead": "kuluu-next-f6s0.27",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "packet-injection",
-      "route": "Inject s2c 0x071 campaign/influence data; region-info campaign sub-windows read it. Layout from LSB header (lead) and pinned reader."
+      "route": "Inject s2c 0x071 campaign/influence data; region-info campaign sub-windows read it. Layout from LSB header (lead) and pinned reader.",
+      "fixture": "campaign-0x071-mode2-part0",
+      "also_fixtures": [
+        "campaign-0x071-mode2-part1"
+      ]
     },
     {
       "scenario": "Delve, Skirmish and Coalition assignments (Adoulin)",
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27",
       "fixture_group": "unsupported-content-provider",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Original Coalition/Delve/Skirmish event ids and arguments are not identified in pinned event DATs; research them first, then event-overlay."
+      "fixture_kind": "event-overlay",
+      "fixture": "coalition-task-delegator-2007",
+      "also_fixtures": [
+        "delve-forri-porri-7600",
+        "skirmish-ornery-dhole-7599",
+        "colonization-0x071-mode3"
+      ],
+      "route": "Overlays start the pinned Coalition, Delve and Skirmish event ids with zero parameters. Colonization 0x071 Mode 3 comes from the region-info shim (colonization-0x071-mode3, kuluu-next-f6s0.27.65); stage Bayld with !addcurrency bayld."
     },
     {
       "scenario": "Free-trial account restrictions on tells and level",
@@ -1880,23 +4426,34 @@
       "owner_bead": "kuluu-next-f6s0.27",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "packet-injection",
-      "route": "Candidate s2c 0x075 progress rows, only after the pinned reader is shown to draw momentum from 0x075."
+      "route": "Candidate s2c 0x075 progress rows, only after the pinned reader is shown to draw momentum from 0x075.",
+      "fixture": "reive-momentum-score-7194",
+      "also_fixtures": [
+        "reive-momentum-text-7176",
+        "reive-momentum-text-7207",
+        "reive-momentum-text-7209"
+      ]
     },
     {
       "scenario": "Voidwatch: rift, pyxis rewards and cruor/light lines",
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27",
       "fixture_group": "unsupported-content-provider",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Rift and pyxis event ids/arguments are not identified in pinned zone event DATs; research first, then event-overlay plus 0x118 currency packets."
+      "fixture_kind": "event-overlay",
+      "fixture": "voidwatch-planar-rift-6000",
+      "also_fixtures": [
+        "voidwatch-riftworn-pyxis-6003"
+      ],
+      "route": "Overlays start Planar Rift events 6000-6002 and Riftworn Pyxis 6003 with zero parameters in Qufim Island."
     },
     {
       "scenario": "Expansion entitlement and update notices in the lobby",
       "family": "lobby",
       "owner_bead": "kuluu-next-f6s0.32.3",
       "fixture_group": "session-account-service",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Lobby protocol (connect/view server), outside the map server; !inject cannot reach it. Needs a lobby-side provider."
+      "fixture_kind": "lobby-shim",
+      "fixture": "lobby-error-select",
+      "route": "Lobby shim answers the character select with a chosen loginErrors code (kuluu-next-f6s0.32.3.1). Optional map fixture: s2c 0x04B with byte 0xc = 0xf9."
     },
     {
       "scenario": "Elevator/room restrictions: refusal lines",
@@ -1928,8 +4485,9 @@
       "family": "npc",
       "owner_bead": "kuluu-next-yxn4.29",
       "fixture_group": "event-dialogue",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Original NPC, event and selection rules are not identified in pinned data."
+      "fixture_kind": "event-overlay",
+      "fixture": "title-npc-talk-674-675",
+      "route": "Overlay on Moozo-Koozo cycling events 674 and 675 with bit 31 set and clear in the candidate parameter slot."
     },
     {
       "scenario": "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion",
@@ -1938,7 +4496,11 @@
       "fixture_group": "retail-only-content",
       "fixture_kind": "packet-injection",
       "route": "Inject 0x08E with nonzero Upgrades/Costs and 0x08F Owned/Categories; unlock trigger for the Status row is unknown and must be found first.",
-      "fixture": "trust-ascension-points-0x08e"
+      "fixture": "trust-ascension-points-0x08e",
+      "also_fixtures": [
+        "trust-ascension-equipment-0x08f-zero",
+        "trust-ascension-equipment-0x08f-probe"
+      ]
     },
     {
       "scenario": "Proto-Waypoints: menu, cost and teleport",
@@ -1946,7 +4508,8 @@
       "owner_bead": "kuluu-next-f6s0.20.12",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on the published Proto-Waypoint actors starting their pinned menu event; event ids still to be read from the Adoulin zone event DATs."
+      "route": "Overlay on the published Proto-Waypoint actors starting their pinned menu event; event ids still to be read from the Adoulin zone event DATs.",
+      "fixture": "proto-waypoint-selbina-10012"
     },
     {
       "scenario": "Crafting Escutcheon quest: natural customer-order assignment, proximity reminder and on-site synthesis",
@@ -1981,7 +4544,7 @@
       "route": "Overlay on the Mog Garden rearing NPC starting fid 85615 entry 8609; params unknown."
     },
     {
-      "scenario": "Monster rearing: select, replace and stop Chacharoon’s cheer using shining stars",
+      "scenario": "Monster rearing: select, replace and stop Chacharoon\u2019s cheer using shining stars",
       "family": "activities",
       "owner_bead": "kuluu-next-f6s0.27.9",
       "fixture_group": "mog-garden-provider",
@@ -2027,7 +4590,29 @@
       "owner_bead": "kuluu-next-f6s0.27.12",
       "fixture_group": "brenner-provider",
       "fixture_kind": "packet-injection",
-      "route": "Inject 0x0E6 mode 2 Flammes/FlammeFlg with zone 44 text 7440, 7468-7478."
+      "route": "Inject 0x0E6 mode 2 Flammes/FlammeFlg with zone 44 text 7440, 7468-7478.",
+      "fixture": "brenner-0x0e6-mode2-flammes",
+      "also_fixtures": [
+        "brenner-0x0e6-mode2-flammes-none",
+        "zone-msg-brenner-44-7440",
+        "zone-msg-brenner-44-7468",
+        "zone-msg-brenner-44-7469",
+        "zone-msg-brenner-44-7470",
+        "zone-msg-brenner-44-7471",
+        "zone-msg-brenner-44-7472",
+        "zone-msg-brenner-44-7473",
+        "zone-msg-brenner-44-7474",
+        "zone-msg-brenner-44-7475",
+        "zone-msg-brenner-44-7476",
+        "zone-msg-brenner-44-7477",
+        "zone-msg-brenner-44-7478",
+        "zone-msg-brenner-44-7479",
+        "zone-msg-brenner-44-7480",
+        "zone-msg-brenner-44-7481",
+        "zone-msg-brenner-44-7482",
+        "zone-msg-brenner-44-7483",
+        "zone-msg-brenner-44-7484"
+      ]
     },
     {
       "scenario": "Brenner: switch repair by Petra and observe burner repair eligibility",
@@ -2035,7 +4620,13 @@
       "owner_bead": "kuluu-next-f6s0.27.12",
       "fixture_group": "brenner-provider",
       "fixture_kind": "packet-injection",
-      "route": "Inject 0x0E6 mode 2 burner state with zone 44 text 7522-7523."
+      "route": "Inject 0x0E6 mode 2 burner state with zone 44 text 7522-7523.",
+      "fixture": "zone-msg-brenner-44-7522",
+      "also_fixtures": [
+        "zone-msg-brenner-44-7523",
+        "zone-msg-brenner-44-7470",
+        "zone-msg-brenner-44-7471"
+      ]
     },
     {
       "scenario": "Venture Roll: read the rules and join or leave a table with its area-specific entry fee",
@@ -2043,7 +4634,8 @@
       "owner_bead": "kuluu-next-f6s0.27.13",
       "fixture_group": "npc-minigames",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on the Lower Jeuno table NPC (fid 6665 messages 9606, 9626-9629); event ids to be identified."
+      "route": "Overlay on the Lower Jeuno table NPC (fid 6665 messages 9606, 9626-9629); event ids to be identified.",
+      "fixture": "venture-roll-game-table-talk-10073-10075"
     },
     {
       "scenario": "Venture Roll: double up, hold fast, bust and collect the table payout",
@@ -2076,10 +4668,11 @@
       "owner_bead": "kuluu-next-f6s0.27.18",
       "fixture_group": "escha-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on the Escha Grimslight NPC; the event-to-text link is unidentified."
+      "route": "Overlay on the Escha Grimslight NPC; the event-to-text link is unidentified.",
+      "fixture": "grimslight-talk-900"
     },
     {
-      "scenario": "Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation",
+      "scenario": "Escha Ru\u2019Aun Vorseal eligibility, purchase, activation and reactivation",
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27.17",
       "fixture_group": "escha-provider",
@@ -2092,8 +4685,9 @@
       "family": "activities",
       "owner_bead": "kuluu-next-f6s0.27.4",
       "fixture_group": "chocobo-raising-synthetic",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Needs a field marker entity plus distance-driven server feedback; pinned resources unidentified."
+      "fixture_kind": "event-overlay",
+      "fixture": "keturah-talk-546-550",
+      "route": "Overlay on Keturah cycling events 546-550. The field marker and dig feedback are not producible."
     },
     {
       "scenario": "Adventuring Fellow: earn Fellow Points and exchange them for fellow items",
@@ -2149,8 +4743,9 @@
       "family": "world-render",
       "owner_bead": "kuluu-next-fk50.46",
       "fixture_group": "update-specific-zones",
-      "fixture_kind": "not-yet-producible",
-      "reason": "The triggering condition is unknown; GM-spawning the ??? actor may suffice once identified."
+      "fixture_kind": "packet-injection",
+      "fixture": "temenos-qqq-0x00e",
+      "route": "Inject an s2c 0x00E for the ??? marker (actor 16929269) and compare the colour; the animation byte is the probe variable."
     },
     {
       "scenario": "Besieged: encounter Level 12 beastmen and their visible battle feedback",
@@ -2194,7 +4789,8 @@
       "owner_bead": "kuluu-next-f6s0.28.14",
       "fixture_group": "vendor-exchange-synthetic",
       "fixture_kind": "event-overlay",
-      "route": "Overlay starting the pinned dialogue event (12782-12789); hourly refusal needs a variable."
+      "route": "Overlay starting the pinned dialogue event (12782-12789); hourly refusal needs a variable.",
+      "fixture": "shabi-talk-5300"
     },
     {
       "scenario": "Adoulin notorious monsters: reward-box eligibility, opening and expiry",
@@ -2258,15 +4854,16 @@
       "route": "Overlay starts 1057 on Talk and 1058 on Trade."
     },
     {
-      "scenario": "Vana’Bout: active objectives, Plaudits and personal reward selection",
+      "scenario": "Vana\u2019Bout: active objectives, Plaudits and personal reward selection",
       "family": "quests-roe",
       "owner_bead": "kuluu-next-f6s0.21.4",
       "fixture_group": "quest-progression",
       "fixture_kind": "packet-injection",
-      "route": "Inject 0x111/0x112 RoE rows for Vana'Bout objectives; Plaudits counter source unidentified."
+      "route": "Inject 0x111/0x112 RoE rows for Vana'Bout objectives; Plaudits counter source unidentified.",
+      "fixture": "vanabout-plaudits-0x110"
     },
     {
-      "scenario": "Coordinator Moogle: claim Vana’Bout overall reward",
+      "scenario": "Coordinator Moogle: claim Vana\u2019Bout overall reward",
       "family": "npc",
       "owner_bead": "kuluu-next-f6s0.27.32",
       "fixture_group": "seasonal-event-provider",
@@ -2287,7 +4884,8 @@
       "owner_bead": "kuluu-next-f6s0.28.17",
       "fixture_group": "vendor-exchange-synthetic",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on Erudite Moogle once the reward event id is read from pinned data."
+      "route": "Overlay on Erudite Moogle once the reward event id is read from pinned data.",
+      "fixture": "erudite-moogle-talk-3637-3638"
     },
     {
       "scenario": "Blazing Buffaloes: guide cows and calves and collect bovine brands",
@@ -2303,7 +4901,8 @@
       "owner_bead": "kuluu-next-f6s0.28.18",
       "fixture_group": "vendor-exchange-synthetic",
       "fixture_kind": "event-overlay",
-      "route": "Resolve the Mog Cowboy actor from pinned data first, then overlay."
+      "route": "Resolve the Mog Cowboy actor from pinned data first, then overlay.",
+      "fixture": "mog-cowboy-talk-71-78"
     },
     {
       "scenario": "Curator Moogle: inspect requirements and trade for seasonal items",
@@ -2323,7 +4922,8 @@
       "route": "Inject the zone-base-relative messages 0-15 (0x02A) for discovery and recovery.",
       "fixture": "zone-msg-mog-tablet-discovery-22",
       "also_fixtures": [
-        "zone-msg-mog-tablet-restored-23"
+        "zone-msg-mog-tablet-restored-23",
+        "mog-tablet-0x00e-spawn-17187553"
       ]
     },
     {
@@ -2349,8 +4949,9 @@
       "family": "npc",
       "owner_bead": "kuluu-next-f6s0.28.22",
       "fixture_group": "vendor-exchange-synthetic",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Only a retail lead; actor and event unidentified."
+      "fixture_kind": "event-overlay",
+      "fixture": "ancestry-moogle-talk-479-480",
+      "route": "Overlay on the Port Bastok Ancestry Moogle cycling events 479 and 480."
     },
     {
       "scenario": "Limbus furnace: craft and reinforce equipment with area units and matter",
@@ -2358,7 +4959,8 @@
       "owner_bead": "kuluu-next-f6s0.27.40",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay starting Temenos 1033-1039 / Apollyon 132-145."
+      "route": "Overlay starting Temenos 1033-1039 / Apollyon 132-145.",
+      "fixture": "limbus-furnace-temenos-1033-1039"
     },
     {
       "scenario": "Limbus: encounter notorious monsters and receive battle feedback",
@@ -2374,7 +4976,14 @@
       "owner_bead": "kuluu-next-f6s0.27.41",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on coffers starting events 1027-1030 / 124-127."
+      "route": "Overlay on coffers starting events 1027-1030 / 124-127.",
+      "fixture": "limbus-coffer-temenos-1027",
+      "also_fixtures": [
+        "limbus-coffer-temenos-1028",
+        "limbus-coffer-temenos-1029",
+        "limbus-coffer-temenos-1030",
+        "limbus-coffer-apollyon-124-127"
+      ]
     }
   ]
 }

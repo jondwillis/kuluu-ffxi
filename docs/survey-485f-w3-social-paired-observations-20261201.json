@@ -1,0 +1,114 @@
+{
+ "schema": "kuluu.two-client-social-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w3",
+ "identities": {
+  "summary": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (identity as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, no addons/texture/font pack beyond launcher control addon, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu at main a25397ab (exe built by another session), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), zone 107 South Gustaberg x585-593 y-340..-337; server xi-trial",
+  "reference_control_port": 54353,
+  "kuluu_key_drive": "127.0.0.1:55353"
+ },
+ "fixture": {
+  "accounts": {
+   "reference": "sv2ref1114 accid 1008 char Surveytwor charid 11",
+   "kuluu": "sv2nat1114 accid 1009 char Surveytwon charid 12"
+  },
+  "staging": "GM !zone 107 and !pos moves on both chars; reference Config > Chat Filters (Say ON, Shout ON, Linkshell Hold, Unity Hold, Emotes Hold, Yell OFF, Assist J/E ON) and Windows > Multi-window Vertical toggled",
+  "restore": "artifacts/survey-485f/w3/fixture/before.sql vs after2.sql identical (cmp) after UPDATE of chars via a scratch table and delete+insert of char_effects, char_flags, char_history, char_recast; accounts_sessions rows differ because clients logged out. Chat filter state is stored in chars.chatfilters_1 and was restored by the same update. Reference Multi-window setting is launch-local."
+ },
+ "methods": {
+  "reference_log_window": "Pressing F in the reference world selects the Log Window and expands it, so rows are visible in screenshots (before this the log was clipped). Config route: minus, right, Enter opens Config on its last page; Chat Filters rows cycle OFF/ON/Hold with Enter.",
+  "reference_chat_injection": "xi.packets.inject(false, bytes) with a hand-built 0x017 chat packet: u8 id 0x17, u8 size/2, u16 0, u8 kind@4, u8 gm@5, u16 zone@6, 15-byte name@8, text@23, NUL padded to 4 bytes. Layout taken from the interop decoder already in kuluu-session decode_chat_std. Kinds used: 0 Say, 1 Shout, 3 Tell, 4 Party, 5 Linkshell, 8 Emote, 26 Yell, 27 Linkshell 2, 33 Unity. Lines appear in the reference log window as in a real receipt. chat_log (control port) is a pre-filter buffer and its decoder mangles player names (kuluu-next-gug5); text was scored from rendered frames only.",
+  "kuluu_input": "Key-drive {text:'/'} opens the chat line with a slash; {key:backspace} then {text:'!cmd'} then Enter sends a GM command. Enter alone with a target selected opens the command menu instead of chat. Arrow keys turn and pitch the chase camera.",
+  "gm_pos": "!pos x y z [zone] [player]: y is height. Passing a zone id for the current zone reloads the zone; the reference stuck at 'Downloading data' then FFXI-3001 once and returned to the lobby (relogged normally). A zone-less !pos also sent the Kuluu char to Bastok Mines once."
+ },
+ "cases": {
+  "emote_observer_text": {
+   "bead": "kuluu-next-1yjl.13",
+   "reference": "Reference rendered frame artifacts/survey-485f/w3/ref/inj_mw1.png (Log Window 2) shows 'Surveytwor claps his hands.', 'Surveytwor shakes with laughter!', 'Surveytwor sulks.', 'Surveytwor salutes.', 'Surveytwor panics!', 'Surveytwor motions joyfully.' with the full actor name. The control-port chat_log text for these lines ('urveytworclaps his hands.') is not used as evidence: its decoder drops the first letters of names (kuluu-next-gug5).",
+   "kuluu": "Kuluu chat panel shows 'Surveytwor claps his hands.', 'Surveytwor shakes with laughter!', 'Surveytwor sulks.', 'Surveytwor salutes.', 'Surveytwor panics!', 'Surveytwor motions joyfully.' at +1.1 s after each send.",
+   "frames": "artifacts/survey-485f/w3/kuluu/E_ref_<emote>_1..3.png (Kuluu observer, 0.2/1.1/2.3 s), artifacts/survey-485f/w3/kuluu/txt.png; ref own-view artifacts/survey-485f/w3/ref/E_ref_*_own.png",
+   "result": "text identical for 6 of 6, compared against the rendered reference frame"
+  },
+  "emote_observer_motion": {
+   "bead": "kuluu-next-1yjl.13",
+   "result": "unresolved: the observer camera sees the actor from behind at about 5 yalms; small arm and body pose changes appear between frames (salute, laugh) but a clap or joy pose cannot be read at this angle. A side or front view of the actor is needed. Kuluu-acts/reference-observes direction and own-view frontal /slap were not captured."
+  },
+  "chat_filters_no_suppression_reference": {
+   "bead": "kuluu-next-1yjl.20",
+   "reference": "Single-window: with Say ON, Shout ON, Linkshell Hold, Unity Hold, Emotes Hold, Yell OFF (Tell, Party, Linkshell 2 OFF), injected Say, Shout, Tell, Party, Linkshell, Emote, Yell, Linkshell 2 lines all appeared in the log window (inj_s1.png; baseline with defaults inj_base.png shows the same set). Multi-window Vertical (Config > Windows > Shared): all those chat lines appear in Window 2 and only the Area, Welcome and server message lines sit in Window 1 (inj_mw1.png, mw2.png).",
+   "kuluu": "not run this session",
+   "result": "ON and Hold do not hide Say, Shout, Linkshell, Unity, Emote or Yell lines in either window mode with default Log routing. The chooser has no visible receive-side effect for chat kinds in this trial. Battle and system categories untested. Unity line missing in one frame was a late arrival, shown in the next frame."
+  },
+  "log_window_default_routing_reference": {
+   "bead": "kuluu-next-1yjl.20",
+   "reference": "Default Log Window assignment with Multi-window Vertical: chat kinds and own emote lines go to Window 2 (upper), server and area lines go to Window 1 (lower, label 'Window1:Say'). Log > Window 1/Window 2 pages state 'Only active when multiple windows are displayed'.",
+   "kuluu": "not run this session",
+   "result": "reference default routing recorded; custom Window 1/Window 2 assignments and Kuluu multi-window behaviour not observed"
+  },
+  "auto_translate_picker": {
+   "bead": "kuluu-next-0x8c.9",
+   "result": "blocked on input route: with xi.chat.input() reporting the line open (true, text 'hi '), control-port keys tab, ctrl+tab and ctrl+space each acted on the world (target Huge Hornet, then Surveytwon) and no picker opened. Kuluu has no picker. Next: a patched or Lua key path that delivers keys to the chat line (xi.input.inject with a DIK code) or a hook on the picker call."
+  },
+  "kuluu_lockon": {
+   "bead": "kuluu-next-rpig",
+   "result": "Kuluu prints '/lockon: not supported yet' (existing Bead rpig)."
+  }
+ },
+ "proposed_rows": [
+  {
+   "family": "emote",
+   "scenario": "Observer view of /clap, /laugh, /sulk, /salute, /panic and /joy: chat text",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (identity as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, no addons/texture/font pack beyond launcher control addon, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu at main a25397ab (exe built by another session), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), zone 107 South Gustaberg x585-593 y-340..-337; server xi-trial; frames artifacts/survey-485f/w3/kuluu/E_ref_*_3.png and txt.png",
+   "reason": "Kuluu text for all six equals the rendered reference Log Window line (inj_mw1.png) with the actor name."
+  },
+  {
+   "family": "emote",
+   "scenario": "Observer view of emote motion poses for /clap, /laugh, /sulk, /salute, /panic and /joy",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (identity as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, no addons/texture/font pack beyond launcher control addon, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu at main a25397ab (exe built by another session), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), zone 107 South Gustaberg x585-593 y-340..-337; server xi-trial",
+   "reason": "Observer camera sees the actor from behind; pose changes cannot be compared. Needs a side-on view and a reference observer frame."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters ON and Hold keep chat lines visible in single and multi-window logs (reference)",
+   "status": "unverified",
+   "bead": "kuluu-next-vxne.4.1",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (identity as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, no addons/texture/font pack beyond launcher control addon, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu at main a25397ab (exe built by another session), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), zone 107 South Gustaberg x585-593 y-340..-337; server xi-trial",
+   "reason": "Reference side recorded; Kuluu receive side with injected or peer lines not paired in this session."
+  },
+  {
+   "family": "config",
+   "scenario": "Log Window default routing with Multi-window Vertical: chat to Window 2, system to Window 1 (reference)",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (identity as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, no addons/texture/font pack beyond launcher control addon, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu at main a25397ab (exe built by another session), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), zone 107 South Gustaberg x585-593 y-340..-337; server xi-trial",
+   "reason": "Reference side recorded; Kuluu multi-window routing not paired."
+  }
+ ],
+ "gap_states": {
+  "communication: Observer view of emote motions beyond /bow and /cheer": "partial: 6 emotes observed with matching text; motion poses unreadable from behind. Next: place observer at the actor's side with !pos and a turned camera.",
+  "communication: Own-view motions for the remaining 42 emotes, including a frontal /slap replay": "not attempted this session.",
+  "config: Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines": "partial: reference shows no suppression for ON/Hold on chat kinds; Kuluu pairing and hold-release not done.",
+  "config: Config > Chat Filters battle-message categories suppress their matching lines": "not reached: needs a mob; zone 107 has hornets, an attack fixture would work (chars level 99).",
+  "config: Config > Log Window 1/Window 2 routing effects for chat, battle and system lines": "partial: default routing recorded in the reference with Multi-window Vertical; custom assignments not set.",
+  "chat: Auto-Translate: backspace an inserted dictionary term and send the remaining text without translation": "blocked: picker unreachable from the control port keys (see case auto_translate_picker).",
+  "trade: Trade refused when the partner is busy or already trading": "not reached: needs a third character for a busy partner; lease another pair first.",
+  "party: Party Request: create, view, accept and clear recruitment requests": "not reached.",
+  "communication: Mute list add/remove and effect": "existing row from survey-c8a2-xh (needs-fix); not repeated.",
+  "chat: Assist channel (/assistj, /assiste) delivery and Assist chat warnings": "not reached.",
+  "chat: Tell-channel and system notice sounds (incoming tell chime)": "not reached: needs --sound reference and audio capture.",
+  "config: Config > Misc. 4: Term Filter; Global: Chat Language Filter": "not reached.",
+  "Chat Filters spam/System Lv/battle, Dream Bell, Linkshell break, Mog House visitor": "not reached."
+ },
+ "not_reached": "1yjl.7, 1yjl.12, 1yjl.35, tbel.13, zm81.16, vxne.9.3, vxne.9.4 and the remaining two-client-social P3 rows. Cause: about two thirds of the session went to reference and Kuluu input routes, host-capacity queueing (Kuluu launch waited about 8 minutes), camera framing, and one reference zone-in hang.",
+ "beads_created": [],
+ "beads_updated": [
+  "kuluu-next-1yjl.13",
+  "kuluu-next-1yjl.20",
+  "kuluu-next-vxne.4.1",
+  "kuluu-next-0x8c.9"
+ ]
+}

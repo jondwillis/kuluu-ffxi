@@ -128,6 +128,26 @@ The packet goes only to the character who types the command. Two-client scenario
   - Fixture restore: `tables.txt` is space separated. `CREATE TEMPORARY TABLE ... LIKE chars` fails on its FULLTEXT index,
     so restore `chars` through a regular table (`tmpchars_ww`) and `UPDATE chars ... JOIN`. Use `LC_ALL=C` and `grep -a` on dumps.
 
+## Shims (derived image)
+
+Two requests have no Lua or `!inject` route: c2s 0x05A (Region Info) and the lobby character select.
+LSB answers both in C++ with its own data. `scripts/synthetic-provider/lsb/` holds two small patches for the pinned LSB source:
+a map module (`synthetic_region_info.cpp`) and a `data_session.cpp` patch. Each reads a file in `/server/synthetic`, so they need no restart.
+Without that file they change nothing.
+
+```sh
+python3 scripts/synthetic_provider.py build-image xi-survey-shim:73e01519   # long: full LSB build, amd64
+XI_SURVEY_SHIM_IMAGE=xi-survey-shim:73e01519 python3 scripts/synthetic_provider.py lock acquire --note <bead>
+python3 scripts/synthetic_provider.py shim enable besieged-0x05e-region-info      # and colonization-0x071-mode3
+python3 scripts/synthetic_provider.py shim enable lobby-error-select --code <N>   # loginErrors code
+python3 scripts/synthetic_provider.py shim status
+python3 scripts/synthetic_provider.py shim disable                                # or lock release
+```
+
+- `besieged-0x05e-region-info` and `colonization-0x071-mode3` replace the matching LSB packet in the 0x05A reply. The other stays stock.
+- The shim image differs from the pinned digest by these patches only. Record the tag with the evidence. It is untested until a lock trial builds it.
+- `lock release` deletes the shim files. Staging without `XI_SURVEY_SHIM_IMAGE` runs the pinned digest and `shim enable` refuses.
+
 ## Memory and the exit-134 crash loop
 
 - Exit 134 on map, connect, world and search (2026-11-30): the database container (restart `no`) had stopped, while the app containers (`unless-stopped`) kept restarting.
@@ -143,7 +163,7 @@ The packet goes only to the character who types the command. Two-client scenario
 
 ## Known limits
 
-- `!inject` covers map-server packets only. Lobby, login and friend-service behaviour needs another provider.
+- `!inject` covers map-server packets only. The lobby select error shim is the only lobby provider; login and friend-service behaviour needs another one.
 - Overlays start events; they do not implement eligibility, trades, rewards or persistence.
 - The map server watchdog kills the process when a zone load stalls the main tick. The compose file raises it to 120 s. Without that, zone changes crash the map server.
 - Shami's Trove chest actors are hidden by default. Reveal them in memory with `!exec` and `setStatus(0)` (batch 4) before the overlays can run.
