@@ -25788,20 +25788,20 @@
    "family": "content",
    "scenario": "Abyssea: Atma Infusionist atma list window ('Which atma will you have infused?')",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.48",
+   "bead": "kuluu-next-yxn4.82",
    "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/ref/m2.png, artifacts/w5/kuluu/a5.png",
-   "reason": "Same first rows (None for now, Atma of the Lion, Atma of the Stout Arm). Reference shows a 3-row scrolling list with highlighted atma names. Kuluu shows a titled 11-row paged window with 'Next page.'. Question: does paging versus scrolling count as the same behaviour at the 0.9 tolerance? Needs a reference scroll and page-count trial.",
-   "reason_class": "undecided",
+   "reason": "Same first rows (None for now, Atma of the Lion, Atma of the Stout Arm). Reference shows a 3-row scrolling list with highlighted atma names. Kuluu shows a titled 11-row paged window with 'Next page.'. Question: does paging versus scrolling count as the same behaviour at the 0.9 tolerance? Needs a reference scroll and page-count trial. Decision: needs-fix. Scrolling versus paging is behavior, and the same mechanism as the long event menu (3 visible rows, scroll bar, bottom-left window) owned by kuluu-next-yxn4.82.",
+   "reason_class": "needs-fix",
    "identity": "november"
   },
   {
    "family": "content",
    "scenario": "Abyssea: Atma Infusionist interaction range",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.48",
+   "bead": "kuluu-next-f6s0.27.77",
    "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/kuluu/a1.png, artifacts/w5/kuluu/a2.png",
-   "reason": "From the Surveyor spot (about 1 yalm apart in x/y between clients) the reference opened the Infusionist menu. Kuluu printed 'Target out of range.' until walked closer. Question: what are the reference and Kuluu interact distances? Needs a distance sweep on the reference.",
-   "reason_class": "undecided",
+   "reason": "From the Surveyor spot (about 1 yalm apart in x/y between clients) the reference opened the Infusionist menu. Kuluu printed 'Target out of range.' until walked closer. Question: what are the reference and Kuluu interact distances? Needs a distance sweep on the reference. Decision: needs-fix. A refusal where the reference opens the menu is a behavior difference; the threshold sweep is step 1 of kuluu-next-f6s0.27.77.",
+   "reason_class": "needs-fix",
    "identity": "november"
   }
  ]
