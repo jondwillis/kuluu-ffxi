@@ -2149,8 +2149,9 @@
    "scenario": "NPC dialogue line text and continue marker",
    "status": "matched",
    "bead": null,
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "identity": "october"
+   "evidence": "docs/event-dialogue-pacing-observations.json observations (cspace-c9e1, 2026-11-17, pin 4cb22de, game 30261102_0); earlier: kuluu-next-27cp notes and comments, 2026-11-11",
+   "identity": "november",
+   "reason": "CoP csid 758, 27 lines ending 7F 31: both clients show the line text with its continue marker; one Enter removes the marker and the script runs to the next line. Re-pointed 2026-12-02 (survey-485f) after the E-C1 audit found the earlier evidence had no capture identity."
   },
   {
    "family": "npc",
@@ -13848,7 +13849,7 @@
    "bead": "kuluu-next-yxn4.16",
    "evidence": "artifacts/parity-survey-e366/g11/n1/cse-sheet1.png; docs/event-dialogue-pacing-observations.json",
    "identity": "november-instrumented-audio",
-   "reason": "Same csid run with Enter every 2.6 s: timed lines advance on their own, 'Now all that remains' shows before 'With the power of the Mimeo Mirror', no line skipped. Fixed-interval Enter cannot time the pause; the owning Bead's paired frame-timed traces (4.20 s reference, 4.18 s Kuluu) cover timing."
+   "reason": "Player-paced branch only: CoP csid 758 has no timed prompts (all 27 lines are 7F 31 + MESWAIT, docs/event-dialogue-pacing-observations.json). Lines that seem timed follow a MESWAIT with no script delay; input-to-next-line 4.20 s reference vs 4.18 s Kuluu (yxn4.16 frame-timed traces). Timed prompts 7F 34/35/36 and prompt-less lines were never compared: census gap owned by kuluu-next-f6s0.18.54 (E-C1 audit, 2026-12-02)."
   },
   {
    "family": "npc",
