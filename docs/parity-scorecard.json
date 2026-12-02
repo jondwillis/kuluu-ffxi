@@ -23334,6 +23334,32 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "At allegiance 6 in zone 44 the reference shows the allegiance nameplate icon and a 0 - 0 score widget; Kuluu shows neither. Zone lines 7440/7468 appear in both."
+  },
+  {
+   "family": "party",
+   "scenario": "Party: '/acmd kick' of the other party leader removes the allied list on both sides with no chat line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "docs/alliance-kick-leader-paired-observations-20261202.json (commit 5d3ee526, xi-trial, pin 4cb22de, game 30261102_0, Kuluu idx-pool-2 sha 43e9e315)",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party: '/acmd leader' received moves the alliance leader mark to the new leader's row (white mark beside yellow)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "docs/alliance-kick-leader-paired-observations-20261202.json (commit 5d3ee526, xi-trial, pin 4cb22de, game 30261102_0, Kuluu idx-pool-2 sha 43e9e315)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: new alliance leader row gains a white mark beside the yellow one; old leader own-party row loses its white mark. Kuluu: Party B window drops one of two yellow dots, own party-leader row gets no alliance mark, and the alliance mark is a second yellow dot instead of white. Session state has is_alliance_leader, so this is presentation."
+  },
+  {
+   "family": "party",
+   "scenario": "Party: '/acmd leave' by a non-leader party leader removes the allied list on both clients with no chat line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.26.3",
+   "evidence": "docs/alliance-kick-leader-paired-observations-20261202.json (commit 5d3ee526, xi-trial, pin 4cb22de, game 30261102_0, Kuluu idx-pool-2 sha 43e9e315)",
+   "identity": "november"
   }
  ]
 }

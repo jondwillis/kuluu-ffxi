@@ -6695,7 +6695,7 @@
    "owner_bead": "kuluu-next-f6s0.26.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: /acmd leader observed on the reference and absent in Kuluu (row party: '/acmd leader'; missing); /acmd breakup matched; /acmd kick not run",
+   "state": "scored 2026-12-02: /acmd leader, breakup, kick and leave paired (5d3ee526); reference kicked-side text needs a second reference client (noted on kuluu-next-f6s0.26.3)",
    "evidence": "The official manual describes forming an alliance and the invited leader joining or declining: https://support.na.square-enix.com/document/manual/20/FFXI_manual_vc09_AE5.pdf. The paired w6 trial covers invitation, join and breakup only; it does not test /acmd leader or /acmd kick. Keep those actions open under kuluu-next-f6s0.26.3. | h7 2026-12-01: Row reason says kick was not run.",
    "triage": {
     "fixture_group": "alliance-three-client",
@@ -6710,9 +6710,13 @@
    },
    "scorecard_rows": [
     "party: Party: '/acmd leader' hands the alliance leader mark to another party leader",
-    "party: '/acmd breakup' dissolves the alliance and removes the list"
+    "party: '/acmd breakup' dissolves the alliance and removes the list",
+    "party: Party: '/acmd kick' of the other party leader removes the allied list on both sides with no chat line",
+    "party: Party: '/acmd leader' received moves the alliance leader mark to the new leader's row (white mark beside yellow)",
+    "party: Party: '/acmd leave' by a non-leader party leader removes the allied list on both clients with no chat line"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (kick). /acmd kick (0x1007d4cc) -> name check 0x10077c30 -> 0x100e9360 sends c2s 0x071 kind 5 with the name; no client leader check; bad name prints msg (9,0x65). Recipe under server:lock with the alliance-three-client fixture (docs/alliance-three-client-paired-observations-20261201.json): reference alliance leader /acmd add party B leader, partner /join, then /acmd kick <party B leader>; expect c2s 0x071 kind 5 and party B removed."
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (kick). /acmd kick (0x1007d4cc) -> name check 0x10077c30 -> 0x100e9360 sends c2s 0x071 kind 5 with the name; no client leader check; bad name prints msg (9,0x65). Recipe under server:lock with the alliance-three-client fixture (docs/alliance-three-client-paired-observations-20261201.json): reference alliance leader /acmd add party B leader, partner /join, then /acmd kick <party B leader>; expect c2s 0x071 kind 5 and party B removed.",
+   "observation_2026_12_02": "survey-e1c4-zz18: kick and leave matched; leader mark different"
   },
   {
    "family": "party",
