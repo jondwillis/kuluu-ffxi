@@ -6035,7 +6035,7 @@
    "owner_bead": "kuluu-next-3l5b",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Inconclusive: Tab opened no picker in the reference macro line editor by DirectInput or SDL Tab. w27 2026-12-01: reference stored bytes and run output observed for a phrase line and a non-ASCII line; Kuluu half is static only (no live macro run); picker opens only from the chat line; rows withheld until a live Kuluu macro run (survey-485f review: static Kuluu evidence only); Kuluu macro text encoding filed as kuluu-next-uohs",
+   "state": "scored 2026-12-01: Kuluu half run live; stored bytes and run output differ from the reference for the phrase and for non-ASCII; the reference picker route in the macro editor remains unresolved (Tab opens none in either client). Earlier notes kept: Inconclusive: Tab opened no picker in the reference macro line editor by DirectInput or SDL Tab. w27 2026-12-01: reference stored bytes and run output observed for a phrase line and a non-ASCII line; Kuluu macro text encoding filed as kuluu-next-uohs. Picker route by gamepad or copy from chat draft not tried; CJK typing in Kuluu used key-drive text events only",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local macro storage; sending needs the server",
@@ -6047,9 +6047,12 @@
     "trial_pass": "2026-11-30 untouched: Picker route in the reference macro editor not retried (budget).",
     "survey_2026_12_01": "stay open: not attempted (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
-   "evidence": "docs/config-macro-anim-paired-observations-20261201.json",
+   "evidence": "docs/macro-corruption-text-paired-observations-20261201.json",
    "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): fp_cat opens only from item 1 of the fe_main text-input menu (dispatcher index 0xc); Tab path in the macro field unresolved. Recipe: in a macro line try the fe_main route and prefix+Tab, save, reopen, execute.",
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "macros: Macro line with an auto-translate phrase: stored as an FD tag and sent as the phrase",
+    "macros: Non-ASCII text in a macro line: stored byte form and run result"
+   ]
   },
   {
    "family": "macros",
@@ -6110,7 +6113,7 @@
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static 2026-12-01 recipe (errors record 200). w27 2026-12-01: Kuluu shows no notice; live reference with a 10-byte mcr.dat showed no notice at login, notice text unconfirmed live; row withheld: the live reference showed no notice, so the trigger condition needs a recomp re-read (header vs size check) before scoring; survey-485f-h23 static re-read: loader f_101b9bc0 prints errors record 200 only for a 0-24 byte set file; w27 notice likely scrolled out at login; live recipe R1 (truncate mcr1.dat, /macro set 2, read chat_log) on kuluu-next-zdd.20",
+   "state": "scored 2026-12-01: reference notice observed live twice (set switch R1 and login R2); Kuluu has none. Earlier notes kept: static 2026-12-01 recipe (errors record 200). w27 2026-12-01: Kuluu shows no notice; live reference with a 10-byte mcr.dat showed no notice at login (that run had mcr.sys on another set or scrolled out; w31 R2 shows the notice at login with index 0). survey-485f-h23 static re-read: loader prints errors record 200 only for a 0-24 byte file. w31: Kuluu login-path corruption not run live; rows for missing-file and 3000-byte negative controls not run; login-path row withheld until a Kuluu login run with a 0-byte mcr.dat (reference login notice observed by w31)",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local with a corrupted macro file in an isolated USER directory",
@@ -6122,9 +6125,11 @@
     "trial_pass": "2026-11-30 partial: Inconclusive: truncating mcr.dat produced no notice in either client, and the reference still showed the full set from another source. Try a checksum-corrupted header or a set file corrupted after login.",
     "survey_2026_12_01": "stay open: not attempted (needs an isolated USER copy and relaunch) (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
-   "evidence": "docs/config-macro-anim-paired-observations-20261201.json",
+   "evidence": "docs/macro-corruption-text-paired-observations-20261201.json",
    "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): errors record 200 (file 55646, ROM/165/70.DAT) 'Macro Book %u Set %u contains invalid data and has been reset.' (1-based) to the chat log. Loader 0x101bb190: missing file silent reset; size 0-24 bytes notice then reset; header version or MD5 mismatch silent; unexpected body size silently cleared. Recipe: isolated USER copy, truncate mcrN.dat to 0-24 bytes, load that set; expect the exact line and an empty set.",
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "macros: Macro set corruption: a 0 to 24 byte set file reached by /macro set prints 'Macro Book 1 Set 2 contains invalid data and has been reset.' to the chat log, clears the set and rewrites the file"
+   ]
   },
   {
    "family": "map",
