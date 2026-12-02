@@ -251,7 +251,7 @@ pub fn pointer_walk_system(
     mut walk: ResMut<PointerWalk>,
 ) {
     #[cfg(not(target_arch = "wasm32"))]
-    let minimap_panning = minimap_drag.as_deref().is_some_and(|drag| drag.active);
+    let minimap_panning = minimap_drag.as_deref().is_some_and(|drag| drag.active());
     #[cfg(target_arch = "wasm32")]
     let minimap_panning = false;
     let axes = match (pointer.cursor_pos, windows.single()) {
