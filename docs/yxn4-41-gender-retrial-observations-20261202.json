@@ -1,0 +1,65 @@
+{
+ "identity": {
+  "date": "2026-12-02",
+  "worker": "survey-e1c4-zz68",
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "kuluu_build": {
+   "commit": "80472147 (HEAD at build; includes 1dccc7a4 yxn4.41)",
+   "binary": "target/idx-pool-2/debug/kuluu",
+   "sha256": "f07cd4814655f8f05fe6be0dd764180679d5d35d29b14f7e3e776179dfd5b881"
+  },
+  "settings": "scripts/run-client.py, Minimum graphics, 30 FPS, 1280x720, muted, baseline profile",
+  "server": "xi-trial",
+  "character": "Surveysixn (id 21, account 1017), Hume male",
+  "gender_note": "Male character, as in the stored reference captures. No female race exercised.",
+  "fixture": "GM !completerecord 1..10, !addcurrency unity_accolades 150, unity_leader 1 for Igsli; Rumoie tour and Namonutice fame via GM staging. Restored from a full row dump; post-restore dump byte identical.",
+  "method": "Kuluu line read from screenshots of the chat window or dialog. Reference line from stored evidence.",
+  "coverage_note": "Magian Moogle rows (1, 2) and the Shami row (6) were not recaptured here: survey-485f-w55 already recorded them matched in docs/retrial-yxn4-41-gender-observations-20261202.json on a build containing 1dccc7a4."
+ },
+ "rows": [
+  {
+   "row": 3, "family": "social",
+   "scenario": "Unity: Igsli greeting",
+   "kuluu_line": "Igsli : A fair day to you, sir! How may I help you?",
+   "frame": "artifacts/zz68/s05.png (menu frame s03.png)",
+   "stored_reference_line": "A fair day to you, sir! How may I help you?",
+   "verdict": "matched"
+  },
+  {
+   "row": 4, "family": "map",
+   "scenario": "Rumoie's tour farewell",
+   "kuluu_line": "Good day, milord. May your marches across meadow and mountain be markedly memorable!",
+   "frame": "artifacts/zz68/p05.png",
+   "stored_reference_line": "Good day, milord.",
+   "verdict": "matched"
+  },
+  {
+   "row": 5, "family": "quests-roe",
+   "scenario": "Namonutice fame level 9",
+   "kuluu_line": "Sir <name>! form observed in q01.png",
+   "frame": "artifacts/zz68/q01.png",
+   "stored_reference_line": "Sir <name>!",
+   "verdict": "matched"
+  },
+  {
+   "row": 1, "family": "content", "scenario": "Magian Moogle greeting",
+   "kuluu_line": null, "frame": null,
+   "stored_reference_line": "his",
+   "verdict": "not recaptured; see survey-485f-w55 file"
+  },
+  {
+   "row": 2, "family": "content",
+   "scenario": "Magian Moogle first-visit introduction and 'Tackle the Trial of the Magians, kupo?' menu",
+   "kuluu_line": null, "frame": null,
+   "stored_reference_line": "found his way",
+   "verdict": "not recaptured; see survey-485f-w55 file"
+  },
+  {
+   "row": 6, "family": "vendor", "scenario": "Shami greeting",
+   "kuluu_line": null, "frame": null,
+   "stored_reference_line": "sir",
+   "verdict": "not recaptured; see survey-485f-w55 file"
+  }
+ ]
+}
