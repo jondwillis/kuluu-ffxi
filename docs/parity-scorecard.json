@@ -22952,8 +22952,8 @@
    "status": "different",
    "bead": "kuluu-next-vxne.24.2",
    "reason_class": "needs-fix",
-   "evidence": "docs/furniture-camera-collision-paired-observations-20261202.json (7d28b52c, survey-e1c4-zt; JonathaMini8044, ref 4cb22de baseline, Kuluu target/debug sha256 07d19455 at e5363e15; Surveythrr/Surveythrn, xi-trial, San d'Oria Mog House 1F/2F with Wardrobe 124 and Oak Table 24, control Bastok Mines Mog House) case 2F",
-   "reason": "Reference eye distance 1.199 with /furcc on vs 3.209 off at the wardrobe yaw, no difference at a second yaw; Kuluu constant 4.793."
+   "evidence": "docs/furniture-camera-collision-paired-observations-20261202.json (7d28b52c, survey-e1c4-zt; JonathaMini8044, ref 4cb22de baseline, Kuluu target/debug sha256 07d19455 at e5363e15; Surveythrr/Surveythrn, xi-trial, San d'Oria Mog House 1F/2F with Wardrobe 124 and Oak Table 24, control Bastok Mines Mog House) case 2F; docs/furniture-camera-collision-door-paired-observations-20261202.json sector sweep",
+   "reason": "Reference eye distance 1.199 with /furcc on vs 3.209 off at the wardrobe yaw, no difference at a second yaw; Kuluu constant 4.793. Door trial: the reference wardrobe sector shows only brief motion-dependent spikes (azimuth 96, 120, -85; h 0.02-0.10) on some moving passes; Kuluu shows none."
   },
   {
    "family": "config",
@@ -23423,17 +23423,17 @@
    "scenario": "Config > Misc. 3: Furniture Camera Collision pulls the camera in at other solid furnishings (bookshelf, table corner)",
    "status": "different",
    "bead": "kuluu-next-vxne.24.2",
-   "evidence": "docs/furniture-camera-collision-followup-paired-observations-20261202.json case d",
+   "evidence": "docs/furniture-camera-collision-followup-paired-observations-20261202.json case d; docs/furniture-camera-collision-door-paired-observations-20261202.json sector sweep",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference with furcc on pulls the eye in to 0.29-1.5 on the bookshelf arc and 2.75 at the table corner, and stays at 2.99 with furcc off; Kuluu keeps a constant 4.798 at every yaw with furcc on or off."
+   "reason": "Reference with furcc on pulls the eye in to 0.29-1.5 on the bookshelf arc and 2.75 at the table corner, and stays at 2.99 with furcc off; Kuluu keeps a constant 4.798 at every yaw with furcc on or off. Door trial: the reference bookshelf pull-in covers azimuth about 145-180 and -175 to -148 in static steps and continuous turns (explains the yaw-175 pull-in); Kuluu 4.0 at every yaw."
   },
   {
    "family": "config",
    "scenario": "Config > Misc. 3: Furniture Camera Collision in an empty Mog House: no pull-in at any yaw from the Moogle, player or walls",
    "status": "matched",
    "bead": "kuluu-next-vxne.24",
-   "evidence": "docs/furniture-camera-collision-followup-paired-observations-20261202.json cases a and c",
+   "evidence": "docs/furniture-camera-collision-followup-paired-observations-20261202.json cases a and c; Kuluu layout B docs/furniture-camera-collision-door-paired-observations-20261202.json",
    "identity": "november"
   },
   {
@@ -24046,6 +24046,32 @@
    "bead": "kuluu-next-f6s0.20",
    "evidence": "docs/logwindow-homepoint-weaponeffect-paired-observations-20261202.json cases.H1_set_home_point_bind_effect",
    "reason": "Both show blue rising streaks then white orbs drifting up and out, starting about 0.5-0.8 s after confirm and ending by about 1.6-2.0 s. Kuluu orbs spread less and end sooner, inside tolerance. Saved-profile timing, sound and packets stay with kuluu-next-f6s0.20.18.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Furniture Camera Collision does not change the camera at the Mog House door",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.24",
+   "evidence": "docs/furniture-camera-collision-door-paired-observations-20261202.json door",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera pulls in with its back to the Mog House door (zone geometry, history dependent)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.1",
+   "evidence": "docs/furniture-camera-collision-door-paired-observations-20261202.json door",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference horizontal eye distance near the door falls to 1.25-2.75 from a 3.0 base and varies with camera history (2.743 vs 2.305 at one spot); Kuluu keeps 4.0 at every yaw. Same zone-collision mechanism as the Mog House wall row."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: lowest camera pitch over the Mog House table clamps the eye at height 0.17 (floor probe alone unobservable)",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.24",
+   "evidence": "docs/furniture-camera-collision-door-paired-observations-20261202.json floor probe",
    "identity": "november"
   }
  ]
