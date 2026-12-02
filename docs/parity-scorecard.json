@@ -24231,6 +24231,34 @@
    "bead": "kuluu-next-f6s0.20.18",
    "evidence": "docs/home-point-bind-effect-paired-observations-20261202.json",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: You->monster OFF and ON both keep the performer's weapon-skill damage popup under Damage Display Both; ON removes the weapon-skill animation",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.26",
+   "evidence": "docs/weapon-skill-damage-battle-filters-paired-observations-20261202.json cases A-ws-you-monster-off, A-ws-you-monster-on",
+   "reason": "Reference and Kuluu performers each showed the Combo popup in both states; the Combo pillars were drawn with OFF and absent with ON. The reference ON sample was a killing blow.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects: Party->monster OFF and ON both keep a party member's weapon-skill damage popup for the observer under Damage Display Both; ON removes the weapon-skill animation",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.26",
+   "evidence": "docs/weapon-skill-damage-battle-filters-paired-observations-20261202.json cases A-ws-party-monster-off, A-ws-party-monster-on",
+   "reason": "Reference and Kuluu observers each showed the partner's Combo popup in both states; pillars drawn with OFF and absent with ON. The Kuluu ON sample was the reference's killing blow.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: Attacks evaded by party ON hides a monster's misses on a party member for the observing member",
+   "status": "different",
+   "bead": "kuluu-next-fljh",
+   "evidence": "docs/weapon-skill-damage-battle-filters-paired-observations-20261202.json cases B-party-evade-row22, B-kuluu-observer-rows21-22",
+   "reason_class": "needs-fix",
+   "reason": "Reference observer with row 22 ON printed no monster miss on the partner over two fights; Kuluu observer with rows 21 and 22 ON still printed 'The Wild Sheep misses Surveysixr'.",
+   "identity": "november"
   }
  ]
 }
