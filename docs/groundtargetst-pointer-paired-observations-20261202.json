@@ -1,0 +1,281 @@
+{
+ "actor": "survey-e1c4-yz",
+ "date": "2026-12-02",
+ "beads": [
+  "kuluu-next-f6s0.37.6",
+  "kuluu-next-lg9.18.1"
+ ],
+ "identities": {
+  "host": "JonathaMini8044.lan Darwin 24.3.0",
+  "kuluu_repo_head": "3668a629",
+  "kuluu_binary": "target/debug/kuluu sha256 prefix 07d194559a2e8111 (reused)",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "ffximain_sha_prefix": "d809ebe3",
+  "profile": "launcher baseline (FX off, fps_divisor 2, ui_aspect 0, empty override dirs, live_verified false)",
+  "launch_dir": "reference/xi-on-anything/build/milestone-evidence/launches/baseline-i0asw_6t",
+  "chars": "Surveyref charid 9, Surveynat charid 10 on xi-trial",
+  "capture": "map_packet=trace for Kuluu c2s; xi.events packet_out hook for the reference; both capped at 30 FPS"
+ },
+ "deviations": [
+  "GM fixtures: !changejob GEO 99 and !addspell 798 on both characters; char 10 moved to zone 100. All restored via REPLACE of before.sql rows (verified identical diff of charid tables); USER/9 files identical to backup; accounts_sessions rows for accid 1006/1007 cleared.",
+  "Reference ports 54391 and Kuluu key-drive 54791 used because 54373/54788 were held by another session.",
+  "Reference process 64365 ended by SIGTERM after hung shutdown."
+ ],
+ "scenarios": [
+  {
+   "id": "gts-1",
+   "title": "/groundtargetst bare echo and /gtst alias",
+   "inputs": "Chat: /groundtargetst ; /gtst 5 ; /gtst",
+   "frames": [
+    "artifacts/survey-e1c4-yz/ref/s1-chat.txt"
+   ],
+   "packet_excerpts": [],
+   "reference_result": "Bare prints increment (10 default). /gtst is an alias and sets the value. All lines are chat mode 121.",
+   "kuluu_result": "Bare works. /gtst is registered in this binary (research doc said it was not).",
+   "suggested_status": "matched (bare, /gtst alias)",
+   "suggested_reason_class": "intentional-none",
+   "reasoning": "Same visible behavior in both clients."
+  },
+  {
+   "id": "gts-2",
+   "title": "Parse rules",
+   "inputs": "Inputs: 5abc, +7, zzz, 0, 999, -5, 4294967306, ' 12', 3.9",
+   "frames": [
+    "artifacts/survey-e1c4-yz/ref/s2-parse.txt"
+   ],
+   "packet_excerpts": [],
+   "reference_result": {
+    "5abc": 5,
+    "+7": 7,
+    "zzz": 1,
+    "0": 1,
+    "999": 100,
+    "-5": 1,
+    "4294967306": 10,
+    "' 12'": 12,
+    "3.9": 3
+   },
+   "kuluu_result": {
+    "5abc": 1,
+    "+7": 7,
+    "zzz": 1,
+    "0": 1,
+    "999": 100,
+    "-5": 1,
+    "4294967306": 1,
+    "' 12'": 12,
+    "3.9": 1
+   },
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "Kuluu rejects numeric prefixes, 32-bit wrap and decimals that the reference accepts by prefix/truncation. Low severity."
+  },
+  {
+   "id": "gts-3",
+   "title": "Ground cursor step per Ctrl+Up tap at increments 1/10/100",
+   "inputs": "Set increment, open /ma \"Geo-Regen\" <st>, tap Ctrl+Up, confirm, read c2s 0x01A",
+   "frames": [
+    "artifacts/survey-e1c4-yz/ref/s3-inc10-moved.png",
+    "artifacts/survey-e1c4-yz/ref/s3-inc100-moved.png",
+    "artifacts/survey-e1c4-yz/kuluu/s3-inc10-moved.png"
+   ],
+   "packet_excerpts": [
+    "artifacts/survey-e1c4-yz/ref/s3-inc10.txt",
+    "artifacts/survey-e1c4-yz/kuluu/s3-inc10.txt"
+   ],
+   "reference_result": "Offset magnitude 0.0201 at 1, 0.2000 at 10, 2.0001 at 100, along camera forward; Y is a small terrain term.",
+   "kuluu_result": "Increment ignored. Enters sub_target with arrow, no ground cursor. Kuluu 0x01A offset carries the absolute self position (-432.0,-50.24392,368.0), target self id 10 idx 0x401, cat 3, spell 798.",
+   "suggested_status": "missing",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "No ground cursor or increment use in Kuluu. Tracked by kuluu-next-f6s0.37.5."
+  },
+  {
+   "id": "gts-4",
+   "title": "Key repeat while holding Ctrl+Right (increment 100)",
+   "inputs": "Hold 0.5/1.0/2.0 s",
+   "frames": [
+    "artifacts/survey-e1c4-yz/ref/s4-hold1s-moved.png"
+   ],
+   "packet_excerpts": [
+    "artifacts/survey-e1c4-yz/ref/s4-hold1s.txt"
+   ],
+   "reference_result": "Total offset 10.0 yalm at 0.5 s, 24.0 at 1.0 s, 52.0 at 2.0 s (30 FPS cap), consistent with 2 yalm per step and typematic acceleration.",
+   "kuluu_result": "Kuluu 0x01A offset carries the absolute self position (-432.0,-50.24392,368.0), target self id 10 idx 0x401, cat 3, spell 798. No repeat movement.",
+   "suggested_status": "missing",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "No ground cursor, so no repeat behavior."
+  },
+  {
+   "id": "gts-5",
+   "title": "Plain Up in ground mode",
+   "inputs": "Up without modifier",
+   "frames": [
+    "artifacts/survey-e1c4-yz/ref/s5-plainup-moved.png"
+   ],
+   "packet_excerpts": [
+    "artifacts/survey-e1c4-yz/ref/s5-plainup.txt"
+   ],
+   "reference_result": "Offset zero; plain arrows change sub-target, not the ground point.",
+   "kuluu_result": "Kuluu 0x01A offset carries the absolute self position (-432.0,-50.24392,368.0), target self id 10 idx 0x401, cat 3, spell 798.",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "Kuluu sends absolute position instead of a zero offset."
+  },
+  {
+   "id": "gts-6",
+   "title": "Alt+Up equals Ctrl+Up",
+   "inputs": "Alt+Up",
+   "frames": [
+    "artifacts/survey-e1c4-yz/ref/s6-altup-moved.png"
+   ],
+   "packet_excerpts": [
+    "artifacts/survey-e1c4-yz/ref/s6-altup.txt"
+   ],
+   "reference_result": "Point moves (measured 3.0, one-frame stall artifact; Alt works like Ctrl).",
+   "kuluu_result": "No move. Kuluu 0x01A offset carries the absolute self position (-432.0,-50.24392,368.0), target self id 10 idx 0x401, cat 3, spell 798.",
+   "suggested_status": "missing",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "Alt modifier not handled."
+  },
+  {
+   "id": "gts-7",
+   "title": "Change increment while cursor is open",
+   "inputs": "Send /groundtargetst while sub-target cursor is open",
+   "frames": [],
+   "packet_excerpts": [
+    "artifacts/survey-e1c4-yz/ref/s7.txt"
+   ],
+   "reference_result": "Not observable: the reference rejects chat, macro and xi.chat.run lines while the cursor is open (text 123 'You cannot perform that action on the selected sub-target.'). Steps stayed 0.2 each at 10.",
+   "kuluu_result": "Not run.",
+   "suggested_status": "unobserved",
+   "suggested_reason_class": "undecided",
+   "reasoning": "Reference blocks the input path; row stays open."
+  },
+  {
+   "id": "gts-8",
+   "title": "Tab restart",
+   "inputs": "Tab, then confirm with and without a move",
+   "frames": [
+    "artifacts/survey-e1c4-yz/ref/s8-strip.png",
+    "artifacts/survey-e1c4-yz/ref/s8-b-tab.png",
+    "artifacts/survey-e1c4-yz/ref/s8-c-moved2.png"
+   ],
+   "packet_excerpts": [
+    "artifacts/survey-e1c4-yz/ref/s8.txt"
+   ],
+   "reference_result": "Tab changes target (to a Ding Bats idx 0x4b) and re-seeds the ground point; confirm without move gives zero offset; one move gives 0.2 from the new target.",
+   "kuluu_result": "Tab keeps target on self. Kuluu 0x01A offset carries the absolute self position (-432.0,-50.24392,368.0), target self id 10 idx 0x401, cat 3, spell 798.",
+   "suggested_status": "missing",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "No re-seed in Kuluu."
+  },
+  {
+   "id": "gts-9",
+   "title": "Zero-offset confirm",
+   "inputs": "Open, confirm without moving",
+   "frames": [
+    "artifacts/survey-e1c4-yz/kuluu/s9-noop-after.png",
+    "artifacts/survey-e1c4-yz/ref/s8-a-moved.png"
+   ],
+   "packet_excerpts": [
+    "artifacts/survey-e1c4-yz/kuluu/s9-noop.txt",
+    "artifacts/survey-e1c4-yz/ref/s8.txt"
+   ],
+   "reference_result": "Offset (0,0,0); cast begins when no luopan exists.",
+   "kuluu_result": "Kuluu 0x01A offset carries the absolute self position (-432.0,-50.24392,368.0), target self id 10 idx 0x401, cat 3, spell 798.",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "Kuluu sends an absolute position where the reference sends a relative zero offset."
+  },
+  {
+   "id": "gts-10",
+   "title": "Far point",
+   "inputs": "Hold to about 74 yalm and confirm",
+   "frames": [
+    "artifacts/survey-e1c4-yz/ref/s10-far-moved.png",
+    "artifacts/survey-e1c4-yz/ref/s10-cast.png"
+   ],
+   "packet_excerpts": [
+    "artifacts/survey-e1c4-yz/ref/s10-far.txt"
+   ],
+   "reference_result": "Offset (-44.38,-3.20,-59.21), about 74 yalm; client sends it and the server accepts the cast. No client range clamp.",
+   "kuluu_result": "Not reachable without a cursor.",
+   "suggested_status": "missing",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "Depends on gts-3."
+  },
+  {
+   "id": "gts-11",
+   "title": "Camera rotation",
+   "inputs": "Rotate camera, move ground point",
+   "frames": [
+    "artifacts/survey-e1c4-yz/ref/s11-camA-moved.png",
+    "artifacts/survey-e1c4-yz/ref/s11-camB-moved.png",
+    "artifacts/survey-e1c4-yz/kuluu/s11-camB-moved.png"
+   ],
+   "packet_excerpts": [
+    "artifacts/survey-e1c4-yz/ref/s11-camA.txt",
+    "artifacts/survey-e1c4-yz/ref/s11-camB.txt",
+    "artifacts/survey-e1c4-yz/kuluu/s11-camB.txt"
+   ],
+   "reference_result": "Move direction follows camera forward; angle rotated about 86.3 degrees with an about 88 degree camera turn, both at magnitude 2.0.",
+   "kuluu_result": "Camera rotates (-1.767 to -0.231 rad) but no ground cursor.",
+   "suggested_status": "missing",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "Camera-relative ground move absent."
+  },
+  {
+   "id": "gts-12",
+   "title": "Terrain slope snap",
+   "inputs": "Move point across uneven terrain",
+   "frames": [
+    "artifacts/survey-e1c4-yz/ref/s12-strip.png"
+   ],
+   "packet_excerpts": [
+    "artifacts/survey-e1c4-yz/ref/s10-far.txt"
+   ],
+   "reference_result": "Indirect only: offset Y varies (0.56,-0.27,0.31,-3.2); marker too small to confirm in frames.",
+   "kuluu_result": "No cursor.",
+   "suggested_status": "unobserved (partial)",
+   "suggested_reason_class": "undecided",
+   "reasoning": "Direct snap evidence missing."
+  },
+  {
+   "id": "gts-13",
+   "title": "Persistence across restart",
+   "inputs": "Set 37, shut down, relaunch, bare command",
+   "frames": [],
+   "packet_excerpts": [],
+   "reference_result": "Not observed. Bare command printed 37 before exit, but the reference shutdown hung after 'unloaded control' (about 4 min). I terminated my own pid 64365 with SIGTERM. USER/9/cnf.dat 0x2BC stayed 10, so no persistence was visible on the forced exit. cnf.dat default derived value (10) confirmed only.",
+   "kuluu_result": "Not observed: the client returned to launcher phase and chat entry was unavailable, so the set/restart check did not run.",
+   "suggested_status": "unobserved",
+   "suggested_reason_class": "undecided",
+   "reasoning": "Needs a clean reference exit path; rerun with a normal logout."
+  },
+  {
+   "id": "gts-14",
+   "title": "Gamepad",
+   "inputs": "Needs gamepad",
+   "frames": [],
+   "packet_excerpts": [],
+   "reference_result": "Skipped, no gamepad attached.",
+   "kuluu_result": "Skipped.",
+   "suggested_status": "unobserved",
+   "suggested_reason_class": "undecided",
+   "reasoning": "Hardware absent."
+  },
+  {
+   "id": "ptr-P1-P10",
+   "title": "Mouse pointer sprite states P1-P10",
+   "inputs": "none run",
+   "frames": [],
+   "packet_excerpts": [],
+   "reference_result": "Not observed. Registry 0021 not verified: windowed.reg of launch baseline-i0asw_6t has no 0021 entry (0034=1 only). Reference process was lost to a hung shutdown before pointer work started.",
+   "kuluu_result": "Not observed. Client windows were hidden; a whole-screen capture (screencapture -C) showed only the OS arrow on the desktop.",
+   "suggested_status": "unobserved",
+   "suggested_reason_class": "undecided",
+   "reasoning": "Needs visible windows on both clients and real pointer input (CUA); not run in this session. Rows stay open. Collect in a fresh pair-lease session."
+  }
+ ]
+}
