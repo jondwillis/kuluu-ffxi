@@ -22360,6 +22360,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference draws a blue gibbous disc lower in the sky; Kuluu draws a full red disc high in frame.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Items category lists recently seen items in name order",
+   "status": "missing",
+   "bead": "kuluu-next-kg6z",
+   "evidence": "Reference: live alphabetical Items list (survey-portal) and static rule docs/auto-translate-items-research-20261202.md (survey-e1c4-yj, pin 4cb22de, game 30261102_0). Kuluu 43744207 has no picker or Items category (Tab is CycleTarget).",
+   "reason_class": "needs-fix",
+   "reason": "Reference picker offers an Items category of recently looked-up items, sorted by name; Kuluu has no picker, cache or item-token encoder.",
+   "identity": "november"
   }
  ]
 }
