@@ -1,0 +1,293 @@
+{
+ "title": "Config and targeting paired observations: Target Expressions, /groundtargetst, Clipping Plane, Models Displayed, screen-edge pitch (survey-485f-w37)",
+ "date": "2026-12-02",
+ "actor": "survey-485f-w37",
+ "identities": {
+  "host": "MacBook Pro (JonathaMini8044 is the other host), xi-trial shared server via loopback relay; host load 18 on 10 CPUs, so launches waited for capacity",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "runtime": "0.2.40",
+   "game": "30261102_0",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "profile": "baseline (launcher default), 1280x720, control port 55439",
+   "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-rj48ev1j/runtime/reference-profile.json",
+   "live_verified": false,
+   "advanced_page": "not opened",
+   "saved_config": "Keyboard Compact 2 (seen on Misc. 2), Footstep ON, Clipping Plane 25, Models 50, Target Expressions ON, /groundtargetst 10; all restored"
+  },
+  "kuluu": {
+   "executable": "target/idx-survey-w35/debug/kuluu",
+   "sha256": "98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc",
+   "commit": "84bbd676 (main; no kuluu, kuluu-render or kuluu-session commit between the binary build at d5761f3b and this HEAD; working tree had uncommitted map-screen edits that were not in this check)",
+   "launch": "scripts/run-client.py --menu-profile baseline --graphics-profile saved with an isolated HOME holding the Reference Minimum 30 FPS settings of the minimal-ui profile (explicit, not the user's Enhanced saved profile); the window opened at 2560x1440 capture size",
+   "note": "Kuluu captures are 2560x1440; reference captures 1280x720"
+  },
+  "accounts": "reference stored67a/Banktrial (char 25); Kuluu p1party1028/Readability (char 6); both gmlevel raised 0 to 5 by single-column UPDATE and restored; pair account sv7ref1114 was in use by another session without a lease (FFXI-3201), so it was released and not touched"
+ },
+ "fixture": {
+  "zone": "West Ronfaure (100) at -300,-20,-214 (x,height,z), heading 0; Forest Hare 17187108 NO_MOVE unkillable 4 yalms ahead and 4 yalms right; GM !changejob WHM/GEO 99, !addallspells, !restoremp",
+  "restore": "chars rows UPDATE-restored, other tables and char_equip restored, set-level dump equals pre-trial (artifacts/survey-485f/w37/fixture/before.sql vs after2.sql)",
+  "not_run": "no lock server used"
+ },
+ "probe_finding": {
+  "summary": "The generated tree (reference/xi-on-anything/generated/all) does not describe the running binary for these addresses. The live game 30261102_0 image has getConfig at 0x10194e20, the config singleton pointer at 0x10663884, the model counter at 0x1048b500 and the limit at 0x1048b504. Checked by reading code bytes: 0x10082d70 begins 56 6a 3c c7 05 00 b5 48 10 (store to 0x1048b500). The spec h27 section 0.1 claim of drift to 0x1048a350 is wrong for the running game.",
+  "formula": "value = read_int32(read_uint32(read_uint32(0x10663884)+4) + 44*N + 8) over the control-port lua action; verified fresh: option 0x3c=50, 0x3e=25, 0x99=0, 0xc4=10; bit 7 of 0x99 became set (128) after /targetcharaeffect off",
+  "counter_sample": "in West Ronfaure with 16 loaded entities in radius 100: counter 4, limit 50"
+ },
+ "cases": {
+  "A_target_expressions": {
+   "bead": "kuluu-next-vxne.23.1",
+   "reference": {
+    "storage": "/targetcharaeffect off sets bit 7 of option 0x99 (0x99 read 128), on clears it (0); messages 'Visual effects are disabled.' and 'Visual effects are enabled.' (chat mode 121)",
+    "method": "hare crop mean red channel per frame, 1280x720 captures every 0.10 s (capture takes about 0.1 s), cursor opened by chat line /ma \"Cure\" <stnpc> and held 2.5 s before sampling",
+    "stnpc_ON": {
+     "samples": [
+      87.8,
+      86.3,
+      84.3,
+      81.6,
+      81.7,
+      84.2,
+      86.4,
+      87.8,
+      86.4,
+      84.2,
+      81.7,
+      81.6,
+      84.4,
+      86.3,
+      87.8,
+      86.3,
+      84.3,
+      81.7,
+      81.7,
+      84.2,
+      86.4,
+      87.8,
+      86.3,
+      84.3,
+      81.7,
+      81.7,
+      84.2,
+      86.2,
+      87.9,
+      86.2,
+      84.2,
+      81.6,
+      81.7,
+      84.1,
+      86.2,
+      87.7,
+      86.3,
+      84.0,
+      81.6,
+      81.6,
+      84.2,
+      86.1,
+      87.7,
+      86.1,
+      84.0
+     ],
+     "min": 81.6,
+     "max": 87.8,
+     "period_samples": 7,
+     "period_s": 0.72
+    },
+    "stnpc_OFF": {
+     "samples": [
+      80.2,
+      80.2,
+      80.3,
+      80.3,
+      80.4,
+      80.2,
+      80.1,
+      80.3,
+      80.1,
+      80.2,
+      80.3,
+      80.2,
+      80.3,
+      80.2,
+      80.1,
+      80.3,
+      80.1,
+      80.1,
+      80.3,
+      80.2,
+      80.3,
+      80.2,
+      80.1,
+      80.2,
+      79.6,
+      79.7,
+      79.8,
+      79.7,
+      79.8,
+      79.7,
+      79.6,
+      79.8,
+      79.6,
+      79.6,
+      79.7,
+      79.7,
+      79.8,
+      79.7,
+      79.6,
+      79.7,
+      79.6,
+      79.6,
+      79.7,
+      79.7,
+      79.8
+     ],
+     "range": [
+      79.6,
+      80.4
+     ]
+    },
+    "stpc_self_ON": {
+     "samples": [
+      107.7,
+      105.2,
+      100.5,
+      92.7,
+      92.4,
+      100.3,
+      105.0,
+      107.5,
+      105.1,
+      100.3,
+      92.4,
+      92.5,
+      100.5,
+      105.3,
+      107.9,
+      105.2,
+      100.4,
+      92.2,
+      92.2,
+      100.2,
+      104.9,
+      107.5,
+      105.0,
+      100.3,
+      92.3,
+      92.4,
+      100.2,
+      105.1,
+      107.7,
+      105.2
+     ],
+     "min": 92.2,
+     "max": 107.9
+    },
+    "stpc_self_OFF": {
+     "range": [
+      89.9,
+      90.2
+     ]
+    },
+    "hard_target_Tab": "yellow arrow, no model pulse ON or OFF (hare crop 75-77 both; a sheep entering the crop caused the small bumps)",
+    "arrow": "purple sub-target arrow above the target in ON and OFF",
+    "name_label": "the target name label luminance alternates 218-248 in both ON and OFF, so label pulse is not controlled by the option; this explains the earlier claim that OFF still alternates",
+    "frames": "artifacts/survey-485f/w37/ref/t1_f_on_*.png t1_f_off_*.png t1_stpc_*.png t1_hard_*_full.png; sheets ref/sheet_t1_*.png; data t1_fast.json t1_fast2.json t1_hard.json"
+   },
+   "kuluu": {
+    "stnpc_ON_hare_crop_red": [
+     46.5,
+     46.7,
+     46.9,
+     47.0,
+     47.1,
+     47.3,
+     47.5,
+     47.6
+    ],
+    "stnpc_OFF": [
+     48.6,
+     48.7,
+     48.8,
+     48.8,
+     48.9,
+     49.0,
+     49.1,
+     49.1
+    ],
+    "no_cursor": [
+     49.4,
+     49.4,
+     49.5,
+     49.6,
+     49.6,
+     49.8,
+     49.8,
+     49.8
+    ],
+    "result": "arrow appears over the Forest Hare and the Target box shows it, but the model brightness only drifts with the time of day (46.5 to 47.6 in 8 samples, no oscillation); ON and OFF equal in shape",
+    "frames": "artifacts/survey-485f/w37/kuluu/k1_*.png, data k1.json"
+   },
+   "result": "different, needs-fix: reference pulses the sub-target model at about 0.72 s period with about 7% amplitude on a lit actor (stnpc and stpc), flat OFF and on hard targets; Kuluu has no model pulse. Not covered: Config page toggle UI (command only), Compact area-spell cursor, range-class colours."
+  },
+  "B_groundtargetst": {
+   "bead": "kuluu-next-f6s0.37.5",
+   "reference": {
+    "messages": "/groundtargetst prints 'Current subtarget movement increment: 10.'; /groundtargetst 1 prints 'Subtarget movement increment has been set to 1.'; option 0xc4 read 10, 1, 50, 100 accordingly",
+    "cursor": "/ma \"Geo-Regen\" <st> as GEO 99 opens a small purple ground arrow about 10 yalms ahead (screen 640,193 at 1280x720); the target box shows the player with a red ?",
+    "binding": "Up arrow moves the cursor away along the view axis, Down toward the player; Left and Right arrows rotate the camera (compass changed, cursor stays at screen x 640); numpad 8/2/4/6 walk the character while the cursor stays; Escape cancels",
+    "increment_effect": "cursor trajectory under a held Up arrow at /groundtargetst 1, 10 and 100 was identical frame by frame (screen y 192 at t 0.3 s, 136 at 0.41, 36 at 0.51, then pinned near 22 at the screen top); a 250 ms Up tap at 1, 10, 50, 100 moved the cursor from y 193 to 154 each time. The increment did not change keyboard-arrow movement in this scene.",
+    "frames": "artifacts/survey-485f/w37/ref/t2_*.png, t2f_*.png, t2e_*.png; data t2_hold.json t2_tap_250.json"
+   },
+   "kuluu": "/groundtargetst 1 prints 'Subtarget movement increment has been set to 1.'; /ma \"Geo-Regen\" <st> prints '>> /ma \"Geo-Regen\" <st>' then '...A command error occurred.' and no cursor; Up arrow pitches the camera. frames kuluu/k2_*.png",
+   "result": "missing, needs-fix (already scored); this trial adds the binding and that the increment does not scale arrow movement. Not observed: confirm packet, enemy variant, terrain following."
+  },
+  "C_clipping_plane": {
+   "bead": "kuluu-next-ctw2.3",
+   "reference": {
+    "edit": "Config (Main Menu page 2, Config) > Misc. 2 > Clipping Plane, Enter edit, Left/Right per step; option 0x3e read 25, 20, 13, 0 and 25 live while editing; slider is live in the 3D view",
+    "values": [
+     {
+      "tag": "c_25a",
+      "opt_0x3e": 25
+     },
+     {
+      "tag": "c_13",
+      "opt_0x3e": 13
+     },
+     {
+      "tag": "c_00",
+      "opt_0x3e": 0
+     },
+     {
+      "tag": "c_25b",
+      "opt_0x3e": 25
+     }
+    ],
+    "scene": "West Ronfaure dusk to night (Vana 18:50 to 22:00), 1280x720",
+    "measure": "mean absolute pixel difference to the 25 capture over the lower 500 rows: 13 -> 1.8, 0 -> 3.1/2.6/2.9 (RGB), a repeat at 25 -> 1.9/2.1/2.1 (drift)",
+    "far_region_mean_rgb": "unchanged within 0.7 for the far-left band; far-right band 48.9 to 49.5",
+    "frames": "artifacts/survey-485f/w37/ref/c_*.png, sheet_clip.png"
+   },
+   "result": "inconclusive: at dusk the fog change is below the clock drift, so no row change. Daylight paired capture with Kuluu not run (Vana dawn about 25 real minutes away)."
+  },
+  "D_models_displayed": {
+   "bead": "kuluu-next-ctw2.3",
+   "result": "not run: no 26-body crowd staged. Only probe readbacks (limit 50, counter 4 with 16 entities near). Class membership of the counter stays open."
+  },
+  "E_edge_pitch": {
+   "bead": "kuluu-next-vxne.33",
+   "kuluu": "with the window launched unfocused, key-drive {\"cursor\":[640,1]} and [640,719] for 1.6 s produced no change in chase_pitch (0.048 and -0.016) or view_translation; panning needs a focused window, so eye-unit pitch rates and focus-return resume were not observed",
+   "result": "not observed"
+  }
+ },
+ "not_observed": [
+  "Config page Target Expressions toggle UI",
+  "area-spell cursor colours",
+  "ground cursor confirm packet, Geo-Poison, slope, camera yaw 90",
+  "Clipping Plane daylight pair and Kuluu side",
+  "Character Models Displayed crowd (all variants)",
+  "screen-edge pitch and focus-return resume on both clients",
+  "lock-server cases (none needed)"
+ ]
+}
