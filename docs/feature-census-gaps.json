@@ -4657,7 +4657,7 @@
     "reachable_on_xi_trial": "no for battles: /server/scripts/globals/campaign.lua exists but no Campaign battle engine identified.",
     "staging": "Requires a Campaign-capable provider.",
     "kuluu_state": "partial: region_maps.rs Campaign labels without data; Allied Notes row in currencies.rs; no 0x071 s2c decoder",
-    "provider": "no-provider",
+    "provider": "synthetic-provider",
     "client_contract": "campresu and allied layouts are Region Info Campaign sub-windows opened by 101e9c80 (docs/feature-census-discovery-audit.json) fed by s2c 0x071 influence mode CAMPAIGN (nation morale/prosperity/reconnaissance, zone owner/fortifications/resources/heroism/influence, AlliedNotes). Allied Notes also arrive in 0x113 currencies. Ops/results need a provider or 0x071 replay.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract established: 0x071 Mode 2 two-part, persistent callback; provider: synthetic injection",
@@ -4683,7 +4683,8 @@
      "recipe": "synthetic_fixtures_2026_12_01 recipe in this triage (lock bundle kuluu-next-4y3c)."
     },
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the synthetic_fixtures_2026_12_01 0x071 mode 2 fixtures listed in triage. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. e1c4-wk static triage: s2c 0x071 mode 2 handler 0x100998d0. Synthetic fixtures already registered.",
-    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 4y3c 0x071 mode 2 injection. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
+    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 4y3c 0x071 mode 2 injection. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved.",
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixtures in lock bundle kuluu-next-4y3c"
    },
    "evidence": "Layout data camparea, campresu, allied.",
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (0x071 mode 2 handler 0x100998d0 -> Region Info Campaign callback 0x101e9c80; empty-data line table 9 entry 6) + b (Allied Notes and sigil, matched status rows). LSB has no campaign engine or 0x071 send. Recipe: xi-survey bundle kuluu-next-4y3c, open Campaign map, inject camp-0x071-z00 + z13 within 10 s then camp-0x071-hdr. Unmatched rows: 'menus: Region Info > Campaign map view', 'slash-commands: /campaignmap with no argument, outdoors'.",
@@ -4704,7 +4705,7 @@
     "reachable_on_xi_trial": "no evidence: grep delve|skirmish under /server/scripts/zones finds only Dynamis mob names.",
     "staging": "Requires Adoulin Coalition/Delve provider.",
     "kuluu_state": "absent: only the Colonization map in kuluu-render/src/hud/region_maps.rs",
-    "provider": "no-provider",
+    "provider": "synthetic-provider",
     "client_contract": "Not established statically; it would need original event IDs and arguments for the Coalition assignment NPCs and the Delve/Skirmish entry events. The Coalition currency is already in s2c 0x118 per upstream (inference that this is the currency source).",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract established: event-driven Task_Delegator/Forri-Porri/Ornery_Dhole menus; colonization data 0x071 Mode 3 one-shot; provider: synthetic overlays",
@@ -4727,7 +4728,8 @@
      "recipe": "synthetic_fixtures_2026_12_01 recipe in this triage; 0x071 mode 3 trial kuluu-next-f6s0.27.65 (lock bundle kuluu-next-4y3c)."
     },
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the e1c4-wk static_triage route (0x071 mode 3 synthetic overlay). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. e1c4-wk static triage: s2c 0x071 mode 3 via the Region Info callback.",
-    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 4y3c; mode 3 needs .27.65. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
+    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 4y3c; mode 3 needs .27.65. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved.",
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixtures in lock bundle kuluu-next-4y3c"
    },
    "evidence": "Region Info Colonization row covers the map, not assignments.",
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (0x071 mode 3 -> one-shot Region Info callback 0x101e9830) + b (assignment NPCs use generic event menus). no-provider (no NPC scripts). Recipe: event overlays coalition-task-delegator-2007, delve-forri-porri-7600, skirmish-ornery-dhole-7599; mode 3 trial on Bead kuluu-next-f6s0.27.65. Generic rows include the needs-fix 'npc: One dialogue line shown at a time'.",
@@ -6576,7 +6578,8 @@
     },
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial staging recipe allegiance-nameplates: !setallegiance 1..6 on A in an open zone, do not zone afterwards (allegiance resets on load/zone). B observes nameplate colour; for A's own 0x037 trigger an update (e.g. /anon toggle). Evidence: LSB setAllegiance writes BallistaFlg/BallistaTeam in 0x00D and 0x037 with UPDATE_HP|UPDATE_NAME; memory only.",
     "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved.",
-    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial SQL-staged pair]: Group B step 3: recipe allegiance-nameplates, n=2..6, restore allegiance 1, no zone change. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial SQL-staged pair]: Group B step 3: recipe allegiance-nameplates, n=2..6, restore allegiance 1, no zone change. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md section \"Gap 286\"; runnable Bead kuluu-next-f6s0.27.2.11 in lock bundle kuluu-next-ak76"
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x1008db40 reads the ncol table 0x104e2d50 (loader 0x1011dd40) by actor allegiance from s2c 0x00D (0x10099ae0) and 0x037 (0x1009d0f0). !setallegiance paired trial.",
    "observation_2026_12_02": "survey-e1c4-zw static research docs/conflict-nameplate-colour-research-20261202.md (e24f2703): colour selector precedence, team rows 18..22, marker glyphs; 0x0E6 does not feed name colour; Kuluu differs D1-D10; Beads kuluu-next-f6s0.27.2.8 kuluu-next-f6s0.27.2.9 kuluu-next-f6s0.27.2.10, trial kuluu-next-f6s0.27.2.11; recipe reset corrected to !setallegiance 1 | survey-e1c4-zz7 paired 97f90558: team colours and default matched; crest, party colour and own-plate colour differ (needs-fix); seeking glyph, GM precedence (D1), target-window colour, value 7 (D6) and synthetic 0x00D/BallistaInfo steps remain",
@@ -16358,6 +16361,39 @@
    "scorecard_rows": [
     "zone: Zone string and event DAT resolver: id bands below 256 (+6420), 256-999 (+85335), 1000-1999 (+56945), 2000+ (+66511) and EventNum2 id selection"
    ]
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Allied Tag summon refusal message",
+   "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "retail-only",
+   "residual_of": "content: Adventuring Fellow: summon in eligible past areas and refuse while under Allied Tag",
+   "reason": "The server picks the refusal message; LSB has no Allied Tag fellow logic and the pinned DATs hold no fellow-specific refusal text, so a synthetic packet would guess the message id. Needs a retail capture of the 0x029/0x02A message sent when a fellow is called under Allied Tag (h83, docs/provider-gap-staging-recipes-20261202.md section \"Gap 489\")."
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: eligible past-area list for summoning",
+   "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "retail-only",
+   "residual_of": "content: Adventuring Fellow: summon in eligible past areas and refuse while under Allied Tag",
+   "reason": "Which areas allow a fellow summon is a server rule absent from the client and from LSB. Needs a retail capture of summon success and refusal across past and present areas (h83, docs/provider-gap-staging-recipes-20261202.md)."
+  },
+  {
+   "family": "content",
+   "scenario": "Odyssey: Sheol zone text line 7249 at the Otherworldly Vortex",
+   "basis": "Square Enix May 10, 2021 update, https://forum.square-enix.com/ffxi/threads/58129. Original Rabao zone text fid 6667 identifies the segment exchange and Gaol menus.",
+   "owner_bead": "kuluu-next-f6s0.27.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "retail-only",
+   "residual_of": "content: Odyssey: collect the additional Mog Segment award at the Otherworldly Vortex",
+   "reason": "The line is sent only from Sheol zones, which LSB does not have; its event parameters are server-chosen. Needs a retail capture of the Vortex award event in Sheol (h83, docs/provider-gap-staging-recipes-20261202.md). The balance and line 824 parts stay with the parent gap in lock bundle kuluu-next-jo28."
   }
  ]
 }
