@@ -12,6 +12,7 @@ use kuluu_snapshot::ViewerEvent;
 use serde::{Deserialize, Serialize};
 
 pub mod footstep;
+pub mod se_mixer;
 pub mod weapon_draw;
 pub mod zone_ambience;
 
@@ -25,6 +26,9 @@ pub struct PcmAudio {
     pub loop_start_sample: Option<usize>,
 
     pub loop_count: Option<Arc<AtomicU64>>,
+
+    /// Per-ear gains `[left, right]` for a panned cue. A mono file plays as stereo when set.
+    pub ear_gains: Option<[f32; 2]>,
 }
 
 impl PcmAudio {
@@ -38,6 +42,7 @@ impl PcmAudio {
             channels: d.channels as u16,
             loop_start_sample,
             loop_count: None,
+            ear_gains: None,
         }
     }
 
@@ -50,6 +55,14 @@ impl PcmAudio {
         self.loop_count = Some(counter);
         self
     }
+
+    /// A copy that shares the samples and plays through the given per-ear gains.
+    pub fn panned(&self, ear_gains: [f32; 2]) -> Self {
+        Self {
+            ear_gains: Some(ear_gains),
+            ..self.clone()
+        }
+    }
 }
 
 pub struct PcmSource {
@@ -59,11 +72,50 @@ pub struct PcmSource {
     pos: usize,
     loop_start_sample: Option<usize>,
     loop_count: Option<Arc<AtomicU64>>,
+    ear_gains: Option<[f32; 2]>,
+    // The right-ear sample of an upmixed mono frame, emitted after its left-ear sample.
+    pending_right: Option<f32>,
+}
+
+impl PcmSource {
+    fn upmixes_mono(&self) -> bool {
+        self.ear_gains.is_some() && self.channels == 1
+    }
+
+    fn output_channels(&self) -> u16 {
+        if self.upmixes_mono() {
+            2
+        } else {
+            self.channels
+        }
+    }
 }
 
 impl Iterator for PcmSource {
     type Item = f32;
     fn next(&mut self) -> Option<f32> {
+        if let Some(right) = self.pending_right.take() {
+            return Some(right);
+        }
+        let channel = if self.channels == 0 {
+            0
+        } else {
+            self.pos % self.channels as usize
+        };
+        let s = self.next_source_sample()?;
+        match self.ear_gains {
+            Some([left, right]) if self.channels == 1 => {
+                self.pending_right = Some(s * right);
+                Some(s * left)
+            }
+            Some(gains) if self.channels == 2 => Some(s * gains[channel]),
+            _ => Some(s),
+        }
+    }
+}
+
+impl PcmSource {
+    fn next_source_sample(&mut self) -> Option<f32> {
         if self.pos >= self.samples.len() {
             let loop_to = self.loop_start_sample?;
 
@@ -83,12 +135,18 @@ impl Iterator for PcmSource {
 
 impl RodioSource for PcmSource {
     fn current_span_len(&self) -> Option<usize> {
-        Some(self.samples.len().saturating_sub(self.pos))
+        let left = self.samples.len().saturating_sub(self.pos);
+        let pending = usize::from(self.pending_right.is_some());
+        Some(if self.upmixes_mono() {
+            left * 2 + pending
+        } else {
+            left
+        })
     }
     // rodio 0.22 requires NonZero channel/rate; ffxi-audio decoders can in
     // principle emit 0 for a corrupt container, so clamp rather than panic.
     fn channels(&self) -> NonZero<u16> {
-        NonZero::new(self.channels).unwrap_or(NonZero::<u16>::MIN)
+        NonZero::new(self.output_channels()).unwrap_or(NonZero::<u16>::MIN)
     }
     fn sample_rate(&self) -> NonZero<u32> {
         NonZero::new(self.sample_rate).unwrap_or(NonZero::<u32>::MIN)
@@ -117,6 +175,8 @@ impl Decodable for PcmAudio {
             pos: 0,
             loop_start_sample: self.loop_start_sample,
             loop_count: self.loop_count.clone(),
+            ear_gains: self.ear_gains,
+            pending_right: None,
         }
     }
 }
@@ -678,7 +738,7 @@ pub struct SfxEvent {
     pub emitter: Option<Vec3>,
 
     /// The authored AudioRangeSetup `(near, far)` from the routine stage payload; `None`
-    /// keeps the client point-source law in [`sfx_mix_volume`]. A shipped 0.0 is not
+    /// keeps the client point-source law in [`sfx_falloff`]. A shipped 0.0 is not
     /// "unauthored" — Calc3D substitutes its class defaults for it.
     pub range: Option<(f32, f32)>,
 
@@ -730,8 +790,8 @@ pub const SFX_CUTOFF_YALMS: f32 = ffxi_proto::entity_stream::ENTITY_RENDER_DISTA
 // Sole authority for SE loudness — do NOT also set `PlaybackSettings::with_spatial(true)`.
 // That routes through rodio's Spatial (rodio-0.22.2 src/source/spatial.rs:56-67), whose per-ear
 // gain is `(1/dist_sq).min(1)` times a pan term anti-correlated with azimuth, i.e. a second
-// distance law stacked on this one. Stereo placement, if it is ever wanted, has to come from
-// the pan term alone with the emitter expressed relative to the camera.
+// distance law stacked on this one. Stereo placement comes from the reference pan law in
+// [`sfx_mix`], with the emitter expressed relative to the camera.
 pub fn sfx_attenuation(listener: Vec3, emitter: Vec3) -> f32 {
     let dist = listener.distance(emitter);
     if dist <= SFX_DRY_RADIUS_YALMS {
@@ -745,15 +805,67 @@ pub fn sfx_attenuation(listener: Vec3, emitter: Vec3) -> f32 {
     pressure * window
 }
 
-// Distance is measured from the PLAYER, never the chase camera. LSB's streaming radius — the
-// bound SFX_CUTOFF_YALMS is — is itself measured player-to-entity
-// (vendor/server/src/map/zone_entities.cpp CZoneEntities::TryAddToNearbySpawnLists isInRange), and a camera-anchored distance would swing SE
-// loudness with the mouse wheel and silence on-screen emitters at full pullback. The camera is
-// still the correct ear for left/right placement, but this function carries no pan term (see
-// `sfx_attenuation`), so nothing here reads it. Falls back to the camera where there is no
-// player at all — model viewer, launcher backdrop, pre-spawn frames.
-pub fn sfx_listener_pos(player: Option<Vec3>, camera: Option<Vec3>) -> Option<Vec3> {
-    player.or(camera)
+/// The camera as the reference SE mixer hears it: position, orientation, and lens width.
+#[derive(Clone, Copy, Debug)]
+pub struct SfxCameraEar {
+    pub world_from_view: bevy::math::Affine3A,
+    /// Tangent of half the horizontal field of view.
+    pub tan_half_width: f32,
+}
+
+impl SfxCameraEar {
+    pub fn new(camera: &GlobalTransform, projection: Option<&Projection>) -> Self {
+        // Kuluu's default chase-camera lens: 60 degrees vertical at 16:9.
+        let tan_half_width = match projection {
+            Some(Projection::Perspective(p)) => (p.fov * 0.5).tan() * p.aspect_ratio,
+            _ => (30f32.to_radians()).tan() * 16.0 / 9.0,
+        };
+        Self {
+            world_from_view: camera.affine(),
+            tan_half_width,
+        }
+    }
+
+    pub fn eye(&self) -> Vec3 {
+        self.world_from_view.translation.into()
+    }
+
+    /// Whether `emitter` is behind the camera, and its pan byte.
+    ///
+    /// Bevy cameras look down -Z, so positive view depth is behind the eye. The reference
+    /// divides by the depth with a floor of one unit, so a source beside the eye pans hard.
+    pub fn place(&self, emitter: Vec3) -> (bool, u8) {
+        let view = self.world_from_view.inverse().transform_point3(emitter);
+        let behind = view.z > se_mixer::BEHIND_CAMERA_DEPTH;
+        let screen_x = view.x / (view.z.abs().max(1.0) * self.tan_half_width.max(f32::EPSILON));
+        (behind, se_mixer::pan_byte(screen_x))
+    }
+}
+
+/// The listeners one SE request is mixed against.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SfxListeners {
+    pub player: Option<Vec3>,
+    pub camera: Option<SfxCameraEar>,
+}
+
+impl SfxListeners {
+    /// Where falloff distance is measured from for `ev`.
+    ///
+    /// An authored-range cue follows the reference Calc3D law, which measures from the camera
+    /// eye. An unauthored cue keeps the client point-source law, whose cutoff is LSB's
+    /// player-measured streaming radius
+    /// (vendor/server/src/map/zone_entities.cpp CZoneEntities::TryAddToNearbySpawnLists).
+    /// Each falls back to the other listener in the model viewer, launcher backdrop, and
+    /// pre-spawn frames.
+    pub fn distance_origin(&self, ev: &SfxEvent) -> Option<Vec3> {
+        let eye = self.camera.map(|c| c.eye());
+        if ev.range.is_some() {
+            eye.or(self.player)
+        } else {
+            self.player.or(eye)
+        }
+    }
 }
 
 // The debug toast is the only surface where SE distance mixing is observable at runtime —
@@ -770,9 +882,11 @@ pub fn sfx_debug_line(ev: &SfxEvent, listener: Option<Vec3>, volume: f32) -> Str
     }
 }
 
-// A world emitter with no listener yet (the self actor spawns a frame later) mixes dry rather
-// than silent.
-pub fn sfx_mix_volume(ev: &SfxEvent, listener: Option<Vec3>) -> f32 {
+/// Distance falloff of `ev`, 0..=1, before the reference mixer indexes it.
+///
+/// A world emitter with no listener yet (the self actor spawns a frame later) mixes dry rather
+/// than silent.
+pub fn sfx_falloff(ev: &SfxEvent, listener: Option<Vec3>) -> f32 {
     let attenuation = match (ev.emitter, listener) {
         (Some(emitter), Some(listener)) => match ev.range {
             // Authored ranges ride the retail Calc3D law; unauthored cues keep the client
@@ -785,6 +899,40 @@ pub fn sfx_mix_volume(ev: &SfxEvent, listener: Option<Vec3>) -> f32 {
         _ => 1.0,
     };
     (ev.volume * attenuation).clamp(0.0, 1.0)
+}
+
+/// One SE request reduced to the reference mixer's volume index and pan byte.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SfxMix {
+    pub index: u8,
+    pub pan: u8,
+    /// Linear level of the index at this pan, before the per-ear pan gains.
+    pub amplitude: f32,
+}
+
+impl SfxMix {
+    /// Per-ear gains, or `None` for a centred cue that plays unchanged.
+    pub fn ear_gains(&self) -> Option<[f32; 2]> {
+        (se_mixer::pan_hundredths(self.pan) != 0).then(|| se_mixer::ear_gains(self.pan))
+    }
+}
+
+/// Mix `ev` with the reference SE law at the Sound Effects Volume `effects` (0..=1).
+///
+/// A 2D cue is centred and in front. A world emitter takes its behind-camera factor and pan
+/// from the camera, and its falloff from [`SfxListeners::distance_origin`].
+pub fn sfx_mix(ev: &SfxEvent, listeners: &SfxListeners, effects: f32) -> SfxMix {
+    let falloff = sfx_falloff(ev, listeners.distance_origin(ev));
+    let (behind, pan) = match (ev.emitter, listeners.camera) {
+        (Some(emitter), Some(camera)) => camera.place(emitter),
+        _ => (false, se_mixer::CENTRE_PAN),
+    };
+    let index = se_mixer::volume_index(1.0, falloff, behind, effects);
+    SfxMix {
+        index,
+        pan,
+        amplitude: se_mixer::index_amplitude(index, pan),
+    }
 }
 
 // research/XIClient/src/XIClient/source/World/Generator/Effects/CYySoundElem.cpp CYySoundElem::zone_volume —
@@ -802,8 +950,7 @@ pub const UNATTACHED_VERTICAL_WEIGHT: f32 = 1.0;
 // research/XIClient/src/XIClient/source/Resource/Derived/CYySepRes.cpp CYySepRes::Calc3D `Calc3D`:
 // full inside `near`, a linear ramp to silence at `far`, and a hard cull past it. The
 // shipped `near > far` generators fall out of the ordering — everything inside far is
-// full volume. Retail's pan term is not reproduced: this mixer carries no pan (see
-// `sfx_attenuation`).
+// full volume. The behind-camera factor and the pan are applied later, in [`sfx_mix`].
 pub fn sfx_attenuation_calc3d(
     listener: Vec3,
     emitter: Vec3,
@@ -902,7 +1049,10 @@ pub fn play_sfx_system(
     slots: Res<BgmSlots>,
     mute: Res<AudioMuteState>,
     listener_player: Query<&Transform, With<crate::components::IsSelf>>,
-    listener_camera: Query<&GlobalTransform, With<crate::camera::OperatorCamera>>,
+    listener_camera: Query<
+        (&GlobalTransform, Option<&Projection>),
+        With<crate::camera::OperatorCamera>,
+    >,
     mut cache: ResMut<SfxCache>,
     mut pcm_assets: ResMut<Assets<PcmAudio>>,
     mut commands: Commands,
@@ -930,19 +1080,37 @@ pub fn play_sfx_system(
         }
         return;
     };
-    let listener_pos = sfx_listener_pos(
-        listener_player.iter().next().map(|xf| xf.translation),
-        listener_camera.iter().next().map(|xf| xf.translation()),
-    );
+    let listeners = SfxListeners {
+        player: listener_player.iter().next().map(|xf| xf.translation),
+        camera: listener_camera
+            .iter()
+            .next()
+            .map(|(xf, projection)| SfxCameraEar::new(xf, projection)),
+    };
     for ev in events.read() {
-        let volume = sfx_mix_volume(ev, listener_pos) * mute.sfx_gain();
-        info!(target: "audio::sfx", se_id = ev.se_id, volume, "sfx requested");
+        let mix = sfx_mix(ev, &listeners, mute.effects);
+        // Kuluu's master volume has no reference counterpart; it scales the reference level.
+        let volume = mix.amplitude * mute.master;
+        info!(
+            target: "audio::sfx",
+            se_id = ev.se_id,
+            volume,
+            index = mix.index,
+            pan = mix.pan,
+            "sfx requested"
+        );
         if volume <= 0.0 {
             continue;
         }
-        let Some(handle) = cache.handle(&install, &mut pcm_assets, ev.se_id, false) else {
+        let Some(mut handle) = cache.handle(&install, &mut pcm_assets, ev.se_id, false) else {
             continue;
         };
+        if let Some(gains) = mix.ear_gains() {
+            // A panned copy shares the decoded samples; it is freed with its despawned player.
+            if let Some(panned) = pcm_assets.get(&handle).map(|pcm| pcm.panned(gains)) {
+                handle = pcm_assets.add(panned);
+            }
+        }
         commands.spawn((
             InGameEntity,
             AudioPlayer(handle),
@@ -958,7 +1126,7 @@ pub fn play_sfx_system(
         if !dup {
             toasts.write(crate::snapshot::ToastEvent::debug(sfx_debug_line(
                 ev,
-                listener_pos,
+                listeners.distance_origin(ev),
                 volume,
             )));
             *last_chat = Some((ev.se_id, now));
@@ -2466,18 +2634,14 @@ mod tests {
     fn sfx_debug_line_reports_distance_only_for_world_emitters() {
         let listener = Vec3::new(100.0, -8.0, -250.0);
         let world = SfxEvent::at(42, listener + Vec3::X * 12.0);
-        let line = sfx_debug_line(
-            &world,
-            Some(listener),
-            sfx_mix_volume(&world, Some(listener)),
-        );
+        let line = sfx_debug_line(&world, Some(listener), sfx_falloff(&world, Some(listener)));
         assert!(line.contains("#42"), "{line}");
         assert!(line.contains("12y"), "{line}");
         assert!(line.contains("vol 0.60"), "{line}");
 
         let ui = SfxEvent::new(42);
         assert_eq!(
-            sfx_debug_line(&ui, Some(listener), sfx_mix_volume(&ui, Some(listener))),
+            sfx_debug_line(&ui, Some(listener), sfx_falloff(&ui, Some(listener))),
             "✦ SFX #42"
         );
     }
@@ -2526,24 +2690,24 @@ mod tests {
         let ui = SfxEvent::new(7001);
         assert_eq!(ui.emitter, None);
         assert_eq!(
-            sfx_mix_volume(&ui, Some(listener)),
+            sfx_falloff(&ui, Some(listener)),
             1.0,
             "UI/system cues must keep their exact 2D mix"
         );
-        assert_eq!(sfx_mix_volume(&ui, None), 1.0);
+        assert_eq!(sfx_falloff(&ui, None), 1.0);
 
         let near = SfxEvent::at(7001, listener + Vec3::X);
-        assert_eq!(sfx_mix_volume(&near, Some(listener)), 1.0);
+        assert_eq!(sfx_falloff(&near, Some(listener)), 1.0);
 
         let far = SfxEvent::at(7001, listener + Vec3::X * SFX_CUTOFF_YALMS);
         assert_eq!(
-            sfx_mix_volume(&far, Some(listener)),
+            sfx_falloff(&far, Some(listener)),
             0.0,
             "a swing past the cutoff must be culled, not mixed at full volume"
         );
 
         let mid = SfxEvent::at(7001, listener + Vec3::X * SFX_DRY_RADIUS_YALMS * 1.5);
-        let mid_volume = sfx_mix_volume(&mid, Some(listener));
+        let mid_volume = sfx_falloff(&mid, Some(listener));
         assert!(
             mid_volume > 0.0 && mid_volume < 1.0,
             "mid-range emitter mixed at {mid_volume}"
@@ -2551,24 +2715,113 @@ mod tests {
     }
 
     #[test]
-    fn the_player_outranks_the_camera_as_the_attenuation_listener() {
+    fn the_player_outranks_the_camera_for_unauthored_cues_only() {
         let player = Vec3::new(100.0, -8.0, -250.0);
         let camera = player - Vec3::Z * crate::camera::ChaseCamera::DIST_MAX;
+        let ear = ear_looking_at(camera, player);
+        let both = SfxListeners {
+            player: Some(player),
+            camera: Some(ear),
+        };
+        let unauthored = SfxEvent::at(7001, player);
+        let authored = SfxEvent::at_ranged(7001, player, 3.0, 30.0, ATTACHED_VERTICAL_WEIGHT);
 
-        assert_eq!(sfx_listener_pos(Some(player), Some(camera)), Some(player));
-        assert_eq!(sfx_listener_pos(None, Some(camera)), Some(camera));
-        assert_eq!(sfx_listener_pos(Some(player), None), Some(player));
-        assert_eq!(sfx_listener_pos(None, None), None);
+        assert_eq!(both.distance_origin(&unauthored), Some(player));
+        assert!(both.distance_origin(&authored).unwrap().distance(camera) < 1e-4);
+        let player_only = SfxListeners {
+            player: Some(player),
+            camera: None,
+        };
+        assert_eq!(player_only.distance_origin(&authored), Some(player));
+        assert_eq!(SfxListeners::default().distance_origin(&authored), None);
 
         // A mob just inside LSB's streaming radius, straight in front of the player and plainly
         // on screen. Measured from the fully pulled-back camera it is past the cutoff.
         let mob = player + Vec3::Z * (SFX_CUTOFF_YALMS - 1.0);
         let swing = SfxEvent::at(7001, mob);
         assert!(
-            sfx_mix_volume(&swing, sfx_listener_pos(Some(player), Some(camera))) > 0.0,
+            sfx_falloff(&swing, both.distance_origin(&swing)) > 0.0,
             "an on-screen mob's swing must not be silenced by how far the camera is pulled back"
         );
-        assert_eq!(sfx_mix_volume(&swing, Some(camera)), 0.0);
+        assert_eq!(sfx_falloff(&swing, Some(camera)), 0.0);
+    }
+
+    fn ear_looking_at(eye: Vec3, target: Vec3) -> SfxCameraEar {
+        let xf = Transform::from_translation(eye).looking_at(target, Vec3::Y);
+        SfxCameraEar::new(&GlobalTransform::from(xf), None)
+    }
+
+    #[test]
+    fn a_self_sited_level_up_cue_mixes_centred_at_the_reference_level() {
+        let player = Vec3::new(4.0, 0.0, 9.0);
+        let listeners = SfxListeners {
+            player: Some(player),
+            camera: Some(ear_looking_at(
+                player - Vec3::Z * 2.5 + Vec3::Y * 0.5,
+                player,
+            )),
+        };
+        let cue = SfxEvent::at_ranged(12094, player, 0.0, 0.0, ATTACHED_VERTICAL_WEIGHT);
+        let mix = sfx_mix(&cue, &listeners, 1.0);
+        assert_eq!((mix.index, mix.pan), (127, se_mixer::CENTRE_PAN));
+        assert_eq!(se_mixer::level_hundredths(mix.index, mix.pan), -298);
+        assert_eq!(mix.ear_gains(), None);
+        // The Sound Effects Volume indexes the curve; it is not a linear gain.
+        let lowered = sfx_mix(&cue, &listeners, 0.63);
+        assert_eq!(lowered.index, 80);
+        assert_eq!(sfx_mix(&cue, &listeners, 0.0).amplitude, 0.0);
+    }
+
+    #[test]
+    fn a_world_cue_pans_toward_its_side_and_drops_behind_the_camera() {
+        let eye = Vec3::ZERO;
+        let ear = ear_looking_at(eye, -Vec3::Z);
+        let listeners = SfxListeners {
+            player: None,
+            camera: Some(ear),
+        };
+        let right = sfx_mix(
+            &SfxEvent::at_ranged(1, Vec3::new(2.0, 0.0, -2.0), 3.0, 30.0, 1.0),
+            &listeners,
+            1.0,
+        );
+        assert!(right.pan > se_mixer::CENTRE_PAN, "pan byte {}", right.pan);
+        let [left_gain, right_gain] = right.ear_gains().unwrap();
+        assert!(left_gain < right_gain);
+
+        let behind = sfx_mix(
+            &SfxEvent::at_ranged(1, Vec3::new(0.0, 0.0, 2.0), 3.0, 30.0, 1.0),
+            &listeners,
+            1.0,
+        );
+        assert_eq!(behind.index, 82);
+        assert_eq!(behind.pan, se_mixer::CENTRE_PAN);
+        assert_eq!(sfx_mix(&SfxEvent::new(1), &listeners, 1.0).index, 127);
+    }
+
+    #[test]
+    fn a_panned_mono_cue_plays_as_stereo_with_its_ear_gains() {
+        let pcm = PcmAudio {
+            samples: vec![1.0f32, 0.5].into(),
+            sample_rate: 22050,
+            channels: 1,
+            loop_start_sample: None,
+            loop_count: None,
+            ear_gains: None,
+        }
+        .panned([0.25, 1.0]);
+        let source = pcm.decoder();
+        assert_eq!(source.channels().get(), 2);
+        assert_eq!(source.current_span_len(), Some(4));
+        assert_eq!(source.collect::<Vec<_>>(), vec![0.25, 1.0, 0.125, 0.5]);
+
+        let stereo = PcmAudio {
+            channels: 2,
+            ..pcm.clone()
+        };
+        let source = stereo.decoder();
+        assert_eq!(source.channels().get(), 2);
+        assert_eq!(source.collect::<Vec<_>>(), vec![0.25, 0.5]);
     }
 
     fn spawned_sfx_volumes(app: &mut App) -> Vec<f32> {
