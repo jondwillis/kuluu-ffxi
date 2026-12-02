@@ -1414,8 +1414,26 @@
    "triage": {
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: Mog Satchel/Sack/Case are LSB containers; outdoor access is client-side bag selection.",
-    "staging": "Character with satchel/sack/case unlocked (!setbag or SQL char_storage), items in each, outdoors in a city.",
-    "kuluu_state": "Bag tabs: kuluu-render/src/hud/item_bag_tabs.rs, item_screen.rs; container mapping kuluu-session/src/wire_translate.rs."
+    "staging": "Character with satchel/sack/case unlocked (!setbag or SQL char_storage), items in each, outdoors in a city. Recipe: mog-satchel-sack-case (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
+    "kuluu_state": "Bag tabs: kuluu-render/src/hud/item_bag_tabs.rs, item_screen.rs; container mapping kuluu-session/src/wire_translate.rs.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/mog-satchel-sack-case (local copy artifacts/survey-e1c4/recipes/mog-satchel-sack-case/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Log in outdoors; open Items > Satchel/Sack/Case from the main menu.",
+      "Move 4099 x12 from Inventory to Satchel; move 4096 from Satchel back; repeat with a partial quantity; move into a full container by staging 50 distinct items first (extend SQL) for the refusal."
+     ],
+     "gm_commands": [
+      "!zone 230 (Southern San d'Oria) and stand outdoors"
+     ],
+     "expect_observations": [
+      "Whether containers open outside the Mog House, move prompt quantities, success and full-container lines"
+     ],
+     "restore": "Replay common restore for @c (char_storage and char_inventory in the dump set).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "scorecard_rows": [
     "items: Mog Satchel, Sack and Case windows outdoors: Enter moves an item between the bag and Inventory"
@@ -2332,12 +2350,34 @@
    "triage": {
     "fixture_group": "vendor-exchange",
     "reachable_on_xi_trial": "yes for limit display and refusal: ENABLE_EXCHANGE_LIMIT = 1 in /server/settings/default/main.lua; reset needs a server clock shift on the lock server (lease server:lock).",
-    "staging": "Stage weekly spend near the cap via char vars; exact-cost purchase; one over-limit attempt; reset after weekly rollover on the lock server (lease server:lock).",
+    "staging": "Stage weekly spend near the cap via char vars; exact-cost purchase; one over-limit attempt; reset after weekly rollover on the lock server (lease server:lock). Recipe: sparks-unity-weekly-limit (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "partial: limit rows scored; reset open",
     "provider": "reachable-with-staging",
     "client_contract": "The allowance display is server-authoritative via event params; refusal text comes from the zone message table. Retail reset timing per https://forum.square-enix.com/ffxi/threads/56924.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Stage char vars weekly_sparks_spent/weekly_accolades_spent, exact-cost buy, cost+1 refusal; skip reset."
+    "trial_pass": "2026-11-30 untouched: Stage char vars weekly_sparks_spent/weekly_accolades_spent, exact-cost buy, cost+1 refusal; skip reset.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/sparks-unity-weekly-limit (local copy artifacts/survey-e1c4/recipes/sparks-unity-weekly-limit/)",
+     "server_class": "xi-trial for limit display, exact-cost purchase and refusal; lock server (lease server:lock) only for the weekly reset step",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Both clients logged out; before-dump; run stage.sql.",
+      "Open Rolandienne: record shop window with remaining-allowance display (event param 6 = 60).",
+      "Buy the exact-cost item (Spark spear, 60 sparks): expect success, balance 440, allowance 0. Try one more purchase: record MAX_SPARKS_LIMIT_REACHED refusal text.",
+      "Repeat on a Unity vendor with weekly_accolades_spent (refusal is updateEvent(MAX_UINT32)).",
+      "Reset (separate lock-server pass): lease server:lock via scripts/synthetic_provider.py lock acquire, advance the server clock past the weekly rollover (src/map/roe.cpp zeroes both charvars), reopen shop and record the restored allowance."
+     ],
+     "gm_commands": [
+      "Rolandienne: Southern San d'Oria (!zone 230); shop event 995, sparkshop.lua; Unity accolade vendors e.g. Urbiolaine (Southern San d'Oria)",
+      "!addcurrency spark_of_eminence 1000 / !addcurrency unity_accolades 1000 can replace the SQL currency lines"
+     ],
+     "expect_observations": [
+      "Allowance field in shop header, exact-cost purchase result, refusal message, post-reset allowance"
+     ],
+     "restore": "Replay common restore for @c; char_vars and char_points are in the dump set. Release server:lock after the reset step and restore the clock.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "Official June 10, 2020 update (forum.square-enix.com/ffxi/threads/56924); Rolandienne frame shows only the initial allowance. Fresh Kuluu Unity exact-cap state and retained reference transaction are recorded on kuluu-next-f6s0.28.6; fresh reference menu and reset remain open. Live-settings-qualified nine-allowance refusal matches; list/card differs. Fresh exact-cap and weekly reset remain open. See kuluu-next-f6s0.28.6. Fresh live-settings-qualified exact-cap purchase matched; weekly reset remains open. See kuluu-next-f6s0.28.6. Isolated reset trial observed Kuluu online reset and reference offline-on-load reset in separate scenarios; paired live reset remains open. See kuluu-next-f6s0.28.6. | w7 2026-12-01 not started.",
    "scorecard_rows": [
@@ -2443,12 +2483,34 @@
    "triage": {
     "fixture_group": "chocobo-racing",
     "reachable_on_xi_trial": "yes (scripts present): Chocobo_Circuit zone with scripted NPCs (Gate_Chocobo_Circuit.lua, Dealer_Moogle.lua, ...); ENABLE_CHOCOBO_RACING = true; globals/hobbies/chocobo_racing/{race,schedule,stands}.lua.",
-    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule.",
+    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule. Recipe: chocobo-circuit-grandstand (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "absent for racing packets (no decoder for 0x069/0x073/0x074/0x09B); generic event path only",
     "provider": "reachable",
     "client_contract": "S2C 0x069/0x073/0x074 and C2S 0x09B carry the race state (LSB packet headers). The event 210 option sequence 5/274/530/17/-5 is the server's expectation of the client (inference).",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "partial: spectator result observed in the reference and missing in Kuluu (f6s0.27.5.1); race card and entry already paired (docs/events-quests-paired-observations-20261201.json)"
+    "survey_2026_12_01": "partial: spectator result observed in the reference and missing in Kuluu (f6s0.27.5.1); race card and entry already paired (docs/events-quests-paired-observations-20261201.json)",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/chocobo-circuit-grandstand (local copy artifacts/survey-e1c4/recipes/chocobo-circuit-grandstand/)",
+     "server_class": "lock server (lease server:lock): race schedule (900 s cycle: bets close +47 s, start +359 s, end +555 s) follows the server clock",
+     "characters": "one leased char per side; run sides sequentially on the lock server",
+     "trial_steps": [
+      "Acquire server:lock (scripts/synthetic_provider.py lock acquire); verify clock; stage; start before a +0 s race slot.",
+      "Pass run: !addkeyitem 908, talk to stands NPC, choose option 16 (pass consumed), observe event 210 broadcast.",
+      "Gil run: !delkeyitem 908, option 17 (50 gil).",
+      "Bet before +47 s with 5 quills on a pair; wait to +555 s; redeem the ticket (collect/keep/dispose)."
+     ],
+     "gm_commands": [
+      "!addkeyitem 908 (CHOCOBO_CIRCUIT_GRANDSTAND_PASS): grandstand option 16 consumes it; option 17 charges 50 gil",
+      "!zone <Chocobo_Circuit zone id from zone_settings.sql> then walk to the stands NPC (stands.lua, event 261 + index)",
+      "Chocobet counter (betting.lua): 100 gil per quill, up to 999 quills, 28 pairs, 75% payout; ticket item 2479 valid 672 races"
+     ],
+     "expect_observations": [
+      "Entry menu rows, fee/pass consumption, race card, bet window closing line, odds board, result and payout"
+     ],
+     "restore": "Replay common restore for @c; release server:lock.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "No scorecard row covers this workflow. Paired Ilsoire no-pass grandstand quote and decline match in a directly staged UI fixture. Paid/pass entry and spectator result remain open. See kuluu-next-f6s0.27.5 and artifacts/grandstand94. Paid Ilsoire admission deducts 50 gil and reaches the same destination in both staged fixtures. Pass, insufficient funds and spectator result remain open. See artifacts/grandstand-paid94. Paired no-pass zero-gil admission refusal also matches; pass and spectator result remain open. See artifacts/grandstand-poor94.",
    "scorecard_rows": [
@@ -2471,12 +2533,34 @@
    "triage": {
     "fixture_group": "chocobo-racing",
     "reachable_on_xi_trial": "yes (scripts present): globals/hobbies/chocobo_racing/betting.lua, toteboard.lua, chocobucks.lua; ENABLE_CHOCOBO_RACING = true.",
-    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule.",
+    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule. Recipe: chocobo-circuit-grandstand (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "absent for 0x073/0x09B; that explains the missing odds matrix",
     "provider": "reachable",
     "client_contract": "C2S 0x09B (kind 1 = odds) is answered by S2C 0x073 {SlotIndex, Ident=(grade<<18)|raceNo, pad, Odds[28]} (LSB 0x073_chocobo_toteboard.h, citing atom0s XiPackets). Countdowns follow the schedule constants above.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "not run: wager and settlement not reached in this session (docs/events-quests-paired-observations-20261201.json)"
+    "survey_2026_12_01": "not run: wager and settlement not reached in this session (docs/events-quests-paired-observations-20261201.json)",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/chocobo-circuit-grandstand (local copy artifacts/survey-e1c4/recipes/chocobo-circuit-grandstand/)",
+     "server_class": "lock server (lease server:lock): race schedule (900 s cycle: bets close +47 s, start +359 s, end +555 s) follows the server clock",
+     "characters": "one leased char per side; run sides sequentially on the lock server",
+     "trial_steps": [
+      "Acquire server:lock (scripts/synthetic_provider.py lock acquire); verify clock; stage; start before a +0 s race slot.",
+      "Pass run: !addkeyitem 908, talk to stands NPC, choose option 16 (pass consumed), observe event 210 broadcast.",
+      "Gil run: !delkeyitem 908, option 17 (50 gil).",
+      "Bet before +47 s with 5 quills on a pair; wait to +555 s; redeem the ticket (collect/keep/dispose)."
+     ],
+     "gm_commands": [
+      "!addkeyitem 908 (CHOCOBO_CIRCUIT_GRANDSTAND_PASS): grandstand option 16 consumes it; option 17 charges 50 gil",
+      "!zone <Chocobo_Circuit zone id from zone_settings.sql> then walk to the stands NPC (stands.lua, event 261 + index)",
+      "Chocobet counter (betting.lua): 100 gil per quill, up to 999 quills, 28 pairs, 75% payout; ticket item 2479 valid 672 races"
+     ],
+     "expect_observations": [
+      "Entry menu rows, fee/pass consumption, race card, bet window closing line, odds board, result and payout"
+     ],
+     "restore": "Replay common restore for @c; release server:lock.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "No scorecard row covers this workflow. Paired open counter first three options match, but Kuluu omits the entrant card. The reference capture came from its control port; the nearby Kuluu character accounts for the visible other nameplate. Staged interior geometry was absent; wagering and settlement remain open. See kuluu-next-f6s0.27.45 and artifacts/chocobet-open94. Paired toteboard shows an odds matrix and countdowns in the reference but none in Kuluu; no wager or settlement was tested. See kuluu-next-f6s0.27.46 and artifacts/chocobet-tote94.",
    "scorecard_rows": [
@@ -2519,12 +2603,33 @@
    "triage": {
     "fixture_group": "chocobo-raising",
     "reachable_on_xi_trial": "yes (scripts present): ENABLE_CHOCOBO_RAISING = true; VCS trainers (e.g. Southern_San_dOria/npcs/Hantileon.lua -> xi.chocoboRaising.*).",
-    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule.",
+    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule. Recipe: chocobo-raising-forget (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "absent beyond generic event dialog",
     "provider": "reachable",
     "client_contract": "The server event VM replays retail captures (event_vm.lua). Menu and report text come from the pinned event tables; layout is not yet decoded.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "partial: trainer greeting paired and matched; egg trade, stable clerk and care plan not reached (docs/events-quests-paired-observations-20261201.json)"
+    "survey_2026_12_01": "partial: trainer greeting paired and matched; egg trade, stable clerk and care plan not reached (docs/events-quests-paired-observations-20261201.json)",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/chocobo-raising-forget (local copy artifacts/survey-e1c4/recipes/chocobo-raising-forget/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Run stage.sql; deliver the egg to the trainer, play the growth events (chick stage).",
+      "Raise to a stage that holds an ability (use the GM debug menu to set ability1 on char_chocobos if the natural path is too long); feed Lethe items repeatedly and record the forget message.",
+      "Care plan: set a plan at the stable clerk and observe the plan window."
+     ],
+     "gm_commands": [
+      "Trainers per census: Hantileon (zone 230), Zopago (234), Pulonono (241); confirm each actor with !where and /server/data/zones/*/npcs.yaml before the run",
+      "Eggs via !additem 2312; Lethe Consomme 2568 and Potage 2569 forget with 25% chance per feeding (constants.lua forgetChance)",
+      "GM debug menu appears on the trainer's chocobo (debug_vm.lua)"
+     ],
+     "expect_observations": [
+      "Stable and care plan windows, growth event scenes, forget feeding messages and ability state"
+     ],
+     "restore": "char_chocobos is in the dump set; replay common restore for @c (it deletes the raised chocobo).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "No scorecard row covers this workflow."
   },
@@ -2710,11 +2815,30 @@
    "triage": {
     "fixture_group": "mog-house-furnished",
     "reachable_on_xi_trial": "yes: Mog House entry works on the trial server (mog-house rows matched)",
-    "staging": "Enter the Mog House from a city in both clients with music and sound logs; record track and any entry cue.",
+    "staging": "Enter the Mog House from a city in both clients with music and sound logs; record track and any entry cue. Recipe: mog-house-orchestrion (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "partial: audio.rs MOG_HOUSE_SLOT with an MOG_HOUSE_BGM fallback",
     "provider": "reachable-with-staging",
     "client_contract": "The Mog House track in the empty-slot case is unverified; Kuluu falls back to track 126 (inference). An entry cue is unverified.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/mog-house-orchestrion (local copy artifacts/survey-e1c4/recipes/mog-house-orchestrion/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "owner @c and a visitor on the same side, in one party",
+     "trial_steps": [
+      "Entry cue (zm81.13): enter the Mog House from a city with music/sound logging on, once with no furniture and once with the Spinet placed.",
+      "Orchestrion (zm81.14): place the Orchestrion, choose a track from the Mog House menu; invite a second leased char as visitor; record music on both clients."
+     ],
+     "gm_commands": [
+      "Place Orchestrion (426) and Spinet (3677) in Mog House 1F through the Mog Layout menu; moghouse.lua trySetMusic runs 1 s after entry only with Spinet or Nanaa statue installed; symphonic_curator.lua handles Orchestrion selection",
+      "Open Mog (c2s 0x0CB); visitor talks to Hildith (event 488, finish option = host charid)"
+     ],
+     "expect_observations": [
+      "Music slot after entry, entry cue timing, Orchestrion song list, visitor-side music start"
+     ],
+     "restore": "Furniture placement writes item flags; replay common restore for @c and the visitor; unplace via the Mog menu first if the dump predates placement.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "No audio row covers the Mog House.",
    "scorecard_rows": [
@@ -2735,11 +2859,30 @@
    "triage": {
     "fixture_group": "mog-house-furnished",
     "reachable_on_xi_trial": "partly: /server/scripts/globals/moghouse.lua selects songs when an Orchestrion/Spinet is installed; visitor playback unverified",
-    "staging": "Install an Orchestrion ('!additem' the furnishing, place it) and sheet music; select a track; invite a second leased character into the Mog House; record music on both.",
+    "staging": "Install an Orchestrion ('!additem' the furnishing, place it) and sheet music; select a track; invite a second leased character into the Mog House; record music on both. Recipe: mog-house-orchestrion (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "absent",
     "provider": "reachable-with-staging",
     "client_contract": "The original behaviour comes from the Square Enix page in the gap; the client side is unverified.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/mog-house-orchestrion (local copy artifacts/survey-e1c4/recipes/mog-house-orchestrion/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "owner @c and a visitor on the same side, in one party",
+     "trial_steps": [
+      "Entry cue (zm81.13): enter the Mog House from a city with music/sound logging on, once with no furniture and once with the Spinet placed.",
+      "Orchestrion (zm81.14): place the Orchestrion, choose a track from the Mog House menu; invite a second leased char as visitor; record music on both clients."
+     ],
+     "gm_commands": [
+      "Place Orchestrion (426) and Spinet (3677) in Mog House 1F through the Mog Layout menu; moghouse.lua trySetMusic runs 1 s after entry only with Spinet or Nanaa statue installed; symphonic_curator.lua handles Orchestrion selection",
+      "Open Mog (c2s 0x0CB); visitor talks to Hildith (event 488, finish option = host charid)"
+     ],
+     "expect_observations": [
+      "Music slot after entry, entry cue timing, Orchestrion song list, visitor-side music start"
+     ],
+     "restore": "Furniture placement writes item flags; replay common restore for @c and the visitor; unplace via the Mog menu first if the dump predates placement.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "blocker: needs kuluu-next-zm81.1 sound log; also needs an Orchestrion furnishing placed, which Kuluu Layout cannot do yet (kuluu-next-f6s0.24.3)."
   },
@@ -3962,12 +4105,34 @@
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: weapons with glow need relic/empyrean items via !additem",
-    "staging": "Equip a glowing weapon; Config > Misc. 3 Weapon Effect ON/OFF; idle and weapon skill; compare.",
+    "staging": "Equip a glowing weapon; Config > Misc. 3 Weapon Effect ON/OFF; idle and weapon skill; compare. Recipe: relic-weapon-glow (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "absent: misc3.rs field only",
     "provider": "reachable-with-staging",
     "client_contract": "Consumers 0x100d5fe0 and 0x100d6060 handle the per-hand pending bits in actor field +0x840. With ON they start scheduler !w01 (main hand), !w11 (sub hand) or !f01; with OFF they clear the pending bit without starting it. A glow that is already running is not stopped on this path (static; whether the toggle affects other players' weapons is inference).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open: blocked on staging. The trial DB has no mob rows outside instance zones and !spawnmob rejects ids from other zones, so no drawn-weapon state can be reached. Next route: add a field mob to the trial DB (mob_groups, mob_spawn_points, mob_pools for zone 111) which needs a map restart owned by the coordinator, or an instance that spawns mobs (Nyzul, Ilrusi assault); then run ON, OFF, OFF-while-drawn."
+    "survey_2026_12_01": "open: blocked on staging. The trial DB has no mob rows outside instance zones and !spawnmob rejects ids from other zones, so no drawn-weapon state can be reached. Next route: add a field mob to the trial DB (mob_groups, mob_spawn_points, mob_pools for zone 111) which needs a map restart owned by the coordinator, or an instance that spawns mobs (Nyzul, Ilrusi assault); then run ON, OFF, OFF-while-drawn.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/relic-weapon-glow (local copy artifacts/survey-e1c4/recipes/relic-weapon-glow/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char per client side, e.g. pair 22/23 (sv7) or 15/16 (sv4)",
+     "trial_steps": [
+      "Log both leased chars out; take full before-dump (common/dump.sh); run stage.sql with @c set.",
+      "Log in; !changejob MNK 99; equip Spharai (18264) in main hand via Equipment menu. Control run: unequip and use a plain weapon.",
+      "Config > Misc. 3 Weapon Effect ON: record 10 s idle, engage a mob 5 s, use a weapon skill; capture frames at fixed camera.",
+      "Config Weapon Effect OFF: repeat. Repeat with Spharai 99 (19746) and Excalibur 75 (18276) to learn which tiers glow."
+     ],
+     "gm_commands": [
+      "!changejob MNK 99 (Spharai is hand-to-hand; use !changejob PLD 99 for Excalibur 18276)",
+      "!gotoid / !pos to an outdoor spot with a weak mob in reach, e.g. West Ronfaure; !spawnmob optional"
+     ],
+     "expect_observations": [
+      "Glow present or absent per item tier and per Weapon Effect state, idle versus engaged versus weapon skill",
+      "Frame timestamps of glow start/stop, colour, any '!w01'/'!w11' scheduler-driven change"
+     ],
+     "restore": "Log out; replay common restore for @c (DELETE/INSERT children, UPDATE chars). Items added by stage.sql disappear because char_inventory is replaced from the dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'."
   },
@@ -4513,11 +4678,31 @@
    "triage": {
     "fixture_group": "fishing-gathering",
     "reachable_on_xi_trial": "yes: globals/hobbies/fishing/* handles bait/lure.",
-    "staging": "Bait (consumed) vs lure (retained); incompatible bait for the rod.",
+    "staging": "Bait (consumed) vs lure (retained); incompatible bait for the rod. Recipe: fishing-bait-and-contest (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "partial: kuluu-session/src/fishing.rs handles the rejected-cast path",
     "provider": "reachable",
     "client_contract": "Original refusal wording and ammo-count presentation are unobserved. Mini-game docs are docs/fishing-*-observations.md.",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/fishing-bait-and-contest (local copy artifacts/survey-e1c4/recipes/fishing-bait-and-contest/)",
+     "server_class": "xi-trial for bait run (own chars); lock server for the contest run, because fishing_contest is one global row shared by every trial user",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Bait run (xi-trial): cast with a lure until a bite fails: bait consumed, lure retained; try incompatible bait for the rod: record refusal; empty bait: FISHMESSAGEOFFSET_NOBAIT line.",
+      "Contest run (lock server): uncomment the UPDATE, !addfish a contest fish with size and weight, trade to Chenon in ACCEPTING; open Ranking Results (s2c 0x04D fragments) and Award History; trade an already ranked fish for the refusal.",
+      "Restore contest table from the saved SELECT before releasing the lock."
+     ],
+     "gm_commands": [
+      "Bait run: Selbina pier (!zone 248); equip bamboo rod 17389; bait lugworm 17395, sinking minnow 17400, fly lure 17405, sardine slice 17392, rotten meat 16995",
+      "!addfish <id> exists for the contest fish (commands/addfish.lua); Chenon is in Selbina (events: View Current Rules, Ranking Results, Award History, Receive Award)"
+     ],
+     "expect_observations": [
+      "Bait consumed vs lure retained line and inventory delta, refusal texts, Chenon menu rows, ranking list window, entry acceptance/refusal lines"
+     ],
+     "restore": "Replay common restore for @c; for the contest run also restore fishing_contest and fishing_contest_entries (WHERE charid=@c) from a SELECT dump taken before the UPDATE.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "No row."
   },
@@ -4672,11 +4857,30 @@
    "triage": {
     "fixture_group": "session-account-service",
     "reachable_on_xi_trial": "partial: GM-flagged tell from a GM account (gmlevel) to the test character; dedicated gmtell window trigger unverified.",
-    "staging": "Second account with GM level and visible GM flag sends /tell; also probe the GM call reply path.",
+    "staging": "Second account with GM level and visible GM flag sends /tell; also probe the GM call reply path. Recipe: gm-tell-window (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "partial: chat log and the custom-menu reply only, no window",
     "provider": "reachable-with-staging",
     "client_contract": "Only the layout name gmtell is known. Kuluu's custom-menu reply uses a 'GMTELL(name): Question(title): Result (option)' tell body, so GM tell is also the server's custom-menu channel (session/mod.rs:9383). Nothing else is established.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/gm-tell-window (local copy artifacts/survey-e1c4/recipes/gm-tell-window/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "receiver on side S, a second leased char as the GM sender (trial chars already run GM commands)",
+     "trial_steps": [
+      "Stage the sender (@c) with gmlevel; log in both; !togglegm on the sender.",
+      "Send a /tell; record whether a distinct GM message window opens or the line is a normal tell; also try the GM call reply path."
+     ],
+     "gm_commands": [
+      "!togglegm on the sender (GM flag visible in the name line); /tell <receiver> <text>",
+      "SQL sets chars.gmlevel=1 for the sender; must be applied while the sender is logged out"
+     ],
+     "expect_observations": [
+      "Window shown for a GM-flagged tell vs ordinary tell; line colour/prefix"
+     ],
+     "restore": "Replay common restore for the sender (chars.gmlevel returns from the dump); the leased chars may already have gmlevel>0, in which case staging is a no-op.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "Layout gmtell present in docs/feature-census-layout-data.json. | w8 2026-12-01: GM-flagged /tell is an ordinary Tell line in both clients (row matched). The gmtell window needs another trigger, likely a GM call reply; find its caller in the recomp source. | Trigger found 2026-12-01 (docs/speaker-gmtell-trigger-research-20261201.md): gmtell is a GM multiple-choice prompt opened by s2c 0x017 kind 0x0C (title plus up to 8 choices, 4-slot queue, automatic 0x0B6 replies). Next: paired trial with GM !menu and printToPlayer(...,12,...)."
   },
@@ -5546,11 +5750,31 @@
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "reachable_on_xi_trial": "partial: Ballista/Brenner registration is excluded (no scripts); !setallegiance exists in /server/scripts/commands and may set the team allegiance",
-    "staging": "Try '!setallegiance' on two characters to different teams in a Conflict zone; observe nameplate colours. Otherwise needs a provider.",
+    "staging": "Try '!setallegiance' on two characters to different teams in a Conflict zone; observe nameplate colours. Otherwise needs a provider. Recipe: allegiance-nameplates (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "present (unverified vs reference): kuluu-render/src/nameplate_color.rs ALLEGIANCE_COLOR_INDICES, kuluu-render/src/nameplate_marker.rs ballista_nation_marker / besieged glyphs",
     "provider": "reachable-with-staging",
     "client_contract": "Name colour rows 18-22 follow ALLEGIANCE_TYPE 2..6 and nation/besieged marker glyphs follow the same byte (Kuluu port of NameColorSet/GetPrimaryActorNameMarker). Self reads its byte from 0x037, others from 0x00D. PvP-flag and BallistaInfo branches have no LSB wire source.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/allegiance-nameplates (local copy artifacts/survey-e1c4/recipes/allegiance-nameplates/)",
+     "server_class": "xi-trial (own leased chars only; reference and Kuluu chars must stand in one zone)",
+     "characters": "two leased chars, one reference and one Kuluu, observing each other",
+     "trial_steps": [
+      "Lease one reference-side and one Kuluu-side char; put both in the same outdoor zone (!zone then !gotoid or !pos).",
+      "!setallegiance 2 <Kuluu char>; screenshot the nameplate in both clients; !setallegiance 3 <Kuluu char>, !setallegiance 2 <ref char>; repeat for every n in 2..6.",
+      "Reset with !setallegiance 0 <name> (or relog) before release."
+     ],
+     "gm_commands": [
+      "!setallegiance <n> <player> with n in 2..6 (nation teams; writes Flags3.BallistaTeam and Flags2.BallistaFlg)",
+      "Set the Kuluu char's team first, then the reference char's, to a different value"
+     ],
+     "expect_observations": [
+      "Nameplate colour of self and remote PC per team value in each client"
+     ],
+     "restore": "Replay common restore for both chars (chars row carries campaign_allegiance).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    }
   },
   {
@@ -6786,12 +7010,34 @@
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: !additem relic/empyrean weapons",
-    "staging": "Equip a relic weapon; idle and weapon skill; compare glow.",
+    "staging": "Equip a relic weapon; idle and weapon skill; compare glow. Recipe: relic-weapon-glow (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "absent: no '!w01' scheduler start in kuluu-render (scheduler_runtime.rs exists)",
     "provider": "reachable-with-staging",
     "client_contract": "The glow runs from equipment-model scheduler tags !w01 (main) and !w11 (sub). It is started per actor by 0x100d5fe0 when a pending bit is set and Weapon Effect is ON (static). The trigger timing (draw, engage, idle) must come from the live trial.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open: same blocker as the Config Weapon Effect gap; sheathed Mjollnir shows no visible glow in either client."
+    "survey_2026_12_01": "open: same blocker as the Config Weapon Effect gap; sheathed Mjollnir shows no visible glow in either client.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/relic-weapon-glow (local copy artifacts/survey-e1c4/recipes/relic-weapon-glow/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char per client side, e.g. pair 22/23 (sv7) or 15/16 (sv4)",
+     "trial_steps": [
+      "Log both leased chars out; take full before-dump (common/dump.sh); run stage.sql with @c set.",
+      "Log in; !changejob MNK 99; equip Spharai (18264) in main hand via Equipment menu. Control run: unequip and use a plain weapon.",
+      "Config > Misc. 3 Weapon Effect ON: record 10 s idle, engage a mob 5 s, use a weapon skill; capture frames at fixed camera.",
+      "Config Weapon Effect OFF: repeat. Repeat with Spharai 99 (19746) and Excalibur 75 (18276) to learn which tiers glow."
+     ],
+     "gm_commands": [
+      "!changejob MNK 99 (Spharai is hand-to-hand; use !changejob PLD 99 for Excalibur 18276)",
+      "!gotoid / !pos to an outdoor spot with a weak mob in reach, e.g. West Ronfaure; !spawnmob optional"
+     ],
+     "expect_observations": [
+      "Glow present or absent per item tier and per Weapon Effect state, idle versus engaged versus weapon skill",
+      "Frame timestamps of glow start/stop, colour, any '!w01'/'!w11' scheduler-driven change"
+     ],
+     "restore": "Log out; replay common restore for @c (DELETE/INSERT children, UPDATE chars). Items added by stage.sql disappear because char_inventory is replaced from the dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case relic-glow incomplete: both WHM99 with Mjollnir 21077 equipped; sheathed idle captured; Kuluu did not engage and the second mob was out of sight. Resume: stand both beside one low mob (!gotoid), target it in both (ktarget.sh), /attack, capture drawn idle and one weapon skill with Weapon Effect ON and OFF.",
    "duplicate_note": "Same owner (kuluu-next-vxne.6.5), same fixture, same mechanism: the glow is the !w01/!w11 scheduler that the Weapon Effect ON branch starts. This gap is the ON half of the config gap. Alias it to whatever row scores that ON branch."
@@ -7263,8 +7509,28 @@
    "triage": {
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: /server/scripts/globals/porter_moogle.lua, porter_slip_items.lua, zones/*/npcs/Porter_Moogle.lua (actor 17723669 Northern San d'Oria).",
-    "staging": "Leased character, gil, eligible gear set and slip; full inventory for refusal.",
-    "kuluu_state": "No Porter Moogle code beyond a reference in kuluu/src/ffxi_client.rs; Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep."
+    "staging": "Leased character, gil, eligible gear set and slip; full inventory for refusal. Recipe: porter-moogle (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
+    "kuluu_state": "No Porter Moogle code beyond a reference in kuluu/src/ffxi_client.rs; Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/porter-moogle (local copy artifacts/survey-e1c4/recipes/porter-moogle/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Variant 1 (purchase): talk to Porter, buy slip 01; record gil delta and the new slip (the 0x03E8 event parameter reads as 1000 gil; unverified).",
+      "Variant 2: trade slip + Ares mask to deposit; trade fire crystal for the ineligible refusal; talk to retrieve the stored mask; reuse the same slip for a second deposit.",
+      "Variant 3: deposit the mask in a variant-2 pass, log out, rerun stage.sql with @variant=3 to fill the bag (slots after the last used slot up to the bag size), log in, try retrieval: expect ITEM_CANNOT_BE_OBTAINED and the slip bit left set; free one slot and retry. Duplicate case: hold a second Ares mask while the slip stores one."
+     ],
+     "gm_commands": [
+      "Northern San d'Oria Porter Moogle actor 17723669 (events 872 talk, 873 store, 874 retrieve, 875 already stored, 876 magian)",
+      "!zone 231 then !pos near the Porter Moogle; !where reads coordinates"
+     ],
+     "expect_observations": [
+      "Event 872 menu rows and gil figure, store/retrieve dialogue lines, refusal lines and slip state after failure, inventory and gil deltas"
+     ],
+     "restore": "Replay common restore for @c (char_inventory including the slip extra blob returns from the dump).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter",
    "scorecard_rows": [
@@ -7286,8 +7552,28 @@
    "triage": {
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: /server/scripts/globals/porter_moogle.lua, porter_slip_items.lua, zones/*/npcs/Porter_Moogle.lua (actor 17723669 Northern San d'Oria).",
-    "staging": "Leased character, gil, eligible gear set and slip; full inventory for refusal.",
-    "kuluu_state": "No Porter Moogle code beyond a reference in kuluu/src/ffxi_client.rs; Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep."
+    "staging": "Leased character, gil, eligible gear set and slip; full inventory for refusal. Recipe: porter-moogle (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
+    "kuluu_state": "No Porter Moogle code beyond a reference in kuluu/src/ffxi_client.rs; Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/porter-moogle (local copy artifacts/survey-e1c4/recipes/porter-moogle/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Variant 1 (purchase): talk to Porter, buy slip 01; record gil delta and the new slip (the 0x03E8 event parameter reads as 1000 gil; unverified).",
+      "Variant 2: trade slip + Ares mask to deposit; trade fire crystal for the ineligible refusal; talk to retrieve the stored mask; reuse the same slip for a second deposit.",
+      "Variant 3: deposit the mask in a variant-2 pass, log out, rerun stage.sql with @variant=3 to fill the bag (slots after the last used slot up to the bag size), log in, try retrieval: expect ITEM_CANNOT_BE_OBTAINED and the slip bit left set; free one slot and retry. Duplicate case: hold a second Ares mask while the slip stores one."
+     ],
+     "gm_commands": [
+      "Northern San d'Oria Porter Moogle actor 17723669 (events 872 talk, 873 store, 874 retrieve, 875 already stored, 876 magian)",
+      "!zone 231 then !pos near the Porter Moogle; !where reads coordinates"
+     ],
+     "expect_observations": [
+      "Event 872 menu rows and gil figure, store/retrieve dialogue lines, refusal lines and slip state after failure, inventory and gil deltas"
+     ],
+     "restore": "Replay common restore for @c (char_inventory including the slip extra blob returns from the dump).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter",
    "scorecard_rows": [
@@ -7309,8 +7595,28 @@
    "triage": {
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: /server/scripts/globals/porter_moogle.lua, porter_slip_items.lua, zones/*/npcs/Porter_Moogle.lua (actor 17723669 Northern San d'Oria).",
-    "staging": "Leased character, gil, eligible gear set and slip; full inventory for refusal.",
-    "kuluu_state": "No Porter Moogle code beyond a reference in kuluu/src/ffxi_client.rs; Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep."
+    "staging": "Leased character, gil, eligible gear set and slip; full inventory for refusal. Recipe: porter-moogle (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
+    "kuluu_state": "No Porter Moogle code beyond a reference in kuluu/src/ffxi_client.rs; Generic event path only: kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, kuluu-render/src/hud/event_query.rs render server event text and menus; no feature-specific code found by grep.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/porter-moogle (local copy artifacts/survey-e1c4/recipes/porter-moogle/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Variant 1 (purchase): talk to Porter, buy slip 01; record gil delta and the new slip (the 0x03E8 event parameter reads as 1000 gil; unverified).",
+      "Variant 2: trade slip + Ares mask to deposit; trade fire crystal for the ineligible refusal; talk to retrieve the stored mask; reuse the same slip for a second deposit.",
+      "Variant 3: deposit the mask in a variant-2 pass, log out, rerun stage.sql with @variant=3 to fill the bag (slots after the last used slot up to the bag size), log in, try retrieval: expect ITEM_CANNOT_BE_OBTAINED and the slip bit left set; free one slot and retry. Duplicate case: hold a second Ares mask while the slip stores one."
+     ],
+     "gm_commands": [
+      "Northern San d'Oria Porter Moogle actor 17723669 (events 872 talk, 873 store, 874 retrieve, 875 already stored, 876 magian)",
+      "!zone 231 then !pos near the Porter Moogle; !where reads coordinates"
+     ],
+     "expect_observations": [
+      "Event 872 menu rows and gil figure, store/retrieve dialogue lines, refusal lines and slip state after failure, inventory and gil deltas"
+     ],
+     "restore": "Replay common restore for @c (char_inventory including the slip extra blob returns from the dump).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter, l-v-porter-retrieve",
    "scorecard_rows": [
@@ -7330,12 +7636,32 @@
    "triage": {
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: /server/scripts/globals/porter_moogle.lua, porter_slip_items.lua, zones/*/npcs/Porter_Moogle.lua (actor 17723669 Northern San d'Oria).",
-    "staging": "Leased character, gil, eligible gear set and slip; full inventory for refusal.",
+    "staging": "Leased character, gil, eligible gear set and slip; full inventory for refusal. Recipe: porter-moogle (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "absent beyond generic event path; the event-update contract for 874 is untested",
     "provider": "reachable",
     "client_contract": "Server keeps the stored item on refusal and sends the refusal text. The list refresh and wording come from client event 874 (unobserved). BG Wiki (not proof): slip 1000 gil, 1-7 items per store trade.",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "remaining": "Re-trial after yxn4.45; slip purchase and success retrieval not rerun."
+    "remaining": "Re-trial after yxn4.45; slip purchase and success retrieval not rerun.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/porter-moogle (local copy artifacts/survey-e1c4/recipes/porter-moogle/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Variant 1 (purchase): talk to Porter, buy slip 01; record gil delta and the new slip (the 0x03E8 event parameter reads as 1000 gil; unverified).",
+      "Variant 2: trade slip + Ares mask to deposit; trade fire crystal for the ineligible refusal; talk to retrieve the stored mask; reuse the same slip for a second deposit.",
+      "Variant 3: deposit the mask in a variant-2 pass, log out, rerun stage.sql with @variant=3 to fill the bag (slots after the last used slot up to the bag size), log in, try retrieval: expect ITEM_CANNOT_BE_OBTAINED and the slip bit left set; free one slot and retry. Duplicate case: hold a second Ares mask while the slip stores one."
+     ],
+     "gm_commands": [
+      "Northern San d'Oria Porter Moogle actor 17723669 (events 872 talk, 873 store, 874 retrieve, 875 already stored, 876 magian)",
+      "!zone 231 then !pos near the Porter Moogle; !where reads coordinates"
+     ],
+     "expect_observations": [
+      "Event 872 menu rows and gil figure, store/retrieve dialogue lines, refusal lines and slip state after failure, inventory and gil deltas"
+     ],
+     "restore": "Replay common restore for @c (char_inventory including the slip extra blob returns from the dump).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "items: Porter Moogle: greeting and Storage Slips top menu (matched) states slip storage itself not driven. Existence: porter_moogle.onEventUpdate has the inventory-full/duplicate refusal; original behaviour still unobserved.",
    "scorecard_rows": [
@@ -7902,11 +8228,34 @@
    "triage": {
     "fixture_group": "gold-world-pass",
     "reachable_on_xi_trial": "yes: Ambleon.lua (Port San d'Oria).",
-    "staging": "Two-account fixture; disposable pass; fresh slot.",
+    "staging": "Two-account fixture; disposable pass; fresh slot. Recipe: gold-world-pass (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "absent for the feature (generic event path)",
     "provider": "reachable-with-staging",
     "client_contract": "Issued reply is leftHours = floor((expiry - now - 1) / 3600) (167 on issue), price and code. The scorecard shows Kuluu cancels event 710 at event VM opcode 0x87.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass (local copy artifacts/survey-e1c4/recipes/gold-world-pass/)",
+     "server_class": "xi-trial (own leased chars only; global table char_world_passes rows are keyed by charid, no clock change)",
+     "characters": "inviter @i and invitee @v on the same side, e.g. reference pair 20 (sv6ref) + 22 (sv7ref) and Kuluu pair 21 + 23",
+     "trial_steps": [
+      "Both chars logged out; full before-dump of @i and @v plus DELETE scope on char_world_passes; run stage.sql (Set @days per milestone: 0, 40, 70, 100, 365 in separate passes).",
+      "Log in both in Port San d'Oria; form a party of exactly two; talk to Ambleon from each role.",
+      "398: inspect outstanding passes (pass 3, 6 days), expired pass 2, issue a new pass (1000 gil), and attempt to use a code on the invitee side at character creation is NOT possible on the trial lobby: record only the dealer-side lines.",
+      "399: per milestone choose reward on inviter and invitee, repeat after claim, then set claim bits via UPDATE char_world_passes SET invitee_claims=<mask> to stage claim order/refusal."
+     ],
+     "gm_commands": [
+      "Ambleon stands in Port San d'Oria: !zone 232, then talk (dealer event 710; pass costs 1000 gil, valid 7 days, 10-digit code)",
+      "!addparty / /pcmd add: invite @v, accept, both in the same zone"
+     ],
+     "expect_observations": [
+      "Dealer menu rows and replies before/after the Yes/No",
+      "Outstanding/expired pass text, hours left",
+      "Milestone choice menu, first-day item grant (invitee, state 5), received/all-received lines, repeat refusal, inviter invite total"
+     ],
+     "restore": "Log out; DELETE FROM char_world_passes WHERE code BETWEEN @base AND @base+9 (stage.sql inserts only that range, plus rows it deletes: dump char_world_passes WHERE inviter=@i OR invitee IN (@i,@v) in the before-dump and re-INSERT); replay common restore for @i and @v (gil is restored from char_inventory).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "Quote row missing/needs-fix."
   },
@@ -7923,11 +8272,34 @@
    "triage": {
     "fixture_group": "gold-world-pass",
     "reachable_on_xi_trial": "partial: Ambleon.lua; milestone dates need SQL-staged recruitment dates.",
-    "staging": "Paired inviter/invitee in one party; staged claim state.",
+    "staging": "Paired inviter/invitee in one party; staged claim state. Recipe: gold-world-pass (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "absent (generic event path)",
     "provider": "reachable-with-staging",
     "client_contract": "Event param 0 states: 0 not paired, 5 first-day, 100-105 received/limit, 110 not yet, +milestone choice states. Options 1-7 and lists 8/9 return offset 32+n or 64+n, with a hidden-option bitmask. Labelled LSB reading, unverified against retail.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass (local copy artifacts/survey-e1c4/recipes/gold-world-pass/)",
+     "server_class": "xi-trial (own leased chars only; global table char_world_passes rows are keyed by charid, no clock change)",
+     "characters": "inviter @i and invitee @v on the same side, e.g. reference pair 20 (sv6ref) + 22 (sv7ref) and Kuluu pair 21 + 23",
+     "trial_steps": [
+      "Both chars logged out; full before-dump of @i and @v plus DELETE scope on char_world_passes; run stage.sql (Set @days per milestone: 0, 40, 70, 100, 365 in separate passes).",
+      "Log in both in Port San d'Oria; form a party of exactly two; talk to Ambleon from each role.",
+      "398: inspect outstanding passes (pass 3, 6 days), expired pass 2, issue a new pass (1000 gil), and attempt to use a code on the invitee side at character creation is NOT possible on the trial lobby: record only the dealer-side lines.",
+      "399: per milestone choose reward on inviter and invitee, repeat after claim, then set claim bits via UPDATE char_world_passes SET invitee_claims=<mask> to stage claim order/refusal."
+     ],
+     "gm_commands": [
+      "Ambleon stands in Port San d'Oria: !zone 232, then talk (dealer event 710; pass costs 1000 gil, valid 7 days, 10-digit code)",
+      "!addparty / /pcmd add: invite @v, accept, both in the same zone"
+     ],
+     "expect_observations": [
+      "Dealer menu rows and replies before/after the Yes/No",
+      "Outstanding/expired pass text, hours left",
+      "Milestone choice menu, first-day item grant (invitee, state 5), received/all-received lines, repeat refusal, inviter invite total"
+     ],
+     "restore": "Log out; DELETE FROM char_world_passes WHERE code BETWEEN @base AND @base+9 (stage.sql inserts only that range, plus rows it deletes: dump char_world_passes WHERE inviter=@i OR invitee IN (@i,@v) in the before-dump and re-INSERT); replay common restore for @i and @v (gil is restored from char_inventory).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "Matched two-person-party requirement row covers the refusal only."
   },
@@ -8422,8 +8794,28 @@
    "triage": {
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes.",
-    "staging": "Full bag, one Beetle Quiver, no compatible partial stack.",
-    "kuluu_state": "Item screens: kuluu-render/src/hud/item_screen.rs, item_bag_tabs.rs, item_detail.rs; inventory state kuluu-session/src/state.rs."
+    "staging": "Full bag, one Beetle Quiver, no compatible partial stack. Recipe: beetle-ammo-nokkhi (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
+    "kuluu_state": "Item screens: kuluu-render/src/hud/item_screen.rs, item_bag_tabs.rs, item_detail.rs; inventory state kuluu-session/src/state.rs.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/beetle-ammo-nokkhi (local copy artifacts/survey-e1c4/recipes/beetle-ammo-nokkhi/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Run stage.sql with the chosen @variant.",
+      "Variant 1: use the quiver from the inventory (menu Use) with a full bag: record refusal or release lines and inventory.",
+      "Variants 2-4: trade the stack plus carnation(s) to Nokkhi; record success, bad count, bad item and cancellation at each prompt."
+     ],
+     "gm_commands": [
+      "Nokkhi Jinjahl is placed in Port Bastok, Southern San d'Oria and Windurst Waters; use the regional NPC (Nokkhi_Jinjahl.lua onTrade)",
+      "stage.sql clears char_equip and bag slots above 0 (gil in slot 0 is kept): use a disposable leased char"
+     ],
+     "expect_observations": [
+      "Use refusal text, exchanged items, set count, ITEM_CANNOT_BE_OBTAINED, cancel at each prompt"
+     ],
+     "restore": "Replay common restore for @c; the equipment rows return with the dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-p-quiver",
    "scorecard_rows": [
@@ -9568,11 +9960,33 @@
    "triage": {
     "fixture_group": "nation-guards",
     "reachable_on_xi_trial": "yes: /server/scripts/globals/besieged.lua (Sanction), campaign.lua (Sigil); Adoulin NPCs (Merleg, Ruth) for Ionis",
-    "staging": "Talk to each guard NPC; accept the effect; compare dialogue, lines and icons.",
+    "staging": "Talk to each guard NPC; accept the effect; compare dialogue, lines and icons. Recipe: sigil-miliart (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "present for dialogue and ribbon (several matched rows); the normal-Ionis branch cannot be tested on LSB",
     "provider": "reachable-with-staging",
     "client_contract": "Retail Ionis comes from Fleuricette (Western Adoulin D-8, 10 bayld) and Quiri-Aliri (Eastern Adoulin G-6) and lasts 180 min (https://www.bg-wiki.com/ffxi/Ionis). On the client side this is event-DAT dialogue followed by the server's status update to the ribbon; no client eligibility logic is known (inference).",
-    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/sigil-miliart (local copy artifacts/survey-e1c4/recipes/sigil-miliart/)",
+     "server_class": "xi-trial (own leased chars only); Sanction and Ionis branches have no LSB provider (infeasible there)",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Stage: !addkeyitem 924, !addcurrency allied_notes 5000, go to Miliart.",
+      "Talk: record menu (options bitmask rows, sigil rank 1); choose a Sigil bonus, accept; record dialogue, status icon and buff text.",
+      "Repeat while Sigil is active (repeat branch) and cancel at the choice prompt."
+     ],
+     "gm_commands": [
+      "!addkeyitem 924 (BRONZE_RIBBON_OF_SERVICE; medal rank = consecutive ribbons from 924)",
+      "!addcurrency allied_notes 5000",
+      "!zone 80 then !pos 107 1 -31 80 (Miliart T.K., Southern San d'Oria [S])",
+      "!setallegiance 1 <name> if campaign_allegiance is not nation 1"
+     ],
+     "expect_observations": [
+      "Menu row set, Allied Notes balance, ALLIED_SIGIL line, status icon and duration, repeat/cancel lines"
+     ],
+     "restore": "GM-only changes persist in chars.keyitems blob: replay common restore for @c after logout (UPDATE chars from the dump).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "Row 'status: Sanction, Sigil and Ionis effect icons shown (granted by GM !addeffect ...)' (matched) covers GM grant only. Basic actor-bound Sigil grant paired; Ionis and other Sigil branches remain open. See kuluu-next-f6s0.35.11. Quest-specific Ruth Ionis and no-quest guidance paired; normal guard eligibility remains open. See kuluu-next-f6s0.35.11. Paired no-medal Sigil refusal matches; bonus, repeat and normal Ionis guard remain open. Reference-only Miliart 50-Notes bonus prompt: Escape returned to world with 1,000 Notes unchanged and no Sigil effect. Paired Kuluu check and accepted bonus remain open. See kuluu-next-f6s0.35.11 and artifacts/sigil-unch94.",
    "scorecard_rows": [
@@ -9730,12 +10144,32 @@
    "triage": {
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: Nokkhi_Jinjahl.lua (Port Bastok, Southern San d'Oria, Windurst Woods).",
-    "staging": "Short stacks, multiple sets, cancel at each prompt.",
+    "staging": "Short stacks, multiple sets, cancel at each prompt. Recipe: beetle-ammo-nokkhi (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "absent beyond generic trade path",
     "provider": "reachable",
     "client_contract": "Offer cancel is client-local. Message ids and the seven-set explanation text come from the zone text table and event 285 (unobserved for short or mixed offers). Retail availability is conquest-driven (BG Wiki, not proof).",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Not started; earlier notes say xi-trial hides conquest NPCs."
+    "trial_pass": "2026-11-30 untouched: Not started; earlier notes say xi-trial hides conquest NPCs.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/beetle-ammo-nokkhi (local copy artifacts/survey-e1c4/recipes/beetle-ammo-nokkhi/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Run stage.sql with the chosen @variant.",
+      "Variant 1: use the quiver from the inventory (menu Use) with a full bag: record refusal or release lines and inventory.",
+      "Variants 2-4: trade the stack plus carnation(s) to Nokkhi; record success, bad count, bad item and cancellation at each prompt."
+     ],
+     "gm_commands": [
+      "Nokkhi Jinjahl is placed in Port Bastok, Southern San d'Oria and Windurst Waters; use the regional NPC (Nokkhi_Jinjahl.lua onTrade)",
+      "stage.sql clears char_equip and bag slots above 0 (gil in slot 0 is kept): use a disposable leased char"
+     ],
+     "expect_observations": [
+      "Use refusal text, exchanged items, set count, ITEM_CANNOT_BE_OBTAINED, cancel at each prompt"
+     ],
+     "restore": "Replay common restore for @c; the equipment rows return with the dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "scorecard_rows": [
     "items: Nokkhi Jinjahl refuses 98 beetle arrows with a Carnation and preserves both inputs",
@@ -9923,12 +10357,33 @@
    "triage": {
     "fixture_group": "chocobo-raising",
     "reachable_on_xi_trial": "unknown: chocobo_raising scripts present; fodder item support unverified.",
-    "staging": "Reared chocobo with learned ability; fodder item.",
+    "staging": "Reared chocobo with learned ability; fodder item. Recipe: chocobo-raising-forget (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "absent",
     "provider": "reachable-with-staging",
     "client_contract": "Feed is a trainer Trade followed by a feed event. The reply carries the item or 10, glow, a refused item or -1 when overfed, and the hunger rank. The 25 percent chance is an LSB choice; the retail rate is unverified.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "not run: needs a reared chocobo with an ability and the feed trade, not reached (docs/events-quests-paired-observations-20261201.json)"
+    "survey_2026_12_01": "not run: needs a reared chocobo with an ability and the feed trade, not reached (docs/events-quests-paired-observations-20261201.json)",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/chocobo-raising-forget (local copy artifacts/survey-e1c4/recipes/chocobo-raising-forget/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Run stage.sql; deliver the egg to the trainer, play the growth events (chick stage).",
+      "Raise to a stage that holds an ability (use the GM debug menu to set ability1 on char_chocobos if the natural path is too long); feed Lethe items repeatedly and record the forget message.",
+      "Care plan: set a plan at the stable clerk and observe the plan window."
+     ],
+     "gm_commands": [
+      "Trainers per census: Hantileon (zone 230), Zopago (234), Pulonono (241); confirm each actor with !where and /server/data/zones/*/npcs.yaml before the run",
+      "Eggs via !additem 2312; Lethe Consomme 2568 and Potage 2569 forget with 25% chance per feeding (constants.lua forgetChance)",
+      "GM debug menu appears on the trainer's chocobo (debug_vm.lua)"
+     ],
+     "expect_observations": [
+      "Stable and care plan windows, growth event scenes, forget feeding messages and ability state"
+     ],
+     "restore": "char_chocobos is in the dump set; replay common restore for @c (it deletes the raised chocobo).",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    }
   },
   {
@@ -10337,11 +10792,31 @@
    "triage": {
     "fixture_group": "fishing",
     "reachable_on_xi_trial": "yes, if the server has an active contest: Chenon (Selbina, !pos -13.472 -8.287 9.497 248) uses xi.fishingContest; AUTO_FISHING_CONTEST is true in settings/default/main.lua.",
-    "staging": "Lease the fishing fixture. Talk to Chenon: record the menu (View Current Rules, Ranking Results, Award History, Receive Award) and the ranking list window. Trade the contest fish with size and weight exdata during the ACCEPTING stage; trade an already ranked fish for the refusal.",
+    "staging": "Lease the fishing fixture. Talk to Chenon: record the menu (View Current Rules, Ranking Results, Award History, Receive Award) and the ranking list window. Trade the contest fish with size and weight exdata during the ACCEPTING stage; trade an already ranked fish for the refusal. Recipe: fishing-bait-and-contest (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
     "kuluu_state": "partial: server-message fragments are handled (kuluu-session/src/session/mod.rs ~6316, codec.rs:814). No ranking subtype, and the event VM stops at opcode 0xB3 (event_dialog.rs:110). Implementation owner kuluu-next-yxn4.50.",
     "provider": "reachable-with-staging",
     "client_contract": "Event 10006 params are status, fish id, criteria (0 size, 1 weight, 2 both) and measure (0 greatest, 1 smallest). Updates: 147 award history, 149 rules/ranking/award, 150 initial with time left, 151 confirm entry, 152 withdraw. A trade starts event 10007 (500 gil fee, option 145 accepts). The ranking list is s2c 0x04D, Command=2, Result=1, value1=2, up to 6 entries per fragment. That matches the recomp lead of 100 x 36 = 0xe10 bytes.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/fishing-bait-and-contest (local copy artifacts/survey-e1c4/recipes/fishing-bait-and-contest/)",
+     "server_class": "xi-trial for bait run (own chars); lock server for the contest run, because fishing_contest is one global row shared by every trial user",
+     "characters": "one leased char per side",
+     "trial_steps": [
+      "Bait run (xi-trial): cast with a lure until a bite fails: bait consumed, lure retained; try incompatible bait for the rod: record refusal; empty bait: FISHMESSAGEOFFSET_NOBAIT line.",
+      "Contest run (lock server): uncomment the UPDATE, !addfish a contest fish with size and weight, trade to Chenon in ACCEPTING; open Ranking Results (s2c 0x04D fragments) and Award History; trade an already ranked fish for the refusal.",
+      "Restore contest table from the saved SELECT before releasing the lock."
+     ],
+     "gm_commands": [
+      "Bait run: Selbina pier (!zone 248); equip bamboo rod 17389; bait lugworm 17395, sinking minnow 17400, fly lure 17405, sardine slice 17392, rotten meat 16995",
+      "!addfish <id> exists for the contest fish (commands/addfish.lua); Chenon is in Selbina (events: View Current Rules, Ranking Results, Award History, Receive Award)"
+     ],
+     "expect_observations": [
+      "Bait consumed vs lure retained line and inventory delta, refusal texts, Chenon menu rows, ranking list window, entry acceptance/refusal lines"
+     ],
+     "restore": "Replay common restore for @c; for the contest run also restore fishing_contest and fishing_contest_entries (WHERE charid=@c) from a SELECT dump taken before the UPDATE.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    }
    },
    "evidence": "docs/feature-census-discovery-audit.json layout.ranking; LSB identity lead only (scripts/globals/fishing_contest.lua), not a correctness authority. Dedicated survey child kuluu-next-f6s0.29.11 owns this open gap; parent scope unchanged. Kuluu actor Talk stalled at event 10006 opcode 0xB3; reference target control hung, so no paired verdict. See kuluu-next-f6s0.29.11 and blocked follow-up kuluu-next-yxn4.50. A GM-triggered reference event showed an explanation list but inconsistent status text; actor-bound behavior remains unverified. See kuluu-next-f6s0.29.11. Actor-bound reference now reaches contest introduction and current rules; Kuluu cancels at 0xB3. The local zero-entry negative result is unqualified. See kuluu-next-f6s0.29.11 and artifacts/chenon94.",
    "scorecard_rows": [
@@ -11523,7 +11998,30 @@
    "triage": {
     "fixture_group": "chocobo-racing",
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
-    "provider": "reachable-with-staging (checked 2026-12-01 survey-e1c4): trial image scripts/globals/hobbies/chocobo_racing/stands.lua gates grandstand entry on key item CHOCOBO_CIRCUIT_GRANDSTAND_PASS and deletes it on entry; stage with !addkeyitem on a leased character in Chocobo Circuit (zone 70)."
+    "provider": "reachable-with-staging (checked 2026-12-01 survey-e1c4): trial image scripts/globals/hobbies/chocobo_racing/stands.lua gates grandstand entry on key item CHOCOBO_CIRCUIT_GRANDSTAND_PASS and deletes it on entry; stage with !addkeyitem on a leased character in Chocobo Circuit (zone 70).",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/chocobo-circuit-grandstand (local copy artifacts/survey-e1c4/recipes/chocobo-circuit-grandstand/)",
+     "server_class": "lock server (lease server:lock): race schedule (900 s cycle: bets close +47 s, start +359 s, end +555 s) follows the server clock",
+     "characters": "one leased char per side; run sides sequentially on the lock server",
+     "trial_steps": [
+      "Acquire server:lock (scripts/synthetic_provider.py lock acquire); verify clock; stage; start before a +0 s race slot.",
+      "Pass run: !addkeyitem 908, talk to stands NPC, choose option 16 (pass consumed), observe event 210 broadcast.",
+      "Gil run: !delkeyitem 908, option 17 (50 gil).",
+      "Bet before +47 s with 5 quills on a pair; wait to +555 s; redeem the ticket (collect/keep/dispose)."
+     ],
+     "gm_commands": [
+      "!addkeyitem 908 (CHOCOBO_CIRCUIT_GRANDSTAND_PASS): grandstand option 16 consumes it; option 17 charges 50 gil",
+      "!zone <Chocobo_Circuit zone id from zone_settings.sql> then walk to the stands NPC (stands.lua, event 261 + index)",
+      "Chocobet counter (betting.lua): 100 gil per quill, up to 999 quills, 28 pairs, 75% payout; ticket item 2479 valid 672 races"
+     ],
+     "expect_observations": [
+      "Entry menu rows, fee/pass consumption, race card, bet window closing line, odds board, result and payout"
+     ],
+     "restore": "Replay common restore for @c; release server:lock.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    },
+    "staging": "Recipe: chocobo-circuit-grandstand (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe)."
    },
    "duplicate_note": "Same owner (kuluu-next-f6s0.27.5). The parent gap's evidence already lists 'Pass ... remain open'. Keep one of the two: either close this as a split residual or trim the parent's residual list."
   },

@@ -1,0 +1,359 @@
+{
+ "bead": "survey-e1c4",
+ "date": "2026-12-01",
+ "common": {
+  "procedure": [
+   "Lease accounts, then (lock-server recipes) server:lock, with scripts/lease.py; stop on 'held by'. Do not touch another lease's chars.",
+   "Log the leased char(s) out of every client. SQL staged on an online char is overwritten by its logout save.",
+   "Dump: sh scripts/trial-staging/dump.sh BEFORE.sql '<charids csv>' '<accids csv>' (all tables with a charid column plus accounts_sessions, one INSERT per row; also dumps chars for gen_restore.py). Keep BEFORE.sql outside Git.",
+   "Stage: edit the SET @c/@i/@v lines of stage.sql, then sh scripts/trial-staging/sql.sh < stage.sql (reads stdin) on the xi-trial database container. SQL is transactional (SET autocommit=0 ... COMMIT).",
+   "Trial: follow recipe steps; capture reference observations on the reference side first with the baseline profile (docs/hosts.md, reference-client skill).",
+   "Restore (chars logged out): python3 scripts/trial-staging/gen_restore.py BEFORE.sql '<charids csv>' '<accids csv>' > restore.sql; sh scripts/trial-staging/sql.sh < restore.sql. It uses scripts/fixture_restore_sql.py for the chars UPDATE (UPDATE-only, cannot move ownership) and DELETE+INSERT for charid tables.",
+   "Global rows outside charid tables (char_world_passes, fishing_contest*) need an explicit pre-image SELECT in the recipe notes."
+  ],
+  "provenance": "Column names checked against the LSB image sql/*.sql under /server/sql in xi-trial-map-1 (interop contract only); item and key item ids from vendor/server/sql/item_basic.sql and /server/scripts/enum/key_item.codegen.lua; script facts from /server/scripts (read-only); no SQL was run on any live database by the author."
+ },
+ "recipes": {
+  "relic-weapon-glow": {
+   "gaps": [
+    "Relic/Empyrean weapon glow (Weapon Effect)",
+    "Config > Misc. 3: Weapon Effect ON/OFF changes weapon glow during idle and action visuals"
+   ],
+   "owner": "kuluu-next-vxne.6.5",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char per client side, e.g. pair 22/23 (sv7) or 15/16 (sv4)",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nSET @s = (SELECT COALESCE(MAX(slot),0) FROM char_inventory WHERE charid=@c AND location=0);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+1,18264,1);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+2,19746,1);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+3,18276,1);\nCOMMIT;\n",
+   "gm": [
+    "!changejob MNK 99 (Spharai is hand-to-hand; use !changejob PLD 99 for Excalibur 18276)",
+    "!gotoid / !pos to an outdoor spot with a weak mob in reach, e.g. West Ronfaure; !spawnmob optional"
+   ],
+   "steps": [
+    "Log both leased chars out; take full before-dump (common/dump.sh); run stage.sql with @c set.",
+    "Log in; !changejob MNK 99; equip Spharai (18264) in main hand via Equipment menu. Control run: unequip and use a plain weapon.",
+    "Config > Misc. 3 Weapon Effect ON: record 10 s idle, engage a mob 5 s, use a weapon skill; capture frames at fixed camera.",
+    "Config Weapon Effect OFF: repeat. Repeat with Spharai 99 (19746) and Excalibur 75 (18276) to learn which tiers glow."
+   ],
+   "observe": [
+    "Glow present or absent per item tier and per Weapon Effect state, idle versus engaged versus weapon skill",
+    "Frame timestamps of glow start/stop, colour, any '!w01'/'!w11' scheduler-driven change"
+   ],
+   "restore": "Log out; replay common restore for @c (DELETE/INSERT children, UPDATE chars). Items added by stage.sql disappear because char_inventory is replaced from the dump.",
+   "note": "Item ids from vendor/server/sql/item_basic.sql: 18264 spharai_75, 19746 spharai_99, 18276 excalibur_75. Whether the 75-tier model glows is itself an observation; do not assume.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nSET @s = (SELECT COALESCE(MAX(slot),0) FROM char_inventory WHERE charid=@c AND location=0);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+1,18264,1);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+2,19746,1);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+3,18276,1);\nCOMMIT;\n"
+  },
+  "gold-world-pass": {
+   "gaps": [
+    "Gold World Pass issuance, outstanding-pass inspection, expiry and one-time use",
+    "Gold World Pass rewards: inviter and invitee milestone choices, claim order, repeat refusal and inviter totals"
+   ],
+   "owner": "kuluu-next-f6s0.32.5",
+   "server": "xi-trial (own leased chars only; global table char_world_passes rows are keyed by charid, no clock change)",
+   "chars": "inviter @i and invitee @v on the same side, e.g. reference pair 20 (sv6ref) + 22 (sv7ref) and Kuluu pair 21 + 23",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @i = 0; -- REPLACE: inviter charid\nSET @v = 0; -- REPLACE: invitee charid (second leased char, same zone, party of exactly two)\nSET @days = 40; -- REPLACE: days since join. Milestones fire at 0, 40, 70, 100, 365 (world_pass.lua milestoneDays; claim bit index = milestone index 0..4; inviter starts at index 1)\nSET @base = 9000000000 + @i * 100;\nDELETE FROM char_world_passes WHERE inviter=@i OR invitee IN (@i,@v) OR code BETWEEN @base AND @base+9;\nUPDATE char_inventory SET quantity=5000 WHERE charid=@i AND location=0 AND slot=0 AND itemId=65535;\n-- paired, joined @days ago, no claims: milestone choice menus (399)\nINSERT INTO char_world_passes (code,inviter,expiry,invitee,joined,invitee_claims,inviter_claims) VALUES (@base+1,@i,UNIX_TIMESTAMP()+604800,@v,UNIX_TIMESTAMP()-@days*86400,0,0);\n-- already-expired unused pass for inspection and expiry (398): no invitee\nINSERT INTO char_world_passes (code,inviter,expiry,invitee,joined,invitee_claims,inviter_claims) VALUES (@base+2,@i,UNIX_TIMESTAMP()-60,NULL,0,0,0);\n-- outstanding unexpired unused pass, 6 days left (398)\nINSERT INTO char_world_passes (code,inviter,expiry,invitee,joined,invitee_claims,inviter_claims) VALUES (@base+3,@i,UNIX_TIMESTAMP()+518400,NULL,0,0,0);\nCOMMIT;\n",
+   "gm": [
+    "Ambleon stands in Port San d'Oria: !zone 232, then talk (dealer event 710; pass costs 1000 gil, valid 7 days, 10-digit code)",
+    "!addparty / /pcmd add: invite @v, accept, both in the same zone"
+   ],
+   "steps": [
+    "Both chars logged out; full before-dump of @i and @v plus DELETE scope on char_world_passes; run stage.sql (Set @days per milestone: 0, 40, 70, 100, 365 in separate passes).",
+    "Log in both in Port San d'Oria; form a party of exactly two; talk to Ambleon from each role.",
+    "398: inspect outstanding passes (pass 3, 6 days), expired pass 2, issue a new pass (1000 gil), and attempt to use a code on the invitee side at character creation is NOT possible on the trial lobby: record only the dealer-side lines.",
+    "399: per milestone choose reward on inviter and invitee, repeat after claim, then set claim bits via UPDATE char_world_passes SET invitee_claims=<mask> to stage claim order/refusal."
+   ],
+   "observe": [
+    "Dealer menu rows and replies before/after the Yes/No",
+    "Outstanding/expired pass text, hours left",
+    "Milestone choice menu, first-day item grant (invitee, state 5), received/all-received lines, repeat refusal, inviter invite total"
+   ],
+   "restore": "Log out; DELETE FROM char_world_passes WHERE code BETWEEN @base AND @base+9 (stage.sql inserts only that range, plus rows it deletes: dump char_world_passes WHERE inviter=@i OR invitee IN (@i,@v) in the before-dump and re-INSERT); replay common restore for @i and @v (gil is restored from char_inventory).",
+   "note": "Schema sql/char_world_passes.sql (code PK, inviter, expiry, invitee NULL, joined, invitee_claims, inviter_claims). Check hosts: trial DB must have the table (image sql lists char_world_passes.sql).",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @i = 0; -- REPLACE: inviter charid\nSET @v = 0; -- REPLACE: invitee charid (second leased char, same zone, party of exactly two)\nSET @days = 40; -- REPLACE: days since join. Milestones fire at 0, 40, 70, 100, 365 (world_pass.lua milestoneDays; claim bit index = milestone index 0..4; inviter starts at index 1)\nSET @base = 9000000000 + @i * 100;\nDELETE FROM char_world_passes WHERE inviter=@i OR invitee IN (@i,@v) OR code BETWEEN @base AND @base+9;\nUPDATE char_inventory SET quantity=5000 WHERE charid=@i AND location=0 AND slot=0 AND itemId=65535;\n-- paired, joined @days ago, no claims: milestone choice menus (399)\nINSERT INTO char_world_passes (code,inviter,expiry,invitee,joined,invitee_claims,inviter_claims) VALUES (@base+1,@i,UNIX_TIMESTAMP()+604800,@v,UNIX_TIMESTAMP()-@days*86400,0,0);\n-- already-expired unused pass for inspection and expiry (398): no invitee\nINSERT INTO char_world_passes (code,inviter,expiry,invitee,joined,invitee_claims,inviter_claims) VALUES (@base+2,@i,UNIX_TIMESTAMP()-60,NULL,0,0,0);\n-- outstanding unexpired unused pass, 6 days left (398)\nINSERT INTO char_world_passes (code,inviter,expiry,invitee,joined,invitee_claims,inviter_claims) VALUES (@base+3,@i,UNIX_TIMESTAMP()+518400,NULL,0,0,0);\nCOMMIT;\n"
+  },
+  "sparks-unity-weekly-limit": {
+   "gaps": [
+    "Sparks and Unity weekly exchange allowance: limit display, exact-cost purchase, refusal and reset"
+   ],
+   "owner": "kuluu-next-f6s0.28.6",
+   "server": "xi-trial for limit display, exact-cost purchase and refusal; lock server (lease server:lock) only for the weekly reset step",
+   "chars": "one leased char per side",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nUPDATE char_points SET spark_of_eminence=500, unity_accolades=500 WHERE charid=@c;\nDELETE FROM char_vars WHERE charid=@c AND varname IN ('weekly_sparks_spent','weekly_accolades_spent');\n-- WEEKLY_EXCHANGE_LIMIT=100000 (settings, checked 2026-11-29): remaining = limit - spent. 99940 leaves 60 = one 60-spark Spark spear (item 18076)\nINSERT INTO char_vars (charid,varname,value,expiry) VALUES (@c,'weekly_sparks_spent',99940,0);\nINSERT INTO char_vars (charid,varname,value,expiry) VALUES (@c,'weekly_accolades_spent',99940,0);\nCOMMIT;\n",
+   "gm": [
+    "Rolandienne: Southern San d'Oria (!zone 230); shop event 995, sparkshop.lua; Unity accolade vendors e.g. Urbiolaine (Southern San d'Oria)",
+    "!addcurrency spark_of_eminence 1000 / !addcurrency unity_accolades 1000 can replace the SQL currency lines"
+   ],
+   "steps": [
+    "Both clients logged out; before-dump; run stage.sql.",
+    "Open Rolandienne: record shop window with remaining-allowance display (event param 6 = 60).",
+    "Buy the exact-cost item (Spark spear, 60 sparks): expect success, balance 440, allowance 0. Try one more purchase: record MAX_SPARKS_LIMIT_REACHED refusal text.",
+    "Repeat on a Unity vendor with weekly_accolades_spent (refusal is updateEvent(MAX_UINT32)).",
+    "Reset (separate lock-server pass): lease server:lock via scripts/synthetic_provider.py lock acquire, advance the server clock past the weekly rollover (src/map/roe.cpp zeroes both charvars), reopen shop and record the restored allowance."
+   ],
+   "observe": [
+    "Allowance field in shop header, exact-cost purchase result, refusal message, post-reset allowance"
+   ],
+   "restore": "Replay common restore for @c; char_vars and char_points are in the dump set. Release server:lock after the reset step and restore the clock.",
+   "note": "char_points has spark_of_eminence and unity_accolades; weekly_* charvars are in char_vars (varname, value, expiry).",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nUPDATE char_points SET spark_of_eminence=500, unity_accolades=500 WHERE charid=@c;\nDELETE FROM char_vars WHERE charid=@c AND varname IN ('weekly_sparks_spent','weekly_accolades_spent');\n-- WEEKLY_EXCHANGE_LIMIT=100000 (settings, checked 2026-11-29): remaining = limit - spent. 99940 leaves 60 = one 60-spark Spark spear (item 18076)\nINSERT INTO char_vars (charid,varname,value,expiry) VALUES (@c,'weekly_sparks_spent',99940,0);\nINSERT INTO char_vars (charid,varname,value,expiry) VALUES (@c,'weekly_accolades_spent',99940,0);\nCOMMIT;\n"
+  },
+  "porter-moogle": {
+   "gaps": [
+    "Porter Moogle: purchase a numbered storage slip and confirm the inventory and gil change",
+    "Porter Moogle: deposit eligible gear with the corresponding slip and test an ineligible offer",
+    "Porter Moogle: inspect storable items, retrieve deposited equipment and reuse the same slip",
+    "Porter Moogle: preserve the stored item when retrieval fails with full inventory or a duplicate"
+   ],
+   "owner": "kuluu-next-f6s0.24.10",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char per side",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nSET @variant = 2; -- REPLACE: 1 purchase (gil only), 2 deposit and retrieve (slip + Ares gear), 3 fill the rest of the bag after variant 2 deposited (retrieval refusal)\nUPDATE char_inventory SET quantity=5000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535;\nSET @s = (SELECT COALESCE(MAX(slot),0) FROM char_inventory WHERE charid=@c AND location=0);\n-- Moogle Storage Slip 01 = item 29312. Ares mask 16084, cuirass 14546, gauntlets 14961, sollerets 15711 are the first slip-01 entries (porter_slip_items.lua). 4096 fire crystal is the ineligible offer.\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,@s+1,29312,1 FROM DUAL WHERE @variant=2;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,@s+2,16084,1 FROM DUAL WHERE @variant=2;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,@s+3,14546,1 FROM DUAL WHERE @variant=2;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,@s+4,14961,1 FROM DUAL WHERE @variant=2;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,@s+5,15711,1 FROM DUAL WHERE @variant=2;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,@s+6,4096,12 FROM DUAL WHERE @variant=2;\n-- variant 3 only: fill the remaining bag slots with single 4098 crystals (run after the real deposit has stored the mask on the slip)\nSET @cap = (SELECT inventory FROM char_storage WHERE charid=@c);\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) WITH RECURSIVE n(k) AS (SELECT @s+1 UNION ALL SELECT k+1 FROM n WHERE k < @cap) SELECT @c,0,k,4098,1 FROM n WHERE @variant=3;\nCOMMIT;\n",
+   "gm": [
+    "Northern San d'Oria Porter Moogle actor 17723669 (events 872 talk, 873 store, 874 retrieve, 875 already stored, 876 magian)",
+    "!zone 231 then !pos near the Porter Moogle; !where reads coordinates"
+   ],
+   "steps": [
+    "Variant 1 (purchase): talk to Porter, buy slip 01; record gil delta and the new slip (the 0x03E8 event parameter reads as 1000 gil; unverified).",
+    "Variant 2: trade slip + Ares mask to deposit; trade fire crystal for the ineligible refusal; talk to retrieve the stored mask; reuse the same slip for a second deposit.",
+    "Variant 3: deposit the mask in a variant-2 pass, log out, rerun stage.sql with @variant=3 to fill the bag (slots after the last used slot up to the bag size), log in, try retrieval: expect ITEM_CANNOT_BE_OBTAINED and the slip bit left set; free one slot and retry. Duplicate case: hold a second Ares mask while the slip stores one."
+   ],
+   "observe": [
+    "Event 872 menu rows and gil figure, store/retrieve dialogue lines, refusal lines and slip state after failure, inventory and gil deltas"
+   ],
+   "restore": "Replay common restore for @c (char_inventory including the slip extra blob returns from the dump).",
+   "note": "Slip contents are a bitmask in char_inventory.extra; stage them by a real deposit, not SQL. Variant 3 uses a recursive CTE (MariaDB 10.2 or later).",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nSET @variant = 2; -- REPLACE: 1 purchase (gil only), 2 deposit and retrieve (slip + Ares gear), 3 fill the rest of the bag after variant 2 deposited (retrieval refusal)\nUPDATE char_inventory SET quantity=5000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535;\nSET @s = (SELECT COALESCE(MAX(slot),0) FROM char_inventory WHERE charid=@c AND location=0);\n-- Moogle Storage Slip 01 = item 29312. Ares mask 16084, cuirass 14546, gauntlets 14961, sollerets 15711 are the first slip-01 entries (porter_slip_items.lua). 4096 fire crystal is the ineligible offer.\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,@s+1,29312,1 FROM DUAL WHERE @variant=2;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,@s+2,16084,1 FROM DUAL WHERE @variant=2;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,@s+3,14546,1 FROM DUAL WHERE @variant=2;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,@s+4,14961,1 FROM DUAL WHERE @variant=2;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,@s+5,15711,1 FROM DUAL WHERE @variant=2;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,@s+6,4096,12 FROM DUAL WHERE @variant=2;\n-- variant 3 only: fill the remaining bag slots with single 4098 crystals (run after the real deposit has stored the mask on the slip)\nSET @cap = (SELECT inventory FROM char_storage WHERE charid=@c);\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) WITH RECURSIVE n(k) AS (SELECT @s+1 UNION ALL SELECT k+1 FROM n WHERE k < @cap) SELECT @c,0,k,4098,1 FROM n WHERE @variant=3;\nCOMMIT;\n"
+  },
+  "mog-satchel-sack-case": {
+   "gaps": [
+    "Move an item between Inventory and Mog Satchel/Sack/Case outside the Mog House"
+   ],
+   "owner": "kuluu-next-zdd.27.7",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char per side",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nUPDATE char_storage SET satchel=50, sack=50, `case`=50 WHERE charid=@c;\n-- containers: 5 satchel, 6 sack, 7 case (inventory is location 0)\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,5,1,4096,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,6,1,4097,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,7,1,4098,12);\nSET @s = (SELECT COALESCE(MAX(slot),0) FROM char_inventory WHERE charid=@c AND location=0);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+1,4099,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+2,4100,1);\nCOMMIT;\n",
+   "gm": [
+    "!zone 230 (Southern San d'Oria) and stand outdoors"
+   ],
+   "steps": [
+    "Log in outdoors; open Items > Satchel/Sack/Case from the main menu.",
+    "Move 4099 x12 from Inventory to Satchel; move 4096 from Satchel back; repeat with a partial quantity; move into a full container by staging 50 distinct items first (extend SQL) for the refusal."
+   ],
+   "observe": [
+    "Whether containers open outside the Mog House, move prompt quantities, success and full-container lines"
+   ],
+   "restore": "Replay common restore for @c (char_storage and char_inventory in the dump set).",
+   "note": "Container ids follow LSB location numbering; confirm container tabs appear before relying on a row. char_storage columns satchel, sack and `case` hold slot counts.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nUPDATE char_storage SET satchel=50, sack=50, `case`=50 WHERE charid=@c;\n-- containers: 5 satchel, 6 sack, 7 case (inventory is location 0)\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,5,1,4096,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,6,1,4097,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,7,1,4098,12);\nSET @s = (SELECT COALESCE(MAX(slot),0) FROM char_inventory WHERE charid=@c AND location=0);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+1,4099,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+2,4100,1);\nCOMMIT;\n"
+  },
+  "beetle-ammo-nokkhi": {
+   "gaps": [
+    "Beetle Quiver: use with a full bag and no compatible partial stack",
+    "Nokkhi Jinjahl: incomplete offers, multiple-set exchange and cancellation"
+   ],
+   "owner": "kuluu-next-f6s0.24.12",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char per side",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nSET @variant = 1; -- REPLACE: 1 quiver full bag, 2 Nokkhi one set, 3 short stack, 4 two sets\nDELETE FROM char_equip WHERE charid=@c;\nDELETE FROM char_inventory WHERE charid=@c AND location=0 AND slot>0;\nSET @cap = (SELECT inventory FROM char_storage WHERE charid=@c);\n-- variant 1: one Beetle Quiver (4221) plus filler to fill the bag, no beetle arrows (18154)\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,1,4221,1 FROM DUAL WHERE @variant=1;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) WITH RECURSIVE n(k) AS (SELECT 2 UNION ALL SELECT k+1 FROM n WHERE k < @cap) SELECT @c,0,k,4096,1 FROM n WHERE @variant=1;\n-- variant 2: 99 beetle arrows + 1 carnation (948), free slots\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,1,18154,99 FROM DUAL WHERE @variant=2;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,2,948,1 FROM DUAL WHERE @variant=2;\n-- variant 3: short stack 98 and a carnation (NOKKHI_BAD_COUNT)\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,1,18154,98 FROM DUAL WHERE @variant=3;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,2,948,1 FROM DUAL WHERE @variant=3;\n-- variant 4: two sets: 198 arrows as two 99 stacks and 2 carnations\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,1,18154,99 FROM DUAL WHERE @variant=4;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,2,18154,99 FROM DUAL WHERE @variant=4;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,3,948,2 FROM DUAL WHERE @variant=4;\nCOMMIT;\n",
+   "gm": [
+    "Nokkhi Jinjahl is placed in Port Bastok, Southern San d'Oria and Windurst Waters; use the regional NPC (Nokkhi_Jinjahl.lua onTrade)",
+    "stage.sql clears char_equip and bag slots above 0 (gil in slot 0 is kept): use a disposable leased char"
+   ],
+   "steps": [
+    "Run stage.sql with the chosen @variant.",
+    "Variant 1: use the quiver from the inventory (menu Use) with a full bag: record refusal or release lines and inventory.",
+    "Variants 2-4: trade the stack plus carnation(s) to Nokkhi; record success, bad count, bad item and cancellation at each prompt."
+   ],
+   "observe": [
+    "Use refusal text, exchanged items, set count, ITEM_CANNOT_BE_OBTAINED, cancel at each prompt"
+   ],
+   "restore": "Replay common restore for @c; the equipment rows return with the dump.",
+   "note": "Item ids 4221 beetle_quiver, 18154 beetle_arrow, 948 carnation from item_basic.sql. Variant statements use INSERT ... SELECT ... FROM DUAL WHERE so only the selected variant inserts.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nSET @variant = 1; -- REPLACE: 1 quiver full bag, 2 Nokkhi one set, 3 short stack, 4 two sets\nDELETE FROM char_equip WHERE charid=@c;\nDELETE FROM char_inventory WHERE charid=@c AND location=0 AND slot>0;\nSET @cap = (SELECT inventory FROM char_storage WHERE charid=@c);\n-- variant 1: one Beetle Quiver (4221) plus filler to fill the bag, no beetle arrows (18154)\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,1,4221,1 FROM DUAL WHERE @variant=1;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) WITH RECURSIVE n(k) AS (SELECT 2 UNION ALL SELECT k+1 FROM n WHERE k < @cap) SELECT @c,0,k,4096,1 FROM n WHERE @variant=1;\n-- variant 2: 99 beetle arrows + 1 carnation (948), free slots\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,1,18154,99 FROM DUAL WHERE @variant=2;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,2,948,1 FROM DUAL WHERE @variant=2;\n-- variant 3: short stack 98 and a carnation (NOKKHI_BAD_COUNT)\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,1,18154,98 FROM DUAL WHERE @variant=3;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,2,948,1 FROM DUAL WHERE @variant=3;\n-- variant 4: two sets: 198 arrows as two 99 stacks and 2 carnations\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,1,18154,99 FROM DUAL WHERE @variant=4;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,2,18154,99 FROM DUAL WHERE @variant=4;\nINSERT INTO char_inventory (charid,location,slot,itemId,quantity) SELECT @c,0,3,948,2 FROM DUAL WHERE @variant=4;\nCOMMIT;\n"
+  },
+  "sigil-miliart": {
+   "gaps": [
+    "Sanction, Sigil and Ionis guard NPC interactions grant their effects and icons"
+   ],
+   "owner": "kuluu-next-f6s0.35.11",
+   "server": "xi-trial (own leased chars only); Sanction and Ionis branches have no LSB provider (infeasible there)",
+   "chars": "one leased char per side",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\n-- Sigil NPC reads the nation allegiance; key item 924 and Allied Notes are staged by GM command (chars.keyitems is a blob)\nUPDATE chars SET campaign_allegiance=1 WHERE charid=@c;\nCOMMIT;\n",
+   "gm": [
+    "!addkeyitem 924 (BRONZE_RIBBON_OF_SERVICE; medal rank = consecutive ribbons from 924)",
+    "!addcurrency allied_notes 5000",
+    "!zone 80 then !pos 107 1 -31 80 (Miliart T.K., Southern San d'Oria [S])",
+    "!setallegiance 1 <name> if campaign_allegiance is not nation 1"
+   ],
+   "steps": [
+    "Stage: !addkeyitem 924, !addcurrency allied_notes 5000, go to Miliart.",
+    "Talk: record menu (options bitmask rows, sigil rank 1); choose a Sigil bonus, accept; record dialogue, status icon and buff text.",
+    "Repeat while Sigil is active (repeat branch) and cancel at the choice prompt."
+   ],
+   "observe": [
+    "Menu row set, Allied Notes balance, ALLIED_SIGIL line, status icon and duration, repeat/cancel lines"
+   ],
+   "restore": "GM-only changes persist in chars.keyitems blob: replay common restore for @c after logout (UPDATE chars from the dump).",
+   "note": "campaign.lua getMedalRank counts consecutive ribbons from key item 924; zero rank gives baseEvent+1 (no menu). Ionis (Adoulin) and Sanction guards: no script, so no recipe.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\n-- Sigil NPC reads the nation allegiance; key item 924 and Allied Notes are staged by GM command (chars.keyitems is a blob)\nUPDATE chars SET campaign_allegiance=1 WHERE charid=@c;\nCOMMIT;\n"
+  },
+  "allegiance-nameplates": {
+   "gaps": [
+    "Conflict/Ballista team colours in nameplates"
+   ],
+   "owner": "kuluu-next-f6s0.27.2",
+   "server": "xi-trial (own leased chars only; reference and Kuluu chars must stand in one zone)",
+   "chars": "two leased chars, one reference and one Kuluu, observing each other",
+   "sql": "",
+   "gm": [
+    "!setallegiance <n> <player> with n in 2..6 (nation teams; writes Flags3.BallistaTeam and Flags2.BallistaFlg)",
+    "Set the Kuluu char's team first, then the reference char's, to a different value"
+   ],
+   "steps": [
+    "Lease one reference-side and one Kuluu-side char; put both in the same outdoor zone (!zone then !gotoid or !pos).",
+    "!setallegiance 2 <Kuluu char>; screenshot the nameplate in both clients; !setallegiance 3 <Kuluu char>, !setallegiance 2 <ref char>; repeat for every n in 2..6.",
+    "Reset with !setallegiance 0 <name> (or relog) before release."
+   ],
+   "observe": [
+    "Nameplate colour of self and remote PC per team value in each client"
+   ],
+   "restore": "Replay common restore for both chars (chars row carries campaign_allegiance).",
+   "note": "Team codes 0x20-0x27 and 40-43 have no provider (see the gap).",
+   "stage_sql": null
+  },
+  "chocobo-circuit-grandstand": {
+   "gaps": [
+    "Chocobo Circuit: grandstand entry with a Grandstand Pass key item",
+    "Chocobo Circuit: race entry, race card and spectator result",
+    "Chocobet: view odds, purchase a ticket and redeem it"
+   ],
+   "owner": "kuluu-next-f6s0.27.5",
+   "server": "lock server (lease server:lock): race schedule (900 s cycle: bets close +47 s, start +359 s, end +555 s) follows the server clock",
+   "chars": "one leased char per side; run sides sequentially on the lock server",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nUPDATE char_inventory SET quantity=3000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535;\nCOMMIT;\n",
+   "gm": [
+    "!addkeyitem 908 (CHOCOBO_CIRCUIT_GRANDSTAND_PASS): grandstand option 16 consumes it; option 17 charges 50 gil",
+    "!zone <Chocobo_Circuit zone id from zone_settings.sql> then walk to the stands NPC (stands.lua, event 261 + index)",
+    "Chocobet counter (betting.lua): 100 gil per quill, up to 999 quills, 28 pairs, 75% payout; ticket item 2479 valid 672 races"
+   ],
+   "steps": [
+    "Acquire server:lock (scripts/synthetic_provider.py lock acquire); verify clock; stage; start before a +0 s race slot.",
+    "Pass run: !addkeyitem 908, talk to stands NPC, choose option 16 (pass consumed), observe event 210 broadcast.",
+    "Gil run: !delkeyitem 908, option 17 (50 gil).",
+    "Bet before +47 s with 5 quills on a pair; wait to +555 s; redeem the ticket (collect/keep/dispose)."
+   ],
+   "observe": [
+    "Entry menu rows, fee/pass consumption, race card, bet window closing line, odds board, result and payout"
+   ],
+   "restore": "Replay common restore for @c; release server:lock.",
+   "note": "SQL stages gil only; position and the key item use GM commands. A leased clock gives deterministic race windows.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nUPDATE char_inventory SET quantity=3000 WHERE charid=@c AND location=0 AND slot=0 AND itemId=65535;\nCOMMIT;\n"
+  },
+  "fishing-bait-and-contest": {
+   "gaps": [
+    "Fishing: bait consumption, lure retained and incompatible bait refusal",
+    "Fish Ranking contest: Chenon rules, entry, ranking list and award history"
+   ],
+   "owner": "kuluu-next-f6s0.29 (bait) and kuluu-next-f6s0.29.11 (contest)",
+   "server": "xi-trial for bait run (own chars); lock server for the contest run, because fishing_contest is one global row shared by every trial user",
+   "chars": "one leased char per side",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\n-- fishing skill id 48; skill values are stored x10 (200 = skill 20). rank 3 is an assumption: copy the char's rank from the before-dump\nREPLACE INTO char_skills (charid,skillid,value,`rank`) VALUES (@c,48,200,3);\nSET @s = (SELECT COALESCE(MAX(slot),0) FROM char_inventory WHERE charid=@c AND location=0);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+1,17389,1);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+2,17395,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+3,17400,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+4,17405,1);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+5,17392,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+6,16995,12);\n-- CONTEST (lock server only): inspect first, then set ACCEPTING. status 0..6 = CONTESTING OPENING ACCEPTING RELEASING PRESENTING HIATUS CLOSED\n-- SELECT * FROM fishing_contest;  -- save the row to the notes before editing\n-- UPDATE fishing_contest SET status=2, starttime=UNIX_TIMESTAMP(), nextstagetime=UNIX_TIMESTAMP()+1209600;\nCOMMIT;\n",
+   "gm": [
+    "Bait run: Selbina pier (!zone 248); equip bamboo rod 17389; bait lugworm 17395, sinking minnow 17400, fly lure 17405, sardine slice 17392, rotten meat 16995",
+    "!addfish <id> exists for the contest fish (commands/addfish.lua); Chenon is in Selbina (events: View Current Rules, Ranking Results, Award History, Receive Award)"
+   ],
+   "steps": [
+    "Bait run (xi-trial): cast with a lure until a bite fails: bait consumed, lure retained; try incompatible bait for the rod: record refusal; empty bait: FISHMESSAGEOFFSET_NOBAIT line.",
+    "Contest run (lock server): uncomment the UPDATE, !addfish a contest fish with size and weight, trade to Chenon in ACCEPTING; open Ranking Results (s2c 0x04D fragments) and Award History; trade an already ranked fish for the refusal.",
+    "Restore contest table from the saved SELECT before releasing the lock."
+   ],
+   "observe": [
+    "Bait consumed vs lure retained line and inventory delta, refusal texts, Chenon menu rows, ranking list window, entry acceptance/refusal lines"
+   ],
+   "restore": "Replay common restore for @c; for the contest run also restore fishing_contest and fishing_contest_entries (WHERE charid=@c) from a SELECT dump taken before the UPDATE.",
+   "note": "Which bait fits which rod is in fishing_bait_affinity.sql / fishing_rod.sql; the refusal pairing must be chosen from those tables before the trial.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\n-- fishing skill id 48; skill values are stored x10 (200 = skill 20). rank 3 is an assumption: copy the char's rank from the before-dump\nREPLACE INTO char_skills (charid,skillid,value,`rank`) VALUES (@c,48,200,3);\nSET @s = (SELECT COALESCE(MAX(slot),0) FROM char_inventory WHERE charid=@c AND location=0);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+1,17389,1);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+2,17395,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+3,17400,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+4,17405,1);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+5,17392,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+6,16995,12);\n-- CONTEST (lock server only): inspect first, then set ACCEPTING. status 0..6 = CONTESTING OPENING ACCEPTING RELEASING PRESENTING HIATUS CLOSED\n-- SELECT * FROM fishing_contest;  -- save the row to the notes before editing\n-- UPDATE fishing_contest SET status=2, starttime=UNIX_TIMESTAMP(), nextstagetime=UNIX_TIMESTAMP()+1209600;\nCOMMIT;\n"
+  },
+  "mog-house-orchestrion": {
+   "gaps": [
+    "Mog House Orchestrion: select music and play it for visiting players",
+    "Mog House music and possible entry cue"
+   ],
+   "owner": "kuluu-next-zm81.14 and kuluu-next-zm81.13",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "owner @c and a visitor on the same side, in one party",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nSET @s = (SELECT COALESCE(MAX(slot),0) FROM char_inventory WHERE charid=@c AND location=0);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+1,426,1);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+2,3677,1);\nCOMMIT;\n",
+   "gm": [
+    "Place Orchestrion (426) and Spinet (3677) in Mog House 1F through the Mog Layout menu; moghouse.lua trySetMusic runs 1 s after entry only with Spinet or Nanaa statue installed; symphonic_curator.lua handles Orchestrion selection",
+    "Open Mog (c2s 0x0CB); visitor talks to Hildith (event 488, finish option = host charid)"
+   ],
+   "steps": [
+    "Entry cue (zm81.13): enter the Mog House from a city with music/sound logging on, once with no furniture and once with the Spinet placed.",
+    "Orchestrion (zm81.14): place the Orchestrion, choose a track from the Mog House menu; invite a second leased char as visitor; record music on both clients."
+   ],
+   "observe": [
+    "Music slot after entry, entry cue timing, Orchestrion song list, visitor-side music start"
+   ],
+   "restore": "Furniture placement writes item flags; replay common restore for @c and the visitor; unplace via the Mog menu first if the dump predates placement.",
+   "note": "Furnishing installed state lives in char_inventory extra/flags; placement must be done in the client.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nSET @s = (SELECT COALESCE(MAX(slot),0) FROM char_inventory WHERE charid=@c AND location=0);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+1,426,1);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+2,3677,1);\nCOMMIT;\n"
+  },
+  "chocobo-raising-forget": {
+   "gaps": [
+    "Chocobo raising: stable, care plan and chick growth",
+    "Chocobo Raising: use fodder to make a reared chocobo forget a learned ability"
+   ],
+   "owner": "kuluu-next-f6s0.27.7 and kuluu-next-f6s0.27.20",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "one leased char per side",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nSET @s = (SELECT COALESCE(MAX(slot),0) FROM char_inventory WHERE charid=@c AND location=0);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+1,2312,1);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+2,2568,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+3,2569,12);\nCOMMIT;\n",
+   "gm": [
+    "Trainers per census: Hantileon (zone 230), Zopago (234), Pulonono (241); confirm each actor with !where and /server/data/zones/*/npcs.yaml before the run",
+    "Eggs via !additem 2312; Lethe Consomme 2568 and Potage 2569 forget with 25% chance per feeding (constants.lua forgetChance)",
+    "GM debug menu appears on the trainer's chocobo (debug_vm.lua)"
+   ],
+   "steps": [
+    "Run stage.sql; deliver the egg to the trainer, play the growth events (chick stage).",
+    "Raise to a stage that holds an ability (use the GM debug menu to set ability1 on char_chocobos if the natural path is too long); feed Lethe items repeatedly and record the forget message.",
+    "Care plan: set a plan at the stable clerk and observe the plan window."
+   ],
+   "observe": [
+    "Stable and care plan windows, growth event scenes, forget feeding messages and ability state"
+   ],
+   "restore": "char_chocobos is in the dump set; replay common restore for @c (it deletes the raised chocobo).",
+   "note": "Do not hand-write char_chocobos rows: many derived columns (stage, care_plan, conditions) are interdependent. Use the debug menu.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nSET @s = (SELECT COALESCE(MAX(slot),0) FROM char_inventory WHERE charid=@c AND location=0);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+1,2312,1);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+2,2568,12);\nREPLACE INTO char_inventory (charid,location,slot,itemId,quantity) VALUES (@c,0,@s+3,2569,12);\nCOMMIT;\n"
+  },
+  "gm-tell-window": {
+   "gaps": [
+    "GM tell: incoming GM message window"
+   ],
+   "owner": "kuluu-next-f6s0.32.3",
+   "server": "xi-trial (own leased chars only)",
+   "chars": "receiver on side S, a second leased char as the GM sender (trial chars already run GM commands)",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nUPDATE chars SET gmlevel=1 WHERE charid=@c;\nCOMMIT;\n",
+   "gm": [
+    "!togglegm on the sender (GM flag visible in the name line); /tell <receiver> <text>",
+    "SQL sets chars.gmlevel=1 for the sender; must be applied while the sender is logged out"
+   ],
+   "steps": [
+    "Stage the sender (@c) with gmlevel; log in both; !togglegm on the sender.",
+    "Send a /tell; record whether a distinct GM message window opens or the line is a normal tell; also try the GM call reply path."
+   ],
+   "observe": [
+    "Window shown for a GM-flagged tell vs ordinary tell; line colour/prefix"
+   ],
+   "restore": "Replay common restore for the sender (chars.gmlevel returns from the dump); the leased chars may already have gmlevel>0, in which case staging is a no-op.",
+   "note": "Whether LSB marks the tell packet is unverified: if both clients show an ordinary tell, record that as the observation.",
+   "stage_sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nUPDATE chars SET gmlevel=1 WHERE charid=@c;\nCOMMIT;\n"
+  }
+ },
+ "infeasible": [
+  {
+   "gaps": [
+    "Config > Misc. Character Models Displayed threshold changes named crowd membership",
+    "Al Zahbi crowd: render active characters without the former display cap"
+   ],
+   "owner": "kuluu-next-ctw2.3 / kuluu-next-fk50.44",
+   "why": "LSB caps the PC spawn list at 32 within 45 yalms. A crowd above 26 identifiable bodies needs 6+ simultaneous logged-in characters (each needs its own running client, 20 leased chars exist across both sides) or a Trust/replay crowd; staging SQL cannot create live PCs. Needs a headless login harness or a synthetic 0x00D replay provider, which is a separate build task."
+  }
+ ]
+}
