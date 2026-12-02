@@ -22567,12 +22567,10 @@
   {
    "family": "map",
    "scenario": "Arva's Bastok Mines map tour opens Port Bastok centered on Gwinar with the foreign marker roster",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.20.8",
    "identity": "november",
-   "evidence": "Arva event 603, current-area choice, parameter 8 set to 1. Baseline reference 4cb22de1, game 30261102_0, 36 FX settings verified. artifacts/implement-d353-map/arva-foreign-settled.png vs opaque-arva-foreign-settled.png, Kuluu 4b8fe5e3. Paired sheet fits use ROM/18/66.DAT at 1280 × 720 equivalent.",
-   "reason_class": "needs-fix",
-   "reason": "Reference magnifies the Port Bastok sheet 1.75× and puts Gwinar near (504,360). The fourth roster slot is lit and names Gwinar. Kuluu stretches the whole sheet to the viewport and lists Arva from the live zone."
+   "evidence": "Arva event 603, parameter eight set to 1, current-area option. Baseline reference 4cb22de1 and Kuluu 3b4a6cb2, game 30261102_0, 1280 × 720 equivalent. Both open Bastok Mines, uncover the world, then magnify Port Bastok and show Gwinar in slot four. Sheet fits 4.375 vs 4.376 px/texel; Gwinar at (504.3,360.3) vs (501.8,361.7). Ordinary Change Map retained the whole sheet. docs/port-bastok-event-map-observations.md; artifacts/implement-d353-map/arva-foreign-settled.png and calibrated-arva-foreign-settled.png."
   },
   {
    "family": "config",
