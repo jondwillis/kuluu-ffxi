@@ -11,8 +11,14 @@
     "repo_head": "f30951c2",
     "kuluu_launch": "scripts/run-client.py --executable, Minimum graphics 30 FPS, baseline menu profile",
     "server": "xi-survey (server:lock hold)",
-    "accounts": {"reference": "xssv6ref1114", "kuluu": "xssv6nat1114"},
-    "characters": {"reference": "Surveysixr", "kuluu": "Surveysixn"},
+    "accounts": {
+      "reference": "xssv6ref1114",
+      "kuluu": "xssv6nat1114"
+    },
+    "characters": {
+      "reference": "Surveysixr",
+      "kuluu": "Surveysixn"
+    },
     "fixtures_sha256_prefix16": {
       "trust-ascension-points-0x08e": "a60f2721fc1a9e8e",
       "vanabout-plaudits-0x110": "3d2cd085f3f682c1",
@@ -40,7 +46,10 @@
     {
       "bead": "kuluu-next-f6s0.27.2.5",
       "case": "Trust Ascension window (0x08E points, 0x08F probe)",
-      "fixtures": ["trust-ascension-points-0x08e", "trust-ascension-celestite-0x08f probe"],
+      "fixtures": [
+        "trust-ascension-points-0x08e",
+        "trust-ascension-celestite-0x08f probe"
+      ],
       "reference": "Status submenu lists Trust Ascension. It opens a window with categories Alter Ego Points, Tank, Melee Fighter, Ranged Fighter, Offensive Caster, Healer, Support. Tank shows 'Change Celestite for tank alter egos. Effects vary based on slot level.' and a 'Celestite (MB)' list pane.",
       "kuluu": "Status submenu lists a Trust Ascension row. Window with categories and Celestite list not exercised or not drawn; no Trust Ascension window content captured.",
       "suggested_status": "different",
@@ -51,7 +60,9 @@
     {
       "bead": "kuluu-next-f6s0.21.4.1",
       "case": "Quests > Vana'Bout view root and list",
-      "fixtures": ["vanabout-plaudits-0x110"],
+      "fixtures": [
+        "vanabout-plaudits-0x110"
+      ],
       "reference": "Quests opens RoE with a Vana'Bout page listing objectives (Thanks and Come Again! (VB), Here We Go Again, Waking from a Dream, Mog Garden: Pond, Mog Garden: Ocean, Mighty Sortie, A Time for Dominion, Domain Invasion (VBD)) with progress bars (1/3, 2/1, 3/1, 4/3, 5/3, 6/1000, 7/1, 1/80).",
       "kuluu": "Quests shows help text 'This command is not available yet.' and opens nothing.",
       "suggested_status": "different",
@@ -62,7 +73,9 @@
     {
       "bead": "kuluu-next-f6s0.21.4.2",
       "case": "Vana'Bout detail and removal prompt",
-      "fixtures": ["vanabout-plaudits-0x110"],
+      "fixtures": [
+        "vanabout-plaudits-0x110"
+      ],
       "reference": "Detail for Thanks and Come Again! (VB): description, 'Special Reward: 25 plaudits.', Number Required 1/3, Rewards (Not Repeatable) 1000 Spa. 5000 EXP. Deselect shows prompt 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' with Yes/No.",
       "kuluu": "Missing (Quests unavailable).",
       "suggested_status": "different",
@@ -73,7 +86,9 @@
     {
       "bead": "kuluu-next-f6s0.21.3",
       "case": "RoE active log (0x111) and Plaudits header",
-      "fixtures": ["vanabout-plaudits-0x110"],
+      "fixtures": [
+        "vanabout-plaudits-0x110"
+      ],
       "reference": "RoE window opens from Quests; Vana'Bout view reachable. Active-log slots 43-62 inactive/active fixture and zero Plaudits not run.",
       "kuluu": "Missing.",
       "suggested_status": "different",
@@ -84,7 +99,10 @@
     {
       "bead": "kuluu-next-f6s0.27.36",
       "case": "Mog Tablet spawn and zone lines",
-      "fixtures": ["mog-tablet-0x00e-spawn-17187553", "zone-msg-mog-tablet-restored-23"],
+      "fixtures": [
+        "mog-tablet-0x00e-spawn-17187553",
+        "zone-msg-mog-tablet-restored-23"
+      ],
       "reference": "Zone 100 West Ronfaure: Mog-Tablet NPC drawn as a standing monster with banner staff and name label. Restored line and 'The ancient magic of King Kupofried permeates the air...' line shown.",
       "kuluu": "Entity drawn as a plain yellow disc, no name label. Both text lines shown. Also showed 'A mog tablet has been discovered in East Ronfaure!' (zone message) which the reference frame did not.",
       "suggested_status": "different",
@@ -95,7 +113,11 @@
     {
       "bead": "kuluu-next-f6s0.27.2.2",
       "case": "Ballista allegiance 2, 0x0E6 mode 3 Rook and scoreboard",
-      "fixtures": ["ballista-0x0e6-mode3-rook", "ballista-0x0e6-mode3-no-rook", "ballista-0x0e6-mode2-scoreboard"],
+      "fixtures": [
+        "ballista-0x0e6-mode3-rook",
+        "ballista-0x0e6-mode3-no-rook",
+        "ballista-0x0e6-mode2-scoreboard"
+      ],
       "reference": "mode3 lines 'The nearest Rook is 23[Ym], dir: WSW.' and 'There are no Rooks nearby.' appear in chat. Scoreboard fixture produced no visible scoreboard in the Mog House frame.",
       "kuluu": "No Rook lines appeared; only the allegiance message and inject echoes.",
       "suggested_status": "different",
@@ -106,7 +128,13 @@
     {
       "bead": "kuluu-next-f6s0.27.12.1",
       "case": "Brenner 0x0E6 mode 2 flammes, allegiance 5 and 6, zone 44 lines",
-      "fixtures": ["brenner-0x0e6-mode2-flammes", "brenner-0x0e6-mode2-flammes-none", "zone-msg-brenner-44-7440", "zone-msg-brenner-44-7468", "zone-msg-brenner-44-7522"],
+      "fixtures": [
+        "brenner-0x0e6-mode2-flammes",
+        "brenner-0x0e6-mode2-flammes-none",
+        "zone-msg-brenner-44-7440",
+        "zone-msg-brenner-44-7468",
+        "zone-msg-brenner-44-7522"
+      ],
       "reference": "Allegiance 5 (Wyverns) and 6 (Griffons): name-plate allegiance icon appears for Griffons; top-left Brenner score widget '0 - 0' with 'x 0' shown after flammes inject at allegiance 6. Zone lines show 'The match has begun! Capture the opposing team's Flamme!', 'The Flamme is not lit.', 'Flammen-Brenner repair by Petra has been disallowed.'",
       "kuluu": "Zone lines for 7440 and 7468 shown; 7522 echo shown, text line not seen in the captured frame. No allegiance icon, no Brenner score widget.",
       "suggested_status": "different",
@@ -121,7 +149,111 @@
       "reasoning": "Skipped for hold time and context; fixture is registered."
     }
   ],
-  "pairs_completed": ["f6s0.27.2.5 (partial)", "f6s0.21.4.1", "f6s0.21.4.2 (reference only)", "f6s0.27.36", "f6s0.27.2.2 (partial)", "f6s0.27.12.1"],
+  "pairs_completed": [
+    "f6s0.27.2.5 (partial)",
+    "f6s0.21.4.1",
+    "f6s0.21.4.2 (reference only)",
+    "f6s0.27.36",
+    "f6s0.27.2.2 (partial)",
+    "f6s0.27.12.1"
+  ],
   "allegiance_restored": "Both characters set to 1 ('You set ... allegiance to Player' in both frames).",
-  "frames": "Local scratchpad only: scratchpad/zz14/f/*.png (not committed)."
+  "frames": "Local scratchpad only: scratchpad/zz14/f/*.png (not committed).",
+  "hold_zz60": {
+    "date": "2026-12-02",
+    "actor": "survey-e1c4-zz60",
+    "evidence_label": "synthetic provider (not LSB-produced behaviour)",
+    "identities": {
+      "host": "JonathaMini8044",
+      "game": "30261102_0",
+      "reference": "reference/xi-on-anything, --reference-root, baseline profile (build/reference-november absent)",
+      "kuluu_exe": "target/debug/kuluu sha256 prefix bf2c5c9485447f01",
+      "repo_head": "c91be943",
+      "kuluu_launch": "scripts/run-client.py, baseline menu profile",
+      "server": "xi-survey lock hold",
+      "characters": {
+        "reference": "Surveyfivr",
+        "kuluu": "Surveyfivn"
+      },
+      "fixtures_added": [
+        "trust-ascension-points-0x08e-after-spend",
+        "trust-ascension-points-0x08e-cap"
+      ]
+    },
+    "frames_dir": "artifacts/zz60 (uncommitted)",
+    "fixture_edits": "GM state: key item 3375 (Celestite Case) added to Surveyfivr and Surveyfivn; Mog House placement by DB UPDATE; allegiance restored with !setallegiance 1.",
+    "deviations": [
+      "Trust Ascension tested in the Mog House only; the outside-Mog-House case was not run.",
+      "c2s 0x0C1/0x0C6 capture not obtained; spend confirmed by the server replying with its own 0x08E (zeros).",
+      "Temenos in-place model change and status 2/3/7 gate not run; Vana'Bout row was dim so list and detail were unreachable; Brenner none/team fixtures and zone-line 7440 etc. not run beyond 7586.",
+      "Kuluu nameplate icon stayed the default question mark after !setallegiance 5/6 whereas the reference showed team emblems; Kuluu name colour followed.",
+      "Members 27.2.20 and yxn4.73 not reached."
+    ],
+    "members": [
+      {
+        "bead": "kuluu-next-f6s0.27.70.6",
+        "scenario": "Mog House, key item 3361 then 3375. Status > Trust Ascension > Alter Ego Points; 0x08E base, after-spend, cap, celestite 0x08F.",
+        "reference": "fe_main rows: Alter Ego Points, Tank, Melee Fighter, Ranged Fighter, Offensive Caster, Healer, Support. fp_cat: HP/MP, Attributes, Skills (Attributes help 'Valid from Lv. 99 or higher.'). fp_cat2 HP/MP: 'Max HP 3/60 NEXT 4 P', 'Max MP 60/60'; header 'Alter Ego Points 50/1000'; help 'Uses 1 alter ego point to increase the alter ego's Max HP by 5.'. Enter on Max MP (maxed) does nothing. Enter on Max HP opens dialog 'Use 4 alter ego points to raise your \"Max HP\" by one level?' with Yes/No, cursor defaults to No; No closes it with no change; Yes makes the server answer with its own 0x08E (0/1000, rows 0/60 NEXT 0 P). Injected after-spend shows 4/60 NEXT 5 P and 46/1000; cap shows 1000/1000.",
+        "kuluu": "Status row Trust Ascension is enabled with help text; Enter opens nothing, no window.",
+        "status": "different",
+        "reason": "No Trust Ascension window, category list, spend dialog or live 0x08E binding in Kuluu.",
+        "proposed_class": "needs-fix",
+        "mechanism_bead": "kuluu-next-f6s0.27.70.6"
+      },
+      {
+        "bead": "kuluu-next-f6s0.27.2.5",
+        "scenario": "Same session; Tank row with 0x08F celestite fixture, key item 3375.",
+        "reference": "Tank opens a type editor: left slot list 'Lv1 Celestite (Acc.)' and 'Lv1 Celestite (Defense)', right pane lists six items Celestite (Acc.), (Evasion), (Attack), (Defense), (M. Atk.), (M. Def.), Acc. and Defense green; help 'Improves accuracy and magic accuracy.' top help 'Change Celestite for tank alter egos. Effects vary based on slot level.'. Melee Fighter: six items, none green, no slots. Without key item 3375 the type rows do nothing.",
+        "kuluu": "No window.",
+        "status": "different",
+        "reason": "Type editor windows absent.",
+        "proposed_class": "needs-fix",
+        "mechanism_bead": "kuluu-next-f6s0.27.2.5"
+      },
+      {
+        "bead": "kuluu-next-fk50.46.1",
+        "scenario": "Zone 37 near furnace (588,0.5,57.5), inject temenos-qqq-0x00e (model 2423, name ???).",
+        "reference": "A creature-like model stands behind the Temenos Furnace with a green '???' name label above the furnace label.",
+        "kuluu": "A white disc appears left of the furnace; no ??? label is drawn.",
+        "status": "different",
+        "reason": "Model 2423 not drawn as in the reference and the name is missing. In-place model change and status 2/3/7 gate not run.",
+        "proposed_class": "needs-fix",
+        "mechanism_bead": "kuluu-next-fk50.46.1"
+      },
+      {
+        "bead": "kuluu-next-f6s0.21.4.1",
+        "scenario": "Inject roe-plaudits-0x110 (Sparks 1234, Deeds 56, Plaudits 789); main menu page 2 > Quests.",
+        "reference": "Quests window lists Current, Completed, Records of Eminence (Current 0/30, Objective List, Vana'Bout row dim) with header Plaudits: 789, Sparks: 1234, Deeds: 56, Unity Accolades: 0, Number Completed: 0.",
+        "kuluu": "Quests row shows help 'This command is not available yet.' and opens nothing.",
+        "status": "different",
+        "reason": "Quests window absent.",
+        "proposed_class": "needs-fix",
+        "mechanism_bead": "kuluu-next-f6s0.21.4.1"
+      },
+      {
+        "bead": "kuluu-next-f6s0.21.4.2",
+        "scenario": "Same; Vana'Bout row.",
+        "reference": "Row is dim with these fixture values, so list and detail did not open.",
+        "kuluu": "Not reachable.",
+        "status": "missing",
+        "reason": "Unlock condition for the Vana'Bout row unknown; list and detail not observed.",
+        "proposed_class": "undecided",
+        "mechanism_bead": "kuluu-next-f6s0.21.4.2"
+      },
+      {
+        "bead": "kuluu-next-f6s0.27.12.1",
+        "scenario": "Zone 44; !setallegiance 5 then 6; inject brenner-0x0e6-mode2-flammes; inject zone-msg-brenner-44-7586; !setallegiance 1.",
+        "reference": "Top-left HUD: team emblem, '0 -0' score row and 'x 0' Flamme row with burner pips; nameplate shows the team emblem (blue wyvern for 5, green griffon for 6). Zone text 7586: 'This option selects whether or not Flammen-Brenner will consume Petras from nearby team members to restore HP after being damaged past a certain point.'",
+        "kuluu": "No HUD; nameplate keeps the default icon. Zone text 7586 prints the same sentence verbatim.",
+        "status": "different",
+        "reason": "Brenner HUD and team nameplate emblem absent. Zone text row matched.",
+        "proposed_class": "needs-fix",
+        "mechanism_bead": "kuluu-next-f6s0.27.12.1"
+      }
+    ],
+    "unreached": {
+      "kuluu-next-f6s0.27.2.20": "out of time",
+      "kuluu-next-yxn4.73": "out of time"
+    }
+  }
 }

@@ -722,6 +722,352 @@
       "lock_bundle": "kuluu-next-ak76"
     },
     {
+      "id": "trust-ascension-points-0x08e-after-spend",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Trust Ascension: spend alter ego points on stats and combat or magic skills",
+        "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.70.6",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x08E",
+        "name": "GP_SERV_PACKET_ALTER_EGO_POINTS",
+        "size": 104,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "Points",
+            "value": 46
+          },
+          {
+            "offset": 16,
+            "type": "u8",
+            "name": "Upgrades[8] Max HP level",
+            "value": 4
+          },
+          {
+            "offset": 17,
+            "type": "u8",
+            "name": "Upgrades[9] Max MP level",
+            "value": 60
+          },
+          {
+            "offset": 18,
+            "type": "u8",
+            "name": "Upgrades[10] STR level",
+            "value": 1
+          },
+          {
+            "offset": 19,
+            "type": "u8",
+            "name": "Upgrades[11] DEX level",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u8",
+            "name": "Upgrades[12] VIT level",
+            "value": 0
+          },
+          {
+            "offset": 21,
+            "type": "u8",
+            "name": "Upgrades[13] AGI level",
+            "value": 0
+          },
+          {
+            "offset": 22,
+            "type": "u8",
+            "name": "Upgrades[14] INT level",
+            "value": 0
+          },
+          {
+            "offset": 23,
+            "type": "u8",
+            "name": "Upgrades[15] MND level",
+            "value": 0
+          },
+          {
+            "offset": 24,
+            "type": "u8",
+            "name": "Upgrades[16] CHR level",
+            "value": 0
+          },
+          {
+            "offset": 25,
+            "type": "u8",
+            "name": "Upgrades[17] Combat Skills level",
+            "value": 5
+          },
+          {
+            "offset": 26,
+            "type": "u8",
+            "name": "Upgrades[18] Magic Skills level",
+            "value": 0
+          },
+          {
+            "offset": 56,
+            "type": "u16",
+            "name": "Costs[8] Max HP cost",
+            "value": 5
+          },
+          {
+            "offset": 58,
+            "type": "u16",
+            "name": "Costs[9] Max MP cost",
+            "value": 0
+          },
+          {
+            "offset": 60,
+            "type": "u16",
+            "name": "Costs[10] STR cost",
+            "value": 2
+          },
+          {
+            "offset": 62,
+            "type": "u16",
+            "name": "Costs[11] DEX cost",
+            "value": 1
+          },
+          {
+            "offset": 64,
+            "type": "u16",
+            "name": "Costs[12] VIT cost",
+            "value": 1
+          },
+          {
+            "offset": 66,
+            "type": "u16",
+            "name": "Costs[13] AGI cost",
+            "value": 1
+          },
+          {
+            "offset": 68,
+            "type": "u16",
+            "name": "Costs[14] INT cost",
+            "value": 1
+          },
+          {
+            "offset": 70,
+            "type": "u16",
+            "name": "Costs[15] MND cost",
+            "value": 1
+          },
+          {
+            "offset": 72,
+            "type": "u16",
+            "name": "Costs[16] CHR cost",
+            "value": 1
+          },
+          {
+            "offset": 74,
+            "type": "u16",
+            "name": "Costs[17] Combat Skills cost",
+            "value": 6
+          },
+          {
+            "offset": 76,
+            "type": "u16",
+            "name": "Costs[18] Magic Skills cost",
+            "value": 75
+          }
+        ]
+      },
+      "layout_source": "Pinned handler 0x100e51b0 (registered by 0x100e4340 via 0x100fc500) copies packet bytes 4..103 to player state [0x104e0f48]+0x2d614, sets flags +0x40e65 and calls the one-shot menu callback. Readers: 0x10162d70 (block), 0x10162d80 (Costs u16 at packet 0x28+2*id, id<0x20); list 0x1014d380 reads level byte at packet 8+id; maxed check 0x1014d5f0 (level >= max from ROM/384/118.DAT, 60); affordable check 0x1014d640 (level<max, edit flag 0x1014cc20/0x1014cc00, Points >= cost); fp_info 0x1014d780 prints '%d/%d' as Points/1000. Sub ids 8-18 and names from ROM/384/119.DAT and ROM/384/121.DAT entry 2*id. LSB header was a lead only. xi-on-anything 4cb22de1 (build 2026-11-02, game 30261102_0); read 2026-12-01 by survey-e1c4-wc",
+      "values_note": "Follow-up after a spend of 4 points on Max HP: 'fp_info' 46/1000, Max HP level 4 cost 5. Inject after the client sends c2s 0x0C1 (use inject-command --delay).",
+      "staging": {
+        "note": "Mog House (any residential area; 70.DAT 178 'That command cannot be used outside of your Mog House.' refuses edits elsewhere). Preconditions on the leased trial character: main job level 99; GM !addkeyitem 3361 (Cipher Bracelet) and !addkeyitem 3375 (Celestite Case), ROM/175/35.DAT. Before: Status shows row 13 'Trust Ascension' (76.DAT 201, help 75.DAT 1099). Open Status > Trust Ascension > first row (fp_cat: 'HP/MP', 'Attributes', 'Skills', help 'Valid from Lv. 99 or higher.' ROM/384/121.DAT 2-7) and select a category so fp_cat2 is open. Inject now: the server's own 0x08E reply to c2s 0x0C2 arrives at menu open, so an earlier injection is overwritten. The open list refreshes live. Repeat for each category.",
+        "restore": "GM !delkeyitem 3375 and !delkeyitem 3361; restore the saved main job level; zone or relog so the client discards the injected table. Or inject trust-ascension-points-0x08e-cleanup."
+      },
+      "limits": "Client display only. Do not confirm a spend: c2s 0x0C1 (sender 0x100e5140, confirm text ROM/97/38.DAT 123) goes to the server, which holds the real values and replies with its own 0x08E. The 1000 cap colour (0x802060a0) is not exercised.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Both clients: Status > Trust Ascension row is selectable with help 'View Faith Points and change Celestite for each alter ego type.' and Enter opens no page, before and after the injection. Packet delivery has no visible echo; effect unconfirmed.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ],
+      "expected_reference": "Follow-up after a spend of 4 points on Max HP: 'fp_info' 46/1000, Max HP level 4 cost 5. Inject after the client sends c2s 0x0C1 (use inject-command --delay).",
+      "cleanup": "GM !delkeyitem 3375 and !delkeyitem 3361; restore the saved main job level; zone or relog so the client discards the injected table. Or inject trust-ascension-points-0x08e-cleanup.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "trust-ascension-points-0x08e-cap",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Trust Ascension: spend alter ego points on stats and combat or magic skills",
+        "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.70.6",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x08E",
+        "name": "GP_SERV_PACKET_ALTER_EGO_POINTS",
+        "size": 104,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "Points",
+            "value": 1000
+          },
+          {
+            "offset": 16,
+            "type": "u8",
+            "name": "Upgrades[8] Max HP level",
+            "value": 3
+          },
+          {
+            "offset": 17,
+            "type": "u8",
+            "name": "Upgrades[9] Max MP level",
+            "value": 60
+          },
+          {
+            "offset": 18,
+            "type": "u8",
+            "name": "Upgrades[10] STR level",
+            "value": 1
+          },
+          {
+            "offset": 19,
+            "type": "u8",
+            "name": "Upgrades[11] DEX level",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u8",
+            "name": "Upgrades[12] VIT level",
+            "value": 0
+          },
+          {
+            "offset": 21,
+            "type": "u8",
+            "name": "Upgrades[13] AGI level",
+            "value": 0
+          },
+          {
+            "offset": 22,
+            "type": "u8",
+            "name": "Upgrades[14] INT level",
+            "value": 0
+          },
+          {
+            "offset": 23,
+            "type": "u8",
+            "name": "Upgrades[15] MND level",
+            "value": 0
+          },
+          {
+            "offset": 24,
+            "type": "u8",
+            "name": "Upgrades[16] CHR level",
+            "value": 0
+          },
+          {
+            "offset": 25,
+            "type": "u8",
+            "name": "Upgrades[17] Combat Skills level",
+            "value": 5
+          },
+          {
+            "offset": 26,
+            "type": "u8",
+            "name": "Upgrades[18] Magic Skills level",
+            "value": 0
+          },
+          {
+            "offset": 56,
+            "type": "u16",
+            "name": "Costs[8] Max HP cost",
+            "value": 4
+          },
+          {
+            "offset": 58,
+            "type": "u16",
+            "name": "Costs[9] Max MP cost",
+            "value": 0
+          },
+          {
+            "offset": 60,
+            "type": "u16",
+            "name": "Costs[10] STR cost",
+            "value": 2
+          },
+          {
+            "offset": 62,
+            "type": "u16",
+            "name": "Costs[11] DEX cost",
+            "value": 1
+          },
+          {
+            "offset": 64,
+            "type": "u16",
+            "name": "Costs[12] VIT cost",
+            "value": 1
+          },
+          {
+            "offset": 66,
+            "type": "u16",
+            "name": "Costs[13] AGI cost",
+            "value": 1
+          },
+          {
+            "offset": 68,
+            "type": "u16",
+            "name": "Costs[14] INT cost",
+            "value": 1
+          },
+          {
+            "offset": 70,
+            "type": "u16",
+            "name": "Costs[15] MND cost",
+            "value": 1
+          },
+          {
+            "offset": 72,
+            "type": "u16",
+            "name": "Costs[16] CHR cost",
+            "value": 1
+          },
+          {
+            "offset": 74,
+            "type": "u16",
+            "name": "Costs[17] Combat Skills cost",
+            "value": 6
+          },
+          {
+            "offset": 76,
+            "type": "u16",
+            "name": "Costs[18] Magic Skills cost",
+            "value": 75
+          }
+        ]
+      },
+      "layout_source": "Pinned handler 0x100e51b0 (registered by 0x100e4340 via 0x100fc500) copies packet bytes 4..103 to player state [0x104e0f48]+0x2d614, sets flags +0x40e65 and calls the one-shot menu callback. Readers: 0x10162d70 (block), 0x10162d80 (Costs u16 at packet 0x28+2*id, id<0x20); list 0x1014d380 reads level byte at packet 8+id; maxed check 0x1014d5f0 (level >= max from ROM/384/118.DAT, 60); affordable check 0x1014d640 (level<max, edit flag 0x1014cc20/0x1014cc00, Points >= cost); fp_info 0x1014d780 prints '%d/%d' as Points/1000. Sub ids 8-18 and names from ROM/384/119.DAT and ROM/384/121.DAT entry 2*id. LSB header was a lead only. xi-on-anything 4cb22de1 (build 2026-11-02, game 30261102_0); read 2026-12-01 by survey-e1c4-wc",
+      "values_note": "Balance 1000: 'fp_info' shows 1000/1000 in the highlight colour (static research S5). Other rows as the base fixture.",
+      "staging": {
+        "note": "Mog House (any residential area; 70.DAT 178 'That command cannot be used outside of your Mog House.' refuses edits elsewhere). Preconditions on the leased trial character: main job level 99; GM !addkeyitem 3361 (Cipher Bracelet) and !addkeyitem 3375 (Celestite Case), ROM/175/35.DAT. Before: Status shows row 13 'Trust Ascension' (76.DAT 201, help 75.DAT 1099). Open Status > Trust Ascension > first row (fp_cat: 'HP/MP', 'Attributes', 'Skills', help 'Valid from Lv. 99 or higher.' ROM/384/121.DAT 2-7) and select a category so fp_cat2 is open. Inject now: the server's own 0x08E reply to c2s 0x0C2 arrives at menu open, so an earlier injection is overwritten. The open list refreshes live. Repeat for each category.",
+        "restore": "GM !delkeyitem 3375 and !delkeyitem 3361; restore the saved main job level; zone or relog so the client discards the injected table. Or inject trust-ascension-points-0x08e-cleanup."
+      },
+      "limits": "Client display only. Do not confirm a spend: c2s 0x0C1 (sender 0x100e5140, confirm text ROM/97/38.DAT 123) goes to the server, which holds the real values and replies with its own 0x08E. The 1000 cap colour (0x802060a0) is not exercised.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Both clients: Status > Trust Ascension row is selectable with help 'View Faith Points and change Celestite for each alter ego type.' and Enter opens no page, before and after the injection. Packet delivery has no visible echo; effect unconfirmed.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ],
+      "expected_reference": "Balance 1000: 'fp_info' shows 1000/1000 in the highlight colour (static research S5). Other rows as the base fixture.",
+      "cleanup": "GM !delkeyitem 3375 and !delkeyitem 3361; restore the saved main job level; zone or relog so the client discards the injected table. Or inject trust-ascension-points-0x08e-cleanup.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
       "id": "roe-activelog-0x111-slots-43-62",
       "kind": "packet-injection",
       "census_gaps": [
