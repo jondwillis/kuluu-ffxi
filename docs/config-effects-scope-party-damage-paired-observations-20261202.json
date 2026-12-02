@@ -1,0 +1,186 @@
+{
+ "bead": "kuluu-next-vxne.4 / kuluu-next-vxne.26",
+ "date": "2026-12-02",
+ "worker": "survey-485f-w40",
+ "scope": "Gap 196 (All effects during battle scope) and gap 457 (Damage Display x Effects cells D1, D4, party T5, T7), third attempt after w35 and w38",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "profile": "run-reference.py baseline, control port 55435, no local changes; option readback entry N = read_int32(read_uint32(read_uint32(0x10663884)+4)+44*N+8)"
+  },
+  "kuluu": {
+   "executable": "target/idx-survey-w35/debug/kuluu",
+   "sha256": "98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc",
+   "commit": "fe313e8903a4fa09321fab743f6caa189b60d28b",
+   "profile": "run-client.py minimal-ui Reference Minimum 30 FPS, key-drive 127.0.0.1:55436, KULUU_ANIM_LOG=1",
+   "main_drift": "git log fe313e89..HEAD -- kuluu kuluu-render kuluu-session lists map, Check, raw-mouse, escutcheon and linkshell commits; none touch effect_filter, combat_popup or the Config Effects/Misc pages by title"
+  },
+  "settings": "Other Config options at launch defaults. Effects and Damage Display as listed per cell, verified by reference readback of option 0x92 and 0x13 and by Kuluu Config page screenshots. Option 0x92 bit 0 (0x1) is All effects during battle, bit 5 Monster->you, bit 10 Party->monster, bit 2 You->monster.",
+  "server": "xi-trial",
+  "pair": "jwref1102/jwnat1102, Shadecheck (7, reference) and Shadenative (8, Kuluu), both WHM99 for the cells, gmlevel raised to 5 by single-column UPDATE"
+ },
+ "fixture": {
+  "zone": "East Ronfaure (101), open grass near a ruined tower, mixed or dark light (server clock moved on between cells)",
+  "mobs": "Forest Hare 17191308 for the reference cells and all party cells; Kuluu single-player cells used Forest Hare 17191307. NO_MOVE and unkillable. Player 3 yalms short and 2 off. A Wild Sheep stood near the hare in D4 on the reference side.",
+  "engage": "!exec player:engage(GetMobByID(id):getTargID()). Reference engaged state read back as Status 1 before every engaged cast, 0 before idle casts after player:disengage(). Kuluu engage seen as ANIM_STATUS self_server_status 0x00 -> 0x01 in kuluu.log.",
+  "spell": "Banish (28), target effect clearly visible at 1280x720 on the reference with both Effects rows OFF (frames A5). Dia was not used because w38 showed no visible target sparkle.",
+  "restore": "before and after chars dumps equal (diff 0 lines apart from the dump timestamp comment); chars by single-column UPDATE (fixture_restore_sql), child tables DELETE/REPLACE from before.sql; 771 char_spells per char added by !addallspells are removed by the child restore.",
+  "files": "artifacts/survey-485f/w40/fixture/ (before.sql, restore.sql, after.sql; not committed)"
+ },
+ "cases": [
+  {
+   "id": "A-all-effects-scope",
+   "gap": 196,
+   "frames_note": "each cell 64 frames at about 0.35 s; sheets and crops under artifacts/survey-485f/w40/ref/ and artifacts/survey-485f/w40/kuluu/",
+   "reference": {
+    "A1 All ON (0x20005: bit0 + You->monster) idle": {
+     "readback": {
+      "0x92": "0x20005",
+      "Status": 0
+     },
+     "result": "Banish target effect (rings and sparkle on the hare) shown",
+     "frames": "artifacts/survey-485f/w40/ref/crop_A1.png"
+    },
+    "A2 All ON + You->monster ON engaged": {
+     "readback": {
+      "0x92": "0x20005",
+      "Status": 1,
+      "engaged_wait_s": 1.1
+     },
+     "result": "target effect on the hare removed; the caster-side effects still draw; damage 63 and chat lines present",
+     "frames": "artifacts/survey-485f/w40/ref/crop_A2.png"
+    },
+    "A3 All OFF + You->monster ON (0x20004) idle": {
+     "readback": {
+      "0x92": "0x20004",
+      "Status": 0
+     },
+     "result": "target effect removed idle; caster-side effects draw",
+     "frames": "artifacts/survey-485f/w40/ref/crop_A3.png"
+    },
+    "A4 All OFF + You->monster ON engaged": {
+     "readback": {
+      "0x92": "0x20004",
+      "Status": 1
+     },
+     "result": "target effect removed",
+     "frames": "artifacts/survey-485f/w40/ref/crop_A4.png"
+    },
+    "A5 control All OFF + You->monster OFF (0x20000) engaged": {
+     "readback": {
+      "0x92": "0x20000",
+      "Status": 1
+     },
+     "result": "target effect fully shown (atom rings, sparkle)",
+     "frames": "artifacts/survey-485f/w40/ref/crop_A5.png"
+    },
+    "not run": "All ON + You->monster OFF engaged (w38 ran it with Dia, effect then invisible); the A5 control with both rows OFF covers an unfiltered Banish"
+   },
+   "kuluu": {
+    "A1 All ON + You->monster ON idle": {
+     "result": "target effect shown (matches)",
+     "frames": "artifacts/survey-485f/w40/kuluu/crop_KA1.png"
+    },
+    "A2 All ON + You->monster ON engaged": {
+     "engage": "ANIM_STATUS self_server_status 0x00 -> 0x01 drawn=true after 1.0 s",
+     "engage_signals_line": "last engage signals line self_bt_target_id=0 self_status_byte=0 reactor_goal_engaged=false engaged_signal=false while the 0x37 byte was 0x01 (party_claim_near=true appeared once)",
+     "result": "target effect shown in full while engaged; reference removes it (different)",
+     "frames": "artifacts/survey-485f/w40/kuluu/crop_KA2.png"
+    },
+    "A3 All OFF + You->monster ON idle": {
+     "result": "target effect removed, popup 63 and chat lines kept (matches)",
+     "frames": "artifacts/survey-485f/w40/kuluu/crop_KA3.png"
+    },
+    "A4 All OFF + You->monster ON engaged": {
+     "result": "target effect removed (matches)",
+     "frames": "artifacts/survey-485f/w40/kuluu/crop_KA4.png"
+    },
+    "A5 All OFF + You->monster OFF engaged (control)": {
+     "result": "target effect shown (matches). Engaged state carried over from A4, so no new ANIM_STATUS line; the session stayed engaged",
+     "frames": "artifacts/survey-485f/w40/kuluu/crop_KA5.png"
+    }
+   },
+   "result": "All OFF cells and the idle All ON cell match. Engaged All ON + You->monster ON differs: reference removes the target effect, Kuluu keeps it. This is the visual effect of the vxne.4.4 defect (EffectFilter keyed on self bt_target_id, which never changes on engage). Needs-fix, owner vxne.4.4.",
+   "reason_note": "The prompt's expectation 'All OFF + You->monster ON idle kept' is inverted from the observed reference: All ON is the battle-only scope (idle kept, engaged removed); All OFF applies the rows in every state."
+  },
+  {
+   "id": "B-damage-matrix",
+   "gap": 457,
+   "cells": {
+    "D1 Both, all Effects rows OFF": {
+     "reference": {
+      "readback": {
+       "0x13": 1,
+       "0x92": "0x20000",
+       "Status": 1
+      },
+      "result": "popups, own hit lines (3), hare lines, misses (own 1, hare 4); hit sparks visible (red burst on the hare)",
+      "sheet": "artifacts/survey-485f/w40/ref/sheet_D1.png"
+     },
+     "kuluu": {
+      "result": "popups (14, miss), own and hare lines, hit sparks visible (purple burst on the player)",
+      "sheet": "artifacts/survey-485f/w40/kuluu/sheet_D1.png"
+     },
+     "verdict": "matched (popups, lines, sparks present in both)"
+    },
+    "D4 Both, Monster->you ON": {
+     "reference": {
+      "readback": {
+       "0x13": 1,
+       "0x92": "0x20020",
+       "Status": 1
+      },
+      "result": "popups (Miss!, 2); hare hit lines 6 and own lines 3 present; no hare hit spark in the sampled frames (D1 shows one)",
+      "sheet": "artifacts/survey-485f/w40/ref/sheet_D4.png"
+     },
+     "kuluu": {
+      "result": "popups (Miss!), hare hit lines present, no hare hit spark in the sampled frames",
+      "sheet": "artifacts/survey-485f/w40/kuluu/sheet_D4.png"
+     },
+     "verdict": "matched; spark removal judged from 8 and 10 sampled frames per client"
+    },
+    "T7 party member's hits on the hare, Both, rows OFF, observed by the other client": {
+     "reference_observer": {
+      "readback": {
+       "0x13": 1,
+       "0x92": "0x20000"
+      },
+      "result": "partner hit and miss lines shown (2 hits, 1 miss); a Miss! popup above the partner seen; damage popups not visible in sampled frames, scene dark",
+      "sheet": "artifacts/survey-485f/w40/ref/sheet_T7r.png"
+     },
+     "kuluu_observer": {
+      "result": "partner hit popups 20 and 26 plus Miss! and partner hit lines; hit sparks visible",
+      "sheet": "artifacts/survey-485f/w40/kuluu/sheet_T7k.png"
+     },
+     "verdict": "matched on popups and lines for the partner's hits"
+    },
+    "T5 same with Party->monster ON on the observer (0x20400)": {
+     "reference_observer": {
+      "readback": {
+       "0x13": 1,
+       "0x92": "0x20400"
+      },
+      "result": "partner hit lines shown (4); no popup and no spark in 11 sampled frames",
+      "sheet": "artifacts/survey-485f/w40/ref/sheet_T5r.png"
+     },
+     "kuluu_observer": {
+      "result": "partner hit lines shown; popups not seen in 8 sampled frames; white and red burst sparks still draw on the hare and partner",
+      "sheet": "artifacts/survey-485f/w40/kuluu/sheet_T5k.png"
+     },
+     "verdict": "undecided: lines match; whether Party->monster removes the partner's hit sparks on Kuluu versus the reference needs a denser capture (the reference scene was foggy and dark, so the T7 reference spark baseline is also unresolved)"
+    }
+   },
+   "not_run": "Weapon skill popup cell and per-hit spark gating on a lit scene stay open. D2 and D3 were scored in w38 and not rerun.",
+   "result": "D1, D4 and T7 matched; T5 undecided"
+  }
+ ],
+ "tooling_notes": [
+  "Reference lobby launch timed out twice after a forced clear; the account needed the stale session to expire, and Enter on the lobby screens was needed twice.",
+  "Kuluu Config: cursor memory persists in the Effects page (resumes on the last toggled row) and in the Config list; the reference resets the Effects row cursor to 0 on entry.",
+  "A stray Enter in Kuluu Mouse/Cam. ran once while navigating; no camera setting was knowingly changed.",
+  "Kuluu needs WHM99 for Banish; !changejob 3 99 on its own character was used."
+ ],
+ "cleanup": "Both clients shut down (reference via lease clear --yes, recorded in Beads), DB restored with diff clean, leases released."
+}
