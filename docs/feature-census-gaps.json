@@ -8970,7 +8970,7 @@
    "owner_bead": "kuluu-next-0x8c.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
@@ -8982,7 +8982,10 @@
     "survey_2026_12_01_xh": "blocked: not attempted. Kuluu has no Auto-Translate picker; reference half needs chat_input since letter keys do not reach the chat line.",
     "survey_2026_12_01_xh2": "blocked: the Auto-Translate picker cannot be opened in the reference. Letter keys do not reach the chat line and Tab only targets players, so the picker key never reached the line. Kuluu has no picker. Next: open it from the reference control port with a chat_input-based hook."
    },
-   "evidence": "Not run this session (time). Kuluu lacks the Auto-Translate picker, so only the reference half is reachable now."
+   "evidence": "Not run this session (time). Kuluu lacks the Auto-Translate picker, so only the reference half is reachable now.",
+   "scorecard_rows": [
+    "chat: Auto-translate: Backspace after an inserted phrase leaves plain text without braces, and typing after it keeps the phrase"
+   ]
   },
   {
    "family": "chat",
@@ -10009,7 +10012,7 @@
    "confidence": "exists",
    "scenario": "Own-view motions for the remaining 42 emotes, including a frontal /slap replay",
    "reachability": "reachable: 0x05D",
-   "state": "partial: sampled own and frontal views for laugh, psych, salute, stagger and others matched (rows communication: /laugh: sampled frontal own-view motion; /psych; /salute; /stagger); remaining gestures open",
+   "state": "partial: 11 emotes sampled on both clients, /slap frontal replay captured but unresolved (reference showed no arm motion in 2.1 s); no new row scored",
    "reason": "Only six gestures have paired motion coverage. Compare remaining emotes, including ambiguous /slap, doze, dance, aim, and job-emote variants.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
    "evidence": "artifacts/parity-survey-e366/g17 notes that /slap is ambiguous and doze, dance, dance1-4, aim, and jobemote were not covered. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. Fresh frontal own-view /laugh, /psych and /salute samples match. /smile remains ambiguous and observer views remain open. See artifacts/survey-gesture97. Fresh frontal own-view /stagger, /surprised, /think and /toss samples match. /sulk and /stare remain inconclusive; observer views remain open. See artifacts/survey-gesture100. | w9 2026-12-01: 21 swept (rows added). Remaining: close-ups of stare, smile, doze, grin, muted, dance, bell (no visible change at sampled frames), the unswept emotes, frontal /slap. | h7 2026-12-01: Gap evidence lists many more linked rows; this lists the named frontal ones.",
@@ -10055,7 +10058,7 @@
    "confidence": "exists",
    "scenario": "Observer view of emote motions beyond /bow and /cheer",
    "reachability": "reachable: 0x05A relay",
-   "state": "partial: observer view matched for about 30 gestures including dance1-4 (row communication: Observer view of emote motions in both client roles); /slap, /huh, /hurray, /shocked and /sulk differ; other gestures open",
+   "state": "partial: no side-on observer camera was reached; own-view frontal frames for /salute /wave /clap /laugh /sigh /stare /slap /panic /joy /jump /dance2 recorded in the evidence file",
    "reason": "Only /bow and /cheer have observer-view evidence. Capture another player's view of the remaining gestures.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
    "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. | w9 2026-12-01: same split as the own-view sweep. Remaining: the quiet and unswept emotes. | h7 2026-12-01: Rows cover the observer view.",
@@ -10165,7 +10168,7 @@
    "confidence": "exists",
    "scenario": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
    "reachability": "reachable",
-   "state": "partial: chooser cycle OFF/ON/Hold and Say, Party, Tell ON/Hold not suppressing the other player's lines in one window matched (rows config: Config > Chat Filters); suppression and hold effect for other channels open",
+   "state": "partial: Say ON, Shout ON and Emotes Hold keep lines visible in single and multi-window logs on both clients; OFF suppression and held-line release unobserved",
    "reason": "The paired evidence records controls and one Say trial with no visible change in single-window mode. Test the listed channels and each state.",
    "residual_of": "Config > Chat Filters: Say/Shout/Yell/Tell/Party/Linkshell/Emote/Unity channel filters and Window 1/Window 2 routing",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md records fields and one inconclusive Say trial. | h7 2026-12-01: Rows cover the chooser and three channels.",
@@ -10183,7 +10186,8 @@
    "scorecard_rows": [
     "config: Config > Chat Filters Say ON and Say Hold do not suppress other players' Say lines, and the chooser cycles OFF, ON, Hold",
     "config: Config > Chat Filters chooser cycles OFF, ON, Hold in the same order",
-    "config: Chat Filters Say/Party/Tell ON and Hold keep the other player's lines in the single log window"
+    "config: Chat Filters Say/Party/Tell ON and Hold keep the other player's lines in the single log window",
+    "config: Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs"
    ]
   },
   {
@@ -10194,7 +10198,7 @@
    "confidence": "exists",
    "scenario": "Config > Log Window 1/Window 2 routing effects for chat, battle and system lines",
    "reachability": "reachable",
-   "state": "partial: Log routing lists observed (row config: Config > Log: Window 1 / Window 2 routing lists; different); routed line effects open",
+   "state": "partial: chat and system lines paired for default routing, Log > Default and one custom assignment; battle lines unobserved",
    "reason": "The routing-list trial leaves seven lines and third-party battle categories unobserved. Exercise each uncovered route with named lines.",
    "residual_of": "Config > Chat Filters: Say/Shout/Yell/Tell/Party/Linkshell/Emote/Unity channel filters and Window 1/Window 2 routing",
    "related_rows": [
@@ -10213,7 +10217,10 @@
     "survey_2026_12_01_xh2": "blocked: cause is the reference Config menu route (page and cursor memory drift) and the undrawn log windows; Log Window routing could not be confirmed from frames in two attempts. Next: read the window assignment through a Lua getter, not by frame."
    },
    "scorecard_rows": [
-    "config: Config > Log: Window 1 / Window 2 routing lists"
+    "config: Config > Log: Window 1 / Window 2 routing lists",
+    "config: Log Window default routing with Multi-window Vertical: chat to Window 2, system to Window 1",
+    "config: Config > Log > Default asks to reset all log windows and restores the default routing",
+    "config: Log Window custom routing: Window 1 Say and Shout ON, Window 2 Tell and Shout OFF"
    ]
   },
   {

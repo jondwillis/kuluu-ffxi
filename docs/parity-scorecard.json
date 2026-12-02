@@ -20872,6 +20872,53 @@
    "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; reference run from instrumented root /Volumes/Kuluu/src/xi-ref-audio (pin + silent-sound-diagnostics.patch + silent-sound-volume-log.patch), --reference-profile baseline --silent-audio, FFXI_SOUND_LOG=1, manifest /Volumes/Kuluu/src/xi-ref-audio/build/milestone-evidence/launches/baseline-k2z4kd0x/runtime/reference-profile.json, 1280x720; Kuluu target/debug/kuluu sha256 a626c1082e2b6448.. built by another session, main d123e891, menu-profile baseline, minimal-ui 30 FPS, 2560x1440 capture; host MacBookPro; server xi-trial; 2026-12-01; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16), Southern San d'Oria 230 near (160,159); evidence docs/survey-485f-w6-party-paired-observations-20261201.json case style_lock_command",
    "reason": "Both roles match within a 4 s window; observer stays on the locked look in both clients.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu (built by another session, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), Southern San d'Oria (230) then South Gustaberg (107); server xi-trial; reference control port 54353, Kuluu key-drive 127.0.0.1:55353; frames artifacts/survey-485f/w5/ref/q8.png vs artifacts/survey-485f/w5/kuluu/q7.png (single window), artifacts/survey-485f/w5/ref/m10.png vs artifacts/survey-485f/w5/kuluu/m9.png and ref/n2.png vs kuluu/n1.png (Multi-window Vertical); filter pages artifacts/survey-485f/w5/ref/t3.png and artifacts/survey-485f/w5/kuluu/s6.png",
+   "reason": "With Say ON, Tell OFF, Shout ON, Emotes Hold and Yell OFF on both clients, the other player's say, shout, tell and emote lines all appear, in the same windows and colours, in single and Vertical logs. Linkshell, Unity and Yell lines were not exercised; OFF suppression and held-line release are not covered.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Log Window default routing with Multi-window Vertical: chat to Window 2, system to Window 1",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu (built by another session, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), Southern San d'Oria (230) then South Gustaberg (107); server xi-trial; reference control port 54353, Kuluu key-drive 127.0.0.1:55353; frames artifacts/survey-485f/w5/ref/y4.png vs artifacts/survey-485f/w5/kuluu/y8.png after Config > Log > Default; earlier artifacts/survey-485f/w5/ref/m4.png",
+   "reason": "After Log > Default on both clients, say, shout, tell and emote lines (own and other player's) are in Window 2 and area, welcome, effect and local error lines are in Window 1; the lines already in the log re-sort at once on both. Battle lines are not covered.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log > Default asks to reset all log windows and restores the default routing",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu (built by another session, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), Southern San d'Oria (230) then South Gustaberg (107); server xi-trial; reference control port 54353, Kuluu key-drive 127.0.0.1:55353; frames artifacts/survey-485f/w5/ref/y3.png, y4.png vs artifacts/survey-485f/w5/kuluu/y7.png, y8.png",
+   "reason": "Both clients show the prompt 'Reset all log windows to their initial settings?' with Yes/No, then the help line 'Reset log window settings to the default state.' and the default routing.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Log Window custom routing: Window 1 Say and Shout ON, Window 2 Tell and Shout OFF",
+   "status": "different",
+   "bead": "kuluu-next-vxne.35",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu (built by another session, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), Southern San d'Oria (230) then South Gustaberg (107); server xi-trial; reference control port 54353, Kuluu key-drive 127.0.0.1:55353; frames artifacts/survey-485f/w5/ref/x2.png, x3.png, v12.png vs artifacts/survey-485f/w5/kuluu/x2.png, x3.png, v11.png, v20.png",
+   "reason_class": "needs-fix",
+   "reason": "Window 2 shows emotes only and tells appear in neither window on both clients. The reference Window 1 keeps 10 rows of Say and Shout history at 2 s and 27 s after F; Kuluu Window 1 shows only the two newest lines at 2 s and is not drawn at 27 s. Cause unestablished; Bead kuluu-next-vxne.35.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Backspace after an inserted phrase leaves plain text without braces, and typing after it keeps the phrase",
+   "status": "missing",
+   "bead": "kuluu-next-3l5b",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/two-client-social-paired-observations-20261201b.json; manifest not re-read), --reference-profile baseline, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe /Users/jon/src/kuluu/target/debug/kuluu (built by another session, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv2ref1114/sv2nat1114 chars Surveytwor(11)/Surveytwon(12), Southern San d'Oria (230) then South Gustaberg (107); server xi-trial; reference control port 54353, Kuluu key-drive 127.0.0.1:55353; reference artifacts/survey-485f/w5/ref/o4.png, o5.png, o6.png, o7.png, p4.png (SDL key and text events through the control lua command, artifacts/parity-survey-61fc/g1/rtext.py and rseq.py); Kuluu artifacts/survey-485f/w5/kuluu/p1.png, p3.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference: '/s ' then Tab opens the category list (1/44), Enter then Enter inserts '/s {All right!}'; one Backspace gives '/s All right' (braces and '!' removed) and Enter sends it as plain 'Surveytwor : All right'; typing 'ok' after a fresh token and sending shows '{All right!}ok' with green and red braces. Kuluu Tab opens no picker ('Say> /s _' unchanged), so neither the insert nor the Backspace edit exists (kuluu-next-3l5b). Kuluu draws the received braces like the reference.",
+   "identity": "november"
   }
  ]
 }
