@@ -6055,11 +6055,42 @@ fn apply_inventory(state: &mut SessionState, update: InventoryUpdate) {
 }
 
 fn augments_changed(index: u8, item_no: u16, words: Option<[u16; 5]>) -> InventoryUpdate {
-    InventoryUpdate::AugmentsChanged {
+    InventoryUpdate::EquipmentDetailChanged {
         index,
         item_no,
         words,
+        escutcheon: None,
     }
+}
+
+#[test]
+fn escutcheon_progress_refreshes_and_only_survives_the_same_occupied_slot() {
+    let mut state = SessionState::default();
+    let item = 26423;
+    for (hundredths, penalty) in [(8333, 5), (8666, 4)] {
+        let progress = kuluu_snapshot::EscutcheonProgress {
+            hundredths,
+            penalty,
+            objective: 2,
+        };
+        apply_inventory(&mut state, augment_slot(5, item, 1));
+        apply_inventory(
+            &mut state,
+            InventoryUpdate::EquipmentDetailChanged {
+                index: 5,
+                item_no: item,
+                words: None,
+                escutcheon: Some(progress),
+            },
+        );
+        apply_inventory(&mut state, augment_slot(5, item, 1));
+        let snapshot = crate::wire_translate::state_to_snapshot(&state);
+        assert_eq!(snapshot.item_escutcheons.len(), 1);
+        assert_eq!(snapshot.item_escutcheons[0].progress, progress);
+        assert!(snapshot.item_augments.is_empty());
+    }
+    apply_inventory(&mut state, augment_slot(5, 12289, 1));
+    assert!(state.item_escutcheons.is_empty());
 }
 
 #[test]

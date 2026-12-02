@@ -198,7 +198,7 @@ Always record the published 0x020 extdata before opening the detail. Compare bot
 | --- | --- | --- | --- | --- | --- |
 | S1 | Observed baseline | 26423 | `020b00000102c40901000000000000000000000000000000` | `Craftsmanship: 83.33%` | `Synthesis success rate -5` / heading / `Craft between 6:00 and 17:59` |
 | S2 | Objective omitted | 26423 | `020b00000100c40901000000000000000000000000000000` | `83.33%` | `Synthesis success rate -5` only |
-| S3 | In-place update | 26423 | S1, then `020b00000102280a01000000000000000000000000000000` | `86.66%` after the new 0x020 | as S1 |
+| S3 | In-place update | 26423 | S1, then `020b00000102280a01000000000000000000000000000000` | `86.66%` after the new 0x020 | `Synthesis success rate -4` / heading / `Craft between 6:00 and 17:59` |
 | S4 | Zero progress, objective 1 | 26423 | `020b00000101000001000000000000000000000000000000` | `0.00%` | `Synthesis success rate -30` / heading / `Perform a synthesis` |
 | S5 | Cap and no penalty, no objective | 26423 | `020b00000100fa0b01000000000000000000000000000000` (3066) | `100.00%` | none; expect no arrow |
 | S6 | No penalty, objective only | 26423 | `020b00000102b80b01000000000000000000000000000000` (3000) | `100.00%` | heading / `Craft between 6:00 and 17:59`, with no leading blank line |
