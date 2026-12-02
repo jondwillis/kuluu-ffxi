@@ -1,0 +1,140 @@
+{
+ "identity": {
+  "date": "2026-12-02",
+  "worker": "survey-485f-w55",
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "kuluu_build": {
+   "commit": "58f18444b8a9fe668220ee75173b36613e99bd0a (clean detached worktree; includes 1dccc7a4 yxn4.41)",
+   "binary": "target/idx-survey-w55/debug/kuluu",
+   "sha256": "9954448019f22af61282a6ffed75a4ad01df55e85bb4d8544f573f2ad742e9f0",
+   "reason": "survey binary idx-survey-w35 predates 1dccc7a4"
+  },
+  "settings": "run-client.py --menu-profile baseline --graphics-profile minimal-ui --fps-cap 30, 1280x720, muted",
+  "server": "xi-trial",
+  "character": "Surveythrn (id 14, account sv3nat1114), race 1 Hume, male",
+  "gender_note": "All stored reference captures used male characters (Hume M race 1). Female forms were not exercised.",
+  "fixture": "GM !pos/!gotoid travel and /target; !setfamelevel 0 9; !exec setEminenceCompleted(1..12,true)+setUnityLeader(1) for Igsli; side effects: Magian trial log key item, 50 gil admission. Dump artifacts/survey-485f/w55/fixture/before.sql.private; restored by UPDATEs; remaining diffs are timestamps/counters only (char_effects, char_recast, char_history, char_flags.disconnecting) plus extra char_vars row Quest[8][160]Prog set to 0.",
+  "method": "Kuluu text read from screenshots of the chat window; reference text from stored evidence."
+ },
+ "rows": [
+  {
+   "family": "content",
+   "scenario": "Magian Moogle greeting",
+   "result": "matched",
+   "kuluu_text": "Kupo-ho! Another adventurer has found his way to my domain.",
+   "stored_reference_text": "Kupo-ho! Another adventurer has found his way to my domain. (w4 notes)",
+   "frames": "artifacts/survey-485f/w55/kuluu/g07-talk.png",
+   "stored_reference_evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/mg1.png, artifacts/parity-survey-61fc/w4/pairs/mg5.png"
+  },
+  {
+   "family": "content",
+   "scenario": "Magian Moogle first-visit introduction and 'Tackle the Trial of the Magians, kupo?' menu",
+   "result": "matched",
+   "kuluu_text": "Kupo-ho! Another adventurer has found his way to my domain.",
+   "stored_reference_text": "...has found his way to my domain. (w8 ref-chatlog-magian.json)",
+   "frames": "artifacts/survey-485f/w55/kuluu/g07-talk.png, g08.png (intro lines through key item and greeting)",
+   "stored_reference_evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgt6.png, artifacts/parity-survey-61fc/w8/ref-chatlog-magian.json, artifacts/parity-survey-61fc/w8/nat-chatlog-magian.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: resolve Mileon’s gendered greeting",
+   "result": "matched",
+   "kuluu_text": "Hey, mister. You look like you could use some extra cash, ...",
+   "stored_reference_text": "Hey, mister.",
+   "frames": "artifacts/survey-485f/w55/kuluu/m02-talk.png, m04.png",
+   "stored_reference_evidence": "artifacts/dice-games-568a/trial.json and r-greeting.png/k-greeting.png."
+  },
+  {
+   "family": "social",
+   "scenario": "Unity: Igsli greeting resolves the player-gender alternative",
+   "result": "matched",
+   "kuluu_text": "A fair day to you, sir! How may I help you?",
+   "stored_reference_text": "A fair day to you, sir! How may I help you?",
+   "frames": "artifacts/survey-485f/w55/kuluu/i04-talk.png",
+   "stored_reference_evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/02-talk"
+  },
+  {
+   "family": "map",
+   "scenario": "Rumoie's tour farewell resolves the player-gender alternative (milord)",
+   "result": "matched",
+   "kuluu_text": "Good day, milord. / May your marches across meadow and mountain be markedly memorable!",
+   "stored_reference_text": "Good day, milord.",
+   "frames": "artifacts/survey-485f/w55/kuluu/r16.png",
+   "stored_reference_evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'map: City landmark annotation'; frames artifacts/survey-8409-n/{ref,kul}/o10-after-tour.png"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Namonutice fame level 9 dialogue resolves the player-gender alternative",
+   "result": "matched",
+   "kuluu_text": "Sir Surveythrn! There isn't a soul in the Kingdom that doesn't consider you a hero!",
+   "stored_reference_text": "Sir Surveytwor! (reference character name differs)",
+   "frames": "artifacts/survey-485f/w55/kuluu/n07-sheet.png",
+   "stored_reference_evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'quests-roe: Fame level'; frames artifacts/survey-8409-n/{ref,kul}/q02-fame9.png"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shami: gender-specific greeting",
+   "result": "matched",
+   "kuluu_text": "Hello there, sir. I've got a very fine item. Would you like to have a look?",
+   "stored_reference_text": "sir",
+   "frames": "artifacts/survey-485f/w55/kuluu/s06-talk.png",
+   "stored_reference_evidence": "artifacts/survey-shami50/ref-talk1.png; artifacts/survey-root-43/shami50/talk1.png; kuluu-next-f6s0.28.16"
+  },
+  {
+   "family": "npc",
+   "scenario": "Explorer Moogle synthetic finder greeting resolves player-gender honorific",
+   "result": "not re-trialed",
+   "cause": "not re-trialed: needs server:lock (synthetic provider; event 10111 params [1,1,1])",
+   "stored_reference_evidence": "artifacts/survey-explorer83/recheck-ref/sign.png; artifacts/survey-explorer83/kul/sign.png; kuluu-next-f6s0.27.37"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobet counter closed: gendered address",
+   "result": "matched",
+   "kuluu_text": "I'm sorry, sir, but we are currently not accepting chocobets.",
+   "stored_reference_text": "sir",
+   "frames": "artifacts/survey-485f/w55/kuluu/c02-talk.png",
+   "stored_reference_evidence": "artifacts/chocobet-retrial94/ref/closed2.png and kuluu/closed3.png; reference pin 4cb22de, game 30261102_0, Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.6."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo Circuit grandstand arrival: gendered address",
+   "result": "matched",
+   "kuluu_text": "Ilsoire : Go right ahead, sir. Enjoy the races!",
+   "stored_reference_text": "sir",
+   "frames": "artifacts/survey-485f/w55/kuluu/c06-sheet.png",
+   "stored_reference_evidence": "artifacts/grandstand-paid94/{ref,kuluu}/arrive.png; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.5."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Shami greeting gender token",
+   "result": "matched",
+   "kuluu_text": "Hello there, sir. I've got a very fine item. Would you like to have a look?",
+   "stored_reference_text": "sir",
+   "frames": "artifacts/survey-485f/w55/kuluu/s06-talk.png",
+   "stored_reference_evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/kuluu/s1-k-menu1.png vs artifacts/survey-503c-t3/ref/s1-r-menu.png"
+  },
+  {
+   "family": "npc",
+   "scenario": "Shiftrix (Reisenjima) introduction resolves the gender alternative 'Man[/-lady]' to the male form",
+   "result": "not re-trialed",
+   "cause": "not re-trialed: needs server:lock (xi-survey lock server evidence)",
+   "stored_reference_evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario shiftrix-intro-9700 (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi refusal line resolves the gender alternative '[big guy/Sweetie]' (synthetic provider)",
+   "result": "not re-trialed",
+   "cause": "not re-trialed: needs server:lock (synthetic provider)",
+   "stored_reference_evidence": "docs/9mxi-lock-bundle-paired-observations-3-20261202.json dremi ineligible"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi purchase thanks line resolves the gender alternative \"good [sir/lady]\" (synthetic provider)",
+   "result": "not re-trialed",
+   "cause": "not re-trialed: needs server:lock (synthetic provider)",
+   "stored_reference_evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json"
+  }
+ ]
+}
