@@ -29,7 +29,7 @@
    "result": "matched",
    "ref": "Cure self-cast, 0.5 s samples (ref/c2_r_solo): 25% at 1.73 s, 43% at 2.25 s, 62% at 2.76 s, 80% at 3.24 s, 98% at 3.76 s then closed: about 36%/s, full gauge about 2.7 s = cast byte 8 x 20 ticks / 60, closed at the server finish near full.",
    "kuluu": "Same cast (kuluu/c2_k_solo): 3%, 20%, 38%, 56%, 74%, 91% at 0.5 s steps then closed: about 36%/s, closed at the server finish near full.",
-   "reading": "Both clients use byte x 20 ticks (1/3 s per byte), not byte x 0.25 s (that would be 2.0 s and 50%/s). Server cast finish arrives after about 2.9 s so the gauge is closed near full, not at 75% as the static note predicted (server castTime on this build is not 2000 ms for the observed run).",
+   "reading": "Both clients use byte x 20 ticks (1/3 s per byte), not byte x 0.25 s (that would be 2.0 s and 50%/s). Server cast finish arrives after about 2.9 s so the gauge is closed near full, not at 75% as the static note predicted.",
    "frames": [
     "artifacts/survey-485f/w63/ref/c2_r_solo",
     "artifacts/survey-485f/w63/kuluu/c2_k_solo",
