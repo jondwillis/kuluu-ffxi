@@ -3856,7 +3856,8 @@
    "evidence": "Row 'Config page Global opens with reference fields' covers fields only. A local retail Viewer vulgar2.dic was found and hashed; its version and successful reference loading remain unqualified. See kuluu-next-vxne.9.4. An isolated dictionary-present/absent trace supports successful vulgar2.dic loading, but the pinned reference host implements DicFilter as a stub, so it cannot establish original filtering behavior. An identified original-binary or independent observable route remains required. See kuluu-next-vxne.9.4. Read-only binary research identified the retail Viewer module and shifted original dictionary slots; their processing code exists, but no filtered-string result or client ON/OFF routing is established. See kuluu-next-vxne.9.4. Isolated emulation of identified retail Viewer slots with the hashed dictionary showed case-insensitive masking for one controlled term and unchanged controls, including a null-handle case. This is function-level evidence only; client ON/OFF routing and parity remain open. See kuluu-next-vxne.9.4 and artifacts/survey-unch94-filter. Original November client wrapper and option callback were identified; controlled emulation shows filtering is invoked only for stored mode zero with a non-null dictionary handle. Visible ON/OFF mapping and affected chat directions remain unverified. See kuluu-next-vxne.9.4. Normal reference Config ON → OFF → ON mapped to original guard mode 0 → 1 → 0 and dictionary handle present → null → present in isolated read-only memory checks. The host filter remains a stub, so visible masking and chat directions are still unverified. See kuluu-next-vxne.9.4. In the stubbed host, local /echo made no filter-slot call; self-tell made one with ON, none OFF and one after ON restored. A self-tell combines sending and receiving, so direction is unresolved. Controlled original-code emulation additionally tested punctuation, spacing, repeated words and full-width cases. See kuluu-next-vxne.9.4. | h7 2026-12-01: Row reason says the reference vocabulary is unknown and the effect stays unobserved.",
    "scorecard_rows": [
     "config: Chat Language Filter ON leaves the tested English profanity unchanged"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x18 ON/OFF, default ON. Masks only incoming 0x017 chat as it is written to the log; not retroactive. The recomp host stubs the dictionary, so the pinned reference cannot show masking. Recipe in kuluu-next-vxne.9.4 on a patched host (udw2, slots 362/363)."
   },
   {
    "family": "config",
@@ -3959,7 +3960,8 @@
    "evidence": "Keyboard branch classified: 'config: Config > Misc. 4: Software Keyboard Compact cannot be applied with a keyboard; Full shows no keyboard during keyboard chat entry' (different/needs-fix). Missing: the gamepad text-entry branch, where the software keyboard appears. | h7 2026-12-01: Gap evidence already names the gamepad branch as missing.",
    "scorecard_rows": [
     "config: Config > Misc. 4: Software Keyboard Compact cannot be applied with a keyboard; Full shows no keyboard during keyboard chat entry"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xc9 Off 0 (default)/Full 1/Compact 2. One reader, the text-editor request: Off ignores it; any nonzero value opens the keyboard (editor state 3 full, 4/5 palette). Keyboard typing never reaches it. Recipe: patched reference with gamepad (host patch 128034859, --controller-trial-seed); open Edit Comment or chat with the pad under each value; expect Off no keyboard, Full and Compact open the fep keyboard."
   },
   {
    "family": "config",
@@ -3984,7 +3986,8 @@
    "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case party-icon-display: toggle lines matched; the visible ON/OFF effect was not located in the reference frames although xi.game.party_icons holds member effect ids. Paired direct Config ON/OFF/ON observation and Kuluu missing panel recorded in kuluu-next-vxne.20; expiry and target switching remain open. | h7 2026-12-01: Kuluu shows no panel; the row is the observation. | w16 2026-12-01: docs/party-two-client-paired-observations-20261201.json",
    "scorecard_rows": [
     "config: Party Icon Display shows selected party member status icons"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xc2 default ON; Timer Display 0xc3. Shows the selected member's icons (held slot, else target, else party cursor); excludes self, alliance slots and trusts/alter egos/fellows; timer shows at <=15 units remaining. Recipe: two leased chars in a party plus an alliance member and a trust; target peer, self, alliance member, trust, then let an effect expire, under ON and OFF; expect icons only for the own-party peer."
   },
   {
    "family": "config",
@@ -3995,7 +3998,7 @@
    "owner_bead": "kuluu-next-vxne.9.2.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Items list, self status strip, sampled item, self-effect and NPC target icons unchanged in both; Magic and Abilities lists differ (rows config: Icon Type); peer effects and unsampled menus open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local menus",
@@ -4009,14 +4012,15 @@
    },
    "evidence": "Magic and Abilities lists classified: 'config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons' (different/needs-fix, kuluu-next-vxne.27). Missing: Items list, status icons and target marker under Type 1 were not captured. Paired sampled item, self-effect and NPC target setting effects match; peer effects and unsampled menus remain open. See kuluu-next-vxne.9.2.1. Peer Haste comparison is blocked by the existing missing member-effect panel; receipt remains unqualified. See kuluu-next-vxne.9.2.1 and .31. | h7 2026-12-01: Rows cover Items, status strip, NPC target and the Magic/Ability lists.",
    "scorecard_rows": [
-    "config: Icon Type 1/2 leaves sampled item, self-effect and NPC target icons unchanged",
-    "config: Config > Misc.: Icon Type 1 leaves the Items list icons unchanged",
+    "config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons",
     "config: Config > Misc.: Icon Type 1 and 2 leave the self status icon strip (Protect, Haste, Paralysis, Stoneskin) unchanged",
-    "config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons"
+    "config: Config > Misc.: Icon Type 1 leaves the Items list icons unchanged",
+    "config: Icon Type 1/2 leaves sampled item, self-effect and NPC target icons unchanged"
    ],
    "related_rows": [
     "config: Config > Misc.: Icon Type 1 leaves the Items list icons unchanged"
-   ]
+   ],
+   "resolution_reason": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 2 (Type 1 sets it; Type 2 default). List rows use generic icons under Type 1; status strips switch between 16x16 ROM/287/81.DAT and 32x32 ROM/119/57.DAT with the same designs, inside tolerance. The listed rows cover every consumer; the list-icon difference is needs-fix on its row."
   },
   {
    "family": "config",
@@ -4084,7 +4088,8 @@
    "evidence": "For self Cure <stpc>, the pinned reference visibly brightened the active subtarget with Target Expressions ON and not OFF; the blue subtarget remained. Kuluu captures suggest no brightness toggle, but binary source identity, reference live FX and temporal sampling remain unqualified. See kuluu-next-vxne.23.1 for captures and next check. NPC and monster target cases remain open.",
    "scorecard_rows": [
     "targeting: Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 7 (ON clears it, default ON). Pulses the sub-target only while the sub-target cursor is up and in range (blue inside, yellow near limit, red beyond). The area cursor pulses every actor within the radius (cap 40) and 8 vertically. Recipe: solo-gm-targeting with an in-range mob, an out-of-range mob and a group; sub-target each, then an area spell cursor over the group, under ON and OFF."
   },
   {
    "family": "config",
@@ -4112,7 +4117,8 @@
    "scorecard_rows": [
     "config: Config > Misc. 4: Term Filter On, Display Name Only and Off keep Off as the default and show the reference help lines",
     "config: Term Filter On without prohibited.txt prints the missing-file line and stays Off"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xce Off 0 (default)/On 1/Display Name Only 2. Loads prohibited.txt then allowed.txt from \\ffxiuser (UTF-8, <=0x23f0 bytes); on failure reverts to Off with the message. Filters incoming shout, yell and Assist J/E only, skips GM lines. On drops the line; DNO shows 'Name : ***This message has been deleted.***'. Recipe needs a host mounting guest C:\\ffxiuser with prohibited.txt='TERM'; shout, yell and say 'test TERM test'."
   },
   {
    "family": "config",
@@ -4155,7 +4161,8 @@
    "evidence": "not run: retrial:config was held by survey-8409-m during this session. Resume: furnished Mog House (reference Layout), toggle the option on both and frame the camera into furniture. | h7 2026-12-01: Row covers the status lines, not camera framing.",
    "scorecard_rows": [
     "config: Config > Misc. 3: /furcc status lines for Furniture Camera Collision"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 6, default ON; /furcc toggles and reports it. Furniture placement is server data. Recipe: docs/trial-staging-recipes-20261201.json#recipes/furniture-camera-collision. Kuluu cannot place furniture yet."
   },
   {
    "family": "config",
@@ -10936,7 +10943,8 @@
    "scorecard_rows": [
     "config: Config > Mouse/Cam.: keyboard camera keys follow each third- and first-person X/Y Normal/Inverted setting",
     "config: Config > Mouse/Cam.: mouse drag (Type 1, right button) turns the camera in the direction set by each third-person X/Y Normal/Inverted setting"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Options 139-142 (third X/Y default Inverted, first X/Y default Normal). Keys, stick and mouse drag share one sign flip; option 143 is Screen Edge Panning; no drag-rate slot exists. Remainder is the pad stick only: patched reference control-gamepad with the stick commands in the kuluu-next-lg9.5 comment of 2026-11-08, under each X/Y setting."
   },
   {
    "family": "targeting",
