@@ -3996,10 +3996,10 @@
    "scenario": "Camera framing on return from Mog House 2F to 1F",
    "status": "different",
    "bead": "kuluu-next-f6s0.24.13",
-   "evidence": "artifacts/parity-survey-61fc/w12/notes.md and pairs/mh14.png, 2026-11-14, Kuluu 27a2f450806fcb38",
+   "evidence": "artifacts/parity-survey-61fc/w12/notes.md and pairs/mh14.png, 2026-11-14, Kuluu 27a2f450806fcb38; docs/survey-aabd-w2-paired-observations-20261201.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The paired arrival frames show the reference from behind with the fireplace ahead. Kuluu shows the player in profile with the side wall ahead. The reference still shows Downloading data; compare settled frames and measure yaw before attributing the difference to a reset rule."
+   "reason": "The paired arrival frames show the reference from behind with the fireplace ahead. Kuluu shows the player in profile with the side wall ahead. The reference still shows Downloading data; compare settled frames and measure yaw before attributing the difference to a reset rule. Survey-aabd-w2: 2F to 1F early window matched; difference stays until a full paired return."
   },
   {
    "family": "mog-house",
@@ -8004,9 +8004,9 @@
    "scenario": "Camera heading after leaving the Mog House",
    "status": "different",
    "bead": "kuluu-next-f6s0.24.14",
-   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/x04-arrive2.png; artifacts/survey-c8a2/wy/kuluu/y04-arrive.png; earlier: artifacts/survey-housing54/ref-rotated.png; artifacts/survey-housing54/ref-exit-b.png; artifacts/survey-8409-q/housing54b/rotated.png; artifacts/survey-8409-q/housing54b/settled.png; kuluu-next-f6s0.24.14; artifacts/survey-housing55/ref-arrival.png; artifacts/survey-8409-q/housing55/arrival.png",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/x04-arrive2.png; artifacts/survey-c8a2/wy/kuluu/y04-arrive.png; earlier: artifacts/survey-housing54/ref-rotated.png; artifacts/survey-housing54/ref-exit-b.png; artifacts/survey-8409-q/housing54b/rotated.png; artifacts/survey-8409-q/housing54b/settled.png; kuluu-next-f6s0.24.14; artifacts/survey-housing55/ref-arrival.png; artifacts/survey-8409-q/housing55/arrival.png; docs/survey-aabd-w2-paired-observations-20261201.json",
    "reason_class": "needs-fix",
-   "reason": "Paired November Area you entered from and explicit Northern San d’Oria exit trials: both clients started side-facing with matching actor headings. Reference retained profile after exit; Kuluu reset behind the actor, outside the predeclared 22.5-degree visual tolerance. Repeated entry and numeric camera yaw remain unobserved. Re-trial 2026-12-01 (Area you entered from, chase_yaw readback): Reference keeps the profile view on arrival in Northern San d'Oria; Kuluu resets and shows the character turned toward the camera. Repeats the existing row.",
+   "reason": "Paired November Area you entered from and explicit Northern San d’Oria exit trials: both clients started side-facing with matching actor headings. Reference retained profile after exit; Kuluu reset behind the actor, outside the predeclared 22.5-degree visual tolerance. Repeated entry and numeric camera yaw remain unobserved. Re-trial 2026-12-01 (Area you entered from, chase_yaw readback): Reference keeps the profile view on arrival in Northern San d'Oria; Kuluu resets and shows the character turned toward the camera. Repeats the existing row. Survey-aabd-w2 reproduced the exit-orientation difference a third time (reference retains profile, Kuluu resets to rear).",
    "identity": "november"
   },
   {
@@ -17887,9 +17887,9 @@
    "status": "different",
    "bead": "kuluu-next-ucg3.19.1",
    "identity": "november",
-   "evidence": "artifacts/survey-network60/ref-000.png; artifacts/survey-network60/kuluu-000.png; kuluu-next-ucg3.19",
+   "evidence": "artifacts/survey-network60/ref-000.png; artifacts/survey-network60/kuluu-000.png; kuluu-next-ucg3.19; docs/survey-aabd-w2-paired-observations-20261201.json",
    "reason_class": "needs-fix",
-   "reason": "One paired November startup trial at the same staged location: first sampled in-zone loading frame shows 94% in reference and 0% in Kuluu; the next sample shows 100% in both. Zone-entry wall times differ by about 13.4 seconds and samples are 1.2–2.2 seconds apart, so exact first-paint timing and transport cause remain unqualified. Repeat the startup trial before choosing an initialization policy."
+   "reason": "One paired November startup trial at the same staged location: first sampled in-zone loading frame shows 94% in reference and 0% in Kuluu; the next sample shows 100% in both. Zone-entry wall times differ by about 13.4 seconds and samples are 1.2–2.2 seconds apart, so exact first-paint timing and transport cause remain unqualified. Repeat the startup trial before choosing an initialization policy. Survey-aabd-w2 found net_stats 100/100 at first event; startup repeat blocked by host load, so the row stays different."
   },
   {
    "family": "status",
@@ -17907,9 +17907,9 @@
    "status": "different",
    "bead": "kuluu-next-ucg3.19.2",
    "identity": "november",
-   "evidence": "artifacts/survey-network61/reference-contact.png; artifacts/survey-network61/kuluu-contact.png; artifacts/survey-network61/ref-series.json; artifacts/survey-network61/kuluu-series.json; artifacts/survey-network61/proxy-events.jsonl; artifacts/survey-network61/kuluu-proxy-events.jsonl; kuluu-next-ucg3.19",
+   "evidence": "artifacts/survey-network61/reference-contact.png; artifacts/survey-network61/kuluu-contact.png; artifacts/survey-network61/ref-series.json; artifacts/survey-network61/kuluu-series.json; artifacts/survey-network61/proxy-events.jsonl; artifacts/survey-network61/kuluu-proxy-events.jsonl; kuluu-next-ucg3.19; docs/survey-aabd-w2-paired-observations-20261201.json",
    "reason_class": "needs-fix",
-   "reason": "Sequential paired November trials at the same location used the same isolated server and separate 18-second downstream UDP silence schedules. Reference stayed at 100% through +9.5 s, stepped down to 76% by +19.1 s and recovered to 100% by +25.5 s. Kuluu showed 17% at +1.9 s and 0% at +2.9 s through +18.8 s, then fluctuated. Kuluu was already variable before silence and packet counts differed, so this establishes only a bounded silence-response difference, not packet-for-packet equivalence."
+   "reason": "Sequential paired November trials at the same location used the same isolated server and separate 18-second downstream UDP silence schedules. Reference stayed at 100% through +9.5 s, stepped down to 76% by +19.1 s and recovered to 100% by +25.5 s. Kuluu showed 17% at +1.9 s and 0% at +2.9 s through +18.8 s, then fluctuated. Kuluu was already variable before silence and packet counts differed, so this establishes only a bounded silence-response difference, not packet-for-packet equivalence. Survey-aabd-w2 saw send_health 0 in 91 of 200 steady samples (HUD min shows 0) against a steady 100 reference; silence trial still open."
   },
   {
    "family": "npc",
@@ -19956,8 +19956,8 @@
    "family": "housing",
    "scenario": "Mog House 1F to 2F arrival after rotating the camera to profile",
    "status": "different",
-   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/c07-up-settled.png; artifacts/survey-c8a2/wy/kuluu/h02-2f-settled.png",
-   "reason": "Reference settles behind the actor; Kuluu keeps the profile view (chase_yaw -8.154 to -1.571, same angle).",
+   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/c07-up-settled.png; artifacts/survey-c8a2/wy/kuluu/h02-2f-settled.png; docs/survey-aabd-w2-paired-observations-20261201.json",
+   "reason": "Reference settles behind the actor; Kuluu keeps the profile view (chase_yaw -8.154 to -1.571, same angle). Survey-aabd-w2 did not reproduce Kuluu profile retention on 1F to 2F; saw rear view and a silently dropped zone change chat line.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.24.13.1"

@@ -1,0 +1,35 @@
+{
+ "title": "Network percentage and Mog House camera paired observations (survey-aabd-w2)",
+ "date": "2026-12-01",
+ "actor": "survey-aabd-w2",
+ "identities": {
+  "host": "Mac mini JonathaMini8044 (macOS 15.3, arm64)",
+  "game": "30261102_0",
+  "reference": {"pin": "4cb22de", "profile": "baseline via scripts/run-reference.py --reference-profile baseline", "account": "jwref1102", "control_port": 54371, "characters": "charid 7 (reference), charid 8 (Kuluu)"},
+  "kuluu": {"exe": "/Volumes/Kuluu/src/kuluu/target/debug/kuluu (build 22d82199, not rebuilt)", "settings": "scripts/run-client.py Reference Minimum 30 FPS, muted, unfocused", "account": "jwnat1102", "key_drive_port": 54511},
+  "fixture": "stage1.sql put chars 7 and 8 in Mog House zone 230 (mhflag 167); restored byte identical (before.sql 70204 bytes, cmp clean), accounts_sessions empty for accids 1004 and 1005",
+  "evidence_dir": "artifacts/survey-aabd-w2/ (ref/, kuluu/, drv/, fixture/)"
+ },
+ "observations": {
+  "kuluu-next-ucg3.19.1": {
+   "result": "partial",
+   "steady_state": "Reference showed 100 percent. Kuluu net_stats was 100/100 from the first agent event, so the first publication carried full health, not a startup dip.",
+   "open": "A finer first-paint startup repeat (prefix n1) did not run. Both launches waited more than 5 minutes behind the host capacity gate (load 20 to 42 on 8 CPUs, other sessions building). A startup timing trial under that load would not be valid, so it was cancelled. Rerun when load is under 1.5 per CPU."
+  },
+  "kuluu-next-ucg3.19.2": {
+   "result": "partial",
+   "finding": "In an unperturbed 200-sample run Kuluu send_health read 0 in 91 samples while recv_health stayed 93 to 100, so the HUD value min(send,recv) showed 0 percent in about 45 percent of samples. The reference stayed at 100 percent. This is a steady-state defect separate from the receive-silence response, and matches the implementer candidate's 3 s cadence and 10 s freshness change (candidate in /private/tmp/kuluu-network-recent, base ed89e406, not verified here).",
+   "open": "Receive-silence response (18 s downstream hold) was not trialled. Next step: hold the downstream with the proxy on both clients after the candidate lands, compare the percentage trace."
+  },
+  "kuluu-next-f6s0.24.14": {
+   "result": "reproduced a third time",
+   "finding": "Leaving the Mog House through Area you entered from: the reference retains the camera profile orientation; Kuluu resets to the rear view (chase_yaw -8.098 to -3.902 rad, heading 95). Early window after the fade is limited because reference screenshots go black (2759 bytes) during zoning fades; both clients show their final orientation from the first visible frame.",
+   "open": "Numeric reference yaw and a re-entry trial remain."
+  },
+  "kuluu-next-f6s0.24.13": {
+   "result": "mixed",
+   "finding": "Mog House 2F to 1F early window: matched. 1F to 2F after rotating to profile did not reproduce Kuluu profile retention here: Kuluu showed the rear view twice, with a slow transition (about 20 s) and a system chat line stating that a zone change was silently dropped on Change floors. The wy run differed, so the behavior may depend on timing or path.",
+   "open": "Repeat 1F to 2F at idle load and decide whether the dropped zone change line is a defect (see kuluu-next-f6s0.24.5)."
+  }
+ }
+}
