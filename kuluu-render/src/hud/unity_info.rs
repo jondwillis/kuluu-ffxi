@@ -1,0 +1,370 @@
+//! The Status > Unity > Unity Information page, drawn as the left
+//! information window.
+//!
+//! The Unity owner publishes the rows through the shared provider projection
+//! and describes the current setting in [`UnityInfoView`]. This plugin draws
+//! the window under the help-bar title: a centred heading, the information
+//! rows in the text colour, and an orb before each Unity chat setting that
+//! is lit on the current one. It also turns pointer presses on the setting
+//! rows into row activation. The reference page is described in
+//! docs/unity-info-observations-20261201.json.
+
+use bevy::picking::{events::PointerPress, hover::Hovered};
+use bevy::prelude::*;
+use bevy::ui_widgets::Button;
+
+use super::menu::{DynamicMenu, MenuRowActivated};
+use super::menu_navigation::{
+    MenuNavigationSet, MenuPageId, MenuProjection, MenuProjectionKey, MenuProviderHovered,
+    MenuRoute, MenuRowId, MenuRowSelection,
+};
+use super::style::{self, space, text_size, theme, Length};
+use super::{chrome, item_screen::CoversCompassClock};
+use crate::{InputMode, MenuKind};
+
+/// The page of the Unity route that this plugin draws.
+pub const UNITY_INFO_PAGE: MenuPageId = MenuPageId(1);
+
+/// The heading inside the window.
+pub const HEADING: &str = "Unity Information";
+
+const WINDOW_WIDTH: Length = Length::points(366.0);
+const ROW_HEIGHT: Length = Length::points(25.0);
+const TOP_PADDING: Length = Length::points(8.0);
+const TEXT_INSET: Length = Length::points(16.0);
+/// A setting label sits right of its orb.
+const SETTING_INSET: Length = Length::points(41.0);
+const ORB_LEFT: Length = Length::points(22.0);
+const ORB_LIT: Length = Length::points(14.0);
+const ORB_DIM: Length = Length::points(8.0);
+
+/// The text color of the cursor row, sampled from the reference.
+const CURSOR_ROW: Color = Color::Srgba(Srgba::new(1.0, 0.47, 0.80, 1.0));
+const ORB_LIT_CENTRE: Color = Color::Srgba(Srgba::new(0.65, 1.0, 0.37, 1.0));
+const ORB_LIT_RIM: Color = Color::Srgba(Srgba::new(0.90, 0.75, 0.25, 1.0));
+const ORB_DIM_CENTRE: Color = Color::Srgba(Srgba::new(0.59, 0.70, 0.35, 1.0));
+
+/// Present while this plugin draws the page. The Unity owner publishes the
+/// page as feature-owned only then.
+#[derive(Resource)]
+pub struct UnityInfoPresentationAvailable;
+
+/// What the owner says about the drawing.
+#[derive(Resource, Default, Debug, Clone, PartialEq, Eq)]
+pub struct UnityInfoView {
+    /// The setting row that holds the current Unity chat setting.
+    pub current_setting: Option<MenuRowId>,
+}
+
+#[derive(Component)]
+struct Surface(DrawKey);
+
+#[derive(Clone, PartialEq, Eq)]
+struct DrawKey {
+    projection: MenuProjectionKey,
+    rows: Vec<(MenuRowId, String)>,
+    cursor: usize,
+    current: Option<MenuRowId>,
+}
+
+#[derive(Component)]
+struct Row {
+    index: usize,
+    selection: MenuRowSelection,
+}
+
+pub struct UnityInfoPresentationPlugin;
+
+impl Plugin for UnityInfoPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(UnityInfoPresentationAvailable)
+            .init_resource::<UnityInfoView>()
+            .add_message::<PointerPress>()
+            .add_message::<MenuRowActivated>()
+            .add_message::<MenuProviderHovered>()
+            .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
+            .add_systems(
+                Update,
+                update_surface
+                    .after(MenuNavigationSet::Presentation)
+                    .before(chrome::apply_panel_chrome),
+            );
+    }
+}
+
+/// The open Unity Information page and its cursor.
+fn open_page<'a>(
+    mode: Option<&InputMode>,
+    dynamic: Option<&'a DynamicMenu>,
+) -> Option<(usize, &'a MenuProjection)> {
+    let InputMode::Menu(stack) = mode? else {
+        return None;
+    };
+    let level = stack.current()?;
+    let MenuKind::Provided { route, page } = level.kind else {
+        return None;
+    };
+    if route != MenuRoute::Unity || page != UNITY_INFO_PAGE {
+        return None;
+    }
+    let projection = dynamic?.provider_projection(level.kind)?;
+    Some((level.cursor, projection))
+}
+
+fn update_surface(
+    mut commands: Commands,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    view: Res<UnityInfoView>,
+    surfaces: Query<(Entity, &Surface)>,
+) {
+    let Some((cursor, projection)) = open_page(mode.as_deref(), dynamic.as_deref()) else {
+        for (entity, _) in &surfaces {
+            commands.entity(entity).despawn();
+        }
+        return;
+    };
+    let key = DrawKey {
+        projection: projection.key,
+        rows: projection
+            .rows
+            .iter()
+            .map(|row| (row.id, row.label.clone()))
+            .collect(),
+        cursor,
+        current: view.current_setting,
+    };
+    if surfaces.iter().any(|(_, surface)| surface.0 == key) {
+        return;
+    }
+    for (entity, _) in &surfaces {
+        commands.entity(entity).despawn();
+    }
+    spawn_surface(&mut commands, key, projection);
+}
+
+fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProjection) {
+    let (mut node, background, border) = chrome::menu_frame();
+    node.position_type = PositionType::Absolute;
+    node.left = space::MARGIN.val();
+    node.top = space::BELOW_TOP_ROW.val();
+    node.width = WINDOW_WIDTH.val();
+    node.flex_direction = FlexDirection::Column;
+    node.padding = UiRect::vertical(TOP_PADDING.val());
+    let (cursor, current) = (key.cursor, key.current);
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            Surface(key),
+            CoversCompassClock,
+            node,
+            background,
+            border,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|panel| {
+            panel.spawn((
+                Text::new(HEADING),
+                style::text_font(text_size::BODY),
+                style::text_outline(),
+                TextColor(theme::TEXT),
+                Node {
+                    align_self: AlignSelf::Center,
+                    min_height: ROW_HEIGHT.val(),
+                    ..default()
+                },
+            ));
+            for (index, row) in projection.rows.iter().enumerate() {
+                // The setting rows are the enabled ones; the rest only inform.
+                let setting = row.enabled;
+                let selected = setting && index == cursor;
+                let mut line = panel.spawn(Node {
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::Center,
+                    min_height: ROW_HEIGHT.val(),
+                    padding: UiRect::left(if setting {
+                        SETTING_INSET.val()
+                    } else {
+                        TEXT_INSET.val()
+                    }),
+                    ..default()
+                });
+                if setting {
+                    line.insert((
+                        Row {
+                            index,
+                            selection: MenuRowSelection {
+                                projection: projection.key,
+                                row: row.id,
+                            },
+                        },
+                        Button,
+                        Hovered::default(),
+                    ));
+                }
+                line.with_children(|line| {
+                    if setting {
+                        spawn_orb(line, current == Some(row.id));
+                    }
+                    line.spawn((
+                        Text::new(row.label.clone()),
+                        style::text_font(text_size::BODY),
+                        style::text_outline(),
+                        TextColor(if selected { CURSOR_ROW } else { theme::TEXT }),
+                    ));
+                });
+            }
+        });
+}
+
+/// The owned vector orb: a lit orb with a gold rim marks the current
+/// setting, a small dim one marks the other.
+fn spawn_orb(line: &mut ChildSpawnerCommands, lit: bool) {
+    let (diameter, centre) = if lit {
+        (ORB_LIT, ORB_LIT_CENTRE)
+    } else {
+        (ORB_DIM, ORB_DIM_CENTRE)
+    };
+    let mut orb = line.spawn(Node {
+        position_type: PositionType::Absolute,
+        left: ORB_LEFT.val(),
+        width: diameter.val(),
+        height: diameter.val(),
+        border: UiRect::all(if lit {
+            Length::points(2.0).val()
+        } else {
+            Val::ZERO
+        }),
+        border_radius: BorderRadius::all(Val::Percent(50.0)),
+        ..default()
+    });
+    orb.insert(BackgroundColor(centre));
+    if lit {
+        orb.insert(BorderColor::all(ORB_LIT_RIM));
+    }
+}
+
+fn pointer_intents(
+    mut presses: MessageReader<PointerPress>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    rows: Query<&Row>,
+    hovered: Query<(&Row, &Hovered), Changed<Hovered>>,
+    parents: Query<&ChildOf>,
+    mut hover: MessageWriter<MenuProviderHovered>,
+    mut activate: MessageWriter<MenuRowActivated>,
+) {
+    let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    if open_page(mode.as_deref(), dynamic.as_deref()).is_none() {
+        return;
+    }
+    for (row, state) in &hovered {
+        if state.0 {
+            hover.write(MenuProviderHovered(row.selection));
+        }
+    }
+    for row in pressed {
+        activate.write(MenuRowActivated {
+            slot: row.index,
+            provider: Some(row.selection),
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::hud::menu_navigation::{
+        MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuProviders,
+        MenuRowAction, MenuSurface, MenuVerticalPolicy,
+    };
+    use crate::MenuStack;
+
+    fn row(id: u64, label: &str, enabled: bool) -> MenuProviderRow {
+        MenuProviderRow {
+            id: MenuRowId(id),
+            label: label.into(),
+            help: String::new(),
+            enabled,
+            action: MenuRowAction::ReadOnly,
+        }
+    }
+
+    fn app() -> App {
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("unity-info-test");
+        providers.register(MenuRoute::Unity, owner).unwrap();
+        providers
+            .publish_presented(
+                MenuRoute::Unity,
+                owner,
+                UNITY_INFO_PAGE,
+                MenuPageContent {
+                    title: "Information".into(),
+                    rows: vec![
+                        row(10, "Current Unity:  Pieuje", false),
+                        row(16, "Active", true),
+                        row(17, "Inactive", true),
+                    ],
+                    vertical: MenuVerticalPolicy::Clamp,
+                    presentation: MenuPresentation {
+                        surface: MenuSurface::FeatureOwned,
+                        ..default()
+                    },
+                },
+            )
+            .unwrap();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Unity,
+            page: UNITY_INFO_PAGE,
+        });
+        stack.current_mut().unwrap().cursor = 1;
+        let projection = providers
+            .projection(MenuRoute::Unity, UNITY_INFO_PAGE)
+            .cloned();
+        let mut app = App::new();
+        app.insert_resource(InputMode::Menu(stack))
+            .insert_resource(DynamicMenu {
+                provider: projection,
+                ..default()
+            })
+            .init_resource::<UnityInfoView>()
+            .add_systems(Update, update_surface);
+        app
+    }
+
+    fn texts(app: &mut App) -> Vec<String> {
+        app.world_mut()
+            .query::<&Text>()
+            .iter(app.world())
+            .map(|text| text.0.clone())
+            .collect()
+    }
+
+    #[test]
+    fn the_page_draws_a_heading_then_the_rows() {
+        let mut app = app();
+        app.update();
+        assert_eq!(
+            texts(&mut app),
+            [HEADING, "Current Unity:  Pieuje", "Active", "Inactive"]
+        );
+    }
+
+    #[test]
+    fn only_the_setting_rows_take_pointer_presses() {
+        let mut app = app();
+        app.update();
+        assert_eq!(app.world_mut().query::<&Row>().iter(app.world()).count(), 2);
+    }
+
+    #[test]
+    fn the_surface_is_removed_when_the_page_closes() {
+        let mut app = app();
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert!(texts(&mut app).is_empty());
+    }
+}
