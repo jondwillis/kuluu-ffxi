@@ -16440,12 +16440,11 @@
   {
    "family": "chat",
    "scenario": "Area line names a zone above id 255 (Escha - Ru'Aun)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.44",
-   "evidence": "docs/transport-paired-observations-20261128.json case ruaun-droplet; artifacts/survey-8409-f/cases/ru/03-droplet-pickup",
+   "evidence": "docs/retrial-chat-config-landed-paired-observations-20261202.json; Kuluu main a2b0824c binary sha256 a1077ced (idx-survey-w35), minimal-ui 30 FPS baseline menus; stored reference text from the row's earlier evidence; char Surveyfivn, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w67/kuluu/",
    "identity": "november",
-   "reason": "Reference '=== Area: Escha - Ru'Aun ==='; Kuluu '=== Area: Escha RuAun ==='.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu now prints '=== Area: Escha - Ru'Aun ===' after !zone 289, equal to the stored reference text."
   },
   {
    "family": "world-render",
@@ -20196,11 +20195,10 @@
   {
    "family": "chat",
    "scenario": "Area line: Abyssea - La Theine arrival",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.61",
-   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/at0.png, artifacts/survey-c8a2/xd/kuluu/at0.png",
-   "reason": "Reference '=== Area: Abyssea - La Theine ==='; Kuluu '=== Area: Abyssea-La Theine ===' (spaced hyphen lost).",
+   "evidence": "docs/retrial-chat-config-landed-paired-observations-20261202.json; Kuluu main a2b0824c binary sha256 a1077ced (idx-survey-w35), minimal-ui 30 FPS baseline menus; stored reference text from the row's earlier evidence; char Surveyfivn, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w67/kuluu/",
+   "reason": "Kuluu now prints '=== Area: Abyssea - La Theine ===' with the spaced hyphen, equal to the stored reference text.",
    "identity": "november"
   },
   {
@@ -20209,8 +20207,8 @@
    "status": "different",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-yxn4.61",
-   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/m1.png, artifacts/survey-c8a2/xd/kuluu/m1.png",
-   "reason": "Reference '=== Area: Feretory ==='; Kuluu '=== Area: Mog House 1F ==='. Kuluu came from Rolanberry Fields, not a Mog House.",
+   "evidence": "docs/retrial-chat-config-landed-paired-observations-20261202.json; Kuluu main a2b0824c binary sha256 a1077ced (idx-survey-w35), minimal-ui 30 FPS baseline menus; stored reference text from the row's earlier evidence; char Surveyfivn, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w67/kuluu/",
+   "reason": "Reference '=== Area: Feretory ==='; Kuluu a2b0824c still prints '=== Area: Mog House 1F ===' after Rolanberry Fields then GM !pos into zone 285.",
    "identity": "november"
   },
   {
@@ -25555,6 +25553,91 @@
    "bead": "kuluu-next-f6s0.27.69.3",
    "evidence": "docs/einherjar-sparkle-lock-paired-observations-zz80-20261202.json (zz80, 89ccd6ff) proposed_rows[3..10]; artifacts/zz80/ref/pick*-r.png, artifacts/zz80/kuluu/pick*-n.png",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad right stick direction follows the third-person X/Y Normal and Inverted setting",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (cases third-default, third-normal)",
+   "reason": "Paired 2026-12-02 (survey-485f-w64), virtual pad both clients. Third-person X and Y both Inverted (default) and both Normal. Stick right_x +1 turns the view the same way as the Right key and opposite to the Left key; right_y +1 tilts the view the same way as the Down key. Every sign flips with the setting in both clients. Mixed X/Y combinations were not run.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad right stick direction follows the first-person X/Y Normal and Inverted setting",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (cases first-normal, first-inverted)",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). First-person X and Y both Normal (default) and both Inverted, full deflection held 1.6 s. Stick direction is opposite to the Left and Up key look in both clients under both settings, and flips with the setting. Mixed X/Y combinations were not run.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad right stick full-deflection orbit rate in third person",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default rates)",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). Full right_x held 0.5 s at the default chase view. Reference 91.7 and -93.8 deg/s, Kuluu -95.5 and 94.8 deg/s (keys: reference 94.6, Kuluu 95.3). Within 3 percent. Chase distance differs (reference unknown, Kuluu 4.0 at a 60 degree pitch), so the 6/distance scaling was not separated.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad right stick small deflection (0.25 and 0.30) does not turn the third-person camera",
+   "status": "different",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default dead zone)",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). The reference does not move the camera at right_x 0.25 or 0.30 (axial dead zone about 0.33 of range). Kuluu turns at -6.0 deg/s at 0.25 and -12.1 deg/s at 0.30 (radial 0.20 dead zone, renormalized).",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad right stick diagonal 0.30 per axis does not move the third-person camera",
+   "status": "different",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case diag0.30)",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). Reference: no yaw or pitch change with right_x 0.30 and right_y 0.30 held 1.0 s (each axis is below its own threshold). Kuluu: yaw -19.2 deg/s and pitch +8.3 deg in the hold. At 0.40 per axis the reference turns 36.8 deg/s and Kuluu 31.3 deg/s.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad right stick turn rate above the dead zone is linear in deflection without renormalization",
+   "status": "different",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default rates)",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). Reference deg/s at 0.35, 0.40, 0.50: 32.2, 36.6, 46.1 (about 94 times deflection, starting at 0.33). Kuluu: 18.0, 23.8, 35.4 (renormalized from 0.20). First person at 0.40: reference 42 deg offset, Kuluu 27 deg; at 0.25 the reference stays 0 and Kuluu glances 6.7 deg.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Camera keys held together with the right stick",
+   "status": "different",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case third-default keys with stick)",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-485f-w64), third person. Reference: stick right_x +1 with Left key turns left at 93.7 deg/s (key wins, no sum); with Right key 93.7 deg/s (no doubling); stick 0.25 with Left key 93.7 deg/s. Kuluu sums: Left plus stick +1 gives 0, Right plus stick +1 gives 190 deg/s, Left plus 0.25 gives 91 deg/s.",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad first-person glance limit and return when the right stick is released",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (cases first-normal, first-inverted)",
+   "reason": "Paired 2026-12-02 (survey-485f-w64). Full right_x reaches 106-108 deg of yaw and full right_y 80-81 deg of pitch in both clients, and the view returns to within 0.2 deg within 1.6 s of release. Kuluu 107.9/108.0 and 80.9/81.0; reference 106.3/107.3 and 79.8/79.8. Partial deflection differs (see the dead zone rows).",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Controller motors stay still during melee hits given and taken and a kill on a field mob",
+   "status": "matched",
+   "bead": "kuluu-next-6fme",
+   "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case vibration-melee)",
+   "reason": "Paired 2026-12-02 (survey-485f-w64), South Gustaberg Huge Hornets. Reference patched build 1651a8a with FFXI_RUMBLELOG: 15500 host rumble calls over a session including auto-attack hits, a critical hit, a hit taken for 1 damage and kills, all 0 0. Kuluu {query:rumble} stayed empty through the same melee. Scope is melee only; weapon skills and spells were not reached.",
+   "identity": "november-virtual-gamepad"
   }
  ]
 }

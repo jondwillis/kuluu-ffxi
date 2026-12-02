@@ -1,0 +1,72 @@
+{
+ "title": "Chat and config landed-fix re-trial (survey-485f-w67), partial",
+ "date": "2026-12-02",
+ "worker": "survey-485f-w67",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "kuluu_binary": "target/idx-survey-w35/debug/kuluu",
+  "kuluu_sha256": "a1077cedd42f87dd5d5c8c205a8a11fa06acc428dc9ae0753120800262f57771",
+  "kuluu_source": "main a2b0824c",
+  "commits_since_touching_scenario": "none: git log a2b0824c..origin/kuluu-main for kuluu, kuluu-render, kuluu-session is empty",
+  "launch": "scripts/run-client.py --menu-profile baseline --graphics-profile minimal-ui --fps-cap 30, FFXI_KEY_DRIVE 127.0.0.1:55650, KULUU_WINDOW_HIDDEN=1, 2560x1440 capture",
+  "server": "xi-trial",
+  "character": "Surveyfivn (charid 18, account sv5nat1114, gmlevel 5), started in zone 230",
+  "reference": "stored evidence only (pin 4cb22de1, game 30261102_0, baseline profile); no live reference run in this pass",
+  "date": "2026-12-02"
+ },
+ "rows": [
+  {
+   "bead": "kuluu-next-yxn4.44",
+   "scenario": "Area line names a zone above id 255 (Escha - Ru'Aun)",
+   "steps": "!zone 289 from zone 230",
+   "reference_stored": "=== Area: Escha - Ru'Aun === (row evidence)",
+   "kuluu": "=== Area: Escha - Ru'Aun ===",
+   "result": "matched",
+   "frames": [
+    "artifacts/survey-485f/w67/kuluu/a_ruaun.png",
+    "artifacts/survey-485f/w67/kuluu/a_ruaun-log.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-yxn4.61",
+   "scenario": "Area line: Abyssea - La Theine arrival",
+   "steps": "!pos -468 -1.8 784 132 from Rolanberry/Escha",
+   "reference_stored": "=== Area: Abyssea - La Theine ===",
+   "kuluu": "=== Area: Abyssea - La Theine ===",
+   "result": "matched",
+   "frames": [
+    "artifacts/survey-485f/w67/kuluu/a_latheine.png",
+    "artifacts/survey-485f/w67/kuluu/a_latheine-log.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-yxn4.61",
+   "scenario": "Area line: Feretory arrival after a GM zone change",
+   "steps": "!zone 110 (Rolanberry Fields area line shown), then !pos -352 -3.1 -470 285",
+   "reference_stored": "=== Area: Feretory ===",
+   "kuluu": "=== Area: Mog House 1F ===",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "frames": [
+    "artifacts/survey-485f/w67/kuluu/a_feretory.png",
+    "artifacts/survey-485f/w67/kuluu/a_feretory-log.png",
+    "artifacts/survey-485f/w67/kuluu/a_rolan.png"
+   ]
+  }
+ ],
+ "not_reached": [
+  "kuluu-next-yxn4.46 Porter Moogle article",
+  "kuluu-next-yxn4.46 Shabi offer (synthetic provider; server:lock held by another session)",
+  "kuluu-next-yxn4.73",
+  "kuluu-next-yxn4.77 (all five rows)",
+  "kuluu-next-fljh (all rows)",
+  "kuluu-next-1yjl.20 battle-filter, party and Log window rows"
+ ],
+ "leases": "pair sv5ref1114/sv5nat1114, reference-port:54650, kuluu-keydrive-port:55650, retrial:chat, retrial:config; all released at the end. The reference client was never launched.",
+ "fixture": {
+  "before": "artifacts/survey-485f/w67/fixture/before.sql",
+  "restore": "artifacts/survey-485f/w67/fixture/restore-updates.sql (single-column UPDATEs on chars, char_jobs, char_flags plus DELETE of the char_monstrosity row created by the Feretory zone-in)",
+  "after": "artifacts/survey-485f/w67/fixture/after2.sql",
+  "verification": "chars row matches the dump except a blob column and play-time style drift; char_effects, char_recast, char_history and char_stats hp/mp drift only. A combined restore script with DELETEs on child tables was refused by the permission classifier and not run."
+ }
+}

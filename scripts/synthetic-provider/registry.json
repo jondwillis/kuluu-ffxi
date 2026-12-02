@@ -23507,6 +23507,15 @@
       "route": "Overlay starts 1057 on Talk; successive Trades start 1058 (p0 0 and 20663) and 1059 (reforge confirm)."
     },
     {
+      "scenario": "Smithy Moogle: ordinary Talk, eligibility, valid and invalid trade and Moogle Iris settlement",
+      "family": "npc",
+      "owner_bead": "kuluu-next-f6s0.27.31",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "event-overlay",
+      "fixture": "smithy-moogle-talk-1057",
+      "route": "Same overlay as the reforge gap: Talk starts 1057; a valid or invalid Trade starts 1058 with its p0; settlement confirms through 1059."
+    },
+    {
       "scenario": "Vana’Bout: active objectives, Plaudits and personal reward selection",
       "family": "quests-roe",
       "owner_bead": "kuluu-next-f6s0.21.4",
