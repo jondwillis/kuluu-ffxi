@@ -181,7 +181,8 @@ pub use self_chat::*;
 // v96: SceneSnapshot.self_automaton - the own automaton set from s2c 0x044 while PUP.
 // v97: SceneSnapshot.zones_visited and PlayerSearchScope::{Region, AllAreas} - the Search area list.
 // v98: SelfChatSources.unity_chat_preference - the s2c 0x061 Unity chat setting.
-pub const PROTOCOL_VERSION: u32 = 98;
+// v99: CutsceneCue::ActorMove.spatial - opcode 0x5A three-axis travel.
+pub const PROTOCOL_VERSION: u32 = 99;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2735,6 +2736,9 @@ pub enum CutsceneCue {
         /// `ffxi_event::vm::scene::EVENT_SPEED_SCALE`.
         /// research/XiEvents/OpCodes/0x0032.md
         speed: i32,
+        /// Opcode 0x5A travel: height advances with x/z and arrival uses
+        /// three-axis distance. False keeps the 0x1F height snap.
+        spatial: bool,
     },
     /// Snap `actor` to `(x, y, z)` facing `heading`, in event-coordinate
     /// integers.
@@ -3621,7 +3625,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 98;
+        const VERSION: u32 = 99;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

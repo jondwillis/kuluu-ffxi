@@ -440,6 +440,9 @@ pub enum EventCue {
         /// Raw MainSpeed operand of the trigger packet; the host scales it
         /// with [`crate::vm::scene::EVENT_SPEED_SCALE`].
         speed: i32,
+        /// Opcode 0x5A (CodeMOVE2) advances height with the planar travel and
+        /// measures the arrival over three axes; 0x1F snaps authored height.
+        spatial: bool,
     },
     /// 0x37 on a non-player actor: set the event entity's position (teleport,
     /// no hold; research/XiEvents/OpCodes/0x0037.md).
@@ -572,10 +575,16 @@ impl EventCue {
                 status_event,
                 mount_id,
             },
-            Self::ActorMove { actor, goal, speed } => Self::ActorMove {
+            Self::ActorMove {
+                actor,
+                goal,
+                speed,
+                spatial,
+            } => Self::ActorMove {
                 actor: resolve(actor),
                 goal,
                 speed,
+                spatial,
             },
             Self::ActorPlace { actor, position } => Self::ActorPlace {
                 actor: resolve(actor),
