@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "owner": "implement-9367-wa",
+  "beads": ["kuluu-next-f6s0.59"],
+  "artifact_root": "artifacts/implement-9367-wa/ref",
+  "identity": {
+    "host": "MacBookPro.lan (macOS 27.0.1); trial server xi-trial on the Mac mini, shared with other sessions",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference": {
+      "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "root": "build/reference-november",
+      "profile": "baseline via scripts/run-reference.py --reference-profile baseline --accept-agreement, 1280x720, two clients",
+      "manifests": [
+        "build/reference-november/build/milestone-evidence/launches/baseline-6fnl51y5/runtime/reference-profile.json (Surveyfivr, control port 54300)",
+        "build/reference-november/build/milestone-evidence/launches/baseline-bsr5pswb/runtime/reference-profile.json (Surveyfivn, control port 54310)"
+      ],
+      "settings": "Launcher baseline manifests only (live_verified false); the control adapter has no graphics getter, so effective settings were not re-read. Frames show original fonts and textures, no overlays or addons beyond the control addon."
+    },
+    "driver": "xi_mcp adapter calls chat_send, target (by entity index), entities, capture; all inputs went to the observer client Surveyfivn."
+  },
+  "fixture": {
+    "accounts": "sv5ref1114 (Surveyfivr, charid 17) and sv5nat1114 (Surveyfivn, charid 18), one pair lease; both run as reference clients",
+    "initial": "Both in zone 230 (Southern San d'Oria). Party formed in game: Surveyfivr /pcmd add Surveyfivn, Surveyfivn /join.",
+    "changes": [
+      "GM !pos moved both characters next to the Chocobo and Ferdoulemiont NPCs in zone 230 (about 4 yalms apart).",
+      "chatfilters were not changed by this trial."
+    ],
+    "restore": "UPDATE of pos_zone, pos_prevzone, pos_x, pos_y, pos_z, pos_rot, chatfilters_1, chatfilters_2 for chars 17 and 18 from the before dump (artifacts/implement-9367-wa/fixture/before-chars.sql, git-ignored); readback matches. Playtime and last-logout columns differ."
+  },
+  "row_focustarget_label": {
+    "scorecard_row": "targeting: /focustarget: focus target set and its indicator",
+    "observer": "Surveyfivn; other party member is Surveyfivr",
+    "reference_observations": [
+      {
+        "case": "never focused, no target",
+        "label": "none",
+        "frame": "ref/b0.png (full frame, before the first target)"
+      },
+      {
+        "case": "(c) never focused, target an NPC (Ferdoulemiont)",
+        "label": "none beside the clock",
+        "frame": "ref/c1-npc-never-focused.png"
+      },
+      {
+        "case": "(b) never focused, target the other party member",
+        "label": "plain 'Surveyfivr' (no brackets) right of the clock row, above the chat log; Target panel shows Surveyfivr",
+        "frame": "ref/b1-pc-never-focused.png"
+      },
+      {
+        "case": "focus set on member A (bare /focustarget with A targeted)",
+        "label": "<Surveyfivr> in angle brackets; chat 'Focus targeting is enabled. (Surveyfivr)'",
+        "frame": "ref/a1-focus-on.png"
+      },
+      {
+        "case": "(a) focus cleared, target still A",
+        "label": "plain 'Surveyfivr'; chat 'Focus targeting is disabled.'",
+        "frame": "ref/a2-focus-off-target-A.png"
+      },
+      {
+        "case": "(a) focus cleared, then target an NPC",
+        "label": "none",
+        "frame": "ref/a3-off-target-npc.png"
+      },
+      {
+        "case": "target self",
+        "label": "none; Target panel shows Surveyfivn",
+        "frame": "ref/s1-target-self.png"
+      },
+      {
+        "case": "target cleared with Escape",
+        "label": "none",
+        "frame": "ref/s2-escape.png"
+      }
+    ],
+    "rule": "With focus off, the label is the plain name of the current target while that target is another party member. Focus history does not matter: case (b) never focused shows it, and case (a) loses it as soon as the target is an NPC. Focus on draws the focused member in angle brackets.",
+    "unobserved": [
+      "target is a player outside the party (no such player was in range)",
+      "focus on member A while the target is a different party member or an NPC (label text: <A> is assumed from the earlier survey frame)",
+      "alliance members, pets and trusts",
+      "label position at 2560x1440 and other UI scales"
+    ]
+  }
+}

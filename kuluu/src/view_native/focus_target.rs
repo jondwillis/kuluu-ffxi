@@ -6,14 +6,19 @@
 //! applied to other party members.` in mode 123 for the player or a target
 //! outside the party. While enabled it draws `<name>` in angle brackets at the
 //! lower left beside the clock, without a window, and `<focust>` expands to the name in text
-//! (kuluu-next-f6s0.57). Unobserved: focus across zoning, a focus outside
-//! range, and `<focust>` as an action target.
+//! (kuluu-next-f6s0.57). With focus off the same slot shows the plain name of
+//! the current target while that target is another party member, whatever the
+//! focus history; an NPC, the player or no target leaves it empty
+//! (docs/focustarget-label-paired-observations-20261201.json).
+//! Unobserved: focus across zoning, a focus outside range, a non-party player
+//! as the target, and `<focust>` as an action target.
 
 use bevy::prelude::*;
 use kuluu_render::components::InGameEntity;
 use kuluu_render::hud::style::{self, space, theme};
 use kuluu_render::hud::ChatTools;
-use kuluu_render::SceneState;
+use kuluu_render::{SceneState, Target};
+use kuluu_snapshot::PartyMember;
 
 use super::command_surface::CommandFeedback;
 use super::AppPhase;
@@ -111,28 +116,53 @@ fn spawn_focus_label(mut commands: Commands, tools: Query<Entity, Added<ChatTool
     }
 }
 
-/// Draws `<name>` while focus is enabled.
+/// The label text: `<name>` for the focused member, else the plain name of a
+/// targeted party member other than the player.
+fn label_text(
+    focus: &FocusTarget,
+    target: Option<u32>,
+    self_id: Option<u32>,
+    party: &[PartyMember],
+) -> Option<String> {
+    if let Some(name) = focus.name() {
+        return Some(format!("<{name}>"));
+    }
+    let id = target?;
+    if Some(id) == self_id {
+        return None;
+    }
+    let member = party.iter().find(|m| m.id == id)?;
+    member.name.clone().filter(|name| !name.is_empty())
+}
+
+/// Draws the label text and shows its container only while there is text.
 fn update_focus_label(
     focus: Res<FocusTarget>,
+    target: Res<Target>,
+    scene: Res<SceneState>,
     mut texts: Query<(&mut Text, &ChildOf), With<FocusLabelText>>,
     mut nodes: Query<&mut Node>,
-    added: Query<(), Added<FocusLabelText>>,
 ) {
-    if !focus.is_changed() && added.is_empty() {
-        return;
-    }
-    let shown = focus.name().map(|name| format!("<{name}>"));
+    let shown = label_text(
+        &focus,
+        target.id,
+        scene.snapshot.self_char_id,
+        &scene.snapshot.party,
+    );
     for (mut text, parent) in &mut texts {
-        let want = shown.clone().unwrap_or_default();
+        let want = shown.as_deref().unwrap_or_default();
         if text.0 != want {
-            text.0 = want;
+            text.0 = want.into();
         }
         if let Ok(mut node) = nodes.get_mut(parent.parent()) {
-            node.display = if shown.is_some() {
+            let display = if shown.is_some() {
                 Display::Flex
             } else {
                 Display::None
             };
+            if node.display != display {
+                node.display = display;
+            }
         }
     }
 }
@@ -188,7 +218,9 @@ mod tests {
 
     fn app_with_tools() -> (App, Entity) {
         let mut app = App::new();
-        app.init_resource::<FocusTarget>();
+        app.init_resource::<FocusTarget>()
+            .init_resource::<Target>()
+            .init_resource::<SceneState>();
         app.add_systems(Update, (spawn_focus_label, update_focus_label).chain());
         let row = app.world_mut().spawn(ChatTools).id();
         (app, row)
@@ -258,5 +290,54 @@ mod tests {
         assert_eq!((focus.id(), focus.name()), (Some(5), Some("Ann")));
         focus.apply(FocusChange::Clear);
         assert_eq!(focus.id(), None);
+    }
+
+    fn member(id: u32, name: &str) -> PartyMember {
+        PartyMember {
+            id,
+            name: Some(name.into()),
+            ..crate::view_native::slash_commands::tests::party_member(id, id as u16, 0)
+        }
+    }
+
+    #[test]
+    fn plain_name_follows_a_targeted_party_member_without_focus() {
+        let party = [member(1, "Self"), member(2, "Ann")];
+        let off = FocusTarget::default();
+        let on = FocusTarget(Some((2, "Ann".into())));
+        let label = |focus: &FocusTarget, target| label_text(focus, target, Some(1), &party);
+        // Never focused, party member targeted: plain name.
+        assert_eq!(label(&off, Some(2)).as_deref(), Some("Ann"));
+        // NPC, the player and no target leave it empty.
+        assert_eq!(label(&off, Some(900)), None);
+        assert_eq!(label(&off, Some(1)), None);
+        assert_eq!(label(&off, None), None);
+        // Focus on draws brackets whatever the target is.
+        assert_eq!(label(&on, Some(2)).as_deref(), Some("<Ann>"));
+        assert_eq!(label(&on, Some(900)).as_deref(), Some("<Ann>"));
+    }
+
+    #[test]
+    fn label_shows_a_targeted_party_member_then_hides_for_an_npc() {
+        let (mut app, _) = app_with_tools();
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_char_id = Some(1);
+            scene.snapshot.party = vec![member(1, "Self"), member(2, "Ann")];
+        }
+        app.world_mut().resource_mut::<Target>().id = Some(2);
+        app.update();
+        let (text, container) = label(&mut app);
+        assert_eq!(app.world().get::<Text>(text).unwrap().0, "Ann");
+        assert_eq!(
+            app.world().get::<Node>(container).unwrap().display,
+            Display::Flex
+        );
+        app.world_mut().resource_mut::<Target>().id = Some(900);
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(container).unwrap().display,
+            Display::None
+        );
     }
 }
