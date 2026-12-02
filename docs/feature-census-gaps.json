@@ -4321,7 +4321,8 @@
    },
    "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'.",
    "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0xbe 0=ON (default) 1=OFF gates start of main, sub and separate weapon effects in the drawn state for all actors; OFF clears the pending start bit, so OFF->ON does not restart the glow until re-equip, redraw or zone. Recipe: relic-glow recipe plus OFF while drawn, ON after OFF without re-equip, and another player's weapon.",
-   "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: not observed; zone 230 has no mobs and a !fafnir spawn killed a bystander. Needs xi-survey under server:lock, or an outdoor zone with a weak mob, both chars given a glowing weapon (Spharai staged on the reference char only)."
+   "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: not observed; zone 230 has no mobs and a !fafnir spawn killed a bystander. Needs xi-survey under server:lock, or an outdoor zone with a weak mob, both chars given a glowing weapon (Spharai staged on the reference char only).",
+   "observation_2026_12_02": "survey-e1c4-ya 2026-12-01 lock trial: MNK 99 Spharai (18264, 19746) drawn and engaged in the reference shows no visible glow with Weapon Effect ON; Config toggle not driven; dynamic mob spawned at level 255 (set minLevel/maxLevel first). Next: a mythic/empyrean weapon with visible glow."
   },
   {
    "family": "config",
@@ -7721,7 +7722,7 @@
    "owner_bead": "kuluu-next-fk50.15.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Selbina dock lamp on/off and dusk glare scored 2026-12-02 (implement-9367-wg, bundle kuluu-next-3uul); time-gated NPC visibility and Lower Jeuno door-type streetlamps (survey-485f-h19 recipe) open",
+   "state": "partial: Selbina dock lamp on/off and dusk glare (implement-9367-wg) and Lower Jeuno door-type streetlamp open/closed animation (survey-e1c4-ya) scored; time-driven lamp schedule and other time-gated NPCs open",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time and !addtime exist",
@@ -7733,10 +7734,12 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, one leased pair. Lower Jeuno (zone 245) streetlamps are door-type NPCs 17780881 onward (names _l00.., door_id ASCII '_l00'). The first is at (-118.14, -1.2, -171.104): !pos -118 -1 -168 245. Option A: zero clock shift, '!exec GetNPCByID(17780881):setAnimation(xi.anim.OPEN_DOOR)', capture, then CLOSE_DOOR. Option B: '!addtime' to 00:50 and 04:50 Vana, then wait across 01:00 (Vhana lights the lamps) and 05:00 (communityServiceCleanup turns them off). A second prop: Ro'Maeve (122) moongates _3e0 17277196 (184.5, -7.1, 14.3) and _3e1 17277197, via the same setAnimation route. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. LSB scripts/zones/Lower_Jeuno/npcs.yaml: lamps have look type door, entity_flags 4099, animation close_door, status normal. They go through the s2c 0x00E animation open/close door path, the same one as doors. Zone.lua onGameHour: 01:00 lamps on, 05:00 off. The Selbina lamps row is a partial cover (time-gated lamp lighting). A Jeuno lamp pair would score the general case."
    },
    "evidence": "w7 2026-12-01: candidate Selbina-Mhaura ferry (the reference logged arrival announcements); no boundary timing extracted yet.",
-   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: NPC visibility by time was not observed; only lamps were paired. Remains open on kuluu-next-fk50.15.1.",
+   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: NPC visibility by time was not observed; only lamps were paired. Remains open on kuluu-next-fk50.15.1. | survey-e1c4-ya 2026-12-01: Lower Jeuno lamp NPC 17780881 dark at animation 9 in both clients; setAnimation(8) lights it in the reference only (kuluu-next-fk50.98). No server-driven switch across 01:00; 05:00 edge and other time-gated NPCs open.",
    "scorecard_rows": [
     "world-render: Selbina dock lamps unlit at 17:20 and 05:23, lit at night",
-    "world-render: Selbina dock lamp glare halo at 17:50"
+    "world-render: Selbina dock lamp glare halo at 17:50",
+    "world-render: Lower Jeuno door-type streetlamp NPC lights when its animation is set to open",
+    "world-render: Lower Jeuno door-type streetlamp NPC with closed animation is dark by day and night"
    ]
   },
   {
@@ -7801,7 +7804,7 @@
    "owner_bead": "kuluu-next-f6s0.39.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time across moon phases",
@@ -7813,7 +7816,13 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, open sky (Selbina 248 or East Ronfaure 101). '!setweather 0'. Pick an offset T0 that lands at 22:00 Vana. For N=0..11: '!addtime T0+N*24192' (24192 s = 7 Vana days, one moon step, same time of day), zone, capture the moon at a fixed camera on both clients. Optional: the 0x00A moon-phase field confirms the phase. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. 1 Vana day = 3456 earth s, so the 7-day step preserves the hour. Row 'hud: Moon phase on the HUD (no icon in either)' does not cover the sky moon, so there is no alias."
    },
    "evidence": "Row 'hud: Moon phase on the HUD (no icon in either)' covers HUD only. | w7 2026-12-01 not observed: the moon enters a west-facing view only at about 04:30-06:00 Vana; the HUD moon text reads the same (I-10) in both clients.",
-   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: not paired: reference camera could not be aimed at the moon (no pitch readback); Kuluu showed a Last Quarter crescent. Next: aim both by bearing in a full-moon window (kuluu-next-f6s0.39.4). | implement-9367-wg bundle 3uul: not paired; Last Quarter moon seen in Kuluu around 02:16 west, not found in reference sweeps (camera aim unmatched). survey-485f-h19 recipe: !addtime T0+N*24192 for phases, zone after each step."
+   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: not paired: reference camera could not be aimed at the moon (no pitch readback); Kuluu showed a Last Quarter crescent. Next: aim both by bearing in a full-moon window (kuluu-next-f6s0.39.4). | implement-9367-wg bundle 3uul: not paired; Last Quarter moon seen in Kuluu around 02:16 west, not found in reference sweeps (camera aim unmatched). survey-485f-h19 recipe: !addtime T0+N*24192 for phases, zone after each step. | survey-e1c4-ya 2026-12-01 paired lock trial (artifacts/survey-e1c4-ya/): new moon and waning crescent matched; first-quarter terminator orientation and full-moon brightness different (kuluu-next-fk50.96); star points missing in Kuluu (kuluu-next-fk50.97).",
+   "scorecard_rows": [
+    "world-render: Night sky: new moon draws no disc (Selbina dock, west, 03:58)",
+    "world-render: Night sky: waning crescent moon shape and size (Selbina dock, west, 03:58)",
+    "world-render: Night sky: first-quarter moon terminator orientation and position (Selbina dock, west, 03:58)",
+    "world-render: Night sky: full-moon disc brightness and edge (Selbina dock, west, 03:58)"
+   ]
   },
   {
    "family": "world-render",

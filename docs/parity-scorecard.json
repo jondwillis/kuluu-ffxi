@@ -22047,6 +22047,76 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu: typing '/s café' plus two CJK characters through key-drive text events stored '/s caf' E9 (Latin-1; CJK absent in the field and the file) and ran as 'Shadenative : café' with no error. Reference: e-acute stored 85 C8, CJK stored '??', run printed '>> /s caf?.??' then 'A command error occurred'. Kuluu also placed the second typed line on row 3 (row 2 stayed empty) after Enter then Down; the row-skip came from my Enter/Down sequence and is not scored.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Night sky: new moon draws no disc (Selbina dock, west, 03:58)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39.4",
+   "reason_class": null,
+   "reason": "At New Moon 7% (1518/2/8) neither client draws a moon disc.",
+   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01: pin 4cb22de, game 30261102_0, baseline, xi-survey image 3177d4f6, Selbina dock west 03:58, matched camera yaw -77.2 pitch 17.9 focal 350, 1280x720, Kuluu 3100c893 saved profile; artifacts/survey-e1c4-ya/ref/m2_1.png, kul/m2_1.png"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Night sky: waning crescent moon shape and size (Selbina dock, west, 03:58)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39.4",
+   "reason_class": null,
+   "reason": "At 24% and 40% waning both clients draw a lit left limb about 44 px; Kuluu is slightly whiter, inside tolerance.",
+   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01: pin 4cb22de, game 30261102_0, baseline, xi-survey image 3177d4f6, Selbina dock west 03:58, matched camera yaw -77.2 pitch 17.9 focal 350, 1280x720, Kuluu 3100c893 saved profile; artifacts/survey-e1c4-ya/ref/n*_*.png, kul/n*_*.png (steps 1518/2/1 and 1/24)"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Night sky: first-quarter moon terminator orientation and position (Selbina dock, west, 03:58)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.96",
+   "reason_class": "needs-fix",
+   "reason": "Coordinator review of the crops: reference lit limb faces lower-right with the terminator from lower-left to upper-right; Kuluu terminator runs upper-left to lower-right, and the disc sits about 20 px left and 25 px higher. Size about 50 px in both.",
+   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01: pin 4cb22de, game 30261102_0, baseline, xi-survey image 3177d4f6, Selbina dock west 03:58, matched camera yaw -77.2 pitch 17.9 focal 350, 1280x720, Kuluu 3100c893 saved profile; artifacts/survey-e1c4-ya/ref_m5_crop.png, kul_m5_crop.png, ref/m5_1.png, kul/m5_1.png"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Night sky: full-moon disc brightness and edge (Selbina dock, west, 03:58)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.96",
+   "reason_class": "needs-fix",
+   "reason": "Full Moon 93%: reference disc about 62 px, brighter with a crisp edge; Kuluu about 58 px, visibly dimmer with a soft edge. The brightness gap is outside the presentation tolerance.",
+   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01: pin 4cb22de, game 30261102_0, baseline, xi-survey image 3177d4f6, Selbina dock west 03:58, matched camera yaw -77.2 pitch 17.9 focal 350, 1280x720, Kuluu 3100c893 saved profile; artifacts/survey-e1c4-ya/ref/m8_1.png, kul/m8_1.png"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Night sky: faint star points visible between clouds (Selbina dock, west, 03:58)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.97",
+   "reason_class": "needs-fix",
+   "reason": "Reference night frames show faint star points between the clouds; Kuluu frames at the same bearing show none.",
+   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01: pin 4cb22de, game 30261102_0, baseline, xi-survey image 3177d4f6, Selbina dock west 03:58, matched camera yaw -77.2 pitch 17.9 focal 350, 1280x720, Kuluu 3100c893 saved profile; artifacts/survey-e1c4-ya/ref/m2_1.png, ref/m8_1.png vs kul/m2_1.png, kul/m8_1.png"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Lower Jeuno door-type streetlamp NPC lights when its animation is set to open",
+   "status": "different",
+   "bead": "kuluu-next-fk50.98",
+   "reason_class": "needs-fix",
+   "reason": "NPC 17780881 with animation 8: reference lantern glows warm yellow and lights the pillar and arch; Kuluu stays dark after 12 s. With animation 9 both are dark (matched).",
+   "evidence": "Paired lock trial survey-e1c4-ya 2026-12-01, pin 4cb22de, game 30261102_0, Lower Jeuno 245 from setPos(-112,-1.2,-171.1,128,245); artifacts/survey-e1c4-ya/ref/jod_2.png, kul/jod_2.png, kul/jod_3.png"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Lower Jeuno door-type streetlamp NPC with closed animation is dark by day and night",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.1",
+   "reason_class": null,
+   "reason": "Server animation 9 at 12:14 and 02:45: both clients draw the lantern dark. This server did not switch the lamp across 01:00.",
+   "evidence": "survey-e1c4-ya; artifacts/survey-e1c4-ya/ref/j12_*, j02_*, kul/j12_*, j02_*"
   }
  ]
 }
