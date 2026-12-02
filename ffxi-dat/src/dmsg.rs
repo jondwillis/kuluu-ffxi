@@ -582,17 +582,20 @@ impl StringDat {
     }
 
     /// Decode entry `index` as a selection menu: text before the `CC_SELECTION`
-    /// marker is the prompt, text after it (split on `CC_NEWLINE`) the options.
+    /// marker is the prompt, text after it the options, one per `CC_NEWLINE`.
     /// `None` if the entry has no Selection marker — i.e. plain speech, not a menu.
+    ///
+    /// The option text is decoded before it is split, so a control-code
+    /// parameter equal to `CC_NEWLINE` (the 7 of `{Num:7}`) stays inside its
+    /// row. Every row is returned, blank ones included: a row's position is
+    /// the option id that the hide mask, the default index and the reply use.
     pub fn menu(&self, index: usize) -> Option<(String, Vec<String>)> {
         let bytes = self.entries.get(index)?;
         let sel = bytes.iter().position(|&b| b == CC_SELECTION)?;
         let prompt = decode_dialog_text(&bytes[..sel]).trim().to_string();
-        let options = bytes[sel + 1..]
-            .split(|&b| b == CC_NEWLINE)
-            .map(decode_dialog_text)
+        let options = decode_dialog_text(&bytes[sel + 1..])
+            .split('\n')
             .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
             .collect();
         Some((prompt, options))
     }
@@ -1304,6 +1307,23 @@ mod tests {
         assert_eq!(options, vec!["A", "B", "C"]);
         let plain = StringDat::parse(&synth(&[b"Hello"])).expect("parse");
         assert_eq!(plain.menu(0), None);
+    }
+
+    #[test]
+    fn menu_rows_keep_num_parameters_and_blank_rows() {
+        // `{Num:7}` carries the newline byte as its parameter; U+3000 rows
+        // are blank but still hold their option ids.
+        let mut entry = b"Pick:".to_vec();
+        entry.push(CC_SELECTION);
+        entry.extend_from_slice(b"A ");
+        entry.extend_from_slice(&[CC_NUM, CC_NEWLINE]);
+        entry.push(CC_NEWLINE);
+        entry.extend_from_slice(&[0x81, 0x40]);
+        entry.push(CC_NEWLINE);
+        entry.extend_from_slice(b"Never mind.");
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        let (_, options) = dat.menu(0).expect("is a menu");
+        assert_eq!(options, vec!["A {Num:7}", "", "Never mind."]);
     }
 
     #[test]
