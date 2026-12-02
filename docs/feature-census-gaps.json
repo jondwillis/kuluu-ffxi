@@ -5299,7 +5299,7 @@
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: GM-flagged /tell shows as an ordinary Tell line with no GM window in both clients (rows help-desk: Tell from a GM-flagged character); the gmtell multiple-choice prompt (s2c 0x017 kind 0x0C) is not yet paired",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "session-account-service",
     "reachable_on_xi_trial": "partial: GM-flagged tell from a GM account (gmlevel) to the test character; dedicated gmtell window trigger unverified.",
@@ -5330,9 +5330,14 @@
    },
    "evidence": "Layout gmtell present in docs/feature-census-layout-data.json. | w8 2026-12-01: GM-flagged /tell is an ordinary Tell line in both clients (row matched). The gmtell window needs another trigger, likely a GM call reply; find its caller in the recomp source. | Trigger found 2026-12-01 (docs/speaker-gmtell-trigger-research-20261201.md): gmtell is a GM multiple-choice prompt opened by s2c 0x017 kind 0x0C (title plus up to 8 choices, 4-slot queue, automatic 0x0B6 replies). Next: paired trial with GM !menu and printToPlayer(...,12,...). | h7 2026-12-01: The row covers the tell path. The trigger note in the gap evidence says the gmtell window needs a different packet.",
    "scorecard_rows": [
-    "help-desk: Tell from a GM-flagged character arrives as an ordinary Tell line with no GM window"
+    "help-desk: GM tell window: !menu custom menu pick and cancel log lines",
+    "help-desk: GM tell window placement: left panel above the chat log with a hand cursor",
+    "help-desk: GM tell window: a kind-12 prompt from a normal sender opens a choice window",
+    "help-desk: GM tell window: reply tell 'GMTELL(name): Question(title): Result (choice)' and 'Result (Canceled.)'",
+    "help-desk: GM tell window: four-slot queue and the slots-full invalidation tell"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a. s2c 0x017 kind 0x0C, handler 0x100e37a0 (case 0x100e3cb7), prompt store 0x100a40a0 (docs/speaker-gmtell-trigger-research-20261201.md). Recipe on xi-trial with an own leased GM character: type !menu; expect the gmtell window 'Test Menu (Play Effect)' with 3 choices; a pick prints 'Option N Selected', cancel prints 'Test Menu Cancelled'. Variant: !exec player:printToPlayer('Survey Yes No', 12, '<partner>'); 5 rapid prompts give the slots-full reply. No row yet."
+   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a. s2c 0x017 kind 0x0C, handler 0x100e37a0 (case 0x100e3cb7), prompt store 0x100a40a0 (docs/speaker-gmtell-trigger-research-20261201.md). Recipe on xi-trial with an own leased GM character: type !menu; expect the gmtell window 'Test Menu (Play Effect)' with 3 choices; a pick prints 'Option N Selected', cancel prints 'Test Menu Cancelled'. Variant: !exec player:printToPlayer('Survey Yes No', 12, '<partner>'); 5 rapid prompts give the slots-full reply. No row yet.",
+   "resolution_reason": "survey-e1c4-xf paired, ref 4cb22de, game 30261102_0, 2026-12-01: GM tell window observed in both clients for !menu and a normal-sender kind-12 prompt; differences assigned to kuluu-next-f6s0.32.11."
   },
   {
    "family": "help-desk",
@@ -6402,7 +6407,7 @@
    "owner_bead": "kuluu-next-yxn4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: a zone change ends an open NPC event dialogue, and a hit-point loss leaves it open, in both clients (rows npc: Dialogue interrupted); logout during dialogue and engaging combat not covered",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "event-dialogue",
     "reachable_on_xi_trial": "yes: any NPC event; aggro mob near NPC, /logout and zone line.",
@@ -6415,10 +6420,12 @@
    },
    "evidence": "No row. | h7 2026-12-01: Rows cover zoning and damage only.",
    "scorecard_rows": [
-    "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue",
-    "npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open"
+    "npc: /logout and /attack typed during an open NPC event print message 67 and keep the event open",
+    "npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open",
+    "npc: Dialogue interrupted: a zone change ends an open NPC event dialogue"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a (logout, /attack) and b (damage). /logout handler 0x1007cd60 sends c2s 0x0E7 only for actor status 0, 7 or 0x21 and returns silently otherwise. The slash dispatcher refuses with client message 67 'You cannot use that command at this time.' when check 0x10133bd0 rejects the command (check not traced). Recipe on xi-trial, Southern San d'Oria: !exec player:startEvent(17); open the Kuluu chat input properly (the earlier key drive advanced the event); type /logout then /attack; expect line 67 and the event stays open. Damage is covered by 'npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open'."
+   "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a (logout, /attack) and b (damage). /logout handler 0x1007cd60 sends c2s 0x0E7 only for actor status 0, 7 or 0x21 and returns silently otherwise. The slash dispatcher refuses with client message 67 'You cannot use that command at this time.' when check 0x10133bd0 rejects the command (check not traced). Recipe on xi-trial, Southern San d'Oria: !exec player:startEvent(17); open the Kuluu chat input properly (the earlier key drive advanced the event); type /logout then /attack; expect line 67 and the event stays open. Damage is covered by 'npc: Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open'.",
+   "resolution_reason": "survey-e1c4-xf paired, ref 4cb22de, game 30261102_0, 2026-12-01: Logout and /attack during an event paired (kuluu-next-yxn4.64); combat damage and zoning already scored."
   },
   {
    "family": "npc",

@@ -21496,6 +21496,66 @@
    "reason_class": "needs-fix",
    "reason": "Reference stops printing own hit and miss lines after both rows are ON while monster lines continue. Kuluu keeps printing own hit, miss, critical and damage lines with both rows ON. Other categories not toggled.",
    "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "GM tell window: !menu custom menu pick and cancel log lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.11",
+   "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
+   "reason_class": null,
+   "reason": "Both clients log 'Option N Selected' and 'Test Menu Closing' on a pick and 'Test Menu Cancelled' on Escape.",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "GM tell window placement: left panel above the chat log with a hand cursor",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.11",
+   "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the gmtell window as a left-aligned panel above the chat log; Kuluu draws a centred event-style panel. Placement is part of the layout match.",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "GM tell window: a kind-12 prompt from a normal sender opens a choice window",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.11",
+   "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
+   "reason_class": "needs-fix",
+   "reason": "printToPlayer kind 12 opens a 'Survey' window with Yes and No in the reference; Kuluu prints only a grey chat line 'Surveythrr : Survey Yes No'.",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "GM tell window: reply tell 'GMTELL(name): Question(title): Result (choice)' and 'Result (Canceled.)'",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.11",
+   "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
+   "reason_class": "needs-fix",
+   "reason": "The reference sends the reply tell to the sender on pick and cancel; Kuluu sends nothing for a normal-sender prompt.",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "GM tell window: four-slot queue and the slots-full invalidation tell",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.11",
+   "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens queued prompts one at a time and answers prompts 5 and 6 with 'Currently four GMTELL's have been received. This GMTELL was invalidated.'; Kuluu has no queue.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "/logout and /attack typed during an open NPC event print message 67 and keep the event open",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.64",
+   "evidence": "artifacts/survey-e1c4-xf/ (frames, summary.json); ref 4cb22de baseline profile, game 30261102_0; Kuluu Minimum 30 FPS; xi-trial chars 13/14 GM, 2026-12-01, survey-e1c4-xf",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the chat line over event 17 and prints 'You cannot use that command at this time.' for each; Kuluu cannot open the chat line in Dialog mode (Enter advances the event) and agent-socket commands print nothing.",
+   "identity": "november"
   }
  ]
 }
