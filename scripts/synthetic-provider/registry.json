@@ -2981,7 +2981,8 @@
               3089
             ],
             "e": {
-              "Rendezvous_Point": 10069
+              "Rendezvous_Point": 10069,
+              "Rendezvous_Pointbis": 10069
             }
           },
           {
@@ -2998,7 +2999,8 @@
               1024
             ],
             "e": {
-              "Rendezvous_Point": 10069
+              "Rendezvous_Point": 10069,
+              "Rendezvous_Pointbis": 10069
             }
           },
           {
@@ -3015,7 +3017,8 @@
               12305
             ],
             "e": {
-              "Rendezvous_Point": 10069
+              "Rendezvous_Point": 10069,
+              "Rendezvous_Pointbis": 10069
             }
           },
           {
@@ -3032,7 +3035,8 @@
               3089
             ],
             "e": {
-              "Rendezvous_Point": 10071
+              "Rendezvous_Point": 10071,
+              "Rendezvous_Pointbis": 10071
             }
           },
           {
@@ -3049,7 +3053,8 @@
               3089
             ],
             "e": {
-              "Rendezvous_Point": 10072
+              "Rendezvous_Point": 10072,
+              "Rendezvous_Pointbis": 10072
             }
           },
           {
@@ -3066,7 +3071,8 @@
               3089
             ],
             "e": {
-              "Rendezvous_Point": 10069
+              "Rendezvous_Point": 10069,
+              "Rendezvous_Pointbis": 10069
             }
           }
         ],
