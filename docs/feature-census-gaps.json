@@ -6940,7 +6940,7 @@
    "owner_bead": "kuluu-next-yxn4.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static event decode recorded (docs/title-changer-event-research-20261202.md: client menus, masks, row 7 random, announcement lines are server messages via 0x027); provider steps A-G queued in bundle kuluu-next-9mxi; daily random draw is server-only",
    "triage": {
     "fixture_group": "event-dialogue",
     "reachable_on_xi_trial": "unknown: local provider masks the random-title choice and emitted no bard announcement (docs/npc-title-selection-observations-20261122.json).",
@@ -13659,7 +13659,7 @@
    "owner_bead": "kuluu-next-f6s0.28.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static event decode recorded (docs/ancestry-moogle-research-20261202.md); paired trial queued on kuluu-next-f6s0.32.7.1",
    "evidence": "Official discovery lead only. Pinned executable and Kuluu outcomes remain unobserved.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -13732,7 +13732,7 @@
    "owner_bead": "kuluu-next-f6s0.32.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static event decode recorded (docs/ancestry-moogle-research-20261202.md); paired trial queued on kuluu-next-f6s0.32.7.1",
    "evidence": "Official discovery lead only. Client entry, preview, old appearance display and cancellation need executable observation. Reference-only ineligible event 833 displayed a service welcome and directed the player to the official website; no preview or transaction was invoked. See kuluu-next-f6s0.32.7. The paired client flow remains open.",
    "triage": {
     "fixture_group": "lobby-roster / npc event",
