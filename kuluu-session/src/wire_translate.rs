@@ -302,6 +302,7 @@ fn check_to_wire(c: &crate::state::CheckResult) -> wire::CheckResult {
         sub_job_lv: c.sub_job_lv,
         master_lv: c.master_lv,
         linkshell: c.linkshell.clone(),
+        linkshell_icon: c.linkshell_icon,
     }
 }
 
@@ -2019,6 +2020,10 @@ mod tests {
             sub_job_lv: 37,
             master_lv: 0,
             linkshell: "Kuluu".into(),
+            linkshell_icon: Some(kuluu_snapshot::CheckLinkshellIcon {
+                item_id: 513,
+                rgb: [147; 3],
+            }),
         });
         let snap = state_to_snapshot(&s);
         let c = snap.check.expect("check result on the wire");
@@ -2029,6 +2034,8 @@ mod tests {
         assert_eq!((c.main_job, c.main_job_lv), (1, 75));
         assert_eq!((c.sub_job, c.sub_job_lv), (13, 37));
         assert_eq!(c.linkshell, "Kuluu");
+        let icon = c.linkshell_icon.unwrap();
+        assert_eq!((icon.item_id, icon.rgb), (513, [147; 3]));
     }
 
     #[test]

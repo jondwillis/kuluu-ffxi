@@ -2635,6 +2635,12 @@ fn handle_sub_packet(
                     sub_job_lv: g.sub_job_lv,
                     master_lv: g.master_lv,
                     linkshell: g.linkshell_name(),
+                    linkshell_icon: (g.linkshell_item_no != 0).then(|| {
+                        kuluu_snapshot::CheckLinkshellIcon {
+                            item_id: g.linkshell_item_no,
+                            rgb: g.linkshell_icon_rgb(),
+                        }
+                    }),
                 });
             }
             Err(e) => {

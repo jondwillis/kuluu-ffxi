@@ -93,6 +93,7 @@ impl CheckTarget {
 
 /// Detail lines under the focused slot's item name.
 const DETAIL_ROWS: usize = 8;
+const SHELL_ICON_SIZE: crate::hud::style::Length = crate::hud::style::Length::points(16.0);
 /// Stand-in while the checked entity is not (or no longer) in the scene.
 const UNKNOWN_NAME: &str = "???";
 const GRID_COL_PX: f32 = 176.0;
@@ -119,6 +120,7 @@ pub(crate) struct CheckText(CheckRole);
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum IconSlot {
     Cell(EquipmentIndex),
+    Linkshell,
     Detail,
 }
 
@@ -226,15 +228,30 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                         TextColor(theme::FAINT),
                     ));
                 });
+                p.spawn(Node {
+                    align_items: AlignItems::Center,
+                    column_gap: crate::hud::style::space::GUTTER.val(),
+                    ..default()
+                })
+                .with_children(|row| {
+                    row.spawn((
+                        CheckIcon(IconSlot::Linkshell),
+                        Node {
+                            width: SHELL_ICON_SIZE.val(),
+                            height: SHELL_ICON_SIZE.val(),
+                            display: Display::None,
+                            ..default()
+                        },
+                        ImageNode::new(placeholder.clone()),
+                    ));
+                    spawn_text(row, CheckRole::Linkshell, 13.0, theme::TEXT);
+                });
             });
 
-            // Under the window: the focused slot's item card. The target's
-            // linkshell and bazaar message ride here too — 0x0C9/0x0CA carry
-            // them and retail's window has no pane of its own for either.
+            // The focused item and the target's bazaar message appear beneath the equipment grid.
             let (mut n, bg, bd) = menu_frame();
             n.width = Val::Px(CARD_PX);
             root.spawn((n, bg, bd)).with_children(|p| {
-                spawn_text(p, CheckRole::Linkshell, 13.0, theme::TEXT);
                 spawn_text(p, CheckRole::Message, 13.0, theme::MUTED);
                 p.spawn(Node {
                     flex_direction: FlexDirection::Row,
@@ -286,8 +303,6 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: CheckRole, size: f32, color: C
 struct CheckModel<'a> {
     check: Option<&'a kuluu_snapshot::CheckResult>,
     message: Option<&'a str>,
-    /// The target's linkshell pearl colour, for tinting their linkshell name.
-    linkshell_color: Option<Color>,
     wares_enabled: bool,
 }
 
@@ -313,12 +328,7 @@ pub fn wares_enabled(snap: &kuluu_snapshot::SceneSnapshot, target_id: u32) -> bo
 }
 
 fn model<'a>(snap: &'a kuluu_snapshot::SceneSnapshot, target_id: u32) -> CheckModel<'a> {
-    let entity = snap.entities.iter().find(|e| e.id == target_id);
     let name = target_name(snap, target_id);
-    let linkshell_color = entity.filter(|e| e.char_flags.linkshell).map(|e| {
-        let [r, g, b] = e.char_flags.linkshell_color;
-        Color::srgb_u8(r, g, b)
-    });
     // 0x0CA carries only the target's name, so it is only theirs if it matches.
     let message = snap
         .check_message
@@ -329,7 +339,6 @@ fn model<'a>(snap: &'a kuluu_snapshot::SceneSnapshot, target_id: u32) -> CheckMo
     CheckModel {
         check: snap.check.as_ref().filter(|c| c.target_id == target_id),
         message,
-        linkshell_color,
         wares_enabled: wares_enabled(snap, target_id),
     }
 }
@@ -420,6 +429,12 @@ pub(crate) fn update_check_view(
     for (icon, mut node, mut image) in icon_q.iter_mut() {
         let item = match icon.0 {
             IconSlot::Cell(slot) => equipped(slot),
+            IconSlot::Linkshell => m.check.filter(|c| !c.linkshell.is_empty()).and_then(|c| {
+                let icon = c.linkshell_icon?;
+                let [r, g, b] = icon.rgb;
+                image.color = Color::srgba_u8(r, g, b, 128);
+                Some(icon.item_id)
+            }),
             IconSlot::Detail => focused_item,
         };
         match item.and_then(|n| icon_cache.ensure(n, &dat_root, &mut images)) {
@@ -484,11 +499,7 @@ fn role_value(
     match role {
         CheckRole::Linkshell => match m.check.map(|c| c.linkshell.as_str()).unwrap_or("") {
             "" => (String::new(), theme::TEXT, false),
-            ls => (
-                format!("Linkshell: {ls}"),
-                m.linkshell_color.unwrap_or(theme::TEXT),
-                true,
-            ),
+            ls => (ls.to_owned(), theme::TEXT, true),
         },
         CheckRole::Message => match m.message {
             Some(msg) => (msg.to_string(), theme::MUTED, true),
@@ -636,6 +647,7 @@ mod tests {
             sub_job_lv: 37,
             master_lv: 0,
             linkshell: String::new(),
+            linkshell_icon: None,
         };
         assert_eq!(job_ribbon(Some(&c)), "Lv.75 Black Mage / Lv.37 White Mage");
         c.sub_job = 0;
@@ -663,6 +675,7 @@ mod tests {
             sub_job_lv: 0,
             master_lv: 0,
             linkshell: String::new(),
+            linkshell_icon: None,
         };
         assert_eq!(job_ribbon(Some(&anon)), UNKNOWN_JOB_RIBBON);
         assert_eq!(job_ribbon(None), UNKNOWN_JOB_RIBBON);

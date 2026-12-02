@@ -100,7 +100,14 @@ impl EquipInspectGeneral {
     /// The equipped linkshell's name, or empty when the target wears no pearl
     /// (LSB leaves `sComLinkName` zeroed — 0x0c9_equip_inspect_general.cpp GENERAL::GENERAL).
     pub fn linkshell_name(&self) -> String {
+        if self.linkshell_item_no == 0 {
+            return String::new();
+        }
         crate::linkshell_name::decode(&self.linkshell_name_raw)
+    }
+
+    pub fn linkshell_icon_rgb(&self) -> [u8; 3] {
+        [0, 4, 8].map(|shift| 56 + 13 * ((self.linkshell_color_raw >> shift) & 15) as u8)
     }
 }
 
@@ -183,7 +190,7 @@ mod equip_inspect_tests {
         buf[4..6].copy_from_slice(&0x01A2u16.to_le_bytes()); // ActIndex
         buf[6] = 0x01; // OptionFlag = GENERAL
         buf[10..12].copy_from_slice(&513u16.to_le_bytes()); // linkshell ItemNo
-        buf[12..28].copy_from_slice(&crate::linkshell_name::encode("Kuluu")); // sComLinkName
+        buf[12..19].copy_from_slice(&[0xb5, 0x54, 0x96, 0x15, 0x93, 0x13, 0xfc]);
         buf[28..30].copy_from_slice(&0xABCDu16.to_le_bytes()); // sComColor
         buf[30] = 1; // job[0] = WAR
         buf[31] = 13; // job[1] = NIN
@@ -204,7 +211,16 @@ mod equip_inspect_tests {
         assert_eq!(g.unique_no, 0x0104_00D2);
         assert_eq!(g.act_index, 0x01A2);
         assert_eq!(g.linkshell_item_no, 513);
-        assert_eq!(g.linkshell_name(), "Kuluu");
+        assert_eq!(g.linkshell_name(), "Surveyls");
+        assert_eq!(
+            EquipInspectGeneral {
+                linkshell_item_no: 0,
+                ..g
+            }
+            .linkshell_name(),
+            ""
+        );
+        assert_eq!(g.linkshell_icon_rgb(), [225, 212, 199]);
         assert_eq!(g.linkshell_color_raw, 0xABCD);
         assert_eq!(g.main_job, 1);
         assert_eq!(g.sub_job, 13);

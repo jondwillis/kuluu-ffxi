@@ -1223,6 +1223,8 @@ pub struct CheckResult {
     /// `sComLinkName`; empty when the target wears no pearl.
     #[serde(default)]
     pub linkshell: String,
+    #[serde(default)]
+    pub linkshell_icon: Option<kuluu_snapshot::CheckLinkshellIcon>,
 }
 
 impl CheckResult {
@@ -1237,6 +1239,7 @@ impl CheckResult {
             sub_job_lv: 0,
             master_lv: 0,
             linkshell: String::new(),
+            linkshell_icon: None,
         }
     }
 }
@@ -3385,6 +3388,7 @@ impl SessionState {
                 sub_job_lv,
                 master_lv,
                 linkshell,
+                linkshell_icon,
             } => {
                 let r = self.check_result_mut(*target_id, *act_index);
                 let next = (*main_job, *sub_job, *main_job_lv, *sub_job_lv, *master_lv);
@@ -3404,6 +3408,8 @@ impl SessionState {
                 ) = next;
                 changed |= r.linkshell != *linkshell;
                 r.linkshell.clone_from(linkshell);
+                changed |= r.linkshell_icon != *linkshell_icon;
+                r.linkshell_icon = *linkshell_icon;
                 changed
             }
             AgentEvent::CheckMessageReceived { name, message } => {
@@ -4906,6 +4912,8 @@ pub enum AgentEvent {
         master_lv: u8,
         /// Already unpacked from the 6-bit `sComLinkName`; empty = no pearl.
         linkshell: String,
+        #[serde(default)]
+        linkshell_icon: Option<kuluu_snapshot::CheckLinkshellIcon>,
     },
 
     /// s2c 0x0CA INSPECT_MESSAGE: the checked PC's name and bazaar message.

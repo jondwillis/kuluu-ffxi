@@ -2284,6 +2284,10 @@ fn check_result_accumulates_equipment_batches_and_general() {
         sub_job_lv: 37,
         master_lv: 0,
         linkshell: "Kuluu".into(),
+        linkshell_icon: Some(kuluu_snapshot::CheckLinkshellIcon {
+            item_id: 513,
+            rgb: [147; 3],
+        }),
     });
     let r = s.check_result.as_ref().expect("accumulated");
     assert_eq!(r.target_id, 0xCAFE);

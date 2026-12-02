@@ -58,25 +58,7 @@ pub fn linkshell_colour_levels(extdata: &[u8; 24]) -> [u8; 3] {
 /// The original self-item name alphabet differs from the existing server-derived check-name codec.
 /// Malformed leading-zero data remains unavailable instead of inventing the original scratch-buffer contents.
 pub fn linkshell_item_name(extdata: &[u8; 24]) -> Option<String> {
-    let packed = &extdata[9..];
-    if packed[0] == 0 {
-        return None;
-    }
-    let mut name = String::new();
-    for index in 0..20 {
-        let bit = index * 6;
-        let byte = bit / 8;
-        let shift = bit % 8;
-        let pair = u16::from_be_bytes([packed[byte], packed.get(byte + 1).copied().unwrap_or(0)]);
-        let code = ((pair >> (10 - shift)) & 63) as u8;
-        match code {
-            0..=26 => name.push(char::from(code + 96)),
-            27..=52 => name.push(char::from(code + 38)),
-            62 => name.push(' '),
-            _ => break,
-        }
-    }
-    Some(name)
+    crate::linkshell_name::decode_present(&extdata[9..])
 }
 
 /// Packs a linkshell name for c2s 0x0C4 with the alphabet [`linkshell_item_name`] reads.

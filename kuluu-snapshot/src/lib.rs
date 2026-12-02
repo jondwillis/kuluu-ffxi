@@ -184,7 +184,8 @@ pub use self_chat::*;
 // v99: CutsceneCue::ActorMove.spatial - opcode 0x5A three-axis travel.
 // v100: CutsceneCue::ActorTransform - the event NPC current work transform.
 // v101: Event map openers carry an authored submap and placed markers carry their slot.
-pub const PROTOCOL_VERSION: u32 = 101;
+// v102: Check replies include the equipped linkshell icon and tint.
+pub const PROTOCOL_VERSION: u32 = 102;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1792,6 +1793,12 @@ pub struct WidescanTracked {
     pub z: f32,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CheckLinkshellIcon {
+    pub item_id: u16,
+    pub rgb: [u8; 3],
+}
+
 /// `equipped` is indexed by SAVE_EQUIP_KIND slot id (0 = Main .. 15 = Back);
 /// jobs are zero while the target is /anon.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1806,6 +1813,8 @@ pub struct CheckResult {
     /// Equipped linkshell's name; empty when the target wears no pearl.
     #[serde(default)]
     pub linkshell: String,
+    #[serde(default)]
+    pub linkshell_icon: Option<CheckLinkshellIcon>,
 }
 
 /// s2c 0x0CA INSPECT_MESSAGE: the checked PC's bazaar/seek message.
@@ -3687,7 +3696,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 101;
+        const VERSION: u32 = 102;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
