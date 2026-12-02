@@ -11348,7 +11348,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.36.1",
    "evidence": "artifacts/parity-survey-61fc/w11/pairs/po03.png, artifacts/parity-survey-61fc/w11/pairs/po09.png",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Scored inside the 0.9:1 presentation tolerance: same hue and channel ratio (2:1:1); Kuluu is about 13% darker on sampled anti-aliased glyph pixels. Information and emphasis (party-claim red versus other claim colours) match. Tolerance stated after the P-C1 audit question (survey-485f, 2026-12-02); exact owned-palette value stays with kuluu-next-f6s0.36.1."
   },
   {
    "family": "pets",
