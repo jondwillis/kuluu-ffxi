@@ -2635,7 +2635,7 @@
    "owner_bead": "kuluu-next-f6s0.27.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research recorded; paired trial kuluu-next-f6s0.27.7.5 open",
+   "state": "partial: menus, trade, hatch, scene model, naming and debug route paired 2026-12-02 (zz33 752702d9); condition, care, schedule, give-up, retire, report clock and cursor open in kuluu-next-f6s0.27.7.9",
    "triage": {
     "fixture_group": "chocobo-raising",
     "reachable_on_xi_trial": "yes (scripts present): ENABLE_CHOCOBO_RAISING = true; VCS trainers (e.g. Southern_San_dOria/npcs/Hantileon.lua -> xi.chocoboRaising.*).",
@@ -2671,7 +2671,17 @@
    },
    "evidence": "No scorecard row covers this workflow.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): layouts chocobat/choconor/chocopc have no DLL reference; trainer Hantileon 17719570 zone 230 events 817, 821-831, 852; dialog 6650 care plan 10638/10788-10790, growth 10763/10939, hatch 11101, feeding 11846-11864. Partly covered by rows 'npc: Chocobo trainer Hantileon without a chocobo: trade-an-egg greeting' and 'transport: Chocobo stable debug menu header for an unnamed chocobo'; the care-plan and growth branches need a staged chocobo.",
-   "observation_2026_12_02": "survey-e1c4-zd static research docs/chocobo-raising-research-20261202.md (9242a4d9): event map, server commands, dialog 6650 menus; Kuluu misses 0xC3/0x84/0x85 (f6s0.27.7.1), 0x86 (.2), 0x13 (.3), 0xAA (.4), 0x83 (f6s0.30.6.2), 0x9D 07 (f6s0.32.7.2), <1c> from 0x033 (yxn4.29.1). Paired trial f6s0.27.7.5; rows wait for it."
+   "observation_2026_12_02": "survey-e1c4-zd static research docs/chocobo-raising-research-20261202.md (9242a4d9): event map, server commands, dialog 6650 menus; Kuluu misses 0xC3/0x84/0x85 (f6s0.27.7.1), 0x86 (.2), 0x13 (.3), 0xAA (.4), 0x83 (f6s0.30.6.2), 0x9D 07 (f6s0.32.7.2), <1c> from 0x033 (yxn4.29.1). Paired trial f6s0.27.7.5; rows wait for it. | 2026-12-02 survey-e1c4: Beads kuluu-next-f6s0.27.7.6 (hatch/823 stall), kuluu-next-f6s0.27.7.7 (scene model), kuluu-next-f6s0.27.7.8 (naming word list), kuluu-next-f6s0.27.7.9 (re-trial)",
+   "scorecard_rows": [
+    "npc: Chocobo trainer Hantileon without a chocobo: trade-an-egg greeting",
+    "npc: Chocobo raising: egg trade to Hantileon dialog text (trade sent by agent command)",
+    "npc: Chocobo raising: egg-stage Hantileon menu rows",
+    "npc: Chocobo raising: chick-stage Hantileon menu, nine rows (10585)",
+    "npc: Chocobo raising: hatch intro and report",
+    "npc: Chocobo raising: egg and chick scene model",
+    "npc: Chocobo raising: naming flow word lists and completion",
+    "npc: Chocobo raising: VCS debug chocobo growth-stage control (event 0x9D 07)"
+   ]
   },
   {
    "family": "activities",
