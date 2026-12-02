@@ -1,0 +1,33 @@
+{
+ "schema": "kuluu.two-client-chat-filter-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w10",
+ "identities": {
+  "summary": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json; manifest not re-read), --reference-profile baseline launcher manifest build/reference-november/build/milestone-evidence/launches/baseline-pa9zwtbq, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu (not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts svref1111/svnat1111 chars Surveyref(9)/Surveynat(10), West Ronfaure (100); server xi-trial; reference control port 54310, Kuluu key-drive 127.0.0.1:55310"
+ },
+ "fixture": {
+  "accounts": {
+   "reference": "svref1111 accid 1006 char Surveyref charid 9",
+   "kuluu": "svnat1111 accid 1007 char Surveynat charid 10"
+  },
+  "restore": "artifacts/survey-485f/w10/fixture/before.sql (dump.sh: chars and char_* rows for charids 9,10) vs after3.sql identical (cmp). First restore attempt hit trigger error 1442 after deleting rows; recovered by reinserting chars (trigger-created default child rows deleted) and the child tables from before.sql. Clients shut down first (SIGTERM after /logout)."
+ },
+ "cases": {
+  "say_shout_off_and_emotes_hold_release": {
+   "bead": "kuluu-next-1yjl.20",
+   "result": "Not scored. Both clients showed other player's say/shout/tell/emote lines with filters at Say ON/Hold and Shout ON (ref e1-e4, g1-g2, k1; kuluu i5, n1). Say OFF/Shout OFF and Emotes Hold-then-release were set through blind key sequences without a readback frame of the final states on both clients, so suppression and held-line release remain unobserved.",
+   "frames": "ref e*,g*,k*; kuluu i*,n*,o*"
+  },
+  "battle_category_filters": {
+   "bead": "kuluu-next-1yjl.20",
+   "result": "Not scored. Reference fight (z4): own hits, critical, monster misses and defeat lines shown with Attacks by you ON. Kuluu fight (d2-d4) with Attacks/Missed OFF reached 'Unable to see the Forest Hare' then out-of-range (the known targeting issue, kuluu-next-axig family) so no line comparison. Kuluu /lockon prints '/lockon: not supported yet' (kuluu-next-rpig).",
+   "frames": "ref z1 z4; kuluu d1-d4 x3"
+  },
+  "log_window_battle_routing": {
+   "bead": "kuluu-next-1yjl.20",
+   "result": "Matched: Vertical default puts chat in Window 2 and combat lines in Window 1 on both clients.",
+   "frames": "ref b1; kuluu c7"
+  }
+ },
+ "harness_notes": "Reference chat_send takes {line}; ref keys 'w' moves, 'kp8' does not exist. Kuluu Tab cycles target; key-drive {key:'w',down:true} walks."
+}
