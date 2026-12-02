@@ -23622,6 +23622,62 @@
    "bead": "kuluu-next-f6s0.27.15.2",
    "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario rendezvous-battle-level-report (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass invitee receives the first-day item",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario invitee-first-day-grant (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass inviter 40th-day grant and repeat refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario inviter-40-grant-and-repeat-refusal (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass all items received at 365 days (invitee and inviter wording)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario 365-all-received (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass 100th-day inviter menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario day-100-menu-inviter (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile); rows and order match; the reference docks the list bottom-left and Kuluu centres it, scored inside tolerance as for the 40th-day menus",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass 100th-day invitee menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario day-100-menu-invitee (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass invite limit refusal (15 people)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario invite-limit-refusal (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass party makeup changed refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario party-changed-refusal (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile)",
+   "identity": "november"
   }
  ]
 }

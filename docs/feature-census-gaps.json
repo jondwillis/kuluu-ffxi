@@ -9674,7 +9674,7 @@
     "npc: Ambleon’s Gold World Pass price quote and purchase confirmation"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. Dedicated path is event VM opcodes 0x87/0x88 (Kuluu returns Unimplemented: ffxi-event vm.rs OP_FRIENDPASS_87/_88); reference handler not located. Recipe gold-world-pass: xi-trial, two leased accounts in a party, Ambleon event 710 Port San d'Oria: talk, choose the pass, Yes; expect 1000 gil quote then 167 hours left and a 10-digit code. Stage char_world_passes rows for outstanding and expiry lines; capture 0x032/0x034 params and 0x87/0x88 operands.",
-   "observation_2026_12_02": "2026-12-01 survey-e1c4-xh: row 'npc: Gold World Pass purchase with an outstanding pass...' different, kuluu-next-yxn4.65 (opcode 0x87). Recipe fix: code base 9000000000 overflows char_world_passes.code (int unsigned); use 3000000000 + charid*100."
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xh: row 'npc: Gold World Pass purchase with an outstanding pass...' different, kuluu-next-yxn4.65 (opcode 0x87). Recipe fix: code base 9000000000 overflows char_world_passes.code (int unsigned); use 3000000000 + charid*100. | zz24 16543735: Kuluu no-pass party guidance matches (existing row). One-time use at character creation still needs a fresh character; see lobby trial zz31 for gap 270"
   },
   {
    "family": "npc",
@@ -9685,7 +9685,7 @@
    "owner_bead": "kuluu-next-f6s0.32.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: claim gate, inviter and invitee 40th-day menus, inventory-full refusal scored 2026-12-02 (survey-e1c4-zz16); day-70 swimsuit names needs-fix (yxn4.67); invitee 1st-day grant, repeat 40th-day refusal, 365 same-role line, 100th-day menu and invite-limit/party-changed/days-left refusals open on kuluu-next-f6s0.32.5",
+   "state": "partial: claim gate, milestone menus, grants, 365-day, invite-limit and party-changed refusals scored (zz16, zz24 16543735); day-70 swimsuit names differ (yxn4.67); invitee 40th-day repeat refusal and 100th-day days-left line need Kuluu captures",
    "triage": {
     "fixture_group": "gold-world-pass",
     "reachable_on_xi_trial": "partial: Ambleon.lua; milestone dates need SQL-staged recruitment dates.",
@@ -9729,9 +9729,16 @@
     "npc: Ambleon's invitee 40th-day choice menu lists Let me think, Sprout beret and item list I",
     "npc: Ambleon refuses a Gold World Pass item when the inventory is full",
     "npc: Ambleon's 70th-day item list shows the swimsuit pair names for the character's race",
-    "npc: Ambleon blocks the inviter's milestone choice until the invitee has claimed it"
+    "npc: Ambleon blocks the inviter's milestone choice until the invitee has claimed it",
+    "npc: Ambleon's Gold World Pass invitee receives the first-day item",
+    "npc: Ambleon's Gold World Pass inviter 40th-day grant and repeat refusal",
+    "npc: Ambleon's Gold World Pass all items received at 365 days (invitee and inviter wording)",
+    "npc: Ambleon's Gold World Pass 100th-day inviter menu",
+    "npc: Ambleon's Gold World Pass 100th-day invitee menu",
+    "npc: Ambleon's Gold World Pass invite limit refusal (15 people)",
+    "npc: Ambleon's Gold World Pass party makeup changed refusal"
    ],
-   "observation_2026_12_02": "survey-e1c4-zz16 xi-trial 2026-12-02 (pin 4cb22de): docs/gold-world-pass-rewards-paired-observations-20261202.json; 5 matched rows, 1 needs-fix; reference-only text recorded for the invitee 1st-day grant (12 copper vouchers + Echad ring) and the repeat refusal."
+   "observation_2026_12_02": "survey-e1c4-zz16 xi-trial 2026-12-02 (pin 4cb22de): docs/gold-world-pass-rewards-paired-observations-20261202.json; 5 matched rows, 1 needs-fix; reference-only text recorded for the invitee 1st-day grant (12 copper vouchers + Echad ring) and the repeat refusal. | zz24 16543735: 7 rows matched (docs/gold-world-pass-remainder-paired-observations-20261202.json); open: Kuluu invitee 40th-day repeat refusal and Kuluu 100th-day 'received, N days left' line (reference captured, Kuluu not)"
   },
   {
    "family": "chat",
