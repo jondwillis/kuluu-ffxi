@@ -1,0 +1,230 @@
+{
+ "run": "survey-485f-w30 2026-12-02, bundle kuluu-next-8nbt, one server:lock hold on xi-survey",
+ "identity": {
+  "host": "MacBookPro.lan (lock server over ssh 100.83.177.9)",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_profile": "baseline (run-reference.py --reference-profile baseline, port 54340; relaunched once after a connection drop)",
+  "kuluu": "target/debug/kuluu launched 2026-12-02 00:10 --menu-profile baseline --graphics-profile saved; the file was replaced at 00:26 (sha256 e8620cbe, water-branch build) after launch, so the running process is the earlier 2026-12-01 23:45 build, sha256 prefix 99a9334abf0e (full hash not retained), branch not verified; repo HEAD 34e2521f",
+  "pair": "Surveyref (reference) / Surveynat (Kuluu), accounts svref1111 / svnat1111",
+  "settings": "clear weather via !setweather 0; frames downscaled to 1280 wide; Kuluu 2560x1600 raw, reference 1280x800-ish raw"
+ },
+ "clock_method": "!addtime is absolute; offset = (T*144 - (now+lead-1009810800)) mod 3456 (+24192*N for moon steps); client takes time at zone-in (!pos / setPos); frame Vana hour computed from real time and offset, cross-checked with the !addtime chat echo",
+ "cases": {
+  "A_south_sandoria_lamps": {
+   "zone": 230,
+   "command": "!pos -52 -2.5 -9 230",
+   "dusk_run": "17:10-19:28 Vana, 165 frames every 2 s per client",
+   "dawn_run": "05:40-07:45 Vana, 150 frames every 2 s per client",
+   "files": [
+    "artifacts/survey-485f/w30/kuluu/sdo_dusk_k_*.jpg",
+    "artifacts/survey-485f/w30/ref/sdo_dusk_r_*.jpg",
+    "artifacts/survey-485f/w30/kuluu/sdo_dawn_k_*.jpg",
+    "artifacts/survey-485f/w30/ref/sdo_dawn_r_*.jpg",
+    "artifacts/survey-485f/w30/sdo_dusk_k.json",
+    "artifacts/survey-485f/w30/sdo_dusk_r.json",
+    "artifacts/survey-485f/w30/sdo_dawn_k.json",
+    "artifacts/survey-485f/w30/sdo_dawn_r.json"
+   ],
+   "results": {
+    "dusk_switch_on": "Kuluu lamp-region mean luminance starts rising at 18:51 (46.5 to 72.9 by 19:24); reference lamp brightens at about 19:00-19:06 (mean 54.8 to 65.6, max 217 to 248), reaching bright halo by 19:20. Timing agrees within a few Vana minutes.",
+    "dawn_switch_off": "Kuluu glow fades 06:20-06:54 (mean 60 to 40); reference halo falls 06:30-06:56 (mean 76 to 59). Agrees.",
+    "lit_state_brightness": "Reference lit glass bright yellow-white with wide halo; Kuluu glass dull, halo smaller and dimmer (same as kuluu-next-ycuz).",
+    "scene_light_step": "Kuluu top-400-row mean luminance 34.7 at 17:56 to 43.9 at 18:01 (+25%); reference smooth 58.7 (17:53), 56.8 (18:00), 56.1 (18:06). Camera heading differs between clients (reference is in profile) so only the within-series step is compared."
+   },
+   "caveat": "First reference run did not zone (chat '!pos' command error right after !addtime); discarded and rerun. Camera and heading differ slightly between clients."
+  },
+  "B_north_sandoria_lamps": {
+   "observed": false,
+   "cause": "!pos -207.5 -7.2 102.4 231 and three offsets frame no lamp (camera inside geometry or dark); no paired frames kept"
+  },
+  "C_lower_jeuno_streetlamps": {
+   "observed": false,
+   "cause": "!pos -118 -1 -168 245 left the Kuluu character outside walkable geometry above water; no lamp visible 00:50-01:20 Vana; reference not run",
+   "files": [
+    "artifacts/survey-485f/w30/kuluu/jeuno_on_k_*.jpg"
+   ]
+  },
+  "D_selbina_sky_hourly": {
+   "zone": 248,
+   "pose": "!exec player:setPos(46,1.04,-47.5,128,248)",
+   "camera": "level frame and arrow-up hold 600 ms",
+   "hours_vana": [
+    17.5,
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    19,
+    21
+   ],
+   "files": [
+    "artifacts/survey-485f/w30/kuluu/selb_*.jpg",
+    "artifacts/survey-485f/w30/ref/selb_*.jpg",
+    "artifacts/survey-485f/w30/selb.json",
+    "artifacts/survey-485f/w30/sky_band.json"
+   ],
+   "sky_band_rgb_mean_x300-900_y20-120_ref_vs_kuluu": {
+    "1750": [
+     [
+      111,
+      93,
+      124
+     ],
+     [
+      108,
+      90,
+      115
+     ]
+    ],
+    "0": [
+     [
+      20,
+      19,
+      31
+     ],
+     [
+      7,
+      6,
+      11
+     ]
+    ],
+    "300": [
+     [
+      26,
+      27,
+      48
+     ],
+     [
+      19,
+      18,
+      36
+     ]
+    ],
+    "600": [
+     [
+      54,
+      54,
+      67
+     ],
+     [
+      47,
+      46,
+      58
+     ]
+    ],
+    "900": [
+     [
+      65,
+      81,
+      133
+     ],
+     [
+      60,
+      74,
+      116
+     ]
+    ],
+    "1200": [
+     [
+      115,
+      151,
+      241
+     ],
+     [
+      104,
+      134,
+      211
+     ]
+    ],
+    "1500": [
+     [
+      202,
+      194,
+      232
+     ],
+     [
+      172,
+      170,
+      199
+     ]
+    ],
+    "1900": [
+     [
+      53,
+      48,
+      70
+     ],
+     [
+      44,
+      40,
+      59
+     ]
+    ],
+    "2100": [
+     [
+      32,
+      29,
+      46
+     ],
+     [
+      25,
+      23,
+      38
+     ]
+    ]
+   },
+   "notes": "06:00-12:00 within about 0.9; 19:00-03:00 Kuluu darker; 15:00 withheld (sun glare and camera pitch); frame HUD times 17:29-3:00 per chat echo."
+  },
+  "E_moon_phases": {
+   "zone": 248,
+   "time": "03:00 Vana, N x 7 Vana days (24192 s) from the current date (waning crescent 38% at N=0)",
+   "N_values": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10
+   ],
+   "files": [
+    "artifacts/survey-485f/w30/kuluu/moon_*.jpg",
+    "artifacts/survey-485f/w30/ref/moon_*.jpg",
+    "artifacts/survey-485f/w30/kuluu/moonb_*.jpg",
+    "artifacts/survey-485f/w30/ref/moonb_*.jpg",
+    "artifacts/survey-485f/w30/moon.json",
+    "artifacts/survey-485f/w30/moonb.json"
+   ],
+   "results": {
+    "N0": "ref and Kuluu pink waning crescent upper-left, same place (run 1)",
+    "N2": "no disc in either",
+    "N4": "waxing crescent cyan, shape/size/position match",
+    "N6": "violet crescent/quarter, match",
+    "N8": "Kuluu full red disc high; reference blue gibbous lower in sky (differs)",
+    "N10": "reference blue disc near frame bottom edge; Kuluu inconsistent between runs, withheld"
+   },
+   "caveat": "Run 1 reference connection dropped after the large time jump (frames N>=2 invalid, error FFXI-4201); reference relaunched, run 2 (moonb) used for N>=2. Weather clouds persisted in run 2."
+  },
+  "F_valentine": {
+   "observed": false,
+   "cause": "not run: accounts lease and host capacity ran out"
+  }
+ },
+ "beads": {
+  "commented": [
+   "kuluu-next-45l.1",
+   "kuluu-next-fk50.15.1",
+   "kuluu-next-f6s0.39.4",
+   "kuluu-next-fk50.96",
+   "kuluu-next-fk50.15.2",
+   "kuluu-next-ycuz",
+   "kuluu-next-fk50.15.5"
+  ],
+  "filed": [
+   "kuluu-next-rq2o"
+  ]
+ },
+ "cleanup": "reference cleared with lease.py clear --kill (account may stay logged in until timeout); Kuluu client killed; lock released (DB reset); leases released; no xi-trial state touched"
+}
