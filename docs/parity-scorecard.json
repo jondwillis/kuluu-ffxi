@@ -23094,6 +23094,68 @@
    "reason": "The reference self plate shows a different team colour from the staged value (2 blue, 3 yellow, 4 blue, 5 green, 6 blue), so it reads its own allegiance from another source than the remote plate; Kuluu shows the staged colour. Byte source (0x037 0x34..0x39 or 0x00D 0x29/0x32) still to be logged.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 833 not eligible: lines 12222 and 12223, then the event ends",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.1",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 833 cooldown: five lines then Yes/No query with cursor on Yes; No ends silently",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.1",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 833 cooldown query: Escape ends the event silently",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.1",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 833 cooldown Yes (option 3): business line then completion line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.1",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 832 main menu and race submenu ignore cancel keys (Escape, Backspace, Left)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference ignores every cancel key in the main menu and race submenu. Kuluu stalls at opcode 0xB6 (offset 3168) after the four entry lines and closes the event as Cancelled, so no menu appears. Fixing the 0xB6 widths is a prerequisite; then re-pair the cancel keys."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 832 Exit sends the event-end c2s with the exit option",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Exit c2s captured. Kuluu never reaches the menu because of the 0xB6 stall, so its Exit packet is unobserved. Re-pair after the VM fix."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 833 Yes c2s 0x5B option payload matches reference bytes",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.1",
+   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference c2s 0x5B captured (5b 0a d1 03 c7 80 0e 01 03 00 00 00 c7 00 01 00 e8 00 41 03). The Kuluu trace did not record c2s 0x5B; the paired trial must capture it with a packet trace and compare."
   }
  ]
 }

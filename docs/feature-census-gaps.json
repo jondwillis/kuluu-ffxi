@@ -13837,7 +13837,14 @@
     "lobby: Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
     "lobby: Ancestry Moogle confirm prompts 12250 and 12251 declined with No return to the menu",
     "lobby: Ancestry Moogle exit after edits asks 12235/12236 and leaves on Yes",
-    "lobby: Ancestry Moogle exit with no edits leaves without a confirm"
+    "lobby: Ancestry Moogle exit with no edits leaves without a confirm",
+    "lobby: Ancestry Moogle event 833 not eligible: lines 12222 and 12223, then the event ends",
+    "lobby: Ancestry Moogle event 833 cooldown: five lines then Yes/No query with cursor on Yes; No ends silently",
+    "lobby: Ancestry Moogle event 833 cooldown query: Escape ends the event silently",
+    "lobby: Ancestry Moogle event 833 cooldown Yes (option 3): business line then completion line",
+    "lobby: Ancestry Moogle event 832 main menu and race submenu ignore cancel keys (Escape, Backspace, Left)",
+    "lobby: Ancestry Moogle event 832 Exit sends the event-end c2s with the exit option",
+    "lobby: Ancestry Moogle event 833 Yes c2s 0x5B option payload matches reference bytes"
    ],
    "observation_2026_12_02": "survey-e1c4-zm paired trial docs/ancestry-moogle-paired-observations-20261202.json (ba945707): reference full flow; Kuluu stalls at 0xB6 in event 832; 10 rows (1 different, 9 missing, needs-fix) owned by f6s0.32.7.2 and kuluu-next-f6s0.32.7.3; Escape-cancel row not scored (reference behaviour unresolved); 833 inspection paths and option-3 server list unobserved (gap 545)"
   },
