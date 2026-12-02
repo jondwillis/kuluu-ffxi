@@ -7704,7 +7704,7 @@
    "owner_bead": "kuluu-next-fk50.15.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: Selbina dock lamp on/off and dusk glare scored 2026-12-02 (implement-9367-wg, bundle kuluu-next-3uul); time-gated NPC visibility and Lower Jeuno door-type streetlamps (survey-485f-h19 recipe) open",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time and !addtime exist",
@@ -7716,7 +7716,11 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, one leased pair. Lower Jeuno (zone 245) streetlamps are door-type NPCs 17780881 onward (names _l00.., door_id ASCII '_l00'). The first is at (-118.14, -1.2, -171.104): !pos -118 -1 -168 245. Option A: zero clock shift, '!exec GetNPCByID(17780881):setAnimation(xi.anim.OPEN_DOOR)', capture, then CLOSE_DOOR. Option B: '!addtime' to 00:50 and 04:50 Vana, then wait across 01:00 (Vhana lights the lamps) and 05:00 (communityServiceCleanup turns them off). A second prop: Ro'Maeve (122) moongates _3e0 17277196 (184.5, -7.1, 14.3) and _3e1 17277197, via the same setAnimation route. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. LSB scripts/zones/Lower_Jeuno/npcs.yaml: lamps have look type door, entity_flags 4099, animation close_door, status normal. They go through the s2c 0x00E animation open/close door path, the same one as doors. Zone.lua onGameHour: 01:00 lamps on, 05:00 off. The Selbina lamps row is a partial cover (time-gated lamp lighting). A Jeuno lamp pair would score the general case."
    },
    "evidence": "w7 2026-12-01: candidate Selbina-Mhaura ferry (the reference logged arrival announcements); no boundary timing extracted yet.",
-   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: NPC visibility by time was not observed; only lamps were paired. Remains open on kuluu-next-fk50.15.1."
+   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: NPC visibility by time was not observed; only lamps were paired. Remains open on kuluu-next-fk50.15.1.",
+   "scorecard_rows": [
+    "world-render: Selbina dock lamps unlit at 17:20 and 05:23, lit at night",
+    "world-render: Selbina dock lamp glare halo at 17:50"
+   ]
   },
   {
    "family": "world-render",
@@ -7727,7 +7731,7 @@
    "owner_bead": "kuluu-next-fk50.15.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: Selbina 17:20, 17:50, 19:50, 23:4x and 05:2x scored 2026-12-02 (implement-9367-wg, bundle kuluu-next-3uul); the remaining hours open",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time",
@@ -7739,7 +7743,12 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, Selbina (248) arrival pose. '!setweather 0' (clear). For h=0..23: '!addtime <seconds to reach h:00>' (absolute offset; 1 Vana hour = 144 earth s), zone out and in so 0x00A ntTime resyncs, capture the sky with the same camera on both clients. The three rows are partial covers; the remaining 21 hours need the sweep. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. luautils SetTimeOffset resets the offset and then adds the value, so !addtime is absolute. The client takes the clock from 0x00A, so each step needs a zone."
    },
    "evidence": "Row 'world-render: Dusk sky colour' covers one hour. | w7 2026-12-01 partial: Kuluu sky darker at every sampled hour 17:56-02:25 (for example 23:55 (56,51,61) against (24,25,39)), but the FOV difference (kuluu-next-fk50.90) moves sample regions. Dawn and 02:25-07:56 are not covered. Resume after the FOV calibration.",
-   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: paired at 17:20, 17:50, 19:50, 23:4x and 05:23 only; rows 'Selbina sky colour at night (23:4x) and dawn (05:2x), camera tilted up' matched, dusk ~10-13% darker undecided. Remaining: the other hours and a dusk threshold decision with FOV-matched resample (kuluu-next-fk50.15.2)."
+   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: paired at 17:20, 17:50, 19:50, 23:4x and 05:23 only; rows 'Selbina sky colour at night (23:4x) and dawn (05:2x), camera tilted up' matched, dusk ~10-13% darker undecided. Remaining: the other hours and a dusk threshold decision with FOV-matched resample (kuluu-next-fk50.15.2).",
+   "scorecard_rows": [
+    "world-render: Selbina sky colour at night (23:4x) and dawn (05:2x), camera tilted up",
+    "world-render: Selbina dusk (17:20-17:50) sky and scene brightness",
+    "world-render: Selbina sky dome has no visible horizontal seam when the camera tilts up"
+   ]
   },
   {
    "family": "world-render",
@@ -7787,7 +7796,7 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, open sky (Selbina 248 or East Ronfaure 101). '!setweather 0'. Pick an offset T0 that lands at 22:00 Vana. For N=0..11: '!addtime T0+N*24192' (24192 s = 7 Vana days, one moon step, same time of day), zone, capture the moon at a fixed camera on both clients. Optional: the 0x00A moon-phase field confirms the phase. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. 1 Vana day = 3456 earth s, so the 7-day step preserves the hour. Row 'hud: Moon phase on the HUD (no icon in either)' does not cover the sky moon, so there is no alias."
    },
    "evidence": "Row 'hud: Moon phase on the HUD (no icon in either)' covers HUD only. | w7 2026-12-01 not observed: the moon enters a west-facing view only at about 04:30-06:00 Vana; the HUD moon text reads the same (I-10) in both clients.",
-   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: not paired: reference camera could not be aimed at the moon (no pitch readback); Kuluu showed a Last Quarter crescent. Next: aim both by bearing in a full-moon window (kuluu-next-f6s0.39.4)."
+   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: not paired: reference camera could not be aimed at the moon (no pitch readback); Kuluu showed a Last Quarter crescent. Next: aim both by bearing in a full-moon window (kuluu-next-f6s0.39.4). | implement-9367-wg bundle 3uul: not paired; Last Quarter moon seen in Kuluu around 02:16 west, not found in reference sweeps (camera aim unmatched). survey-485f-h19 recipe: !addtime T0+N*24192 for phases, zone after each step."
   },
   {
    "family": "world-render",
