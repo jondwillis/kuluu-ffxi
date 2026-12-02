@@ -1494,6 +1494,15 @@ pub enum CutsceneCue {
         z: i32,
         heading: i32,
     },
+    /// Set `actor` to the position it has actually reached during an event
+    /// walk, facing its travel `heading`, in event-coordinate integers.
+    ActorTransform {
+        actor: CutsceneActor,
+        x: i32,
+        y: i32,
+        z: i32,
+        heading: i32,
+    },
     /// Face `actor` toward `heading`, in the VM's 4096-step full-circle units.
     ActorFace {
         actor: CutsceneActor,

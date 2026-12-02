@@ -364,3 +364,282 @@ fn nonplayer_move_cue_carries_the_opcode_travel_mode() {
         );
     }
 }
+
+const THIRD: u32 = ACTOR + 2;
+
+/// A controller whose server-placed entities start at the paired x.
+fn controller_at(root: EventBlock, others: Vec<EventBlock>, positions: &[(u32, i32)]) -> EventVm {
+    let mut vm = EventVm::start(&root, 7, 1, vec![]).unwrap();
+    vm.set_entity_positions(
+        &positions
+            .iter()
+            .map(|&(actor, x)| {
+                (
+                    actor,
+                    EventPosition {
+                        x,
+                        ..EventPosition::default()
+                    },
+                )
+            })
+            .collect(),
+    );
+    let actor = root.actor;
+    let mut blocks = vec![root];
+    blocks.extend(others);
+    vm.attach_scene(
+        Arc::new(EventDat { blocks }),
+        actor,
+        EventPosition::default(),
+    );
+    vm
+}
+
+/// Speed refs[0], then a MOVE (`opcode`) to x refs[`goal`], z refs[2] and
+/// y refs[3], its arrival poll and `tail`.
+fn npc_walk(opcode: u8, goal: u8, tail: u8) -> Vec<u8> {
+    vec![
+        OP_SPEED, 0, 0x80, opcode, 0, goal, 0x80, 2, 0x80, 3, 0x80, opcode, 1, tail,
+    ]
+}
+
+/// The ActorTransform cues in `cues`, as (actor, x, y).
+fn transforms(cues: &[EventCue]) -> Vec<(ActorLookup, i32, i32)> {
+    cues.iter()
+        .filter_map(|cue| match cue {
+            EventCue::ActorTransform { actor, position } => Some((*actor, position.x, position.y)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Ten yalms per second toward x 10000 and y 3000: each 0.1 s step is 1000 units.
+const WALK_REFS: [u32; 4] = [100, 10000, 0, 3000];
+
+#[test]
+fn npc_walk_projects_reached_positions_and_never_the_goal_before_arrival() {
+    let root = block(
+        ACTOR,
+        npc_walk(OP_MOVE, 1, OP_END),
+        vec![0],
+        WALK_REFS.to_vec(),
+    );
+    let mut vm = controller_at(root, vec![], &[(ACTOR, 0)]);
+    assert_eq!(vm.step(), StepResult::Waiting, "the poll holds");
+    let cues = vm.take_cues();
+    assert!(transforms(&cues).is_empty(), "a request is not a position");
+    assert_eq!(vm.actor_work_position().unwrap().x, 0);
+
+    let mut xs = Vec::new();
+    for _ in 0..9 {
+        vm.tick(0.1);
+        assert_eq!(vm.step(), StepResult::Waiting);
+        for (actor, x, y) in transforms(&vm.take_cues()) {
+            assert_eq!(actor, ActorLookup(ACTOR));
+            assert_eq!(y, 3000, "0x1F copies the authored height");
+            xs.push(x);
+        }
+    }
+    assert_eq!(xs, (1..10).map(|n| n * 1000).collect::<Vec<_>>());
+    assert_eq!(vm.actor_work_position().unwrap().x, 9000);
+
+    vm.tick(0.1);
+    vm.step();
+    assert_eq!(
+        transforms(&vm.take_cues()),
+        [(ActorLookup(ACTOR), 10000, 3000)]
+    );
+    assert!(vm.scene.as_ref().unwrap().motion.is_none());
+}
+
+#[test]
+fn npc_code_move2_projects_height_with_the_planar_step() {
+    let root = block(
+        ACTOR,
+        npc_walk(OP_CODE_MOVE2, 1, OP_END),
+        vec![0],
+        WALK_REFS.to_vec(),
+    );
+    let mut vm = controller_at(root, vec![], &[(ACTOR, 0)]);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    vm.tick(0.1);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    let distance = 10000.0_f32.hypot(3000.0);
+    assert_eq!(
+        transforms(&vm.take_cues()),
+        [(
+            ActorLookup(ACTOR),
+            (10000.0 / distance * 1000.0) as i32,
+            (3000.0 / distance * 1000.0) as i32,
+        )]
+    );
+}
+
+#[test]
+fn a_second_npc_request_preempts_the_walk_and_the_first_resumes_from_shared_progress() {
+    let mut data = npc_walk(OP_MOVE, 1, OP_YIELD_FOREVER);
+    let child = data.len() as u16;
+    data.extend(npc_walk(OP_MOVE, 4, OP_YIELD_FOREVER));
+    let mut refs = WALK_REFS.to_vec();
+    refs.push((-10000i32) as u32);
+    let mut vm = controller_at(
+        block(ACTOR, data, vec![0, child], refs),
+        vec![],
+        &[(ACTOR, 0)],
+    );
+    assert_eq!(vm.step(), StepResult::Waiting);
+    vm.tick(0.1);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(
+        transforms(&vm.take_cues()),
+        [(ActorLookup(ACTOR), 1000, 3000)]
+    );
+
+    // The second request arrives before the first walk has.
+    assert!(vm.push_request(ACTOR, 8, 1));
+    assert_eq!(vm.step(), StepResult::Waiting);
+    vm.tick(0.1);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(
+        transforms(&vm.take_cues()),
+        [(ActorLookup(ACTOR), 0, 3000)],
+        "the second goal walks from the reached position"
+    );
+    assert_eq!(
+        vm.scene.as_ref().unwrap().motion.unwrap().x,
+        10000,
+        "the suspended goal is kept"
+    );
+
+    // Retiring the second task leaves the actor where it actually is.
+    vm.with_child_vm(ACTOR, 0, |child| child.finished = true);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(vm.actor_work_position().unwrap().x, 0);
+    vm.tick(0.1);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(
+        transforms(&vm.take_cues()),
+        [(ActorLookup(ACTOR), 1000, 3000)],
+        "the first goal resumes from the shared position"
+    );
+}
+
+#[test]
+fn npc_walks_on_different_actors_progress_independently() {
+    let root = block(ACTOR, vec![OP_YIELD_FOREVER], vec![0], vec![]);
+    let walker = |actor| {
+        block(
+            actor,
+            npc_walk(OP_MOVE, 1, OP_YIELD_FOREVER),
+            vec![0, 0],
+            WALK_REFS.to_vec(),
+        )
+    };
+    let mut vm = controller_at(
+        root,
+        vec![walker(OTHER), walker(THIRD)],
+        &[(OTHER, 0), (THIRD, 50000)],
+    );
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert!(vm.push_request(OTHER, 8, 1));
+    assert!(vm.push_request(THIRD, 8, 1));
+    assert_eq!(vm.step(), StepResult::Waiting);
+    vm.take_cues();
+    vm.tick(0.1);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    let mut moved = transforms(&vm.take_cues());
+    moved.sort_by_key(|(actor, ..)| actor.0);
+    assert_eq!(
+        moved,
+        [
+            (ActorLookup(OTHER), 1000, 3000),
+            (ActorLookup(THIRD), 49000, 3000)
+        ]
+    );
+
+    // An actor whose dispatch is withdrawn, as when it leaves the actor
+    // table, keeps its reached position; the other walk goes on.
+    vm.set_actor_dispatch(
+        OTHER,
+        ActorDispatch {
+            table_position: 1,
+            ready: false,
+        },
+    );
+    vm.tick(0.1);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(
+        transforms(&vm.take_cues()),
+        [(ActorLookup(THIRD), 48000, 3000)]
+    );
+}
+
+#[test]
+fn npc_walk_starts_from_an_event_placement() {
+    let mut data = vec![OP_SET_EVENT_POS, 4, 0x80, 2, 0x80, 2, 0x80, 2, 0x80];
+    data.extend(npc_walk(OP_MOVE, 1, OP_END));
+    let mut refs = WALK_REFS.to_vec();
+    refs.push(5000);
+    let mut vm = controller_at(
+        block(ACTOR, data, vec![0], refs),
+        vec![],
+        &[(ACTOR, -40000)],
+    );
+    assert_eq!(vm.step(), StepResult::Waiting);
+    vm.take_cues();
+    vm.tick(0.1);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(
+        transforms(&vm.take_cues()),
+        [(ActorLookup(ACTOR), 6000, 3000)]
+    );
+}
+
+#[test]
+fn npc_walk_starts_from_a_server_placement_made_after_attach() {
+    let root = block(
+        ACTOR,
+        npc_walk(OP_MOVE, 1, OP_END),
+        vec![0],
+        WALK_REFS.to_vec(),
+    );
+    let mut vm = controller_at(root, vec![], &[]);
+    vm.set_entity_positions(&std::collections::HashMap::from([(
+        ACTOR,
+        EventPosition {
+            x: 2000,
+            ..EventPosition::default()
+        },
+    )]));
+    assert_eq!(vm.step(), StepResult::Waiting);
+    vm.tick(0.1);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(
+        transforms(&vm.take_cues()),
+        [(ActorLookup(ACTOR), 3000, 3000)]
+    );
+}
+
+#[test]
+fn npc_walk_without_a_start_position_or_speed_falls_through_unprojected() {
+    let unknown = block(
+        ACTOR,
+        npc_walk(OP_MOVE, 1, OP_END),
+        vec![0],
+        WALK_REFS.to_vec(),
+    );
+    let mut vm = controller_at(unknown, vec![], &[]);
+    assert_ne!(vm.step(), StepResult::Waiting, "no start: the poll passes");
+    assert!(vm.actor_work_position().is_none());
+    assert!(transforms(&vm.take_cues()).is_empty());
+
+    let mut still = WALK_REFS.to_vec();
+    still[0] = 0;
+    let still = block(ACTOR, npc_walk(OP_MOVE, 1, OP_END), vec![0], still);
+    let mut vm = controller_at(still, vec![], &[(ACTOR, 0)]);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    vm.tick(0.1);
+    assert_ne!(vm.step(), StepResult::Waiting, "no speed: the poll passes");
+    assert!(transforms(&vm.take_cues()).is_empty());
+    assert_eq!(vm.actor_work_position().unwrap().x, 0);
+}

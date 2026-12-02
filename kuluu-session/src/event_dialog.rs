@@ -207,9 +207,9 @@ pub struct DialogSession {
     /// TALKNUM-family message of the zone.
     fishing: std::collections::HashMap<u16, FishingEra>,
 
-    /// Last known position of every entity the server has placed since the
-    /// zone-in, in event coordinates: the source for MOVE hold lengths while a
-    /// scene walks its actors.
+    /// Last known position of every entity since the zone-in, in event
+    /// coordinates: server placements, then event places and walk steps. A
+    /// scene seeds each actor's start position from it.
     entity_positions: std::collections::HashMap<u32, ffxi_event::vm::scene::EventPosition>,
     /// The retail entity Type byte (ent+0xEE) of every 0x0E'd entity, keyed by
     /// the entity's server id and target index: the input the VM's 0x5B/0x66
@@ -500,12 +500,7 @@ impl DialogSession {
             event_zone,
             &mut self.pending_motion_holds,
         );
-        arm_move_holds(
-            &mut runner,
-            &raw_cues,
-            &mut self.entity_positions,
-            unique_no,
-        );
+        track_actor_positions(&raw_cues, &mut self.entity_positions, unique_no);
         self.cues.extend(
             raw_cues
                 .into_iter()
@@ -924,7 +919,7 @@ impl DialogSession {
             zone,
             &mut self.pending_motion_holds,
         );
-        arm_move_holds(runner, &raw_cues, &mut self.entity_positions, event_entity);
+        track_actor_positions(&raw_cues, &mut self.entity_positions, event_entity);
         let cues: Vec<ResolvedCue> = raw_cues
             .into_iter()
             .map(|c| resolve_cue(c, event_entity, zone, self.player_id))
@@ -1043,8 +1038,8 @@ impl DialogSession {
         }
     }
 
-    /// Remember where the server placed an entity, in event coordinates:
-    /// feeds [`arm_move_holds`] when a scene walks that actor.
+    /// Remember where the server placed an entity, in event coordinates. A
+    /// scene that walks that actor starts from this position.
     pub fn note_entity_position(
         &mut self,
         id: u32,
@@ -1562,6 +1557,16 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             actor: target,
             position,
         } => CutsceneCue::ActorPlace {
+            actor: actor(target),
+            x: position.x,
+            y: position.y,
+            z: position.z,
+            heading: position.heading,
+        },
+        EventCue::ActorTransform {
+            actor: target,
+            position,
+        } => CutsceneCue::ActorTransform {
             actor: actor(target),
             x: position.x,
             y: position.y,
@@ -2936,88 +2941,29 @@ const TAG_ACK_GRACE: std::time::Duration = std::time::Duration::from_secs(5);
 /// stopped ticking it, a session bug made visible as a stall.
 const WAIT_TICK_GRACE: std::time::Duration = std::time::Duration::from_secs(5);
 
-/// Arm the MOVE case-1 hold for each walk in `raw_cues`: the length comes
-/// from this session's own entity positions and the authored speed, because
-/// the VM never measures a move (research/XiEvents/OpCodes/0x001F.md). An
-/// unknown position or a zero speed arms nothing, so the wait falls through.
-fn arm_move_holds(
-    runner: &mut DialogRunner,
+/// Record each actor transform in `raw_cues` as that entity's current event
+/// position. A place or a walk step is a position the actor has actually
+/// reached. A move request carries only the task's goal, so it records nothing:
+/// the scene VM measures and holds the walk, and reports each step.
+fn track_actor_positions(
     raw_cues: &[EventCue],
     positions: &mut std::collections::HashMap<u32, ffxi_event::vm::scene::EventPosition>,
     event_entity: u32,
 ) {
-    let resolve = |actor: ActorLookup| {
-        if actor.is_event_entity() {
-            Some(event_entity)
-        } else {
-            actor.server_id()
-        }
-    };
     for cue in raw_cues {
-        // A placed actor walks from its placed position, so the place updates the
-        // session's record before a later move measures from it.
-        if let EventCue::ActorPlace { actor, position } = *cue {
-            if let Some(server_id) = resolve(actor) {
-                positions.insert(server_id, position);
-            }
-            continue;
-        }
-        let EventCue::ActorMove {
-            actor,
-            goal,
-            speed,
-            spatial,
-        } = *cue
+        let (EventCue::ActorPlace { actor, position }
+        | EventCue::ActorTransform { actor, position }) = *cue
         else {
             continue;
         };
-        let Some(server_id) = resolve(actor) else {
-            tracing::debug!(
-                target: "kuluu_session::event_dialog",
-                "move cue names no resolvable actor; the MOVE hold falls through"
-            );
-            continue;
-        };
-        let Some(current) = positions.get(&server_id) else {
-            tracing::debug!(
-                target: "kuluu_session::event_dialog",
-                server_id,
-                "no known position for the moving actor; the MOVE hold falls through"
-            );
-            continue;
-        };
-        if speed <= 0 {
-            tracing::debug!(
-                target: "kuluu_session::event_dialog",
-                server_id,
-                speed,
-                "move cue carries no authored speed; the MOVE hold falls through"
-            );
-            continue;
-        }
-        // The scene lerp travels `speed * EVENT_SPEED_SCALE * EVENT_COORD_UNITS`
-        // event units per second in the x/z plane (ffxi-event vm/scene.rs
-        // tick_scene); hold units are 1/60 s on the VM's wait clock.
-        let dx = (goal.x - current.x) as f32;
-        let dz = (goal.z - current.z) as f32;
-        let yalms_per_sec = speed as f32 * ffxi_event::vm::scene::EVENT_SPEED_SCALE;
-        let dy = if spatial {
-            (goal.y - current.y) as f32
+        let server_id = if actor.is_event_entity() {
+            Some(event_entity)
         } else {
-            0.0
+            actor.server_id()
         };
-        let units = dx.hypot(dz).hypot(dy)
-            / (yalms_per_sec * ffxi_event::vm::scene::EVENT_COORD_UNITS)
-            * WAIT_UNITS_PER_SEC;
-        tracing::debug!(
-            target: "kuluu_session::event_dialog",
-            server_id,
-            speed,
-            hold_secs = units / WAIT_UNITS_PER_SEC,
-            "armed the MOVE hold from the session's own entity positions"
-        );
-        runner.hold_move(actor, units);
-        positions.insert(server_id, goal);
+        if let Some(server_id) = server_id {
+            positions.insert(server_id, position);
+        }
     }
 }
 
@@ -3428,77 +3374,36 @@ pub(crate) mod tests {
 
     use crate::session::event_transport::contracts::NPC;
 
+    /// Places and walk steps update the entity record; a move request never
+    /// records its unvisited goal.
     #[test]
-    fn a_move_hold_measures_from_the_placed_position() {
+    fn tracked_positions_follow_reached_transforms_not_move_goals() {
         use ffxi_event::vm::scene::{EventPosition, EVENT_COORD_UNITS};
-        const END: u8 = 0x21;
-        /// Raw speed 10 is 1 yalm per second.
-        const SPEED: i32 = 10;
-        let block = ffxi_dat::event_dat::EventBlock {
-            actor: NPC,
-            event_ids: vec![1],
-            event_offsets: vec![0],
-            references: vec![],
-            event_data: vec![END],
-        };
-        let mut runner = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
         let actor = ActorLookup(NPC);
         let at = |x: f32| EventPosition {
             x: (x * EVENT_COORD_UNITS) as i32,
             ..EventPosition::default()
         };
         let mut positions = std::collections::HashMap::from([(NPC, at(100.0))]);
-        let cues = [
-            EventCue::ActorPlace {
-                actor,
-                position: at(0.0),
-            },
-            EventCue::ActorMove {
-                actor,
-                goal: at(2.0),
-                speed: SPEED,
-                spatial: false,
-            },
-        ];
-        arm_move_holds(&mut runner, &cues, &mut positions, NPC);
-        assert_eq!(runner.move_units_remaining(), 2.0 * WAIT_UNITS_PER_SEC);
-        assert_eq!(positions[&NPC], at(2.0));
-    }
+        let place = EventCue::ActorPlace {
+            actor,
+            position: at(0.0),
+        };
+        let request = EventCue::ActorMove {
+            actor,
+            goal: at(2.0),
+            speed: 10,
+            spatial: false,
+        };
+        track_actor_positions(&[place, request], &mut positions, NPC);
+        assert_eq!(positions[&NPC], at(0.0), "the goal is not a position");
 
-    /// A 0x5A cue measures the hold over three axes; a 0x1F cue stays planar.
-    #[test]
-    fn a_spatial_move_hold_includes_vertical_travel() {
-        use ffxi_event::vm::scene::{EventPosition, EVENT_COORD_UNITS};
-        const SPEED: i32 = 10;
-        let yalm = EVENT_COORD_UNITS as i32;
-        let goal = EventPosition {
-            x: 3 * yalm,
-            y: 4 * yalm,
-            z: 0,
-            heading: 0,
+        let step = EventCue::ActorTransform {
+            actor: ActorLookup::EVENT_ENTITY,
+            position: at(0.5),
         };
-        let from = EventPosition::default();
-        let hold = |spatial| {
-            let block = ffxi_dat::event_dat::EventBlock {
-                actor: NPC,
-                event_ids: vec![1],
-                event_offsets: vec![0],
-                references: vec![],
-                event_data: vec![0x21],
-            };
-            let mut runner = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
-            let mut positions = std::collections::HashMap::from([(NPC, from)]);
-            let cues = [EventCue::ActorMove {
-                actor: ActorLookup(NPC),
-                goal,
-                speed: SPEED,
-                spatial,
-            }];
-            arm_move_holds(&mut runner, &cues, &mut positions, NPC);
-            runner.move_units_remaining()
-        };
-        assert_eq!(hold(false), 3.0 * WAIT_UNITS_PER_SEC);
-        assert_eq!(hold(true), 5.0 * WAIT_UNITS_PER_SEC);
+        track_actor_positions(&[step], &mut positions, NPC);
+        assert_eq!(positions[&NPC], at(0.5), "the event entity resolves");
     }
 
     /// A miniature fishing block: offsets relative to a base, mirroring the

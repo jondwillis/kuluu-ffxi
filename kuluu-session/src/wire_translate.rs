@@ -785,6 +785,19 @@ fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::CutsceneCue {
             z,
             heading,
         },
+        Cue::ActorTransform {
+            actor,
+            x,
+            y,
+            z,
+            heading,
+        } => wire::CutsceneCue::ActorTransform {
+            actor: cutscene_actor_to_wire(actor),
+            x,
+            y,
+            z,
+            heading,
+        },
         Cue::ActorFace { actor, heading } => wire::CutsceneCue::ActorFace {
             actor: cutscene_actor_to_wire(actor),
             heading,

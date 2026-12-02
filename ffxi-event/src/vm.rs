@@ -1626,9 +1626,9 @@ impl EventVm {
     }
 
     /// Arm a move hold on `actor` lasting `units` (1/60 s, the same clock as
-    /// [`Self::tick`]). Replaces an existing hold for the same actor. The host
-    /// computes units from its own entity distance and speed when it publishes
-    /// an [`EventCue::ActorMove`]; the VM measures no move itself.
+    /// [`Self::tick`]). Replaces an existing hold for the same actor. Only a
+    /// scene-less VM parks a non-player MOVE on this hold. A scene VM walks the
+    /// actor work position and holds on arrival instead.
     pub fn hold_move(&mut self, actor: ActorLookup, units: f32) {
         let actor = self.resolve_hold_actor(actor);
         self.move_holds.retain(|h| h.actor != actor);
@@ -8025,11 +8025,11 @@ mod tests {
     /// (research/XiEvents/OpCodes/0x001F.md). NPC block: [0..3) speed =
     /// refs[0] * 0.1; [3..11) MOVE case 0 goal: x @2, z @4 and y @6 as work
     /// operands, all through the References table because a plain bytecode
-    /// value is a work-store index; [11..13) MOVE case 1; [13] END. A
-    /// host-armed move hold, set before the child's first frame, parks case 1
-    /// until it expires.
+    /// value is a work-store index; [11..13) MOVE case 1; [13] END. With no
+    /// known start position case 1 falls through. A placed actor holds case 1
+    /// while the VM walks it, and each step reports a reached transform.
     #[test]
-    fn npc_move_emits_actor_move_and_case1_holds_on_host_hold() {
+    fn npc_move_emits_actor_move_and_case1_holds_while_the_vm_walks() {
         let npc = vec![
             OP_SPEED_TEST,
             REF0[0],
@@ -8081,17 +8081,17 @@ mod tests {
             StepResult::Waiting,
             "the master ends; the child is queued"
         );
-        assert_eq!(
-            e.step(),
-            StepResult::Waiting,
-            "case 1 waits for the host to arm the move"
-        );
-        let cues = e.take_cues();
-        assert_eq!(
-            e.step(),
-            StepResult::Idle,
-            "no hold: the wait falls through"
-        );
+        let mut cues = Vec::new();
+        let mut idle = false;
+        for _ in 0..3 {
+            let result = e.step();
+            cues.extend(e.take_cues());
+            if result == StepResult::Idle {
+                idle = true;
+                break;
+            }
+        }
+        assert!(idle, "no start position: the wait falls through");
         assert_eq!(
             cues,
             [EventCue::ActorMove {
@@ -8121,35 +8121,43 @@ mod tests {
             event_data: npc,
         });
 
-        let mut e = vm(master, vec![]);
-        e.attach_scene(
-            std::sync::Arc::new(dat),
-            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
-            crate::vm::scene::EventPosition::default(),
-        );
+        let mut e = placed_npc_vm(master, dat);
         assert_eq!(
             e.step(),
             StepResult::Waiting,
             "the master ends; the child is queued"
         );
-        e.hold_move(ActorLookup(NPC_SERVER_ID), WAIT_UNITS_PER_SEC);
-        assert_eq!(
-            e.step(),
-            StepResult::Waiting,
-            "case 1 parks on the armed hold"
-        );
+        assert_eq!(e.step(), StepResult::Waiting, "case 1 holds the walk");
         assert_eq!(e.take_cues().len(), 1, "the move cue went out with case 0");
-        assert_eq!(
-            e.step(),
-            StepResult::Waiting,
-            "the hold still has frames left"
-        );
+        e.tick(0.02);
+        assert_eq!(e.step(), StepResult::Waiting, "the walk has not arrived");
+        let [EventCue::ActorTransform { actor, position }] = e.take_cues()[..] else {
+            panic!("one walk step");
+        };
+        assert_eq!(actor, ActorLookup(NPC_SERVER_ID));
+        assert!(position.x > 0 && position.x < 20 && position.y == -5);
         e.tick(1.5);
-        assert_eq!(
-            e.step(),
-            StepResult::Idle,
-            "an expired move hold falls through"
+        assert_eq!(e.step(), StepResult::Idle, "arrival releases the poll");
+        let [EventCue::ActorTransform { actor, position }] = e.take_cues()[..] else {
+            panic!("one arrival step");
+        };
+        assert_eq!(actor, ActorLookup(NPC_SERVER_ID));
+        assert_eq!((position.x, position.y, position.z), (20, -5, 40));
+    }
+
+    /// A scene VM whose NPC_SERVER_ID entity starts at the event origin.
+    fn placed_npc_vm(master: Vec<u8>, dat: ffxi_dat::event_dat::EventDat) -> EventVm {
+        let mut e = vm(master, vec![]);
+        e.set_entity_positions(&std::collections::HashMap::from([(
+            NPC_SERVER_ID,
+            crate::vm::scene::EventPosition::default(),
+        )]));
+        e.attach_scene(
+            std::sync::Arc::new(dat),
+            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+            crate::vm::scene::EventPosition::default(),
         );
+        e
     }
 
     /// Event 503's guard tag[2] shape: the master REQSETs a one-line sub-script
@@ -8268,14 +8276,13 @@ mod tests {
     }
 
     /// CodeMOVE2 is retail's uncalibrated twin of MOVE: case 0 emits the walk
-    /// cue, case 1 holds on the host-armed move hold and advances exactly two
+    /// cue, case 1 holds while the VM walks the actor and advances exactly two
     /// bytes so the next opcode still runs. Event 503's party children open
     /// their tag[2] walk-in with this pair. NPC block: [0..3) speed = refs[0] * EVENT_SPEED_SCALE;
     /// [3..11) CodeMOVE2 case 0 goal: x @2, z @4 and y @6 through the
     /// References table; [11..13) CodeMOVE2 case 1; then an EVENTHIDE cue that
     /// only runs if case 1 advanced two bytes instead of the table's widest
-    /// eight. A host-armed move hold, set before the child's first frame,
-    /// parks case 1 until it expires.
+    /// eight. A placed actor holds case 1 until the walk arrives.
     #[test]
     fn code_move2_walks_like_move_on_an_npc_child() {
         const CODE_MOVE2: u8 = 0x5A;
@@ -8324,37 +8331,36 @@ mod tests {
             StepResult::Waiting,
             "the master ends; the child is queued"
         );
-        assert_eq!(
-            e.step(),
-            StepResult::Waiting,
-            "case 1 waits for the host to arm the move"
-        );
-        let cues = e.take_cues();
-        assert_eq!(
-            e.step(),
-            StepResult::Idle,
-            "no hold: the wait falls through"
-        );
+        let mut cues = Vec::new();
+        let mut idle = false;
+        for _ in 0..3 {
+            let result = e.step();
+            cues.extend(e.take_cues());
+            if result == StepResult::Idle {
+                idle = true;
+                break;
+            }
+        }
+        assert!(idle, "no start position: the wait falls through");
         assert_eq!(
             cues,
-            [EventCue::ActorMove {
-                actor: ActorLookup(NPC_SERVER_ID),
-                goal: crate::vm::scene::EventPosition {
-                    x: 20,
-                    y: -5,
-                    z: 40,
-                    heading: 0,
+            [
+                EventCue::ActorMove {
+                    actor: ActorLookup(NPC_SERVER_ID),
+                    goal: crate::vm::scene::EventPosition {
+                        x: 20,
+                        y: -5,
+                        z: 40,
+                        heading: 0,
+                    },
+                    speed: SPEED_REF as i32,
+                    spatial: true,
                 },
-                speed: SPEED_REF as i32,
-                spatial: true,
-            },]
-        );
-        assert_eq!(
-            e.take_cues(),
-            [EventCue::ActorHide {
-                target: ActorLookup(NPC_SERVER_ID),
-                hide: true,
-            }],
+                EventCue::ActorHide {
+                    target: ActorLookup(NPC_SERVER_ID),
+                    hide: true,
+                }
+            ],
             "the hide follows the wait"
         );
 
@@ -8369,30 +8375,23 @@ mod tests {
             event_data: npc,
         });
 
-        let mut e = vm(master.clone(), vec![]);
-        e.attach_scene(
-            std::sync::Arc::new(dat),
-            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
-            crate::vm::scene::EventPosition::default(),
-        );
+        let mut e = placed_npc_vm(master.clone(), dat);
         assert_eq!(
             e.step(),
             StepResult::Waiting,
             "the master ends; the child is queued"
         );
-        e.hold_move(ActorLookup(NPC_SERVER_ID), WAIT_UNITS_PER_SEC);
-        assert_eq!(
-            e.step(),
-            StepResult::Waiting,
-            "case 1 parks on the armed hold"
-        );
+        assert_eq!(e.step(), StepResult::Waiting, "case 1 holds the walk");
         assert_eq!(e.take_cues().len(), 1, "the move cue went out with case 0");
         e.tick(1.5);
-        assert_eq!(
-            e.step(),
-            StepResult::Idle,
-            "an expired move hold falls through"
+        assert_eq!(e.step(), StepResult::Idle, "arrival releases the poll");
+        let cues = e.take_cues();
+        assert!(
+            matches!(cues[0], EventCue::ActorTransform { position, .. }
+                if (position.x, position.y, position.z) == (20, -5, 40)),
+            "{cues:?}"
         );
+        assert!(matches!(cues[1], EventCue::ActorHide { hide: true, .. }));
     }
 
     /// Trigger-packet parameters ride along on every message opcode.
