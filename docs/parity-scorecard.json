@@ -23755,6 +23755,36 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Headings, rows and order match; Kuluu draws the 【 】 brackets around ★ as missing-glyph boxes. Missing glyphs change visible text, so needs-fix."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character on Hume, Elvaan, Tarutaru and Galka, both genders: each entry shows its model and the base-stat block",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "docs/lobby-creation-races-worlds-paired-observations-20261202.json (survey-e1c4-zz31, 84a96981; frames artifacts/survey-e1c4-zz31; Kuluu target/idx-pool-3/debug/kuluu sha256 7d34d9d0, main 7cc22b04; ref pin 4cb22de, game 30261102_0, baseline; xi-trial, no character created)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both clients reach every race and gender with the matching model. The reference race stage shows a STR..CHR base-stat block per race; Kuluu's single form has none. Missing information, so needs-fix."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character on another race (Galka): name, world, Gold World Pass, nation stages and final confirm",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "evidence": "docs/lobby-creation-races-worlds-paired-observations-20261202.json (survey-e1c4-zz31, 84a96981; frames artifacts/survey-e1c4-zz31; Kuluu target/idx-pool-3/debug/kuluu sha256 7d34d9d0, main 7cc22b04; ref pin 4cb22de, game 30261102_0, baseline; xi-trial, no character created)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference driven through every stage to the confirm prompt and cancelled with No. Kuluu has no pass prompt, nation prompt or confirm summary. Missing stages, so needs-fix."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list with characters on two worlds: per-character world name and registered count",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "evidence": "docs/lobby-creation-races-worlds-paired-observations-20261202.json (survey-e1c4-zz31, 84a96981; frames artifacts/survey-e1c4-zz31; Kuluu target/idx-pool-3/debug/kuluu sha256 7d34d9d0, main 7cc22b04; ref pin 4cb22de, game 30261102_0, baseline; xi-trial, no character created)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Two-worlds provider fixture: the reference shows each character's world (Kuluuone, Kuluutwo) and 'registered: 2'. Kuluu lists both characters with no world name or count. Missing information, so needs-fix."
   }
  ]
 }

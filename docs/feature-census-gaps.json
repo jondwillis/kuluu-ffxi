@@ -6048,7 +6048,7 @@
    "owner_bead": "kuluu-next-f6s0.32",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: other races (Hume/Elvaan/Tarutaru/Galka) and the Galka stage run to confirm paired 2026-12-02 (zz31 84a96981); creation world stage with two worlds not captured (name text lost on retry); creation on a second world not producible on single-world xi-trial; valid Gold World Pass entry needs char_world_passes staging",
    "triage": {
     "fixture_group": "lobby-roster",
     "reachable_on_xi_trial": "partial: other races yes; other worlds need a multi-world lobby; Gold World Pass needs issued pass.",
@@ -6064,7 +6064,11 @@
    },
    "evidence": "lobby: Create Character first stage row covers race/gender stage only. Pinned error text ROM/165/70.DAT 8-9, 42-43 references Gold World Pass.",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: lobby 0x22 reads the pass at +0x50, 0x21 registers it, errors 316/317/339. Other races are reachable; a second world needs a multi-world lobby shim; the Pass needs a char_world_passes row.",
-   "observation_2026_12_02": "zz27: other worlds need no POL tables; the world is only inside the packed character id of a content record (docs/pol-stub-handle-research-20261202.md)."
+   "observation_2026_12_02": "zz27: other worlds need no POL tables; the world is only inside the packed character id of a content record (docs/pol-stub-handle-research-20261202.md). | zz31 84a96981: race/gender cycle and Galka stages to confirm paired (needs-fix 7m8.27.1); face/hair/size/job stages re-observed (existing row). Reference name check needs entryz.dic and vulgar2.dic from PlayOnlineViewer (else FFXI-3322); SDL text injects through the control lua command.",
+   "scorecard_rows": [
+    "lobby: Create Character on Hume, Elvaan, Tarutaru and Galka, both genders: each entry shows its model and the base-stat block",
+    "lobby: Create Character on another race (Galka): name, world, Gold World Pass, nation stages and final confirm"
+   ]
   },
   {
    "family": "lobby",
@@ -6075,7 +6079,7 @@
    "owner_bead": "kuluu-next-f6s0.32",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Down changes the selection with the preview following, and the camera pans among all standing models (rows lobby: Character list with several characters); world switching open",
+   "state": "partial: selection and camera pan scored; two-world roster paired 2026-12-02 (zz31 84a96981, world name and registered count missing in Kuluu); switching world from the roster open",
    "triage": {
     "fixture_group": "lobby-roster",
     "reachable_on_xi_trial": "yes for several characters; world switch needs a second world.",
@@ -6092,9 +6096,11 @@
    "evidence": "16-slot grid row covers the grid only. | h7 2026-12-01: Rows cover character switching only.",
    "scorecard_rows": [
     "lobby: Character list with several characters: Down changes the selection and the preview follows the selected character",
-    "lobby: Character list with several characters: all models stand in the scene and the camera pans to the selected one"
+    "lobby: Character list with several characters: all models stand in the scene and the camera pans to the selected one",
+    "lobby: Character list with characters on two worlds: per-character world name and registered count"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (world list), c (world switch: 0x2B transfer dormant, no input sets view +0x2C). s2c 0x23 world list at 0x1011703d; roster entry world id +0x06, name +0x1C; row drawer 0x10243020. Recipe under server:lock: lease proxy-port:54310; python3 scripts/lobby_provider.py run --fixture scripts/lobby-provider/two-worlds.json --listen 54310,54311,54312,54313 --upstream 59431,59430,59001,59002; reference --server-ports 54310,54311,54312, Kuluu --server-ports 54310,54311,54312,54313; open character select and step Down; expect two worlds and per-row world names."
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (world list), c (world switch: 0x2B transfer dormant, no input sets view +0x2C). s2c 0x23 world list at 0x1011703d; roster entry world id +0x06, name +0x1C; row drawer 0x10243020. Recipe under server:lock: lease proxy-port:54310; python3 scripts/lobby_provider.py run --fixture scripts/lobby-provider/two-worlds.json --listen 54310,54311,54312,54313 --upstream 59431,59430,59001,59002; reference --server-ports 54310,54311,54312, Kuluu --server-ports 54310,54311,54312,54313; open character select and step Down; expect two worlds and per-row world names.",
+   "observation_2026_12_02": " | zz31 84a96981: two-worlds provider roster: reference shows world per character and 'registered: 2', Kuluu neither."
   },
   {
    "family": "lobby",
