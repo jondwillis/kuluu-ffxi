@@ -5235,7 +5235,7 @@
           "name": "Erudite Moogle",
           "script": "Erudite_Moogle",
           "source": "vendor/server data/zones/southern_san_doria/npcs.yaml (actor lead only)",
-          "note": "Visible NPC. Block 354 maps 3637/3638 to a single 0x00 opcode byte: probe only (kuluu-next-w7m7)."
+          "note": "Visible NPC. Block 354 maps 3637/3638 to 0x00 (END) bytes. Kuluu runs block 352 for a Talk here (EventVm::driving_block, ffxi-event/src/vm.rs:945); whether the reference does the same is the 17719722 probe."
         },
         {
           "id": 17719720,
@@ -5256,10 +5256,11 @@
         }
       ],
       "events": {
-        "trigger": "Talk to event actor 17719720 (blank.lua): with synS, synE and synU at 0 the cycling default (3637, 3638, 3637, 3638); with synS set one Talk preset (presets.talk); synU replies with an update preset. Erudite_Moogle.lua keeps the same presets on 17719722 for the one-Talk probe.",
-        "params": "Presets in presets. All nonzero values are probes unless the preset name says LSB layout."
+        "trigger": "Talk to event actor 17719720 (blank.lua): with synS, synE and synU at 0 the cycling default (3638 menu with 100 pt, then 3637 intro); with synS set one Talk preset (presets.talk). Erudite_Moogle.lua keeps the same presets on 17719722.",
+        "params": "Event 3638: p0 = state (bits 0-1: 3 registered, 2 first visit, 0/1 send to the graduate moogle) + 16 * points (bits 4-17); p1 bit 0 = Moogle Rod worn; p2 = owned-reward flags (bit 0 row 0, bit 4 row 1, bits 1-3 rows 8-10). Event 3637: p0 0 intro, 1 short line, 2 rod given; p1 = rod held. Layout from a static VM run of block 352 (docs/erudite-moogle-research-20261202.md).",
+        "update": "With synU 0 the overlay answers itself: tag 1 (after the first-visit explanation) gets the start state back; tag row * 8 + 3 (purchase confirm, rows 0-10) gets num[0] = 3 + 16 * (points - cost), num[1] = p1, num[2] = flags with the row's owned bit set, num[7] = synEEnd. num[7] 0 returns to the reward list; nonzero ends the event with end_para row * 8. synU 1..4 send fixed replies, synU 99 sends synU0..synU7, synUOff 1 sends nothing."
       },
-      "layout_source": "Actors 17719720, 17719721 and 17719722 all list events 3637 and 3638 in ROM/21/39.DAT, SHA256 9af8ffee2523e77e3bb857303fa6e39df2a573081d7a619a30c5599a120caa81, game 30261102_0. Only block 352 (actor 17719720) has code (2520-byte block, tag offsets 0/1/632, text ids 16732-16778 in its immediate table); blocks 353 and 354 are 32 bytes whose three tags each point at one 0x00 opcode byte. Block sizes and tags read with scripts/event_dat_blocks.py and a container parse by survey-485f-h30 and survey-485f-h32 (2026-12-02); events first listed by survey-485f-h5 (2026-12-01). Parameter slots are probes.",
+      "layout_source": "Actors 17719720, 17719721 and 17719722 all list events 3637 and 3638 in ROM/21/39.DAT, SHA256 9af8ffee2523e77e3bb857303fa6e39df2a573081d7a619a30c5599a120caa81, game 30261102_0. Only block 352 (actor 17719720) has code (2520-byte block, tag offsets 0/1/632, text ids 16732-16778 in its immediate table); blocks 353 and 354 are 32 bytes whose three tags each point at one 0x00 opcode byte. Block sizes and tags read with scripts/event_dat_blocks.py and a container parse by survey-485f-h30 and survey-485f-h32 (2026-12-02); events first listed by survey-485f-h5 (2026-12-01). Parameter layout, reward table (items 21951, 6717, 5724, 6535, 6537, 8711, 8973, 9218, 9277, 9274, 2517; costs 50, 5, 10, 10, 10, 30, 30, 30, 50, 50, 50), purchase tags and reply slots from a static Kuluu event VM run of block 352 with dialog ROM/25/39.DAT (SHA256 d76c2d2a57fabe3698338a4036b99e6521099ca099b3b3c99cbae53b6b3a9a93) by survey-e1c4-zz28 (2026-12-02), recorded in docs/erudite-moogle-research-20261202.md.",
       "staging": {
         "zone": 230,
         "pos": [
@@ -5275,15 +5276,15 @@
           "!exec GetNPCByID(17719720):setStatus(0)"
         ]
       },
-      "limits": "No point balance or reward. The event actor's placement, targetability and name are fixture choices, not retail state.",
+      "limits": "No item grant, obtain message, real point balance, daily reset or persistence. Points and owned flags live in per-player local variables. The event actor's placement, targetability and name are fixture choices, not retail state. The minigame that earns points (gap 528) is not staged.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "The point balance, reward list and eligibility parameter slots are undecoded; 1234, 99999 and the p1 values are probes.",
+      "probe_variant": "Layout decoded statically, not trial-checked: the obtain message or packet that retail sends after a purchase, the meaning of num[7], and which NPC the server targets with 0x032 (driver 17719720 or the visible Erudite Moogle 17719722) are unknown. Kuluu splits the 16768 reward list on the {Num:7} operand byte (13 rows, ids shifted after row 2); the reference formats first and keeps 12 rows.",
       "lock_bundle": "kuluu-next-9mxi",
       "presets": {
         "talk": [
           {
             "n": 1,
-            "name": "3637 zero params",
+            "name": "3637 intro 16732-16742",
             "p": [
               0,
               0,
@@ -5301,9 +5302,9 @@
           },
           {
             "n": 2,
-            "name": "3638 zero params",
+            "name": "3637 repeat line 16742",
             "p": [
-              0,
+              1,
               0,
               0,
               0,
@@ -5313,16 +5314,16 @@
               0
             ],
             "e": {
-              "Erudite_Moogle": 3638,
-              "blank": 3638
+              "Erudite_Moogle": 3637,
+              "blank": 3637
             }
           },
           {
             "n": 3,
-            "name": "3637 p0 = 1234",
+            "name": "3637 rod held, 16743",
             "p": [
-              1234,
-              0,
+              2,
+              1,
               0,
               0,
               0,
@@ -5337,9 +5338,27 @@
           },
           {
             "n": 4,
-            "name": "3638 p0 = 1234",
+            "name": "3637 rod lost, 16745",
             "p": [
-              1234,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Erudite_Moogle": 3637,
+              "blank": 3637
+            }
+          },
+          {
+            "n": 5,
+            "name": "3638 state 0, 16746/16747",
+            "p": [
+              0,
               0,
               0,
               0,
@@ -5354,28 +5373,10 @@
             }
           },
           {
-            "n": 5,
-            "name": "3637 p0 = 0 (zero balance probe)",
-            "p": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
-            "e": {
-              "Erudite_Moogle": 3637,
-              "blank": 3637
-            }
-          },
-          {
             "n": 6,
-            "name": "3637 p0 = 1, p1 = 1",
+            "name": "3638 first visit, 100 pt, rod worn",
             "p": [
-              1,
+              1602,
               1,
               0,
               0,
@@ -5385,16 +5386,16 @@
               0
             ],
             "e": {
-              "Erudite_Moogle": 3637,
-              "blank": 3637
+              "Erudite_Moogle": 3638,
+              "blank": 3638
             }
           },
           {
             "n": 7,
-            "name": "3638 p1 = 1234",
+            "name": "3638 menu, 100 pt, rod worn, no flags",
             "p": [
-              0,
-              1234,
+              1603,
+              1,
               0,
               0,
               0,
@@ -5409,9 +5410,45 @@
           },
           {
             "n": 8,
-            "name": "3637 p0 = 99999",
+            "name": "3638 menu, 4 pt (16769 on every row)",
             "p": [
-              99999,
+              67,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Erudite_Moogle": 3638,
+              "blank": 3638
+            }
+          },
+          {
+            "n": 9,
+            "name": "3638 menu, 100 pt, all owned flags (16770/16772/16771)",
+            "p": [
+              1603,
+              1,
+              31,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Erudite_Moogle": 3638,
+              "blank": 3638
+            }
+          },
+          {
+            "n": 10,
+            "name": "3638 menu, 100 pt, rod not worn (16767)",
+            "p": [
+              1603,
               0,
               0,
               0,
@@ -5421,18 +5458,36 @@
               0
             ],
             "e": {
-              "Erudite_Moogle": 3637,
-              "blank": 3637
+              "Erudite_Moogle": 3638,
+              "blank": 3638
+            }
+          },
+          {
+            "n": 11,
+            "name": "3638 menu, 16383 pt (field maximum)",
+            "p": [
+              262131,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Erudite_Moogle": 3638,
+              "blank": 3638
             }
           }
         ],
         "update": [
           {
             "n": 1,
-            "name": "all zero",
+            "name": "100 pt, no flags, list returns",
             "p": [
-              0,
-              0,
+              1603,
+              1,
               0,
               0,
               0,
@@ -5443,11 +5498,11 @@
           },
           {
             "n": 2,
-            "name": "p0 = 1",
+            "name": "95 pt, row 1 (Trust Tome) owned",
             "p": [
+              1523,
               1,
-              0,
-              0,
+              16,
               0,
               0,
               0,
@@ -5457,26 +5512,42 @@
           },
           {
             "n": 3,
-            "name": "p0 = 1234",
+            "name": "50 pt, row 0 (Sh. Moogle Rod +1) owned",
             "p": [
-              1234,
-              0,
-              0,
+              803,
+              1,
+              1,
               0,
               0,
               0,
               0,
               0
             ]
+          },
+          {
+            "n": 4,
+            "name": "num[7] = 1, event ends with end_para row * 8",
+            "p": [
+              1603,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
           }
         ]
       },
       "trial_commands": [
         "python3 scripts/synthetic_provider.py place <char> erudite-moogle-talk-3637-3638",
-        "Probe (3 min): !exec player:setLocalVar('synS',1), Talk to Erudite Moogle 17719722 (expected: no dialogue, block 354 has no code)",
+        "Probe (3 min): !exec player:setLocalVar('synS',7), Talk to Erudite Moogle 17719722 (Kuluu resolves to block 352; record whether the reference shows 16764 and menu 16765)",
         "!exec GetNPCByID(17719720):setPos(24.0, 2.1, -4.0, 216) ; !exec GetNPCByID(17719720):setUntargetable(false) ; !exec GetNPCByID(17719720):setStatus(0)",
-        "Target the event actor 17719720 and Talk: synS 1 (3637 zero), then 2 (3638), 3 and 4 (p0 = 1234), 5 (p0 = 0), 8 (p0 = 99999)",
-        "!exec player:setLocalVar('synU',3) to reply with p0 = 1234 after a selection"
+        "Target the event actor 17719720 and Talk with synS 7: read 16764, menu 16765 (100 pt), choose purchase, read the 16768 list (12 rows, costs, no stars); buy Trust Tome (row 1): read 16775 and menu 16776, choose Yes; the scripted reply returns the list with 95 pt and a star on row 1; choose it again for 16772",
+        "synS 8 (4 pt): choose any row for 16769; synS 9 (all flags): rows 0, 1 and 8-10 give 16770, 16772 and 16771; synS 10 (no rod): Participate gives 16767; synS 6: first visit explanation 16746-16763, tag 1, menu; synS 1-4: event 3637 lines",
+        "Buy a row 2-4 stack (Pungent Powder x12): read 16777 and menu 16778 and record the shown numbers (static run shows params 29-31 at 0)",
+        "!exec player:setLocalVar('synEEnd',1) before a purchase: the scripted reply sets num[7] = 1 and the event should end with end_para row * 8"
       ]
     },
     {
@@ -17435,7 +17506,7 @@
       "owner_bead": "kuluu-next-f6s0.28.17",
       "fixture_group": "vendor-exchange-synthetic",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on Erudite Moogle once the reward event id is read from pinned data.",
+      "route": "Overlay starts 3638 on event actor 17719720 (or 17719722) with the decoded start layout; synU 0 answers purchase tags with the deducted balance and owned flags. No obtain message or item grant.",
       "fixture": "erudite-moogle-talk-3637-3638"
     },
     {

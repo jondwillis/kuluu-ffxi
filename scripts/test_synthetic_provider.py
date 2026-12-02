@@ -709,6 +709,49 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
         item = provider.fixture(provider.load_registry(), 'venture-roll-game-table-talk-10073-10075')
         self.assertEqual([a['id'] for a in item['actors']], [17780925, 17780926, 17780927])
 
+    ERUDITE = 'fixtures/erudite-moogle-talk-3637-3638/'
+
+    def test_erudite_presets_follow_the_decoded_start_layout(self):
+        item = provider.fixture(provider.load_registry(), 'erudite-moogle-talk-3637-3638')
+        talk = item['presets']['talk']
+        starts = [p['p'] for p in talk if p['e']['blank'] == 3638]
+        self.assertEqual(sorted({p[0] % 4 for p in starts}), [0, 2, 3])
+        for p in starts:
+            self.assertLess(p[0] >> 4, 1 << 14)
+            self.assertEqual(p[2] & ~31, 0)
+        self.assertIn([1603, 1, 31, 0, 0, 0, 0, 0], starts)
+        self.assertIn(262131 >> 4, [p[0] >> 4 for p in starts])
+        self.assertEqual({p['e']['blank'] for p in talk}, {3637, 3638})
+        self.assertIn('num[7]', item['events']['update'])
+
+    def test_erudite_overlays_share_the_reward_table(self):
+        texts = [(provider.PROVIDER / self.ERUDITE / n).read_text() for n in ('Erudite_Moogle.lua', 'blank.lua')]
+        for text in texts:
+            self.assertIn('local cost = { 50, 5, 10, 10, 10, 30, 30, 30, 50, 50, 50 }', text)
+            self.assertIn('local star = { 1, 16, 0, 0, 0, 0, 0, 0, 2, 4, 8 }', text)
+            self.assertIn("player:getLocalVar('synUOff') == 0", text)
+        body = [t[t.index('---@type TNpcEntity'):].replace('17719722', 'X').replace('17719720', 'X') for t in texts]
+        guard = '    if npc:getID() ~= first then\n        return\n    end\n'
+        self.assertEqual(body[0], body[1].replace(guard, ''))
+
+    def test_erudite_scripted_reply_deducts_points_and_sets_owned_flags(self):
+        lua = shutil.which('lua')
+        if not lua:
+            self.skipTest('lua not installed')
+        script = provider.PROVIDER / self.ERUDITE / 'blank.lua'
+        mock_lua = (
+            "local V={synS=7} local player={getLocalVar=function(_,k) return V[k] or 0 end,"
+            "setLocalVar=function(_,k,v) V[k]=v end,"
+            "startEvent=function(_,...) print(table.concat({...},',')) end,"
+            "updateEvent=function(_,...) print(table.concat({...},',')) end}"
+            "local npc={getID=function() return 17719720 end}"
+            f"local e=dofile('{script}') e.onTrigger(player,npc)"
+            " e.onEventUpdate(player,3638,11,npc) e.onEventUpdate(player,3638,3,npc)"
+            " e.onEventUpdate(player,3638,67,npc) e.onEventUpdate(player,3638,2,npc)")
+        done = subprocess.run([lua, '-e', mock_lua], capture_output=True, text=True)
+        self.assertEqual(done.stdout.split(), ['3638,1603,1,0,0,0,0,0,0', '1523,1,16,0,0,0,0,0',
+                                               '723,1,17,0,0,0,0,0', '723,1,17,0,0,0,0,0'], done.stderr)
+
 
 class TransportAndEinherjarFixtures(unittest.TestCase):
     """Transport clock and Einherjar gm-command fixtures (survey-485f-h8)."""
