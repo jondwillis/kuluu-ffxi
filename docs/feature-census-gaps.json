@@ -15561,12 +15561,92 @@
    "owner_bead": "kuluu-next-f6s0.27.70.5",
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
+   "state": "partial: static rule recorded (docs/sysmes-7f-b7-research-20261202.md, zz53 bf3a82e7) with test vectors; paired trial kuluu-next-f6s0.27.70.6",
    "scorecard_rows": [],
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "synthetic-provider",
     "discovered": "2026-12-02 survey-e1c4-zz51"
+   }
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "open",
+   "scorecard_rows": [],
+   "family": "chat",
+   "scenario": "Zone dialog lines using code 7F 93 keep the following character (e.g. name then comma)",
+   "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
+   "reachability": "xi-trial: talk to an NPC whose line uses 0x93",
+   "owner_bead": "kuluu-next-yxn4.73",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-e1c4-zz53"
+   }
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "open",
+   "scorecard_rows": [],
+   "family": "chat",
+   "scenario": "Merit point category names in basic messages 380 and 381 (code 7F B0)",
+   "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
+   "reachability": "xi-trial: spend or check merits on a leased level 75+ character",
+   "owner_bead": "kuluu-next-yxn4.74",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-e1c4-zz53"
+   }
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "open",
+   "scorecard_rows": [],
+   "family": "chat",
+   "scenario": "Job point category name in basic message 720 (code 7F B1)",
+   "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
+   "reachability": "xi-trial: job point spend on a leased level 99 character",
+   "owner_bead": "kuluu-next-yxn4.75",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-e1c4-zz53"
+   }
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "open",
+   "scorecard_rows": [],
+   "family": "chat",
+   "scenario": "Zone dialog date, Earth time and Vana'diel time strings (codes 7F A4-A8, AB, AC)",
+   "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
+   "reachability": "NPC lines using these codes; identify NPCs from the DAT scan",
+   "owner_bead": "kuluu-next-yxn4.77",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-e1c4-zz53"
+   }
+  },
+  {
+   "confidence": "exists",
+   "priority": 3,
+   "state": "open",
+   "scorecard_rows": [],
+   "family": "chat",
+   "scenario": "Zone dialog gil amounts (code 7F B4)",
+   "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
+   "reachability": "NPC lines using 0xB4; identify NPCs from the DAT scan",
+   "owner_bead": "kuluu-next-yxn4.78",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-e1c4-zz53"
    }
   }
  ]
