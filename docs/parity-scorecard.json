@@ -20802,6 +20802,14 @@
    "identity": "november",
    "reason": "Passing party leadership removes the trust silently with no chat line in both clients; party rows fall from three to two in the reference and the Kuluu model despawns. Kuluu party-row text unverified.",
    "reason_class": null
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: mouse drag (Type 1, right button) turns the camera in the direction set by each third-person X/Y Normal/Inverted setting",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/survey-485f-w2-config-paired-observations-20261201.json case camera-axis-mouse-drag",
+   "identity": "november"
   }
  ]
 }

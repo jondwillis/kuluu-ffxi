@@ -1,0 +1,356 @@
+{
+ "title": "Config client-local paired observations, camera axes (survey-485f-w2)",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w2",
+ "beads": [
+  "kuluu-next-lg9.5",
+  "kuluu-next-ctw2.1"
+ ],
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "profile": "run-reference.py --reference-profile baseline --accept-agreement, launch baseline-qf44sc9_ (manifest artifacts/survey-485f/w2/ref1/reference-profile2.json; live_verified false, generated settings, empty texture/DAT overrides, fps-divisor 2, 1280x720, dummy audio, no addons)",
+   "extra_env": "FFXI_MOTIONLOG=artifacts/survey-485f/w2/ref1/motion.log (read-only per-frame camera eye/look log)",
+   "control_port": 54382,
+   "host": "MacBookPro.lan"
+  },
+  "kuluu": {
+   "executable": "target/debug/kuluu",
+   "sha256": "a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08",
+   "source_head": "a25397ab4388809ebdf359860b316ed743b33742 (binary built earlier today by another session; its exact source commit not verified)",
+   "profile": "run-client.py --menu-profile baseline, Minimum graphics 30 FPS, isolated HOME, 1280x720",
+   "agent": "FFXI_KEY_DRIVE, world_input query camera.chase_pitch/chase_yaw/view_euler_yxz"
+  },
+  "server": "xi-trial (shared), no clock change"
+ },
+ "fixture": {
+  "reference_character": "Surveythrr (account 1010, char 13)",
+  "kuluu_character": "Surveythrn (account 1011, char 14)",
+  "zone": "Beaucedine Glacier (111) open area at (-247.911, -79.723, 260.207) heading 248",
+  "snapshot": "artifacts/survey-485f/w2/fixture/before-chars-13-14.sql (chars, char_stats, char_look, char_flags, char_jobs, char_profile)",
+  "restoration": "After logout char 14 pos_rot had become 126 and position (-249.874,-80.128,258.556) from camera/mouse walking in Type 1; restored by UPDATE chars to the snapshot values. Remaining differences versus the snapshot are session bookkeeping (timestamps). Both Config Mouse/Cam. pages were returned to Third-Person Y Inverted, X Inverted (checked by screenshot on both clients).",
+  "config_changes": "Third-person Y/X Normal/Inverted only; every change reverted. Launch-local settings (reference runtime and Kuluu isolated HOME) were discarded at shutdown."
+ },
+ "method": {
+  "camera_readout_reference": "pitch = atan2(look_y - eye_y, horizontal distance); yaw = atan2(-(look_z-eye_z), look_x-eye_x) from FFXI_MOTIONLOG rows before and after each input",
+  "camera_readout_kuluu": "world_input camera.chase_pitch and chase_yaw before and after each input. Kuluu chase_yaw has the opposite sign to the reference yaw convention; the compass in frames confirms Left turns both cameras the same way (artifacts/survey-485f/w2/k1/compass-left.png)",
+  "keys": "Each arrow held 500 ms (reference through control keys, Kuluu through key drive); pitch saturates, so only signs and approximate magnitude are compared."
+ },
+ "cases": [
+  {
+   "id": "camera-axis-keys-recheck",
+   "settings": "third-person Y/X per row",
+   "inputs": [
+    "hold Up/Down/Left/Right 500 ms, menus closed"
+   ],
+   "reference": {
+    "Y inverted, X inverted (default)": {
+     "up": {
+      "dpitch": -0.5545,
+      "dyaw": -0.0001
+     },
+     "down": {
+      "dpitch": 0.95,
+      "dyaw": 0.0
+     },
+     "left": {
+      "dpitch": -0.0,
+      "dyaw": -0.8936
+     },
+     "right": {
+      "dpitch": 0.0,
+      "dyaw": 0.8936
+     }
+    },
+    "Y normal, X inverted": {
+     "up": {
+      "dpitch": 0.2959,
+      "dyaw": 0.0001
+     },
+     "down": {
+      "dpitch": -0.5107,
+      "dyaw": 0.0
+     },
+     "left": {
+      "dpitch": -0.0,
+      "dyaw": -0.8936
+     },
+     "right": {
+      "dpitch": 0.0,
+      "dyaw": 0.8936
+     }
+    },
+    "Y normal, X normal": {
+     "up": {
+      "dpitch": 0.5096,
+      "dyaw": 0.0
+     },
+     "down": {
+      "dpitch": -0.5109,
+      "dyaw": 0.0
+     },
+     "left": {
+      "dpitch": -0.0,
+      "dyaw": 0.8936
+     },
+     "right": {
+      "dpitch": -0.0,
+      "dyaw": -0.8936
+     }
+    }
+   },
+   "kuluu": {
+    "Y normal, X inverted (default Y inverted run is ky-inv_kx-inv)": null,
+    "runs": {
+     "ky-normal": {
+      "up": {
+       "chase_pitch": 0.5145,
+       "chase_yaw": -0.0
+      },
+      "down": {
+       "chase_pitch": -0.5593,
+       "chase_yaw": -0.0
+      },
+      "left": {
+       "chase_pitch": 0.0,
+       "chase_yaw": 0.8377
+      },
+      "right": {
+       "chase_pitch": -0.0,
+       "chase_yaw": -0.8377
+      }
+     },
+     "ky-inv_kx-inv": {
+      "up": {
+       "chase_pitch": -0.5103,
+       "chase_yaw": -0.0
+      },
+      "down": {
+       "chase_pitch": 0.9272,
+       "chase_yaw": 0.0
+      },
+      "left": {
+       "chase_pitch": -0.0,
+       "chase_yaw": 0.8377
+      },
+      "right": {
+       "chase_pitch": 0.0,
+       "chase_yaw": -0.8657
+      }
+     },
+     "ky-inv_kx-normal": {
+      "up": {
+       "chase_pitch": -0.9066,
+       "chase_yaw": 0.0
+      },
+      "down": {
+       "chase_pitch": 0.9176,
+       "chase_yaw": -0.0
+      },
+      "left": {
+       "chase_pitch": 0.0,
+       "chase_yaw": -0.8377
+      },
+      "right": {
+       "chase_pitch": -0.0,
+       "chase_yaw": 0.8657
+      }
+     }
+    }
+   },
+   "outcome": "matched",
+   "note": "Up with Y Inverted lowers pitch in both; Y Normal raises it. Left with X Inverted and X Normal give opposite yaw signs in both and the same physical direction on the compass."
+  },
+  {
+   "id": "camera-axis-first-person-keys",
+   "reference": {
+    "up": {
+     "dpitch": -0.0018,
+     "dyaw": 0.0
+    },
+    "down": {
+     "dpitch": 0.0033,
+     "dyaw": -0.0
+    },
+    "left": {
+     "dpitch": -0.0016,
+     "dyaw": -0.0016
+    },
+    "right": {
+     "dpitch": 0.0,
+     "dyaw": 0.0033
+    }
+   },
+   "kuluu": {
+    "fp-normal": {
+     "up": {
+      "chase_pitch": 0.0016,
+      "chase_yaw": -0.0
+     },
+     "down": {
+      "chase_pitch": -0.0032,
+      "chase_yaw": -0.0
+     },
+     "left": {
+      "chase_pitch": 0.0016,
+      "chase_yaw": 0.0016
+     },
+     "right": {
+      "chase_pitch": 0.0,
+      "chase_yaw": -0.0033
+     }
+    },
+    "fp-normal2": {
+     "up": {
+      "chase_pitch": 0.0016,
+      "chase_yaw": -0.0
+     },
+     "down": {
+      "chase_pitch": -0.0032,
+      "chase_yaw": -0.0
+     },
+     "left": {
+      "chase_pitch": 0.0016,
+      "chase_yaw": 0.0016
+     },
+     "right": {
+      "chase_pitch": 0.0,
+      "chase_yaw": -0.0033
+     }
+    }
+   },
+   "outcome": "matched",
+   "note": "Arrow keys move the first-person view by under 0.004 rad in both. Whether the v toggle engaged first person was not read back on the reference."
+  },
+  {
+   "id": "camera-axis-mouse-drag",
+   "settings": "Mouse Control Type 1, Screen Edge Panning OFF, Camera View Normal",
+   "inputs": [
+    "right-button drag 100 px right then 100 px down from (640,360), 12 steps"
+   ],
+   "results": [
+    {
+     "tag": "inv-inv_type1",
+     "button": "right",
+     "res": {
+      "right100": {
+       "ref_dpitch_dyaw": [
+        -3.8656108244938814e-05,
+        0.4557342599305696
+       ],
+       "kuluu_dpitch_dyaw": [
+        5.21540641784668e-06,
+        -0.2899332046508789
+       ]
+      },
+      "down100": {
+       "ref_dpitch_dyaw": [
+        0.6068941675329536,
+        0.0
+       ],
+       "kuluu_dpitch_dyaw": [
+        0.44246023893356323,
+        -5.7220458984375e-06
+       ]
+      }
+     }
+    },
+    {
+     "tag": "inv-inv_type1",
+     "button": "left",
+     "res": {
+      "right100": {
+       "ref_dpitch_dyaw": [
+        4.555828609698054e-06,
+        0.45593570211046686
+       ],
+       "kuluu_dpitch_dyaw": [
+        -0.033794522285461426,
+        -0.5476694107055664
+       ]
+      },
+      "down100": {
+       "ref_dpitch_dyaw": [
+        0.09148334738580033,
+        -4.112339440665025e-05
+       ],
+       "kuluu_dpitch_dyaw": [
+        -0.028052985668182373,
+        0.025136947631835938
+       ]
+      }
+     }
+    },
+    {
+     "tag": "normal-normal_type1",
+     "button": "right",
+     "res": {
+      "right100": {
+       "ref_dpitch_dyaw": [
+        -0.00011878771247708642,
+        -0.4557440156960175
+       ],
+       "kuluu_dpitch_dyaw": [
+        2.682209014892578e-06,
+        0.2814922332763672
+       ]
+      },
+      "down100": {
+       "ref_dpitch_dyaw": [
+        -0.49939681710816486,
+        0.0
+       ],
+       "kuluu_dpitch_dyaw": [
+        -0.44788315892219543,
+        0.0
+       ]
+      }
+     }
+    }
+   ],
+   "outcome": "direction matched, magnitude unverified",
+   "note": "Both clients flip yaw and pitch direction when the third-person axes change (reference right100 yaw +0.456 to -0.456; Kuluu equivalent 0.29 to 0.28 after sign convention). Magnitude per 100 px differs (0.456 vs 0.29 rad yaw; 0.61 vs 0.44 rad pitch) but the drag step pacing differs between the two drivers, so it is not scored."
+  },
+  {
+   "id": "camera-axis-gamepad-stick",
+   "outcome": "not observed",
+   "blocker": "The default pinned reference has no virtual gamepad API; the patched host at commit 128034859f2465bf0c1cd0873df624cb9d85e738 (docs/control-gamepad.md) needs an isolated reference root. Stays on kuluu-next-lg9.5."
+  },
+  {
+   "id": "config-pointer-choice-click",
+   "inputs": [
+    "SDL pointer move to FP Y Inverted choice",
+    "SDL left click at the same point"
+   ],
+   "reference": "No hover or focus change and no value change after either input (cursor stayed on Third-Person X row).",
+   "kuluu": "Same, no response to the synthetic cursor and click.",
+   "outcome": "inconclusive",
+   "note": "The injected SDL pointer does not reach the original Config controls (GetCursorPos reads the real OS pointer, as recorded in docs/mouse-cam-view-and-mouse-control-observations.json). Needs real pointer input through CUA with a focused window. Stays on kuluu-next-ctw2.1."
+  },
+  {
+   "id": "config-menu-navigation-quirk",
+   "reference": "Opening Config returns to the last category and last row; after a vertical move inside the Mouse/Cam. page the first horizontal key does not change the column.",
+   "kuluu": "Same on both counts.",
+   "outcome": "matched (observation only)",
+   "note": "Cursor memory also applies to the main menu page; both clients reopen on the last page and row."
+  }
+ ],
+ "not_attempted": {
+  "reason": "Host reference slots were busy (client-unit budget 5, load above 14); the reference launch queued about 10 minutes. The remaining beads were not trialled in this session.",
+  "beads": [
+   "kuluu-next-vxne.6.3",
+   "kuluu-next-vxne.6.1",
+   "kuluu-next-vxne.8.3",
+   "kuluu-next-vxne.9.2.1",
+   "kuluu-next-eww3",
+   "kuluu-next-3l5b",
+   "kuluu-next-zdd.20",
+   "kuluu-next-vxne.15",
+   "kuluu-next-vxne.9.1",
+   "kuluu-next-vxne.9.5",
+   "kuluu-next-vxne.4.2"
+  ]
+ }
+}
