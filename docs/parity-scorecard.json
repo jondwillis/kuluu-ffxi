@@ -24287,6 +24287,38 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows 11 rows and a scrollbar; Kuluu shows 10 rows and no scrollbar, so the overflow cue is missing."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host Open Mog: label flips to Close Mog with its help line and Layout dims",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-role-swap-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Reference visitor enters a Kuluu host Open Mog House through Fulchia; host sees the visitor actor and nameplate",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-role-swap-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host Close Mog expels a reference visitor to beside Fulchia (157.579,163.164) with no extra line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-role-swap-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visitor leaves through the door while the Kuluu host stays; host keeps Close Mog",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-role-swap-paired-observations-20261202.json",
+   "identity": "november"
   }
  ]
 }
