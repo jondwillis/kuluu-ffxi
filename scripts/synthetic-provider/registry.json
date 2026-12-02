@@ -1997,7 +1997,7 @@
       "events": {
         "trigger": "Without a preset: 779, 780, 781 on successive Talks by the same player with all-zero parameters. With synS set: the preset event.",
         "params": "p7 bits 0..3 name index, bits 4..6 race, bits 10..13 personality; p0 compared with zone ids; p1 and p2 hide masks (undecoded). Presets in presets.",
-        "update": "Update menu 7 (option bits 0..7) is answered with p6 = level | style << 8 (preset synU, default 1)."
+        "update": "Update menu 7 (option bits 0..7) is answered with p6 = level | style << 8 (preset synU, default 1). With rpScen 1..8 the reply is keyed on option & 0xFF instead: 7 with a nonzero high word (0x01000007, 0x05000007) gives p6 = level word; 10 gives p2 0x38 (styles); 11 gives p2 0xFC00 (headwear); 8, 12, 2, 3 and 13 get no reply unless rpEcho is 1. Every reply repeats the Talk p1, p4 and p7."
       },
       "layout_source": "Events 779, 780 and 781 for actor key 17723650 (block 225) in pinned event file ROM/21/40.DAT, SHA256 447ec72a2546987028f19aa9efb89a576ee65809c32854a620154ae4bdabfea5, game 30261102_0, read with scripts/event_dat_blocks.py. Which id opens the headwear page (zone text 13951, 13965) is not known; the overlay cycles them. Extended 2026-12-01 (survey-485f-h3) with parameter presets and an event-update reply. Text ROM/25/40.DAT SHA256 dda11dcc09f75c4ec9b5ed6f8a5db53a3324796bcad1873d11e9c57780ad9820. Reference 779 shows the Call for <name> prompt and Kuluu 779 is silent at zero parameters (kuluu-next-f6s0.27.15, survey-c8a2-ww); the presets set race, name and personality bits.",
       "staging": {
@@ -2010,7 +2010,7 @@
         ],
         "note": "2 yalms north of the actor (108.392, -0.199, -13.292)."
       },
-      "limits": "No fellow state. Without a preset the parameters stay zero. Presets set only the p7 appearance word, p0 probe and the update reply. The headwear lists beyond zone text 13965, the combat-style acknowledgement and the field-fellow menu 13630 are not covered.",
+      "limits": "No fellow state. Without a preset the parameters stay zero. Presets set only the p7 appearance word, p0 probe and the update reply. The headwear lists beyond zone text 13965, the combat-style acknowledgement and the field-fellow menu 13630 are not covered. Scenario mode (rpScen, kuluu-next-f6s0.27.15.1) is unvalidated against the reference: reply parameters for options other than 7, 10 and 11, the need for a reply to 7 without the high word, p3/p4 item-row semantics and the 13977 loop are probes.",
       "trials": [
         {
           "date": "2026-11-30",
@@ -2166,6 +2166,120 @@
               0
             ]
           }
+        ],
+        "scenario": [
+          {
+            "n": 1,
+            "name": "personality 3, level 30 style 2 attacker, all rows",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 2,
+            "name": "personality 12, level 30 style 2 attacker",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              12305
+            ]
+          },
+          {
+            "n": 3,
+            "name": "personality 3, level 75 style 0 non-specific",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              75,
+              3089
+            ]
+          },
+          {
+            "n": 4,
+            "name": "personality 3, level 99 style 6 soothing healer",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1635,
+              3089
+            ]
+          },
+          {
+            "n": 5,
+            "name": "top-menu hide mask 0x3E, personality 3",
+            "p": [
+              0,
+              62,
+              0,
+              0,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 6,
+            "name": "p3 bit 0 probe (item row), personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 7,
+            "name": "p4 bit 0 set (item row), personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 8,
+            "name": "personality 1, race 0 name 0, level 30 style 2",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              1024
+            ]
+          }
         ]
       },
       "probe_variant": "Hide masks p1 and p2 and the p0 zone-id comparison are undecoded; the preset p7 words follow the survey bit layout (name 0..3, race 4..6, personality 10..13) and are unverified. Whether the combat-style row also needs an update reply is unknown (synUA 1 answers every update).",
@@ -2174,6 +2288,1279 @@
         "!exec player:setLocalVar('synS',1)  (Talk: Call for <name>? Yes; top query 13948; Battle 13950; Tell me your level and combat style)",
         "!exec player:setLocalVar('synU',1)  (default; the overlay answers update menu 7 with level 30, style 2: expect 13671..13682 wording; synU 2 and 3 vary)",
         "Choose Combat styles (query 13645) and Appearances (13951, 13965); if the client stalls after a pick, set !exec player:setLocalVar('synUA',1)",
+        "xi.packets.last(true,0x5b) and xi.packets.last(true,0x5c) on the reference control port show the update option and the reply",
+        "Scenario mode (one hold stages every branch): !exec player:setLocalVar('rpScen',1) then Talk; rpScen 2..8 are presets 2..8 of presets.scenario. rpScen 0 restores the single-reply behaviour.",
+        "Hold steps: Talk, Yes; Battle -> level and style (twice, c2s 0x01000007 then 0x05000007); Appearances -> Combat styles (c2s 10, hides 3 styles), pick one (c2s 514); Headwear (c2s 11), change (4099 for none) and keep; Fashion (c2s 12) Body (269), None (1293), 'not sure'. Capture c2s 0x05B options for the order.",
+        "If the client stalls after a pick or a submenu opens with no rows: !exec player:setLocalVar('rpEcho',1) answers every other option with the Talk parameters. synU0..synU7 (nonzero) override the reply parameters; synU2 overrides the style and headwear masks."
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "rendezvous-point-talk-347-351",
+      "kind": "event-overlay",
+      "census_gaps": [],
+      "owner_bead": "kuluu-next-f6s0.27.15",
+      "zone": {
+        "id": 236,
+        "name": "Port Bastok"
+      },
+      "actor": {
+        "id": 17744036,
+        "name": "Rendezvous Point",
+        "script": "Rendezvous_Point",
+        "source": "vendor/server data/zones/port_bastok/npcs.yaml (actor lead only)"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/rendezvous-point-talk-347-351/Rendezvous_Point.lua",
+          "mount": "/server/scripts/zones/Port_Bastok/npcs/Rendezvous_Point.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Without a preset: 347, 350, 351 on successive Talks by the same player with all-zero parameters. With synS set: the preset event. With rpScen 1..8: the fellow menu event 347 with the scenario parameters.",
+        "params": "Same layout as rendezvous-point-talk-779-781: p7 bits 0..3 name, 4..6 race, 10..13 personality; p1 hide mask; p0 zone-id probe. Presets in presets.",
+        "update": "Same as rendezvous-point-talk-779-781: rpScen 1..8 keys the reply on option & 0xFF (7 with a high word: level word in p6; 10: p2 0x38; 11: p2 0xFC00). Default (rpScen 0): menu 7 reply from synU."
+      },
+      "layout_source": "Events 347, 350 and 351 for actor key 17744036 in pinned event file ROM/21/45.DAT block 122 (game 30261102_0), listed by docs/adventuring-fellow-research-20261202.md (survey-e1c4-zz8, 15ab0df9) and checked with scripts/event_dat_blocks.py. The parameter layout is the zone 231 layout; it is unverified for this zone. Overlay engine copied from rendezvous-point-talk-779-781 (kuluu-next-f6s0.27.15.1).",
+      "staging": {
+        "zone": 236,
+        "pos": [
+          55.801,
+          8.499,
+          -240.68,
+          191
+        ],
+        "note": "2 yalms from the actor at (55.801, 8.499, -242.680) in z. Heading copied from the zone 231 fixture; face the actor in the trial."
+      },
+      "limits": "No fellow state. Presets change only the Talk parameters and update replies. Parameter bit layout, hide masks and which of the three events opens which page are unverified outside zone 231.",
+      "trials": [],
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "347 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 347
+            }
+          },
+          {
+            "n": 2,
+            "name": "347 personality 1 race 0 name 0",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1024
+            ],
+            "e": {
+              "Rendezvous_Point": 347
+            }
+          },
+          {
+            "n": 3,
+            "name": "347 personality 12 race 1 name 1",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              12305
+            ],
+            "e": {
+              "Rendezvous_Point": 347
+            }
+          },
+          {
+            "n": 4,
+            "name": "350 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 350
+            }
+          },
+          {
+            "n": 5,
+            "name": "351 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 351
+            }
+          },
+          {
+            "n": 6,
+            "name": "347 p0 236 (zone id) probe, race 1 name 1 personality 3",
+            "p": [
+              236,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 347
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "level 30, style 2 attacker",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "level 75, style 0 non-specific",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              75,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "level 99, style 6 soothing healer",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1635,
+              0
+            ]
+          }
+        ],
+        "scenario": [
+          {
+            "n": 1,
+            "name": "personality 3, level 30 style 2 attacker, all rows",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 2,
+            "name": "personality 12, level 30 style 2 attacker",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              12305
+            ]
+          },
+          {
+            "n": 3,
+            "name": "personality 3, level 75 style 0 non-specific",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              75,
+              3089
+            ]
+          },
+          {
+            "n": 4,
+            "name": "personality 3, level 99 style 6 soothing healer",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1635,
+              3089
+            ]
+          },
+          {
+            "n": 5,
+            "name": "top-menu hide mask 0x3E, personality 3",
+            "p": [
+              0,
+              62,
+              0,
+              0,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 6,
+            "name": "p3 bit 0 probe (item row), personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 7,
+            "name": "p4 bit 0 set (item row), personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 8,
+            "name": "personality 1, race 0 name 0, level 30 style 2",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              1024
+            ]
+          }
+        ]
+      },
+      "probe_variant": "Same probes as rendezvous-point-talk-779-781. Compare the option codes the client sends here against the zone 231 table before trusting them.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> rendezvous-point-talk-347-351",
+        "!exec player:setLocalVar('rpScen',1)  (Talk: fellow menu event 347 with scenario parameters; rpScen 2..8 vary personality, level, hide mask)",
+        "Walk the Battle, Appearances, Headwear and Fashion rows as listed for rendezvous-point-talk-779-781; rpEcho 1 answers every other option",
+        "xi.packets.last(true,0x5b) and xi.packets.last(true,0x5c) on the reference control port show the update option and the reply"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "rendezvous-point-talk-903-915",
+      "kind": "event-overlay",
+      "census_gaps": [],
+      "owner_bead": "kuluu-next-f6s0.27.15",
+      "zone": {
+        "id": 238,
+        "name": "Windurst Waters"
+      },
+      "actor": {
+        "id": 17752323,
+        "name": "Rendezvous Point",
+        "script": "Rendezvous_Point",
+        "source": "vendor/server data/zones/windurst_waters/npcs.yaml (actor lead only)"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/rendezvous-point-talk-903-915/Rendezvous_Point.lua",
+          "mount": "/server/scripts/zones/Windurst_Waters/npcs/Rendezvous_Point.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Without a preset: 903, 914, 915 on successive Talks by the same player with all-zero parameters. With synS set: the preset event. With rpScen 1..8: the fellow menu event 903 with the scenario parameters.",
+        "params": "Same layout as rendezvous-point-talk-779-781: p7 bits 0..3 name, 4..6 race, 10..13 personality; p1 hide mask; p0 zone-id probe. Presets in presets.",
+        "update": "Same as rendezvous-point-talk-779-781: rpScen 1..8 keys the reply on option & 0xFF (7 with a high word: level word in p6; 10: p2 0x38; 11: p2 0xFC00). Default (rpScen 0): menu 7 reply from synU."
+      },
+      "layout_source": "Events 903, 914 and 915 for actor key 17752323 in pinned event file ROM/21/47.DAT block 204 (game 30261102_0), listed by docs/adventuring-fellow-research-20261202.md (survey-e1c4-zz8, 15ab0df9) and checked with scripts/event_dat_blocks.py. The parameter layout is the zone 231 layout; it is unverified for this zone. Overlay engine copied from rendezvous-point-talk-779-781 (kuluu-next-f6s0.27.15.1).",
+      "staging": {
+        "zone": 238,
+        "pos": [
+          135.305,
+          -0.394,
+          -6.295999999999999,
+          13
+        ],
+        "note": "2 yalms from the actor at (135.305, -0.394, -8.296) in z. Heading copied from the zone 231 fixture; face the actor in the trial."
+      },
+      "limits": "No fellow state. Presets change only the Talk parameters and update replies. Parameter bit layout, hide masks and which of the three events opens which page are unverified outside zone 231.",
+      "trials": [],
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "903 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 903
+            }
+          },
+          {
+            "n": 2,
+            "name": "903 personality 1 race 0 name 0",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1024
+            ],
+            "e": {
+              "Rendezvous_Point": 903
+            }
+          },
+          {
+            "n": 3,
+            "name": "903 personality 12 race 1 name 1",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              12305
+            ],
+            "e": {
+              "Rendezvous_Point": 903
+            }
+          },
+          {
+            "n": 4,
+            "name": "914 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 914
+            }
+          },
+          {
+            "n": 5,
+            "name": "915 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 915
+            }
+          },
+          {
+            "n": 6,
+            "name": "903 p0 238 (zone id) probe, race 1 name 1 personality 3",
+            "p": [
+              238,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 903
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "level 30, style 2 attacker",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "level 75, style 0 non-specific",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              75,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "level 99, style 6 soothing healer",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1635,
+              0
+            ]
+          }
+        ],
+        "scenario": [
+          {
+            "n": 1,
+            "name": "personality 3, level 30 style 2 attacker, all rows",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 2,
+            "name": "personality 12, level 30 style 2 attacker",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              12305
+            ]
+          },
+          {
+            "n": 3,
+            "name": "personality 3, level 75 style 0 non-specific",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              75,
+              3089
+            ]
+          },
+          {
+            "n": 4,
+            "name": "personality 3, level 99 style 6 soothing healer",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1635,
+              3089
+            ]
+          },
+          {
+            "n": 5,
+            "name": "top-menu hide mask 0x3E, personality 3",
+            "p": [
+              0,
+              62,
+              0,
+              0,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 6,
+            "name": "p3 bit 0 probe (item row), personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 7,
+            "name": "p4 bit 0 set (item row), personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 8,
+            "name": "personality 1, race 0 name 0, level 30 style 2",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              1024
+            ]
+          }
+        ]
+      },
+      "probe_variant": "Same probes as rendezvous-point-talk-779-781. Compare the option codes the client sends here against the zone 231 table before trusting them.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> rendezvous-point-talk-903-915",
+        "!exec player:setLocalVar('rpScen',1)  (Talk: fellow menu event 903 with scenario parameters; rpScen 2..8 vary personality, level, hide mask)",
+        "Walk the Battle, Appearances, Headwear and Fashion rows as listed for rendezvous-point-talk-779-781; rpEcho 1 answers every other option",
+        "xi.packets.last(true,0x5b) and xi.packets.last(true,0x5c) on the reference control port show the update option and the reply"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "rendezvous-point-talk-10069-10072",
+      "kind": "event-overlay",
+      "census_gaps": [],
+      "owner_bead": "kuluu-next-f6s0.27.15",
+      "zone": {
+        "id": 243,
+        "name": "Ru'Lude Gardens"
+      },
+      "actor": {
+        "id": 17772728,
+        "name": "Rendezvous Point",
+        "script": "Rendezvous_Point",
+        "source": "vendor/server data/zones/rulude_gardens/npcs.yaml (actor lead only)"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/rendezvous-point-talk-10069-10072/Rendezvous_Point.lua",
+          "mount": "/server/scripts/zones/RuLude_Gardens/npcs/Rendezvous_Point.lua"
+        },
+        {
+          "file": "fixtures/rendezvous-point-talk-10069-10072/Rendezvous_Pointbis.lua",
+          "mount": "/server/scripts/zones/RuLude_Gardens/npcs/Rendezvous_Pointbis.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Without a preset: 10069, 10071, 10072 on successive Talks by the same player with all-zero parameters. With synS set: the preset event. With rpScen 1..8: the fellow menu event 10069 with the scenario parameters.",
+        "params": "Same layout as rendezvous-point-talk-779-781: p7 bits 0..3 name, 4..6 race, 10..13 personality; p1 hide mask; p0 zone-id probe. Presets in presets.",
+        "update": "Same as rendezvous-point-talk-779-781: rpScen 1..8 keys the reply on option & 0xFF (7 with a high word: level word in p6; 10: p2 0x38; 11: p2 0xFC00). Default (rpScen 0): menu 7 reply from synU."
+      },
+      "layout_source": "Events 10069, 10071 and 10072 for actor key 17772728, 17772729 in pinned event file ROM/21/52.DAT block 160 and 161 (game 30261102_0), listed by docs/adventuring-fellow-research-20261202.md (survey-e1c4-zz8, 15ab0df9) and checked with scripts/event_dat_blocks.py. The parameter layout is the zone 231 layout; it is unverified for this zone. Overlay engine copied from rendezvous-point-talk-779-781 (kuluu-next-f6s0.27.15.1).",
+      "staging": {
+        "zone": 243,
+        "pos": [
+          -38.248,
+          0.001,
+          -64.122,
+          241
+        ],
+        "note": "2 yalms from the actor at (-38.248, 0.001, -66.122) in z. Heading copied from the zone 231 fixture; face the actor in the trial."
+      },
+      "limits": "No fellow state. Presets change only the Talk parameters and update replies. Parameter bit layout, hide masks and which of the three events opens which page are unverified outside zone 231. The second actor (17772729, script Rendezvous_Pointbis) has a block with a different event table layout; its fellow menu event is assumed to be 10069 and is unverified.",
+      "trials": [],
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "10069 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 10069
+            }
+          },
+          {
+            "n": 2,
+            "name": "10069 personality 1 race 0 name 0",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1024
+            ],
+            "e": {
+              "Rendezvous_Point": 10069
+            }
+          },
+          {
+            "n": 3,
+            "name": "10069 personality 12 race 1 name 1",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              12305
+            ],
+            "e": {
+              "Rendezvous_Point": 10069
+            }
+          },
+          {
+            "n": 4,
+            "name": "10071 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 10071
+            }
+          },
+          {
+            "n": 5,
+            "name": "10072 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 10072
+            }
+          },
+          {
+            "n": 6,
+            "name": "10069 p0 243 (zone id) probe, race 1 name 1 personality 3",
+            "p": [
+              243,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 10069
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "level 30, style 2 attacker",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "level 75, style 0 non-specific",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              75,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "level 99, style 6 soothing healer",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1635,
+              0
+            ]
+          }
+        ],
+        "scenario": [
+          {
+            "n": 1,
+            "name": "personality 3, level 30 style 2 attacker, all rows",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 2,
+            "name": "personality 12, level 30 style 2 attacker",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              12305
+            ]
+          },
+          {
+            "n": 3,
+            "name": "personality 3, level 75 style 0 non-specific",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              75,
+              3089
+            ]
+          },
+          {
+            "n": 4,
+            "name": "personality 3, level 99 style 6 soothing healer",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1635,
+              3089
+            ]
+          },
+          {
+            "n": 5,
+            "name": "top-menu hide mask 0x3E, personality 3",
+            "p": [
+              0,
+              62,
+              0,
+              0,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 6,
+            "name": "p3 bit 0 probe (item row), personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 7,
+            "name": "p4 bit 0 set (item row), personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 8,
+            "name": "personality 1, race 0 name 0, level 30 style 2",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              1024
+            ]
+          }
+        ]
+      },
+      "probe_variant": "Same probes as rendezvous-point-talk-779-781. Compare the option codes the client sends here against the zone 231 table before trusting them.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> rendezvous-point-talk-10069-10072",
+        "!exec player:setLocalVar('rpScen',1)  (Talk: fellow menu event 10069 with scenario parameters; rpScen 2..8 vary personality, level, hide mask)",
+        "Walk the Battle, Appearances, Headwear and Fashion rows as listed for rendezvous-point-talk-779-781; rpEcho 1 answers every other option",
+        "xi.packets.last(true,0x5b) and xi.packets.last(true,0x5c) on the reference control port show the update option and the reply"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-43ya",
+      "actors": [
+        {
+          "id": 17772728,
+          "name": "Rendezvous Point",
+          "script": "Rendezvous_Point",
+          "source": "vendor/server data/zones/rulude_gardens/npcs.yaml (actor lead only)"
+        },
+        {
+          "id": 17772729,
+          "name": "Rendezvous Point",
+          "script": "Rendezvous_Pointbis",
+          "source": "vendor/server data/zones/rulude_gardens/npcs.yaml (actor lead only)"
+        }
+      ]
+    },
+    {
+      "id": "rendezvous-point-talk-964-966",
+      "kind": "event-overlay",
+      "census_gaps": [],
+      "owner_bead": "kuluu-next-f6s0.27.15",
+      "zone": {
+        "id": 50,
+        "name": "Aht Urhgan Whitegate"
+      },
+      "actor": {
+        "id": 16982634,
+        "name": "Rendezvous Point",
+        "script": "Rendezvous_Point",
+        "source": "vendor/server data/zones/aht_urhgan_whitegate/npcs.yaml (actor lead only)"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/rendezvous-point-talk-964-966/Rendezvous_Point.lua",
+          "mount": "/server/scripts/zones/Aht_Urhgan_Whitegate/npcs/Rendezvous_Point.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Without a preset: 966, 964, 965 on successive Talks by the same player with all-zero parameters. With synS set: the preset event. With rpScen 1..8: the fellow menu event 966 with the scenario parameters.",
+        "params": "Same layout as rendezvous-point-talk-779-781: p7 bits 0..3 name, 4..6 race, 10..13 personality; p1 hide mask; p0 zone-id probe. Presets in presets.",
+        "update": "Same as rendezvous-point-talk-779-781: rpScen 1..8 keys the reply on option & 0xFF (7 with a high word: level word in p6; 10: p2 0x38; 11: p2 0xFC00). Default (rpScen 0): menu 7 reply from synU."
+      },
+      "layout_source": "Events 966, 964 and 965 for actor key 16982634 in pinned event file ROM4/0/55.DAT block 472 (game 30261102_0), listed by docs/adventuring-fellow-research-20261202.md (survey-e1c4-zz8, 15ab0df9) and checked with scripts/event_dat_blocks.py. The parameter layout is the zone 231 layout; it is unverified for this zone. Overlay engine copied from rendezvous-point-talk-779-781 (kuluu-next-f6s0.27.15.1).",
+      "staging": {
+        "zone": 50,
+        "pos": [
+          -102.0,
+          0.0,
+          -66.0,
+          128
+        ],
+        "note": "2 yalms from the actor at (-102.000, 0.000, -68.000) in z. Heading copied from the zone 231 fixture; face the actor in the trial."
+      },
+      "limits": "No fellow state. Presets change only the Talk parameters and update replies. Parameter bit layout, hide masks and which of the three events opens which page are unverified outside zone 231.",
+      "trials": [],
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "966 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 966
+            }
+          },
+          {
+            "n": 2,
+            "name": "966 personality 1 race 0 name 0",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1024
+            ],
+            "e": {
+              "Rendezvous_Point": 966
+            }
+          },
+          {
+            "n": 3,
+            "name": "966 personality 12 race 1 name 1",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              12305
+            ],
+            "e": {
+              "Rendezvous_Point": 966
+            }
+          },
+          {
+            "n": 4,
+            "name": "964 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 964
+            }
+          },
+          {
+            "n": 5,
+            "name": "965 race 1 name 1 personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 965
+            }
+          },
+          {
+            "n": 6,
+            "name": "966 p0 50 (zone id) probe, race 1 name 1 personality 3",
+            "p": [
+              50,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3089
+            ],
+            "e": {
+              "Rendezvous_Point": 966
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "level 30, style 2 attacker",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "level 75, style 0 non-specific",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              75,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "level 99, style 6 soothing healer",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1635,
+              0
+            ]
+          }
+        ],
+        "scenario": [
+          {
+            "n": 1,
+            "name": "personality 3, level 30 style 2 attacker, all rows",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 2,
+            "name": "personality 12, level 30 style 2 attacker",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              12305
+            ]
+          },
+          {
+            "n": 3,
+            "name": "personality 3, level 75 style 0 non-specific",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              75,
+              3089
+            ]
+          },
+          {
+            "n": 4,
+            "name": "personality 3, level 99 style 6 soothing healer",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1635,
+              3089
+            ]
+          },
+          {
+            "n": 5,
+            "name": "top-menu hide mask 0x3E, personality 3",
+            "p": [
+              0,
+              62,
+              0,
+              0,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 6,
+            "name": "p3 bit 0 probe (item row), personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 7,
+            "name": "p4 bit 0 set (item row), personality 3",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              542,
+              3089
+            ]
+          },
+          {
+            "n": 8,
+            "name": "personality 1, race 0 name 0, level 30 style 2",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              542,
+              1024
+            ]
+          }
+        ]
+      },
+      "probe_variant": "Same probes as rendezvous-point-talk-779-781. Compare the option codes the client sends here against the zone 231 table before trusting them.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> rendezvous-point-talk-964-966",
+        "!exec player:setLocalVar('rpScen',1)  (Talk: fellow menu event 966 with scenario parameters; rpScen 2..8 vary personality, level, hide mask)",
+        "Walk the Battle, Appearances, Headwear and Fashion rows as listed for rendezvous-point-talk-779-781; rpEcho 1 answers every other option",
         "xi.packets.last(true,0x5b) and xi.packets.last(true,0x5c) on the reference control port show the update option and the reply"
       ],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
