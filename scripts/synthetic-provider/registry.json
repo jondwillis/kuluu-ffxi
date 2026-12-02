@@ -16828,6 +16828,2121 @@
       "limits": "Names only. Which seat is the local player is undecoded; the fixture assumes seat 0.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "ballista-0x00d-self-gatebreach-on-team3",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (self, General block, Gate Breach byte)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (Surveythrn char id)",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex (Surveythrn)",
+            "value": 1025
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (BallistaTeam 3 in bits 8..15)",
+            "value": 768
+          },
+          {
+            "offset": 39,
+            "type": "u8",
+            "name": "Flags2 high byte = packet byte 0x27, bit 0 = Gate Breach ON",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Self 0x00D layout as pc-look-head-shown-id14 (UniqueNo 4, ActIndex 8, SendFlg 10, packet offsets = body + 4). Recomp 0x1009a632-0x1009a64c copies packet byte 0x27 bit 0 into actor +0x130 bit 8, which <gatebreach> (id 25, case 0x100775dc) reads as ON; a second handler at 0x1009c27e-0x1009c29c maps the same bit (opcode unconfirmed). Packet byte 0x27 is bit 24 of the Kuluu PosHead.flags2 word at packet 0x24.",
+      "values_note": "UniqueNo 14 and ActIndex 1025 are Surveythrn only (verified in pc-look-head-shown-id14); for any other trial character edit offsets 4 and 8 to its char id and index (a static !inject file cannot template them; the registry has no templating). The packet carries zero for the other General bytes (position, direction, HP percent, flags1, flags2 bytes 0x24..0x26, Flags4 at 0x33, Flags6 at 0x44, GrapIDTbl); at injection time copy them from the live self state if the position snaps or the nameplate changes. Flags3 carries BallistaTeam 3 so the allegiance staged with !setallegiance 3 is not cleared. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Stage !setallegiance 3 (Ballista zone 104), inject ballista-0x0e6-mode2-scoreboard or the Brenner Flamme fixture, then type /echo <gatebreach> before and after injecting this packet (OFF packet first, then ON).",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the General-block Gate Breach bit of one self update. No match engine, no timer. The predicate 0x101cd920(1,1) behind <gatebreach> is not identified; the token may stay literal if it is false. <gatebreach> is suppressed for allegiance 5/6, so the team5 pair is the suppression control.",
+      "expected_reference": "ON variant: /echo <gatebreach> prints ON after the packet (OFF before). Open question: whether the nameplate or the chat token changes.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-0x00d-self-gatebreach-on-team5",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+        "Brenner: switch repair by Petra and observe burner repair eligibility"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (self, General block, Gate Breach byte)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (Surveythrn char id)",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex (Surveythrn)",
+            "value": 1025
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (BallistaTeam 5 in bits 8..15)",
+            "value": 1280
+          },
+          {
+            "offset": 39,
+            "type": "u8",
+            "name": "Flags2 high byte = packet byte 0x27, bit 0 = Gate Breach ON",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Self 0x00D layout as pc-look-head-shown-id14 (UniqueNo 4, ActIndex 8, SendFlg 10, packet offsets = body + 4). Recomp 0x1009a632-0x1009a64c copies packet byte 0x27 bit 0 into actor +0x130 bit 8, which <gatebreach> (id 25, case 0x100775dc) reads as ON; a second handler at 0x1009c27e-0x1009c29c maps the same bit (opcode unconfirmed). Packet byte 0x27 is bit 24 of the Kuluu PosHead.flags2 word at packet 0x24.",
+      "values_note": "UniqueNo 14 and ActIndex 1025 are Surveythrn only (verified in pc-look-head-shown-id14); for any other trial character edit offsets 4 and 8 to its char id and index (a static !inject file cannot template them; the registry has no templating). The packet carries zero for the other General bytes (position, direction, HP percent, flags1, flags2 bytes 0x24..0x26, Flags4 at 0x33, Flags6 at 0x44, GrapIDTbl); at injection time copy them from the live self state if the position snaps or the nameplate changes. Flags3 carries BallistaTeam 5 so the allegiance staged with !setallegiance 5 is not cleared. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 44,
+        "note": "Stage !setallegiance 5 (Brenner zone 44), inject ballista-0x0e6-mode2-scoreboard or the Brenner Flamme fixture, then type /echo <gatebreach> before and after injecting this packet (OFF packet first, then ON).",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the General-block Gate Breach bit of one self update. No match engine, no timer. The predicate 0x101cd920(1,1) behind <gatebreach> is not identified; the token may stay literal if it is false. <gatebreach> is suppressed for allegiance 5/6, so the team5 pair is the suppression control.",
+      "expected_reference": "Allegiance 5: <gatebreach> stays suppressed in both states. Open question: whether the nameplate or the chat token changes.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-0x00d-self-gatebreach-off-team3",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (self, General block, Gate Breach byte)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (Surveythrn char id)",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex (Surveythrn)",
+            "value": 1025
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (BallistaTeam 3 in bits 8..15)",
+            "value": 768
+          },
+          {
+            "offset": 39,
+            "type": "u8",
+            "name": "Flags2 high byte = packet byte 0x27, bit 0 = Gate Breach OFF",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Self 0x00D layout as pc-look-head-shown-id14 (UniqueNo 4, ActIndex 8, SendFlg 10, packet offsets = body + 4). Recomp 0x1009a632-0x1009a64c copies packet byte 0x27 bit 0 into actor +0x130 bit 8, which <gatebreach> (id 25, case 0x100775dc) reads as ON; a second handler at 0x1009c27e-0x1009c29c maps the same bit (opcode unconfirmed). Packet byte 0x27 is bit 24 of the Kuluu PosHead.flags2 word at packet 0x24.",
+      "values_note": "UniqueNo 14 and ActIndex 1025 are Surveythrn only (verified in pc-look-head-shown-id14); for any other trial character edit offsets 4 and 8 to its char id and index (a static !inject file cannot template them; the registry has no templating). The packet carries zero for the other General bytes (position, direction, HP percent, flags1, flags2 bytes 0x24..0x26, Flags4 at 0x33, Flags6 at 0x44, GrapIDTbl); at injection time copy them from the live self state if the position snaps or the nameplate changes. Flags3 carries BallistaTeam 3 so the allegiance staged with !setallegiance 3 is not cleared. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Stage !setallegiance 3 (Ballista zone 104), inject ballista-0x0e6-mode2-scoreboard or the Brenner Flamme fixture, then type /echo <gatebreach> before and after injecting this packet (OFF packet first, then ON).",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the General-block Gate Breach bit of one self update. No match engine, no timer. The predicate 0x101cd920(1,1) behind <gatebreach> is not identified; the token may stay literal if it is false. <gatebreach> is suppressed for allegiance 5/6, so the team5 pair is the suppression control.",
+      "expected_reference": "ON variant: /echo <gatebreach> prints ON after the packet (OFF before). Open question: whether the nameplate or the chat token changes.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-0x00d-self-gatebreach-off-team5",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+        "Brenner: switch repair by Petra and observe burner repair eligibility"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (self, General block, Gate Breach byte)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (Surveythrn char id)",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex (Surveythrn)",
+            "value": 1025
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (BallistaTeam 5 in bits 8..15)",
+            "value": 1280
+          },
+          {
+            "offset": 39,
+            "type": "u8",
+            "name": "Flags2 high byte = packet byte 0x27, bit 0 = Gate Breach OFF",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Self 0x00D layout as pc-look-head-shown-id14 (UniqueNo 4, ActIndex 8, SendFlg 10, packet offsets = body + 4). Recomp 0x1009a632-0x1009a64c copies packet byte 0x27 bit 0 into actor +0x130 bit 8, which <gatebreach> (id 25, case 0x100775dc) reads as ON; a second handler at 0x1009c27e-0x1009c29c maps the same bit (opcode unconfirmed). Packet byte 0x27 is bit 24 of the Kuluu PosHead.flags2 word at packet 0x24.",
+      "values_note": "UniqueNo 14 and ActIndex 1025 are Surveythrn only (verified in pc-look-head-shown-id14); for any other trial character edit offsets 4 and 8 to its char id and index (a static !inject file cannot template them; the registry has no templating). The packet carries zero for the other General bytes (position, direction, HP percent, flags1, flags2 bytes 0x24..0x26, Flags4 at 0x33, Flags6 at 0x44, GrapIDTbl); at injection time copy them from the live self state if the position snaps or the nameplate changes. Flags3 carries BallistaTeam 5 so the allegiance staged with !setallegiance 5 is not cleared. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 44,
+        "note": "Stage !setallegiance 5 (Brenner zone 44), inject ballista-0x0e6-mode2-scoreboard or the Brenner Flamme fixture, then type /echo <gatebreach> before and after injecting this packet (OFF packet first, then ON).",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the General-block Gate Breach bit of one self update. No match engine, no timer. The predicate 0x101cd920(1,1) behind <gatebreach> is not identified; the token may stay literal if it is false. <gatebreach> is suppressed for allegiance 5/6, so the team5 pair is the suppression control.",
+      "expected_reference": "Allegiance 5: <gatebreach> stays suppressed in both states. Open question: whether the nameplate or the chat token changes.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7389",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+        "Ballista: Scout, Sprint and Rook location with and without a Petra"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7389)",
+            "value": 40157
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: You have obtained a Petra. You can no longer use Sprint. Scout can be used to locate the nearest Rook.",
+      "values_note": "Zone 104 message 7389; UniqueNo and ActIndex are zero. The line has no number parameter; num[] is zero. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7390",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+        "Ballista: Scout, Sprint and Rook location with and without a Petra"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7390)",
+            "value": 40158
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: inverse of 7389 (Petra lost, Sprint usable again)",
+      "values_note": "Zone 104 message 7390; UniqueNo and ActIndex are zero. The line has no number parameter; num[] is zero. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7392",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7392)",
+            "value": 40160
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: Take out an opponent and achieve Gate Breach status!",
+      "values_note": "Zone 104 message 7392; UniqueNo and ActIndex are zero. The line has no number parameter; num[] is zero. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7396",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 2
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 3
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "num[2]",
+            "value": 5
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7396)",
+            "value": 40164
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: Well done! ... receives N points. You have scored N Petras today! (Current high scorer = N)",
+      "values_note": "Zone 104 message 7396; UniqueNo and ActIndex are zero. num[] = [2, 3, 5, 0] (trial numbers; which num index feeds which placeholder is undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7403",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7403)",
+            "value": 40171
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: Disengaging Gate Breach status.",
+      "values_note": "Zone 104 message 7403; UniqueNo and ActIndex are zero. The line has no number parameter; num[] is zero. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7404",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 3
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7404)",
+            "value": 40172
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: Your Gate Breach will last approximately N minutes.",
+      "values_note": "Zone 104 message 7404; UniqueNo and ActIndex are zero. num[] = [3, 0, 0, 0] (trial numbers; which num index feeds which placeholder is undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7405",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 30
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7405)",
+            "value": 40173
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: Gate Breach auto-disengages in N seconds",
+      "values_note": "Zone 104 message 7405; UniqueNo and ActIndex are zero. num[] = [30, 0, 0, 0] (trial numbers; which num index feeds which placeholder is undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7410",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 2
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 5
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7410)",
+            "value": 40178
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: You obtain N Petras. You now possess M.",
+      "values_note": "Zone 104 message 7410; UniqueNo and ActIndex are zero. num[] = [2, 5, 0, 0] (trial numbers; which num index feeds which placeholder is undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7416",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7416)",
+            "value": 40184
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: You must defeat a member of the opposition to achieve Gate Breach status. You cannot score a Petra at this time.",
+      "values_note": "Zone 104 message 7416; UniqueNo and ActIndex are zero. The line has no number parameter; num[] is zero. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7379",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7379)",
+            "value": 40147
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: \"<nation/Wyverns/Griffons> is/are victorious!\" (7379-7383), final score lines (7384-7387), \"This match is a draw!\" (7388); see research doc 1.1",
+      "values_note": "Zone 104 message 7379; UniqueNo and ActIndex are zero. The line has no number parameter; num[] is zero. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7380",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7380)",
+            "value": 40148
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: \"<nation/Wyverns/Griffons> is/are victorious!\" (7379-7383), final score lines (7384-7387), \"This match is a draw!\" (7388); see research doc 1.1",
+      "values_note": "Zone 104 message 7380; UniqueNo and ActIndex are zero. The line has no number parameter; num[] is zero. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7381",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7381)",
+            "value": 40149
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: \"<nation/Wyverns/Griffons> is/are victorious!\" (7379-7383), final score lines (7384-7387), \"This match is a draw!\" (7388); see research doc 1.1",
+      "values_note": "Zone 104 message 7381; UniqueNo and ActIndex are zero. The line has no number parameter; num[] is zero. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7382",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7382)",
+            "value": 40150
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: \"<nation/Wyverns/Griffons> is/are victorious!\" (7379-7383), final score lines (7384-7387), \"This match is a draw!\" (7388); see research doc 1.1",
+      "values_note": "Zone 104 message 7382; UniqueNo and ActIndex are zero. The line has no number parameter; num[] is zero. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7383",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7383)",
+            "value": 40151
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: \"<nation/Wyverns/Griffons> is/are victorious!\" (7379-7383), final score lines (7384-7387), \"This match is a draw!\" (7388); see research doc 1.1",
+      "values_note": "Zone 104 message 7383; UniqueNo and ActIndex are zero. The line has no number parameter; num[] is zero. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7384",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 75
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 60
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7384)",
+            "value": 40152
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: \"<nation/Wyverns/Griffons> is/are victorious!\" (7379-7383), final score lines (7384-7387), \"This match is a draw!\" (7388); see research doc 1.1",
+      "values_note": "Zone 104 message 7384; UniqueNo and ActIndex are zero. num[] = [75, 60, 0, 0] (trial numbers; which num index feeds which placeholder is undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7385",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 75
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 60
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7385)",
+            "value": 40153
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: \"<nation/Wyverns/Griffons> is/are victorious!\" (7379-7383), final score lines (7384-7387), \"This match is a draw!\" (7388); see research doc 1.1",
+      "values_note": "Zone 104 message 7385; UniqueNo and ActIndex are zero. num[] = [75, 60, 0, 0] (trial numbers; which num index feeds which placeholder is undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7386",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 75
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 60
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7386)",
+            "value": 40154
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: \"<nation/Wyverns/Griffons> is/are victorious!\" (7379-7383), final score lines (7384-7387), \"This match is a draw!\" (7388); see research doc 1.1",
+      "values_note": "Zone 104 message 7386; UniqueNo and ActIndex are zero. num[] = [75, 60, 0, 0] (trial numbers; which num index feeds which placeholder is undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7387",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 75
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 60
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7387)",
+            "value": 40155
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: \"<nation/Wyverns/Griffons> is/are victorious!\" (7379-7383), final score lines (7384-7387), \"This match is a draw!\" (7388); see research doc 1.1",
+      "values_note": "Zone 104 message 7387; UniqueNo and ActIndex are zero. num[] = [75, 60, 0, 0] (trial numbers; which num index feeds which placeholder is undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-ballista-104-7388",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 7388)",
+            "value": 40156
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 104 strings: \"<nation/Wyverns/Griffons> is/are victorious!\" (7379-7383), final score lines (7384-7387), \"This match is a draw!\" (7388); see research doc 1.1",
+      "values_note": "Zone 104 message 7388; UniqueNo and ActIndex are zero. The line has no number parameter; num[] is zero. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (!zone 104); optionally !setallegiance 3 first. Inject in the Ballista hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.1.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7586",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: switch repair by Petra and observe burner repair eligibility"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7586)",
+            "value": 40354
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 44 strings: This option selects whether or not Flammen-Brenner will consume Petras from nearby team members to restore HP after being damaged past a certain point.",
+      "values_note": "Zone 44 message 7586; UniqueNo and ActIndex are zero. The line has no number parameter; num[] is zero. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 44,
+        "note": "Abdhaljs Isle-Purgonorgo (!zone 44); optionally !setallegiance 5 first. Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.2.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7587",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: switch repair by Petra and observe burner repair eligibility"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7587)",
+            "value": 40355
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 44 strings: Repair by Petra?\\n{Selection}Return.\\nInformation.\\nNo.\\nYes. (menu text; it normally shows only inside the Herald menu, so a chat line may not print)",
+      "values_note": "Zone 44 message 7587; UniqueNo and ActIndex are zero. The line has no number parameter; num[] is zero. All values are trial values, not retail values.",
+      "staging": {
+        "zone": 44,
+        "note": "Abdhaljs Isle-Purgonorgo (!zone 44); optionally !setallegiance 5 first. Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.2.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7602",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: switch repair by Petra and observe burner repair eligibility"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 2
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 300
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7602)",
+            "value": 40370
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 44 strings: The Flammen-Brenner consumes {Num:0} Petras from {ChocoboName:0} and recovers {Num:1} HP!",
+      "values_note": "Zone 44 message 7602; UniqueNo and ActIndex are zero. num[] = [2, 300, 0, 0] (trial numbers; which num index feeds which placeholder is undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 44,
+        "note": "Abdhaljs Isle-Purgonorgo (!zone 44); optionally !setallegiance 5 first. Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.2.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7488",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: switch repair by Petra and observe burner repair eligibility",
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 3
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 1
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7488)",
+            "value": 40256
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 44 strings: Match Over!\\nFinal Score: N vs N\\n{draw/Wyverns win/Griffons win}",
+      "values_note": "Zone 44 message 7488; UniqueNo and ActIndex are zero. num[] = [3, 1, 0, 0] (trial numbers; which num index feeds which placeholder is undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 44,
+        "note": "Abdhaljs Isle-Purgonorgo (!zone 44); optionally !setallegiance 5 first. Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.2.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7489",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: switch repair by Petra and observe burner repair eligibility",
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 3
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 1
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7489)",
+            "value": 40257
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 44 strings: Set over (research doc 1.2)",
+      "values_note": "Zone 44 message 7489; UniqueNo and ActIndex are zero. num[] = [3, 1, 0, 0] (trial numbers; which num index feeds which placeholder is undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 44,
+        "note": "Abdhaljs Isle-Purgonorgo (!zone 44); optionally !setallegiance 5 first. Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.2.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "zone-msg-brenner-44-7490",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Brenner: switch repair by Petra and observe burner repair eligibility",
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 3
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 1
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 44 message 7490)",
+            "value": 40258
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). 0x02A layout as zone-msg-brenner-44-7522 (LSB 0x02a_talknumwork.h lead: UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Zone 44 strings: Total score (research doc 1.2)",
+      "values_note": "Zone 44 message 7490; UniqueNo and ActIndex are zero. num[] = [3, 1, 0, 0] (trial numbers; which num index feeds which placeholder is undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 44,
+        "note": "Abdhaljs Isle-Purgonorgo (!zone 44); optionally !setallegiance 5 first. Inject in the Brenner hold after the 0x0E6 fixtures."
+      },
+      "limits": "Text line only. Message parameters are trial numbers; the client mapping of num[] to the line placeholders is undecoded.",
+      "expected_reference": "Line as quoted in docs/ballista-brenner-match-research-20261202.md section 1.2.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "battle-msg-124-ballista-self",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x029",
+        "name": "GP_SERV_COMMAND_BATTLE_MESSAGE",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNoCas (self, Surveythrn)",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "UniqueNoTar",
+            "value": 14
+          },
+          {
+            "offset": 12,
+            "type": "u32",
+            "name": "Data",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "Data2",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u16",
+            "name": "ActIndexCas (self)",
+            "value": 1025
+          },
+          {
+            "offset": 22,
+            "type": "u16",
+            "name": "ActIndexTar",
+            "value": 1025
+          },
+          {
+            "offset": 24,
+            "type": "u16",
+            "name": "MessageNum",
+            "value": 124
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Battle message 124 in ROM/27/72.DAT (file id 7027): \"<actor> achieves Gate Breach status!\". Field layout and handler 0x1009e8d0 as battle-msg-824-moogle-segments (Data 0x0C, Data2 0x10, ActIndexCas 0x14, ActIndexTar 0x16, MessageNum 0x18; prints only when the ActIndex names a loaded actor whose UniqueNo matches).",
+      "values_note": "Caster is Surveythrn (char id 14, index 1025). Target is the same character. Data 0 and Data2 0 are trial values (Data is the ability or item id for messages 133, 399 and 65; ability and item names are not checked). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging. Inject on the client that has the target loaded.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the battle-log line. The retail trigger, party-only or alliance-wide scope and any Petra state change are not simulated.",
+      "expected_reference": "\"<actor> achieves Gate Breach status!\" line in the battle log if both actors resolve.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "battle-msg-124-ballista-other",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x029",
+        "name": "GP_SERV_COMMAND_BATTLE_MESSAGE",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNoCas (self, Surveythrn)",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "UniqueNoTar",
+            "value": 13
+          },
+          {
+            "offset": 12,
+            "type": "u32",
+            "name": "Data",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "Data2",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u16",
+            "name": "ActIndexCas (self)",
+            "value": 1025
+          },
+          {
+            "offset": 22,
+            "type": "u16",
+            "name": "ActIndexTar",
+            "value": 1024
+          },
+          {
+            "offset": 24,
+            "type": "u16",
+            "name": "MessageNum",
+            "value": 124
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Battle message 124 in ROM/27/72.DAT (file id 7027): \"<actor> achieves Gate Breach status!\". Field layout and handler 0x1009e8d0 as battle-msg-824-moogle-segments (Data 0x0C, Data2 0x10, ActIndexCas 0x14, ActIndexTar 0x16, MessageNum 0x18; prints only when the ActIndex names a loaded actor whose UniqueNo matches).",
+      "values_note": "Caster is Surveythrn (char id 14, index 1025). Target is the pair partner Surveythrr, char id 13 and index 1024; the id is verified in docs/trial-characters.json but the index 1024 is inferred from Surveythrn 14 = 1025 and is unverified. Edit offsets 8 and 22 if the partner differs, and stage it within view of the client. Data 0 and Data2 0 are trial values (Data is the ability or item id for messages 133, 399 and 65; ability and item names are not checked). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging. Inject on the client that has the target loaded.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the battle-log line. The retail trigger, party-only or alliance-wide scope and any Petra state change are not simulated.",
+      "expected_reference": "\"<actor> achieves Gate Breach status!\" line in the battle log if both actors resolve.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "battle-msg-133-ballista-self",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x029",
+        "name": "GP_SERV_COMMAND_BATTLE_MESSAGE",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNoCas (self, Surveythrn)",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "UniqueNoTar",
+            "value": 14
+          },
+          {
+            "offset": 12,
+            "type": "u32",
+            "name": "Data",
+            "value": 1
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "Data2",
+            "value": 3
+          },
+          {
+            "offset": 20,
+            "type": "u16",
+            "name": "ActIndexCas (self)",
+            "value": 1025
+          },
+          {
+            "offset": 22,
+            "type": "u16",
+            "name": "ActIndexTar",
+            "value": 1025
+          },
+          {
+            "offset": 24,
+            "type": "u16",
+            "name": "MessageNum",
+            "value": 133
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Battle message 133 in ROM/27/72.DAT (file id 7027): \"<actor> uses <ability>. <actor> steals N Petras from <target>.\". Field layout and handler 0x1009e8d0 as battle-msg-824-moogle-segments (Data 0x0C, Data2 0x10, ActIndexCas 0x14, ActIndexTar 0x16, MessageNum 0x18; prints only when the ActIndex names a loaded actor whose UniqueNo matches).",
+      "values_note": "Caster is Surveythrn (char id 14, index 1025). Target is the same character. Data 1 and Data2 3 are trial values (Data is the ability or item id for messages 133, 399 and 65; ability and item names are not checked). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging. Inject on the client that has the target loaded.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the battle-log line. The retail trigger, party-only or alliance-wide scope and any Petra state change are not simulated.",
+      "expected_reference": "\"<actor> uses <ability>. <actor> steals N Petras from <target>.\" line in the battle log if both actors resolve.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "battle-msg-133-ballista-other",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x029",
+        "name": "GP_SERV_COMMAND_BATTLE_MESSAGE",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNoCas (self, Surveythrn)",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "UniqueNoTar",
+            "value": 13
+          },
+          {
+            "offset": 12,
+            "type": "u32",
+            "name": "Data",
+            "value": 1
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "Data2",
+            "value": 3
+          },
+          {
+            "offset": 20,
+            "type": "u16",
+            "name": "ActIndexCas (self)",
+            "value": 1025
+          },
+          {
+            "offset": 22,
+            "type": "u16",
+            "name": "ActIndexTar",
+            "value": 1024
+          },
+          {
+            "offset": 24,
+            "type": "u16",
+            "name": "MessageNum",
+            "value": 133
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Battle message 133 in ROM/27/72.DAT (file id 7027): \"<actor> uses <ability>. <actor> steals N Petras from <target>.\". Field layout and handler 0x1009e8d0 as battle-msg-824-moogle-segments (Data 0x0C, Data2 0x10, ActIndexCas 0x14, ActIndexTar 0x16, MessageNum 0x18; prints only when the ActIndex names a loaded actor whose UniqueNo matches).",
+      "values_note": "Caster is Surveythrn (char id 14, index 1025). Target is the pair partner Surveythrr, char id 13 and index 1024; the id is verified in docs/trial-characters.json but the index 1024 is inferred from Surveythrn 14 = 1025 and is unverified. Edit offsets 8 and 22 if the partner differs, and stage it within view of the client. Data 1 and Data2 3 are trial values (Data is the ability or item id for messages 133, 399 and 65; ability and item names are not checked). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging. Inject on the client that has the target loaded.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the battle-log line. The retail trigger, party-only or alliance-wide scope and any Petra state change are not simulated.",
+      "expected_reference": "\"<actor> uses <ability>. <actor> steals N Petras from <target>.\" line in the battle log if both actors resolve.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "battle-msg-399-ballista-self",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x029",
+        "name": "GP_SERV_COMMAND_BATTLE_MESSAGE",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNoCas (self, Surveythrn)",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "UniqueNoTar",
+            "value": 14
+          },
+          {
+            "offset": 12,
+            "type": "u32",
+            "name": "Data",
+            "value": 4096
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "Data2",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u16",
+            "name": "ActIndexCas (self)",
+            "value": 1025
+          },
+          {
+            "offset": 22,
+            "type": "u16",
+            "name": "ActIndexTar",
+            "value": 1025
+          },
+          {
+            "offset": 24,
+            "type": "u16",
+            "name": "MessageNum",
+            "value": 399
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Battle message 399 in ROM/27/72.DAT (file id 7027): \"<actor> uses <item>. All of <target>'s Petras vanish!\". Field layout and handler 0x1009e8d0 as battle-msg-824-moogle-segments (Data 0x0C, Data2 0x10, ActIndexCas 0x14, ActIndexTar 0x16, MessageNum 0x18; prints only when the ActIndex names a loaded actor whose UniqueNo matches).",
+      "values_note": "Caster is Surveythrn (char id 14, index 1025). Target is the same character. Data 4096 and Data2 0 are trial values (Data is the ability or item id for messages 133, 399 and 65; ability and item names are not checked). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging. Inject on the client that has the target loaded.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the battle-log line. The retail trigger, party-only or alliance-wide scope and any Petra state change are not simulated.",
+      "expected_reference": "\"<actor> uses <item>. All of <target>'s Petras vanish!\" line in the battle log if both actors resolve.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "battle-msg-399-ballista-other",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x029",
+        "name": "GP_SERV_COMMAND_BATTLE_MESSAGE",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNoCas (self, Surveythrn)",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "UniqueNoTar",
+            "value": 13
+          },
+          {
+            "offset": 12,
+            "type": "u32",
+            "name": "Data",
+            "value": 4096
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "Data2",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u16",
+            "name": "ActIndexCas (self)",
+            "value": 1025
+          },
+          {
+            "offset": 22,
+            "type": "u16",
+            "name": "ActIndexTar",
+            "value": 1024
+          },
+          {
+            "offset": 24,
+            "type": "u16",
+            "name": "MessageNum",
+            "value": 399
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Battle message 399 in ROM/27/72.DAT (file id 7027): \"<actor> uses <item>. All of <target>'s Petras vanish!\". Field layout and handler 0x1009e8d0 as battle-msg-824-moogle-segments (Data 0x0C, Data2 0x10, ActIndexCas 0x14, ActIndexTar 0x16, MessageNum 0x18; prints only when the ActIndex names a loaded actor whose UniqueNo matches).",
+      "values_note": "Caster is Surveythrn (char id 14, index 1025). Target is the pair partner Surveythrr, char id 13 and index 1024; the id is verified in docs/trial-characters.json but the index 1024 is inferred from Surveythrn 14 = 1025 and is unverified. Edit offsets 8 and 22 if the partner differs, and stage it within view of the client. Data 4096 and Data2 0 are trial values (Data is the ability or item id for messages 133, 399 and 65; ability and item names are not checked). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging. Inject on the client that has the target loaded.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the battle-log line. The retail trigger, party-only or alliance-wide scope and any Petra state change are not simulated.",
+      "expected_reference": "\"<actor> uses <item>. All of <target>'s Petras vanish!\" line in the battle log if both actors resolve.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "battle-msg-65-ballista-self",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x029",
+        "name": "GP_SERV_COMMAND_BATTLE_MESSAGE",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNoCas (self, Surveythrn)",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "UniqueNoTar",
+            "value": 14
+          },
+          {
+            "offset": 12,
+            "type": "u32",
+            "name": "Data",
+            "value": 4096
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "Data2",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u16",
+            "name": "ActIndexCas (self)",
+            "value": 1025
+          },
+          {
+            "offset": 22,
+            "type": "u16",
+            "name": "ActIndexTar",
+            "value": 1025
+          },
+          {
+            "offset": 24,
+            "type": "u16",
+            "name": "MessageNum",
+            "value": 65
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Battle message 65 in ROM/27/72.DAT (file id 7027): \"You are not carrying any Petras. You cannot use the {Item}.\". Field layout and handler 0x1009e8d0 as battle-msg-824-moogle-segments (Data 0x0C, Data2 0x10, ActIndexCas 0x14, ActIndexTar 0x16, MessageNum 0x18; prints only when the ActIndex names a loaded actor whose UniqueNo matches).",
+      "values_note": "Caster is Surveythrn (char id 14, index 1025). Target is the same character. Data 4096 and Data2 0 are trial values (Data is the ability or item id for messages 133, 399 and 65; ability and item names are not checked). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging. Inject on the client that has the target loaded.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the battle-log line. The retail trigger, party-only or alliance-wide scope and any Petra state change are not simulated.",
+      "expected_reference": "\"You are not carrying any Petras. You cannot use the {Item}.\" line in the battle log if both actors resolve.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "battle-msg-65-ballista-other",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x029",
+        "name": "GP_SERV_COMMAND_BATTLE_MESSAGE",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNoCas (self, Surveythrn)",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "UniqueNoTar",
+            "value": 13
+          },
+          {
+            "offset": 12,
+            "type": "u32",
+            "name": "Data",
+            "value": 4096
+          },
+          {
+            "offset": 16,
+            "type": "u32",
+            "name": "Data2",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u16",
+            "name": "ActIndexCas (self)",
+            "value": 1025
+          },
+          {
+            "offset": 22,
+            "type": "u16",
+            "name": "ActIndexTar",
+            "value": 1024
+          },
+          {
+            "offset": 24,
+            "type": "u16",
+            "name": "MessageNum",
+            "value": 65
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Battle message 65 in ROM/27/72.DAT (file id 7027): \"You are not carrying any Petras. You cannot use the {Item}.\". Field layout and handler 0x1009e8d0 as battle-msg-824-moogle-segments (Data 0x0C, Data2 0x10, ActIndexCas 0x14, ActIndexTar 0x16, MessageNum 0x18; prints only when the ActIndex names a loaded actor whose UniqueNo matches).",
+      "values_note": "Caster is Surveythrn (char id 14, index 1025). Target is the pair partner Surveythrr, char id 13 and index 1024; the id is verified in docs/trial-characters.json but the index 1024 is inferred from Surveythrn 14 = 1025 and is unverified. Edit offsets 8 and 22 if the partner differs, and stage it within view of the client. Data 4096 and Data2 0 are trial values (Data is the ability or item id for messages 133, 399 and 65; ability and item names are not checked). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging. Inject on the client that has the target loaded.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the battle-log line. The retail trigger, party-only or alliance-wide scope and any Petra state change are not simulated.",
+      "expected_reference": "\"You are not carrying any Petras. You cannot use the {Item}.\" line in the battle log if both actors resolve.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-sysmes-209-0x053",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x053",
+        "name": "GP_SERV_COMMAND_SYSTEMMES",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Number",
+            "value": 209
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Layout as party-invite-timeout-sysmes11-0x053 (para u32 at 4, para2 u32 at 8, Number u16 at 12, size 0x10). System message 209 in ROM/27/76.DAT (file id 7031): Holding a Petra",
+      "values_note": "Number 209; para 0 and para2 0 are trial values (message 227 takes its name from the client, which is not sent here; 219 chevron counts are undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the system line. No match or Petra state changes.",
+      "expected_reference": "System line: Holding a Petra",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-sysmes-210-0x053",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x053",
+        "name": "GP_SERV_COMMAND_SYSTEMMES",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Number",
+            "value": 210
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Layout as party-invite-timeout-sysmes11-0x053 (para u32 at 4, para2 u32 at 8, Number u16 at 12, size 0x10). System message 210 in ROM/27/76.DAT (file id 7031): Without a Petra",
+      "values_note": "Number 210; para 0 and para2 0 are trial values (message 227 takes its name from the client, which is not sent here; 219 chevron counts are undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the system line. No match or Petra state changes.",
+      "expected_reference": "System line: Without a Petra",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-sysmes-211-0x053",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x053",
+        "name": "GP_SERV_COMMAND_SYSTEMMES",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Number",
+            "value": 211
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Layout as party-invite-timeout-sysmes11-0x053 (para u32 at 4, para2 u32 at 8, Number u16 at 12, size 0x10). System message 211 in ROM/27/76.DAT (file id 7031): You lost your Petras.",
+      "values_note": "Number 211; para 0 and para2 0 are trial values (message 227 takes its name from the client, which is not sent here; 219 chevron counts are undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the system line. No match or Petra state changes.",
+      "expected_reference": "System line: You lost your Petras.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-sysmes-212-0x053",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x053",
+        "name": "GP_SERV_COMMAND_SYSTEMMES",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Number",
+            "value": 212
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Layout as party-invite-timeout-sysmes11-0x053 (para u32 at 4, para2 u32 at 8, Number u16 at 12, size 0x10). System message 212 in ROM/27/76.DAT (file id 7031): Gate Breach status has been disengaged.",
+      "values_note": "Number 212; para 0 and para2 0 are trial values (message 227 takes its name from the client, which is not sent here; 219 chevron counts are undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the system line. No match or Petra state changes.",
+      "expected_reference": "System line: Gate Breach status has been disengaged.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-sysmes-213-0x053",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x053",
+        "name": "GP_SERV_COMMAND_SYSTEMMES",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "para",
+            "value": 10
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Number",
+            "value": 213
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Layout as party-invite-timeout-sysmes11-0x053 (para u32 at 4, para2 u32 at 8, Number u16 at 12, size 0x10). System message 213 in ROM/27/76.DAT (file id 7031): Recovery in N seconds.",
+      "values_note": "Number 213; para 10 and para2 0 are trial values (message 227 takes its name from the client, which is not sent here; 219 chevron counts are undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the system line. No match or Petra state changes.",
+      "expected_reference": "System line: Recovery in N seconds.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-sysmes-214-0x053",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x053",
+        "name": "GP_SERV_COMMAND_SYSTEMMES",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Number",
+            "value": 214
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Layout as party-invite-timeout-sysmes11-0x053 (para u32 at 4, para2 u32 at 8, Number u16 at 12, size 0x10). System message 214 in ROM/27/76.DAT (file id 7031): Returning to battle.",
+      "values_note": "Number 214; para 0 and para2 0 are trial values (message 227 takes its name from the client, which is not sent here; 219 chevron counts are undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the system line. No match or Petra state changes.",
+      "expected_reference": "System line: Returning to battle.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-sysmes-215-0x053",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x053",
+        "name": "GP_SERV_COMMAND_SYSTEMMES",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Number",
+            "value": 215
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Layout as party-invite-timeout-sysmes11-0x053 (para u32 at 4, para2 u32 at 8, Number u16 at 12, size 0x10). System message 215 in ROM/27/76.DAT (file id 7031): Returning to camp.",
+      "values_note": "Number 215; para 0 and para2 0 are trial values (message 227 takes its name from the client, which is not sent here; 219 chevron counts are undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the system line. No match or Petra state changes.",
+      "expected_reference": "System line: Returning to camp.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-sysmes-219-0x053",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x053",
+        "name": "GP_SERV_COMMAND_SYSTEMMES",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "para",
+            "value": 1
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Number",
+            "value": 219
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Layout as party-invite-timeout-sysmes11-0x053 (para u32 at 4, para2 u32 at 8, Number u16 at 12, size 0x10). System message 219 in ROM/27/76.DAT (file id 7031): Chevrons earned (Gold/Mythril/Silver/Bronze/Job)",
+      "values_note": "Number 219; para 1 and para2 0 are trial values (message 227 takes its name from the client, which is not sent here; 219 chevron counts are undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the system line. No match or Petra state changes.",
+      "expected_reference": "System line: Chevrons earned (Gold/Mythril/Silver/Bronze/Job)",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-sysmes-227-0x053",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x053",
+        "name": "GP_SERV_COMMAND_SYSTEMMES",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Number",
+            "value": 227
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Layout as party-invite-timeout-sysmes11-0x053 (para u32 at 4, para2 u32 at 8, Number u16 at 12, size 0x10). System message 227 in ROM/27/76.DAT (file id 7031): {name} checks your Ballista data.",
+      "values_note": "Number 227; para 0 and para2 0 are trial values (message 227 takes its name from the client, which is not sent here; 219 chevron counts are undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the system line. No match or Petra state changes.",
+      "expected_reference": "System line: {name} checks your Ballista data.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "ballista-sysmes-229-0x053",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+        "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x053",
+        "name": "GP_SERV_COMMAND_SYSTEMMES",
+        "size": 16,
+        "fields": [
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "Number",
+            "value": 229
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), research docs/ballista-brenner-match-research-20261202.md sections 1-4 (survey-e1c4-zz22). Layout as party-invite-timeout-sysmes11-0x053 (para u32 at 4, para2 u32 at 8, Number u16 at 12, size 0x10). System message 229 in ROM/27/76.DAT (file id 7031): Holding a Flamme",
+      "values_note": "Number 229; para 0 and para2 0 are trial values (message 227 takes its name from the client, which is not sent here; 219 chevron counts are undecoded). All values are trial values, not retail values.",
+      "staging": {
+        "zone": 104,
+        "note": "Any zone; Ballista zone 104 with !setallegiance 3 is the intended staging.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Only the system line. No match or Petra state changes.",
+      "expected_reference": "System line: Holding a Flamme",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
     }
   ],
   "gaps": [
@@ -16903,8 +19018,51 @@
       "owner_bead": "kuluu-next-f6s0.27.2",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "packet-injection",
-      "route": "Stage allegiance 2 (!setallegiance 2), then inject 0x0E6 mode 2 (u16@4 = 129) for the scoreboard HUD; system lines 76.DAT 209-215, 219 and battle lines 72.DAT need message injection. Match entry is not simulated.",
-      "fixture": "ballista-0x0e6-mode2-scoreboard"
+      "route": "Stage allegiance 2 (!setallegiance 2), then inject 0x0E6 mode 2 (u16@4 = 129) for the scoreboard HUD; system lines 76.DAT 209-215, 219 and battle lines 72.DAT need message injection. Match entry is not simulated. Trial f6s0.27.2.16 (S5, S7, S9, S10): !setallegiance 3 in zone 104, inject ballista-0x0e6-mode2-scoreboard, then ballista-0x00d-self-gatebreach-{off,on}-team3 with /echo <gatebreach>, zone-msg-ballista-104-* text, battle-msg-*-ballista-{self,other} and ballista-sysmes-*-0x053.",
+      "fixture": "ballista-0x0e6-mode2-scoreboard",
+      "also_fixtures": [
+        "ballista-0x00d-self-gatebreach-on-team3",
+        "ballista-0x00d-self-gatebreach-on-team5",
+        "ballista-0x00d-self-gatebreach-off-team3",
+        "ballista-0x00d-self-gatebreach-off-team5",
+        "zone-msg-ballista-104-7389",
+        "zone-msg-ballista-104-7390",
+        "zone-msg-ballista-104-7392",
+        "zone-msg-ballista-104-7396",
+        "zone-msg-ballista-104-7403",
+        "zone-msg-ballista-104-7404",
+        "zone-msg-ballista-104-7405",
+        "zone-msg-ballista-104-7410",
+        "zone-msg-ballista-104-7416",
+        "zone-msg-ballista-104-7379",
+        "zone-msg-ballista-104-7380",
+        "zone-msg-ballista-104-7381",
+        "zone-msg-ballista-104-7382",
+        "zone-msg-ballista-104-7383",
+        "zone-msg-ballista-104-7384",
+        "zone-msg-ballista-104-7385",
+        "zone-msg-ballista-104-7386",
+        "zone-msg-ballista-104-7387",
+        "zone-msg-ballista-104-7388",
+        "battle-msg-124-ballista-self",
+        "battle-msg-124-ballista-other",
+        "battle-msg-133-ballista-self",
+        "battle-msg-133-ballista-other",
+        "battle-msg-399-ballista-self",
+        "battle-msg-399-ballista-other",
+        "battle-msg-65-ballista-self",
+        "battle-msg-65-ballista-other",
+        "ballista-sysmes-209-0x053",
+        "ballista-sysmes-210-0x053",
+        "ballista-sysmes-211-0x053",
+        "ballista-sysmes-212-0x053",
+        "ballista-sysmes-213-0x053",
+        "ballista-sysmes-214-0x053",
+        "ballista-sysmes-215-0x053",
+        "ballista-sysmes-219-0x053",
+        "ballista-sysmes-227-0x053",
+        "ballista-sysmes-229-0x053"
+      ]
     },
     {
       "scenario": "Campaign battle: Allied Notes, campaign results and ops",
@@ -17144,7 +19302,11 @@
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "packet-injection",
       "route": "Inject 0x0E6 mode 3 (u16@4 = 193) with nonzero RookUniqueNo for the bearing line and with 0 for the no-Rook line. Zone text 7389/7390 (Petra toggle) needs a Ballista zone and is not staged.",
-      "fixture": "ballista-0x0e6-mode3-rook"
+      "fixture": "ballista-0x0e6-mode3-rook",
+      "also_fixtures": [
+        "zone-msg-ballista-104-7389",
+        "zone-msg-ballista-104-7390"
+      ]
     },
     {
       "scenario": "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring",
@@ -17173,7 +19335,11 @@
         "zone-msg-brenner-44-7481",
         "zone-msg-brenner-44-7482",
         "zone-msg-brenner-44-7483",
-        "zone-msg-brenner-44-7484"
+        "zone-msg-brenner-44-7484",
+        "zone-msg-brenner-44-7488",
+        "zone-msg-brenner-44-7489",
+        "zone-msg-brenner-44-7490",
+        "ballista-sysmes-229-0x053"
       ],
       "trial_fixtures": [
         "brenner-0x0e6-mode2-flammes",
@@ -17190,12 +19356,20 @@
       "owner_bead": "kuluu-next-f6s0.27.12",
       "fixture_group": "brenner-provider",
       "fixture_kind": "packet-injection",
-      "route": "Stage !setallegiance 5, inject 0x0E6 mode 2 Brenner Flamme state and zone 44 0x02A text 7522 (7523 by MesNum) in zone 44.",
+      "route": "Stage !setallegiance 5, inject 0x0E6 mode 2 Brenner Flamme state and zone 44 0x02A text 7522 (7523 by MesNum) in zone 44. Trial f6s0.27.2.16 (S8): !zone 44, !setallegiance 5, inject zone-msg-brenner-44-7586/7587/7602/7488/7489/7490 and ballista-0x00d-self-gatebreach-*-team5 (suppression control).",
       "fixture": "zone-msg-brenner-44-7522",
       "also_fixtures": [
         "zone-msg-brenner-44-7523",
         "zone-msg-brenner-44-7470",
-        "zone-msg-brenner-44-7471"
+        "zone-msg-brenner-44-7471",
+        "ballista-0x00d-self-gatebreach-on-team5",
+        "ballista-0x00d-self-gatebreach-off-team5",
+        "zone-msg-brenner-44-7586",
+        "zone-msg-brenner-44-7587",
+        "zone-msg-brenner-44-7602",
+        "zone-msg-brenner-44-7488",
+        "zone-msg-brenner-44-7489",
+        "zone-msg-brenner-44-7490"
       ],
       "trial_fixtures": [
         "brenner-0x0e6-flammes-team0",

@@ -255,6 +255,80 @@ class InvitationTimeoutFixtures(unittest.TestCase):
         self.assertEqual(int.from_bytes(packet[28:30], 'little'), 1)
 
 
+class BallistaBrennerTrialFixtures(unittest.TestCase):
+    """Fixtures for scenarios S5 and S7-S10 of kuluu-next-f6s0.27.2.16 (survey-e1c4-zz30)."""
+
+    def packet(self, fixture_id):
+        return provider.encode_packet(provider.fixture(provider.load_registry(), fixture_id)['packet'])
+
+    def test_gate_breach_self_0x00d(self):
+        for state, flag in (('on', 1), ('off', 0)):
+            for team in (3, 5):
+                packet = self.packet(f'ballista-0x00d-self-gatebreach-{state}-team{team}')
+                self.assertEqual((packet[0], packet[1] & 1, packet[1] >> 1, len(packet)), (0x0D, 0, 31, 124))
+                self.assertEqual(int.from_bytes(packet[4:8], 'little'), 14)
+                self.assertEqual(int.from_bytes(packet[8:10], 'little'), 1025)
+                self.assertEqual(packet[10], 0x04)
+                self.assertEqual(packet[0x27], flag)
+                self.assertEqual(int.from_bytes(packet[0x28:0x2C], 'little') >> 8 & 0xFF, team)
+
+    def test_ballista_zone_text(self):
+        expected = {7389: (), 7396: (2, 3, 5), 7404: (3,), 7405: (30,), 7410: (2, 5),
+                    7384: (75, 60), 7385: (75, 60), 7386: (75, 60), 7387: (75, 60)}
+        ids = (7389, 7390, 7392, 7396, 7403, 7404, 7405, 7410, 7416) + tuple(range(7379, 7389))
+        for mid in ids:
+            packet = self.packet(f'zone-msg-ballista-104-{mid}')
+            self.assertEqual((packet[0], packet[1] & 1, packet[1] >> 1, len(packet)), (0x2A, 0, 16, 64), mid)
+            self.assertEqual(int.from_bytes(packet[26:28], 'little'), 0x8000 + mid)
+            nums = tuple(int.from_bytes(packet[8 + 4 * i:12 + 4 * i], 'little', signed=True) for i in range(4))
+            self.assertEqual(nums, tuple(expected.get(mid, ())) + (0,) * (4 - len(expected.get(mid, ()))), mid)
+
+    def test_brenner_zone_text(self):
+        for mid in (7586, 7587, 7602, 7488, 7489, 7490):
+            packet = self.packet(f'zone-msg-brenner-44-{mid}')
+            self.assertEqual((packet[0], len(packet)), (0x2A, 64))
+            self.assertEqual(int.from_bytes(packet[26:28], 'little'), 0x8000 + mid)
+        packet = self.packet('zone-msg-brenner-44-7602')
+        self.assertEqual((int.from_bytes(packet[8:12], 'little'), int.from_bytes(packet[12:16], 'little')), (2, 300))
+
+    def test_battle_messages_0x029(self):
+        for mid in (124, 133, 399, 65):
+            for kind, tar in (('self', 14), ('other', 13)):
+                packet = self.packet(f'battle-msg-{mid}-ballista-{kind}')
+                self.assertEqual((packet[0], packet[1] & 1, packet[1] >> 1, len(packet)), (0x29, 0, 7, 28))
+                self.assertEqual(int.from_bytes(packet[4:8], 'little'), 14)
+                self.assertEqual(int.from_bytes(packet[8:12], 'little'), tar)
+                self.assertEqual(int.from_bytes(packet[20:22], 'little'), 1025)
+                self.assertEqual(int.from_bytes(packet[22:24], 'little'), 1025 if kind == 'self' else 1024)
+                self.assertEqual(int.from_bytes(packet[24:26], 'little'), mid)
+
+    def test_system_messages_0x053(self):
+        for mid in (209, 210, 211, 212, 213, 214, 215, 219, 227, 229):
+            packet = self.packet(f'ballista-sysmes-{mid}-0x053')
+            self.assertEqual((packet[0], packet[1], len(packet)), (0x53, 0x08, 16))
+            self.assertEqual(int.from_bytes(packet[12:14], 'little'), mid)
+        self.assertEqual(int.from_bytes(self.packet('ballista-sysmes-213-0x053')[4:8], 'little'), 10)
+
+    def test_gaps_route_to_the_fixtures(self):
+        registry = provider.load_registry()
+        gaps = {g['scenario']: g for g in registry['gaps']}
+        match = gaps['Ballista/Conflict match: Petra, Gate Breach, chevrons and results']
+        repair = gaps['Brenner: switch repair by Petra and observe burner repair eligibility']
+        for fixture_id in ('ballista-0x00d-self-gatebreach-on-team3', 'zone-msg-ballista-104-7403',
+                           'battle-msg-124-ballista-self', 'ballista-sysmes-209-0x053'):
+            self.assertIn(fixture_id, match['also_fixtures'])
+        for fixture_id in ('zone-msg-brenner-44-7586', 'zone-msg-brenner-44-7602', 'ballista-0x00d-self-gatebreach-on-team5'):
+            self.assertIn(fixture_id, repair['also_fixtures'])
+        self.assertIn('!setallegiance 3', match['route'])
+        self.assertIn('!setallegiance 5', repair['route'])
+        for item in registry['fixtures']:
+            if item.get('owner_bead') == 'kuluu-next-f6s0.27.2.16':
+                self.assertEqual(item['lock_bundle'], 'kuluu-next-ak76')
+                self.assertIn('trial values', item['values_note'])
+                self.assertIn('4cb22de1', item['layout_source'])
+                self.assertIn('30261102_0', item['layout_source'])
+
+
 class InjectCommand(unittest.TestCase):
     def test_plain_lines_one_per_fixture(self):
         registry = provider.load_registry()
