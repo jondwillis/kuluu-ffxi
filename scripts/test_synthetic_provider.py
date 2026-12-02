@@ -41,6 +41,153 @@ class PacketEncoding(unittest.TestCase):
             provider.encode_packet({'opcode': '0x0DE', 'size': 8,
                                     'fields': [{'offset': 6, 'type': 'u32', 'name': 'x', 'value': 1}]})
 
+    def test_campaign_0x071_areas_split_over_two_packets(self):
+        registry = provider.load_registry()
+        first = provider.encode_packet(provider.fixture(registry, 'camp-0x071-z00')['packet'])
+        second = provider.encode_packet(provider.fixture(registry, 'camp-0x071-z13')['packet'])
+        header_only = provider.encode_packet(provider.fixture(registry, 'camp-0x071-hdr')['packet'])
+        # Handler 0x100998d0: 204 bytes, Mode 2 at 4, ZoneOffset at 9, AlliedNotes at 0x0C, areas from 0x30.
+        self.assertEqual(first[:2], bytes.fromhex('7166'))
+        self.assertEqual((len(first), first[4], first[9]), (204, 2, 0))
+        self.assertEqual(second[9], 13)
+        self.assertEqual(int.from_bytes(first[12:16], 'little'), 12345)
+        self.assertEqual(first[12:48], second[12:48])
+        # Area 0: battle bit, owner 0, fortifications 100, resources 50; Max 400 and 500.
+        self.assertEqual(int.from_bytes(first[48:52], 'little'), 1 | 100 << 4 | 50 << 14)
+        self.assertEqual(first[52:56], bytes([40, 30, 20, 10]))
+        self.assertEqual(int.from_bytes(first[56:60], 'little'), 400 | 500 << 10)
+        # Area 13 is the first area of the second packet: battle bit and owner 13 % 5 = 3.
+        self.assertEqual(int.from_bytes(second[48:52], 'little') & 0xF, 1 | 3 << 1)
+        # ZoneOffset 26 copies no areas; only the header changes.
+        self.assertEqual(header_only[9], 26)
+        self.assertEqual(int.from_bytes(header_only[12:16], 'little'), 54321)
+        self.assertEqual(header_only[48:], bytes(156))
+
+    def test_brenner_0x0e6_flamme_variants(self):
+        registry = provider.load_registry()
+        team0, team1, suppressed = (provider.encode_packet(provider.fixture(registry, f)['packet']) for f in (
+            'brenner-0x0e6-flammes-team0', 'brenner-0x0e6-flammes-team1', 'brenner-0x0e6-suppressed'))
+        self.assertEqual(team0.hex(), 'e614000081000000020000004b0000003c000000000000000000000003020001'
+                                      '2d01250101000000')
+        self.assertEqual(int.from_bytes(team1[24:26], 'little'), 1)
+        # Scoreboard[1] & 7 != 0 makes draw 0x10220a90 skip allegiance 5/6.
+        self.assertEqual(int.from_bytes(suppressed[26:28], 'little') & 7, 1)
+        self.assertEqual(team0[32:36], suppressed[32:36])
+
+    def test_music_0x05f_slot_variants(self):
+        registry = provider.load_registry()
+        encoded = {f: provider.encode_packet(provider.fixture(registry, f)['packet']).hex() for f in (
+            'music-0x05f-day-142', 'music-0x05f-night-142', 'music-0x05f-slot8-ignored')}
+        # Handler 0x100999f0: Slot u16 at 4 (ignored unless < 8), MusicNum u16 at 6; 8 bytes.
+        self.assertEqual(encoded, {'music-0x05f-day-142': '5f04000000008e00',
+                                   'music-0x05f-night-142': '5f04000001008e00',
+                                   'music-0x05f-slot8-ignored': '5f04000008008e00'})
+
+    def test_objective_0x075_rows_match_reference_wire_shape(self):
+        registry = provider.load_registry()
+        packet = provider.encode_packet(provider.fixture(registry, 'objective-rows-ffff')['packet'])
+        # Handler 0x10098e90: 172 bytes, Mode u32 at 4, Flags u8 at 36 (2 = rows), six {i32, name[16]} rows from 40.
+        self.assertEqual(packet[:2], bytes.fromhex('7556'))
+        self.assertEqual((len(packet), int.from_bytes(packet[4:8], 'little'), packet[36]), (172, 0xFFFF, 2))
+        self.assertEqual(int.from_bytes(packet[40:44], 'little'), 75)
+        self.assertEqual(packet[44:54], b'Motivation')
+        self.assertEqual(packet[144:160], b'Row Six Sixteen!')
+
+    def test_domain_invasion_fence_and_clear(self):
+        registry = provider.load_registry()
+        fence = provider.encode_packet(provider.fixture(registry, 'di-fence-blue-naga')['packet'])
+        self.assertEqual(int.from_bytes(fence[24:28], 'little', signed=True), -238000)
+        self.assertEqual(int.from_bytes(fence[28:32], 'little'), 25000)
+        self.assertEqual(fence[36:39], bytes([8, 1, 13]))
+        clear = provider.encode_packet(provider.fixture(registry, 'di-fence-clear')['packet'])
+        self.assertEqual(int.from_bytes(clear[28:32], 'little'), 0)
+
+    def test_master_level_0x061_variants(self):
+        registry = provider.load_registry()
+        unlocked, locked, highlight = (provider.encode_packet(provider.fixture(registry, f)['packet']) for f in (
+            'master-level-unlocked-0x061', 'master-level-locked-0x061', 'master-level-highlight-0x061'))
+        # Handler 0x100994a0: 112 bytes; mjob_lv at 13, master level at 101, flags at 102, EP u32 at 104 and 108.
+        self.assertEqual((unlocked[:2], len(unlocked), unlocked[13]), (bytes.fromhex('6138'), 112, 99))
+        self.assertEqual((unlocked[101], unlocked[102]), (10, 1))
+        self.assertEqual(int.from_bytes(unlocked[104:108], 'little'), 1234)
+        self.assertEqual(int.from_bytes(unlocked[108:112], 'little'), 5000)
+        self.assertEqual(locked[102], 0)
+        self.assertEqual(highlight[102], 3)
+
+    def test_reive_and_domain_invasion_text_indices(self):
+        registry = provider.load_registry()
+        for fixture_id in ('reive-wildskeeper-ineligible-7177', 'reive-wildskeeper-started-7492', 'di-points-7789',
+                           'unity-tabulation-begin-7041'):
+            packet = provider.encode_packet(provider.fixture(registry, fixture_id)['packet'])
+            index = int(fixture_id.rsplit('-', 1)[1])
+            self.assertEqual(int.from_bytes(packet[26:28], 'little'), 0x8000 + index, fixture_id)
+
+    def test_trust_ascension_0x08e_reads_ids_8_to_18(self):
+        registry = provider.load_registry()
+        packet = provider.encode_packet(provider.fixture(registry, 'trust-ascension-points-0x08e')['packet'])
+        # Handler 0x100e51b0: 104 bytes; Points u16 at 4, level u8 at 8 + id, cost u16 at 0x28 + 2 * id.
+        self.assertEqual((packet[:2], len(packet)), (bytes.fromhex('8e34'), 104))
+        self.assertEqual(int.from_bytes(packet[4:6], 'little'), 50)
+        self.assertEqual((packet[8 + 8], packet[8 + 9], packet[8 + 17]), (3, 60, 5))
+        self.assertEqual(int.from_bytes(packet[0x28 + 16:0x28 + 18], 'little'), 4)
+        empty = provider.encode_packet(provider.fixture(registry, 'trust-ascension-points-0x08e-empty')['packet'])
+        self.assertEqual(int.from_bytes(empty[4:6], 'little'), 0)
+
+    def test_trust_ascension_celestite_0x08f_layout(self):
+        registry = provider.load_registry()
+        packet = provider.encode_packet(provider.fixture(registry, 'trust-ascension-celestite-0x08f')['packet'])
+        # Handler 0x100e5290: 176 bytes; Owned bitmask from 4; type k at 0x24 + 20k: Kind[10], Equipped[10].
+        self.assertEqual((packet[:2], len(packet)), (bytes.fromhex('8f58'), 176))
+        self.assertEqual(packet[4], 0x7E)
+        self.assertEqual(packet[0x38:0x3A], bytes([1, 1]))
+        self.assertEqual(packet[0x42:0x44], bytes([1, 4]))
+        empty = provider.encode_packet(provider.fixture(registry, 'trust-ascension-equipment-0x08f-zero')['packet'])
+        self.assertEqual(empty[4:], bytes(len(empty) - 4))
+
+    def test_roe_0x110_and_0x111_variants(self):
+        registry = provider.load_registry()
+        plaudits = provider.encode_packet(provider.fixture(registry, 'roe-plaudits-0x110')['packet'])
+        # 0x110 handler 0x10099070: Sparks low 24 bits of u32 at 4, Deeds u16 at 8, Plaudits u16 at 0x0A.
+        self.assertEqual(plaudits.hex(), '100b0000d2040000380015030000000000000000')
+        slot42 = provider.encode_packet(provider.fixture(registry, 'roe-activelog-0x111-development-slot42')['packet'])
+        # 0x111 handler 0x100990e0: 64 u32 records from 4 (Id low 12 bits).
+        self.assertEqual(len(slot42), 260)
+        self.assertEqual(int.from_bytes(slot42[4 + 4 * 42:8 + 4 * 42], 'little') & 0xFFF, 0x42B)
+        empty = provider.encode_packet(provider.fixture(registry, 'roe-activelog-0x111-empty')['packet'])
+        self.assertEqual(empty[4:], bytes(256))
+
+    def test_currency_balances(self):
+        registry = provider.load_registry()
+        fellow = provider.encode_packet(provider.fixture(registry, 'currency-fellow-points-0x113')['packet'])
+        segments = provider.encode_packet(provider.fixture(registry, 'currency-mog-segments-0x118')['packet'])
+        self.assertEqual((len(fellow), int.from_bytes(fellow[0x54:0x58], 'little')), (244, 4321))
+        self.assertEqual((len(segments), int.from_bytes(segments[0x8C:0x90], 'little')), (160, 6789))
+
+
+class InjectCommand(unittest.TestCase):
+    def test_plain_lines_one_per_fixture(self):
+        registry = provider.load_registry()
+        self.assertEqual(provider.inject_command(registry, ['camp-0x071-z00', 'camp-0x071-z13']),
+                         ['!inject synthetic/camp-0x071-z00.bin', '!inject synthetic/camp-0x071-z13.bin'])
+
+    def test_delay_builds_one_timer_line_within_gm_limit(self):
+        registry = provider.load_registry()
+        [line] = provider.inject_command(registry, ['camp-0x071-z00', 'camp-0x071-z13'], delay=10)
+        self.assertEqual(line, "!exec player:timer(10000,function(p)p:injectPacket('synthetic/camp-0x071-z00.bin')"
+                               "p:injectPacket('synthetic/camp-0x071-z13.bin')end)")
+        self.assertLessEqual(len(line.encode()), provider.GM_LINE_LIMIT)
+
+    def test_delay_refuses_overlong_line(self):
+        registry = provider.load_registry()
+        with self.assertRaises(SystemExit):
+            provider.inject_command(registry, ['brenner-0x0e6-flammes-team0', 'brenner-0x0e6-flammes-team1'], delay=5)
+
+    def test_rejects_non_packet_fixture(self):
+        registry = provider.load_registry()
+        overlay = next(f['id'] for f in registry['fixtures'] if 'packet' not in f)
+        with self.assertRaises(SystemExit):
+            provider.inject_command(registry, [overlay])
+
 
 class Registry(unittest.TestCase):
     def test_every_no_provider_gap_is_classified(self):
