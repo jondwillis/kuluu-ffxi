@@ -1,0 +1,127 @@
+{
+  "bundle": "kuluu-next-ak76",
+  "date": "2026-12-02",
+  "evidence_label": "synthetic provider (not LSB-produced behaviour); injected packets, not retail",
+  "actor": "survey-e1c4-zz14",
+  "identities": {
+    "host": "JonathaMini8044",
+    "game": "30261102_0",
+    "reference_commit": "4cb22de (reference/xi-on-anything, run with --reference-root, baseline profile)",
+    "kuluu_binary": "target/debug/kuluu sha256 07d194559a2e8111dcaac908acef1c3595580f5e16f259300b8796808328560b",
+    "repo_head": "f30951c2",
+    "kuluu_launch": "scripts/run-client.py --executable, Minimum graphics 30 FPS, baseline menu profile",
+    "server": "xi-survey (server:lock hold)",
+    "accounts": {"reference": "xssv6ref1114", "kuluu": "xssv6nat1114"},
+    "characters": {"reference": "Surveysixr", "kuluu": "Surveysixn"},
+    "fixtures_sha256_prefix16": {
+      "trust-ascension-points-0x08e": "a60f2721fc1a9e8e",
+      "vanabout-plaudits-0x110": "3d2cd085f3f682c1",
+      "ballista-0x0e6-mode3-rook": "165ba2f605cceb1a",
+      "ballista-0x0e6-mode3-no-rook": "501bc468ce57ba0c",
+      "ballista-0x0e6-mode2-scoreboard": "81f903b0f29166a5",
+      "brenner-0x0e6-mode2-flammes": "db54bbc64454272e",
+      "brenner-0x0e6-mode2-flammes-none": "e06299a453572ff5",
+      "zone-msg-brenner-44-7440": "56793ba5ae5c3e99",
+      "zone-msg-brenner-44-7468": "fa7a1bd76542357b",
+      "zone-msg-brenner-44-7522": "225f2488a8a8ab32",
+      "mog-tablet-0x00e-spawn-17187553": "70e1ec55a1b969d7",
+      "zone-msg-mog-tablet-restored-23": "4748ca71e99629df"
+    }
+  },
+  "deviations": [
+    "Reference launched with --reference-root reference/xi-on-anything because build/reference-november is absent on this host.",
+    "Mog House entry staged by offline DB UPDATE (pos_zone 231, moghouse 1) plus relaunch.",
+    "Ports 54341/54342 leased because 54330/54331 were held by another worker.",
+    "Reference c2s packet capture (0x0C6/0x0C5/0x10D) not obtained: xi.packets.last returned none. Hold and removal c2s packets are unverified.",
+    "Vana'Bout 0x111 slots 43-62 and zero Plaudits fixture cases, Temenos ??? (fk50.46), Brenner team/suppressed variants, and 0x08F beyond the Tank probe were not run.",
+    "A 'brenner-0x0e6-mode2-team0' inject was typed on both clients; no such fixture exists (real name brenner-0x0e6-flammes-team0), so it did nothing."
+  ],
+  "members": [
+    {
+      "bead": "kuluu-next-f6s0.27.2.5",
+      "case": "Trust Ascension window (0x08E points, 0x08F probe)",
+      "fixtures": ["trust-ascension-points-0x08e", "trust-ascension-celestite-0x08f probe"],
+      "reference": "Status submenu lists Trust Ascension. It opens a window with categories Alter Ego Points, Tank, Melee Fighter, Ranged Fighter, Offensive Caster, Healer, Support. Tank shows 'Change Celestite for tank alter egos. Effects vary based on slot level.' and a 'Celestite (MB)' list pane.",
+      "kuluu": "Status submenu lists a Trust Ascension row. Window with categories and Celestite list not exercised or not drawn; no Trust Ascension window content captured.",
+      "suggested_status": "different",
+      "reason_class": "needs-fix",
+      "reasoning": "Reference window exists with fixed rows and layout. Kuluu lacks an implemented window (activation result not captured, so partial).",
+      "proposed_row": "Trust Ascension: Status > Trust Ascension window"
+    },
+    {
+      "bead": "kuluu-next-f6s0.21.4.1",
+      "case": "Quests > Vana'Bout view root and list",
+      "fixtures": ["vanabout-plaudits-0x110"],
+      "reference": "Quests opens RoE with a Vana'Bout page listing objectives (Thanks and Come Again! (VB), Here We Go Again, Waking from a Dream, Mog Garden: Pond, Mog Garden: Ocean, Mighty Sortie, A Time for Dominion, Domain Invasion (VBD)) with progress bars (1/3, 2/1, 3/1, 4/3, 5/3, 6/1000, 7/1, 1/80).",
+      "kuluu": "Quests shows help text 'This command is not available yet.' and opens nothing.",
+      "suggested_status": "different",
+      "reason_class": "needs-fix",
+      "reasoning": "Whole Quests/RoE feature is absent in Kuluu.",
+      "proposed_row": "Vana'Bout: Quests > Vana'Bout objective list"
+    },
+    {
+      "bead": "kuluu-next-f6s0.21.4.2",
+      "case": "Vana'Bout detail and removal prompt",
+      "fixtures": ["vanabout-plaudits-0x110"],
+      "reference": "Detail for Thanks and Come Again! (VB): description, 'Special Reward: 25 plaudits.', Number Required 1/3, Rewards (Not Repeatable) 1000 Spa. 5000 EXP. Deselect shows prompt 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' with Yes/No.",
+      "kuluu": "Missing (Quests unavailable).",
+      "suggested_status": "different",
+      "reason_class": "needs-fix",
+      "reasoning": "Reference side recorded, Kuluu side missing as expected. c2s 0x10D for full and short hold not captured.",
+      "proposed_row": "Vana'Bout: detail and removal-hold prompt"
+    },
+    {
+      "bead": "kuluu-next-f6s0.21.3",
+      "case": "RoE active log (0x111) and Plaudits header",
+      "fixtures": ["vanabout-plaudits-0x110"],
+      "reference": "RoE window opens from Quests; Vana'Bout view reachable. Active-log slots 43-62 inactive/active fixture and zero Plaudits not run.",
+      "kuluu": "Missing.",
+      "suggested_status": "different",
+      "reason_class": "needs-fix",
+      "reasoning": "Feature absent; partial reference coverage.",
+      "proposed_row": "RoE: Quests > Records of Eminence window"
+    },
+    {
+      "bead": "kuluu-next-f6s0.27.36",
+      "case": "Mog Tablet spawn and zone lines",
+      "fixtures": ["mog-tablet-0x00e-spawn-17187553", "zone-msg-mog-tablet-restored-23"],
+      "reference": "Zone 100 West Ronfaure: Mog-Tablet NPC drawn as a standing monster with banner staff and name label. Restored line and 'The ancient magic of King Kupofried permeates the air...' line shown.",
+      "kuluu": "Entity drawn as a plain yellow disc, no name label. Both text lines shown. Also showed 'A mog tablet has been discovered in East Ronfaure!' (zone message) which the reference frame did not.",
+      "suggested_status": "different",
+      "reason_class": "needs-fix",
+      "reasoning": "Missing model and name for the Mog Tablet entity. The extra Kuluu line is not paired (reference frame cropped); undecided.",
+      "proposed_row": "Mog Tablet: entity model and name in zone 100"
+    },
+    {
+      "bead": "kuluu-next-f6s0.27.2.2",
+      "case": "Ballista allegiance 2, 0x0E6 mode 3 Rook and scoreboard",
+      "fixtures": ["ballista-0x0e6-mode3-rook", "ballista-0x0e6-mode3-no-rook", "ballista-0x0e6-mode2-scoreboard"],
+      "reference": "mode3 lines 'The nearest Rook is 23[Ym], dir: WSW.' and 'There are no Rooks nearby.' appear in chat. Scoreboard fixture produced no visible scoreboard in the Mog House frame.",
+      "kuluu": "No Rook lines appeared; only the allegiance message and inject echoes.",
+      "suggested_status": "different",
+      "reason_class": "needs-fix",
+      "reasoning": "Kuluu does not render Scout/Rook chat text from 0x0E6 mode 3. Scoreboard unobserved on both in a Mog House; scenario does not cover it.",
+      "proposed_row": "Ballista: 0x0E6 mode 3 Rook proximity chat line"
+    },
+    {
+      "bead": "kuluu-next-f6s0.27.12.1",
+      "case": "Brenner 0x0E6 mode 2 flammes, allegiance 5 and 6, zone 44 lines",
+      "fixtures": ["brenner-0x0e6-mode2-flammes", "brenner-0x0e6-mode2-flammes-none", "zone-msg-brenner-44-7440", "zone-msg-brenner-44-7468", "zone-msg-brenner-44-7522"],
+      "reference": "Allegiance 5 (Wyverns) and 6 (Griffons): name-plate allegiance icon appears for Griffons; top-left Brenner score widget '0 - 0' with 'x 0' shown after flammes inject at allegiance 6. Zone lines show 'The match has begun! Capture the opposing team's Flamme!', 'The Flamme is not lit.', 'Flammen-Brenner repair by Petra has been disallowed.'",
+      "kuluu": "Zone lines for 7440 and 7468 shown; 7522 echo shown, text line not seen in the captured frame. No allegiance icon, no Brenner score widget.",
+      "suggested_status": "different",
+      "reason_class": "needs-fix",
+      "reasoning": "Kuluu lacks the Brenner score widget and allegiance name-plate icon; the zone text lines match.",
+      "proposed_row": "Brenner: 0x0E6 mode 2 score widget and allegiance icon"
+    },
+    {
+      "bead": "kuluu-next-fk50.46",
+      "case": "Zone 37 Temenos ??? (temenos-qqq-0x00e)",
+      "suggested_status": "not run",
+      "reasoning": "Skipped for hold time and context; fixture is registered."
+    }
+  ],
+  "pairs_completed": ["f6s0.27.2.5 (partial)", "f6s0.21.4.1", "f6s0.21.4.2 (reference only)", "f6s0.27.36", "f6s0.27.2.2 (partial)", "f6s0.27.12.1"],
+  "allegiance_restored": "Both characters set to 1 ('You set ... allegiance to Player' in both frames).",
+  "frames": "Local scratchpad only: scratchpad/zz14/f/*.png (not committed)."
+}
