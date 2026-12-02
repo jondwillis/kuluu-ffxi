@@ -383,7 +383,7 @@
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "On dry ground both displayed \u201cYou cannot fish here.\u201d The reference displayed it in pink and Kuluu in yellow.",
+   "reason": "On dry ground both displayed “You cannot fish here.” The reference displayed it in pink and Kuluu in yellow.",
    "identity": "november"
   },
   {
@@ -2404,7 +2404,7 @@
    "scenario": "Unity chat line format and colour",
    "status": "matched",
    "bead": "kuluu-next-0x8c.6",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/unity-chat.png, artifacts/parity-survey-61fc/w8/pairs/un1.png; re-trial 2026-11-23 Kuluu 4e037efa, two clients (Shadenative, Surveyfoun), Southern San d'Oria, '/unity test from both': artifacts/yxn4.12-retrial-c7a1/unity-0x8c6f/v2.png, unity-0x8c6e/v1.png \u2014 '{name} text' for own and other lines in one Unity yellow (255,255,136 vs reference 255,255,137)",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/unity-chat.png, artifacts/parity-survey-61fc/w8/pairs/un1.png; re-trial 2026-11-23 Kuluu 4e037efa, two clients (Shadenative, Surveyfoun), Southern San d'Oria, '/unity test from both': artifacts/yxn4.12-retrial-c7a1/unity-0x8c6f/v2.png, unity-0x8c6e/v1.png — '{name} text' for own and other lines in one Unity yellow (255,255,136 vs reference 255,255,137)",
    "identity": "november"
   },
   {
@@ -2545,7 +2545,7 @@
    "bead": "kuluu-next-xfej",
    "evidence": "artifacts/parity-survey-61fc/w2/notes.md and pairs/c-gun-equip.png",
    "reason_class": "needs-fix",
-   "reason": "Reference shows Lv99 Corsair, Lv49 White Mage and ILv ---/ Su 0. Kuluu shows Lv 0 None and ILv \u2014.",
+   "reason": "Reference shows Lv99 Corsair, Lv49 White Mage and ILv ---/ Su 0. Kuluu shows Lv 0 None and ILv —.",
    "identity": "november"
   },
   {
@@ -2948,7 +2948,7 @@
    "scenario": "Skillchain visual effect on the target (Detonation)",
    "status": "matched",
    "bead": "kuluu-next-ptu4.17",
-   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/sc3-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc3-nat-sheet.png; Kuluu 8b11d4d0 artifacts/ptu4.6-c7a1/det2-sheet.png; re-trial 2026-11-23 Kuluu 624be7cd (unlocked camera, observer angle): artifacts/ptu4.17-c7a1/det2-sheet.png and pair-ring-ref-vs-kuluu.png \u2014 upright gold ring centred on the hare, then the white-gold starburst, same order and about one capture frame apart in both. Kuluu's flat white ground ring is the target ring (kuluu-next-5gx.1), not the chain; the red burst is the monster's melee hit (kuluu-next-ptu4.18).",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/sc3-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc3-nat-sheet.png; Kuluu 8b11d4d0 artifacts/ptu4.6-c7a1/det2-sheet.png; re-trial 2026-11-23 Kuluu 624be7cd (unlocked camera, observer angle): artifacts/ptu4.17-c7a1/det2-sheet.png and pair-ring-ref-vs-kuluu.png — upright gold ring centred on the hare, then the white-gold starburst, same order and about one capture frame apart in both. Kuluu's flat white ground ring is the target ring (kuluu-next-5gx.1), not the chain; the red burst is the monster's melee hit (kuluu-next-ptu4.18).",
    "identity": "november"
   },
   {
@@ -3787,7 +3787,7 @@
    "status": "matched",
    "bead": "kuluu-next-zqlo.11",
    "evidence": "artifacts/zqlo.11-c7a1/{tp1000-exact-sheet,tp2000-sheet,tp3000-sheet}.png vs artifacts/zqlo.11-c7a1/ref-tpb{1000,2000,3000}-sheet.png (from artifacts/parity-survey-e366/g5/r1); ref pin 4cb22de baseline game 30261102_0",
-   "reason": "Re-trial 2026-11-21 (kuluu-next-zqlo.11, beeba714), same fixture: exact 1000 steady full cyan, exact 2000 steady pale cyan then teal pulse at 2073, 3000 lavender pulse, 1073/2073 sliver over pulsing base \u2014 same colour class and steady/pulse state per value as the reference bursts. Reference 1000 shows one dimmer frame of four; within tolerance.",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-zqlo.11, beeba714), same fixture: exact 1000 steady full cyan, exact 2000 steady pale cyan then teal pulse at 2073, 3000 lavender pulse, 1073/2073 sliver over pulsing base — same colour class and steady/pulse state per value as the reference bursts. Reference 1000 shows one dimmer frame of four; within tolerance.",
    "identity": "november"
   },
   {
@@ -3914,7 +3914,7 @@
    "bead": "kuluu-next-smjg.6",
    "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
    "reason_class": "needs-fix",
-   "reason": "On login to the owner-staged Northern San d\u2019Oria Mog House, the reference printed '=== Area: Mog House 1F ===' and Kuluu did not. This is distinct from the later matched Southern San d\u2019Oria town-door entry.",
+   "reason": "On login to the owner-staged Northern San d’Oria Mog House, the reference printed '=== Area: Mog House 1F ===' and Kuluu did not. This is distinct from the later matched Southern San d’Oria town-door entry.",
    "identity": "october"
   },
   {
@@ -4193,7 +4193,7 @@
    "bead": "kuluu-next-0a68",
    "evidence": "docs/target-status-paired-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "The reference reported days, hours, minutes and seconds in a full sentence. Kuluu reported \u201cPlay time: 0m\u201d. Different characters leave numerical accuracy unresolved.",
+   "reason": "The reference reported days, hours, minutes and seconds in a full sentence. Kuluu reported “Play time: 0m”. Different characters leave numerical accuracy unresolved.",
    "identity": "november"
   },
   {
@@ -4752,7 +4752,7 @@
    "status": "matched",
    "bead": "kuluu-next-vmkd",
    "evidence": "artifacts/nameplate-size-20261110/reference-v103-hp1/h03.png and native-v239-hp1/d-menu.png, corresponding database-staged, database-after-trial and identity JSON",
-   "reason": "Both one-crystal fixtures showed \u201cOn second thought, none.\u201d, \u201cSelect from favorites.\u201d and \u201cNext page.\u201d in that order. The reference and Kuluu registration receipts each showed one unlock.",
+   "reason": "Both one-crystal fixtures showed “On second thought, none.”, “Select from favorites.” and “Next page.” in that order. The reference and Kuluu registration receipts each showed one unlock.",
    "identity": "october"
   },
   {
@@ -4822,7 +4822,7 @@
    "bead": "kuluu-next-xfej",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Reference Equipment sidebar reads 'Lv99 White Mage' and 'ILv ---/ Su 0'; Kuluu reads 'Lv 0 None' and 'ILv \u2014'.",
+   "reason": "Reference Equipment sidebar reads 'Lv99 White Mage' and 'ILv ---/ Su 0'; Kuluu reads 'Lv 0 None' and 'ILv —'.",
    "identity": "october"
   },
   {
@@ -5280,7 +5280,7 @@
    "status": "matched",
    "bead": "kuluu-next-1yjl.11",
    "evidence": "docs/slash-command-november-followup-observations.json",
-   "reason": "Both clients displayed Shantotto\u2019s cyan farewell and returned the party display to Solo after the named command. This comparison covers a disengaged active Trust.",
+   "reason": "Both clients displayed Shantotto’s cyan farewell and returned the party display to Solo after the named command. This comparison covers a disengaged active Trust.",
    "identity": "november"
   },
   {
@@ -5542,7 +5542,7 @@
    "scenario": "Limited-stock merchandise rows (guild shop: sold-out rows dim, count / stock control)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.28.1",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/gs1.png, ref2/gs2.png, ref2/gs4.png + notes.md; re-trial 2026-11-23 Kuluu 2fb2dced, Surveyfoun at Kueh Igunahmori during guild hours: artifacts/f6s0.28.1-c7a1/b1.png, c1.png, e3.png, p2.png \u2014 Buy/Sell menu, Guild Shop list with the same 8 items in order, Current Gil, item card, count control 'All < 1 /2 > 1'; the reference's dim rows are unaffordable at 6071 G (server stock 12), and Kuluu dims unaffordable rows the same way. Stock-zero rows, Sell list and closed lines unobserved: kuluu-next-f6s0.28.4",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/gs1.png, ref2/gs2.png, ref2/gs4.png + notes.md; re-trial 2026-11-23 Kuluu 2fb2dced, Surveyfoun at Kueh Igunahmori during guild hours: artifacts/f6s0.28.1-c7a1/b1.png, c1.png, e3.png, p2.png — Buy/Sell menu, Guild Shop list with the same 8 items in order, Current Gil, item card, count control 'All < 1 /2 > 1'; the reference's dim rows are unaffordable at 6071 G (server stock 12), and Kuluu dims unaffordable rows the same way. Stock-zero rows, Sell list and closed lines unobserved: kuluu-next-f6s0.28.4",
    "identity": "november"
   },
   {
@@ -5623,7 +5623,7 @@
    "status": "matched",
    "bead": "kuluu-next-h71r",
    "evidence": "artifacts/survey-f643-menu/keys/{ref,kuluu}-ah-ingredients{,-stack}.png and effective-settings.json; artifacts/survey-f643-menu/keys/ah-weapon-records.json; artifacts/nameplate-size-20261110/native-v232-ah-bid/b02-h2h.png; artifacts/parity-survey-20261111/pairs/sh3-49.png",
-   "reason": "Within tolerance: both Ingredients lists used San d\u2019Or. Flour and the same next four short names. The Hand-to-Hand lists also agreed through Dst. Knuckles. All ten relevant weapon records were identical across the November and October installations.",
+   "reason": "Within tolerance: both Ingredients lists used San d’Or. Flour and the same next four short names. The Hand-to-Hand lists also agreed through Dst. Knuckles. All ten relevant weapon records were identical across the November and October installations.",
    "identity": "november"
   },
   {
@@ -5877,7 +5877,7 @@
    "bead": "kuluu-next-3bnz",
    "evidence": "Survey trials ref-sh3/nat-sh3 and ref-sh4/nat-sh4, 2026-11-12, November build (kuluu-next-3bnz)",
    "reason_class": "needs-fix",
-   "reason": "In the earlier trial the reference buyer saw 'You made a purchase from <name>\u2019s bazaar.' while Kuluu showed 'Purchased.' The earlier seller capture omitted the sale notification. Browse-start notification was matched in a later independent trial; recheck sale with the same item and price.",
+   "reason": "In the earlier trial the reference buyer saw 'You made a purchase from <name>’s bazaar.' while Kuluu showed 'Purchased.' The earlier seller capture omitted the sale notification. Browse-start notification was matched in a later independent trial; recheck sale with the same item and price.",
    "identity": "november"
   },
   {
@@ -6507,7 +6507,7 @@
    "scenario": "Zone-in conquest update lines: colour and indent",
    "status": "different",
    "bead": "kuluu-next-byma",
-   "evidence": "artifacts/parity-survey-20261111/ref-sh69/kox8.png and nat-sh68/kox7.png. Kuluu events.jsonl 13964\u201313965. K.O. in West Ronfaure and arrival in Southern San d\u2019Oria.",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh69/kox8.png and nat-sh68/kox7.png. Kuluu events.jsonl 13964–13965. K.O. in West Ronfaure and arrival in Southern San d’Oria.",
    "reason_class": "needs-fix",
    "reason": "Reference draws the three conquest update lines grey and flush left; Kuluu draws them white and indents the second line.",
    "identity": "november"
@@ -6555,7 +6555,7 @@
    "bead": "kuluu-next-kege",
    "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)",
    "reason_class": "needs-fix",
-   "reason": "At the Port San d\u2019Oria home point, the reference drew a leading icon beside A.M.A.N. Liaison. The Kuluu nameplate had no icon.",
+   "reason": "At the Port San d’Oria home point, the reference drew a leading icon beside A.M.A.N. Liaison. The Kuluu nameplate had no icon.",
    "identity": "november"
   },
   {
@@ -7243,7 +7243,7 @@
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "On the Selbina transect at z \u221244.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions.",
+   "reason": "On the Selbina transect at z −44.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions.",
    "identity": "november"
   },
   {
@@ -7339,7 +7339,7 @@
   },
   {
    "family": "camera",
-   "scenario": "Camera framing in the Carpenters\u2019 Landing reeds",
+   "scenario": "Camera framing in the Carpenters’ Landing reeds",
    "status": "different",
    "bead": "kuluu-next-f6s0.31.1",
    "evidence": "artifacts/parity-survey-20261111/pairs/f8.png and nat-sh23/z2b.png, z2c.png; ref-sh22/nat-sh23, 2026-11-13",
@@ -8005,7 +8005,7 @@
    "bead": "kuluu-next-f6s0.24.14",
    "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/x04-arrive2.png; artifacts/survey-c8a2/wy/kuluu/y04-arrive.png; earlier: artifacts/survey-housing54/ref-rotated.png; artifacts/survey-housing54/ref-exit-b.png; artifacts/survey-8409-q/housing54b/rotated.png; artifacts/survey-8409-q/housing54b/settled.png; kuluu-next-f6s0.24.14; artifacts/survey-housing55/ref-arrival.png; artifacts/survey-8409-q/housing55/arrival.png; docs/survey-aabd-w2-paired-observations-20261201.json",
    "reason_class": "needs-fix",
-   "reason": "Paired November Area you entered from and explicit Northern San d\u2019Oria exit trials: both clients started side-facing with matching actor headings. Reference retained profile after exit; Kuluu reset behind the actor, outside the predeclared 22.5-degree visual tolerance. Repeated entry and numeric camera yaw remain unobserved. Re-trial 2026-12-01 (Area you entered from, chase_yaw readback): Reference keeps the profile view on arrival in Northern San d'Oria; Kuluu resets and shows the character turned toward the camera. Repeats the existing row. Survey-aabd-w2 reproduced the exit-orientation difference a third time (reference retains profile, Kuluu resets to rear).",
+   "reason": "Paired November Area you entered from and explicit Northern San d’Oria exit trials: both clients started side-facing with matching actor headings. Reference retained profile after exit; Kuluu reset behind the actor, outside the predeclared 22.5-degree visual tolerance. Repeated entry and numeric camera yaw remain unobserved. Re-trial 2026-12-01 (Area you entered from, chase_yaw readback): Reference keeps the profile view on arrival in Northern San d'Oria; Kuluu resets and shows the character turned toward the camera. Repeats the existing row. Survey-aabd-w2 reproduced the exit-orientation difference a third time (reference retains profile, Kuluu resets to rear).",
    "identity": "november"
   },
   {
@@ -8241,7 +8241,7 @@
    "bead": "kuluu-next-f6s0.32.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png; docs/lobby-roster-observations-20261122.json",
    "reason_class": "needs-fix",
-   "reason": "The reference roster displayed the selected character\u2019s world, race, job, level and area. Kuluu displayed a name and identifier without that information block.",
+   "reason": "The reference roster displayed the selected character’s world, race, job, level and area. Kuluu displayed a name and identifier without that information block.",
    "identity": "november"
   },
   {
@@ -8391,7 +8391,7 @@
    "bead": "kuluu-next-f6s0.24.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; A 1 s: x -3.05 reference vs -4.36 Kuluu",
    "reason_class": "needs-fix",
-   "reason": "The placed bed stopped the reference character. The same one-second movement in Kuluu continued through its position (x \u22124.36 versus \u22123.05).",
+   "reason": "The placed bed stopped the reference character. The same one-second movement in Kuluu continued through its position (x −4.36 versus −3.05).",
    "identity": "november"
   },
   {
@@ -9361,7 +9361,7 @@
    "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "In this boosted-leader scene the reference printed Follow canceled when the leader left its published entity list at about 31.6 yalms; Kuluu stopped silently around 65\u201370. The independent causes of distance and entity removal remain unqualified."
+   "reason": "In this boosted-leader scene the reference printed Follow canceled when the leader left its published entity list at about 31.6 yalms; Kuluu stopped silently around 65–70. The independent causes of distance and entity removal remain unqualified."
   },
   {
    "family": "movement",
@@ -10517,7 +10517,7 @@
    "status": "excluded",
    "bead": "kuluu-next-f6s0.27.2",
    "evidence": "artifacts/parity-survey-61fc/w4/notes.md",
-   "reason": "Summoned fellow interaction and dismissal remain excluded until a provider can drive them. The local image supports Luto Mewrilah\u2019s recruitment opening. Recruitment and Rendezvous settings have separate fixtures under kuluu-next-f6s0.27.15.",
+   "reason": "Summoned fellow interaction and dismissal remain excluded until a provider can drive them. The local image supports Luto Mewrilah’s recruitment opening. Recruitment and Rendezvous settings have separate fixtures under kuluu-next-f6s0.27.15.",
    "identity": "november"
   },
   {
@@ -10590,7 +10590,7 @@
    "evidence": "artifacts/survey-f643/dig/{gatehouse,field}-{ref,kuluu}.png, gatehouse-packets.json, field-packets.json, effective-settings.json; kuluu-next-yqoc; earlier stocked trial in artifacts/parity-survey-61fc/w8/notes.md",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "West Ronfaure, same zone and no greens: the reference refused at the gatehouse with \u201cYou cannot dig here.\u201d Zero outgoing action packets. Outdoors it sent one and displayed the no-greens message. Kuluu displayed the no-greens message at both positions."
+   "reason": "West Ronfaure, same zone and no greens: the reference refused at the gatehouse with “You cannot dig here.” Zero outgoing action packets. Outdoors it sent one and displayed the no-greens message. Kuluu displayed the no-greens message at both positions."
   },
   {
    "family": "activities",
@@ -10744,7 +10744,7 @@
    "scenario": "Place a mannequin through Mog House Layout",
    "status": "missing",
    "bead": "kuluu-next-f6s0.24.3",
-   "evidence": "artifacts/parity-survey-61fc/w5/notes.md lines 58\u201364 and ref2/me11.png, ref2/mg15.png. Room-entry control in pairs/mh2.png.",
+   "evidence": "artifacts/parity-survey-61fc/w5/notes.md lines 58–64 and ref2/me11.png, ref2/mg15.png. Room-entry control in pairs/mh2.png.",
    "reason_class": "needs-fix",
    "reason": "The reference placed a Hume male mannequin through Mog Safe in Layout. Mannequin placement was not paired; Kuluu opens Layout, but the earlier furnishing picker was unavailable. The separate room-entry captures address furniture rendering.",
    "identity": "november"
@@ -10799,7 +10799,7 @@
    "evidence": "artifacts/parity-survey-61fc/w6/notes.md, ref1/sk01.png, ref1/sk02.png, nat1/sk02n.png, pairs/c-sk05n.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints '[menu] Seek Party \u2014 not implemented'."
+   "reason": "Kuluu prints '[menu] Seek Party — not implemented'."
   },
   {
    "family": "communication",
@@ -10809,7 +10809,7 @@
    "evidence": "artifacts/parity-survey-61fc/w6/ref1/sc05.png; November reference editor and commit trace in artifacts/communications-568a/search-editor-lines.png and search-packets-{before,after}-escape.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints '[menu] Edit Comment \u2014 not implemented'."
+   "reason": "Kuluu prints '[menu] Edit Comment — not implemented'."
   },
   {
    "family": "communication",
@@ -10854,7 +10854,7 @@
    "bead": "kuluu-next-zm81.8",
    "evidence": "artifacts/zm81.7-c7a1/n1; artifacts/zm81.8-c7a1/t1/sfx-excerpt.txt; artifacts/parity-survey-61fc/w18/notes.md; artifacts/parity-survey-e366/g5/notes.md",
    "identity": "november-instrumented-audio",
-   "reason": "Re-trial 2026-11-21 after kuluu-next-zm81.7 (a38990c0) and kuluu-next-zm81.8 (af2c53e4): footstep ids match (stone se101005, grass se101006, path se101001; ~338 vs ~350 ms), engage requests se101006 then the draw cue (sword se006065, unarmed se006083) ~0.6 s after the music change, and the swing sequence matches \u2014 same ids and order as the reference w18/g5 notes."
+   "reason": "Re-trial 2026-11-21 after kuluu-next-zm81.7 (a38990c0) and kuluu-next-zm81.8 (af2c53e4): footstep ids match (stone se101005, grass se101006, path se101001; ~338 vs ~350 ms), engage requests se101006 then the draw cue (sword se006065, unarmed se006083) ~0.6 s after the music change, and the swing sequence matches — same ids and order as the reference w18/g5 notes."
   },
   {
    "family": "input",
@@ -10981,12 +10981,12 @@
    "bead": "kuluu-next-0cy.11",
    "evidence": "ref-sh79/nat-sh77 rot 192; per-frame reference and Kuluu wall observations in kuluu-next-0cy.9",
    "reason_class": "needs-fix",
-   "reason": "In the Mog House pair, the reference position stays near the contact boundary. Kuluu alternates positions in run one and settles at a different offset in run two. Rendered facing was not sampled in this pair. The corrected Port San d\u2019Oria scene is separate.",
+   "reason": "In the Mog House pair, the reference position stays near the contact boundary. Kuluu alternates positions in run one and settles at a different offset in run two. Rendered facing was not sampled in this pair. The corrected Port San d’Oria scene is separate.",
    "identity": "november"
   },
   {
    "family": "movement",
-   "scenario": "Port San d\u2019Oria flat wall: sustained head-on contact and rendered facing",
+   "scenario": "Port San d’Oria flat wall: sustained head-on contact and rendered facing",
    "status": "matched",
    "bead": "kuluu-next-0cy.9",
    "evidence": "artifacts/0cy9-wall-c9e1/{comparison,headon-five-runs}.json and {ref4,nat-after}/headon.png; identities in kuluu-next-0cy.9",
@@ -11552,7 +11552,7 @@
    "status": "matched",
    "bead": "kuluu-next-gw6l",
    "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
-   "reason": "The reference Handle window showed the FFXI ID header and \u201cNo friends registered.\u201d Kuluu\u2019s Communication menu omitted the Friend List entry.",
+   "reason": "The reference Handle window showed the FFXI ID header and “No friends registered.” Kuluu’s Communication menu omitted the Friend List entry.",
    "identity": "november"
   },
   {
@@ -11561,7 +11561,7 @@
    "status": "matched",
    "bead": "kuluu-next-gw6l",
    "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
-   "reason": "The reference Messages window showed From, To, Type and Date above the empty list. Kuluu\u2019s Communication menu omitted the Friend List entry.",
+   "reason": "The reference Messages window showed From, To, Type and Date above the empty list. Kuluu’s Communication menu omitted the Friend List entry.",
    "identity": "november"
   },
   {
@@ -11570,7 +11570,7 @@
    "status": "matched",
    "bead": "kuluu-next-gw6l",
    "evidence": "ref-sh95 pairs/fl-g.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
-   "reason": "The reference showed Online, Away and Invisible with a star under the current choice. Kuluu\u2019s Communication menu omitted the Friend List entry.",
+   "reason": "The reference showed Online, Away and Invisible with a star under the current choice. Kuluu’s Communication menu omitted the Friend List entry.",
    "identity": "november"
   },
   {
@@ -12249,7 +12249,7 @@
    "bead": "kuluu-next-vxne.6",
    "evidence": "docs/config-field-consumer-trials-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "Both pages offer the controls. The original\u2019s 26 clipping positions scale actor and world distances from 0.50 to 1.00. Its model threshold ranges from 25 to 50. Kuluu stores both settings without renderer consumers. Named crowd membership remains open.",
+   "reason": "Both pages offer the controls. The original’s 26 clipping positions scale actor and world distances from 0.50 to 1.00. Its model threshold ranges from 25 to 50. Kuluu stores both settings without renderer consumers. Named crowd membership remains open.",
    "identity": "november"
   },
   {
@@ -12259,7 +12259,7 @@
    "bead": "kuluu-next-vxne.18",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png); re-trial 2026-11-23 Kuluu main edc83050, Surveynat, West Ronfaure, 1280x720, saved 30 FPS profile (client 12-15 FPS): artifacts/vxne.7-c7a1/{a2-normal-t1,b-normal-t1,c-normal-t2,d-chase}/compare-*.json vs docs/mouse-cam-view-and-mouse-control-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-11-23: Normal has no swing in both; Chase Cam final angle 0.141 vs reference 0.139-0.141 and standing offset held. On straight-back movement the sampled Kuluu build turned the body immediately with no recorded swing; the reference capture showed a swing. The Kuluu trial ran at 12\u201315 FPS, so the observed 5\u20136-frame end difference cannot be used as a matched-cadence timing target.",
+   "reason": "Re-trial 2026-11-23: Normal has no swing in both; Chase Cam final angle 0.141 vs reference 0.139-0.141 and standing offset held. On straight-back movement the sampled Kuluu build turned the body immediately with no recorded swing; the reference capture showed a swing. The Kuluu trial ran at 12–15 FPS, so the observed 5–6-frame end difference cannot be used as a matched-cadence timing target.",
    "identity": "november"
   },
   {
@@ -12268,7 +12268,7 @@
    "status": "matched",
    "bead": "kuluu-next-vxne.21",
    "evidence": "docs/screen-edge-panning-prerequisites-observations.json and artifacts/edge-focus-20261123/boundary-summary.json; Kuluu artifacts/edge-kuluu-20261123/{off,on}-cases.json and corresponding held frames. Re-trial 2026-12-01 (implement-cf72): Kuluu main with bc2aa09a (includes ba1a041e), 1280x720 Minimum 30 FPS, Type 1, Edge Panning ON; artifacts/w41/edge-rates.json against the lg9.10 constants and docs/screen-edge-panning-prerequisites-observations.json.",
-   "reason": "With Full keyboard and the setting ON both clients rotate at the left and right edges and tilt at the top and bottom; Kuluu's yaw rate is \u00b11.675 rad/s, the recorded reference constant (0.0279245 rad/tick \u00d7 60), with the same polarity. Pitch rates and focus-return resume are not yet paired (kuluu-next-vxne.33).",
+   "reason": "With Full keyboard and the setting ON both clients rotate at the left and right edges and tilt at the top and bottom; Kuluu's yaw rate is ±1.675 rad/s, the recorded reference constant (0.0279245 rad/tick × 60), with the same polarity. Pitch rates and focus-return resume are not yet paired (kuluu-next-vxne.33).",
    "identity": "november"
   },
   {
@@ -12486,7 +12486,7 @@
    "bead": "kuluu-next-1yjl.26",
    "evidence": "artifacts/1yjl.26-c7a1/t1 (cp2.png, events.jsonl); artifacts/parity-survey-61fc/g2/pairs/k0-crop.png, k2-crop.png",
    "identity": "november",
-   "reason": "Re-trial 2026-11-21 (kuluu-next-1yjl.26, 571ebbed): Kuluu prints two lines with no level, e.g. 'The Huge Hornet seems too weak to be worthwhile.' / 'It seems to have low evasion and defense.' and at Lv105 'seems incredibly tough.' / 'high evasion and defense.' \u2014 the reference wording and split (k0/k2). Mob differs (Huge Hornet vs Forest Hare); same message ids 170-178/712-715."
+   "reason": "Re-trial 2026-11-21 (kuluu-next-1yjl.26, 571ebbed): Kuluu prints two lines with no level, e.g. 'The Huge Hornet seems too weak to be worthwhile.' / 'It seems to have low evasion and defense.' and at Lv105 'seems incredibly tough.' / 'high evasion and defense.' — the reference wording and split (k0/k2). Mob differs (Huge Hornet vs Forest Hare); same message ids 170-178/712-715."
   },
   {
    "family": "combat",
@@ -12893,7 +12893,7 @@
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/ls1.png, artifacts/parity-survey-61fc/g2/pairs/ls2.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference opens 'Level Sync' member list with help text; Kuluu logs '[menu] Level Sync \u2014 not implemented'."
+   "reason": "Reference opens 'Level Sync' member list with help text; Kuluu logs '[menu] Level Sync — not implemented'."
   },
   {
    "family": "party",
@@ -12959,7 +12959,7 @@
    "bead": "kuluu-next-ucg3.10",
    "evidence": "artifacts/ucg3.10-c7a1/oz1-pair.png, artifacts/ucg3.10-c7a1/back1-pair.png; artifacts/parity-survey-61fc/g2/pairs/oz1-crop.png, oz2-crop.png",
    "identity": "november",
-   "reason": "Re-trial 2026-11-21 (kuluu-next-ucg3.10, e51ed676): the away member shows a dimmed name with (SSandOria)/(WRonfaure) and no numbers or gauges, held through cross-zone HP updates, and restores on return \u2014 as the reference oz1/oz2. Kuluu grey slightly darker, within tolerance."
+   "reason": "Re-trial 2026-11-21 (kuluu-next-ucg3.10, e51ed676): the away member shows a dimmed name with (SSandOria)/(WRonfaure) and no numbers or gauges, held through cross-zone HP updates, and restores on return — as the reference oz1/oz2. Kuluu grey slightly darker, within tolerance."
   },
   {
    "family": "party",
@@ -12977,7 +12977,7 @@
    "bead": "kuluu-next-n2df.2",
    "evidence": "artifacts/n2df.2-c7a1/b3/b-assist-engaged3.png, artifacts/n2df.2-c7a1/b3/b-assist-notarget.png; reference per kuluu-next-n2df.2 (pin 4cb22de, baseline)",
    "identity": "november",
-   "reason": "Re-trial 2026-11-21 (kuluu-next-n2df.2, fea08238): two Kuluu clients; /assist on an engaged assistee locks on (red Locked tag, orange frame) to the assistee's mob without engaging; /assist with no assistee target selects nothing and prints nothing \u2014 as the reference g2 observation. Different mob (Huge Hornet, South Gustaberg) than the reference trial."
+   "reason": "Re-trial 2026-11-21 (kuluu-next-n2df.2, fea08238): two Kuluu clients; /assist on an engaged assistee locks on (red Locked tag, orange frame) to the assistee's mob without engaging; /assist with no assistee target selects nothing and prints nothing — as the reference g2 observation. Different mob (Huge Hornet, South Gustaberg) than the reference trial."
   },
   {
    "family": "targeting",
@@ -13130,7 +13130,7 @@
   },
   {
    "family": "status",
-   "scenario": "Asrahd\u2019s Sanction bonus menu resolves the credit unit",
+   "scenario": "Asrahd’s Sanction bonus menu resolves the credit unit",
    "status": "matched",
    "bead": "kuluu-next-yxn4.2",
    "evidence": "artifacts/parity-survey-e366m/b15 (r1/e4.png,e6.png vs n2/e4.png,e6.png); reference pin 4cb22de game 30261102_0 baseline; Kuluu HEAD 48f29599 (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 54-asr3.png (event 630 started by GM exec)",
@@ -13322,7 +13322,7 @@
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md (E17), g5/notes.md (journal); artifacts/survey-f643/craft/observer-journal-completed{,-detail}.png and observer-effective-settings.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Both clients accepted Starting a Flame from Legata and received the scripted completion reward on turn-in. The same reference character later reopened Completed and found Starting a Flame with Legata\u2019s summary. Kuluu\u2019s Quests entry was dimmed in the paired journal trial."
+   "reason": "Both clients accepted Starting a Flame from Legata and received the scripted completion reward on turn-in. The same reference character later reopened Completed and found Starting a Flame with Legata’s summary. Kuluu’s Quests entry was dimmed in the paired journal trial."
   },
   {
    "family": "quests-roe",
@@ -13399,7 +13399,7 @@
    "bead": "kuluu-next-zdd.29.28",
    "evidence": "docs/november-field-survey-20261120.json (West Ronfaure BRD99 pair)",
    "identity": "november",
-   "reason": "Both BRD99 characters opened Songs, browsed help, selected self and cast Army\u2019s Paeon. Both clients drew the note effect and status icon. Both party members received the effect. This trial covers one song and its party outcome."
+   "reason": "Both BRD99 characters opened Songs, browsed help, selected self and cast Army’s Paeon. Both clients drew the note effect and status icon. Both party members received the effect. This trial covers one song and its party outcome."
   },
   {
    "family": "jobs",
@@ -13981,7 +13981,7 @@
    "status": "matched",
    "bead": "kuluu-next-fk50.14",
    "evidence": "artifacts/parity-survey-e366/g22 (r1-/n1- cwl, csp, swl, ssp, wwl, wsp sheets; pair-sheepcharge.png; n1-wsp5-check.png; r1/effective-settings.json); artifacts/fk50.23-c7a1/n1-wsp-sheet.png, ref-r1-wsp-sheet.png",
-   "reason": "Re-trial 2026-11-22 after kuluu-next-fk50.14 and its chain (830a1ad4, 5c515928, 33eb7d4b, b0018ade): the one defect, Huge Wasp's Wasp Sting, now plays the reference sequence \u2014 white vertical streaks, cyan ring with a pink burst on the target, purple poison bubble rings, recovery (artifacts/fk50.23-c7a1/n1-wsp-sheet.png vs g22 r1-wsp-sheet.png). Crab and sheep families matched before (Sheep Charge dust judged inside tolerance).",
+   "reason": "Re-trial 2026-11-22 after kuluu-next-fk50.14 and its chain (830a1ad4, 5c515928, 33eb7d4b, b0018ade): the one defect, Huge Wasp's Wasp Sting, now plays the reference sequence — white vertical streaks, cyan ring with a pink burst on the target, purple poison bubble rings, recovery (artifacts/fk50.23-c7a1/n1-wsp-sheet.png vs g22 r1-wsp-sheet.png). Crab and sheep families matched before (Sheep Charge dust judged inside tolerance).",
    "identity": "november-instrumented-audio"
   },
   {
@@ -14091,16 +14091,16 @@
   },
   {
    "family": "activities",
-   "scenario": "Chocobo Hot and Cold: Keturah\u2019s introductory choice in Bastok Mines",
+   "scenario": "Chocobo Hot and Cold: Keturah’s introductory choice in Bastok Mines",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.4",
    "evidence": "artifacts/survey-f643/keturah/natural-prompt-{ref,kuluu}.png, natural-prompt-state.json and effective-settings.json; November 4cb22de1, Kuluu 10e78103",
    "identity": "november",
-   "reason": "Both display \u201cSquare your love?\u201d above the log with \u201cLet\u2019s play.\u201d selected and \u201cNot today.\u201d second. The comparison covers this choice window."
+   "reason": "Both display “Square your love?” above the log with “Let’s play.” selected and “Not today.” second. The comparison covers this choice window."
   },
   {
    "family": "activities",
-   "scenario": "Chocobo Hot and Cold: three-map prerequisite dialogue after selecting Let\u2019s play",
+   "scenario": "Chocobo Hot and Cold: three-map prerequisite dialogue after selecting Let’s play",
    "status": "matched",
    "bead": "kuluu-next-0x8c.10",
    "evidence": "artifacts/survey-f643/keturah/next-{ref,kuluu}.png, next-log.json, natural-prompt-{ref,kuluu}.png and effective-settings.json; see kuluu-next-f6s0.27.4 ; Kuluu re-trial 2026-11-24 artifacts/0x8c.10-c7a1 at 5933ca27",
@@ -14108,7 +14108,7 @@
   },
   {
    "family": "jobs",
-   "scenario": "Bard: Army\u2019s Paeon area indicator during self-target selection",
+   "scenario": "Bard: Army’s Paeon area indicator during self-target selection",
    "status": "missing",
    "bead": "kuluu-next-zdd.29.67",
    "evidence": "docs/november-field-survey-20261120.json; artifacts/survey-f643/song/{same-song-on,paired-off}-{ref,kuluu}.png",
@@ -14206,7 +14206,7 @@
    "bead": "kuluu-next-mwmc.3.3",
    "evidence": "artifacts/linkshell-568a/ (r-house-stored-list.png, r-house-reopen.png, k-second-list.png)",
    "identity": "november",
-   "reason": "In the same character\u2019s own Mog House both lists omit the New Linkshell in Mog Safe. The reference displays one additional row when a second copy is added to Inventory. The named shell and pearl in Inventory remain visible."
+   "reason": "In the same character’s own Mog House both lists omit the New Linkshell in Mog Safe. The reference displays one additional row when a second copy is added to Inventory. The named shell and pearl in Inventory remain visible."
   },
   {
    "family": "slash-commands",
@@ -14246,12 +14246,12 @@
   },
   {
    "family": "transport",
-   "scenario": "Scheduled Port Jeuno airship from the berth to Port San d\u2019Oria",
+   "scenario": "Scheduled Port Jeuno airship from the berth to Port San d’Oria",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.5",
    "identity": "november",
    "evidence": "docs/port-jeuno-airship-crossing-observations-20261122.json",
-   "reason": "The staged berth pair boarded on the same departure, published cabin zone 223, and automatically reached the same arrival pose in Port San d\u2019Oria. Route chart presentation, the terminal-to-berth walk and frame-level arrival timing have separate scope."
+   "reason": "The staged berth pair boarded on the same departure, published cabin zone 223, and automatically reached the same arrival pose in Port San d’Oria. Route chart presentation, the terminal-to-berth walk and frame-level arrival timing have separate scope."
   },
   {
    "family": "map",
@@ -14288,7 +14288,7 @@
    "bead": "kuluu-next-yxn4.31",
    "evidence": "docs/outpost-teleport-observations-20261122.json",
    "identity": "november",
-   "reason": "Two level-99 San d\u2019Oria characters with zero outpost flags saw the same supply-quest explanation and no-destination refusal. Dismissal returned to world without travel. See no1 and no-routes-close pairs."
+   "reason": "Two level-99 San d’Oria characters with zero outpost flags saw the same supply-quest explanation and no-destination refusal. Dismissal returned to world without travel. See no1 and no-routes-close pairs."
   },
   {
    "family": "transport",
@@ -14451,16 +14451,16 @@
    "bead": "kuluu-next-yxn4.30",
    "evidence": "docs/travel-spell-observations-20261122.json",
    "identity": "november",
-   "reason": "From Southern San d\u2019Oria [S] with Campaign allegiance cleared, both displayed the named uncastable-target refusal and stayed in the zone. See retrace-unaligned-repeat."
+   "reason": "From Southern San d’Oria [S] with Campaign allegiance cleared, both displayed the named uncastable-target refusal and stayed in the zone. See retrace-unaligned-repeat."
   },
   {
    "family": "transport",
-   "scenario": "Retrace: San d\u2019Oria allegiance arrives in Southern San d\u2019Oria [S]",
+   "scenario": "Retrace: San d’Oria allegiance arrives in Southern San d’Oria [S]",
    "status": "matched",
    "bead": "kuluu-next-yxn4.30",
    "evidence": "docs/travel-spell-observations-20261122.json",
    "identity": "november",
-   "reason": "With San d\u2019Oria Campaign allegiance, both cast on self in West Ronfaure, showed the vanish line and arrived at (-98,1,-41) in Southern San d\u2019Oria [S]. See retrace-sandy and the retrace-arrival frames."
+   "reason": "With San d’Oria Campaign allegiance, both cast on self in West Ronfaure, showed the vanish line and arrived at (-98,1,-41) in Southern San d’Oria [S]. See retrace-sandy and the retrace-arrival frames."
   },
   {
    "family": "transport",
@@ -14527,7 +14527,7 @@
   },
   {
    "family": "transport",
-   "scenario": "Port Jeuno San d\u2019Oria route: walk from the inner corridor to Avijit",
+   "scenario": "Port Jeuno San d’Oria route: walk from the inner corridor to Avijit",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.5",
    "evidence": "docs/port-jeuno-airship-shore-observations-20261122.json",
@@ -14536,12 +14536,12 @@
   },
   {
    "family": "transport",
-   "scenario": "Port Jeuno San d\u2019Oria route: remain ashore while the airship departs",
+   "scenario": "Port Jeuno San d’Oria route: remain ashore while the airship departs",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.5",
    "evidence": "docs/port-jeuno-airship-shore-observations-20261122.json",
    "identity": "november",
-   "reason": "From Avijit\u2019s shore landing, the vessel moved away in both clients and neither character left Port Jeuno. Both could ask for the next arrival."
+   "reason": "From Avijit’s shore landing, the vessel moved away in both clients and neither character left Port Jeuno. Both could ask for the next arrival."
   },
   {
    "family": "transport",
@@ -14622,7 +14622,7 @@
   },
   {
    "family": "transport",
-   "scenario": "Raptor: dismount automatically when entering Southern San d\u2019Oria from West Ronfaure",
+   "scenario": "Raptor: dismount automatically when entering Southern San d’Oria from West Ronfaure",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.4",
    "reason": "Both reached the town through z2s0 on a raptor and returned from loading on foot with the mount icon removed. Both displayed the area announcement. The on-foot controls stayed on foot.",
@@ -14682,7 +14682,7 @@
    "evidence": "docs/merit-spend-observations-20261122.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The reference accepts both confirmations, spends one point and raises Max HP to level one. Kuluu\u2019s dim Merit Points entry prevents the action."
+   "reason": "The reference accepts both confirmations, spends one point and raises Max HP to level one. Kuluu’s dim Merit Points entry prevents the action."
   },
   {
    "family": "status",
@@ -14702,7 +14702,7 @@
    "evidence": "docs/merit-spend-observations-20261122.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The reference lowers Max HP from level one to zero and leaves the balance at zero. Kuluu\u2019s category action is unavailable."
+   "reason": "The reference lowers Max HP from level one to zero and leaves the balance at zero. Kuluu’s category action is unavailable."
   },
   {
    "family": "transport",
@@ -14746,7 +14746,7 @@
    "bead": "kuluu-next-ucg3.1",
    "evidence": "artifacts/screenshot-census-568a/trial.json, album-hidden.png, album-chat-hidden.json and kuluu-user-hidden.png.",
    "reason_class": "needs-fix",
-   "reason": "With windows hidden and a writable album, the reference writes a 512\u00d7382 JPEG and reports Screenshot saved. (1/200). Kuluu writes a host PNG without an album count.",
+   "reason": "With windows hidden and a writable album, the reference writes a 512×382 JPEG and reports Screenshot saved. (1/200). Kuluu writes a host PNG without an album count.",
    "identity": "november"
   },
   {
@@ -14756,7 +14756,7 @@
    "bead": "kuluu-next-ucg3.1",
    "evidence": "artifacts/screenshot-census-568a/trial.json, ref-chat.json, kb-after-failure.png and k-baseline.log.",
    "reason_class": "needs-fix",
-   "reason": "With the reference album directory missing, it showed Cannot save screenshot. Kuluu\u2019s output filename was occupied by a directory; its host log recorded an error while game chat retained the capture-start notice. Equivalent failure branches still need pairing.",
+   "reason": "With the reference album directory missing, it showed Cannot save screenshot. Kuluu’s output filename was occupied by a directory; its host log recorded an error while game chat retained the capture-start notice. Equivalent failure branches still need pairing.",
    "identity": "november"
   },
   {
@@ -14771,7 +14771,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Lucky Roll: Mileon\u2019s three choices, rules and decline in Rabao",
+   "scenario": "Lucky Roll: Mileon’s three choices, rules and decline in Rabao",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.13",
    "evidence": "artifacts/dice-games-568a/trial.json and paired choices, rules and decline-final captures.",
@@ -14780,7 +14780,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Lucky Roll: resolve Mileon\u2019s gendered greeting",
+   "scenario": "Lucky Roll: resolve Mileon’s gendered greeting",
    "status": "different",
    "bead": "kuluu-next-yxn4.41",
    "evidence": "artifacts/dice-games-568a/trial.json and r-greeting.png/k-greeting.png.",
@@ -14790,26 +14790,26 @@
   },
   {
    "family": "map",
-   "scenario": "Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+   "scenario": "Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
    "status": "matched",
    "bead": "kuluu-next-f6s0.18.52",
    "evidence": "artifacts/city-map-markers-568a/trial.json and paired-marker-labels.json",
    "identity": "november",
-   "reason": "Both clients retained the same ordered names after the accepted tour. There were five markers for Southern San d\u2019Oria, five for Northern San d\u2019Oria and two for Port San d\u2019Oria."
+   "reason": "Both clients retained the same ordered names after the accepted tour. There were five markers for Southern San d’Oria, five for Northern San d’Oria and two for Port San d’Oria."
   },
   {
    "family": "map",
-   "scenario": "Rumoie\u2019s landmark tour keeps the event marker list read-only while confirming dialogue",
+   "scenario": "Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
    "status": "different",
    "bead": "kuluu-next-f6s0.18.52",
    "evidence": "artifacts/city-map-markers-568a/trial.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "When advancing the Northern San d\u2019Oria step, the reference continued the tour dialogue and displayed the landmark list. Kuluu opened the manual Name entry prompt."
+   "reason": "When advancing the Northern San d’Oria step, the reference continued the tour dialogue and displayed the landmark list. Kuluu opened the manual Name entry prompt."
   },
   {
    "family": "map",
-   "scenario": "Rumoie refuses landmark annotation without the San d\u2019Oria area map",
+   "scenario": "Rumoie refuses landmark annotation without the San d’Oria area map",
    "status": "matched",
    "bead": "kuluu-next-f6s0.18.52",
    "evidence": "artifacts/city-map-markers-568a/trial.json and r-refusal.png/k-refusal.png.",
@@ -14818,7 +14818,7 @@
   },
   {
    "family": "map",
-   "scenario": "Rumoie\u2019s missing-map refusal: key-item case and color",
+   "scenario": "Rumoie’s missing-map refusal: key-item case and color",
    "status": "matched",
    "bead": "kuluu-next-0x8c.10",
    "evidence": "artifacts/city-map-markers-568a/trial.json and r-refusal.png/k-refusal.png. ; Kuluu re-trial 2026-11-24 artifacts/0x8c.10-c7a1 at 5933ca27",
@@ -14831,21 +14831,21 @@
    "bead": "kuluu-next-vxne.18",
    "evidence": "artifacts/vxne.7-c7a1/c-normal-t2/compare-*.json and docs/mouse-cam-view-and-mouse-control-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Type 2 movement directions agree. Two of six Kuluu drags start four to five frames late in the 12\u201315 FPS re-trial. Repeat at matched frame cadence. Type 1 was within the observed directional and start thresholds.",
+   "reason": "Type 2 movement directions agree. Two of six Kuluu drags start four to five frames late in the 12–15 FPS re-trial. Repeat at matched frame cadence. Type 1 was within the observed directional and start thresholds.",
    "identity": "november"
   },
   {
    "family": "transport",
-   "scenario": "Port San d\u2019Oria Louis: arrival direction and rounded wait in Vana\u2019diel and Earth time",
+   "scenario": "Port San d’Oria Louis: arrival direction and rounded wait in Vana’diel and Earth time",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.6",
    "evidence": "artifacts/port-timetables-568a/trial.json, simultaneous-timing.json and paired r-simultaneous.png/k-simultaneous.png.",
    "identity": "november",
-   "reason": "The simultaneous consultation reports arrival in about one Vana\u2019diel hour and four Earth minutes in both clients. Time values are scored separately from the rendered plural."
+   "reason": "The simultaneous consultation reports arrival in about one Vana’diel hour and four Earth minutes in both clients. Time values are scored separately from the rendered plural."
   },
   {
    "family": "transport",
-   "scenario": "Port San d\u2019Oria Louis: plural Earth minutes in the arrival forecast",
+   "scenario": "Port San d’Oria Louis: plural Earth minutes in the arrival forecast",
    "status": "matched",
    "bead": "kuluu-next-yxn4.4",
    "evidence": "artifacts/port-timetables-568a/trial.json, simultaneous-timing.json and paired r-simultaneous.png/k-simultaneous.png. (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 10.png, c10.png",
@@ -14854,7 +14854,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
+   "scenario": "Ambleon’s Gold World Pass price quote and purchase confirmation",
    "status": "missing",
    "bead": "kuluu-next-f6s0.32.5",
    "evidence": "artifacts/gold-recruit-568a/trial.json",
@@ -14864,7 +14864,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Ambleon\u2019s Gold World Pass benefits require the inviter and invitee in a two-person party",
+   "scenario": "Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.5",
    "evidence": "artifacts/gold-recruit-568a/trial.json",
@@ -14891,7 +14891,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Habitox\u2019s character-age refusal resolves plural days",
+   "scenario": "Habitox’s character-age refusal resolves plural days",
    "status": "matched",
    "bead": "kuluu-next-yxn4.4",
    "evidence": "artifacts/gobbie-box-568a/trial.json and r-age-final.png/k-age.png. (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 02.png, c02.png",
@@ -14900,7 +14900,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Habitox\u2019s Gobbie Mystery Box dial list shows ordinary and special costs and allows cancellation",
+   "scenario": "Habitox’s Gobbie Mystery Box dial list shows ordinary and special costs and allows cancellation",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.14",
    "evidence": "artifacts/gobbie-box-568a/trial.json and paired dial-top, dial-middle, dial-bottom, dial-cancel and cancel-result captures.",
@@ -14909,7 +14909,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Habitox\u2019s special dial label ends at its tally cost",
+   "scenario": "Habitox’s special dial label ends at its tally cost",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.14",
    "evidence": "artifacts/gobbie-box-568a/trial.json and paired dial-top, dial-middle, dial-bottom, dial-cancel and cancel-result captures.",
@@ -15014,7 +15014,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Poudoruchant retrieves a stored San d\u2019Orian holiday tree for 250 gil",
+   "scenario": "Poudoruchant retrieves a stored San d’Orian holiday tree for 250 gil",
    "status": "matched",
    "bead": "kuluu-next-f6s0.24.11",
    "evidence": "artifacts/event-storage-568a/trial.json and paired quote, confirmation and result captures.",
@@ -15023,7 +15023,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Poudoruchant shows the stored furnishing\u2019s item detail card during the fee quote",
+   "scenario": "Poudoruchant shows the stored furnishing’s item detail card during the fee quote",
    "status": "missing",
    "bead": "kuluu-next-yxn4.26",
    "evidence": "artifacts/event-storage-568a/trial.json and paired quote, confirmation and result captures.",
@@ -15078,16 +15078,16 @@
   },
   {
    "family": "transport",
-   "scenario": "Paid Eschan Portal #1 to #2 relocation in Zi\u2019Tah and Ru\u2019Aun",
+   "scenario": "Paid Eschan Portal #1 to #2 relocation in Zi’Tah and Ru’Aun",
    "status": "matched",
    "bead": "kuluu-next-f6s0.20.6",
    "evidence": "artifacts/portal-survey-portal/{ref-zitah-settled,kuluu-zitah-settled}.json, zitah-paid.tsv, ruaun/{ref-settled,kuluu-settled}.json and ruaun/{cancel-pair,paid}.tsv",
    "identity": "november",
-   "reason": "Both clients settle at the same horizontal destination in each zone. The private fixture records a 50-silt debit from 200 on acceptance. Both Ru\u2019Aun cancellations preserve the 200 balance. The row covers arrival and settlement."
+   "reason": "Both clients settle at the same horizontal destination in each zone. The private fixture records a 50-silt debit from 200 on acceptance. Both Ru’Aun cancellations preserve the 200 balance. The row covers arrival and settlement."
   },
   {
    "family": "transport",
-   "scenario": "Eschan Portal #1 first registration in Zi\u2019Tah and Ru\u2019Aun",
+   "scenario": "Eschan Portal #1 first registration in Zi’Tah and Ru’Aun",
    "status": "matched",
    "bead": "kuluu-next-f6s0.20.6",
    "evidence": "artifacts/portal-survey-portal/branches-zitah/{ref-first,kuluu-first,ref-first-continued,kuluu-first-continued}.png and {initial,first-readback}.tsv; branches-ruaun/{ref-first-continued,kuluu-denied}.png and first-pair-readback.tsv",
@@ -15096,7 +15096,7 @@
   },
   {
    "family": "transport",
-   "scenario": "Eschan Portals refuse a 50-silt trip at 49 silt in Zi\u2019Tah and Ru\u2019Aun",
+   "scenario": "Eschan Portals refuse a 50-silt trip at 49 silt in Zi’Tah and Ru’Aun",
    "status": "matched",
    "bead": "kuluu-next-f6s0.20.6",
    "evidence": "artifacts/portal-survey-portal/branches-zitah/{ref-low-silt,kuluu-low-silt,ref-denied,kuluu-denied}.png and denied-readback.tsv; branches-ruaun/{ref-low-silt,kuluu-low-silt,ref-denied,kuluu-denied}.png and denied-readback.tsv",
@@ -15105,7 +15105,7 @@
   },
   {
    "family": "transport",
-   "scenario": "Zi\u2019Tah and Ru\u2019Aun Eschan Portal preview without the zone map key item",
+   "scenario": "Zi’Tah and Ru’Aun Eschan Portal preview without the zone map key item",
    "status": "different",
    "bead": "kuluu-next-f6s0.20.9",
    "evidence": "artifacts/portal-survey-portal/branches-zitah/{ref-settled,kuluu-settled}.png and branches-ruaun/{ref-settled,kuluu-settled}.png and map-key-bit-readback.tsv",
@@ -15152,7 +15152,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Reisenjima Ingress and Zi\u2019Tah Portal destination and fare panel placement",
+   "scenario": "Reisenjima Ingress and Zi’Tah Portal destination and fare panel placement",
    "status": "different",
    "bead": "kuluu-next-2okx",
    "evidence": "artifacts/portal-568a/r3/{reopen-continued,selection}.png and k4/{choices,confirm}.png; artifacts/portal-survey-portal/branches-zitah/{ref-choices,kuluu-choices,ref-low-silt,kuluu-low-silt}.png",
@@ -15162,7 +15162,7 @@
   },
   {
    "family": "equipment",
-   "scenario": "Equipment list names for Judge\u2019s Bow, Judge\u2019s Arrow and Willow Fishing Rod",
+   "scenario": "Equipment list names for Judge’s Bow, Judge’s Arrow and Willow Fishing Rod",
    "status": "different",
    "bead": "kuluu-next-ikm2",
    "evidence": "artifacts/parity-survey-61fc/w2/notes.md and pairs/c-gun-equip.png",
@@ -15916,7 +15916,7 @@
    "bead": "kuluu-next-1fs",
    "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h01-trust-cast",
    "identity": "november",
-   "reason": "Magic > Trust > Shantotto II: both print the cast line and her arrival speech, draw the model and nameplate, and add the party row (Shantot\u2026 1047/808). The list returns to Magic Spells with Trust highlighted.",
+   "reason": "Magic > Trust > Shantotto II: both print the cast line and her arrival speech, draw the model and nameplate, and add the party row (Shantot… 1047/808). The list returns to Magic Spells with Trust highlighted.",
    "reason_class": null
   },
   {
@@ -15955,7 +15955,7 @@
    "bead": "kuluu-next-ucg3.17",
    "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h07-weapon-description",
    "identity": "november",
-   "reason": "Naegling card: reference shows 'Lv.99 WAR/RDM/\u2026/' wrapped jobs and '<Item Level:119>' with a down arrow after Sword skill +250; Kuluu shows Parrying skill and Magic Accuracy skill rows instead and no level/jobs or item-level line. Short cards (Butterfly axe, Pole grip, Maple shield) match.",
+   "reason": "Naegling card: reference shows 'Lv.99 WAR/RDM/…/' wrapped jobs and '<Item Level:119>' with a down arrow after Sword skill +250; Kuluu shows Parrying skill and Magic Accuracy skill rows instead and no level/jobs or item-level line. Short cards (Butterfly axe, Pole grip, Maple shield) match.",
    "reason_class": "needs-fix"
   },
   {
@@ -17888,7 +17888,7 @@
    "identity": "november",
    "evidence": "artifacts/survey-network60/ref-000.png; artifacts/survey-network60/kuluu-000.png; kuluu-next-ucg3.19; docs/survey-aabd-w2-paired-observations-20261201.json",
    "reason_class": "needs-fix",
-   "reason": "One paired November startup trial at the same staged location: first sampled in-zone loading frame shows 94% in reference and 0% in Kuluu; the next sample shows 100% in both. Zone-entry wall times differ by about 13.4 seconds and samples are 1.2\u20132.2 seconds apart, so exact first-paint timing and transport cause remain unqualified. Repeat the startup trial before choosing an initialization policy. Survey-aabd-w2 found net_stats 100/100 at first event; startup repeat blocked by host load, so the row stays different."
+   "reason": "One paired November startup trial at the same staged location: first sampled in-zone loading frame shows 94% in reference and 0% in Kuluu; the next sample shows 100% in both. Zone-entry wall times differ by about 13.4 seconds and samples are 1.2–2.2 seconds apart, so exact first-paint timing and transport cause remain unqualified. Repeat the startup trial before choosing an initialization policy. Survey-aabd-w2 found net_stats 100/100 at first event; startup repeat blocked by host load, so the row stays different."
   },
   {
    "family": "status",
@@ -17937,7 +17937,7 @@
    "identity": "november",
    "evidence": "artifacts/survey-uncharted61/ref-storage.png; artifacts/survey-uncharted61/nomad/storage.png; kuluu-next-f6s0.24.17",
    "reason_class": "needs-fix",
-   "reason": "Paired November actor-bound Mhaura trial: reference lists Mog Safe, Mog Safe 2, Mog Locker, Satchel, Sack, Case and Wardrobes 1\u20138. Kuluu inserts Storage between Mog Safe 2 and Mog Locker. Both select Mog Safe with the same help. The observed outside selector does not establish other Nomad menu branches."
+   "reason": "Paired November actor-bound Mhaura trial: reference lists Mog Safe, Mog Safe 2, Mog Locker, Satchel, Sack, Case and Wardrobes 1–8. Kuluu inserts Storage between Mog Safe 2 and Mog Locker. Both select Mog Safe with the same help. The observed outside selector does not establish other Nomad menu branches."
   },
   {
    "family": "status",
@@ -18174,7 +18174,7 @@
    "bead": "kuluu-next-f6s0.35.11",
    "identity": "november",
    "evidence": "artifacts/survey-u88c/ref-greeting.png; artifacts/survey-u88c/ref-refusal.png; artifacts/survey-u88c/sigil/greeting.png; artifacts/survey-u88c/sigil/refusal.png; kuluu-next-f6s0.35.11",
-   "reason": "Paired November actor-bound trial with Campaign medal key items 924\u2013943 removed: both show Miliart\u2019s greeting followed by the same civilian refusal. Relevant live reference settings were inspected. Bonus, repeat, cancellation and general Ionis eligibility remain separate."
+   "reason": "Paired November actor-bound trial with Campaign medal key items 924–943 removed: both show Miliart’s greeting followed by the same civilian refusal. Relevant live reference settings were inspected. Bonus, repeat, cancellation and general Ionis eligibility remain separate."
   },
   {
    "family": "vendor",
@@ -18265,17 +18265,17 @@
    "bead": "kuluu-next-f6s0.27.19",
    "identity": "november",
    "evidence": "artifacts/survey-michaela94/ref-nevermind.png; artifacts/survey-michaela94/ref-never-result.png; artifacts/survey-michaela94/kuluu/never-focus.png; artifacts/survey-michaela94/kuluu/never-result.png; kuluu-next-f6s0.27.19",
-   "reason": "Paired November synthetic Michaela event 404 on a separately identified isolated provider; injected inputs do not establish actual eligibility or settlement. Both select Never mind and close the choice; neither cloned inventory contains stand IDs 375\u2013377. No event packet trace was captured."
+   "reason": "Paired November synthetic Michaela event 404 on a separately identified isolated provider; injected inputs do not establish actual eligibility or settlement. Both select Never mind and close the choice; neither cloned inventory contains stand IDs 375–377. No event packet trace was captured."
   },
   {
    "family": "communication",
-   "scenario": "Search result Options displays another player\u2019s registered comment",
+   "scenario": "Search result Options displays another player’s registered comment",
    "status": "missing",
    "bead": "kuluu-next-zdd.7.4",
-   "evidence": "artifacts/survey-search94/b-chat.json seq 7\u201314, a-chat.json seq 1\u20139, options-settled.png and k-search.png; baseline reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Full fixture, settings and cleanup: kuluu-next-zdd.7.4.",
+   "evidence": "artifacts/survey-search94/b-chat.json seq 7–14, a-chat.json seq 1–9, options-settled.png and k-search.png; baseline reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Full fixture, settings and cleanup: kuluu-next-zdd.7.4.",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The reference displays the selected player\u2019s comment in the log on Options open, and repeats it on reopening; the empty-comment control emits no comment. Kuluu /sea reports unsupported, so the result and comment path is unreachable. Its downstream comment decoder was not directly tested."
+   "reason": "The reference displays the selected player’s comment in the log on Options open, and repeats it on reopening; the empty-comment control emits no comment. Kuluu /sea reports unsupported, so the result and comment path is unreachable. Its downstream comment decoder was not directly tested."
   },
   {
    "family": "communication",
@@ -18587,7 +18587,7 @@
    "evidence": "artifacts/chocobet-retrial94/ref/closed2.png and kuluu/closed3.png; reference pin 4cb22de, game 30261102_0, Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.6.",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The closed-betting line addresses the male character as sir in the reference; Kuluu renders the literal [sir/ma\u2019am] selector. This does not cover odds, wagers or settlement."
+   "reason": "The closed-betting line addresses the male character as sir in the reference; Kuluu renders the literal [sir/ma’am] selector. This does not cover odds, wagers or settlement."
   },
   {
    "family": "npc",
@@ -18689,7 +18689,7 @@
    "evidence": "artifacts/grandstand-paid94/{ref,kuluu}/arrive.png; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.5.",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The reference arrival line resolves the male address as sir; Kuluu displays the literal [sir/ma\u2019am] selector."
+   "reason": "The reference arrival line resolves the male address as sir; Kuluu displays the literal [sir/ma’am] selector."
   },
   {
    "family": "npc",
@@ -18722,12 +18722,12 @@
   },
   {
    "family": "hud",
-   "scenario": "Region Info: eligible Southern San d\u2019Oria Conquest control",
+   "scenario": "Region Info: eligible Southern San d’Oria Conquest control",
    "status": "matched",
    "bead": "kuluu-next-zdd.23.12",
    "evidence": "artifacts/conquest-control94/kuluu/{region,conquest,return}.png and events.jsonl; qualified reference frames and 36/36 settings on kuluu-next-zdd.23.12. Reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263.",
    "identity": "november",
-   "reason": "Both select San d\u2019Oria, show the same control help, show no non-Conquest notice, and return to Region Info on Escape. Kuluu chat events contain no such notice; the separate Al Taieu branch remains open."
+   "reason": "Both select San d’Oria, show the same control help, show no non-Conquest notice, and return to Region Info on Escape. Kuluu chat events contain no such notice; the separate Al Taieu branch remains open."
   },
   {
    "family": "npc",
@@ -18784,7 +18784,7 @@
    "bead": "kuluu-next-f6s0.27.28",
    "evidence": "artifacts/pellfull94/{ref,kuluu}/{confirm,result}.png and server readback; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and live settings: kuluu-next-f6s0.27.28.",
    "identity": "november",
-   "reason": "Both show the inventory-full refusal after confirming Zeid\u2019s cipher; the isolated provider retains the ochre Pell and adds no cipher in both fixtures. Other rewards and refusal conditions remain open."
+   "reason": "Both show the inventory-full refusal after confirming Zeid’s cipher; the isolated provider retains the ochre Pell and adds no cipher in both fixtures. Other rewards and refusal conditions remain open."
   },
   {
    "family": "config",
@@ -19754,7 +19754,7 @@
   },
   {
    "family": "transport",
-   "scenario": "Ru\u2019Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
+   "scenario": "Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
    "status": "matched",
    "bead": "kuluu-next-f6s0.20.6",
    "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-01-firsttouch.png (reference chat_log seq 5, mode 142), artifacts/synthetic-provider-ww/nat-02-firsttouch.png",
@@ -20853,6 +20853,25 @@
    "evidence": "Reference artifacts/w39/ref/d-16.png (implement-cf72-w39, pin 4cb22de baseline, game 30261102_0); Kuluu artifacts/implement-9367-wf/a4.png (target/debug/kuluu built at a25397ab, contains a841184b; minimal-ui 30 FPS; Shadenative WAR5 kills Wild Rabbit in West Ronfaure, 2026-12-01)",
    "identity": "november",
    "reason": "Both clients print defeat in yellow, then experience and level-up in white, in the same order. One paired trial; brightest-pixel samples within antialiasing. Banner timing, AoE, spells and weapon skills are not covered."
+  },
+  {
+   "family": "party",
+   "scenario": "Party invite sound: Alarm Type 1 and 2 play distinct sounds on invitation",
+   "status": "missing",
+   "bead": "kuluu-next-8s0",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; reference run from instrumented root /Volumes/Kuluu/src/xi-ref-audio (pin + silent-sound-diagnostics.patch + silent-sound-volume-log.patch), --reference-profile baseline --silent-audio, FFXI_SOUND_LOG=1, manifest /Volumes/Kuluu/src/xi-ref-audio/build/milestone-evidence/launches/baseline-k2z4kd0x/runtime/reference-profile.json, 1280x720; Kuluu target/debug/kuluu sha256 a626c1082e2b6448.. built by another session, main d123e891, menu-profile baseline, minimal-ui 30 FPS, 2560x1440 capture; host MacBookPro; server xi-trial; 2026-12-01; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16), Southern San d'Oria 230 near (160,159); evidence docs/survey-485f-w6-party-paired-observations-20261201.json case party_invite_sound",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays se000027 (Type 1) and se000031 (Type 2) on invitation; Kuluu has no consumer for the invitation event (source inspection).",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "equipment",
+   "scenario": "/lockstyle on keeps the worn body look for wearer and observer after another body is equipped; /lockstyle off shows it to the wearer",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.25",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; reference run from instrumented root /Volumes/Kuluu/src/xi-ref-audio (pin + silent-sound-diagnostics.patch + silent-sound-volume-log.patch), --reference-profile baseline --silent-audio, FFXI_SOUND_LOG=1, manifest /Volumes/Kuluu/src/xi-ref-audio/build/milestone-evidence/launches/baseline-k2z4kd0x/runtime/reference-profile.json, 1280x720; Kuluu target/debug/kuluu sha256 a626c1082e2b6448.. built by another session, main d123e891, menu-profile baseline, minimal-ui 30 FPS, 2560x1440 capture; host MacBookPro; server xi-trial; 2026-12-01; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16), Southern San d'Oria 230 near (160,159); evidence docs/survey-485f-w6-party-paired-observations-20261201.json case style_lock_command",
+   "reason": "Both roles match within a 4 s window; observer stays on the locked look in both clients.",
+   "identity": "november"
   }
  ]
 }

@@ -1821,7 +1821,7 @@
    "owner_bead": "kuluu-next-f6s0.36.1",
    "priority": 2,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "partial: party half re-observed; alliance needs four characters",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
@@ -1834,7 +1834,8 @@
    "evidence": "Nearby rows cover party list name colour ('party: Party list: other member name colour', matched) and claim colours, not world nameplates of party members.",
    "owner_history": [
     "kuluu-next-7m8.18"
-   ]
+   ],
+   "scorecard_rows": []
   },
   {
    "family": "npc",
@@ -3891,7 +3892,7 @@
    "owner_bead": "kuluu-next-vxne.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: reference OFF hides the panel via Config; Kuluu panel missing (existing row)",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: parties form on the trial server",
@@ -6291,7 +6292,7 @@
    "owner_bead": "kuluu-next-8s0",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: Off, 1, 2, 3 observed in the reference; Kuluu has no consumer; 4-7 and alliance open",
    "evidence": "Official update documents Party > Alarm Type, Off/1-7 and an invitation sound. kuluu-next-8s0 records the original binary table and both unpacked FFXiMain hashes. Current Kuluu session source emits AgentEvent::PartyInvitation, but no sound consumer was found. Reference playback, effective settings, volume, persistence and party-versus-alliance routing still need a paired live trial.",
    "triage": {
     "fixture_group": "party-two-client",
@@ -6301,7 +6302,10 @@
     "provider": "client-local",
     "client_contract": "Option 0xC7 slot table 0,0x27,0x31,0x33,0x34,0x38,0x29,0x22 (8s0); alliance separate path.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "scorecard_rows": [
+    "party: Party invite sound: Alarm Type 1 and 2 play distinct sounds on invitation"
+   ]
   },
   {
    "family": "party",
@@ -12266,12 +12270,13 @@
    "owner_bead": "kuluu-next-vxne.25",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: /lockstyle cross-check paired 2026-12-01; removal attack and later observer timing open",
    "evidence": "Paired no-zoning wearer appearance matched through Static equip and Normal selection; fresh unlocked and explicitly selected Normal equip matched for wearer and observer. Observer update timing and automatic unlock remain open. See kuluu-next-vxne.25. Paired authentic main-job change disables Static in both; removal attack, /lockstyle and timing remain open.",
    "scorecard_rows": [
     "config: Style Lock: wearer appearance after Static equip and Normal selection",
     "config: Style Lock: fresh unlocked body equip appears to wearer and observer",
-    "config: Style Lock Static automatically disables on main-job change in own Mog House"
+    "config: Style Lock Static automatically disables on main-job change in own Mog House",
+    "equipment: /lockstyle on keeps the worn body look for wearer and observer after another body is equipped; /lockstyle off shows it to the wearer"
    ],
    "triage": {
     "fixture_group": "party-two-client",
