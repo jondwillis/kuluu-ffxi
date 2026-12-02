@@ -192,7 +192,7 @@ pub(super) fn prepare_initial(
 ) -> PreparedStep {
     let actions = dialog.drain_scene_actions(&DrivePermit(()));
     let replay_actions = actions.clone();
-    let payload = encode_scene_actions(actions, identity, zone, sequence, position, events);
+    let payload = encode_scene_actions(actions, identity, zone, sequence, position, events, dialog);
     PreparedStep {
         advance: Advance::Waiting,
         cues: Vec::new(),
@@ -251,6 +251,7 @@ pub(super) fn prepare(
         sequence,
         position,
         events,
+        dialog,
     );
     if let Advance::Ended { end_para, .. } = &advance {
         if pending.contains(&(actor, index, event)) {
@@ -346,18 +347,20 @@ pub(super) fn receive(
             }
             if let Ok(head) = decode::PosHead::decode(sub.data) {
                 dialog.note_actor_table_position(head.unique_no, head.act_index);
-                dialog.note_entity_position(
-                    head.unique_no,
-                    event_position(Position {
-                        pos: Vec3 {
-                            x: head.x,
-                            y: head.y,
-                            z: head.z,
-                        },
-                        heading: head.dir,
-                        ..Default::default()
-                    }),
-                );
+                if head.send_flag & 1 != 0 {
+                    dialog.note_entity_position(
+                        head.unique_no,
+                        event_position(Position {
+                            pos: Vec3 {
+                                x: head.x,
+                                y: head.y,
+                                z: head.z,
+                            },
+                            heading: head.dir,
+                            ..Default::default()
+                        }),
+                    );
+                }
                 // The 0x5B/0x66 gate's input: the entity Type byte this 0x0E's
                 // SubKind dispatch writes (decode::LookData::retail_type).
                 // research/XiEvents/OpCodes/0x005B.md
@@ -397,14 +400,22 @@ pub(super) fn event_position(position: Position) -> EventPosition {
     }
 }
 
-pub(super) fn session_position(position: EventPosition, previous: Position) -> Position {
-    Position {
-        pos: Vec3 {
+pub(crate) fn entity_coordinates(position: EventPosition) -> (Vec3, u8) {
+    (
+        Vec3 {
             x: position.x as f32 / EVENT_COORD_UNITS,
             y: position.z as f32 / EVENT_COORD_UNITS,
             z: position.y as f32 / EVENT_COORD_UNITS,
         },
-        heading: (position.heading as f32 / EVENT_HEADING_UNITS * WIRE_HEADING_UNITS) as i32 as u8,
+        (position.heading as f32 / EVENT_HEADING_UNITS * WIRE_HEADING_UNITS) as i32 as u8,
+    )
+}
+
+pub(super) fn session_position(position: EventPosition, previous: Position) -> Position {
+    let (pos, heading) = entity_coordinates(position);
+    Position {
+        pos,
+        heading,
         ..previous
     }
 }
@@ -416,10 +427,17 @@ fn encode_scene_actions(
     sequence: &mut u16,
     position: &mut Position,
     events: &EventSender,
+    dialog: &DialogSession,
 ) -> Vec<u8> {
     let mut payload = Vec::new();
     for action in actions {
         let encoded = match action {
+            SceneAction::RequestActor(actor) => {
+                let id = actor.server_id().unwrap_or(identity.0);
+                dialog
+                    .published_actor_table_position(id)
+                    .map(|index| super::codec::build_subpacket_actor_request(*sequence, index))
+            }
             SceneAction::PendingTag(tag) => {
                 Some(encode_pending_tag(*sequence, identity, zone, &tag))
             }

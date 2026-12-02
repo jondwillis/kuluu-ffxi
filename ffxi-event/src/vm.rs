@@ -3191,6 +3191,7 @@ impl EventVm {
                         return StepResult::Unimplemented(op);
                     };
                     match (op, sub) {
+                        (OP_STATUSSET, 2..=4) => self.update_actor_retention(sub),
                         // 0xB4 cases 0 and 0x13: the inline 16-byte string at
                         // +4 becomes the work string the +2 operand selects,
                         // with byte 15 forced to NUL. Case 0x13 also turns each
@@ -3353,6 +3354,25 @@ impl EventVm {
             status_event,
             mount_id: None,
         });
+    }
+
+    fn update_actor_retention(&mut self, sub: u8) {
+        use crate::cue::ActorRetention;
+        let actor = self.resolve_hold_actor(ActorLookup(self.eventgetcode2(2)));
+        if !self.actor_resolved(actor) || actor.is_local_player() {
+            return;
+        }
+        let change = match sub {
+            2 => ActorRetention::Keep,
+            3 => {
+                self.scene_actions
+                    .push(scene::SceneAction::RequestActor(actor));
+                ActorRetention::Release
+            }
+            4 if self.getworkofs(6, 0) & 1 != 0 => ActorRetention::LockPosition,
+            _ => return,
+        };
+        self.cues.push(EventCue::ActorRetention { actor, change });
     }
 
     /// The `StatusEvent` write 0x7E's case performs, as a cue
@@ -5677,6 +5697,40 @@ mod tests {
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer(), 8);
         assert_eq!(e.work_zone(0), CHOICE_CANCELLED_QUERYWAIT2 as i32);
+    }
+
+    #[test]
+    fn actor_retention_uses_the_lock_operand_and_requests_the_released_actor() {
+        use crate::cue::ActorRetention::*;
+        const NPC: u32 = 0x0100_02C5;
+        let mut program = Vec::new();
+        for (case, operand) in [
+            (2, None),
+            (4, Some(0x8000u16)),
+            (4, Some(0x8001)),
+            (3, None),
+        ] {
+            program.extend([OP_STATUSSET, case]);
+            program.extend(NPC.to_le_bytes());
+            if let Some(operand) = operand {
+                program.extend(operand.to_le_bytes());
+            }
+        }
+        program.push(OP_END);
+        let mut vm = vm(program, vec![2, 3]);
+        vm.set_actor_types(&bridge_types(NPC));
+        assert_eq!(vm.step(), StepResult::Done);
+        assert_eq!(
+            vm.take_cues(),
+            [Keep, LockPosition, Release].map(|change| EventCue::ActorRetention {
+                actor: ActorLookup(NPC),
+                change
+            })
+        );
+        assert_eq!(
+            vm.take_scene_actions(),
+            [scene::SceneAction::RequestActor(ActorLookup(NPC))]
+        );
     }
 
     /// A sub byte with no documented width must stop the VM, not fall back to

@@ -314,9 +314,20 @@ pub enum ExtSchedulerMotion {
 /// skips SetAction when the key is zero or these bytes.
 pub const NO_ACTION_KEY: FourCc = *b"xxxx";
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActorRetention {
+    Keep,
+    Release,
+    LockPosition,
+}
+
 /// One staging effect the running event asked for. Emitted in execution order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EventCue {
+    ActorRetention {
+        actor: ActorLookup,
+        change: ActorRetention,
+    },
     /// 0x2C SCHEDULOR: play action `key` on `actor1`, with `actor2` as the
     /// action's partner (research/XiEvents/OpCodes/0x002C.md).
     ActorMotion {
@@ -507,6 +518,10 @@ impl EventCue {
             }
         };
         match self {
+            Self::ActorRetention { actor, change } => Self::ActorRetention {
+                actor: resolve(actor),
+                change,
+            },
             Self::ActorMotion {
                 actor1,
                 actor2,

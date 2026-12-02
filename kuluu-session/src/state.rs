@@ -3505,6 +3505,21 @@ impl SessionState {
             | AgentEvent::MapOpen { .. }
             | AgentEvent::MapMarkerPlaced { .. }
             | AgentEvent::MapClosed => false,
+            AgentEvent::EventActorPlaced {
+                id,
+                position,
+                heading,
+            } => {
+                let Some(&index) = self.entity_index.get(id) else {
+                    return false;
+                };
+                let entity = &mut self.entities[index];
+                if let Some(position) = position {
+                    entity.pos = *position;
+                }
+                entity.heading = *heading;
+                true
+            }
             AgentEvent::CutsceneEnded => {
                 let changed = self.cs_mount_armed;
                 self.cs_mount_armed = false;
@@ -4332,6 +4347,11 @@ pub enum AgentEvent {
     /// disconnect — because an event body routinely locks the camera and never
     /// unlocks it (retail's teardown is the zone change).
     CutsceneEnded,
+    EventActorPlaced {
+        id: u32,
+        position: Option<Vec3>,
+        heading: u8,
+    },
 
     ShopUpdated {
         shop: ShopState,

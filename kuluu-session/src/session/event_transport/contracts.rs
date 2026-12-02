@@ -1809,6 +1809,35 @@ async fn pending_outbox_preserves_identical_consecutive_commands() {
 }
 
 #[test]
+fn actor_retention_release_requests_the_current_table_index() {
+    use ffxi_event::ActorLookup;
+    let (events, _) = crate::event_bus::EventSender::channel(8);
+    let mut dialog = DialogSession::new(None, String::new());
+    dialog.note_actor_table_position(NPC, 0x512);
+    let mut seq = 7;
+    let mut position = INITIAL;
+    let payload = encode_scene_actions(
+        vec![
+            SceneAction::RequestActor(ActorLookup(NPC)),
+            SceneAction::RequestActor(ActorLookup(NPC + 1)),
+        ],
+        (NPC, INDEX, EVENT),
+        ZONE,
+        &mut seq,
+        &mut position,
+        &events,
+        &dialog,
+    );
+    let packets = framing::walk_sub_packets(&payload)
+        .map(Result::unwrap)
+        .collect::<Vec<_>>();
+    assert_eq!(packets.len(), 1);
+    assert_eq!((packets[0].opcode, packets[0].sequence), (0x16, 7));
+    assert_eq!(packets[0].data, &[0x12, 0x05, 0, 0]);
+    assert_eq!(seq, 8);
+}
+
+#[test]
 fn pending_outbox_keeps_commands_and_positions_in_execution_order() {
     use ffxi_event::PendingTag;
     let (events, _) = crate::event_bus::EventSender::channel(16);
@@ -1825,6 +1854,7 @@ fn pending_outbox_keeps_commands_and_positions_in_execution_order() {
         &mut sequence,
         &mut position,
         &events,
+        &DialogSession::new(None, String::new()),
     );
     let packets = framing::walk_sub_packets(&payload)
         .map(Result::unwrap)

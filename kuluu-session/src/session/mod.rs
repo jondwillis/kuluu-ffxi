@@ -6305,6 +6305,10 @@ async fn keepalive_loop(
                     net_health.on_recv(server_last_seq, header.sync_in);
                     let mut zone_message_tail: Vec<(u16, Vec<u8>)> = Vec::new();
                     for sub in framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..]).flatten() {
+                        let Some(body) = cutscene.actors().entity_update(&sub, &target_cache) else {
+                            continue;
+                        };
+                        let sub = framing::SubPacket {data: &body, ..sub};
                         if sub.opcode == ffxi_proto::map::s2c::LOGOUT {
                             if let Ok(logout) = decode::ServerLogout::decode(sub.data) {
                                 if logout.is_zone_change() {

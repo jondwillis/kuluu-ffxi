@@ -74,6 +74,7 @@ pub struct EventPosition {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum SceneAction {
+    RequestActor(ActorLookup),
     PendingTag(PendingTag),
     PlayerPosition(EventPosition),
     PositionUpdate {

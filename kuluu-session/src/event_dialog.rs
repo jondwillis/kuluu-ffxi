@@ -1011,8 +1011,7 @@ impl DialogSession {
         }
     }
 
-    /// Revoke one missing or replaced full identity without retiring its queued records.
-    #[cfg(test)]
+    /// Returns the current entity table slot for this full actor identity.
     pub(crate) fn published_actor_table_position(&self, actor: u32) -> Option<u16> {
         self.actor_table_positions.get(&actor).copied()
     }
@@ -1386,6 +1385,10 @@ pub fn agent_event_id(unique_no: u32, event_id: u16) -> u32 {
 /// A drained [`EventCue`] with its actors resolved.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ResolvedCue {
+    ActorRetention {
+        actor: CutsceneActor,
+        change: ffxi_event::cue::ActorRetention,
+    },
     /// Crosses the wire boundary as a [`CutsceneCue`].
     Scene(CutsceneCue),
     /// 0x5D rides the existing [`AgentEvent::MusicVolumeChanged`] instead of
@@ -1455,6 +1458,15 @@ fn snapshot_motion(motion: ffxi_event::ExtSchedulerMotion) -> kuluu_snapshot::Ex
 pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) -> ResolvedCue {
     let actor = |lookup| resolve_actor(lookup, event_entity);
     ResolvedCue::Scene(match cue {
+        EventCue::ActorRetention {
+            actor: target,
+            change,
+        } => {
+            return ResolvedCue::ActorRetention {
+                actor: actor(target),
+                change,
+            }
+        }
         EventCue::ActorMotion {
             actor1,
             actor2,
@@ -1708,6 +1720,7 @@ pub enum EventSessionExit {
 /// a permanently locked camera after a cutscene is worse than no lock at all.
 #[derive(Debug, Default)]
 pub struct CutsceneScope {
+    actors: event_actors::EventActors,
     open: bool,
     camera_locked: bool,
     published: bool,
@@ -1717,7 +1730,13 @@ pub struct CutsceneScope {
     speaker_names: std::collections::HashMap<u16, String>,
 }
 
+mod event_actors;
+
 impl CutsceneScope {
+    pub(crate) fn actors(&mut self) -> &mut event_actors::EventActors {
+        &mut self.actors
+    }
+
     /// Open the session. Idempotent while one is already open.
     pub fn start(&mut self, event_id: u32, event_tx: &EventSender) {
         if self.open {
@@ -1735,7 +1754,13 @@ impl CutsceneScope {
     pub fn push(&mut self, cue: ResolvedCue, event_tx: &EventSender) {
         self.published = true;
         match cue {
+            ResolvedCue::ActorRetention { actor, change } => {
+                if let CutsceneActor::Entity { server_id } = actor {
+                    self.actors.change(server_id, change);
+                }
+            }
             ResolvedCue::Scene(cue) => {
+                self.actors.observe(&cue);
                 if let CutsceneCue::CameraLock { lock } = cue {
                     self.camera_locked = lock;
                 }
@@ -1838,6 +1863,9 @@ impl CutsceneScope {
             EventSessionExit::ZoneChanged | EventSessionExit::Disconnected
         ) {
             self.speaker_names.clear();
+            self.actors = Default::default();
+        } else {
+            self.actors.finish(event_tx);
         }
         if self.camera_locked {
             self.camera_locked = false;

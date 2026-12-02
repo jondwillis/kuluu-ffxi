@@ -4118,12 +4118,8 @@ pub fn dispatch_cutscene_motion(
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
 }
 
-/// Client-side actor state owned by a running cutscene: every server id this session moved.
-/// The event VM owns walk progress and reports each step as an ActorTransform cue, so this
-/// state predicts no movement of its own. CutsceneEnded releases each touched entity back to its last
-/// server-authored position (the way the fade and camera lock are released), and prediction
-/// and grounding skip touched ids while they stay here so the authored choreography owns the
-/// transform.
+/// Tracks actors changed by the event VM. At event end, the session snapshot
+/// supplies each actor's retained event pose or its server pose.
 #[derive(Resource, Debug, Default)]
 pub struct CutsceneActorState {
     touched: std::collections::HashSet<u32>,
@@ -4250,8 +4246,7 @@ pub(crate) fn look_at_rotation(dx: f32, dz: f32) -> Quat {
 
 // The five client-side actor cues (research/XiEvents/OpCodes/0x001F.md, 0x0037.md, 0x0039.md,
 // 0x004A.md, 0x005E.md): the event script's NPC choreography. Every write is client-side
-// transform state scoped to the running cutscene; release_cutscene_actors puts each touched
-// entity back on its last server-authored position at CutsceneEnded.
+// transform state scoped to the running cutscene. At event end each actor uses its snapshot pose.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn apply_cutscene_actor_cues(
     events: Res<crate::snapshot::EventLog>,
@@ -11478,6 +11473,82 @@ mod tests {
         assert_eq!(t.translation, event_to_world(2 * yalm, -yalm, 3 * yalm));
         assert_eq!(t.rotation, event_heading_to_quat(heading));
         assert!(app.world().resource::<CutsceneActorState>().is_touched(NPC));
+    }
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn actor_retention_release_uses_the_committed_entity_pose() {
+        const KEPT: u32 = 0x010E_60D5;
+        let mut app = actor_cue_app();
+        app.init_resource::<crate::snapshot::SceneState>()
+            .add_systems(
+                Update,
+                release_cutscene_actors.after(apply_cutscene_actor_cues),
+            );
+        let walked = kuluu_snapshot::Vec3 {
+            x: 2.0,
+            y: 3.0,
+            z: -1.0,
+        };
+        let original = kuluu_snapshot::Vec3 {
+            x: 1.0,
+            y: 1.0,
+            z: 0.0,
+        };
+        let mut expected = Vec::new();
+        for (id, pos, heading) in [(KEPT, walked, 64), (KEPT + 1, original, 0)] {
+            let actor = spawn_tracked_actor(&mut app, id);
+            expected.push((actor, pos, heading));
+            let fixture = kuluu_snapshot::Entity {
+                id,
+                pos,
+                heading,
+                act_index: (id & 0xfff) as u16,
+                kind: kuluu_snapshot::EntityKind::Npc,
+                name: None,
+                hp_pct: None,
+                bt_target_id: 0,
+                name_vis: None,
+                face_target: 0,
+                position_update: None,
+                claim_id: 0,
+                speed: 0,
+                speed_base: 0,
+                look: None,
+                animation: 0,
+                animationsub: 0,
+                mount: None,
+                status: 0,
+                char_flags: Default::default(),
+                monstrosity: false,
+            };
+            app.world_mut()
+                .resource_mut::<crate::snapshot::SceneState>()
+                .snapshot
+                .entities
+                .push(fixture);
+            app.world_mut()
+                .resource_mut::<crate::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::Cutscene {
+                    cue: CutsceneCue::ActorTransform {
+                        actor: kuluu_snapshot::CutsceneActor::Entity { server_id: id },
+                        x: 2000,
+                        y: -1000,
+                        z: 3000,
+                        heading: 1024,
+                    },
+                });
+        }
+        app.update();
+        app.world_mut()
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        for (actor, pos, heading) in expected {
+            let transform = app.world().get::<Transform>(actor).unwrap();
+            assert_eq!(transform.translation, crate::scene::ffxi_to_bevy(pos));
+            assert_eq!(transform.rotation, crate::scene::heading_to_quat(heading));
+        }
     }
 
     fn push_hide(app: &mut App, target: kuluu_snapshot::CutsceneActor, hide: bool) {
