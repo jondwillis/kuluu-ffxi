@@ -13344,11 +13344,12 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Only the Plaudits row is producible (vanabout-plaudits-0x110, Bead f6s0.21.4.1). Objectives and rewards have no packet source: unreachable without a decoded DAT event path or retail capture. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x110/0x111 handlers, labels 520/521. Fixtures vanabout-plaudits-0x110, roe-plaudits-0x110*, roe-activelog-0x111-slots-43-62; bundle kuluu-next-ak76. Missing row for Vana'Bout plaudits and objectives. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): 0x110: Sparks u24@4, Deeds u16@8, Plaudits u16@0x0A; label 521 'Plaudits' and value draw in the RoE header every time; only 'Vana'Bout' string 520 and icon are gated by element id 5. Reuse roe-plaudits-0x110 / vanabout-plaudits-0x110 / -zero. Kuluu has no 0x110 decode or RoE window.",
-   "observation_2026_12_02": "survey-e1c4-zz13 static (pin 4cb22de, game 30261102_0): Vana'Bout objectives are RoE active-log slots 43-62; removal via 115/hold 525/c2s 0x10D; rewards via Coordinator Moogle event 404; Kuluu has no Quests/RoE window yet. | survey-e1c4-zz14 ak76 hold (85831b37): reference list and detail/hold prompt recorded; Kuluu missing. 0x111 slot fixtures and c2s 0x10D not run. | 2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): Plaudits header paired; Vana'Bout row stayed dim in the reference with fixture values, list and detail unreached (unlock condition unknown, f6s0.21.4.2)",
+   "observation_2026_12_02": "survey-e1c4-zz13 static (pin 4cb22de, game 30261102_0): Vana'Bout objectives are RoE active-log slots 43-62; removal via 115/hold 525/c2s 0x10D; rewards via Coordinator Moogle event 404; Kuluu has no Quests/RoE window yet. | survey-e1c4-zz14 ak76 hold (85831b37): reference list and detail/hold prompt recorded; Kuluu missing. 0x111 slot fixtures and c2s 0x10D not run. | 2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): Plaudits header paired; Vana'Bout row stayed dim in the reference with fixture values, list and detail unreached (unlock condition unknown, f6s0.21.4.2) | zz67 docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json: reference list, row bars, cursor on Current; detail/removal prompt and Kuluu side not reachable (no Quests window)",
    "scorecard_rows": [
     "quests-roe: Quests > Vana'Bout objective list with progress bars",
     "quests-roe: Vana'Bout objective detail with progress and the select-and-hold removal prompt",
-    "quests-roe: Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56"
+    "quests-roe: Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56",
+    "quests-roe: Quests window with Vana'Bout enabled (0x111 slots 43-62): default cursor on Current, not on Vana'Bout (synthetic provider, not LSB-produced behaviour)"
    ]
   },
   {
@@ -13415,7 +13416,7 @@
    "owner_bead": "kuluu-next-f6s0.28.17",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: static research docs/erudite-moogle-research-20261202.md (zz28, 8e45fd4e) and overlay erudite-moogle-talk-3637-3638; paired trial kuluu-next-f6s0.28.17.1 in lock bundle kuluu-next-9mxi",
+   "state": "partial: scored 2026-12-02 synS 7 (question, prize list window, hover pane, confirm line, confirm prompt); synS 6, 8-11 (insufficient points, stars, refusals) and the Back row not observed",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html; see kuluu-next-f6s0.28.17 for fixture and trial prerequisites. Paired visit found actor unlisted nearby; read-only server status was DISAPPEAR. See kuluu-next-f6s0.28.17.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -13430,7 +13431,14 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture erudite-moogle-talk-3637-3638 on actor 17719720. Reward result not producible. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 230 actor 17719720 (nameless) event 3637 registration 16732-16745, event 3638 exchange 16746-16778. Fixture erudite-moogle-talk-3637-3638 targets 17719722, which has empty event code; retarget to 17719720.",
-   "observation_2026_12_02": "zz28: event VM run of retail bytecode; menu row split bug kuluu-next-yxn4.70 and row descriptors kuluu-next-yxn4.71; balance is event-parameter only (no currency row)."
+   "observation_2026_12_02": "zz28: event VM run of retail bytecode; menu row split bug kuluu-next-yxn4.70 and row descriptors kuluu-next-yxn4.71; balance is event-parameter only (no currency row). | zz67 docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json",
+   "scorecard_rows": [
+    "npc: Erudite Moogle: 'Ask about which? (100 pt.)' question with 4 choices and default on the first row (synthetic provider, not LSB-produced behaviour)",
+    "npc: Erudite Moogle prize list: standard bottom-left menu window (synthetic provider, not LSB-produced behaviour)",
+    "npc: Erudite Moogle prize list: item-description hover pane (synthetic provider, not LSB-produced behaviour)",
+    "npc: Erudite Moogle confirm line 'Purchase 12 pinches of pungent powder for 10 points?': item name highlighted (synthetic provider, not LSB-produced behaviour)",
+    "npc: Erudite Moogle confirm menu with an item id 0 slot: prompt 'Purchase 0 ?' (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "activities",
