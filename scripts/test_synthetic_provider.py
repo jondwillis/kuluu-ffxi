@@ -4,6 +4,8 @@ import argparse
 import importlib.util
 import json
 import os
+import shutil
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -62,6 +64,114 @@ class Registry(unittest.TestCase):
         for gap in registry['gaps']:
             if 'fixture' in gap:
                 self.assertIn(gap['fixture'], ids)
+
+
+class ContentFixtures(unittest.TestCase):
+    """Bundle fixtures of kuluu-next-4y3c, -ak76 and -9mxi (survey-485f-h1)."""
+
+    def packet(self, fixture_id):
+        registry = provider.load_registry()
+        return provider.encode_packet(provider.fixture(registry, fixture_id)['packet'])
+
+    def test_every_packet_fixture_encodes_and_labels(self):
+        for item in provider.load_registry()['fixtures']:
+            if 'packet' in item:
+                packet = provider.encode_packet(item['packet'])
+                self.assertEqual(len(packet), item['packet']['size'], item['id'])
+            if item.get('lock_bundle'):
+                self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)', item['id'])
+
+    def test_ids_and_mounts_are_unique(self):
+        registry = provider.load_registry()
+        ids = [f['id'] for f in registry['fixtures']]
+        self.assertEqual(len(ids), len(set(ids)))
+        mounts = [o['mount'] for f in registry['fixtures']
+                  for o in f.get('overlays', [f['overlay']] if 'overlay' in f else [])]
+        self.assertEqual(len(mounts), len(set(mounts)), 'two overlays mount the same script path')
+        for mount in mounts:
+            self.assertTrue(mount.startswith('/server/scripts/zones/') and mount.endswith('.lua'), mount)
+
+    def test_overlays_parse_as_lua(self):
+        luac = shutil.which('luac')
+        if not luac:
+            self.skipTest('luac not installed')
+        for item in provider.load_registry()['fixtures']:
+            for o in item.get('overlays', [item['overlay']] if 'overlay' in item else []):
+                done = subprocess.run([luac, '-p', str(provider.PROVIDER / o['file'])], capture_output=True, text=True)
+                self.assertEqual(done.returncode, 0, f"{o['file']}: {done.stderr}")
+
+    def test_bundle_fixtures_are_all_present(self):
+        ids = {f['id'] for f in provider.load_registry()['fixtures']}
+        expected = {
+            'maze-0x0ad-vouchers-runes', 'maze-picker-chatnachoq-20030', 'campaign-0x071-mode2-part0',
+            'campaign-0x071-mode2-part1', 'besieged-cutscenes-alzahbi', 'coalition-task-delegator-2007',
+            'delve-forri-porri-7600', 'skirmish-ornery-dhole-7599', 'reive-momentum-score-7194',
+            'voidwatch-planar-rift-6000', 'voidwatch-riftworn-pyxis-6003', 'proto-waypoint-selbina-10012',
+            'limbus-furnace-temenos-1033-1039', 'limbus-coffer-temenos-1027', 'trust-ascension-equipment-0x08f-zero',
+            'trust-ascension-equipment-0x08f-probe', 'brenner-0x0e6-mode2-flammes', 'brenner-0x0e6-mode2-flammes-none',
+            'vanabout-plaudits-0x110', 'temenos-qqq-0x00e', 'mog-tablet-0x00e-spawn-17187553',
+            'alangriche-talk-420-429-450', 'title-npc-talk-674-675', 'venture-roll-game-table-talk-10073-10075',
+            'grimslight-talk-900', 'keturah-talk-546-550', 'shabi-talk-5300', 'erudite-moogle-talk-3637-3638',
+            'mog-cowboy-talk-71-78', 'ancestry-moogle-talk-479-480', 'greyson-talk-20082-20085'}
+        self.assertFalse(expected - ids)
+
+    def test_maze_voucher_and_rune_bits(self):
+        packet = self.packet('maze-0x0ad-vouchers-runes')
+        self.assertEqual(packet[:2], bytes.fromhex('ad42'))
+        self.assertEqual((packet[4], packet[12], packet[13]), (3, 7, 1))
+
+    def test_campaign_mode2_parts(self):
+        for fixture_id, offset in (('campaign-0x071-mode2-part0', 0), ('campaign-0x071-mode2-part1', 13)):
+            packet = self.packet(fixture_id)
+            self.assertEqual(len(packet), 204)
+            self.assertEqual((packet[4], packet[9]), (2, offset))
+            self.assertEqual(int.from_bytes(packet[12:16], 'little'), 1234)
+
+    def test_reive_text_ids(self):
+        for index in (7194, 7176, 7207, 7209):
+            fixture_id = 'reive-momentum-score-7194' if index == 7194 else f'reive-momentum-text-{index}'
+            self.assertEqual(int.from_bytes(self.packet(fixture_id)[26:28], 'little'), 0x8000 + index)
+
+    def test_trust_ascension_probe_body(self):
+        zero = self.packet('trust-ascension-equipment-0x08f-zero')
+        probe = self.packet('trust-ascension-equipment-0x08f-probe')
+        self.assertEqual((len(zero), len(probe)), (176, 176))
+        self.assertEqual(zero[0] | (zero[1] & 1) << 8, 0x08F)
+        self.assertEqual(zero[4:], bytes(172))
+        self.assertEqual([int.from_bytes(probe[4 + 2 * i:6 + 2 * i], 'little') for i in range(86)], list(range(1, 87)))
+
+    def test_brenner_flammes_and_zone_lines(self):
+        have = self.packet('brenner-0x0e6-mode2-flammes')
+        none = self.packet('brenner-0x0e6-mode2-flammes-none')
+        self.assertEqual(int.from_bytes(have[4:6], 'little'), 129)
+        self.assertEqual(int.from_bytes(have[32:36], 'little'), 0x00080025)
+        self.assertEqual(int.from_bytes(none[32:36], 'little'), 0x24)
+        for index in [7440, *range(7468, 7485), 7522, 7523]:
+            self.assertEqual(int.from_bytes(self.packet(f'zone-msg-brenner-44-{index}')[26:28], 'little'), 0x8000 + index)
+
+    def test_vanabout_plaudits_at_offset_10(self):
+        packet = self.packet('vanabout-plaudits-0x110')
+        self.assertEqual(len(packet), 20)
+        self.assertEqual(packet[0] | (packet[1] & 1) << 8, 0x110)
+        self.assertEqual(int.from_bytes(packet[10:12], 'little'), 1234)
+
+    def test_npc_update_actor_indices_match_actor_ids(self):
+        # ActIndex is the actor id minus (0x1000000 + zone * 0x1000).
+        for fixture_id, actor, zone in (('temenos-qqq-0x00e', 16929269, 37), ('mog-tablet-0x00e-spawn-17187553', 17187553, 100)):
+            packet = self.packet(fixture_id)
+            self.assertEqual(int.from_bytes(packet[4:8], 'little'), actor)
+            self.assertEqual(int.from_bytes(packet[8:10], 'little'), actor - 0x1000000 - zone * 0x1000)
+            self.assertEqual(packet[0] | (packet[1] & 1) << 8, 0x00E)
+
+    def test_probe_variants_are_declared(self):
+        registry = provider.load_registry()
+        for fixture_id in ('temenos-qqq-0x00e', 'trust-ascension-equipment-0x08f-probe', 'title-npc-talk-674-675',
+                           'shabi-talk-5300', 'mog-tablet-0x00e-spawn-17187553'):
+            self.assertTrue(provider.fixture(registry, fixture_id).get('probe_variant'), fixture_id)
+
+    def test_michaela_overlay_has_trade_handler(self):
+        text = (provider.PROVIDER / 'fixtures/michaela-talk-404-405/Michaela.lua').read_text()
+        self.assertIn('entity.onTrade', text)
 
 
 class LockLifecycle(unittest.TestCase):
