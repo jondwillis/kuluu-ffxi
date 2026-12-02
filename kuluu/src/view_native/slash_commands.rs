@@ -9378,9 +9378,7 @@ pub(crate) mod tests {
             ("/follow Mob", |c| {
                 matches!(c, AgentCommand::Follow { target_id: 42, .. })
             }),
-            ("/attack", |c| {
-                matches!(c, AgentCommand::Engage { target_id: 42 })
-            }),
+            ("/attack", |c| matches!(c, AgentCommand::Cancel)),
             ("\u{002F}\u{002F}pathto 1 2 3", |c| {
                 matches!(c, AgentCommand::PathTo { .. })
             }),

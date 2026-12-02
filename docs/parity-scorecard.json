@@ -21721,11 +21721,9 @@
   {
    "family": "targeting",
    "scenario": "/attack <t> while engaged and bare /attack: 0x01A categories",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.19.3",
-   "evidence": "artifacts/survey-e1c4-xk/ (summary.json, ref/, kul/kul.log); 2026-12-01 survey-e1c4-xk pair sv3, reference pin 4cb22de, game 30261102_0, baseline, xi-trial, Beaucedine Glacier GEO 99 fixture. reference packet_out hook log and Kuluu map_packet opcode=26 trace",
-   "reason_class": "needs-fix",
-   "reason": "Reference 0x01A: /attack <t> not engaged sends category 0x02; /attack <t> while engaged sends 0x0F (switch) on the same target; bare /attack while engaged sends 0x04 (disengage) and status goes to 0. Kuluu sends 0x02 in all three cases (slash_commands.rs resolves the current target and calls Engage). Needs-fix: wrong action category.",
+   "evidence": "docs/typed-attack-verification-20261202.json, Beaucedine Glacier case, target and self packet categories. Original November baseline and Kuluu 1e1d88bf.",
    "identity": "november"
   },
   {
@@ -21917,11 +21915,9 @@
   {
    "family": "combat",
    "scenario": "Typed /attack <t> with a selected target opens the engaged command menu (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-l7o5",
-   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case attack-engage-menu; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens the menu with help 'Select a target to auto-attack.' in 3 of 3 trials, by control chat_send and by SDL typed text. Kuluu engages and shows no menu. The menu is part of the baseline engaged state, so the fix is not a remaster.",
+   "evidence": "docs/typed-attack-verification-20261202.json, West Ronfaure case, accepted Commands and bare disengage. Original November baseline and Kuluu 1e1d88bf.",
    "identity": "november"
   },
   {
@@ -21946,11 +21942,9 @@
   {
    "family": "combat",
    "scenario": "Bare /attack while engaged disengages (stance returns to 0, command menu closes, auto-attack stops, no chat line)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.19.3",
-   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case bare-attack-engaged; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
-   "reason_class": "needs-fix",
-   "reason": "Reference status goes 1 to 0 and the menu closes. Kuluu ignores the bare /attack and keeps attacking for 4 s. Matches the earlier static 0x04 finding in kuluu-next-f6s0.19.3.",
+   "evidence": "docs/typed-attack-verification-20261202.json, West Ronfaure case, accepted Commands and bare disengage. Original November baseline and Kuluu 1e1d88bf.",
    "identity": "november"
   },
   {
@@ -22746,6 +22740,35 @@
    "bead": "kuluu-next-vxne.6.9",
    "evidence": "docs/weapon-effect-scope-paired-observations-20261202.json scenarios C-off-draw-sheathe (survey-e1c4-zj, 3d78a369)",
    "reason": "Both clients draw and sheathe with no effect. Kuluu draws no weapon effect at all, so this does not test gating; the ON rows carry that.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Style Lock Static: wearer removes the locked body then the main weapon; observer and wearer keep the locked look, reference wearer seen by Kuluu and Kuluu wearer seen by reference",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.25",
+   "evidence": "docs/party-style-lock-emote-observer-paired-observations-20261202.json cases A1a A1b",
+   "reason": "Both roles show the lock kept after removal.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Style Lock: Kuluu Config Misc. 3 initial value for a character stored Static",
+   "status": "different",
+   "bead": "kuluu-next-vxne.40",
+   "evidence": "docs/party-style-lock-emote-observer-paired-observations-20261202.json case A2; reference side w33",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows Static for a stored-Static character; Kuluu shows Normal on first open.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer frontal view of /hurray from a reference performer: reference arm gesture, Kuluu observer shows a seated performer",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/party-style-lock-emote-observer-paired-observations-20261202.json case B1 (Ba_hurray_ref frames)",
+   "reason_class": "needs-fix",
+   "reason": "Same class split as the existing own/observer /huh /hurray row, now seen in the reference-performer, Kuluu-observer direction.",
    "identity": "november"
   }
  ]
