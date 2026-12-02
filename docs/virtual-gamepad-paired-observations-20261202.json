@@ -1,0 +1,1147 @@
+{
+ "scope": "Paired virtual-gamepad trial, survey-485f-w64, 2026-12-02. Camera stick cases are paired. Locked-on analog travel, event-stick, and Software Keyboard gamepad branch were not reached (coordinator wrap-up).",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "patched_build": "build/reference-vpad-p3ap/build (branch codex/virtual-gamepad-lg9-13, commit 1651a8a, not pushed)",
+   "executable_sha256": "0e463f162cc070de39675878b8b8e09ad594f9413132d54bdd5a3c7aa3978e0d",
+   "profile": "baseline (run-reference.py default), --controller-trial-seed, padmode000 1,1,0,0,0,1",
+   "env": "FFXI_VPAD=1 FFXI_RUMBLELOG=<artifacts>/ref*/rumble.log SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1",
+   "window": "1280x720",
+   "character": "Shadecheck (jwref1102)"
+  },
+  "kuluu": {
+   "main_at_build": "58f18444",
+   "executable": "target/idx-survey-w55/debug/kuluu",
+   "sha256": "9954448019f22af61282a6ffed75a4ad01df55e85bb4d8544f573f2ad742e9f0",
+   "launch": "scripts/run-client.py minimal-ui 30 FPS, FFXI_KEY_DRIVE gamepad seam",
+   "character": "Shadenative (jwnat1102)",
+   "later_commits_touching_scenario": "none: f1355dda, e8937912, fce35a5d (area lines, 7F 93 codes, battle line filter) do not touch pad, camera or rumble"
+  },
+  "host": "MacBookPro.lan",
+  "server": "xi-trial",
+  "fixture": "artifacts/survey-485f/w64/fixture-before.sql and fixture-after.sql; gmlevel unchanged (5 before); positions restored"
+ },
+ "methods": {
+  "reference_camera_readback": "control-port lua: ffi d3d8_get_transform(2) view matrix, yaw=atan2(fx,fz), pitch=asin(-fy) of the third column (tools in artifacts, not committed). Samples every ~0.1 s.",
+  "kuluu_camera_readback": "world_input camera.chase_yaw / chase_pitch (degrees converted).",
+  "sign_convention": "Yaw and pitch signs differ per client frame. Direction is reported against the Left and Up keys, which the 2026-11-30 rows matched at the defaults.",
+  "reference_pad_smoke": "gamepad_attach works. Left stick moved the actor (579 to 582 in 1.5 s). right_x turned the camera (about 92 deg/s) with SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1; the p3ap right_x=0 smoke is resolved by that env.",
+  "config_changes": "Config > Mouse/Cam. third X/Y, first X/Y set by keys in both clients and restored to defaults (third Inverted, first Normal), verified by screenshots artifacts/survey-485f/w64/ref1/n7c.png and k1/k19c.png."
+ },
+ "cases": [
+  {
+   "id": "third-default",
+   "setting": "third-person X/Y Inverted (default)",
+   "reference": {
+    "key_left": {
+     "dyaw_hold": -41.6,
+     "dyaw_total": -67.2,
+     "dpitch_hold": 0.05,
+     "dpitch_total": 0.16,
+     "t_on": 0.102,
+     "t_off": 0.816,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "key_right": {
+     "dyaw_hold": 41.6,
+     "dyaw_total": 67.2,
+     "dpitch_hold": 0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.102,
+     "t_off": 0.818,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "key_up": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.04,
+     "dpitch_hold": -18.24,
+     "dpitch_total": -0.26,
+     "t_on": 0.103,
+     "t_off": 0.821,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "key_down": {
+     "dyaw_hold": 0.01,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 48.96,
+     "dpitch_total": 67.49,
+     "t_on": 0.104,
+     "t_off": 0.82,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx+1": {
+     "dyaw_hold": 40.95,
+     "dyaw_total": 66.15,
+     "dpitch_hold": 0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.103,
+     "t_off": 0.82,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx-1": {
+     "dyaw_hold": -41.27,
+     "dyaw_total": -66.67,
+     "dpitch_hold": 0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.103,
+     "t_off": 0.817,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "ry+1": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 14.46,
+     "dpitch_total": 12.64,
+     "t_on": 0.103,
+     "t_off": 0.819,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "ry-1": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": -20.57,
+     "dpitch_total": -41.47,
+     "t_on": 0.103,
+     "t_off": 0.786,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx0.25": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.102,
+     "t_off": 1.228,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx0.30": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.103,
+     "t_off": 1.23,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx0.35": {
+     "dyaw_hold": 27.5,
+     "dyaw_total": 36.3,
+     "dpitch_hold": 0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.102,
+     "t_off": 1.229,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx0.40": {
+     "dyaw_hold": 31.25,
+     "dyaw_total": 41.3,
+     "dpitch_hold": 0.0,
+     "dpitch_total": -3.26,
+     "t_on": 0.103,
+     "t_off": 1.226,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx0.50": {
+     "dyaw_hold": 20.47,
+     "dyaw_total": 33.07,
+     "dpitch_hold": -7.44,
+     "dpitch_total": -11.62,
+     "t_on": 0.104,
+     "t_off": 0.821,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "ry0.25": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.103,
+     "t_off": 1.23,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "ry0.35": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 16.61,
+     "dpitch_total": 1.81,
+     "t_on": 0.104,
+     "t_off": 1.23,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "diag0.30": {
+     "dyaw_hold": -0.0,
+     "dyaw_total": -0.0,
+     "dpitch_hold": -0.03,
+     "dpitch_total": -0.03,
+     "t_on": 0.205,
+     "t_off": 1.604,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "diag0.40": {
+     "dyaw_hold": 35.01,
+     "dyaw_total": 45.01,
+     "dpitch_hold": 20.04,
+     "dpitch_total": 5.44,
+     "t_on": 0.208,
+     "t_off": 1.433,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx+1_with_key_left": {
+     "dyaw_hold": -32.15,
+     "dyaw_total": -67.35,
+     "dpitch_hold": -0.56,
+     "dpitch_total": -0.6,
+     "t_on": 0.205,
+     "t_off": 1.024,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx+1_with_key_right": {
+     "dyaw_hold": 51.06,
+     "dyaw_total": 86.26,
+     "dpitch_hold": -0.01,
+     "dpitch_total": -0.01,
+     "t_on": 0.204,
+     "t_off": 1.023,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx0.25_with_key_left": {
+     "dyaw_hold": -79.99,
+     "dyaw_total": -115.19,
+     "dpitch_hold": 0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.204,
+     "t_off": 1.435,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    }
+   },
+   "kuluu": {
+    "key_left": {
+     "dyaw_hold": 38.4,
+     "dyaw_total": 51.2,
+     "dpitch_hold": -0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 0.543,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "key_right": {
+     "dyaw_hold": -38.4,
+     "dyaw_total": -51.2,
+     "dpitch_hold": -0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 0.539,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "key_up": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": -55.47,
+     "dpitch_total": -34.7,
+     "t_on": 0.0,
+     "t_off": 0.542,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "key_down": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 42.6,
+     "dpitch_total": 50.13,
+     "t_on": 0.0,
+     "t_off": 0.541,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx+1": {
+     "dyaw_hold": -38.4,
+     "dyaw_total": -51.2,
+     "dpitch_hold": 0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.0,
+     "t_off": 0.538,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx-1": {
+     "dyaw_hold": 38.4,
+     "dyaw_total": 51.2,
+     "dpitch_hold": -0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 0.544,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "ry+1": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 12.73,
+     "dpitch_total": 11.29,
+     "t_on": 0.0,
+     "t_off": 0.539,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "ry-1": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": -18.92,
+     "dpitch_total": -29.71,
+     "t_on": 0.0,
+     "t_off": 0.541,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx0.25": {
+     "dyaw_hold": -5.4,
+     "dyaw_total": -6.2,
+     "dpitch_hold": 0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 1.046,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx0.30": {
+     "dyaw_hold": -11.4,
+     "dyaw_total": -13.0,
+     "dpitch_hold": 0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.0,
+     "t_off": 1.078,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx0.35": {
+     "dyaw_hold": -15.9,
+     "dyaw_total": -18.3,
+     "dpitch_hold": 0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.0,
+     "t_off": 1.019,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx0.40": {
+     "dyaw_hold": -22.4,
+     "dyaw_total": -25.6,
+     "dpitch_hold": 0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.0,
+     "t_off": 1.079,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx0.50": {
+     "dyaw_hold": -14.4,
+     "dyaw_total": -19.2,
+     "dpitch_hold": 0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 0.544,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "ry0.25": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 4.85,
+     "dpitch_total": 5.52,
+     "t_on": 0.0,
+     "t_off": 1.048,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "ry0.35": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 11.56,
+     "dpitch_total": 12.91,
+     "t_on": 0.0,
+     "t_off": 1.046,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "diag0.30": {
+     "dyaw_hold": -18.08,
+     "dyaw_total": -20.61,
+     "dpitch_hold": 8.26,
+     "dpitch_total": 9.19,
+     "t_on": 0.0,
+     "t_off": 1.079,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "diag0.40": {
+     "dyaw_hold": -29.48,
+     "dyaw_total": -33.61,
+     "dpitch_hold": 5.2,
+     "dpitch_total": 2.79,
+     "t_on": 0.0,
+     "t_off": 1.081,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx+1_with_key_left": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": -0.09,
+     "dpitch_total": -0.13,
+     "t_on": 0.0,
+     "t_off": 0.542,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx+1_with_key_right": {
+     "dyaw_hold": -70.4,
+     "dyaw_total": -96.0,
+     "dpitch_hold": -0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 0.505,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx0.25_with_key_left": {
+     "dyaw_hold": 79.5,
+     "dyaw_total": 91.5,
+     "dpitch_hold": -0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 1.014,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    }
+   },
+   "result": "Direction matches (stick follows keys). Orbit rate matches (91.7/-93.8 vs -95.5/94.8 deg/s). Dead zone differs: reference 0 at 0.25 and 0.30 and diagonal 0.30, Kuluu -6.0/-12.1 deg/s and diagonal -19.2 deg/s. Keys with stick differ: reference key wins (93.7 deg/s in key direction, no sum); Kuluu sums (0 and 190 deg/s).",
+   "rates_deg_per_s": {
+    "reference": {
+     "rx+1": 91.7,
+     "rx-1": -93.8,
+     "rx0.25": 0.0,
+     "rx0.30": 0.0,
+     "rx0.35": 32.2,
+     "rx0.40": 36.6,
+     "rx0.50": 46.1,
+     "diag0.30": 0.0,
+     "diag0.40": 36.8
+    },
+    "kuluu": {
+     "rx+1": -95.5,
+     "rx-1": 94.8,
+     "rx0.25": -6.0,
+     "rx0.30": -12.1,
+     "rx0.35": -18.0,
+     "rx0.40": -23.8,
+     "rx0.50": -35.4,
+     "diag0.30": -19.2,
+     "diag0.40": -31.3
+    }
+   }
+  },
+  {
+   "id": "third-normal",
+   "setting": "third-person X/Y Normal",
+   "reference": {
+    "key_left": {
+     "dyaw_hold": 41.6,
+     "dyaw_total": 67.2,
+     "dpitch_hold": 0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.103,
+     "t_off": 0.816,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "key_up": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": -0.01,
+     "dpitch_hold": 37.08,
+     "dpitch_total": 6.58,
+     "t_on": 0.104,
+     "t_off": 0.824,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx+1": {
+     "dyaw_hold": -37.8,
+     "dyaw_total": -62.99,
+     "dpitch_hold": -0.3,
+     "dpitch_total": -0.3,
+     "t_on": 0.103,
+     "t_off": 0.786,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx-1": {
+     "dyaw_hold": 41.28,
+     "dyaw_total": 66.68,
+     "dpitch_hold": -0.01,
+     "dpitch_total": -0.02,
+     "t_on": 0.103,
+     "t_off": 0.819,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "ry+1": {
+     "dyaw_hold": -0.01,
+     "dyaw_total": -0.01,
+     "dpitch_hold": -35.49,
+     "dpitch_total": -5.55,
+     "t_on": 0.103,
+     "t_off": 0.817,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "ry-1": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.01,
+     "dpitch_hold": 36.98,
+     "dpitch_total": 6.79,
+     "t_on": 0.103,
+     "t_off": 0.819,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    }
+   },
+   "kuluu": {
+    "key_left": {
+     "dyaw_hold": -35.2,
+     "dyaw_total": -49.6,
+     "dpitch_hold": -0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 0.509,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "key_up": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": -0.0,
+     "dpitch_hold": 6.51,
+     "dpitch_total": 1.64,
+     "t_on": 0.0,
+     "t_off": 0.545,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx+1": {
+     "dyaw_hold": 41.6,
+     "dyaw_total": 54.4,
+     "dpitch_hold": -0.22,
+     "dpitch_total": -0.29,
+     "t_on": 0.0,
+     "t_off": 0.568,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "rx-1": {
+     "dyaw_hold": -38.4,
+     "dyaw_total": -51.2,
+     "dpitch_hold": -0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 0.538,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "ry+1": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": -18.94,
+     "dpitch_total": -29.75,
+     "t_on": 0.0,
+     "t_off": 0.54,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    },
+    "ry-1": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 25.37,
+     "dpitch_total": 29.8,
+     "t_on": 0.0,
+     "t_off": 0.54,
+     "max_abs_dyaw": null,
+     "max_abs_dpitch": null,
+     "final_dyaw": null,
+     "final_dpitch": null
+    }
+   },
+   "result": "All signs flip in both clients. Stick stays opposite to the Left key and tracks the key flip. Kuluu key_up pitch only reached +6.5 deg (pitch clamp at the 60 degree start), sign still clear."
+  },
+  {
+   "id": "first-normal",
+   "setting": "first-person X/Y Normal (default)",
+   "reference": {
+    "key_left": {
+     "dyaw_hold": -108.0,
+     "dyaw_total": -0.1,
+     "dpitch_hold": -0.02,
+     "dpitch_total": -0.01,
+     "t_on": 0.101,
+     "t_off": 1.81,
+     "max_abs_dyaw": 108.0,
+     "max_abs_dpitch": 0.49,
+     "final_dyaw": -0.1,
+     "final_dpitch": -0.01
+    },
+    "key_up": {
+     "dyaw_hold": 0.08,
+     "dyaw_total": 0.1,
+     "dpitch_hold": -80.99,
+     "dpitch_total": -0.1,
+     "t_on": 0.103,
+     "t_off": 1.806,
+     "max_abs_dyaw": 0.1,
+     "max_abs_dpitch": 80.99,
+     "final_dyaw": 0.1,
+     "final_dpitch": -0.1
+    },
+    "rx+1": {
+     "dyaw_hold": 106.32,
+     "dyaw_total": 0.09,
+     "dpitch_hold": 0.09,
+     "dpitch_total": 0.1,
+     "t_on": 0.103,
+     "t_off": 1.81,
+     "max_abs_dyaw": 106.32,
+     "max_abs_dpitch": 0.58,
+     "final_dyaw": 0.09,
+     "final_dpitch": 0.1
+    },
+    "rx-1": {
+     "dyaw_hold": -107.25,
+     "dyaw_total": -0.19,
+     "dpitch_hold": -0.01,
+     "dpitch_total": 0.0,
+     "t_on": 0.103,
+     "t_off": 1.843,
+     "max_abs_dyaw": 107.25,
+     "max_abs_dpitch": 0.5,
+     "final_dyaw": -0.19,
+     "final_dpitch": 0.0
+    },
+    "ry+1": {
+     "dyaw_hold": 0.07,
+     "dyaw_total": 0.1,
+     "dpitch_hold": 79.76,
+     "dpitch_total": 0.09,
+     "t_on": 0.103,
+     "t_off": 1.841,
+     "max_abs_dyaw": 0.1,
+     "max_abs_dpitch": 79.76,
+     "final_dyaw": 0.1,
+     "final_dpitch": 0.09
+    },
+    "ry-1": {
+     "dyaw_hold": -0.01,
+     "dyaw_total": 0.0,
+     "dpitch_hold": -79.82,
+     "dpitch_total": -0.19,
+     "t_on": 0.102,
+     "t_off": 1.81,
+     "max_abs_dyaw": 0.01,
+     "max_abs_dpitch": 79.82,
+     "final_dyaw": 0.0,
+     "final_dpitch": -0.19
+    },
+    "rx0.25": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.103,
+     "t_off": 1.842,
+     "max_abs_dyaw": 0.0,
+     "max_abs_dpitch": 0.0,
+     "final_dyaw": 0.0,
+     "final_dpitch": 0.0
+    },
+    "rx0.40": {
+     "dyaw_hold": 42.15,
+     "dyaw_total": 0.11,
+     "dpitch_hold": 0.09,
+     "dpitch_total": 0.09,
+     "t_on": 0.102,
+     "t_off": 1.842,
+     "max_abs_dyaw": 42.15,
+     "max_abs_dpitch": 0.17,
+     "final_dyaw": 0.11,
+     "final_dpitch": 0.09
+    }
+   },
+   "kuluu": {
+    "key_left": {
+     "dyaw_hold": 107.9,
+     "dyaw_total": 0.09,
+     "dpitch_hold": -0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 1.722,
+     "max_abs_dyaw": 107.9,
+     "max_abs_dpitch": 0.54,
+     "final_dyaw": 0.09,
+     "final_dpitch": -0.0
+    },
+    "key_up": {
+     "dyaw_hold": -0.09,
+     "dyaw_total": -0.09,
+     "dpitch_hold": 80.9,
+     "dpitch_total": 0.1,
+     "t_on": 0.0,
+     "t_off": 1.613,
+     "max_abs_dyaw": 0.09,
+     "max_abs_dpitch": 80.9,
+     "final_dyaw": -0.09,
+     "final_dpitch": 0.1
+    },
+    "rx+1": {
+     "dyaw_hold": -107.9,
+     "dyaw_total": -0.09,
+     "dpitch_hold": -0.1,
+     "dpitch_total": -0.1,
+     "t_on": 0.0,
+     "t_off": 1.719,
+     "max_abs_dyaw": 107.9,
+     "max_abs_dpitch": 0.59,
+     "final_dyaw": -0.09,
+     "final_dpitch": -0.1
+    },
+    "rx-1": {
+     "dyaw_hold": 108.0,
+     "dyaw_total": 0.19,
+     "dpitch_hold": -0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 1.727,
+     "max_abs_dyaw": 108.0,
+     "max_abs_dpitch": 0.51,
+     "final_dyaw": 0.19,
+     "final_dpitch": -0.0
+    },
+    "ry+1": {
+     "dyaw_hold": -0.09,
+     "dyaw_total": -0.09,
+     "dpitch_hold": -80.9,
+     "dpitch_total": -0.09,
+     "t_on": 0.0,
+     "t_off": 1.678,
+     "max_abs_dyaw": 0.09,
+     "max_abs_dpitch": 80.9,
+     "final_dyaw": -0.09,
+     "final_dpitch": -0.09
+    },
+    "ry-1": {
+     "dyaw_hold": -0.0,
+     "dyaw_total": -0.0,
+     "dpitch_hold": 81.0,
+     "dpitch_total": 0.19,
+     "t_on": 0.0,
+     "t_off": 1.719,
+     "max_abs_dyaw": 0.0,
+     "max_abs_dpitch": 81.0,
+     "final_dyaw": -0.0,
+     "final_dpitch": 0.19
+    },
+    "rx0.25": {
+     "dyaw_hold": -6.65,
+     "dyaw_total": -0.1,
+     "dpitch_hold": -0.09,
+     "dpitch_total": -0.1,
+     "t_on": 0.0,
+     "t_off": 1.721,
+     "max_abs_dyaw": 6.65,
+     "max_abs_dpitch": 0.1,
+     "final_dyaw": -0.1,
+     "final_dpitch": -0.1
+    },
+    "rx0.40": {
+     "dyaw_hold": -26.82,
+     "dyaw_total": 0.01,
+     "dpitch_hold": -0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 1.715,
+     "max_abs_dyaw": 26.82,
+     "max_abs_dpitch": 0.03,
+     "final_dyaw": 0.01,
+     "final_dpitch": -0.0
+    }
+   },
+   "result": "Full deflection: yaw 106-108 deg and pitch 80-81 deg in both clients, return to within 0.2 deg after release. Partial: 0.25 reference 0, Kuluu 6.65 deg; 0.40 reference 42.2 deg, Kuluu 26.8 deg."
+  },
+  {
+   "id": "first-inverted",
+   "setting": "first-person X/Y Inverted",
+   "reference": {
+    "key_left": {
+     "dyaw_hold": 107.8,
+     "dyaw_total": 0.09,
+     "dpitch_hold": -0.0,
+     "dpitch_total": -0.01,
+     "t_on": 0.102,
+     "t_off": 1.841,
+     "max_abs_dyaw": 107.8,
+     "max_abs_dpitch": 0.51,
+     "final_dyaw": 0.09,
+     "final_dpitch": -0.01
+    },
+    "key_up": {
+     "dyaw_hold": -0.06,
+     "dyaw_total": -0.09,
+     "dpitch_hold": 80.78,
+     "dpitch_total": 0.09,
+     "t_on": 0.101,
+     "t_off": 1.843,
+     "max_abs_dyaw": 0.09,
+     "max_abs_dpitch": 80.78,
+     "final_dyaw": -0.09,
+     "final_dpitch": 0.09
+    },
+    "rx+1": {
+     "dyaw_hold": -106.12,
+     "dyaw_total": -0.09,
+     "dpitch_hold": -0.09,
+     "dpitch_total": -0.09,
+     "t_on": 0.102,
+     "t_off": 1.813,
+     "max_abs_dyaw": 106.12,
+     "max_abs_dpitch": 0.43,
+     "final_dyaw": -0.09,
+     "final_dpitch": -0.09
+    },
+    "rx-1": {
+     "dyaw_hold": 107.05,
+     "dyaw_total": 0.19,
+     "dpitch_hold": 0.01,
+     "dpitch_total": 0.0,
+     "t_on": 0.102,
+     "t_off": 1.845,
+     "max_abs_dyaw": 107.05,
+     "max_abs_dpitch": 0.51,
+     "final_dyaw": 0.19,
+     "final_dpitch": 0.0
+    },
+    "ry+1": {
+     "dyaw_hold": -0.09,
+     "dyaw_total": -0.09,
+     "dpitch_hold": -79.55,
+     "dpitch_total": -0.09,
+     "t_on": 0.104,
+     "t_off": 1.84,
+     "max_abs_dyaw": 0.09,
+     "max_abs_dpitch": 79.55,
+     "final_dyaw": -0.09,
+     "final_dpitch": -0.09
+    },
+    "ry-1": {
+     "dyaw_hold": 0.01,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 79.61,
+     "dpitch_total": 0.19,
+     "t_on": 0.103,
+     "t_off": 1.842,
+     "max_abs_dyaw": 0.01,
+     "max_abs_dpitch": 79.61,
+     "final_dyaw": 0.0,
+     "final_dpitch": 0.19
+    },
+    "rx0.25": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": 0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.102,
+     "t_off": 1.839,
+     "max_abs_dyaw": 0.0,
+     "max_abs_dpitch": 0.0,
+     "final_dyaw": 0.0,
+     "final_dpitch": 0.0
+    },
+    "rx0.40": {
+     "dyaw_hold": -42.01,
+     "dyaw_total": -0.11,
+     "dpitch_hold": -0.09,
+     "dpitch_total": -0.09,
+     "t_on": 0.102,
+     "t_off": 1.812,
+     "max_abs_dyaw": 42.01,
+     "max_abs_dpitch": 0.09,
+     "final_dyaw": -0.11,
+     "final_dpitch": -0.09
+    }
+   },
+   "kuluu": {
+    "key_left": {
+     "dyaw_hold": -107.9,
+     "dyaw_total": -0.09,
+     "dpitch_hold": -0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 1.615,
+     "max_abs_dyaw": 107.9,
+     "max_abs_dpitch": 0.51,
+     "final_dyaw": -0.09,
+     "final_dpitch": -0.0
+    },
+    "key_up": {
+     "dyaw_hold": 0.09,
+     "dyaw_total": 0.09,
+     "dpitch_hold": -80.9,
+     "dpitch_total": -0.09,
+     "t_on": 0.0,
+     "t_off": 1.719,
+     "max_abs_dyaw": 0.09,
+     "max_abs_dpitch": 80.9,
+     "final_dyaw": 0.09,
+     "final_dpitch": -0.09
+    },
+    "rx+1": {
+     "dyaw_hold": 107.9,
+     "dyaw_total": 0.09,
+     "dpitch_hold": 0.09,
+     "dpitch_total": 0.09,
+     "t_on": 0.0,
+     "t_off": 1.617,
+     "max_abs_dyaw": 107.9,
+     "max_abs_dpitch": 0.4,
+     "final_dyaw": 0.09,
+     "final_dpitch": 0.09
+    },
+    "rx-1": {
+     "dyaw_hold": -108.0,
+     "dyaw_total": -0.19,
+     "dpitch_hold": -0.0,
+     "dpitch_total": 0.0,
+     "t_on": 0.0,
+     "t_off": 1.719,
+     "max_abs_dyaw": 108.0,
+     "max_abs_dpitch": 0.51,
+     "final_dyaw": -0.19,
+     "final_dpitch": 0.0
+    },
+    "ry+1": {
+     "dyaw_hold": 0.09,
+     "dyaw_total": 0.09,
+     "dpitch_hold": 80.9,
+     "dpitch_total": 0.1,
+     "t_on": 0.0,
+     "t_off": 1.72,
+     "max_abs_dyaw": 0.09,
+     "max_abs_dpitch": 80.9,
+     "final_dyaw": 0.09,
+     "final_dpitch": 0.1
+    },
+    "ry-1": {
+     "dyaw_hold": 0.0,
+     "dyaw_total": 0.0,
+     "dpitch_hold": -81.0,
+     "dpitch_total": -0.19,
+     "t_on": 0.0,
+     "t_off": 1.715,
+     "max_abs_dyaw": 0.0,
+     "max_abs_dpitch": 81.0,
+     "final_dyaw": 0.0,
+     "final_dpitch": -0.19
+    },
+    "rx0.25": {
+     "dyaw_hold": 6.65,
+     "dyaw_total": 0.1,
+     "dpitch_hold": 0.09,
+     "dpitch_total": 0.09,
+     "t_on": 0.0,
+     "t_off": 1.715,
+     "max_abs_dyaw": 6.65,
+     "max_abs_dpitch": 0.09,
+     "final_dyaw": 0.1,
+     "final_dpitch": 0.09
+    },
+    "rx0.40": {
+     "dyaw_hold": 26.82,
+     "dyaw_total": -0.01,
+     "dpitch_hold": -0.0,
+     "dpitch_total": -0.0,
+     "t_on": 0.0,
+     "t_off": 1.718,
+     "max_abs_dyaw": 26.82,
+     "max_abs_dpitch": 0.03,
+     "final_dyaw": -0.01,
+     "final_dpitch": -0.0
+    }
+   },
+   "result": "All signs flip in both clients; glance limit and return the same as Normal."
+  },
+  {
+   "id": "vibration-melee",
+   "setting": "padmode force feedback 1 (seed); South Gustaberg Huge Hornets",
+   "reference": {
+    "rumble_log": "artifacts/survey-485f/w64/ref1/rumble-ff1.log",
+    "lines": 15500,
+    "nonzero_lines": 0,
+    "events": "auto-attack hits (24, critical 33), hit taken (1 damage), kills; left-stick walking"
+   },
+   "kuluu": {
+    "rumble_query_events": 0,
+    "events": "auto-attack hits, hornet miss"
+   },
+   "result": "Both zero. Kuluu {query:rumble} exists in this binary, so the Kuluu side is observable for requests generated before gilrs; kuluu-next-wuti may be stale."
+  },
+  {
+   "id": "force-feedback-0",
+   "status": "unreached",
+   "note": "Reference relaunched with --padmode-force-feedback 0 (ref2) but no nonzero source existed to compare; no combat run. Only the launch seed was confirmed."
+  }
+ ],
+ "unreached": [
+  {
+   "gap": "Config > Misc. 4: Software Keyboard Off, Full and Compact alter text entry",
+   "state": "not started (wrap-up)",
+   "owner": "kuluu-next-vxne.8.3"
+  },
+  {
+   "gap": "Locked-on diagonal travel selects the motion sector the reference selects (45/135 degree split)",
+   "state": "not started; both characters were placed in Bastok Mines (Tami area not located; entities list in ref2 shows Leonie, Home Point #2, Conrad nearby). Use typed /lockon in the reference; Kuluu prints '/lockon: not supported yet' but still showed a locked target after /attack.",
+   "owner": "kuluu-next-dwfc.7.1"
+  },
+  {
+   "gap": "Movement keys and stick held during an event or dialog do not move the player",
+   "state": "not started (stick branch)",
+   "owner": "kuluu-next-dwfc.7.8"
+  },
+  {
+   "gap": "Weapon skill and spell rumble",
+   "state": "The reference WHM had an empty Weapon Skills list; /ma Cure and /ma Holy gave 'A command error occurred'. Mobs die to one auto-attack hit, so no battle state outlives the first hit for /ws. A different job or weapon is needed.",
+   "owner": "kuluu-next-6fme"
+  }
+ ],
+ "artifacts": "artifacts/survey-485f/w64/ (not committed): data/*.json per-case samples, ref1/ ref2/ k1/ frames, tools/",
+ "scorecard_patch": "artifacts/survey-485f/w64/scorecard-patch.json (not applied)"
+}
