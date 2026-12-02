@@ -14,6 +14,7 @@ mini's Tailscale address, and clients connect to it directly.
   python3 scripts/trial_relay.py           run in the foreground (launchd runs it this way)
   python3 scripts/trial_relay.py --check   test the trial ports once and exit
   python3 scripts/trial_relay.py --check --lock   also test the lock server ports
+  python3 scripts/trial_relay.py --only lock      relay only the lock ports, beside an older relay
 
 The lock server is down between leases, so --check skips its ports unless you pass --lock or
 --only lock. Exit codes for --check: 0 when every tested port accepts connections, 1 when any fails.
@@ -64,9 +65,9 @@ def handler(host, port):
     return handle
 
 
-async def serve(host):
-    servers = [await asyncio.start_server(handler(host, port), "127.0.0.1", port) for port in PORTS]
-    print(f"relaying 127.0.0.1:{','.join(map(str, PORTS))} to {host}", flush=True)
+async def serve(host, ports=PORTS):
+    servers = [await asyncio.start_server(handler(host, port), "127.0.0.1", port) for port in ports]
+    print(f"relaying 127.0.0.1:{','.join(map(str, ports))} to {host}", flush=True)
     await asyncio.gather(*(server.serve_forever() for server in servers))
 
 
@@ -93,14 +94,14 @@ def check_ports(only=None, lock=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="Test the local relay ports and exit.")
-    parser.add_argument("--only", choices=sorted(SERVER_PORTS), help="With --check, test one server's ports.")
+    parser.add_argument("--only", choices=sorted(SERVER_PORTS), help="Relay or test one server's ports.")
     parser.add_argument("--lock", "--all", dest="lock", action="store_true",
                         help="With --check, also test the lock server ports, which refuse connections between leases.")
     args = parser.parse_args()
     host = target_host()
     if args.check:
         sys.exit(1 if check(host, check_ports(args.only, args.lock)) else 0)
-    asyncio.run(serve(host))
+    asyncio.run(serve(host, SERVER_PORTS[args.only] if args.only else PORTS))
 
 
 if __name__ == "__main__":

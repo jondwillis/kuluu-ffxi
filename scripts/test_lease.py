@@ -187,6 +187,12 @@ class SharedStoreTest(unittest.TestCase):
         self.assertEqual(shared, {"account:a", "weather", "session:x"})
         self.assertEqual(mirrored, shared)
 
+    def test_renew_saves_a_shared_lease(self):
+        self.run_lease("acquire", "weather", "--owner", "one", "--ttl", "1m")
+        self.assertEqual(self.run_lease("renew", "weather", "--owner", "one", "--ttl", "3h")[0], 0)
+        shared = json.loads((self.path / "shared-leases.json").read_text())["leases"]
+        self.assertGreater(shared["weather"]["expires"], lease.time.time() + 2 * 3600)
+
     def test_released_shared_lease_is_not_resurrected_from_its_mirror(self):
         self.run_lease("acquire", "account:a", "--owner", "one")
         self.run_lease("release", "account:a", "--owner", "one")

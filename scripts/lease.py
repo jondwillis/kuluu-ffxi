@@ -220,7 +220,8 @@ def locked_state(directory, *, write=True):
         local = {name: lease for name, lease in live.items() if is_local(name)}
         shared = {name: lease for name, lease in shared.items()
                   if isinstance(lease, dict) and lease.get("expires", 0) > now and not is_local(name)}
-        state = {**local, **legacy, **shared}
+        # Copies, so in-place changes such as renew differ from the snapshot and get saved.
+        state = {name: dict(lease) for name, lease in {**local, **legacy, **shared}.items()}
         host = socket.gethostname()
         for name in [name for name, lease in state.items() if launcher_gone(name, lease, host)]:
             del state[name]  # pruned with the next write, like an expired lease
