@@ -22967,6 +22967,85 @@
    "reason_class": "needs-fix",
    "evidence": "docs/furniture-camera-collision-paired-observations-20261202.json (7d28b52c, survey-e1c4-zt; JonathaMini8044, ref 4cb22de baseline, Kuluu target/debug sha256 07d19455 at e5363e15; Surveythrr/Surveythrn, xi-trial, San d'Oria Mog House 1F/2F with Wardrobe 124 and Oak Table 24, control Bastok Mines Mog House) case persistence",
    "reason": "Reference reports 'currently off' after relog; Kuluu reports 'currently on'. One relog per client."
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Main Menu rows while a monipulator",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.23.2",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) steps 2-4",
+   "reason": "Kuluu shows Equipment and greys no rows; the reference shows Customization and greys Synthesis and Party.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Naming descriptor lists and name change",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.7",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) naming step",
+   "reason": "Kuluu has no naming menu; the reference descriptor lists and c2s 0x102 masks 0x08/0x10 are recorded.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Faculties Type and Refine by cost filters",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.3",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) faculties step",
+   "reason": "Kuluu has no Faculties UI; the reference filters are recorded.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: MON status panel from the Status row",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.6",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) status step",
+   "reason": "Kuluu opens the normal Status submenu; the reference opens mp_stat.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Abilities menu and monster skill lists",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.9",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) abilities step",
+   "reason": "The reference shows Monster Traits, Skills and Abilities lists; Kuluu has none.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: self action menu (mp_pmode)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.10",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) self menu step",
+   "reason": "The reference self menu rows are Chat, Magic, Abilities. Kuluu has no monster variant of the action menu (not trialled live).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Maccus, Aengus and Suibhne first menus",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) steps 10-12",
+   "reason": "Paired frames show the same rows, order and first chat lines.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Odyssean Passage from the Feretory opens the zone list",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.23.14",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) Odyssean Passage step",
+   "reason": "Kuluu stalls at event opcode 0xCC after 'Stalk prey' and shows no zone list; the reference shows the zone list.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

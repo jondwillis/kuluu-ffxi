@@ -4875,13 +4875,21 @@
     "combat: Capture image with an equipped Soultrapper",
     "content: Pankration: Zandjarl two-jetton item list and selected-item card",
     "content: Pankration: buy a Soultrapper for two jettons with inventory space",
-    "content: Monstrosity: species change and instinct equip in the Customization menu"
+    "content: Monstrosity: species change and instinct equip in the Customization menu",
+    "content: Monstrosity: Main Menu rows while a monipulator",
+    "content: Monstrosity: Naming descriptor lists and name change",
+    "content: Monstrosity: Faculties Type and Refine by cost filters",
+    "content: Monstrosity: MON status panel from the Status row",
+    "content: Monstrosity: Abilities menu and monster skill lists",
+    "content: Monstrosity: self action menu (mp_pmode)",
+    "content: Monstrosity: Maccus, Aengus and Suibhne first menus",
+    "content: Monstrosity: Odyssean Passage from the Feretory opens the zone list"
    ],
    "owner_history": [
     "kuluu-next-fk50.4"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Species change and instinct equip use the dedicated path (opener 0x10145260; mp_cstm, mp_mncst, mp_kncst; packets 0x102, 0x044, 0x063), already observed in the reference (row 'content: Monstrosity: species change and instinct equip in the Customization menu'). Remaining: Faculties 'Type' and 'Refine by cost' filters, unobserved. Pankration was removed from retail and has no provider (class c).",
-   "observation_2026_12_02": "survey-e1c4-zs static research docs/monstrosity-research-20261202.md (292df5b3): predicate, MON menu variants, species look, party name; Pankration participation has no client UI in this build; Beads kuluu-next-f6s0.27.23.5 kuluu-next-f6s0.27.23.6 kuluu-next-f6s0.27.23.7 kuluu-next-f6s0.27.23.8 kuluu-next-f6s0.27.23.9 kuluu-next-f6s0.27.23.10 kuluu-next-f6s0.27.23.11 kuluu-next-f6s0.27.23.12, trial kuluu-next-f6s0.27.23.13; no rows until paired"
+   "observation_2026_12_02": "survey-e1c4-zs static research docs/monstrosity-research-20261202.md (292df5b3): predicate, MON menu variants, species look, party name; Pankration participation has no client UI in this build; Beads kuluu-next-f6s0.27.23.5 kuluu-next-f6s0.27.23.6 kuluu-next-f6s0.27.23.7 kuluu-next-f6s0.27.23.8 kuluu-next-f6s0.27.23.9 kuluu-next-f6s0.27.23.10 kuluu-next-f6s0.27.23.11 kuluu-next-f6s0.27.23.12, trial kuluu-next-f6s0.27.23.13; no rows until paired | survey-e1c4-zy paired bf9ec90e: menus, naming, faculties, status, abilities, self menu, Feretory NPCs and passage scored; defeat prompt (reference recorded: K.O. 'Retry in the same area?'), party-list name, remote monipulator look and Pankration UI remain unpaired"
   },
   {
    "family": "content",
