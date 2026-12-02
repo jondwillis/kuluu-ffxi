@@ -14789,7 +14789,7 @@
    "owner_bead": "kuluu-next-f6s0.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static bind rule recorded (docs/home-point-bind-effect-research-20261202.md, zz43 9241f1be); paired burst trial kuluu-next-f6s0.20.18 open",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local",
@@ -14797,7 +14797,8 @@
    },
    "scorecard_rows": [
     "Home Point: set home point"
-   ]
+   ],
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: trial kuluu-next-f6s0.20.18; scheduler mechanisms kuluu-next-dwfc.4.1 (player fallback), kuluu-next-dwfc.4.2 (readiness guard)"
   },
   {
    "family": "combat",
