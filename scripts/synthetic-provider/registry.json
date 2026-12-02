@@ -65,7 +65,7 @@
         ],
         "note": "About 1.6 yalms south of the actor at floor height 2.0 (the npcs.yaml height 0.2 puts a character below the floor). Target index 230 and Talk."
       },
-      "limits": "No eligibility, weapon validation, Moogle Iris consumption or reward. Talk always starts 1057. The first Trade is the original 1058 with zero parameters; later Trades step through the reforge probes. The Yes branch of 1059 only ends the event.",
+      "limits": "No eligibility, weapon validation, Moogle Iris consumption or reward. With synE zero, Talk starts 1057 and Trades advance the cycle. A nonzero synE overrides both actions without advancing the cycle. The Yes branch of 1059 only ends the event.",
       "trials": [
         {
           "date": "2026-11-30",
@@ -84,7 +84,9 @@
       "recipe": [
         "!zone 237 then place the character with the fixture staging position",
         "Trade any item once per step: step 1 = 1058 p0 0 (11506 and the Iris text), step 2 = 1058 p0 20663 (preview list 11526), step 3 = 1059 p0 20663 (11527, query 11528 default No), step 4 = 1059 p0 21540",
-        "Optional override: !exec player:setLocalVar(\"synE\",1059) then !exec player:setLocalVar(\"synP0\",20663), then Trade"
+        "To probe step 4 directly, set !exec player:setLocalVar(\"synE\",1059) and !exec player:setLocalVar(\"synP0\",21540) on each character.",
+        "Trade an item to actor 17748198 for each confirmation branch. Record the named weapon, default choice and both exits.",
+        "Clear the override with !exec player:setLocalVar(\"synE\",0) and !exec player:setLocalVar(\"synP0\",0)."
       ]
     },
     {

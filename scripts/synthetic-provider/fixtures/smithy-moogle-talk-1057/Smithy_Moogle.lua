@@ -8,10 +8,9 @@
 -- Dialogue, menus and prompts come from the client's event data.
 -- No eligibility, trade validation, or reward is implemented.
 --
--- Talk always starts 1057. Each Trade starts the next step of `steps`, so one client sees every branch in order.
+-- A nonzero synE overrides both Talk and Trade without advancing the per-player trade cycle.
 -- The first Trade step is the original fixture behaviour: event 1058 with all parameters zero.
 -- Parameter 0 of 1058 and 1059 is a weapon item id from the preview list; the values below are arbitrary probes.
--- Optional override without waiting for the cycle: !exec player:setLocalVar('synE', <event>) and synP0..synP7.
 -----------------------------------
 ---@type TNpcEntity
 local entity = {}
