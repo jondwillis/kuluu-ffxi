@@ -1,0 +1,73 @@
+{
+ "id": "macro-corruption-text-paired-observations-20261201",
+ "date": "2026-12-01",
+ "worker": "survey-485f-w31",
+ "host": "MacBookPro.lan",
+ "game": "30261102_0 (FFXiMain hash d809ebe3...)",
+ "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+ "kuluu_repo_commit": "31f66651",
+ "kuluu_binary_sha256": "a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08",
+ "settings": "Reference baseline profile via run-reference.py (control port 54431), 1280x720 windowed; Kuluu minimal-ui 30 FPS via run-client.py (key-drive 55432); server xi-trial; chars Shadecheck (USER/7 reference), Shadenative (USER/8 Kuluu); accounts leased pair jwref1102/jwnat1102",
+ "case_A_corruption_notice": {
+  "R1_reference": {
+   "setup": "mcr.sys at set index 0; USER/7/mcr1.dat created at 0 bytes; login; chat_log last=5 (only addon, Area, three Welcome lines)",
+   "input": "control chat_send '/macro set 2'",
+   "chat_log": {
+    "seq": 6,
+    "mode": 123,
+    "text": "Macro Book 1 Set 2 contains invalid data and has been reset."
+   },
+   "files_after": "mcr1.dat 7624 bytes, mcr.dat re-saved 7624 bytes",
+   "palette": "Set 2 empty (Macro Set Book01 (#2), ten empty buttons)",
+   "frames": "artifacts/survey-485f/w31/ref/ref_set2.png ref_r2_ctrl.png"
+  },
+  "R1_set1_reference": {
+   "setup": "mcr.dat 0 bytes, '/macro set 1'",
+   "chat_log": "seq 6 mode 123 'Macro Book 1 Set 1 contains invalid data and has been reset.'",
+   "files_after": "mcr.dat stays 0 bytes (index 0 builds the default set without saving)"
+  },
+  "R2_login_reference": {
+   "setup": "mcr.sys restored to index 0, mcr.dat 0 bytes, login",
+   "chat_log": [
+    "1 mode207 addon: loaded control (xi)",
+    "2 mode0 === Area: South Gustaberg ===",
+    "3 mode123 Macro Book 1 Set 1 contains invalid data and has been reset.",
+    "4-6 mode200 Welcome lines"
+   ],
+   "palette": "default set Find Pos Help Link (blank) NameSW InviteSW AnonSW NoMP TP",
+   "files_after": "mcr.dat stays 0 bytes",
+   "frame": "artifacts/survey-485f/w31/ref/ref_r2login0_ctrl.png",
+   "note": "An earlier relaunch with mcr.sys left on set 2 (saved at logout) loaded the valid mcr1.dat and printed nothing; that explains w27's silent result when the active set was not the corrupt file."
+  },
+  "kuluu": {
+   "setup": "USER/8/mcr1.dat 0 bytes, mcr.sys set 1, login, '/macro set 2' typed in the chat line",
+   "result": "no chat line, no screen change; mcr1.dat stayed 0 bytes; k1.log only has warn 'macros: skipped set file ... mcr1.dat expected 7624 bytes'. No chat packet was sent for the command.",
+   "frame": "artifacts/survey-485f/w31/kuluu/k_set2.png",
+   "not_run": "Kuluu login with truncated mcr.dat; missing-file and 3000-byte negative controls"
+  }
+ },
+ "case_B_macro_text": {
+  "reference": "see docs/config-macro-anim-paired-observations-20261201.json case_B_macro_text: {All right!} FD 02 02 01 11 FD, run 'Surveyref : {All right!}'; cafe + CJK stored 85 C8 / '??', run '>> /s caf?.??' then 'A command error occurred.'",
+  "kuluu": {
+   "route": "main menu '-' page 2 > Macros > Edit Macro > Book01 > Confirm > Ctrl 1 > line edit with key-drive text events",
+   "tab_picker": "Tab in the macro line did nothing (field stayed '/s |'); frame kuluu/k_ed5.png",
+   "stored_line1": "2F 73 20 7B 41 6C 6C 20 72 69 67 68 74 21 7D ('/s {All right!}' plain ASCII), offset 28 of mcr.dat",
+   "stored_line3": "2F 73 20 63 61 66 E9 ('/s caf' E9), offset 150; CJK typed after it never appeared in the field or file",
+   "run": "Ctrl+1 sent two chat packets (0x0B5 len=12 then len=5); chat window shows 'Shadenative : {All right!}' (braces drawn coloured) and 'Shadenative : café' with no error",
+   "frames": "kuluu/k_ed6.png k_ed7.png k_run1.png",
+   "file": "artifacts/survey-485f/w31/backup/kuluu_USER8_mcr_after.dat"
+  }
+ },
+ "beads": {
+  "zdd.20": "kuluu-next-zdd.20",
+  "3l5b": "kuluu-next-3l5b",
+  "uohs": "kuluu-next-uohs"
+ },
+ "fixture": "USER/7 and USER/8 restored byte-identical (diff -r and sha256 list equal to backup/sha_before.txt); chars 7 and 8 differing columns (pos_rot pos_x pos_z eminence playtime last_logout lastupdate) restored by single-column UPDATE; other per-char tables not compared; leases released",
+ "not_observed": [
+  "reference palette gamepad route for AT phrase",
+  "missing mcr file and 3000-byte negative controls",
+  "Kuluu login with corrupt mcr.dat",
+  "Kuluu CJK entry by a route other than key-drive text events"
+ ]
+}
