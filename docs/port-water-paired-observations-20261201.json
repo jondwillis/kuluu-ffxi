@@ -1,0 +1,249 @@
+{
+  "bead": "kuluu-next-7nw4",
+  "scenario": "Harbour water colour, opacity and surface ripple texture scale",
+  "host": "MacBookPro.lan",
+  "server": "xi-trial, natural clock and weather",
+  "fixture": {
+    "zone": 232,
+    "place": "Port San d'Oria fishing dock H-8",
+    "position_x_y_z": [
+      -12.88,
+      -4,
+      -66.41
+    ],
+    "heading": 224,
+    "reference_character": 26,
+    "kuluu_character": 28
+  },
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_build": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "settings": "Launcher baseline with original fonts and empty texture overrides. Only the control addon was active. Audio was muted. FFXI_DRAWLOG was enabled.",
+    "effective_fx_getters_matched": 36,
+    "launcher_manifest": "build/reference-november/build/milestone-evidence/launches/baseline-9c9tey5l/runtime/reference-profile.json",
+    "camera_eye_y": -6.54,
+    "pitch_down_deg": 20.5
+  },
+  "kuluu": {
+    "source": "a25397ab",
+    "source_scope": "Water shaders, particle simulation, zone materials and chase camera match b95aec6a. Other features changed between builds.",
+    "binary_sha256": "a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08",
+    "game_build": "30261102_0",
+    "settings": "Baseline menus and saved Minimum graphics, Reference fidelity, Vanilla texture filtering, 30 FPS, render scale 1.0.",
+    "camera_eye_y": -6.64,
+    "pitch_down_deg": 20.56,
+    "chase_distance": 4.0
+  },
+  "frames": "Both scenes render at 1280x720. A 640x360 logical Kuluu window produces the required physical raster on this host.",
+  "protocol": [
+    "Stand at the dock and face the harbour. Leave both cameras at their zone-entry settings.",
+    "Capture three frames from each client at each time. Record the received Kuluu weather and the applied reference weather.",
+    "Measure RGB in the water-only rectangle (192,259) to (384,331). The upper bounds are exclusive.",
+    "Subtract a fitted plane from the patch luminance. Calculate its standard deviation.",
+    "Use a Hann window for row and column power spectra. Report the median wavelength in the 2\u201332 pixel band."
+  ],
+  "samples": {
+    "midday": {
+      "vana_time": "12:44",
+      "reference_weather": {
+        "applied": 2,
+        "pending": 0,
+        "objects": [
+          {
+            "weight": 1,
+            "tag": "clod",
+            "remaining": 0,
+            "duration": 0
+          }
+        ]
+      },
+      "kuluu_weather": {
+        "type": "weather_updated",
+        "weather_number": 2,
+        "transition_minutes": 0
+      },
+      "reference": {
+        "mean_rgb": [
+          26.22,
+          46.8,
+          54.16
+        ],
+        "mean_ripple_luma_sd": 1.84,
+        "median_horizontal_vertical_period_px": [
+          8.73,
+          4.8
+        ]
+      },
+      "kuluu": {
+        "mean_rgb": [
+          30.5,
+          47.43,
+          53.41
+        ],
+        "mean_ripple_luma_sd": 2.3,
+        "median_horizontal_vertical_period_px": [
+          9.6,
+          4.8
+        ]
+      }
+    },
+    "d1636": {
+      "vana_time": "16:36",
+      "reference_weather": {
+        "applied": 2,
+        "pending": 0,
+        "objects": [
+          {
+            "weight": 1,
+            "tag": "clod",
+            "remaining": 0,
+            "duration": 0
+          }
+        ]
+      },
+      "kuluu_weather": {
+        "type": "weather_updated",
+        "weather_number": 2,
+        "transition_minutes": 0
+      },
+      "reference": {
+        "mean_rgb": [
+          28.83,
+          41.12,
+          37.37
+        ],
+        "mean_ripple_luma_sd": 1.75,
+        "median_horizontal_vertical_period_px": [
+          9.14,
+          4.5
+        ]
+      },
+      "kuluu": {
+        "mean_rgb": [
+          32.07,
+          42.09,
+          38.8
+        ],
+        "mean_ripple_luma_sd": 2.34,
+        "median_horizontal_vertical_period_px": [
+          8.73,
+          4.8
+        ]
+      }
+    },
+    "d1818": {
+      "vana_time": "18:18",
+      "reference_weather": {
+        "applied": 2,
+        "pending": 0,
+        "objects": [
+          {
+            "weight": 1,
+            "tag": "clod",
+            "remaining": 0,
+            "duration": 0
+          }
+        ]
+      },
+      "kuluu_weather": {
+        "type": "weather_updated",
+        "weather_number": 2,
+        "transition_minutes": 0
+      },
+      "reference": {
+        "mean_rgb": [
+          26.1,
+          31.7,
+          28.23
+        ],
+        "mean_ripple_luma_sd": 1.33,
+        "median_horizontal_vertical_period_px": [
+          8.73,
+          4.8
+        ]
+      },
+      "kuluu": {
+        "mean_rgb": [
+          29.26,
+          33.75,
+          30.6
+        ],
+        "mean_ripple_luma_sd": 2.02,
+        "median_horizontal_vertical_period_px": [
+          9.14,
+          4.5
+        ]
+      }
+    },
+    "d1927": {
+      "vana_time": "19:27",
+      "reference_weather": {
+        "applied": 2,
+        "pending": 0,
+        "objects": [
+          {
+            "tag": "clod",
+            "remaining": 0,
+            "duration": 0,
+            "weight": 1
+          }
+        ]
+      },
+      "kuluu_weather": {
+        "type": "weather_updated",
+        "weather_number": 2,
+        "transition_minutes": 0
+      },
+      "reference": {
+        "mean_rgb": [
+          24.1,
+          30.64,
+          29.6
+        ],
+        "mean_ripple_luma_sd": 1.16,
+        "median_horizontal_vertical_period_px": [
+          8.73,
+          4.8
+        ]
+      },
+      "kuluu": {
+        "mean_rgb": [
+          27.51,
+          32.19,
+          31.19
+        ],
+        "mean_ripple_luma_sd": 1.84,
+        "median_horizontal_vertical_period_px": [
+          9.14,
+          4.5
+        ]
+      }
+    }
+  },
+  "artifacts": "artifacts/d353-water/{dockr2,dockn}/<sample>-00..02.png. Each receipt records weather. noon.txt records the reference camera. frequency.py calculates ripple measurements.",
+  "result": {
+    "hue": "Both clients show dark teal water at noon and late afternoon. Both darken through sunset. Absolute mean RGB differences stay below five stored levels per channel.",
+    "opacity": "No seabed is visible in either client from the fishing dock.",
+    "ripples": "Both show faint, fine ripples. The median spatial period differs by less than one pixel in each direction at all four times.",
+    "contrast": "Kuluu ripple luminance varies more at dusk. The absolute standard deviation difference stays below one stored level.",
+    "assessment": "The harbour water row matches within the presentation tolerance."
+  },
+  "reachable_edge": {
+    "scenario": "Walk from the fishing dock toward its rail. Try both pitch directions, then walk into the rail with a low camera.",
+    "inputs": "Reference Numpad8 and Kuluu W for 950 ms. Reference Down and Kuluu ArrowDown for 1000 ms. Up for 2600 ms, then forward for 1400 ms.",
+    "reference": "At the rail, feet (-8.699,-4,-64.665), FFXI eye height -4.19 with the low orbit.",
+    "kuluu": "At the rail, feet (-8.634,-4,-64.654), FFXI eye height -4.17 with the low orbit.",
+    "result": "Both cameras stay above the water sheet at FFXI height 1.55. The low viewpoints agree at the reachable rail.",
+    "artifacts": "artifacts/d353-water/{dockr2,dockn}/{approach,orbit-down,orbit-low,rail}.png and companion pose data."
+  },
+  "selbina": {
+    "owner": "kuluu-next-7vt4.1",
+    "scenario": "Enter Selbina at (17.981,-14.559,60), turn toward the far harbour after dark, and leave weather natural.",
+    "result": "Both clients show a dark far-water strip behind the pier. The larger reference lamp halos obscure more of the strip.",
+    "scope": "The night pair covers the ordinary sheets-on view. Noon, disabled sheets, and individual far-tile attribution remain with the Selbina owner.",
+    "artifacts": "artifacts/d353-water/{dockr2,dockn}/selbina-sea.png. Reference applied weather 1, suny. Kuluu received weather 1."
+  },
+  "cleanup": "Both clients exited normally. Complete fixture dumps for characters 26 and 28 matched byte for byte after restoration."
+}
