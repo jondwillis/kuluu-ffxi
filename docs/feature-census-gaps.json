@@ -4016,7 +4016,7 @@
    "owner_bead": "kuluu-next-vxne.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: reference ON/OFF, self-target and wear-off scored 2026-12-01 (survey-e1c4-xh); low-time timer text, trust and alliance peers, and Kuluu OFF state open",
+   "state": "partial: reference ON/OFF, self-target, wear-off and trust target scored 2026-12-01 (survey-e1c4-xh, xx); peer low-time timer text and alliance peer open",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: parties form on the trial server",
@@ -4033,7 +4033,8 @@
     "config: Party Icon Display shows selected party member status icons"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xc2 default ON; Timer Display 0xc3. Shows the selected member's icons (held slot, else target, else party cursor); excludes self, alliance slots and trusts/alter egos/fellows; timer shows at <=15 units remaining. Recipe: two leased chars in a party plus an alliance member and a trust; target peer, self, alliance member, trust, then let an effect expire, under ON and OFF; expect icons only for the own-party peer.",
-   "observation_2026_12_02": "2026-12-01 survey-e1c4-xh: row 'config: Party Icon Display: /statusparty off/on lines...' different, kuluu-next-vxne.31."
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xh: row 'config: Party Icon Display: /statusparty off/on lines...' different, kuluu-next-vxne.31.",
+   "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: Kuluu OFF keeps the name label and prints the disabled line; trust target shows a Kuluu label but no reference panel (new row 'Party Icon Display: targeting a trust shows no member panel'). Peer timer text at <=15 units not captured on either client; alliance peer open."
   },
   {
    "family": "config",
@@ -4213,7 +4214,8 @@
    "scorecard_rows": [
     "config: Config > Misc. 3: /furcc status lines for Furniture Camera Collision"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 6, default ON; /furcc toggles and reports it. Furniture placement is server data. Recipe: docs/trial-staging-recipes-20261201.json#recipes/furniture-camera-collision. Kuluu cannot place furniture yet."
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 6, default ON; /furcc toggles and reports it. Furniture placement is server data. Recipe: docs/trial-staging-recipes-20261201.json#recipes/furniture-camera-collision. Kuluu cannot place furniture yet.",
+   "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: not staged; Kuluu has no furniture placement path. A reference-only observation in a pre-furnished Mog House (layout staged by DB) is the next step."
   },
   {
    "family": "config",
@@ -4308,7 +4310,8 @@
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial: staging recipe relic-weapon-glow plus !mobhere; Config > Misc. 3 > Weapon Effect ON/OFF; capture idle and weapon-skill visuals. Evidence: Staging recipe exists."
    },
    "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'.",
-   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0xbe 0=ON (default) 1=OFF gates start of main, sub and separate weapon effects in the drawn state for all actors; OFF clears the pending start bit, so OFF->ON does not restart the glow until re-equip, redraw or zone. Recipe: relic-glow recipe plus OFF while drawn, ON after OFF without re-equip, and another player's weapon."
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0xbe 0=ON (default) 1=OFF gates start of main, sub and separate weapon effects in the drawn state for all actors; OFF clears the pending start bit, so OFF->ON does not restart the glow until re-equip, redraw or zone. Recipe: relic-glow recipe plus OFF while drawn, ON after OFF without re-equip, and another player's weapon.",
+   "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: not observed; zone 230 has no mobs and a !fafnir spawn killed a bystander. Needs xi-survey under server:lock, or an outdoor zone with a weak mob, both chars given a glowing weapon (Spharai staged on the reference char only)."
   },
   {
    "family": "config",

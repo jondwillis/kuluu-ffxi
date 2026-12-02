@@ -21571,9 +21571,9 @@
    "scenario": "Party Icon Display: /statusparty off/on lines, self-target has no panel, and wear-off drops the peer panel icon",
    "status": "different",
    "bead": "kuluu-next-vxne.31",
-   "evidence": "artifacts/survey-e1c4-xh/ (summary.json); 2026-12-01 survey-e1c4-xh pair sv2, reference pin 4cb22de, game 30261102_0, baseline, xi-trial. ref/c1-c12.png, kul/m1-m4.png",
+   "evidence": "artifacts/survey-e1c4-xh/ (summary.json); 2026-12-01 survey-e1c4-xh pair sv2, reference pin 4cb22de, game 30261102_0, baseline, xi-trial. ref/c1-c12.png, kul/m1-m4.png; artifacts/survey-e1c4-xx/ (ref/t4.png, ref/u12.png, ref/tr1-tr14.png; kul/k1.png, k3.png, k4.png, k5.png); pair sv5ref1114/sv5nat1114 Surveyfivr/Surveyfivn zone 230, ref 4cb22de game 30261102_0 baseline, Kuluu main minimal-ui 30 FPS, xi-trial, survey-e1c4-xx 2026-12-01",
    "reason_class": "needs-fix",
-   "reason": "Reference: targeting a party peer with Protect or Regen opens a lower-left panel with the name and status icons; targeting self shows no panel. '/statusparty off' prints 'Party member status icons are disabled.' and removes the panel; on prints '... enabled.' At expiry 'X's Protect effect wears off.' (mode 191) and the icon drops. Kuluu shows a lower-left name label with no icons, and /statusparty did not change it (sent as a tell because a target was set). Needs-fix: icons and the command are missing.",
+   "reason": "Reference: targeting a party peer with Protect or Regen opens a lower-left panel with the name and status icons; targeting self shows no panel. '/statusparty off' prints 'Party member status icons are disabled.' and removes the panel; on prints '... enabled.' At expiry 'X's Protect effect wears off.' (mode 191) and the icon drops. Kuluu shows a lower-left name label with no icons, and /statusparty did not change it (sent as a tell because a target was set). Needs-fix: icons and the command are missing. Re-trial 2026-12-01 (survey-e1c4-xx): through the real chat entry Kuluu prints both /statusparty lines (k3, k5), but the lower-left label stays with no icons (k1 after Protect on the peer; reference t4 shows the Protect icon), and OFF does not remove it.",
    "identity": "november"
   },
   {
@@ -21808,6 +21808,16 @@
    "reason_class": null,
    "reason": "In a party with blockaid on, Cure lands both ways with no block lines; casting and 'recovers 30 HP' lines match on both clients, and HP rose by 30 each time.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Party Icon Display: targeting a trust shows no member panel",
+   "status": "different",
+   "bead": "kuluu-next-vxne.31",
+   "evidence": "artifacts/survey-e1c4-xx/ (ref/t4.png, ref/u12.png, ref/tr1-tr14.png; kul/k1.png, k3.png, k4.png, k5.png); pair sv5ref1114/sv5nat1114 Surveyfivr/Surveyfivn zone 230, ref 4cb22de game 30261102_0 baseline, Kuluu main minimal-ui 30 FPS, xi-trial, survey-e1c4-xx 2026-12-01",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference: targeting the trust Shantotto in the party shows no lower-left member panel (tr frames), as the static rule excludes trusts, alter egos and fellows. Kuluu shows a 'Shantotto' name label for the targeted trust, even with the option OFF (k3)."
   }
  ]
 }
