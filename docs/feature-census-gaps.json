@@ -15350,6 +15350,74 @@
     "provider": "event-overlay",
     "discovered": "2026-12-02 survey-e1c4-zz47"
    }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle colour from ops 0x17, 0x1A and 0x0B (signed random spread, u8 wrap, alpha drift)",
+   "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: reference 0x1A adds signed rand % v to rgb only (0x10051e4f); 0x17 wraps u8; 0x0B drops the fraction and drifts alpha",
+   "existing_row": null,
+   "reachability": "Solo: trigger an effect that uses this op on a rendered target or zone emitter; burst-capture at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.7",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h66 (FX-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine waterfall spray (effe/wata) sway",
+   "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: the sway uses the 0x29-0x2B oscillation ops",
+   "existing_row": null,
+   "reachability": "Solo: stand at a fixed pose facing a La Theine Plateau waterfall; capture 10 s at about 10 fps in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h66 (FX-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "combat",
+   "scenario": "Melee hit spark (hit1 g010) and critical hit flash (hi14 g140) shape",
+   "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: camera ring 0x1F, rotation 0x2F and y-flip 0x3B are not traced for these generators",
+   "existing_row": null,
+   "reachability": "Solo: melee a field monster at a fixed camera; burst-capture a normal hit and a critical hit in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h66 (FX-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle distance fade (op 0x2E) with and without flag bit 0: culled versus held at zero alpha",
+   "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: distance fade branch on flag bit 0 is not compared",
+   "existing_row": null,
+   "reachability": "Solo: walk away from a zone emitter along a line; record the distance where it fades or vanishes in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h66 (FX-C2)"
+   },
+   "scorecard_rows": []
   }
  ]
 }

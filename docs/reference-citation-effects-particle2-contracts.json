@@ -1,0 +1,1760 @@
+{
+ "batch": "FX-C2",
+ "bead": "kuluu-next-dwfc.4",
+ "scope": "Effects cohort, batch FX-C2: the 85 indexed citations in kuluu-render/src/particle_sim.rs from indexed line 3052 to the end (last indexed line 10769). FX-C1 covers indexed lines 30-3049; FX-C3 covers scheduler_runtime.rs and the other effects files.",
+ "index": {
+  "path": "docs/reference-citation-audit.json",
+  "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+  "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+ },
+ "audit_head": "d1e1d9db0cfecd44bb003a421c83df59b84bf71b",
+ "sources": [
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_sha256": "5fd85cada3aacb16c542618bd3c0093e628f9ede1718c0dab5eaafff65553d20",
+   "current_sha256": "1dfa552621f4469e3db1b3cdf07476f72bd31eb7a48f1d858ba274afab215725",
+   "citations": 85,
+   "drift": "Lines moved by about +1100 to +3050. 82 indexed lines were found by line_sha256 and symbol; 3 were removed (4075, 5000, 6198). Indexed 6333/6363 and 8287/8526 share text; they were placed by content at 8311/8341 and 10879/11119."
+  }
+ ],
+ "skipped": [],
+ "prior_audit_check": "No other reference-citation contracts document audits these particle_sim.rs lines. EN-C2 (environment-weather) records only the emission-count successor in particle_sim.rs (weather containers); none of its citations are in this range. Reused by reference: FX-C1 (62d9215e, docs/reference-citation-effects-particle-contracts.json) handler addresses, frame clock, random helpers and element fields; EN-C1 moon phase sheet frame (0x1004DB92). Nothing skipped.",
+ "authority": "research/xim, research/XIClient and research/xi-model-viewer keep attribution only. Claims rest on pinned static reading of build/reference-november at 4cb22de (game 30261102_0) and on stored observation documents with recorded identities. Generator DAT layouts and opcodes are interoperability contracts. No recomp output is copied into Kuluu.",
+ "reference_identity": {
+  "november": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+   "profile": "Static reads; no settings apply."
+  },
+  "stored_observations": "Each cited document records its own host, pin, game, settings and scenario."
+ },
+ "citations": [
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3052,
+   "line": 4171,
+   "line_sha256": "ae0bf3db41a2bd68aa57267543e5191b5f2ed7e6bbb76048c8ffa6e6297029bb",
+   "current_line_sha256": "ae0bf3db41a2bd68aa57267543e5191b5f2ed7e6bbb76048c8ffa6e6297029bb",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x12 sets the scale rate that sec3 0x08 integrates; 0x13 adds a uniform [-v, v) draw per axis to that rate.",
+   "disposition": "observed contract",
+   "evidence": "Creation 0x12 0x10051c6e copies three floats into the slot; 0x13 0x10051c9c adds frand(v) per axis; per-frame 0x08 0x1004da39 adds frames x slot to scale. Reused from FX-C1 native_contracts creation_ops.scale and per_frame_ops.scale.",
+   "limits": "The comment's 'shared 0x03/0x0C/0x13 case' wording is loose: the pinned table has three entries with identical bodies.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3068,
+   "line": 4190,
+   "line_sha256": "e06b919345e12dc355ecc62e2b7d572749977e25e535db36559c0ebd76c5b199",
+   "current_line_sha256": "e06b919345e12dc355ecc62e2b7d572749977e25e535db36559c0ebd76c5b199",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x17 adds bound x [0, 1) per rgb channel as a float on top of the 0x16 base.",
+   "disposition": "partial",
+   "evidence": "Creation 0x17 0x10051daf adds unsigned rand % bound (0x1006bf60, 0..bound-1) to each colour byte with a wrapping u8 add (0x1003e630/0x1003e640/0x1003e650).",
+   "limits": "Contradicted: retail is integer, wraps at 256 and draws 0..bound-1; Kuluu is a float with no wrap. needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3081,
+   "line": 4209,
+   "line_sha256": "4ef17d104afab927a17f4652d62674e857f04530961f46fc0be77177b1010ed3",
+   "current_line_sha256": "4ef17d104afab927a17f4652d62674e857f04530961f46fc0be77177b1010ed3",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x19 sets four colour-transform words; 0x1A adds round([0, 1) x v) per channel.",
+   "disposition": "partial",
+   "evidence": "0x19 0x10051e36 sets four words (FX-C1). 0x1A 0x10051e4f..0x10051e9f adds signed rand % v (0x1006bf40, range (-|v|, |v|)) to words 0..2 only, as 16-bit adds of payload s16 +4/+6/+8.",
+   "limits": "0x19 matches. 0x1A contradicted: retail is symmetric and skips alpha; Kuluu is one-sided over all four channels (coordinator note from FX-C1 verified). needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3094,
+   "line": 4222,
+   "line_sha256": "005442c57c36842ecc309ecc8c6e08ed9bcb51e13e22813d4f0b7f580f681b88",
+   "current_line_sha256": "005442c57c36842ecc309ecc8c6e08ed9bcb51e13e22813d4f0b7f580f681b88",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x3E..0x40 seed each present oscillation axis with acceleration plus a symmetric draw; absent axes stay 0.",
+   "disposition": "observed contract",
+   "evidence": "0x3E/0x3F/0x40 0x1004f2db/0x1004f2f5/0x1004f311: slot = base + frand(var). 0x3D 0x1004f0eb stores theta = -atan2(dz, dx) of the spawn offset at slot +0xc (FX-C1).",
+   "limits": "Kuluu ignores the 0x3D theta; that difference belongs to the applier bug.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3112,
+   "line": 4240,
+   "line_sha256": "a0b4159aa4f3b461d1518bc3756096f44fde9a9d2f64937c33cab06127d4943a",
+   "current_line_sha256": "a0b4159aa4f3b461d1518bc3756096f44fde9a9d2f64937c33cab06127d4943a",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x45..0x49 copy the anchor's state into a child particle at init, world space, after other initializers.",
+   "disposition": "partial",
+   "evidence": "Handlers 0x45 0x1004f8e5, 0x46 0x1004fc85, 0x47 0x1004fd62, 0x48 0x1004fe57, 0x49 0x1004fd94 located (FX-C1); bodies unread.",
+   "limits": "Copied fields, space and order are unverified.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3135,
+   "line": 4263,
+   "line_sha256": "4304a3297541794aecd6c179c94822803748300a154c56cc984748fe0ce7de4f",
+   "current_line_sha256": "4304a3297541794aecd6c179c94822803748300a154c56cc984748fe0ce7de4f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Each particle gets its own child generator instance at init; the tick system spawns it.",
+   "disposition": "partial",
+   "evidence": "Creation 0x44 0x1004ee4a resolves a generator instance per element through 0x100536c0, stores it in the slot, sets child +0xf8 to the element and runs generator update 0x100496f0 once (FX-C1).",
+   "limits": "Per-element instance observed. Retail runs the first child update inside the creation op; Kuluu defers it to the tick system. Timing difference unverified on screen.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3167,
+   "line": 4296,
+   "line_sha256": "56192fd9b803dfd8313622d3e3dddbac4a9b7d2cce35b28f5a44089c1c8294ef",
+   "current_line_sha256": "56192fd9b803dfd8313622d3e3dddbac4a9b7d2cce35b28f5a44089c1c8294ef",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "ElemDie case 5: a relife generator resets an expiring element's life and keeps its state.",
+   "disposition": "observed contract",
+   "evidence": "ElemDie f_1004e720 walks def +0xec, jump table 0x1004e8b4 (opcode-1, 6 entries). Opcode 0x05 0x1004e799 copies total life +0x114 into remaining life +0x110.",
+   "limits": "The sweep of non-relife expired elements is outside the section 4 dispatch and was not traced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3168,
+   "line": 4297,
+   "line_sha256": "6b41a97aa6a13bb37bb2f9e6e0d904712aa8f6a777eeffa5006a854ba361bd99",
+   "current_line_sha256": "6b41a97aa6a13bb37bb2f9e6e0d904712aa8f6a777eeffa5006a854ba361bd99",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Children live on the parent particle and die with it.",
+   "disposition": "partial",
+   "evidence": "No handler evidence for the cascade. Section 4 opcode 0x01 (0x1004e7e6) emits a child burst at death; die-with-parent is untraced.",
+   "limits": "research/xim only.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3265,
+   "line": 4402,
+   "line_sha256": "96daf7c398f9e29e6fd115298e20c3b7803ff01c25d164a0dc0156e57b9cdd04",
+   "current_line_sha256": "96daf7c398f9e29e6fd115298e20c3b7803ff01c25d164a0dc0156e57b9cdd04",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "The 0x1F camera ring resolves against the camera and actor rotation one frame behind.",
+   "disposition": "partial",
+   "evidence": "Creation 0x1F 0x10052081 located (FX-C1 located_unread).",
+   "limits": "Ring geometry and camera sampling time are unverified.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3418,
+   "line": 4566,
+   "line_sha256": "5230638665e74cb6821c5e7669dad53f1baf56c0711bd8da84063bf334219508",
+   "current_line_sha256": "5230638665e74cb6821c5e7669dad53f1baf56c0711bd8da84063bf334219508",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A sprite-sheet particle flipbooks over life, except under sec3 0x45, which pins the frame to the moon phase.",
+   "disposition": "partial",
+   "evidence": "Per-frame 0x0D 0x1004df8b counts a period down by the frame step and advances the frame index on each wrap; the draw wraps past the last frame (docs/water-surface-research-20261202.md R6, K6). 0x45 0x1004db92 sets the phase frame (docs/moon-phase-sheet-observations.md; EN-C1).",
+   "limits": "Mechanism differs (period counter versus progress x n, loop versus clamp) but K6 found the outcome equal for every scanned sheet with life > 0 except the final tick. Moon branch observed.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.39.4"
+   ],
+   "scorecard_rows": [
+    "world-render: Night sky: new moon draws no disc (Selbina dock, west, 03:58)",
+    "world-render: Night sky: waning crescent moon shape and size (Selbina dock, west, 03:58)",
+    "world-render: Night sky: waxing crescent and quarter moon shape, tint and position (Selbina dock, west, 03:00, 7-day steps)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3441,
+   "line": 4598,
+   "line_sha256": "317563608461179e55617c540d81af8f8e302577470bc7e4edd62d7e0ef8ee61",
+   "current_line_sha256": "317563608461179e55617c540d81af8f8e302577470bc7e4edd62d7e0ef8ee61",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Element draw alpha is the 0x16 colour alpha x +0x138 x +0x134 with both factors 1.0, so retail applies no life-based fade.",
+   "disposition": "partial",
+   "evidence": "sec3 interpreter f_1004a980 sets element +0x138 = 1.0 at 0x1004a9b3 on every update.",
+   "limits": "The draw composition and +0x134 rest on research/XIClient only.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3455,
+   "line": 4620,
+   "line_sha256": "8dd4740cee43928fea7c4dd094b94c2da12a8b80b72bd8031c606b80c038f73d",
+   "current_line_sha256": "8dd4740cee43928fea7c4dd094b94c2da12a8b80b72bd8031c606b80c038f73d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x3C..0x3E assign a colour channel from a time-of-day curve; 0x3F multiplies alpha.",
+   "disposition": "observed contract",
+   "evidence": "0x3C 0x1004d40a samples its track at the day fraction (0x1065dccc) x 255 and sets the channel; 0x3D 0x1004d48e, 0x3E 0x1004d4c2 are the sibling channels. 0x3F 0x1004d5ef alpha: docs/sandoria-lamp-draw-observations-20261129.json.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "world-render: Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)",
+    "world-render: South San d'Oria lamp switches on between 18:48 and 19:24 Vana (paired frames every 2 s)",
+    "world-render: South San d'Oria lamp fades out between 06:20 and 06:56 Vana (paired frames every 2 s)",
+    "world-render: Selbina dock lamps unlit at 17:20 and 05:23, lit at night"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3472,
+   "line": 4636,
+   "line_sha256": "11148e55938422f6e1d37beaaf066a80491b0c1b12709e9e6ba111efded8d8b3",
+   "current_line_sha256": "11148e55938422f6e1d37beaaf066a80491b0c1b12709e9e6ba111efded8d8b3",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Day-of-week tint applies before the moon-phase tint, each a 2x modulate over all four channels.",
+   "disposition": "partial",
+   "evidence": "Handlers 0x4E 0x1004ddb6 (day table at day-1, wrap to 7, 1/3600 interpolation constants) and 0x4F 0x1004dbeb located.",
+   "limits": "Modulate order and alpha-lane use are untraced.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.39.4"
+   ],
+   "scorecard_rows": [
+    "world-render: Night sky: full-moon disc brightness and edge (Selbina dock, west, 03:58)",
+    "world-render: Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3497,
+   "line": 4661,
+   "line_sha256": "486d03c2d6248948e9ebc9fe2990229479a5ce831be7ea22d858ba655a4461c6",
+   "current_line_sha256": "486d03c2d6248948e9ebc9fe2990229479a5ce831be7ea22d858ba655a4461c6",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x0F..0x11: a bound track replaces the position channel each frame; key 0 seeds from the spawn value.",
+   "disposition": "partial",
+   "evidence": "Per-frame 0x0F 0x1004b975 samples the slot track through 0x100546f0/0x100544d0 (0x10/0x11 at 0x1004b9e8/0x1004ba40).",
+   "limits": "Key-0 seeding and the frame of the keys are untraced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3635,
+   "line": 4835,
+   "line_sha256": "2b34a1249863e5dfd683a0d5beef98e2dbb5e8bc43971fb95f447b13cb2eeb2a",
+   "current_line_sha256": "2b34a1249863e5dfd683a0d5beef98e2dbb5e8bc43971fb95f447b13cb2eeb2a",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x2E multiplies element alpha by a camera-distance fade; 1.0 without the updater.",
+   "disposition": "observed contract",
+   "evidence": "docs/port-water-draw-observations-20261129.json distance_fade (bead kuluu-next-7nw4); per-frame 0x2E 0x1004b052; radius term fixed in kuluu-next-fk50.71.",
+   "limits": "Cull applies only when flag bit 0 is set.",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "world-render: Harbour water colour, opacity and surface ripple texture scale"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3682,
+   "line": 4898,
+   "line_sha256": "1f379ca6bcde29d83c65e80523d33bb41793244d86f0081ac5e9cf2b2a404ab8",
+   "current_line_sha256": "1f379ca6bcde29d83c65e80523d33bb41793244d86f0081ac5e9cf2b2a404ab8",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "BillBoardType Camera orients the particle in the world so mesh-local +X aims at the eye; not a screen billboard.",
+   "disposition": "partial",
+   "evidence": "Paired rows for the sun disk and full moon are matched.",
+   "limits": "No pinned handler or field offset for the billboard type.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": [
+    "world-render: Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)",
+    "world-render: Night sky: full-moon disc brightness and edge (Selbina dock, west, 03:58)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3755,
+   "line": 4972,
+   "line_sha256": "e67f818fa2d8cfc7229de78021c0ef15b19f1a4fe15c425b6a54576701cb6231",
+   "current_line_sha256": "e67f818fa2d8cfc7229de78021c0ef15b19f1a4fe15c425b6a54576701cb6231",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Xz billboard basis from the camera direction folded into the DAT frame.",
+   "disposition": "partial",
+   "evidence": "kuluu-next-fk50.22 (closed) fixed the eis1 Xz case by paired capture.",
+   "limits": "No pinned handler.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3773,
+   "line": 5011,
+   "line_sha256": "c1cbed999f856d994acabc74068547fa1c155b8ae381c1f0020d6965759cbbf7",
+   "current_line_sha256": "c1cbed999f856d994acabc74068547fa1c155b8ae381c1f0020d6965759cbbf7",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Movement billboard world basis from the element velocity; identity at rest.",
+   "disposition": "partial",
+   "evidence": "No pinned evidence.",
+   "limits": "research/xim only.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3775,
+   "line": 5013,
+   "line_sha256": "93a9e424a56df421ee12bacdcbe522fe630d768fcc6b905102123bd0c5d687d7",
+   "current_line_sha256": "93a9e424a56df421ee12bacdcbe522fe630d768fcc6b905102123bd0c5d687d7",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Movement billboard world basis from the element velocity; identity at rest.",
+   "disposition": "partial",
+   "evidence": "No pinned evidence.",
+   "limits": "research/xim only.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3805,
+   "line": 5076,
+   "line_sha256": "c56a69befdd35bd8202f86f80406cc060212f682fdcb8f80f525e19bc693a125",
+   "current_line_sha256": "c56a69befdd35bd8202f86f80406cc060212f682fdcb8f80f525e19bc693a125",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "sec3 0x2E fades alpha by camera distance and culls the element at zero.",
+   "disposition": "observed contract",
+   "evidence": "docs/port-water-draw-observations-20261129.json distance_fade; 0x1004b052.",
+   "limits": "Retail removes the element only when the op's flag bit 0 is set; otherwise it stays at zero alpha.",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "world-render: Harbour water colour, opacity and surface ripple texture scale"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3806,
+   "line": 5077,
+   "line_sha256": "97d828e83760c76f3e891da23f9f3f67857a418326ca0c5c05e22ead5c421b11",
+   "current_line_sha256": "97d828e83760c76f3e891da23f9f3f67857a418326ca0c5c05e22ead5c421b11",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x2E fades alpha by camera distance and culls the element at zero.",
+   "disposition": "observed contract",
+   "evidence": "docs/port-water-draw-observations-20261129.json distance_fade; 0x1004b052.",
+   "limits": "Retail removes the element only when the op's flag bit 0 is set; otherwise it stays at zero alpha.",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "world-render: Harbour water colour, opacity and surface ripple texture scale"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3815,
+   "line": 5088,
+   "line_sha256": "bdd35aa6334d02bb4edbcd2efc72eb473bfaeab9a4a988914324da7a9f2e9448",
+   "current_line_sha256": "bdd35aa6334d02bb4edbcd2efc72eb473bfaeab9a4a988914324da7a9f2e9448",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A Movement billboard keeps its world orientation and the full per-particle Euler (hi14 g140 crit flash).",
+   "disposition": "partial",
+   "evidence": "No pinned evidence; no paired row for the critical flash.",
+   "limits": "research/xim only.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 3834,
+   "line": 5112,
+   "line_sha256": "377c99e33a303a8273915b0a3afdd0714c5ea0ee7be499cff2df4937bc17af13",
+   "current_line_sha256": "377c99e33a303a8273915b0a3afdd0714c5ea0ee7be499cff2df4937bc17af13",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A screen billboard re-faces the camera each frame and keeps the full Euler (hit1 g010 starburst).",
+   "disposition": "partial",
+   "evidence": "No pinned evidence; no paired row for the hit spark shape.",
+   "limits": "research/xim only.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 4059,
+   "line": 5395,
+   "line_sha256": "0cf91da38a7106e41145ba0b007ea4d1edba65a7a0f95ac549ab19dcebc14b37",
+   "current_line_sha256": "0cf91da38a7106e41145ba0b007ea4d1edba65a7a0f95ac549ab19dcebc14b37",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Mesh lookup starts at the directory the generator definition was authored in.",
+   "disposition": "observed contract",
+   "evidence": "docs/particle-mesh-lookup-order-observations-20261129.json rule 1 (start scope = enclosing directory; kuluu-next-fk50.69).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "world-render: Thunder lightning draws the mesh the folder-tree link binds (Behemoth's Dominion, DAT 227 weat/thdr/lig1 'ligh')"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 4070,
+   "line": 5406,
+   "line_sha256": "6f010c68a11772d43368c1a808b6e0d961c031585a03579db58ab82b453b3193",
+   "current_line_sha256": "6f010c68a11772d43368c1a808b6e0d961c031585a03579db58ab82b453b3193",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Mesh lookup widens from the effect directory to outer scopes, then the global syst tree.",
+   "disposition": "observed contract",
+   "evidence": "docs/particle-mesh-lookup-order-observations-20261129.json rules 2-4 (widening lookup 0x10072290/0x100722c0).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "world-render: Thunder lightning draws the mesh the folder-tree link binds (Behemoth's Dominion, DAT 227 weat/thdr/lig1 'ligh')"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 4075,
+   "line": null,
+   "line_sha256": "22c6cc8f5a452901d71fe10371ab19626b821815b2097f8452eddc6595be50f9",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) WeightedMesh 0x1D resolves like StaticMesh.",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed line removed; resolve_mesh now has a separate weighted_meshes branch (particle_sim.rs:5411).",
+   "limits": "No successor citation.",
+   "next_existing_work": [],
+   "scorecard_rows": [],
+   "successor": "particle_sim.rs:5411"
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 4085,
+   "line": 5438,
+   "line_sha256": "c3c887af47e5102589118ab75676d583ee23c424b08244054e751394aa511c3d",
+   "current_line_sha256": "c3c887af47e5102589118ab75676d583ee23c424b08244054e751394aa511c3d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Texture resolves by qualified (namespace, local) name, then local-only, then the truncated DatId.",
+   "disposition": "partial",
+   "evidence": "No pinned evidence for the texture name lookup; the mesh lookup scope order is observed separately.",
+   "limits": "research/xim only.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 4112,
+   "line": 5465,
+   "line_sha256": "65d1a6a7b2fd29909f5470586108f04b1914ff3114e62d48eab588a6aabf591b",
+   "current_line_sha256": "65d1a6a7b2fd29909f5470586108f04b1914ff3114e62d48eab588a6aabf591b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Texture resolves by qualified (namespace, local) name, then local-only, then the truncated DatId.",
+   "disposition": "partial",
+   "evidence": "No pinned evidence for the texture name lookup; the mesh lookup scope order is observed separately.",
+   "limits": "research/xim only.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 4153,
+   "line": 5506,
+   "line_sha256": "b3932260d62479d4ea73b9c53fdf6110fd9bceb85744eb609e924f587043a751",
+   "current_line_sha256": "b3932260d62479d4ea73b9c53fdf6110fd9bceb85744eb609e924f587043a751",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Sprite-sheet frame index advances across the particle's lifetime.",
+   "disposition": "partial",
+   "evidence": "docs/water-surface-research-20261202.md R6/K6: retail advances a period counter (0x1004df8b) with period life/frames from sec2 0x1D; outcome equal for scanned sheets.",
+   "limits": "Loop versus clamp differs at the final tick only.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 4439,
+   "line": 5845,
+   "line_sha256": "8f0ea02e9328d3c6807749c2039aa4f55d969dc802ac61c9833777b132f7b369",
+   "current_line_sha256": "8f0ea02e9328d3c6807749c2039aa4f55d969dc802ac61c9833777b132f7b369",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2-stage 0x1E ParticleDampen stops emission and force-expires live particles at once, unlike 0x2D.",
+   "disposition": "partial",
+   "evidence": "docs/routine-auto-run-generator-observations-20261129.json 2_end_conditions: 0x2D and 0x1E end a routine-started generator.",
+   "limits": "Immediate expiry of live elements under 0x1E is not in stored evidence; the stage handler belongs to the FX-C3 scheduler batch.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 4925,
+   "line": 6417,
+   "line_sha256": "7fd103b5cff101c60f5da3f51b27a25ac4e8782b40ba6a32568183abe9cf0f80",
+   "current_line_sha256": "7fd103b5cff101c60f5da3f51b27a25ac4e8782b40ba6a32568183abe9cf0f80",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Generator stage durations are 60 fps frames.",
+   "disposition": "observed contract",
+   "evidence": "docs/water-surface-research-20261202.md R3 (frame step +0xeb0 = max(60/fps, 1)); docs/routine-auto-run-generator-observations-20261129.json rule 1 (stage duration x time scale).",
+   "limits": "Kuluu uses delta_secs x 60 without the clamp; above 60 FPS that is an intentional difference (water note K3).",
+   "next_existing_work": [
+    "kuluu-next-f6s0.20.18"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 4950,
+   "line": 6442,
+   "line_sha256": "70cace407d6c6012ef3fa7e64ef2da412d348bcb0b7b565e8e575317db0ba501",
+   "current_line_sha256": "70cace407d6c6012ef3fa7e64ef2da412d348bcb0b7b565e8e575317db0ba501",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Wall ms convert to frames at one 60 fps clock; zone DAT auto-run generators register at zone load.",
+   "disposition": "observed contract",
+   "evidence": "docs/water-surface-research-20261202.md R3; docs/weather-generator-transition-observations-20261129.json (auto-start bit 0x1000); docs/actor-auto-run-generator-observations-20261129.json.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.20.18"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 5000,
+   "line": null,
+   "line_sha256": "157034d3dfcd48e9bb225853e47e0651c336b1ab430cb885ed371985961170a8",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xi-model-viewer"
+   ],
+   "contract": "(Removed) camera-relative origins stay in world axes.",
+   "disposition": "stale/drifted",
+   "evidence": "Test camera_relative_origins_stay_in_world_axes removed in 0f39822d (fk50.2).",
+   "limits": "No successor.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 5047,
+   "line": 6543,
+   "line_sha256": "bdea4c960ea9ea414d7240609ba55d5a63350dfb50d5fb0f7e2aff9b25a9477f",
+   "current_line_sha256": "bdea4c960ea9ea414d7240609ba55d5a63350dfb50d5fb0f7e2aff9b25a9477f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A camera-attached element reads its camera offset only at age 0.",
+   "disposition": "partial",
+   "evidence": "docs/weather-generator-transition-observations-20261129.json: camera-attached link bit 0x04000000 and shelter gating. Paired sand storm and dust storm rows are matched.",
+   "limits": "The age-0-only read has no handler evidence.",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "world-render: Weather visuals: sand storm",
+    "world-render: Weather visuals: wind, gales and dust storm (Eastern Altepa canyon)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 5690,
+   "line": 7558,
+   "line_sha256": "577fd72b8a6da975880036d998ee400605b2d377778e017a6102533dbef7ca59",
+   "current_line_sha256": "577fd72b8a6da975880036d998ee400605b2d377778e017a6102533dbef7ca59",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Home Point bnd0: sec2 0x0B sets a spin rate that sec3 0x05 adds every 60 Hz frame.",
+   "disposition": "observed contract",
+   "evidence": "0x0B 0x10051771 sets the spin slot; per-frame 0x05 0x1004d928 adds frames x slot to rotation (FX-C1).",
+   "limits": "Row has no Kuluu build recorded (see scorecard_observations).",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "world-render: Home point crystal translucency and base effect"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 5722,
+   "line": 7590,
+   "line_sha256": "27b1beab2547cee53b8ae2a70d06cb0167aba96c2e874caee1880acc8d3b8136",
+   "current_line_sha256": "27b1beab2547cee53b8ae2a70d06cb0167aba96c2e874caee1880acc8d3b8136",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x0C adds a uniform [-v, v) per axis to the 0x0B spin rate.",
+   "disposition": "observed contract",
+   "evidence": "0x1005179f frand per axis (FX-C1).",
+   "limits": "Shared-case wording loose.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 5764,
+   "line": 7632,
+   "line_sha256": "f7f409042e5cb90a663f4621d75ca4f4fad5e2a659fffa2827f6fce46db04cf1",
+   "current_line_sha256": "f7f409042e5cb90a663f4621d75ca4f4fad5e2a659fffa2827f6fce46db04cf1",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x13 adds a uniform [-v, v) per axis to the 0x12 scale rate.",
+   "disposition": "observed contract",
+   "evidence": "0x10051c9c frand per axis (FX-C1).",
+   "limits": "Shared-case wording loose.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 5805,
+   "line": 7673,
+   "line_sha256": "5507fae0561fcb8d2dcf2e65d0b06f669ba3f724aafd2a12ef4c5e6a783ab06c",
+   "current_line_sha256": "5507fae0561fcb8d2dcf2e65d0b06f669ba3f724aafd2a12ef4c5e6a783ab06c",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x11 adds one [0, v) draw to all three scale axes.",
+   "disposition": "observed contract",
+   "evidence": "0x10051c32 one ufrand to x, y and z (FX-C1).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 5883,
+   "line": 7751,
+   "line_sha256": "4249b3411f518faf30887725953ce0c2b2f3a66aa6302ec954676fe68f3194ce",
+   "current_line_sha256": "4249b3411f518faf30887725953ce0c2b2f3a66aa6302ec954676fe68f3194ce",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x08 adds the 0x12 rate every frame; the rate alone is inert.",
+   "disposition": "observed contract",
+   "evidence": "0x1004da39 scale += frames x slot; 0x02/0x05/0x08 are the only slot integrators (FX-C1).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6002,
+   "line": 7905,
+   "line_sha256": "1f4fd38c7c61d9bae27f8745a510eb34bfd32777f09d46d91e5aa82b38d18c49",
+   "current_line_sha256": "1f4fd38c7c61d9bae27f8745a510eb34bfd32777f09d46d91e5aa82b38d18c49",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "sec3 0x2E fades alpha linearly from near to far and culls beyond.",
+   "disposition": "observed contract",
+   "evidence": "docs/port-water-draw-observations-20261129.json distance_fade; 0x1004b052.",
+   "limits": "Cull only with flag bit 0.",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "world-render: Harbour water colour, opacity and surface ripple texture scale"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6004,
+   "line": 7907,
+   "line_sha256": "677da97a97e228e7f3403cfca234099da756bbeb54c87b07338eb8e7e04e031e",
+   "current_line_sha256": "677da97a97e228e7f3403cfca234099da756bbeb54c87b07338eb8e7e04e031e",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x2E fades alpha linearly from near to far and culls beyond.",
+   "disposition": "observed contract",
+   "evidence": "docs/port-water-draw-observations-20261129.json distance_fade; 0x1004b052.",
+   "limits": "Cull only with flag bit 0.",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "world-render: Harbour water colour, opacity and surface ripple texture scale"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6058,
+   "line": 7961,
+   "line_sha256": "b65dc51f9a94e45b7c2dc804ff7a743b313e92bcf373f5dfcff03da6cfc90d9e",
+   "current_line_sha256": "b65dc51f9a94e45b7c2dc804ff7a743b313e92bcf373f5dfcff03da6cfc90d9e",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x21..0x23 + sec3 0x0F..0x11: a bound track replaces the position channel, key 0 seeded from spawn.",
+   "disposition": "partial",
+   "evidence": "Creation 0x21 0x100504c1, 0x22 0x10050707, 0x23 0x10050740 located (FX-C1); per-frame 0x0F 0x1004b975 samples the track.",
+   "limits": "Seeding untraced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6115,
+   "line": 8018,
+   "line_sha256": "adb208ecbf20dacb538922f97bd72ff40a99fbbd3e466c8665a603db0c62d2d6",
+   "current_line_sha256": "adb208ecbf20dacb538922f97bd72ff40a99fbbd3e466c8665a603db0c62d2d6",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x69 + sec3 0x44: the bound track overrides the base dampening factor per frame; a constant 1.0 track disables decay.",
+   "disposition": "partial",
+   "evidence": "Per-frame 0x44 0x1004bfdf writes the sampled track value into the linked object +4, or zero with no track; 0x2C 0x1004c6cb multiplies by pow(factor, frames) (FX-C1).",
+   "limits": "0x69 0x10050b27 link setup unread.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.6"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6139,
+   "line": 8042,
+   "line_sha256": "d90abe9d9a2c5cb99901f724805fbb63e332b78acf841de6d7e7179365ecd1c4",
+   "current_line_sha256": "d90abe9d9a2c5cb99901f724805fbb63e332b78acf841de6d7e7179365ecd1c4",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "sec3 0x26 accumulates the rotate amount into the velocity rotation at half rate per frame; actor-local axes swap to (-z, y, x).",
+   "disposition": "partial",
+   "evidence": "0x1004c555 rotates the slot velocity by a fixed matrix from the payload once per update through vtable [[0x1047e12c]] +0x58/+0x50, with no frame step and no 0.5 factor (FX-C1).",
+   "limits": "Probable contradiction; waits on the vtable identity (FX-C1 Q2).",
+   "next_existing_work": [
+    "kuluu-next-fk50.42"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6140,
+   "line": 8043,
+   "line_sha256": "682a23db2d2e4a816fea84f4a3f236c3781c07d650c976126c935c8c757d2319",
+   "current_line_sha256": "682a23db2d2e4a816fea84f4a3f236c3781c07d650c976126c935c8c757d2319",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x26 accumulates the rotate amount into the velocity rotation at half rate per frame; actor-local axes swap to (-z, y, x).",
+   "disposition": "partial",
+   "evidence": "0x1004c555 rotates the slot velocity by a fixed matrix from the payload once per update through vtable [[0x1047e12c]] +0x58/+0x50, with no frame step and no 0.5 factor (FX-C1).",
+   "limits": "Probable contradiction; waits on the vtable identity (FX-C1 Q2).",
+   "next_existing_work": [
+    "kuluu-next-fk50.42"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6178,
+   "line": 8081,
+   "line_sha256": "c92516b2c3a5d8d6a82b36e89a7a211f0ce26b2ae7c55064ad55cfc1c130e06b",
+   "current_line_sha256": "c92516b2c3a5d8d6a82b36e89a7a211f0ce26b2ae7c55064ad55cfc1c130e06b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x2F collapses velocity into +x rotated by the element rotation, and the particle's rotation becomes the velocity rotation.",
+   "disposition": "partial",
+   "evidence": "0x1004c48f: slot = R(element rotation) x (|slot|, 0, 0) (FX-C1 observed at particle_sim.rs:3676).",
+   "limits": "The particle-rotation side effect has no handler evidence.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6198,
+   "line": null,
+   "line_sha256": "ff1f009876526bafb2894d950870829eb1e68dba02aefe8542a17aa2e15babbd",
+   "current_line_sha256": "4c6ab4c486408c1fa211865e7fd720305253e981803fe534500822fc390e4c44",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Re-sourced) 0x31 base velocity: old [0, v) claim replaced.",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed line removed. Successor cites handler 0x100517f4 (one frand shared by all axes, FX-C1 creation_ops.velocity).",
+   "limits": "Successor matches the pinned handler.",
+   "next_existing_work": [],
+   "scorecard_rows": [],
+   "successor": "particle_sim.rs:8100"
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6226,
+   "line": 8204,
+   "line_sha256": "a72247bb669719207e72797d71b7566cd571cded31160039b15002c8e719637b",
+   "current_line_sha256": "a72247bb669719207e72797d71b7566cd571cded31160039b15002c8e719637b",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "sec3 0x0B: each frame rgb += (transform >> 7) x 0.5 in raw byte space.",
+   "disposition": "partial",
+   "evidence": "0x1004d808 -> 0x1003e500: byte = clamp((byte << 8) + trunc(word x frames), 0, 0xffff) >> 8 for words 0..3 to R, G, B, A (FX-C1).",
+   "limits": "Contradicted: retail drops the sub-byte fraction each update and transforms alpha; Kuluu keeps fractions and skips alpha. needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6228,
+   "line": 8206,
+   "line_sha256": "eb975051fb134881749d3827ebfba53c72155c27f7167baa54958cb9b7cee351",
+   "current_line_sha256": "eb975051fb134881749d3827ebfba53c72155c27f7167baa54958cb9b7cee351",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x0B: each frame rgb += (transform >> 7) x 0.5 in raw byte space.",
+   "disposition": "partial",
+   "evidence": "0x1004d808 -> 0x1003e500: byte = clamp((byte << 8) + trunc(word x frames), 0, 0xffff) >> 8 for words 0..3 to R, G, B, A (FX-C1).",
+   "limits": "Contradicted: retail drops the sub-byte fraction each update and transforms alpha; Kuluu keeps fractions and skips alpha. needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6257,
+   "line": 8235,
+   "line_sha256": "cea0d7f82e63fd38fa7810c9722195117afdb57e896b0ffc34fa00da47ed57f3",
+   "current_line_sha256": "cea0d7f82e63fd38fa7810c9722195117afdb57e896b0ffc34fa00da47ed57f3",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x0C drifts the transform by floor(modifier x frames / 30) per frame.",
+   "disposition": "partial",
+   "evidence": "0x1004d822: word += trunc(m x dt_seconds), dt from [0x1047d158]+0xeac (FX-C1).",
+   "limits": "Contradicted: twice the reference rate, floor versus trunc. needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6287,
+   "line": 8265,
+   "line_sha256": "d0a9de73490c75888d4853dc85619bbab287c17a52e4e3602e1fa3412b948cd7",
+   "current_line_sha256": "d0a9de73490c75888d4853dc85619bbab287c17a52e4e3602e1fa3412b948cd7",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x1A adds round([0, 1) x variance) per channel.",
+   "disposition": "partial",
+   "evidence": "0x10051e4f: signed rand % v (0x1006bf40) added to words 0..2 only.",
+   "limits": "Contradicted (see indexed line 3081). needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6303,
+   "line": 8281,
+   "line_sha256": "5c04375b7cfc6bdf9d9c1c1a397028bd2d92389ed507de05c54a20b58d82c6bf",
+   "current_line_sha256": "5c04375b7cfc6bdf9d9c1c1a397028bd2d92389ed507de05c54a20b58d82c6bf",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x29 X sway: rate = 180/divisor, amplitude peaks at half a period.",
+   "disposition": "partial",
+   "evidence": "0x1004c5d7: d = sin(age x p4 / 60 + p8) x A_x x frames; x += cos(theta) d, z += sin(theta) d (FX-C1).",
+   "limits": "Contradicted phase rate, amplitude and direction. needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6333,
+   "line": 8311,
+   "line_sha256": "ec2101437137a6afbd990af9998febed2df46c9199100ca001f5b671a13f9631",
+   "current_line_sha256": "ec2101437137a6afbd990af9998febed2df46c9199100ca001f5b671a13f9631",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x2B Z sway; world-space +Z maps to Bevy -Z.",
+   "disposition": "partial",
+   "evidence": "0x1004c671: z += cos(theta) d, x += sin(theta) d (FX-C1).",
+   "limits": "Contradicted model. The axis mapping itself is a Kuluu adapter detail. needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6363,
+   "line": 8341,
+   "line_sha256": "ec2101437137a6afbd990af9998febed2df46c9199100ca001f5b671a13f9631",
+   "current_line_sha256": "ec2101437137a6afbd990af9998febed2df46c9199100ca001f5b671a13f9631",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x2A Y sway; world-space +Y maps to Bevy -Y.",
+   "disposition": "partial",
+   "evidence": "0x1004c633: y += d, pure vertical (FX-C1).",
+   "limits": "Contradicted model; Kuluu's direction model also tilts Y. needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6395,
+   "line": 8373,
+   "line_sha256": "4a4fff834ccb2ee756b35bbd5e22e73311e0b5bd2bb0b3e5f758133a107e5d9f",
+   "current_line_sha256": "4a4fff834ccb2ee756b35bbd5e22e73311e0b5bd2bb0b3e5f758133a107e5d9f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "The 0x3E acceleration without a sec3 applier never moves the particle.",
+   "disposition": "observed contract",
+   "evidence": "Only 0x29..0x2B read the oscillation slot; the slot integrators are 0x02/0x05/0x08 (FX-C1).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6412,
+   "line": 8390,
+   "line_sha256": "82d73a98bd0742b5d4f96a28cbcdd15fcea7daa8699a4bac07c4fcda48077d2e",
+   "current_line_sha256": "82d73a98bd0742b5d4f96a28cbcdd15fcea7daa8699a4bac07c4fcda48077d2e",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "With a relative velocity the applier moves the particle along it.",
+   "disposition": "partial",
+   "evidence": "Retail direction is the 0x3D spawn-offset heading theta, not relative velocity (0x1004c5d7, 0x1004f0eb).",
+   "limits": "Contradicted. needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6688,
+   "line": 8668,
+   "line_sha256": "7c96496c1a1dcce59e00aa55165a06e541782f4bdd77865d77857a6fc1fcfb4c",
+   "current_line_sha256": "7c96496c1a1dcce59e00aa55165a06e541782f4bdd77865d77857a6fc1fcfb4c",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A cast aura's 1800-frame window ends at the 0x2D stop; live particles play out.",
+   "disposition": "observed contract",
+   "evidence": "docs/routine-auto-run-generator-observations-20261129.json 2_end_conditions and rule 1 (stop helper 0x10053890 clears the running bit; elements play out).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "world-render: Spell casting animation and aura: white magic (Cure)",
+    "world-render: Spell casting animation and aura: divine magic (Banish)",
+    "world-render: Spell casting animation and aura: ninjutsu (Katon: Ichi)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6734,
+   "line": 8714,
+   "line_sha256": "32a4722c8ee1f985c34df375bf174635221e6dcf91b65167b16dc4414d22360c",
+   "current_line_sha256": "32a4722c8ee1f985c34df375bf174635221e6dcf91b65167b16dc4414d22360c",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec1 0x11 re-snaps the associated position to the attach actor every update.",
+   "disposition": "observed contract",
+   "evidence": "sec1 f_100496f0 (def +0xe0, jump table 0x1004a814, opcode-4): 0x11 0x1004a533 sets +0xd8 bit 0x200 and, with an attach actor at +0xa4, calls 0x10053c80, which recomputes the origin from the association record +0x98 and the payload attach selector.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.7.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6779,
+   "line": 8759,
+   "line_sha256": "3b063f91734ca91dac728fb5b3eeda8497e1dbe3710e0141ab7895d5e1c6df1d",
+   "current_line_sha256": "3b063f91734ca91dac728fb5b3eeda8497e1dbe3710e0141ab7895d5e1c6df1d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Without sec1 0x11 the origin stays at the spawn position.",
+   "disposition": "observed contract",
+   "evidence": "The association call happens only inside the 0x11 handler 0x1004a533.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 6955,
+   "line": 8936,
+   "line_sha256": "b414a01d43615a39aacd5041ace76c9cb19b365263644be48fdfb85a09aebbee",
+   "current_line_sha256": "b414a01d43615a39aacd5041ace76c9cb19b365263644be48fdfb85a09aebbee",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Element life 0 is infinite for auto-run zone billboards; a scheduled zero-duration singleton still expires.",
+   "disposition": "observed contract",
+   "evidence": "docs/waypoint-activation-scheduler-observations-20261129.json generator_life ('0 means persistent'); docs/routine-auto-run-generator-observations-20261129.json rule 1.",
+   "limits": "The routine continuous/life-0 branch stays open on kuluu-next-fk50.81.",
+   "next_existing_work": [
+    "kuluu-next-fk50.81"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7034,
+   "line": 9060,
+   "line_sha256": "fb770d224ca7468a93df278ef7e1e1d2c2c4944d72ae321f9ffadcb50a41ecff",
+   "current_line_sha256": "fb770d224ca7468a93df278ef7e1e1d2c2c4944d72ae321f9ffadcb50a41ecff",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x03 adds a uniform [-v, v) per axis to the 0x02 velocity.",
+   "disposition": "observed contract",
+   "evidence": "0x100515ea frand per axis (FX-C1).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7089,
+   "line": 9115,
+   "line_sha256": "4470ad434940f53b94df8c4b3d832f3ad96f288eaa75a450aef9f2102756c196",
+   "current_line_sha256": "4470ad434940f53b94df8c4b3d832f3ad96f288eaa75a450aef9f2102756c196",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x08 adds speed along the normalized spawn offset.",
+   "disposition": "observed contract",
+   "evidence": "0x100522bb normalize(pos - origin) x speed, skipped when batched (FX-C1).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7112,
+   "line": 9139,
+   "line_sha256": "fd8e1f1970d47f60c12fe01e5ff0546989f168cb22986a00c787550f193d1f54",
+   "current_line_sha256": "fd8e1f1970d47f60c12fe01e5ff0546989f168cb22986a00c787550f193d1f54",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x08 contributes nothing without a spawn offset.",
+   "disposition": "observed contract",
+   "evidence": "FX-C1 observed at particle_sim.rs:4066 (0x100522bb).",
+   "limits": "Zero-vector normalize result follows the math library; FX-C1 accepted it.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7126,
+   "line": 9153,
+   "line_sha256": "a02dbf0218500b2316cb98d8f52893e1171f84ff3c2a6302fd08283274651d19",
+   "current_line_sha256": "a02dbf0218500b2316cb98d8f52893e1171f84ff3c2a6302fd08283274651d19",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x41 adds a uniform [-v, v) along the normalized spawn offset.",
+   "disposition": "observed contract",
+   "evidence": "0x1004f340 (FX-C1).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7157,
+   "line": 9185,
+   "line_sha256": "fef61da6245a8ccdf536dffd6ab2827ffd7762c4ca70e2ce422315bc8e8416e4",
+   "current_line_sha256": "fef61da6245a8ccdf536dffd6ab2827ffd7762c4ca70e2ce422315bc8e8416e4",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x17 adds bound x [0, 1) per rgb channel.",
+   "disposition": "partial",
+   "evidence": "0x10051daf unsigned rand % bound per byte, wrapping u8 add.",
+   "limits": "Contradicted. needs-fix.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.7"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7186,
+   "line": 9278,
+   "line_sha256": "ef5b0dfc893b1720e043ae047d631c8074cbbe03d96e8f351835a199ef95656b",
+   "current_line_sha256": "ef5b0dfc893b1720e043ae047d631c8074cbbe03d96e8f351835a199ef95656b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x41 contributes nothing without a spawn offset.",
+   "disposition": "observed contract",
+   "evidence": "FX-C1 observed at particle_sim.rs:4078 (0x1004f340).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7200,
+   "line": 9292,
+   "line_sha256": "5741fc808f80a28cd09fca9afb7689e0ba7c6f8078b53ae837879d1456ad898d",
+   "current_line_sha256": "5741fc808f80a28cd09fca9afb7689e0ba7c6f8078b53ae837879d1456ad898d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x67 spawns at the trajectory endpoint: position += velocity x life, then velocity negated.",
+   "disposition": "observed contract",
+   "evidence": "0x1004f062 (FX-C1 observed at particle_sim.rs:4100).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7218,
+   "line": 9310,
+   "line_sha256": "a4678ef2122d802a42072808898f1ed89215996093f30807dcba29cab6446baf",
+   "current_line_sha256": "a4678ef2122d802a42072808898f1ed89215996093f30807dcba29cab6446baf",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x3B adds increment x (N + 1) to rotation and flips rotation y.",
+   "disposition": "partial",
+   "evidence": "0x1005035b rot = fmod(rot + counter x incr, 2 pi) - pi, with the generator counter +0x9c incremented before the creation loop (FX-C1), so N + 1 matches.",
+   "limits": "The y-flip has no handler evidence (FX-C1 Q4); Kuluu omits the fmod.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7240,
+   "line": 9332,
+   "line_sha256": "867cb7a7bfcd26098256b3e1ed0a49d5f609ab356473756702850fdf0c93cd03",
+   "current_line_sha256": "867cb7a7bfcd26098256b3e1ed0a49d5f609ab356473756702850fdf0c93cd03",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x0A adds a uniform [-v, v) per axis to rotation.",
+   "disposition": "observed contract",
+   "evidence": "0x1005164a frand per axis, then wrap to [-pi, pi] (FX-C1).",
+   "limits": "Kuluu omits the wrap; invisible for trigonometric use.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7459,
+   "line": 9552,
+   "line_sha256": "38d3c20843a30457a7141798298719a10ee290eaf551f2ac8f960eeec5f16d0b",
+   "current_line_sha256": "38d3c20843a30457a7141798298719a10ee290eaf551f2ac8f960eeec5f16d0b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "BillBoardType Camera: mesh-local +X aims at the eye (sun/moon glow dome).",
+   "disposition": "partial",
+   "evidence": "Paired sun and full-moon rows matched.",
+   "limits": "No pinned handler.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": [
+    "world-render: Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)",
+    "world-render: Night sky: full-moon disc brightness and edge (Selbina dock, west, 03:58)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7489,
+   "line": 9582,
+   "line_sha256": "3c37828016bfd72148049cb5e29530e91b13439982a6140237aa9232579eacad",
+   "current_line_sha256": "3c37828016bfd72148049cb5e29530e91b13439982a6140237aa9232579eacad",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Authored z scale is a real third axis on a camera billboard.",
+   "disposition": "partial",
+   "evidence": "Paired sun row matched.",
+   "limits": "No pinned handler.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": [
+    "world-render: Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7615,
+   "line": 9876,
+   "line_sha256": "00a684900b0e4a0b9798ee225377d2899540d949008dbe5acbe6faf3fee7e674",
+   "current_line_sha256": "00a684900b0e4a0b9798ee225377d2899540d949008dbe5acbe6faf3fee7e674",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Movement billboard basis order and sign.",
+   "disposition": "partial",
+   "evidence": "No pinned evidence.",
+   "limits": "research/xim only.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.10"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7701,
+   "line": 10003,
+   "line_sha256": "47d6c02b3942236ac9a0c5ec1eea039e7fba313d86a287bda7be233bca275009",
+   "current_line_sha256": "47d6c02b3942236ac9a0c5ec1eea039e7fba313d86a287bda7be233bca275009",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Clock curves sample the Vana'diel day fraction, not life progress.",
+   "disposition": "observed contract",
+   "evidence": "0x1004d40a samples at day fraction 0x1065dccc x 255.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "world-render: Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)",
+    "world-render: Selbina dock lamps unlit at 17:20 and 05:23, lit at night"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7733,
+   "line": 10305,
+   "line_sha256": "43e418d188ea4b82c2e4859bfd0a6c59ff8feb27b07b16f7447402e9d234d243",
+   "current_line_sha256": "43e418d188ea4b82c2e4859bfd0a6c59ff8feb27b07b16f7447402e9d234d243",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Day-of-week tint first, then moon phase, each a saturating 2x modulate.",
+   "disposition": "partial",
+   "evidence": "Handlers 0x1004ddb6 and 0x1004dbeb located.",
+   "limits": "Order untraced.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.39.4"
+   ],
+   "scorecard_rows": [
+    "world-render: Night sky: full-moon disc brightness and edge (Selbina dock, west, 03:58)",
+    "world-render: Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7762,
+   "line": 10334,
+   "line_sha256": "5d33d6727f0fa10d014c2d8127f242ff624ed76c339a2bf5d936905a73dbc862",
+   "current_line_sha256": "5d33d6727f0fa10d014c2d8127f242ff624ed76c339a2bf5d936905a73dbc862",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Tint modulate scales all four channels, including alpha.",
+   "disposition": "partial",
+   "evidence": "Handlers located.",
+   "limits": "Alpha-lane use untraced.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.39.4"
+   ],
+   "scorecard_rows": [
+    "world-render: Night sky: full-moon disc brightness and edge (Selbina dock, west, 03:58)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 7842,
+   "line": 10414,
+   "line_sha256": "714ba14c6408d8b7e5b79338dcfb9adc03c886c92beb7b4d62262e31055213c5",
+   "current_line_sha256": "714ba14c6408d8b7e5b79338dcfb9adc03c886c92beb7b4d62262e31055213c5",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Shipped f_ro kasa halo alpha lane is zero outside phases 5..7.",
+   "disposition": "partial",
+   "evidence": "DAT table values are interoperability data read by Kuluu.",
+   "limits": "Consumer of the alpha lane untraced.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.39.4"
+   ],
+   "scorecard_rows": [
+    "world-render: Night sky: full-moon disc brightness and edge (Selbina dock, west, 03:58)",
+    "world-render: Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 8051,
+   "line": 10641,
+   "line_sha256": "a6623eea103278591160ece248871e5525517ea23fffe8ec80baf3ad3656e5f1",
+   "current_line_sha256": "a6623eea103278591160ece248871e5525517ea23fffe8ec80baf3ad3656e5f1",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec3 0x45: the moon sheet frame is the phase index, not life progress.",
+   "disposition": "observed contract",
+   "evidence": "docs/moon-phase-sheet-observations.md (frames 3 and 6; 0x1004DB92-0x1004DBE6), reused from EN-C1.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.39.4"
+   ],
+   "scorecard_rows": [
+    "world-render: Night sky: new moon draws no disc (Selbina dock, west, 03:58)",
+    "world-render: Night sky: waning crescent moon shape and size (Selbina dock, west, 03:58)",
+    "world-render: Night sky: waxing crescent and quarter moon shape, tint and position (Selbina dock, west, 03:00, 7-day steps)"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 8287,
+   "line": 10879,
+   "line_sha256": "dd1b0f1646cc9cc47e7bd98901fadb8189c5991d1fd0db1796b81be151c94b00",
+   "current_line_sha256": "dd1b0f1646cc9cc47e7bd98901fadb8189c5991d1fd0db1796b81be151c94b00",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Texture lookup: qualified (namespace, local) match first (sprite test).",
+   "disposition": "partial",
+   "evidence": "No pinned evidence.",
+   "limits": "research/xim only.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 8342,
+   "line": 10934,
+   "line_sha256": "f71a52d40b1a949269eda8e2ca424ef29e92b4f1e2d7cbe23274edaf7006c2fa",
+   "current_line_sha256": "f71a52d40b1a949269eda8e2ca424ef29e92b4f1e2d7cbe23274edaf7006c2fa",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Retail DAT census: repeated chunk names inside one DAT resolve differently per directory, so lookup must be directory-scoped.",
+   "disposition": "partial",
+   "evidence": "Data census of shipped DATs; consistent with docs/particle-mesh-lookup-order-observations-20261129.json nearest-scope rule.",
+   "limits": "Texture tier untraced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.11"
+   ],
+   "scorecard_rows": [
+    "world-render: Thunder lightning draws the mesh the folder-tree link binds (Behemoth's Dominion, DAT 227 weat/thdr/lig1 'ligh')"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 8526,
+   "line": 11119,
+   "line_sha256": "dd1b0f1646cc9cc47e7bd98901fadb8189c5991d1fd0db1796b81be151c94b00",
+   "current_line_sha256": "dd1b0f1646cc9cc47e7bd98901fadb8189c5991d1fd0db1796b81be151c94b00",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Texture lookup: qualified (namespace, local) match first (static mesh test).",
+   "disposition": "partial",
+   "evidence": "No pinned evidence.",
+   "limits": "research/xim only.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 8715,
+   "line": 11308,
+   "line_sha256": "d54537a4ddd19a60721547d4bfed5f71124181647bbfb70c809579a6aff97e03",
+   "current_line_sha256": "d54537a4ddd19a60721547d4bfed5f71124181647bbfb70c809579a6aff97e03",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A scheduled generator's first burst lands on its first tick.",
+   "disposition": "observed contract",
+   "evidence": "docs/item-use-particle-lifetime-observations.json ordinary_countdown_contract (countdown 0 emits on the first update).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "effects: Little Comet releases a brief burst of sparks above the user"
+   ]
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 10449,
+   "line": 13502,
+   "line_sha256": "c2dda37f738af613c2ae3095c32e69242f23633864f57b6d302bdf933f8a43e5",
+   "current_line_sha256": "c2dda37f738af613c2ae3095c32e69242f23633864f57b6d302bdf933f8a43e5",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Each parent particle gets its own child generator anchored at its position.",
+   "disposition": "partial",
+   "evidence": "0x1004ee4a per-element instance (FX-C1).",
+   "limits": "Anchor update rule untraced.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 10479,
+   "line": 13532,
+   "line_sha256": "fc05f4c514e828b080954fb6aa438089b4aefe05f419d79ceff7416003808233",
+   "current_line_sha256": "fc05f4c514e828b080954fb6aa438089b4aefe05f419d79ceff7416003808233",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Children are removed with their parent particle.",
+   "disposition": "partial",
+   "evidence": "No handler evidence.",
+   "limits": "research/xim only.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 10596,
+   "line": 13649,
+   "line_sha256": "322dc00906c2dae17fa1aef2d0e30a1b8c64e4b9c31e91b8d892f5201691b97d",
+   "current_line_sha256": "322dc00906c2dae17fa1aef2d0e30a1b8c64e4b9c31e91b8d892f5201691b97d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Section 4 EmitChild: one burst at the parent's death position, independent of it.",
+   "disposition": "observed contract",
+   "evidence": "0x1004e7e6 sets the child's countdown to trunc(step + 1), runs update 0x100496f0 once anchored at the dying element, stops the generator (0x10053890) and restores the countdown.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-render/src/particle_sim.rs",
+   "indexed_line": 10769,
+   "line": 13822,
+   "line_sha256": "f52cfa49aba90e519178123990311b5d4e3802c663e21b760e4582382594e682",
+   "current_line_sha256": "f52cfa49aba90e519178123990311b5d4e3802c663e21b760e4582382594e682",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "sec2 0x45..0x49: a child copies its anchor's state at init.",
+   "disposition": "partial",
+   "evidence": "Handlers located, unread (FX-C1).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4.5"
+   ],
+   "scorecard_rows": []
+  }
+ ],
+ "disposition_counts": {
+  "observed contract": 34,
+  "partial": 48,
+  "unresolved caller": 0,
+  "host-only/enhancement": 0,
+  "stale/drifted": 3
+ },
+ "native_contracts": {
+  "generator_chains": {
+   "rule": "Opcode = low byte of the record's first dword; next record = record + ((dword >> 8) & 0x1f) x 4; slot index = (dword >> 13) & 0x3f via 0x1004e490.",
+   "sec1_update": "f_100496f0, def +0xe0, jump table 0x1004a814, index opcode-4 (0x14 entries): 0x04 emission rate 0x10049a10, 0x0A emit cull 0x100497ae, 0x11 association 0x1004a533",
+   "sec2_create": "f_1004e8d0, def +0xe4, jump table 0x1005247c, index opcode-1 (0x9e entries)",
+   "sec3_update": "f_1004a980, def +0xe8, jump table 0x1004e03c, index opcode-1 (0x6e entries); sets element +0x138 = 1.0 at 0x1004a9b3",
+   "sec4_die": "f_1004e720, def +0xec, jump table 0x1004e8b4, index opcode-1 (6 entries): 0x01 emit child 0x1004e7e6, 0x05 relife 0x1004e799"
+  },
+  "sec2_handlers_cited": {
+   "0x03": "0x100515ea",
+   "0x08": "0x100522bb",
+   "0x0A": "0x1005164a",
+   "0x0B": "0x10051771",
+   "0x0C": "0x1005179f",
+   "0x11": "0x10051c32",
+   "0x12": "0x10051c6e",
+   "0x13": "0x10051c9c",
+   "0x17": "0x10051daf",
+   "0x19": "0x10051e36",
+   "0x1A": "0x10051e4f",
+   "0x1F": "0x10052081",
+   "0x21": "0x100504c1",
+   "0x22": "0x10050707",
+   "0x23": "0x10050740",
+   "0x31": "0x100517f4",
+   "0x3B": "0x1005035b",
+   "0x3D": "0x1004f0eb",
+   "0x3E": "0x1004f2db",
+   "0x3F": "0x1004f2f5",
+   "0x40": "0x1004f311",
+   "0x41": "0x1004f340",
+   "0x44": "0x1004ee4a",
+   "0x45": "0x1004f8e5",
+   "0x46": "0x1004fc85",
+   "0x47": "0x1004fd62",
+   "0x48": "0x1004fe57",
+   "0x49": "0x1004fd94",
+   "0x67": "0x1004f062",
+   "0x69": "0x10050b27"
+  },
+  "sec3_handlers_cited": {
+   "0x05": "0x1004d928",
+   "0x08": "0x1004da39",
+   "0x0B": "0x1004d808 -> 0x1003e500",
+   "0x0C": "0x1004d822",
+   "0x0D": "0x1004df8b",
+   "0x0F": "0x1004b975",
+   "0x10": "0x1004b9e8",
+   "0x11": "0x1004ba40",
+   "0x26": "0x1004c555",
+   "0x29": "0x1004c5d7",
+   "0x2A": "0x1004c633",
+   "0x2B": "0x1004c671",
+   "0x2C": "0x1004c6cb",
+   "0x2E": "0x1004b052",
+   "0x2F": "0x1004c48f",
+   "0x3C": "0x1004d40a",
+   "0x3D": "0x1004d48e",
+   "0x3E": "0x1004d4c2",
+   "0x3F": "0x1004d5ef",
+   "0x44": "0x1004bfdf",
+   "0x45": "0x1004db92",
+   "0x4E": "0x1004ddb6",
+   "0x4F": "0x1004dbeb"
+  },
+  "colour_rules": {
+   "0x17": "byte += unsigned rand % bound (0x1006bf60), u8 wrap (0x1003e630/640/650)",
+   "0x1A": "words 0..2 += signed rand % v (0x1006bf40), 16-bit add",
+   "0x0B": "byte = clamp((byte << 8) + trunc(word x frames), 0, 0xffff) >> 8, words 0..3 = R, G, B, A",
+   "0x0C": "word += trunc(m x dt_seconds)"
+  },
+  "association": "0x10053c80 recomputes the origin from association record +0x98 and the payload attach selector (dword 1 bits 2..9)",
+  "emit_child": "0x1004e7e6: countdown +0xd6 = trunc(step + 1), +0xcc = 0, one update 0x100496f0 anchored at the dying element, stop 0x10053890, countdown restored",
+  "clock": "[0x1047d158] +0xeac dt seconds (getter 0x1004e3e0), +0xeb0 60 Hz frame step max(60/fps, 1) (getter 0x1004e3d0); day fraction float 0x1065dccc",
+  "random": "0x1006be20 MT19937; 0x1006bf40 signed mod; 0x1006bf60 unsigned mod; 0x1006bf80 [0, x); 0x1006bfd0 [-x, x)",
+  "source": "Static reads of build/reference-november/generated/all funcs_004.c and funcs_005.c instruction comments; FX-C1 native_contracts reused."
+ },
+ "comparison": "FX-C2 confirms the FX-C1 0x1A finding: the reference adds a signed rand % v in (-|v|, |v|) to colour words 0..2; Kuluu adds round(unit x v) to all four channels, one-sided. With 0x17 (integer, u8 wrap) and the 0x0B applier (sub-byte fraction dropped per update, alpha transformed), it is filed as kuluu-next-dwfc.4.7. The 0x0C rate (dwfc.4.3) and the oscillation appliers (dwfc.4.4) are FX-C1 bugs; FX-C2's duplicate oscillation bug dwfc.4.8 was closed into dwfc.4.4. 0x26 probably contradicts Kuluu's half-rate accumulation; it waits on fk50.42. Kuluu matches the creation variance draws, 0x08/0x41/0x67, the 0x3B counter, 0x11 association, sec4 relife and emit-child, ToD clock curves, the moon phase frame, the mesh lookup scope and distance fade. Billboard orientation, texture name tiers, child cascade, track seeding and the 0x4E/0x4F tint order remain partial with owners.",
+ "architecture": "All cited behaviour stays in kuluu-render particle_sim.rs (ParticleSimPlugin path, fed by SchedulerRuntimePlugin stage events); DAT layouts stay in ffxi-dat particle_gen.rs. No boundary change is needed for the bugs: each corrects arithmetic inside the existing owner. The scheduler split remains kuluu-next-7m8.24. Baseline profile only; no optional plugin is involved.",
+ "beads": {
+  "created": [
+   {
+    "id": "kuluu-next-dwfc.4.7",
+    "type": "bug",
+    "priority": 3,
+    "title": "Particles: colour transform applier and colour variance arithmetic differ from the pinned handlers (sec3 0x0B, sec2 0x17/0x1A)"
+   },
+   {
+    "id": "kuluu-next-dwfc.4.8",
+    "type": "bug",
+    "priority": 3,
+    "title": "Oscillation appliers (closed as duplicate of kuluu-next-dwfc.4.4)"
+   },
+   {
+    "id": "kuluu-next-dwfc.4.9",
+    "type": "task",
+    "priority": 3,
+    "title": "Particles: record the 0x1F camera ring, the 0x2F rotation side effect, the 0x3B y-flip and the element draw alpha from the pinned reference"
+   },
+   {
+    "id": "kuluu-next-dwfc.4.10",
+    "type": "task",
+    "priority": 3,
+    "title": "Particles: record billboard orientation per BillBoardType (camera axial, Xz, movement, screen) from the pinned draw path"
+   },
+   {
+    "id": "kuluu-next-dwfc.4.11",
+    "type": "task",
+    "priority": 3,
+    "title": "Particles: record texture link name resolution (qualified, local-only, truncated id) for D3m and sprite-sheet generators"
+   }
+  ],
+  "linked": [
+   "kuluu-next-dwfc.4.3",
+   "kuluu-next-dwfc.4.4",
+   "kuluu-next-dwfc.4.5",
+   "kuluu-next-dwfc.4.6",
+   "kuluu-next-fk50.42",
+   "kuluu-next-fk50.81",
+   "kuluu-next-f6s0.39.4",
+   "kuluu-next-f6s0.20.18",
+   "kuluu-next-dwfc.7.2",
+   "kuluu-next-7m8.24"
+  ],
+  "comments": [
+   "kuluu-next-dwfc.4.4",
+   "kuluu-next-dwfc.4.5",
+   "kuluu-next-dwfc.4.6",
+   "kuluu-next-fk50.42",
+   "kuluu-next-f6s0.39.4",
+   "kuluu-next-dwfc.4"
+  ]
+ },
+ "scorecard_observations": [
+  {
+   "row": "world-render: Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)",
+   "concern": "Status matched after the 2026-12-02 re-trial, but the scenario text still says the moon 'differs in tint and elevation'. The wording is stale."
+  },
+  {
+   "row": "world-render: Home point crystal translucency and base effect",
+   "concern": "Matched on ref-sh92/nat-sh92 with no bead and no Kuluu build recorded. Recheck against a current Kuluu build; the base effect uses sec2 0x0B with sec3 0x05."
+  },
+  {
+   "row": "world-render: Spell casting animation and aura: white magic (Cure)",
+   "concern": "Matched, but it does not record whether the aura uses sec2 0x17/0x1A or sec3 0x0B. Re-trial after kuluu-next-dwfc.4.7 if it does."
+  }
+ ],
+ "missing_rows": [
+  "Colour of an effect that uses sec2 0x17/0x1A or sec3 0x0B, paired (kuluu-next-dwfc.4.7).",
+  "La Theine effe/wata spray sway (oscillation and flipbook), paired with saved graphics (kuluu-next-dwfc.4.4; water note S6).",
+  "Melee hit spark (hit1 g010) and critical flash (hi14 g140) shape, paired (kuluu-next-dwfc.4.10).",
+  "ParticleDampen (0x1E) on a live generator: live elements vanish at once or play out (FX-C3 / kuluu-next-dwfc.4).",
+  "Distance fade with and without the 0x2E flag bit 0: element culled versus held at zero alpha."
+ ],
+ "evidence_sha256": {
+  "docs/reference-citation-effects-particle-contracts.json": "ce30b8a7ae8f9985a341d9966c3a1ea6196679f1c0fd6b8d6d295994f96e9d8a",
+  "docs/water-surface-research-20261202.md": "3c843fbd4ca69c7ef1f021f42380507ebf6a138fc013fa2be85ca2340897ee93",
+  "docs/item-use-particle-lifetime-observations.json": "6a2fa40a7930f44addef7665cd39cc63e1c13db95464b923df11ab18f4941f52",
+  "docs/waypoint-activation-scheduler-observations-20261129.json": "aaaca5673b8759b3799b31de17aae41f0a180e26e346216c9a57b3a316adb39d",
+  "docs/routine-auto-run-generator-observations-20261129.json": "92506f3b83918b1b0dc8aefb7bd3f9d4df3f3351df787e4b6079dc22f3773685",
+  "docs/actor-auto-run-generator-observations-20261129.json": "9ba4eadc4cc54881ba377c6486514f6a96877fc10a31a2922afbe545945dc27c",
+  "docs/particle-mesh-lookup-order-observations-20261129.json": "bf0b70a65548a38102e4ae00d83882755d22b98e268ede9e3c297b0243a26e6a",
+  "docs/port-water-draw-observations-20261129.json": "d36840ff1e72246be24d6fa6cea1117c338bc8987af1a95032e9c7e49230a5d2",
+  "docs/sandoria-lamp-draw-observations-20261129.json": "36a0f78a21f94a7eb3a65da8a3fd036008cdc96a28ab4407ade18261a8479075",
+  "docs/moon-phase-sheet-observations.md": "a4a4ccf08d0e1c94bf700fd81a1cd572aa1d7984e483c4f1407b4bb04fb810cc",
+  "docs/weather-generator-transition-observations-20261129.json": "5eac10cf5ad2e5aa0ecd5f06e9821f12618a14afafb111ac82268fae06bbb380",
+  "docs/thunder-lightning-paired-observations-20261129.json": "75b979d56299d4d34aaefebd6f0cedd198e860b843dfbb7c8b87f70da133bbe1",
+  "docs/particle-weather-sheet-population-observations-20261129.json": "9479177deff9aca3a80935ed1a8bcec7e4fbd130bcaec1228fbc499538ba01b4",
+  "docs/reference-citation-environment-scene-contracts.json": "4e21b7af264f8163588f7bc72c952d2ad684442256bd9c53038603948333798c",
+  "docs/reference-citation-environment-weather-contracts.json": "1e84fb05ea1f8993f11681e20ad2011f3dd864935e9f4d40d0da61c6dad19d84",
+  "docs/parity-scorecard.json": "b42ab7cd2b4ad34044d6ddac7abeb98171a8e9fcf94715efd011efca763d6d74"
+ },
+ "open_questions": {
+  "Q1": "0x26 velocity rotator: per-update fixed rotation versus Kuluu's half-rate accumulation (vtable identity, FX-C1 Q2; kuluu-next-fk50.42).",
+  "Q2": "0x3B render-time y-flip: no handler evidence (FX-C1 Q4; kuluu-next-dwfc.4.9).",
+  "Q3": "0x4E/0x4F modulate order and alpha-lane use (kuluu-next-f6s0.39.4).",
+  "Q4": "0x2F: does the element rotation also take the velocity rotation (kuluu-next-dwfc.4.9)?",
+  "Q5": "0x1E dampen: immediate expiry of live elements (FX-C3).",
+  "Q6": "Element draw alpha composition with +0x134 and the 0x16 colour (kuluu-next-dwfc.4.9)."
+ },
+ "coverage_exit": "All 85 indexed citations in the FX-C2 range have a disposition, a current line hash or a removal record, and an owner where work remains. dwfc.4 stays open for FX-C3 and its children.",
+ "priority": "kuluu-next-dwfc.4.3 and kuluu-next-dwfc.4.7 together (they touch the same colour words), then kuluu-next-dwfc.4.4. Then kuluu-next-fk50.42 (one vtable read may settle Q1), kuluu-next-dwfc.4.5, kuluu-next-dwfc.4.6, kuluu-next-dwfc.4.10, kuluu-next-dwfc.4.9 and kuluu-next-dwfc.4.11.",
+ "subsequent_batch": "FX-C3: scheduler_runtime.rs and the other effects files. When implementing Beads touch particle_sim.rs, replace the research/xim citations with the pinned handlers above and correct stale comments (0x1A one-sided draw, 0x17 float sum, 0x0B rgb-only, 0x0C rate, oscillation model).",
+ "resource_use": "Desk only. No client, server or trial account lease. Static reads of build/reference-november/generated/all funcs_004.c and funcs_005.c instruction comments, and stored observation documents."
+}
