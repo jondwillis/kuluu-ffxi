@@ -10590,7 +10590,7 @@
    "confidence": "exists",
    "scenario": "Config > Misc. Damage Display and Effects matrix jointly control floating damage by relation",
    "reachability": "LSB upstream: combat with a party plus an outside player. Option 19 is Log 0 / Both 1 / Screen 2; the consumer 0x100ad8f0 combines with the relation test in 0x100ade80.",
-   "state": "partial: Damage Display Log/Both/Screen paired on own and monster-to-self relations; Effects You->monster ON leaves popups in both clients; other relation rows and All effects not covered",
+   "state": "partial: Screen mode melee own and incoming hit/miss paired 2026-12-01 survey-485f-w14 (different); Log and Both from w9; T2, T3, T4, T5, T6 and T7 not collected",
    "reason": "No paired row establishes Screen/Both floating-number output by source/target relation or its interaction with the Effects matrix. Add a paired row and compare each output mode and relation.",
    "residual_of": "Config > Effects: On-screen damage display matrix hides floating damage per relation",
    "related_rows": [
@@ -10610,7 +10610,8 @@
    },
    "scorecard_rows": [
     "config: Config > Misc.: On-screen damage display Log/Both/Screen choice",
-    "config: Config > Effects: source and target relation toggles suppress battle effects"
+    "config: Config > Effects: source and target relation toggles suppress battle effects",
+    "config: Config > Misc.: Damage Display Screen shows popups and keeps hit, miss, critical and damage lines out of the rendered log"
    ]
   },
   {

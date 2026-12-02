@@ -21103,6 +21103,16 @@
    "evidence": "docs/party-two-client-paired-observations-20261201.json case style_lock_observer_timing; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu exe a626c108 (repo 85ac7e66) minimal-ui 30 FPS; chars Surveythrr/Surveythrn, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w16/; ref and kuluu sl1, sl3, sl4, sl5",
    "reason": "Wearers show the Robe at 3 s after unlock in both clients; observers still show the earlier look at 3, 35 and 95 s in both. Equipment-removal attack not tested.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Damage Display Screen shows popups and keeps hit, miss, critical and damage lines out of the rendered log",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9.1",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0, --reference-profile baseline (launch-generated, live_verified false), 1280x720, host MacBookPro, control port 54411; Kuluu /Users/jon/src/kuluu/target/debug/kuluu (existing build, not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture, key-drive 127.0.0.1:55411; 2026-12-01; pair svref1111/svnat1111 chars Surveyref(9, SMN99/WHM49)/Surveynat(10, THF99/WHM49), West Ronfaure (100), unkillable Forest Hare fixture (!exec setPos/NO_MOVE/setUnkillable on mob 17187090; Kuluu fought the same mob after mob 17187093 was not visible to Kuluu); server xi-trial; frames artifacts/survey-485f/w14/ref/m7.png (Misc. page Screen set), ref/t1b_00..23.png (incoming hit popup '2' with no battle line in the rendered log; ref/t1b_06.png), ref/t1b.log.json; artifacts/survey-485f/w14/kuluu/km6.png (Misc. page Screen set), kuluu/t1e_00..19.png (popups '20'/Miss with rendered log lines; kuluu/t1e_19.png)",
+   "reason_class": "needs-fix",
+   "reason": "With Damage Display Screen on both clients and melee against an unkillable Forest Hare, the reference shows floating damage popups and the log window only lists skill-up lines (no 'hits ... for N points', 'misses', 'scores a critical hit' or 'takes N points' lines). Kuluu shows the popups and still prints every hit, miss, critical and damage line. Log and Both modes, other relations, spells and weapon skills were not re-collected. The reference chat_log API was scored only against rendered frames.",
+   "identity": "november"
   }
  ]
 }
