@@ -743,6 +743,37 @@ mod plugin_tests {
         assert!(emitted_feedback(&mut app).is_empty());
     }
 
+    #[test]
+    fn text_dispatch_works_without_minimap_widget_or_topdown_backend() {
+        use kuluu_render::minimap::{
+            topdown::TopdownCullPolicy, MinimapView, MinimapVisible, MinimapZoom,
+        };
+        let (mut app, mut rx) = app(true);
+        app.world_mut().remove_resource::<MinimapView>();
+        app.world_mut().remove_resource::<MinimapVisible>();
+        app.world_mut().remove_resource::<MinimapZoom>();
+        app.world_mut().remove_resource::<TopdownCullPolicy>();
+        for (line, expected) in [
+            ("//minimap", "visible=unavailable cull=unavailable"),
+            ("//minimap zoom in", "minimap widget unavailable"),
+            ("//minimap cull 7", "top-down backend unavailable"),
+            ("//minimap mode auto", "mode=auto"),
+        ] {
+            submit_line(&mut app, line);
+            assert!(
+                app.world()
+                    .resource::<SceneState>()
+                    .local_toasts
+                    .iter()
+                    .any(|msg| msg.text.contains(expected)),
+                "{line}"
+            );
+        }
+        submit_line(&mut app, "/map");
+        assert_eq!(menu_kinds(&app), [MenuKind::Map]);
+        assert!(sent(&mut rx).is_empty());
+    }
+
     fn map_app() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
         use crate::view_native::input::{AutoRun, TabCycleStack, WorldInputClaim};
         let (mut app, rx) = app(true);

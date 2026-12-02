@@ -599,9 +599,14 @@ pub(super) fn apply_slash_outcome(
         SlashOutcome::SetMinimap(op) => {
             use crate::view_native::slash_commands::MinimapOp;
             use kuluu_render::minimap::MinimapMode;
-            let chat = match op {
-                MinimapOp::Status => {
-                    let zone = scene_state.snapshot.zone_id;
+            let zone = scene_state.snapshot.zone_id;
+            let half = kuluu_render::minimap::zone_half_span(
+                slash_writers
+                    .minimap_state
+                    .active_aabb(*slash_writers.minimap_mode),
+            );
+            let chat = match (op, slash_writers.minimap_widget.as_mut()) {
+                (MinimapOp::Status, widget) => {
                     let resolved = slash_writers
                         .minimap_state
                         .resolved_mode(*slash_writers.minimap_mode);
@@ -610,89 +615,76 @@ pub(super) fn apply_slash_outcome(
                     } else {
                         "not baked"
                     };
-                    format!(
-                        "/minimap: mode={:?}→{:?} visible={} cull={:.1} zone={} | retail: {} | top-down: {}",
-                        *slash_writers.minimap_mode,
-                        resolved,
-                        slash_writers.minimap_visible.0,
-                        slash_writers.topdown_cull.top_cull_yalms,
+                    let visible =
+                        widget.map_or_else(|| "unavailable".into(), |w| w.visible.0.to_string());
+                    let cull = slash_writers.topdown_cull.as_ref().map_or_else(
+                        || "unavailable".into(),
+                        |p| format!("{:.1}", p.top_cull_yalms),
+                    );
+                    format!("/minimap: mode={:?}→{:?} visible={visible} cull={cull} zone={} | retail: {} | top-down: {top_down}",
+                        *slash_writers.minimap_mode, resolved,
                         zone.map(|z| z.to_string()).unwrap_or_else(|| "—".into()),
-                        minimap_retail_desc(&slash_writers.minimap_state, zone),
-                        top_down,
-                    )
+                        minimap_retail_desc(&slash_writers.minimap_state, zone))
                 }
-                MinimapOp::Show => {
-                    slash_writers.minimap_visible.0 = true;
-                    "/minimap: shown".into()
-                }
-                MinimapOp::Hide => {
-                    slash_writers.minimap_visible.0 = false;
-                    "/minimap: hidden".into()
-                }
-                MinimapOp::Toggle => {
-                    let next = !slash_writers.minimap_visible.0;
-                    slash_writers.minimap_visible.0 = next;
-                    format!("/minimap: {}", if next { "shown" } else { "hidden" })
-                }
-                MinimapOp::ModeTopDown => {
+                (MinimapOp::ModeTopDown, _) if slash_writers.topdown_cull.is_some() => {
                     *slash_writers.minimap_mode = MinimapMode::TopDown;
                     "/minimap: mode=top-down".into()
                 }
-                MinimapOp::ModeRetail => {
+                (MinimapOp::ModeRetail, _) => {
                     *slash_writers.minimap_mode = MinimapMode::Retail;
-                    let zone = scene_state.snapshot.zone_id;
                     format!(
                         "/minimap: mode=retail | {}",
                         minimap_retail_desc(&slash_writers.minimap_state, zone)
                     )
                 }
-                MinimapOp::ModeAuto => {
+                (MinimapOp::ModeAuto, _) => {
                     *slash_writers.minimap_mode = MinimapMode::Auto;
                     "/minimap: mode=auto".into()
                 }
-                MinimapOp::SetCull(v) => {
-                    slash_writers.topdown_cull.top_cull_yalms = v;
-                    format!("/minimap: cull={v:.1} yalms (re-baking next frame)")
+                (MinimapOp::SetCull(v), _) => match slash_writers.topdown_cull.as_mut() {
+                    Some(policy) => {
+                        policy.top_cull_yalms = v;
+                        format!("/minimap: cull={v:.1} yalms (re-baking next frame)")
+                    }
+                    None => "/minimap: top-down backend unavailable".into(),
+                },
+                (MinimapOp::ModeTopDown, _) => "/minimap: top-down backend unavailable".into(),
+                (_, None) => "/minimap: minimap widget unavailable".into(),
+                (MinimapOp::Show | MinimapOp::Hide | MinimapOp::Toggle, Some(w)) => {
+                    w.visible.0 = match op {
+                        MinimapOp::Toggle => !w.visible.0,
+                        _ => op == MinimapOp::Show,
+                    };
+                    format!("/minimap: {}", if w.visible.0 { "shown" } else { "hidden" })
                 }
-                MinimapOp::ZoomIn => {
-                    let half = kuluu_render::minimap::zone_half_span(
-                        slash_writers
-                            .minimap_state
-                            .active_aabb(*slash_writers.minimap_mode),
+                (MinimapOp::ZoomIn | MinimapOp::ZoomOut, Some(w)) => {
+                    let factor = kuluu_render::minimap::ZOOM_STEP_FACTOR;
+                    w.zoom.zoom_by(
+                        if op == MinimapOp::ZoomIn {
+                            1.0 / factor
+                        } else {
+                            factor
+                        },
+                        half,
                     );
-                    slash_writers
-                        .minimap_zoom
-                        .zoom_by(1.0 / kuluu_render::minimap::ZOOM_STEP_FACTOR, half);
-                    slash_writers.minimap_view.idle_frames = 0;
-                    format_zoom_status(&slash_writers.minimap_zoom)
+                    w.view.idle_frames = 0;
+                    format_zoom_status(&w.zoom)
                 }
-                MinimapOp::ZoomOut => {
-                    let half = kuluu_render::minimap::zone_half_span(
-                        slash_writers
-                            .minimap_state
-                            .active_aabb(*slash_writers.minimap_mode),
-                    );
-                    slash_writers
-                        .minimap_zoom
-                        .zoom_by(kuluu_render::minimap::ZOOM_STEP_FACTOR, half);
-                    slash_writers.minimap_view.idle_frames = 0;
-                    format_zoom_status(&slash_writers.minimap_zoom)
-                }
-                MinimapOp::ZoomFit => {
-                    slash_writers.minimap_zoom.radius_yalms = None;
-                    slash_writers.minimap_view.idle_frames = 0;
+                (MinimapOp::ZoomFit, Some(w)) => {
+                    w.zoom.radius_yalms = None;
+                    w.view.idle_frames = 0;
                     "/minimap zoom: fit-to-zone".into()
                 }
-                MinimapOp::ZoomSet(r) => {
+                (MinimapOp::ZoomSet(r), Some(w)) => {
                     let clamped = r.max(kuluu_render::minimap::ZOOM_MIN_RADIUS);
-                    slash_writers.minimap_zoom.radius_yalms = Some(clamped);
-                    slash_writers.minimap_view.idle_frames = 0;
+                    w.zoom.radius_yalms = Some(clamped);
+                    w.view.idle_frames = 0;
                     format!("/minimap zoom: radius={clamped:.0} yalms")
                 }
-                MinimapOp::ZoomReset => {
-                    *slash_writers.minimap_zoom = kuluu_render::minimap::MinimapZoom::default();
-                    slash_writers.minimap_view.pan_offset_xz = bevy::math::Vec2::ZERO;
-                    slash_writers.minimap_view.idle_frames = 0;
+                (MinimapOp::ZoomReset, Some(w)) => {
+                    *w.zoom = kuluu_render::minimap::MinimapZoom::default();
+                    w.view.pan_offset_xz = bevy::math::Vec2::ZERO;
+                    w.view.idle_frames = 0;
                     "/minimap zoom: reset to defaults".into()
                 }
             };
