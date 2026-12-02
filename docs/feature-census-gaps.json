@@ -2665,7 +2665,8 @@
     "client_contract": "Zone 280 events: furrow Talk 1012-1014 (p0 rank, p1 seed, p2 fertilizer, p3 seconds, p4 sprouts, p7 stage; query 7342), seed trade 1006-1008, fertilizer 1009-1011; grove Talk 1017-1024 (query 7372, hide by p2/p7), trade 1025-1032; vein Talk 1041-1048 (query 7387), trade 1049-1056; Pond Dredger 1003 (query 7399, No = 0x40000000) and bait trade 1002.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01",
-    "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-furrow-1012-1014, mog-garden-grove-1017-1032, mog-garden-vein-1041-1056 and mog-garden-pond-dredger-1003 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlays start Talk/Trade events 1012-1014/1006-1011, 1017-1032, 1041-1056 and 1002-1003 with preset params (synS, synT). Reveal the hidden actors with one !exec. Event ids verified against the actor blocks of ROM/303/28.DAT. Not producible: result events 1033-1040 and 1057-1064, growth timers and harvest awards. Entry from the exit menu stays on the existing rows. Offline-tested only; live paired trial pending."
+    "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-furrow-1012-1014, mog-garden-grove-1017-1032, mog-garden-vein-1041-1056 and mog-garden-pond-dredger-1003 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlays start Talk/Trade events 1012-1014/1006-1011, 1017-1032, 1041-1056 and 1002-1003 with preset params (synS, synT). Reveal the hidden actors with one !exec. Event ids verified against the actor blocks of ROM/303/28.DAT. Not producible: result events 1033-1040 and 1057-1064, growth timers and harvest awards. Entry from the exit menu stays on the existing rows. Offline-tested only; live paired trial pending.",
+    "static_pass_h18": "2026-12-01 survey-485f-h18 re-verified actor/event pairing in ROM/303/28.DAT against the four existing fixtures; no change. Next step is the paired live trial with the provider overlays."
    },
    "evidence": "Existing row is the Mog House exit menu (different, needs-fix), not garden entry or gathering. GM-warped paired Green Thumb menu and zero-star count observed; normal entry and gathering remain open. See kuluu-next-f6s0.24.15. Paired GM-staged Green Thumb shop contents, initial preview and Escape return match for the local provider; no purchase or normal entry was tested. See kuluu-next-f6s0.24.15 and artifacts/garden-retrial94. Paired staged mission/badge entry matches menu, decline and arrival; Kuluu speaker is ??? while reference names Dangueubert. Eligibility and scrolled choices remain open. See artifacts/garden-entry94. | h7 2026-12-01: Row covers entry only.",
    "scorecard_rows": [
@@ -2773,7 +2774,7 @@
    "scenario": "Cutscene and event music changes",
    "basis": "knowledge of the retail client",
    "existing_row": null,
-   "reachability": "needs an event whose client DAT carries opcode 0x5C; LSB only supplies csid via !cs; concrete csid not found statically",
+   "reachability": "reachable: zone-block events with 0x5C set and restore found statically; GM !cs <csid> in the zone plays them.",
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
    "confidence": "exists",
@@ -2781,11 +2782,11 @@
    "triage": {
     "fixture_group": "audio-silent-log",
     "reachable_on_xi_trial": "yes: event scripts with music opcodes exist; !cs plays a cutscene",
-    "staging": "Pick an event whose script changes music (e.g. a mission cutscene with its own track); run '!cs <id>' on both with music logs; record track change at event start and restore at end.",
+    "staging": "Northern San d'Oria (!zone 231) !cs 70: 0x5C slots 0/1 -> song 126 at offsets 20285/20289, restore to 107 at 20588/20592 before EXECEND (ROM/21/40.DAT). Port San d'Oria (!zone 232) !cs 22: 126 then 107 (11759, 12103; ROM/21/41.DAT); !cs 17 adds 0x5D fade (8559) and track 159. Lower Jeuno (!zone 245) !cs 33: 127 then 110. Record track change at start and restore timing on both clients with music logs.",
     "kuluu_state": "present: EventCue::MusicSong -> AgentEvent::MusicChanged (kuluu-session/src/event_dialog.rs:1594-1783); restore policy unobserved",
-    "provider": "reachable-with-staging",
+    "provider": "reachable",
     "client_contract": "Event opcodes 0x5C MUSIC (set slot song, optional start volume), 0x5D MUSICVOLUME, 0x9A MUSICREADWAIT (ffxi-event opcode_meta.rs:1378, vm.rs, cue.rs:409-417).",
-    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-12-01 survey-485f-h18 (pinned DAT static linear decode, game 30261102_0; live paired trial still required); earlier: 2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
    "evidence": "Row 'npc: Story cutscene: music suppression or change' (matched) is scoped to CoP 8-4 csid 758, where both keep the zone track; the zm81.1 comment by survey-e366 says events whose script changes music are not covered.",
    "owner_history": [
