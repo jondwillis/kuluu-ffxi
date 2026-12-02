@@ -90,6 +90,7 @@ impl Plugin for ConfigPagesPlugin {
             .init_resource::<MacroPaletteLayout>()
             .init_resource::<WindowPattern>()
             .init_resource::<EffectFilter>()
+            .init_resource::<kuluu_render::chat_filter::ChatFilterPolicy>()
             .insert_resource(ConfigStoreRes::load_or_default())
             .add_systems(
                 Update,
@@ -107,6 +108,7 @@ impl Plugin for ConfigPagesPlugin {
                     apply_window_pattern,
                     apply_effect_filter,
                     server_fields::dispatch_character_information,
+                    server_fields::follow_server_chat_filter_words,
                     server_fields::dispatch_chat_filters,
                     server_fields::dispatch_filter_switches,
                     server_fields::dispatch_style_lock,

@@ -62,6 +62,7 @@ pub mod dat_vos2;
 pub mod debug_chat;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod distortion_pass;
+pub mod chat_filter;
 pub mod effect_filter;
 pub mod element_sort;
 pub mod entity_table;

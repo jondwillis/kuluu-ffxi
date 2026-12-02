@@ -29,6 +29,7 @@ fn app_on(page: ConfigPageId) -> App {
         .init_resource::<kuluu_render::hud::macro_bar::MacroPaletteLayout>()
         .init_resource::<WindowPattern>()
         .init_resource::<SceneState>()
+        .init_resource::<kuluu_render::chat_filter::ChatFilterPolicy>()
         .init_resource::<ButtonInput<KeyCode>>()
         .init_resource::<Time>()
         .init_resource::<kuluu_render::hud::config_page::KeyAssignView>()
@@ -43,6 +44,7 @@ fn app_on(page: ConfigPageId) -> App {
                 apply_macro_palette_layout,
                 apply_window_pattern,
                 server_fields::dispatch_character_information,
+                server_fields::follow_server_chat_filter_words,
                 server_fields::dispatch_chat_filters,
                 server_fields::dispatch_filter_switches,
                 server_fields::dispatch_style_lock,
@@ -783,6 +785,35 @@ fn battle_filter_restore_and_edit_keep_unassigned_bits() {
             high: 0x8000_0001,
         }]
     );
+}
+
+#[test]
+fn the_chat_filter_policy_follows_received_and_sent_words_and_clears_with_them() {
+    use kuluu_render::chat_filter::ChatFilterPolicy;
+    let (mut app, mut rx) = server_app(ConfigPageId::ChatFilters);
+    let scene = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
+    scene.self_char_id = Some(11);
+    scene.chat_filter_words = Some([0x10, 0]);
+    app.update();
+    let words = |app: &App| app.world().resource::<ChatFilterPolicy>().words;
+    assert_eq!(words(&app), Some([0x10, 0]));
+    press(&mut app, &[Key::Enter]);
+    leave_page(&mut app);
+    let sent = drain(&mut rx);
+    let [AgentCommand::SetChatFilters { low, high }] = sent[..] else {
+        panic!("expected one send, got {sent:?}");
+    };
+    assert_eq!(
+        words(&app),
+        Some([low, high]),
+        "the sent words govern at once"
+    );
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .chat_filter_words = None;
+    app.update();
+    assert_eq!(words(&app), None, "character replacement clears the policy");
 }
 
 #[test]
