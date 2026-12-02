@@ -23274,6 +23274,66 @@
    "reason_class": "needs-fix",
    "reason": "Single lit trial: Kuluu draws a spark burst when the monster hits the party member; reference showed none in 16 sampled frames; popups present on both; provisional until a denser capture Provisional single trial; vxne.4.7 requires a dense confirm capture first.",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension window with the unlock: category list and Celestite pane",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.5.4",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the Trust Ascension window (category list, Tank Celestite pane) under the 0x08F fixture. Kuluu has only the Status row text; no Trust Ascension window exists in Kuluu code. Missing feature."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests > Vana'Bout objective list with progress bars",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the Vana'Bout objective list with progress bars. Kuluu Quests prints 'This command is not available yet.' Missing feature."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout objective detail with progress and the select-and-hold removal prompt",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows detail text, 1/3 progress and 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' Kuluu has no RoE window. c2s 0x10D not captured."
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog Tablet field entity model and name label in West Ronfaure",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.36.1",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the Mog Tablet NPC model with a name label; Kuluu draws a yellow placeholder disc with no label. Not an intended difference."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: s2c 0x0E6 mode 3 Rook proximity chat lines (Rook and no-Rook)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.2",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the Rook and no-Rook chat lines from the 0x0E6 mode 3 fixtures; Kuluu prints neither. Scoreboard fixture visible in neither client (not covered)."
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: s2c 0x0E6 mode 2 score widget and allegiance nameplate icon",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "At allegiance 6 in zone 44 the reference shows the allegiance nameplate icon and a 0 - 0 score widget; Kuluu shows neither. Zone lines 7440/7468 appear in both."
   }
  ]
 }
