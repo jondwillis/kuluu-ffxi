@@ -25478,6 +25478,33 @@
    "reason_class": "needs-fix",
    "reason": "Reference draws moving fish elements; Kuluu draws none in 20 s.",
    "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: Casting Time gauge fill rate and close at server finish (Cure self-cast, light capture)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json case e/d_cast_gauge_rate; artifacts/survey-485f/w63/ref/c2_r_solo, kuluu/c2_k_solo",
+   "reason": "Both fill about 36%/s (byte 8 x 20 ticks, full 2.7 s) and close near full at the server finish.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduler StopRoutine (0x5F) with two same-model actors on screen: overlapping Cure auras",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.12",
+   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json case a; artifacts/survey-485f/w63/ref/p1_r, kuluu/p1_k",
+   "reason": "B's aura outlasts A's release in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Scheduler 0x3C blocking link: Cure on a party member plays release motion and burst on the caster and sparkle on the target",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.14",
+   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json case b; artifacts/survey-485f/w63/ref/p3_r, kuluu/p2_k",
+   "reason": "Caster plays shot and burst, target plays the sparkle, in both clients.",
+   "identity": "november"
   }
  ]
 }
