@@ -22254,6 +22254,112 @@
    "reason_class": "needs-fix",
    "reason": "The reference draws 1 to 3 haze fans (copy of the scene target to 256x256, then a textured fan) at 21:33 to 22:04. Kuluu draws no haze, because zone-static 0x22 generators are never dispatched. The visual size of the reference patch is unmeasured; fk50.99 decides tolerance with a paired comparison.",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Bastok Mines opening event map: zoom, focus, dialogue and side menu",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.40",
+   "evidence": "docs/bastok-opening-map-observations.md; artifacts/implement-d353-map/ref-map-settled-{a,b}.png and event-patched-settled-{a,b}.png.",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu hides the centered dialogue and shows the marker list. Three sheet landmarks remain 19–23 pixels right and 55–56 pixels down.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Bastok Mines opening event map: Arva marker and roster colors",
+   "status": "different",
+   "bead": "kuluu-next-7m8.20.6",
+   "evidence": "artifacts/implement-d353-map/ref-map-settled-b.png and event-patched-settled-b.png.",
+   "reason_class": "needs-fix",
+   "reason": "The November reference uses green for Arva and the roster. Kuluu shows a lilac marker and pink slots.",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Bastok player map: first-open magnification and edge after acquiring the map",
+   "status": "different",
+   "bead": "kuluu-next-7m8.20.5",
+   "evidence": "docs/bastok-opening-map-observations.md; artifacts/implement-d353-map/ref-cal-{owned,second}-map.png, cold-owned-{1,2}.png and ordinary-fit.txt.",
+   "reason_class": "needs-fix",
+   "reason": "At the two matched positions, the reference map moves 0,+35 pixels. Kuluu moves +34 to +35,+40. Character zoom fitted to 4.375 and 5.000 screen pixels per sheet pixel.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "South San d'Oria lamp switches on between 18:48 and 19:24 Vana (paired frames every 2 s)",
+   "status": "matched",
+   "bead": "kuluu-next-45l.1",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason": "Kuluu glow rises from 18:51, reference lamp brightens at about 19:00-19:06; within a few Vana minutes.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "South San d'Oria lamp fades out between 06:20 and 06:56 Vana (paired frames every 2 s)",
+   "status": "matched",
+   "bead": "kuluu-next-45l.1",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason": "Both fade out 06:20-06:56.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "South San d'Oria lit lamp glass and halo brightness at night",
+   "status": "different",
+   "bead": "kuluu-next-ycuz",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Reference lit glass bright yellow-white with a wide halo; Kuluu glass dull, halo smaller and dimmer.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scene light at 18:00 Vana: sun-to-moon swap is smooth in the reference, a step in Kuluu",
+   "status": "different",
+   "bead": "kuluu-next-fk50.15.5",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu scene mean luminance jumps about +25% within 4 s at 18:01; reference falls smoothly.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina sky colour at 06:00, 09:00 and 12:00 Vana (clear weather)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.2",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason": "Sky band mean RGB within about 0.9 of the reference at all three hours.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina night sky brightness at 19:00, 21:00, 00:00 and 03:00 Vana",
+   "status": "different",
+   "bead": "kuluu-next-rq2o",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Hue agrees but Kuluu is darker: 0.83, 0.78, 0.35 and 0.73 of the reference band mean.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night sky: waxing crescent and quarter moon shape, tint and position (Selbina dock, west, 03:00, 7-day steps)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.39.4",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason": "Steps N=4 and N=6 match in shape, cyan then violet tint, size and position.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.96",
+   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a blue gibbous disc lower in the sky; Kuluu draws a full red disc high in frame.",
+   "identity": "november"
   }
  ]
 }
