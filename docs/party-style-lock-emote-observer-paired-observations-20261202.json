@@ -1,0 +1,117 @@
+{
+ "schema": "kuluu.paired-observations.v1",
+ "date": "2026-12-02",
+ "actor": "survey-485f-w39",
+ "owners": [
+  "kuluu-next-vxne.25",
+  "kuluu-next-1yjl.13"
+ ],
+ "identity": {
+  "host": "MacBookPro.lan (Darwin 27)",
+  "game": "30261102_0; FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, run-reference.py --reference-profile baseline --accept-agreement, 1280x720, control port 54390, silent no-device audio, manifest not re-read key by key (control addon only, no overrides)",
+  "kuluu": "target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc (main fe313e89, not rebuilt), run-client.py --menu-profile baseline, minimal-ui Reference Minimum 30 FPS, muted, captures 2560x1440 resized to 1280x720, key-drive 127.0.0.1:55391",
+  "commits_since_pin": "No commits touching kuluu/, kuluu-render/ or kuluu-session/ landed on origin/kuluu-main after fe313e89 up to d80b4cb4 for this scenario (git log fe313e89..HEAD -- crates returned none; later commits touch Check, Map and Escutcheon only).",
+  "server": "xi-trial (local LSB)",
+  "leases": [
+   "account:svref1111",
+   "account:svnat1111",
+   "reference-port:54390",
+   "kuluu-keydrive-port:55391",
+   "build:target/idx-survey-w35 (shared read)"
+  ]
+ },
+ "fixture": {
+  "characters": "Surveyref (char 9, account svref1111, reference client) and Surveynat (char 10, account svnat1111, Kuluu client); both Hume, gmlevel 5 already (not changed)",
+  "snapshot": "artifacts/survey-485f/w39/fixture/before.sql sha256 9f36d4d72540cfd1975f93b469b049b8a6df54abb5dd66d82b553c09a6912d72 (private, untracked)",
+  "staging": "GM !zone 230 (Southern San d'Oria), !pos 157 -2 158 and !pos 161.5 -2 160 (3 to 5 yalms apart, open daylight ground; !pos takes x y z only, a rotation argument is rejected), /pcmd add Surveynat and /join, !delitem of filler items and !additem 12600 Robe and 16535 Bronze Sword, !changejob RDM 99 for equip rights, /equip body Robe, /equip main 'Bronze Sword', /lockstyle on.",
+  "restore": "Single-column UPDATEs plus DELETE of the added char_equip and char_style rows (not on chars): artifacts/survey-485f/w39/fixture/restore1.sql and restore2.sql. after3.sql equals before.sql except char_history counters, char_recast times and chars last_logout/lastupdate/playtime. Remembered as 2026-12-02-survey-485f-w39-fixture."
+ },
+ "cases": [
+  {
+   "id": "A1a",
+   "gap": "Style Lock equipment removal",
+   "roles": "reference wearer, Kuluu observer",
+   "steps": "Static on via /lockstyle on with the Robe body and Bronze Sword equipped; then unequip body through Equipment menu (Robe), then main weapon (menu, Bronze Sword). DB check: char_equip rows removed, chars.isstylelocked stays 1, char_style body 12600 main 16535.",
+   "result": "Kuluu observer keeps showing the locked Robe look and the sword at the hip after both removals; reference wearer own rear view also keeps the Robe and sword. The lock is not released by removal. Frame sizes are small (sword is a thin shape); no change was visible between the frames before and after.",
+   "frames": [
+    "artifacts/survey-485f/w39/ref/A1a_lockon_2.png",
+    "artifacts/survey-485f/w39/kuluu/A1a_lockon_2.png",
+    "artifacts/survey-485f/w39/ref/A1a_pre_2.png",
+    "artifacts/survey-485f/w39/kuluu/A1a_pre_2.png",
+    "artifacts/survey-485f/w39/ref/A1a_post3_2.png",
+    "artifacts/survey-485f/w39/kuluu/A1a_post3_2.png",
+    "artifacts/survey-485f/w39/ref/A1a_post2_3.png",
+    "artifacts/survey-485f/w39/kuluu/A1a_post2_3.png"
+   ],
+   "status": "observed"
+  },
+  {
+   "id": "A1b",
+   "gap": "Style Lock equipment removal",
+   "roles": "Kuluu wearer, reference observer",
+   "steps": "/lockstyle on in Kuluu ('Style lock mode enabled.'), unequip Robe body (Equipment menu), then main weapon (an Onion Sword was equipped by cursor drift, then removed; DB shows no char_equip row after).",
+   "result": "Reference observer keeps showing the Robe look after body removal and after main removal (frames 3 s later too). Same as A1a. Kuluu wearer's own look was not captured from a rear camera; its camera faced the reference character.",
+   "frames": [
+    "artifacts/survey-485f/w39/ref/A1b_unbody_3.png",
+    "artifacts/survey-485f/w39/kuluu/A1b_unbody_3.png",
+    "artifacts/survey-485f/w39/ref/A1b_unmain2_late_2.png",
+    "artifacts/survey-485f/w39/kuluu/A1b_unmain2_late_2.png"
+   ],
+   "status": "observed"
+  },
+  {
+   "id": "A2",
+   "gap": "Style Lock Kuluu initial value for a character stored Static",
+   "steps": "Reference character set Static with /lockstyle on (DB chars.isstylelocked=1, char_style body 12600 main 16535), both clients shut down, same character logged into Kuluu (reference and Kuluu accounts were both free, so the character was logged in under the Kuluu client on its own account svref1111). Opened Config > Misc. 3.",
+   "result": "Kuluu Config Misc. 3 Style Lock row shows Normal underlined on first open (Weapon Effect ON, Style Lock Normal). The reference showed Static underlined for a stored-Static character on first open (w33, docs/party-two-client-paired-observations-20261201.json). First-load visible look in Kuluu: the Robe look (locked appearance) with the sword, body slot unequipped in DB, as the server look packet sets it. The Kuluu Config row does not follow the stored value.",
+   "frames": [
+    "artifacts/survey-485f/w39/kuluu/A2_first.png",
+    "artifacts/survey-485f/w39/kuluu/cf4.png"
+   ],
+   "status": "different"
+  },
+  {
+   "id": "B1",
+   "gap": "Observer emote frontal",
+   "roles": "reference performer, Kuluu observer; 5 frames at 0.6 s steps (times in artifacts/survey-485f/w39/times_Ba_ref.json, times_Ba2_ref.json, times_Ba3_ref.json), Kuluu camera on the performer's front side at about 4 yalms",
+   "per_emote": {
+    "doubt": "ref own view: right arm raised to the face at frames 3 to 5; Kuluu observer: no visible motion class (framing small)",
+    "shocked": "no visible motion in either client at this framing",
+    "sulk": "no visible motion in either",
+    "huh": "no clear motion in either (ref own diff small)",
+    "hurray": "ref own view: arm out at frame 1; Kuluu observer: performer seated on the ground at frame 5 (sit class) - differs from the reference arm gesture",
+    "slap": "no visible motion in either",
+    "jobemote rdm": "ref own view shows a brief airborne frame; Kuluu observer no visible motion; log line 'revels in a moment of stylish elegance.' only in the reference chat",
+    "jump": "ref own view: airborne at frame 1 of one run; Kuluu observer no jump seen (airtime under one frame interval, so a miss is possible)"
+   },
+   "frames_prefix": "artifacts/survey-485f/w39/ref|kuluu/Ba_<emote>_ref_<1..5>.png (emotes doubt shocked sulk huh hurray slap jobemote jump; jump2, jobemote2 repeats)",
+   "status": "partial"
+  },
+  {
+   "id": "B2",
+   "gap": "Observer emote frontal",
+   "roles": "Kuluu performer, reference observer; 5 frames at 0.6 s steps (times_Bb_kuluu.json); log lines in the Kuluu chat were the targeted forms (Surveyref was the Kuluu target)",
+   "per_emote": {
+    "doubt": "no visible motion in either",
+    "shocked": "no visible motion in either",
+    "sulk": "no visible motion in either",
+    "huh": "reference observer: right arm extended outward at frames 4 and 5; Kuluu own view: crouch at frames 3 to 5 - matches the existing needs-fix row (reference gesture, Kuluu crouch)",
+    "hurray": "no visible motion in the reference observer",
+    "slap": "no visible motion in either (arm extension of the earlier row not seen)",
+    "jump": "no visible motion in either (airtime short)",
+    "jobemote rdm": "no visible motion in either"
+   },
+   "frames_prefix": "artifacts/survey-485f/w39/ref|kuluu/Bb_<emote>_kuluu_<1..5>.png",
+   "status": "partial"
+  }
+ ],
+ "not_observed": [
+  "aim toward a target (needs a leased bow; not set up)",
+  "other races (both leased characters are Hume)",
+  "controlled facing: the reference heading cannot be set by GM (!pos rejects a rotation), so frontal views used the Kuluu camera or the performer's incidental heading",
+  "Kuluu wearer own rear look in A1b",
+  "per-emote class where both clients showed no motion at the capture rate (doubt, shocked, sulk, huh, slap, jump, jobemote): inconclusive, not scored"
+ ],
+ "scorecard_patch": "artifacts/survey-485f/w39/scorecard-patch.json"
+}
