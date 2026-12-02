@@ -1,0 +1,30 @@
+{
+ "schema": "kuluu.two-client-chat-filter-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w21",
+ "bead": "kuluu-next-1yjl.20",
+ "result": "No case scored. Cases A, B and C were not collected. The Kuluu half could not run: after a first launch with a void render and no zone change, the relaunch waited 901 s for a host capacity slot and timed out.",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, run-reference.py --reference-profile baseline --accept-agreement, 1280x720, control port 54421 (leased); host MacBookPro.lan",
+  "kuluu": "target/debug/kuluu sha256 prefix a626c1082e2b6448 (not rebuilt), repo HEAD 244b903ffcf5a3187090c25bf1c100e5d54f8858, run-client.py --menu-profile baseline minimal-ui 30 FPS, key drive 127.0.0.1:55421 (leased)",
+  "server": "xi-trial",
+  "pair": "sv5ref1114/sv5nat1114, chars Surveyfivr (17) and Surveyfivn (18)"
+ },
+ "cases": {
+  "A_battle_category_filters": {"census_gap": "Config > Chat Filters battle-message categories suppress their matching lines", "result": "not collected"},
+  "B_log_window_battle_routing_window2": {"census_gap": "Config > Log Window 1/Window 2 routing effects for chat, battle and system lines", "result": "not collected"},
+  "C_channel_off_and_hold_release": {"census_gap": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines", "result": "not collected"}
+ },
+ "findings": [
+  "Unscored Kuluu defect candidate: the first Kuluu launch rendered a grey void in Southern San d'Oria (230) with the other player Shadenative visible. Key-drive Enter did not open chat input (input_mode stayed world), and the client stayed in zone 230 while the server saved zone 100 for char 18 after a GM !zone 100. Not reproduced and not isolated, so no Bead was filed.",
+  "Host capacity: scripts/host_capacity.py reported 5.5 of 5 client units (3 Kuluu, 5 reference, load 23.7 on 10 CPUs); run-client.py waited 901 s without a slot.",
+  "West Ronfaure at the staging point (-403,-17,-214) is shared: the reference frame ref/r0.png shows another session's character Surveysixn adjacent. Combat staging there would also mix third-party battle lines and touches mobs another worker may use. A different mob location or a lock-server hold is needed.",
+  "Reference with Kuluu absent: GM !zone 100 and mob setPos(17187090) through chat_send worked; Kuluu key-drive typing is unreliable when a menu is open."
+ ],
+ "fixture": {
+  "saved": "artifacts/survey-485f/w21/fixture/before.sql (all char tables for charids 17,18)",
+  "changed": "pos_zone/pos/rot of chars 17 and 18 through GM commands and logout; mob 17187090 setPos only (no unkillable set)",
+  "restored": "UPDATE of chars 17 (230, -403,-16.98,-214, rot 0) and 18 (230, -405.624,-16.796,-224.146, rot 90); a later SELECT matches before.sql and chatfilters_1/2 (0, 1638400) were never changed. Reference ended with lease.py clear reference-port:54421, the Kuluu process was killed by pid."
+ },
+ "frames": "artifacts/survey-485f/w21/{ref,kuluu}/ (s0-s4, r0)"
+}
