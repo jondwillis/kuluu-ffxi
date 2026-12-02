@@ -427,9 +427,17 @@ def memory_guard():
     print(f'memory guard ok: {available:.1f} GiB available')
 
 
+def ensure_zone_address():
+    """Point every zone at the survey host. The map server binds only there, so clients must use it."""
+    compose('up', '-d', 'database')
+    wait_healthy(f'{PROJECT}-database-1')
+    private_sql(f"UPDATE zone_settings SET zoneip='{survey_host()}', zoneport={DATA_PORT};")
+
+
 def start_stack(first_time=False):
     stage(load_registry())
     seed()
+    ensure_zone_address()
     if first_time:
         # Right after seeding a fresh volume nothing else has written to it yet.
         write_baseline()
@@ -561,8 +569,7 @@ def write_baseline():
     BASELINE_DIR.mkdir(parents=True, exist_ok=True)
     BASELINE_DIR.chmod(0o700)
     compose('stop', *GAME_SERVICES, check=False)
-    compose('up', '-d', 'database')
-    wait_healthy(f'{PROJECT}-database-1')
+    ensure_zone_address()
     checksum = table_checksum()
     temp = dump.with_name(dump.name + '.tmp')
     sha_temp = sha_file.with_name(sha_file.name + '.tmp')

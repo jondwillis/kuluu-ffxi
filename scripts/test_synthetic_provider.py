@@ -333,6 +333,7 @@ class BaselineWrite(unittest.TestCase):
             'database_present': lambda: self.present,
             'compose': lambda *a, **k: self.calls.append('compose ' + a[0]),
             'wait_healthy': lambda *a: None, 'run_cmd': run_cmd, 'table_checksum': checksum,
+            'private_sql': lambda statement, **k: self.calls.append('zoneip'),
         }
         for name, value in patches.items():
             patcher = mock.patch.object(provider, name, value)
@@ -341,7 +342,7 @@ class BaselineWrite(unittest.TestCase):
 
     def test_stops_services_checksums_then_renames_temp_file(self):
         provider.write_baseline()
-        self.assertEqual(self.calls, ['compose stop', 'compose up', 'checksum', 'dump'])
+        self.assertEqual(self.calls, ['compose stop', 'compose up', 'zoneip', 'checksum', 'dump'])
         self.assertEqual(sorted(p.name for p in self.dir.iterdir()),
                          ['baseline.sha256', 'baseline.tables.json', 'xidb.sql'])
         self.assertEqual(json.loads((self.dir / 'baseline.tables.json').read_text())['checksum'], 'abc')
