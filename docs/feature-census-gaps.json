@@ -6814,14 +6814,14 @@
   },
   {
    "family": "party",
-   "scenario": "Master Level Sync notifications",
+   "scenario": "Master Level Sync notification text and Level Sync line colours",
    "basis": "docs/feature-census-system-messages.json message.party (error ranges 159 and 195-198; system ranges 11-12); Square Enix Nov 10 2021 update documents Master Level Sync.",
    "existing_row": null,
    "reachability": "LSB upstream has no master level storage or packets; a fixture would replay s2c 0x009 std message MesNo 324 with a numeric parameter.",
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: message 324 and Level Sync line matched, restriction and wear-off colours differ (rows party: Master Level Sync message 324; Level Sync restriction and wear-off line colors); master-level state and lines 235-238 open",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to message 324, lines 235-238 and line colours | Earlier: partial: message 324 and Level Sync line matched, restriction and wear-off colours differ (rows party: Master Level Sync message 324; Level Sync restriction and wear-off line colors); master-level state and lines 235-238 open",
    "evidence": "The 2021 official update defines Master Level Sync prerequisites and party outcomes: https://forum.square-enix.com/ffxi/threads/58770-November-10-2021-%28JST%29-Version-Update. The October binary message-family inventory flags sync notifications, but the exact messages and paired client behavior remain unobserved. The local server lacks the required master-level setup. | h7 2026-12-01: Rows cover message 324 and colour only.",
    "triage": {
     "fixture_group": "retail-only-content",
@@ -6849,6 +6849,7 @@
    },
    "scorecard_rows": [
     "party: Master Level Sync message 324 (synthetic 0x009)",
+    "party: Level Sync system messages 235-238 (synthetic 0x009)",
     "party: Level Sync restriction and wear-off line colors"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: class a. The state text is stale on lines 235-238: 'party: Level Sync system messages 235-238 (synthetic 0x009)' is matched. Master-level fields come in s2c 0x061 (handler 0x100994a0; Status item 0x10149ff0); message 324 comes through 0x009. Recipe: fixtures master-level-{locked,unlocked,highlight}-0x061 on xi-survey under server:lock (bundle kuluu-next-jo28). 0x0DD/0x0DF per-member master-level fields not inspected."
@@ -9733,14 +9734,14 @@
   },
   {
    "family": "npc",
-   "scenario": "Gold World Pass issuance, outstanding-pass inspection, expiry and one-time use",
+   "scenario": "Gold World Pass issuance and outstanding-pass inspection",
    "basis": "The official recruitment guide documents 1,000 gil, seven Earth days and a single use. https://www.playonline.com/ff11us/guide/recruitment01.html and https://www.playonline.com/ff11us/guide/recruitment02.html. November messages indexed in artifacts/gold-recruit-568a/pinned-text-index.json.",
    "existing_row": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
    "reachability": "Ambleon.lua -> world_pass.lua. Dealer events are 710 (Port San d'Oria), 96 (Port Bastok) and 10000 (Heaven's Tower). Reply types differ before and after the Yes/No. The price is 1000 gil, validity 7 days, with a 10-digit code. Expiry and one-time use are SQL-stageable in char_world_passes. Lobby errors are 316, 317 and 339.",
    "owner_bead": "kuluu-next-f6s0.32.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: outstanding-pass inspection, expired-row quote and issuance scored 2026-12-01 (survey-e1c4-xh); one-time use at character creation and Kuluu no-pass branch open",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to issuance, quote and outstanding-pass inspection | Earlier: partial: outstanding-pass inspection, expired-row quote and issuance scored 2026-12-01 (survey-e1c4-xh); one-time use at character creation and Kuluu no-pass branch open",
    "triage": {
     "fixture_group": "gold-world-pass",
     "reachable_on_xi_trial": "yes: Ambleon.lua (Port San d'Oria).",
@@ -9778,8 +9779,8 @@
    },
    "evidence": "Quote row missing/needs-fix. | h7 2026-12-01: Rows cover menu and quote only.",
    "scorecard_rows": [
-    "npc: Ambleon opens the Gold World Pass vendor menu",
-    "npc: Ambleon’s Gold World Pass price quote and purchase confirmation"
+    "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
+    "npc: Gold World Pass purchase with an outstanding pass: pass code, uses left and hours remaining"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xd static, pin 4cb22de, game 30261102_0: class a. Dedicated path is event VM opcodes 0x87/0x88 (Kuluu returns Unimplemented: ffxi-event vm.rs OP_FRIENDPASS_87/_88); reference handler not located. Recipe gold-world-pass: xi-trial, two leased accounts in a party, Ambleon event 710 Port San d'Oria: talk, choose the pass, Yes; expect 1000 gil quote then 167 hours left and a 10-digit code. Stage char_world_passes rows for outstanding and expiry lines; capture 0x032/0x034 params and 0x87/0x88 operands.",
    "observation_2026_12_02": "2026-12-01 survey-e1c4-xh: row 'npc: Gold World Pass purchase with an outstanding pass...' different, kuluu-next-yxn4.65 (opcode 0x87). Recipe fix: code base 9000000000 overflows char_world_passes.code (int unsigned); use 3000000000 + charid*100. | zz24 16543735: Kuluu no-pass party guidance matches (existing row). One-time use at character creation still needs a fresh character; see lobby trial zz31 for gap 270"
@@ -12968,14 +12969,14 @@
   },
   {
    "family": "chat",
-   "scenario": "Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered",
+   "scenario": "Speaker message windows: Tell and Party held-line panels",
    "basis": "Layouts spoolmsg and splmsg2 (registry handlers 0x1057938c, 0x10579390). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; lines with attribute 2 go to slot 0x48 of both windows. 10163070 clears both when fulllog opens. The trigger condition is not settled from code alone. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": "chat: F opens Log Window mode with title and help line",
    "reachability": "reachable: two chars",
    "owner_bead": "kuluu-next-0v2r",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "partial: Party panel colour cyan (100,255,255) captured 2026-12-02 (survey-485f-w57); Linkshell, splmsg2 on a second log window and idle-shrink still open | Earlier: partial: Tell Hold panel re-observed 2026-12-02 (survey-485f-w54); Party colour, splmsg2 and idle-shrink still open",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the Tell and Party held rows | Earlier: partial: Party panel colour cyan (100,255,255) captured 2026-12-02 (survey-485f-w57); Linkshell, splmsg2 on a second log window and idle-shrink still open | Earlier: partial: Tell Hold panel re-observed 2026-12-02 (survey-485f-w54); Party colour, splmsg2 and idle-shrink still open",
    "triage": {
     "fixture_group": "chat-two-client",
     "reachable_on_xi_trial": "yes: a second leased trial character sends say, party and tell lines.",
@@ -12991,6 +12992,7 @@
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: strings 0x10370954/0x10370968, windows 0x1057938c/0x10579390 used by chat display 0x10129090; trigger is a channel set to Hold in Chat Filters. Paired two-client trial on xi-trial.",
    "observation_2026_12_02": "survey-e1c4-yk static research docs/speaker-message-window-research-20261202.md: panel opens only for Chat Filters Hold lines that scroll out of a full log; Kuluu has no panel and Hold does not stop idle shrink. | yn paired: Kuluu log collapses to 0 rows ~5 s after the last line vs reference 10->7 over 40-100 s; settings not matched, left on kuluu-next-1yjl.62 for a matched re-check",
    "scorecard_rows": [
+    "chat: Speaker panel: a held Tell is pinned as a bordered top row in its own colour once the log is full",
     "chat: Speaker panel: a held Party line is pinned as a bordered top row in cyan (100,255,255) once the log is full"
    ]
   },
@@ -14781,13 +14783,13 @@
   },
   {
    "family": "status",
-   "scenario": "Network indicator: percentage response to packet loss and added delay",
+   "scenario": "Network indicator: percentage at baseline, first zone-loading frame and downstream silence",
    "owner_bead": "kuluu-next-ucg3.19",
    "basis": "Residual of the scored gap \"Network indicator: percentage response and recovery over time\" (survey-d4e1 2026-12-01)",
    "reachability": "Private cloned backend only; shared xi-trial impairment is excluded (ucg3.19 comments)",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: percentage at baseline, at first zone-loading frame and under 18-second downstream silence observed (rows status: Network percentage); controlled packet loss and added delay open",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the baseline, loading frame and silence rows | Earlier: partial: percentage at baseline, at first zone-loading frame and under 18-second downstream silence observed (rows status: Network percentage); controlled packet loss and added delay open",
    "evidence": "Baseline, startup and 18 s downstream silence are paired (ucg3.19). Packet loss and delay are unobserved in both clients. | h7 2026-12-01: Rows cover silence and baseline.",
    "triage": {
     "fixture_group": "network-private-proxy",
@@ -14800,8 +14802,9 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [private backend plus fault proxy]: Group I: scripts/fault_proxy.py loss 0.1/0.3/0.6, delay 500 ms, 18 s blackhole, same seed both clients; match location and session age first. Never on shared xi-trial. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "scorecard_rows": [
-    "status: Network percentage response to 18-second downstream silence",
-    "status: Network percentage during settled no-input baseline"
+    "status: Network percentage during settled no-input baseline",
+    "status: Network percentage at first visible zone-loading frame",
+    "status: Network percentage response to 18-second downstream silence"
    ],
    "static_triage_2026_12_01": "survey-e1c4-wy static recomp research (pin 4cb22de, game 30261102_0): class a. The percentage tracks only time since the last received packet, checked about once a second; a 3 s tick (slower at low FPS) subtracts 6 when 10 s or more passed without a packet, otherwise adds 12; clamped 0..100. Partial loss or delay never lowers it while any packet arrives within 10 s. Every map connection resets to 100; the first tick can show 94. The extra drop at a silence end comes from the first packet counting the whole gap as its age. Recipe (fault_proxy.py): 30% drop stays 100; 25 s silence holds ~10 s, falls 6 per ~3 s, recovers 12 per ~3 s; zone change resets to 100 or 94 once. Owner kuluu-next-ucg3.19.",
    "observation_2026_12_02": "zb static: docs/network-indicator-research-20261202.md (age-of-fresh-packet rule, 3 s tick, -6/+12); fault-proxy lock trial queued on kuluu-next-ucg3.19.3"
@@ -14907,21 +14910,20 @@
   },
   {
    "family": "npc",
-   "scenario": "Event dialogue timed prompts 7F 34/35/36 and prompt-less lines advance without input",
+   "scenario": "Event dialogue timed prompts 7F 35 and 7F 36",
    "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
    "existing_row": null,
    "reachability": "Static recomp research at pin 4cb22de, then a scene whose DAT text uses each variant (search event DAT text with ffxi-dat); docs/event-mines-opening-live-observations.json Bastok subtitles are a candidate",
    "owner_bead": "kuluu-next-f6s0.18.54",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 survey-e1c4 (zz56): 7F 35 and 7F 36 paired (auto-close and timed append differ, confirm skip matched); 7F 34 Kuluu side, 7F 38, 7F 34 00, prompt-less line and chat-log segments open",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the 7F 35 and 7F 36 rows | Earlier: partial: 2026-12-02 survey-e1c4 (zz56): 7F 35 and 7F 36 paired (auto-close and timed append differ, confirm skip matched); 7F 34 Kuluu side, 7F 38, 7F 34 00, prompt-less line and chat-log segments open",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h55 (E-C1)"
    },
    "scorecard_rows": [
-    "Dialogue timed auto-advance versus player-paced text",
     "npc: Event message with 7F 35 NN then 7F 31: auto-close timer",
     "npc: Event message with 7F 35 NN: confirm skips the timer",
     "npc: Event message with 7F 36 NN mid-entry: segment split and timed append",
@@ -16330,14 +16332,14 @@
   },
   {
    "family": "craft",
-   "scenario": "Fishing cleanup at zone change, logoff and disconnect in every phase",
+   "scenario": "Fishing cleanup at zone change and /logout in the wait phase",
    "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: cleanup ownership per phase is not observed",
    "existing_row": null,
    "reachability": "reachable-with-staging",
    "owner_bead": "kuluu-next-dqg",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial: zone change in wait and fight matched; /logout in wait differs (reference refuses, Kuluu logs out); /logout in the fight paired on the reference only (refused) with Kuluu unobserved for bait budget; disconnect unreached | Earlier: open",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to zone change in wait and fight, and /logout in wait | Earlier: partial: zone change in wait and fight matched; /logout in wait differs (reference refuses, Kuluu logs out); /logout in the fight paired on the reference only (refused) with Kuluu unobserved for bait budget; disconnect unreached | Earlier: open",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
@@ -16824,6 +16826,188 @@
    "state": "open",
    "reason": "Trial the flagged 0x0E6 Sprint packet with and without a Petra and record the text on both clients.",
    "residual_of": "instances: Ballista: Rook proximity chat lines"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue prompt 7F 34 timed prompt (Kuluu side)",
+   "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
+   "existing_row": null,
+   "reachability": "Static recomp research at pin 4cb22de, then a scene whose DAT text uses each variant (search event DAT text with ffxi-dat); docs/event-mines-opening-live-observations.json Bastok subtitles are a candidate",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Run a 7F 34 message on Kuluu and compare it with the stored reference timing and prompt.",
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue prompt 7F 38",
+   "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
+   "existing_row": null,
+   "reachability": "Static recomp research at pin 4cb22de, then a scene whose DAT text uses each variant (search event DAT text with ffxi-dat); docs/event-mines-opening-live-observations.json Bastok subtitles are a candidate",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Run an event message with 7F 38 on both clients and record the prompt and advance behaviour.",
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue prompt 7F 34 00",
+   "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
+   "existing_row": null,
+   "reachability": "Static recomp research at pin 4cb22de, then a scene whose DAT text uses each variant (search event DAT text with ffxi-dat); docs/event-mines-opening-live-observations.json Bastok subtitles are a candidate",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Run an event message with 7F 34 00 on both clients and record the prompt and advance behaviour.",
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue prompt-less lines advance without input",
+   "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
+   "existing_row": null,
+   "reachability": "Static recomp research at pin 4cb22de, then a scene whose DAT text uses each variant (search event DAT text with ffxi-dat); docs/event-mines-opening-live-observations.json Bastok subtitles are a candidate",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Run a prompt-less line on both clients and record whether it advances without Enter and after how long.",
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue chat-log segments",
+   "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
+   "existing_row": null,
+   "reachability": "Static recomp research at pin 4cb22de, then a scene whose DAT text uses each variant (search event DAT text with ffxi-dat); docs/event-mines-opening-live-observations.json Bastok subtitles are a candidate",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Compare how each prompt segment is written to the chat log on both clients.",
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36"
+  },
+  {
+   "family": "party",
+   "scenario": "Master Level Sync with master-level state set (0x061)",
+   "basis": "docs/feature-census-system-messages.json message.party (error ranges 159 and 195-198; system ranges 11-12); Square Enix Nov 10 2021 update documents Master Level Sync.",
+   "existing_row": null,
+   "reachability": "LSB upstream has no master level storage or packets; a fixture would replay s2c 0x009 std message MesNo 324 with a numeric parameter.",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Set master-level state through the 0x061 fixture and record the sync notification and restriction lines on both clients.",
+   "residual_of": "party: Master Level Sync notification text and Level Sync line colours"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cleanup: /logout during the fight on Kuluu",
+   "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: cleanup ownership per phase is not observed",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-dqg",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Run /logout in the fight phase on Kuluu with enough bait; the reference refuses it.",
+   "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cleanup: disconnect in each phase",
+   "basis": "FI-C1 fishing audit docs/reference-citation-fishing-contracts.json: cleanup ownership per phase is not observed",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-dqg",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Drop the connection during wait and fight on both clients; record the arrival state after relogin.",
+   "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase"
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage under controlled packet loss and added delay",
+   "basis": "Residual of the scored gap \"Network indicator: percentage response and recovery over time\" (survey-d4e1 2026-12-01)",
+   "existing_row": null,
+   "reachability": "Private cloned backend only; shared xi-trial impairment is excluded (ucg3.19 comments)",
+   "owner_bead": "kuluu-next-ucg3.19.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Stage loss and delay on the trial link and read the percentage on both clients.",
+   "residual_of": "status: Network indicator: percentage at baseline, first zone-loading frame and downstream silence"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gold World Pass one-time use at character creation",
+   "basis": "The official recruitment guide documents 1,000 gil, seven Earth days and a single use. https://www.playonline.com/ff11us/guide/recruitment01.html and https://www.playonline.com/ff11us/guide/recruitment02.html. November messages indexed in artifacts/gold-recruit-568a/pinned-text-index.json.",
+   "existing_row": null,
+   "reachability": "Ambleon.lua -> world_pass.lua. Dealer events are 710 (Port San d'Oria), 96 (Port Bastok) and 10000 (Heaven's Tower). Reply types differ before and after the Yes/No. The price is 1000 gil, validity 7 days, with a 10-digit code. Expiry and one-time use are SQL-stageable in char_world_passes. Lobby errors are 316, 317 and 339.",
+   "owner_bead": "kuluu-next-f6s0.32.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Create a character with an issued pass on both clients and record that a second use is refused.",
+   "residual_of": "npc: Gold World Pass issuance and outstanding-pass inspection"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gold World Pass: Kuluu no-pass branch",
+   "basis": "The official recruitment guide documents 1,000 gil, seven Earth days and a single use. https://www.playonline.com/ff11us/guide/recruitment01.html and https://www.playonline.com/ff11us/guide/recruitment02.html. November messages indexed in artifacts/gold-recruit-568a/pinned-text-index.json.",
+   "existing_row": null,
+   "reachability": "Ambleon.lua -> world_pass.lua. Dealer events are 710 (Port San d'Oria), 96 (Port Bastok) and 10000 (Heaven's Tower). Reply types differ before and after the Yes/No. The price is 1000 gil, validity 7 days, with a 10-digit code. Expiry and one-time use are SQL-stageable in char_world_passes. Lobby errors are 316, 317 and 339.",
+   "owner_bead": "kuluu-next-f6s0.32.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Ask Ambleon on Kuluu without a pass and compare with the reference no-pass reply.",
+   "residual_of": "npc: Gold World Pass issuance and outstanding-pass inspection"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker message window for a Linkshell line",
+   "basis": "Layouts spoolmsg and splmsg2 (registry handlers 0x1057938c, 0x10579390). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; lines with attribute 2 go to slot 0x48 of both windows. 10163070 clears both when fulllog opens. The trigger condition is not settled from code alone. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
+   "existing_row": null,
+   "reachability": "reachable: two chars",
+   "owner_bead": "kuluu-next-0v2r",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "open",
+   "reason": "Hold a Linkshell line with the log full and record the panel colour on both clients.",
+   "residual_of": "chat: Speaker message windows: Tell and Party held-line panels"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker message window (splmsg2) on a second log window",
+   "basis": "Layouts spoolmsg and splmsg2 (registry handlers 0x1057938c, 0x10579390). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; lines with attribute 2 go to slot 0x48 of both windows. 10163070 clears both when fulllog opens. The trigger condition is not settled from code alone. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
+   "existing_row": null,
+   "reachability": "reachable: two chars",
+   "owner_bead": "kuluu-next-0v2r",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "open",
+   "reason": "Open a second log window and record where the held lines appear on both clients.",
+   "residual_of": "chat: Speaker message windows: Tell and Party held-line panels"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker message window idle shrink",
+   "basis": "Layouts spoolmsg and splmsg2 (registry handlers 0x1057938c, 0x10579390). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; lines with attribute 2 go to slot 0x48 of both windows. 10163070 clears both when fulllog opens. The trigger condition is not settled from code alone. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
+   "existing_row": null,
+   "reachability": "reachable: two chars",
+   "owner_bead": "kuluu-next-0v2r",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "open",
+   "reason": "Leave the panel idle and record when and how it shrinks on both clients.",
+   "residual_of": "chat: Speaker message windows: Tell and Party held-line panels"
   }
  ]
 }
