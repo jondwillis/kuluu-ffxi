@@ -12452,7 +12452,7 @@
    "owner_bead": "kuluu-next-fk50.45",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: former sites unrecoverable without a pre-August-2025 DAT (docs/yorcia-bush-removal-research-20261202.md, zz40 6c6fc94a); score by a generic paired traversal of current geometry at the four small solids (kuluu-next-fk50.45)",
+   "state": "scored 2026-12-02",
    "reason": "The official update says bushes were removed from Yorcia Weald. Record the reference geometry and traversal at named former obstacle sites, then compare Kuluu with the same route.",
    "evidence": "Official retail update only. No pinned reference frames, collision trace or paired current-source Kuluu capture are recorded. | Needs a pre-August-2025 Yorcia Weald DAT or official screenshots to locate former bush sites (w5 20261201c).",
    "triage": {
@@ -12467,7 +12467,13 @@
     "static_pass_h38": "2026-12-02 survey-485f-h38: Route xi-trial pair, group C. Static: both clients read the same shipped DAT, so the question is collision parity at former bush sites. Step 1 list sites with scripts/collision_obstacles.py 263 --max-radius 6; step 2 walk 8-yalm paths at three sites. Not excluded. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed."
    },
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): geometry and collision come from zone DATs through generic code; game 30261102_0 (2026-11-02) post-dates the 12 Aug 2025 update, so its data is post-update. No row exists; score with a paired traversal.",
-   "observation_2026_12_02": " | zz40 6c6fc94a: official notes name no sites; BG-Wiki leads Bryophitic Boulder I-7 and Overgrown Grove K-9 (no coordinates, no zone 263 map transform in repo). Current DAT: 4 small convex solids at (-468.44,-48.63) (-526.19,-77.5) (-525.68,-58.93) (-88.04,-241.64). Both clients read the same post-update DAT."
+   "observation_2026_12_02": "zz40 6c6fc94a: official notes name no sites; BG-Wiki leads Bryophitic Boulder I-7 and Overgrown Grove K-9 (no coordinates, no zone 263 map transform in repo). Current DAT: 4 small convex solids at (-468.44,-48.63) (-526.19,-77.5) (-525.68,-58.93) (-88.04,-241.64). Both clients read the same post-update DAT. | 2026-12-02 survey-e1c4: the pinned install is post-update and both clients read the same zone DAT, so the removal is data both share; paired walks at current bush-tree sites scored (zz49 505088bf). Camera obstruction near trunks confounded by clock; follow-up on kuluu-next-wws.33.",
+   "scorecard_rows": [
+    "movement: Yorcia Weald: walking into the bush-tree blocker at site P (yok_bs_tr08) is blocked",
+    "movement: Yorcia Weald: walking into the bush-tree cluster at site A slides along it",
+    "movement: Yorcia Weald: walking into the bush tree at site Q blocks and slides",
+    "movement: Yorcia Weald: rock corridor control (yok_rock03) end point"
+   ]
   },
   {
    "family": "world-render",
