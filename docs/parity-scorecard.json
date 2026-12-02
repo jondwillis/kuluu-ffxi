@@ -22264,11 +22264,9 @@
   {
    "family": "map",
    "scenario": "Bastok Mines opening event map: zoom, focus, dialogue and side menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.40",
-   "evidence": "docs/bastok-opening-map-observations.md; artifacts/implement-d353-map/ref-map-settled-{a,b}.png and event-patched-settled-{a,b}.png.",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu hides the centered dialogue and shows the marker list. Three sheet landmarks remain 19–23 pixels right and 55–56 pixels down.",
+   "evidence": "docs/bastok-opening-map-observations.md, December 2 paired trial. artifacts/implement-d353-map/ref-map-settled-a.png, calibrated-event-{a,b,after-line,after-close}.png and live-opening-fit.txt.",
    "identity": "november"
   },
   {
