@@ -149,6 +149,10 @@ pub(crate) const INLINE_KIND_AREA_NAME: u8 = 0x38;
 /// 30261102_0) uses group 5, the Assault table. The pinned executable formats
 /// kinds 0x81 to 0x8A in one switch and reads 0x83 as a mission title.
 pub(crate) const INLINE_KIND_MISSION_NAME: u8 = 0x83;
+/// Quest name: the mission-name tag shape with kind 0x81. The immediate is
+/// the quest area. East Ronfaure [S] zone 81 entry 7659 names Crystal War
+/// quests (area 7) beside missions of groups 7 and 8.
+pub(crate) const INLINE_KIND_QUEST_NAME: u8 = 0x81;
 const MISSION_NAME_TAG_LEN: u8 = 8;
 const TAG_OPERAND_BYTE: u8 = 0x81;
 const TAG_OPERAND_WORD: u8 = 0x82;
@@ -181,6 +185,9 @@ pub const MARKER_TITLE: &str = "Title";
 /// `{MissionName:N:G}`: the title of the mission whose id is in parameter
 /// `N`, from mission group `G` (see [`crate::journal_metadata`]).
 pub const MARKER_MISSION_NAME: &str = "MissionName";
+/// `{QuestName:N:A}`: the title of the quest whose id is in parameter `N`,
+/// from quest area `A` (see [`crate::journal_metadata`]).
+pub const MARKER_QUEST_NAME: &str = "QuestName";
 /// The adjective form of the weather name for the weather id in the parameter.
 pub const MARKER_WEATHER_ADJECTIVE: &str = "WeatherAdjective";
 /// The a/an slot in front of an item name. Its parameter is the item's
@@ -279,8 +286,9 @@ pub fn plain_marker(name: &str) -> String {
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 15] = [
+const NUM_PARAM_MARKERS: [&str; 16] = [
     MARKER_MISSION_NAME,
+    MARKER_QUEST_NAME,
     MARKER_DATE_YEAR,
     MARKER_DATE_MONTH,
     MARKER_DATE_DAY,
@@ -844,10 +852,7 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
             }
             CC_INLINE_TAG if mission_name_tag(bytes, i).is_some() => {
                 if let Some(tag) = mission_name_tag(bytes, i) {
-                    out.push_str(&format!(
-                        "{{{MARKER_MISSION_NAME}:{}:{}}}",
-                        tag.param, tag.group
-                    ));
+                    out.push_str(&format!("{{{}:{}:{}}}", tag.marker, tag.param, tag.group));
                     i += tag.len - 1;
                 }
             }
@@ -888,11 +893,13 @@ fn item_article_param(bytes: &[u8], at: usize) -> Option<u8> {
     (tag.kind == INLINE_KIND_ITEM_SINGULAR_ARTICLED).then_some(tag.param)
 }
 
-/// A decoded [`INLINE_KIND_MISSION_NAME`] tag.
+/// A decoded [`INLINE_KIND_MISSION_NAME`] or [`INLINE_KIND_QUEST_NAME`] tag.
 struct MissionNameTag {
+    /// [`MARKER_MISSION_NAME`] or [`MARKER_QUEST_NAME`].
+    marker: &'static str,
     /// Message-parameter index that holds the mission id.
     param: u16,
-    /// Mission group: the index into the mission title tables.
+    /// Mission group or quest area: the index into the title tables.
     group: u8,
     /// Byte count of the whole tag, from its `0x01`.
     len: usize,
@@ -903,14 +910,20 @@ struct MissionNameTag {
 /// to [`parse_inline_tag`], which consumes the tag without text.
 fn mission_name_tag(bytes: &[u8], at: usize) -> Option<MissionNameTag> {
     let tag = bytes.get(at..at + 2 + usize::from(MISSION_NAME_TAG_LEN))?;
-    let [CC_INLINE_TAG, MISSION_NAME_TAG_LEN, INLINE_KIND_MISSION_NAME, TAG_OPERAND_BYTE, g0, g1, TAG_OPERAND_WORD, n0, n1, n2] =
+    let [CC_INLINE_TAG, MISSION_NAME_TAG_LEN, kind, TAG_OPERAND_BYTE, g0, g1, TAG_OPERAND_WORD, n0, n1, n2] =
         *tag
     else {
         return None;
     };
+    let marker = match kind {
+        INLINE_KIND_MISSION_NAME => MARKER_MISSION_NAME,
+        INLINE_KIND_QUEST_NAME => MARKER_QUEST_NAME,
+        _ => return None,
+    };
     let group = (g0 & 0x7f) | ((g1 & 1) << 7);
     let param = u16::from(n0 & 0x7f) | (u16::from(n1 & 0x7f) << 7) | (u16::from(n2 & 0x03) << 14);
     Some(MissionNameTag {
+        marker,
         param,
         group,
         len: tag.len(),
@@ -1691,6 +1704,50 @@ mod tests {
         let dat = StringDat::parse(&synth(&[&wide])).expect("parse");
         assert_eq!(dat.text(0).as_deref(), Some("{MissionName:9:130}"));
         assert_eq!(dat.param_slots(0), Some(1 << 9));
+    }
+
+    /// Kind 0x81 has the mission-name shape and names a quest by area.
+    #[test]
+    fn a_quest_name_tag_names_its_area_and_parameter() {
+        let tag = [
+            CC_INLINE_TAG,
+            MISSION_NAME_TAG_LEN,
+            INLINE_KIND_QUEST_NAME,
+            TAG_OPERAND_BYTE,
+            0x87,
+            0x80,
+            TAG_OPERAND_WORD,
+            0x82,
+            0x80,
+            0x80,
+        ];
+        let line = [&tag, b".".as_slice()].concat();
+        let dat = StringDat::parse(&synth(&[&line])).expect("parse");
+        assert_eq!(dat.text(0).as_deref(), Some("{QuestName:2:7}."));
+        assert_eq!(dat.param_slots(0), Some(1 << 2));
+    }
+
+    /// East Ronfaure [S] zone 81 entry 7659 of game 30261102_0: an objective
+    /// menu with two missions and six Crystal War quests.
+    #[test]
+    fn installed_objective_menu_names_its_quests() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let loc = root
+            .resolve(crate::zone_dat::string_dat_file_id(81))
+            .expect("zone 81 dialog resolves");
+        let bytes = std::fs::read(loc.path_under(&root)).expect("zone 81 dialog readable");
+        let dat = StringDat::parse(&bytes).expect("zone 81 dialog parses");
+        let text = dat.text(7659).expect("entry 7659");
+        assert!(
+            text.starts_with("Attempt which objective?\n{Selection}None.\n{MissionName:0:7}.\n{MissionName:1:8}.\n{QuestName:2:7}.\n{QuestName:3:7}."),
+            "{text:?}"
+        );
     }
 
     /// A mission-name tag with another operand form prints nothing, as before
