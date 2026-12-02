@@ -10760,11 +10760,11 @@
   {
    "family": "status",
    "scenario": "Fame and title change via GM commands: reply lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.39.2",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p79-titlefame-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "No player line in either; Kuluu omits the SystemMessage header.",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p79-titlefame-crop.png; re-trial artifacts/survey-e1c4-xr/ (kuluu/k-gm.png, ref GM frames, ref-*-log.json), ref 4cb22de game 30261102_0 baseline, Kuluu main bf04cfbf, 2026-12-01",
+   "reason_class": null,
+   "reason": "Re-trial 2026-12-01 (survey-e1c4-xr): !addtitle 5 and !setfamelevel 0 3 each print a purple '----== SystemMessage ==----' header then 'Surveyfivr was given title 5.' / 'Set <Name>'s fame for fame area 0 (SANDORIA) to 125 (Level 3).' in mode 200 on both clients; no player line in either. Landed by a48f6432 (kuluu-next-3khw).",
    "identity": "november"
   },
   {
