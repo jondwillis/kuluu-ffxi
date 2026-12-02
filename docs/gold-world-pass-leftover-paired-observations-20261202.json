@@ -1,0 +1,96 @@
+{
+ "actor": "survey-e1c4-zz32",
+ "date": "2026-12-02",
+ "beads": [
+  "kuluu-next-f6s0.32.5"
+ ],
+ "census_gap": 399,
+ "identities": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "game": "30261102_0, FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "local_changes": "none",
+   "profile": "baseline",
+   "control_port": 54320,
+   "character": "Surveyref charid 9"
+  },
+  "kuluu": {
+   "repo_head_at_sync": "41a44b44",
+   "exe": "target/idx-pool-1/debug/kuluu",
+   "exe_sha256": "a834ab95fc2b3835ac0c9f8574b24bf741dba10dbd04bb0d66efe3aaf0b83cd9",
+   "character": "Surveynat charid 10",
+   "keydrive_port": 54321
+  },
+  "server": "xi-trial LSB, Ambleon event 710 in zone 232",
+  "staging": "char_world_passes P1 3000000901 (ref inviter char 9, Kuluu invitee char 10), claims staged 3 then 15/14 via UPDATE-free insert; char 10 inventory slot freed with !delitem 14117 (restored from before.sql).",
+  "fixture_restore": "d/before.sql restored via restore.sql (UPDATE chars plus delete/reinsert of other charid tables); char_world_passes rows 3000000901/3000001001 deleted, count 0. A fresh dump differs from before only in two accounts_sessions bookkeeping rows."
+ },
+ "deviations": [
+  "Reference side quoted from zz24 (docs/gold-world-pass-remainder-paired-observations-20261202.json); not re-captured by zz32.",
+  "Kuluu inviter role for day 100 not captured; only invitee role.",
+  "Kuluu 100th-day line captured with staged claims 15/14 (invitee 100th claimed)."
+ ],
+ "scenarios": [
+  {
+   "id": "invitee-40-grant-and-repeat-refusal",
+   "roles": [
+    "invitee"
+   ],
+   "inputs": "P1 pass days 40, invitee_claims 1; Kuluu invitee talks to Ambleon, picks the 40th-day item (invitee_claims 1 to 3), then talks again.",
+   "reference": {
+    "source": "zz24 invitee-40 scenario",
+    "text": [
+     "Here is your special item.",
+     "Obtained: Sprout beret.",
+     "You have already accompanied this person to receive your 40th-day special item.",
+     "Please return for your special items in 30 days (Earth time)."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz32/kuluu/f2.c.png",
+     "artifacts/survey-e1c4-zz32/kuluu/f3.c.png"
+    ],
+    "text": [
+     "Ambleon : You have already accompanied this person to receive your 40th-day special item.",
+     "Ambleon : Please return for your special items in 30 days (Earth time).",
+     "Pick granted Obtained: Sprout beret.; invitee_claims became 3 (DB check)."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Repeat refusal text and 30-day remainder are identical to the zz24 reference lines.",
+   "proposed_row": "npc: Ambleon's Gold World Pass invitee 40th-day repeat refusal"
+  },
+  {
+   "id": "100-received-days-left",
+   "roles": [
+    "invitee"
+   ],
+   "inputs": "P1 pass days 100, claims 15/14; Kuluu invitee selects the benefits entry (4th, after Down x3) and confirms.",
+   "reference": {
+    "source": "zz24 100-received scenario, frame ref/H2.png",
+    "text": [
+     "You have already accompanied this person to receive your 100th-day special item.",
+     "Please return for your special items in 265 days (Earth time)."
+    ]
+   },
+   "kuluu": {
+    "frames": [
+     "artifacts/survey-e1c4-zz32/kuluu/i1.c.png",
+     "artifacts/survey-e1c4-zz32/kuluu/i2.c.png",
+     "artifacts/survey-e1c4-zz32/kuluu/i3.c.png"
+    ],
+    "text": [
+     "Ambleon : You have already accompanied this person to receive your 100th-day special item.",
+     "Ambleon : Please return for your special items in 265 days (Earth time)."
+    ]
+   },
+   "suggested_status": "matched",
+   "suggested_reason_class": null,
+   "notes": "Text and remaining days (265) equal the reference. Inviter-role variant not captured by Kuluu.",
+   "proposed_row": "npc: Ambleon's Gold World Pass received refusal reports remaining days"
+  }
+ ]
+}
