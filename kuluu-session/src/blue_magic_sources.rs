@@ -434,6 +434,58 @@ mod tests {
     }
 
     #[test]
+    fn bound_receipts_gate_extent_selector_and_per_table_job() {
+        let (tx, mut rx) = EventSender::channel(64);
+        let mut scope = BlueMagicReceiptScope::new(true);
+        let mut state = state();
+        let mut login = login_body();
+        login[179] = 1;
+        scope.login(7, 231, &login, &tx);
+        drain(&mut rx, &mut state);
+        let initial = state.self_blue_magic_sources.clone().unwrap();
+        for table in 2..=255 {
+            scope.observe(
+                self_blue_magic::EXTENDED_JOB_OPCODE,
+                &record(table, 16, 8),
+                &tx,
+            );
+        }
+        // Sub reads the cached sub job only, so a Blue record for table 1 does not match sub job 1.
+        scope.observe(self_blue_magic::EXTENDED_JOB_OPCODE, &record(1, 16, 8), &tx);
+        scope.observe(self_blue_magic::EXTENDED_JOB_OPCODE, &record(0, 1, 8), &tx);
+        assert!(rx.try_recv().is_err());
+        assert_eq!(state.self_blue_magic_sources, Some(initial));
+
+        // Bytes after the complete 156-byte body are framer-owned and do not alter the receipt.
+        let mut body = [0xee; 160];
+        body[..156].copy_from_slice(&record(0, 16, 0));
+        let distinct = std::array::from_fn::<u8, 20, _>(|slot| [0, 255, 1, 254][slot % 4]);
+        body[4..24].copy_from_slice(&distinct);
+        scope.observe(self_blue_magic::EXTENDED_JOB_OPCODE, &body, &tx);
+        scope.observe(self_blue_magic::EXTENDED_JOB_OPCODE, &body[..156], &tx);
+        assert_eq!(drain(&mut rx, &mut state), 1);
+        scope.observe(self_blue_magic::EXTENDED_JOB_OPCODE, &record(1, 1, 8), &tx);
+        assert_eq!(drain(&mut rx, &mut state), 1);
+        let snapshot = crate::wire_translate::state_to_snapshot(&state);
+        let source = snapshot.self_blue_magic_sources.unwrap();
+        assert_eq!(source.revision, 3);
+        assert_eq!(
+            source.tables,
+            [
+                BlueMagicTableSource::ReceivedBlue {
+                    selected: distinct,
+                    opaque_prefix: Some([0, 0]),
+                },
+                BlueMagicTableSource::ReceivedOtherJob { job: 1 },
+            ]
+        );
+        for (slot, &value) in distinct.iter().enumerate() {
+            assert_eq!(source.selected_index(0, slot), Some(value));
+            assert_eq!(source.selected_index(1, slot), Some(0));
+        }
+    }
+
+    #[test]
     fn prebinding_or_missing_jobs_cannot_manufacture_initialized_markers() {
         for early in [false, true] {
             for qualified_jobs in [false, true] {
