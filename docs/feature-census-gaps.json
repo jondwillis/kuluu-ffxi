@@ -7308,7 +7308,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research only (9d47e4fd); paired trial kuluu-next-f6s0.27.2.5 open",
+   "state": "partial: 2026-12-02 survey-e1c4 zz60: Celestite Tank type view observed on the reference (existing missing row updated); 0x08F zero, probe and slot fixtures not run. Earlier: partial: static research only (9d47e4fd); paired trial kuluu-next-f6s0.27.2.5 open",
    "triage": {
     "fixture_group": "retail-only-content",
     "reachable_on_xi_trial": "no: no Trust Ascension storage or command on LSB (row status: Master Levels and Trust Ascension pages with the unlocks, excluded)",
@@ -7338,7 +7338,7 @@
     "kuluu-next-f6s0.27.2"
    ],
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): s2c 0x08E (0x100e51b0) and 0x08F (0x100e5290); layouts fe_main (opener 0x1014cb40), fe_equip, fe_inven, fp_cat, fp_cat2, fp_info. trust-ascension-* fixtures exist; trial in lock bundle kuluu-next-ak76. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): 0x08F layout: owned 256-bit mask @0x04 (item 29424+n); Kind u8 at 0x24+20k and Equipped u8[10] at 0x2E+20k for categories k 1..6; 0x24-0x37 unread. Celestite selection sends c2s 0x0C5. New fixture trust-ascension-equipment-0x08f-slots on kuluu-next-f6s0.27.2.5. Kuluu has no 0x08E/0x08F decode.",
-   "observation_2026_12_02": "survey-e1c4-zz4 static research docs/trust-ascension-research-20261202.md (9d47e4fd): full client surface in 30261102_0 (fe_main, fe_equip, fe_inven, new in ROM/119/51.DAT); Status row rule, 0x08F/0x0C5/0x0C6 contracts, slot expansion via RoE 1093/1094; Beads kuluu-next-f6s0.27.2.5.1 kuluu-next-f6s0.27.2.5.2 kuluu-next-f6s0.27.2.5.3 kuluu-next-f6s0.27.2.5.4 kuluu-next-f6s0.27.2.5.5; trial on kuluu-next-f6s0.27.2.5 (bundle 4y3c) | survey-e1c4-zz14 ak76 hold (85831b37): reference Trust Ascension window opened; Kuluu missing. Faith Points, registration and c2s 0x0C5/0x0C6 still unobserved.",
+   "observation_2026_12_02": "survey-e1c4-zz4 static research docs/trust-ascension-research-20261202.md (9d47e4fd): full client surface in 30261102_0 (fe_main, fe_equip, fe_inven, new in ROM/119/51.DAT); Status row rule, 0x08F/0x0C5/0x0C6 contracts, slot expansion via RoE 1093/1094; Beads kuluu-next-f6s0.27.2.5.1 kuluu-next-f6s0.27.2.5.2 kuluu-next-f6s0.27.2.5.3 kuluu-next-f6s0.27.2.5.4 kuluu-next-f6s0.27.2.5.5; trial on kuluu-next-f6s0.27.2.5 (bundle 4y3c) | survey-e1c4-zz14 ak76 hold (85831b37): reference Trust Ascension window opened; Kuluu missing. Faith Points, registration and c2s 0x0C5/0x0C6 still unobserved. | 2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): Celestite Tank type view observed on the reference (existing missing row updated); 0x08F zero, probe and slot fixtures not run",
    "scorecard_rows": [
     "status: Status > Trust Ascension window with the unlock: category list and Celestite pane"
    ]
@@ -9175,7 +9175,7 @@
    "owner_bead": "kuluu-next-f6s0.27.12.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: mode 2 score widget and allegiance icon paired (85831b37); Flamme seize, burner and team/suppressed variants remain",
+   "state": "partial: 2026-12-02 survey-e1c4 zz60: score widget re-run, still missing in Kuluu; mode2-flammes-none and team0/team1 not run. Earlier: partial: mode 2 score widget and allegiance icon paired (85831b37); Flamme seize, burner and team/suppressed variants remain",
    "triage": {
     "fixture_group": "brenner-provider",
     "reachable_on_xi_trial": "no: needs an active two-team Brenner match; enum/brenner.lua only.",
@@ -9210,7 +9210,7 @@
    "scorecard_rows": [
     "instances: Brenner: s2c 0x0E6 mode 2 score widget and allegiance nameplate icon"
    ],
-   "observation_2026_12_02": "survey-e1c4-zz14 ak76 hold (85831b37)"
+   "observation_2026_12_02": "survey-e1c4-zz14 ak76 hold (85831b37) | 2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): score widget re-run, still missing in Kuluu; mode2-flammes-none and team0/team1 not run"
   },
   {
    "family": "instances",
@@ -12494,7 +12494,7 @@
    "owner_bead": "kuluu-next-fk50.46",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static rule recorded (docs/temenos-qqq-marker-research-20261202.md, zz50 a703126e): pinned data has no Temenos-only colour, colour follows server model id (2423 amber Logging sparkle); paired trial kuluu-next-fk50.46.1 in lock bundle kuluu-next-ak76; size/colour defect on kuluu-next-f6s0.29.1",
+   "state": "partial: 2026-12-02 survey-e1c4 zz60: marker look paired; in-place model change and status 2/3/7 gate not run. Earlier: partial: static rule recorded (docs/temenos-qqq-marker-research-20261202.md, zz50 a703126e): pinned data has no Temenos-only colour, colour follows server model id (2423 amber Logging sparkle); paired trial kuluu-next-fk50.46.1 in lock bundle kuluu-next-ak76; size/colour defect on kuluu-next-f6s0.29.1",
    "reason": "The official update reports a display-color change for ??? in Temenos. Identify the exact marker, material, viewing conditions and targetable state in the pinned reference before comparing Kuluu.",
    "evidence": "Official retail update only. No pinned reference observation or paired Kuluu render is recorded. Local provider has one candidate ??? actor 16929269/model 2423 without fixed position; the reference arrival-area query published only the player. This neither proves absence elsewhere nor identifies the official marker condition. See kuluu-next-fk50.46.",
    "triage": {
@@ -12509,7 +12509,11 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate, or keep under bundle kuluu-next-ak76 if the ??? colour condition is found. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The ??? colour is DAT/model data on the pinned game. The condition that selects the updated colour is unknown, so there is no client-side branch to compare. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed).",
     "static_pass_h38": "2026-12-02 survey-485f-h38: Route synthetic injection, bundle ak76 (fk50.46 already a member). Add an identification step: vary 0x00E state bytes on the injected ??? and read the colour; static prerequisite is a zone-37 effect DAT colour scan. Not excluded. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed."
    },
-   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): model 2423 via generic 0x00E (0x1009b550); colour probably model or effect data selected by the animation byte (unconfirmed). DATs post-update. Fixture temenos-qqq-0x00e; no row exists."
+   "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): model 2423 via generic 0x00E (0x1009b550); colour probably model or effect data selected by the animation byte (unconfirmed). DATs post-update. Fixture temenos-qqq-0x00e; no row exists.",
+   "scorecard_rows": [
+    "world-render: Temenos ??? marker after s2c 0x00E (model 2423): marker model and green '???' name label (synthetic)"
+   ],
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): marker look paired; in-place model change and status 2/3/7 gate not run"
   },
   {
    "family": "content",
@@ -12608,7 +12612,7 @@
    "owner_bead": "kuluu-next-f6s0.27.70",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static rule recorded (docs/trust-ascension-spend-research-20261202.md, zz51 0b26c023); mechanism Beads kuluu-next-f6s0.27.70.1, kuluu-next-f6s0.27.70.2, kuluu-next-f6s0.27.70.3, kuluu-next-f6s0.27.70.4, kuluu-next-f6s0.27.70.5; paired trial kuluu-next-f6s0.27.70.6 in lock bundle kuluu-next-ak76",
+   "state": "partial: 2026-12-02 survey-e1c4 zz60: AEP menus, spend dialog and refresh paired; outside-Mog-House and c2s 0x0C1 capture not run. Earlier: partial: static rule recorded (docs/trust-ascension-spend-research-20261202.md, zz51 0b26c023); mechanism Beads kuluu-next-f6s0.27.70.1, kuluu-next-f6s0.27.70.2, kuluu-next-f6s0.27.70.3, kuluu-next-f6s0.27.70.4, kuluu-next-f6s0.27.70.5; paired trial kuluu-next-f6s0.27.70.6 in lock bundle kuluu-next-ak76",
    "reason": "The updates add stat, combat-skill and magic-skill upgrades bought with alter ego points. Record category selection, cost, confirmation, balance change and resulting alter ego values.",
    "evidence": "Official retail update only. The pinned client, unlock state and paired Kuluu results remain unverified.",
    "triage": {
@@ -12634,7 +12638,11 @@
     "static_pass_h29": "2026-12-02 survey-485f-h29: recipe in artifacts/survey-485f/h29/spec.md and on the owner Bead. Kuluu's event VM ran the pinned event bytecode in a scratch tracer. Bundles: fellow 43ya, Trust Ascension ak76, 0x061 jo28. Source-derived and unobserved.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: h29 recipe; follow-up 0x08E and 0x029 msg 828 fixtures are not yet registered. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
-   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same handlers and layouts; fixture trust-ascension-points-0x08e; bundle kuluu-next-ak76."
+   "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same handlers and layouts; fixture trust-ascension-points-0x08e; bundle kuluu-next-ak76.",
+   "scorecard_rows": [
+    "status: Status > Trust Ascension > Alter Ego Points: categories, point rows, spend dialog with No default and post-spend refresh (synthetic 0x08E)"
+   ],
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): AEP menus, spend dialog and refresh paired; outside-Mog-House and c2s 0x0C1 capture not run"
   },
   {
    "family": "delivery",
@@ -13299,7 +13307,7 @@
    "owner_bead": "kuluu-next-f6s0.21.4",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: static research docs/vanabout-research-20261202.md; paired trial kuluu-next-f6s0.21.4.2 on lock bundle ak76",
+   "state": "partial: 2026-12-02 survey-e1c4 zz60: Plaudits header paired; Vana'Bout row stayed dim in the reference with fixture values, list and detail unreached (unlock condition unknown, f6s0.21.4.2). Earlier: partial: static research docs/vanabout-research-20261202.md; paired trial kuluu-next-f6s0.21.4.2 on lock bundle ak76",
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.21.4 for scope and trial prerequisites.",
    "triage": {
     "fixture_group": "quest-progression",
@@ -13323,10 +13331,11 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Only the Plaudits row is producible (vanabout-plaudits-0x110, Bead f6s0.21.4.1). Objectives and rewards have no packet source: unreachable without a decoded DAT event path or retail capture. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x110/0x111 handlers, labels 520/521. Fixtures vanabout-plaudits-0x110, roe-plaudits-0x110*, roe-activelog-0x111-slots-43-62; bundle kuluu-next-ak76. Missing row for Vana'Bout plaudits and objectives. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): 0x110: Sparks u24@4, Deeds u16@8, Plaudits u16@0x0A; label 521 'Plaudits' and value draw in the RoE header every time; only 'Vana'Bout' string 520 and icon are gated by element id 5. Reuse roe-plaudits-0x110 / vanabout-plaudits-0x110 / -zero. Kuluu has no 0x110 decode or RoE window.",
-   "observation_2026_12_02": "survey-e1c4-zz13 static (pin 4cb22de, game 30261102_0): Vana'Bout objectives are RoE active-log slots 43-62; removal via 115/hold 525/c2s 0x10D; rewards via Coordinator Moogle event 404; Kuluu has no Quests/RoE window yet. | survey-e1c4-zz14 ak76 hold (85831b37): reference list and detail/hold prompt recorded; Kuluu missing. 0x111 slot fixtures and c2s 0x10D not run.",
+   "observation_2026_12_02": "survey-e1c4-zz13 static (pin 4cb22de, game 30261102_0): Vana'Bout objectives are RoE active-log slots 43-62; removal via 115/hold 525/c2s 0x10D; rewards via Coordinator Moogle event 404; Kuluu has no Quests/RoE window yet. | survey-e1c4-zz14 ak76 hold (85831b37): reference list and detail/hold prompt recorded; Kuluu missing. 0x111 slot fixtures and c2s 0x10D not run. | 2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): Plaudits header paired; Vana'Bout row stayed dim in the reference with fixture values, list and detail unreached (unlock condition unknown, f6s0.21.4.2)",
    "scorecard_rows": [
     "quests-roe: Quests > Vana'Bout objective list with progress bars",
-    "quests-roe: Vana'Bout objective detail with progress and the select-and-hold removal prompt"
+    "quests-roe: Vana'Bout objective detail with progress and the select-and-hold removal prompt",
+    "quests-roe: Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56"
    ]
   },
   {

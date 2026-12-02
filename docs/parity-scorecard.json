@@ -23292,7 +23292,7 @@
    "scenario": "Status > Trust Ascension window with the unlock: category list and Celestite pane",
    "status": "missing",
    "bead": "kuluu-next-f6s0.27.2.5.4",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): reference Tank shows slots 'Lv1 Celestite (Acc.)' and '(Defense)', six-item list with Acc./Defense green and help 'Improves accuracy and magic accuracy.'; Melee Fighter six items, none green; no key item 3375 = type rows inert. Kuluu opens no window.",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference opens the Trust Ascension window (category list, Tank Celestite pane) under the 0x08F fixture. Kuluu has only the Status row text; no Trust Ascension window exists in Kuluu code. Missing feature."
@@ -23342,7 +23342,7 @@
    "scenario": "Brenner: s2c 0x0E6 mode 2 score widget and allegiance nameplate icon",
    "status": "missing",
    "bead": "kuluu-next-f6s0.27.12.1",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): re-run under allegiance 5/6 with brenner-0x0e6-mode2-flammes: reference top-left HUD '0 -0', 'x 0', burner pips, team emblem nameplate; Kuluu no HUD, default icon.",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "At allegiance 6 in zone 44 the reference shows the allegiance nameplate icon and a 0 - 0 score widget; Kuluu shows neither. Zone lines 7440/7468 appear in both."
@@ -24650,6 +24650,36 @@
    "bead": "kuluu-next-f6s0.24",
    "evidence": "docs/mog-house-host-exit-run-b-paired-observations-20261202.json (zz62 fd02f392)",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension > Alter Ego Points: categories, point rows, spend dialog with No default and post-spend refresh (synthetic 0x08E)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.70.4",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens HP/MP, Attributes, Skills; Max HP row 3/60 NEXT 4 P, header 50/1000; spend dialog defaults to No; Yes refreshes from the server 0x08E; maxed row ignores Enter. Kuluu: the enabled row opens nothing."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Temenos ??? marker after s2c 0x00E (model 2423): marker model and green '???' name label (synthetic)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.46.3",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a creature-like marker model behind the furnace with a green '???' label; Kuluu draws a white disc and no label. In-place model change and status gate not run."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.1",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens Quests with Plaudits 789, Sparks 1234, Deeds 56, Unity Accolades 0, Number Completed 0; Kuluu prints 'This command is not available yet.'"
   }
  ]
 }
