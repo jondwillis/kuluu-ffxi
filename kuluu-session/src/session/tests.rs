@@ -9310,6 +9310,8 @@ fn only_a_zone_line_refusal_answers_a_pending_maprect() {
         })
     }
     assert!(sysmes(ffxi_proto::map::s2c::SYSTEMMES, 2));
+    assert!(sysmes(ffxi_proto::map::s2c::SYSTEMMES, 138));
+    assert!(!sysmes(ffxi_proto::map::s2c::SYSTEMMES, 137));
     assert!(!sysmes(ffxi_proto::map::s2c::SYSTEMMES, 35));
     assert!(!sysmes(ffxi_proto::map::s2c::WPOS2, 2));
 }
