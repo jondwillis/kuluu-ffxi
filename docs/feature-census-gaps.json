@@ -7554,7 +7554,8 @@
     "client_contract": "Time-gated actors are server-driven: the client draws whatever presence and animation 8/9 the server's 0x00E updates carry. Kuluu maps 8/9 to the zone data's open/clos routines (and into/intc on arrival, marked inference) for the matching object (zone_doors.rs:33-46). Whether the streetlamps and moongates are door-type objects is not yet established.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "w7 2026-12-01: candidate Selbina-Mhaura ferry (the reference logged arrival announcements); no boundary timing extracted yet."
+   "evidence": "w7 2026-12-01: candidate Selbina-Mhaura ferry (the reference logged arrival announcements); no boundary timing extracted yet.",
+   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: NPC visibility by time was not observed; only lamps were paired. Remains open on kuluu-next-fk50.15.1."
   },
   {
    "family": "world-render",
@@ -7575,7 +7576,8 @@
     "client_contract": "Sky, fog and ambient colours interpolate time keyframes from each zone's weather records. Zone 231 suny has fog keyframes at 18:00/21:00/00:00, with linear fog ending at record +88 (docs/sandoria-lamp-draw-observations-20261129.json q4). The sun follows S(2*pi*t) with no offset, and the scene light swaps between sun and moon at 06:00 and 18:00 with a 0.1-per-update blend (docs/sun-direction-observations-20261129.json).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'world-render: Dusk sky colour' covers one hour. | w7 2026-12-01 partial: Kuluu sky darker at every sampled hour 17:56-02:25 (for example 23:55 (56,51,61) against (24,25,39)), but the FOV difference (kuluu-next-fk50.90) moves sample regions. Dawn and 02:25-07:56 are not covered. Resume after the FOV calibration."
+   "evidence": "Row 'world-render: Dusk sky colour' covers one hour. | w7 2026-12-01 partial: Kuluu sky darker at every sampled hour 17:56-02:25 (for example 23:55 (56,51,61) against (24,25,39)), but the FOV difference (kuluu-next-fk50.90) moves sample regions. Dawn and 02:25-07:56 are not covered. Resume after the FOV calibration.",
+   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: paired at 17:20, 17:50, 19:50, 23:4x and 05:23 only; rows 'Selbina sky colour at night (23:4x) and dawn (05:2x), camera tilted up' matched, dusk ~10-13% darker undecided. Remaining: the other hours and a dusk threshold decision with FOV-matched resample (kuluu-next-fk50.15.2)."
   },
   {
    "family": "world-render",
@@ -7621,7 +7623,8 @@
     "client_contract": "The moon sits at camera_eye - 900*S, exactly opposite the sun (docs/sun-direction-observations-20261129.json). It is drawn only when the active weather's sky set has one, as a 12-frame sprite sheet from the zone data tinted by ops 0x4E/0x4F. Retail has 12 phases over 84 days (bg-wiki Moon_Phase); Kuluu's phase offset and 5.0 deg size (sun_moon.rs:27-41, 627) come from research/xim, not the reference.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'hud: Moon phase on the HUD (no icon in either)' covers HUD only. | w7 2026-12-01 not observed: the moon enters a west-facing view only at about 04:30-06:00 Vana; the HUD moon text reads the same (I-10) in both clients."
+   "evidence": "Row 'hud: Moon phase on the HUD (no icon in either)' covers HUD only. | w7 2026-12-01 not observed: the moon enters a west-facing view only at about 04:30-06:00 Vana; the HUD moon text reads the same (I-10) in both clients.",
+   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: not paired: reference camera could not be aimed at the moon (no pitch readback); Kuluu showed a Last Quarter crescent. Next: aim both by bearing in a full-moon window (kuluu-next-f6s0.39.4)."
   },
   {
    "family": "world-render",
@@ -7763,7 +7766,8 @@
     "client_contract": "San d'Oria lamps fade, not toggle: Southern halo and room-glass alpha tracks lttm/gttl are 1.0 to 06:18, 0.0 at 06:54, 0.0 to 18:48, 1.0 at 19:24; lamp glass texm switches 07:00/18:56-19:32; point lights pttm (value 2.0, near/far 6/8) go 05:48-07:24 off and 18:55-20:20 on. Northern halo/glass optm is 1.0 to 06:23, 0.02 at 07:38, 0.0 at 17:31, 1.0 at 18:35; rptm 06:59-07:38 off, 18:11 on; point lights pttm (3.0) 06:00-07:36 off, 17:48-19:12 on (DAT 330 ROM/1/31.DAT and 331 ROM/1/32.DAT, alpha op 0x63 sampled by 0x3F, point light op 0x6C, same path as the tunnel kogl/kgal draw log).",
     "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required"
    },
-   "evidence": "Row 'world-render: Lamp glow shape at dusk' covers shape only."
+   "evidence": "Row 'world-render: Lamp glow shape at dusk' covers shape only.",
+   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: rows 'Selbina dock lamps unlit at 17:20 and 05:23, lit at night' matched and 'Selbina dock lamp glare halo at 17:50' needs-fix; switch-on minute not bracketed finer than 17:20-17:50 and dawn switch-off not bracketed. Remaining: a finer bracket (kuluu-next-fk50.15.1)."
   },
   {
    "family": "world-render",
