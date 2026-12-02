@@ -1037,11 +1037,11 @@
    "owner_bead": "kuluu-next-ctw2.3",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: rows and order paired 2026-12-01 (survey-485f-w20); visible effect at min and max not observed because no slider value readback exists in the baseline reference control surface",
+   "state": "partial: rows and order paired 2026-12-01 (survey-485f-w20); Clipping Plane effect read from the reference draw log 2026-12-01 (survey-485f-w22): fog end scales by (v+25)/50, start 0, colour unchanged; Kuluu a626c108 consumes the slider and hazes far terrain at Min, but its fog has no readback and per-area fog is not split; Character Models Displayed unobserved",
    "scorecard_rows": [
     "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
    ],
-   "evidence": "docs/config-distance-pitch-paired-observations-20261201.json"
+   "evidence": "w22 2026-12-01: docs/survey-485f-w22-fog-lights-lock-observations-20261201.json cases clipping_plane_fog_end, per_area_fog_classes"
   },
   {
    "family": "config",
@@ -7837,7 +7837,7 @@
    "owner_bead": "kuluu-next-45l.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: w22 logged zone 231 and 100 lamp-lit chunk lights at night (max 4 lights per draw, point lights only on zone chunks) but no lamp-switch time series",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time",
@@ -7847,8 +7847,9 @@
     "client_contract": "San d'Oria lamps fade, not toggle: Southern halo and room-glass alpha tracks lttm/gttl are 1.0 to 06:18, 0.0 at 06:54, 0.0 to 18:48, 1.0 at 19:24; lamp glass texm switches 07:00/18:56-19:32; point lights pttm (value 2.0, near/far 6/8) go 05:48-07:24 off and 18:55-20:20 on. Northern halo/glass optm is 1.0 to 06:23, 0.02 at 07:38, 0.0 at 17:31, 1.0 at 18:35; rptm 06:59-07:38 off, 18:11 on; point lights pttm (3.0) 06:00-07:36 off, 17:48-19:12 on (DAT 330 ROM/1/31.DAT and 331 ROM/1/32.DAT, alpha op 0x63 sampled by 0x3F, point light op 0x6C, same path as the tunnel kogl/kgal draw log).",
     "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required"
    },
-   "evidence": "Row 'world-render: Lamp glow shape at dusk' covers shape only.",
-   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: rows 'Selbina dock lamps unlit at 17:20 and 05:23, lit at night' matched and 'Selbina dock lamp glare halo at 17:50' needs-fix; switch-on minute not bracketed finer than 17:20-17:50 and dawn switch-off not bracketed. Remaining: a finer bracket (kuluu-next-fk50.15.1)."
+   "evidence": "w22 2026-12-01: docs/survey-485f-w22-fog-lights-lock-observations-20261201.json case light_counts",
+   "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: rows 'Selbina dock lamps unlit at 17:20 and 05:23, lit at night' matched and 'Selbina dock lamp glare halo at 17:50' needs-fix; switch-on minute not bracketed finer than 17:20-17:50 and dawn switch-off not bracketed. Remaining: a finer bracket (kuluu-next-fk50.15.1).",
+   "scorecard_rows": []
   },
   {
    "family": "world-render",
