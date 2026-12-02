@@ -1,0 +1,262 @@
+{
+  "actor": "survey-e1c4-zz9",
+  "date": "2026-12-02",
+  "beads": [
+    "kuluu-next-f6s0.32.7.1"
+  ],
+  "follows": "docs/ancestry-moogle-paired-observations-20261202.json",
+  "identities": {
+    "host": "JonathaMini8044.lan (Mac mini)",
+    "game": "30261102_0, FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "local_changes": "none",
+      "profile": "baseline (launch dir reference/xi-on-anything/build/milestone-evidence/launches/baseline-0lo9kmpy), fps-divisor 2, FX flags 0, empty texture and DAT overrides, silent audio",
+      "character": "Surveytwor (charid 11, account sv2ref1114)",
+      "control_port": 54310,
+      "packet_capture": "Lua xi.packets.last(true, 0x5B)"
+    },
+    "kuluu": {
+      "repo_head_at_sync": "2809fa93",
+      "exe": "target/idx-pool-3/debug/kuluu",
+      "exe_sha256": "7d34d9d08c35936a7eccb3fcfd321540f255bbf76e3f22c75cedf26991242e92",
+      "settings": "run-client.py --menu-profile baseline --graphics-profile minimal-ui (Reference Minimum, 30 FPS, UI scale 1.0)",
+      "character": "Surveytwon (charid 12, account sv2nat1114)",
+      "keydrive_port": 54433
+    },
+    "server": "xi-trial LSB; GM commands !pos, !racechange, !setplayervar on leased characters only",
+    "fixture_backup": "artifacts/survey-e1c4-zz9/db/before.sql (sha256 a59c072828ed97fd5b9b77a1cf6a036846d597f3b2cd861437bbf98b79fc44a9)",
+    "fixture_restore": "Positions (chars 11 and 12 pos_zone/x/y/z/rot/prevzone) restored by UPDATE; [RaceChange]Eligible and Last char_vars rows removed (none existed before); char_look unchanged. A fresh dump differs from before.sql only in login bookkeeping (accounts_sessions, char_effects, char_history, char_recast, char_stats, chars session columns)."
+  },
+  "deviations": [
+    "Account pair sv2 (charids 11 and 12) was used because sv5 was held.",
+    "The 833 Yes option-3 server-list case was skipped as instructed (needs the lock server).",
+    "Kuluu c2s 0x5B was not capturable: the map_client trace covers only out 0x015/0x01A and in 0x037, and survey mode forbids a source change.",
+    "Reference zone 232 renders no geometry in the reference; Kuluu renders the Ancestry Moogle hall. Not scored.",
+    "Kuluu camera is closer than the reference.",
+    "The first Return at the reference 12256 query answered Yes by default (harmless; only Yes at 12251 is forbidden). Yes at 12251 was never chosen.",
+    "Kuluu /shutdown chat did not stop the client, so I stopped it with SIGTERM on my own PID (9023).",
+    "A first fixture cleanup LIKE pattern did not match the bracketed varnames; the rows were then deleted by exact name and the empty readback verified.",
+    "Leases held: reference-port:54310, build:idx-pool-3, kuluu-keydrive-port:54433, accounts sv2ref1114 and sv2nat1114."
+  ],
+  "scenarios": [
+    {
+      "id": "event-833-not-eligible",
+      "family": "lobby/Ancestry Moogle race change",
+      "inputs": "!pos 75 -16 -119 232, no [RaceChange] charvars (Eligible 0), Tab then Return to talk; event 833 with only param 236",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zz9/ref/b1-talk1.png",
+          "artifacts/survey-e1c4-zz9/ref/b1-talk2.png",
+          "artifacts/survey-e1c4-zz9/ref/b1-end.png"
+        ],
+        "text": [
+          "Welcome to the Race Change service, kupo!",
+          "Please check the official website for more details regarding our service."
+        ],
+        "end": "Return ends the event"
+      },
+      "kuluu": {
+        "frames": [
+          "artifacts/survey-e1c4-zz9/kul/b1-talk1.png",
+          "artifacts/survey-e1c4-zz9/kul/b1-talk2.png",
+          "artifacts/survey-e1c4-zz9/kul/b1-end.png",
+          "artifacts/survey-e1c4-zz9/kul/b1-end2.png"
+        ],
+        "text": [
+          "Welcome to the Race Change service, kupo!",
+          "Please check the official website for more details regarding our service."
+        ],
+        "end": "event ends; log cutscene closed exit=ScriptEnded",
+        "observed": "same two lines (12222, 12223) in the same order; no stall"
+      },
+      "suggested_status": "matched",
+      "suggested_reason_class": null,
+      "notes": "Text, order and end behavior match. Zone rendering differs (reference zone 232 draws no geometry), not scored. Coordinator scores frames."
+    },
+    {
+      "id": "event-833-cooldown-no",
+      "family": "lobby/Ancestry Moogle race change",
+      "inputs": "Last = now via !setplayervar; Eligible 0; Tab, Return x5; answer No at 12256",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zz9/ref/c1-t1.png",
+          "artifacts/survey-e1c4-zz9/ref/c1-t2.png",
+          "artifacts/survey-e1c4-zz9/ref/c1-t3.png",
+          "artifacts/survey-e1c4-zz9/ref/c1-t4.png",
+          "artifacts/survey-e1c4-zz9/ref/c1-t5.png",
+          "artifacts/survey-e1c4-zz9/ref/c2-query.png",
+          "artifacts/survey-e1c4-zz9/ref/c2-query-no.png",
+          "artifacts/survey-e1c4-zz9/ref/c2-after-no.png"
+        ],
+        "text": [
+          "Welcome to the Race Change service, kupo!",
+          "Thank you for using the Race Change service, adventurer!",
+          "You can trade me certain items...",
+          "Let me see if you have any.",
+          "Items held by NPCs or stored with storage slips are ineligible.",
+          "Query: Have the moogle check? [Yes, please / No, thank you], cursor starts on Yes"
+        ],
+        "end": "No ends the event silently"
+      },
+      "kuluu": {
+        "frames": [
+          "artifacts/survey-e1c4-zz9/kul/c1-t1.png",
+          "artifacts/survey-e1c4-zz9/kul/c1-t2.png",
+          "artifacts/survey-e1c4-zz9/kul/c1-t3.png",
+          "artifacts/survey-e1c4-zz9/kul/c1-t4.png",
+          "artifacts/survey-e1c4-zz9/kul/c1-t5.png",
+          "artifacts/survey-e1c4-zz9/kul/c2-query-no.png",
+          "artifacts/survey-e1c4-zz9/kul/c2-after-no.png"
+        ],
+        "text": "same lines and same query as the reference",
+        "end": "No ends the event silently",
+        "observed": "same query options, default cursor on Yes, same order"
+      },
+      "suggested_status": "matched",
+      "suggested_reason_class": null,
+      "notes": "12254, 12255, 12256 path matches."
+    },
+    {
+      "id": "event-833-cooldown-escape",
+      "family": "lobby/Ancestry Moogle race change",
+      "inputs": "as above; press Escape at the 12256 query",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zz9/ref/c3-escape-query.png"
+        ],
+        "text": "event ends silently, no further message"
+      },
+      "kuluu": {
+        "frames": [
+          "artifacts/survey-e1c4-zz9/kul/c3-escape-query.png"
+        ],
+        "text": "event ends silently, no further message",
+        "observed": "matches"
+      },
+      "suggested_status": "matched",
+      "suggested_reason_class": null,
+      "notes": "Escape cancels the 833 query in both. This contrasts with 832 menus, where the reference has no cancel (next row)."
+    },
+    {
+      "id": "event-833-cooldown-yes",
+      "family": "lobby/Ancestry Moogle race change",
+      "inputs": "as above; answer Yes at 12256 (this is option 3 of the 833 inspect, not the forbidden 12251 Yes)",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zz9/ref/c1-yes1.png",
+          "artifacts/survey-e1c4-zz9/ref/c1-after-yes.png"
+        ],
+        "text": [
+          "Let's get down to business, kupo.",
+          "That should cover it!"
+        ],
+        "end": "event ends",
+        "note": "The trial server keeps count param 236 > 0, so the no-items 12261 branch is not shown and the 12258/12259 server lists do not appear."
+      },
+      "kuluu": {
+        "frames": [
+          "artifacts/survey-e1c4-zz9/kul/c1-yes1.png",
+          "artifacts/survey-e1c4-zz9/kul/c1-yes2.png",
+          "artifacts/survey-e1c4-zz9/kul/c1-yes3.png"
+        ],
+        "text": [
+          "Let's get down to business, kupo.",
+          "That should cover it!"
+        ],
+        "end": "event ends; exit=ScriptEnded",
+        "observed": "matches"
+      },
+      "suggested_status": "matched",
+      "suggested_reason_class": null,
+      "notes": "Server list (option 3 with real server data) remains unobserved."
+    },
+    {
+      "id": "event-833-yes-c2s-0x5b",
+      "family": "lobby/Ancestry Moogle race change (packets)",
+      "inputs": "Yes at 12256",
+      "reference": {
+        "frames": [],
+        "packets": {
+          "yes_option3": "5b 0a d1 03 c7 80 0e 01 03 00 00 00 c7 00 01 00 e8 00 41 03 (target 0x010E80C7, option 3, index 0x00C7, update flag 1)"
+        },
+        "capture_files": [
+          "artifacts/survey-e1c4-zz9/ref/pkt-833-yes.txt",
+          "artifacts/survey-e1c4-zz9/ref/pkt-pre-833.txt"
+        ]
+      },
+      "kuluu": "unobserved: Kuluu trace does not cover c2s 0x5B and survey mode forbids a source change",
+      "suggested_status": "different",
+      "suggested_reason_class": "undecided",
+      "notes": "Reference captured; Kuluu unobserved. Needs a trace of out 0x5B, or a code read of the event-reply builder."
+    },
+    {
+      "id": "event-832-menu-cancel",
+      "family": "lobby/Ancestry Moogle race change",
+      "inputs": "!racechange (Eligible = now+14d, Last 0); talk; four dialog lines; in the 832 main menu and race submenu try Escape (also held 300 ms), Backspace, Left, numpad-minus, numpad0",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zz9/ref/a-menu0.png",
+          "artifacts/survey-e1c4-zz9/ref/a-esc-race-open.png",
+          "artifacts/survey-e1c4-zz9/ref/a-esc-race-1.png",
+          "artifacts/survey-e1c4-zz9/ref/a-esc-race-hold300.png",
+          "artifacts/survey-e1c4-zz9/ref/a-bksp-race.png",
+          "artifacts/survey-e1c4-zz9/ref/a-left-race.png",
+          "artifacts/survey-e1c4-zz9/ref/a-npminus-race.png",
+          "artifacts/survey-e1c4-zz9/ref/a-np0-race.png",
+          "artifacts/survey-e1c4-zz9/ref/a-esc-main-1.png",
+          "artifacts/survey-e1c4-zz9/ref/a-npm-main-1.png"
+        ],
+        "text": "No key cancels in the main menu or the race submenu; the menu stays open. Up does not wrap.",
+        "note": "Consistent with the script's cancel disarm (0x42). Exit works only by choosing the last row (Down x7, Return): fade to black 15 to 20 s, zone reload."
+      },
+      "kuluu": {
+        "frames": [
+          "artifacts/survey-e1c4-zz9/kul/a-dlg3.png",
+          "artifacts/survey-e1c4-zz9/kul/a-dlg4-fade.png",
+          "artifacts/survey-e1c4-zz9/kul/a-after.png",
+          "artifacts/survey-e1c4-zz9/kul/a-after2.png",
+          "artifacts/survey-e1c4-zz9/kul/a-after3.png"
+        ],
+        "text": [
+          "Surveytwon is now eligible for race change service at Ancestry Moogle. Eligibility will expire in 14 days.",
+          "Welcome to the Race Change service, kupo!",
+          "You have 13 more days to use this service, kupo.",
+          "Careful though! If your service period expires while you're still making changes, you'll lose any changes you've made!",
+          "Also, as a general rule, we are unable to guarantee service ... Therefore, it's wise to make your changes with plenty of time to spare, kupo!",
+          "Cutscene error: event 832 in zone 232 stalled at 0xB6 (offset 3168, unsupported opcode); cancelled."
+        ],
+        "observed": "The four dialog lines match. The menu never opens: log says 'event VM stopped mid-dialog; releasing with the cancel line op=0xB6 zone=232 event_id=832', then the session closes exit=Cancelled and the player is released in zone 232 (pos 75,-119,-16). Cancel keys could not be compared because no menu appears."
+      },
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Kuluu stalls at opcode 0xB6 after the dialog; the 832 menus are unreachable. The reference has no cancel in these menus, so the Kuluu implementation must also not offer one once the menu exists."
+    },
+    {
+      "id": "event-832-exit-c2s",
+      "family": "lobby/Ancestry Moogle race change (packets)",
+      "inputs": "832 menu, choose Exit with no edits",
+      "reference": {
+        "frames": [
+          "artifacts/survey-e1c4-zz9/ref/e-exit-sel.png",
+          "artifacts/survey-e1c4-zz9/ref/e-exit-1.png",
+          "artifacts/survey-e1c4-zz9/ref/e-exit-2.png",
+          "artifacts/survey-e1c4-zz9/ref/e-exit-3.png",
+          "artifacts/survey-e1c4-zz9/ref/e-exit-4.png"
+        ],
+        "packets": {
+          "before_exit_option2": "5b 0a 88 01 c7 80 0e 01 02 00 00 00 c7 00 01 00 e8 00 40 03",
+          "exit": "5b 0a 1c 03 c7 80 0e 01 00 00 00 40 c7 00 00 00 e8 00 40 03 (option 0x40000000, update flag 0)"
+        },
+        "capture_files": [
+          "artifacts/survey-e1c4-zz9/ref/pkt-before-exit.txt",
+          "artifacts/survey-e1c4-zz9/ref/pkt-after-exit.txt"
+        ]
+      },
+      "kuluu": "unobserved: stalls at 0xB6 before the menu",
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "notes": "Blocked by the same 0xB6 stall."
+    }
+  ]
+}
