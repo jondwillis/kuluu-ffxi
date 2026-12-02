@@ -16487,7 +16487,13 @@
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
    "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
    "scenario": "Scheduler timing: auto-attack swing (at00) duration matches at 30 FPS in both clients",
-   "reason": "w63 engaged a Wild Rabbit but 5 fps capture could not resolve the swing; needs >= 30 fps paired capture. Capture route: scripts/capture_windows.py (kuluu-next-qemt, cf601905, 34.7 fps per window)."
+   "reason": "w63 engaged a Wild Rabbit but 5 fps capture could not resolve the swing; needs >= 30 fps paired capture. Capture route: scripts/capture_windows.py (kuluu-next-qemt, cf601905, 34.7 fps per window).",
+   "triage": {
+    "fixture_group": "scheduler-fps-pair",
+    "provider": "xi-trial",
+    "staging": "Zone: any field zone with an easy mob. '!changejob WAR 10', '!spawnmob' a weak mob, engage, capture swing frames with per-frame timestamps in both clients at 30 FPS cap (Kuluu 30 FPS; reference FFXI_FPS_LIMIT=30 baseline profile). One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "world-render",
@@ -16499,7 +16505,13 @@
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
    "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
    "scenario": "Scheduler timing: Kuluu capped at 30 FPS matches the reference 30 FPS for routine and skeleton timing",
-   "reason": "Run Kuluu --graphics-profile saved with a HOME whose graphics.json caps 30 FPS (route used by w62), then compare a timed routine and the swing. Capture route: scripts/capture_windows.py (kuluu-next-qemt, cf601905, 34.7 fps per window)."
+   "reason": "Run Kuluu --graphics-profile saved with a HOME whose graphics.json caps 30 FPS (route used by w62), then compare a timed routine and the swing. Capture route: scripts/capture_windows.py (kuluu-next-qemt, cf601905, 34.7 fps per window).",
+   "triage": {
+    "fixture_group": "scheduler-fps-pair",
+    "provider": "xi-trial",
+    "staging": "Any town zone; idle plus walk loop; paired window capture at 30 FPS in both clients; compare routine and skeleton cadence. One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "world-render",
@@ -16511,7 +16523,13 @@
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
    "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
    "scenario": "Scheduler timing: reference under host load (FFXI_FPS_LIMIT=24 arm) slows while Kuluu keeps real time",
-   "reason": "The baseline launcher forces FFXI_FPS_LIMIT=0; run a non-baseline reference arm and record it. h81 expects the reference to slow (candidate intentional/reference-defect)."
+   "reason": "The baseline launcher forces FFXI_FPS_LIMIT=0; run a non-baseline reference arm and record it. h81 expects the reference to slow (candidate intentional/reference-defect).",
+   "triage": {
+    "fixture_group": "scheduler-fps-pair",
+    "provider": "xi-trial",
+    "staging": "Reference launched with FFXI_FPS_LIMIT=24 (settings recorded), Kuluu uncapped by host load; same walk loop; compare elapsed real time per animation cycle. One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "world-render",
@@ -16523,7 +16541,13 @@
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
    "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
    "scenario": "Scheduler timing: routine and skeleton timing at 120 FPS in both clients",
-   "reason": "The reference needs a non-baseline host frame option for 120 FPS; record the option and compare a timed routine and the swing."
+   "reason": "The reference needs a non-baseline host frame option for 120 FPS; record the option and compare a timed routine and the swing.",
+   "triage": {
+    "fixture_group": "scheduler-fps-pair",
+    "provider": "xi-trial",
+    "staging": "Same walk loop at 120 FPS cap in both clients (--graphics-profile saved, matched settings); host must be idle (kuluu-next-nokr capacity gate). One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "content",
@@ -16656,7 +16680,13 @@
    "confidence": "verify existence",
    "state": "open",
    "reason": "Observe the nameplate colour of an other-party alliance member from both clients on the alliance-three-client fixture, against non-party PC blue and own-party cyan.",
-   "residual_of": "nameplate: Party member name colour in nameplates (own party)"
+   "residual_of": "nameplate: Party member name colour in nameplates (own party)",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable-with-staging",
+    "staging": "Four leased characters: A+B party, C+D party. A invites C to the alliance after C leads a party (LSB 0x06e_group_solicit_req.cpp); any town zone, all four adjacent. Compare A's view of C and D nameplate colour in both clients. Party half already matched (survey-8409-k). Related recipe: f6s0.26.3 alliance rows.",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "craft",
@@ -16669,7 +16699,14 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Take the Escutcheon quest by its natural route on both clients and record the assigned customer order text and destination.",
-   "residual_of": "craft: Crafting Escutcheon quest: proximity reminder under a forced replay"
+   "residual_of": "craft: Crafting Escutcheon quest: proximity reminder under a forced replay",
+   "triage": {
+    "fixture_group": "craft-synthesis",
+    "provider": "synthetic-provider",
+    "staging": "LSB Faulpie.lua (Windurst Woods guild) has no customer-order quest. Needs an event overlay/replay holding order state: lock server, one leased character, craft skill via !setskill, talk to guild NPC with replayed order event. Source: docs/escutcheon-proximity-observations-20261122.json and f6s0.29.8 gap 'proximity reminder' (same fixture); reference side needs retail order logic, so reference half may be retail-only; ruled out only after overlay fixture is tried.",
+    "discovered": "2026-12-02 survey-485f-h90",
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): no bundle yet; propose adding kuluu-next-f6s0.29.8 to kuluu-next-4y3c"
+   }
   },
   {
    "family": "craft",
@@ -16682,7 +16719,14 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Synthesize the ordered item at the customer location and record the synthesis, delivery and reward lines on both clients.",
-   "residual_of": "craft: Crafting Escutcheon quest: proximity reminder under a forced replay"
+   "residual_of": "craft: Crafting Escutcheon quest: proximity reminder under a forced replay",
+   "triage": {
+    "fixture_group": "craft-synthesis",
+    "provider": "synthetic-provider",
+    "staging": "Same fixture as customer-order assignment: replayed order state, then synthesise inside and outside the customer NPC radius. One leased character with craft skill and recipe materials (!additem). Source: kuluu-next-f6s0.29.8, docs/escutcheon-proximity-observations-20261122.json.",
+    "discovered": "2026-12-02 survey-485f-h90",
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): no bundle yet; propose adding kuluu-next-f6s0.29.8 to kuluu-next-4y3c"
+   }
   },
   {
    "family": "npc",
@@ -16695,7 +16739,14 @@
    "confidence": "verify existence",
    "state": "open",
    "reason": "Reach the Smithy Moogle by ordinary Talk with an eligible weapon and Moogle Iris; record the preview list, refusals and item/Iris changes on both clients. Needs LSB handler support or a settlement overlay.",
-   "residual_of": "npc: Smithy Moogle: reforge confirmation query (synthetic event 1059)"
+   "residual_of": "npc: Smithy Moogle: reforge confirmation query (synthetic event 1059)",
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "synthetic-provider",
+    "staging": "Registry fixture smithy-moogle-talk-1057 (events 1057-1060 injectable, presentation already paired). Trade and Iris settlement need a custom handler: lock server, one leased character, Iris items via !additem, inject 1057 then trade valid and invalid items. Source: kuluu-next-f6s0.27.31 and scripts/synthetic-provider/registry.json.",
+    "discovered": "2026-12-02 survey-485f-h90",
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixture smithy-moogle-talk-1057; add owner to bundle kuluu-next-9mxi"
+   }
   },
   {
    "family": "craft",
@@ -16708,7 +16759,14 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Enter a qualifying catch with Chenon and record the entry menu, confirmation and lines on both clients.",
-   "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules"
+   "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "lock-server",
+    "staging": "Lock server (fishing_contest is one global row), Selbina, one leased character with fishing skill. SQL per docs/trial-staging-recipes-20261201.json recipe fishing-bait-and-contest: save fishing_contest row, set status=2 (ACCEPTING), !addfish a contest fish with size and weight, trade to Chenon. Trade the fish; capture acceptance line. Trade an already ranked fish for refusal.",
+    "discovered": "2026-12-02 survey-485f-h90",
+    "lock_recipe": "docs/trial-staging-recipes-20261201.json fishing-bait-and-contest; lock bundle kuluu-next-vw15 (tracks kuluu-next-f6s0.29.11)"
+   }
   },
   {
    "family": "craft",
@@ -16721,7 +16779,14 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Open the ranking list at Chenon and record its rows and paging on both clients.",
-   "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules"
+   "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "lock-server",
+    "staging": "Lock server (fishing_contest is one global row), Selbina, one leased character with fishing skill. SQL per docs/trial-staging-recipes-20261201.json recipe fishing-bait-and-contest: save fishing_contest row, set status=2 (ACCEPTING), !addfish a contest fish with size and weight, trade to Chenon. Seed fishing_contest_entries with 100 rows (or a nonempty set), set status=4 (PRESENTING); open Ranking Results (s2c 0x04D fragments) and capture the 100-row list window.",
+    "discovered": "2026-12-02 survey-485f-h90",
+    "lock_recipe": "docs/trial-staging-recipes-20261201.json fishing-bait-and-contest; lock bundle kuluu-next-vw15 (tracks kuluu-next-f6s0.29.11)"
+   }
   },
   {
    "family": "craft",
@@ -16734,7 +16799,14 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Open the award history at Chenon and record its rows on both clients.",
-   "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules"
+   "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "lock-server",
+    "staging": "Lock server (fishing_contest is one global row), Selbina, one leased character with fishing skill. SQL per docs/trial-staging-recipes-20261201.json recipe fishing-bait-and-contest: save fishing_contest row, set status=2 (ACCEPTING), !addfish a contest fish with size and weight, trade to Chenon. Open Award History at Chenon after seeding a past contest row; restore fishing_contest rows from the pre-image dump after the run.",
+    "discovered": "2026-12-02 survey-485f-h90",
+    "lock_recipe": "docs/trial-staging-recipes-20261201.json fishing-bait-and-contest; lock bundle kuluu-next-vw15 (tracks kuluu-next-f6s0.29.11)"
+   }
   },
   {
    "family": "audio",
@@ -16747,7 +16819,13 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Page the song list on both clients with a fully unlocked instrument list and compare page size, order and cursor wrap.",
-   "residual_of": "audio: Mog House Orchestrion: select music and play it for visiting players (first song-list page)"
+   "residual_of": "audio: Mog House Orchestrion: select music and play it for visiting players (first song-list page)",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "reachable-with-staging",
+    "staging": "Mog House: '!additem' Orchestrion and enough sheet music to exceed one list page, place the Orchestrion, open the song list and page forward in both clients. xi-trial, no lock. Source: recipe mog-house-orchestrion in docs/trial-staging-recipes-20261201.json; kuluu-next-zm81.14.",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "config",
@@ -16760,7 +16838,13 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Hold an other-party alliance member as target with Party Icon Display ON and OFF; record the member panel on both clients. Needs four characters in an alliance.",
-   "residual_of": "config: Config > Misc. 3: Party Icon Display ON/OFF effect (own-party peer)"
+   "residual_of": "config: Config > Misc. 3: Party Icon Display ON/OFF effect (own-party peer)",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable-with-staging",
+    "staging": "Alliance needs a second party: three leased characters minimum (A+B party, C leading a second party joined to the alliance, per LSB 0x06e_group_solicit_req.cpp). Toggle Config > Misc. 3 Party Icon Display (option 194) and compare the alliance panel rows with party buffs applied via 0x076 (e.g. cast Protect on C). Can share the session with the alliance nameplate gap.",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "config",
@@ -16773,7 +16857,13 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Enter text with a gamepad under Off, Full and Compact; record the keyboard window layout on both clients. Needs a gamepad input route in both clients.",
-   "residual_of": "config: Config > Misc. 4: Software Keyboard Off, Full and Compact with keyboard text entry"
+   "residual_of": "config: Config > Misc. 4: Software Keyboard Off, Full and Compact with keyboard text entry",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "client-local",
+    "staging": "Needs a connected gamepad in both clients (physical device or host HID); Config > Misc. 4 Software Keyboard Full and Compact; open a chat line with the pad and compare the on-screen keyboard. Source: docs/feature-census-october-config-effects.json. Mark blocked on hardware only if no gamepad is present; try the same gamepad row's setup first.",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "combat",
@@ -16786,7 +16876,13 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Drive analog travel at 30/60/120/150 degrees while locked on; record the motion set chosen on both clients. Keyboard diagonals only reach the 45/135 boundaries.",
-   "residual_of": "combat: Locked-on keyboard eight-direction travel selects the reference motion sector"
+   "residual_of": "combat: Locked-on keyboard eight-direction travel selects the reference motion sector",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "staging": "One leased character, any outdoor zone (West Ronfaure); '!spawnmob' a passive target, lock on, hold analog at 30/60/120/150 degrees from facing, burst-capture motion in both clients. Same session as the keyboard eight-direction row kuluu-next-dwfc.7.1.",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "movement",
@@ -16799,7 +16895,13 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Hold an analog stick during an open event on both clients and compare displacement.",
-   "residual_of": "movement: Movement keys and stick held during an event or dialog do not move the player"
+   "residual_of": "movement: Movement keys and stick held during an event or dialog do not move the player",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local",
+    "staging": "One leased character in a town (Southern San d'Oria, near a Talk NPC); talk, hold W and the stick during dialog and after it closes; record position in both clients. Same session as the keyboard variant under kuluu-next-dwfc.7.8.",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "instances",
@@ -16812,7 +16914,14 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Trial the flagged 0x0E6 Scout packet with and without a Petra and record the text on both clients.",
-   "residual_of": "instances: Ballista: Rook proximity chat lines"
+   "residual_of": "instances: Ballista: Rook proximity chat lines",
+   "triage": {
+    "fixture_group": "unsupported-content-provider",
+    "provider": "synthetic-provider",
+    "staging": "Lock server, one leased character, Jugner Forest (104) per zone-msg fixtures; registry packet-injection fixtures. Inject ballista-0x0e6-mode3-rook (with Petra) then ballista-0x0e6-mode3-no-rook via synthetic_provider.py inject-command; capture the Scout location line in both clients. Source: kuluu-next-f6s0.27.2.2.",
+    "discovered": "2026-12-02 survey-485f-h90",
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixtures in lock bundle kuluu-next-ak76"
+   }
   },
   {
    "family": "instances",
@@ -16825,7 +16934,14 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Trial the flagged 0x0E6 Sprint packet with and without a Petra and record the text on both clients.",
-   "residual_of": "instances: Ballista: Rook proximity chat lines"
+   "residual_of": "instances: Ballista: Rook proximity chat lines",
+   "triage": {
+    "fixture_group": "unsupported-content-provider",
+    "provider": "synthetic-provider",
+    "staging": "Lock server, one leased character, Jugner Forest (104) per zone-msg fixtures; registry packet-injection fixtures. Inject ballista-0x0e6-mode3-rook (with Petra) then ballista-0x0e6-mode3-no-rook via synthetic_provider.py inject-command; capture the Sprint location line in both clients. Source: kuluu-next-f6s0.27.2.2.",
+    "discovered": "2026-12-02 survey-485f-h90",
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixtures in lock bundle kuluu-next-ak76"
+   }
   },
   {
    "family": "npc",
@@ -16838,7 +16954,13 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Run a 7F 34 message on Kuluu and compare it with the stored reference timing and prompt.",
-   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36"
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "npc",
@@ -16851,7 +16973,13 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Run an event message with 7F 38 on both clients and record the prompt and advance behaviour.",
-   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36"
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "npc",
@@ -16864,7 +16992,13 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Run an event message with 7F 34 00 on both clients and record the prompt and advance behaviour.",
-   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36"
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "npc",
@@ -16877,7 +17011,13 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Run a prompt-less line on both clients and record whether it advances without Enter and after how long.",
-   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36"
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "npc",
@@ -16890,7 +17030,13 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Compare how each prompt segment is written to the chat log on both clients.",
-   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36"
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "party",
@@ -16903,7 +17049,14 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Set master-level state through the 0x061 fixture and record the sync notification and restriction lines on both clients.",
-   "residual_of": "party: Master Level Sync notification text and Level Sync line colours"
+   "residual_of": "party: Master Level Sync notification text and Level Sync line colours",
+   "triage": {
+    "fixture_group": "retail-only-content",
+    "provider": "synthetic-provider",
+    "staging": "Lock server, one leased party of two; inject registry fixtures master-level-unlocked-0x061 and std-message-324-master-level-sync (s2c 0x009 MesNo 324), then Level Sync. LSB has no master level storage. Source: kuluu-next-f6s0.27.2.",
+    "discovered": "2026-12-02 survey-485f-h90",
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83) gap 294: lock bundle kuluu-next-jo28"
+   }
   },
   {
    "family": "craft",
@@ -16916,7 +17069,13 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Run /logout in the fight phase on Kuluu with enough bait; the reference refuses it.",
-   "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase"
+   "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "staging": "Fishing rod, bait and a catchable spot (Selbina dock or Port Windurst) via recipe fishing-bait-and-contest in docs/trial-staging-recipes-20261201.json; one leased character on the Kuluu client. Source: kuluu-next-dqg, FI-C1 audit. Hook a fish, enter the fight phase, /logout, then relog and check rod, bait and state.",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "craft",
@@ -16929,7 +17088,13 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Drop the connection during wait and fight on both clients; record the arrival state after relogin.",
-   "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase"
+   "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "staging": "Fishing rod, bait and a catchable spot (Selbina dock or Port Windurst) via recipe fishing-bait-and-contest in docs/trial-staging-recipes-20261201.json; one leased character on the Kuluu client. Source: kuluu-next-dqg, FI-C1 audit. Cast, wait, bite, fight, release: kill the client network (drop the socket, not /logout) in each phase and relog; record rod and bait state and server action. Same fixture and session as other kuluu-next-dqg phase rows.",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "status",
@@ -16942,7 +17107,14 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Stage loss and delay on the trial link and read the percentage on both clients.",
-   "residual_of": "status: Network indicator: percentage at baseline, first zone-loading frame and downstream silence"
+   "residual_of": "status: Network indicator: percentage at baseline, first zone-loading frame and downstream silence",
+   "triage": {
+    "fixture_group": "network-private-proxy",
+    "provider": "synthetic-provider",
+    "staging": "Private cloned backend plus loss/delay proxy only (shared trial impairment excluded). Source: kuluu-next-ucg3.19.3 and ucg3.19 comments; follows existing gap 572 route.",
+    "discovered": "2026-12-02 survey-485f-h90",
+    "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83) gap 572: ucg3.19.3 in lock bundle kuluu-next-ak76"
+   }
   },
   {
    "family": "npc",
@@ -16955,7 +17127,14 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Create a character with an issued pass on both clients and record that a second use is refused.",
-   "residual_of": "npc: Gold World Pass issuance and outstanding-pass inspection"
+   "residual_of": "npc: Gold World Pass issuance and outstanding-pass inspection",
+   "triage": {
+    "fixture_group": "gold-world-pass",
+    "provider": "reachable-with-staging",
+    "staging": "Lock server or xi-trial with a SQL-staged pass: Port San d'Oria dealer Ambleon (event 710), one leased account, a pass row in char_world_passes (1000 gil via !addgil), recipe gold-world-pass in docs/trial-staging-recipes-20261201.json. Source: kuluu-next-f6s0.32.5. Pre-image the char_world_passes row, create a character with the pass, then retry with the used pass; lobby errors 316/317/339.",
+    "discovered": "2026-12-02 survey-485f-h90",
+    "lock_recipe": "docs/trial-staging-recipes-20261201.json gold-world-pass; lock bundle kuluu-next-2xn8 (tracks kuluu-next-f6s0.32.5)"
+   }
   },
   {
    "family": "npc",
@@ -16968,7 +17147,14 @@
    "confidence": "exists",
    "state": "open",
    "reason": "Ask Ambleon on Kuluu without a pass and compare with the reference no-pass reply.",
-   "residual_of": "npc: Gold World Pass issuance and outstanding-pass inspection"
+   "residual_of": "npc: Gold World Pass issuance and outstanding-pass inspection",
+   "triage": {
+    "fixture_group": "gold-world-pass",
+    "provider": "reachable-with-staging",
+    "staging": "Lock server or xi-trial with a SQL-staged pass: Port San d'Oria dealer Ambleon (event 710), one leased account, a pass row in char_world_passes (1000 gil via !addgil), recipe gold-world-pass in docs/trial-staging-recipes-20261201.json. Source: kuluu-next-f6s0.32.5. Kuluu side only: talk to Ambleon with no valid pass and capture the no-pass reply and price quote; reference pair uses the same account state.",
+    "discovered": "2026-12-02 survey-485f-h90",
+    "lock_recipe": "docs/trial-staging-recipes-20261201.json gold-world-pass; lock bundle kuluu-next-2xn8 (tracks kuluu-next-f6s0.32.5)"
+   }
   },
   {
    "family": "chat",
@@ -16981,7 +17167,13 @@
    "confidence": "verify existence",
    "state": "open",
    "reason": "Hold a Linkshell line with the log full and record the panel colour on both clients.",
-   "residual_of": "chat: Speaker message windows: Tell and Party held-line panels"
+   "residual_of": "chat: Speaker message windows: Tell and Party held-line panels",
+   "triage": {
+    "fixture_group": "chat-two-client",
+    "provider": "reachable-with-staging",
+    "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. B sends a Linkshell line (/l); on A open a menu covering the log, hide the log window; record whether spoolmsg opens.",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "chat",
@@ -16994,7 +17186,13 @@
    "confidence": "verify existence",
    "state": "open",
    "reason": "Open a second log window and record where the held lines appear on both clients.",
-   "residual_of": "chat: Speaker message windows: Tell and Party held-line panels"
+   "residual_of": "chat: Speaker message windows: Tell and Party held-line panels",
+   "triage": {
+    "fixture_group": "chat-two-client",
+    "provider": "reachable-with-staging",
+    "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. Config chat windows set to two; B sends say, party and linkshell lines; record splmsg2 on the second window.",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   },
   {
    "family": "chat",
@@ -17007,7 +17205,13 @@
    "confidence": "verify existence",
    "state": "open",
    "reason": "Leave the panel idle and record when and how it shrinks on both clients.",
-   "residual_of": "chat: Speaker message windows: Tell and Party held-line panels"
+   "residual_of": "chat: Speaker message windows: Tell and Party held-line panels",
+   "triage": {
+    "fixture_group": "chat-two-client",
+    "provider": "reachable-with-staging",
+    "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. After a line shows, leave A idle and time the window shrink in both clients with per-frame timestamps.",
+    "discovered": "2026-12-02 survey-485f-h90"
+   }
   }
  ]
 }
