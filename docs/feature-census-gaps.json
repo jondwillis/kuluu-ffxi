@@ -12594,7 +12594,7 @@
    "owner_bead": "kuluu-next-f6s0.28",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static rule recorded (docs/item-badge-research-20261202.md, zz35 be97ac0f); paired trial on kuluu-next-558 open",
+   "state": "partial: static rule and surface paths recorded (docs/item-badge-research-20261202.md, zz35 be97ac0f, zz38 424092c6); paired trial on kuluu-next-558 open",
    "reason": "The update adds an icon for items deliverable to another character on the same account. Identify each reference surface, compare eligible and ineligible items, and inspect the item state after opening and cancelling delivery.",
    "evidence": "Official retail feature lead only. No pinned reference observation or paired current-source Kuluu capture is recorded.",
    "triage": {
@@ -12610,7 +12610,7 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [client-local xi-trial]: Launch group I of h33 (two same-account characters). Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: client item-detail badge (reference shows All-Rare-Ex); code address not found. Related rows: Level Sync equipment detail card badge order, 'items: Rare and Ex tags in the item description'.",
-   "observation_2026_12_02": " | zz35 be97ac0f: badge builder 0x1013e050; Alt = DAT flag 0x0010, drawn left of Aug/Rare/Ex/Tmp, skipped with Tmp and for augmented 0x0800 items lacking 0x0001; Kuluu order/gates differ (zdd.116); delivery/bazaar path open (kuluu-next-558.1)."
+   "observation_2026_12_02": " | zz35 be97ac0f: badge builder 0x1013e050; Alt = DAT flag 0x0010, drawn left of Aug/Rare/Ex/Tmp, skipped with Tmp and for augmented 0x0800 items lacking 0x0001; Kuluu order/gates differ (zdd.116); delivery/bazaar path open (kuluu-next-558.1). | zz38 424092c6: delivery, post1 and bazaar hover all reach the shared iteminfo card through setter 0x1013f600 (Tmp never applies there); post2 has no item card; Kuluu inline badges in Delivery are a placement guess."
   },
   {
    "family": "map",
