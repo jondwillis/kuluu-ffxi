@@ -6139,7 +6139,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "excluded 2026-12-01",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no for summoned fellow: scorecard content: Adventuring Fellow is excluded for provider reachability; no fellow summon scripts.",
@@ -6155,7 +6155,8 @@
      "by": "survey-e1c4-wc"
     }
    },
-   "evidence": "Pinned help ROM/165/75.DAT 626 \"Talk to fellow.\", 627 \"Disband with fellow.\"; 752 Fellow Points currency (NPC Ajahkeem)."
+   "evidence": "Pinned help ROM/165/75.DAT 626 \"Talk to fellow.\", 627 \"Disband with fellow.\"; 752 Fellow Points currency (NPC Ajahkeem).",
+   "reason": "Excluded 2026-12-01 (survey-e1c4, static trace survey-e1c4-wi, commit d44b9654, docs/synthetic-provider.md \"Static traces (survey-e1c4-wi)\"): the pinned client (reference 4cb22de, game 30261102_0) has no path that opens the field fellow menu or dismissal. The 6-row \"fellow\" layout (ROM/119/51.DAT offset 0x2904a8, help 626/360/359/26/38/627) has no ASCII or UTF-16 literal in the packed or unpacked DLL, no generated-C immediate and no event-DAT reference; Status item 12 fe_main (0x1014cb40) is Trust Ascension, not a fellow menu. With no reference counterpart, the menu is outside the baseline profile (AGENTS.md). Fellow talk text exists only in Rendezvous Point zone events (fixture rendezvous-point-talk-779-781); Fellow Points, summon and exchange stay open as gaps 488 and 489. Reopen if a later pinned build or a retail capture shows a client path."
   },
   {
    "family": "npc",
