@@ -1,0 +1,106 @@
+{
+ "game": "30261102_0",
+ "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+ "reference_profile": "baseline-fttqazat, 1280 × 720, 30 FPS. Original nameplates, no replacement textures, scene effects off, built-in control addon.",
+ "kuluu": {
+  "commits": [
+   "844be61e",
+   "e3c80fba"
+  ],
+  "executable_sha256": "1e1d88bf77670cc82e42ad8f2b2221447d3a379946425b0bbebf74c908d80294",
+  "host": "MacBookPro.lan",
+  "graphics": "Reference Minimum, 30 FPS, 1280 × 720 window",
+  "menu_profile": "baseline",
+  "provider": "xi-survey",
+  "character": "Surveysixn (21)"
+ },
+ "cases": [
+  {
+   "zone": "Beaucedine Glacier",
+   "target": "Goblin's Tiger",
+   "target_id": 17232000,
+   "target_index": 128,
+   "reference": "survey-e1c4-xk/summary.json, gap474_attack. Reference self was char13, index 1024.",
+   "inputs": [
+    "/attack <t> from idle",
+    "/attack <t> with the same target while engaged",
+    "/attack while engaged"
+   ],
+   "outgoing_0x01a": [
+    {
+     "category": 2,
+     "target": "tiger"
+    },
+    {
+     "category": 15,
+     "target": "tiger"
+    },
+    {
+     "category": 4,
+     "target": "self"
+    }
+   ],
+   "kuluu_self_index": 1024,
+   "comparison": "All three categories and target identities matched. The bounded trace contains exactly three combat actions.",
+   "trace_bounds": {
+    "start": 1583916,
+    "end": 2108360,
+    "target": {
+     "act_index": 128,
+     "id": 17232000,
+     "name": "Goblin's Tiger"
+    },
+    "self_id": 21,
+    "self_index": 1024
+   },
+   "evidence": "artifacts/implement-d353-attack/live.private.log, tiger-before-switch.png and tiger-sequence-end.png"
+  },
+  {
+   "zone": "West Ronfaure",
+   "target": "Forest Hare",
+   "target_id": 17187090,
+   "target_index": 274,
+   "reference": "docs/combat-attack-spell-aura-paired-observations-20261201.json, attack-engage-menu and bare-attack-engaged. The independent baseline-fttqazat frame s2-ref-attackA.png confirms the same engaged menu in Beaucedine.",
+   "inputs": [
+    "/attack <t> from idle",
+    "/attack from the engaged Commands menu"
+   ],
+   "server_stance": [
+    0,
+    1,
+    0
+   ],
+   "outgoing_0x01a": [
+    {
+     "category": 2,
+     "target": "hare"
+    },
+    {
+     "category": 4,
+     "target": "self"
+    }
+   ],
+   "menu": {
+    "heading": "Commands",
+    "help": "Select a target to auto-attack.",
+    "selection": "Switch Target",
+    "rows": [
+     "Switch Target",
+     "Magic",
+     "Abilities",
+     "Trust",
+     "Items",
+     "Disengage",
+     "Check"
+    ]
+   },
+   "comparison": "Kuluu entered the menu after acceptance. Four seconds after bare /attack it was back in World with the weapon lowered, no command feedback line, and the same target selected.",
+   "trace_bounds": {
+    "start": 2565848,
+    "end": 2593268
+   },
+   "evidence": "artifacts/implement-d353-attack/hare-engaged-menu.png and hare-disengaged.png; artifacts/survey-485f/w28/ref/c2-engaged.png and c3-bare-4s.png"
+  }
+ ],
+ "cleanup": "Normal shutdown, no account session, all character tables restored byte-for-byte."
+}
