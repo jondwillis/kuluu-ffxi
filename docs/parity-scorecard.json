@@ -25086,6 +25086,32 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Both show quantity 0 (fixture or reference quirk), but Kuluu reads 'Purchase 0 .?': the empty item placeholder renders '.' instead of nothing."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host Open Mog: reference visitor sees the host's placed furniture (three Furniture entities, bed drawn)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-visit-speaker-panel-paired-observations-20261202.json A1",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host GM zone-out with a reference visitor inside: visitor expelled to beside Fulchia with only the area line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-visit-speaker-panel-paired-observations-20261202.json A2",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: a held Party line is pinned as a bordered top row in cyan (100,255,255) once the log is full",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/mog-visit-speaker-panel-paired-observations-20261202.json B",
+   "reason_class": "needs-fix",
+   "reason": "Reference pins the held Party line in cyan above the log and drops it about 6 s after the flood; Kuluu shows it as an ordinary log row.",
+   "identity": "november"
   }
  ]
 }
