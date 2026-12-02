@@ -16120,13 +16120,16 @@
    "owner_bead": "kuluu-next-f6s0.29.3",
    "priority": "P4",
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w56): heading sweep matched (8 headings accepted in both); location refusal precedence over missing rod and bait differs (Kuluu gear-first) | Earlier: open",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "craft: Fishing: /fish accepted at every heading (8 x 45 degrees) on a bank spot within water distance",
+    "craft: Fishing: location refusal ('You cannot fish here.') takes precedence over a missing rod or missing bait"
+   ]
   },
   {
    "family": "craft",
@@ -16171,13 +16174,15 @@
    "owner_bead": "kuluu-next-f6s0.29.3",
    "priority": "P4",
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w56): item hooks show 'Fish' in the reference and 'Small Fish' in Kuluu | Earlier: open",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "craft: Fishing bite gauge label when no hook-size message arrives (item hook)"
+   ]
   },
   {
    "family": "craft",
@@ -16205,13 +16210,17 @@
    "owner_bead": "kuluu-next-dqg",
    "priority": "P4",
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: zone change in wait and fight matched; /logout in wait differs (reference refuses, Kuluu logs out); /logout in the fight paired on the reference only (refused) with Kuluu unobserved for bait budget; disconnect unreached | Earlier: open",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "craft: Fishing cleanup: GM zone change during the wait leaves no message, idle arrival and a working recast",
+    "craft: Fishing cleanup: GM zone change during the fight leaves no message, idle arrival and a working recast",
+    "craft: Fishing: /logout during the wait is refused ('You cannot use that command at this time.')"
+   ]
   },
   {
    "family": "world-render",
