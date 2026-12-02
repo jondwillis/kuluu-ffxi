@@ -1,0 +1,99 @@
+{
+ "schema": "kuluu.moghouse-orchestrion-furcc-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w29",
+ "census_gaps": [
+  "Mog House Orchestrion: select music and play it for visiting players",
+  "Config > Misc. 3: Furniture Camera Collision ON/OFF changes camera obstruction in a furnished Mog House"
+ ],
+ "owner_beads": [
+  "kuluu-next-zm81.14",
+  "kuluu-next-vxne.24"
+ ],
+ "new_bead": "kuluu-next-db1t",
+ "host": "MacBookPro.lan (Darwin 27, Apple M1 Max); server xi-trial",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "root": "/Volumes/Kuluu/src/xi-ref-audio",
+   "local_changes": "silent-sound-diagnostics.patch + silent-sound-volume-log.patch (sound log null sink)",
+   "game": "30261102_0; FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "profile": "run-reference.py --reference-profile baseline --silent-audio, FFXI_SOUND_LOG=1, 1280x720, control port 54429; effective settings not re-inspected beyond launcher defaults",
+   "character": "Shadecheck (char 7, GM 5)"
+  },
+  "kuluu": {
+   "binary": "target/debug/kuluu sha256 prefix a626c1082e2b",
+   "repo_head": "3b704645",
+   "settings": "run-client.py --sound --menu-profile baseline --graphics-profile saved, private HOME copied from w26 (audio.json master 0.0), RUST_LOG info,kuluu_render=info,audio=info, key-drive 55429",
+   "character": "Shadenative (char 8, GM 5)",
+   "audio_log": "'kuluu_render::audio: audio: 0x05F slot=N' and 'kuluu_session::session: 0x05F MUSIC packet' lines in kuluu/client_dir1.log and client_dir2.log"
+  },
+  "leases": [
+   "account:jwref1102",
+   "account:jwnat1102",
+   "reference-port:54429",
+   "kuluu-keydrive-port:55429"
+  ]
+ },
+ "fixture": {
+  "staging": "chars 7,8 set to zone 230. !additem 426 (Orchestrion) and 3717 (Birch tree, height 900) on char 7; moved to Mog Safe through the reference Items window; placed through reference Layout (extra flags 004000.. written). Rows copied by SQL to char 8 (location 1 slots 1-2, same extra) for the Kuluu-owner direction.",
+  "restore": "fixture/before.sql taken first; child tables restored from it, chars rows restored by column UPDATE (REPLACE or a multi-column UPDATE fails with ERROR 1442 on a char_equip trigger); fixture/after_restore.sql dump equals before.sql line for line; no items 426/3717, chars back at zones 107 and 234, moghouse 0, no accounts_parties or accounts_sessions rows.",
+  "side_effects": "Opening Moogle row 5 on a fresh char started the Remodel intro event (Orcish armor plate, Quadav backscale, Yagudo caulk request); no state kept. Layout gave key item Moghancement: Lightning (restored). Reference char 7 was KO in the second launch (saved HP 0 from other session); returned to Port San d'Oria home point."
+ },
+ "inputs": {
+  "reference": "control-port keys (Tab, Enter, Escape, numpad4/2, arrows for the Layout cursor and camera yaw), target by entity index, chat_send for GM lines (!additem, !pos, !zone, !exec player:visitMogHouse(<host id>, GetNPCByID(17719323)))",
+  "kuluu": "key-drive JSON lines; '/' opens the chat line (kcmd), '/target Symphonic', key down/up holds for door entry (a key) and camera yaw (right key)",
+  "driver": "artifacts/survey-485f/w29/D.py"
+ },
+ "A_orchestrion": {
+  "room": "Southern San d'Oria Mog House 1F; Symphonic Curator (index 146, at 2,-7.5 inside the room beside the door) and two Furniture actors (1022 at 4.2,2.4 tree; 1023 at -4.2,2.7 orchestrion) appear in the room entity list for the owner and for a visitor.",
+  "layout_reference": "Items window moves furniture to Mog Safe (STG:2 for Orchestrion). Layout > Layout > Mog Safe lists Orchestrion, Birch Tree; the cursor must stand on grid cells outside the rug; Layout with furniture placed first selects existing pieces (Rearrange / Remove / Layout / Remove All).",
+  "menus": {
+   "reference": "Curator Enter: 'You may use one of the instruments in your Mog House to play a different tune.' then 'Play music from which instrument?' with query 'Select an instrument.' rows 'None for now.' / 'Orchestrion.'; Orchestrion opens 'Change to what song?' rows 'Don't change at all.' / 'Track: Mog House.' / 'Track: Vana'diel March.' / further rows 'Track: ???.'; a track opens 'Select this song?' rows 'Yes, this sounds splendid!' / 'No, I've changed my tune.' with the cursor on No (frames ref/c1 c3 c4 sg0-7 sel1 yes0).",
+   "kuluu": "Same lines, row names, order and default cursor (frames kuluu/o5_1c q0 q2 q3 q5). Kuluu draws the choice list at the top right for the instrument query and bottom left for the song list; the reference shows both at the bottom left (placement differs within the layout tolerance).",
+   "gm_note": "Songs beyond Mog House and Vana'diel March show as ??? for the GM char on both clients; visible-GM was not turned off, so no eligibility matrix was captured."
+  },
+  "music_owner": {
+   "reference": {
+    "default_on_entry": 126,
+    "preview_Vanadiel_March": "music108 file opened 1.8 s after Enter (1796193283760 send, 108 open 1796193285594)",
+    "No_at_confirm": "menu returns to the song list, music stays 108",
+    "Dont_change_then_None_for_now": "126 reopened 1.97 s after None (1796193347599 send, 126 at 1796193349575)",
+    "Yes_commit": "event ends, music stays 108"
+   },
+   "kuluu": {
+    "default_on_entry": "slot 6 (MogHouse) track 126",
+    "preview_Vanadiel_March": "0x05F slot 6 track 108 about 1.8 s after Enter (07:12:35.6 send, 07:12:37.37)",
+    "cancel": "0x05F slot 6 track 126 at the moment the event closes (07:13:01.32)",
+    "Yes_commit": "event closes, slot 6 track 108 resent by the server about 1 s later (07:13:45.29 -> 07:13:46.32)"
+   },
+   "note": "Reference times are sound-file opens (include file open latency); Kuluu times are packet receipts. Track ids agree: 126 default, 108 preview and commit, 126 after cancel."
+  },
+  "visitor": {
+   "ref_owner_kuluu_visitor": "Party formed outside, owner Open Mog (partyflag 516), Kuluu visitor moved in with !exec player:visitMogHouse(7, GetNPCByID(17719323)) (the Kuluu Fulchia dialog lacks the Visit row, see w24). Kuluu received 'LOGIN MusicNum slot=0..4' then '0x05F MUSIC packet slot=6 track_id=108' 1.5 s after the zone-in, and its audio layer logged 'slot=6 (MogHouse) track=108 Vana'diel March'. The owner had committed 108 and not left the room. Kuluu master volume was 0.0, so playback itself was not heard.",
+   "kuluu_owner_ref_visitor_entry": "After the Kuluu owner committed 108 the owner re-zoned (to form a party), then the reference visitor entered. The reference opened music126 6.6 s after the visit command and stayed on 126 (twice, 1796195900571 and 1796196104034). The owner's selection was cleared by its own re-zone, so this is not a visitor-hears-selection result; row left out.",
+   "kuluu_owner_ref_visitor_live_commit": "Reference visitor inside the Kuluu owner's room: preview of 108 did not change the visitor (still 126, 1796196199057); after Yes the visitor opened music108 1.8 s later (1796196209562, send 1796196207776).",
+   "unobserved": "Kuluu visitor present while the reference owner commits; Spinet/Nanaa statue songs; locked-song (???) selection; visible GM off eligibility; owner leaving or disconnecting while visitors are inside."
+  },
+  "furniture_visibility": {
+   "reference_visitor": "sees the Kuluu owner's Orchestrion and tree (ref/v2_ref_b.png, v3_ref.png)",
+   "kuluu_visitor": "sees an empty room in a reference owner's furnished house (kuluu/v1.png, one entry, about 12 s after zone-in)",
+   "kuluu_owner": "draws both items at positions matching the reference owner view (kuluu/o1.png vs ref/room1.png); the tree base is a dark slab in Kuluu and a light slab in the reference",
+   "bead": "kuluu-next-db1t"
+  }
+ },
+ "B_furcc": {
+  "setup": "Birch tree (2x2, height 900) at 4.2,2.4 and Orchestrion at -4.2,2.7 placed; owner stood at (4.2, 0.8), 1.6 units south of the tree; camera yaw swept in 9 steps (right key, about 40 degrees each).",
+  "reference": "At each of 9 yaws: screenshot with /furcc on, /furcc off, /furcc on. Mean grey difference ON1-OFF 0.04 to 1.9, ON1-ON2 0.07 to 2.5 at the same yaws (drift grows with the animated NPCs), so the ON/OFF difference sits inside the repeat noise. The camera is not pulled in by the tree in either state: at yaws 3-5 the trunk fills the view next to the camera in both (ref/fix3_on1.png vs fix3_off.png, sheets ref/fc2ON_sheet.png and fc2OFF_sheet.png). The earlier w1 survey found no effect with small furnishings; a tree and an orchestrion give the same result. /furcc status lines already matched.",
+  "kuluu": "Same sweep, owner view with the furniture drawn: chase_distance stayed 4.0 and chase_yaw identical at all 9 yaws in /furcc on, off and on; view translation identical in the frames without animation; ON1-OFF mean differences 0.01 to 0.41 except two yaws (1.95, 16.3) where ON1-ON2 also differed (12-13), i.e. NPC movement (kuluu/fz*_on1.png, off, on2). The tree occludes the player at some yaws in both clients.",
+  "result": "No camera obstruction change with Furniture Camera Collision ON versus OFF in either client for a 2x2 tree and an Orchestrion at one player position. Wall or ceiling camera collision was not part of this trial.",
+  "not_observed": "Camera collision against walls, rearranged furniture, 2F room, other furniture heights, player movement against furniture."
+ },
+ "artifacts": "artifacts/survey-485f/w29/ (ref/, kuluu/, fixture/, D.py, ref/launch_dir1.log, ref/launch_dir2.log, kuluu/client_dir1.log, kuluu/client_dir2.log); not in Git",
+ "not_observed": [
+  "Direction 'Kuluu visitor at live commit'",
+  "Retail Orchestrion eligibility rows with visible GM off",
+  "Orchestrion while the owner is offline or visitor present at Close Mog"
+ ],
+ "host_load_note": "Both launches waited 10-15 min on the host-capacity gate (load above 15, other sessions); the second launch of the reference succeeded after about 14 min."
+}

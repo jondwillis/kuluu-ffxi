@@ -2901,7 +2901,7 @@
    "owner_bead": "kuluu-next-zm81.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: scored 2026-12-01 owner side matched (menus, preview, cancel, commit); visitor playback: reference visitor hears the commit 1.8 s later (live commit) and Kuluu visitor applies slot 6 track 108 at entry, but no paired visitor row (the reference visitor entry run was confounded by the owner's re-zone); Kuluu visitor at live commit, locked songs and ordinary eligibility with visible GM off not observed",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "reachable_on_xi_trial": "partly: /server/scripts/globals/moghouse.lua selects songs when an Orchestrion/Spinet is installed; visitor playback unverified",
@@ -2931,8 +2931,13 @@
     },
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 6]: Trial: staging recipe mog-house-orchestrion. Note LSB moghouse.lua getAvailableMusic returns no songs when an Orchestrion is installed (Spinet/Nanaa paths only); use the Symphonic Curator event 30034 (GM accounts get songPacks 0xFFFFFFFF) to select a song; visitor hears it via moghouse.lua owner localVar Symphonic_Curator_Music and changeMusic slot 6. Orchestrion auto-play selection itself is an LSB limit: candidate partial exclusion (server content gap). Evidence: vendor/server scripts/globals/moghouse.lua:305, scripts/globals/symphonic_curator.lua:11-179."
    },
-   "evidence": "blocker: needs kuluu-next-zm81.1 sound log; also needs an Orchestrion furnishing placed, which Kuluu Layout cannot do yet (kuluu-next-f6s0.24.3).",
-   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b (likely): 'Orchestrion' only in item text (ROM/176/109, ROM/178/48); no handler; music comes from server packets."
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json",
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b (likely): 'Orchestrion' only in item text (ROM/176/109, ROM/178/48); no handler; music comes from server packets.",
+   "scorecard_rows": [
+    "audio: Symphonic Curator Orchestrion selection: instrument query, song list, confirm prompt and default cursor",
+    "audio: Orchestrion song for the owner: preview on selection, cancel restores Mog House 126, Yes keeps the track",
+    "mog-house: Visitor in another player's Open Mog sees the owner's placed furniture"
+   ]
   },
   {
    "family": "audio",
@@ -4180,7 +4185,7 @@
    "owner_bead": "kuluu-next-vxne.24",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: /furcc status lines paired (row config: /furcc status lines); camera obstruction by furniture open",
+   "state": "partial: /furcc status lines paired (row config: /furcc status lines); camera obstruction by furniture open; scored 2026-12-01 matched: no ON/OFF camera difference with a tall tree and an Orchestrion in either client; wall and ceiling collision, other positions and rearranged furniture not observed",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "reachable_on_xi_trial": "yes: Mog House furnishing placement works on LSB (moghouse rows)",
@@ -4210,9 +4215,10 @@
     },
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 6]: Trial: staging recipe furniture-camera-collision. Config > Misc. 3 > Furniture Camera Collision ON/OFF; rotate camera into furniture. Kuluu side blocked on furniture placement rendering. Evidence: Staging recipe exists."
    },
-   "evidence": "not run: retrial:config was held by survey-8409-m during this session. Resume: furnished Mog House (reference Layout), toggle the option on both and frame the camera into furniture. | h7 2026-12-01: Row covers the status lines, not camera framing.",
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json",
    "scorecard_rows": [
-    "config: Config > Misc. 3: /furcc status lines for Furniture Camera Collision"
+    "config: Config > Misc. 3: /furcc status lines for Furniture Camera Collision",
+    "config: Config > Misc. 3: Furniture Camera Collision ON/OFF changes camera obstruction in a furnished Mog House"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 6, default ON; /furcc toggles and reports it. Furniture placement is server data. Recipe: docs/trial-staging-recipes-20261201.json#recipes/furniture-camera-collision. Kuluu cannot place furniture yet.",
    "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: not staged; Kuluu has no furniture placement path. A reference-only observation in a pre-furnished Mog House (layout staged by DB) is the next step."
@@ -10754,7 +10760,7 @@
    "confidence": "exists",
    "scenario": "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines",
    "reachability": "reachable",
-   "state": "partial: Say ON, Shout ON and Emotes Hold keep lines visible in single and multi-window logs on both clients; Say and Shout OFF keep lines visible in the single log window on both clients (survey-485f-w23); held-line release unobserved (nothing was held), Yell, Linkshell, Unity OFF unobserved",
+   "state": "partial: Say/Shout/Emotes ON/Hold visibility (survey-485f-w23) and Hold panel and duration (survey-e1c4-xw) scored 2026-12-01; Yell, Linkshell, Unity OFF and Hold seconds per resize level open",
    "reason": "The paired evidence records controls and one Say trial with no visible change in single-window mode. Test the listed channels and each state.",
    "residual_of": "Config > Chat Filters: Say/Shout/Yell/Tell/Party/Linkshell/Emote/Unity channel filters and Window 1/Window 2 routing",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md records fields and one inconclusive Say trial. | h7 2026-12-01: Rows cover the chooser and three channels. | w23 2026-12-01: docs/chat-filter-retry-paired-observations-20261201.json",
@@ -10776,9 +10782,12 @@
     "config: Chat Filters Say/Party/Tell ON and Hold keep the other player's lines in the single log window",
     "config: Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
     "config: Config > Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
-    "config: Chat Filters Say and Shout OFF keep the other player's and own Say/Shout lines in the single log window"
+    "config: Chat Filters Say and Shout OFF keep the other player's and own Say/Shout lines in the single log window",
+    "config: Chat Filters Say, Shout and Tell Hold open no held-speaker panel; the other player's lines stay in the normal log bar",
+    "config: Chat Filters Hold keeps another player's lines in the collapsed log bar about 10 s, twice the OFF time, with no row cap"
    ],
-   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): The only client reader of the 0x0B4 filter words is on the battle-message path; s2c 0x017 chat never passes it, so OFF/ON chat suppression is server-side. Hold mask is config 0x34 and opens spoolmsg/splmsg2 (overlaps gap 511). Remaining: Hold release. Set Say Hold, partner sends /s; expect spoolmsg and a panel of at most 4 lines. Repeat for Shout and Tell Hold. Yell OFF in a yell zone: server-side suppression only. Hold bits for other rows are unknown."
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): The only client reader of the 0x0B4 filter words is on the battle-message path; s2c 0x017 chat never passes it, so OFF/ON chat suppression is server-side. Hold mask is config 0x34 and opens spoolmsg/splmsg2 (overlaps gap 511). Remaining: Hold release. Set Say Hold, partner sends /s; expect spoolmsg and a panel of at most 4 lines. Repeat for Shout and Tell Hold. Yell OFF in a yell zone: server-side suppression only. Hold bits for other rows are unknown.",
+   "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 paired (artifacts/survey-e1c4-xw/): Hold opens no speaker panel in either client (matched); reference Hold lines stay ~10 s, no row cap, time out with no release; Kuluu Hold = OFF ~5 s (different, kuluu-next-1yjl.62)."
   },
   {
    "family": "config",
@@ -10814,7 +10823,8 @@
     "config: Log Window custom routing: Window 1 Say and Shout ON, Window 2 Tell and Shout OFF",
     "Log Window default routing under Multi-window Vertical: own and monster battle lines in Window 1, chat in Window 2"
    ],
-   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Log routing is client-local; the option storage is not fully decoded. Recipe: xi-trial pair, Multi-window Vertical. Log > Window 2 > For Self evade/effects row ON, Window 1 same row OFF. Fight the hare. Expect own evade and effect lines only in Window 2. The full For Self list may scroll; check it."
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Log routing is client-local; the option storage is not fully decoded. Recipe: xi-trial pair, Multi-window Vertical. Log > Window 2 > For Self evade/effects row ON, Window 1 same row OFF. Fight the hare. Expect own evade and effect lines only in Window 2. The full For Self list may scroll; check it.",
+   "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 Kuluu only: with Multi-window Vertical, For Self evade row ON in Window 2 and OFF in Window 1 routes \"misses\" lines to Window 2 only, hits to Window 1. Reference For Self routing not observed (before-values unrecorded, mob not aimed at the reference char)."
   },
   {
    "family": "config",
@@ -10824,7 +10834,7 @@
    "confidence": "exists",
    "scenario": "Config > Chat Filters battle-message categories suppress their matching lines",
    "reachability": "reachable",
-   "state": "partial: category list observed; System Lv. 1 examine suppression (different); Attacks by you and Missed attacks by you ON hide own attack lines on the reference but not in Kuluu (survey-485f-w23, different); other categories open; survey-485f-w10 had no readable comparison",
+   "state": "partial: category list, System Lv. 1, Attacks/Missed by you (survey-485f-w23) and by-others/foes against monster lines (survey-e1c4-xw) scored 2026-12-01; partner own attacks, by party, allies, NPC, synthesis, lot and spam categories open",
    "reason": "The reference category list is recorded, but no category was toggled during a battle-message trial. Toggle representative categories and compare affected lines.",
    "residual_of": "Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, others, foes, NPCs) suppress their lines",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md says suppression was not observed. | h7 2026-12-01: Rows cover the list and one system level. | w23 2026-12-01: docs/chat-filter-retry-paired-observations-20261201.json",
@@ -10843,9 +10853,11 @@
    "scorecard_rows": [
     "config: Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, foes, others, NPCs; synthesis, lot, campaign, spam, alter ego, System Lv. 1-3) list",
     "config: Chat Filters System Lv. 1 suppresses examine notices",
-    "config: Chat Filters Attacks by you and Missed attacks by you ON hide new own attack lines during a fight"
+    "config: Chat Filters Attacks by you and Missed attacks by you ON hide new own attack lines during a fight",
+    "config: Chat Filters Attacks by others, Missed attacks by others and Missed attacks by foes ON do not hide monster lines against another player"
    ],
-   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Battle categories map to selectors in the 0x0B4 words: the top 2 bits pick the word and the low 30 bits the mask. The line is suppressed before Damage Display. Recipe: two clients; the second client fights a nearby mob. Toggle Attacks by party / by others ON. Expect their hit lines suppressed and their monster's lines kept."
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Battle categories map to selectors in the 0x0B4 words: the top 2 bits pick the word and the low 30 bits the mask. The line is suppressed before Damage Display. Recipe: two clients; the second client fights a nearby mob. Toggle Attacks by party / by others ON. Expect their hit lines suppressed and their monster's lines kept.",
+   "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 paired observer: Attacks/Missed by others and Missed by foes ON suppress no monster lines against a non-party partner in either client (matched). Partner own attack lines and by-party rows open; Kuluu agent engage had no effect."
   },
   {
    "family": "config",
@@ -11323,7 +11335,7 @@
    "confidence": "exists",
    "scenario": "Use /attack on a second mob while engaged",
    "reachability": "reachable: two held mobs; LSB handles the engage/change-target action packet, so only the client send and lock need a paired trial",
-   "state": "scored 2026-12-01",
+   "state": "scored 2026-12-01 (survey-e1c4-xk 0x01A category row); survey-485f-w28 added rows: Switch Target and Tab to a second mob matched earlier; scored 2026-12-01 typed /attack with a sub-target open (reference refuses with 'You cannot perform that action on the selected sub-target.', Kuluu has no sub-target), bare /attack disengage, the engaged command menu after typed /attack and Tab while Locked; all differ except Tab. A typed /attack on a second mob without a sub-target open was not reachable in the reference ('/target <name>' and '/lockon' then Tab did not retarget) and needs a visible second mob plus a mouse click in Kuluu",
    "reason": "Switch Target and Tab are paired. Type /attack against another live mob and compare target, engagement, and battle feedback.",
    "residual_of": "Switch battle target while engaged (/attack on a second mob)",
    "related_rows": [
@@ -11338,9 +11350,13 @@
     "client_contract": "Inference only: /attack with a new target should send the same change-target action as Switch Target. Compare target lock, engagement and battle lines. No provenance beyond the existing row.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'combat: Switch battle target while engaged (Switch Target and Tab to a second mob)' covers the menu path, not '/attack' on a second mob. | h7 2026-12-01: Gap evidence says the menu path is covered, not /attack.",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json",
    "scorecard_rows": [
-    "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)"
+    "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)",
+    "combat: Typed /attack <t> with a selected target opens the engaged command menu (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check)",
+    "combat: Tab while engaged with no sub-target open keeps the battle target and the Locked tag",
+    "combat: Typed /attack <t> or bare /attack with a sub-target open (/target <stnpc> then Tab): refusal line 'You cannot perform that action on the selected sub-target.' and no switch",
+    "combat: Bare /attack while engaged disengages (stance returns to 0, command menu closes, auto-attack stops, no chat line)"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. /attack handler 0x1007a7a0: with a target token it resolves the target (refuses msg 0x95), sends action category 0x0F when engaged else 0x02, then moves the lock; bare /attack while engaged sends 0x04. Recipe on xi-trial with two held mobs: /attack <t> on A; Tab to B; /attack <t>; expect c2s 0x01A category 0x0F with B's id; then bare /attack, expect 0x04. Capture packets on both sides.",
    "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: row 'targeting: /attack <t> while engaged and bare /attack: 0x01A categories' different, kuluu-next-f6s0.19. /attack Name and /ta <stnpc> did not retarget to a second mob in either client; Switch Target covers retargeting."
@@ -11560,7 +11576,7 @@
    "confidence": "exists",
    "scenario": "Spell casting animation and aura for remaining magic schools",
    "reachability": "LSB upstream (checked 2026-11-29): !addallspells plus a low mob. Blue magic needs set_blue_spells staging (kuluu-next-xfr0). Align capture start to the cast-start packet.",
-   "state": "partial: summoning, songs, geomancy and enhancing magic observed (rows world-render: Spell casting animation and aura); songs and geomancy differ; healing and black magic were earlier rows; ninjutsu, blue, enfeebling, divine and dark open",
+   "state": "scored 2026-12-01 (all remaining schools paired by survey-485f-w28; per-spell variants stay with kuluu-next-ptu4). Earlier: partial: scored 2026-12-01 divine (Banish), enfeebling (Paralyze), ninjutsu (Katon: Ichi) and blue (Sandspin) matched; dark (Drain) differs in the resolution burst; summoning, songs, geomancy, enhancing, healing and black magic were earlier rows. Not observed: other ninjutsu, self-targeted blue spells, other enfeebling spells, saved-profile timing pair",
    "reason": "Cure, Stone, and Utsusemi are sampled. Identify remaining player-visible magic schools and compare cast motion and aura for each.",
    "residual_of": "Spell casting animation and casting aura per magic school",
    "related_rows": [
@@ -11578,12 +11594,20 @@
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "stay open: enhancing (Protect) scored as a row; enfeebling, divine, dark and blue unobserved (reference Banish on a Goblin Weaver was 'out of range'; needs a mob inside the cast range and a fixed vantage) (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
-   "evidence": "Rows cover white magic (matched) and black magic Stone (different/needs-fix). | h7 2026-12-01: Gap evidence predates these four rows.",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json",
    "scorecard_rows": [
     "world-render: Spell casting animation and aura: summoning magic (Carbuncle)",
     "world-render: Spell casting animation and aura: songs (Valor Minuet)",
     "world-render: Spell casting animation and aura: geomancy (Indi-Regen)",
-    "world-render: Spell casting animation and aura: enhancing magic (Protect on self)"
+    "world-render: Spell casting animation and aura: enhancing magic (Protect on self)",
+    "world-render: Spell casting animation and aura: white magic (Cure)",
+    "world-render: Spell casting animation and aura: black magic (Stone)",
+    "world-render: Spell casting animation and aura: divine magic (Banish)",
+    "world-render: Spell casting animation and aura: enfeebling magic (Paralyze)",
+    "world-render: Spell casting animation and aura: ninjutsu (Katon: Ichi)",
+    "world-render: Spell casting animation and aura: blue magic (Sandspin)",
+    "world-render: Spell casting animation and aura: dark magic (Drain)",
+    "jobs: Ninjutsu: Utsusemi cast effect"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class b for all schools except blue: s2c 0x028 handler 0x1009e400 selects cast motion per spell data, no per-school branch; existing cast rows cover white, black, summoning, songs, geomancy, enhancing and ninjutsu. Blue magic is class a: needs set_blue_spells staging (kuluu-next-xfr0), then one blue spell observed from the observer view."
   },

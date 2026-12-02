@@ -2781,8 +2781,6 @@ pub fn dispatch_sound_stages(
             continue;
         };
 
-        // A 0x4A/0x60 stage has no world emitter: it mixes dry, like a UI or
-        // weather cue, so it must not be sited on an actor and attenuated.
         if kind == StageKind::SoundNonPositional {
             sfx_writer.write(crate::audio::SfxEvent::new(res.se_id));
             continue;
@@ -6916,7 +6914,7 @@ mod tests {
                 let sound_stage = |id| {
                     stage(
                         0,
-                        StageKind::SoundNonPositional,
+                        StageKind::SoundOnTarget,
                         ffxi_dat::scheduler::PLAYER_ONLY_SOUND_OPCODE,
                         id,
                     )
@@ -7027,7 +7025,11 @@ mod tests {
                 .add_message::<crate::audio::SfxEvent>()
                 .init_resource::<CapturedSfx>()
                 .add_systems(Update, (dispatch_sound_stages, capture_sfx).chain());
-            let target = app.world_mut().spawn_empty().id();
+            let position = Vec3::new(3.0, 0.0, 7.0);
+            let target = app
+                .world_mut()
+                .spawn(Transform::from_translation(position))
+                .id();
             if target_is_self {
                 app.world_mut().entity_mut(target).insert(IsSelf);
             }
@@ -7043,7 +7045,7 @@ mod tests {
                 identity: Default::default(),
                 actor,
                 target: target_bound.then_some(target),
-                stage: stage(0, StageKind::SoundNonPositional, raw_type, STAGE_ID),
+                stage: stage(0, StageKind::from_stage(raw_type, 8), raw_type, STAGE_ID),
                 scheduler: *b"test",
             });
             app.update();
@@ -7055,6 +7057,9 @@ mod tests {
             );
             if let Some(sound) = got.first() {
                 assert_eq!(sound.se_id, SE_ID);
+                let positional = raw_type == ffxi_dat::scheduler::PLAYER_ONLY_SOUND_OPCODE;
+                assert_eq!(sound.emitter, positional.then_some(position));
+                assert_eq!(sound.range, positional.then_some((0.0, 0.0)));
             }
         }
     }

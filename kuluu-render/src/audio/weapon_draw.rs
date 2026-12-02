@@ -195,16 +195,12 @@ mod tests {
     }
 
     #[test]
-    fn a_player_only_stage_is_silent_on_other_actors_and_dry_on_the_player() {
+    fn a_player_only_stage_sounds_at_the_local_actor() {
         let assets = sep_assets(*b"snd0", 77);
-        let s = stage(
-            StageKind::SoundNonPositional,
-            PLAYER_ONLY_SOUND_OPCODE,
-            *b"snd0",
-        );
+        let s = stage(StageKind::SoundOnTarget, PLAYER_ONLY_SOUND_OPCODE, *b"snd0");
         assert!(engage_stage_sound(&s, &[&assets], false, Vec3::ONE).is_none());
         let ev = engage_stage_sound(&s, &[&assets], true, Vec3::ONE).expect("self plays it");
-        assert_eq!((ev.se_id, ev.emitter), (77, None));
+        assert_eq!((ev.se_id, ev.emitter), (77, Some(Vec3::ONE)));
     }
 
     #[test]

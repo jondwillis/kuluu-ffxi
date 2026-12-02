@@ -567,9 +567,7 @@ pub enum StageKind {
 
     SoundOnCaster,
 
-    /// 0x4A (`PlayerOnly`) / 0x60 (`Global`) — a sound emitter with no world
-    /// position; it mixes dry at the listener rather than attenuating from an
-    /// actor.
+    /// A global sound without a world emitter.
     SoundNonPositional,
 
     Particle,
@@ -941,14 +939,9 @@ impl StageKind {
             // until the child finishes (EffectRoutineInstance.kt createChild `blockers += newSequences`).
             0x3B | 0x3C => Self::BlockingSubRoutine,
             0x53 => Self::SoundOnCaster,
-            // research/xim EffectRoutineParser.kt parseSection2 (0x4A -> PlayerOnly) and :405
-            // (0x60 -> Global): the same sound-emitter payload as 0x0A/0x0B, mixed
-            // at the listener instead of at a world position. Both render dry from
-            // one client's seat, so they share a kind; `raw_type` keeps them apart
-            // for anyone who later needs the distinction. Without these arms both
-            // fall to `Unknown` and never fire — eight effect DATs in 2800-3300 have
-            // no other sound stage and are completely silent.
-            PLAYER_ONLY_SOUND_OPCODE | 0x60 => Self::SoundNonPositional,
+            // The local-player gate changes who hears this target-sited sound.
+            PLAYER_ONLY_SOUND_OPCODE => Self::SoundOnTarget,
+            0x60 => Self::SoundNonPositional,
             // research/xim EffectRoutineParser.kt parseSection2 — a plain LinkedEffectRoutine, the
             // form every melee routine uses (`ati0` links the weapon's `skaz` whoosh, `atk0`
             // the race/face `vatk` grunt).
@@ -1720,12 +1713,12 @@ mod tests {
         assert_eq!(snd[0].frame, 30);
     }
 
-    // 0x4A and 0x60 carry the same emitter payload as 0x0A/0x0B but mix dry. They
-    // used to fall to `Unknown` and never fire, leaving eight effect DATs in
-    // 2800-3300 silent because they carry no other sound stage.
     #[test]
-    fn opcodes_4a_and_60_are_non_positional_sounds() {
-        for op in [0x4Au8, 0x60] {
+    fn player_only_sound_is_target_sited_and_global_sound_is_dry() {
+        for (op, expected) in [
+            (PLAYER_ONLY_SOUND_OPCODE, StageKind::SoundOnTarget),
+            (0x60, StageKind::SoundNonPositional),
+        ] {
             let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
             body.extend_from_slice(&[op, 0x08, 0, 0]);
             body.extend_from_slice(&0u16.to_le_bytes());
@@ -1734,11 +1727,7 @@ mod tests {
             body.extend(std::iter::repeat_n(0u8, 20));
 
             let s = Scheduler::parse(*b"main", &body).unwrap();
-            assert_eq!(
-                s.stages[0].stage.kind,
-                StageKind::SoundNonPositional,
-                "opcode {op:#04X}"
-            );
+            assert_eq!(s.stages[0].stage.kind, expected, "opcode {op:#04X}");
             assert_eq!(s.stages[0].stage.raw_type, op, "raw opcode is preserved");
             assert_eq!(&s.stages[0].stage.id, b"4063");
         }
@@ -3042,7 +3031,7 @@ mod tests {
     // no 0x0A/0x0B/0x53 stage at all — every sound they play is a 0x4A or 0x60, so
     // before those opcodes were recognised each one was completely silent.
     #[test]
-    fn real_dat_non_positional_only_effects_are_no_longer_silent() {
+    fn real_dat_effects_contain_only_player_or_global_sound_stages() {
         const SILENT_WITHOUT_4A_60: [u32; 8] = [3108, 3109, 3110, 3115, 3116, 3117, 3118, 3119];
         let Some(root) = crate::archive::open_test_install() else {
             return;
@@ -3056,26 +3045,25 @@ mod tests {
             let Some(scheds) = schedulers_in(file_id) else {
                 continue;
             };
-            let kinds: Vec<StageKind> = scheds
+            let opcodes: Vec<_> = scheds
                 .iter()
-                .flat_map(|s| s.stages.iter())
-                .map(|t| t.stage.kind)
-                .filter(|k| {
+                .flat_map(|s| &s.stages)
+                .filter(|t| {
                     matches!(
-                        k,
+                        t.stage.kind,
                         StageKind::SoundOnCaster
                             | StageKind::SoundOnTarget
                             | StageKind::SoundNonPositional
                     )
                 })
+                .map(|t| t.stage.raw_type)
                 .collect();
+            assert!(!opcodes.is_empty(), "file {file_id} has no sound stages");
             assert!(
-                !kinds.is_empty(),
-                "file {file_id} has no sound stage of any kind"
-            );
-            assert!(
-                kinds.iter().all(|k| *k == StageKind::SoundNonPositional),
-                "file {file_id} was expected to be 0x4A/0x60-only, got {kinds:?}"
+                opcodes
+                    .iter()
+                    .all(|op| matches!(*op, PLAYER_ONLY_SOUND_OPCODE | 0x60)),
+                "file {file_id} contains other sound opcodes: {opcodes:?}"
             );
         }
     }

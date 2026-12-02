@@ -139,3 +139,42 @@ Kuluu formula (exact, aspect-independent):
 - Test values (Q = 350): viewX 1, viewZ -10 gives f = 0.0684, p = 68 (pan +634). viewX -0.1, viewZ -10 gives f = -0.00684, p = 63 (pan 0). viewX -1, viewZ -2 gives f = -0.342, p = 42 (pan -3333). viewX 10, viewZ -1 gives p = 127. viewX -10, viewZ -1 gives p = 0. A source at a 16:9 screen edge gives f = 0.667, p = 106.
 
 Difference from Kuluu (`se_mixer::pan_byte`, `SfxCameraEar::place`): Kuluu uses the horizontal half-angle (f = NDC x, 1.5x too wide at 16:9) and truncates the offset before adding 64 (negative offsets land one byte high). Reason class: needs-fix. The fallback lens in `SfxCameraEar::new` (60° vertical) should use Kuluu's default FOV (Q = 350).
+
+## Player-only scheduler sounds
+
+The November dispatch table at `0x1005dc1c` selects the target-sound handler for opcode `0x0B`.
+Opcode `0x4A` tests whether the routine target is the locally controlled player, then joins the same handler.
+An eligible cue uses the target's world position and the stage's near and far distances.
+The handlers converge at `0x1005b61c` and submit the placed sound at `0x1005b7bd`.
+
+In game `30261102_0`, the level-up routine in `ROM/13/35.DAT` uses opcode `0x4A` for SEP `0007`.
+The stage has zero near and far distances, which selects the placement defaults.
+The other cue uses generator `g0s0` and SEP `2094` (SE 12094), with zero near distance and a 60-yalm far distance.
+At maximum effects volume, the reference played this cue at −367 and −350 hundredths of a decibel in two camera poses.
+Both poses produced centred pan. See [the paired level-up observations](zm81.6-paired-audio-observations-20261201.json).
+
+The earlier Kuluu classification followed `research/xim`, `EffectRoutineParser.kt`, `parseSection2` (PlayerOnly and Global).
+The November executable establishes placement and local-player eligibility for the PlayerOnly case.
+
+### Kuluu level-up check
+
+The Kuluu executable SHA-256 was `a414ac18839d536eabefe7b3c8fbe41410cf84e14ee5f5d5c9091bfa8010ac0e`.
+It used the player-only routing change over `15cecc52`, November game data, baseline menus, Minimum graphics at 30 FPS, and master volume 0.01.
+Surveyfoun stood in Southern San d'Oria. Each trial changed to MNK10 and granted 2,000 experience points.
+The table shows requested mixer levels in hundredths of a decibel before master scaling.
+Each row contained one SE 12094 followed by one SE 7. Both cues had centred pan throughout.
+
+| Effects volume | Chase yaw (radians) | SE 12094 | SE 7 |
+| --- | ---: | ---: | ---: |
+| 100% | −4.688 | −367 | −435 |
+| 100% | −4.688, repeat | −408 | −528 |
+| 100% | −3.068 | −315 | −325 |
+| 63% | −4.688 | −782 | −809 |
+| 63% | −3.068 | −782 | −782 |
+
+The volume store confirmed the 63% setting. The two pan bytes, 63 and 64, both represent centre.
+The reference started these cues between −1463 and −1221 at lowered volume.
+The first changes on their playing buffers followed 18, 19, 27 and 30 milliseconds later.
+They reached −1011, −835, −809 and −760 across the four buffers.
+Kuluu's lowered-volume requests lacked that initial attenuation.
+The two runs share chase-yaw scenarios but lack identical camera-eye and source coordinates.

@@ -7892,11 +7892,10 @@
   {
    "family": "mog-house",
    "scenario": "Mog House: placed furniture drawn in the room",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m47-a; same placement stored for both characters",
-   "reason_class": "needs-fix",
-   "reason": "The reference drew the stored Simple Bed in the room. Kuluu showed an empty room with the same bed placed in its character fixture.",
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json A_orchestrion.furniture_visibility; ref room1.png; kuluu o1.png; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile sound-log null sink, Kuluu target/debug/kuluu sha256 a626c108 (repo 3b704645) saved graphics master 0.0; chars Shadecheck/Shadenative, Southern San d'Oria Mog House, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w29/",
+   "reason": "Owner view: Kuluu draws the placed Orchestrion and Birch tree at the same room positions as the reference. The tree base is a dark slab in Kuluu and a light slab in the reference. Visitor view differs (kuluu-next-db1t). Placing furniture in Kuluu Layout is still missing (separate rows).",
    "identity": "november"
   },
   {
@@ -21866,6 +21865,158 @@
    "reason_class": null,
    "reason": "Reference shows popups and lines with You->monster OFF (xu T4). Kuluu shows popups and lines with it OFF (default, t2/t3) and ON (t4). Hit-spark gating is not covered by this row.",
    "evidence": "reference artifacts/survey-e1c4-xu/ T4; Kuluu artifacts/survey-e1c4-xy/kuluu/t4_sheet.png, t2_sheet.png"
+  },
+  {
+   "family": "audio",
+   "scenario": "Symphonic Curator Orchestrion selection: instrument query, song list, confirm prompt and default cursor",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json A_orchestrion.menus; ref c1 c3 c4 sg0-7 sel1; kuluu o5_1c q0 q2 q3 q5; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile sound-log null sink, Kuluu target/debug/kuluu sha256 a626c108 (repo 3b704645) saved graphics master 0.0; chars Shadecheck/Shadenative, Southern San d'Oria Mog House, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w29/",
+   "reason": "Both clients show the same dialog lines, rows (None for now / Orchestrion; Don't change at all / Track: Mog House / Track: Vana'diel March / Track: ???; Yes / No) and default cursor (No). Choice list sits top right in Kuluu for the instrument query; bottom left in the reference. Menu placement (Kuluu top right, reference bottom left) is the shared event-choice placement defect scored on kuluu-next-2okx, not counted here.",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song for the owner: preview on selection, cancel restores Mog House 126, Yes keeps the track",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json A_orchestrion.music_owner; ref launch_dir1.log; kuluu client_dir1.log client_dir2.log; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile sound-log null sink, Kuluu target/debug/kuluu sha256 a626c108 (repo 3b704645) saved graphics master 0.0; chars Shadecheck/Shadenative, Southern San d'Oria Mog House, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w29/",
+   "reason": "Reference opens music108 1.8 s after selecting Vana'diel March, 126 again about 2 s after None for now, stays 108 after Yes. Kuluu receives slot 6 track 108 about 1.8 s after the selection, 126 when the event closes after cancel, and 108 again after Yes. Playback was muted in Kuluu (master 0.0); decisions come from the audio log.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visitor in another player's Open Mog sees the owner's placed furniture",
+   "status": "different",
+   "bead": "kuluu-next-db1t",
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json A_orchestrion.furniture_visibility; ref v2_ref_b.png v3_ref.png; kuluu v1.png; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile sound-log null sink, Kuluu target/debug/kuluu sha256 a626c108 (repo 3b704645) saved graphics master 0.0; chars Shadecheck/Shadenative, Southern San d'Oria Mog House, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w29/",
+   "reason_class": "needs-fix",
+   "reason": "A reference visitor sees the Kuluu owner's Orchestrion and tree. A Kuluu visitor sees an empty room in the reference owner's furnished house; the Kuluu owner of the same layout sees it. No design reason to hide the owner's furniture from visitors. One entry observed.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Furniture Camera Collision ON/OFF changes camera obstruction in a furnished Mog House",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.24",
+   "evidence": "docs/moghouse-orchestrion-furcc-paired-observations-20261201.json B_furcc; ref fix0-8 on1/off/on2, fc2ON_sheet, fc2OFF_sheet; kuluu fz0-8 on1/off/on2; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile sound-log null sink, Kuluu target/debug/kuluu sha256 a626c108 (repo 3b704645) saved graphics master 0.0; chars Shadecheck/Shadenative, Southern San d'Oria Mog House, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w29/",
+   "reason": "With a 2x2 Birch tree and an Orchestrion, nine camera yaws at 1.6 units from the tree: the reference frames and the Kuluu frames show no difference between /furcc on and off beyond repeat noise, and neither camera is pulled in by the furniture (Kuluu chase distance fixed at 4.0). Wall and ceiling collision were not tested.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Typed /attack <t> with a selected target opens the engaged command menu (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check)",
+   "status": "different",
+   "bead": "kuluu-next-l7o5",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case attack-engage-menu; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the menu with help 'Select a target to auto-attack.' in 3 of 3 trials, by control chat_send and by SDL typed text. Kuluu engages and shows no menu. The menu is part of the baseline engaged state, so the fix is not a remaster.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Tab while engaged with no sub-target open keeps the battle target and the Locked tag",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case tab-while-engaged; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason": "Both clients keep mob A after repeated Tab while Locked; Kuluu world_input selected_entity stays on A, the reference target bar stays on the red engaged mob.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Typed /attack <t> or bare /attack with a sub-target open (/target <stnpc> then Tab): refusal line 'You cannot perform that action on the selected sub-target.' and no switch",
+   "status": "different",
+   "bead": "kuluu-next-uttd",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case attack-second-mob-substarget; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason_class": "needs-fix",
+   "reason": "Reference starts sub-target selection from the typed /target <stnpc>, Tab cycles it, and /attack <t> and bare /attack print the refusal in log mode 123 while the engagement on A continues. Kuluu '/target <stnpc>' does nothing, so no sub-target exists and the typed second-mob route cannot be reached.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Bare /attack while engaged disengages (stance returns to 0, command menu closes, auto-attack stops, no chat line)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.19.3",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case bare-attack-engaged; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason_class": "needs-fix",
+   "reason": "Reference status goes 1 to 0 and the menu closes. Kuluu ignores the bare /attack and keeps attacking for 4 s. Matches the earlier static 0x04 finding in kuluu-next-f6s0.19.3.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: divine magic (Banish)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case banish-divine; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason": "Same cast pose, green streaks, violet rings and sparkles, finish ring and light column, raised arm and fade in both clients, 79 damage popup in both. Offsets are from each client's own command Enter; detail differences stay within the Cure-row tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: enfeebling magic (Paralyze)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case paralyze-enfeebling; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason": "Same phases in both clients including the yellow ring at the head after the cast.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: ninjutsu (Katon: Ichi)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case katon-ninjutsu; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason": "Same hand-sign pose, blue streaks, red then orange glyph sparks, orange head glow and grey ring. Utsusemi remains on its own row.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: blue magic (Sandspin)",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case sandspin-blue; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason": "Same streaks, ring, arms-out pose with sphere, sand vortex and finish flash; popup 66 and 70. Spell staged by DB set_blue_spells, so the Set Spells UI (kuluu-next-xfr0) is not exercised.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: dark magic (Drain)",
+   "status": "different",
+   "bead": "kuluu-next-obhe",
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json case drain-dark; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 a626c108 (repo ece6526e) minimal-ui 30 FPS baseline menus; chars Surveysixr/Surveysixn, West Ronfaure, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w28/",
+   "reason_class": "needs-fix",
+   "reason": "Cast pose, pre-cast streaks and finish column match. The resolution burst differs in two paired casts: reference draws a radial pink-white starburst at the chest; Kuluu draws a large violet sphere and a small pink star. A visible effect difference, not a remaster choice.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Chat Filters Say, Shout and Tell Hold open no held-speaker panel; the other player's lines stay in the normal log bar",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "reason_class": null,
+   "reason": "Neither client opens a speaker panel for Hold; both show the partner lines in the normal collapsed bar (reference state.menu empty).",
+   "evidence": "artifacts/survey-e1c4-xw/ref/rsh*, rshout*, rtell*; artifacts/survey-e1c4-xw/kuluu/kh*, ks*, kt*; pin 4cb22de, game 30261102_0, xi-trial"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Chat Filters Hold keeps another player's lines in the collapsed log bar about 10 s, twice the OFF time, with no row cap",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.62",
+   "reason_class": "needs-fix",
+   "reason": "Reference Hold lines stay about 10 s (OFF about 5 s) and six Hold lines grow the bar to six rows. Kuluu treats Hold like OFF: about 5-6 s in a single bar.",
+   "evidence": "artifacts/survey-e1c4-xw/ref/; artifacts/survey-e1c4-xw/kuluu/kball.png, ksall.png, ktall.png, koall.png, fo*, fh*"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Chat Filters Attacks by others, Missed attacks by others and Missed attacks by foes ON do not hide monster lines against another player",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "reason_class": null,
+   "reason": "Observer view of a monster fighting the non-party partner: no line was suppressed in either client with these filters ON. The partner's own attack lines and 'by party' rows are not covered.",
+   "evidence": "artifacts/survey-e1c4-xw/ref/x1-6, y1-4, z1-2; artifacts/survey-e1c4-xw/kuluu/f1_s.png, gall.png, h1_s.png, p1_s.png"
   }
  ]
 }
