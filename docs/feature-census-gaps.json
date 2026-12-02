@@ -16118,6 +16118,91 @@
     "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather table 2 selection (fin1..dar1) per zone",
+   "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: reference SetWeatherTable can select a second table; Kuluu has no selection",
+   "existing_row": null,
+   "reachability": "reachable",
+   "owner_bead": "kuluu-next-7m8.22",
+   "priority": "P4",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h72 (FM-C5)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Cast-time bar duration against the cast byte times 0.25 s",
+   "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: cast-time unit not confirmed from the binary; matched row rests on its paired trial",
+   "existing_row": null,
+   "reachability": "reachable",
+   "owner_bead": "kuluu-next-ptu4",
+   "priority": "P4",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h72 (FM-C5)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry and airship route spline playback (kind 0x3E)",
+   "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: kind 0x3E consumer not located",
+   "existing_row": null,
+   "reachability": "reachable",
+   "owner_bead": "kuluu-next-f6s0.30.1",
+   "priority": "P4",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h72 (FM-C5)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "hud",
+   "scenario": "UI quad with a non-default TexCoordFlags or BlendFactor (kind 0x31)",
+   "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: partial reader; non-default values not paired",
+   "existing_row": null,
+   "reachability": "reachable",
+   "owner_bead": "kuluu-next-dwfc.9",
+   "priority": "P4",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "desk",
+    "provider": "none",
+    "discovered": "2026-12-02 survey-485f-h72 (FM-C5)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone string DAT resolver (zone + 6420 and + 85335)",
+   "basis": "FM-C5 formats audit docs/reference-citation-formats-misc-contracts.json: reference event-file resolver sits 600 files lower; string resolver not paired",
+   "existing_row": null,
+   "reachability": "reachable",
+   "owner_bead": "kuluu-next-dwfc.5",
+   "priority": "P4",
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "desk",
+    "provider": "none",
+    "discovered": "2026-12-02 survey-485f-h72 (FM-C5)"
+   },
+   "scorecard_rows": []
   }
  ]
 }
