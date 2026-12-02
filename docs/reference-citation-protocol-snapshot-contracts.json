@@ -1,0 +1,773 @@
+{
+  "batch": "P-C4",
+  "bead": "kuluu-next-dwfc.6",
+  "scope": "29 indexed citations in kuluu-snapshot/src/lib.rs (event cue vocabulary, entity speed, dialog state, fishing size). Desk verification of event VM opcode handlers and s2c 0x0E speed decode against the pinned recomp, plus reuse of stored executable evidence. The other planned P-C4 files (kuluu-session/src/session/tests.rs, tests/bastok_intro_live.rs, tests/install_conformance.rs) belong to the concurrent P-C3 file set and were not touched. No client, server, build or production edit.",
+  "index": {
+    "path": "docs/reference-citation-audit.json",
+    "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+    "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+  },
+  "sources": [
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_sha256": "151efe799019af8759b455830ec692980b50f0fec217f0e9a13c42918b4a9523",
+      "current_sha256": "082ce2880d922bc0667aec82ea5ac42d611b05033938fbf8d6ad0c0b25deda77",
+      "citations": 29,
+      "drift": "changed: lines shifted by 14 to 902; citations at indexed lines 1979 (MapOpen 0xC8) and 1987 (MapMarkerPlaced 0x8B) were removed; two identical 0x0066.md lines (1797, 1869) map in order to 2668 and 2743."
+    }
+  ],
+  "audit_head": "285a74f48cfedb6d1868502afad409c1aaf9a5fa",
+  "prior_audit_check": "No earlier docs/reference-citation-*-contracts.json lists kuluu-snapshot/src/lib.rs. P-C1 handler addresses (0x0D 0x10099ae0, 0x0E 0x1009b550) and record shape are reused.",
+  "authority": "research/XiEvents, research/XiPackets, research/XIClient, research/xim and research/cexi-docs citations keep attribution only. Event opcode widths and operand layouts are DAT interoperability contracts. Each claim rests on the pinned event opcode handler or s2c handler in build/reference-november (pin 4cb22de1), or on named stored executable captures. Handler addresses are evidence locators. Only instruction comments were read; no generated code is copied.",
+  "reference_identity": {
+    "november": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game": "30261102_0",
+      "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "executable": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+      "profile": "launcher baseline (stored captures only; no launch in this batch)"
+    },
+    "static": {
+      "tree": "build/reference-november/generated/all (pin 4cb22de)",
+      "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+      "file_sha256": {
+        "funcs_009.c": "f475b6296e9da93a915de36b884d450c2192191b5f0213007b87a1e440ccba14",
+        "funcs_010.c": "564538b124849ecd19a0070acc75792033f2b2b65657f2d9bd7dcda58cca2fc8",
+        "funcs_011.c": "554bf3aaf3e816ff9ca711a7b16154b4162eac5a3ceb169e96c39dc9359545d1",
+        "funcs_012.c": "7c2bc83256010bff46c9d8d6207d89ad864e0d0fdae9ef10803a6bf261586211",
+        "funcs_013.c": "75a99bd8841431bd1847b6d5c8229f42cdaa84619f39835c9bfd00c75685429e",
+        "funcs_021.c": "e6b2ddf9ed5bf94d95a2579ca5d1093712bfa98cf77ee3d52feb1d94bc86f921"
+      },
+      "handler_registration": "Event opcodes dispatch through event opcode dispatch 0x100bc280 (cmp 0xDA; jmp [eax*4+0x100bc960]); VM state PC +0x256, yield flag +0x25a. Opcode-to-handler: 0x20 0x100b34c0, 0x2D 0x100b4f10, 0x2E 0x100b55d0, 0x32 0x100b5a10, 0x42 0x100b5600, 0x54 0x100b50f0, 0x5B 0x100b51f0, 0x66 0x100b5200, 0x67 0x100b79c0, 0x68 0x100b7a20, 0x6C 0x100b7630, 0x77 0x100b8710, 0x78 0x100b87b0, 0x8A 0x100b93c0, 0x8B 0x100b9490, 0xA9 0x100bab50, 0xB5 0x100b10f0, 0xC8 0x100b9370, 0xC9 0x100b87e0. World s2c handlers as in P-C1 (0x0E 0x1009b550, 0x057 0x1009f3c0 registered at 100946e6).",
+      "handlers": {
+        "funcs_009.c": [
+          "0x100820b0"
+        ],
+        "funcs_010.c": [
+          "0x100940b0",
+          "0x100940f0",
+          "0x1009b550",
+          "0x1009f3c0",
+          "0x1009f2f0",
+          "0x1008e3f0"
+        ],
+        "funcs_011.c": [
+          "0x100a6240",
+          "0x100a78d0"
+        ],
+        "funcs_012.c": [
+          "0x100b34c0",
+          "0x100b4f10",
+          "0x100b50f0",
+          "0x100b51f0",
+          "0x100b5200",
+          "0x100b5210",
+          "0x100b55d0",
+          "0x100b5600",
+          "0x100b5a10",
+          "0x100b7630",
+          "0x100b79c0",
+          "0x100b7a20",
+          "0x100b8710",
+          "0x100b87b0",
+          "0x100b87e0",
+          "0x100b93c0",
+          "0x100b9370",
+          "0x100b9490",
+          "0x100bab50",
+          "0x100b10f0",
+          "0x100bc280"
+        ],
+        "funcs_013.c": [
+          "0x100d2220",
+          "0x100d2110"
+        ],
+        "funcs_021.c": [
+          "0x10137c70"
+        ]
+      },
+      "offset_rule": "Handlers receive the packet with its 4-byte header; Kuluu body offset X is packet offset X+4. Event operands are byte offsets from the opcode at the VM PC; 'work +N' means the operand at +N resolved through the work-value reader 0x100af4b0."
+    }
+  },
+  "citations": [
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 13,
+      "line": 27,
+      "line_sha256": "87bd51537070afad8920dc2416c7da327d3d148b42f4a7745f8086e4acd6bae9",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Changelog v45: ClockHold covers 0xA9 date jump to day 7*work[1] at 00:30, 0xC9 and 0x78 release, and 0x77 hour hold with minute 0 and no day.",
+      "disposition": "partial",
+      "evidence": "0x77 handler 0x100b8710 reads work operands +1 (hour) and +3; hour 0xFF skips the clock; otherwise it sets hold byte 0x1048988a, rebuilds the time from now with hour 0x1018d520(op) and minute 0x1018d4d0(0); width 5 (0x100b879e). 0x78 handler 0x100b87b0 releases the hold when set (0x1018daa0) and always calls weather release 0x100940f0; width 1. 0xA9 handler 0x100bab50 takes day = 7 * work+1 via 0x1018d440, sets the epoch time, adds the day (0x1018d570) and minute 30 (0x1e); width 3. 0xC9 handler 0x100b87e0 releases the clock only. Gap: 0x77 operand +3 != 0xFF sets 0x1048988b and calls weather set 0x100940b0 at 0x100b8796; 0x78 restores the stored server weather word 0x10487190 (s2c 0x057 handler 0x1009f3c0 stages it; 0x1009f2f0 commits it only while 0x10488ff8 is clear). Kuluu vm.rs reads the hour only.",
+      "limits": [
+        "The reference passes the hour to 0x1018d520 without the rem 24 that Kuluu applies; values above 23 were not traced.",
+        "No installed event DAT with a 0x77 weather operand other than 0xFF has been identified yet (dwfc.6.4 acceptance 1)."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.6.4",
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 17,
+      "line": 31,
+      "line_sha256": "af50e44ab72abe503be2c0e84e04057cbd66c2a06eb7185e8246ae62ad8e7741",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Changelog v44: Transpar fades an actor's alpha channel to a target over a frame count (0x6C).",
+      "disposition": "observed contract",
+      "evidence": "0x6C handler 0x100b7630: actor operand +1 must resolve with +0x120 bit 9; target alpha from work +5 is stored at +0x174; duration from work +7 (0 becomes 1); the start alpha is the current colour top byte; alpha steps linearly per frame delta and RGB is kept; the opcode sets +0x25a and holds the PC until the fade completes, then advances 9.",
+      "limits": [
+        "The frame unit derives from 0x10014cf0 and 0x1031326c and was not converted to seconds."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 21,
+      "line": 35,
+      "line_sha256": "c31088eba7ca17ff39b9cb241b4e3d09e3cb4255fd23a8cf7e60fc7ddd2fc256",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Changelog v43: PlayerControl locks or unlocks local player control from the 0x20 operand.",
+      "disposition": "partial",
+      "evidence": "0x20 handler 0x100b34c0 writes byte work+1 to global 0x104840c8 and advances 2. Readers: 0x100964f0 at 0x1009652e (with 0x10488ff9 and 0x10488ff8), 0x101593f0 at 0x101593fe, 0x1007bf30 at 0x1007bf47 and 0x100983f0 at 0x10098530 gate local control. Event init 0x10094190 sets it to 1 at 0x1009533e. 0x10159d27 compares it with 1 specifically, so the value is not a plain boolean; Kuluu uses byte != 0.",
+      "limits": [
+        "The predicate identities (which input each reader gates) and the meaning of values other than 0 and 1 were not traced.",
+        "The CanIMove name from research/XIClient has no reference symbol."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 498,
+      "line": 585,
+      "line_sha256": "7f237676dbfe0112addc850c95ff3e0471aabbbbe28d3d6b40ddd66110aa90cf",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "Entity.monstrosity is written in the Model block only.",
+      "disposition": "stale/drifted",
+      "evidence": "P-C1: s2c 0x0D handler 0x10099ae0 reads the Monstrosity flags in the General (SendFlg 0x04) block, not Model 0x10. The claim on this line is wrong for the pinned build.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-dwfc.6.2",
+        "kuluu-next-fk50.4"
+      ],
+      "scorecard_rows": [
+        "content :: Monstrosity: monster form, nameplate and party name in the Feretory"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 523,
+      "line": 610,
+      "line_sha256": "8d7addf86803668f1718ced187ead44542d88e14e89d07ac8261e08ea3794633",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "Speed module header: wire Speed*0.1 is movement yalms per second and SpeedBase*0.1 is animation speed.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x0E handler 0x1009b550: packet+0x1C (Kuluu body 0x18, Speed) times 0.1 (constant 0x1032b378) to actor +0x15c at 0x1009bb32-0x1009bb54; packet+0x1D (body 0x19, SpeedBase) times 0.1 to +0x9c at 0x1009bb5a-0x1009bb78. 0x1008e3f0 (non-event path) copies +0x15c to +0x98 and passes it to model vtable +0x1a4 (movement) and +0x9c to vtable +0x1ac (animation). docs/event-motion-ownership-observations.json agrees on the one-tenth scale. The server-side run-factor remark from vendor sources carries no client authority.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-f6s0.31"
+      ],
+      "scorecard_rows": [
+        "movement :: Run animation stride rate follows movement speed changes (Flee, slow effects)"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 530,
+      "line": 617,
+      "line_sha256": "fc589567d4fb45dac68bed6d604ed3b7aec3b3dee23aaddd82de647895bbe322",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "SPEED_TO_YPS = 0.1 converts the wire speed byte to yalms per second.",
+      "disposition": "observed contract",
+      "evidence": "s2c 0x0E handler 0x1009b550: packet+0x1C (Kuluu body 0x18, Speed) times 0.1 (constant 0x1032b378) to actor +0x15c at 0x1009bb32-0x1009bb54; packet+0x1D (body 0x19, SpeedBase) times 0.1 to +0x9c at 0x1009bb5a-0x1009bb78. 0x1008e3f0 (non-event path) copies +0x15c to +0x98 and passes it to model vtable +0x1a4 (movement) and +0x9c to vtable +0x1ac (animation). docs/event-motion-ownership-observations.json agrees on the one-tenth scale.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-f6s0.31"
+      ],
+      "scorecard_rows": [
+        "movement :: Run animation stride rate follows movement speed changes (Flee, slow effects)"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 537,
+      "line": 624,
+      "line_sha256": "ff518b328c599c34de47ca4ec88ac0192a7406f38ccfdf7de085ed00afb77ace",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "MOUNTED_SPEED_MULTIPLIER 2.0: speed doubles while mounted, then clamps.",
+      "disposition": "observed contract",
+      "evidence": "0x100a6240 at 0x100a64e3-0x100a650c takes speed from model vtable +0x1a0, doubles it (fadd st0,st0) when status predicates 0x10095680/0x100956a0 on +0x70 -> +0x170 hold, clamps to 30.0 (0x1032afd8) and scales by 1/60 (0x1032c160) per frame. The matched chocobo row (7.97 u/s) agrees with 40*0.1*2.",
+      "limits": [
+        "The status values the two predicates accept were not enumerated (mount versus other states)."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.30"
+      ],
+      "scorecard_rows": [
+        "transport :: Chocobo riding movement speed"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 551,
+      "line": 638,
+      "line_sha256": "42588b9cc25735df02eba3e305a25b44fd963cc557f9d07e1d21e438194f1a20",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "AUTHORED_ANIM_RATE 5.0: animation plays at SpeedBase*0.1 divided by the authored rate.",
+      "disposition": "partial",
+      "evidence": "SpeedBase*0.1 from s2c 0x0E (0x1009bb5a-0x1009bb78) goes to model vtable +0x1ac via 0x1008e3f0. The ratio against an authored 5.0 rate and Kuluu's zero-base fallback to 1.0 were not located in the handler path.",
+      "limits": [
+        "Model vtable +0x1ac consumer not traced to the motion playback rate."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.31"
+      ],
+      "scorecard_rows": [
+        "movement :: Run animation stride rate follows movement speed changes (Flee, slow effects)"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 573,
+      "line": 660,
+      "line_sha256": "9779b9fc8a9f9f5a22dba46e7ac8a35a0ecaa4a1a6b64065e1a2eba037ca16e8",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "WALK_SPEED_DIVISOR 3.0: walk mode clamps the analog key length.",
+      "disposition": "observed contract",
+      "evidence": "Getter 0x100820b0 returns actor +0x98 times 1/3 (0x1032b84c) with no doubling or clamp. 0x100a78d0 at 0x100a7964 clamps the analog key length to 1/3 when vtable +0x338 (walk mode) reports set.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-f6s0.31"
+      ],
+      "scorecard_rows": [
+        "movement :: Walk toggle"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 574,
+      "line": 661,
+      "line_sha256": "8e78382d25155db804b9aef1a450b35bfed1c907fcc1d632d7c7f09288207b0b",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "WALK_SPEED_DIVISOR 3.0: walk speed is the run speed divided by 3.",
+      "disposition": "observed contract",
+      "evidence": "Getter 0x100820b0 returns actor +0x98 times 1/3 (0x1032b84c) with no doubling or clamp. 0x100a78d0 at 0x100a7964 clamps the analog key length to 1/3 when vtable +0x338 (walk mode) reports set.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-f6s0.31"
+      ],
+      "scorecard_rows": [
+        "movement :: Walk toggle"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 587,
+      "line": 674,
+      "line_sha256": "09bcb52db0c8fc4d543dcc5a78b6b7262207a3cab5702b4fb2d1fc37fe3b9452",
+      "historical_sources": [
+        "research/XiPackets"
+      ],
+      "contract": "anim_rate_scale: AnimationSpeed = SpeedBase*0.1 yps, scaled against the authored rate; zero base gives 1.0.",
+      "disposition": "partial",
+      "evidence": "SpeedBase*0.1 from s2c 0x0E (0x1009bb5a-0x1009bb78) goes to model vtable +0x1ac via 0x1008e3f0. The ratio against an authored 5.0 rate and Kuluu's zero-base fallback to 1.0 were not located in the handler path.",
+      "limits": [
+        "The zero-base rule is a Kuluu safeguard with no traced reference counterpart."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.31"
+      ],
+      "scorecard_rows": [
+        "movement :: Run animation stride rate follows movement speed changes (Flee, slow effects)"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1297,
+      "line": 1941,
+      "line_sha256": "50c3a75b0539597d45e3f47bf891a04cae8723426f47eeb72d8bf76e3eb73534",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "FishSize labels the hooked fish 'Small Fish' or 'Large Fish' and drives the mini-game bar.",
+      "disposition": "stale/drifted",
+      "evidence": "docs/fishing-contract-audit.json records fishing.hook-size-label and hud-label-fallback as mismatches: the reference small-fish label is 'Fish', Kuluu FishSize::label returns 'Small Fish'.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-f6s0.29.3"
+      ],
+      "scorecard_rows": [
+        "craft :: Fishing bite: stamina gauge and direction cue presentation"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1588,
+      "line": 2389,
+      "line_sha256": "c7a8a6698c44baf214a1926a092b6dade03bfa0d581f83e41f2b7c0c13a8bbd6",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "DialogState.cancel_armed: 0x42 disarms and 0x2E arms event cancel.",
+      "disposition": "observed contract",
+      "evidence": "0x2E handler 0x100b55d0 sets 0x10489868 and, when 0x10489cb0 is set, 0x10486c20; 0x42 handler 0x100b5600 clears them; both advance 1. Agrees with docs/event-cancel-binding-observations.json (opcodes 46 and 66, October original-instruction run).",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-f6s0.32.7.2"
+      ],
+      "scorecard_rows": [
+        "npc :: Cutscene skip request: Escape during a waiting event line",
+        "lobby :: Ancestry Moogle event 832 main menu and race submenu ignore cancel keys (Escape, Backspace, Left)"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1602,
+      "line": 2403,
+      "line_sha256": "dc73b8b173e129f8f20b2f75b045cf72dc083c77e0c17ec56ea415c0bcdf5aba",
+      "historical_sources": [
+        "research/cexi-docs"
+      ],
+      "contract": "auto_advance: the text code 7F 34/35/36 NN sets a timed advance; None waits for a key.",
+      "disposition": "unresolved caller",
+      "evidence": "The text formatter that consumes 7F 34/35/36 was not traced in this batch. docs/reference-citation-dialog-items-contracts.json keeps the binding unresolved. docs/event-dialogue-pacing-observations.json finds no 7F 34/35/36 line in csid 758.",
+      "limits": [
+        "Formatter caller and NN unit unknown."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": [
+        "npc :: Dialogue timed auto-advance versus player-paced text"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1788,
+      "line": 2659,
+      "line_sha256": "f3047fbb7bfac2888fd2569477e77f5eff1f0463c7c7def910f070ede51c3cbf",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "ExtSchedulerMotion: 0x5B and 0x66 start an external scheduler motion from a banded DAT id.",
+      "disposition": "observed contract",
+      "evidence": "0x5B handler 0x100b51f0 calls 0x100b5210(a=0,b=1,c=0): actors at +3 and +7 must resolve with bits 9 and 7; work +1 maps to a DAT id by band (<0x200 +0x7D68, <0x400 +0xBFEF, <0x800 +0xDC19, <0xC00 +0xE95B, else +0x10323), loaded via 0x100d2110; key at +11, 0x78787878 ('xxxx') means no action; yields until loaded; width 15. Matches ffxi-event cue.rs event_motion_dat_id. 0x66 is the a=1 variant (see the 0x66 entries).",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": [
+        "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1792,
+      "line": 2663,
+      "line_sha256": "d93080e4712a92a8fce5438e4fe8a007f224326a473f849f38808fc3ee4b60e3",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Event(u32): 0x5B event-motion DAT band selection.",
+      "disposition": "observed contract",
+      "evidence": "0x5B handler 0x100b51f0 calls 0x100b5210(a=0,b=1,c=0): actors at +3 and +7 must resolve with bits 9 and 7; work +1 maps to a DAT id by band (<0x200 +0x7D68, <0x400 +0xBFEF, <0x800 +0xDC19, <0xC00 +0xE95B, else +0x10323), loaded via 0x100d2110; key at +11, 0x78787878 ('xxxx') means no action; yields until loaded; width 15. Matches ffxi-event cue.rs event_motion_dat_id.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": [
+        "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1797,
+      "line": 2668,
+      "line_sha256": "cb6333fa780cc2d9a03637a700812236bb05c4a9d362d7d03faf5eee81a8eea7",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Tpc variant: 0x66 selects a per-race DAT band for the player model.",
+      "disposition": "observed contract",
+      "evidence": "0x66 handler 0x100b5200 calls 0x100b5210(a=1,b=1,c=0), which uses 0x100d2220(work): actor type gate 0x10084400 accepts 0..1 or 6; operands >= 0x118 log via 0x10017d30 and load nothing; bands 0x46/0x8C/0xD2 select bases 0x7FC8/0x800E/0x8054, 0xEF39/0xEF7F/0xEFC5, 0x15711/0x15757/0x1579D or 0x18F5F/0x18FA5/0x18FEB by (vtable+0x3d8)->byte 9 == 1. Matches ffxi-event cue.rs Tpc bands; the cue.rs October rva 0xD2230 versus November 0x100d2220 is build drift only.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": [
+        "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1827,
+      "line": 2701,
+      "line_sha256": "287fe5739f0eb60dcf49f6a834920bff39fc3cc90ee5f3685c2e94a9fa573298",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "Transpar fades actor alpha over duration_frames frames (0x6C).",
+      "disposition": "observed contract",
+      "evidence": "0x6C handler 0x100b7630: actor operand +1 must resolve with +0x120 bit 9; target alpha from work +5 is stored at +0x174; duration from work +7 (0 becomes 1); the start alpha is the current colour top byte; alpha steps linearly per frame delta and RGB is kept; the opcode sets +0x25a and holds the PC until the fade completes, then advances 9.",
+      "limits": [
+        "The frame unit was not converted to seconds."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1838,
+      "line": 2712,
+      "line_sha256": "b6547da960e0d2078ef8cb760cae842e6675de573e3486c9e0d4f674a0de0378",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "PlayerControl: while locked, CanIMove is false (0x20).",
+      "disposition": "partial",
+      "evidence": "0x20 handler 0x100b34c0 writes byte work+1 to global 0x104840c8 and advances 2. Readers: 0x100964f0 at 0x1009652e (with 0x10488ff9 and 0x10488ff8), 0x101593f0 at 0x101593fe, 0x1007bf30 at 0x1007bf47 and 0x100983f0 at 0x10098530 gate local control. Event init 0x10094190 sets it to 1 at 0x1009533e. 0x10159d27 compares it with 1 specifically, so the value is not a plain boolean; Kuluu uses byte != 0.",
+      "limits": [
+        "The predicate identities (which input each reader gates) and the meaning of values other than 0 and 1 were not traced.",
+        "The CanIMove name from research/XIClient has no reference symbol."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1839,
+      "line": 2713,
+      "line_sha256": "75d4809c3f6daa53d741a692a2b5452cd76d1a185d5c3d488d914d6a81748abe",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "PlayerControl: CanIMove identity from research/XIClient ActorTelemetry.",
+      "disposition": "partial",
+      "evidence": "0x20 handler 0x100b34c0 writes byte work+1 to global 0x104840c8 and advances 2. Readers: 0x100964f0 at 0x1009652e (with 0x10488ff9 and 0x10488ff8), 0x101593f0 at 0x101593fe, 0x1007bf30 at 0x1007bf47 and 0x100983f0 at 0x10098530 gate local control. Event init 0x10094190 sets it to 1 at 0x1009533e. 0x10159d27 compares it with 1 specifically, so the value is not a plain boolean; Kuluu uses byte != 0.",
+      "limits": [
+        "The predicate identities (which input each reader gates) and the meaning of values other than 0 and 1 were not traced.",
+        "The CanIMove name from research/XIClient has no reference symbol."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1842,
+      "line": 2716,
+      "line_sha256": "efdcfa444118624e427183e355532859c25d7c74f79a546121e5157b9103e18a",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "HudHide: 0x67 hides and 0x68 shows the entire HUD for the rest of the cutscene.",
+      "disposition": "partial",
+      "evidence": "0x67 handler 0x100b79c0 calls 0x10137c70(1, work+1, work+3) on two window objects ([0x104e3308]+0x30 and [0x104e330c]+0x30): enable at +0x48 and position at +0x4a/+0x4c (negative means percent of the screen range); sets 0x10489179; width 5. 0x68 handler 0x100b7a20 passes zeros, clears 0x10489179; width 1. 0x10489179 has no direct absolute reader (writes only at 0x10093898, 0x10095325, 0x100b7a0d, 0x100b7a4a). Event init 0x10094190 applies the same preset. The handler places the event-message boxes; it does not hide the entire HUD. kuluu-render hud/map_screen.rs already states the narrower reading.",
+      "limits": [
+        "Which UI the two window objects own was not named statically.",
+        "The HUD suppression seen at event start (yxn4.15) needs another owner; 0x10488ff8 is a candidate (docs/config-effects-toggles-research-20261202.md)."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3",
+        "kuluu-next-u32p",
+        "kuluu-next-2okx",
+        "kuluu-next-zdd.36"
+      ],
+      "scorecard_rows": [
+        "npc :: Story cutscene: NPC nameplates hidden, shot dissolve, HUD suppressed at event start, log kept after a choice",
+        "npc :: Event choice menu placement above the chat log; log kept; no target box or marker"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1847,
+      "line": 2721,
+      "line_sha256": "5fffb054e317bf8b0a1baa5110b23a2120dffa88cac0adc119a9356c363d4269",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "ClockHold: 0x77/0x78/0xA9/0xC9 hold, release and jump the local game time.",
+      "disposition": "partial",
+      "evidence": "0x77 handler 0x100b8710 reads work operands +1 (hour) and +3; hour 0xFF skips the clock; otherwise it sets hold byte 0x1048988a, rebuilds the time from now with hour 0x1018d520(op) and minute 0x1018d4d0(0); width 5 (0x100b879e). 0x78 handler 0x100b87b0 releases the hold when set (0x1018daa0) and always calls weather release 0x100940f0; width 1. 0xA9 handler 0x100bab50 takes day = 7 * work+1 via 0x1018d440, sets the epoch time, adds the day (0x1018d570) and minute 30 (0x1e); width 3. 0xC9 handler 0x100b87e0 releases the clock only. Gap: 0x77 operand +3 != 0xFF sets 0x1048988b and calls weather set 0x100940b0 at 0x100b8796; 0x78 restores the stored server weather word 0x10487190 (s2c 0x057 handler 0x1009f3c0 stages it; 0x1009f2f0 commits it only while 0x10488ff8 is clear). Kuluu vm.rs reads the hour only.",
+      "limits": [
+        "The reference passes the hour to 0x1018d520 without the rem 24 that Kuluu applies; values above 23 were not traced.",
+        "No installed event DAT with a 0x77 weather operand other than 0xFF has been identified yet (dwfc.6.4 acceptance 1)."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.6.4",
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1869,
+      "line": 2743,
+      "line_sha256": "cb6333fa780cc2d9a03637a700812236bb05c4a9d362d7d03faf5eee81a8eea7",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "ExtScheduler cue: 0x66 operand out of range gives None.",
+      "disposition": "observed contract",
+      "evidence": "0x66 handler 0x100b5200 calls 0x100b5210(a=1,b=1,c=0), which uses 0x100d2220(work): actor type gate 0x10084400 accepts 0..1 or 6; operands >= 0x118 log via 0x10017d30 and load nothing; bands 0x46/0x8C/0xD2 select bases 0x7FC8/0x800E/0x8054, 0xEF39/0xEF7F/0xEFC5, 0x15711/0x15757/0x1579D or 0x18F5F/0x18FA5/0x18FEB by (vtable+0x3d8)->byte 9 == 1. Matches ffxi-event cue.rs Tpc bands; the cue.rs October rva 0xD2230 versus November 0x100d2220 is build drift only.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": [
+        "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1877,
+      "line": 2751,
+      "line_sha256": "c18bf98508b305159b51e8b8a1c647b4695da5a4e8e133c7baa7e26fe7a1ec15",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "ZoneScheduler: 0x2D starts and 0x54 waits for a zone scheduler; the host resolves the key.",
+      "disposition": "partial",
+      "evidence": "0x2D handler 0x100b4f10: actors at +1 and +5 must resolve with bit 9; key at +9 goes to zone service [0x1065dcbc] vtable +0x18 (start); width 13. 0x54 handler 0x100b50f0 queries vtable +0x20 and yields without advancing while it runs. The same 0x1065dcbc object carries the weather set 0x100940b0.",
+      "limits": [
+        "Zone DAT resolution of the key was not traced."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3",
+        "kuluu-next-x9qz"
+      ],
+      "scorecard_rows": [
+        "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1898,
+      "line": 2772,
+      "line_sha256": "1ec2accb3243b9cca42c97781114230ff3bdcfe6d2970f6ce551ae7705a9be04",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "ActorMove.speed: 0x32 MainSpeed sets the event movement speed.",
+      "disposition": "partial",
+      "evidence": "0x32 handler 0x100b5a10 stores work+1 times 0.1 at event state +0x168; width 3. Agrees with EVENT_SPEED_SCALE 0.1 and docs/event-motion-ownership-observations.json. Open: 0x1008e3f0 (actor +0x120 bit 7 with global 0x104819a5) passes event +0x168 and +0x16c times 0.8 (0x1032aa34) to model setters +0x1a4/+0x1ac.",
+      "limits": [
+        "The 0.8 factor path and its gate are not represented in Kuluu and were not paired."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.18.11.8",
+        "kuluu-next-x9qz"
+      ],
+      "scorecard_rows": [
+        "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+      ]
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1925,
+      "line": 2812,
+      "line_sha256": "1b73aa2dfd4485f5cf6e8d93f9f14163e333655a75f289531f65c59931dbb34e",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "EntityName: 0xB5 renames an event entity from a work string.",
+      "disposition": "partial",
+      "evidence": "0xB5 handler 0x100b10f0 case 0 resolves the event's own actor (state+2 index into table 0x10481ca0) and sets its name via 0x10093430 from the work string at +2; width 4. A nonzero sub-case yields without advancing. Kuluu targets ActorLookup::EVENT_ENTITY for case 0.",
+      "limits": [
+        "Name restoration at event end and the nonzero sub-cases were not traced."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.27.13.2",
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1979,
+      "line": null,
+      "line_sha256": null,
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "MapOpen: 0xC8 opens the event map (snapshot text).",
+      "disposition": "stale/drifted",
+      "evidence": "The citation was removed; the current MapOpen doc has no source. Reference locator for later work: 0xC8 handler 0x100b9370 reads work +1, +3, +5 and calls 0x100b2570; width 7.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": [
+        "map :: Bastok Mines opening event map: zoom, focus, dialogue and side menu"
+      ],
+      "removed": true
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1987,
+      "line": null,
+      "line_sha256": null,
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "MapMarkerPlaced: 0x8B places an event map marker (snapshot text).",
+      "disposition": "stale/drifted",
+      "evidence": "The citation was removed; the current MapMarkerPlaced doc has no source. Reference locator: 0x8B handler 0x100b9490.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-dwfc.3"
+      ],
+      "scorecard_rows": [
+        "map :: Bastok Mines opening event map: Arva marker and roster colors"
+      ],
+      "removed": true
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "indexed_line": 1996,
+      "line": 2898,
+      "line_sha256": "a5e923c8cb0d1193cf439e4b603ff4f19e8940d76ffbf2411d0b1dd84d6a98cd",
+      "historical_sources": [
+        "research/XiEvents"
+      ],
+      "contract": "MapClosed: 0x8A closes the event map.",
+      "disposition": "observed contract",
+      "evidence": "0x8A handler 0x100b93c0 calls 0x100b2a60: when map id 0x1048a896 is nonzero it closes window 0x10664a40 via 0x101fba30(1), sets 0x10489464 to 8 and clears 0x1048a896/0x1048a9a6; width 1. docs/bastok-opening-map-observations.md and the two matched opening-map rows agree.",
+      "limits": [],
+      "next_existing_work": [
+        "kuluu-next-f6s0.30"
+      ],
+      "scorecard_rows": [
+        "map :: Bastok Mines opening event map: zoom, focus, dialogue and side menu",
+        "map :: Bastok Mines opening event map: Arva marker and roster colors"
+      ]
+    }
+  ],
+  "disposition_counts": {
+    "observed contract": 13,
+    "partial": 11,
+    "unresolved caller": 1,
+    "host-only/enhancement": 0,
+    "stale/drifted": 4
+  },
+  "native_contracts": {
+    "event_cues": [
+      "ffxi-event vm.rs decodes opcodes into EventCue values; kuluu-snapshot defines the cue vocabulary.",
+      "0x77 emits ClockHold only; the reference also applies a weather operand (dwfc.6.4).",
+      "0x67/0x68 emit HudHide; kuluu-render cutscene.rs hides the HUD from it, while the reference only presets the event-message windows (dwfc.3).",
+      "0x20 maps to locked = byte != 0; the reference flag is compared with 1 elsewhere.",
+      "0x5B/0x66 bands, 0x2E/0x42 cancel, 0x6C fade and 0x8A close agree with the handlers."
+    ],
+    "speed": [
+      "Entity speed = body 0x18 * 0.1 and speed_base = body 0x19 * 0.1 agree with s2c 0x0E.",
+      "Mount doubling, 30.0 clamp and walk divisor 3 agree; the authored-rate ratio is untraced."
+    ],
+    "fishing": [
+      "FishSize::label 'Small Fish' differs from the reference 'Fish' (dwfc.2)."
+    ]
+  },
+  "comparison": "Event contracts: opcode width, operand offsets, gates and side effects, checked against the handler by opcode. Behaviour: a matched cue needs a paired trial of an event DAT that uses the opcode, with the visible result in both clients. Static agreement alone keeps scorecard rows unchanged.",
+  "architecture": "ffxi-event stays a pure VM that emits semantic EventCue values; kuluu-snapshot holds the shared vocabulary. Presentation stays with its owners: VanaClock (kuluu-render vana_time.rs) for ClockHold, WeatherPlugin for weather, cutscene.rs and DialogUiPlugin (7m8.4) for HUD and dialog, the fishing machine (dwfc.2) for labels. dwfc.6.4 adds an event-weather override cue that WeatherPlugin reads before WeatherSampleSet, with cleanup on 0x78, CutsceneEnded, zone change and disconnect. The HudHide scope correction belongs to dwfc.3 with u32p/2okx. No new plugin boundary and no profile split; all findings are baseline behaviour.",
+  "beads": {
+    "created": [
+      "kuluu-next-dwfc.6.4"
+    ],
+    "linked": [
+      "kuluu-next-2okx",
+      "kuluu-next-7m8.25",
+      "kuluu-next-7m8.4",
+      "kuluu-next-dwfc.2",
+      "kuluu-next-dwfc.3",
+      "kuluu-next-dwfc.6.2",
+      "kuluu-next-f6s0.18.11.8",
+      "kuluu-next-f6s0.18.40",
+      "kuluu-next-f6s0.27.13.2",
+      "kuluu-next-f6s0.29.3",
+      "kuluu-next-f6s0.30",
+      "kuluu-next-f6s0.31",
+      "kuluu-next-f6s0.32.7.2",
+      "kuluu-next-fk50.11",
+      "kuluu-next-fk50.4",
+      "kuluu-next-u32p",
+      "kuluu-next-x9qz",
+      "kuluu-next-yxn4.15",
+      "kuluu-next-yxn4.16",
+      "kuluu-next-zdd.36"
+    ],
+    "commented": [
+      "kuluu-next-dwfc.6 (batch summary)",
+      "kuluu-next-dwfc.3 (0x67/0x68 and 0x20 handler evidence)"
+    ]
+  },
+  "scorecard_observations": [
+    {
+      "row": "npc :: Dialogue timed auto-advance versus player-paced text",
+      "concern": "Matched, but docs/event-dialogue-pacing-observations.json finds no 7F 34/35/36 timed line in csid 758. The row's 'timed auto-advance' wording is not supported for that text code. Not edited."
+    },
+    {
+      "row": "craft :: Fishing bite: stamina gauge and direction cue presentation",
+      "concern": "Bundles the small-fish label mismatch ('Fish' versus 'Small Fish') with gauge presentation; the label difference has no row of its own. Not edited."
+    },
+    {
+      "row": "npc :: Story cutscene: NPC nameplates hidden, shot dissolve, HUD suppressed at event start, log kept after a choice",
+      "concern": "Matched for HUD suppression at event start, but the 0x67 handler only presets the event-message windows. Kuluu's whole-HUD hide may match for the wrong cause; a paired event that sends 0x68 mid-event would expose it. Not edited."
+    },
+    {
+      "row": "content :: Monstrosity: monster form, nameplate and party name in the Feretory",
+      "concern": "The snapshot doc still claims the Model block; owner dwfc.6.2. Row status unaffected. Not edited."
+    },
+    {
+      "row": "(none)",
+      "concern": "No row covers the 0x77 event weather override, the 0x6C transparency fade, the 0x20 multi-valued control flag or the 0xB5 rename. Not added."
+    }
+  ],
+  "evidence_sha256": {
+    "docs/event-cancel-binding-observations.json": "bcdb97bac6c2593e0ed2ab21b7fff5c5dc1865ca6fc4e51394a4c18c1849fc89",
+    "docs/event-motion-ownership-observations.json": "bc3a0d33e3810f3a30706a782f1648676daa7edf8ba01a315e9e9db2d4222ea2",
+    "docs/event-dialogue-pacing-observations.json": "7d6f35206562a0093f751a191103587d391b0b3a15f3eb68b91ecb5e639d3432",
+    "docs/reference-citation-dialog-items-contracts.json": "b5681e02789135ab429ee4366343a67033fbfbb29aadb09fbf59e1391ab70079",
+    "docs/fishing-contract-audit.json": "a0ede0577529ce987da3a50b1c39e334114d54ff08254f53e44e67d63e665ae2",
+    "docs/event-hud-observations.json": "f75aca8dfa5a68e107425dae4cf25ec14baf83bc333fe4afb4754fa671cc53d3",
+    "docs/remote-npc-motion-observations.md": "1d6b4b86e2dad7a35c3716e17756ffc3aab2423294200cabe55cf03306464514",
+    "docs/bastok-opening-map-observations.md": "fd2da62c94e7bdf4dc5d4c055093abf32231130da2743bc6484bfa434688d4c6",
+    "docs/config-effects-toggles-research-20261202.md": "53b06e1122e7d09f3d38de2681c5bb4ec671000649c640a1190e6079995e810b",
+    "docs/reference-citation-protocol-decode-contracts.json": "2ff78c9330ccf7ff18f4bc76beddd6952090ed0aeb23180fffaa1e7b01b90dbb"
+  },
+  "coverage_exit": "All 29 indexed citations in kuluu-snapshot/src/lib.rs have a disposition, current line hash or removal record, handler evidence or explicit open question, and an owner. The protocol cohort has 27 files and 156 citations. P-C1 covers 9 files and 32; P-C2 covers 9 files and 39; P-C4 covers 1 file and 29. The remaining 8 files and 56 citations (session/mod.rs 17, state.rs 25, session/tests.rs 4, session/treasure.rs 1, local_menu.rs 3, reactor.rs 3, tests/bastok_intro_live.rs 1, tests/install_conformance.rs 2) are the concurrent P-C3 set. dwfc.6 stays open until P-C3 lands.",
+  "priority": "dwfc.6.4 changes visible weather in events that author it; take it after identifying such an event. Then the 0x67 HUD scope question under dwfc.3, which can change what stays drawn during cutscenes.",
+  "subsequent_batch": "None planned for the protocol cohort after P-C3. If P-C3 does not cover session/tests.rs, tests/bastok_intro_live.rs and tests/install_conformance.rs (7 citations), a P-C5 batch takes them."
+}
