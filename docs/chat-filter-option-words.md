@@ -74,3 +74,14 @@ See `docs/chat-filters-paired-observations-20261202.json`, cases R0_wire, R0_bit
 Incoming 0x0B4 replaces all three words from body offsets 0, 4 and 8 in `0x100e4f90`.
 The outgoing kind-0 0x0DB carries A, B and C at packet offsets 8, 12 and 16.
 An ON row sets its bit. OFF and Hold both clear it. Local Hold stays distinguishable on its separate local setting.
+
+## Kuluu comparison
+
+Kuluu commit `664d67ce`, executable SHA-256 `970a2aa58af11a73f3e620d76b637f50b77600a8d5076c204e7a777bab28c92e`, ran at Reference Minimum and 30 FPS on MacBookPro.lan.
+Surveytwon opened Chat Filters in Southern San d’Oria on xi-trial. The initial server B/C words were 0 and 1638400.
+Each of 55 edits closed the page before SQL readback. All 47 assigned bits changed independently. The eight other rows preserved both words.
+The final words were 1073741819 and 172031. Changing Say from ON to Hold cleared only B0.
+
+A second login used the same local settings with server B=48 and C=0.
+Rows 12 and 13 displayed ON. Yell displayed OFF. Attacks by you changed from its saved ON to the server’s OFF.
+Say preserved local Hold. The observed November reference restored rows 12 and 13 ON and Yell OFF under the same bit settings.
