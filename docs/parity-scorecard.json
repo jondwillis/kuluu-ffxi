@@ -2932,7 +2932,8 @@
    "status": "matched",
    "bead": "kuluu-next-ptu4.26",
    "evidence": "artifacts/ptu4.3-c7a1/n2/identity.json and live melee/weapon-skill captures; retained reference receipts under kuluu-next-ptu4.3 ; Paired re-trial 2026-11-24 artifacts/ptu4.19-c7a1 (pair-spell.png, pair-ranged.png, n5-g-ja-strip.png) at babb65b2: spell, ranged and Jump numbers and other-PC hiding match ; Measured pair 2026-11-24 artifacts/ptu4.24-c7a1 (pair-hare.png, pair-goob-after.png) at 5384d0ef: near Forest Hare glyph size, width, placement and gradient within tolerance ; Matched-camera trial 2026-11-24 (focal 350) artifacts/91aj-c7a1 at d8e00b84: far popup 30.5x10 px vs reference 30x10, near 47x14.5 vs 44x15, number drawn behind the name ; Paired trial 2026-11-24 matched focal 350 artifacts/ptu4.26-c7a1 (ref, k2, pair-d94-right.png) at c8dbdf3f: number offset from the name centre within 1-3 px of the reference at four positions; size, height, gradient and draw order matched earlier (kuluu-next-ptu4.26)",
-   "identity": "november"
+   "identity": "november",
+   "reason": " FM-C2: Kuluu's parser rejects the kind-0x5C dam/cur/mis generators (dwfc.5.6); if the reference draws numbers through them, Kuluu matches by another path."
   },
   {
    "family": "combat",
@@ -5135,7 +5136,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.39",
    "evidence": "artifacts/parity-survey-61fc/w3/pairs/p07-rainfield-crop.png",
-   "identity": "november"
+   "identity": "november",
+   "reason": " FM-C2: confirm the rain generators use no 0x07 rotation and no 0x06 base radius (dwfc.5.4)."
   },
   {
    "family": "world-render",

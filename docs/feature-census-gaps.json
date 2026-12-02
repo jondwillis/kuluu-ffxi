@@ -15411,10 +15411,10 @@
   {
    "family": "world-render",
    "scenario": "Particle distance fade (op 0x2E) with and without flag bit 0: culled versus held at zero alpha",
-   "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: distance fade branch on flag bit 0 is not compared",
+   "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: distance fade branch on flag bit 0 is not compared; FM-C2: Kuluu drops the sec3 0x2E kill bit (103 records, for example ROM9/6/116.DAT sb01), owned by dwfc.5.5",
    "existing_row": null,
    "reachability": "Solo: walk away from a zone emitter along a line; record the distance where it fades or vanishes in both clients",
-   "owner_bead": "kuluu-next-dwfc.4.9",
+   "owner_bead": "kuluu-next-dwfc.5.5",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -15703,6 +15703,74 @@
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h68 (FM-C1)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Tilted spawn spread ring (0x07 authored rotation) and 0x06 base radius",
+   "basis": "FM-C2 formats audit docs/reference-citation-formats-particle-gen-contracts.json: Kuluu ignores 0x07 rotation (2952 records) and builds the 0x06 radius differently (1837 records); example ROM9/0/13.DAT gw33",
+   "existing_row": null,
+   "reachability": "Solo: trigger the effect that plays the named generator (identify the action statically first); burst-capture at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.5.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h69 (FM-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Point-list spawn selection (sec2 0x4E/0x4F) cycling",
+   "basis": "FM-C2 formats audit docs/reference-citation-formats-particle-gen-contracts.json: Kuluu parses 0x4E/0x4F (654 records) but never applies them",
+   "existing_row": null,
+   "reachability": "Solo: trigger the effect that plays the named generator (identify the action statically first); burst-capture at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.5.7",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h69 (FM-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Negative-life particle generators end on their first update",
+   "basis": "FM-C2 formats audit docs/reference-citation-formats-particle-gen-contracts.json: Kuluu reads op 0x01 life as u16; examples ROM/0/123.DAT dis1 and ROM3/0/8.DAT b164",
+   "existing_row": null,
+   "reachability": "Solo: trigger the effect that plays the named generator (identify the action statically first); burst-capture at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.5.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h69 (FM-C2)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Generator kinds 0x23, 0x2C, 0x5A and 0x5C (including ROM/0/27.DAT dam0/cur0/mis0)",
+   "basis": "FM-C2 formats audit docs/reference-citation-formats-particle-gen-contracts.json: Kuluu's parser rejects these 23 generators; the reference factory creates elements for all four",
+   "existing_row": null,
+   "reachability": "Solo: trigger the effect that plays the named generator (identify the action statically first); burst-capture at matched camera in both clients",
+   "owner_bead": "kuluu-next-dwfc.5.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h69 (FM-C2)"
    },
    "scorecard_rows": []
   }
