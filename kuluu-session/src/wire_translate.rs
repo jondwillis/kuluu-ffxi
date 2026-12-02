@@ -762,6 +762,7 @@ fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::CutsceneCue {
             z,
             heading,
             speed,
+            spatial,
         } => wire::CutsceneCue::ActorMove {
             actor: cutscene_actor_to_wire(actor),
             x,
@@ -769,6 +770,7 @@ fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::CutsceneCue {
             z,
             heading,
             speed,
+            spatial,
         },
         Cue::ActorPlace {
             actor,
@@ -1057,7 +1059,9 @@ pub fn channel_to_wire(c: ChatChannel) -> wire::ChatChannel {
     }
 }
 
-pub fn party_member_list_to_wire(list: &crate::state::PartyMemberList) -> wire::PartyMemberListView {
+pub fn party_member_list_to_wire(
+    list: &crate::state::PartyMemberList,
+) -> wire::PartyMemberListView {
     use crate::state::PartyMemberList;
     use ffxi_proto::search::player_flag;
     use wire::PartyMemberListState as State;
@@ -1125,9 +1129,7 @@ pub fn player_search_to_wire(search: &crate::state::PlayerSearch) -> wire::Playe
     }
 }
 
-pub fn linkshell_roster_to_wire(
-    list: &crate::state::LinkshellRoster,
-) -> wire::LinkshellRosterView {
+pub fn linkshell_roster_to_wire(list: &crate::state::LinkshellRoster) -> wire::LinkshellRosterView {
     use crate::state::LinkshellRoster;
     use ffxi_proto::search::player_flag;
     use wire::LinkshellRosterState as State;

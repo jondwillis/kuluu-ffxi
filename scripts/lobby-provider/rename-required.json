@@ -1,0 +1,28 @@
+{
+  "schema": "kuluu-lobby-provider/1",
+  "description": "One synthetic character with flag bit0 (rename required). A 0x28 rename gets a local OK; the provider then clears the flag and shows the new name.",
+  "serves": [
+    "kuluu-next-f6s0.32.6 (forced rename)",
+    "kuluu-next-7m8.27.7 (rename 0x28)"
+  ],
+  "accounts": {
+    "*": {
+      "roster": {
+        "add": [
+          {
+            "content_id": 900201,
+            "char_id": 15729153,
+            "name": "Renameme",
+            "rename_required": true,
+            "appearance_from": "@first",
+            "select_as": "@first"
+          }
+        ]
+      },
+      "replies": {
+        "rename": "ok",
+        "delete": "ok"
+      }
+    }
+  }
+}

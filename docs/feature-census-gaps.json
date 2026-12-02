@@ -4364,7 +4364,17 @@
     "provider": "no-provider",
     "client_contract": "campresu and allied layouts are Region Info Campaign sub-windows opened by 101e9c80 (docs/feature-census-discovery-audit.json) fed by s2c 0x071 influence mode CAMPAIGN (nation morale/prosperity/reconnaissance, zone owner/fortifications/resources/heroism/influence, AlliedNotes). Allied Notes also arrive in 0x113 currencies. Ops/results need a provider or 0x071 replay.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract established: 0x071 Mode 2 two-part, persistent callback; provider: synthetic injection"
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract established: 0x071 Mode 2 two-part, persistent callback; provider: synthetic injection",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "camp-0x071-z00",
+      "camp-0x071-z13",
+      "camp-0x071-hdr"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased pair, any town zone (e.g. Upper Jeuno 244); no other preconditions. 1) Open Region Info > Campaign map before any injection, select an area and capture the empty-data line (getter 0x101e9e50 prints message table 9 entry 6). Close the map. 2) Send the line from synthetic_provider.py inject-command --delay 10 camp-0x071-z00 camp-0x071-z13, then open Region Info > Campaign map within 10 s and keep it open. Opening the window clears earlier data. 3) Capture: 26 campaign areas coloured; areas 0, 5, 13 and 21 in battle (colour 0x16); owner icons by owner = area % 5. campresu shows counts 7/6/5/8; allied shows 12345 right-aligned; camparea for area 0 shows 100/400 fortifications, 50/500 resources and influence bars 40/30/20/10. 4) Partial path: relog, open the map, inject camp-0x071-z00 alone; expect no recolour (callback runs only when offset + 13 >= 26), then inject camp-0x071-z13. 5) Update path: inject camp-0x071-hdr; allied shows 54321 and areas keep their values. Cleanup: relog. Compare reference and Kuluu frames per step.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-4y3c"
+    }
    },
    "evidence": "Layout data camparea, campresu, allied."
   },
@@ -4603,7 +4613,19 @@
     "provider": "reachable-with-staging",
     "client_contract": "The only gauge-shaped server contract found is s2c 0x075 (XiPackets 0x0075; LSB 0x075_battlefield.cpp): countdown, up to six named u32 progress rows, help ids into ROM/333/16.DAT, and fence. Pinned ROM/333/16.DAT holds 'Objectives' and 'Phase 1'-'Phase 6' titles. Whether retail draws Odyssey, Sortie or Domain Invasion gauges through it is inference.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): only gauge-shaped contract is 0x075 owned by kuluu-next-ucg3.20; content-specific titles stay open; disposition proposal: proposed-alias (gauge contract)"
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): only gauge-shaped contract is 0x075 owned by kuluu-next-ucg3.20; content-specific titles stay open; disposition proposal: proposed-alias (gauge contract)",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "objective-phase-help-rows",
+      "objective-countdown-hms",
+      "di-fence-blue-naga",
+      "objective-clear-empty",
+      "objective-help-close"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased pair, any zone. Inject objective-phase-help-rows (phase title, help strip and one row), then objective-clear-empty, then objective-help-close; then objective-countdown-hms (h:mm:ss branch, static reading only) and objective-clear-empty. di-fence-blue-naga belongs to the Domain Invasion recipe. This is inference: ROM/333/16.DAT names no Odyssey, Sortie or Domain Invasion content, and the 0x075 renderer has no content-specific branch.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-jo28"
+    }
    },
    "evidence": "Pinned build has the currencies: ROM/165/75.DAT help 1041-1042 (Domain Points, NPC Zurim), 1086 (Gallimaufry, Sortie, NPCs Ruspix/Gama-Shama), 1087 (Moogle Segments, Pilgrim Moogle); labels ROM/165/77.DAT 513-514, 518-519. No \"gauge\" artefact identified. Overlaps gaps 101-103 (Odyssey) and 134 (Domain Invasion)."
   },
@@ -4649,7 +4671,23 @@
     "provider": "no-provider",
     "client_contract": "Unknown. A synthetic 0x075 progress-row replay is a candidate fixture only if the pinned client is shown to draw momentum through 0x075 (inference).",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): momentum is zone text (ROM9/5/106.DAT 7194-7219), no gauge layout or handler; propose scenario 'Reive momentum score and bonus lines' with zone-text fixture"
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): momentum is zone text (ROM9/5/106.DAT 7194-7219), no gauge layout or handler; propose scenario 'Reive momentum score and bonus lines' with zone-text fixture",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "reive-momentum-text-7176",
+      "reive-wildskeeper-ineligible-7177",
+      "reive-wildskeeper-started-7492",
+      "reive-wildskeeper-strayed-7178",
+      "reive-momentum-score-7194",
+      "reive-momentum-text-7207",
+      "reive-momentum-text-7209",
+      "reive-momentum-row-candidate-0x075"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased pair. 1) !zone 261 (Ceizak Battlegrounds; zone 256 lines sit 21 indices higher). 2) Inject in order: reive-momentum-text-7176, -ineligible-7177, -started-7492 (\"(H-8)\"), -strayed-7178 (30 seconds), reive-momentum-score-7194, -level-7207, -bonus-7209; send a self /tell after each to force delivery; capture each chat line and colour (expected_reference per fixture). 3) Optional: reive-momentum-row-candidate-0x075, then objective-clear-empty; it proves only the generic 0x075 row renderer, so do not score the gauge from it. Restore: !zone 230.",
+     "no_fixture_reason": "No momentum gauge exists in the pinned client: 0x075 rows are generic and server-named. Only the text lines are producible; the Reive NPCs, eligibility and bonus effects need a provider.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-4y3c"
+    }
    },
    "evidence": "No momentum gauge observable on the trial server."
   },
@@ -6043,7 +6081,13 @@
     "kuluu_state": "absent: no fellow entity handling; Fellow Points row in currencies.rs",
     "provider": "no-provider",
     "client_contract": "Help ROM/165/75.DAT 626 'Talk to fellow.' and 627 'Disband with fellow.' label the field commands for a summoned fellow; the fellow arrives as an entity whose type and owner link are unobserved. Fellow Points are in 0x113.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [],
+     "trial_recipe": "No packet trial. Follow-up: identify Status menu item 12 fe_main (0x1014a2e3/0x1014cb40; fe_equip/fe_inven at 0x10117360), and search pinned zone event DATs for a fellow event that shows help 626/627.",
+     "no_fixture_reason": "Pinned client 4cb22de1: ROM/0/1.DAT has a menu resource \"fellow\" (help ids 626, 360, 359, 26, 38, 627), but FFXiMain.dll has no \"fellow\" string, menu opener 0x10161d30 needs a name, and main-menu dispatch 0x1014fd80 has no fellow item. No client path opens it from a 0x00E entity; retail likely uses a server event script (unverified). Needs a fellow event provider or a retail capture.",
+     "by": "survey-e1c4-wc"
+    }
    },
    "evidence": "Pinned help ROM/165/75.DAT 626 \"Talk to fellow.\", 627 \"Disband with fellow.\"; 752 Fellow Points currency (NPC Ajahkeem)."
   },
@@ -6180,7 +6224,18 @@
     "provider": "synthetic-provider (fixture std-message-324-master-level-sync)",
     "client_contract": "Pinned sysmes 324: 'The party's master level has been restricted to <num>. Straying too far from the Level Sync designee will result in an inability to receive experience points.' It is selected through s2c 0x009 like 235-238 (Level Sync).",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (message 324 and system messages 235-238 now paired, rows 'party: Master Level Sync message 324 (synthetic 0x009)' and 'party: Level Sync system messages 235-238 (synthetic 0x009)'; master level state above 99 and the party restriction effect remain unprovided: next step is an injected player-state packet carrying master level, which needs a pinned reference reading first)"
+    "survey_2026_12_01": "open (message 324 and system messages 235-238 now paired, rows 'party: Master Level Sync message 324 (synthetic 0x009)' and 'party: Level Sync system messages 235-238 (synthetic 0x009)'; master level state above 99 and the party restriction effect remain unprovided: next step is an injected player-state packet carrying master level, which needs a pinned reference reading first)",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "std-message-324-master-level-sync",
+      "master-level-unlocked-0x061",
+      "master-level-locked-0x061",
+      "master-level-highlight-0x061"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased pair, main job at level 99 for the Status item test. 1) Inject master-level-locked-0x061, open Main menu > Status: normal Level 99 panel, master-level item disabled. 2) Inject master-level-unlocked-0x061, reopen Status: M. Level 10, Exemplar Points 1234, Next M. Level 5000, item \"masterle\" enabled (0x10149ff0). 3) Inject master-level-highlight-0x061 (flags 3, 4999/5000): bar colour change. Each 0x061 overwrites all player stats with placeholders; re-zone or change one equipment piece to make the server resend its own 0x061. Not covered: party restriction via 0x0DD/0x0DF, per-job mastery levels in 0x01B, digit grouping.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-jo28"
+    }
    }
   },
   {
@@ -6660,7 +6715,17 @@
     "client_contract": "Upstream packet layout: 0x08F has Owned[8] bitmask for items 29424+i and Categories[7] each with Kind[10]/Equipped[10]; requested through c2s 0x0C5/0x0C6. Meaning of the Kind labels is unknown. The unlock that un-dims the pinned row is unknown.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)",
-    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.2.5; bundle kuluu-next-ak76"
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.2.5; bundle kuluu-next-ak76",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "trust-ascension-celestite-0x08f",
+      "trust-ascension-equipment-0x08f-zero",
+      "trust-ascension-points-0x08e"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased trial character; record its job level, key items and char_points first. In a Mog House set main job level 99, !addkeyitem 3361 and !addkeyitem 3375 (edits outside a Mog House are refused with 70.DAT 178). 1) On the Status menu inject trust-ascension-celestite-0x08f, then open Status > Trust Ascension (76.DAT 201) > Celestite row > tank. Expect six rows \"Celestite (Acc.)\" to \"Celestite (M. Def.)\", Acc. and Defense green, help 75.DAT 1106. 2) Inject trust-ascension-equipment-0x08f-zero: no rows. LSB sends no 0x08F, so the injection persists. Cleanup: !delkeyitem 3375 and 3361, restore the job level, then zone or relog so the server resends 0x08E. Never confirm a spend. Open: Kind[10] meaning and slot expansion display are not decoded.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-ak76"
+    }
    }
   },
   {
@@ -8014,7 +8079,16 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Balance readback via s2c 0x118 currencies_2 (mog_segments; upstream 0x118_currencies_2.h:128). The award event is not identified.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "currency-mog-segments-0x118"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased character. Stage char_points.mog_segments = 6789, zone, read Status > Currencies 2 \"Moogle Segments\" (77.DAT 519); restore. currency-mog-segments-0x118 (u32 at 0x8C) has the same armed-request timing limit. The award event at the Otherworldly Vortex remains unidentified, so only the balance readback is producible.",
+     "no_fixture_reason": "The Mog Segment award event is not identified in the pinned event DATs; only the 0x118 balance display is producible.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-jo28"
+    }
    },
    "evidence": "Square Enix May 10, 2021 update https://forum.square-enix.com/ffxi/threads/58129; Rabao fid 6667."
   },
@@ -8257,7 +8331,19 @@
     "provider": "packet-injection",
     "client_contract": "Flamme state would reach the client through 0x0E6 mode 2 Flammes/FlammeFlg plus zone 44 text 7440, 7468-7478, 7482, 7567-7568; system ROM/27/76.DAT 229 refuses actions while holding a Flamme.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.12.1; bundle kuluu-next-ak76"
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.12.1; bundle kuluu-next-ak76",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "brenner-0x0e6-flammes-team0",
+      "brenner-0x0e6-flammes-team1",
+      "brenner-0x0e6-suppressed",
+      "zone-msg-brenner-44-7440",
+      "zone-msg-brenner-44-7468"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased pair, zone 44 Abdhaljs Isle-Purgonorgo via !zone 44 (the HUD itself has no zone check). 1) !setallegiance 5 and confirm the char update reaches each client (nameplate colour). If the deployed command refuses 5/6 or s2c 0x037 does not carry it, record no-provider for the HUD and still run step 5. 2) Inject brenner-0x0e6-flammes-team0: capture the scoreboard HUD (two Flamme rows of 3 slots, scores 75 and 60, Petra count 2). 3) Inject brenner-0x0e6-flammes-team1: team rows swap. 4) Inject brenner-0x0e6-suppressed: HUD stops drawing (Scoreboard[1] & 7 != 0 with allegiance 5/6). Optionally !setallegiance 6 and repeat step 2. 5) Inject zone-msg-brenner-44-7440, zone-msg-brenner-44-7468 and zone-msg-brenner-44-7522: capture the chat lines; other cited indices reuse the packet with another MesNum. Restore: !setallegiance 1, relog. Run in the same hold as the Ballista 0x0E6 allegiance trials.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-ak76"
+    }
    },
    "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited."
   },
@@ -8279,7 +8365,17 @@
     "provider": "packet-injection (text); server logic (eligibility)",
     "client_contract": "Repair-by-Petra rule values are authored in zone 44 text 7522-7523; the burner state channel would be 0x0E6 mode 2 (unimplemented upstream).",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_r2": "route b+c; kuluu-next-f6s0.27.12.1; bundle kuluu-next-ak76"
+    "survey_2026_12_01_r2": "route b+c; kuluu-next-f6s0.27.12.1; bundle kuluu-next-ak76",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "brenner-0x0e6-flammes-team0",
+      "brenner-0x0e6-suppressed",
+      "zone-msg-brenner-44-7522"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased pair, zone 44 Abdhaljs Isle-Purgonorgo via !zone 44 (the HUD itself has no zone check). 1) !setallegiance 5 and confirm the char update reaches each client (nameplate colour). If the deployed command refuses 5/6 or s2c 0x037 does not carry it, record no-provider for the HUD and still run step 5. 2) Inject brenner-0x0e6-flammes-team0: capture the scoreboard HUD (two Flamme rows of 3 slots, scores 75 and 60, Petra count 2). 3) Inject brenner-0x0e6-flammes-team1: team rows swap. 4) Inject brenner-0x0e6-suppressed: HUD stops drawing (Scoreboard[1] & 7 != 0 with allegiance 5/6). Optionally !setallegiance 6 and repeat step 2. 5) Inject zone-msg-brenner-44-7440, zone-msg-brenner-44-7468 and zone-msg-brenner-44-7522: capture the chat lines; other cited indices reuse the packet with another MesNum. Restore: !setallegiance 1, relog. Run in the same hold as the Ballista 0x0E6 allegiance trials. Burner repair eligibility itself is a server rule; only its text (7522-7523) and the Flamme/Petra HUD state are injectable.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-ak76"
+    }
    },
    "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited."
   },
@@ -9595,7 +9691,23 @@
     "kuluu_state": "absent: no 0x075 handling; owner kuluu-next-ucg3.20",
     "provider": "reachable-with-staging",
     "client_contract": "Fence through s2c 0x075 FENCE flag (X/Z/radius/render x1000, color, GateId); the comment says the client re-culls only when a 0x075 arrives (upstream domain_invasion.lua). Elvorseal is a status icon.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "di-fence-blue-naga",
+      "di-fence-clear",
+      "di-participating-7772",
+      "di-elvorseal-receive-7607",
+      "di-elvorseal-fade-7607",
+      "di-evaluation-7767",
+      "di-points-7789",
+      "di-critical-mass-7786",
+      "unity-tabulation-begin-7041"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased pair. 1) !zone 289, then !pos 0 -43.775 -238 289. 2) Inject di-fence-blue-naga: blue pillars, radius 25 around 0/-238 (LSB-lead values). 3) Inject di-participating-7772, di-elvorseal-receive-7607, di-elvorseal-fade-7607, di-evaluation-7767 (\"Successful attacks: 5.\"), di-points-7789 (Acquired 10, Held 250), di-critical-mass-7786, unity-tabulation-begin-7041; self /tell after each; capture chat lines. 4) Inject di-fence-clear: pillars removed. Restore: !zone 230. Not covered: Elvorseal status icon and the Domain Points currency total.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-jo28"
+    }
    }
   },
   {
@@ -10929,6 +11041,14 @@
     "client_contract": "Zone 243 event 10105: 14296, query 14299, query 14301, lists 14302-14307 (prices from param extension), modify 14308/14321/14325, confirm 14309/14310, results 14311-14324, refusal 14326. 10104 unlock lines 14293/14294.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.51; spec and recipe in the owner Bead comment of 2026-12-01",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "currency-fellow-points-0x113"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased character. Preferred: stage char_points.fellow_point = 4321 on the logged-out character, log in or zone, read Status > Currencies \"Fellow Points\" (77.DAT 166) and record digit grouping; restore the value. currency-fellow-points-0x113 (u32 at 0x54) is accepted only while the currencies request is armed, between menu open and the server reply, so an injection usually loses. Ajahkeem exchange needs the overlay of kuluu-next-f6s0.27.51.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-43ya"
+    },
     "survey_2026_12_01_h3": "Synthetic provider fixture ajahkeem-fellow-points-10104-10106 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlay on Ajahkeem (17772771, zone 243) with Talk 10105/10104/10106 presets, price reply via synU, and a char_points.fellow_point SQL seed for the Currencies row. Earning is not simulated and the price-slot mapping is a probe. Live paired trial pending."
    }
   },
@@ -11261,7 +11381,17 @@
     "kuluu_state": "absent: 0x08E ignored (no constant in ffxi-proto); only the Status row label in kuluu-render/src/hud/status_text.rs",
     "provider": "reachable-with-staging",
     "client_contract": "s2c 0x08E is Points u16, Upgrades[32], Costs[32] (XiPackets 0x008E); c2s 0x0C1 carries CategoryIndex (HP 8, MP 9, STR-CHR 10-16, Combat 17, Magic 18); success message is basic 828 '<category> attribute increased to #.'. The pinned row's unlock condition is unknown.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "trust-ascension-points-0x08e",
+      "trust-ascension-points-0x08e-empty",
+      "trust-ascension-points-0x08e-cleanup"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased trial character; record its job level, key items and char_points first. In a Mog House set main job level 99, !addkeyitem 3361 and !addkeyitem 3375 (edits outside a Mog House are refused with 70.DAT 178). 1) Open Trust Ascension > first row > HP/MP (fp_cat2 list open; the server answers c2s 0x0C2 with its own 0x08E on open, so inject after). Inject trust-ascension-points-0x08e: expect \"50/1000\", Max HP 3/60 cost 4, Max MP 60/60 maxed with blank cost. 2) Repeat for Attributes and Skills: Combat Skills 5/60 cost 6, Magic Skills 0/60 cost 75 dimmed. 3) Inject trust-ascension-points-0x08e-empty (all rows dimmed), then -cleanup. Cleanup: !delkeyitem 3375 and 3361, restore the job level, then zone or relog so the server resends 0x08E. Never confirm a spend.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-ak76"
+    }
    }
   },
   {
@@ -11667,7 +11797,16 @@
     "client_contract": "Pinned binary reader copies 64 words from s2c 0x111; list builders iterate slots 43-62 and 43-52 (already recorded by survey-uncharted95). LSB fills only slots 0-29 and the timed slot at 63, so the automatic section has no server producer. Retail behaviour comes from the SE update only.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)",
-    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.21.3; bundle kuluu-next-ak76"
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.21.3; bundle kuluu-next-ak76",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "roe-activelog-0x111-development-slot42",
+      "roe-activelog-0x111-empty"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased pair, idle with no pending event icon (an earlier run lost the main menu in a stale state). 1) Open Quests > Records of Eminence > Current. 2) Inject roe-activelog-0x111-development-slot42: Current draws slots 63, 42, then 0-29; expect \"Unlocking Alter Ego Points\" in blue (0x805050a0). 3) Inject roe-activelog-0x111-empty. Cleanup: zone or relog so the server resends 0x111. Open: slot 42 as the development slot is a hypothesis.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-ak76"
+    }
    }
   },
   {
@@ -11820,7 +11959,18 @@
     "kuluu_state": "absent",
     "client_contract": "Labels 520/521 (Vana'Bout, Plaudits) in ROM/165/77.DAT, plus general RoE strings 108-135 and 525, as recorded in the 21.4 Bead. The Plaudits counter arrives in s2c 0x110. Active-round presentation is unobserved.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_r2": "route b (a alternative); kuluu-next-f6s0.21.4.1; bundle kuluu-next-ak76"
+    "survey_2026_12_01_r2": "route b (a alternative); kuluu-next-f6s0.21.4.1; bundle kuluu-next-ak76",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "roe-plaudits-0x110",
+      "roe-activelog-0x111-slots-43-62",
+      "roe-plaudits-0x110-zero",
+      "roe-activelog-0x111-empty"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased pair, idle with no pending event icon. 1) Open Quests > Records of Eminence; inject roe-plaudits-0x110: Sparks 1234, Deeds 56, Plaudits 789 (77.DAT 521). 2) Inject roe-activelog-0x111-slots-43-62 (VB records 2987-2999 in slots 43-49, VBD 3064-3106 in slots 53-59); open the Vana'Bout row (77.DAT 520): 14 record names in slot order. Hold on a VB row (slots 43-52) shows 77.DAT 525; answer No. Slots 53-62 have no action. 3) Inject roe-activelog-0x111-empty and roe-plaudits-0x110-zero. Cleanup: zone or relog. Not covered: personal reward selection; whether the row needs an unlock.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-ak76"
+    }
    }
   },
   {
@@ -12732,7 +12882,18 @@
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
     "provider": "no-provider (LSB 73e01519 trial image, checked 2026-12-01 survey-e1c4): scripts/globals/besieged.lua has only the Imperial Defense status NPC and stub mob/ally hooks ('hardcoded constants for now until we have a Besieged system'); Al_Zahbi/Zone.lua has no siege, music or cutscene hook. No siege engine starts the cutscenes or switches the zone music.",
     "staging": "Event overlay on the lock server: play the Al Zahbi siege start/victory/defeat CS IDs from the pinned zone event DAT via !cs, and inject the zone music change (s2c 0x05F) to observe presentation. The siege state itself needs a provider.",
-    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): provider: GM !cs 5-13 + !setmusic 142 (reachable-with-staging)"
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): provider: GM !cs 5-13 + !setmusic 142 (reachable-with-staging)",
+    "synthetic_fixtures_2026_12_01": {
+     "fixtures": [
+      "music-0x05f-day-142",
+      "music-0x05f-night-142",
+      "music-0x05f-slot8-ignored"
+     ],
+     "trial_recipe": "Lock server (server:lock), one leased pair, Al Zahbi (!zone 48), idle out of battle; note the Vana'diel hour. 1) Inject music-0x05f-slot8-ignored: expect no change (refusal path). 2) Inject music-0x05f-day-142 by day or music-0x05f-night-142 by night: record the track change and its delay on each client. 3) Cutscenes: play the Al Zahbi siege start, victory and defeat events with !cs only after their ids are confirmed in the pinned Al Zahbi event DAT (scripts/event_dat_blocks.py); the LSB ids 5-13 are a lead. Restore: zone out and back in. The siege state and its trigger remain no-provider.",
+     "no_fixture_reason": "The siege engine that starts the cutscenes is absent; only the music change and directly played cutscenes are producible.",
+     "by": "survey-e1c4-wc",
+     "lock_bundle": "kuluu-next-4y3c"
+    }
    }
   },
   {

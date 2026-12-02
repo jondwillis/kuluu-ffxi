@@ -75,6 +75,11 @@ python3 scripts/synthetic_provider.py inject-command std-message-324-master-leve
 python3 scripts/synthetic_provider.py lock release   # reset the database, stop, free the lease
 ```
 
+`inject-command` takes several fixture ids and prints one `!inject` line for each.
+With `--delay <seconds>`, it prints one `!exec player:timer(...)` line that injects all of them after the delay.
+Use the delay when a menu must be open first. Type the line, then open the menu. The command refuses a line over 136 bytes.
+The `player:timer` binding is not verified on the lock server yet. Confirm it in the first trial that uses it.
+
 `run-reference.py` uses the pinned build from `reference/baseline.json`. Do not pass `--reference-root reference/xi-on-anything`; that DLL does not match the pin.
 `FFXI_KEY_DRIVE` sets the Kuluu key-drive port; lease it as `kuluu-keydrive-port:<port>`.
 Use `--menu-profile baseline` for Kuluu. The default enhanced profile draws event text in the centred panel, which is an enhancement.

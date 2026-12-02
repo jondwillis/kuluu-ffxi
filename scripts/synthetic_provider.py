@@ -348,11 +348,33 @@ def cmd_place(args):
                 f"SELECT charname, pos_zone, pos_x, pos_y, pos_z FROM chars WHERE charname='{name}';")
 
 
+GM_LINE_LIMIT = 136  # The map server rejects longer GM chat lines (docs/synthetic-provider.md).
+
+
+def inject_command(registry, fixture_ids, delay=None):
+    """Return the GM lines that inject packet fixtures, in order.
+
+    With `delay` (seconds) one `!exec` line schedules every injection on a player timer. Use it when
+    the client must open a window first, because opening the window clears the data that arrives before it.
+    """
+    paths = []
+    for fixture_id in fixture_ids:
+        item = fixture(registry, fixture_id)
+        if 'packet' not in item:
+            raise SystemExit(f'{fixture_id} is not a packet fixture')
+        paths.append(f"synthetic/{item['id']}.bin")
+    if delay is None:
+        return [f'!inject {path}' for path in paths]
+    calls = ''.join(f"p:injectPacket('{path}')" for path in paths)
+    line = f'!exec player:timer({round(delay * 1000)},function(p){calls}end)'
+    if len(line.encode()) > GM_LINE_LIMIT:
+        raise SystemExit(f'{len(line.encode())}-byte GM line exceeds {GM_LINE_LIMIT}; split the fixtures over two timers')
+    return [line]
+
+
 def cmd_inject_command(args):
-    item = fixture(load_registry(), args.fixture)
-    if 'packet' not in item:
-        raise SystemExit(f'{args.fixture} is not a packet fixture')
-    print(f"!inject synthetic/{item['id']}.bin")
+    for line in inject_command(load_registry(), args.fixture, args.delay):
+        print(line)
 
 
 def cmd_encode(args):
@@ -885,8 +907,9 @@ def main():
     place.add_argument('character')
     place.add_argument('fixture')
     place.set_defaults(func=cmd_place)
-    inject = sub.add_parser('inject-command', help='print the GM command that injects a packet fixture')
-    inject.add_argument('fixture')
+    inject = sub.add_parser('inject-command', help='print the GM commands that inject packet fixtures')
+    inject.add_argument('fixture', nargs='+')
+    inject.add_argument('--delay', type=float, help='schedule the injections after this many seconds with one !exec timer')
     inject.set_defaults(func=cmd_inject_command)
     encode = sub.add_parser('encode', help='print the encoded packet as hex')
     encode.add_argument('fixture')

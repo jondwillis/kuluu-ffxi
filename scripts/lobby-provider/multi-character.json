@@ -1,0 +1,125 @@
+{
+  "schema": "kuluu-lobby-provider/1",
+  "description": "Eight synthetic characters, one of each race value 1..8, on two worlds, beside the upstream roster. Total is capped at 16 entries.",
+  "serves": [
+    "kuluu-next-f6s0.32 (multi-character roster)",
+    "kuluu-next-f6s0.32.6 (other worlds)"
+  ],
+  "worlds": [
+    {
+      "id": 1,
+      "name": "Kuluuone"
+    },
+    {
+      "id": 2,
+      "name": "Kuluutwo"
+    }
+  ],
+  "accounts": {
+    "*": {
+      "roster": {
+        "edit": [
+          {
+            "match": "*",
+            "world_id": 1
+          }
+        ],
+        "add": [
+          {
+            "content_id": 900401,
+            "char_id": 15729665,
+            "name": "Humemale",
+            "race": 1,
+            "face": 1,
+            "world_id": 1,
+            "zone": 230,
+            "appearance_from": "@first",
+            "select_as": "@first"
+          },
+          {
+            "content_id": 900402,
+            "char_id": 15729666,
+            "name": "Humefemale",
+            "race": 2,
+            "face": 3,
+            "world_id": 1,
+            "zone": 231,
+            "appearance_from": "@first",
+            "select_as": "@first"
+          },
+          {
+            "content_id": 900403,
+            "char_id": 15729667,
+            "name": "Elvaanmale",
+            "race": 3,
+            "face": 5,
+            "world_id": 2,
+            "zone": 232,
+            "appearance_from": "@first",
+            "select_as": "@first"
+          },
+          {
+            "content_id": 900404,
+            "char_id": 15729668,
+            "name": "Elvaanfem",
+            "race": 4,
+            "face": 7,
+            "world_id": 2,
+            "zone": 234,
+            "appearance_from": "@first",
+            "select_as": "@first"
+          },
+          {
+            "content_id": 900405,
+            "char_id": 15729669,
+            "name": "Tarumale",
+            "race": 5,
+            "face": 2,
+            "world_id": 1,
+            "zone": 235,
+            "appearance_from": "@first",
+            "select_as": "@first"
+          },
+          {
+            "content_id": 900406,
+            "char_id": 15729670,
+            "name": "Tarufemale",
+            "race": 6,
+            "face": 4,
+            "world_id": 2,
+            "zone": 236,
+            "appearance_from": "@first",
+            "select_as": "@first"
+          },
+          {
+            "content_id": 900407,
+            "char_id": 15729671,
+            "name": "Mithra",
+            "race": 7,
+            "face": 6,
+            "world_id": 1,
+            "zone": 238,
+            "appearance_from": "@first",
+            "select_as": "@first"
+          },
+          {
+            "content_id": 900408,
+            "char_id": 15729672,
+            "name": "Galka",
+            "race": 8,
+            "face": 8,
+            "world_id": 2,
+            "zone": 239,
+            "appearance_from": "@first",
+            "select_as": "@first"
+          }
+        ]
+      },
+      "replies": {
+        "rename": "ok",
+        "delete": "ok",
+        "world_pick": "ok"
+      }
+    }
+  }
+}

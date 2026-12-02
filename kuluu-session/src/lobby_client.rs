@@ -156,6 +156,9 @@ pub struct LobbyClient {
     /// open time.
     /// vendor/server/src/login/view_session.cpp
     pub excode_client: Option<u16>,
+    /// FFXiMain.dll checksum a PlayOnline select reports; `None` reads the
+    /// resolved install at open time through [`client_file_sum`].
+    pub file_sum: Option<u32>,
 }
 
 /// S2C 0x05: the lobby admitted the client version; the bitmasks say which
@@ -546,6 +549,7 @@ impl LobbyClient {
             view_port,
             version_code: None,
             excode_client: None,
+            file_sum: None,
         }
     }
 
@@ -556,6 +560,11 @@ impl LobbyClient {
 
     pub fn with_excode_client(mut self, excode_client: Option<u16>) -> Self {
         self.excode_client = excode_client;
+        self
+    }
+
+    pub fn with_file_sum(mut self, file_sum: Option<u32>) -> Self {
+        self.file_sum = file_sum;
         self
     }
 
@@ -570,7 +579,11 @@ impl LobbyClient {
             .clone()
             .unwrap_or_else(client_version_code);
         let excode_client = self.excode_client.unwrap_or_else(client_excode_client);
-        let file_sum = auth.is_playonline().then(client_file_sum).flatten();
+        let file_sum = if auth.is_playonline() {
+            self.file_sum.or_else(client_file_sum)
+        } else {
+            None
+        };
         let mut wire = LobbyWire::for_session(auth, file_sum)?;
         let login = build_lobby_login(&wire, &version_code, excode_client);
         view.write_all(&login).await?;
@@ -1579,6 +1592,7 @@ mod tests {
         let _ = LobbyClient::new("127.0.0.1", data_port, view_port)
             .with_version_code(Some("30230905_0".into()))
             .with_excode_client(Some(expansion_display::ALL_KNOWN))
+            .with_file_sum(Some(0x74F0_058F))
             .open(&auth)
             .await;
         let login = rx.await.unwrap();

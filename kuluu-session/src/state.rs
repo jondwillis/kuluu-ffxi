@@ -1481,6 +1481,9 @@ pub enum CutsceneCue {
         /// Raw 0x32 MainSpeed operand (research/XiEvents/OpCodes/0x0032.md);
         /// the renderer scales it with `ffxi_event::vm::scene::EVENT_SPEED_SCALE`.
         speed: i32,
+        /// Opcode 0x5A travel: height advances with x/z and arrival uses
+        /// three-axis distance. False keeps the 0x1F height snap.
+        spatial: bool,
     },
     /// Snap `actor` to `(x, y, z)` facing `heading`, in event-coordinate
     /// integers.

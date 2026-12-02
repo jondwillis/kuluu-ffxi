@@ -1,0 +1,45 @@
+{
+  "schema": "kuluu-lobby-provider/1",
+  "description": "Two worlds. Upstream characters move to world 1; one synthetic character sits on world 2. 0x24 gets a local two-world 0x23 list. 0x2B gets a local OK.",
+  "serves": [
+    "kuluu-next-f6s0.32 (switch character and world)",
+    "kuluu-next-f6s0.32.6 (other worlds)"
+  ],
+  "worlds": [
+    {
+      "id": 1,
+      "name": "Kuluuone"
+    },
+    {
+      "id": 2,
+      "name": "Kuluutwo"
+    }
+  ],
+  "accounts": {
+    "*": {
+      "roster": {
+        "edit": [
+          {
+            "match": "*",
+            "world_id": 1
+          }
+        ],
+        "add": [
+          {
+            "content_id": 900101,
+            "char_id": 15728897,
+            "name": "Otherworld",
+            "world_id": 2,
+            "zone": 241,
+            "appearance_from": "@first",
+            "select_as": "@first",
+            "note": "Selecting it logs in as the first upstream character."
+          }
+        ]
+      },
+      "replies": {
+        "world_pick": "ok"
+      }
+    }
+  }
+}

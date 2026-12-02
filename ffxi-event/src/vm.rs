@@ -3244,6 +3244,7 @@ impl EventVm {
                                 actor: ActorLookup::EVENT_ENTITY,
                                 goal,
                                 speed: self.movement_speed(),
+                                spatial: false,
                             });
                         }
                         // 0x59 case 5: the +6 flag byte sets or clears the
@@ -6411,6 +6412,7 @@ mod tests {
                     heading: 0,
                 },
                 speed: 10,
+                spatial: false,
             }]
         );
     }
@@ -8101,6 +8103,7 @@ mod tests {
                     heading: 0,
                 },
                 speed: MOVE_SPEED_REF as i32,
+                spatial: false,
             }]
         );
 
@@ -8343,6 +8346,7 @@ mod tests {
                     heading: 0,
                 },
                 speed: SPEED_REF as i32,
+                spatial: true,
             },]
         );
         assert_eq!(

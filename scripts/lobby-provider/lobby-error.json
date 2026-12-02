@@ -1,0 +1,25 @@
+{
+  "schema": "kuluu-lobby-provider/1",
+  "description": "One synthetic character whose 0x07 select gets a local 0x04 error. Sweep codes with --select-error or --login-error.",
+  "serves": [
+    "kuluu-next-f6s0.32.3 (login refused)",
+    "kuluu-next-f6s0.32.3.1 (lobby error code to message index)"
+  ],
+  "accounts": {
+    "*": {
+      "roster": {
+        "add": [
+          {
+            "content_id": 900501,
+            "char_id": 15729921,
+            "name": "Refused",
+            "appearance_from": "@first"
+          }
+        ]
+      },
+      "replies": {
+        "select": 1
+      }
+    }
+  }
+}
