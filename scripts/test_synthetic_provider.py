@@ -1483,6 +1483,143 @@ class Forwarding(unittest.TestCase):
             self.assertFalse(provider.should_forward(['lock', 'status']))
 
 
+def load_local_provider():
+    """Load the module again as a local instance; its names are bound at import."""
+    with mock.patch.dict('os.environ', {'XI_SURVEY_LOCAL': '1'}):
+        os.environ.pop('XI_LOCAL_ROOT', None)
+        local_spec = importlib.util.spec_from_file_location('synthetic_provider_local', ROOT / 'scripts/synthetic_provider.py')
+        module = importlib.util.module_from_spec(local_spec)
+        local_spec.loader.exec_module(module)
+    return module
+
+
+class LocalServer(unittest.TestCase):
+    """Drive the local lifecycle with every external step replaced by a recorder."""
+
+    def setUp(self):
+        self.local = load_local_provider()
+        self.calls = []
+        self.holder = None
+        self.docker = True
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.stage = Path(self.tmp.name) / 'stage'
+
+        def rec(name, result=None):
+            def fake(*a, **k):
+                self.calls.append(name if name != 'compose' else 'compose ' + a[0])
+                return result
+            return fake
+
+        def fetch():
+            self.calls.append('fetch')
+            self.stage.mkdir(parents=True)
+
+        patches = {
+            'STAGE': self.stage,
+            'lock_holder': lambda: self.holder,
+            'lease_acquire': rec('lease_acquire'),
+            'lease_release': rec('lease_release', True),
+            'docker_up': lambda: self.docker,
+            'ensure_docker': rec('ensure_docker', False),
+            'refuse_on_shared_host': rec('shared_host'),
+            'other_containers_running': lambda: False,
+            'disk_guard': rec('disk'),
+            'fetch_private': fetch,
+            'ensure_meshes': rec('meshes'),
+            'memory_guard': rec('memory'),
+            'stage': rec('stage'),
+            'load_registry': lambda: {},
+            'restore_baseline': rec('restore'),
+            'ensure_zone_address': rec('zone'),
+            'compose': rec('compose'),
+            'wait_map': rec('wait_map', True),
+            'login_probe': rec('login', True),
+            'run_cmd': rec('run_cmd'),
+        }
+        for name, value in patches.items():
+            patcher = mock.patch.object(self.local, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.args = argparse.Namespace(owner='me', ttl='2h', wait_timeout='1m', note='', force=False)
+
+    def test_local_names_do_not_touch_the_lock_server(self):
+        local = self.local
+        self.assertEqual((local.PROJECT, local.LOCK_RESOURCE, local.DEFAULT_HOST), ('xi-local', 'local-server', '127.0.0.1'))
+        self.assertEqual((provider.PROJECT, provider.LOCK_RESOURCE, provider.AUTH_PORT), ('xi-survey', 'server:lock', 59431))
+        self.assertFalse(set(local.PORTS.values()) & set(provider.PORTS.values()))
+        self.assertNotEqual(load_local_provider().STAGE, provider.STAGE)
+        self.assertFalse(local.should_forward(['lock', 'status']))
+        self.assertEqual(local.survey_host(), '127.0.0.1')
+        self.assertEqual(local.local_compose_env()['XI_SURVEY_RESTART'], 'no')
+
+    def test_acquire_copies_the_baseline_then_starts_and_probes(self):
+        self.local.local_acquire(self.args)
+        self.assertEqual(self.calls, ['lease_acquire', 'ensure_docker', 'shared_host', 'disk', 'fetch', 'meshes',
+                                      'memory', 'stage', 'restore', 'zone', 'compose up', 'wait_map', 'login'])
+        self.assertFalse(self.local.docker_marker().exists())
+
+    def test_acquire_marks_a_docker_daemon_it_started(self):
+        with mock.patch.object(self.local, 'ensure_docker', lambda: True):
+            self.local.local_acquire(self.args)
+        self.assertTrue(self.local.docker_marker().exists())
+        self.calls.clear()
+        self.holder = 'me'
+        self.local.local_release(self.args)
+        self.assertEqual(self.calls, ['compose down', 'run_cmd', 'lease_release'])
+        self.assertFalse(self.stage.exists())
+
+    def test_acquire_removes_what_a_dead_holder_left(self):
+        self.stage.mkdir(parents=True)
+        (self.stage / 'old').write_text('x')
+        self.local.local_acquire(self.args)
+        self.assertEqual(self.calls[3], 'compose down')
+        self.assertFalse((self.stage / 'old').exists())
+
+    def test_a_failed_start_removes_the_stack_and_frees_the_lease(self):
+        with mock.patch.object(self.local, 'login_probe', lambda: False):
+            with self.assertRaises(self.local.LockError):
+                self.local.local_acquire(self.args)
+        self.assertEqual(self.calls[-2:], ['compose down', 'lease_release'])
+        self.assertFalse(self.stage.exists())
+
+    def test_a_second_acquire_by_the_holder_is_refused(self):
+        self.holder = 'me'
+        with self.assertRaises(self.local.LockError):
+            self.local.local_acquire(self.args)
+        self.assertEqual(self.calls, [])
+
+    def test_release_needs_the_holder_and_removes_everything(self):
+        self.stage.mkdir(parents=True)
+        self.holder = 'other'
+        with self.assertRaises(self.local.LockError):
+            self.local.local_release(self.args)
+        self.assertTrue(self.stage.exists())
+        self.holder = 'me'
+        self.local.local_release(self.args)
+        self.assertEqual(self.calls, ['compose down', 'lease_release'])
+        self.assertFalse(self.stage.exists())
+
+    def test_reap_removes_only_a_stack_without_a_lease(self):
+        self.local.local_reap(self.args)
+        self.assertEqual(self.calls, [])
+        self.stage.mkdir(parents=True)
+        self.holder = 'other'
+        self.local.local_reap(self.args)
+        self.assertTrue(self.stage.exists())
+        self.holder = None
+        self.local.local_reap(self.args)
+        self.assertEqual(self.calls, ['ensure_docker', 'compose down'])
+        self.assertFalse(self.stage.exists())
+
+    def test_the_local_lease_does_not_queue(self):
+        seen = []
+        local = load_local_provider()
+        with mock.patch.object(local, 'lease_cli', lambda *a: seen.append(a) or argparse.Namespace(returncode=0)):
+            local.lease_acquire('me', '2h', '1h', 'bead')
+        self.assertEqual(seen, [('acquire', 'local-server', '--owner', 'me', '--ttl', '2h', '--note', 'bead')])
+
+
 class WaitMap(unittest.TestCase):
     def test_since_is_passed_to_docker_logs(self):
         seen = []

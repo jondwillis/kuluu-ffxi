@@ -20,6 +20,15 @@ lock, stage, seed, up, stop, down, status, place and sql commands run over ssh o
 KULUU_LOCK_SSH names the ssh target (default 100.83.177.9).
 KULUU_LOCK_CLONE names the repository clone there (default /Volumes/Kuluu/src/kuluu).
 KULUU_LOCK_NO_FORWARD=1 disables forwarding.
+
+A host that does not run the shared servers can start a short-lived copy of the lock server for one hold:
+
+    python3 scripts/synthetic_provider.py local lock acquire --note <bead>   # copy the baseline, start, probe
+    python3 scripts/synthetic_provider.py local place Surveythrr <fixture>   # every command accepts `local`
+    python3 scripts/synthetic_provider.py local lock release                 # remove containers, volume and files
+    python3 scripts/synthetic_provider.py local lock reap                    # remove a stack whose lease is gone
+
+The word `local` selects Compose project `xi-local` on loopback ports 57xxx and the host lease `local-server`.
 """
 
 import argparse
@@ -44,9 +53,14 @@ ROOT = Path(__file__).resolve().parents[1]
 PROVIDER = ROOT / 'scripts/synthetic-provider'
 REGISTRY = PROVIDER / 'registry.json'
 COMPOSE = PROVIDER / 'compose.yaml'
-PROJECT = 'xi-survey'
+# A local instance is a short-lived copy of the lock server on this host. `main` sets the variable
+# for the `local` command word, before these names are bound.
+LOCAL = os.environ.get('XI_SURVEY_LOCAL') == '1'
+PROJECT = 'xi-local' if LOCAL else 'xi-survey'
 # OrbStack mounts only internal-disk paths reliably, so staged files live under the home directory.
-STAGE = Path(os.environ.get('XI_SURVEY_ROOT', Path.home() / 'kuluu-synthetic-provider'))
+# A local release deletes its whole staging root, so that root has its own variable.
+STAGE = (Path(os.environ.get('XI_LOCAL_ROOT', Path.home() / 'kuluu-local-server')) if LOCAL
+         else Path(os.environ.get('XI_SURVEY_ROOT', Path.home() / 'kuluu-synthetic-provider')))
 TRIAL_DB = 'xi-trial-database-1'
 CREDENTIALS_ROOT = ROOT / 'reference/xi-on-anything/build/milestone-evidence'
 # Private copies of trial accounts get this login prefix, so they never share a name with a leased
@@ -62,9 +76,21 @@ def _tailnet_host():
 
 # The compose file publishes ports on this address by default.
 TAILNET_HOST = _tailnet_host()
-AUTH_PORT = 59431
-DATA_PORT = 59430
-LOCK_RESOURCE = 'server:lock'
+# A local instance publishes only on loopback, so its clients need no relay.
+DEFAULT_HOST = '127.0.0.1' if LOCAL else TAILNET_HOST
+PORTS = ({'auth': 57431, 'data': 57430, 'view': 57001, 'search': 57002, 'db': 34509} if LOCAL
+         else {'auth': 59431, 'data': 59430, 'view': 59001, 'search': 59002, 'db': 34409})
+AUTH_PORT = PORTS['auth']
+DATA_PORT = PORTS['data']
+# The local lease is kept on this host (lease.py is_local); `server:lock` is shared by every host.
+LOCK_RESOURCE = 'local-server' if LOCAL else 'server:lock'
+# Static mesh data, copied once from the shared host and kept as a cache on this host.
+LOCAL_MESHES = {'navmeshes': 'kuluu-local_navmeshes', 'ximeshes': 'kuluu-local_ximeshes'}
+SHARED_CONTEXT = 'xi-trial'
+# The stack's database image. It runs natively on every host, so it also unpacks the mesh copy.
+# The emulated server image cannot write the copied files (tar: Function not implemented, 2026-12-02).
+DATABASE_IMAGE = 'mariadb@sha256:99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf'
+LOCAL_DISK_FLOOR_GIB = 5.0
 SHARED_MAP = 'xi-trial-map-1'
 # A second map server holds about 2.8 GiB. The floor adds the other services and headroom for the VM.
 MEMORY_FLOOR_GIB = 4.5
@@ -126,11 +152,26 @@ def injection_file(packet):
     return packet + bytes(4)
 
 
+def local_compose_env():
+    """Compose variables of a local instance: its ports, its private files, and the mesh cache volumes."""
+    return {'XI_SURVEY_AUTH_PORT': str(PORTS['auth']), 'XI_SURVEY_DATA_PORT': str(PORTS['data']),
+            'XI_SURVEY_VIEW_PORT': str(PORTS['view']), 'XI_SURVEY_SEARCH_PORT': str(PORTS['search']),
+            'XI_SURVEY_DB_PORT': str(PORTS['db']), 'XI_SURVEY_PRIVATE': str(STAGE / 'private'),
+            'XI_SURVEY_NAVMESHES': LOCAL_MESHES['navmeshes'], 'XI_SURVEY_XIMESHES': LOCAL_MESHES['ximeshes'],
+            # A stack that outlives its holder must not come back when Docker restarts.
+            'XI_SURVEY_RESTART': 'no'}
+
+
 def compose(*args, check=True, capture=False):
     env = os.environ.copy()
     env.update(read_env())
     env['XI_SURVEY_ROOT'] = str(STAGE)
     env['XI_SURVEY_HOST'] = survey_host()
+    if LOCAL:
+        env.update(local_compose_env())
+        # `down` must work after the staging root is gone; these values are then unused.
+        env.setdefault('MARIADB_PASSWORD', 'unset')
+        env.setdefault('MARIADB_ROOT_PASSWORD', 'unset')
     # Quiet progress keeps the checksum and probe lines readable; errors still reach stderr.
     command = ['docker', 'compose', '--progress', 'quiet', '-p', PROJECT, '-f', str(COMPOSE)]
     override = STAGE / 'overlays.compose.yaml'
@@ -151,7 +192,10 @@ def survey_host():
     """Return the address the lock server is reached at, resolved at use time.
 
     The process environment wins, then the staging .env, then the tailnet default.
+    A local instance is always on loopback.
     """
+    if LOCAL:
+        return DEFAULT_HOST
     return os.environ.get('XI_SURVEY_HOST') or read_env().get('XI_SURVEY_HOST') or TAILNET_HOST
 
 
@@ -208,7 +252,7 @@ def stage(registry):
         env_path.chmod(0o600)
     if 'XI_SURVEY_HOST' not in read_env():
         text = env_path.read_text()
-        env_path.write_text(text + ('' if text.endswith('\n') else '\n') + f'XI_SURVEY_HOST={TAILNET_HOST}\n')
+        env_path.write_text(text + ('' if text.endswith('\n') else '\n') + f'XI_SURVEY_HOST={DEFAULT_HOST}\n')
     packets = STAGE / 'packets'
     overlays = STAGE / 'overlays'
     for directory in (packets, overlays):
@@ -495,8 +539,10 @@ def lease_cli(*args):
 
 
 def lease_acquire(owner, ttl, wait_timeout, note):
-    command = ['acquire', LOCK_RESOURCE, '--owner', owner, '--ttl', ttl, '--wait',
-               '--wait-timeout', wait_timeout]
+    command = ['acquire', LOCK_RESOURCE, '--owner', owner, '--ttl', ttl]
+    if not LOCAL:
+        # Only the shared lock has a queue. A held local lease fails at once.
+        command += ['--wait', '--wait-timeout', wait_timeout]
     if note:
         command += ['--note', note]
     if lease_cli(*command).returncode:
@@ -832,6 +878,193 @@ def lock_status(args):
     print(f'baseline: {"present" if dump.exists() else "missing"} ({BASELINE_DIR})')
 
 
+# ---- local server ---------------------------------------------------------------------------------
+# A local instance is the same stack on a host that does not run the shared servers. It exists for one
+# hold: acquire copies the lock server's baseline and starts the stack; release removes the containers,
+# the database volume and the staged files. Only the images and the mesh volumes stay, as a cache.
+
+def docker_up():
+    return run_cmd(['docker', 'info'], capture_output=True).returncode == 0
+
+
+def ensure_docker(timeout=90):
+    """Start OrbStack when the Docker daemon is down. Return true when this call started it."""
+    if docker_up():
+        return False
+    if not shutil.which('orbctl'):
+        raise LockError('the Docker daemon is not running and orbctl is not installed; start Docker first')
+    run_cmd(['orbctl', 'start'], capture_output=True)
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if docker_up():
+            return True
+        time.sleep(2)
+    raise LockError(f'the Docker daemon did not start within {timeout} s')
+
+
+def docker_marker():
+    """Present while this tool started the Docker daemon for the local stack, so removal stops it again."""
+    return STAGE / 'started-docker'
+
+
+def other_containers_running():
+    out = run_cmd(['docker', 'ps', '-q'], capture_output=True)
+    return out.returncode != 0 or bool(out.stdout.strip())
+
+
+def local_remove():
+    """Remove the local stack, its database volume and its staged files. Keep the images and the mesh cache.
+
+    It also stops the Docker daemon when this tool started it and no other container runs.
+    """
+    stop_docker = docker_marker().exists()
+    if docker_up():
+        compose('down', '-v', '--remove-orphans', check=False)
+    shutil.rmtree(STAGE, ignore_errors=True)
+    if stop_docker and docker_up() and not other_containers_running():
+        run_cmd(['orbctl', 'stop'], capture_output=True)
+
+
+def local_leftover():
+    """True when a local stack or its staged files exist. The staging root exists only during a hold."""
+    return STAGE.exists()
+
+
+def refuse_on_shared_host():
+    out = run_cmd(['docker', 'inspect', '-f', '{{.State.Running}}', TRIAL_DB], capture_output=True)
+    if out.returncode == 0 and out.stdout.strip() == 'true':
+        raise LockError('this host runs the shared servers; use `lock acquire` without `local`')
+
+
+def disk_guard():
+    free = shutil.disk_usage(Path.home()).free / 2**30
+    if free < LOCAL_DISK_FLOOR_GIB:
+        raise LockError(f'refusing to start: {free:.1f} GiB of disk free, floor is {LOCAL_DISK_FLOOR_GIB:.1f} GiB')
+
+
+def shared_ssh():
+    return os.environ.get('KULUU_LOCK_SSH') or DEFAULT_SSH
+
+
+def fetch_private():
+    """Copy the lock server's baseline and TLS pair from the shared host, and map.lua from this clone.
+
+    The baseline already holds the private `xs` accounts, so a local hold never uses a shared account.
+    """
+    private = STAGE / 'private'
+    for directory in (STAGE, private, BASELINE_DIR):
+        directory.mkdir(parents=True, exist_ok=True)
+        directory.chmod(0o700)
+    host = shared_ssh()
+    copies = [([f'{host}:kuluu-synthetic-provider/baseline/{path.name}' for path in baseline_files()], BASELINE_DIR),
+              ([f'{host}:kuluu-trial/login.cert', f'{host}:kuluu-trial/login.key'], private)]
+    for sources, target in copies:
+        if run_cmd(['scp', '-q', '-o', 'BatchMode=yes', *sources, str(target)]).returncode:
+            raise LockError(f'could not copy {", ".join(sources)}; the shared host needs a lock baseline')
+    for path in (*baseline_files(), private / 'login.cert', private / 'login.key'):
+        path.chmod(0o600)
+    shutil.copy2(ROOT / 'scripts/trial-server/map.lua', private / 'map.lua')
+    pin = ROOT / 'artifacts/network/login.cert'
+    if pin.exists() and pin.read_bytes() != (private / 'login.cert').read_bytes():
+        raise LockError(f'{pin} differs from the shared host certificate; Kuluu would refuse the local server')
+
+
+def ensure_meshes():
+    """Fill the mesh cache volumes from the shared map container when this host has none yet."""
+    for kind, volume in LOCAL_MESHES.items():
+        if run_cmd(['docker', 'volume', 'inspect', volume], capture_output=True).returncode == 0:
+            continue
+        print(f'copying {kind} from the shared host into volume {volume} (once per host)')
+        run_cmd(['docker', 'volume', 'create', volume], capture_output=True, check=True)
+        # `docker cp <container>:<dir> -` writes a tar stream. The database image unpacks it into the volume.
+        source = subprocess.Popen(['docker', '--context', SHARED_CONTEXT, 'cp', f'{SHARED_MAP}:/server/{kind}', '-'],
+                                  stdout=subprocess.PIPE)
+        unpack = subprocess.run(['docker', 'run', '--rm', '-i', '--user', 'root', '--entrypoint', 'tar',
+                                 '-v', f'{volume}:/server/{kind}', DATABASE_IMAGE, '-x', '-C', '/server'],
+                                stdin=source.stdout)
+        source.stdout.close()
+        if source.wait() or unpack.returncode:
+            run_cmd(['docker', 'volume', 'rm', volume], capture_output=True)
+            raise LockError(f'could not copy {kind} from Docker context {SHARED_CONTEXT}')
+
+
+def local_acquire(args):
+    owner = args.owner
+    if lock_holder() == owner:
+        raise LockError(f'{owner} already holds {LOCK_RESOURCE}; extend it with '
+                        f'lease.py renew {LOCK_RESOURCE} --owner {owner}')
+    if getattr(args, 'settings', ''):
+        os.environ['XI_SURVEY_SETTINGS'] = args.settings
+        selected_settings(load_registry())
+    lease_acquire(owner, args.ttl, args.wait_timeout, args.note)
+    try:
+        started = ensure_docker()
+        refuse_on_shared_host()
+        # A holder that died can leave a stack behind. Keep its marker, so this hold still stops Docker.
+        started = started or docker_marker().exists()
+        if local_leftover():
+            print('removing the stack a previous holder left')
+            compose('down', '-v', '--remove-orphans', check=False)
+            shutil.rmtree(STAGE, ignore_errors=True)
+        disk_guard()
+        fetch_private()
+        if started:
+            docker_marker().write_text('started by synthetic_provider.py\n')
+        ensure_meshes()
+        memory_guard()
+        began = time.time()
+        stage(load_registry())
+        restore_baseline()
+        ensure_zone_address()
+        since = utc_now()
+        compose('up', '-d')
+        if not wait_map(since=since):
+            raise LockError('map server did not become ready')
+        if not login_probe():
+            raise LockError('login probe failed: auth/data ports did not accept connections')
+        print(f'local server start seconds: {time.time() - began:.1f}')
+    except BaseException:
+        try:
+            local_remove()
+        finally:
+            lease_release(owner)
+        raise
+    ports = f"{PORTS['auth']},{PORTS['data']},{PORTS['view']}"
+    print(f'{LOCK_RESOURCE} held by {owner}; launch clients with --server-ports {ports} '
+          f"(Kuluu: {ports},{PORTS['search']})")
+
+
+def local_release(args):
+    """Remove the local stack and free the lease. --force cleans up when nobody holds the lease."""
+    held = require_holder(args.owner, args.force, 'release')
+    local_remove()
+    if held and not lease_release(args.owner):
+        print(f'{LOCK_RESOURCE} was not held by {args.owner}')
+    print('local server removed')
+
+
+def local_reap(args):
+    """Remove a local stack whose lease is gone, because its holder died or its time ended."""
+    if not local_leftover():
+        return
+    holder = lock_holder()
+    if holder is not None:
+        print(f'{LOCK_RESOURCE} is held by {holder}; nothing to reap')
+        return
+    print(f'removing the local stack in {STAGE}: no lease holds it')
+    started = ensure_docker()
+    if started:
+        docker_marker().write_text('started by synthetic_provider.py\n')
+    local_remove()
+
+
+def local_status(args):
+    lease_cli('list')
+    if docker_up():
+        compose('ps', check=False)
+    print(f'local stack files: {"present" if local_leftover() else "none"} ({STAGE})')
+
+
 def add_lock_parser(sub):
     lock = sub.add_parser('lock', help='lease-bound lifecycle of the exclusive lock server')
     group = lock.add_subparsers(dest='lock_command', required=True)
@@ -847,17 +1080,20 @@ def add_lock_parser(sub):
     acquire.add_argument('--note', default='')
     acquire.add_argument('--settings', default='',
                          help='comma-separated settings fixture ids to stage for this hold (registry kind settings-overlay)')
-    acquire.set_defaults(func=lock_acquire)
+    acquire.set_defaults(func=local_acquire if LOCAL else lock_acquire)
     release = group.add_parser('release', help='reset the database to baseline, stop, release')
     owned(release)
     release.add_argument('--force', action='store_true',
                          help='clean up an orphaned stack when no one holds the lock')
-    release.set_defaults(func=lock_release)
-    baseline = group.add_parser('baseline', help='record the baseline dump from the seeded database')
-    owned(baseline)
-    baseline.add_argument('--force', action='store_true')
-    baseline.set_defaults(func=lock_baseline)
-    group.add_parser('status').set_defaults(func=lock_status)
+    release.set_defaults(func=local_release if LOCAL else lock_release)
+    if LOCAL:
+        group.add_parser('reap', help='remove a local stack whose lease is gone').set_defaults(func=local_reap)
+    else:
+        baseline = group.add_parser('baseline', help='record the baseline dump from the seeded database')
+        owned(baseline)
+        baseline.add_argument('--force', action='store_true')
+        baseline.set_defaults(func=lock_baseline)
+    group.add_parser('status').set_defaults(func=local_status if LOCAL else lock_status)
 
 
 def forward_command(argv):
@@ -875,7 +1111,7 @@ def forward_command(argv):
 
 
 def should_forward(argv):
-    if os.environ.get('KULUU_LOCK_NO_FORWARD') == '1' or not argv or argv[0] not in FORWARDED_COMMANDS:
+    if LOCAL or os.environ.get('KULUU_LOCK_NO_FORWARD') == '1' or not argv or argv[0] not in FORWARDED_COMMANDS:
         return False
     try:
         return run_cmd(['docker', 'inspect', TRIAL_DB], capture_output=True).returncode != 0
@@ -884,6 +1120,12 @@ def should_forward(argv):
 
 
 def main():
+    if sys.argv[1:2] == ['local']:
+        # The instance names are bound at import, so run again with the variable set.
+        os.execve(sys.executable, [sys.executable, str(Path(__file__).resolve()), *sys.argv[2:]],
+                  {**os.environ, 'XI_SURVEY_LOCAL': '1'})
+    if LOCAL and sys.argv[1:2] in (['seed'], ['up']):
+        sys.exit('a local server starts only through `local lock acquire`')
     if should_forward(sys.argv[1:]):
         sys.exit(subprocess.run(forward_command(sys.argv[1:])).returncode)
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])

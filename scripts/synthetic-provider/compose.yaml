@@ -9,13 +9,16 @@
 # The 59xxx ports bind to it so MacBook clients reach them through scripts/trial_relay.py.
 # The map UDP port must be reachable there because clients connect to zone_settings.zoneip directly.
 # The image digest equals xi-trial's, so a fixture changes only the files it names.
+#
+# The tool can also run this file as a short-lived local server on another host (project `xi-local`).
+# It then sets the XI_SURVEY_* variables below. Their defaults are the lock server's values.
 name: xi-survey
 
 x-server: &server
   image: ghcr.io/landsandboat/server@sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db
   platform: linux/amd64
   # The map server can crash in a mob roam tick (seen 2026-11-30, RoamRegion::contains); xi-trial restarts it too.
-  restart: unless-stopped
+  restart: ${XI_SURVEY_RESTART:-unless-stopped}
   depends_on:
     database:
       condition: service_healthy
@@ -26,7 +29,7 @@ x-server: &server
     XI_NETWORK_SQL_HOST: database
     XI_NETWORK_ZMQ_IP: world
     XI_NETWORK_HTTP_HOST: 0.0.0.0
-    XI_NETWORK_MAP_PORT: "59430"
+    XI_NETWORK_MAP_PORT: "${XI_SURVEY_DATA_PORT:-59430}"
     XI_NETWORK_SEARCH_PORT: "54002"
     XI_LOGIN_VER_LOCK: "0"
     XI_MAIN_NEW_CHARACTER_CUTSCENE: "0"
@@ -39,7 +42,7 @@ services:
   database:
     image: mariadb@sha256:99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf
     # Restarts with the apps. An app container that restarts while the database is down exits 134 and loops (seen 2026-11-30).
-    restart: unless-stopped
+    restart: ${XI_SURVEY_RESTART:-unless-stopped}
     environment:
       MARIADB_USER: xiadmin
       MARIADB_DATABASE: xidb
@@ -53,7 +56,7 @@ services:
       retries: 12
     # The database stays on loopback: only the host-side tools reach it, and no client needs it.
     ports:
-      - 127.0.0.1:34409:3306
+      - 127.0.0.1:${XI_SURVEY_DB_PORT:-34409}:3306
     volumes:
       - database:/var/lib/mysql
 
@@ -61,14 +64,14 @@ services:
     <<: *server
     command: ["/server/xi_connect"]
     ports:
-      - ${XI_SURVEY_HOST:?}:59001:54001
-      - ${XI_SURVEY_HOST:?}:59430:54230
-      - ${XI_SURVEY_HOST:?}:59431:54231
+      - ${XI_SURVEY_HOST:?}:${XI_SURVEY_VIEW_PORT:-59001}:54001
+      - ${XI_SURVEY_HOST:?}:${XI_SURVEY_DATA_PORT:-59430}:54230
+      - ${XI_SURVEY_HOST:?}:${XI_SURVEY_AUTH_PORT:-59431}:54231
     volumes:
       - navmeshes:/server/navmeshes:ro
       - ximeshes:/server/ximeshes:ro
-      - ${HOME}/kuluu-trial/login.cert:/server/login.cert:ro
-      - ${HOME}/kuluu-trial/login.key:/server/login.key:ro
+      - ${XI_SURVEY_PRIVATE:-${HOME}/kuluu-trial}/login.cert:/server/login.cert:ro
+      - ${XI_SURVEY_PRIVATE:-${HOME}/kuluu-trial}/login.key:/server/login.key:ro
 
   world:
     <<: *server
@@ -78,7 +81,7 @@ services:
     <<: *server
     command: ["/server/xi_search"]
     ports:
-      - ${XI_SURVEY_HOST:?}:59002:54002
+      - ${XI_SURVEY_HOST:?}:${XI_SURVEY_SEARCH_PORT:-59002}:54002
 
   map:
     <<: *server
@@ -87,12 +90,12 @@ services:
       <<: *server-env
       XI_MAIN_INACTIVITY_WATCHDOG_PERIOD: "120000"
     ports:
-      - ${XI_SURVEY_HOST:?}:59430:59430/udp
+      - ${XI_SURVEY_HOST:?}:${XI_SURVEY_DATA_PORT:-59430}:${XI_SURVEY_DATA_PORT:-59430}/udp
     volumes:
       - navmeshes:/server/navmeshes:ro
       - ximeshes:/server/ximeshes:ro
       # Same map settings file as xi-trial (FISHING_ENABLE = true is its only change from the image).
-      - ${HOME}/kuluu-trial/map.lua:/server/settings/map.lua:ro
+      - ${XI_SURVEY_PRIVATE:-${HOME}/kuluu-trial}/map.lua:/server/settings/map.lua:ro
       # Generated packet files for `!inject synthetic/<file>.bin`; the map server runs in /server.
       - ${XI_SURVEY_ROOT:?}/packets:/server/synthetic:ro
 
@@ -100,7 +103,7 @@ volumes:
   database:
   navmeshes:
     external: true
-    name: xi-trial_navmeshes
+    name: ${XI_SURVEY_NAVMESHES:-xi-trial_navmeshes}
   ximeshes:
     external: true
-    name: xi-trial_ximeshes
+    name: ${XI_SURVEY_XIMESHES:-xi-trial_ximeshes}

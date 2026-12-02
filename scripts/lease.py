@@ -6,7 +6,7 @@ the trial server clock, and build directories. A lease records who holds a
 resource and until when. Leases are advisory: they prevent collisions between
 cooperating agents, not misuse.
 
-Build directories and ports belong to one machine. Their leases live in the Git
+Build directories, ports, and the `local-server` stack belong to one machine. Their leases live in the Git
 common directory, so every worktree on this machine sees them. Every other lease,
 such as trial accounts, the server clock, weather, re-trial families, and sessions,
 names a resource that all machines share. Those leases live in one document on the
@@ -84,8 +84,8 @@ def seconds(text):
 
 
 def is_local(resource):
-    """True for resources that exist once per machine: build directories and ports."""
-    return resource.startswith("build:") or PORT_RESOURCE.search(resource) is not None
+    """True for resources that exist once per machine: build directories, ports, and the local server."""
+    return resource.startswith(("build:", "local-server")) or PORT_RESOURCE.search(resource) is not None
 
 
 class Conflict(Exception):
