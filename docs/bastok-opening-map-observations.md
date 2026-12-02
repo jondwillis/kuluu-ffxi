@@ -94,6 +94,13 @@ Arva's event 603 gives a fixed-camera control. Select the current-area map with 
 
 Fitting the settled Bastok frame against its decoded sheet and the uncovered scene separates their contributions. Across RGB channels, the map contributes 47.4% and the scene contributes 5.4–5.5% of their sRGB values. The median absolute residual is 0.25 on a 0–255 scale. Applying the same fit to opening event 1 gives 47.3–47.5% map and 4.7–4.9% scene against its preceding frame.
 
+Kuluu blends in linear light. The Bastok map stores palette alpha 128. Over a black backing, the half-opacity image contributes 0.252 in linear light. The reference's sRGB weights therefore need different linear-light settings. Across four captured world backgrounds, image alpha 0.408 and black backing alpha 0.909 predict a median error of one sRGB level.
+
+An offscreen Kuluu render used the uncovered Arva frame behind each decoded map.
+The Bastok Mines median and 90th-percentile channel errors were 1.23 and 2.59 sRGB levels against the fitted reference blend.
+Port Bastok measured 0.93 and 2.41 levels.
+These measurements cover one fixed camera and background.
+
 ### Marker colors
 
 The November position and focus routines address slot `10 × category + index`. Arva occupies slot zero of category one. The event opens that green marker page. Its first roster dot and the dot beside Arva on the map both have light green bodies, dark rims and white highlights. Other roster dots on the page are dark green with smaller highlights.

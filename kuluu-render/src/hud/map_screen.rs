@@ -1069,6 +1069,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             MapScreenRoot,
             HudHideExempt,
             HudPlace::at(HudRegion::Window),
+            BackgroundColor(Color::BLACK.with_alpha(MAP_BACKDROP_ALPHA)),
             Node {
                 width: Val::Percent(100.0),
                 height: Val::Percent(100.0),
@@ -1081,17 +1082,6 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             ZIndex(style::WINDOW_Z - 2),
         ))
         .with_children(|root| {
-            root.spawn((
-                Node {
-                    position_type: PositionType::Absolute,
-                    top: Val::ZERO,
-                    left: Val::ZERO,
-                    width: Val::Percent(100.0),
-                    height: Val::Percent(100.0),
-                    ..default()
-                },
-                BackgroundColor(Color::srgba(0.0, 0.0, 0.0, MAP_BACKDROP_ALPHA)),
-            ));
             root.spawn((
                 MapScreenImage,
                 ImageNode {
@@ -1389,14 +1379,28 @@ pub(crate) fn update_map_screen_image(
     state: Res<MinimapState>,
     minimap_mode: Res<MinimapMode>,
     map_view: Res<MapView>,
+    mut backdrop: Query<&mut BackgroundColor, With<MapScreenRoot>>,
     mut q: Query<(&mut ImageNode, &mut Node), With<MapScreenImage>>,
 ) {
     if !map_open(&mode) {
         return;
     }
+    let (image_alpha, backdrop_alpha) = if map_state.event_view {
+        // Linear-light equivalents fitted to the Bastok event frames.
+        // See `docs/bastok-opening-map-observations.md`.
+        (0.408, 0.909)
+    } else {
+        (MAP_IMAGE_ALPHA, MAP_BACKDROP_ALPHA)
+    };
+    if let Ok(mut background) = backdrop.single_mut() {
+        background.set_if_neq(BackgroundColor(Color::BLACK.with_alpha(backdrop_alpha)));
+    }
     let Ok((mut image_node, mut node)) = q.single_mut() else {
         return;
     };
+    if image_node.color.alpha() != image_alpha {
+        image_node.color.set_alpha(image_alpha);
+    }
     let live_zone = scene_state.snapshot.zone_id.unwrap_or(0);
     // Change Map preview: show the whole foreign map, unzoomed.
     let (image, placement) = if map_state.viewed_override(live_zone).is_some() {

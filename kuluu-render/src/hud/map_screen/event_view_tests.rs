@@ -5,6 +5,40 @@ use crate::input_mode::{InputMode, MenuKind};
 use bevy::ecs::world::World;
 
 #[test]
+fn the_ordinary_map_restores_its_image_and_backdrop_after_an_event() {
+    use bevy::ecs::system::RunSystemOnce;
+    let mut world = World::new();
+    world.init_resource::<Assets<Image>>();
+    world.init_resource::<SceneState>();
+    world.init_resource::<MapScreenState>();
+    world.init_resource::<ViewedMap>();
+    world.init_resource::<MinimapState>();
+    world.init_resource::<MinimapMode>();
+    world.init_resource::<MapView>();
+    let mut stack = crate::input_mode::MenuStack::root();
+    stack.push(MenuKind::Map);
+    world.insert_resource(InputMode::Menu(stack));
+    world.run_system_once(spawn_map_screen).unwrap();
+
+    world.resource_mut::<MapScreenState>().enter_event_view();
+    for (image_alpha, backdrop_alpha) in [(0.408, 0.909), (MAP_IMAGE_ALPHA, MAP_BACKDROP_ALPHA)]
+    {
+        world.run_system_once(update_map_screen_image).unwrap();
+        let image = world
+            .query_filtered::<&ImageNode, With<MapScreenImage>>()
+            .single(&world)
+            .unwrap();
+        assert_eq!(image.color.alpha(), image_alpha);
+        let root = world
+            .query_filtered::<&BackgroundColor, With<MapScreenRoot>>()
+            .single(&world)
+            .unwrap();
+        assert_eq!(root.0, Color::BLACK.with_alpha(backdrop_alpha));
+        world.resource_mut::<MapScreenState>().leave_event_view();
+    }
+}
+
+#[test]
 fn the_event_view_uses_the_event_zoom_and_gives_the_player_zoom_back() {
     let mut s = MapScreenState::default();
     s.zoom.hold(1.0, 0.5);
