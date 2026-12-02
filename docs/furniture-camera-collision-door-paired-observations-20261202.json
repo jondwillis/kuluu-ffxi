@@ -1,0 +1,123 @@
+{
+ "actor": "survey-e1c4-zz37",
+ "date": "2026-12-02",
+ "beads": "kuluu-next-vxne.24.4",
+ "follows": [
+  "docs/furniture-camera-collision-paired-observations-20261202.json (7d28b52c)",
+  "docs/furniture-camera-collision-followup-paired-observations-20261202.json (30dc32e2)"
+ ],
+ "identity": {
+  "host": "JonathaMini8044 (macOS arm64, Metal)",
+  "game": "30261102_0 (retail-2026-11)",
+  "reference_pin": "reference/xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, scripts/run-reference.py baseline profile, control port 54300",
+  "kuluu": "target/idx-pool-1/debug/kuluu sha256 df1163de8020f9d6db9c9766dd77ffda61c99e8be16b2c2e1485fd17f3f8dd62, scripts/run-client.py minimal-ui (Minimum graphics, 30 FPS), key-drive 54321; repo HEAD 51b8c57c at start",
+  "server": "xi-trial, own-nation San d'Oria Mog House 1F (zone 230, mhflag 167), spawn (0,0)",
+  "characters": {
+   "reference": "char 7 accid 1004 (Shadecheck)",
+   "kuluu": "char 8 accid 1005 (Shadenative)"
+  },
+  "furniture_layout_A": "wardrobe 2x2 h240 world (0.6,-0.6); oak table 3x4 h100 (2.7,1.8); bookshelf 5x2 h180 (-2.1,0.0)",
+  "furniture_layout_B": "no furniture (char 8 slots 12-14 removed)",
+  "readback": "reference: xi.memory camera object at 0x10457aac (R +0x294, absolute eye +0x2c4); eye offset from player state; Kuluu: world_input camera.view_translation and chase_pitch/yaw, {camera:{yaw,pitch}} requests (supported in this build)",
+  "fixture": "dumps before staging in artifacts/zz37/before.sql; restored byte identical (fresh dump identical, accounts_sessions empty); bd remember key 2026-12-02-survey-e1c4-zz37-fixture"
+ },
+ "deviations": [
+  "Reference camera distance is history dependent: a pull-in state persists or releases depending on prior motion. Static single readings are unreliable; ON/OFF comparisons used 6-step alternations with settle waits and continuous turning.",
+  "Reference horizontal eye distance base is 3.0 at the used pitch; Kuluu base is 4.0 (chase_distance). Absolute distances are never compared across clients, only ON vs OFF and the presence of pull-in.",
+  "Kuluu camera sweeps used {camera:{yaw,pitch}} requests with settle; reference sweeps used the left and right keys (about 19 degrees per step).",
+  "Kuluu launches queued on host capacity (load above 1.5 per CPU) for up to 15 minutes, once to exit 75 and a relaunch.",
+  "Layout B on the reference was not rerun here; the prior record (30dc32e2 case c) already shows no pull-in with no furniture."
+ ],
+ "scenarios": [
+  {
+   "id": "door-sweep",
+   "case": 1,
+   "inputs": "layout A, player at (0,-4.5),(-2,-5.5),(-1,-5.5),(0,-5.5) near the south door, camera pointing so the door is behind the camera, /furcc on and off alternated",
+   "reference": {
+    "results": "Near the door the horizontal eye distance fell to 1.25-2.75 against the 3.0 base. It also changed between repeated ON/OFF toggles at one spot, for example ON 2.743, OFF 2.305, ON 2.305, OFF 2.743 at (-1,-5.5). The door response depends on camera history, not on the furcc bit.",
+    "artifact": "artifacts/zz37 (not committed): ref/door_trio.jsonl, ref/door_seq.jsonl, ref/door_x*_z*_*.png, ref/a0_door1.png, ref/a0_door2.png, ref/a0_back.png"
+   },
+   "kuluu": {
+    "results": "16 yaws per position per setting. chase_distance stayed 4.0 at every yaw. ON and OFF view_translation differ only by settling jitter of at most 0.2 on some yaws. No furcc dependent pull-in.",
+    "artifact": "artifacts/zz37 (not committed): kuluu/door.jsonl"
+   },
+   "frames": [
+    "ref/a0_door1.png",
+    "ref/a0_door2.png",
+    "ref/door_x0_z-4.5_on.png",
+    "ref/door_x0_z-4.5_off.png"
+   ],
+   "suggested_status": "matched for the furcc dependence (neither client changes the door response with the bit). The door-side wall response itself is a separate zone-collision comparison and stays undecided.",
+   "reason_class": "undecided",
+   "owning_bead": "kuluu-next-vxne.24.4 (closes the furcc part); zone wall pull-in comparison needs a new Bead",
+   "proposed_row": "Furnishing camera collision: Mog House door is independent of the setting"
+  },
+  {
+   "id": "floor-probe-low-pitch",
+   "case": 2,
+   "inputs": "layout A, player at oak table centre, lowest pitch, /furcc on and off",
+   "reference": {
+    "results": "The lowest reachable pitch puts the eye at height 0.17 above the floor (pitch step about 0.43 m per tap, fine sweep in pitch_tablefine). The earlier note that the pitch range is tiny was wrong. The floor probe clearance (0.17) equals this clamp, so the probe window cannot be forced from player input: floor-probe-only behavior is unobservable on this client. The table still takes part in the segment test.",
+    "artifact": "artifacts/zz37 (not committed): ref/pitch_range.jsonl, ref/pitch_table.jsonl, ref/pitch_tablefine.jsonl, ref/floor_lowest_on.png, ref/floor_lowest_off.png"
+   },
+   "kuluu": {
+    "results": "Pitch requests down to -1.0 clamp at -0.313 with eye height 0.17 in both ON and OFF over the table at (2.7,1.8); chase_distance 4.0 in both states. The 0.17 clamp matches the reference.",
+    "artifact": "artifacts/zz37 (not committed): kuluu/pitch.jsonl, kuluu/lowest_pitch.png, kuluu/lowpitch_over_table.png"
+   },
+   "frames": [
+    "ref/floor_lowest_on.png",
+    "ref/floor_lowest_off.png",
+    "kuluu/lowpitch_over_table.png"
+   ],
+   "suggested_status": "pitch clamp matched. Floor-probe-only behavior unobservable (clamp equals probe clearance). Table pull-in from the segment test stays different.",
+   "reason_class": "needs-fix (table pull-in); floor probe alone not applicable",
+   "owning_bead": "kuluu-next-vxne.24.2",
+   "proposed_row": "Furnishing camera collision: floor probe at lowest pitch (unobservable) and low-pitch clamp"
+  },
+  {
+   "id": "yaw175-wardrobe-explanation",
+   "case": 3,
+   "inputs": "layout A, player (0,0), pitch level 4, 360 degree turn in 19 degree steps with ON then OFF at each step (21 steps), then continuous 4 s turns left and right with ON and with OFF (118 samples)",
+   "reference": {
+    "results": "OFF: 3.0 at every azimuth in both scans. ON static scan: 6 of 21 steps pulled in, all in the bookshelf sector (azimuth 151-154 and 170-180 and -168 to -170, h 0.31 to 1.69). ON continuous turn: pull-in in the bookshelf sector (azimuth about 145-180 and -175 to -148, h 0.27 to 2.2) in both directions, plus brief spikes at azimuth 96 (h 0.02), 120 (h 0.10) and -85 (h 0.05) in the wardrobe sector on some passes only. So the yaw-175 pull-in is the bookshelf (footprint x -3.6..-0.6) behind the camera, and is static. The wardrobe sector pull-in is brief and history dependent: it appears only when the turn passes through it while moving, not when stepping.",
+    "artifact": "artifacts/zz37 (not committed): ref/scanA.jsonl, ref/sweepA.jsonl, scanA_ref.out, sweepA_ref.out"
+   },
+   "kuluu": {
+    "results": "Layout A scan, 24 yaws per setting at (0,0): chase_distance and horizontal 4.0 at every yaw in ON and OFF. Furniture never blocks the camera.",
+    "artifact": "artifacts/zz37 (not committed): kuluu/scanA.jsonl"
+   },
+   "frames": [],
+   "suggested_status": "different",
+   "reason_class": "needs-fix",
+   "owning_bead": "kuluu-next-vxne.24.2",
+   "proposed_row": "Furnishing camera collision: bookshelf sector pull-in (static) and wardrobe sector pull-in (motion dependent) with the setting ON"
+  },
+  {
+   "id": "layout-B-kuluu",
+   "case": 4,
+   "inputs": "layout B (no furniture), player (0,0), 24 yaws per setting, ON and OFF",
+   "reference": {
+    "results": "Not rerun; prior record 30dc32e2 case c shows eye_horiz constant at every yaw in OFF, ON, OFF.",
+    "artifact": "docs/furniture-camera-collision-followup-paired-observations-20261202.json"
+   },
+   "kuluu": {
+    "results": "48 samples: chase_distance 4.0 and horizontal 4.0 at every yaw in ON and OFF.",
+    "artifact": "artifacts/zz37 (not committed): kuluu/scanB.jsonl, kuluu/layoutB_empty.png"
+   },
+   "frames": [
+    "kuluu/layoutB_empty.png"
+   ],
+   "suggested_status": "matched (empty room, no pull-in on either client)",
+   "reason_class": null,
+   "owning_bead": "kuluu-next-vxne.24.2",
+   "proposed_row": "Furnishing camera collision: empty Mog House control"
+  }
+ ],
+ "unresolved": [
+  "Floor-probe-only behavior cannot be separated from the 0.17 pitch clamp; marked unobservable.",
+  "The door-side pull-in in the reference is zone geometry and history dependent; a Kuluu comparison of the zone wall response needs its own trial.",
+  "kuluu-next-vxne.24.3 (persistence across relog) not exercised here."
+ ],
+ "suggested_rows_note": "The coordinator applies the verdicts. Do not edit the scorecard from this file.",
+ "cleanup": "Both clients stopped by PID. char 7/8 rows and accounts_sessions restored from artifacts/zz37/before.sql; fresh dump identical to before.sql; remember key 2026-12-02-survey-e1c4-zz37-fixture."
+}
