@@ -1,0 +1,60 @@
+{
+ "id": "config-macro-anim-paired-observations-20261201",
+ "date": "2026-12-01",
+ "worker": "survey-485f-w27",
+ "host": "MacBookPro.lan",
+ "game": "30261102_0 (FFXiMain hash d809ebe3...)",
+ "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+ "kuluu_repo_commit": "bf04cfbf",
+ "settings": "Reference baseline profile launched with run-reference.py, windowed 1280x720; Kuluu minimal-ui 30 FPS (corruption trial) and saved graphics 30 FPS (cadence capture); server xi-trial; chars Surveyref (9), Surveynat (10)",
+ "case_A_animation_frame_rate": {
+  "scenario": "West Ronfaure, idle NPC Aaveleon about 7 yalms (!pos -433 -46 349 100); Config > Misc. 2 slider, Enter to grab, Left/Right step 4 levels 0..3",
+  "reference_pose_change_fraction_30hz": {
+   "Max": 1.0,
+   "Level2": 0.74,
+   "Level1": 0.51,
+   "Min": 0.49,
+   "local_player": "every frame at Min (exempt)"
+  },
+  "kuluu": {
+   "Max": {
+    "fraction": 1.0,
+    "frames": 120,
+    "crop": "1620,420,1760,660 of 2560x1440",
+    "artifact": "artifacts/survey-485f/w27/kuluu/kmax",
+    "tool": "artifacts/survey-485f/w27/kfd.py"
+   },
+   "lower_levels": "not captured live; animation_frame_rate is only a field in kuluu-render/src/hud/config_page/pages/misc2.rs"
+  },
+  "reference_artifacts": [
+   "artifacts/survey-485f/w27/ref1.log",
+   "artifacts/survey-485f/w27/frac.py",
+   "artifacts/survey-485f/w27/fd.py",
+   "artifacts/survey-485f/w27/ref/"
+  ],
+  "end_state": "reference USER/9 restored byte-identical from pre-trial copy (default Animation Frame Rate Max)"
+ },
+ "case_B_macro_text": {
+  "reference": {
+   "line1": "/s {All right!}",
+   "stored": "FD 02 02 01 11 FD",
+   "run": ">> /s caf?.??  then ...A command error occurred.",
+   "line2": "/s cafe+CJK",
+   "stored_note": "e-acute as 85 C8, CJK as ??",
+   "artifact": "artifacts/survey-485f/w27/ref1.log"
+  },
+  "kuluu": "static only: kuluu/src/macro_store.rs latin1_bytes stores E9 and drops CJK; no FD tag handling in macro_editor.rs or macro_store.rs. No live macro run."
+ },
+ "case_C_corruption_notice": {
+  "reference_live": "10-byte USER/9/mcr.dat, login: no notice in chat, file rewritten to 7624 bytes; set-switch reload inconclusive (chat log blank); artifacts ref3.log, ref/cc2..cc6.png",
+  "kuluu_live": "10-byte USER/a/mcr.dat, login: no chat notice, file unchanged (artifacts/survey-485f/w27/k3.log, kuluu/c1.png)",
+  "static_reference": "errors record 200 (ROM/165/70.DAT) text 'Macro Book %u Set %u contains invalid data and has been reset.' for sizes 0 to 24 bytes"
+ },
+ "beads": {
+  "vxne.6.3": "kuluu-next-vxne.6.3",
+  "3l5b": "kuluu-next-3l5b",
+  "zdd.20": "kuluu-next-zdd.20",
+  "new": "kuluu-next-uohs"
+ },
+ "fixture": "USER/9 and USER/a restored byte-identical (diff -r and sha); chars 9 and 10 restored by UPDATE"
+}
