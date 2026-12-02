@@ -4,6 +4,10 @@
 *.db
 .beads-credential-key
 .beads/proxieddb/
+# Optional bd audit sidecar; issue history is in the Dolt events table (bd history <id> --events).
+.beads/interactions.jsonl
+# bd 1.3 workspace gate lock (runtime).
+/.beads.gate.lock
 /artifacts/
 /generated/
 /build/
