@@ -4034,7 +4034,8 @@
    "scorecard_rows": [
     "config: Config > Misc. 4: Software Keyboard Compact cannot be applied with a keyboard; Full shows no keyboard during keyboard chat entry"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xc9 Off 0 (default)/Full 1/Compact 2. One reader, the text-editor request: Off ignores it; any nonzero value opens the keyboard (editor state 3 full, 4/5 palette). Keyboard typing never reaches it. Recipe: patched reference with gamepad (host patch 128034859, --controller-trial-seed); open Edit Comment or chat with the pad under each value; expect Off no keyboard, Full and Compact open the fep keyboard."
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xc9 Off 0 (default)/Full 1/Compact 2. One reader, the text-editor request: Off ignores it; any nonzero value opens the keyboard (editor state 3 full, 4/5 palette). Keyboard typing never reaches it. Recipe: patched reference with gamepad (host patch 128034859, --controller-trial-seed); open Edit Comment or chat with the pad under each value; expect Off no keyboard, Full and Compact open the fep keyboard.",
+   "observation_2026_12_02": "survey-e1c4-zh static docs/software-keyboard-research-20261202.md: opens only from pad RB (function 12) outside menus; Full keypadus; Compact Japanese-only. Beads vxne.8.8-8.10; gamepad trial waits on p3ap."
   },
   {
    "family": "config",

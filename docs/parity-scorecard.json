@@ -15595,7 +15595,7 @@
    "family": "config",
    "scenario": "Config > Misc. 4: Software Keyboard Compact cannot be applied with a keyboard; Full shows no keyboard during keyboard chat entry",
    "status": "different",
-   "bead": "kuluu-next-vxne.8.3",
+   "bead": "kuluu-next-vxne.8.8",
    "evidence": "docs/config-client-local-paired-observations-20261128.json case software-keyboard; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
    "identity": "november",
    "reason": "Reference draws Compact as a grey pill and Enter does not apply it. Kuluu applies Compact and draws it orange. Full matches (no on-screen keyboard).",
