@@ -2419,32 +2419,85 @@ fn local_utc_offset_secs() -> i32 {
     chrono::Local::now().offset().fix().local_minus_utc()
 }
 
-/// Resolve the calendar markers `{DateYear:N}` .. `{DateSecond:N}`:
-/// `params[N]` is Vana'diel-epoch seconds, printed in the player's time as
-/// two digits (four for the year). An index with no parameter is left as it
-/// is.
+/// Resolve the calendar markers `{DateYear:N}` .. `{DateSecond:N}`, their
+/// other widths and the whole date strings: `params[N]` is Vana'diel-epoch
+/// seconds. Calendar fields print in the player's time. A calendar field
+/// with no parameter is left as it is; a date string with no parameter
+/// reads 0, as the reference printed for zone 80 entry 12964's parameter 8.
 pub fn substitute_dates(text: String, params: &[i32], utc_offset_secs: i32) -> String {
     use chrono::{Datelike, Timelike};
     use ffxi_dat::dmsg as d;
+    let local = |vana: u32| {
+        let unix = i64::from(vana) + ffxi_vocab::vana_time::VANA_EPOCH_UNIX as i64;
+        chrono::DateTime::from_timestamp(unix + i64::from(utc_offset_secs), 0)
+            .map(|t| t.naive_utc())
+    };
     let field = |index: usize, pick: &dyn Fn(&chrono::NaiveDateTime) -> String| {
         let vana = u32::try_from(*params.get(index)?).ok()?;
-        let unix = i64::from(vana) + ffxi_vocab::vana_time::VANA_EPOCH_UNIX as i64;
-        let local = chrono::DateTime::from_timestamp(unix + i64::from(utc_offset_secs), 0)?;
-        Some(pick(&local.naive_utc()))
+        Some(pick(&local(vana)?))
     };
     let mut text = text;
-    let pickers: [(&str, &dyn Fn(&chrono::NaiveDateTime) -> String); 6] = [
+    let pickers: [(&str, &dyn Fn(&chrono::NaiveDateTime) -> String); 11] = [
         (d::MARKER_DATE_YEAR, &|t| format!("{:04}", t.year())),
-        (d::MARKER_DATE_MONTH, &|t| format!("{:02}", t.month())),
-        (d::MARKER_DATE_DAY, &|t| format!("{:02}", t.day())),
-        (d::MARKER_DATE_HOUR, &|t| format!("{:02}", t.hour())),
+        (d::MARKER_DATE_MONTH, &|t| t.month().to_string()),
+        (d::MARKER_DATE_DAY, &|t| t.day().to_string()),
+        (d::MARKER_DATE_HOUR, &|t| t.hour().to_string()),
         (d::MARKER_DATE_MINUTE, &|t| format!("{:02}", t.minute())),
         (d::MARKER_DATE_SECOND, &|t| format!("{:02}", t.second())),
+        (d::MARKER_DATE_MONTH_PADDED, &|t| {
+            format!("{:02}", t.month())
+        }),
+        (d::MARKER_DATE_DAY_PADDED, &|t| format!("{:02}", t.day())),
+        (d::MARKER_DATE_HOUR_PADDED, &|t| format!("{:02}", t.hour())),
+        (d::MARKER_DATE_MINUTE_UNPADDED, &|t| t.minute().to_string()),
+        (d::MARKER_DATE_SECOND_UNPADDED, &|t| t.second().to_string()),
     ];
     for (marker, pick) in pickers {
         text = substitute_param_marker(text, marker, &|index| field(index, pick));
     }
-    text
+    let stamp = |index: usize| params.get(index).map_or(0, |&v| v as u32);
+    let text = substitute_param_marker(text, d::MARKER_EARTH_TIME, &|index| {
+        local(stamp(index)).map(|t| earth_time_string(&t))
+    });
+    substitute_param_marker(text, d::MARKER_VANA_TIME, &|index| {
+        Some(vana_time_string(stamp(index)))
+    })
+}
+
+/// "2026, Dec. 2 12:42:31": year, abbreviated month, day, then the time with
+/// an unpadded hour. Only "Dec." is observed; the other abbreviations follow
+/// its pattern.
+fn earth_time_string(t: &chrono::NaiveDateTime) -> String {
+    use chrono::{Datelike, Timelike};
+    const MONTHS: [&str; 12] = [
+        "Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.",
+        "Dec.",
+    ];
+    format!(
+        "{}, {} {} {}:{:02}:{:02}",
+        t.year(),
+        MONTHS[t.month0() as usize],
+        t.day(),
+        t.hour(),
+        t.minute(),
+        t.second()
+    )
+}
+
+/// "1518/2/6 22:42": the Vana'diel calendar date and time for Vana'diel-epoch
+/// Earth seconds. Vana'diel time runs 25 times faster, from 886/1/1 0:00, in
+/// 360-day years of twelve 30-day months.
+fn vana_time_string(vana: u32) -> String {
+    let minutes = u64::from(vana) * 25 / 60;
+    let days = minutes / 1440;
+    format!(
+        "{}/{}/{} {}:{:02}",
+        886 + days / 360,
+        days % 360 / 30 + 1,
+        days % 30 + 1,
+        minutes / 60 % 24,
+        minutes % 60
+    )
 }
 
 /// The game's own item, area and weather wording for dialog text, read from
@@ -5530,9 +5583,54 @@ pub(crate) mod tests {
         );
         assert_eq!(
             substitute_dates(text.clone(), &[845_462_674], 0),
-            "until 2028/10/16 01:44:34, kupo."
+            "until 2028/10/16 1:44:34, kupo."
         );
         assert_eq!(substitute_dates(text.clone(), &[], 0), text);
+    }
+
+    /// Paired reference lines (docs/message-codes-item-help-paired-observations-20261202.json
+    /// D1-D4, host at UTC-8): unpadded month, day, hour, minute and second;
+    /// two-digit month, day and hour; and the Earth and Vana'diel strings.
+    #[test]
+    fn date_widths_and_strings_match_the_reference_lines() {
+        let pst = -8 * 3600;
+        assert_eq!(
+            substitute_dates(
+                "Month: {DateMonth:0}, Day: {DateDay:0}, Year: {DateYear:0} / Time: \
+                 {DateHour:0}:{DateMinute1:0}:{DateSecond1:0}."
+                    .to_string(),
+                &[789_012_345],
+                pst
+            ),
+            "Month: 1, Day: 1, Year: 2027 / Time: 9:5:45."
+        );
+        assert_eq!(
+            substitute_dates(
+                "now :{DateYear:0}/{DateMonth2:0}/{DateDay2:0} {DateHour2:0}:{DateMinute:0}:\
+                 {DateSecond:0}"
+                    .to_string(),
+                &[789_012_345],
+                pst
+            ),
+            "now :2027/01/01 09:05:45"
+        );
+        let sigil = "until {VanaTime:0} ({EarthTime:0} Earth time)".to_string();
+        assert_eq!(
+            substitute_dates(sigil.clone(), &[786_433_351], pst),
+            "until 1518/2/6 22:42 (2026, Dec. 2 12:42:31 Earth time)"
+        );
+        assert_eq!(
+            substitute_dates(sigil.clone(), &[789_012_345], pst),
+            "until 1520/3/3 4:23 (2027, Jan. 1 9:05:45 Earth time)"
+        );
+        assert_eq!(
+            substitute_dates(
+                "{VanaTime:8} ({EarthTime:8} Earth time)".to_string(),
+                &[0; 8],
+                pst
+            ),
+            "886/1/1 0:00 (2001, Dec. 31 7:00:00 Earth time)"
+        );
     }
 
     #[test]
