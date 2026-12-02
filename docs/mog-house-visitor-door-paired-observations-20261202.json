@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-02",
+  "worker": "survey-e1c4-zz39",
+  "scope": "Census gap 282 (kuluu-next-f6s0.24): Kuluu visitor door menu, Leave Mog House, and host Close Mog expelling a Kuluu visitor. Reference host, Kuluu visitor.",
+  "identities": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "reference_profile": "launcher baseline, muted; control port 54380",
+    "kuluu": "target/idx-pool-3/debug/kuluu md5 ec391e15ce68fbf97d3e0b9d17d10d61 (built 2026-12-02 05:25), repo HEAD 2c7f216f, Minimum graphics 30 FPS, key-drive port 54381",
+    "host": "MacBookPro.lan; server xi-trial",
+    "pair": "Surveythrr char 13 (reference, host) and Surveythrn char 14 (Kuluu, visitor); both zone 230"
+  },
+  "fixture": {
+    "staging": "GM !pos on leased characters only. Party formed outside. Kuluu visit route was the GM route: /target Fulchia then player:visitMogHouse(13, target); Kuluu has no Fulchia visit row yet.",
+    "restore": "chars rows restored by UPDATE from scratchpad/zz39 dump. Added accounts_parties and session rows removed; char_stats mhflag and char_flags disconnecting reset. Remaining diffs are runtime bookkeeping (timestamps, history counters, one inventory blob).",
+    "dumps": "scratchpad/zz39/before-all.sql (md5 72cc46fe6db1b84aa430bca7d4d5d424), after3.sql"
+  },
+  "cases": {
+    "C1_kuluu_visitor_door_menu_and_leave": {
+      "inputs": "Reference host opened Open Mog from the Moogle menu. Kuluu visitor entered by the GM visit route, walked to the door, Tab failed (door not targetable), /target Door opened the door menu, then Leave.",
+      "reference_observation": "Cited from docs/social-visitor-lsbreak-paired-observations-20261201.json A1: visitor door menu 'Which area do you want to exit to?' with Stay in your room / Leave Mog House. / Change floors. (dim) / Select an area to exit to; Leave arrives at 157.579, 163.164. Host-side door menu re-observed in this run (frame ref hx2): Stay in your room / Area you entered from / Change floors / Select an area.",
+      "kuluu_observation": "Door is not Tab-targetable (Target out of range / no target). /target Door opens a menu titled 'Where to?' with rows Area you entered from / Change floors / Select an area to exit to. There is no Stay row, no visitor restriction (Change floors is not dimmed), and no 'Leave Mog House' wording. Leaving returned the visitor to Southern San d'Oria 157.579/163.164 (matches the reference arrival point).",
+      "frames": "artifacts/zz39/kuluu/w3.png w5.png w6.png; artifacts/zz39/ref/hx2.png",
+      "suggested_status": "different",
+      "reason_class": "needs-fix",
+      "owning_bead": "kuluu-next-q9fn",
+      "proposed_row": "mog-house.visitor.door-menu"
+    },
+    "C2_host_close_mog_expels_kuluu_visitor": {
+      "inputs": "Reference host targeted the Moogle (r.py target 141), opened the menu, Close Mog. Kuluu visitor remained inside.",
+      "reference_observation": "Cited from w24 A1/A2: Close Mog returns the visitor to the same outdoor point.",
+      "kuluu_observation": "The Kuluu visitor was expelled to Southern San d'Oria at 157.579/163.164 and stayed party-linked; the host partyflag returned to 4. Zone-out result matches the reference point. Frame c1 shows the pre-expulsion room, c2 the outdoor arrival.",
+      "frames": "artifacts/zz39/kuluu/c1.png c2.png; artifacts/zz39/ref/hc0..hc9",
+      "suggested_status": "matched",
+      "reason_class": "n/a",
+      "owning_bead": "kuluu-next-f6s0.24",
+      "proposed_row": "mog-house.visitor.host-close-mog-expels"
+    }
+  },
+  "open_cases": [
+    "Role swap (Kuluu host, reference visitor via Fulchia) not run: the reference visitor side already exists in the w24 evidence. Kuluu Close Mog expelling a reference visitor and the Kuluu host Open Mog menu with a reference visitor remain unobserved.",
+    "Kuluu Fulchia visit row still absent: the entry used the GM route.",
+    "Kuluu visitor 'Leave Mog House' row text and Change-floors restriction are not paired line by line because the Kuluu menu content differs."
+  ],
+  "cleanup": {
+    "processes": "Reference ended by /shutdown (PID gone). Kuluu ignored /shutdown typed in the Mog House and was stopped by PID.",
+    "leases": "released with scripts/lease.py release --all under BEADS_ACTOR=survey-e1c4-zz39"
+  }
+}
