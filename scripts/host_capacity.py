@@ -4,6 +4,8 @@
 The gate has no fixed client count. A launch waits while the expected load is above the host limit,
 or while the launch would leave too little memory.
 The expected load is the 1-minute load, plus the launch, plus recent launches that the load does not show yet.
+The load average can read far above the CPU use. When it is over the limit, the gate samples the CPUs,
+and admits the launch if enough cores are idle.
 An actor (BEADS_ACTOR) that already runs a client may start another above the load limit, to finish a pair.
 The gate does not keep the host quiet for a timing measurement; builds and other sessions still run.
 `run-client.py` and `run-reference.py` call `admit()` before they start a client.
@@ -15,6 +17,7 @@ The gate does not keep the host quiet for a timing measurement; builds and other
 
 Environment overrides, per host:
   KULUU_LOAD_LIMIT         highest expected load per logical CPU before launches wait (default 1.5)
+  KULUU_IDLE_RESERVE       idle cores to keep after a launch that the load limit alone would refuse (default 2)
   KULUU_MEMORY_RESERVE_MB  memory to keep available after a launch (default 1536)
   KULUU_CAPACITY_WAIT      seconds a launch waits for room before it fails (default 900)
   KULUU_CAPACITY=off       skip the gate (record why in the Bead)
@@ -73,6 +76,7 @@ def settings(environment=os.environ):
     return {
         "cpus": cpus,
         "load_limit": float(environment.get("KULUU_LOAD_LIMIT", 1.5)),
+        "idle_reserve": float(environment.get("KULUU_IDLE_RESERVE", 2.0)),
         "reserve_mb": int(environment.get("KULUU_MEMORY_RESERVE_MB", 1536)),
     }
 
@@ -97,6 +101,33 @@ def available_memory_mb():
         if match:
             pages += int(match.group(1))
     return pages * page // (1024 * 1024)
+
+
+def idle_cores(cpus, sample_s=2):
+    """Cores that were idle over a short sample, or None when the host cannot report it.
+
+    Measured on the MacBook, 2026-12-02: the 1-minute load read 43 on 10 CPUs while 35% of the CPU was idle.
+    """
+    try:
+        if sys.platform == "darwin":
+            text = subprocess.run(["top", "-l", "2", "-n", "0", "-s", str(sample_s)], check=True,
+                                  capture_output=True, text=True, timeout=sample_s + 20).stdout
+            shares = re.findall(r"^CPU usage:.*?([\d.]+)% idle", text, re.MULTILINE)
+            # The first report covers the time since boot; the last one covers the sample.
+            return float(shares[-1]) / 100 * cpus if len(shares) >= 2 else None
+        first = cpu_ticks()
+        time.sleep(sample_s)
+        second = cpu_ticks()
+        total = sum(second) - sum(first)
+        return (second[3] - first[3]) / total * cpus if total > 0 else None
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+        return None
+
+
+def cpu_ticks():
+    """The aggregate counters of /proc/stat: user, nice, system, idle, and the rest."""
+    with open("/proc/stat") as stat:
+        return [int(value) for value in stat.readline().split()[1:]]
 
 
 def running_clients():
@@ -159,9 +190,14 @@ def measure(directory=None):
     load1 = os.getloadavg()[0]
     memory = available_memory_mb()
     actors = sorted({entry.get("actor", "") for entry in records.values()} - {""})
-    return {**config, "clients": counts, "client_cpu": round(client_cpu, 2), "load1": round(load1, 2),
-            "pending_load": round(pending_load(records.values(), now), 2),
-            "available_mb": memory, "actors": actors}
+    state = {**config, "clients": counts, "client_cpu": round(client_cpu, 2), "load1": round(load1, 2),
+             "pending_load": round(pending_load(records.values(), now), 2),
+             "available_mb": memory, "actors": actors, "idle_cores": None}
+    if load_room(state) < COST["kuluu"]["cpu"]:
+        # The sample takes about two seconds, so take it only when the load alone would refuse a client.
+        idle = idle_cores(config["cpus"])
+        state["idle_cores"] = None if idle is None else round(idle, 1)
+    return state
 
 
 def pending_load(records, now):
@@ -175,6 +211,19 @@ def load_room(state):
     return state["load_limit"] * state["cpus"] - state["load1"] - state.get("pending_load", 0.0)
 
 
+def idle_room(state):
+    """Idle cores left above the reserve after the pending launches; 0 without a CPU sample."""
+    idle = state.get("idle_cores")
+    if idle is None:
+        return 0.0
+    return idle - state.get("pending_load", 0.0) - state.get("idle_reserve", 2.0)
+
+
+def cpu_room(state):
+    """Cores a new client may take: under the load limit, or idle by direct sample when the load reads high."""
+    return max(load_room(state), idle_room(state))
+
+
 def refusal(state, kind, actor=""):
     """Why a client of `kind` does not fit now, or None when it fits.
 
@@ -183,10 +232,13 @@ def refusal(state, kind, actor=""):
     """
     cost = COST[kind]
     finishing_pair = bool(actor) and actor in state.get("actors", ())
-    if not finishing_pair and cost["cpu"] > load_room(state) + 1e-9:
+    if not finishing_pair and cost["cpu"] > cpu_room(state) + 1e-9:
         pending = state.get("pending_load", 0.0)
+        idle = state.get("idle_cores")
+        sampled = "no CPU sample" if idle is None else f"only {idle:g} cores are idle"
         return (f"load {state['load1']} plus {pending + cost['cpu']:.2f} for this and recent launches exceeds "
-                f"{state['load_limit'] * state['cpus']:g} ({state['load_limit']:g} per CPU on {state['cpus']} CPUs)")
+                f"{state['load_limit'] * state['cpus']:g} ({state['load_limit']:g} per CPU on {state['cpus']} CPUs), "
+                f"and {sampled}")
     memory = state["available_mb"]
     if memory is not None and memory - cost["memory_mb"] < state["reserve_mb"]:
         return (f"available memory {memory} MB minus {cost['memory_mb']} MB is below the "
@@ -197,7 +249,7 @@ def refusal(state, kind, actor=""):
 def paired_slots(state):
     """Paired workers (one Kuluu and one reference client) that fit under the load limit and in memory."""
     pair_cpu = COST["kuluu"]["cpu"] + COST["reference"]["cpu"]
-    by_load = int((load_room(state) + 1e-9) // pair_cpu)
+    by_load = int((cpu_room(state) + 1e-9) // pair_cpu)
     if state["available_mb"] is None:
         return max(0, by_load)
     pair_memory = COST["kuluu"]["memory_mb"] + COST["reference"]["memory_mb"]
@@ -255,9 +307,11 @@ def summary(state):
     memory = "unknown" if state["available_mb"] is None else f"{state['available_mb'] / 1024:.1f} GiB"
     pending = state.get("pending_load", 0.0)
     recent = f" plus {pending:g} from recent launches" if pending >= 0.05 else ""
+    idle = state.get("idle_cores")
+    sampled = "" if idle is None else f", {idle:g} cores idle by sample"
     return (f"Host capacity: {state['clients']['kuluu']} Kuluu + {state['clients']['reference']} reference clients; "
             f"load {state['load1']}{recent} on {state['cpus']} CPUs "
-            f"(limit {state['load_limit'] * state['cpus']:g}); available memory {memory} "
+            f"(limit {state['load_limit'] * state['cpus']:g}{sampled}); available memory {memory} "
             f"(reserve {state['reserve_mb'] / 1024:.1f} GiB). Room for {paired_slots(state)} more paired worker(s).")
 
 

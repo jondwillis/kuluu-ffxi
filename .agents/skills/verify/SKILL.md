@@ -218,6 +218,8 @@ A launch waits while either of these holds:
 - The expected load is above `KULUU_LOAD_LIMIT` per CPU, which defaults to 1.5.
   The expected load is the 1-minute load, plus this client, plus recent launches that the load does not show yet.
   A Kuluu client counts as 0.8 of a core and a reference client as 0.25.
+  The load average can read far above the CPU use. Over the limit, the gate samples the CPUs for two seconds.
+  It then admits the launch if `KULUU_IDLE_RESERVE` cores (default 2) stay idle after it.
 - Available memory after the launch would fall below `KULUU_MEMORY_RESERVE_MB`, which defaults to 1536.
 
 A waiting launch prints a `host capacity:` line each minute. After `KULUU_CAPACITY_WAIT` seconds (default 900) it exits 75.

@@ -5,10 +5,10 @@ from unittest.mock import patch
 import host_capacity as capacity
 
 
-def state(kuluu=0, reference=0, load1=1.0, pending_load=0.0, available_mb=8000, actors=(), cpus=8):
-    return {"cpus": cpus, "load_limit": 1.5, "reserve_mb": 1536,
+def state(kuluu=0, reference=0, load1=1.0, pending_load=0.0, available_mb=8000, actors=(), cpus=8, idle_cores=None):
+    return {"cpus": cpus, "load_limit": 1.5, "idle_reserve": 2.0, "reserve_mb": 1536,
             "clients": {"kuluu": kuluu, "reference": reference}, "pending_load": pending_load,
-            "load1": load1, "available_mb": available_mb, "actors": list(actors)}
+            "load1": load1, "available_mb": available_mb, "actors": list(actors), "idle_cores": idle_cores}
 
 
 class Admission(unittest.TestCase):
@@ -19,6 +19,23 @@ class Admission(unittest.TestCase):
         self.assertIn("load", capacity.refusal(state(load1=13), "reference"))
         self.assertIsNone(capacity.refusal(state(load1=11.5), "reference"))
         self.assertIn("load", capacity.refusal(state(load1=11.5), "kuluu"))
+
+    def test_idle_cpus_admit_a_launch_that_a_high_load_reading_would_refuse(self):
+        self.assertIn("no CPU sample", capacity.refusal(state(load1=40), "kuluu"))
+        self.assertIsNone(capacity.refusal(state(load1=40, idle_cores=3.5), "kuluu"))
+        self.assertIn("only 2.5 cores are idle", capacity.refusal(state(load1=40, idle_cores=2.5), "kuluu"))
+        self.assertIsNotNone(capacity.refusal(state(load1=40, idle_cores=3.5, pending_load=1.0), "kuluu"))
+        self.assertEqual(capacity.paired_slots(state(load1=40, idle_cores=4.2)), 2)
+        self.assertIn("4.2 cores idle by sample", capacity.summary(state(load1=40, idle_cores=4.2)))
+
+    def test_the_idle_share_comes_from_the_last_top_report(self):
+        report = "CPU usage: 5.0% user, 5.0% sys, 90.0% idle\nx\nCPU usage: 33.2% user, 31.3% sys, 35.5% idle\n"
+        with patch.object(capacity.sys, "platform", "darwin"), \
+                patch.object(capacity.subprocess, "run") as run:
+            run.return_value.stdout = report
+            self.assertAlmostEqual(capacity.idle_cores(10), 3.55)
+            run.return_value.stdout = "no report"
+            self.assertIsNone(capacity.idle_cores(10))
 
     def test_recent_launches_count_before_the_load_shows_them(self):
         self.assertIsNone(capacity.refusal(state(load1=10), "kuluu"))
