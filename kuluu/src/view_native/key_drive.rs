@@ -24,6 +24,7 @@
 //!   {"camera":{"pitch":0.2,"yaw":1.5}} set the chase rig angles in radians; either field alone is
 //!     accepted, pitch clamps to the chase range, and `world_input` camera reads both back
 //!   {"cursor":[640,360]}     move the pointer in logical window pixels
+//!   {"motion":[12,-6]}        send a raw device delta independently of absolute cursor position
 //!   {"button":"left","down":true} press a mouse button; use `up` to release
 //!   {"key":"a","modifiers":["ctrl"]} tap a chord; `down` and `up` hold or release
 //!   {"gamepad":{"connection":"connect"}} connect the synthetic pad
@@ -163,6 +164,7 @@ pub enum KeyMsg {
     Release(String),
     Type(String),
     Cursor(Vec2),
+    Motion(Vec2),
     MouseButton(MouseButton, ButtonState),
     /// Scroll in lines, `y` positive away from the user.
     Wheel(Vec2),
@@ -197,6 +199,11 @@ impl KeyMsg {
     /// control.
     pub fn from_json_line(line: &str) -> Option<Self> {
         let v = serde_json::from_str::<serde_json::Value>(line.trim()).ok()?;
+        if let Some(motion) = v.get("motion") {
+            let [x, y] = serde_json::from_value::<[f32; 2]>(motion.clone()).ok()?;
+            let delta = Vec2::new(x, y);
+            return (v.as_object()?.len() == 1 && delta.is_finite()).then_some(Self::Motion(delta));
+        }
         if v.get("modifiers").is_some() || v.get("gamepad").is_some() || v.get("reset").is_some() {
             return input_injection::parse(&v).map(Self::Injection);
         }
@@ -777,6 +784,7 @@ pub fn key_drive_system(
     queue: Res<KeyDriveQueue>,
     mut windows: Query<(Entity, Option<&mut Window>), With<PrimaryWindow>>,
     mut cursor_events: Option<ResMut<Messages<bevy::window::CursorMoved>>>,
+    mut motion_events: Option<ResMut<Messages<bevy::input::mouse::MouseMotion>>>,
     mut button_events: Option<ResMut<Messages<bevy::input::mouse::MouseButtonInput>>>,
     mut wheel_events: Option<ResMut<Messages<bevy::input::mouse::MouseWheel>>>,
     mut window_events: Option<ResMut<Messages<bevy::window::WindowEvent>>>,
@@ -897,6 +905,15 @@ pub fn key_drive_system(
                     events.write(event.clone());
                     if let Some(events) = window_events.as_mut() {
                         events.write(bevy::window::WindowEvent::CursorMoved(event));
+                    }
+                }
+            }
+            KeyMsg::Motion(delta) => {
+                if let Some(events) = motion_events.as_mut() {
+                    let event = bevy::input::mouse::MouseMotion { delta };
+                    events.write(event);
+                    if let Some(events) = window_events.as_mut() {
+                        events.write(bevy::window::WindowEvent::MouseMotion(event));
                     }
                 }
             }
@@ -1135,11 +1152,7 @@ mod tests {
             .insert_resource(KeyDriveQueue(queue.clone()))
             .init_resource::<InputMode>()
             .init_resource::<SceneState>()
-            .add_plugins(MousePlugin)
-            .add_systems(
-                First,
-                key_drive_system.before(bevy::picking::PickingSystems::Input),
-            );
+            .add_plugins((KeyDrivePlugin::default(), MousePlugin));
         app.world_mut().spawn((
             PrimaryWindow,
             Window::default(),
@@ -1157,11 +1170,19 @@ mod tests {
         assert!(!app.world().resource::<MousePointer>().left_dragged);
         send(r#"{"cursor":[120,100]}"#);
         app.update();
-        assert!(app.world().resource::<MousePointer>().left_dragged);
+        let pointer = app.world().resource::<MousePointer>();
+        assert!(pointer.left_dragged);
+        assert_eq!(pointer.delta, Vec2::ZERO);
+        send(r#"{"motion":[12,-6]}"#);
+        app.update();
+        let pointer = app.world().resource::<MousePointer>();
+        assert_eq!(pointer.delta, Vec2::new(12.0, -6.0));
+        assert_eq!(pointer.cursor_pos, Some(Vec2::new(120.0, 100.0)));
         send(r#"{"button":"left","up":true}"#);
         send(r#"{"wheel":[0,-2]}"#);
         app.update();
         let pointer = app.world().resource::<MousePointer>();
+        assert_eq!(pointer.delta, Vec2::ZERO);
         assert_eq!(pointer.wheel, -2.0, "the wheel reaches the pointer");
         assert!(!pointer.left);
         assert!(!pointer.left_dragged);
@@ -1175,6 +1196,9 @@ mod tests {
         for invalid in [
             r#"{"cursor":[1]}"#,
             r#"{"cursor":[1e100,2]}"#,
+            r#"{"motion":[1]}"#,
+            r#"{"motion":[1e100,2]}"#,
+            r#"{"motion":[1,2],"cursor":[1,2]}"#,
             r#"{"button":"left"}"#,
             r#"{"button":"extra","up":true}"#,
             r#"{"button":"left","down":true,"up":true}"#,
