@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Record macOS windows at a target fps with per-frame host timestamps.
+
+Uses ScreenCaptureKit through a small Swift helper, one helper process for all windows.
+It does not change focus and works for occluded windows. Writes
+<out>/<label>/fNNNNNN.jpg, <out>/<label>/timestamps.json and <out>/capture.json.
+List windows with --list. A target is a window id, pid:N, or an owner name.
+"""
+import argparse, json, os, signal, subprocess, sys, time
+
+import Quartz
+
+def list_windows():
+    opts = Quartz.kCGWindowListOptionAll | Quartz.kCGWindowListExcludeDesktopElements
+    out = []
+    for w in Quartz.CGWindowListCopyWindowInfo(opts, Quartz.kCGNullWindowID) or []:
+        if w.get("kCGWindowLayer") != 0:
+            continue
+        b = w["kCGWindowBounds"]
+        out.append({"id": int(w["kCGWindowNumber"]), "pid": int(w["kCGWindowOwnerPID"]),
+                    "owner": w.get("kCGWindowOwnerName", ""), "title": w.get("kCGWindowName", "") or "",
+                    "onscreen": bool(w.get("kCGWindowIsOnscreen", False)),
+                    "w": int(b["Width"]), "h": int(b["Height"])})
+    return out
+
+
+def resolve(spec):
+    """Spec: window id, pid:N, or owner name (case-insensitive substring)."""
+    wins = [w for w in list_windows() if w["w"] > 100 and w["h"] > 100]
+    if spec.isdigit():
+        hit = [w for w in wins if w["id"] == int(spec)]
+    elif spec.startswith("pid:"):
+        hit = [w for w in wins if w["pid"] == int(spec[4:]) and w["onscreen"]]
+    else:
+        hit = [w for w in wins if spec.lower() in w["owner"].lower() and w["onscreen"]]
+    if not hit:
+        sys.exit(f"no window matches {spec!r}")
+    return max(hit, key=lambda w: w["w"] * w["h"])
+
+
+def helper_binary():
+    """Compile the Swift helper into the build cache when missing or stale."""
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "capture_windows_sck.swift")
+    cache = os.path.expanduser("~/.cache/kuluu-capture")
+    os.makedirs(cache, exist_ok=True)
+    exe = os.path.join(cache, "capture_windows_sck")
+    if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
+        subprocess.run(["swiftc", "-O", src, "-o", exe], check=True)
+    return exe
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("targets", nargs="*", help="window id, pid:N, or owner name; optionally label=spec")
+    ap.add_argument("--list", action="store_true", help="list windows and exit")
+    ap.add_argument("--out", help="output directory (required unless --list)")
+    ap.add_argument("--fps", type=float, default=30)
+    ap.add_argument("--seconds", type=float, default=10)
+    ap.add_argument("--quality", type=float, default=0.6, help="JPEG quality 0-1")
+    ap.add_argument("--scale", type=float, default=1.0)
+    a = ap.parse_args()
+    if a.list:
+        for w in list_windows():
+            if w["onscreen"] and w["w"] > 100:
+                print(w["id"], w["pid"], w["owner"], repr(w["title"]), f'{w["w"]}x{w["h"]}')
+        return
+    if not a.out or not a.targets:
+        ap.error("--out and at least one target are required")
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    wins = []
+    for i, t in enumerate(a.targets):
+        label, _, spec = t.partition("=") if "=" in t else (None, None, t)
+        win = resolve(spec)
+        wins.append((label or f"w{win['id']}", win))
+    os.makedirs(a.out, exist_ok=True)
+    t_wall0 = time.time()
+    exe = helper_binary()
+    # SCK delivers about 3% under the requested rate, so ask for 25% more.
+    cmd = [exe, str(a.fps * 1.25), str(a.seconds), str(a.scale), str(a.quality)]
+    cmd += [f'{win["id"]}={os.path.join(a.out, label)}' for label, win in wins]
+    proc, t_launch = subprocess.Popen(cmd, stdin=subprocess.DEVNULL), time.monotonic()
+    try:
+        proc.wait(timeout=a.seconds + 15)
+    except (KeyboardInterrupt, subprocess.TimeoutExpired):
+        proc.send_signal(signal.SIGINT)
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+    result = {}
+    for label, win in wins:
+        f = os.path.join(a.out, label, "timestamps.json")
+        if not os.path.exists(f):
+            print(f"{label}: no timestamps (helper failed)")
+            continue
+        t = json.load(open(f))
+        fr = sorted(t["frames"], key=lambda x: x["t_mono"])
+        span = fr[-1]["t_mono"] - fr[0]["t_mono"] if len(fr) > 1 else 0
+        result[label] = {"window_id": win["id"], "pid": win["pid"], "owner": win["owner"], "title": win["title"],
+                         "window_size": [win["w"], win["h"]], "frame_size": t["frame_size"], "frame_count": len(fr),
+                         "achieved_fps": (len(fr) - 1) / span if span else 0,
+                         "max_gap_s": max((y["t_mono"] - x["t_mono"] for x, y in zip(fr, fr[1:])), default=0),
+                         "frames": fr}
+    doc = {"host_clock": "t_mono is host uptime seconds (same clock as time.monotonic on macOS); t_wall is receive time", "start_wall": t_wall0,
+           "target_fps": a.fps, "requested_fps": a.fps * 1.25, "seconds": a.seconds, "jpeg_quality": a.quality, "scale": a.scale,
+           "method": "ScreenCaptureKit, one helper process", "captures": result}
+    json.dump(doc, open(os.path.join(a.out, "capture.json"), "w"), indent=1)
+    for l, r in result.items():
+        print(f'{l}: window {r["window_id"]} {r["owner"]} frames={r["frame_count"]} '
+              f'fps={r["achieved_fps"]:.1f} max_gap={r["max_gap_s"]*1000:.0f}ms')
+
+
+if __name__ == "__main__":
+    main()

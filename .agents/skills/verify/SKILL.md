@@ -254,6 +254,22 @@ Use available Kuluu control diagnostics for session readiness and bounded action
 Inspect a fresh screenshot for visible behavior; authentication alone does not establish zone entry.
 A locked screen or an occluded window can give blank captures. Launch with `KULUU_WINDOW_HIDDEN=1` and use the key-drive `{"screenshot":"frame.png"}` capture.
 Check that each PNG is not blank before you report a rendering defect.
+
+### Paired window recording for motion trials
+
+Use `scripts/capture_windows.py` for rotation, swing, and timing trials. Single screenshots give about 5 fps.
+The script uses ScreenCaptureKit. It does not change focus. It records occluded windows.
+List windows with `python3 scripts/capture_windows.py --list`.
+Record both clients together:
+`python3 scripts/capture_windows.py --out DIR ref="Final Fantasy XI" kul=kuluu --seconds 10 --scale 0.5`
+A target is a window id, `pid:N`, or an owner name. Prefix `label=` to name the frame directory.
+Defaults are 30 fps and JPEG quality 0.6. Output is `DIR/<label>/fNNNNNN.jpg`, `timestamps.json`, and `DIR/capture.json`.
+Each frame has `t_mono` (host uptime seconds, one clock for all windows) and `t_wall`.
+The summary shows achieved fps and the largest gap per window. Read it before you trust frame timing.
+SCK sends no frames while a window is static, so a still scene gives fewer frames.
+Use one script run for all windows. Concurrent helper processes hang.
+Stop with SIGINT or SIGTERM. Frames take about 30 MB for two windows at 10 s and scale 0.5. Delete scratch captures.
+The first run compiles the Swift helper to `~/.cache/kuluu-capture`.
 Record source identity, build hashes, game hashes, settings, server image, scenario, and inspected artifacts in Beads.
 Separate successful checks, intended differences, and unresolved failures.
 Keep incomplete acceptance criteria open. Report the specific blocked case and diagnostic once.
