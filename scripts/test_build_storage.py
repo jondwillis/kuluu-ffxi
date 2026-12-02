@@ -97,6 +97,41 @@ class StoragePolicy(unittest.TestCase):
         self.assertEqual(sorted(stale), sorted(oldest))
         self.assertTrue(all(path.exists() for path in linked + unfinished))
 
+    def reserve_config(self):
+        free = shutil.disk_usage(self.root).free
+        self.config = storage.DEFAULTS | {'cap_gib': 1000, 'target_gib': 900, 'incremental_cap_gib': 1000,
+                                          'min_free_gib': free / 2 ** 30 + 1, 'retire_idle_hours': 1}
+
+    def test_idle_profile_is_retired_below_the_reserve_even_under_the_cap(self):
+        self.reserve_config()
+        idle = self.profile('target/idx-old/debug', rank=0)
+        (idle / 'app').write_bytes(b'x' * 16384)
+        recent = self.profile('target/idx-new/debug', rank=0)
+        old = time.time() - 7200
+        for path in [idle, *idle.iterdir()]:
+            os.utime(path, (old, old), follow_symlinks=False)
+        report = self.sweep(False)
+        self.assertEqual(report['retired_profiles'], [str(idle)])
+        self.assertTrue(idle.exists())
+        self.sweep()
+        self.assertFalse(idle.exists())
+        self.assertFalse(idle.parent.exists())
+        self.assertTrue((recent / 'app').exists() or recent.exists())
+
+    def test_leased_or_running_profile_is_not_retired(self):
+        self.reserve_config()
+        leased = self.profile('target/idx-leased/debug', rank=0)
+        running = self.profile('target/idx-running/debug', rank=0)
+        old = time.time() - 7200
+        for path in [leased, running, *leased.iterdir(), *running.iterdir()]:
+            os.utime(path, (old, old), follow_symlinks=False)
+        self.leases.mkdir()
+        (self.leases / 'leases.json').write_text(json.dumps({'build:idx-leased': {'expires': time.time() + 600}}))
+        with patch.object(storage, 'running_command_lines', return_value=[f'{running}/kuluu play']):
+            result = self.sweep()
+        self.assertEqual(result['retired_profiles'], [])
+        self.assertTrue(leased.exists() and running.exists())
+
     def test_busy_profile_keeps_superseded_debug_objects(self):
         profile = self.profile()
         old = self.objects(profile / 'deps', 'fixture-0123456789abcdef', 'aaaaaaa', 300)

@@ -68,6 +68,17 @@ Eviction preserves final executables, bundles, examples, dynamic libraries, and 
 Dynamic libraries and their ancestor directories remain available for existing runnable outputs.
 The next affected build may require a cold compilation.
 
+When free space on the workspace filesystem stays below the reserve after that eviction, the sweep retires whole idle profiles.
+This phase ignores the aggregate cap: a full disk triggers it even when the targets total less than the cap.
+Intermediate eviction leaves each profile with its final executables, `examples`, and libraries, which add up across hundreds of `idx-*` targets.
+Retirement removes the profile directory, and its isolated target directory when only small files remain.
+It starts with the profile that shows the oldest activity and stops when the free-space target is reached.
+Activity is the newest of the wrapper receipt and the mtimes of the profile and its direct children, read before the sweep deletes anything.
+A profile stays when its activity is newer than `retire_idle_hours` (default 12; `KULUU_RETIRE_IDLE_HOURS` overrides it).
+A profile also stays when a running process has a command line below it, a live `build:` lease covers it, or a Cargo lock is busy.
+Reports list `retired_profiles` and `retired_bytes`. Retired profiles rebuild cold, or restore crates through the compiler cache.
+APFS clone sharing makes the freed space smaller than the removed bytes. The 2026-12-02 sweep removed 105 GiB and freed 32 GiB.
+
 Every sweep also deletes superseded debug objects, with or without budget pressure.
 rustc 1.88 and later keep one set of `*.rcgu.o` files for each invocation when split debug information is unpacked.
 That is the macOS default; see [rust-lang/rust#161824](https://github.com/rust-lang/rust/issues/161824).
@@ -134,6 +145,35 @@ Report-only runs never create a registry or lock; an existing registry without i
 A shared maintenance lock serializes foreground and background cleanup.
 Cleanup refuses symlinked path components and unrecognized or remote filesystems.
 Profiles on another filesystem are reported, rather than used to satisfy this disk's reserve.
+
+## Artifact tiers
+
+`scripts/artifact_store.py` moves idle `artifacts/<name>` directories to removable volumes and keeps them reachable.
+Two tiers are defined, in priority order: `kuluu` (`/Volumes/Kuluu/src/kuluu/artifacts/.store`, the canonical copy) and `sidecar` (`/Volumes/Sidecar/kuluu-artifacts`, a fallback).
+`/Volumes/Kuluu` is the Mac mini checkout shared over SMB. The store uses only its `.store` subdirectory and never the mini's live artifact directories.
+Every offloaded directory has `artifacts/.index/<name>.json` and a gzipped manifest with the size, SHA-256, link target, and mode of each entry.
+`artifacts/<name>` becomes a symlink to the first available tier, so existing paths keep working.
+
+```sh
+python3 scripts/artifact_store.py status
+python3 scripts/artifact_store.py plan
+python3 scripts/artifact_store.py offload --until-free-gib 100
+python3 scripts/artifact_store.py replicate NAME   # add the Sidecar copy
+python3 scripts/artifact_store.py relink           # fail over after a volume change
+python3 scripts/artifact_store.py fetch NAME       # bring a copy back to local disk
+```
+
+- A tier is usable only when its mount point is a distinct mounted filesystem and its root holds the marker that `init <tier>` wrote.
+  A missing mount is never created, so a write cannot land on the local disk by mistake.
+- A directory moves only when nothing in it changed for 48 hours, no live lease names it, `lsof` finds no open handle, and git tracks none of its files.
+- The tool copies with `rsync` to a `.partial` path and compares the whole tree with the manifest before the rename. A mismatch keeps the partial copy and the source.
+- It then hashes the source again. The local directory is deleted only after the link resolves to the verified copy.
+- SMB does not keep file modes, so verification ignores them and `fetch` restores them from the manifest.
+- `relink` switches a link to the next available tier. When no tier is available the link dangles, and `status` and `relink` name the volumes to mount.
+- A measured write to the Kuluu share ran at about 29 MB/s, so `offload --until-free-gib` runs best in the background, largest directories first.
+- `adopt NAME` indexes a directory that `offload_artifacts.py` already linked into Sidecar.
+
+This is host tooling with no reference-client counterpart. `python3 -m unittest discover -s scripts -p test_artifact_store.py` covers unmounted tiers, marker mismatch, corrupt copies, failover, and fetch.
 
 ## Sidecar storage and worktree retirement
 
@@ -213,7 +253,7 @@ python3 scripts/target_hygiene.py --cap-gib 100 --target-gib 80 --min-free-gib 6
 
 Foreground and background maintenance read `artifacts/target-hygiene/config.json` in the primary Git checkout.
 Installation writes the default configuration when no configuration exists.
-Its fields are `cap_gib`, `target_gib`, `min_free_gib`, `incremental_cap_gib`, `worktree_sources`, and `protected`.
+Its fields are `cap_gib`, `target_gib`, `min_free_gib`, `incremental_cap_gib`, `retire_idle_hours`, `worktree_sources`, and `protected`.
 Environment overrides are `KULUU_CAP_GIB`, `KULUU_TARGET_GIB`, `KULUU_MIN_FREE_GIB`, and `KULUU_INCREMENTAL_CAP_GIB`.
 Environment values override configuration and command-line thresholds.
 

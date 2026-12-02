@@ -1,0 +1,513 @@
+#!/usr/bin/env python3
+"""Tiered store for artifact directories on removable volumes.
+
+Each offloaded directory has an index entry in artifacts/.index and a hash manifest.
+The entry lists the tiers that hold a verified copy. artifacts/<name> becomes a symlink
+to the first available tier, so existing paths keep working. `relink` fails over
+between tiers when a volume comes or goes.
+
+Commands: status, plan, init, offload, replicate, adopt, relink, fetch.
+"""
+import argparse
+import contextlib
+import fcntl
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+
+import build_storage
+
+ARTIFACTS = build_storage.PRIMARY / 'artifacts'
+INDEX_NAME = '.index'
+MARKER = '.kuluu-tier-id'
+PARTIAL = '.partial'
+DEFAULT_TIERS = [
+    {'name': 'kuluu', 'mount': '/Volumes/Kuluu', 'root': '/Volumes/Kuluu/src/kuluu/artifacts/.store'},
+    {'name': 'sidecar', 'mount': '/Volumes/Sidecar', 'root': '/Volumes/Sidecar/kuluu-artifacts'},
+]
+IDLE_HOURS = 48
+MIN_BYTES = 64 << 20
+
+
+def fail(message):
+    raise RuntimeError(message)
+
+
+def index_dir():
+    return ARTIFACTS / INDEX_NAME
+
+
+def load_config():
+    path = index_dir() / 'config.json'
+    saved = json.loads(path.read_text()) if path.exists() else {}
+    return {'tiers': saved.get('tiers', DEFAULT_TIERS), 'ids': saved.get('ids', {})}
+
+
+def save_config(config):
+    index_dir().mkdir(exist_ok=True)
+    write_json(index_dir() / 'config.json', config)
+
+
+def write_json(path, value):
+    fd, temporary = tempfile.mkstemp(dir=path.parent, prefix='.tmp-')
+    try:
+        with os.fdopen(fd, 'w') as output:
+            json.dump(value, output, indent=1, sort_keys=True)
+        os.replace(temporary, path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+@contextlib.contextmanager
+def store_lock():
+    index_dir().mkdir(exist_ok=True)
+    with (index_dir() / 'store.lock').open('a') as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            fail('another artifact_store process is running')
+        yield
+
+
+def mounted(mount):
+    """A tier exists only on a distinct, mounted filesystem, never a plain directory at the mount path."""
+    mount = Path(mount)
+    try:
+        return (not mount.is_symlink() and os.path.ismount(mount)
+                and mount.stat().st_dev != mount.parent.stat().st_dev)
+    except OSError:
+        return False
+
+
+def tier_available(tier, config):
+    """Return None when the tier is usable, otherwise the reason it is not."""
+    if not mounted(tier['mount']):
+        return f"{tier['mount']} is not mounted"
+    root = Path(tier['root'])
+    expected = config['ids'].get(tier['name'])
+    try:
+        found = (root / MARKER).read_text().strip()
+    except OSError:
+        return f"{root} has no tier marker (run init)"
+    if not expected or found != expected:
+        return f"{root} tier marker does not match"
+    return None
+
+
+def tier_named(config, name):
+    for tier in config['tiers']:
+        if tier['name'] == name:
+            return tier
+    fail(f'unknown tier: {name}')
+
+
+def init_tier(name):
+    config = load_config()
+    tier = tier_named(config, name)
+    if not mounted(tier['mount']):
+        fail(f"{tier['mount']} is not a mounted volume; refusing to create {tier['root']}")
+    root = Path(tier['root'])
+    root.mkdir(parents=True, exist_ok=True)
+    marker = root / MARKER
+    if marker.exists():
+        config['ids'][name] = marker.read_text().strip()
+    else:
+        config['ids'][name] = str(uuid.uuid4())
+        marker.write_text(config['ids'][name] + '\n')
+    save_config(config)
+    return {'tier': name, 'root': str(root), 'id': config['ids'][name]}
+
+
+def entry_path(name):
+    return index_dir() / f'{name}.json'
+
+
+def load_entry(name):
+    path = entry_path(name)
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def load_manifest(name):
+    with gzip.open(index_dir() / f'{name}.manifest.json.gz', 'rt') as handle:
+        return json.load(handle)
+
+
+def save_entry(entry, manifest=None):
+    index_dir().mkdir(exist_ok=True)
+    if manifest is not None:
+        fd, temporary = tempfile.mkstemp(dir=index_dir(), prefix='.tmp-')
+        with os.fdopen(fd, 'wb') as raw, gzip.GzipFile(fileobj=raw, mode='wb') as zipped:
+            zipped.write(json.dumps(manifest, sort_keys=True).encode())
+        os.replace(temporary, index_dir() / f"{entry['name']}.manifest.json.gz")
+    write_json(entry_path(entry['name']), entry)
+
+
+def hash_file(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as handle:
+        for block in iter(lambda: handle.read(4 << 20), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def manifest_of(root, *, with_mode=True, workers=4):
+    """Map each relative path to its type, size, hash or link target, and mode."""
+    root = Path(root)
+    entries, files = {}, []
+    for directory, dirs, names in os.walk(root, followlinks=False):
+        dirs.sort()
+        for name in sorted(dirs + names):
+            path = Path(directory) / name
+            st = path.lstat()
+            relative = str(path.relative_to(root))
+            if stat.S_ISLNK(st.st_mode):
+                entries[relative] = {'type': 'link', 'target': os.readlink(path)}
+            elif stat.S_ISDIR(st.st_mode):
+                if os.path.ismount(path):
+                    fail(f'nested filesystem: {path}')
+                entries[relative] = {'type': 'dir', 'mode': stat.S_IMODE(st.st_mode)}
+            elif stat.S_ISREG(st.st_mode):
+                entries[relative] = {'type': 'file', 'size': st.st_size, 'mode': stat.S_IMODE(st.st_mode)}
+                files.append((relative, path, st))
+            else:
+                fail(f'unsupported file type: {path}')
+    def work(item):
+        relative, path, st = item
+        digest = hash_file(path)
+        after = path.lstat()
+        if (st.st_size, st.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+            fail(f'changed while hashing: {path}')
+        return relative, digest
+    with ThreadPoolExecutor(workers) as pool:
+        for relative, digest in pool.map(work, files):
+            entries[relative]['sha256'] = digest
+    return entries
+
+
+def comparable(manifest):
+    """Drop the mode: SMB volumes do not keep it, and the index restores it on fetch."""
+    return {path: {k: v for k, v in item.items() if k != 'mode'} for path, item in manifest.items()}
+
+
+def total_bytes(manifest):
+    return sum(item.get('size', 0) for item in manifest.values())
+
+
+def newest_change(path, hours):
+    result = subprocess.run(['find', str(path), '-newermt', f'-{hours} hours', '-print', '-quit'],
+                            capture_output=True, text=True)
+    return result.stdout.strip()
+
+
+def open_handles(path):
+    result = subprocess.run(['lsof', '-n', '-P', '+D', str(path)], capture_output=True, text=True)
+    if result.returncode not in (0, 1) or result.stderr.strip():
+        fail(f'could not establish open handles: {result.stderr.strip()}')
+    return bool(result.stdout.strip())
+
+
+def tracked_names():
+    result = subprocess.run(['git', '-C', str(build_storage.PRIMARY), 'ls-files', 'artifacts'],
+                            capture_output=True, text=True, check=True)
+    return {line.split('/')[1] for line in result.stdout.splitlines() if line.count('/') >= 2}
+
+
+def lease_conflict(name):
+    """Refuse a directory that any live lease mentions, since lease names are free text."""
+    import lease
+    path = lease.lease_dir() / 'leases.json'
+    if not path.exists():
+        return None
+    for resource, record in json.loads(path.read_text()).items():
+        expires = record.get('expires') if isinstance(record, dict) else None
+        if isinstance(expires, (int, float)) and expires <= time.time():
+            continue
+        if name in resource or name in json.dumps(record):
+            return resource
+    return None
+
+
+def eligible(name, *, idle_hours=IDLE_HOURS, tracked=None):
+    """Return None when the directory can move, otherwise the reason it cannot."""
+    path = ARTIFACTS / name
+    if path.is_symlink() or not path.is_dir():
+        return 'not a local directory'
+    if name.startswith('.'):
+        return 'hidden'
+    if name in (tracked if tracked is not None else tracked_names()):
+        return 'contains tracked files'
+    recent = newest_change(path, idle_hours)
+    if recent:
+        return f'active within {idle_hours} h: {Path(recent).relative_to(ARTIFACTS)}'
+    leased = lease_conflict(name)
+    if leased:
+        return f'live lease: {leased}'
+    if open_handles(path):
+        return 'open handles'
+    return None
+
+
+def rsync(source, destination):
+    destination.mkdir(parents=True, exist_ok=True)
+    subprocess.run(['rsync', '-rlt', f'{source}/', f'{destination}/'], check=True)
+
+
+def copy_verified(source, destination, manifest):
+    """Copy to a partial path, compare it with the manifest, then rename it into place."""
+    if destination.exists() or destination.is_symlink():
+        fail(f'destination exists: {destination}')
+    partial = destination.with_name(destination.name + PARTIAL)
+    if partial.exists():
+        shutil.rmtree(partial)
+    rsync(source, partial)
+    copied = manifest_of(partial, workers=8)
+    if comparable(copied) != comparable(manifest):
+        fail(f'copy does not match its manifest; kept for inspection: {partial}')
+    os.rename(partial, destination)
+
+
+def best_path(entry, config):
+    for tier in config['tiers']:
+        path = entry['tiers'].get(tier['name'])
+        if path and tier_available(tier, config) is None and Path(path).is_dir():
+            return Path(path)
+    return None
+
+
+def replace_link(link, target):
+    temporary = link.with_name(link.name + '.link-tmp')
+    temporary.unlink(missing_ok=True)
+    os.symlink(target, temporary)
+    os.replace(temporary, link)
+
+
+def offload(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
+    config = load_config()
+    tier = tier_named(config, tier_name)
+    reason = tier_available(tier, config)
+    if reason:
+        fail(reason)
+    reason = eligible(name, idle_hours=idle_hours)
+    if reason:
+        fail(f'{name}: {reason}')
+    source = ARTIFACTS / name
+    before = manifest_of(source)
+    destination = Path(tier['root']) / name
+    if shutil.disk_usage(tier['root']).free < total_bytes(before) * 1.05:
+        fail(f'{tier_name} has too little free space for {name}')
+    copy_verified(source, destination, before)
+    entry = {'name': name, 'bytes': total_bytes(before), 'files': len(before),
+             'tiers': {tier_name: str(destination)}, 'created': time.time()}
+    save_entry(entry, before)
+    if comparable(manifest_of(source)) != comparable(before):
+        fail(f'{name} changed during the copy; the copy stays in {tier_name} and the local directory is kept')
+    retired = source.with_name(name + '.offloading')
+    os.rename(source, retired)
+    try:
+        os.symlink(destination, source)
+        if source.resolve(strict=True) != destination.resolve(strict=True):
+            fail('link verification failed')
+    except BaseException:
+        if source.is_symlink():
+            source.unlink()
+        os.rename(retired, source)
+        raise
+    shutil.rmtree(retired)
+    return entry
+
+
+def replicate(name, tier_name='sidecar'):
+    config = load_config()
+    entry = load_entry(name)
+    if not entry:
+        fail(f'{name} is not in the index')
+    if tier_name in entry['tiers']:
+        return entry
+    tier = tier_named(config, tier_name)
+    reason = tier_available(tier, config)
+    if reason:
+        fail(reason)
+    source = best_path(entry, config)
+    if source is None:
+        fail(f'{name}: no tier with a copy is available')
+    manifest = load_manifest(name)
+    if shutil.disk_usage(tier['root']).free < entry['bytes'] * 1.05:
+        fail(f'{tier_name} has too little free space for {name}')
+    destination = Path(tier['root']) / name
+    copy_verified(source, destination, manifest)
+    entry['tiers'][tier_name] = str(destination)
+    save_entry(entry)
+    return entry
+
+
+def adopt(name):
+    """Index a directory that an earlier tool already moved and linked to a tier volume."""
+    config = load_config()
+    link = ARTIFACTS / name
+    if not link.is_symlink():
+        fail(f'{name} is not a symlink')
+    target = Path(os.readlink(link))
+    for tier in config['tiers']:
+        if target.is_relative_to(tier['mount']):
+            reason = tier_available(tier, config)
+            if reason:
+                fail(reason)
+            manifest = manifest_of(target)
+            entry = {'name': name, 'bytes': total_bytes(manifest), 'files': len(manifest),
+                     'tiers': {tier['name']: str(target)}, 'created': time.time()}
+            save_entry(entry, manifest)
+            return entry
+    fail(f'{name} does not link into a configured tier')
+
+
+def fetch(name):
+    """Bring a copy back to local disk and verify it, then replace the link."""
+    config = load_config()
+    entry = load_entry(name)
+    if not entry:
+        fail(f'{name} is not in the index')
+    link = ARTIFACTS / name
+    if not link.is_symlink():
+        fail(f'{name} is already a local directory')
+    source = best_path(entry, config)
+    if source is None:
+        fail(f'{name}: no tier with a copy is available')
+    manifest = load_manifest(name)
+    if shutil.disk_usage(ARTIFACTS).free < entry['bytes'] * 1.05:
+        fail('not enough local free space')
+    staged = ARTIFACTS / (name + '.fetching')
+    copy_verified(source, staged, manifest)
+    for relative, item in manifest.items():
+        if 'mode' in item:
+            os.chmod(staged / relative, item['mode'])
+    link.unlink()
+    os.rename(staged, link)
+    return entry
+
+
+def relink():
+    """Point each link at the first available tier; report the volumes a dangling entry needs."""
+    config = load_config()
+    report = {'relinked': [], 'unavailable': {}, 'ok': 0}
+    for path in sorted(index_dir().glob('*.json')):
+        if path.name == 'config.json':
+            continue
+        entry = json.loads(path.read_text())
+        link = ARTIFACTS / entry['name']
+        if link.exists() and not link.is_symlink():
+            continue
+        best = best_path(entry, config)
+        if best is None:
+            needs = [t['mount'] for t in config['tiers'] if t['name'] in entry['tiers']]
+            report['unavailable'][entry['name']] = needs
+        elif not link.is_symlink() or Path(os.readlink(link)) != best:
+            replace_link(link, best)
+            report['relinked'].append(entry['name'])
+        else:
+            report['ok'] += 1
+    return report
+
+
+def plan(min_bytes=MIN_BYTES, idle_hours=IDLE_HOURS):
+    tracked = tracked_names()
+    rows = []
+    for child in sorted(ARTIFACTS.iterdir()):
+        if child.is_symlink() or not child.is_dir() or child.name.startswith('.'):
+            continue
+        size = int(subprocess.run(['du', '-sk', str(child)], capture_output=True, text=True)
+                   .stdout.split()[0]) * 1024
+        if size >= min_bytes:
+            rows.append({'name': child.name, 'bytes': size,
+                         'blocked': eligible(child.name, idle_hours=idle_hours, tracked=tracked)})
+    return sorted(rows, key=lambda row: -row['bytes'])
+
+
+def offload_until(free_target_gib, tier_name, idle_hours, replicate_to=None):
+    results = []
+    for row in plan(idle_hours=idle_hours):
+        if shutil.disk_usage(ARTIFACTS).free >= free_target_gib * 2 ** 30:
+            break
+        if row['blocked']:
+            results.append({'name': row['name'], 'skipped': row['blocked']})
+            continue
+        try:
+            entry = offload(row['name'], tier_name, idle_hours=idle_hours)
+            results.append({'name': row['name'], 'offloaded': entry['bytes']})
+            print(json.dumps(results[-1]), flush=True)
+        except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+            results.append({'name': row['name'], 'failed': str(error)})
+            print(json.dumps(results[-1]), flush=True)
+    return results
+
+
+def status():
+    config = load_config()
+    tiers = {t['name']: tier_available(t, config) or 'available' for t in config['tiers']}
+    entries = [json.loads(p.read_text()) for p in sorted(index_dir().glob('*.json')) if p.name != 'config.json']
+    dangling = [e['name'] for e in entries if (ARTIFACTS / e['name']).is_symlink() and best_path(e, config) is None]
+    by_tier = {}
+    for entry in entries:
+        key = '+'.join(sorted(entry['tiers']))
+        by_tier[key] = by_tier.get(key, 0) + entry['bytes']
+    return {'tiers': tiers, 'entries': len(entries), 'bytes_by_tiers': by_tier, 'dangling': dangling,
+            'local_free_gib': shutil.disk_usage(ARTIFACTS).free >> 30}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest='command', required=True)
+    for name in ('status', 'relink'):
+        sub.add_parser(name)
+    sub.add_parser('init').add_argument('tier')
+    planner = sub.add_parser('plan')
+    planner.add_argument('--idle-hours', type=float, default=IDLE_HOURS)
+    for name in ('offload', 'replicate'):
+        command = sub.add_parser(name)
+        command.add_argument('names', nargs='*')
+        command.add_argument('--tier', default='kuluu' if name == 'offload' else 'sidecar')
+        command.add_argument('--idle-hours', type=float, default=IDLE_HOURS)
+        if name == 'offload':
+            command.add_argument('--until-free-gib', type=float, help='offload largest idle directories until this much is free')
+    for name in ('adopt', 'fetch'):
+        sub.add_parser(name).add_argument('names', nargs='+')
+    args = parser.parse_args(argv)
+    try:
+        if args.command == 'status':
+            result = status()
+        elif args.command == 'plan':
+            result = plan(idle_hours=args.idle_hours)
+        else:
+            with store_lock():
+                if args.command == 'init':
+                    result = init_tier(args.tier)
+                elif args.command == 'relink':
+                    result = relink()
+                elif args.command == 'offload' and args.until_free_gib:
+                    result = offload_until(args.until_free_gib, args.tier, args.idle_hours)
+                elif args.command == 'offload':
+                    result = [offload(n, args.tier, idle_hours=args.idle_hours) for n in args.names]
+                elif args.command == 'replicate':
+                    result = [replicate(n, args.tier) for n in args.names]
+                elif args.command == 'adopt':
+                    result = [adopt(n) for n in args.names]
+                else:
+                    result = [fetch(n) for n in args.names]
+        print(json.dumps(result, indent=1))
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        print(f'artifact_store refused: {error}', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

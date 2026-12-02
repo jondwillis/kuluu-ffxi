@@ -38,6 +38,7 @@ LABEL = 'com.kuluu.target-hygiene'
 INTERMEDIATES = ('incremental', 'deps', '.fingerprint', 'build')
 DEFAULTS = {'cap_gib': 100, 'target_gib': 80, 'min_free_gib': 60,
             'incremental_cap_gib': 16,
+            'retire_idle_hours': 12,
             'worktree_sources': [str(PRIMARY), '/Users/jon/src/ffxi'],
             'protected': ['/Users/jon/src/ffxi']}
 
@@ -73,6 +74,9 @@ def configuration(state=STATE, overrides=None):
     for key in ('cap_gib', 'target_gib', 'min_free_gib', 'incremental_cap_gib'):
         config[key] = float(os.environ.get('KULUU_' + key.upper(), config[key]))
         hygiene.gib_bytes(config[key])
+    config['retire_idle_hours'] = float(os.environ.get('KULUU_RETIRE_IDLE_HOURS', config['retire_idle_hours']))
+    if config['retire_idle_hours'] < 0:
+        raise ValueError('retire_idle_hours must be nonnegative')
     if config['target_gib'] > config['cap_gib']:
         raise ValueError('Cleanup target must not exceed the aggregate cap')
     return config
@@ -334,6 +338,39 @@ def superseded_layout(profile):
     return [path for path in (legacy, profile / 'deps', *units) if not path.is_symlink() and path.exists()]
 
 
+def profile_activity(state, profile):
+    """Return the newest sign of use: the wrapper receipt or an mtime on the profile or its children."""
+    profile = Path(profile)
+    times = [read_json(receipt_path(state, profile), {}).get('last_used') or 0]
+    try:
+        times.append(profile.lstat().st_mtime)
+        for child in profile.iterdir():
+            times.append(child.lstat().st_mtime)
+    except OSError:
+        pass
+    return max(times)
+
+
+def running_command_lines():
+    """List the command lines of all processes, so a running executable pins its profile."""
+    result = subprocess.run(['ps', '-axww', '-o', 'command='], capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        raise ValueError('Cannot list processes')
+    return result.stdout.splitlines()
+
+
+def prune_shell(profile, owner):
+    """Remove the isolated target directory that a retired profile leaves with only small files."""
+    parent = profile.parent
+    while parent != owner and not parent.name.startswith('target') and parent.parent != owner:
+        children = list(parent.iterdir())
+        if any(child.is_symlink() or (child.is_dir() and any(child.iterdir()))
+               or (child.is_file() and child.lstat().st_size > 65536) for child in children):
+            return
+        hygiene.remove_cache(hygiene.contained(parent, owner), owner)
+        parent = parent.parent
+
+
 def ordered(candidates, state):
     def key(entry):
         last = read_json(receipt_path(state, entry['path']), {}).get('last_used')
@@ -415,7 +452,7 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
         earlier_paths = []
         earlier_bytes = 0
         for candidate in candidates:
-            entry = dict(candidate, actions=[])
+            entry = dict(candidate, actions=[], activity=profile_activity(state, candidate['path']))
             profile, owner = Path(entry['path']), Path(entry['owner'])
             try:
                 hygiene.contained(profile, owner)
@@ -524,6 +561,41 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                             planned.update(profile / name for name in caches)
                             incremental -= entry['incremental_bytes']
                             entry['incremental_bytes'] = 0
+                except (OSError, ValueError, hygiene.Busy) as error:
+                    entry['skipped'] = 'Cargo profile is busy' if isinstance(error, hygiene.Busy) else str(error)
+        result.update(retired_profiles=[], retired_bytes=0)
+        if pressured and min_free > 0 and free < free_target:
+            grace = time.time() - config.get('retire_idle_hours', 12) * 3600
+            commands = running_command_lines()
+            for entry in sorted(entries, key=lambda e: (e['activity'], e['path'])):
+                if free >= free_target:
+                    break
+                profile, owner = Path(entry['path']), Path(entry['owner'])
+                if entry['activity'] > grace:
+                    continue
+                if any(str(profile) + '/' in line for line in commands):
+                    entry['skipped'] = 'A running process uses this profile'
+                    continue
+                try:
+                    with hygiene.profile_locks(profile, owner), build_lease_guard(profile, owner, apply=apply) as leased:
+                        if leased:
+                            entry['skipped'] = leased
+                            continue
+                        size = allocated_many([profile])
+                        if not size:
+                            continue
+                        entry['actions'].append({'kind': 'retire', 'paths': [str(profile)], 'bytes': size})
+                        result['retired_profiles'].append(str(profile))
+                        result['retired_bytes'] += size
+                        result['planned_bytes'] += size
+                        if apply:
+                            hygiene.remove_cache(profile, owner)
+                            prune_shell(profile, owner)
+                            result['removed_bytes'] += size
+                            free = shutil.disk_usage(ROOT).free
+                        else:
+                            free += size
+                        total -= size
                 except (OSError, ValueError, hygiene.Busy) as error:
                     entry['skipped'] = 'Cargo profile is busy' if isinstance(error, hygiene.Busy) else str(error)
         result['planned_bytes'] += earlier_bytes
