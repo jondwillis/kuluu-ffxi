@@ -1,0 +1,2001 @@
+{
+ "batch": "FM-C5",
+ "bead": "kuluu-next-dwfc.5",
+ "scope": "Formats cohort, batch FM-C5: the 93 indexed citations from ffxi-dat/src/pol1.rs onward (pol1, resource_dir, sep, skel, skel_mesh, spell_info, sprite_sheet, sub_area, sysmes, texture, ui_element, vehicle, weather, zone_dat, zone_interaction), ffxi-install (manifest, patch_client, update) and ffxi-vocab (action_anim, emote_anim, tp_move_names). FM-C1 covered the format files before particle_gen.rs, FM-C2/FM-C3 cover particle_gen.rs and FM-C4 covers scheduler.rs.",
+ "index": {
+  "path": "docs/reference-citation-audit.json",
+  "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+  "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+ },
+ "audit_head": "0e03b496188eaa9acb6a054508f2767e838d8ba5",
+ "sources": [
+  {
+   "path": "ffxi-dat/src/pol1.rs",
+   "indexed_sha256": "e1dd3c2b6b54bad574420f961aa31cf590e74c0cd7c4f4b25099938c36446560",
+   "current_sha256": "e1dd3c2b6b54bad574420f961aa31cf590e74c0cd7c4f4b25099938c36446560",
+   "citations": 2,
+   "citations_in_file": 2,
+   "drift": false
+  },
+  {
+   "path": "ffxi-dat/src/resource_dir.rs",
+   "indexed_sha256": "25e333bd7a089d3d19f710b1001d0a9178cd9052df66d7c5aa85e1da38db6d59",
+   "current_sha256": "25e333bd7a089d3d19f710b1001d0a9178cd9052df66d7c5aa85e1da38db6d59",
+   "citations": 2,
+   "citations_in_file": 2,
+   "drift": false
+  },
+  {
+   "path": "ffxi-dat/src/sep.rs",
+   "indexed_sha256": "6ec01007d11301e0d03e3648d1a946565a035bb43038c63badc7425d9bdbc144",
+   "current_sha256": "6ec01007d11301e0d03e3648d1a946565a035bb43038c63badc7425d9bdbc144",
+   "citations": 3,
+   "citations_in_file": 3,
+   "drift": false
+  },
+  {
+   "path": "ffxi-dat/src/skel.rs",
+   "indexed_sha256": "b9236d84675171acd3be2946ccc6c315cc75f46f4cd46894c8dc2b4631cb149b",
+   "current_sha256": "b9236d84675171acd3be2946ccc6c315cc75f46f4cd46894c8dc2b4631cb149b",
+   "citations": 3,
+   "citations_in_file": 3,
+   "drift": false
+  },
+  {
+   "path": "ffxi-dat/src/skel_mesh.rs",
+   "indexed_sha256": "0f99d115240faed457ecca047217e872ead6a2025dfa860534928b1220f7f1b6",
+   "current_sha256": "878059093772adf36b5cd1e7f4617bd6955073696bbb5883a059490119c7f7d2",
+   "citations": 1,
+   "citations_in_file": 1,
+   "drift": true
+  },
+  {
+   "path": "ffxi-dat/src/spell_info.rs",
+   "indexed_sha256": "03a48d8047adbf37effcb040d193e22d57072cee7a6aae6d45fc645a80dff460",
+   "current_sha256": "1d71dca6b206ff25cc948a7f437d4778a650dff8875f92edb284fba67e8ec252",
+   "citations": 7,
+   "citations_in_file": 7,
+   "drift": true
+  },
+  {
+   "path": "ffxi-dat/src/sprite_sheet.rs",
+   "indexed_sha256": "0cbd7793724e400fdd1445e418efe94ffc7e83757f1801f59172c0c94fe869dd",
+   "current_sha256": "930809318b539250d4b94d4b313aa2a84b7d96a3f369cf8f6f0318b35adb2fb5",
+   "citations": 12,
+   "citations_in_file": 12,
+   "drift": true
+  },
+  {
+   "path": "ffxi-dat/src/sub_area.rs",
+   "indexed_sha256": "d8842fa9e2c3698fb1e742b6771530b78612801b38bc1cc23479e0ce78c2829a",
+   "current_sha256": "d8842fa9e2c3698fb1e742b6771530b78612801b38bc1cc23479e0ce78c2829a",
+   "citations": 4,
+   "citations_in_file": 4,
+   "drift": false
+  },
+  {
+   "path": "ffxi-dat/src/sysmes.rs",
+   "indexed_sha256": "f889e2541e49b87c152fc07f0c287481c2c0ee0c9ad4a8ce297c6f9785fe4f70",
+   "current_sha256": "f1c50e125425af046cf8f96e8ee6d4f81db4ae60468d733d5020a6e933ed098d",
+   "citations": 1,
+   "citations_in_file": 1,
+   "drift": true
+  },
+  {
+   "path": "ffxi-dat/src/texture.rs",
+   "indexed_sha256": "f59ba4a5d92200da7ce142da7226d083a6e0c293110a21d847b32d6ac1a81a20",
+   "current_sha256": "1b9f654079f35aaffb3e3fe840426ec6a2c88462cf9e15fa9e1789c35db6dc06",
+   "citations": 10,
+   "citations_in_file": 10,
+   "drift": true
+  },
+  {
+   "path": "ffxi-dat/src/ui_element.rs",
+   "indexed_sha256": "63f3e0c2f438813e3abd9b85107dfac460991575a807ad07a63252356d60fc84",
+   "current_sha256": "49569684d9f1db53a026e050d256b8138affac898dce692c6ccc06edfc89c7d5",
+   "citations": 6,
+   "citations_in_file": 6,
+   "drift": true
+  },
+  {
+   "path": "ffxi-dat/src/vehicle.rs",
+   "indexed_sha256": "78209985e7e841cb789e74b22f7db627c1f9f5d9dc1c8752dcb36cf7f5c826c5",
+   "current_sha256": "877ee73e677d8ed416e582a3276935906ec34aee501d8ecad7da24d993f39fcf",
+   "citations": 1,
+   "citations_in_file": 1,
+   "drift": true
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_sha256": "79410134d258c96b07b28353ab2fe62412f789c7a387a65dbfb5a9858b5da578",
+   "current_sha256": "cab275992905af8077863990361a90a7618c569b5c3ef19fb6a01e749337103b",
+   "citations": 17,
+   "citations_in_file": 17,
+   "drift": true
+  },
+  {
+   "path": "ffxi-dat/src/zone_dat.rs",
+   "indexed_sha256": "e096b0adf937896750369016e1a0e635b5343c9e4da282f90adca9a4178d85e4",
+   "current_sha256": "db9fc7dea1f132788e0075e8a3428546f3a9fad3617bfba1e568aea0a5ac5772",
+   "citations": 5,
+   "citations_in_file": 5,
+   "drift": true
+  },
+  {
+   "path": "ffxi-dat/src/zone_interaction.rs",
+   "indexed_sha256": "f098cf513727036fa7a624caf548a005b52ed61c7ec4384e33dedd1a8a545033",
+   "current_sha256": "a95b36690ffba174b01729740682b4423ce76c46653cbf5066a2a6dee4ba1ea1",
+   "citations": 9,
+   "citations_in_file": 9,
+   "drift": true
+  },
+  {
+   "path": "ffxi-install/src/manifest.rs",
+   "indexed_sha256": "de8b99ac4dfb8b0366db1d0828d884977e754c6867a9ef0fe64622429c7d6a45",
+   "current_sha256": "de8b99ac4dfb8b0366db1d0828d884977e754c6867a9ef0fe64622429c7d6a45",
+   "citations": 2,
+   "citations_in_file": 2,
+   "drift": false
+  },
+  {
+   "path": "ffxi-install/src/patch_client.rs",
+   "indexed_sha256": "22c7fb3f4302aff31254a916c553cef82d824f7ef5addc60cd18df85c90a3ecc",
+   "current_sha256": "22c7fb3f4302aff31254a916c553cef82d824f7ef5addc60cd18df85c90a3ecc",
+   "citations": 2,
+   "citations_in_file": 2,
+   "drift": false
+  },
+  {
+   "path": "ffxi-install/src/update.rs",
+   "indexed_sha256": "fbfc06269ed069323d38bb8370fa9bc385853102287f80557708e45bc3f30b61",
+   "current_sha256": "f5c4059e8378882c0914f95d79de581cb62c9a528f942747ba194d35a620382f",
+   "citations": 1,
+   "citations_in_file": 1,
+   "drift": true
+  },
+  {
+   "path": "ffxi-vocab/src/action_anim.rs",
+   "indexed_sha256": "c550dadbfe5fe134e1fb9c54cdde92dc6bd37d754d78255b9add866d296c49ef",
+   "current_sha256": "8b1b478bd0763f6b641b347913a0b4d104155751a670436a2e6b93cde866d93e",
+   "citations": 3,
+   "citations_in_file": 3,
+   "drift": true
+  },
+  {
+   "path": "ffxi-vocab/src/emote_anim.rs",
+   "indexed_sha256": "0c2a6abc3337f0bf6d63846736e612459962b6b81e01c025064489bd5de3a3e9",
+   "current_sha256": "0c2a6abc3337f0bf6d63846736e612459962b6b81e01c025064489bd5de3a3e9",
+   "citations": 1,
+   "citations_in_file": 1,
+   "drift": false
+  },
+  {
+   "path": "ffxi-vocab/src/tp_move_names.rs",
+   "indexed_sha256": "a3685c00f2c8379b3f291da8068f0d7a7ad9b5063315e8e87a73fbb51852cd0a",
+   "current_sha256": "a3685c00f2c8379b3f291da8068f0d7a7ad9b5063315e8e87a73fbb51852cd0a",
+   "citations": 1,
+   "citations_in_file": 1,
+   "drift": false
+  }
+ ],
+ "skipped": [],
+ "prior_audit_check": "No earlier contracts document has citation entries for these 21 files, so none were skipped. Reused by reference: FM-C1 (docs/reference-citation-formats-dat-contracts.json) main_dll_tables; FM-C2 (docs/reference-citation-formats-particle-gen-contracts.json) 0x45/0x4E/0x4F handlers; FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) resource lookup order and ui_element_atlas; EN-C1/EN-C2 (docs/reference-citation-environment-scene-contracts.json, docs/reference-citation-environment-weather-contracts.json) environment record consumers; E-C3 (docs/reference-citation-events-vm-contracts.json) event 0x72; P-C session (docs/reference-citation-protocol-session-contracts.json) 0x0D3 and zone lines; A-C2 (docs/reference-citation-actors-render-contracts.json) action animation path.",
+ "authority": "research/xim, research/XIClient, research/xi-tools, research/XiPackets and research/XiEvents keep attribution only. Claims rest on pinned static reading of build/reference-november at 4cb22de (generated instruction comments and the unpacked DLL), on read-only DAT scans of the local 30261102_0 install and on stored documents with recorded identities. No recomp output is copied into Kuluu or into this document beyond VAs and derived rules. File ids, record layouts and offset bands are recorded as interoperability contracts.",
+ "reference_identity": {
+  "november": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+   "image_base": "0x10000000",
+   "profile": "static reads and DAT scans need no settings"
+  },
+  "install_scans": "Local build/game-installs/30261102_0 on the audit host: 53636 DAT files (4048 with an inexact chunk walk stop early); 0 bad 0x21 sprite-sheet walks (12577 sheets, 1064 lens-flare); Img type census 0xA1 110765, 0xB1 7583, 0x81 271, 0x01 209. ROM/118/114.DAT holds 'mgc_' kind 0x49 with 1024 0x64-byte spell records, none with a negative non-zero decoder remainder. The inflated POL1 payload of FFXiMain.dll equals the unpacked .text. Scripts artifacts/fmc5-survey/scan.py and pol1check.py; scan output sha256 11c3299620656aa26e5c06a20ae478b8c042ec7aafb18b5812459d47ebd0edec. Scripts and outputs stay outside Git.",
+  "stored_observations": "Each cited contracts document and scorecard row keeps its own host, build and settings identity. docs/spell-counter-source-observations.json and docs/spell-cost-metadata-observations.json are October-build corroboration only."
+ },
+ "citations": [
+  {
+   "path": "ffxi-dat/src/pol1.rs",
+   "indexed_line": 3,
+   "line": 3,
+   "line_sha256": "f93c081752bf03df98c43febd67c0c2ffe762c73ab8290c5b0ffbceafac268d0",
+   "current_line_sha256": "f93c081752bf03df98c43febd67c0c2ffe762c73ab8290c5b0ffbceafac268d0",
+   "historical_sources": [
+    "research/xi-tools"
+   ],
+   "contract": "POL1 wraps the compressed FFXiMain code image that the loader inflates at load.",
+   "disposition": "observed contract",
+   "evidence": "Inflating the POL1 payload of the installed 30261102_0 FFXiMain.dll (artifacts/fmc5-survey/pol1check.py) yields bytes equal to the .text section of the unpacked DLL 9ffe724c (sha256 eac3ab43...).",
+   "limits": "The in-process inflater was compared by output, not traced instruction by instruction.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/pol1.rs",
+   "indexed_line": 25,
+   "line": 25,
+   "line_sha256": "799f26b8827cbb82257a2d879aed823b42e3446e540f89b028454e911a1d25b5",
+   "current_line_sha256": "799f26b8827cbb82257a2d879aed823b42e3446e540f89b028454e911a1d25b5",
+   "historical_sources": [
+    "research/xi-tools"
+   ],
+   "contract": "LZSS control-byte scheme of the POL1 payload.",
+   "disposition": "observed contract",
+   "evidence": "Same byte-for-byte equality: Kuluu's decoder output over the installed payload equals the unpacked .text.",
+   "limits": "Output equality only; malformed-input behaviour is not compared.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/resource_dir.rs",
+   "indexed_line": 130,
+   "line": 130,
+   "line_sha256": "44ac0630fe781ccabbaf2d63d2014dd9ef8a3c69207e6df493fc154e0758a8ce",
+   "current_line_sha256": "44ac0630fe781ccabbaf2d63d2014dd9ef8a3c69207e6df493fc154e0758a8ce",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "A routine's resource ids resolve first against its own chunk directory (the local scope).",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): lookup order 0x100722C0 (own directory), then 0x10072270 / 0x10072290 widening; reused from FX-C3 (docs/reference-citation-effects-scheduler-contracts.json) and docs/particle-mesh-lookup-order-observations-20261129.json.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7m8.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/resource_dir.rs",
+   "indexed_line": 325,
+   "line": 325,
+   "line_sha256": "70dc60fa8ad15dcbf70b30c51c8029a0e77479fdfb3d8476202ebc5ba91f442b",
+   "current_line_sha256": "70dc60fa8ad15dcbf70b30c51c8029a0e77479fdfb3d8476202ebc5ba91f442b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Child sequences resolve their ids against the chunk that holds the routine, then widen.",
+   "disposition": "observed contract",
+   "evidence": "Same lookup order as line 130 (0x100722C0, 0x10072270, 0x10072290).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7m8.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sep.rs",
+   "indexed_line": 3,
+   "line": 3,
+   "line_sha256": "2a0c6fbc58dbdce56bc85e39f426a8056e4bfd1fe218376ed9157697c4946295",
+   "current_line_sha256": "2a0c6fbc58dbdce56bc85e39f426a8056e4bfd1fe218376ed9157697c4946295",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Sep (kind 0x3D) resource: SE id at body +0x08 and a loop flag in the sign bit of body +0x0C.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): kind 0x3D case 0x100717B4; the Sep vtable slot 16 is 0x10036770, which returns [res+0x3C] >> 31 (object +0x3C = body +0x0C). The SE id at object +0x38 is read at 0x1003684B and 0x10036893.",
+   "limits": "Only the field reads are traced.",
+   "next_existing_work": [
+    "kuluu-next-7m8.22"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sep.rs",
+   "indexed_line": 9,
+   "line": 9,
+   "line_sha256": "5d60151765cf615dabdc5814ba010a33cb9e4f5d5ff5c1c2d8feceb3784eb540",
+   "current_line_sha256": "5d60151765cf615dabdc5814ba010a33cb9e4f5d5ff5c1c2d8feceb3784eb540",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "A sound element with the loop flag replays its SE until stopped.",
+   "disposition": "partial",
+   "evidence": "The loop bit getter 0x10036770 is observed. The replay or stop consequence in the sound element path is not traced.",
+   "limits": "Audio timing needs a paired trial.",
+   "next_existing_work": [
+    "kuluu-next-7m8.22"
+   ],
+   "scorecard_rows": [
+    "audio: Weather ambient sounds (rain, squall, wind, gales, thunder, thunderstorms, snow)"
+   ]
+  },
+  {
+   "path": "ffxi-dat/src/sep.rs",
+   "indexed_line": 52,
+   "line": 52,
+   "line_sha256": "c352acb652585ce76a3945404b92cb2a63ac08b15ec4266136552b177fe74a0f",
+   "current_line_sha256": "c352acb652585ce76a3945404b92cb2a63ac08b15ec4266136552b177fe74a0f",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Sep FourCC check and activation time read.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): CheckFourCC 0x1018B1A0 and GetActivateTime 0x10072180; the ambient picker 0x1018B2A0..0x1018BCBF calls both.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7m8.22"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/skel.rs",
+   "indexed_line": 3,
+   "line": 3,
+   "line_sha256": "940a6033cc520ac5e84086685faf0b57f4ae18bac32df493419c89bb1e3d406b",
+   "current_line_sha256": "940a6033cc520ac5e84086685faf0b57f4ae18bac32df493419c89bb1e3d406b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Skeleton standard-position (attach point) records.",
+   "disposition": "partial",
+   "evidence": "Attach slot reads are observed at 0x100D5C64 (look-at, slot 3) and 0x1002AC7A/0x1002AC7F (bend slot 7). The full StandardPosition layout and its other consumers are not traced.",
+   "limits": "Field names other than slots 3 and 7 rest on naming only.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/skel.rs",
+   "indexed_line": 6,
+   "line": 6,
+   "line_sha256": "6e68c45b419036455057900603026372236d81172d64987a1c87e5087cb9e9c8",
+   "current_line_sha256": "6e68c45b419036455057900603026372236d81172d64987a1c87e5087cb9e9c8",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "The in-world look-at aims at standard position slot 3.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): 0x100D5C64 reads attach slot 3 for the look-at target. Kuluu's comment cites RVA 0xD5C86 in retail-2026-09; the pinned equivalent is 0x100D5C64.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/skel.rs",
+   "indexed_line": 8,
+   "line": 8,
+   "line_sha256": "7c3b7bacb1177a9ce538015212dbd55ef81a63505ffe59ec51b0d2872bbef3c1",
+   "current_line_sha256": "7c3b7bacb1177a9ce538015212dbd55ef81a63505ffe59ec51b0d2872bbef3c1",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "The bend's second record bends the bone of reference slot 7.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): 0x1002AC7A / 0x1002AC7F read slot 7 for the second bend record.",
+   "limits": "The EID_CHEST name is a label only.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/skel_mesh.rs",
+   "indexed_line": 21,
+   "line": 21,
+   "line_sha256": "b7110b68c0f79ae9ee00f4192aeced49c1cbf87ec661e8b4d6a8f8c358203e75",
+   "current_line_sha256": "b7110b68c0f79ae9ee00f4192aeced49c1cbf87ec661e8b4d6a8f8c358203e75",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Skeleton mesh header bytes flag0, displayType, flag2 and flag3 are undecoded.",
+   "disposition": "partial",
+   "evidence": "Kuluu now uses flag2/flag3 as reflection selectors (kuluu-render ffxi_actor_render.rs:1534), so the comment that they are undecoded is stale. Their consumer in the reference is not traced.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-fk50.41"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/spell_info.rs",
+   "indexed_line": 7,
+   "line": 7,
+   "line_sha256": "22ae57eab5d3750b6b86cbe1e55a843be14b66b3bffd3fb7e44ab377a7b84f95",
+   "current_line_sha256": "22ae57eab5d3750b6b86cbe1e55a843be14b66b3bffd3fb7e44ab377a7b84f95",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "The client reads its own spell table: file 81, kind 0x49, 0x64-byte records.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): loader 0x101687A0 calls FindResource for kind 0x49 and stores body+0x30 at [0x10668C2C]; it decodes 0x64-byte blocks through 0x1021FE80 (call 0x10168880, push 0x64, stride 0x64) and kind 0x53 0x30-byte records at 0x101688AA. Installed ROM/118/114.DAT holds 'mgc_' kind 0x49, body 102416 bytes, 1024 records.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/spell_info.rs",
+   "indexed_line": 10,
+   "line": 10,
+   "line_sha256": "a2cc9ce488021fb888cdc42a714c88f6167f38e100c6bd5859b667e37212d719",
+   "current_line_sha256": "a2cc9ce488021fb888cdc42a714c88f6167f38e100c6bd5859b667e37212d719",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Per-block rotate decoding of spell records.",
+   "disposition": "observed contract",
+   "evidence": "Decoder 0x1021FE80 (line 152 entry).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/spell_info.rs",
+   "indexed_line": 27,
+   "line": 27,
+   "line_sha256": "d6ae39ca4c4f4bb1df143cb058ef7323ad518ae10af0eb85854b38f6ab04d26f",
+   "current_line_sha256": "d6ae39ca4c4f4bb1df143cb058ef7323ad518ae10af0eb85854b38f6ab04d26f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Spell castTime and recastDelay are stored in 0.25 s units.",
+   "disposition": "partial",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): recast getter 0x1022C94E reads byte +0x0D x 15 into the 60-tick timer slot 0x10668398 (quarter seconds at 60 ticks/s); it forces 0 under effects 0x30 and 0xE6. The cast byte +0x0C is multiplied by 20 at 0x1022C9E1 and passed to 0x1012D5D0, a float timer on 0x106229F0, whose unit is not traced. October corroboration: docs/spell-counter-source-observations.json (recast x 15).",
+   "limits": "Cast-time unit is open; the matched casting-gauge row covers the visible result.",
+   "next_existing_work": [],
+   "scorecard_rows": [
+    "menus-level-2: Magic: Casting Time gauge during a self-cast"
+   ]
+  },
+  {
+   "path": "ffxi-dat/src/spell_info.rs",
+   "indexed_line": 32,
+   "line": 32,
+   "line_sha256": "30fbe6c0c27cfbdc50ff47cc5c89c942d2741a86a468b9935c968d9408811168",
+   "current_line_sha256": "30fbe6c0c27cfbdc50ff47cc5c89c942d2741a86a468b9935c968d9408811168",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Word 0x00 is the spell id the cast lookup keys on; word 0x3E is a menu ordinal.",
+   "disposition": "partial",
+   "evidence": "Installed data: the record ordinal equals word 0x00 for 1..1023 (docs/spell-cost-metadata-observations.json, October build; rechecked on the 30261102_0 file). The getter at 0x1022C94E indexes records by spell id (stride 100), which agrees.",
+   "limits": "The role of word 0x3E is not traced.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/spell_info.rs",
+   "indexed_line": 40,
+   "line": 52,
+   "line_sha256": "bdd3a24d167e8e242c07264f0fa2a150480367ccc24ad45736ee153e5f6aae4f",
+   "current_line_sha256": "bdd3a24d167e8e242c07264f0fa2a150480367ccc24ad45736ee153e5f6aae4f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "MagicType byte +0x02 is the client's cast-animation class.",
+   "disposition": "unresolved caller",
+   "evidence": "The reader of record byte +0x02 is not located. A-C2 (docs/reference-citation-actors-render-contracts.json) records the action animation path as partial.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-ptu4"
+   ],
+   "scorecard_rows": [
+    "world-render: Spell casting animation and aura: black magic (Stone)"
+   ]
+  },
+  {
+   "path": "ffxi-dat/src/spell_info.rs",
+   "indexed_line": 72,
+   "line": 84,
+   "line_sha256": "e16d16e747e1fa8af4029cd9174d3521a3d492db58afd79b8228fb8557783add",
+   "current_line_sha256": "e16d16e747e1fa8af4029cd9174d3521a3d492db58afd79b8228fb8557783add",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "The cast-motion clip is 'ca' plus a MagicType suffix.",
+   "disposition": "unresolved caller",
+   "evidence": "No pinned reader of the suffix table was located; the clip choice is visible in the spell casting animation rows.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-ptu4"
+   ],
+   "scorecard_rows": [
+    "world-render: Spell casting animation and aura: black magic (Stone)"
+   ]
+  },
+  {
+   "path": "ffxi-dat/src/spell_info.rs",
+   "indexed_line": 105,
+   "line": 152,
+   "line_sha256": "126a68830a30c69be17a531d39eb1bcd913bfcde03f35a66062b83e40555ace9",
+   "current_line_sha256": "126a68830a30c69be17a531d39eb1bcd913bfcde03f35a66062b83e40555ace9",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Rotate amount from popcounts of bytes 2, 11 and 12; those bytes stay unrotated.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): 0x1021FE80: dividend = popcount(b2) - popcount(b11) + popcount(b12); idiv 5; index = abs(remainder); jump table 0x1021FFEC maps 0..4 to rotate-left 1, 7, 2, 6, 3; bytes 2, 0x0B and 0x0C are skipped. Kuluu's rotate-right map equals this for indexes 0..4.",
+   "limits": "Kuluu maps a negative remainder to no rotation; the reference uses abs. No installed record has a negative non-zero remainder (0 of 1024), so the difference is latent. See open_questions.",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sprite_sheet.rs",
+   "indexed_line": 7,
+   "line": 7,
+   "line_sha256": "468f40a67a3acdace17433c450e49fd0466662b34d49357f6fce746ad89ad0a4",
+   "current_line_sha256": "468f40a67a3acdace17433c450e49fd0466662b34d49357f6fce746ad89ad0a4",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Sprite sheet (0x21) mesh walk layout.",
+   "disposition": "observed contract",
+   "evidence": "Install census: every 0x21 resource walks cleanly (0 bad of 12577; 1064 lens-flare sheets). docs/sun-lens-flare-research-20261202.md (pinned 4cb22de): flare draw 0x100548D0, quads 0x1003EBF0. Kind 0x20 Img case 0x100712F3 (vtable 0x1032D8AC), 0x21 sprite sheet 0x10071585 (vtable 0x1032D720), 0x31 UI 0x100715E3 (vtable 0x1032D6C8), 0x36 RID 0x10071402, 0x49 0x1007183A, 0x3D Sep 0x100717B4; FindResource 0x10074310 under root [0x1047E2D8]; each object copies the 16-byte chunk header to +0x20, so the body starts at object +0x30.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sprite_sheet.rs",
+   "indexed_line": 31,
+   "line": null,
+   "line_sha256": "69b7c33912e5a79c34a5ede2a4f8bcf04fd53140a86e0fa277294b85b6f23382",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) Lens-flare frame offset places the element along the sun to screen-centre axis.",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed comment removed. Successors: sprite_sheet.rs:30, :45 and :73-83. They agree with docs/sun-lens-flare-research-20261202.md: anchor = sun + (opposite - sun) x offset; mesh unit 1/16 of the screen.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-67jg"
+   ],
+   "scorecard_rows": [],
+   "successor": "sprite_sheet.rs:30"
+  },
+  {
+   "path": "ffxi-dat/src/sprite_sheet.rs",
+   "indexed_line": 57,
+   "line": 66,
+   "line_sha256": "3127ed0c4ca6f86751a883b569f6475f3a6525129e17a16fd37640b8bb312963",
+   "current_line_sha256": "3127ed0c4ca6f86751a883b569f6475f3a6525129e17a16fd37640b8bb312963",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Sprite vertex colour bytes run B, G, R, A (D3DCOLOR).",
+   "disposition": "observed contract",
+   "evidence": "Paired lens-flare comparison matched under kuluu-next-dczc (dczc.1, dczc.2).",
+   "limits": "The sprite FVF declaration in the flare draw was not read.",
+   "next_existing_work": [
+    "kuluu-next-67jg"
+   ],
+   "scorecard_rows": [
+    "world-render: sun flare: Selbina dock, sun about 31 deg up in the west behind the sky cloud layer: no disc, no flare and no full-s"
+   ]
+  },
+  {
+   "path": "ffxi-dat/src/sprite_sheet.rs",
+   "indexed_line": 58,
+   "line": 67,
+   "line_sha256": "e4dcb63bb1e3b09fe393705145d74af248f4be09bd4529431183f25c8da825a2",
+   "current_line_sha256": "e4dcb63bb1e3b09fe393705145d74af248f4be09bd4529431183f25c8da825a2",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "The colour field is one D3DCOLOR, not RGBA.",
+   "disposition": "observed contract",
+   "evidence": "Same paired flare evidence as line 66.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-67jg"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sprite_sheet.rs",
+   "indexed_line": 75,
+   "line": 82,
+   "line_sha256": "2499f2392b695a81a2349c1473c6587540f0eae27ea70b55ce2d10263b78e11d",
+   "current_line_sha256": "2499f2392b695a81a2349c1473c6587540f0eae27ea70b55ce2d10263b78e11d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Each mesh is { u16 == 1, u8 quad count, u8, ... }.",
+   "disposition": "observed contract",
+   "evidence": "Install census as line 7 (0 bad walks).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sprite_sheet.rs",
+   "indexed_line": 179,
+   "line": 216,
+   "line_sha256": "83b6008777503c818803c098889210341fd6651ac2c14772be9d88f7d757ec2b",
+   "current_line_sha256": "83b6008777503c818803c098889210341fd6651ac2c14772be9d88f7d757ec2b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Per-mesh offset walk shares the frame walk.",
+   "disposition": "observed contract",
+   "evidence": "Install census as line 7; flare research doc as line 31.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sprite_sheet.rs",
+   "indexed_line": 290,
+   "line": 326,
+   "line_sha256": "2cb356788bd0bec8b101b386a11486e13d9bb3d8fdc27a56607d3cc865380241",
+   "current_line_sha256": "2cb356788bd0bec8b101b386a11486e13d9bb3d8fdc27a56607d3cc865380241",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x4E day-of-week colour table for sprite sheets.",
+   "disposition": "partial",
+   "evidence": "FM-C2 (docs/reference-citation-formats-particle-gen-contracts.json): 0x4E handler 0x1004DDB6. The modulate order is open.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4"
+   ],
+   "scorecard_rows": [
+    "hud: Moon phase on the HUD (no icon in either)"
+   ]
+  },
+  {
+   "path": "ffxi-dat/src/sprite_sheet.rs",
+   "indexed_line": 296,
+   "line": 332,
+   "line_sha256": "5537774b82f8ef1403622b62559636a5c5d6657256b11c308a3a53f0d3dc558c",
+   "current_line_sha256": "5537774b82f8ef1403622b62559636a5c5d6657256b11c308a3a53f0d3dc558c",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0x45 moon-phase sprite-sheet updater; 0x4F table.",
+   "disposition": "partial",
+   "evidence": "FM-C2: 0x45 0x1004DB92, 0x4F 0x1004DBEB; docs/moon-phase-sheet-observations.md (pinned).",
+   "limits": "The modulate order is open.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sprite_sheet.rs",
+   "indexed_line": 422,
+   "line": 458,
+   "line_sha256": "bed4aef6509cb0a29e1461d742ff7414e995a14a6cc246d117773ef9bb7585ac",
+   "current_line_sha256": "bed4aef6509cb0a29e1461d742ff7414e995a14a6cc246d117773ef9bb7585ac",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "The first of four floats is the lens-flare offset.",
+   "disposition": "observed contract",
+   "evidence": "docs/sun-lens-flare-research-20261202.md (pinned): draw 0x100548D0 reads the per-mesh offset; install census as line 7.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sprite_sheet.rs",
+   "indexed_line": 470,
+   "line": 560,
+   "line_sha256": "2cac8f9acd55c8a21f05fd4deef2168a2bceff825167dc621386359a7bd0420b",
+   "current_line_sha256": "2cac8f9acd55c8a21f05fd4deef2168a2bceff825167dc621386359a7bd0420b",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Colour bytes run B, G, R, A.",
+   "disposition": "observed contract",
+   "evidence": "Same paired flare evidence as line 66.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-67jg"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sprite_sheet.rs",
+   "indexed_line": 565,
+   "line": 655,
+   "line_sha256": "d49170ec27dac17423748b8d6f7ae69a01f72c79970c916370b5ad659e1ab936",
+   "current_line_sha256": "d49170ec27dac17423748b8d6f7ae69a01f72c79970c916370b5ad659e1ab936",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "The halo 'kasa' is the earlier Moon-attached generator.",
+   "disposition": "partial",
+   "evidence": "FM-C2 0x45 handler 0x1004DB92; docs/moon-phase-sheet-observations.md. Generator order selection is install data.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sprite_sheet.rs",
+   "indexed_line": 684,
+   "line": 774,
+   "line_sha256": "15389f17aebf908cb6e1c71d515329ca9d0f1291c565e51f962b9196e9ca0479",
+   "current_line_sha256": "15389f17aebf908cb6e1c71d515329ca9d0f1291c565e51f962b9196e9ca0479",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "The scrape takes the first 0x45 generator in the file.",
+   "disposition": "partial",
+   "evidence": "As line 655.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sub_area.rs",
+   "indexed_line": 5,
+   "line": 5,
+   "line_sha256": "bfbebe420b82915d51406ed4f72a43e0d3053963e07fbf9dc1105bb7574947f8",
+   "current_line_sha256": "bfbebe420b82915d51406ed4f72a43e0d3053963e07fbf9dc1105bb7574947f8",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Two zone model load slots (MAX_ZONE_LOAD_COUNT 2).",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): slot index [esi+0x38] selects stride-0x78 slots from +0x60; a sub-area load sets slot 1 at 0x10179EEA.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7r2t"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sub_area.rs",
+   "indexed_line": 20,
+   "line": 20,
+   "line_sha256": "79a80e61c13253f465c21af41f4ce2b4ea69ad35c19f53b4394599945b6c91e2",
+   "current_line_sha256": "79a80e61c13253f465c21af41f4ce2b4ea69ad35c19f53b4394599945b6c91e2",
+   "historical_sources": [
+    "research/xi-tools"
+   ],
+   "contract": "Interior DAT id = sub-area id + 0x64, or + 0x144F7 in the high band.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): 0x10179E08..0x10179E1C (same rule at 0x10179F2D, 0x1017A364, 0x1017A481): id >= 0x2BC or id >= 0x258 adds 0x144F7, else 0x64.",
+   "limits": "A sibling at 0x1017A440 uses +0x9B97 / +0x14817 with the same split; that file family is not traced.",
+   "next_existing_work": [
+    "kuluu-next-7r2t"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sub_area.rs",
+   "indexed_line": 24,
+   "line": 24,
+   "line_sha256": "aadc81e73b4b1409663fb1e6dff9e91a3327863697f69a835be36b1b1b702644",
+   "current_line_sha256": "aadc81e73b4b1409663fb1e6dff9e91a3327863697f69a835be36b1b1b702644",
+   "historical_sources": [
+    "research/xi-tools"
+   ],
+   "contract": "Which offset applies: the split boundary.",
+   "disposition": "partial",
+   "evidence": "Pinned predicate is id >= 600 (0x258; the >= 0x2BC test is redundant). Kuluu uses SUB_AREA_ID_HIGH_MIN 0x271 (625). No shipped id falls in 600..624, so the difference is latent.",
+   "limits": "See open_questions.",
+   "next_existing_work": [
+    "kuluu-next-7r2t"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sub_area.rs",
+   "indexed_line": 486,
+   "line": 486,
+   "line_sha256": "efe516163ebe8be076848ca60722f79a1fbf3ea2fb0100d2de2e1772aa5ab008",
+   "current_line_sha256": "efe516163ebe8be076848ca60722f79a1fbf3ea2fb0100d2de2e1772aa5ab008",
+   "historical_sources": [
+    "research/xi-tools"
+   ],
+   "contract": "Worked example: Lower Jeuno interior file.",
+   "disposition": "observed contract",
+   "evidence": "Follows from the pinned rule at 0x10179E08 and Kuluu's installed-data test.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7r2t"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/sysmes.rs",
+   "indexed_line": 283,
+   "line": 384,
+   "line_sha256": "c84b804855adb66e3b50c51f57f72eb6ecd326846d61850a0e930cc7710b2b7a",
+   "current_line_sha256": "c84b804855adb66e3b50c51f57f72eb6ecd326846d61850a0e930cc7710b2b7a",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "IsContainer selects FIND_IN over FIND_ON; a zero LootUniqueNo selects the first-person line.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): 0x0D2 handler 0x100ECC70 at 0x100ECF41..0x100ECF5B: msg = 0x10 + (packet+0x16 != 0 ? 0xCA : 0), emitted only when packet+8 is non-zero. 0x0D3 handler 0x100ED0C0 picks YOU_OBTAIN 0x83 vs 0x12 on a zero LootUniqueNo (docs/reference-citation-protocol-session-contracts.json).",
+   "limits": "The comment attributes both choices to 0x0D3; the IsContainer choice belongs to 0x0D2.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.26"
+   ],
+   "scorecard_rows": [
+    "combat: Treasure pool: obtain, requirements and lost lines"
+   ]
+  },
+  {
+   "path": "ffxi-dat/src/texture.rs",
+   "indexed_line": 83,
+   "line": 111,
+   "line_sha256": "3987a9fd2a20310ceedd8ba82c4f3f02e07fbbca9dddd11332cc8f3a6af854fe",
+   "current_line_sha256": "3987a9fd2a20310ceedd8ba82c4f3f02e07fbbca9dddd11332cc8f3a6af854fe",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A 16-byte texture name splits into an 8-byte namespace and an 8-byte local name.",
+   "disposition": "partial",
+   "evidence": "docs/texture-alpha-upload-observations-20261129.json (pinned 4cb22de): the chunk handler 0x1001D800 copies a 16-byte name at header +1 and looks it up whole. The 8+8 split is not traced.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7m8.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/texture.rs",
+   "indexed_line": 112,
+   "line": 140,
+   "line_sha256": "db99bd0ca41e2833f0de1504b17792b022cc8d5a3dd21ff4944b5eb2469011b2",
+   "current_line_sha256": "db99bd0ca41e2833f0de1504b17792b022cc8d5a3dd21ff4944b5eb2469011b2",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "0xB1 repeats the 0x91 palettised layout with one extra u32.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): header parse 0x1001D940..0x1001DB80; jump table 0x1001DB84: kind 3 (0xB1) goes to 0x1001DA3F, which reads one extra u32 (docs/texture-alpha-upload-observations-20261129.json).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/texture.rs",
+   "indexed_line": 116,
+   "line": 144,
+   "line_sha256": "4582e527b9c83da01468b3b97f08338753e202699003bc67704b8002963adf9c",
+   "current_line_sha256": "4582e527b9c83da01468b3b97f08338753e202699003bc67704b8002963adf9c",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Texture header: flag byte, 16-byte name, 40-byte info block.",
+   "disposition": "observed contract",
+   "evidence": "Same handler; kind = (flag >> 4) & 7, bit 7 marks DXT-capable.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/texture.rs",
+   "indexed_line": 121,
+   "line": 149,
+   "line_sha256": "04d6d2fd012b2370623111669aa848193f8ec17e780df38e6283f0f07e5a0cf6",
+   "current_line_sha256": "04d6d2fd012b2370623111669aa848193f8ec17e780df38e6283f0f07e5a0cf6",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Kinds 0x01/0x81 carry a name like the others.",
+   "disposition": "observed contract",
+   "evidence": "Jump table 0x1001DB84: kinds 0 and 1 share 0x1001DA54 after the common name copy.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/texture.rs",
+   "indexed_line": 122,
+   "line": 150,
+   "line_sha256": "96ad90677fa655c18c3de14d00829a779f285246063fee3d6dbbefa73f7b3540",
+   "current_line_sha256": "96ad90677fa655c18c3de14d00829a779f285246063fee3d6dbbefa73f7b3540",
+   "historical_sources": [
+    "research/AGENTS"
+   ],
+   "contract": "Name present on 0x01/0x81 (authority tier remark).",
+   "disposition": "observed contract",
+   "evidence": "As line 149. The tier remark carries no authority.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/texture.rs",
+   "indexed_line": 164,
+   "line": null,
+   "line_sha256": "e7b7d2dd12bf7d63f2afb1d90afe77b9c3c0280b2dad6a3008ff3c08362b0b6f",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) 0xB1 reads one extra header word before the payload.",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed comment removed. Successor texture.rs:194 (EXT_HEADER_WORD); pinned kind-3 path 0x1001DA3F as line 140.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": [],
+   "successor": "texture.rs:194"
+  },
+  {
+   "path": "ffxi-dat/src/texture.rs",
+   "indexed_line": 209,
+   "line": 241,
+   "line_sha256": "202a681d99e13a4fa113586c8752f0890f4d3f6a18e70db854dfb2a9191e9130",
+   "current_line_sha256": "202a681d99e13a4fa113586c8752f0890f4d3f6a18e70db854dfb2a9191e9130",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Kinds 0 and 1 share one format path.",
+   "disposition": "observed contract",
+   "evidence": "Jump table 0x1001DB84: kinds 0 and 1 go to 0x1001DA54.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/texture.rs",
+   "indexed_line": 684,
+   "line": 804,
+   "line_sha256": "a8d3256782c799f5e1eeab8d4963f87ecd01818c6577a4da867410894507ff54",
+   "current_line_sha256": "a8d3256782c799f5e1eeab8d4963f87ecd01818c6577a4da867410894507ff54",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test fixture: file 3020 name 'venom1  fir     '.",
+   "disposition": "partial",
+   "evidence": "Install fact; the namespace/local split is untraced as line 111.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7m8.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/texture.rs",
+   "indexed_line": 708,
+   "line": 828,
+   "line_sha256": "2dcda2e712eb480612721faa6a4f97de4c7ef9d57bc62854b0670335795e791f",
+   "current_line_sha256": "2dcda2e712eb480612721faa6a4f97de4c7ef9d57bc62854b0670335795e791f",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "The texture name is copied before any format branch.",
+   "disposition": "observed contract",
+   "evidence": "0x1001D940..: the name copy precedes the jump through 0x1001DB84.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/texture.rs",
+   "indexed_line": 725,
+   "line": 845,
+   "line_sha256": "594cfa71010dd74a7dced25a53a118feb544774ef834fffa9e16e3e3609c5418",
+   "current_line_sha256": "594cfa71010dd74a7dced25a53a118feb544774ef834fffa9e16e3e3609c5418",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Info block is 40 bytes, then width and height.",
+   "disposition": "observed contract",
+   "evidence": "Header parse 0x1001D940..0x1001DB80.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/ui_element.rs",
+   "indexed_line": 3,
+   "line": 3,
+   "line_sha256": "ad1600c8a109ab18b1c3df7ee952e923a613a040a1caeaacf7d41d16b70e61fa",
+   "current_line_sha256": "ad1600c8a109ab18b1c3df7ee952e923a613a040a1caeaacf7d41d16b70e61fa",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "UI component records are menu-shape quads addressed by (group name, index).",
+   "disposition": "partial",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): kind 0x31 case 0x100715E3 (vtable 0x1032D6C8). The group lookup and the quad reader are not located.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.9"
+   ],
+   "scorecard_rows": [
+    "map: Map: side menu skin and cursor"
+   ]
+  },
+  {
+   "path": "ffxi-dat/src/ui_element.rs",
+   "indexed_line": 14,
+   "line": 14,
+   "line_sha256": "9f4820df9aa3a0c9aa396728ae1d7c688072bbc702cb5947ce22a6e387f28318",
+   "current_line_sha256": "9f4820df9aa3a0c9aa396728ae1d7c688072bbc702cb5947ce22a6e387f28318",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "UI sheet file 39542 = ROM/119/51.DAT.",
+   "disposition": "partial",
+   "evidence": "Install fact (as FX-C3 ui_element_atlas:35). The executable selector of this file id is not traced.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/ui_element.rs",
+   "indexed_line": 21,
+   "line": 21,
+   "line_sha256": "30285a998385a761601ebf1ce94321191e661d6f1ac939782eafdaf52ec7e5da",
+   "current_line_sha256": "30285a998385a761601ebf1ce94321191e661d6f1ac939782eafdaf52ec7e5da",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Packed 61-byte QuadData layout, offsets 16..45.",
+   "disposition": "partial",
+   "evidence": "Kind 0x31 resource observed; the quad reader is not located.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/ui_element.rs",
+   "indexed_line": 37,
+   "line": 37,
+   "line_sha256": "468f05fa1c163fe643f565cbc386ec8fbb9d795410f46c5892fc7cf32073c603",
+   "current_line_sha256": "468f05fa1c163fe643f565cbc386ec8fbb9d795410f46c5892fc7cf32073c603",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "TexCoordFlags NONE.",
+   "disposition": "partial",
+   "evidence": "As line 21.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/ui_element.rs",
+   "indexed_line": 42,
+   "line": 42,
+   "line_sha256": "915e81a3bc44997eeefad321b41b05b5527b819c7032ddbbad82db1f7484cf8a",
+   "current_line_sha256": "915e81a3bc44997eeefad321b41b05b5527b819c7032ddbbad82db1f7484cf8a",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "BlendFactor field.",
+   "disposition": "partial",
+   "evidence": "As line 21.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/ui_element.rs",
+   "indexed_line": 553,
+   "line": 556,
+   "line_sha256": "2adafca2e7f0228f63ca82da78fa42960aa5d89784bbe1d483578a4bafb8b4ef",
+   "current_line_sha256": "2adafca2e7f0228f63ca82da78fa42960aa5d89784bbe1d483578a4bafb8b4ef",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "'menu    framesus' aliases the JP 'menu    frames  ' group.",
+   "disposition": "partial",
+   "evidence": "Install fact on both known clients; the alias rule in the executable is not traced.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.9"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/vehicle.rs",
+   "indexed_line": 91,
+   "line": 129,
+   "line_sha256": "14490f007298722129fa0235b3d2f0afc25292671973633fa6da3345d1693bdb",
+   "current_line_sha256": "14490f007298722129fa0235b3d2f0afc25292671973633fa6da3345d1693bdb",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Voyage spline precompute: MIN_CHORD 0.01.",
+   "disposition": "unresolved caller",
+   "evidence": "The consumer of point-list kind 0x3E was not located; the many push 0x3E sites are mostly unrelated.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.30.1"
+   ],
+   "scorecard_rows": [
+    "transport: Ship deck during the voyage: deck, rail, weather and sky"
+   ]
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 15,
+   "line": 15,
+   "line_sha256": "a53bce74953ad509578b731ca164d740cf0a3dd87a4c260d09056bb809580a0b",
+   "current_line_sha256": "a53bce74953ad509578b731ca164d740cf0a3dd87a4c260d09056bb809580a0b",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Environment record byte +0 == 1 means indoors.",
+   "disposition": "observed contract",
+   "evidence": "EN-C1 and EN-C2 (docs/reference-citation-environment-scene-contracts.json, docs/reference-citation-environment-weather-contracts.json) and docs/particle-environment-light-op90-observations-20261129.json (pinned).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 20,
+   "line": 22,
+   "line_sha256": "528042780f9718dcdec9f0af1e7ff819d75a0e0e47ce79f723c3e89505f7850f",
+   "current_line_sha256": "528042780f9718dcdec9f0af1e7ff819d75a0e0e47ce79f723c3e89505f7850f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Indoors, the moon-colour bytes are a signed to-light direction.",
+   "disposition": "unresolved caller",
+   "evidence": "EN-C1 sun_moon.rs:481 left the consumer unresolved; no pinned reader found.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-fk50.53"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 29,
+   "line": 31,
+   "line_sha256": "6fe47402a80c64d5602ad0b96c0ccf2c29dc0eacb4455480b20e16be4e92d88c",
+   "current_line_sha256": "6fe47402a80c64d5602ad0b96c0ccf2c29dc0eacb4455480b20e16be4e92d88c",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Model-block diffuse multiplier at +36.",
+   "disposition": "unresolved caller",
+   "evidence": "Consumer not traced; owned by dwfc.8.3.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 39,
+   "line": 41,
+   "line_sha256": "e6d70e113d903ceec478fdfdf4d3e2bae121d5bc9cd35f5f72c6c62e8c38c102",
+   "current_line_sha256": "e6d70e113d903ceec478fdfdf4d3e2bae121d5bc9cd35f5f72c6c62e8c38c102",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Terrain-block diffuse multiplier at +68.",
+   "disposition": "unresolved caller",
+   "evidence": "As line 31.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 45,
+   "line": 47,
+   "line_sha256": "fcd396962b3871d6e5d049e7a9fe9155d6fddf246f8d7fcd6d6bd9280134d2a3",
+   "current_line_sha256": "fcd396962b3871d6e5d049e7a9fe9155d6fddf246f8d7fcd6d6bd9280134d2a3",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Record clear colour at +76.",
+   "disposition": "unresolved caller",
+   "evidence": "EN-C2 weather.rs:610 left the consumer unresolved.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 49,
+   "line": 51,
+   "line_sha256": "ba9b7f287d003a579c5b25717d1141e2dab25806d78c547c3b058930a9f5a924",
+   "current_line_sha256": "ba9b7f287d003a579c5b25717d1141e2dab25806d78c547c3b058930a9f5a924",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "The clear colour shows only indoors, where the dome is not drawn.",
+   "disposition": "unresolved caller",
+   "evidence": "As line 47.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 147,
+   "line": 195,
+   "line_sha256": "95269b8cb2d5cbb63857596da8c25fd43b13cd9e056b1de452a81f8d66e79099",
+   "current_line_sha256": "95269b8cb2d5cbb63857596da8c25fd43b13cd9e056b1de452a81f8d66e79099",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "COLOR_BIAS tint below the 0xCC threshold.",
+   "disposition": "unresolved caller",
+   "evidence": "The op 0x90 particle consumer uses bytes/255 with no bias and no 0.5 ceiling (docs/particle-environment-light-op90-observations-20261129.json); that is a particle path, so it does not decide the actor or terrain lighting path.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.3",
+    "kuluu-next-fk50.53"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 152,
+   "line": null,
+   "line_sha256": "e2b78a38526fc0b51f1de84e7841736cf204a2d224823d8b1aa20f51b6a6813b",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) diffuseToColor: byte/255 x mul, bias iff every channel < 0xCC/0xFF.",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed comment removed. Successor weather.rs:211 (diffuse_to_color); its consumer is unresolved as line 195.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.3"
+   ],
+   "scorecard_rows": [],
+   "successor": "weather.rs:211"
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 170,
+   "line": 244,
+   "line_sha256": "a9d9859ccefeb89eb89173ab7f5f136d140ff83886cf2b70f354566c8132ece6",
+   "current_line_sha256": "a9d9859ccefeb89eb89173ab7f5f136d140ff83886cf2b70f354566c8132ece6",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Ambient: bias iff every raw byte < 0xCC, channel = bias x byte / 510, ceiling 0.5.",
+   "disposition": "unresolved caller",
+   "evidence": "As line 195.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.3",
+    "kuluu-next-fk50.53"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 192,
+   "line": 266,
+   "line_sha256": "c76a22ba158b98be3f22a3053fcff15d8b059832eb3989f7fdb4f93782207f2c",
+   "current_line_sha256": "c76a22ba158b98be3f22a3053fcff15d8b059832eb3989f7fdb4f93782207f2c",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Indoor direction: signed bytes / 128, normalised.",
+   "disposition": "unresolved caller",
+   "evidence": "As line 22.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-fk50.53"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 247,
+   "line": 321,
+   "line_sha256": "6c0c6d98c7108e0e65ba7c9d097d60b4dd271c4650c870cf6d37c2683a257942",
+   "current_line_sha256": "6c0c6d98c7108e0e65ba7c9d097d60b4dd271c4650c870cf6d37c2683a257942",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Weather type ids in fixed order; the lookup has no bounds check.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): table 0x10378C80 'fine suny clod mist dryw heat rain squl dust sand wind stom snow bliz thdr bolt aura ligt fogd dark' (Kuluu's order); second table 0x10378CD0 fin1/sun1/...; pointer pair 0x10378D20. SetWeatherTable 0x1018D0B0 selects table 0 when the index is >= 2; GetWeatherResourceID 0x1018D0E0 returns table[idx] unchecked; 0x1018D0F0 reverse-searches 0x14 entries.",
+   "limits": "Kuluu has no table-2 selection. See open_questions.",
+   "next_existing_work": [
+    "kuluu-next-7m8.22"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 307,
+   "line": 486,
+   "line_sha256": "17c438a2923346a38019bf062b36ca27e12784e1f6314fe7f88e4fd9c52929ac",
+   "current_line_sha256": "17c438a2923346a38019bf062b36ca27e12784e1f6314fe7f88e4fd9c52929ac",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "FindPrevSound picks the ambient SE of the previous weather.",
+   "disposition": "observed contract",
+   "evidence": "Ambient picker 0x1018B2A0..0x1018BCBF (with sep.rs:52 calls).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7m8.22"
+   ],
+   "scorecard_rows": [
+    "audio: Weather ambient sounds (rain, squall, wind, gales, thunder, thunderstorms, snow)"
+   ]
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 362,
+   "line": 550,
+   "line_sha256": "ca7bf89c0af636ac3a24ee4e7b692cfe94654ce778132060761159631d17f478",
+   "current_line_sha256": "ca7bf89c0af636ac3a24ee4e7b692cfe94654ce778132060761159631d17f478",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Per-weather environment sets live under the zone 'weat' directory.",
+   "disposition": "partial",
+   "evidence": "EN-C2 weat/<type> grouping (install data); the executable directory walk is not traced.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7m8.22"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 554,
+   "line": 743,
+   "line_sha256": "5a5d6d54007d8b657621c9d852bc53a41293d572b0de46a769c39435a38ab071",
+   "current_line_sha256": "5a5d6d54007d8b657621c9d852bc53a41293d572b0de46a769c39435a38ab071",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Hour buckets: floor and ceiling keys bracket the blend.",
+   "disposition": "partial",
+   "evidence": "EN-C2 weather.rs:47 (observed bracketing blend); the 0x057 handler 0x1009F3C0 sets the weather. Bucket wrap at midnight is not traced.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-dwfc.8.3"
+   ],
+   "scorecard_rows": [
+    "world-render: Selbina sky colour at 06:00, 09:00 and 12:00 Vana (clear weather)"
+   ]
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 662,
+   "line": 877,
+   "line_sha256": "803869e84e589e5905fa4807025c540e8d34f111c425319151fe9fc037f3c8f8",
+   "current_line_sha256": "803869e84e589e5905fa4807025c540e8d34f111c425319151fe9fc037f3c8f8",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Forecast head and data files 7032/7033 (low heads) and 7036/7037 (high heads), loaded at string-manager init.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): head files 0x1B78/0x1B7C load at 0x100954CB / 0x100954DC; (0x1B78 = 7032, 0x1B7C = 7036; data files follow each head). Event 0x72 handler 0x100B84B0 reads them (E-C3, docs/reference-citation-events-vm-contracts.json).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 695,
+   "line": null,
+   "line_sha256": "bc02c514c866b677ad3260f4f885afdd6621e1c122554a683700e52f62a14055",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "(Removed) The three forecast values 0x72 writes into Work_Zone[2..5).",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed comment removed. Successors weather.rs:927 and :945; event 0x72 handler 0x100B84B0 (E-C3).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-yxn4.18"
+   ],
+   "scorecard_rows": [
+    "npc: Weather forecaster NPC: forecast line names the weather and the chance weather"
+   ],
+   "successor": "weather.rs:927"
+  },
+  {
+   "path": "ffxi-dat/src/weather.rs",
+   "indexed_line": 1035,
+   "line": 1483,
+   "line_sha256": "aeb94fcdcb98bf9489698953c60c2a96191f9aff567ad0495f211e814b3bc497",
+   "current_line_sha256": "aeb94fcdcb98bf9489698953c60c2a96191f9aff567ad0495f211e814b3bc497",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Indoor light direction: signed byte components / 128.",
+   "disposition": "unresolved caller",
+   "evidence": "As line 22.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-fk50.53"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/zone_dat.rs",
+   "indexed_line": 14,
+   "line": 22,
+   "line_sha256": "74803b7111c487d066182ea0803571bd13f7b304954334958f1408b0d005897a",
+   "current_line_sha256": "74803b7111c487d066182ea0803571bd13f7b304954334958f1408b0d005897a",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Mog House interior model to MZB file table.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): every Kuluu entry equals model + 0x64 (below 600) or model + 0x144F7 (615..618 give 83806..83809; 745 gives 83936), the zone-file rule at 0x1017A364 / 0x1017A481.",
+   "limits": "The MyRoom value to model mapping is not traced.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/zone_dat.rs",
+   "indexed_line": 16,
+   "line": 24,
+   "line_sha256": "9015583c0c673b4c0570864ddca800a3dad53be22e76d42b0e9f14a2f26aecbe",
+   "current_line_sha256": "9015583c0c673b4c0570864ddca800a3dad53be22e76d42b0e9f14a2f26aecbe",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "The high Mog House entries are hard-coded because the interval is unobserved.",
+   "disposition": "observed contract",
+   "evidence": "The 'unobserved interval' remark is moot: the high entries follow the pinned >= 600 rule at 0x1017A364 (line 22 entry).",
+   "limits": "The Feretory alias selection is not traced.",
+   "next_existing_work": [
+    "kuluu-next-f6s0.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/zone_dat.rs",
+   "indexed_line": 53,
+   "line": 61,
+   "line_sha256": "eaddeed42b78840488207a4b080b7fb912e9a398f939b85cf847f6fd97b9a8a5",
+   "current_line_sha256": "eaddeed42b78840488207a4b080b7fb912e9a398f939b85cf847f6fd97b9a8a5",
+   "historical_sources": [
+    "research/xi-tools"
+   ],
+   "contract": "Zone string DAT id = zone + 6420 for zones below 256.",
+   "disposition": "partial",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): no 6420 (0x1914) immediate. The sibling resolver 0x100AEB80 gives zone + 0x16BC (5820) below 256, + 0x14AFF (84735) for 256..999, + 0xDE31 for 1000..1999 and + 0x1004B from 2000, and loads that file through 0x101C5DF0. Kuluu's string offsets sit exactly 600 files above the first two bands. Install-data checks in stored docs (for example docs/title-changer-event-research-20261202.md: Bastok Markets 6395) use 6420 + zone.",
+   "limits": "The executable resolver of the string family is not traced; the 1000+ and 2000+ bands have no Kuluu counterpart (no shipped zone id reaches them).",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/zone_dat.rs",
+   "indexed_line": 56,
+   "line": 64,
+   "line_sha256": "beafba7dd95aab4a3c0b85cccd391fc24404c3fb7db2cbc9c685115b416ad938",
+   "current_line_sha256": "beafba7dd95aab4a3c0b85cccd391fc24404c3fb7db2cbc9c685115b416ad938",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Zone string DAT id = zone + 85335 for zones 256 and above.",
+   "disposition": "partial",
+   "evidence": "As line 61: 85335 = 84735 + 600 against the 0x100AEB80 band for 256..999.",
+   "limits": "As line 61.",
+   "next_existing_work": [
+    "kuluu-next-dwfc.5"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/zone_dat.rs",
+   "indexed_line": 144,
+   "line": 152,
+   "line_sha256": "e85f23da8d1c95c176169931326dad9f50ca75c0afff7f1797fc85551238972d",
+   "current_line_sha256": "e85f23da8d1c95c176169931326dad9f50ca75c0afff7f1797fc85551238972d",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test pins one entry per Mog House source branch.",
+   "disposition": "observed contract",
+   "evidence": "Each pinned entry follows the zone-file rule at 0x1017A364 (line 22 entry).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.24"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/zone_interaction.rs",
+   "indexed_line": 3,
+   "line": 3,
+   "line_sha256": "3c5abfa1faac4978f3d20e2076f934808fbd6d5877792ef3b9b94539980ae839",
+   "current_line_sha256": "3c5abfa1faac4978f3d20e2076f934808fbd6d5877792ef3b9b94539980ae839",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "RID (kind 0x36) entry layout: stride 0x40, rect data, fourcc ids at +0x24.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): RID case 0x10071402 constructs 0x101785B0 (vtable 0x10337838); vtable slot 0x10178600 leads through 0x10183170 to RidManager::Add 0x101751E0. Add reads the count at body +0x30 and entries from body +0x40 with stride 0x40; the source fourcc first byte is at entry +0x24.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/zone_interaction.rs",
+   "indexed_line": 17,
+   "line": 17,
+   "line_sha256": "37d19320f9a46a6799e9932f86254a69c36fd4dd09525786cf498a2ae74acf0f",
+   "current_line_sha256": "37d19320f9a46a6799e9932f86254a69c36fd4dd09525786cf498a2ae74acf0f",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "The rotation-x slot of an 'm' rect holds an integer class (0 or 500..558).",
+   "disposition": "observed contract",
+   "evidence": "RidManager::Add 0x101751E0 counts an 'm'/'M' entry only when [entry+0x0C] == 0 (0x1017531E..0x10175339); non-'m' entries always count. Install counts (350 of 370 'm' rects at 0) are Kuluu's installed-data test.",
+   "limits": "The meaning of 500..558 beyond the Add filter is not traced.",
+   "next_existing_work": [
+    "kuluu-next-7r2t"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/zone_interaction.rs",
+   "indexed_line": 43,
+   "line": 43,
+   "line_sha256": "5cf26b3ceaf83f1d8321dcf15f3b5ac036fd14946c75e1c605086b0e3c65b8e9",
+   "current_line_sha256": "5cf26b3ceaf83f1d8321dcf15f3b5ac036fd14946c75e1c605086b0e3c65b8e9",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Hit test against a unit box (+/-0.5).",
+   "disposition": "observed contract",
+   "evidence": "0x101751EE..0x101752EB build a +/-0.5 unit-box vertex table on the stack before the transform.",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/zone_interaction.rs",
+   "indexed_line": 94,
+   "line": 94,
+   "line_sha256": "ee1f118e5cf608a9d0da62c48f332de4353950578494a21171d9a4522e846dc3",
+   "current_line_sha256": "ee1f118e5cf608a9d0da62c48f332de4353950578494a21171d9a4522e846dc3",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "RidManager::Add filters 'm' rects by the class slot.",
+   "disposition": "observed contract",
+   "evidence": "As line 17 (0x1017531E..0x10175339).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7r2t"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/zone_interaction.rs",
+   "indexed_line": 120,
+   "line": 120,
+   "line_sha256": "36c902bfae9ba0b059df27693b721205b9486afc28744f520f8ce86ce2c89d22",
+   "current_line_sha256": "36c902bfae9ba0b059df27693b721205b9486afc28744f520f8ce86ce2c89d22",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Zone line = source id starting 'z' with a destination.",
+   "disposition": "partial",
+   "evidence": "Zone line handling is partial in P-C session contracts (docs/reference-citation-protocol-session-contracts.json); the 'z' prefix test in the executable is not located.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.31"
+   ],
+   "scorecard_rows": [
+    "zone: Walked zone line: crossing place, arrival position and Area line"
+   ]
+  },
+  {
+   "path": "ffxi-dat/src/zone_interaction.rs",
+   "indexed_line": 143,
+   "line": 143,
+   "line_sha256": "a26fb9f34e290d7f5f94e85ec37d298c9446e98208328ea4f1f87146b3b08a38",
+   "current_line_sha256": "a26fb9f34e290d7f5f94e85ec37d298c9446e98208328ea4f1f87146b3b08a38",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Elevator = source id starting '@'.",
+   "disposition": "partial",
+   "evidence": "The '@' classifier is not traced; lift rows are tracked under f6s0.31.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-f6s0.31.3"
+   ],
+   "scorecard_rows": [
+    "world-render: Lift: standing height on the deck"
+   ]
+  },
+  {
+   "path": "ffxi-dat/src/zone_interaction.rs",
+   "indexed_line": 155,
+   "line": 155,
+   "line_sha256": "fcd6c3bff46570e4622921789cb27e3c52ec28c511ebbe3d1a65d672b4ab3541",
+   "current_line_sha256": "fcd6c3bff46570e4622921789cb27e3c52ec28c511ebbe3d1a65d672b4ab3541",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "InitSubModels keeps 'm' rects with a non-zero destination fourcc.",
+   "disposition": "partial",
+   "evidence": "Add 0x101751E0 is observed; InitSubModels is not located.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7r2t"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/zone_interaction.rs",
+   "indexed_line": 177,
+   "line": 177,
+   "line_sha256": "1e41460c0e9f94723f72dac63912883149b018e80d2e4c467e7539cc96530376",
+   "current_line_sha256": "1e41460c0e9f94723f72dac63912883149b018e80d2e4c467e7539cc96530376",
+   "historical_sources": [
+    "research/xi-tools"
+   ],
+   "contract": "Sub-area trigger param is the interior id.",
+   "disposition": "partial",
+   "evidence": "Installed data agrees through the pinned interior rule (sub_area.rs:20 entry); the param reader is not traced.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-7r2t"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-dat/src/zone_interaction.rs",
+   "indexed_line": 320,
+   "line": 320,
+   "line_sha256": "9b5d5569e298b178a39a7a95b17aac04aa15f5c2c9c72ed550f93439b096372d",
+   "current_line_sha256": "9b5d5569e298b178a39a7a95b17aac04aa15f5c2c9c72ed550f93439b096372d",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Chunk data excludes the 16-byte section header.",
+   "disposition": "observed contract",
+   "evidence": "Add 0x101751E0 reads the count at body +0x30 (object +0x30 = after the copied 16-byte header at +0x20).",
+   "limits": "",
+   "next_existing_work": [],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-install/src/manifest.rs",
+   "indexed_line": 3,
+   "line": 3,
+   "line_sha256": "dd5af5ccc8186b53f700a4dc89810dc38a65f27db6182eff6d1a2c20f69ce06b",
+   "current_line_sha256": "dd5af5ccc8186b53f700a4dc89810dc38a65f27db6182eff6d1a2c20f69ce06b",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Patch status reply carries the patch.cfg manifest text.",
+   "disposition": "host-only/enhancement",
+   "evidence": "The PlayOnline patch protocol and polcore.dll/app.dll belong to the PlayOnline Viewer, not to FFXiMain.dll. xi-on-anything has no patch client, so the pinned reference has no counterpart.",
+   "limits": "Kuluu's launcher contract rests on its own tests and the viewer research it names; no reference trial exists.",
+   "next_existing_work": [
+    "kuluu-next-7m8.27"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-install/src/manifest.rs",
+   "indexed_line": 4,
+   "line": 4,
+   "line_sha256": "6cf02e60cb835297ecaf499808a11a6e16be7f7b4ecdea5ead48d1444a75354b",
+   "current_line_sha256": "6cf02e60cb835297ecaf499808a11a6e16be7f7b4ecdea5ead48d1444a75354b",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Patch system functions live in app.dll/polcore.dll.",
+   "disposition": "host-only/enhancement",
+   "evidence": "The PlayOnline patch protocol and polcore.dll/app.dll belong to the PlayOnline Viewer, not to FFXiMain.dll. xi-on-anything has no patch client, so the pinned reference has no counterpart.",
+   "limits": "As line 3.",
+   "next_existing_work": [
+    "kuluu-next-7m8.27"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-install/src/patch_client.rs",
+   "indexed_line": 159,
+   "line": 159,
+   "line_sha256": "3193dbec478816810d8736f6663c79a34bb4e520d6e187b11cc555ecebb8be56",
+   "current_line_sha256": "3193dbec478816810d8736f6663c79a34bb4e520d6e187b11cc555ecebb8be56",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Direct download chunk response with optional compression.",
+   "disposition": "host-only/enhancement",
+   "evidence": "The PlayOnline patch protocol and polcore.dll/app.dll belong to the PlayOnline Viewer, not to FFXiMain.dll. xi-on-anything has no patch client, so the pinned reference has no counterpart.",
+   "limits": "As line 3.",
+   "next_existing_work": [
+    "kuluu-next-7m8.27"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-install/src/patch_client.rs",
+   "indexed_line": 160,
+   "line": 160,
+   "line_sha256": "7ec3666f80f03b52e83459e7376f459109594ffb19941d19fa389d439d7cca2f",
+   "current_line_sha256": "7ec3666f80f03b52e83459e7376f459109594ffb19941d19fa389d439d7cca2f",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Patch protocol framing.",
+   "disposition": "host-only/enhancement",
+   "evidence": "The PlayOnline patch protocol and polcore.dll/app.dll belong to the PlayOnline Viewer, not to FFXiMain.dll. xi-on-anything has no patch client, so the pinned reference has no counterpart.",
+   "limits": "As line 3.",
+   "next_existing_work": [
+    "kuluu-next-7m8.27"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-install/src/update.rs",
+   "indexed_line": 6,
+   "line": 6,
+   "line_sha256": "5c777abf6859681988aa3bcdf56ac5866f768d4f3c34333c42b79efd9051d2fb",
+   "current_line_sha256": "5c777abf6859681988aa3bcdf56ac5866f768d4f3c34333c42b79efd9051d2fb",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Update decision rule location.",
+   "disposition": "host-only/enhancement",
+   "evidence": "The PlayOnline patch protocol and polcore.dll/app.dll belong to the PlayOnline Viewer, not to FFXiMain.dll. xi-on-anything has no patch client, so the pinned reference has no counterpart.",
+   "limits": "As line 3.",
+   "next_existing_work": [
+    "kuluu-next-7m8.27"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-vocab/src/action_anim.rs",
+   "indexed_line": 6,
+   "line": 6,
+   "line_sha256": "a83ee8b4568fb0c9e6c3992b6fc680e8a6063ace0060cea81f382b5529d5e805",
+   "current_line_sha256": "a83ee8b4568fb0c9e6c3992b6fc680e8a6063ace0060cea81f382b5529d5e805",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Completion animation file = table base + per-skill animation index; spell base 0xAF0.",
+   "disposition": "observed contract",
+   "evidence": "Pinned static read of build/reference-november at 4cb22de (unpacked DLL 9ffe724c, image base 0x10000000): category selector 0x100A8CF0 (jump table 0x100A8D2C, index category - 3) maps categories 4/8 to 0xAF0, 5/9 to 0x1330, 6/10 to 0x113C, 7/11 to 0xF3C and 13 to 0xC0EF (Kuluu PET_SKILL_FILE_TABLE_OFFSET). The spell path 0x100A9733 adds 0xAF0, the ability path 0x100A97B4 adds 0x113C and the item path 0x100A97D0 adds 0x1330 (+0xC975 from index 0x64). FM-C1 main_dll_tables covers the race tables (docs/reference-citation-formats-dat-contracts.json).",
+   "limits": "The TRUST_FILE_ID 0xE9B rule is not traced.",
+   "next_existing_work": [
+    "kuluu-next-ptu4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-vocab/src/action_anim.rs",
+   "indexed_line": 25,
+   "line": 25,
+   "line_sha256": "d7b7b35f74a9cec6ecf9fb614dbd9e84e24ee3797a23be2b8bdcc9f84dccd1ab",
+   "current_line_sha256": "d7b7b35f74a9cec6ecf9fb614dbd9e84e24ee3797a23be2b8bdcc9f84dccd1ab",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "The index added is the animation field, not the action id.",
+   "disposition": "partial",
+   "evidence": "0x100A9438..0x100A94BA add the base to word +0x0E of the action record before FindResource 0x100730E0. Which packet 0x028 field fills +0x0E is in A-C2 (partial).",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-ptu4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-vocab/src/action_anim.rs",
+   "indexed_line": 42,
+   "line": null,
+   "line_sha256": "ebe57c1bfdb115563a735e8b3057d6712be86455cec3017daad49ed512b2d0ac",
+   "current_line_sha256": null,
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "(Removed) Mob skill animation id uses a range-dependent FTABLE base.",
+   "disposition": "stale/drifted",
+   "evidence": "Indexed comment removed; successor action_anim.rs:42-51 cites VA 0x100A9430. Pinned 0x100A9750: id >= 0x800 adds 0x14B07, >= 0x600 adds 0xE739, >= 0x200 adds 0xC1EF, else 0xF3C (base 0xF3C plus 0x13BCB / 0xD7FD / 0xB2B3). This equals MOB_SKILL_FILE_TABLE_BANDS.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-hi4j"
+   ],
+   "scorecard_rows": [],
+   "successor": "action_anim.rs:42"
+  },
+  {
+   "path": "ffxi-vocab/src/emote_anim.rs",
+   "indexed_line": 27,
+   "line": 27,
+   "line_sha256": "dc0e8767eb63733754945ed0fdf796ae631215f95e36deae8796c20ed4230d6a",
+   "current_line_sha256": "dc0e8767eb63733754945ed0fdf796ae631215f95e36deae8796c20ed4230d6a",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Gathering emote points: Logging (5,0), Mining (6,0), Harvesting (7,0).",
+   "disposition": "partial",
+   "evidence": "FM-C1 records the emote table 0x1035E7FC read at 0x100D1CFD (race x 2; race >= 9 gives 1). The file content (tool particles ono0/turu/kama) confirms the three points. The HELM caller that picks these entries is not traced.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-1yjl.33"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-vocab/src/tp_move_names.rs",
+   "indexed_line": 9,
+   "line": 9,
+   "line_sha256": "2cfb54a316773499fa4e44aa79955baf95701d66c078db601bcfaa9f7ec215e5",
+   "current_line_sha256": "2cfb54a316773499fa4e44aa79955baf95701d66c078db601bcfaa9f7ec215e5",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Retail TP move names come from ROM/27/80.DAT, a xor-0x80 string table.",
+   "disposition": "partial",
+   "evidence": "Install fact (the file decodes as stated). The executable reader of this table is not traced.",
+   "limits": "",
+   "next_existing_work": [
+    "kuluu-next-0x8c.13"
+   ],
+   "scorecard_rows": [
+    "jobs: Beastmaster: jug pet Ready readies/uses lines name the TP move"
+   ]
+  }
+ ],
+ "disposition_counts": {
+  "host-only/enhancement": 5,
+  "observed contract": 42,
+  "partial": 29,
+  "stale/drifted": 5,
+  "unresolved caller": 12
+ },
+ "native_contracts": {
+  "resource_kinds": {
+   "find": "FindResource 0x10074310 under root [0x1047E2D8]",
+   "layout": "The 16-byte chunk header is copied to object +0x20, so the body starts at object +0x30.",
+   "cases": {
+    "0x20 Img": "0x100712F3, vtable 0x1032D8AC",
+    "0x21 sprite sheet": "0x10071585, vtable 0x1032D720",
+    "0x31 UI": "0x100715E3, vtable 0x1032D6C8",
+    "0x36 RID": "0x10071402, ctor 0x101785B0, vtable 0x10337838",
+    "0x3D Sep": "0x100717B4",
+    "0x49 spell table": "0x1007183A, generic vtable 0x1032D8DC"
+   }
+  },
+  "spell_table": {
+   "loader": "0x101687A0 stores body+0x30 at [0x10668C2C]; 0x64-byte records decoded by 0x1021FE80 (call 0x10168880); kind 0x53 0x30-byte records at 0x101688AA",
+   "decoder": "dividend = popcount(b2) - popcount(b11) + popcount(b12); idiv 5; index = abs(remainder); jump table 0x1021FFEC: rotate-left 1, 7, 2, 6, 3; bytes 2, 0x0B, 0x0C skipped",
+   "recast": "0x1022C94E: byte +0x0D x 15 into the 60-tick slot 0x10668398; 0 under effects 0x30 and 0xE6",
+   "cast": "0x1022C9E1: byte +0x0C x 20 into float timer 0x1012D5D0 on 0x106229F0 (unit open)"
+  },
+  "sep": {
+   "loop": "vtable slot 16 0x10036770 returns [res+0x3C] >> 31",
+   "se_id": "object +0x38 read at 0x1003684B and 0x10036893",
+   "checks": "CheckFourCC 0x1018B1A0, GetActivateTime 0x10072180, ambient picker 0x1018B2A0..0x1018BCBF"
+  },
+  "texture": {
+   "handler": "0x1001D800, header parse 0x1001D940..0x1001DB80",
+   "kind": "(flag >> 4) & 7; bit 7 DXT-capable; jump table 0x1001DB84: 0 and 1 to 0x1001DA54, 2 to 0x1001D9DF, 3 (0xB1) to 0x1001DA3F with one extra u32",
+   "header": "flag byte, 16-byte name at +1, 40-byte info block"
+  },
+  "sub_area": {
+   "rule": "0x10179E08..0x10179E1C (also 0x10179F2D, 0x1017A364, 0x1017A481): id >= 0x2BC or id >= 0x258 adds 0x144F7, else 0x64",
+   "slots": "[esi+0x38] selects stride-0x78 slots from +0x60; sub-area load sets slot 1 (0x10179EEA)",
+   "sibling": "0x1017A440: +0x9B97 / +0x14817 with the same split (family not traced)"
+  },
+  "rid": {
+   "add": "RidManager::Add 0x101751E0 via vtable slot 0x10178600 and 0x10183170",
+   "layout": "count at body +0x30; entries from body +0x40, stride 0x40; fourcc first byte at entry +0x24",
+   "filter": "an 'm'/'M' entry counts only when [entry+0x0C] == 0; others always count (0x1017531E..0x10175339)",
+   "box": "+/-0.5 unit box built at 0x101751EE..0x101752EB"
+  },
+  "weather_table": {
+   "tables": "0x10378C80 (fine..dark, 20 ids) and 0x10378CD0 (fin1..dar1); pointer pair 0x10378D20",
+   "select": "SetWeatherTable 0x1018D0B0 picks table 0 when the index is >= 2",
+   "lookup": "GetWeatherResourceID 0x1018D0E0 unchecked; 0x1018D0F0 reverse search over 0x14 entries"
+  },
+  "forecast": "head files 0x1B78 (7032) and 0x1B7C (7036) load at 0x100954CB / 0x100954DC; event 0x72 handler 0x100B84B0",
+  "event_dat_resolver": "0x100AEB80: zone + 0x16BC below 256, + 0x14AFF for 256..999, + 0xDE31 for 1000..1999, + 0x1004B from 2000; load via 0x101C5DF0",
+  "action_files": {
+   "selector": "0x100A8CF0, jump table 0x100A8D2C (category - 3): 4/8 0xAF0, 5/9 0x1330, 6/10 0x113C, 7/11 0xF3C, 13 0xC0EF",
+   "mob_bands": "0x100A9750 and 0x100A9430: >= 0x800 0x14B07, >= 0x600 0xE739, >= 0x200 0xC1EF, else 0xF3C",
+   "item": "0x100A97D0: 0x1330, plus 0xC975 from index 0x64"
+  },
+  "treasure_lines": "0x0D2 handler 0x100ECC70 at 0x100ECF41..0x100ECF5B: msg 0x10 + (packet+0x16 != 0 ? 0xCA : 0) when packet+8 != 0; 0x0D3 handler 0x100ED0C0 picks 0x83 vs 0x12"
+ },
+ "comparison": "No contradiction found in this batch changes observable behaviour on the installed data, so no needs-fix Bead is filed. Three latent differences are recorded as open questions: the spell decoder's negative remainder (0 of 1024 records), the sub-area high band starting at 600 not 625 (no shipped id in 600..624) and the absent weather table 2 selection. Confirmed: POL1 inflation, resource lookup order, Sep fields, spell table location, record size and decoder map, sprite-sheet walk and colour order, interior file rule, Mog House file ids, texture header and kind paths, RID layout and Add filter, weather id order, forecast files, action file bases and mob bands. Comment corrections for implementers: sysmes.rs:384 (IsContainer is 0x0D2, not 0x0D3), skel_mesh.rs:21 (flag2/flag3 are no longer undecoded), zone_dat.rs:24 (the high interval follows the >= 600 rule).",
+ "architecture": "No boundary change. Parsing stays in ffxi-dat and ffxi-vocab; consumers keep their current owners: environment lighting under kuluu-next-dwfc.8.3 and kuluu-next-7m8.22, UI atlas under kuluu-next-dwfc.9, interiors under kuluu-next-7r2t, launcher patching under kuluu-next-7m8.27 (host-only, outside the baseline reference comparison). When implementing, replace research/* citations with the VAs above.",
+ "beads": {
+  "created": [],
+  "linked": [
+   "kuluu-next-7m8.22",
+   "kuluu-next-7m8.24",
+   "kuluu-next-7m8.27",
+   "kuluu-next-7r2t",
+   "kuluu-next-dwfc.4",
+   "kuluu-next-dwfc.8.3",
+   "kuluu-next-dwfc.9",
+   "kuluu-next-fk50.41",
+   "kuluu-next-fk50.53",
+   "kuluu-next-f6s0.24",
+   "kuluu-next-f6s0.26",
+   "kuluu-next-f6s0.30.1",
+   "kuluu-next-f6s0.31",
+   "kuluu-next-f6s0.31.3",
+   "kuluu-next-67jg",
+   "kuluu-next-ptu4",
+   "kuluu-next-hi4j",
+   "kuluu-next-1yjl.33",
+   "kuluu-next-0x8c.13",
+   "kuluu-next-yxn4.18"
+  ],
+  "comments": [
+   "kuluu-next-dwfc.5"
+  ]
+ },
+ "scorecard_observations": [
+  {
+   "row": "combat: Treasure pool: obtain, requirements and lost lines",
+   "concern": "Matched under kuluu-next-e8yk. The Kuluu comment attributes the FIND_IN choice to 0x0D3; it is made in the 0x0D2 handler. No behaviour change; correct the citation when sysmes.rs is next edited."
+  },
+  {
+   "row": "menus-level-2: Magic: Casting Time gauge during a self-cast",
+   "concern": "Matched. The cast byte unit (x 20 into a float timer) is not traced statically, so the row rests on its paired trial alone."
+  },
+  {
+   "row": "jobs: Beastmaster: jug pet Ready readies/uses lines name the TP move",
+   "concern": "Different under kuluu-next-0x8c.13. ROM/27/80.DAT is confirmed as install data only; the reader is not traced."
+  }
+ ],
+ "missing_rows": [
+  "Weather resource table 2 (fin1..dar1): which zones select it and how the drawn weather differs (SetWeatherTable 0x1018D0B0).",
+  "Spell cast-time bar duration for a spell with a known cast byte, measured against byte x 0.25 s.",
+  "Ferry or airship route spline: the ship path between two timed points (point-list kind 0x3E).",
+  "UI quad reader: a menu skin element with a non-default TexCoordFlags or BlendFactor value."
+ ],
+ "evidence_sha256": {
+  "docs/reference-citation-formats-dat-contracts.json": "b540989d33c07fb722a00cd33316ad5095b6b1e1c26dd10d651735cca275ddb1",
+  "docs/reference-citation-formats-particle-gen-contracts.json": "c5eecdaafd4809c22a5152761b4944980f6c57ce07812e8fad4fe1053573e3be",
+  "docs/reference-citation-formats-particle-gen2-contracts.json": "40093dc4dce057e9a9102e669971122a10008157c436aeee31e9eeb9f6923f82",
+  "docs/reference-citation-formats-scheduler-contracts.json": "7371e618d06edc45b77400209768321231f90b004cb4a7533f943c0b9618bcc1",
+  "docs/reference-citation-effects-scheduler-contracts.json": "b4861db86a6db207842b34e56599f700ab3c1a4e02ba7f895a622a3c74b8bf9b",
+  "docs/reference-citation-environment-scene-contracts.json": "4e21b7af264f8163588f7bc72c952d2ad684442256bd9c53038603948333798c",
+  "docs/reference-citation-environment-weather-contracts.json": "1e84fb05ea1f8993f11681e20ad2011f3dd864935e9f4d40d0da61c6dad19d84",
+  "docs/reference-citation-events-vm-contracts.json": "cf76aba643fae78d6dcab31875aeb9fff32c9dc09ce82b0acfe9652407e580d9",
+  "docs/reference-citation-protocol-session-contracts.json": "3a79a59de6662198e93103906e13b3ca6845f8dffee3185e7faf784fa3591d3b",
+  "docs/reference-citation-actors-render-contracts.json": "748fe27c9d3a11268291facc8ee98564793f16c02b171c4778c5ee34322a4601",
+  "docs/texture-alpha-upload-observations-20261129.json": "f6a7ba6378d80fad3a45165a4d4c7c3064cf188a65408f323f49ec718bc7d07f",
+  "docs/sun-lens-flare-research-20261202.md": "3c5ac0efac608b3ded785fac1264a6aa85e595768f95cb60395f3853fd801d20",
+  "docs/moon-phase-sheet-observations.md": "a4a4ccf08d0e1c94bf700fd81a1cd572aa1d7984e483c4f1407b4bb04fb810cc",
+  "docs/particle-mesh-lookup-order-observations-20261129.json": "bf0b70a65548a38102e4ae00d83882755d22b98e268ede9e3c297b0243a26e6a",
+  "docs/particle-environment-light-op90-observations-20261129.json": "2878b12013e9a2a221e76a17e481f0de146f464ba811fe41d745baac3c483a19",
+  "docs/spell-counter-source-observations.json": "7c28c37b2bd6f499c15aacbb8f19fb8fa1ba9fe1a80dab50120e416e3ef61bc7",
+  "docs/spell-cost-metadata-observations.json": "0fa124c0c75fc138045ac69d4ac15fc1cdcda3909e247ed95d640fd33497f36f",
+  "docs/parity-scorecard.json": "cca8ab1660ff2d0d79d7680fe9933cc0253275ee64dd5b15f437e0728e2e38d9",
+  "artifacts/fmc5-survey/scan_out.json (not in Git)": "11c3299620656aa26e5c06a20ae478b8c042ec7aafb18b5812459d47ebd0edec"
+ },
+ "open_questions": {
+  "spell decoder negative remainder": "The reference takes abs of the signed idiv-5 remainder; Kuluu falls to no rotation for negative remainders. Latent: 0 of 1024 installed records. Align when spell_info.rs is next edited.",
+  "sub-area high band": "The pinned predicate starts the + 0x144F7 band at 600; Kuluu starts it at 625. Latent: no shipped id in 600..624 (kuluu-next-7r2t).",
+  "cast-time unit": "Cast byte +0x0C x 20 feeds float timer 0x1012D5D0; whether that is 0.25 s per unit is not traced.",
+  "weather table 2": "SetWeatherTable 0x1018D0B0 can select the fin1..dar1 table; the caller and zone condition are not traced, and Kuluu has no such selection.",
+  "string DAT resolver": "The executable resolver for zone + 6420 / + 85335 is not located; the event resolver 0x100AEB80 sits 600 files lower in both bands.",
+  "voyage spline": "The consumer of point-list kind 0x3E (vehicle.rs MIN_CHORD) is not located."
+ },
+ "coverage_exit": "Confirmed: the formats cohort in docs/reference-citation-audit.json (snapshot 8a038bb) has 652 citations in 40 files. FM-C1 141 + FM-C2 151 + FM-C3 151 + FM-C4 116 + FM-C5 93 = 652 distinct (path, indexed_line) pairs, no overlap and none outside the index. Every FM-C5 citation has a disposition, a current line hash or a removal record with its successor, and an owner where work remains. The formats citation audit for kuluu-next-dwfc.5 is complete; dwfc.5 stays open for its child Beads.",
+ "priority": "No new bug. Next existing work: kuluu-next-dwfc.8.3 (environment light consumers, 9 unresolved weather citations), then kuluu-next-dwfc.9 (UI quad reader), kuluu-next-7r2t (sub-area band and InitSubModels) and kuluu-next-f6s0.30.1 (voyage spline).",
+ "subsequent_batch": "none",
+ "resource_use": "Desk only. No client, server or account lease. Static reads of build/reference-november instruction comments and the unpacked DLL, read-only DAT scans of the local install, and stored contracts documents."
+}

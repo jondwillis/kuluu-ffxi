@@ -36,6 +36,24 @@ pub const MISSION_METADATA_ASSETS: [MissionMetadataAsset; 15] = [
     MissionMetadataAsset { file_id: 55737 },
 ];
 
+/// Quest title resources in quest-area order: San d'Oria to Aht Urhgan (0-6),
+/// Crystal War (7), Abyssea (8), Adoulin (9) and Coalition (10). The order is
+/// the pinned executable's quest area-to-file map for dialog quest names
+/// (kuluu-next-yxn4.52). The tables share the mission table shape.
+pub const QUEST_METADATA_ASSETS: [MissionMetadataAsset; 11] = [
+    MissionMetadataAsset { file_id: 55706 },
+    MissionMetadataAsset { file_id: 55707 },
+    MissionMetadataAsset { file_id: 55708 },
+    MissionMetadataAsset { file_id: 55709 },
+    MissionMetadataAsset { file_id: 55710 },
+    MissionMetadataAsset { file_id: 55711 },
+    MissionMetadataAsset { file_id: 55712 },
+    MissionMetadataAsset { file_id: 55722 },
+    MissionMetadataAsset { file_id: 55713 },
+    MissionMetadataAsset { file_id: 55739 },
+    MissionMetadataAsset { file_id: 55740 },
+];
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MissionMetadataRow {
     pub source_row: u32,
@@ -74,6 +92,7 @@ pub enum JournalMetadataError {
 fn asset(file_id: u32) -> Result<&'static MissionMetadataAsset, JournalMetadataError> {
     MISSION_METADATA_ASSETS
         .iter()
+        .chain(&QUEST_METADATA_ASSETS)
         .find(|asset| asset.file_id == file_id)
         .ok_or(JournalMetadataError::UnsupportedTable(file_id))
 }
@@ -85,6 +104,14 @@ fn asset(file_id: u32) -> Result<&'static MissionMetadataAsset, JournalMetadataE
 pub fn mission_group_file_id(group: u8) -> Option<u32> {
     MISSION_METADATA_ASSETS
         .get(usize::from(group))
+        .map(|asset| asset.file_id)
+}
+
+/// The file ID of quest area `area` (see [`QUEST_METADATA_ASSETS`]). Dialog
+/// text names a quest by area and id; see [`crate::dmsg::MARKER_QUEST_NAME`].
+pub fn quest_area_file_id(area: u8) -> Option<u32> {
+    QUEST_METADATA_ASSETS
+        .get(usize::from(area))
         .map(|asset| asset.file_id)
 }
 
@@ -111,6 +138,16 @@ impl MissionMetadataTable {
             .iter()
             .find(|row| row.progress_id == progress_id)
             .map(|row| row.title.trim_start_matches('_'))
+    }
+
+    /// The title dialog text prints for quest `quest_id`: the first row with
+    /// that id, without one leading '+'. The pinned executable's quest-title
+    /// lookup for dialog text drops it (kuluu-next-yxn4.52).
+    pub fn quest_text_title(&self, quest_id: u32) -> Option<&str> {
+        self.rows
+            .iter()
+            .find(|row| row.progress_id == quest_id)
+            .map(|row| row.title.strip_prefix('+').unwrap_or(&row.title))
     }
 
     /// Resolves and decodes one listed resource. The decode checks the table shape.
@@ -281,6 +318,54 @@ mod tests {
         assert_eq!(mission_group_file_id(7), Some(55724));
         assert_eq!(mission_group_file_id(14), Some(55737));
         assert_eq!(mission_group_file_id(15), None);
+    }
+
+    #[test]
+    fn quest_areas_follow_the_executable_map_and_drop_one_plus() {
+        assert_eq!(quest_area_file_id(6), Some(55712));
+        assert_eq!(quest_area_file_id(7), Some(55722));
+        assert_eq!(quest_area_file_id(8), Some(55713));
+        assert_eq!(quest_area_file_id(10), Some(55740));
+        assert_eq!(quest_area_file_id(11), None);
+        let parsed = parse_mission_metadata(
+            55722,
+            &table(&[(4, "+Plus"), (5, "++Two"), (6, "_Under")], false),
+        )
+        .unwrap();
+        assert_eq!(parsed.quest_text_title(4), Some("Plus"));
+        assert_eq!(parsed.quest_text_title(5), Some("+Two"));
+        assert_eq!(parsed.quest_text_title(6), Some("_Under"));
+        assert_eq!(parsed.quest_text_title(7), None);
+    }
+
+    /// Row counts and first titles of each quest table on game 30261102_0.
+    #[test]
+    fn installed_quest_tables_decode_in_the_mission_shape() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: quest table rows observed on retail-2026-11 only");
+            return;
+        }
+        let observed = [
+            (112, 0, "A Sentry's Peril"),
+            (100, 0, "The Siren's Tear"),
+            (100, 5, "In a Pickle"),
+            (159, 0, "Crest of Davoi"),
+            (131, 0, "Rycharde the Chef"),
+            (219, 1, "The Firebloom Tree"),
+            (128, 0, "Keeping Notes"),
+            (128, 0, "Lost in Translocation"),
+            (192, 0, "Catering Capers"),
+            (99, 0, "Twitherym Dust"),
+            (96, 0, "Procure: Ceizak Battlegrounds"),
+        ];
+        for (asset, (rows, id, title)) in QUEST_METADATA_ASSETS.iter().zip(observed) {
+            let table = MissionMetadataTable::open(&root, asset.file_id).unwrap();
+            assert_eq!(table.rows().len(), rows, "{}", asset.file_id);
+            assert_eq!(table.quest_text_title(id), Some(title), "{}", asset.file_id);
+        }
     }
 
     #[test]

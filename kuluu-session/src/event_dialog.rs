@@ -2458,6 +2458,7 @@ pub struct ItemWording {
     key_items: std::sync::OnceLock<ffxi_dat::KeyItemTextTable>,
     titles: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
     missions: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
+    quests: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
 }
 
 impl ItemWording {
@@ -2470,6 +2471,7 @@ impl ItemWording {
             key_items: std::sync::OnceLock::new(),
             titles: std::sync::OnceLock::new(),
             missions: std::sync::OnceLock::new(),
+            quests: std::sync::OnceLock::new(),
         }
     }
 
@@ -2505,33 +2507,59 @@ impl ItemWording {
         wording
     }
 
-    /// The title of mission `mission_id` in mission group `group`, read from
-    /// the install on first use. A group whose resource fails to decode stays
-    /// unresolved.
+    /// A wording with the quest areas given, for tests without an install.
+    #[cfg(test)]
+    fn with_quests(areas: Vec<Option<MissionMetadataTable>>) -> Self {
+        let wording = Self::default();
+        let _ = wording.quests.set(areas);
+        wording
+    }
+
+    /// The title tables of `file_ids` in order, read from the install on
+    /// first use. A table whose resource fails to decode stays unresolved.
+    fn title_tables<'a>(
+        &self,
+        cell: &'a std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
+        file_id: fn(u8) -> Option<u32>,
+    ) -> &'a [Option<MissionMetadataTable>] {
+        cell.get_or_init(|| {
+            let Some(root) = self.root.as_deref() else {
+                return Vec::new();
+            };
+            (0u8..)
+                .map_while(file_id)
+                .map(|file_id| {
+                    MissionMetadataTable::open(root, file_id)
+                        .map_err(|error| {
+                            tracing::warn!(
+                                file_id,
+                                %error,
+                                "journal title table unavailable; its names print empty"
+                            );
+                        })
+                        .ok()
+                })
+                .collect()
+        })
+    }
+
+    /// The title of mission `mission_id` in mission group `group`.
     fn mission_title(&self, group: u8, mission_id: u32) -> Option<&str> {
-        self.missions
-            .get_or_init(|| {
-                let Some(root) = self.root.as_deref() else {
-                    return Vec::new();
-                };
-                (0u8..)
-                    .map_while(ffxi_dat::journal_metadata::mission_group_file_id)
-                    .map(|file_id| {
-                        MissionMetadataTable::open(root, file_id)
-                            .map_err(|error| {
-                                tracing::warn!(
-                                    file_id,
-                                    %error,
-                                    "mission title table unavailable; its names print empty"
-                                );
-                            })
-                            .ok()
-                    })
-                    .collect()
-            })
-            .get(usize::from(group))?
+        self.title_tables(
+            &self.missions,
+            ffxi_dat::journal_metadata::mission_group_file_id,
+        )
+        .get(usize::from(group))?
+        .as_ref()?
+        .text_title(mission_id)
+    }
+
+    /// The title of quest `quest_id` in quest area `area`.
+    fn quest_title(&self, area: u8, quest_id: u32) -> Option<&str> {
+        self.title_tables(&self.quests, ffxi_dat::journal_metadata::quest_area_file_id)
+            .get(usize::from(area))?
             .as_ref()?
-            .text_title(mission_id)
+            .quest_text_title(quest_id)
     }
 
     /// A wording with the key-item table given, for tests without an install.
@@ -2772,8 +2800,29 @@ pub fn substitute_title_names(text: String, params: &[i32], wording: &ItemWordin
 /// reference prints empty item names for item id 0 (synthetic Temenos furnace
 /// event 1033), so a missing parameter, group or title prints nothing here.
 /// The reference output for an unknown mission id is not observed.
+/// `{QuestName:N:A}` resolves the same way through the quest area tables.
 pub fn substitute_mission_names(text: String, params: &[i32], wording: &ItemWording) -> String {
-    let open = format!("{{{}:", ffxi_dat::dmsg::MARKER_MISSION_NAME);
+    let text = substitute_journal_titles(
+        text,
+        params,
+        ffxi_dat::dmsg::MARKER_MISSION_NAME,
+        &|group, id| wording.mission_title(group, id),
+    );
+    substitute_journal_titles(
+        text,
+        params,
+        ffxi_dat::dmsg::MARKER_QUEST_NAME,
+        &|area, id| wording.quest_title(area, id),
+    )
+}
+
+fn substitute_journal_titles<'w>(
+    text: String,
+    params: &[i32],
+    marker: &str,
+    title: &dyn Fn(u8, u32) -> Option<&'w str>,
+) -> String {
+    let open = format!("{{{marker}:");
     if !text.contains(&open) {
         return text;
     }
@@ -2790,7 +2839,7 @@ pub fn substitute_mission_names(text: String, params: &[i32], wording: &ItemWord
             .split_once(':')
             .and_then(|(index, group)| {
                 let id = u32::try_from(*params.get(index.parse::<usize>().ok()?)?).ok()?;
-                wording.mission_title(group.parse().ok()?, id)
+                title(group.parse().ok()?, id)
             });
         out.push_str(title.unwrap_or_default());
         rest = &after_open[end + 1..];
@@ -6060,6 +6109,26 @@ pub(crate) mod tests {
         assert_eq!(
             substitute_mission_names("No {MissionName:0:5".to_string(), &[1], &wording),
             "No {MissionName:0:5"
+        );
+    }
+
+    #[test]
+    fn a_quest_name_prints_the_title_without_one_plus() {
+        let row = |progress_id, title: &str| ffxi_dat::journal_metadata::MissionMetadataRow {
+            source_row: progress_id,
+            progress_id,
+            title: title.to_string(),
+        };
+        let mut areas: Vec<Option<MissionMetadataTable>> = vec![None; 7];
+        areas.push(Some(MissionMetadataTable::from_rows(
+            55722,
+            vec![row(0, "Lost in Translocation"), row(1, "+Plus")],
+        )));
+        let wording = ItemWording::with_quests(areas);
+        let line = "{QuestName:0:7}. {QuestName:1:7}. {QuestName:0:6}.".to_string();
+        assert_eq!(
+            substitute_mission_names(line, &[0, 1], &wording),
+            "Lost in Translocation. Plus. ."
         );
     }
 
