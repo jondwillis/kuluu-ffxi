@@ -1,0 +1,1991 @@
+{
+ "batch": "E-C2",
+ "bead": "kuluu-next-dwfc.3",
+ "scope": "83 indexed citations in ffxi-event/src/vm/scene.rs (40) and ffxi-event/src/cue.rs (43): event actor selectors, scheduler DAT ids, door and mount statuses, sound and music cues, scene opcode operand layouts, the request scheduler and the work-position reader. Desk verification against the pinned recomp handlers by opcode plus stored executable evidence. E-C1 files (event_dialog.rs, cutscene.rs, runner.rs, opcode_meta.rs, lib.rs, event_transport, tests) and vm.rs were not touched. No client launch and no source edit.",
+ "index": {
+  "path": "docs/reference-citation-audit.json",
+  "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+  "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+ },
+ "sources": [
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_sha256": "bee82ce8141e6a2cf5dd511dd93df5d4c4c9f3a4c290eb24866db16ee48fad66",
+   "current_sha256": "0d5554c707af08530cf6fa4767b06c14ae2315487191b698e6788c5a751f98cb",
+   "last_commit": "b793a56e157c7be13927882bd06ac9cf2c2a664d",
+   "citations": 43,
+   "drift": "Lines up to 302 unchanged; later lines shift by 11 to 47. The 0x1F ActorMove doc text changed (indexed 430, now 446). The MapOpen (0xC8, indexed 467) and MapMarker (0x8B, indexed 472) citations were removed."
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_sha256": "fd63d60345009f9d03d990f06d8ef574c083112c2f042e18a620f516acd95da8",
+   "current_sha256": "ac9bf660e5683eda9ea416747a166ca84bb1a827b42f7e3318dffac947669049",
+   "last_commit": "110a82813f6e040f43dbf6c68322746c24a51576",
+   "citations": 40,
+   "drift": "Canonical scheduler work (f6s0.18.11.x) replaced the per-actor ReqStack; 18 scheduler citations were removed and their successors carry no research citation. The 0x5A comment text changed (indexed 860, now 1326). The 0x82 line shifted by 300, the work-reader doc by 482 and the other opcode-arm lines by about 470."
+  }
+ ],
+ "audit_head": "12c43ded856d710ba50d1fa988b11223212ccf7a",
+ "prior_audit_check": "No earlier docs/reference-citation-*-contracts.json lists ffxi-event/src/cue.rs or ffxi-event/src/vm/scene.rs. P-C4 (docs/reference-citation-protocol-snapshot-contracts.json) handler evidence for 0x5B/0x66, 0x6C, 0x20, 0x67/0x68, 0x77-group, 0x2D/0x54, 0x32, 0xB5, 0xC8, 0x8B and 0x8A is reused by reference.",
+ "authority": "research/XiEvents and research/XIClient citations keep attribution only. Event opcode widths and operand layouts are DAT interoperability contracts. Each claim rests on the pinned event opcode handler in build/reference-november (pin 4cb22de1), reached from dispatcher 0x100bc280 (table 0x100bc960), or on named stored executable evidence. Handler addresses are evidence locators; only instruction comments were read and no generated code is copied. Scene behaviour (camera, motion, timing) needs executable evidence; static agreement does not move scorecard rows.",
+ "reference_identity": {
+  "november": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "executable": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "profile": "launcher baseline (stored captures only; no launch in this batch)"
+  },
+  "static": {
+   "tree": "build/reference-november/generated/all (pin 4cb22de)",
+   "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+   "file_sha256": {
+    "funcs_009.c": "f475b6296e9da93a915de36b884d450c2192191b5f0213007b87a1e440ccba14",
+    "funcs_010.c": "564538b124849ecd19a0070acc75792033f2b2b65657f2d9bd7dcda58cca2fc8",
+    "funcs_011.c": "554bf3aaf3e816ff9ca711a7b16154b4162eac5a3ceb169e96c39dc9359545d1",
+    "funcs_012.c": "7c2bc83256010bff46c9d8d6207d89ad864e0d0fdae9ef10803a6bf261586211",
+    "funcs_013.c": "75a99bd8841431bd1847b6d5c8229f42cdaa84619f39835c9bfd00c75685429e",
+    "funcs_021.c": "e6b2ddf9ed5bf94d95a2579ca5d1093712bfa98cf77ee3d52feb1d94bc86f921"
+   },
+   "handler_registration": "Event opcodes dispatch through event opcode dispatch 0x100bc280 (cmp 0xDA; jmp [eax*4+0x100bc960]); VM state PC +0x256, yield flag +0x25a. Opcode-to-handler: 0x20 0x100b34c0, 0x2D 0x100b4f10, 0x2E 0x100b55d0, 0x32 0x100b5a10, 0x42 0x100b5600, 0x54 0x100b50f0, 0x5B 0x100b51f0, 0x66 0x100b5200, 0x67 0x100b79c0, 0x68 0x100b7a20, 0x6C 0x100b7630, 0x77 0x100b8710, 0x78 0x100b87b0, 0x8A 0x100b93c0, 0x8B 0x100b9490, 0xA9 0x100bab50, 0xB5 0x100b10f0, 0xC8 0x100b9370, 0xC9 0x100b87e0. World s2c handlers as in P-C1 (0x0E 0x1009b550, 0x057 0x1009f3c0 registered at 100946e6).",
+   "handlers": {
+    "funcs_009.c": [
+     "0x100820b0"
+    ],
+    "funcs_010.c": [
+     "0x100940b0",
+     "0x100940f0",
+     "0x1009b550",
+     "0x1009f3c0",
+     "0x1009f2f0",
+     "0x1008e3f0"
+    ],
+    "funcs_011.c": [
+     "0x100a6240",
+     "0x100a78d0"
+    ],
+    "funcs_012.c": [
+     "0x100b34c0",
+     "0x100b4f10",
+     "0x100b50f0",
+     "0x100b51f0",
+     "0x100b5200",
+     "0x100b5210",
+     "0x100b55d0",
+     "0x100b5600",
+     "0x100b5a10",
+     "0x100b7630",
+     "0x100b79c0",
+     "0x100b7a20",
+     "0x100b8710",
+     "0x100b87b0",
+     "0x100b87e0",
+     "0x100b93c0",
+     "0x100b9370",
+     "0x100b9490",
+     "0x100bab50",
+     "0x100b10f0",
+     "0x100bc280"
+    ],
+    "funcs_013.c": [
+     "0x100d2220",
+     "0x100d2110"
+    ],
+    "funcs_021.c": [
+     "0x10137c70"
+    ]
+   },
+   "offset_rule": "Handlers receive the packet with its 4-byte header; Kuluu body offset X is packet offset X+4. Event operands are byte offsets from the opcode at the VM PC; 'work +N' means the operand at +N resolved through the work-value reader 0x100af4b0."
+  }
+ },
+ "citations": [
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 16,
+   "indexed_line_sha256": "47480316ec6ff0841295cd5278728edea1842ee257621fb2183072f5d52cf629",
+   "current_line": 16,
+   "line_sha256": "47480316ec6ff0841295cd5278728edea1842ee257621fb2183072f5d52cf629",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "ActorLookup carries the raw GetActorIndex operand to the host unresolved.",
+   "disposition": "observed contract",
+   "evidence": "Actor resolver 0x100afb00 reads the 4-byte operand and resolves it against entity table 0x10481ca0 at call time; every scene opcode (0x1E, 0x27, 0x2C, 0x4A, 0x6B, 0x79) calls it per execution. Carrying the raw selector until the host resolves it matches that late binding.",
+   "limits": [
+    "Late binding inside one tick versus Kuluu host resolution one frame later is not timed."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 25,
+   "indexed_line_sha256": "d9af6c908ac639ed5a23b42faa2231be4cded198fa7a0b68e9d9cda41728ebec",
+   "current_line": 25,
+   "line_sha256": "d9af6c908ac639ed5a23b42faa2231be4cded198fa7a0b68e9d9cda41728ebec",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Reserved selectors: 0x7FFFFFC0, 0x7FFFFFF0 and 0x7FFFFFF9 are the local player; C1-D1 party and alliance; F1-F5 party members; F8 the event entity.",
+   "disposition": "partial",
+   "evidence": "Resolver 0x100afb00: C0, F0 and F9 return local player index 0x1048712a; C1-C5, C6-CB and CC-D1 index the alliance tables (+0x40/+0x44/+0x48 via 0x100e8f30); F1-F5 call 0x100ae9e0(n); F8 returns the event entity. All named selectors agree with cue.rs.",
+   "limits": [
+    "Reference treats D2-EF, F6 and F7 through the default path (literal id, index & 0x3ff when a high byte is set); Kuluu treats them as reserved with no server id. No installed event was found that authors these values; low impact.",
+    "Kuluu scene.rs reqset_actor rejects C1-D1 and F1-F5 until member providers exist (f6s0.18.11.7)."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11.7",
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 45,
+   "indexed_line_sha256": "578549cf96afa66faed5fe8758a6d5a92d0d7274f50f267e500e5b9a2912d45e",
+   "current_line": 45,
+   "line_sha256": "578549cf96afa66faed5fe8758a6d5a92d0d7274f50f267e500e5b9a2912d45e",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "ActorLookup::ZONE 0x7FFFFFFA keys the 0x2D/0x54 zone-routine hold outside the reserved range.",
+   "disposition": "host-only/enhancement",
+   "evidence": "0x2D handler 0x100b4f10 starts the routine on zone service [0x1065dcbc] vtable +0x18 and 0x54 handler 0x100b50f0 polls vtable +0x20 (P-C4). The reference polls the zone object, not an actor, so the sentinel is a Kuluu hold-table key with no reference counterpart. The resolver default path would treat 0x7FFFFFFA as a literal id, so it must never reach a reference-compatible lookup.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-x9qz",
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 80,
+   "indexed_line_sha256": "800b8250195c321fd8b2f4868c67d9c8867e0c0bec8eebf7dfb99b8ac3844fdb",
+   "current_line": 80,
+   "line_sha256": "800b8250195c321fd8b2f4868c67d9c8867e0c0bec8eebf7dfb99b8ac3844fdb",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "SCHEDULER_DAT_ID_BASE 30704: 0x45 adds its helper-mapped work operand to this base.",
+   "disposition": "observed contract",
+   "evidence": "0x45 shared loader 0x100b4390 is called with base 0x77f0 (30704); it reads actors @3 and @7 (bit 9 gate), key @0xb, file work @1 and duration work @0xf, width 17, and calls 0x10062e20.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3.1"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 87,
+   "indexed_line_sha256": "b1a7333764aa1f5462eb2d0393fbeccce79e215e70192add2a2efac43093a5c6",
+   "current_line": 87,
+   "line_sha256": "b1a7333764aa1f5462eb2d0393fbeccce79e215e70192add2a2efac43093a5c6",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "scheduler_twin_base: 0x62 5012, 0x9F 51183, 0xBB 56685, 0xC5 67355, 0xCD 70435, 0xD0 70691, 0xD5 102449, raw work, no helper.",
+   "disposition": "observed contract",
+   "evidence": "Twin handlers 0x62 0x100b44d0, 0x9F 0x100b44e0, 0xBB 0x100b44f0, 0xC5 0x100b4500, 0xCD 0x100b4510, 0xD0 0x100b4520, 0xD5 0x100b4530 call loader 0x100b4390 with bases 0x1394, 0xc7ef, 0xdd6d, 0x1071b, 0x11323, 0x11423, 0x19031. Only 0x45 applies helper 0x100b4350. All seven bases match.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 105,
+   "indexed_line_sha256": "37c59119fd53391aec05c7234191bc4d0e45c2a5c5836c4ea277059f4260753d",
+   "current_line": 105,
+   "line_sha256": "37c59119fd53391aec05c7234191bc4d0e45c2a5c5836c4ea277059f4260753d",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE 5112: 0x7D runs \"main\" on the local player with the player as target, no helper.",
+   "disposition": "observed contract",
+   "evidence": "0x7D handler 0x100b8b20 passes the local player as both actors, key \"main\" and base 0x13f8 (5112) plus work @1; width 3.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 116,
+   "indexed_line_sha256": "2fa1e246aa21037b62794ddb7a4ac83330a5aa1aac78a3c7c7d1cf998e3f891e",
+   "current_line": 116,
+   "line_sha256": "2fa1e246aa21037b62794ddb7a4ac83330a5aa1aac78a3c7c7d1cf998e3f891e",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "MAGIC_ROUTINE_TAG \"main\" is the routine 0x73 plays for every case.",
+   "disposition": "partial",
+   "evidence": "0x73 handler 0x100b4540 (core 0x100b4590) passes \"main\" (0x6E69616D) in every case. Routine tag observed.",
+   "limits": [
+    "The MAGIC DAT base is resolved through actor vtable +0x2d0/+0x2c4/+0x2cc and was not traced; MAGIC_DAT_ID_BASE rests on the spell-animation table, not on this handler."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 134,
+   "indexed_line_sha256": "d80112d3c0bdde9a021bc93f984b593bfea1ed902f6f2028d1ac5f3654478e09",
+   "current_line": 134,
+   "line_sha256": "d80112d3c0bdde9a021bc93f984b593bfea1ed902f6f2028d1ac5f3654478e09",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "EMOTE_ANIMATION_KEY \"emot\": 0x6E/0x63 arm and 0x99 polls one per-entity animation slot keyed by this constant.",
+   "disposition": "host-only/enhancement",
+   "evidence": "0x6E 0x100b7c40, 0x63 0x100b7550 and 0x99 0x100b7ce0 test actor +0x1bc (busy while nonzero) and yield; there is no key operand. A per-entity slot is observed; the \"emot\" fourcc is a Kuluu hold-table stand-in for that slot.",
+   "limits": [
+    "Kuluu vm.rs advances 0x6E/0x63/0x99 without a cue or hold (vm.rs OP_EMOT | OP_PLAYANIM | OP_ANIMWAIT => advance), so the constant has no current producer. Owned by the vm.rs batch (E-C3+)."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 138,
+   "indexed_line_sha256": "45cb7b57c3972b6328606e5a61c60d296dce246c9728be5665e6f0d5f0f1251d",
+   "current_line": 138,
+   "line_sha256": "45cb7b57c3972b6328606e5a61c60d296dce246c9728be5665e6f0d5f0f1251d",
+   "removed": false,
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "STATUS_EVENT_IDLE/CHOCOBO/MOUNT values come from GameStatus; case mapping from 0x7E.",
+   "disposition": "observed contract",
+   "evidence": "0x7E handler 0x100b8b80 writes target status +0x174: case 0 writes 0 (and clears +0x1db), the chocobo case writes 5 via 0x10097a20(1), the mount case writes 0x55 (85) with +0x1db = work @6 + 1. Values 0, 5, 85 observed.",
+   "limits": [
+    "GameStatus names have no reference symbol; only the numeric values are evidence."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 139,
+   "indexed_line_sha256": "ebdb93414aa4b00b480aa1eb996954a1b983f1d04ebf88bdaa34550c0c34724a",
+   "current_line": 139,
+   "line_sha256": "ebdb93414aa4b00b480aa1eb996954a1b983f1d04ebf88bdaa34550c0c34724a",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x7E case-to-value mapping.",
+   "disposition": "partial",
+   "evidence": "0x7E handler 0x100b8b80: case @1, target @2; cases 0, chocobo and mount are observed as above. The handler has cases up to 8.",
+   "limits": [
+    "Cases other than idle, chocobo and mount were not traced; Kuluu models three."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 144,
+   "indexed_line_sha256": "092af20f48d6d6af94dea1888513dd0d6a5a8123f29b6fcacb2fef17d579b17e",
+   "current_line": 144,
+   "line_sha256": "092af20f48d6d6af94dea1888513dd0d6a5a8123f29b6fcacb2fef17d579b17e",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents",
+    "research/XIClient"
+   ],
+   "contract": "Door status bytes 0x4C writes 8 and 0x4D writes 9.",
+   "disposition": "observed contract",
+   "evidence": "0x4C handler 0x100b6950 writes 8 and 0x4D handler 0x100b6a00 writes 9 to own actor +0x174 when +0x120 bit 2 is clear; width 1 each.",
+   "limits": [
+    "GameStatus D_OPEN/D_CLOSE names have no reference symbol."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.31.2",
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 148,
+   "indexed_line_sha256": "2a13c75b157499e8e78fffb471c092cdc71d1b54019e18a83797bd694f175654",
+   "current_line": 148,
+   "line_sha256": "2a13c75b157499e8e78fffb471c092cdc71d1b54019e18a83797bd694f175654",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents",
+    "research/XIClient"
+   ],
+   "contract": "0x4F writes work + 18 (event-motion statuses).",
+   "disposition": "observed contract",
+   "evidence": "0x4F handler 0x100b69b0 writes work @1 + 0x12 to own actor +0x174 under the same +0x120 bit 2 gate; width 3.",
+   "limits": [
+    "M1..M8 names have no reference symbol; the upper bound of the work value is not checked by the handler."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 151,
+   "indexed_line_sha256": "36e3014909fbdb90aa8403b645760fb2108ec3b43f3e2fd88252c60a133c8740",
+   "current_line": 151,
+   "line_sha256": "36e3014909fbdb90aa8403b645760fb2108ec3b43f3e2fd88252c60a133c8740",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Second door pair 0x8E writes 45 and 0x8F writes 46.",
+   "disposition": "observed contract",
+   "evidence": "0x8E handler 0x100b6980 writes 0x2d (45) and 0x8F handler 0x100b6a30 writes 0x2e (46) to own actor +0x174 under the +0x120 bit 2 gate; width 1 each.",
+   "limits": [
+    "D_OPEN2/D_CLOSE2 names have no reference symbol."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.31.2",
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 152,
+   "indexed_line_sha256": "237a138491ee82ec17160dcb6f353a17a758ebacf197494b3226b67199cba9e8",
+   "current_line": 152,
+   "line_sha256": "237a138491ee82ec17160dcb6f353a17a758ebacf197494b3226b67199cba9e8",
+   "removed": false,
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "GameStatus attribution line for the 0x8E/0x8F door pair.",
+   "disposition": "observed contract",
+   "evidence": "Same handlers as the previous line (0x100b6980, 0x100b6a30); the values are observed, the names are attribution only.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 161,
+   "indexed_line_sha256": "d58a86ff7cb917a7d8bc7134bc4a216813a24137b33b6f763239f8a906638ee0",
+   "current_line": 161,
+   "line_sha256": "d58a86ff7cb917a7d8bc7134bc4a216813a24137b33b6f763239f8a906638ee0",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "SOUND_TYPE bits 0x01 effect, 0x02 system, 0x04 zone, 0x08 master, 0x10 special chat select the volume channels 0x69/0x6A set.",
+   "disposition": "partial",
+   "evidence": "0x69 handler 0x100b7a60: case @1 selects gain 1.0 (case 0) or 0.0; mask work @2; bit 0x01 calls 0x10036020, 0x02 0x10036070, 0x04 0x10035f80, 0x08 0x10035f00, bit 0x10 stores global 0x10352710; width 4. 0x6A handler 0x100b7af0 uses the same mask bits with setters 0x10035d40/0x10035d90/0x10035de0/... Bit positions observed.",
+   "limits": [
+    "The channel names (effect, system, zone, master, special chat) are not traced to the setters.",
+    "docs/event-music-research-20261202.md confirms 0x69/0x6A set sound-effect group gains and do not touch music."
+   ],
+   "next_existing_work": [
+    "kuluu-next-zm81",
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 169,
+   "indexed_line_sha256": "c4333100b0bfc766b0d9e26e517466f6d153e0e3b538808f7853378160276b22",
+   "current_line": 169,
+   "line_sha256": "c4333100b0bfc766b0d9e26e517466f6d153e0e3b538808f7853378160276b22",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "reason_class": "needs-fix",
+   "contract": "dat_id_helper folds the 0x45 work value in two bands: >= 600 adds 39643, >= 300 adds 25937.",
+   "disposition": "partial",
+   "evidence": "Helper 0x100b4350 (November) has THREE bands: >= 0x384 (900) adds 0x12fe5 (77797); >= 0x258 (600) adds 0x9adb (39643); >= 0x12c (300) adds 0x6551 (25937). The October build has the same three bands. The 300 and 600 bands match; the >= 900 band is missing in Kuluu, so 0x45 work values of 900 or more load the wrong DAT.",
+   "limits": [
+    "No installed event with a 0x45 work value of 900 or more is identified yet (dwfc.3.1 acceptance 1)."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3.1"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 185,
+   "indexed_line_sha256": "7eed2569d8c6e98916ff24a4d8c4f1fad98d06672887d0ee733bbcf665d5786b",
+   "current_line": 185,
+   "line_sha256": "7eed2569d8c6e98916ff24a4d8c4f1fad98d06672887d0ee733bbcf665d5786b",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x5B event-motion resource bands.",
+   "disposition": "observed contract",
+   "evidence": "P-C4 indexed line 1792: 0x5B handler 0x100b51f0 via 0x100b5210 maps work +1 to bands <0x200 +0x7D68, <0x400 +0xBFEF, <0x800 +0xDC19, <0xC00 +0xE95B, else +0x10323; key +11, width 15. Matches event_motion_dat_id.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 302,
+   "indexed_line_sha256": "f3047fbb7bfac2888fd2569477e77f5eff1f0463c7c7def910f070ede51c3cbf",
+   "current_line": 302,
+   "line_sha256": "f3047fbb7bfac2888fd2569477e77f5eff1f0463c7c7def910f070ede51c3cbf",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "ExtSchedulerMotion: the motion resource 0x5B/0x66 load before playing the key.",
+   "disposition": "observed contract",
+   "evidence": "P-C4 indexed lines 1788/1797: 0x5B 0x100b51f0 and 0x66 0x100b5200 share 0x100b5210; 0x66 per-race bands via 0x100d2220 and the >= 0x118 no-load case match cue.rs.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 321,
+   "indexed_line_sha256": "937aeec5aa51f6dd1d680df2500d69b28ca569abc4979ad40c1176b4839597e5",
+   "current_line": 332,
+   "line_sha256": "937aeec5aa51f6dd1d680df2500d69b28ca569abc4979ad40c1176b4839597e5",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x2C SCHEDULOR: play key on actor1 with actor2 as partner.",
+   "disposition": "observed contract",
+   "evidence": "0x2C handler 0x100b4c20 reads actors @1 and @5 and key @9; width 13.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 330,
+   "indexed_line_sha256": "331df4bb78f021db30ec6771d24e63d93f71e1ee4e9059ba44a2b6ad76c40a87",
+   "current_line": 341,
+   "line_sha256": "331df4bb78f021db30ec6771d24e63d93f71e1ee4e9059ba44a2b6ad76c40a87",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Emote cue: 0x6E/0x63 emote_id is the low byte and param the high byte of the work value.",
+   "disposition": "partial",
+   "evidence": "0x6E handler 0x100b7c40: actor @1; yields while actor +0x1bc is busy; else emote = low byte of work @5 and param = work >> 8, passed to 0x100a0b60; width 7. 0x63 handler 0x100b7550: own actor; yields while +0x1bc is busy; stores the full work @1 into +0x1c0 and sets +0x1bc = 9; width 3. 0x6E split observed; 0x63 has no low/high split and no actor operand.",
+   "limits": [
+    "The doc over-claims for 0x63.",
+    "Kuluu vm.rs never emits EventCue::Emote (OP_EMOT | OP_PLAYANIM | OP_ANIMWAIT advance), so NPC emotes authored by these opcodes do not play. Owned by the vm.rs batch (E-C3+)."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 337,
+   "indexed_line_sha256": "a39529c57f228bda6f954083629d25d70fcbd5acf9e589b5b34e83cfef2652d8",
+   "current_line": 348,
+   "line_sha256": "a39529c57f228bda6f954083629d25d70fcbd5acf9e589b5b34e83cfef2652d8",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Scheduler cue for 0x45: run tag from dat_id over two actors with an authored duration override.",
+   "disposition": "partial",
+   "evidence": "Loader 0x100b4390: actors @3/@7, key @0xb, duration work @0xf, width 17. Operand layout observed. DAT id agrees below 900 only (see dat_id_helper).",
+   "limits": [
+    "Duration semantics (0 = DAT timing) not traced past 0x10062e20."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3.1"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 348,
+   "indexed_line_sha256": "589c125a6c5f048b01a46bc7f39e07036bc8bef5fe091ce8345a574d1d44cf41",
+   "current_line": 359,
+   "line_sha256": "589c125a6c5f048b01a46bc7f39e07036bc8bef5fe091ce8345a574d1d44cf41",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "ExtScheduler cue: motion None for the 0x66 out-of-range package.",
+   "disposition": "observed contract",
+   "evidence": "P-C4 indexed line 1869: 0x66 operands >= 0x118 log via 0x10017d30 and load nothing.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 359,
+   "indexed_line_sha256": "51396c0e70ff3ebfa34dc598ea7f5ff931ba1cea6e246c31c2a707f0610ddd84",
+   "current_line": 370,
+   "line_sha256": "51396c0e70ff3ebfa34dc598ea7f5ff931ba1cea6e246c31c2a707f0610ddd84",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "ZoneScheduler: 0x2D starts a zone routine, 0x54 waits; the host arms the hold from the authored length.",
+   "disposition": "partial",
+   "evidence": "P-C4 indexed line 1877: 0x2D 0x100b4f10 (actors @1/@5 bit 9, key @9, zone service vtable +0x18, width 13); 0x54 0x100b50f0 polls vtable +0x20 and yields without advancing. The reference polls the routine state; Kuluu derives the hold from the authored length.",
+   "limits": [
+    "Zone DAT key resolution not traced.",
+    "The authored-length hold is a Kuluu approximation of the live poll."
+   ],
+   "next_existing_work": [
+    "kuluu-next-x9qz",
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)",
+    "npc :: Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 367,
+   "indexed_line_sha256": "24782634c5d92d561d7dcf79283dd97e3cc2ad15cdd4db58df153b96fcc7f8fe",
+   "current_line": 378,
+   "line_sha256": "24782634c5d92d561d7dcf79283dd97e3cc2ad15cdd4db58df153b96fcc7f8fe",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x4E EVENTHIDE sets or clears the event-hide render flag.",
+   "disposition": "observed contract",
+   "evidence": "0x4E handler 0x100b3580: case @1, actor @2, applied through 0x1008e4b0; width 6.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "mog-house :: Mog House first-talk cutscene"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 372,
+   "indexed_line_sha256": "f56dc744802d24a20363b79b1aa54b4a0cf40a4a81304f65cdbef950887b376a",
+   "current_line": 388,
+   "line_sha256": "f56dc744802d24a20363b79b1aa54b4a0cf40a4a81304f65cdbef950887b376a",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x6C TRANSPAR fades alpha over frames and parks the script.",
+   "disposition": "observed contract",
+   "evidence": "P-C4 indexed line 1827: handler 0x100b7630, width 9, holds the PC until the fade completes.",
+   "limits": [
+    "Frame unit not converted to seconds."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 379,
+   "indexed_line_sha256": "a07635677d395b123505a583f2a2f33072545e8b27066004a7b13931fad9f52d",
+   "current_line": 395,
+   "line_sha256": "a07635677d395b123505a583f2a2f33072545e8b27066004a7b13931fad9f52d",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x46 DEFCAMERA takes the camera (and the cutscene HUD) from the player or gives it back; restore reads saved global camera state.",
+   "disposition": "partial",
+   "evidence": "0x46 handler 0x100b6440 has four cases (0..3). The cases save and restore camera globals 0x1035dff0..0x1035dffc and 0x10223240; one case reads coordinates @2/@4/@6 into 0x1048aad0.. (width 6); the others have width 2. Saved-state restore observed.",
+   "limits": [
+    "Kuluu CameraLock{lock} models two of four cases and drops the coordinate case.",
+    "No HUD write was found in the handler; the \"(and the cutscene HUD)\" claim is unsupported."
+   ],
+   "next_existing_work": [
+    "kuluu-next-7m8.25",
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 385,
+   "indexed_line_sha256": "b6547da960e0d2078ef8cb760cae842e6675de573e3486c9e0d4f674a0de0378",
+   "current_line": 401,
+   "line_sha256": "b6547da960e0d2078ef8cb760cae842e6675de573e3486c9e0d4f674a0de0378",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "PlayerControl: 0x20 writes CliEventUcFlag; while set, CanIMove is false.",
+   "disposition": "partial",
+   "evidence": "P-C4 indexed line 1838: handler 0x100b34c0 writes global 0x104840c8; reader 0x10159d27 compares with 1, Kuluu uses != 0.",
+   "limits": [
+    "CanIMove name has no reference symbol."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 386,
+   "indexed_line_sha256": "75d4809c3f6daa53d741a692a2b5452cd76d1a185d5c3d488d914d6a81748abe",
+   "current_line": 402,
+   "line_sha256": "75d4809c3f6daa53d741a692a2b5452cd76d1a185d5c3d488d914d6a81748abe",
+   "removed": false,
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "CanIMove attribution (research/XIClient ActorTelemetry).",
+   "disposition": "partial",
+   "evidence": "P-C4 indexed line 1839: attribution only; the gate readers 0x100964f0, 0x101593f0, 0x1007bf30, 0x100983f0 were not mapped to CanIMove.",
+   "limits": [
+    "Predicate identities not traced."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 389,
+   "indexed_line_sha256": "efdcfa444118624e427183e355532859c25d7c74f79a546121e5157b9103e18a",
+   "current_line": 405,
+   "line_sha256": "efdcfa444118624e427183e355532859c25d7c74f79a546121e5157b9103e18a",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "HudHide: 0x67/0x68 hide and show the entire HUD for the rest of the cutscene.",
+   "disposition": "partial",
+   "evidence": "P-C4 indexed line 1842: 0x67 0x100b79c0 and 0x68 0x100b7a20 preset two event-message window objects (enable and position); they do not hide the whole HUD.",
+   "limits": [
+    "HUD suppression at event start needs another owner (0x10488ff8 candidate)."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3",
+    "kuluu-next-u32p",
+    "kuluu-next-2okx"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: NPC nameplates hidden, shot dissolve, HUD suppressed at event start, log kept after a choice"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 394,
+   "indexed_line_sha256": "5fffb054e317bf8b0a1baa5110b23a2120dffa88cac0adc119a9356c363d4269",
+   "current_line": 410,
+   "line_sha256": "5fffb054e317bf8b0a1baa5110b23a2120dffa88cac0adc119a9356c363d4269",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "ClockHold: 0x77/0x78/0xA9/0xC9 hold, release and jump the local clock.",
+   "disposition": "partial",
+   "evidence": "P-C4 indexed line 1847: 0x77 0x100b8710, 0x78 0x100b87b0, 0xA9 0x100bab50, 0xC9 0x100b87e0; the 0x77 weather operand is missing in Kuluu (dwfc.6.4).",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.6.4",
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 405,
+   "indexed_line_sha256": "28624aeaec31a59afa57b360ec4c651978d0cc3e4f2a02893fb63bce57d11ef0",
+   "current_line": 421,
+   "line_sha256": "28624aeaec31a59afa57b360ec4c651978d0cc3e4f2a02893fb63bce57d11ef0",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x5D MUSICVOLUME eases the playing track to a volume index over fade_frames.",
+   "disposition": "partial",
+   "evidence": "docs/event-music-research-20261202.md (zm81): 0x5D handler 0x100b7040 sets the live stream volume; width 5. Operand layout observed.",
+   "limits": [
+    "The reference ramps about 1.7 s; Kuluu applies the gain with no ramp (kuluu-next-4srj)."
+   ],
+   "next_existing_work": [
+    "kuluu-next-4srj",
+    "kuluu-next-zm81"
+   ],
+   "scorecard_rows": [
+    "npc :: Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 411,
+   "indexed_line_sha256": "50737f07cfb4fd3f5a349b0c1d22fadc9a7290b2fff6ce67365d4a6a3f0bf0aa",
+   "current_line": 427,
+   "line_sha256": "50737f07cfb4fd3f5a349b0c1d22fadc9a7290b2fff6ce67365d4a6a3f0bf0aa",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x5C MUSIC sets a BGM slot track; 0x00-0x07 at 127, 0x80-0x87 at the authored volume.",
+   "disposition": "observed contract",
+   "evidence": "docs/event-music-research-20261202.md: 0x5C handler 0x100b6e30 sub table 0x00-0x07 track at volume 0x7f (width 4); 0x80-0x87 track and volume min(v, 0xff) (width 6); 0xA0/0xA1 and 0xB0/0xB1 further cases.",
+   "limits": [
+    "0xA0/0xA1 and 0xB0/0xB1 sub-cases are outside this doc line."
+   ],
+   "next_existing_work": [
+    "kuluu-next-zm81"
+   ],
+   "scorecard_rows": [
+    "npc :: Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)",
+    "npc :: Story cutscene: music suppression or change"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 415,
+   "indexed_line_sha256": "67dae46eb9a42255308ca21dcf6bb358a249a9cfe63d494901e361831b05aae0",
+   "current_line": 431,
+   "line_sha256": "67dae46eb9a42255308ca21dcf6bb358a249a9cfe63d494901e361831b05aae0",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "SoundVolume: 0x69/0x6A set the masked sound types to volume over fade_frames.",
+   "disposition": "partial",
+   "evidence": "0x69 handler 0x100b7a60 sets gain 1.0 or 0.0 by case, with no fade operand (width 4). 0x6A handler 0x100b7af0 reads level work @1 x 0.001, time work @3 and mask work @5 per bit. The fade description fits 0x6A only.",
+   "limits": [
+    "Kuluu vm.rs advances 0x69/0x6A without emitting SoundVolume (vm.rs ~3073); owned by the vm.rs batch.",
+    "Channel names untraced."
+   ],
+   "next_existing_work": [
+    "kuluu-next-zm81",
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 422,
+   "indexed_line_sha256": "1143ad4d844165b12b9998b9d7d91280d22c20b6d932aaa4d77ddb5e1e821dfc",
+   "current_line": 438,
+   "line_sha256": "1143ad4d844165b12b9998b9d7d91280d22c20b6d932aaa4d77ddb5e1e821dfc",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x7E Mount: write the target StatusEvent; mount_id only for non-chocobo cases.",
+   "disposition": "partial",
+   "evidence": "0x7E handler 0x100b8b80: mount case writes 85 and +0x1db = work @6 + 1; chocobo case writes 5 with no mount id. Observed for three cases.",
+   "limits": [
+    "Cases 3..8 not traced."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 430,
+   "indexed_line_sha256": "24faafc68165bd0ec9a33902b0f224287b833ab9158f794341dab239883c1d06",
+   "current_line": 446,
+   "line_sha256": "3129ec2d7ddb3783f5f7931a7790ccffacdbf23365db65cebffa3e9a7155bf9d",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "text_changed": true,
+   "contract": "ActorMove: 0x1F/0x5A case 0 on a non-player actor carries the task goal and starting speed.",
+   "disposition": "observed contract",
+   "evidence": "0x1F handler 0x100b2ea0 case 0 reads goal work @2 -> x, @4 -> z (+0x30), @6 -> height (+0x2c), scaled 0.001, width 8; case 1 steps by speed (+0x168) x delta x 1/60 over planar distance, copies the goal on arrival, advances 2, always yields and sets actor +0x124 |= 0x20000. 0x5A 0x100b31f0 is the three-axis twin. Speed comes from 0x32 (+0x168).",
+   "limits": [
+    "docs/event-motion-ownership-observations.json covers projection; f6s0.18.11.8.2.1 and .8.6 own the remaining timing."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11.8.2.1",
+    "kuluu-next-f6s0.18.11.8.5"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)",
+    "npc :: Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 440,
+   "indexed_line_sha256": "f4895c3afc46b42f101cb71982f1f2e03267a72aebf97d63c91396a4553d5ffe",
+   "current_line": 468,
+   "line_sha256": "f4895c3afc46b42f101cb71982f1f2e03267a72aebf97d63c91396a4553d5ffe",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x37 sets a non-player actor position (teleport, no hold).",
+   "disposition": "observed contract",
+   "evidence": "0x37 handler 0x100b5dd0: @1 -> x, @3 -> z (+0x148), @5 -> height (+0x144), heading @7 x 2*pi/4096, then ground collision 0x10182860 (player) or 0x101828d0 (NPC); width 9; no yield.",
+   "limits": [
+    "Kuluu does not apply the ground-collision snap on placement; not paired."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 446,
+   "indexed_line_sha256": "765261459357086490c737a6e26bef1f6d19050fa88c2b3ef4f694654836bc8f",
+   "current_line": 474,
+   "line_sha256": "765261459357086490c737a6e26bef1f6d19050fa88c2b3ef4f694654836bc8f",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x39 sets a non-player actor facing from its work operand.",
+   "disposition": "observed contract",
+   "evidence": "0x39 handler 0x100b6140 writes work @1 to actor +0x154 (heading units 4096); width 3.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 450,
+   "indexed_line_sha256": "9f3886150ef05d183ff64fe09639f4612b9a3455f32fe1b02aa4844127cdeb75",
+   "current_line": 478,
+   "line_sha256": "9f3886150ef05d183ff64fe09639f4612b9a3455f32fe1b02aa4844127cdeb75",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "ActorLookAt covers 0x4A DTURA, 0x79 case 0 and the motion half of 0x1E.",
+   "disposition": "partial",
+   "evidence": "0x4A 0x100b6700: actor @1, target @5, turn 0x100b8810, width 9. 0x79 0x100b88e0 case 0: actor @2 toward target @6, width 10. 0x1E 0x100b2d20: target @1, own heading set toward the target then 0x100b8810(own, target, 6), width 5.",
+   "limits": [
+    "0x79 cases 1 (width 12) and 2 (width 10, writes +0x12c with +0x14a/+0x14c) are not modeled.",
+    "0x1E has no separate talk half in the handler."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 462,
+   "indexed_line_sha256": "4b22dfc333e7a140bf7539748d0bc119408e101826a4cc77062ea946e816aaaa",
+   "current_line": 490,
+   "line_sha256": "4b22dfc333e7a140bf7539748d0bc119408e101826a4cc77062ea946e816aaaa",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0xB5 case 0 renames the event entity from a work string.",
+   "disposition": "partial",
+   "evidence": "P-C4 indexed line 1925: handler 0x100b10f0 case 0, width 4; nonzero sub-cases yield.",
+   "limits": [
+    "Name restoration at event end not traced."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.27.13.2",
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 467,
+   "indexed_line_sha256": "d401fa7f5f929daf629cfa0cf6434e0e23666f6027f31a791cfd9671eacdb477",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/cue.rs:494",
+   "contract": "MapOpen 0xC8 (snapshot text).",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed; the current MapOpen doc (cue.rs ~494) has no source. Reference locator: 0xC8 handler 0x100b9370, width 7 (P-C4 indexed line 1979).",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "map :: Bastok Mines opening event map: zoom, focus, dialogue and side menu"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 472,
+   "indexed_line_sha256": "e2dc95be6109559ddc22d9b36ac0b3d05235348a52bdb5906780a98501603560",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/cue.rs:500",
+   "contract": "MapMarker 0x8B (snapshot text).",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed; the current MapMarker doc (cue.rs ~500) has no source. Reference locator: 0x8B handler 0x100b9490 (P-C4 indexed line 1987).",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "map :: Bastok Mines opening event map: Arva marker and roster colors"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 479,
+   "indexed_line_sha256": "cd422cfd19f3a4a4e5c626de8da75953c0d5baf4c0927960e102ed52506f6932",
+   "current_line": 508,
+   "line_sha256": "cd422cfd19f3a4a4e5c626de8da75953c0d5baf4c0927960e102ed52506f6932",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x8A CLOSE_MAP closes the map window.",
+   "disposition": "observed contract",
+   "evidence": "P-C4 indexed line 1996: handler 0x100b93c0 via 0x100b2a60; width 1.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-f6s0.30"
+   ],
+   "scorecard_rows": [
+    "map :: Bastok Mines opening event map: zoom, focus, dialogue and side menu",
+    "map :: Bastok Mines opening event map: Arva marker and roster colors"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/cue.rs",
+   "indexed_line": 623,
+   "indexed_line_sha256": "a663fe92c9a0c385d08fe15ddc90a48405068a9f8860b8782704db7d94dd7295",
+   "current_line": 670,
+   "line_sha256": "a663fe92c9a0c385d08fe15ddc90a48405068a9f8860b8782704db7d94dd7295",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Test-pinned dat_id_helper offsets 25937 and 39643.",
+   "disposition": "partial",
+   "evidence": "Helper 0x100b4350 confirms both offsets; the tests omit the >= 900 band (offset 77797).",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3.1"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 9,
+   "indexed_line_sha256": "06730424dd7fd87a78007280e81fa25c2c517755ef549b40419bbdd270935a16",
+   "current_line": 14,
+   "line_sha256": "06730424dd7fd87a78007280e81fa25c2c517755ef549b40419bbdd270935a16",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Event coordinate constants: EVENT_COORD_UNITS 1000, EVENT_HEADING_UNITS 4096, EVENT_SPEED_SCALE 0.1.",
+   "disposition": "observed contract",
+   "evidence": "Constants used by the handlers: 0x1032b22c = 0.001 (0x1F/0x37/0x5A coordinates), 0x1032ad2c = 6.283 with 0x10331250 = 1/4096 (0x37 heading), 0x1032b378 = 0.1 (0x32 speed), 0x1032c160 = 1/60 (0x1F step).",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 14,
+   "indexed_line_sha256": "9d5f084a04685a3c52658a36a735f1b2602e759b78427a0f1798a85a2a691173",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:19",
+   "contract": "REQUEST_STACK_LIMIT 16: a push onto a full stack makes REQSET yield.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:19 carries no research citation. Successor contract: 16 physical task records per actor, retained after retirement. October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 38,
+   "indexed_line_sha256": "fb77d55d591a951568b347bf7da91b81c3db9fe9a31c2ce3bb465387728ddc47",
+   "current_line": 41,
+   "line_sha256": "fb77d55d591a951568b347bf7da91b81c3db9fe9a31c2ce3bb465387728ddc47",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Operand offsets from the opcode byte (header for the offset constants).",
+   "disposition": "observed contract",
+   "evidence": "Each offset constant below was checked against its handler; see the per-constant entries.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 42,
+   "indexed_line_sha256": "d58106a41b85899ac3b5c02176d813a0e7c7840369ddb371aa04c2740b24ab24",
+   "current_line": 45,
+   "line_sha256": "d58106a41b85899ac3b5c02176d813a0e7c7840369ddb371aa04c2740b24ab24",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "REQWAIT priority operand @1.",
+   "disposition": "observed contract",
+   "evidence": "0x2A handler 0x100b4280 reads priority @1 and actor @2; width 6.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 44,
+   "indexed_line_sha256": "f1bf220e199923e327c1ff9ba1f07abe40d607b09b712ea8bb381b5cf1180cb6",
+   "current_line": 47,
+   "line_sha256": "f1bf220e199923e327c1ff9ba1f07abe40d607b09b712ea8bb381b5cf1180cb6",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "MOVE case 0 goal: x @2, z @4, y @6.",
+   "disposition": "observed contract",
+   "evidence": "0x1F handler 0x100b2ea0 case 0 reads @2 -> x, @4 -> horizontal z, @6 -> height, x 0.001; width 8. 0x5A 0x100b31f0 and 0x31 0x100b5630 use the same offsets.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 46,
+   "indexed_line_sha256": "1ce0b66a90563dac87b86e9fad06d243e425fd9e14b97032b436bb339018c90f",
+   "current_line": 49,
+   "line_sha256": "1ce0b66a90563dac87b86e9fad06d243e425fd9e14b97032b436bb339018c90f",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "SET_EVENT_POS: x @1, z @3, y @5, heading @7.",
+   "disposition": "observed contract",
+   "evidence": "0x37 handler 0x100b5dd0: @1 x, @3 z (+0x148), @5 height (+0x144), @7 heading x 2*pi/4096; width 9.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 48,
+   "indexed_line_sha256": "2f61dc0daec8ab9037e05d772c4ea285e87b8fc954691cb9f4e998d0afb16dc7",
+   "current_line": 51,
+   "line_sha256": "2f61dc0daec8ab9037e05d772c4ea285e87b8fc954691cb9f4e998d0afb16dc7",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "SET_FACING operand @1.",
+   "disposition": "observed contract",
+   "evidence": "0x39 handler 0x100b6140 reads @1; width 3.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 50,
+   "indexed_line_sha256": "e8c6164675be95b4996517ac2d8f77c9a29afaedaf52c48d0798974fbb14252a",
+   "current_line": 53,
+   "line_sha256": "e8c6164675be95b4996517ac2d8f77c9a29afaedaf52c48d0798974fbb14252a",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "DTURA actor @1, target @5.",
+   "disposition": "observed contract",
+   "evidence": "0x4A handler 0x100b6700 reads actor @1 and target @5; width 9.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 53,
+   "indexed_line_sha256": "354c5483371920e7e6aeff131fdf86b2008e704e7f6f49f61c93d9355763e4dc",
+   "current_line": 56,
+   "line_sha256": "354c5483371920e7e6aeff131fdf86b2008e704e7f6f49f61c93d9355763e4dc",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "STOP_ACTION key @1 (0x5E, 0x6B).",
+   "disposition": "observed contract",
+   "evidence": "0x5E handler 0x100b71e0 key @1 on own actor, width 5; 0x6B handler 0x100b7070 key @1, actor @5, width 9.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 55,
+   "indexed_line_sha256": "a7e26203dd5de98e2a9f9a6216bc36d8d71133d87aab9c07f982e51bb8d277ee",
+   "current_line": 58,
+   "line_sha256": "a7e26203dd5de98e2a9f9a6216bc36d8d71133d87aab9c07f982e51bb8d277ee",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "STOP_NAMED actor @5 (0x6B).",
+   "disposition": "observed contract",
+   "evidence": "0x6B handler 0x100b7070 reads actor @5; width 9.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 57,
+   "indexed_line_sha256": "d0006ae94defb159171b75bbd0d412a9110d363563b760061a7242a66348399a",
+   "current_line": 60,
+   "line_sha256": "d0006ae94defb159171b75bbd0d412a9110d363563b760061a7242a66348399a",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "LOOKAT case operand @1 (0x79).",
+   "disposition": "partial",
+   "evidence": "0x79 handler 0x100b88e0 reads case @1; case 0 actor @2 target @6 (width 10); case 1 work @0xa, actor @6, actor @2 (width 12); case 2 writes +0x12c from work @6/@8 (width 10).",
+   "limits": [
+    "Kuluu decodes case 0 only."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 61,
+   "indexed_line_sha256": "4e12b02401cc0acac9eeaefca90fe62a86b0b95bd7725250ae07ba579bf13a21",
+   "current_line": 64,
+   "line_sha256": "4e12b02401cc0acac9eeaefca90fe62a86b0b95bd7725250ae07ba579bf13a21",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "LOOK_AND_TALK target @1 (0x1E).",
+   "disposition": "observed contract",
+   "evidence": "0x1E handler 0x100b2d20 reads target @1; width 5.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 82,
+   "indexed_line_sha256": "d2c6f09c606d3bff0fd1d6c971b4b1872ce2340268ed9a2352fd4b9fa44948d7",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:86",
+   "contract": "OWNER_REQUEST_PRIORITY 16 for the initial owner-block run.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:86 carries no research citation. Successor contract: Record zero is seeded with priority 16 at event start. October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 89,
+   "indexed_line_sha256": "2495276f6fa0fa311934ae2d1a62c3f1a5235e30f8bc2f05e04ce3f9e1af1386",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene/scheduler.rs:86",
+   "contract": "Preemption: a lower priority number preempts; the preempted child resumes at its own exec pointer.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene/scheduler.rs:86 carries no research citation. Successor contract: Priority selection and preemption with per-record PC. October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 98,
+   "indexed_line_sha256": "a6616e29f8766d037c2220687d0c0bdf32f0b8a7b0663c4ec1b913e9b98121ed",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene/scheduler.rs:312",
+   "contract": "The lowest-numbered pending request runs each tick.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene/scheduler.rs:312 carries no research citation. Successor contract: Ordered selection by priority, equal priorities by tag. October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 120,
+   "indexed_line_sha256": "1ffd08de4904b9f7f506bcf7ead1ccab435912d474e104883d6b7959e0c65b66",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:103",
+   "contract": "One global message-open flag parks the whole event while any child holds a dialog frame.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:103 carries no research citation. Successor contract: Message frame ownership across preemption (docs/event-message-publication-observations.json). October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 223,
+   "indexed_line_sha256": "8859613a23ed87ffa59ad962c25cd38a3cf8aef18db30f99a39186b7a6b953e8",
+   "current_line": 523,
+   "line_sha256": "8859613a23ed87ffa59ad962c25cd38a3cf8aef18db30f99a39186b7a6b953e8",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x82 reads the event actor in native RID coordinates.",
+   "disposition": "partial",
+   "evidence": "0x82 handler 0x100b9040 resolves actor @1 and queries 0x1017c340/0x1017c350 on [0x106330dc]; width 7; otherwise it jumps to the u16 at @5.",
+   "limits": [
+    "The RID query semantics (0x1017c340/0x1017c350) were not traced; Kuluu event_entity_rid_position is not paired."
+   ],
+   "next_existing_work": [
+    "kuluu-next-0cy.5",
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 252,
+   "indexed_line_sha256": "2fdeaf65b2c3005c7ebfb5ba29300461c68bd97f9caed0a59a2027b8ccdbbf62",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:543",
+   "contract": "A child parked on its own 0x47 round-trip releases on the same server ack.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:543 carries no research citation. Successor contract: 0x47 handler 0x100b62b0 waits on globals 0x10486758/0x10480c5f, so every parked task sees one ack. October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 302,
+   "indexed_line_sha256": "751026aedabbda2e888144981e0cdb56df51191be809ec9da0414354eac09b8b",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:743",
+   "contract": "Global CliEventMessOpenFlag keeps the whole event parked until the player answers that child.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:743 carries no research citation. Successor contract: Message frame ownership across preemption (docs/event-message-publication-observations.json). October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11.4"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 547,
+   "indexed_line_sha256": "bbbab78e919348c3cd042afbbacfb8ddbb0fe5c0e71d7191ebdb196f0a90c938",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:1004",
+   "contract": "Tag 0 is a no-op unless the stack is full, because zeroed TagNum slots match.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:1004 carries no research citation. Successor contract: Tag-zero insertion and status (November docs/event-tag-zero-november-observations.json). October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 572,
+   "indexed_line_sha256": "b343cd2d0ab62eb31ecb16720538ccb9e564726e3f123e322ac5357f1f279854",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:1019",
+   "contract": "GetReqLevel: the target holds a request at priority <= the given byte.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:1019 carries no research citation. Successor contract: 0x2A handler 0x100b4280 polls status 0x100b3690 and yields while it is 0; width 6. October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 605,
+   "indexed_line_sha256": "1963ff5d1b27ca200ac78387f404b673ca080d3335a39cb8b8c866b2d3cd032b",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:215",
+   "contract": "ReqSet indexes TagOffset by the tag byte, including placeholder ids.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:215 carries no research citation. Successor contract: Directory ordinal selection (docs/event-scheduler-request-observations.json initialization). October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 661,
+   "indexed_line_sha256": "aad44e816eb10d8a4b09cd3f342a3a7005cc6cc80a226b671dd0ce1a8b14be25",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:1123",
+   "contract": "Owner blocks start in parallel at event start on their own stacks.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:1123 carries no research citation. Successor contract: Owner initialization (docs/event-scheduler-request-observations.json initialization). October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 674,
+   "indexed_line_sha256": "f18a1518cab93b021bc9cd299827d093ebc6404a4061801433008b8ac882936e",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:1123",
+   "contract": "The owner-spawn tag-0 skip is the request_queued tag-0 branch.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:1123 carries no research citation. Successor contract: Tag-zero eligibility (f6s0.18.8.1). October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 675,
+   "indexed_line_sha256": "d71750f50616d1cde78383ac05039b576af1b54d3e296feebc94cb8e8f6dbcfa",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:1123",
+   "contract": "XiEventInit/ReqSet/0x00 attribution for owner spawn.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:1123 carries no research citation. Successor contract: Owner initialization and default stub 0x100afc80. October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 723,
+   "indexed_line_sha256": "66a2405e379f9df0c321f92c676ad4ce97f1027a8761a62694913755c3752d53",
+   "current_line": 1205,
+   "line_sha256": "66a2405e379f9df0c321f92c676ad4ce97f1027a8761a62694913755c3752d53",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "reason_class": "needs-fix",
+   "contract": "scene_operand: 0x7F00 on the zone block and 0x7F80 anywhere read x, y, z, heading of the tracked player position.",
+   "disposition": "partial",
+   "evidence": "Work reader 0x100af4b0 via 0x100af4c0: 0x7F00+i reads the running task OWN actor work (+0x260: x +0x140, height +0x144, z +0x148 x 1000, heading +0x154, further fields up to i = 0xB). 0x7F80+i reads the local player entity (+4/+8/+0xc/+0x10, further fields). Zone-block 0x7F00 and 0x7F80 index order agree. Kuluu returns 0 for 0x7F00 on NPC blocks and for i >= 4.",
+   "limits": [
+    "0x7F80 scale and fields i >= 4 untraced.",
+    "No installed NPC block reading 0x7F00 identified yet (dwfc.3.2 acceptance 2)."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3.2"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 761,
+   "indexed_line_sha256": "8e467bd362d94603124a719a6aabd24c1a5dae49475ca5e490255ef29dbd2135",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:1223",
+   "contract": "REQSET family 0x27/0x28: push the tag and run on; only a full stack yields.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:1223 carries no research citation. Successor contract: 0x27 0x100b3930 priority @1, actor @2, tag @6, insert 0x100b39a0, result 2 (full) yields without advancing, else advances 7; 0x28 0x100b3e50 selection wait. October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 777,
+   "indexed_line_sha256": "e0ae6a14c73357c440242427f62ee2119d3431db7e7ba1db187f166b807a8919",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:1223",
+   "contract": "REQEW 0x29: push if absent, then hold while the tag is on the target stack.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:1223 carries no research citation. Successor contract: 0x29 0x100b3ff0 per-record phases (enqueue_wait_0x29). October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 796,
+   "indexed_line_sha256": "7340269a28b79fd665619cb225620da8dc80fb424ff73f66ff6e7a08f0eaa28b",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:1223",
+   "contract": "REQEW: an already-queued tag advances without waiting.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:1223 carries no research citation. Successor contract: 0x29 phases and physical tag status (f6s0.18.15.1). October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 806,
+   "indexed_line_sha256": "6472559664945d32df677b34772e400cb959c29776b12220fb78f327937a2b44",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:1278",
+   "contract": "REQWAIT 0x2A: hold while the target holds any request at priority <= the byte.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:1278 carries no research citation. Successor contract: 0x2A 0x100b4280: actor @2, priority @1, status 0x100b3690, width 6. October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 823,
+   "indexed_line_sha256": "35fb8afd7cc749b4d0dc2438516eaea8d1844f09e3bf4f56f6fcaf6ff45ec068",
+   "current_line": null,
+   "line_sha256": null,
+   "removed": true,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "successor_line": "ffxi-event/src/vm/scene.rs:1289",
+   "contract": "0x32 MainSpeed is the event entity single speed; a zero speed drops the hold.",
+   "disposition": "stale/drifted",
+   "evidence": "Citation removed by later scheduler work; the successor code at ffxi-event/src/vm/scene.rs:1289 carries no research citation. Successor contract: 0x32 0x100b5a10 stores work @1 x 0.1 at +0x168, width 3; speed is shared across requested tasks (docs/event-motion-ownership-observations.json). October original evidence docs/event-scheduler-request-observations.json (game 30261006_0) and November docs/event-tag-zero-november-observations.json (game 30261102_0); Kuluu implementation verified in docs/event-canonical-scheduler-verification.json.",
+   "limits": [
+    "Removed line; no current line hash."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11.8.3",
+    "kuluu-next-x9qz"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 860,
+   "indexed_line_sha256": "bcfdd75cabf45498e13a24b2058793fc0fdb9f6b91430417c2ba515a53463ee4",
+   "current_line": 1326,
+   "line_sha256": "b4f90aefcd5b3e6c5880f3aa9490c50d0e29b7aaea87a7735c330fb4f8faac82",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "text_changed": true,
+   "contract": "0x5A is the uncalibrated twin of 0x1F.",
+   "disposition": "observed contract",
+   "evidence": "0x5A handler 0x100b31f0 has the 0x1F layout with three-axis travel: case 0 width 8, case 1 width 2.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11.8.5"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 889,
+   "indexed_line_sha256": "df59dbd53c74a40ed555638a2894b156c29f459fa014c8100c2c2eb5aaa991fa",
+   "current_line": 1361,
+   "line_sha256": "df59dbd53c74a40ed555638a2894b156c29f459fa014c8100c2c2eb5aaa991fa",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Player SMOVE: the MoveTime budget equals the walk duration, so the arrival hold is the faithful wait.",
+   "disposition": "partial",
+   "evidence": "0x31 handler 0x100b5630 case 0 reads @2/@4/@6 coordinates and an @8 duration budget, width 10; case 1 width 2. Operand layout observed. docs/event-motion-ownership-observations.json records that the reference honours the budget and that Kuluu waits only for arrival.",
+   "limits": [
+    "The comment claim \"arrival hold is the faithful wait\" contradicts the stored evidence; the open owner is f6s0.18.11.8.4."
+   ],
+   "next_existing_work": [
+    "kuluu-next-f6s0.18.11.8.4"
+   ],
+   "scorecard_rows": [
+    "npc :: Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)",
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 910,
+   "indexed_line_sha256": "8e01a7035fc833e389cc31d8a82e4b59c3352ac4947ce1bc020a9aca97cb98a8",
+   "current_line": 1384,
+   "line_sha256": "8e01a7035fc833e389cc31d8a82e4b59c3352ac4947ce1bc020a9aca97cb98a8",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x37 on a non-player actor sets the event entity position.",
+   "disposition": "observed contract",
+   "evidence": "0x37 handler 0x100b5dd0 (see SET_EVENT_POS).",
+   "limits": [
+    "Ground-collision snap not modeled; not paired."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 939,
+   "indexed_line_sha256": "d78d25f0113693bd9a8e63f9fe86b08d60bf692a313a958bd3e5586fbd9300fc",
+   "current_line": 1415,
+   "line_sha256": "d78d25f0113693bd9a8e63f9fe86b08d60bf692a313a958bd3e5586fbd9300fc",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x39 on a non-player actor sets facing.",
+   "disposition": "observed contract",
+   "evidence": "0x39 handler 0x100b6140 writes +0x154; width 3.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 969,
+   "indexed_line_sha256": "a948eb04590dce610df55329e1fda5e6bd27a325d175aade9dbb9574577d659e",
+   "current_line": 1441,
+   "line_sha256": "a948eb04590dce610df55329e1fda5e6bd27a325d175aade9dbb9574577d659e",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x4A turns the actor toward the target.",
+   "disposition": "observed contract",
+   "evidence": "0x4A handler 0x100b6700 calls turn 0x100b8810; width 9.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 977,
+   "indexed_line_sha256": "39326e751ee819fcf71bd2a788fd25c6e2d09b3e4a56502faa0df696d7944cb1",
+   "current_line": 1449,
+   "line_sha256": "39326e751ee819fcf71bd2a788fd25c6e2d09b3e4a56502faa0df696d7944cb1",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x5E stops the own actor action and returns it to idle with the key motion.",
+   "disposition": "observed contract",
+   "evidence": "0x5E handler 0x100b71e0 key @1 on own actor; width 5.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 988,
+   "indexed_line_sha256": "ecf153b791e269db960fc32bcfd1aec6e4ce1cc736d916111d21b1d4eb6f4b88",
+   "current_line": 1460,
+   "line_sha256": "ecf153b791e269db960fc32bcfd1aec6e4ce1cc736d916111d21b1d4eb6f4b88",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x6B stops the named actor action.",
+   "disposition": "observed contract",
+   "evidence": "0x6B handler 0x100b7070 key @1, actor @5; width 9.",
+   "limits": [],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 997,
+   "indexed_line_sha256": "6908e12df209573e2bb59ecb5a8ceed400a209c9c493e707f55bb5542733e8e3",
+   "current_line": 1469,
+   "line_sha256": "6908e12df209573e2bb59ecb5a8ceed400a209c9c493e707f55bb5542733e8e3",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x79 case 0 turns the actor toward the target.",
+   "disposition": "partial",
+   "evidence": "0x79 handler 0x100b88e0 case 0 observed; cases 1 and 2 unmodeled.",
+   "limits": [
+    "Cases 1 and 2 not modeled."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": []
+  },
+  {
+   "path": "ffxi-event/src/vm/scene.rs",
+   "indexed_line": 1005,
+   "indexed_line_sha256": "f4c114dfd10230abea0f102bbd80f996315f6bb19a6fc5628f4f7cb748af6460",
+   "current_line": 1477,
+   "line_sha256": "f4c114dfd10230abea0f102bbd80f996315f6bb19a6fc5628f4f7cb748af6460",
+   "removed": false,
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "0x1E turns toward the named actor; the talk half is separate.",
+   "disposition": "partial",
+   "evidence": "0x1E handler 0x100b2d20: own heading toward target @1, then 0x100b8810(own, target, 6); width 5. No talk half exists in the handler.",
+   "limits": [
+    "The talk-half claim is unsupported."
+   ],
+   "next_existing_work": [
+    "kuluu-next-dwfc.3"
+   ],
+   "scorecard_rows": [
+    "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
+   ]
+  }
+ ],
+ "disposition_counts": {
+  "observed contract": 36,
+  "partial": 25,
+  "unresolved caller": 0,
+  "host-only/enhancement": 2,
+  "stale/drifted": 20
+ },
+ "native_contracts": {
+  "actor_selectors": [
+   "ActorLookup selectors C0/F0/F9, C1-D1, F1-F5 and F8 agree with resolver 0x100afb00.",
+   "D2-EF, F6 and F7 are literal ids in the reference and reserved in Kuluu (low impact).",
+   "ActorLookup::ZONE is a host-only hold key."
+  ],
+  "scheduler_dat_ids": [
+   "0x45 base 30704 and the seven twin bases agree.",
+   "dat_id_helper lacks the >= 900 band (+77797): needs-fix kuluu-next-dwfc.3.1.",
+   "0x7D base 5112 and \"main\" agree; 0x73 \"main\" agrees, its DAT base is untraced."
+  ],
+  "statuses": [
+   "Door 8/9/45/46, motion base 18, idle 0, chocobo 5, mount 85 agree; 0x7E cases above the mount case are untraced."
+  ],
+  "emote_and_sound": [
+   "0x6E split agrees; 0x63 stores the full work value. EventCue::Emote and EventCue::SoundVolume are never emitted by vm.rs (vm.rs batch).",
+   "0x69 is an instant gain set by case; only 0x6A has level and time operands.",
+   "0x5C sub table agrees; 0x5D ramp is kuluu-next-4srj."
+  ],
+  "scene_operands": [
+   "0x1F, 0x5A, 0x31, 0x37, 0x39, 0x4A, 0x5E, 0x6B, 0x1E and 0x79 case 0 offsets and widths agree.",
+   "0x79 cases 1 and 2 and 0x46 coordinate case are unmodeled.",
+   "Player SMOVE ignores the 0x31 budget (f6s0.18.11.8.4); the scene.rs comment calls this faithful, which the stored evidence contradicts."
+  ],
+  "work_reader": [
+   "0x7F00+i reads the running task own actor work; Kuluu answers only on the zone block and returns 0 elsewhere: needs-fix kuluu-next-dwfc.3.2."
+  ],
+  "scheduler": [
+   "The 18 removed ReqStack citations have successors verified by docs/event-scheduler-request-observations.json (October), docs/event-tag-zero-november-observations.json (November) and docs/event-canonical-scheduler-verification.json."
+  ]
+ },
+ "comparison": "Event contracts: opcode width, operand offsets, gates and side effects, checked against the handler by opcode. Behaviour: a matched cue needs a paired trial of an event DAT that uses the opcode, with the visible result in both clients. Static agreement alone keeps scorecard rows unchanged.",
+ "architecture": "ffxi-event stays a pure VM that emits semantic EventCue values; cue.rs holds the cue vocabulary and DAT id helpers, vm/scene.rs the scene controller and canonical scheduler link. Presentation stays with its owners: CutscenePlugin (kuluu-render cutscene.rs) and DialogUiPlugin through kuluu-next-7m8.25, audio through zm81. dwfc.3.1 changes one pure helper in cue.rs; dwfc.3.2 reads actor work the scheduler already keeps (SharedActorState). Neither needs a plugin boundary change, new system ordering or new cleanup. All findings are baseline behaviour; no profile split.",
+ "beads": {
+  "created": [
+   "kuluu-next-dwfc.3.1",
+   "kuluu-next-dwfc.3.2"
+  ],
+  "linked": [
+   "kuluu-next-dwfc.3",
+   "kuluu-next-dwfc.6.4",
+   "kuluu-next-f6s0.18.11",
+   "kuluu-next-f6s0.18.11.4",
+   "kuluu-next-f6s0.18.11.7",
+   "kuluu-next-f6s0.18.11.8.2.1",
+   "kuluu-next-f6s0.18.11.8.3",
+   "kuluu-next-f6s0.18.11.8.4",
+   "kuluu-next-f6s0.18.11.8.5",
+   "kuluu-next-f6s0.30",
+   "kuluu-next-f6s0.31.2",
+   "kuluu-next-f6s0.27.13.2",
+   "kuluu-next-0cy.5",
+   "kuluu-next-x9qz",
+   "kuluu-next-zm81",
+   "kuluu-next-4srj",
+   "kuluu-next-7m8.25",
+   "kuluu-next-u32p",
+   "kuluu-next-2okx"
+  ],
+  "commented": [
+   "kuluu-next-dwfc.3 (batch summary)"
+  ]
+ },
+ "scorecard_observations": [
+  {
+   "row": "npc :: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)",
+   "concern": "Matched for csid 758 only. The row title covers all actor choreography, but the static audit finds unmodeled paths (0x79 cases 1/2, 0x46 coordinate case, 0x6E/0x63 emotes not emitted, 0x45 >= 900, 0x7F00 on NPC blocks). They do not contradict csid 758 but are not covered by it. Not edited."
+  },
+  {
+   "row": "npc :: Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)",
+   "concern": "Bead x9qz names the MOVE arrival hold. Player SMOVE budget handling (f6s0.18.11.8.4) is a candidate cause for the same symptom and is not linked from the row. Not edited."
+  }
+ ],
+ "evidence_sha256": {
+  "docs/event-scheduler-request-observations.json": "83d96ea69f3f248372e5201e7b73ab83192cee0321fc806960da27a1bdda0314",
+  "docs/event-tag-zero-november-observations.json": "14afeeccc6b7519e03a5e5fc52b24ffd02b2f591b0473527623793f66060d861",
+  "docs/event-canonical-scheduler-verification.json": "6059ea4a98256d00cd027eb0cab1c8dfc526bcd49a160b1c0f8ffd2a6fe86f5c",
+  "docs/event-motion-ownership-observations.json": "bc3a0d33e3810f3a30706a782f1648676daa7edf8ba01a315e9e9db2d4222ea2",
+  "docs/event-music-research-20261202.md": "bd5dde2fd96951b95c61e621a8e00e732276bae820841b1ed78f4ad5bb77318c",
+  "docs/event-message-publication-observations.json": "713a8367cf5697c43b8b75b53847dfe1b8b26dd2621ffdbef0bdcb80a1fde5d9",
+  "docs/reference-citation-protocol-snapshot-contracts.json": "bd3f35b87b8c3bd9b999ff8c0541bed09497029f29b9d16736cf20539cafa989"
+ },
+ "coverage_exit": "All 83 indexed citations in ffxi-event/src/cue.rs and ffxi-event/src/vm/scene.rs have a disposition, a current line hash or removal record, handler evidence or an explicit open question, and an owner. The events cohort has 15 files and 411 citations. E-C1 covers event_dialog.rs, cutscene.rs, runner.rs, opcode_meta.rs, lib.rs, event_transport and tests in parallel; E-C2 covers 2 files and 83. vm.rs (244) remains.",
+ "priority": "dwfc.3.2 first: 0x7F00 reads on NPC blocks can change script branches in any event that reads its own position. Then dwfc.3.1 after its DAT scan finds a 0x45 operand of 900 or more. Then f6s0.18.11.8.4 (SMOVE budget), which may explain part of the x9qz timing row.",
+ "subsequent_batch": "ffxi-event/src/vm.rs (244 citations) in later E batches. Carry these into that batch: EventCue::Emote is never emitted for 0x6E/0x63/0x99; EventCue::SoundVolume is never emitted for 0x69/0x6A; getworkofs returns 0 for unmodeled 0x7F00 reads (dwfc.3.2)."
+}

@@ -4327,7 +4327,7 @@
    "owner_bead": "kuluu-next-vxne.6.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: w35 2026-12-02: with Fermion Sword on WAR 99; Naegling and the weapon-skill case not tried; reference OFF-while-drawn observed directly. | earlier: open; w32 2026-12-01: reference Spharai 75 and 99 drawn (MNK 99, engaged) showed no glow or particle with Weapon Effect ON in the baseline Minimum capture, so nothing to gate; Excalibur 75, Mandau 99, Conqueror 99 and weapon-skill frames not tried; Kuluu has no consumer (source); not scored",
+   "state": "partial: w44 2026-12-02 (survey-485f-w44): reference Naegling drawn with Weapon Effect ON and OFF captured at 1280x720 without a distinguishable glow (one faint haze frame, possibly motion blur); weapon-skill case and Kuluu half not observed; see docs/weapon-effect-distortion-logwindow-paired-observations-20261202.json | Earlier: partial: w35 2026-12-02: with Fermion Sword on WAR 99; Naegling and the weapon-skill case not tried; reference OFF-while-drawn observed directly. | earlier: open; w32 2026-12-01: reference Spharai 75 and 99 drawn (MNK 99, engaged) showed no glow or particle with Weapon Effect ON in the baseline Minimum capture, so nothing to gate; Excalibur 75, Mandau 99, Conqueror 99 and weapon-skill frames not tried; Kuluu has no consumer (source); not scored",
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: weapons with glow need relic/empyrean items via !additem",
@@ -12056,7 +12056,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB upstream: needs a repeatable screen-shaking mob TP move. Bit 17 of option 146 is checked at 0x100adf70.",
-   "state": "partial: w35 2026-12-02: reference shake measured (Quake nonzero displacement with the row OFF, all zero with the row ON, Fire zero both); Kuluu has no shake (needs-fix vxne.4.3). Kuluu ON/OFF toggle not exercised since there is no consumer. | earlier: open 2026-11-27; w32 2026-12-01: reference Comet and Quake captured with the Screen shaking row OFF and ON (about 6 frames per second); no frame shift could be isolated in either state (Comet covers the screen with colour sweeps); Kuluu draws no screen shake by source and was not captured; not scored, confounded by sampling rate",
+   "state": "scored 2026-12-02 (survey-485f-w43): ON branch matched (row 'Quake with Effects > Screen shaking ON leaves the camera still'); OFF branch different, needs-fix vxne.4.3 (row 'Quake ... shakes the camera with Effects > Screen shaking shown OFF'). | Earlier: partial: w35 2026-12-02: reference shake measured (Quake nonzero displacement with the row OFF, all zero with the row ON, Fire zero both); Kuluu has no shake (needs-fix vxne.4.3). Kuluu ON/OFF toggle not exercised since there is no consumer. | earlier: open 2026-11-27; w32 2026-12-01: reference Comet and Quake captured with the Screen shaking row OFF and ON (about 6 frames per second); no frame shift could be isolated in either state (Comet covers the screen with colour sweeps); Kuluu draws no screen shake by source and was not captured; not scored, confounded by sampling rate",
    "evidence": "Reference game 30261102_0, FFXiMain SHA256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; docs/config-field-consumer-trials-20261120.json; kuluu-next-vxne.4 comment 01a1fae4. Binary control-flow evidence only; action and paired Kuluu result remain open. | docs/config-world-visuals-paired-observations-20261201.json",
    "related_rows": [
     "config: Config > Effects: source and target relation toggles suppress battle effects"
@@ -14725,6 +14725,44 @@
    },
    "scorecard_rows": [],
    "static_triage_2026_12_01": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): class b mechanism: no client date gate or event mask (s2c 0x00A); Valentine actors appear on s2c 0x00E spawn and leave on despawn; no code compares against models 1285/1287/1293/1294/1302. Generic path matched by the Starlight and Egg Hunt seasonal rows. Kept open because the staged trial spawned no visible reference actor: the remaining check is whether these models render, after a staging route that makes the server send the 0x00E spawn (verify status with a packet capture before comparing)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue timed prompts 7F 34/35/36 and prompt-less lines advance without input",
+   "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
+   "existing_row": null,
+   "reachability": "Static recomp research at pin 4cb22de, then a scene whose DAT text uses each variant (search event DAT text with ffxi-dat); docs/event-mines-opening-live-observations.json Bastok subtitles are a candidate",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h55 (E-C1)"
+   },
+   "scorecard_rows": [
+    "Dialogue timed auto-advance versus player-paced text"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: set home point bind effect appearance and timing",
+   "basis": "docs/event-homepoint-live-observations.json lists the bind effect appearance and timing as unverified; row 'Home Point: set home point' matched the menu flow only (E-C1 audit)",
+   "existing_row": "Home Point: set home point",
+   "reachability": "Solo: touch a Home Point crystal on a leased character, choose set home point; burst-capture both clients from the choice to the end of the effect",
+   "owner_bead": "kuluu-next-f6s0.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-485f-h55 (E-C1)"
+   },
+   "scorecard_rows": [
+    "Home Point: set home point"
+   ]
   }
  ]
 }

@@ -1,0 +1,82 @@
+{
+ "schema": "kuluu.weapon-effect-distortion-logwindow-paired-observations/1",
+ "date": "2026-12-02",
+ "actor": "survey-485f-w44",
+ "beads": [
+  "kuluu-next-vxne.6.5",
+  "kuluu-next-fk50.99",
+  "kuluu-next-fk50.31",
+  "kuluu-next-1yjl.20"
+ ],
+ "result": "Partial, reference half of branch A only. Branch B (distortion spells) and branch C (log-window routing) were not run. No Kuluu client was launched, so no case is paired and no row is scored.",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "xi-trial",
+  "game": "30261102_0",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "profile": "run-reference.py --reference-profile baseline --accept-agreement, manifest build/reference-november/build/milestone-evidence/launches/baseline-_03qdtdg/runtime/reference-profile.json, control port 54351 (leased), 1280x720, no draw log, effective settings not re-read (live_verified not checked)"
+  },
+  "kuluu": {
+   "executable": "target/idx-survey-w35/debug/kuluu",
+   "sha256": "98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc",
+   "note": "leased for shared read; not launched. Commits on origin/kuluu-main since fe313e89 touching kuluu/kuluu-render/kuluu-session: 6b30b6e2 (rumble query), 664d67ce and e36c3ff0 (chat filter words and choices, 1yjl.64/65), 44411c0a (engaged Commands context), 9ac3f751 (lunar phase). Only the chat filter commits touch branch C; none touch A or B."
+  },
+  "pair": "sv2ref1114/sv2nat1114, Surveytwor (charid 11, reference) and Surveytwon (charid 12, Kuluu, unused)",
+  "gm": "both chars already gmlevel 5; no raise or restore of gmlevel needed"
+ },
+ "fixture": {
+  "before": "artifacts/survey-485f/w44/fixture/before.sql (sha256 aa17d3df140e8afe1dfddc9fb3eeaaafa280238124fee4677d35101a0c60ef88)",
+  "changes": "single-column UPDATEs of pos_zone, pos_prevzone, pos_x, pos_y, pos_z on chars 11 and 12 (West Ronfaure gate); in-game !changejob RDM 99, !changesjob WHM 49, !addallspells, !additem Naegling 21621 on char 11",
+  "restore": "scripts/trial-staging/gen_restore.py from the before-dump (charid tables DELETE/INSERT, chars by UPDATE); post-restore dump sha256 equals the before-dump; accounts_sessions empty",
+  "mobs": "No mob was moved or modified. A setUnkillable and DEF mod on a shared hare was proposed and not run. Hare 17187108, Wild Sheep 17187118, Goblin Weaver 17187121 and Orcish Fodder 17187122 were killed by the character in normal play after !gotoid; they respawn."
+ },
+ "cases": {
+  "A_reference_naegling_drawn_ON": {
+   "census_gap": "Config > Misc. 3: Weapon Effect ON/OFF changes weapon glow during idle and action visuals",
+   "inputs": "Weapon Effect ON (default), RDM 99 with Naegling main hand, West Ronfaure at night (Vana 22:47 to 23:50), server engage of a hare, sheep or bat after !gotoid; frames every 0.17 s",
+   "frames": [
+    "artifacts/survey-485f/w44/ref/a3_on_mont.png",
+    "artifacts/survey-485f/w44/ref/a4_on_ws_6.png",
+    "artifacts/survey-485f/w44/ref/a4_on_blade.png",
+    "artifacts/survey-485f/w44/ref/e_on_drawn_5.png"
+   ],
+   "result": "The blade draws a bit later than the engage (several frames to a few seconds). One drawn frame (a4_on_blade.png) shows a faint pale haze trailing the blade; the other drawn ON frames (a3, e_on_drawn) show a plain green blade with no flash or halo that is distinguishable from the OFF capture at 1280x720. The faint haze may be motion blur and is not established as a weapon glow.",
+   "status": "unobserved"
+  },
+  "A_reference_naegling_drawn_OFF": {
+   "inputs": "Config > Misc. 3 Weapon Effect set to OFF through the menu (page showed OFF selected; value persisted on reopening), then server engage of a weaver and an orc",
+   "frames": [
+    "artifacts/survey-485f/w44/ref/c3.png",
+    "artifacts/survey-485f/w44/ref/a5_off_now.png",
+    "artifacts/survey-485f/w44/ref/e_off_drawn_3.png"
+   ],
+   "result": "Drawn Naegling shows a plain green blade with no halo or flash in two close frames. The ON and OFF captures use different camera poses, so they do not isolate the option.",
+   "status": "unobserved"
+  },
+  "A_weapon_skill": {
+   "result": "Not observed. /ws \"Savage Blade\" returned 'You can only use that command during battle' after server engage (as in w35 and zj) and 'cannot use that weapon ability' after a client-side attack (the skill was not learned; player:addLearnedWeaponskill(224) gave no confirmation). The client-side engage path (/ta <stnpc>, Enter, /attack <t>) engaged only once and the target died or moved before a skill could run.",
+   "status": "unobserved"
+  },
+  "A_kuluu": {
+   "result": "Not run (no Kuluu launch).",
+   "status": "unobserved"
+  },
+  "B_distortion": {
+   "result": "Not run. Slow, Silence, Paralyze, Bind and the Heat Wave control were not cast in either client. The reference had no FFXI_DRAWLOG enabled, and the 0x22 haze is subtle (w34), so a visual-only capture would not be decisive.",
+   "status": "unobserved"
+  },
+  "C_log_window_routing": {
+   "result": "Not run. The reference menu route was walked to Config and Misc. 3 only; no Log > Window 1 or Window 2 list was changed and no Kuluu client was launched.",
+   "status": "unobserved"
+  }
+ },
+ "findings": [
+  "Reference control chat_send runs GM commands and slash commands; /ta Name does not select reliably, while /ta <stnpc> followed by Enter does.",
+  "Reference menu cursors are remembered: after Config > Misc. 3 was opened once, reopening it starts on Misc. 3 and a fixed key count overshoots into other pages (Missions, Quests). Check each step with a screenshot.",
+  "xi.memory option read with rc.opt(190) returned 0 for both ON and OFF, so it does not read the Weapon Effect value; the menu page was the evidence.",
+  "!exec player:setPos takes (x, y, z) with y vertical in server coordinates; the client state shows y and z swapped, so using client coordinates put the character in the void.",
+  "Server engage on a mob out of melee range keeps the character engaged without attacking, a way to hold the weapon drawn without killing the mob."
+ ],
+ "leases": "pair sv2ref1114/sv2nat1114, reference-port:54351, kuluu-keydrive-port:55351, build:target/idx-survey-w35 (shared read), plus an unintended pool build lease target/idx-pool-1 released at once"
+}
