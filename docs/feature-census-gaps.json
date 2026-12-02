@@ -2947,7 +2947,8 @@
     "audio: Symphonic Curator Orchestrion selection: instrument query, song list, confirm prompt and default cursor",
     "audio: Orchestrion song for the owner: preview on selection, cancel restores Mog House 126, Yes keeps the track",
     "mog-house: Visitor in another player's Open Mog sees the owner's placed furniture"
-   ]
+   ],
+   "observation_2026_12_02": "survey-e1c4-zk static docs/orchestrion-research-20261202.md: menus and songs are client data (event 30034, dialog 6773-6781); server sends 0x05F slot 6 to owner and visitors; trial S1-S7 on zm81.14; decoder slot cast on zm81.28."
   },
   {
    "family": "audio",
