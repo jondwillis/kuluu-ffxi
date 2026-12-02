@@ -1,0 +1,121 @@
+{
+  "bead": "kuluu-next-f6s0.19.4",
+  "date": "2026-12-02",
+  "scenario": "Typed /attack <stnpc> while engaged, then Tab, Escape or Enter.",
+  "reference": {
+    "host": "MacBook Pro",
+    "character": "Surveyfour (15), West Ronfaure (100) on shared xi-trial",
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "build": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline-1nezan4x",
+    "effective_controls_matched": 36,
+    "local_changes": "None in the reference executable. Passive packet_out listener via the control API. Baseline empty DAT and texture overrides.",
+    "actors": "Naturally spawned West Ronfaure mobs. GM positioning moved only Surveyfour."
+  },
+  "checks": [
+    {
+      "case": "initial-and-cancel",
+      "main": "Wild Rabbit 17186864/index 48, engaged with category 2",
+      "inputs": "/attack <stnpc>, Tab, Escape",
+      "observed": "A purple selector initially overlays the current Wild Rabbit. Commands retains Switch Target and the auto-attack help. Cancel restores the ordinary gold arrow and the locked combat target. No action packet on open, Tab or cancel."
+    },
+    {
+      "case": "different-target-in-range",
+      "main": "Tunnel Worm 17186869/index 53",
+      "inputs": "/attack <stnpc>, Tab, Enter",
+      "observed": "The purple selector starts on the worm. Tab selects Wild Rabbit 17186862/index 46 at 16.606 yalms. Enter emits one category 15 to the candidate. The target panel shows the locked rabbit. The server returned 17186862 from player:getTarget(). Commands and auto-attack help remain after server readback and five seconds later; client status stays engaged."
+    },
+    {
+      "case": "second-tab-in-range",
+      "main": "Wild Rabbit 17186866/index 50",
+      "inputs": "/attack <stnpc>, Tab twice, Enter",
+      "observed": "The selector visits Tunnel Worm indices 56 and 55. Enter emits one category 15 to actor 17186871/index 55 at 10.2992 yalms. The ordinary locked target becomes that worm. The first post-confirm capture retains Commands."
+    },
+    {
+      "case": "same-target",
+      "main": "Tunnel Worm 17186869/index 53",
+      "observed": "Confirming this same actor still emits one category 15 for 17186869/53 and leaves the character engaged."
+    },
+    {
+      "case": "distant-target",
+      "main": "Wild Rabbit 17186864/index 48",
+      "observed": "Confirming Tunnel Worm 17186870/index 54 emits category 15. The worm was 44.201 yalms away at the entity readback 0.274 seconds after the confirm capture. The failure reports loss of sight. The client drops engaged status and Commands closes."
+    }
+  ],
+  "controls_and_state": {
+    "help": "Select a target to auto-attack.",
+    "commands_menu": "playermo",
+    "highlight": "Switch Target",
+    "target_readback": "The generic target binding returned an invalid constant index on this pin. Actor identity comes from the original selector object, packet target and index, rendered target, and independent server readback.",
+    "source": "In the November binary, selector setter 0x1015ac30 and identity writer 0x1015ad90 populate the read-only current selector index and actor ID. No guest layout is required by Kuluu."
+  },
+  "artifact_directory": "artifacts/implement-d353-stnpc",
+  "action_packet_deltas": {
+    "c-picker": [],
+    "c-tab": [],
+    "c-cancel": [],
+    "c2-tab": [],
+    "c2-confirm": [
+      {
+        "actor_id": 17186870,
+        "index": 54,
+        "category": 15
+      }
+    ],
+    "d-initial": [],
+    "d-tab": [],
+    "d-confirm": [
+      {
+        "actor_id": 17186869,
+        "index": 53,
+        "category": 15
+      }
+    ],
+    "f-initial": [],
+    "f-tab1": [],
+    "f-tab2": [],
+    "f-confirm": [
+      {
+        "actor_id": 17186871,
+        "index": 55,
+        "category": 15
+      }
+    ],
+    "g-initial": [],
+    "g-tab1": [],
+    "g-confirm": [
+      {
+        "actor_id": 17186862,
+        "index": 46,
+        "category": 15
+      }
+    ],
+    "g-after-server": [],
+    "g-after-5s": []
+  },
+  "frame_sha256": {
+    "c-engage.png": "0ed76450d0a5731bfd7fdc16930e128d688c8980935792e512c5d3e06a058072",
+    "c-picker.png": "55a32f3bd2db1ec85c35168ffc457099e74e99de817347e1aa0eb95dbbf9b8b8",
+    "c-tab.png": "b9510b43df6ec454edcded4baf8a0277e8c13fa2705f590a2d6d8663ebd20094",
+    "c-cancel.png": "48aee0140a147c6270df17c979a31a713e99a7cb7ebf9acd8daf35d3b090554a",
+    "c2-initial.png": "2f6a774e35861bd4e9e1f256a682d6ea9221ddba5c256f1eed8966d1e4a77de2",
+    "c2-tab.png": "d5cd108a2cbeac0cc165bd0a8f21430a5daa18bf0899ba5d8ba9690f8a82d123",
+    "c2-confirm.png": "07ced3e8d1806f44093fab28cba938e68558ba6f04addb5ac3581ea4c2640fdc",
+    "d-engage.png": "8173c67375668429701acd4ec3041cfe31cb0320119d0e52e89684735cc765ec",
+    "d-initial.png": "9a5c98d28e4ac53091e23a4eae44456592df386b0c45217e8f9dcd58b486fe8b",
+    "d-tab.png": "0ff38e5547d4f7d7d5de6b3cd0f9b303cfe91776bbe0c5816d7221a65b7acb2f",
+    "d-confirm.png": "23632ec01b34ad9431a2d2b4861e1bffb11b9bad7208c46dedb1bd6e8d97ea13",
+    "f-engage.png": "906aca1d5cf07f89133f3ff4578ba1b7e3ecf0c40af0a4737caca16dce01cdbd",
+    "f-initial.png": "d6e5497016b3dad166a660d75ee9d54aa05b9842d68800426f8e33e95500396d",
+    "f-tab1.png": "d8f2df1041653ba78e418819ed224d811a76b786d80fbf1129232c25d2a2e0d0",
+    "f-tab2.png": "70a8ba4e38bef67448c65e2e6522888fdf0d975d1ecfa83d0d37f87bf22c759a",
+    "f-confirm.png": "dcfe26f9ce3df445cf00bdbaa6477fabc84500106215b581fd6eff895a14cbfd",
+    "g-engage.png": "c55c1bf9778ef9cd8c6f5f57ce32512d90f049f4433bb95ec074185e3552005a",
+    "g-initial.png": "ba80b7be83092bf2e52ac65ad9f096b9000938083c4e131b3c7fcedfe6b377ae",
+    "g-tab1.png": "e0178dee5eb02ef06dc63e00a04d580d93ebf79b4e58e1cee22eac032ff65aea",
+    "g-confirm.png": "b1bcc6d2eaaa071c30fbbe5b1eee87b8772909675b315732a55ab7c67b262886",
+    "g-after-server.png": "8ce639f44b0941f28bbcc4e933c505623c132eb10a50ca4b6f9017bc2b996235",
+    "g-after-5s.png": "6b5bb8c7738e60a8f532bfd29a0857ad5462a447f5ba7d1c1e610dc3daeaab60"
+  }
+}
