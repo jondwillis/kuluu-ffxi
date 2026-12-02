@@ -23301,11 +23301,11 @@
    "family": "quests-roe",
    "scenario": "Quests > Vana'Bout objective list with progress bars",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.21.1",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "bead": "kuluu-next-f6s0.21.4.4",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Vana'Bout (reference frames q1-r..q15-r)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference shows the Vana'Bout objective list with progress bars. Kuluu Quests prints 'This command is not available yet.' Missing feature."
+   "reason": "Reference shows the Vana'Bout objective list with progress bars. Kuluu Quests prints 'This command is not available yet.' Missing feature. zz67: reference lists slots 43-62 in a top-left window with 7 visible rows, a progress bar and count per row and state colours; Kuluu has no Quests window."
   },
   {
    "family": "quests-roe",
@@ -24969,6 +24969,64 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu listener renders the reference performer pose; the reference listener half and audio were not captured.",
    "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests window with Vana'Bout enabled (0x111 slots 43-62): default cursor on Current, not on Vana'Bout (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.4.3",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Vana'Bout; frames ref/m1-r..m4-r",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens Quests with the cursor on Current even with Vana'Bout enabled (contradicts the static prediction); Kuluu has no Quests window."
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle: 'Ask about which? (100 pt.)' question with 4 choices and default on the first row (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.1",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e4-r, kuluu/e3-k",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle prize list: standard bottom-left menu window (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r, kuluu/e4-k",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the prize list and the confirm menu in a centred titled window with the title 'blank'; the reference uses the bottom-left menu window with no title."
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle prize list: item-description hover pane (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.71",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the item description pane for the hovered prize row; Kuluu has none (menu row descriptors not modelled)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle confirm line 'Purchase 12 pinches of pungent powder for 10 points?': item name highlighted (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.84",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r, kuluu/e6-k",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference highlights the item name in the chat line; Kuluu prints plain text."
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle confirm menu with an item id 0 slot: prompt 'Purchase 0 ?' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.56",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e7-r, kuluu/e6-k",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both show quantity 0 (fixture or reference quirk), but Kuluu reads 'Purchase 0 .?': the empty item placeholder renders '.' instead of nothing."
   }
  ]
 }
