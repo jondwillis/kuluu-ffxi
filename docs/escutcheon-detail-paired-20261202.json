@@ -1,0 +1,90 @@
+{
+  "family": "inventory",
+  "bead": "kuluu-next-f6s0.29.14",
+  "date": "2026-12-02",
+  "map_image_sha256": "3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+  "reference": {
+    "host": "MacBook Pro",
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "profile": "baseline-u43rrfi4, effective settings match, empty DAT and texture overrides",
+    "source_changes": "none",
+    "scenario": "Surveyfour, Southern San d'Oria (230), Inventory, xi-trial",
+    "artifact_directory": "artifacts/escutcheon-survey-portal",
+    "sha256": {
+      "reference-profile.json": "e12c12cd1b43f143b0e1fa7a1d5c8fd7d075a6e202f9bb320fc5817b55b0b71f",
+      "effective-settings.json": "0a8aae5d602b4a5d26564f91955e1a15b38feaeed2adfaae759f12a6fd079e4d",
+      "sdl-shield-detail.png": "65d106b2c6e478f6fd88fe42ec00627eab52a0a5cd41f97f29db10ddcd6fa269",
+      "sdl-objective-settled.png": "fbae06dc48d9abfcb4addfa312294cbc0fd9512794a38ed6ac4f81b09002e060",
+      "sdl-control-detail-page2.png": "855967b127739cec7c18c2db982cdd9f37bfd0f14a557f2bbf0bd56683cc5611",
+      "sdl-updated-detail.png": "99e5e2fa22650ab500cb90b42c537847d0cb18140caa8997c3b8d6a4341d179f",
+      "sdl-updated-objective.png": "97ed8e7c2fe15aeabdaa7a84ea17eebc76578697646006b01fe4d039db575fb8",
+      "sdl-ordinary-detail.png": "71d106e2e9dd9b745cc940bf919b6c5ade42a6c8e833fe9f9937eb13467741a6"
+    }
+  },
+  "kuluu": {
+    "host": "Mac mini",
+    "source": "d2c2e1eb12dd095c4de9d6ad22ae90f6d3e93787",
+    "binary_sha256": "a6432db70e3eecdb3193e26595eedbd131cf3886b076f145166035ff11886ac6",
+    "schema": 103,
+    "settings": "Baseline menu, isolated Minimum, 30 FPS, Standard keyboard, 1280x720",
+    "scenario": "Surveyfour, Southern San d'Oria (230), Inventory on shared xi-trial. Position x 0, y -25, z 1.7 matches the stored reference.",
+    "fixture": "Slot 41 Lauan Shield 12289. Slot 42 Joiner's Aspis 26423. GM addItem/setExData established S1. The same item's 0x020 updates changed the objective and progress.",
+    "published_instances": {
+      "8333-2": {
+        "hundredths": 8333,
+        "penalty": 5,
+        "objective": 2
+      },
+      "8333-0": {
+        "hundredths": 8333,
+        "penalty": 5,
+        "objective": 0
+      },
+      "8666-2": {
+        "hundredths": 8666,
+        "penalty": 4,
+        "objective": 2
+      }
+    },
+    "artifact_directory": "artifacts/implement-d353-escutcheon/shared-final",
+    "sha256": {
+      "s1-p1.png": "0776014a3f3dd61789f5480c1eca0c003e4f60b27add1b6e9cf86778559e5294",
+      "s1-p2.png": "3e1564898b8a08b5e84468507c9ab5d75e8ba72443aa1aaaca20faa34abca85a",
+      "s1-back.png": "bbd6dea3d7b13437777ef7cc22e9cee63c4b405798c82a082136b271928b6ca4",
+      "s2-p1.png": "33d2bb0d216eaa72373feae7992a5c29e0eac793607a296b7a4ed06499c5247b",
+      "s2-p2.png": "e73cce3d7c46d485dc0cf044e4ba07ffc583221a10dec9d02cc8356e24d34c90",
+      "s3-p1.png": "35ac49e200eaa49d19632d7899603e635bb2056491d4072a47d2320e2e6f7fc2",
+      "s3-p2.png": "90496990d6d7dd2c2fc60b4300b8f4ec0b4f8af5f3c8b4671a7c7eb725f73cda",
+      "s15-p1.png": "a41bc47ab7d83f7fd02e797959c2322fd138f5b629268af620c2bd6d4ff286c9",
+      "s15-turn.png": "a09276c8cba1a8fe66fda069c91bf8a0fc9c40f57dc71e8964cd5239e8f4c49c"
+    },
+    "final_item_extdata_hex": "020b00000102280a01000000000000000000000000000000",
+    "reference_input_model": "Existing Inventory menu, physical NumpadSubtract toggles the description."
+  },
+  "comparison": [
+    {
+      "case": "S1",
+      "inputs": "2500 points, stage 1, objective 2",
+      "result": "Both show Aug, Rare, Ex. Page 1 ends with <Craftsmanship: 83.33%> below the job line, aligned to the right and beside the arrow. Page 2 keeps All Races above Synthesis success rate -5, For craftsmanship upgrade:, and Craft between 6:00 and 17:59. Page-turn returns to the first page."
+    },
+    {
+      "case": "S2",
+      "inputs": "2500 points, stage 1, objective 0",
+      "result": "Page 2 keeps All Races and the -5 penalty. Clearing the objective removes both objective rows. The continuation arrow remains."
+    },
+    {
+      "case": "S3",
+      "inputs": "2600 points, stage 1, objective 2",
+      "result": "The updated slot shows <Craftsmanship: 86.66%>. Page 2 shows -4 and the daytime objective. Kuluu updated the open detail when the packet arrived."
+    },
+    {
+      "case": "S15",
+      "inputs": "ordinary Lauan Shield, zero extdata",
+      "result": "The ordinary card has no summary or continuation arrow. The page-turn key leaves its normal equipment detail visible."
+    }
+  ],
+  "scope": "Staged inventory display and refresh only. Natural synthesis accrual needs a server provider."
+}
