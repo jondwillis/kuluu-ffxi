@@ -229,6 +229,15 @@ impl MinimapState {
             MinimapMode::Auto => unreachable!("resolved_mode never returns Auto"),
         }
     }
+
+    pub(crate) fn active_image(&self, mode: MinimapMode) -> Handle<Image> {
+        match self.resolved_mode(mode) {
+            MinimapMode::Retail => self.retail_image.clone(),
+            MinimapMode::TopDown => self.topdown_image.clone(),
+            MinimapMode::Auto => unreachable!("resolved_mode never returns Auto"),
+        }
+        .unwrap_or(bevy::image::TRANSPARENT_IMAGE_HANDLE)
+    }
 }
 
 #[derive(Component)]
@@ -490,14 +499,7 @@ pub fn update_minimap_image_source(
     let Ok(mut image_node) = q.single_mut() else {
         return;
     };
-    let new_handle = match state.resolved_mode(*mode) {
-        MinimapMode::Retail => state.retail_image.clone(),
-        MinimapMode::TopDown => state.topdown_image.clone(),
-        MinimapMode::Auto => None,
-    };
-    let Some(h) = new_handle else {
-        return;
-    };
+    let h = state.active_image(*mode);
     if image_node.image != h {
         image_node.image = h;
     }

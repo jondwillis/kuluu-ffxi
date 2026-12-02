@@ -302,7 +302,7 @@ pub fn auto_load_retail_for_zone_system(
     mut calib: ResMut<MapCalibration>,
     mut state: ResMut<MinimapState>,
     mut writer: MessageWriter<LoadRetailMapRequest>,
-    mut requested: Local<Option<ZoneMapRecord>>,
+    mut requested: Local<Option<(u16, Option<ZoneMapRecord>)>>,
 ) {
     let Some(zone_id) = scene_state.snapshot.zone_id else {
         return;
@@ -315,6 +315,7 @@ pub fn auto_load_retail_for_zone_system(
     // names the surrounding city — there is no retail map for the interior, so
     // drop retail mode and let the TopDown cull-bake re-bake from the MH geometry.
     if scene_state.snapshot.myroom.is_some() {
+        *requested = None;
         if state.retail_image.is_some() {
             state.retail_image = None;
             state.retail_aabb = None;
@@ -326,14 +327,16 @@ pub fn auto_load_retail_for_zone_system(
 
     let same_zone = state.retail_zone == Some(zone_id);
     let selected = current.record.filter(|rec| rec.zone_id == zone_id);
+    let selection = (zone_id, selected);
     if same_zone
-        && state.retail_image.is_some()
-        && selected.is_none_or(|rec| *requested == Some(rec))
+        && *requested == Some(selection)
+        && !matches!(state.retail_status, RetailStatus::Idle)
     {
         return;
     }
 
     if !same_zone && state.retail_image.is_some() {
+        *requested = None;
         state.retail_image = None;
         state.retail_aabb = None;
     }
@@ -362,7 +365,7 @@ pub fn auto_load_retail_for_zone_system(
         ));
         return;
     };
-    *requested = Some(record);
+    *requested = Some(selection);
     writer.write(LoadRetailMapRequest { record });
 }
 
@@ -384,7 +387,8 @@ pub fn process_load_retail_map_requests(
                 "minimap/retail: zone {} map {} (file {}): {}",
                 rec.zone_id, rec.sub_zone_id, rec.file_id, why
             );
-            state.retail_failed_zones.insert(rec.zone_id);
+            state.retail_image = None;
+            state.retail_aabb = None;
             state.retail_zone = Some(rec.zone_id);
             state.retail_status = RetailStatus::Failed(why);
             continue;
@@ -573,6 +577,62 @@ mod tests {
             .push(ki);
         app.update();
         assert!(!app.world().resource::<MapOwnership>().no_map);
+    }
+
+    #[test]
+    fn a_missing_floor_releases_its_predecessor_and_allows_returning() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let dll = MainDll::load(root.root()).expect("zone map table");
+        let records = dll.zone_maps(200);
+        let first = records[0];
+        let missing = ZoneMapRecord {
+            file_id: u32::MAX,
+            ..records[1]
+        };
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<SceneState>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<MinimapState>()
+            .insert_resource(crate::minimap::MinimapMode::Retail)
+            .init_resource::<MapCalibration>()
+            .init_resource::<CurrentMapCell>()
+            .insert_resource(MinimapDatRoot(Some(std::sync::Arc::new(root))))
+            .add_message::<LoadRetailMapRequest>()
+            .add_systems(
+                Update,
+                (
+                    auto_load_retail_for_zone_system,
+                    process_load_retail_map_requests,
+                    crate::minimap::update_minimap_image_source,
+                )
+                    .chain(),
+            );
+        let widget = app
+            .world_mut()
+            .spawn((crate::minimap::MinimapImage, ImageNode::default()))
+            .id();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(first.zone_id);
+        for record in [first, missing, missing, first] {
+            app.world_mut().resource_mut::<CurrentMapCell>().record = Some(record);
+            app.update();
+            let state = app.world().resource::<MinimapState>();
+            let image = &app.world().get::<ImageNode>(widget).unwrap().image;
+            if record == missing {
+                assert!(matches!(state.retail_status, RetailStatus::Failed(_)));
+                assert!(state.retail_image.is_none() && state.retail_aabb.is_none());
+                assert_eq!(image, &bevy::image::TRANSPARENT_IMAGE_HANDLE);
+            } else {
+                assert_eq!(state.retail_status, RetailStatus::Loaded);
+                assert_eq!(state.retail_image.as_ref(), Some(image));
+                assert_eq!(state.retail_aabb, Some(zone_map_to_aabb(&record)));
+            }
+        }
     }
 
     #[test]

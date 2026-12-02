@@ -1409,30 +1409,25 @@ pub(crate) fn update_map_screen_image(
     };
     let live_zone = scene_state.snapshot.zone_id.unwrap_or(0);
     // Change Map preview: show the whole foreign map, unzoomed.
-    if map_state.viewed_override(live_zone).is_some() {
-        if let Some(h) = viewed.image.clone() {
-            if image_node.image != h {
-                image_node.image = h;
-            }
-        }
-        MapImagePlacement::FILL.apply(&mut node);
-        return;
-    }
-    let (handle, full_aabb) = match state.resolved_mode(*minimap_mode) {
-        MinimapMode::Retail => (state.retail_image.clone(), state.retail_aabb),
-        MinimapMode::TopDown => (state.topdown_image.clone(), state.aabb),
-        MinimapMode::Auto => (None, None),
+    let (image, placement) = if map_state.viewed_override(live_zone).is_some() {
+        (
+            viewed
+                .image
+                .clone()
+                .unwrap_or(bevy::image::TRANSPARENT_IMAGE_HANDLE),
+            MapImagePlacement::FILL,
+        )
+    } else {
+        let placement = map_view
+            .visible_aabb
+            .zip(state.active_aabb(*minimap_mode))
+            .and_then(|(visible, full)| MapImagePlacement::of(full, visible))
+            .unwrap_or(MapImagePlacement::FILL);
+        (state.active_image(*minimap_mode), placement)
     };
-    if let Some(h) = handle {
-        if image_node.image != h {
-            image_node.image = h;
-        }
+    if image_node.image != image {
+        image_node.image = image;
     }
-    let placement = map_view
-        .visible_aabb
-        .zip(full_aabb)
-        .and_then(|(visible, full)| MapImagePlacement::of(full, visible))
-        .unwrap_or(MapImagePlacement::FILL);
     placement.apply(&mut node);
 }
 
