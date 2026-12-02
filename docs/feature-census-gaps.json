@@ -13766,7 +13766,7 @@
    "owner_bead": "kuluu-next-f6s0.32.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static event decode recorded (docs/ancestry-moogle-research-20261202.md); paired trial queued on kuluu-next-f6s0.32.7.1",
+   "state": "scored 2026-12-02",
    "evidence": "Official discovery lead only. Client entry, preview, old appearance display and cancellation need executable observation. Reference-only ineligible event 833 displayed a service welcome and directed the player to the official website; no preview or transaction was invoked. See kuluu-next-f6s0.32.7. The paired client flow remains open.",
    "triage": {
     "fixture_group": "lobby-roster / npc event",
@@ -13801,7 +13801,20 @@
     "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial SQL-staged pair]: Group B step 2: recipe race-change-ancestry, cancel only, check map health first (watchdog crash 2026-12-01 16:23Z). Roster mark also by lobby provider race-change.json (group A). Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: event VM, zone 232 actor 17727687 (236: 17744239, 239: 17756513); ineligible events 833/480/580; full flow 832/479/579, menu 12233, lists 12237-12241, confirms 12250-12251; opcodes 0xB6 look-set, 0xAB, 0x46 camera, 0x5C song 107; previous look on the Previous Race actor (17727689). No row shows the preview; live trial needed."
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: event VM, zone 232 actor 17727687 (236: 17744239, 239: 17756513); ineligible events 833/480/580; full flow 832/479/579, menu 12233, lists 12237-12241, confirms 12250-12251; opcodes 0xB6 look-set, 0xAB, 0x46 camera, 0x5C song 107; previous look on the Previous Race actor (17727689). No row shows the preview; live trial needed.",
+   "scorecard_rows": [
+    "lobby: Ancestry Moogle event 832 entry: welcome, time-left and warning lines, then the race-change scene",
+    "lobby: Ancestry Moogle main menu 12233 rows, markers and cursor memory",
+    "lobby: Ancestry Moogle race rows swap the preview model and show a Previous Race ghost",
+    "lobby: Ancestry Moogle face and hair rows swap the preview head with a Selected marker",
+    "lobby: Ancestry Moogle size rows rescale the preview model",
+    "lobby: Ancestry Moogle camera row (hint 12234) offsets a free camera and toggles back",
+    "lobby: Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
+    "lobby: Ancestry Moogle confirm prompts 12250 and 12251 declined with No return to the menu",
+    "lobby: Ancestry Moogle exit after edits asks 12235/12236 and leaves on Yes",
+    "lobby: Ancestry Moogle exit with no edits leaves without a confirm"
+   ],
+   "observation_2026_12_02": "survey-e1c4-zm paired trial docs/ancestry-moogle-paired-observations-20261202.json (ba945707): reference full flow; Kuluu stalls at 0xB6 in event 832; 10 rows (1 different, 9 missing, needs-fix) owned by f6s0.32.7.2 and kuluu-next-f6s0.32.7.3; Escape-cancel row not scored (reference behaviour unresolved); 833 inspection paths and option-3 server list unobserved (gap 545)"
   },
   {
    "family": "content",

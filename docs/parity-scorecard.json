@@ -22829,6 +22829,106 @@
    "evidence": "docs/config-effects-scope-party-damage-paired-observations-20261202.json",
    "reason": "Reference shows partner hit lines and a Miss popup; Kuluu shows partner hit popups, Miss and lines.",
    "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle event 832 entry: welcome, time-left and warning lines, then the race-change scene",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json entry-832-welcome (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; dialog text matches in both clients; Kuluu then stalls at 0xB6 and shows no scene or menu.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle main menu 12233 rows, markers and cursor memory",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json menu-main-12233 (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no menu appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle race rows swap the preview model and show a Previous Race ghost",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.3",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json race-submenu-preview (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no preview appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle face and hair rows swap the preview head with a Selected marker",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.3",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json face-hair-submenus (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no preview appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle size rows rescale the preview model",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.3",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json size-submenu (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no preview appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle camera row (hint 12234) offsets a free camera and toggles back",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.3",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json camera-toggle (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no camera mode appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.3",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json display-settings-12241 (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no display settings appear.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle confirm prompts 12250 and 12251 declined with No return to the menu",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json confirm-declined-12250-12251 (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no confirm prompt appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle exit after edits asks 12235/12236 and leaves on Yes",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json exit-with-edits-12235-12236 (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so no exit prompt appears.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle exit with no edits leaves without a confirm",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/ancestry-moogle-paired-observations-20261202.json exit-no-edits (survey-e1c4-zm, ba945707; reference pin 4cb22de baseline, game 30261102_0, Kuluu f696abba Minimum 30 FPS)",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the full Ancestry Moogle flow; Kuluu stalls event 832 at opcode 0xB6 (offset 3168, unsupported) and cancels it, so the exit row is unreachable.",
+   "identity": "november"
   }
  ]
 }
