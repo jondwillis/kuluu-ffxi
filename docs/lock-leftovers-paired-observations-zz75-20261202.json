@@ -1,0 +1,56 @@
+{
+ "schema": "kuluu.paired-observations.v1",
+ "date": "2026-12-02",
+ "actor": "survey-e1c4-zz75",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "Mac mini JonathaMini8044.lan (/Volumes/Kuluu)",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_root": "reference/xi-on-anything, profile baseline, control port 54331, run-reference.py --reference-root (build/reference-november absent)",
+  "kuluu": "target/idx-pool-1/debug/kuluu sha256 98bd1ece671b1bdfe288350829667464e4fc9ffbefc7d62a9b49e6f925476929, run-client.py --menu-profile baseline, key drive 54471",
+  "characters": "Surveytwor (reference, charid 11, sv2ref1114), Surveytwon (Kuluu, charid 12, sv2nat1114)",
+  "server": "xi-survey lock, zoneip 192.168.107.6, chars.moghouse 0",
+  "evidence_dir": "artifacts/zz75/{ref,kuluu} (uncommitted)",
+  "registry_or_fixture_fixes": "none"
+ },
+ "notes": [
+  "Reference selection used the control-port target(index) call: chat_send /targetnpc selected nothing on the reference. Kuluu used /targetnpc through the chat line.",
+  "The reference character cannot walk more than 29.1 yalms from the marker in zone 37 (room walls). The 30 yalm range test was not reached.",
+  "Kuluu events log: artifacts/zz75/kuluu/events.jsonl"
+ ],
+ "proposed_rows": [
+  {
+   "gap": 616, "bead": "kuluu-next-fk50.46.2",
+   "scenario": "marker-gate-0x00e std-2423 s0, s7, kind6 s0 (plus s2) in zone 37",
+   "reference": "s0: sparkle visible, selectable (???). s7: no sparkle, not selectable (target stayed Temenos Operator). kind6 s0: sparkle visible, selectable. s2: no sparkle, not selectable.",
+   "kuluu": "s0: selectable. s7: selectable and sparkle visible. kind6: selectable. s2: not selectable but sparkle visible.",
+   "frames": ["ref/a1-r-t501.png", "ref/a1-r-s0b.png", "ref/a1-r-s7.png", "ref/a1-r-kind6.png", "ref/a1-r-s2.png", "kuluu/a1-k-s0-sel.png", "kuluu/a1-k-s7-sel.png", "kuluu/a1-k-kind6-sel.png", "kuluu/a1-k-s2-notgt.png"],
+   "status": "different", "reason_class": "needs-fix",
+   "reasoning": "Kuluu ignores the spawn-flag gate: s7 shows sparkle and is selectable, s2 shows sparkle. s0 and kind6 match."
+  },
+  {
+   "gap": 615, "bead": "kuluu-next-fk50.46.3",
+   "scenario": "sparkle routines: walk away and back, !addtime, anim1/sub1, 1336 control",
+   "reference": "Partial: marker 501 persisted with the sparkle after walking to 29.1 yalms (wall limit). Frames only.",
+   "kuluu": "Not run.",
+   "frames": ["ref/a2-r-t0.png", "ref/a2-r-away.png", "ref/a2-r-far2.png"],
+   "status": "missing", "reason_class": "undecided-not-allowed: needs-fix pending",
+   "reasoning": "No decision is possible. Missing: walk beyond 30 yalms (needs an open area or a marker placed near the room edge with the player on the far side), the Kuluu run, !addtime, anim1/sub1 and 1336 timing."
+  },
+  {
+   "gap": 597, "bead": "kuluu-next-f6s0.27.51.2",
+   "scenario": "fellow-speech-0x036-6574-type2 after fellow-0x00e-spawn-zone102",
+   "reference": "Chat mode 144; text 'Synthfellow : You called? I'm ready to go.' in default white say-style colour.",
+   "kuluu": "chat_line channel 'say', same text, same white colour in the chat window.",
+   "frames": ["ref/a3-r.png", "kuluu/a3-k.png"],
+   "status": "matched", "reason_class": "n/a",
+   "reasoning": "Text and colour match within tolerance. Kuluu maps mode 144 to its say channel."
+  }
+ ],
+ "unreached": [
+  {"gap": 610, "bead": "kuluu-next-f6s0.27.69.2", "need": "Odin lines: set up GetNPCByID(17097270) spawn()/setStatus(0) before zoning into 78, stand at the NPC, then showText 8012-8047 and the 8031 countdown. Zone 78 overlays are mounted."},
+  {"bead": "kuluu-next-f6s0.27.69.3", "need": "Event 18 picks for key items 882, 883, 885-890 on qm2 synS 2, one per run on both clients. Record the 8053 names."},
+  {"bead": "kuluu-next-f6s0.27.69.4", "need": "Kuluu event 5 cancel (Escape on the picker, qm2 synS 5-7); capture c2s 0x05B option value. Reference sends 0x40000000."}
+ ]
+}
