@@ -8053,7 +8053,7 @@
       },
       "limits": "Select-time refusal only. Lobby roster flags (expansion entitlement bits) are not changed.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "lock_bundle": "kuluu-next-4y3c"
+      "lock_bundle": "kuluu-next-2xn8"
     },
     {
       "id": "brenner-0x0e6-flammes-team0",
@@ -15678,7 +15678,7 @@
       "limits": "Which attendant branch (arrival, docked, imminent) a seconds value selects is client-side text logic; the script sends no branch id. Pair on the seconds value and record it.",
       "probe_variant": "Phase samples; the terminal list is the variable.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "lock_bundle": "kuluu-next-3uul"
+      "lock_bundle": "kuluu-next-vw15"
     },
     {
       "id": "party-invite-timeout-sysmes11-0x009",
@@ -17229,6 +17229,994 @@
       },
       "limits": "Only the General-block Gate Breach bit of one self update. No match engine, no timer. The predicate 0x101cd920(1,1) behind <gatebreach> is not identified; the token may stay literal if it is false. <gatebreach> is suppressed for allegiance 5/6, so the team5 pair is the suppression control.",
       "expected_reference": "ON variant: /echo <gatebreach> prints ON after the packet (OFF before). Open question: whether the nameplate or the chat token changes.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "nameplate-0x00d-remote-alleg-0x20",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.11",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (remote character, General block)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (allegiance 0x20 in bits 8..15)",
+            "value": 8192
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "BallistaInfo",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "docs/provider-gap-staging-recipes-20261202.md section Gap 286 (survey-485f-h83), pin 4cb22de1: allegiance is packet byte 0x29 (Flags3 bits 8..15), written only when SendFlg has 0x04; BallistaInfo is packet byte 0x32; seeking is packet u32 at 0x20 bit 11. Layout copied from ballista-0x00d-self-gatebreach-on-team3, with the remote character in place of the self character.",
+      "values_note": "UniqueNo (offset 4) and ActIndex (offset 8) are 0 placeholders. The remote character ids are assigned at login and the registry has no templating, so the operator must fill both at run time from the remote character (reference control port game.entity(<idx>,'ServerId') or Kuluu entity_upserted) before !inject. Expected colour row and glyph are the static prediction, not observations. All values are trial values, not retail values.",
+      "probe_variant": "Allegiance 0x20, BallistaInfo 0, seeking off. Static prediction: colour row 18; primary glyph 0xA6.",
+      "staging": {
+        "note": "Two lock accounts in one zone, in view; do not zone after staging. Stage !setallegiance 6 <remote> (for the 0x20, 0x21, 0x28 and 7 rows also capture !setallegiance 3 <remote> first, for the D6 previous colour). Keep the remote still, inject on the observer, capture the nameplate within 2 s.",
+        "restore": "!setallegiance 1 <remote> and !setallegiance 1 <observer>"
+      },
+      "limits": "Client state of one remote character. A real General update restores the server allegiance and clears BallistaInfo, so re-inject if one arrives first. SendFlg 0x04 excludes the position block; whether the remote moves is open.",
+      "expected_reference": "Nameplate colour row 18; primary glyph 0xA6 (static prediction).",
+      "cleanup": "!setallegiance 1 on both characters; lock release resets the database.",
+      "trial_commands": [
+        "Fill UniqueNo (offset 4) and ActIndex (offset 8) with the remote character values before generating the packet; the fixture note says the registry holds 0 placeholders.",
+        "python3 scripts/synthetic_provider.py inject-command nameplate-0x00d-remote-alleg-0x20",
+        "Type the printed !inject line on the observer in each client (it sends only to the typist) and capture the remote nameplate within 2 s."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "nameplate-0x00d-remote-alleg-0x21",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.11",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (remote character, General block)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (allegiance 0x21 in bits 8..15)",
+            "value": 8448
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "BallistaInfo",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "docs/provider-gap-staging-recipes-20261202.md section Gap 286 (survey-485f-h83), pin 4cb22de1: allegiance is packet byte 0x29 (Flags3 bits 8..15), written only when SendFlg has 0x04; BallistaInfo is packet byte 0x32; seeking is packet u32 at 0x20 bit 11. Layout copied from ballista-0x00d-self-gatebreach-on-team3, with the remote character in place of the self character.",
+      "values_note": "UniqueNo (offset 4) and ActIndex (offset 8) are 0 placeholders. The remote character ids are assigned at login and the registry has no templating, so the operator must fill both at run time from the remote character (reference control port game.entity(<idx>,'ServerId') or Kuluu entity_upserted) before !inject. Expected colour row and glyph are the static prediction, not observations. All values are trial values, not retail values.",
+      "probe_variant": "Allegiance 0x21, BallistaInfo 0, seeking off. Static prediction: colour row 19; primary glyph 0xA7.",
+      "staging": {
+        "note": "Two lock accounts in one zone, in view; do not zone after staging. Stage !setallegiance 6 <remote> (for the 0x20, 0x21, 0x28 and 7 rows also capture !setallegiance 3 <remote> first, for the D6 previous colour). Keep the remote still, inject on the observer, capture the nameplate within 2 s.",
+        "restore": "!setallegiance 1 <remote> and !setallegiance 1 <observer>"
+      },
+      "limits": "Client state of one remote character. A real General update restores the server allegiance and clears BallistaInfo, so re-inject if one arrives first. SendFlg 0x04 excludes the position block; whether the remote moves is open.",
+      "expected_reference": "Nameplate colour row 19; primary glyph 0xA7 (static prediction).",
+      "cleanup": "!setallegiance 1 on both characters; lock release resets the database.",
+      "trial_commands": [
+        "Fill UniqueNo (offset 4) and ActIndex (offset 8) with the remote character values before generating the packet; the fixture note says the registry holds 0 placeholders.",
+        "python3 scripts/synthetic_provider.py inject-command nameplate-0x00d-remote-alleg-0x21",
+        "Type the printed !inject line on the observer in each client (it sends only to the typist) and capture the remote nameplate within 2 s."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "nameplate-0x00d-remote-alleg-0x28",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.11",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (remote character, General block)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (allegiance 0x28 in bits 8..15)",
+            "value": 10240
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "BallistaInfo",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "docs/provider-gap-staging-recipes-20261202.md section Gap 286 (survey-485f-h83), pin 4cb22de1: allegiance is packet byte 0x29 (Flags3 bits 8..15), written only when SendFlg has 0x04; BallistaInfo is packet byte 0x32; seeking is packet u32 at 0x20 bit 11. Layout copied from ballista-0x00d-self-gatebreach-on-team3, with the remote character in place of the self character.",
+      "values_note": "UniqueNo (offset 4) and ActIndex (offset 8) are 0 placeholders. The remote character ids are assigned at login and the registry has no templating, so the operator must fill both at run time from the remote character (reference control port game.entity(<idx>,'ServerId') or Kuluu entity_upserted) before !inject. Expected colour row and glyph are the static prediction, not observations. All values are trial values, not retail values.",
+      "probe_variant": "Allegiance 0x28, BallistaInfo 0, seeking off. Static prediction: colour row 0 (plain PC); primary glyph default PC glyph.",
+      "staging": {
+        "note": "Two lock accounts in one zone, in view; do not zone after staging. Stage !setallegiance 6 <remote> (for the 0x20, 0x21, 0x28 and 7 rows also capture !setallegiance 3 <remote> first, for the D6 previous colour). Keep the remote still, inject on the observer, capture the nameplate within 2 s.",
+        "restore": "!setallegiance 1 <remote> and !setallegiance 1 <observer>"
+      },
+      "limits": "Client state of one remote character. A real General update restores the server allegiance and clears BallistaInfo, so re-inject if one arrives first. SendFlg 0x04 excludes the position block; whether the remote moves is open.",
+      "expected_reference": "Nameplate colour row 0 (plain PC); primary glyph default PC glyph (static prediction).",
+      "cleanup": "!setallegiance 1 on both characters; lock release resets the database.",
+      "trial_commands": [
+        "Fill UniqueNo (offset 4) and ActIndex (offset 8) with the remote character values before generating the packet; the fixture note says the registry holds 0 placeholders.",
+        "python3 scripts/synthetic_provider.py inject-command nameplate-0x00d-remote-alleg-0x28",
+        "Type the printed !inject line on the observer in each client (it sends only to the typist) and capture the remote nameplate within 2 s."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "nameplate-0x00d-remote-alleg-7",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.11",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (remote character, General block)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (allegiance 0x7 in bits 8..15)",
+            "value": 1792
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "BallistaInfo",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "docs/provider-gap-staging-recipes-20261202.md section Gap 286 (survey-485f-h83), pin 4cb22de1: allegiance is packet byte 0x29 (Flags3 bits 8..15), written only when SendFlg has 0x04; BallistaInfo is packet byte 0x32; seeking is packet u32 at 0x20 bit 11. Layout copied from ballista-0x00d-self-gatebreach-on-team3, with the remote character in place of the self character.",
+      "values_note": "UniqueNo (offset 4) and ActIndex (offset 8) are 0 placeholders. The remote character ids are assigned at login and the registry has no templating, so the operator must fill both at run time from the remote character (reference control port game.entity(<idx>,'ServerId') or Kuluu entity_upserted) before !inject. Expected colour row and glyph are the static prediction, not observations. All values are trial values, not retail values.",
+      "probe_variant": "Allegiance 0x7, BallistaInfo 0, seeking off. Static prediction: colour row previous row kept (D6); primary glyph seed glyph (type 0).",
+      "staging": {
+        "note": "Two lock accounts in one zone, in view; do not zone after staging. Stage !setallegiance 6 <remote> (for the 0x20, 0x21, 0x28 and 7 rows also capture !setallegiance 3 <remote> first, for the D6 previous colour). Keep the remote still, inject on the observer, capture the nameplate within 2 s.",
+        "restore": "!setallegiance 1 <remote> and !setallegiance 1 <observer>"
+      },
+      "limits": "Client state of one remote character. A real General update restores the server allegiance and clears BallistaInfo, so re-inject if one arrives first. SendFlg 0x04 excludes the position block; whether the remote moves is open.",
+      "expected_reference": "Nameplate colour row previous row kept (D6); primary glyph seed glyph (type 0) (static prediction).",
+      "cleanup": "!setallegiance 1 on both characters; lock release resets the database.",
+      "trial_commands": [
+        "Fill UniqueNo (offset 4) and ActIndex (offset 8) with the remote character values before generating the packet; the fixture note says the registry holds 0 placeholders.",
+        "python3 scripts/synthetic_provider.py inject-command nameplate-0x00d-remote-alleg-7",
+        "Type the printed !inject line on the observer in each client (it sends only to the typist) and capture the remote nameplate within 2 s."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "nameplate-0x00d-remote-alleg6-bi0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.11",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (remote character, General block)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (allegiance 0x6 in bits 8..15)",
+            "value": 1536
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "BallistaInfo",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "docs/provider-gap-staging-recipes-20261202.md section Gap 286 (survey-485f-h83), pin 4cb22de1: allegiance is packet byte 0x29 (Flags3 bits 8..15), written only when SendFlg has 0x04; BallistaInfo is packet byte 0x32; seeking is packet u32 at 0x20 bit 11. Layout copied from ballista-0x00d-self-gatebreach-on-team3, with the remote character in place of the self character.",
+      "values_note": "UniqueNo (offset 4) and ActIndex (offset 8) are 0 placeholders. The remote character ids are assigned at login and the registry has no templating, so the operator must fill both at run time from the remote character (reference control port game.entity(<idx>,'ServerId') or Kuluu entity_upserted) before !inject. Expected colour row and glyph are the static prediction, not observations. All values are trial values, not retail values.",
+      "probe_variant": "Allegiance 0x6, BallistaInfo 0, seeking off. Static prediction: colour row 22; primary glyph 0xA4 (control).",
+      "staging": {
+        "note": "Two lock accounts in one zone, in view; do not zone after staging. Stage !setallegiance 6 <remote> (for the 0x20, 0x21, 0x28 and 7 rows also capture !setallegiance 3 <remote> first, for the D6 previous colour). Keep the remote still, inject on the observer, capture the nameplate within 2 s.",
+        "restore": "!setallegiance 1 <remote> and !setallegiance 1 <observer>"
+      },
+      "limits": "Client state of one remote character. A real General update restores the server allegiance and clears BallistaInfo, so re-inject if one arrives first. SendFlg 0x04 excludes the position block; whether the remote moves is open.",
+      "expected_reference": "Nameplate colour row 22; primary glyph 0xA4 (control) (static prediction).",
+      "cleanup": "!setallegiance 1 on both characters; lock release resets the database.",
+      "trial_commands": [
+        "Fill UniqueNo (offset 4) and ActIndex (offset 8) with the remote character values before generating the packet; the fixture note says the registry holds 0 placeholders.",
+        "python3 scripts/synthetic_provider.py inject-command nameplate-0x00d-remote-alleg6-bi0",
+        "Type the printed !inject line on the observer in each client (it sends only to the typist) and capture the remote nameplate within 2 s."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "nameplate-0x00d-remote-alleg6-bi1",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.11",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (remote character, General block)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (allegiance 0x6 in bits 8..15)",
+            "value": 1536
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "BallistaInfo",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "docs/provider-gap-staging-recipes-20261202.md section Gap 286 (survey-485f-h83), pin 4cb22de1: allegiance is packet byte 0x29 (Flags3 bits 8..15), written only when SendFlg has 0x04; BallistaInfo is packet byte 0x32; seeking is packet u32 at 0x20 bit 11. Layout copied from ballista-0x00d-self-gatebreach-on-team3, with the remote character in place of the self character.",
+      "values_note": "UniqueNo (offset 4) and ActIndex (offset 8) are 0 placeholders. The remote character ids are assigned at login and the registry has no templating, so the operator must fill both at run time from the remote character (reference control port game.entity(<idx>,'ServerId') or Kuluu entity_upserted) before !inject. Expected colour row and glyph are the static prediction, not observations. All values are trial values, not retail values.",
+      "probe_variant": "Allegiance 0x6, BallistaInfo 1, seeking off. Static prediction: colour row 18; primary glyph 0x9E.",
+      "staging": {
+        "note": "Two lock accounts in one zone, in view; do not zone after staging. Stage !setallegiance 6 <remote> (for the 0x20, 0x21, 0x28 and 7 rows also capture !setallegiance 3 <remote> first, for the D6 previous colour). Keep the remote still, inject on the observer, capture the nameplate within 2 s.",
+        "restore": "!setallegiance 1 <remote> and !setallegiance 1 <observer>"
+      },
+      "limits": "Client state of one remote character. A real General update restores the server allegiance and clears BallistaInfo, so re-inject if one arrives first. SendFlg 0x04 excludes the position block; whether the remote moves is open.",
+      "expected_reference": "Nameplate colour row 18; primary glyph 0x9E (static prediction).",
+      "cleanup": "!setallegiance 1 on both characters; lock release resets the database.",
+      "trial_commands": [
+        "Fill UniqueNo (offset 4) and ActIndex (offset 8) with the remote character values before generating the packet; the fixture note says the registry holds 0 placeholders.",
+        "python3 scripts/synthetic_provider.py inject-command nameplate-0x00d-remote-alleg6-bi1",
+        "Type the printed !inject line on the observer in each client (it sends only to the typist) and capture the remote nameplate within 2 s."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "nameplate-0x00d-remote-alleg6-bi2",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.11",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (remote character, General block)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (allegiance 0x6 in bits 8..15)",
+            "value": 1536
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "BallistaInfo",
+            "value": 2
+          }
+        ]
+      },
+      "layout_source": "docs/provider-gap-staging-recipes-20261202.md section Gap 286 (survey-485f-h83), pin 4cb22de1: allegiance is packet byte 0x29 (Flags3 bits 8..15), written only when SendFlg has 0x04; BallistaInfo is packet byte 0x32; seeking is packet u32 at 0x20 bit 11. Layout copied from ballista-0x00d-self-gatebreach-on-team3, with the remote character in place of the self character.",
+      "values_note": "UniqueNo (offset 4) and ActIndex (offset 8) are 0 placeholders. The remote character ids are assigned at login and the registry has no templating, so the operator must fill both at run time from the remote character (reference control port game.entity(<idx>,'ServerId') or Kuluu entity_upserted) before !inject. Expected colour row and glyph are the static prediction, not observations. All values are trial values, not retail values.",
+      "probe_variant": "Allegiance 0x6, BallistaInfo 2, seeking off. Static prediction: colour row 19; primary glyph 0x9F.",
+      "staging": {
+        "note": "Two lock accounts in one zone, in view; do not zone after staging. Stage !setallegiance 6 <remote> (for the 0x20, 0x21, 0x28 and 7 rows also capture !setallegiance 3 <remote> first, for the D6 previous colour). Keep the remote still, inject on the observer, capture the nameplate within 2 s.",
+        "restore": "!setallegiance 1 <remote> and !setallegiance 1 <observer>"
+      },
+      "limits": "Client state of one remote character. A real General update restores the server allegiance and clears BallistaInfo, so re-inject if one arrives first. SendFlg 0x04 excludes the position block; whether the remote moves is open.",
+      "expected_reference": "Nameplate colour row 19; primary glyph 0x9F (static prediction).",
+      "cleanup": "!setallegiance 1 on both characters; lock release resets the database.",
+      "trial_commands": [
+        "Fill UniqueNo (offset 4) and ActIndex (offset 8) with the remote character values before generating the packet; the fixture note says the registry holds 0 placeholders.",
+        "python3 scripts/synthetic_provider.py inject-command nameplate-0x00d-remote-alleg6-bi2",
+        "Type the printed !inject line on the observer in each client (it sends only to the typist) and capture the remote nameplate within 2 s."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "nameplate-0x00d-remote-alleg6-bi3",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.11",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (remote character, General block)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (allegiance 0x6 in bits 8..15)",
+            "value": 1536
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "BallistaInfo",
+            "value": 3
+          }
+        ]
+      },
+      "layout_source": "docs/provider-gap-staging-recipes-20261202.md section Gap 286 (survey-485f-h83), pin 4cb22de1: allegiance is packet byte 0x29 (Flags3 bits 8..15), written only when SendFlg has 0x04; BallistaInfo is packet byte 0x32; seeking is packet u32 at 0x20 bit 11. Layout copied from ballista-0x00d-self-gatebreach-on-team3, with the remote character in place of the self character.",
+      "values_note": "UniqueNo (offset 4) and ActIndex (offset 8) are 0 placeholders. The remote character ids are assigned at login and the registry has no templating, so the operator must fill both at run time from the remote character (reference control port game.entity(<idx>,'ServerId') or Kuluu entity_upserted) before !inject. Expected colour row and glyph are the static prediction, not observations. All values are trial values, not retail values.",
+      "probe_variant": "Allegiance 0x6, BallistaInfo 3, seeking off. Static prediction: colour row 20; primary glyph 0xA0.",
+      "staging": {
+        "note": "Two lock accounts in one zone, in view; do not zone after staging. Stage !setallegiance 6 <remote> (for the 0x20, 0x21, 0x28 and 7 rows also capture !setallegiance 3 <remote> first, for the D6 previous colour). Keep the remote still, inject on the observer, capture the nameplate within 2 s.",
+        "restore": "!setallegiance 1 <remote> and !setallegiance 1 <observer>"
+      },
+      "limits": "Client state of one remote character. A real General update restores the server allegiance and clears BallistaInfo, so re-inject if one arrives first. SendFlg 0x04 excludes the position block; whether the remote moves is open.",
+      "expected_reference": "Nameplate colour row 20; primary glyph 0xA0 (static prediction).",
+      "cleanup": "!setallegiance 1 on both characters; lock release resets the database.",
+      "trial_commands": [
+        "Fill UniqueNo (offset 4) and ActIndex (offset 8) with the remote character values before generating the packet; the fixture note says the registry holds 0 placeholders.",
+        "python3 scripts/synthetic_provider.py inject-command nameplate-0x00d-remote-alleg6-bi3",
+        "Type the printed !inject line on the observer in each client (it sends only to the typist) and capture the remote nameplate within 2 s."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "nameplate-0x00d-remote-alleg6-bi4",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.11",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (remote character, General block)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (allegiance 0x6 in bits 8..15)",
+            "value": 1536
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "BallistaInfo",
+            "value": 4
+          }
+        ]
+      },
+      "layout_source": "docs/provider-gap-staging-recipes-20261202.md section Gap 286 (survey-485f-h83), pin 4cb22de1: allegiance is packet byte 0x29 (Flags3 bits 8..15), written only when SendFlg has 0x04; BallistaInfo is packet byte 0x32; seeking is packet u32 at 0x20 bit 11. Layout copied from ballista-0x00d-self-gatebreach-on-team3, with the remote character in place of the self character.",
+      "values_note": "UniqueNo (offset 4) and ActIndex (offset 8) are 0 placeholders. The remote character ids are assigned at login and the registry has no templating, so the operator must fill both at run time from the remote character (reference control port game.entity(<idx>,'ServerId') or Kuluu entity_upserted) before !inject. Expected colour row and glyph are the static prediction, not observations. All values are trial values, not retail values.",
+      "probe_variant": "Allegiance 0x6, BallistaInfo 4, seeking off. Static prediction: colour row 21; primary glyph 0xA3.",
+      "staging": {
+        "note": "Two lock accounts in one zone, in view; do not zone after staging. Stage !setallegiance 6 <remote> (for the 0x20, 0x21, 0x28 and 7 rows also capture !setallegiance 3 <remote> first, for the D6 previous colour). Keep the remote still, inject on the observer, capture the nameplate within 2 s.",
+        "restore": "!setallegiance 1 <remote> and !setallegiance 1 <observer>"
+      },
+      "limits": "Client state of one remote character. A real General update restores the server allegiance and clears BallistaInfo, so re-inject if one arrives first. SendFlg 0x04 excludes the position block; whether the remote moves is open.",
+      "expected_reference": "Nameplate colour row 21; primary glyph 0xA3 (static prediction).",
+      "cleanup": "!setallegiance 1 on both characters; lock release resets the database.",
+      "trial_commands": [
+        "Fill UniqueNo (offset 4) and ActIndex (offset 8) with the remote character values before generating the packet; the fixture note says the registry holds 0 placeholders.",
+        "python3 scripts/synthetic_provider.py inject-command nameplate-0x00d-remote-alleg6-bi4",
+        "Type the printed !inject line on the observer in each client (it sends only to the typist) and capture the remote nameplate within 2 s."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "nameplate-0x00d-remote-alleg6-bi5",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.11",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (remote character, General block)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (allegiance 0x6 in bits 8..15)",
+            "value": 1536
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "BallistaInfo",
+            "value": 5
+          }
+        ]
+      },
+      "layout_source": "docs/provider-gap-staging-recipes-20261202.md section Gap 286 (survey-485f-h83), pin 4cb22de1: allegiance is packet byte 0x29 (Flags3 bits 8..15), written only when SendFlg has 0x04; BallistaInfo is packet byte 0x32; seeking is packet u32 at 0x20 bit 11. Layout copied from ballista-0x00d-self-gatebreach-on-team3, with the remote character in place of the self character.",
+      "values_note": "UniqueNo (offset 4) and ActIndex (offset 8) are 0 placeholders. The remote character ids are assigned at login and the registry has no templating, so the operator must fill both at run time from the remote character (reference control port game.entity(<idx>,'ServerId') or Kuluu entity_upserted) before !inject. Expected colour row and glyph are the static prediction, not observations. All values are trial values, not retail values.",
+      "probe_variant": "Allegiance 0x6, BallistaInfo 5, seeking off. Static prediction: colour row 22; primary glyph 0xA4.",
+      "staging": {
+        "note": "Two lock accounts in one zone, in view; do not zone after staging. Stage !setallegiance 6 <remote> (for the 0x20, 0x21, 0x28 and 7 rows also capture !setallegiance 3 <remote> first, for the D6 previous colour). Keep the remote still, inject on the observer, capture the nameplate within 2 s.",
+        "restore": "!setallegiance 1 <remote> and !setallegiance 1 <observer>"
+      },
+      "limits": "Client state of one remote character. A real General update restores the server allegiance and clears BallistaInfo, so re-inject if one arrives first. SendFlg 0x04 excludes the position block; whether the remote moves is open.",
+      "expected_reference": "Nameplate colour row 22; primary glyph 0xA4 (static prediction).",
+      "cleanup": "!setallegiance 1 on both characters; lock release resets the database.",
+      "trial_commands": [
+        "Fill UniqueNo (offset 4) and ActIndex (offset 8) with the remote character values before generating the packet; the fixture note says the registry holds 0 placeholders.",
+        "python3 scripts/synthetic_provider.py inject-command nameplate-0x00d-remote-alleg6-bi5",
+        "Type the printed !inject line on the observer in each client (it sends only to the typist) and capture the remote nameplate within 2 s."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "nameplate-0x00d-remote-alleg6-bi6",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.11",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (remote character, General block)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (allegiance 0x6 in bits 8..15)",
+            "value": 1536
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "BallistaInfo",
+            "value": 6
+          }
+        ]
+      },
+      "layout_source": "docs/provider-gap-staging-recipes-20261202.md section Gap 286 (survey-485f-h83), pin 4cb22de1: allegiance is packet byte 0x29 (Flags3 bits 8..15), written only when SendFlg has 0x04; BallistaInfo is packet byte 0x32; seeking is packet u32 at 0x20 bit 11. Layout copied from ballista-0x00d-self-gatebreach-on-team3, with the remote character in place of the self character.",
+      "values_note": "UniqueNo (offset 4) and ActIndex (offset 8) are 0 placeholders. The remote character ids are assigned at login and the registry has no templating, so the operator must fill both at run time from the remote character (reference control port game.entity(<idx>,'ServerId') or Kuluu entity_upserted) before !inject. Expected colour row and glyph are the static prediction, not observations. All values are trial values, not retail values.",
+      "probe_variant": "Allegiance 0x6, BallistaInfo 6, seeking off. Static prediction: colour row 21; primary glyph 0xA5 or 0xA3.",
+      "staging": {
+        "note": "Two lock accounts in one zone, in view; do not zone after staging. Stage !setallegiance 6 <remote> (for the 0x20, 0x21, 0x28 and 7 rows also capture !setallegiance 3 <remote> first, for the D6 previous colour). Keep the remote still, inject on the observer, capture the nameplate within 2 s.",
+        "restore": "!setallegiance 1 <remote> and !setallegiance 1 <observer>"
+      },
+      "limits": "Client state of one remote character. A real General update restores the server allegiance and clears BallistaInfo, so re-inject if one arrives first. SendFlg 0x04 excludes the position block; whether the remote moves is open.",
+      "expected_reference": "Nameplate colour row 21; primary glyph 0xA5 or 0xA3 (static prediction).",
+      "cleanup": "!setallegiance 1 on both characters; lock release resets the database.",
+      "trial_commands": [
+        "Fill UniqueNo (offset 4) and ActIndex (offset 8) with the remote character values before generating the packet; the fixture note says the registry holds 0 placeholders.",
+        "python3 scripts/synthetic_provider.py inject-command nameplate-0x00d-remote-alleg6-bi6",
+        "Type the printed !inject line on the observer in each client (it sends only to the typist) and capture the remote nameplate within 2 s."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "nameplate-0x00d-remote-alleg6-bi7",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.11",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (remote character, General block)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1",
+            "value": 0
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (allegiance 0x6 in bits 8..15)",
+            "value": 1536
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "BallistaInfo",
+            "value": 7
+          }
+        ]
+      },
+      "layout_source": "docs/provider-gap-staging-recipes-20261202.md section Gap 286 (survey-485f-h83), pin 4cb22de1: allegiance is packet byte 0x29 (Flags3 bits 8..15), written only when SendFlg has 0x04; BallistaInfo is packet byte 0x32; seeking is packet u32 at 0x20 bit 11. Layout copied from ballista-0x00d-self-gatebreach-on-team3, with the remote character in place of the self character.",
+      "values_note": "UniqueNo (offset 4) and ActIndex (offset 8) are 0 placeholders. The remote character ids are assigned at login and the registry has no templating, so the operator must fill both at run time from the remote character (reference control port game.entity(<idx>,'ServerId') or Kuluu entity_upserted) before !inject. Expected colour row and glyph are the static prediction, not observations. All values are trial values, not retail values.",
+      "probe_variant": "Allegiance 0x6, BallistaInfo 7, seeking off. Static prediction: colour row 22; primary glyph 0xA5 or 0xA4.",
+      "staging": {
+        "note": "Two lock accounts in one zone, in view; do not zone after staging. Stage !setallegiance 6 <remote> (for the 0x20, 0x21, 0x28 and 7 rows also capture !setallegiance 3 <remote> first, for the D6 previous colour). Keep the remote still, inject on the observer, capture the nameplate within 2 s.",
+        "restore": "!setallegiance 1 <remote> and !setallegiance 1 <observer>"
+      },
+      "limits": "Client state of one remote character. A real General update restores the server allegiance and clears BallistaInfo, so re-inject if one arrives first. SendFlg 0x04 excludes the position block; whether the remote moves is open.",
+      "expected_reference": "Nameplate colour row 22; primary glyph 0xA5 or 0xA4 (static prediction).",
+      "cleanup": "!setallegiance 1 on both characters; lock release resets the database.",
+      "trial_commands": [
+        "Fill UniqueNo (offset 4) and ActIndex (offset 8) with the remote character values before generating the packet; the fixture note says the registry holds 0 placeholders.",
+        "python3 scripts/synthetic_provider.py inject-command nameplate-0x00d-remote-alleg6-bi7",
+        "Type the printed !inject line on the observer in each client (it sends only to the typist) and capture the remote nameplate within 2 s."
+      ],
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "nameplate-0x00d-remote-alleg2-seek",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Conflict/Ballista team colours in nameplates"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.11",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC (remote character, General block)",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex of the remote character (placeholder, fill at run time)",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (General only, 0x04)",
+            "value": 4
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "HP percent",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flags1 (seeking, bit 11)",
+            "value": 2048
+          },
+          {
+            "offset": 40,
+            "type": "u32",
+            "name": "Flags3 (allegiance 0x2 in bits 8..15)",
+            "value": 512
+          },
+          {
+            "offset": 50,
+            "type": "u8",
+            "name": "BallistaInfo",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "docs/provider-gap-staging-recipes-20261202.md section Gap 286 (survey-485f-h83), pin 4cb22de1: allegiance is packet byte 0x29 (Flags3 bits 8..15), written only when SendFlg has 0x04; BallistaInfo is packet byte 0x32; seeking is packet u32 at 0x20 bit 11. Layout copied from ballista-0x00d-self-gatebreach-on-team3, with the remote character in place of the self character.",
+      "values_note": "UniqueNo (offset 4) and ActIndex (offset 8) are 0 placeholders. The remote character ids are assigned at login and the registry has no templating, so the operator must fill both at run time from the remote character (reference control port game.entity(<idx>,'ServerId') or Kuluu entity_upserted) before !inject. Expected colour row and glyph are the static prediction, not observations. All values are trial values, not retail values.",
+      "probe_variant": "Allegiance 0x2, BallistaInfo 0, seeking on. Static prediction: colour row 18 (team beats seeking); primary glyph 0x9E primary, seeking secondary (D8).",
+      "staging": {
+        "note": "Two lock accounts in one zone, in view; do not zone after staging. Stage !setallegiance 6 <remote> (for the 0x20, 0x21, 0x28 and 7 rows also capture !setallegiance 3 <remote> first, for the D6 previous colour). Keep the remote still, inject on the observer, capture the nameplate within 2 s.",
+        "restore": "!setallegiance 1 <remote> and !setallegiance 1 <observer>"
+      },
+      "limits": "Client state of one remote character. A real General update restores the server allegiance and clears BallistaInfo, so re-inject if one arrives first. SendFlg 0x04 excludes the position block; whether the remote moves is open.",
+      "expected_reference": "Nameplate colour row 18 (team beats seeking); primary glyph 0x9E primary, seeking secondary (D8) (static prediction).",
+      "cleanup": "!setallegiance 1 on both characters; lock release resets the database.",
+      "trial_commands": [
+        "Fill UniqueNo (offset 4) and ActIndex (offset 8) with the remote character values before generating the packet; the fixture note says the registry holds 0 placeholders.",
+        "python3 scripts/synthetic_provider.py inject-command nameplate-0x00d-remote-alleg2-seek",
+        "Type the printed !inject line on the observer in each client (it sends only to the typist) and capture the remote nameplate within 2 s."
+      ],
       "trials": [],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-ak76"
@@ -20662,7 +21650,8 @@
       "kind": "packet-injection",
       "census_gaps": [
         "Adventuring Fellow: fellow speech lines from zone dialog personality groups",
-        "Adventuring Fellow: party content refusal lines while a fellow is called (6403, 6633, 8004, 12385)"
+        "Adventuring Fellow: party content refusal lines while a fellow is called (6403, 6633, 8004, 12385)",
+        "Adventuring Fellow: summon in eligible past areas and refuse while under Allied Tag"
       ],
       "owner_bead": "kuluu-next-f6s0.27.51.2",
       "packet": {
