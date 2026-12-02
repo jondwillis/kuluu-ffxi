@@ -12106,10 +12106,10 @@
    "scenario": "Config > Effects: source and target relation toggles suppress battle effects",
    "status": "different",
    "bead": "kuluu-next-vxne.4",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_eff.png); docs/config-client-local-paired-observations-20261128.json case effects-scope",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_eff.png); docs/config-client-local-paired-observations-20261128.json case effects-scope; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case A2_relation_toggles; docs/config-effects-scope-party-damage-paired-observations-20261202.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu now applies the relation rows, but the scope differs. Reference You->you keeps the casting sparkles and removes the result ring and aura; Kuluu also removes the casting particles. With All effects + You->you out of battle, the reference shows every effect and Kuluu removes everything. In-battle scope and Screen shaking are not yet paired."
+   "reason": "Re-trial 2026-12-02 (w35 binary): the out-of-battle You->you scope now matches. Still different: with All effects ON and You->monster ON while engaged the reference removes the target effect and Kuluu keeps it (vxne.4.4). Party->monster partner sparks and Screen shaking are not paired."
   },
   {
    "family": "config",
@@ -12253,9 +12253,9 @@
    "scenario": "Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider",
    "status": "different",
    "bead": "kuluu-next-vxne.6",
-   "evidence": "docs/config-field-consumer-trials-20261120.json; 2026-12-01 survey-485f-w20 paired page check: docs/config-distance-pitch-paired-observations-20261201.json cases config_option_rows, clipping_visible_effect, models_displayed_membership",
+   "evidence": "docs/config-field-consumer-trials-20261120.json; docs/config-distance-pitch-paired-observations-20261201.json; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case B_clipping_models",
    "reason_class": "needs-fix",
-   "reason": "Both pages offer the controls. The original's 26 clipping positions scale actor and world distances from 0.50 to 1.00. Its model threshold ranges from 25 to 50. Kuluu stores both settings without renderer consumers. 2026-12-01 re-check: page row order matches on both clients; slider value is not drawn on the reference, and key-driven Left and Right showed no scene change in West Ronfaure or rainy Pashhow, so the visible effect and crowd membership stay unobserved. Needs the instrumented observer root (vxne.15).",
+   "reason": "Re-trial 2026-12-02 (w35 binary): page rows and slider defaults match; Character Models Displayed has the 25 to 50 range. Clipping Plane still has no visible effect in Kuluu (distant trees stay at minimum; the reference removes far trees per the 2026-11-20 trial) and Character Models Displayed has no consumer. Crowd membership still unobserved.",
    "identity": "november"
   },
   {
@@ -13738,10 +13738,10 @@
    "scenario": "Level-up sound: mixer gain and positional cue",
    "status": "different",
    "bead": "kuluu-next-zm81.6",
-   "evidence": "Paired instrumented reference and Kuluu logs summarized in kuluu-next-zm81.6, implement-c9e1 comment 2026-11-17 11:36",
+   "evidence": "docs/zm81.6-paired-audio-observations-20261201.json; docs/se-mixer-reference-observations-20261201.md; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case C_level_up_sound",
    "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
-   "reason": "The reference applies per-cue mixer gain and logs a delayed positional se012094 with nonzero pan. The sampled Kuluu path requests default gain without the observed positional mix. Re-trial at matching listener poses and volume settings."
+   "reason": "Re-trial 2026-12-02 (w35, includes 31f66651): se012094 then se000007 once each, pan centre, matching the reference. Gain: at the top slider Kuluu cue 1 is -417 hundredths dB against the reference -298..-367 and cue 2 -547 against -350..-547; at effects 0.63 Kuluu is -875 and -1010 against -1221..-1302 and -1280..-1463 (reference slider position unpaired). First-frame double-slider onset not examined."
   },
   {
    "family": "audio",
@@ -15638,12 +15638,11 @@
   {
    "family": "config",
    "scenario": "Config > Effects: You->you and All effects during battle scope on a self Cure out of battle",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.4",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case effects-scope; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case A1_self_cure_you_you; stored reference artifacts/survey-8409-c/ref1/cure*.png; Kuluu fe313e89 frames artifacts/survey-485f/w52/kuluu/kcureon3, kcureallyy3 (survey-485f-w52, 2026-12-02)",
    "identity": "november",
-   "reason": "Reference You->you keeps the casting sparkles and removes only the result ring and aura. All effects + You->you out of battle shows all effects. Kuluu You->you also removes the casting particles, and All effects + You->you removes everything.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial: You->you keeps the casting effects and removes the result ring and aura; All effects with or without You->you shows everything out of battle. Both match the stored reference."
   },
   {
    "family": "chat",
