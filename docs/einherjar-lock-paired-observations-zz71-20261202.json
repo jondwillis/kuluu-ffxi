@@ -1,0 +1,194 @@
+{
+ "identities": {
+  "date": "2026-12-02",
+  "worker": "survey-e1c4-zz71",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-f6s0.27.69.2 (census gaps 607-610; also f6s0.27.69.3 and .4 checks)",
+  "server": "lock server xi-survey (Docker, OrbStack), zone 78 Hazhalm Testing Grounds; label: synthetic provider (not LSB-produced behaviour)",
+  "game_hash": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, build 2026-11-02, baseline profile (build/milestone-evidence/launches/baseline-2imqb37g/runtime/reference-profile.json), launched with XI_REFERENCE_ROOT=reference/xi-on-anything, 1280x720, control port 54370",
+  "kuluu": "target/idx-pool-1/debug/kuluu sha256 98bd1ece671b1bdfe288350829667464e4fc9ffbefc7d62a9b49e6f925476929 (existing build, not rebuilt), --menu-profile baseline, Minimum graphics 30 FPS, key-drive port 54482, agent socket; relaunched three times after a stuck cutscene (see event 19)",
+  "characters": "reference Shadecheck (charid 7), Kuluu Shadenative (charid 8); original rows zone 102 (-559,0,680) rot 73 and zone 234 (117,0.994,-75.46) rot 127 in artifacts/zz71/before-chars.txt (uncommitted)",
+  "fixture_changes": "Four overlays mounted before the hold (qm2.lua, blank.lua, NPC[273].lua, Odin.lua for Hazhalm_Testing_Grounds). zone_settings.zoneip set for UDP; chars rows 7 and 8 placed by GM !pos. Restored by lock release: 'database restored to baseline; checksum verified'. No fixture file edits.",
+  "evidence_dir": "artifacts/zz71/ (uncommitted): ref/*.png, kuluu/*.png, kuluu/events*.jsonl",
+  "notes": "Reference chat_log text carries a trailing '1' artifact (tool only; screenshots show none). Reference echoes typed GM lines in the log; Kuluu agent-socket chat does not. Reference log window shows 8 rows, Kuluu 3 (known layout difference)."
+ },
+ "scenarios": [
+  {
+   "id": "gap607-8078-8079",
+   "gap": 607,
+   "inputs": [
+    "!exec player:messageSpecial(8078, minutes) and (8079) on both clients (3 and 1 minute variants)"
+   ],
+   "reference": "8078 'in 3 minutes.' / 'in 1 minute.' and 8079 'Your expedition does not meet the minimum member requirement. Commencing emergency teleportation.' Log mode 142, white. Frames ref/m607-r.png",
+   "kuluu": "Identical text, log mode 142, white. Frames kuluu/m607-k.png",
+   "suggested_status": "matched for text and colour; log row count differs",
+   "suggested_reason_class": "undecided",
+   "notes": "Row count (8 vs 3) is the known chat window layout difference, not specific to these lines.",
+   "proposed_rows": [
+    {
+     "family": "chat",
+     "scenario": "Einherjar expedition countdown 8078/8079 text and colour",
+     "status": "matched"
+    }
+   ]
+  },
+  {
+   "id": "gap609-event5-picker",
+   "gap": 609,
+   "bead": "f6s0.27.69.4",
+   "inputs": [
+    "synS 5, 6, 7, 4 via !exec player:setLocalVar('synS',N); Talk qm2 (17097389, index 685)",
+    "Enter on 'Dusty wing'; Enter again; Escape"
+   ],
+   "reference": "Menu rows: 'Nothing.' plus one row per item with count above 0, ids 0-8. Preset 5 shows Nothing, Dusty potion (3), Dusty ether (1), Dusty wing (2). Preset 6 shows all nine. Preset 7 hides count-0 rows. Preset 4 shows only 'Nothing.'. Default cursor row 0. Menu is a small bottom-left window above chat with title line, 3 visible rows and a scrollbar. Pick 'Dusty wing' replies option 4 (u32 at offset 8 of packet 0x5b); chat 'Obtained temporary item: dusty wing!' mode 121, item name green. Repeat pick: 'You already have that temporary item.' mode 123. Escape replies 0x40000000 and closes. Frames ref/e5a-r..e5e-r, p4, p6, p6b, p6c, p7",
+   "kuluu": "Same rows, order, count-0 hiding, default cursor 0 and 'Nothing.'-only menu. Same pick lines, modes and green item name. Dialog arrives 1.07 s after Talk. Window: for presets 5, 6 and 7 a centred window titled '???' showing every row; for the one-row preset 4 a compact bottom-left window like the reference. Cancel closes the event; the reply value is not observable in the Kuluu event log. Frames kuluu/e5a-k..e5e-k, p4, p6, p6c, p7",
+   "suggested_status": "different (window placement and size for multi-row menus); rows and replies matched",
+   "suggested_reason_class": "needs-fix",
+   "differing_mechanism": "Kuluu uses a centred full-height list for event-5 menus with 3+ rows; the reference and Kuluu's own event-18 and event-17 menus use the bottom-left window with 3 visible rows and scrollbar. Cancel reply value unconfirmed on Kuluu (needs a packet capture).",
+   "proposed_rows": [
+    {
+     "family": "event-menu",
+     "scenario": "Event 5 temporary-item picker rows, hiding and replies",
+     "status": "matched"
+    },
+    {
+     "family": "event-menu",
+     "scenario": "Event 5 picker window placement with 3 or more rows",
+     "status": "different",
+     "reason_class": "needs-fix"
+    },
+    {
+     "family": "event-menu",
+     "scenario": "Event 5 cancel reply value 0x40000000",
+     "status": "unobserved on Kuluu"
+    }
+   ]
+  },
+  {
+   "id": "gap610-quiz-lines",
+   "gap": 610,
+   "inputs": [
+    "synS 1: Talk qm2 (lines 8048/8049)",
+    "synS 3: Talk, Enter x2, menu rows, Enter on 'I do not know.'"
+   ],
+   "reference": "8048/8049 as mode 142 lines; continuation after the line break is indented by two spaces. Preset 3 menu 'My name...' with rows 'I do not know.' and 'Siegrune.', cursor row 0, bottom-left window. 'I do not know.' sends option 0 and ends the event with no message. Frames ref/q1-r, q3b-r (kuluu/q3b-k)",
+   "kuluu": "Same text and mode 142; continuation after the line break is not indented in the 142 chat line (event-dialog say path does indent). Same two-row menu, same window, same end with no message. Frames kuluu/q1-k, q3b-k, q3c-k",
+   "suggested_status": "different (indent only)",
+   "suggested_reason_class": "needs-fix",
+   "differing_mechanism": "Game-message (mode 142) lines keep the line break but drop the leading indent that the reference puts on continuation rows.",
+   "proposed_rows": [
+    {
+     "family": "chat",
+     "scenario": "Mode 142 multi-line message continuation indent",
+     "status": "different",
+     "reason_class": "needs-fix"
+    },
+    {
+     "family": "event-menu",
+     "scenario": "Feather quiz two-row name menu and 'I do not know.' end",
+     "status": "matched"
+    }
+   ]
+  },
+  {
+   "id": "gap608-event18",
+   "gap": 608,
+   "bead": "f6s0.27.69.3",
+   "inputs": [
+    "synS 2: Talk qm2; Enter; Enter; menu 'My name...' ten rows; Down x3, Enter (Siegrune, option 4)"
+   ],
+   "reference": "Line 8050 mode 151 with advance arrow; 8051 mode 150 with 'valkyrie's tear' (item 3856) green. Ten rows: I do not know / Rossweisse / Grimgerde / Siegrune / Helmwige / Schwertleite / Waltraute / Ortlinde / Gerhilde / Brunhilde, default row 0, bottom-left window with 3 visible rows. After Down x3 and Enter about 3.1 s pass, then mode 142: 'Your valkyrie's tear is bathed in light, and transforms into a Siegrune's feather!' (8053 with key item 884 'Siegrune's feather', blue name). Frames ref/q2-r..q2e-r",
+   "kuluu": "Same lines with say-channel arrow, same ten rows, same default, same window. After the same picks about 3.16 s pass, then the same 8053 line with 'Siegrune's feather' (key item 884) rendered by name. Frames kuluu/q2-k..q2e-k",
+   "suggested_status": "matched",
+   "suggested_reason_class": "n/a",
+   "notes": "Key item 884 resolves by name on both. Key items 882, 883, 885-890 were not picked (only option 4 run). Line 8051's item name resolved on both.",
+   "proposed_rows": [
+    {
+     "family": "event-menu",
+     "scenario": "Event 18 feather quiz name menu, pause and 8053 result with key item 884",
+     "status": "matched"
+    }
+   ]
+  },
+  {
+   "id": "probe-event17-trial-tome",
+   "gap": "probe",
+   "inputs": [
+    "Reveal 17097331: !exec GetNPCByID(17097331):setPos(500,-226.8,6,0) and setStatus(0); index 627",
+    "synS 1: Talk; Enter; menu; Almanack; Enter x3; Return",
+    "synS 2: Talk; Enter; menu Trial 2/5/9, Almanack, Return; Down, Enter (Trial 5); Enter; Enter; Escape"
+   ],
+   "reference": "6355 with key item 1261 'Magian trial log' (blue). Preset 1 menu 'Review which trial?': Moogle's Almanack, Return. Almanack: 6361, then three forecast lines (sunny with a chance of clouds / tomorrow / day after), then menu returns. Return ends. Preset 2 menu: Trial 2, Trial 5, Trial 9, Almanack, Return. Trial 5: 'Trial: Defeat a set number of monsters under the prescribed conditions.' then 'Objective: Nocuous Weapon / Kills: 3/10. / Equipment: Target item must be equipped. / Area: Inner Horutoto Ruins.' then menu returns. Escape ends. Frames ref/t17* (not all kept: see kuluu/t17a-k..t17r-k and ref/t17*)",
+   "kuluu": "Same text, same rows, same forecast lines, same trial lines, same loop back to the menu, Escape and Return end the event. Key item 1261 renders by name. Menu window bottom-left, 3 rows visible.",
+   "suggested_status": "matched",
+   "suggested_reason_class": "n/a",
+   "notes": "Probe only. Provider forecast values are synthetic (synR 0). The reference menu for Trial rows was seen only with the five-row preset.",
+   "proposed_rows": [
+    {
+     "family": "event-menu",
+     "scenario": "Trial review tome event 17 menu, trial text and almanack",
+     "status": "matched"
+    }
+   ]
+  },
+  {
+   "id": "probe-event19-director",
+   "gap": "probe",
+   "inputs": [
+    "Reveal 17097390 (setPos, setStatus(0)), player:setLocalVar('synRow2',1); Talk index 686",
+    "Enter x N; menu What do you know?; picks"
+   ],
+   "reference": "Camera cutscene with Uran-Mafran. One Enter after 8117 reaches 8118; lines 8118-8123 follow in order. Menu 'What do you know?': first pass shows 'Nothing really.' and 'Talk about Rishfee.' (and 'Odin hasn't told me anything.' when synRow2 = 1). Rows already answered are hidden. 'Nothing really.' gives 8125. 'Talk about Rishfee.' gives the Rishfee lines, then 8135 and 8136 and the event ends (blurred camera scene, Magh Bihu 'Hraaah!', 'Hm!?'). Escape does not close the menu. Frames ref/e19a-r..e19end-r, e19m1-r..e19m3-r",
+   "kuluu": "Talk starts the event (dialog 8117 with the cast actors visible). After the first Enter the dialog is dismissed and the cutscene streams ActorTransform cues for actor 17097391 (about 30 per second, x growing without end) while the camera sits at the player's feet. No 8118 appears within 190 s, and Enter and Escape do nothing. Reproduced three times (Talk on the director twice, Talk on qm2 once). Only a client restart clears it. Frames kuluu/e19a-k, e19c-k, e19d-k, e19r2b-k, p8-k",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "differing_mechanism": "Kuluu does not advance the event 19 cutscene past the first line: an unbounded actor movement cue blocks the dialog script.",
+   "proposed_rows": [
+    {
+     "family": "cutscene",
+     "scenario": "Event 19 Uran-Mafran cutscene progresses past 8117 to the menu",
+     "status": "different",
+     "reason_class": "needs-fix"
+    }
+   ]
+  },
+  {
+   "id": "probe-qm2-presets-8-9",
+   "gap": "probe",
+   "inputs": [
+    "synS 8 on qm2: Talk, Enter x7 (reference); Kuluu Talk and Enter"
+   ],
+   "reference": "The zone-wide event 19 runs when started from qm2 (event 3802988562 + index): same cutscene and menu as the director. With synRow2 = 0 the menu has two rows: 'Nothing really.' and 'Talk about Rishfee.'. Preset 9 was not run separately; the event loop was continued from preset 8 in the same event.",
+   "kuluu": "Talk on qm2 starts event 19 (dialog 8117) and shows the same stuck cutscene.",
+   "suggested_status": "different (same mechanism as event 19)",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Missing-event-id question answered: the reference runs event 19 from qm2; its event 19 block is found zone-wide."
+  },
+  {
+   "id": "probe-odin-lines",
+   "gap": 610,
+   "inputs": [
+    "!pos -280 33.5 -37.5 78; !exec GetNPCByID(17097270):setStatus(0); Talk index 566",
+    "!exec local n=GetNPCByID(17097270) n:showText(n,8012)",
+    "fallback: !exec player:messageSpecial(8030), (8031,10), (8012) on both clients"
+   ],
+   "reference": "BLOCKED for the Odin NPC route: no Odin actor appears or can be targeted (Enter opens the main menu) and showText prints nothing. Fallback: 8030 'Is this the uttermost limit of thy resolve? / Ten beats of a fearless heart hast thou...' and '10...' and 8012 'In ages past, I oft journeyed the boundless aethyr...' render, mode 142, no speaker name. Frames ref/odin0-r..odin5-r",
+   "kuluu": "Fallback only: same three lines, mode 142. 8030 continuation after the line break is not indented (same indent difference as 8048).",
+   "suggested_status": "Odin speaker route unobserved (blocked); text rendering matched except indent",
+   "suggested_reason_class": "needs-fix (indent, covered by the mode 142 row)",
+   "notes": "Odin npcs.yaml entry has status status_7; setStatus(0) did not reveal it. Next route to try: a different spawn call such as GetNPCByID(17097270):setStatus(xi.status.NORMAL) after a zone-in while standing at the NPC position, or spawn() before setStatus."
+  }
+ ],
+ "keyitem_check": {
+  "bead": "f6s0.27.69.3",
+  "observed": "Key item 884 'Siegrune's feather' and 1261 'Magian trial log' render by name on both clients. Items 882, 883, 885-890 not picked in this hold."
+ },
+ "not_run": [
+  "Event 18 picks other than Siegrune (key items 882, 883, 885-890)",
+  "Kuluu event 5 cancel reply value (packet capture)",
+  "Odin speaker lines 8012-8047 through the NPC (reveal failed)",
+  "qm2 preset 9 as its own run",
+  "Event 19 ending on Kuluu (blocked by the stuck cutscene)"
+ ]
+}
