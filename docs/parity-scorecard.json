@@ -24488,6 +24488,116 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference ignores confirm during the timer; Kuluu has no timer, so confirm dismisses the whole entry (observed 0.03 s dismiss on stale dialog)."
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F 93 with an empty string keeps the following comma (Smilebringer 11011, East Ronfaure)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.73",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case A1/A2. Reference: \"Hi there! I'm , your friendly ...\". Kuluu drops the comma after the code: \"I'm  your friendly ...\".",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F A4/A5 minute and second fields (zone 110 message 12275)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.77",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case D1. Reference \"Month: 1, Day: 1, Year: 2027 / Time: 9:5:45.\"; Kuluu \"Month: 01, Day: 01, Year: 2027 / Time: 09::.\" (A4/A5 empty; month, day and hour zero-padded).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F A6/A7/A8 month, day and hour fields (zone 182 message 7283)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.77",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case D2. Reference \"now :2027/01/01 09:05:45\"; Kuluu \"now :2027// :05:45\" (same for next, exit, out).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F AC Vana'diel date and 7F AB Earth date (zone 230 ENM message 10020)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.77",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case D3. Reference \"... until 1520/3/3 4:23 (2027, Jan. 1 9:05:45 Earth time).\"; Kuluu \"... until  ( Earth time).\".",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F AC/AB with a zero value (zone 80 Sigil message 12964)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.77",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case D4. Reference \"... expire on 886/1/1 0:00 (2001, Dec. 31 7:00:00 Earth time).\"; Kuluu \"... expire on  ( Earth time).\".",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F B4 gil amount from the basic-message parameter (Mog Garden 7592 after basic 565)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.78",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case E1. Reference \"GIL:1,500 gil\"; Kuluu prints entry 7593 \"(F)NextIdx: 77\" instead. Basic 565 line matches. Index shift tracked separately.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Basic messages 380/381 outside the Merit Points menu (7F B0 table not loaded)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.74",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case BC1. Reference prints no line. Kuluu prints \"Your <merit> modification has dropped to level <level>\" for 381; its 380 line scrolled out of the log.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Basic message 720 outside the Job Points menu (7F B1 table not loaded)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.75",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case BC1. Reference prints no line. Kuluu prints \"Your <job point category> modification has risen to level <level>.\".",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Signal Pearl and Tactics Pearl item detail: charges, remaining time, reuse and equip delay line",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Cases F1/F2. Reference \"<1/1 0:10/[6:00:00, 0:10]>\", \"<50/50 0:10/[3:00, 0:10]>\", equipped \"<50/50 0:00/[3:00, 0:10]>\". Kuluu \"<1/1 0:00:00/[6:00:00]>\", \"<50/50 0:00:00/[0:03:00]>\": no equip delay, always h:mm:ss.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Tactics Pearl Use without an adventuring fellow",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case F3. Both show the casting bar and keep 50/50 charges. Server sends 0x029 message 56; the reference prints no line, Kuluu prints \"Unable to use item.\". Reference item menu has Use and Drop; Kuluu Use only.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Perpetual Hourglass item help: zone name and end time line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.69.1",
+   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Case G1. Reference \"<DynamisSan : 2026, Nov. 29 17:23:20>\" (exdata flags 1, zone 185). Kuluu shows the description only.",
+   "identity": "november"
   }
  ]
 }

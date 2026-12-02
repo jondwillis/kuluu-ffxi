@@ -15199,8 +15199,11 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-02 (survey-485f-w49): both pearls, unequipped and equipped, different/needs-fix; use without a fellow also paired. | Earlier: open",
+   "scorecard_rows": [
+    "items: Signal Pearl and Tactics Pearl item detail: charges, remaining time, reuse and equip delay line",
+    "items: Tactics Pearl Use without an adventuring fellow"
+   ],
    "family": "items",
    "scenario": "Signal Pearl and Tactics Pearl item detail: charges and reuse display",
    "basis": "docs/adventuring-fellow-points-summon-research-20261202.md (zz46 97dba866): 14810 1 charge reuse 21600, 14811 50 charges reuse 180",
@@ -15300,8 +15303,10 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-02 (survey-485f-w49): live hourglass staged by exdata on own characters; Kuluu line missing (needs-fix). Void grey state not trialled. | Earlier: open",
+   "scorecard_rows": [
+    "items: Perpetual Hourglass item help: zone name and end time line"
+   ],
    "family": "items",
    "scenario": "Perpetual Hourglass item help: zone name and end time line",
    "basis": "docs/einherjar-entry-research-20261202.md (zz47 b2bf0fa2) static",
@@ -15598,8 +15603,10 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-02 (survey-485f-w49): different/needs-fix; the following comma is dropped in Kuluu (Smilebringer 11011). The filled-name example is unobserved: no LSB path fills the 7F 93 string. | Earlier: open",
+   "scorecard_rows": [
+    "chat: Zone dialog 7F 93 with an empty string keeps the following comma (Smilebringer 11011, East Ronfaure)"
+   ],
    "family": "chat",
    "scenario": "Zone dialog lines using code 7F 93 keep the following character (e.g. name then comma)",
    "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
@@ -15615,8 +15622,12 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-02 (survey-485f-w49): out-of-menu branch different/needs-fix (reference no line, Kuluu placeholder); menu branch reuses the missing Merit Points rows (Kuluu has no menu; stored reference lines). | Earlier: open",
+   "scorecard_rows": [
+    "chat: Basic messages 380/381 outside the Merit Points menu (7F B0 table not loaded)",
+    "status: Merit Points: confirm Raise and spend one point on Max HP",
+    "status: Merit Points: confirm Lower without a refund"
+   ],
    "family": "chat",
    "scenario": "Merit point category names in basic messages 380 and 381 (code 7F B0)",
    "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
@@ -15631,8 +15642,11 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-02 (survey-485f-w49): out-of-menu branch different/needs-fix (reference no line, Kuluu placeholder); menu branch reuses the missing Job Points spend row (Kuluu has no menu; stored reference line). | Earlier: open",
+   "scorecard_rows": [
+    "chat: Basic message 720 outside the Job Points menu (7F B1 table not loaded)",
+    "status: Job Points: spend a point in a category and refusal"
+   ],
    "family": "chat",
    "scenario": "Job point category name in basic message 720 (code 7F B1)",
    "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
@@ -15647,9 +15661,13 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "partial: 2026-12-02 survey-e1c4 (zz58 b4823090): AB/AC Zebada line paired (different, needs-fix); A4-A8 have no stock trigger (synthetic packet needed); Ru'Lude 11997 needs chevron state",
+   "state": "scored 2026-12-02 (survey-485f-w49): A4-A8 now paired by GM messagespecial (zones 110, 182), AB/AC paired again (zones 230, 80) beside the Zebada row; every named code is empty in Kuluu (different/needs-fix). | Earlier: partial: 2026-12-02 survey-e1c4 (zz58 b4823090): AB/AC Zebada line paired (different, needs-fix); A4-A8 have no stock trigger (synthetic packet needed); Ru'Lude 11997 needs chevron state",
    "scorecard_rows": [
-    "chat: Codes 7F AB/AC: Zebada (Uleguerand Range) ENM timer line with Vana'diel and Earth date strings"
+    "chat: Codes 7F AB/AC: Zebada (Uleguerand Range) ENM timer line with Vana'diel and Earth date strings",
+    "chat: Zone dialog 7F A4/A5 minute and second fields (zone 110 message 12275)",
+    "chat: Zone dialog 7F A6/A7/A8 month, day and hour fields (zone 182 message 7283)",
+    "chat: Zone dialog 7F AC Vana'diel date and 7F AB Earth date (zone 230 ENM message 10020)",
+    "chat: Zone dialog 7F AC/AB with a zero value (zone 80 Sigil message 12964)"
    ],
    "family": "chat",
    "scenario": "Zone dialog date, Earth time and Vana'diel time strings (codes 7F A4-A8, AB, AC)",
@@ -15666,8 +15684,10 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "open",
-   "scorecard_rows": [],
+   "state": "scored 2026-12-02 (survey-485f-w49): different/needs-fix; Kuluu prints the neighbouring entry for Mog Garden 7592. | Earlier: open",
+   "scorecard_rows": [
+    "chat: Zone dialog 7F B4 gil amount from the basic-message parameter (Mog Garden 7592 after basic 565)"
+   ],
    "family": "chat",
    "scenario": "Zone dialog gil amounts (code 7F B4)",
    "basis": "docs/sysmes-7f-b7-research-20261202.md (zz53 bf3a82e7) static DAT scan",
