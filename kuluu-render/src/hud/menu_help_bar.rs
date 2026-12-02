@@ -611,7 +611,8 @@ pub fn update_menu_help_bar(
 
     // The help line follows the active pane's level: at Root the left column,
     // after a drill the right column, and the parent again once focus toggles.
-    let (content, is_menu) = match &*mode {
+    let presented = mode.menu_presentation();
+    let (content, is_menu) = match presented {
         // The bar stays drawn and empty while the party-list member picker is
         // open (docs/party-menu-observations.json `member_picker`).
         InputMode::Menu(stack) if stack.party_pick.is_some() => (
@@ -1029,7 +1030,7 @@ pub fn update_menu_help_bar(
         node.display = Display::Flex;
     }
 
-    let no_page_action = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
+    let no_page_action = matches!(presented, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
     for (mut node, page, counter) in &mut views.controls {
         let shown = if page {
             is_menu && !no_page_action

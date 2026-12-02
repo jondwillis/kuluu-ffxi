@@ -67,6 +67,8 @@ pub enum SubTargetAction {
     /// the battle target and it becomes the main target when the 0x058 lands.
     /// research/XiPackets/world/server/0x0058/README.md
     PickSub,
+    /// A typed attack parks on the current enemy and keeps Commands visible.
+    TypedAttack,
     /// Root "Trade" with no current target: confirm makes the pick the target
     /// and opens the pane, or refuses out of range (zdd12-subtarget-20261030).
     Trade {
@@ -144,6 +146,17 @@ pub struct SubTargetState {
     /// When `pending_switch` was armed; the wait lapses if no 0x058 lands.
     /// research/XiPackets/world/server/0x0058/README.md
     pub pending_since: Option<bevy::platform::time::Instant>,
+}
+
+impl InputMode {
+    pub fn menu_presentation(&self) -> &Self {
+        match self {
+            Self::SubTarget(state) if state.action == SubTargetAction::TypedAttack => {
+                &state.return_to
+            }
+            mode => mode,
+        }
+    }
 }
 
 impl SubTargetState {

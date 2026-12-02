@@ -1076,7 +1076,23 @@ pub fn dispatch_target_change_system(
     cmd_tx: Res<CommandTx>,
     mode: Res<InputMode>,
     mut last_sent: Local<Option<u32>>,
+    mut submitted_switch: Local<Option<(u64, u32)>>,
 ) {
+    let submitted = submitted_switch.take();
+    if let InputMode::SubTarget(pick) = &*mode {
+        if pick.action == kuluu_render::input_mode::SubTargetAction::TypedAttack {
+            *submitted_switch = pick
+                .pending_switch
+                .map(|id| (state.snapshot.zone_generation, id));
+        }
+    }
+    // A confirmed attack pick already sent ChangeTarget. Other server retargets still use the ordinary dispatch.
+    if submitted
+        .is_some_and(|(zone, id)| zone == state.snapshot.zone_generation && target.id == Some(id))
+    {
+        *last_sent = target.id;
+        return;
+    }
     if !target.is_changed() {
         return;
     }

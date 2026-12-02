@@ -154,6 +154,35 @@ impl EngagedActionMenuOwner {
         {
             return false;
         }
+        self.own_commands(context, target, false);
+        true
+    }
+
+    pub(super) fn typed_switch_menu(
+        &mut self,
+        scene: &SceneState,
+        target_id: Option<u32>,
+        can_fish: bool,
+    ) -> Option<InputMode> {
+        let mut context = CommandsContext::observe(&scene.snapshot, target_id, true, can_fish)?;
+        let target = scene
+            .snapshot
+            .entities
+            .iter()
+            .find(|entity| Some(entity.id) == target_id)?;
+        if !self.ready || context.target_kind != CommandsTargetKind::Mob {
+            return None;
+        }
+        self.own_commands(&mut context, target, true);
+        Some(InputMode::Menu(MenuStack::commands(context)))
+    }
+
+    fn own_commands(
+        &mut self,
+        context: &mut CommandsContext,
+        target: &kuluu_snapshot::Entity,
+        accepted: bool,
+    ) {
         self.next_token = self
             .next_token
             .checked_add(1)
@@ -166,10 +195,9 @@ impl EngagedActionMenuOwner {
             self_id: context.entry.self_id,
             target_id: target.id,
             target_index: target.act_index,
-            zone_generation: scene.snapshot.zone_generation,
-            accepted: false,
+            zone_generation: context.entry.zone_generation,
+            accepted,
         });
-        true
     }
 
     fn owns(&self, stack: &MenuStack) -> Option<OwnedContext> {
@@ -519,6 +547,115 @@ mod tests {
         let commands: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok()).collect();
         assert_eq!(commands, [AgentCommand::Cancel]);
         app.update();
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn typed_attack_picker_keeps_the_engaged_list_on_cancel() {
+        let (mut app, mut rx) = attacked_app();
+        accept(&mut app);
+        key(&mut app, Key::Character("/".into()));
+        key(&mut app, Key::Character("attack <stnpc>".into()));
+        key(&mut app, Key::Enter);
+        app.update();
+        let InputMode::SubTarget(pick) = app.world().resource::<InputMode>() else {
+            panic!("expected attack target picker");
+        };
+        assert_eq!(pick.candidate, Some(MOB));
+        assert_eq!(
+            pick.action,
+            kuluu_render::input_mode::SubTargetAction::TypedAttack
+        );
+        let dynamic = app
+            .world()
+            .resource::<kuluu_render::hud::menu::DynamicMenu>();
+        let page = dynamic
+            .provider_projection(ROOT)
+            .expect("visible Commands page");
+        assert_eq!(page.rows[0].id, C::SwitchTarget.id());
+        assert!(
+            matches!(&*pick.return_to, InputMode::Menu(stack) if stack.commands.is_some_and(|context| context.engaged))
+        );
+        assert_eq!(app.world().resource::<Target>().id, Some(MOB));
+        key(&mut app, Key::Escape);
+        assert!(context(&app).engaged);
+        assert_eq!(
+            command_rows(&context(&app))[cursor(&app)].command,
+            C::SwitchTarget
+        );
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn typed_attack_picker_confirms_the_cycled_enemy_once() {
+        let (mut app, mut rx) = attacked_app();
+        accept(&mut app);
+        {
+            let mut scene = mob_mut(&mut app);
+            let other = scene
+                .snapshot
+                .entities
+                .iter_mut()
+                .find(|e| e.id == FAR_MOB)
+                .unwrap();
+            other.pos.x = 44.2;
+        }
+        key(&mut app, Key::Character("/".into()));
+        key(&mut app, Key::Character("attack <stnpc>".into()));
+        key(&mut app, Key::Enter);
+        app.add_systems(
+            Update,
+            crate::view_native::input::dispatch_target_change_system
+                .after(super::super::text_input_system),
+        );
+        key(&mut app, Key::Tab);
+        let InputMode::SubTarget(pick) = app.world().resource::<InputMode>() else {
+            panic!("expected attack target picker");
+        };
+        assert_eq!(pick.candidate, Some(FAR_MOB));
+        assert_eq!(app.world().resource::<Target>().id, Some(MOB));
+        key(&mut app, Key::Enter);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id: FAR_MOB,
+                kind: ActionKind::ChangeTarget,
+                ..
+            })
+        ));
+        app.world_mut().resource_mut::<Target>().id = Some(FAR_MOB);
+        engage(&mut app, FAR_MOB);
+        app.update();
+        assert_eq!(context(&app).target, Some(FAR_MOB));
+        assert_eq!(
+            command_rows(&context(&app))[cursor(&app)].command,
+            C::SwitchTarget
+        );
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn confirming_the_current_enemy_without_a_commands_owner_sends_once() {
+        let (mut app, mut rx) = slash_app(false, true);
+        accept(&mut app);
+        app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("/attack <stnpc>")));
+        key(&mut app, Key::Enter);
+        let InputMode::SubTarget(pick) = app.world().resource::<InputMode>() else {
+            panic!("expected attack target picker");
+        };
+        assert_eq!(pick.candidate, Some(MOB));
+        assert!(matches!(*pick.return_to, InputMode::World));
+        key(&mut app, Key::Enter);
+        app.update();
+        assert!(in_world(&app));
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id: MOB,
+                kind: ActionKind::ChangeTarget,
+                ..
+            })
+        ));
         assert!(rx.try_recv().is_err());
     }
 

@@ -408,7 +408,12 @@ pub(crate) fn text_input_system(
 
     let target_changed = target.is_changed();
 
-    close_settled_sub_target(&mut mode, target.id, &scene_state.snapshot);
+    close_settled_sub_target(
+        &mut mode,
+        target.id,
+        &scene_state,
+        slash_writers.engaged_menu.as_deref_mut(),
+    );
 
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     // ChatInputPlugin reads synchronous handoffs and qualified deferred remainders from its own event stream.
@@ -1219,12 +1224,13 @@ fn apply_chat_action(
                             page: *page,
                         })
                     }
-                    SlashOutcome::OpenSubTarget { action, narrow } => open_sub_target_narrowed(
+                    SlashOutcome::OpenSubTarget { action, narrow } => open_slash_sub_target(
                         *action,
                         *narrow,
                         current_target,
                         scene_state,
-                        InputMode::World,
+                        slash_writers.engaged_menu.as_deref_mut(),
+                        fishing_gate.is_ready(),
                     ),
                     SlashOutcome::HoldForSubTarget { narrow } => {
                         let pick = open_sub_target_narrowed(
@@ -1395,7 +1401,8 @@ fn push_local_tell_echo(scene_state: &mut SceneState, to: String, text: String) 
 fn close_settled_sub_target(
     mode: &mut InputMode,
     target: Option<u32>,
-    snapshot: &kuluu_snapshot::SceneSnapshot,
+    scene: &SceneState,
+    menu_owner: Option<&mut EngagedActionMenuOwner>,
 ) {
     let InputMode::SubTarget(st) = mode else {
         return;
@@ -1403,12 +1410,13 @@ fn close_settled_sub_target(
     let main_target_gone = matches!(
         st.action,
         kuluu_render::input_mode::SubTargetAction::PickSub
+            | kuluu_render::input_mode::SubTargetAction::TypedAttack
     ) && st.pending_switch.is_none()
         && target.is_none();
     let item_list_gone = st
         .item_origin
         .as_ref()
-        .is_some_and(|origin| !origin.is_current(snapshot));
+        .is_some_and(|origin| !origin.is_current(&scene.snapshot));
     let close = main_target_gone
         || item_list_gone
         || st.pending_switch.is_some_and(|sent| {
@@ -1418,9 +1426,19 @@ fn close_settled_sub_target(
                     .is_some_and(|since| since.elapsed() >= SWITCH_ANSWER_TIMEOUT)
         });
     if close {
-        st.pending_switch = None;
-        st.pending_since = None;
-        *mode = InputMode::World;
+        *mode = match (&*st.return_to, st.action, target) {
+            (
+                InputMode::Menu(stack),
+                kuluu_render::input_mode::SubTargetAction::TypedAttack,
+                Some(id),
+            ) if scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK => {
+                let can_fish = stack.commands.is_some_and(|context| context.can_fish);
+                menu_owner
+                    .and_then(|owner| owner.typed_switch_menu(scene, Some(id), can_fish))
+                    .unwrap_or(InputMode::World)
+            }
+            _ => InputMode::World,
+        };
     }
 }
 
@@ -1484,7 +1502,7 @@ fn dynamic_action_for(
             index,
             item_no,
         },
-        S::PickSub => unreachable!("PickSub is resolved before dispatch"),
+        S::PickSub | S::TypedAttack => unreachable!("PickSub is resolved before dispatch"),
         S::Trade { .. } => unreachable!("Trade is resolved by handle_trade_pick_key"),
         S::HeldLine => unreachable!("TextTokenPlugin confirms a held line"),
     }
@@ -1625,6 +1643,28 @@ pub(super) fn gather_filtered_sub_targets(
     entities
 }
 
+fn open_slash_sub_target(
+    action: kuluu_render::input_mode::SubTargetAction,
+    narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
+    current_target: Option<u32>,
+    scene: &mut SceneState,
+    owner: Option<&mut EngagedActionMenuOwner>,
+    can_fish: bool,
+) -> Option<InputMode> {
+    let mut pick =
+        open_sub_target_narrowed(action, narrow, current_target, scene, InputMode::World)?;
+    if let (kuluu_render::input_mode::SubTargetAction::TypedAttack, InputMode::SubTarget(state)) =
+        (action, &mut pick)
+    {
+        if let Some(menu) =
+            owner.and_then(|owner| owner.typed_switch_menu(scene, current_target, can_fish))
+        {
+            *state.return_to = menu;
+        }
+    }
+    Some(pick)
+}
+
 fn open_sub_target_narrowed(
     action: kuluu_render::input_mode::SubTargetAction,
     narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
@@ -1710,7 +1750,10 @@ fn handle_sub_target_key(
             push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
             return None;
         };
-        if matches!(state.action, SubTargetAction::PickSub) {
+        if matches!(
+            state.action,
+            SubTargetAction::PickSub | SubTargetAction::TypedAttack
+        ) {
             // "Switch Target" asks the server to move the battle target: c2s
             // 0x01A ChangeTarget, whose engaged branch is a bare
             // setBattleTarget with no entry validation and no swing-delay
@@ -1722,14 +1765,16 @@ fn handle_sub_target_key(
                 push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
                 return None;
             };
-            if let Some(line) = crate::view_native::engage::rejection_line(
-                ent,
-                scene_state.snapshot.self_pos.pos,
-                scene_state.snapshot.self_char_id,
-                &scene_state.snapshot.party,
-            ) {
-                push_system_chat_line(scene_state, line);
-                return None;
+            if state.action == SubTargetAction::PickSub {
+                if let Some(line) = crate::view_native::engage::rejection_line(
+                    ent,
+                    scene_state.snapshot.self_pos.pos,
+                    scene_state.snapshot.self_char_id,
+                    &scene_state.snapshot.party,
+                ) {
+                    push_system_chat_line(scene_state, line);
+                    return None;
+                }
             }
             if let Err(err) = cmd_tx.try_send(AgentCommand::Action {
                 target_id: id,
