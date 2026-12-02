@@ -22356,11 +22356,10 @@
   {
    "family": "world-render",
    "scenario": "Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.96",
-   "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json cases A/D/E; frames under artifacts/survey-485f/w30/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 23:45 build prefix 99a9334abf0e (not the 00:26 water build), --graphics-profile saved, lock server, Surveyref/Surveynat, 2026-12-02",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a blue gibbous disc lower in the sky; Kuluu draws a full red disc high in frame.",
+   "evidence": "artifacts/implement-d353-moon/reference/n8-seq-{0..2}.png and artifacts/implement-d353-moon/n8-seq-{0..2}.png with both n8-clock records (implement-d353-water 2026-12-02, reference 4cb22de1 baseline 36/36 effects, Kuluu 7ed0f961 at 9ac3f751); re-trial scored by survey-485f 2026-12-02 from frame n8-seq-1 pair",
+   "reason": "Re-trial 2026-12-02 on identical 1518/3/21 Firesday 03:00 Full Moon 95% (both clients' clocks): both draw a pink, fully lit disc at the top centre (centres 639.7,25.2 vs 639.5,24.6 px at 1280 scale; diameters 65.6 vs 63.0 px). Interior brightness differs by about 9% under cloud cover, inside tolerance. Earlier: Reference draws a blue gibbous disc lower in the sky; Kuluu draws a full red disc high in frame.",
    "identity": "november"
   },
   {
