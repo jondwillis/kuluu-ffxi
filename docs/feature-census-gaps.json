@@ -9602,7 +9602,7 @@
    "owner_bead": "kuluu-next-0x8c.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: Items list order and static producer rule recorded (row on kuluu-next-kg6z); reference producer routes (login, AH, battle, bazaar, eviction, logout) open for a live trial",
    "triage": {
     "fixture_group": "solo-gm-items",
     "reachable_on_xi_trial": "yes: inventory, auction and battle items on LSB",
@@ -9616,7 +9616,11 @@
     "static_pass_h20": "survey-485f-h20 2026-12-01 [keep, trial, cost 8]: Kuluu has no picker yet (3l5b owns it). Reference: !additem, put an item to AH and in battle; open Auto-Translate Items category. Keep until the picker lands. Evidence: Owner 3l5b.",
     "static_pass_h33": "2026-12-02 survey-485f-h33: launch group I (Items category is the 200-slot item-info cache; Kuluu has no picker, 3l5b); recipe in artifacts/survey-485f/h33/spec.md. Reference gamepad input needs kuluu-next-p3ap. Source-derived and unobserved."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): Auto-Translate Items category (token 0x07) is the 200-slot client item-info cache keyed by item id, filled whenever an item is displayed (inventory, AH, drops); duplicates skipped, full cache overwrites the oldest unused slot; slot order; hides '.'-prefixed names and ids 0xE000-0xFFFE; memory only. Recipe: fresh process each side; open category, view inventory, an AH item, a drop, reopen after each; >200 items for eviction. Kuluu has no picker."
+   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): Auto-Translate Items category (token 0x07) is the 200-slot client item-info cache keyed by item id, filled whenever an item is displayed (inventory, AH, drops); duplicates skipped, full cache overwrites the oldest unused slot; slot order; hides '.'-prefixed names and ids 0xE000-0xFFFE; memory only. Recipe: fresh process each side; open category, view inventory, an AH item, a drop, reopen after each; >200 items for eviction. Kuluu has no picker.",
+   "scorecard_rows": [
+    "chat: Auto-translate: Items category lists recently seen items in name order"
+   ],
+   "observation_2026_12_02": "survey-e1c4-yj static research docs/auto-translate-items-research-20261202.md: 200-slot FIFO item-name cache, any lookup adds, name sort, filter '.' and 0x7400-0xFFFE; token FD type lang hi lo FD."
   },
   {
    "family": "npc",
