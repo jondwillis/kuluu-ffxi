@@ -19592,11 +19592,10 @@
   {
    "family": "content",
    "scenario": "Abyssea: Conflux Surveyor visitant light intensity block",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.95",
    "evidence": "artifacts/survey-c8a2/ws/ref/ab10.png, artifacts/survey-c8a2/ws/kuluu/sv6.png, artifacts/survey-c8a2/ws/kuluu/sv7.png",
-   "reason": "After the traverser-stone choice the reference prints 'Your visitant status will wear off in 30 minutes.' and the 'Visitant Light Intensity' block (Pearlescent / Ebon, Golden / Silvery, Azure / Ruby / Amber) with every line at the left margin (message mode 146). Kuluu prints the same text but indents the lines after the first by two spaces. Values were not compared (Kuluu had zero lights).",
-   "reason_class": "needs-fix",
+   "reason": "After the traverser-stone choice the reference prints 'Your visitant status will wear off in 30 minutes.' and the 'Visitant Light Intensity' block (Pearlescent / Ebon, Golden / Silvery, Azure / Ruby / Amber) with every line at the left margin (message mode 146). Kuluu prints the same text but indents the lines after the first by two spaces. Values were not compared (Kuluu had zero lights). Re-trial 2026-12-02 survey-f8a8-w5: Kuluu now prints every line of the block at the left margin, equal to the reference (docs/abyssea-visitant-atma-paired-observations-20261202.json, artifacts/w5/kuluu/x6.png). The wear-off line is /heal-only; see the /heal on row.",
    "identity": "november"
   },
   {
@@ -25746,6 +25745,64 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows the team crest and the seeking icon with a red name; Kuluu shows only the seeking icon with a magenta name."
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Conflux Surveyor Request visitant status flow (30 minute stone choice and confirm)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.75",
+   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/ref/f3.png, artifacts/w5/ref/w2.png, artifacts/w5/kuluu/x1.png, artifacts/w5/kuluu/h4.png",
+   "reason": "Same menu rows, order and placement, same confirm choice and same light block. Kuluu drops the highlighted item word: 'bring me  and I will grant you visitant status' instead of 'bring me traverser stones and ...'.",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Visitant status icon after confirm",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.71",
+   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/ref/w6.png, artifacts/w5/kuluu/x6.png",
+   "reason": "Both clients show the Visitant icon top-left after the 30 minute confirm. Status-window timer was not captured, so the timer readout stays unpaired.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: /heal on visitant wear-off line and light block",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.76",
+   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/ref/w6.png, artifacts/w5/kuluu/x6.png, artifacts/w5/kuluu/x7.png",
+   "reason": "Reference prints 'Your visitant status will wear off in 30 minutes.' and the light block. Kuluu kneels but prints nothing.",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Atma Infusionist first menu rows and dialog lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.48",
+   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/ref/m1.png, artifacts/w5/kuluu/a4.png",
+   "reason": "Dialog line with highlighted 'lunar abyssite' and the rows 'You may not.', 'Tell me about atma.', 'Infuse me with atma.' match in text and order. Menu window style and bottom-left placement are within tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Atma Infusionist atma list window ('Which atma will you have infused?')",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/ref/m2.png, artifacts/w5/kuluu/a5.png",
+   "reason": "Same first rows (None for now, Atma of the Lion, Atma of the Stout Arm). Reference shows a 3-row scrolling list with highlighted atma names. Kuluu shows a titled 11-row paged window with 'Next page.'. Question: does paging versus scrolling count as the same behaviour at the 0.9 tolerance? Needs a reference scroll and page-count trial. Decision: needs-fix. Scrolling versus paging is behavior, and the same mechanism as the long event menu (3 visible rows, scroll bar, bottom-left window) owned by kuluu-next-yxn4.82.",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Atma Infusionist interaction range",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.77",
+   "evidence": "docs/abyssea-visitant-atma-paired-observations-20261202.json; artifacts/w5/kuluu/a1.png, artifacts/w5/kuluu/a2.png",
+   "reason": "From the Surveyor spot (about 1 yalm apart in x/y between clients) the reference opened the Infusionist menu. Kuluu printed 'Target out of range.' until walked closer. Question: what are the reference and Kuluu interact distances? Needs a distance sweep on the reference. Decision: needs-fix. A refusal where the reference opens the menu is a behavior difference; the threshold sweep is step 1 of kuluu-next-f6s0.27.77.",
+   "reason_class": "needs-fix",
+   "identity": "november"
   },
   {
    "family": "hud",

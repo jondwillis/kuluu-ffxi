@@ -40,5 +40,37 @@
       "status": "not run",
       "reasoning": "Reference client exited at 14:59 before the Atma Infusionist (index 616) menu was opened. Remains open."
     }
-  ]
+  ],
+  "run2": {
+    "date": "2026-12-02",
+    "pair": "sv2ref1114/sv2nat1114 (characters 11, 12)",
+    "reference_port": 54382,
+    "keydrive_port": 54496,
+    "fixture": "KI 1271 (traverser stone), 1439-1441, !addallatma on both, cruor 5000. Restored from before.sql by UPDATE, effect 285 rows deleted, readback identical except recast/effect/history timestamps and a stale accounts_sessions row for 1009 from my SIGTERM of my own client.",
+    "notes": [
+      "Reference launch needed a control-port poller; no self-quit this time. /shutdown through the control port closed it normally.",
+      "Kuluu /shutdown through the agent chat did not close the client (sent as chat); I ended my own PID with SIGTERM.",
+      "Kuluu first launch had KULUU_AGENT_LISTEN wrongly set; relaunched with FFXI_AGENT_LISTEN."
+    ],
+    "frames_ref": "artifacts/w5/ref/{f3,w2,w5,w6,m1,m2,m3,u1,u2}.png",
+    "frames_kuluu": "artifacts/w5/kuluu/{x1..x7,a1..a6}.png",
+    "rows": [
+      {
+        "gap": "Abyssea: Visitant status icon and remaining-time display",
+        "status": "partial",
+        "reason_class": "needs-fix",
+        "beads": [
+          "kuluu-next-f6s0.27.75",
+          "kuluu-next-f6s0.27.76"
+        ],
+        "unpaired": "Status-window timer readout"
+      },
+      {
+        "gap": "Abyssea: Atma infusion and Atma lines",
+        "status": "partial",
+        "reason_class": "undecided",
+        "unpaired": "Completing an infusion and the resulting status/Atma lines; list scroll and range questions in scorecard rows"
+      }
+    ]
+  }
 }
