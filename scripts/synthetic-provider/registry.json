@@ -1645,7 +1645,7 @@
       "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), s2c 0x0E6 handler at 0x100a21c0, survey-aabd-r1 2026-12-01: the handler ignores the packet unless the low 6 bits of the u16 at offset 4 equal 1. Mode = bits 6-15. Field offsets agree with the LSB header (vendor/server/src/map/packets/s2c/0x0e6_ballista.h), which is a layout lead only.",
       "values_note": "Arbitrary trial values. Any nonzero RookUniqueNo selects the bearing line; zero selects 'There are no Rooks nearby.' (fixture ballista-0x0e6-mode3-no-rook).",
       "staging": {
-        "note": "Any zone. Before encoding, set RookPosition[0..2] to the player's current X,Y,Z plus (25,0,0); run a second injection with (0,0,25). RookPosition[3] is unused by the line. Expected log line: 'The nearest Rook is 23[Ym], dir: <16-point compass word>.' (ROM/165/73.DAT entry 57; distance = round(RookDistance x 0.914) = 23 for 25.0). The two injections fix which axis the client calls north/east."
+        "note": "Any zone. Before encoding, set RookPosition[0..2] to the player's current X,Y,Z plus (25,0,0); run a second injection with (0,0,25). RookPosition[3] is unused by the line. Expected log line: 'The nearest Rook is 23[Ym], dir: <16-point compass word>.' (ROM/97/38.DAT string table 0xa entry 57, corrected by survey-e1c4-xt 2026-12-01; distance = round(RookDistance x 0.914) = 23 for 25.0). The two injections fix which axis the client calls north/east."
       },
       "limits": "Client response outside a Ballista zone. The client prints the line on receipt; it does not check Petra possession (that is server-side)."
     },
