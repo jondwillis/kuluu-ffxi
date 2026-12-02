@@ -13474,10 +13474,12 @@
   {
    "family": "craft",
    "scenario": "Fishing: /fish refused away from water ('You cannot fish here.' pink, mode 123)",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.29",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.3",
    "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
-   "identity": "november"
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Superseded by the later paired trial on 2026-11-21 (row 'slash-commands: /fish with no argument, outdoors'): reference prints 'You cannot fish here.' in pink, Kuluu in yellow; current Kuluu still prints it as a system chat line (UI-C9 audit, docs/reference-citation-view-native-input-contracts.json). The 2026-11-15 matched result is not reproduced. Re-trial both rows together under f6s0.29.3."
   },
   {
    "family": "craft",
