@@ -22186,6 +22186,26 @@
    "reason_class": "needs-fix",
    "reason": "Reference Enter on Alarm Type opens a list OFF, 1 to 7 with help 'Turn off audio alerts for party invitations (default).'. Kuluu accepts Enter and opens nothing, so no selection and no invite sound is possible.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: a received /assistj line shows in the assist colour with the sender's (J) tag",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.46",
+   "evidence": "artifacts/survey-e1c4-yf/ (MANIFEST.txt; a2-a5_pair.png, b1_pair.png); Bastok Markets 235, ref char 13 Surveythrr sender/receiver, Kuluu char 14 Surveythrn; pin 4cb22de, game 30261102_0, baseline profile; Kuluu 5ee5019f Minimum 30 FPS; xi-trial, mentor=1, RoE 1448 complete",
+   "reason_class": "needs-fix",
+   "reason": "Reference receiver prints the line in blue with 'Name(J) : text'. Kuluu receives the same s2c chat line but renders it grey with no (J) tag. Visible channel identity is lost.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: Kuluu sends /assistj and /assiste text to eligible players",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.46",
+   "evidence": "artifacts/survey-e1c4-yf/ (MANIFEST.txt; a2-a5_pair.png, b1_pair.png); Bastok Markets 235, ref char 13 Surveythrr sender/receiver, Kuluu char 14 Surveythrn; pin 4cb22de, game 30261102_0, baseline profile; Kuluu 5ee5019f Minimum 30 FPS; xi-trial, mentor=1, RoE 1448 complete",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints '/assistj: not supported yet' and sends nothing; the reference sends and the other client receives the line. Server gate: mentor flag, RoE record 1448, assist-flag zone, not muted, eligibility at zone-in (mode 121 notice).",
+   "identity": "november"
   }
  ]
 }
