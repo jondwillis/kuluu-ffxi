@@ -2541,11 +2541,12 @@
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "partial: ENABLE_MOG_GARDEN = 1; Mog_Garden/npcs has only Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle scripts; Pond/Coppice/Mineral and furrow actors need verification.",
-    "staging": "Owned Mog House with garden unlocked (Mog Garden key item / quest var); entry from the exit menu row; gathering tool items.",
+    "staging": "Synthetic provider overlays on Garden_Furrow/Arboreal_Grove/Mineral_Vein/Pond_Dredger keyed by npc:getID(); reveal with setStatus(0); params from GM-set local vars (recipe in kuluu-next-f6s0.24.15 comment 2026-12-01).",
     "kuluu_state": "partial: exit row in kuluu-session/src/local_menu.rs 431 and state.rs 5733; no garden gathering code",
-    "provider": "no-provider",
-    "client_contract": "Eligibility is decided by the client menu (server checks none). BG Wiki (not proof): SoA plus Pioneer's Badge or Rank 3, and the Mog House Exit quest for the exit-menu route. First entry starts quest Full Fields.",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "provider": "synthetic-provider (overlay needed); entry reachable on xi-trial",
+    "client_contract": "Zone 280 events: furrow Talk 1012-1014 (p0 rank, p1 seed, p2 fertilizer, p3 seconds, p4 sprouts, p7 stage; query 7342), seed trade 1006-1008, fertilizer 1009-1011; grove Talk 1017-1024 (query 7372, hide by p2/p7), trade 1025-1032; vein Talk 1041-1048 (query 7387), trade 1049-1056; Pond Dredger 1003 (query 7399, No = 0x40000000) and bait trade 1002.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01"
    },
    "evidence": "Existing row is the Mog House exit menu (different, needs-fix), not garden entry or gathering. GM-warped paired Green Thumb menu and zero-star count observed; normal entry and gathering remain open. See kuluu-next-f6s0.24.15. Paired GM-staged Green Thumb shop contents, initial preview and Escape return match for the local provider; no purchase or normal entry was tested. See kuluu-next-f6s0.24.15 and artifacts/garden-retrial94. Paired staged mission/badge entry matches menu, decline and arrival; Kuluu speaker is ??? while reference names Dangueubert. Eligibility and scrolled choices remain open. See artifacts/garden-entry94.",
    "scorecard_rows": [
@@ -4111,7 +4112,8 @@
     "provider": "no-provider",
     "client_contract": "Match state reaches the client through s2c 0x0E6 mode 2 {PetraCount, Score[3], Scoreboard[2], MatchPoints[3], MatchSet, Flammes, FlammeFlg} (lsb packets/s2c/0x0e6_ballista.h) and char-update Flags3.BallistaTeam/BallistaInfo. Text: battle msgs ROM/27/72.DAT 65, 124 Gate Breach, 133 Petra steal, 399 Petras vanish; system ROM/27/76.DAT 209-217 Petra/Gate Breach/recovery/camp, 219 'Chevrons earned', 227 'checks your Ballista data'. 0x0C9 inspect carries BallistaChevronCount/Flags.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)"
+    "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)",
+    "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): 0x0E6 needs u16@4 low 6 bits = 1 (the 2026-11-30 fixtures had 0); mode 2 only stores values and the scoreboard HUD draws while own allegiance is 2..0x63 and not 0x28..0x2B. Fixture ballista-0x0e6-mode2-scoreboard corrected to 129 with !setallegiance 2 staging; trial kuluu-next-f6s0.27.2.2, implementation kuluu-next-f6s0.27.2.4."
    },
    "evidence": "Feature exists in the pinned client (Jugner Forest messages 7389-7390 per gap 108; Square Enix Ballista guide https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict)."
   },
@@ -4286,7 +4288,8 @@
     "kuluu_state": "absent beyond generic event dialog (kuluu-session/src/event_dialog.rs)",
     "provider": "reachable-with-staging",
     "client_contract": "Talk starts event base with args (max items, brew flag, ..., bonanza id). The client sends option with low byte 2 and the chosen number in option>>8. Server update replies param7: 0 accept, 1 no gil or no slot, 3 already holds one. Finish option 3 charges 200000 gil and gives the item (LSB names it 'Bonanza Pearl'; verify the pinned string says marble).",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "Port Bastok Bonanza Moogle 17744045 event 467: quiz if p1=0 (12742), menu 12745, purchase 12758/12759, own number 12761 (0-999, else 12767), confirm 12763 default row 1, price 12764/12765 (200000), result 2 | number<<8; p7 codes 12766/12799/12801.; spec and recipe in the owner Bead comment of 2026-12-01"
    },
    "evidence": "Matched top-menu row does not exercise marble purchase or number entry."
   },
@@ -4383,8 +4386,9 @@
     "kuluu_state": "absent",
     "provider": "reachable-with-staging",
     "client_contract": "Harvest: 2005 behaviour, including HQ upgrade of Pumpkin Head and Trick Staff on wearing the NQ item. Other three: decorations and NPCs only from client zone data and date (inference).",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "split_recommended": "only Harvest Festival has an LSB script; Sunbreeze, Doll Festival and flower viewing have none"
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "split_recommended": "only Harvest Festival has an LSB script; Sunbreeze, Doll Festival and flower viewing have none",
+    "survey_2026_12_01_r3": "Split recommended: Harvest Festival is covered by kuluu-next-f6s0.27.35; Sunbreeze, Doll Festival and Hanami need one gap each; their client data were not traced in this pass.; spec and recipe in the owner Bead comment of 2026-12-01"
    },
    "evidence": "Bundle of several events; split per event when trialled."
   },
@@ -7147,11 +7151,12 @@
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
-    "staging": "Provider publishing the actor with a character-specific interaction.",
+    "staging": "Overlay Coastal_Fishing_Net (17924149) with local-var params; setStatus(0).",
     "kuluu_state": "absent beyond generic event path",
-    "provider": "no-provider",
-    "client_contract": "Original result flow is unobserved. BG Wiki (not proof): once a day.",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "provider": "synthetic-provider (overlay needed)",
+    "client_contract": "Zone 280 event 1005: 7410 rank {p0}, bait line if p1, query 7399 Raise the net? (No = cancel 0x40000000, Yes = 0). Bait trade 1004: 7405 / 7402+7403 / 7404.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01"
    },
    "evidence": "Owner kuluu-next-f6s0.24.8 is blocked on the provider."
   },
@@ -7168,11 +7173,12 @@
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Coastal and Flotsam actors are in /server/data/zones/mog_garden/npcs.yaml but the zone 280 initializer hides them and no script exists (Mog_Garden/npcs has 4 scripts).",
-    "staging": "Provider publishing the actor with a character-specific interaction.",
+    "staging": "Overlay Flotsam (17924150) with local-var params; setStatus(0).",
     "kuluu_state": "absent beyond generic event path",
-    "provider": "no-provider",
-    "client_contract": "Original flow unobserved. BG Wiki (not proof): once per day after 0:00 JST, items include Mannequin parts and NM triggers.",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "provider": "synthetic-provider (overlay needed)",
+    "client_contract": "Zone 280 event 1065: 7411, query 7412 Pick it up/Leave it be (Pick = 1); if p0 item, query 7413 Dispose? default Wait, Posthaste = 2 and 7414. Pre-unlock inspect line 7409.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01"
    },
    "evidence": "Owner kuluu-next-f6s0.24.8 is blocked on the provider."
   },
@@ -7189,11 +7195,12 @@
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Chacharoon is listed in mog_garden npcs.yaml but hidden; kuluu-next-f6s0.27.9 is blocked.",
-    "staging": "Provider publishing Chacharoon and monster rearing state.",
+    "staging": "Overlay Chacharoon (17924231) event 1075 with local-var params; setStatus(0).",
     "kuluu_state": "absent beyond generic event dialog",
-    "provider": "no-provider",
-    "client_contract": "ROM/303/32.DAT fid 85615 entry 8609 per the task basis; the event param layout is unknown.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "provider": "synthetic-provider (overlay needed); growth over days not producible",
+    "client_contract": "Zone 280 event 1075: 8607 then query 8609 (rows: nothing, raise new, parenting style, part, rearing priority 8610-8613/8711, Boss's Advice, cheering, move location 7335); hide mask from p0/p2 bits. Result scenes 2047-2074 untraced.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.49; spec and recipe in the owner Bead comment of 2026-12-01"
    },
    "evidence": "ROM/303/32.DAT fid 85615 entries cited in basis."
   },
@@ -7210,11 +7217,12 @@
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Chacharoon is listed in mog_garden npcs.yaml but hidden; kuluu-next-f6s0.27.9 is blocked.",
-    "staging": "Provider publishing Chacharoon and monster rearing state.",
+    "staging": "Chacharoon overlay; onEventUpdate replies updateEvent(p0..p6) from local vars.",
     "kuluu_state": "absent beyond generic event dialog",
-    "provider": "no-provider",
-    "client_contract": "ROM/303/32.DAT fid 85615 entries 8617-8626 cover rank, expenditure, replacement, insufficient stars and cancel (task basis). Param layout is unknown.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "provider": "synthetic-provider (overlay needed) with event-update reply",
+    "client_contract": "Event 1075 cheer row: 8614, 8615/8616 by p1 KI, event update (option 0) then s2c 0x05C reloads p0..p6, query 8617 rank, 8618 KI list, 8619-8628 cost/replace/insufficient/stop.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.49; spec and recipe in the owner Bead comment of 2026-12-01"
    },
    "evidence": "ROM/303/32.DAT fid 85615 entries cited in basis."
   },
@@ -7500,7 +7508,8 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Jugner Forest text 7389/7390 toggles Scout vs Sprint availability on Petra possession; help ROM/165/75.DAT 596-598. Scout returns Rook identity, position and distance in 0x0E6 mode 3; system ROM/27/76.DAT 209-210 refuse actions with/without a Petra.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): mode 3 prints 'The nearest Rook is <round(d*0.914)>[Ym], dir: <16-point compass>.' (ROM/165/73.DAT 57, 81.DAT 8-23) for nonzero RookUniqueNo, else 'There are no Rooks nearby.' (72.DAT 223). Fixtures ballista-0x0e6-mode3-rook (193) and -mode3-no-rook; trial kuluu-next-f6s0.27.2.2, implementation kuluu-next-f6s0.27.2.3."
    },
    "evidence": "Jugner Forest ROM/24/41.DAT 7389-7390."
   },
@@ -8137,11 +8146,12 @@
    "triage": {
     "fixture_group": "fellow-provider",
     "reachable_on_xi_trial": "unknown: Rendezvous Point actors in npcs.yaml (Northern San d'Oria, Port Bastok, Whitegate) but no fellow scripts per kuluu-next-f6s0.27.2.",
-    "staging": "Qualified fellow state.",
+    "staging": "Rendezvous Point overlay event 779 with p7 race/name/personality bits; onEventUpdate for menu 7 replies p6 = level | style<<8.",
     "kuluu_state": "partial: generic event/chat path only (kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, chat_panel.rs)",
-    "provider": "no-provider",
-    "client_contract": "N. San d'Oria (zone 231, ROM/25/40.DAT) 13630 fellow talk menu includes 'Tell me your level and combat style'; 13645 lists six styles (Shield, Attacker, Healer, Stalwart shield, Fierce attacker, Soothing healer). Which rows are enabled is event-parameter driven and unobserved.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "provider": "synthetic-provider (overlay needed) with event-update reply (extend rendezvous-point-talk-779-781)",
+    "client_contract": "Zone 231 event 779: 13948 top menu, 13950 battle menu; level/style row sends an update (option bits 0-7 menu 7, 8-23 sub) and prints 13671-13682 with p6 level and style word; styles 13744-13755, query 13645, ack 13756-13767. Field menu 13630 is not used by this block.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01"
    },
    "evidence": "Texts cited in basis."
   },
@@ -8158,12 +8168,13 @@
    "triage": {
     "fixture_group": "fellow-provider",
     "reachable_on_xi_trial": "unknown: Rendezvous Point actors in npcs.yaml (Northern San d'Oria, Port Bastok, Whitegate) but no fellow scripts per kuluu-next-f6s0.27.2.",
-    "staging": "Qualified fellow state.",
+    "staging": "Rendezvous Point overlay event 779 with personality/race bits in p7.",
     "kuluu_state": "partial: generic event/chat path only (kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, chat_panel.rs)",
-    "provider": "no-provider",
-    "client_contract": "ROM/25/40.DAT 13951 'What do you ask about? I've changed my mind / Headwear / Fashionable equipment', 13965 'Fashionable equipment? Tell me what you think suits me!'. The summoned appearance check also needs a fellow entity, which LSB cannot spawn.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (779-781 observed, needs-fix kuluu-next-yxn4.60; the event that opens the headwear page, zone text 13951/13965, is not identified) (docs/synthetic-provider-paired-observations-20261201b.json)"
+    "provider": "synthetic-provider (overlay needed) (extend rendezvous-point-talk-779-781)",
+    "client_contract": "Event 779 appearances row -> query 13951 Headwear/Fashionable equipment, 13965 follows; selection lists beyond 13965 untraced.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01": "open (779-781 observed, needs-fix kuluu-next-yxn4.60; the event that opens the headwear page, zone text 13951/13965, is not identified) (docs/synthetic-provider-paired-observations-20261201b.json)",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01"
    },
    "evidence": "Texts cited in basis."
   },
@@ -9837,11 +9848,12 @@
    "triage": {
     "fixture_group": "fellow-provider",
     "reachable_on_xi_trial": "no: no fellow summon/points scripts (kuluu-next-f6s0.27.2).",
-    "staging": "Provider with fellow points and summon.",
+    "staging": "Overlay Ajahkeem (Ru'Lude Gardens 17772771) event 10105, p0 balance, prices via updateEvent; seed char_points.fellow_point for the 0x113 Currencies row.",
     "kuluu_state": "partial: Fellow Points row kuluu-render/src/hud/currencies.rs; no exchange event",
-    "provider": "no-provider",
-    "client_contract": "Balance is the 0x113 currencies fellow_point field (help ROM/165/75.DAT 752, NPC Ajahkeem); earning and the exchange event are unobserved.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "provider": "synthetic-provider (overlay needed) plus char_points seed; earning not simulated",
+    "client_contract": "Zone 243 event 10105: 14296, query 14299, query 14301, lists 14302-14307 (prices from param extension), modify 14308/14321/14325, confirm 14309/14310, results 14311-14324, refusal 14326. 10104 unlock lines 14293/14294.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.51; spec and recipe in the owner Bead comment of 2026-12-01"
    }
   },
   {
@@ -9859,11 +9871,12 @@
    "triage": {
     "fixture_group": "fellow-provider",
     "reachable_on_xi_trial": "no: no fellow summon/points scripts (kuluu-next-f6s0.27.2).",
-    "staging": "Provider with fellow points and summon.",
+    "staging": "None producible now. Needs summoned fellow entity replay (unsupported-content-provider route).",
     "kuluu_state": "absent",
-    "provider": "no-provider",
-    "client_contract": "No static contract beyond the retail lead; the refusal text and eligible zones are unidentified in pinned data (not searched exhaustively).",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "provider": "no-provider (summoned-fellow packet replay needed)",
+    "client_contract": "No fellow-specific refusal string exists in pinned DATs; summon is via the signal pearl item (fellow rescue lines ROM/24/88.DAT 8050-8109); refusal is likely a generic item-use failure. Reason class undecided.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "spec and recipe in the owner Bead comment of 2026-12-01"
    }
   },
   {
@@ -10547,7 +10560,8 @@
     "provider": "reachable-with-staging",
     "kuluu_state": "absent beyond generic event path; Zeid cipher award and full-bag refusal already paired (docs/festive-moogle-*)",
     "client_contract": "The pell type selects the reward table (red = type 1, ochre = type 3). Equipment category 1 and items category 2. A selected item delivers it; otherwise the pell is returned with ITEM_RETURNED.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "No new trace; existing contract stands.; spec and recipe in the owner Bead comment of 2026-12-01"
    }
   },
   {
@@ -10565,7 +10579,8 @@
     "provider": "no-provider",
     "kuluu_state": "absent",
     "client_contract": "Retail behaviour only from the SE September 2026 announcement. The client-visible effect would be an item-obtained message at relog or zone.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "No client event; only the standard item-obtained message after zone-in or relog. Stays not-yet-producible.; spec and recipe in the owner Bead comment of 2026-12-01"
    }
   },
   {
@@ -10648,8 +10663,9 @@
     "provider": "synthetic-provider (fixture smithy-moogle-talk-1057)",
     "kuluu_state": "absent beyond the generic query (the card difference is owned by yxn4.10 / 2okx)",
     "client_contract": "Per pinned event data in the 31 Bead: greeting, weapon preview ('View which?') with an item detail card, then confirmation.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "partial 2026-12-01 run 4: start line 1057 paired (matched row). Reforge branch still open: startEvent never reached it with any parameter; try the Trade route with a reforgeable item, which needs a staged inventory item."
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01": "partial 2026-12-01 run 4: start line 1057 paired (matched row). Reforge branch still open: startEvent never reached it with any parameter; try the Trade route with a reforgeable item, which needs a staged inventory item.",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.55; Reforge branch is event 1059 (11527 Reforge the {item p0}?, query 11528 default No), not a param of 1058. 1058 p0=0 gives 11506 and the Iris explanation 11507-11524.; spec and recipe in the owner Bead comment of 2026-12-01"
    }
   },
   {
@@ -10682,10 +10698,12 @@
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.27.32 for scope and trial prerequisites. Paired visit did not reach normal interaction; see kuluu-next-f6s0.27.32.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
-    "provider": "no-provider",
+    "provider": "synthetic-provider (overlay needed)",
     "kuluu_state": "absent",
-    "client_contract": "Retail: overall reward at 100 percent (SE Nov 2026 news). Pinned events not decoded here.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "client_contract": "Zone 249 event 404: 8405 round {p0 bits 0-7}, 8406/8407, query 8408 with Check/Receive wording from phase bits; overall query 8429, warning 8420, confirm 8422 (exemplar) / 8423 (EXP), result bits 0-5 kind (2/3) and bits 16-31 = 2; item 8425/8426. Event 405 is a debug menu.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "staging": "Overlay Coordinator_Moogle (Mhaura 17797321, cutscene_only; setStatus(0)) event 404 with round and phase bits in p0.",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.52; spec and recipe in the owner Bead comment of 2026-12-01"
    }
   },
   {
@@ -10700,10 +10718,12 @@
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html; see kuluu-next-f6s0.27.33 for fixture and trial prerequisites.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
-    "provider": "no-provider",
+    "provider": "partial: synthetic-provider (overlay needed) plus 0x02A zone-message injection; traps not producible",
     "kuluu_state": "absent",
-    "client_contract": "Only the SE announcement. Pinned resources not identified.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "client_contract": "Text in zones 230/235/238 (zone 235: 15215-15272): registration 15226, rules 15228-15243, query 15245, prizes 15248-15259; trap feedback zone messages 15260-15272. Registration actors 17739949 (545/547) and 17740021 (694/695).",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "staging": "Overlay on Bastok Markets 17740021 (events 694/695, needs placement) and inject-command 0x02A messages 15261/15264/15271.",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.54; spec and recipe in the owner Bead comment of 2026-12-01"
    }
   },
   {
@@ -10736,10 +10756,12 @@
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.27.34 for trial prerequisites. Paired reachability visits did not reach either candidate; see kuluu-next-f6s0.27.34.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
-    "provider": "no-provider",
+    "provider": "partial: synthetic-provider (overlay needed); herding entities not producible",
     "kuluu_state": "absent",
-    "client_contract": "Pinned zone 100 event tags 71, 75, 76, 72, 77, 78 and text 8271-8308 (per the 34 Bead). The Festival Dial key (#FES) is absent from keyToDial in LSB.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "client_contract": "Zone 100 events: 71 queries 8272/8292/8297/8308 (results 300/310 start, 201 decline; p2 scent doses), 72 exchange 8328/8329/8330 (results 601/701/1001...), 76 tally p3-p7 counts 8320-8323 and menu 8326 (510/502), 77 menu 8326, 78 busy 8324.",
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "staging": "Overlay on West Ronfaure Moogle 17187573 keyed by npc:getID(), events 71/72/76/77 with local-var params.",
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.53; spec and recipe in the owner Bead comment of 2026-12-01"
    }
   },
   {
@@ -10799,7 +10821,8 @@
     "provider": "reachable-with-staging",
     "kuluu_state": "absent",
     "client_contract": "Zone NPC trades. Wearing the NQ Pumpkin Head or Trick Staff and trading upgrades it to Horror Head (13917) or Treat Staff (17566), and so on. Retail costume trades beyond the 2005 flow are not implemented upstream.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "survey_2026_12_01_r3": "No new trace; reachable-with-staging route stands.; spec and recipe in the owner Bead comment of 2026-12-01"
    }
   },
   {
@@ -11511,7 +11534,11 @@
    "evidence": "LSB upstream sends an equipment mask for owned Rare/Ex items in the pell exchange event; the greyed or hidden row presentation is unobserved.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
-    "static_pass": "2026-11-29 survey-503c; live paired trial required"
+    "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
+    "provider": "reachable-with-staging",
+    "staging": "Red pell plus one owned Rare/Ex item from the red list; trade the pell (owned mask in p2).",
+    "client_contract": "Event [zone][3] p2 is the owned Rare/Ex mask; compare rows with p2 = 0 and with the owned bit set.",
+    "survey_2026_12_01_r3": "spec and recipe in the owner Bead comment of 2026-12-01"
    }
   },
   {
@@ -11527,7 +11554,8 @@
    "evidence": "The 0x0C9 inspect packet carries BallistaChevronCount/Flags (LSB header) and ROM/27/76.DAT 227 holds the line; no provider qualified.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
-    "static_pass": "2026-11-29 survey-503c; live paired trial required"
+    "static_pass": "2026-11-29 survey-503c; live paired trial required",
+    "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): 0x0C9 general record BallistaFlags u16@0x32 in 2..6 shows a chevron icon and 'x <BallistaChevronCount u32@0x2C>' in the check window; ChevronFlags bit0 adds a second icon, bit1 prints MesNo u32@0x34 with five params (likely 76.DAT 219). Fixture ballista-0x0c9-general-chevrons; recipe in kuluu-next-f6s0.27.2 comment 2026-12-01."
    }
   },
   {
