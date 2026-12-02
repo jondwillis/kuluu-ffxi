@@ -16487,8 +16487,7 @@
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
    "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
    "scenario": "Scheduler timing: auto-attack swing (at00) duration matches at 30 FPS in both clients",
-   "reason": "w63 engaged a Wild Rabbit but 5 fps capture could not resolve the swing; needs >= 30 fps paired capture.",
-   "needs": "kuluu-next-qemt"
+   "reason": "w63 engaged a Wild Rabbit but 5 fps capture could not resolve the swing; needs >= 30 fps paired capture. Capture route: scripts/capture_windows.py (kuluu-next-qemt, cf601905, 34.7 fps per window)."
   },
   {
    "family": "world-render",
@@ -16500,8 +16499,7 @@
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
    "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
    "scenario": "Scheduler timing: Kuluu capped at 30 FPS matches the reference 30 FPS for routine and skeleton timing",
-   "reason": "Run Kuluu --graphics-profile saved with a HOME whose graphics.json caps 30 FPS (route used by w62), then compare a timed routine and the swing.",
-   "needs": "kuluu-next-qemt"
+   "reason": "Run Kuluu --graphics-profile saved with a HOME whose graphics.json caps 30 FPS (route used by w62), then compare a timed routine and the swing. Capture route: scripts/capture_windows.py (kuluu-next-qemt, cf601905, 34.7 fps per window)."
   },
   {
    "family": "world-render",
