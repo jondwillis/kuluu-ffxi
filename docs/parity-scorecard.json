@@ -22268,11 +22268,9 @@
   {
    "family": "map",
    "scenario": "Bastok Mines opening event map: Arva marker and roster colors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.20.6",
-   "evidence": "artifacts/implement-d353-map/ref-map-settled-b.png and event-patched-settled-b.png.",
-   "reason_class": "needs-fix",
-   "reason": "The November reference uses green for Arva and the roster. Kuluu shows a lilac marker and pink slots.",
+   "evidence": "November reference ref-map-settled-b.png and Kuluu joint-event-b.png show a light green Arva dot, a light green first roster slot and dark green empty slots. At matched 1280 × 720 scale, the player marker comparison shows pale pink occupied dots and dark crimson empty slots. See docs/bastok-opening-map-observations.md. Kuluu executable SHA-256 0759133fff607c64eb7e43ce89400fa36432b1b57da17c7f3476b359228b20f3.",
    "identity": "november"
   },
   {

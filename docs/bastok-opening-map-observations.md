@@ -98,6 +98,10 @@ In West Ronfaure, the player's first saved marker occupies slot zero of category
 
 The West Ronfaure captures are `parity-survey-ad08/ref-marker-saved-20261127.png` and `ref-two-markers-saved-20261127.png`. The Bastok capture is `implement-d353-map/ref-map-settled-b.png`. Each frame measures 1280 × 720. These observations cover categories zero and one.
 
+The November initializer at `0x101f9630` and loader at `0x101f9829` select glyph 3 for category zero and glyph 4 for category one. The map reads this selector at `0x101efdbf`. All ten slots in a category share its glyph.
+
+Kuluu captures `implement-d353-map/joint-player-marker-roster.png` and `joint-event-b.png` were resampled from 2560 × 1440 to 1280 × 720. The player marker and occupied slot are pale pink, with dark crimson empty slots. The Arva marker and occupied slot are light green, with dark green empty slots. Kuluu's scalable highlights and outlines preserve these distinctions in both views.
+
 ### Original executable evidence
 
 The inspected November unpacked DLL has SHA-256 `9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869`. Its dispatcher at `0x100bc280` identifies the tutorial and marker handlers at `0x100b9370` and `0x100b9490`. Map initialization at `0x101fb1e0` selects the table record with `0x101f8a40`.
