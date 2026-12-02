@@ -1822,7 +1822,7 @@
    "owner_bead": "kuluu-next-f6s0.36.1",
    "priority": 2,
    "confidence": "verify existence",
-   "state": "partial: party half scored 2026-12-01 in both roles (survey-485f-w16); alliance half needs four characters",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
@@ -1838,8 +1838,10 @@
    ],
    "scorecard_rows": [
     "nameplate: Party member's nameplate turns party colour for the other client after joining",
-    "nameplate: Party member name colour in both roles: member pale cyan, non-party and self blue, reverts to blue after party breakup"
-   ]
+    "nameplate: Party member name colour in both roles: member pale cyan, non-party and self blue, reverts to blue after party breakup",
+    "party: Alliance formation by '/acmd add' and '/join' between two two-member parties"
+   ],
+   "resolution_reason": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: NameColorSet 0x1008db40 colours group members through iterator mode 5, which has no own-party filter, so every alliance member gets ncol row 1 (PARTY), the same rule Kuluu name_color_choice applies to any party-list member. Static reading; no alliance nameplate capture."
   },
   {
    "family": "npc",
@@ -5934,7 +5936,8 @@
    "scorecard_rows": [
     "lobby: Character list with several characters: Down changes the selection and the preview follows the selected character",
     "lobby: Character list with several characters: all models stand in the scene and the camera pans to the selected one"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (world list), c (world switch: 0x2B transfer dormant, no input sets view +0x2C). s2c 0x23 world list at 0x1011703d; roster entry world id +0x06, name +0x1C; row drawer 0x10243020. Recipe under server:lock: lease proxy-port:54310; python3 scripts/lobby_provider.py run --fixture scripts/lobby-provider/two-worlds.json --listen 54310,54311,54312,54313 --upstream 59431,59430,59001,59002; reference --server-ports 54310,54311,54312, Kuluu --server-ports 54310,54311,54312,54313; open character select and step Down; expect two worlds and per-row world names."
   },
   {
    "family": "lobby",
@@ -6526,7 +6529,8 @@
    "scorecard_rows": [
     "party: Party: '/acmd leader' hands the alliance leader mark to another party leader",
     "party: '/acmd breakup' dissolves the alliance and removes the list"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (kick). /acmd kick (0x1007d4cc) -> name check 0x10077c30 -> 0x100e9360 sends c2s 0x071 kind 5 with the name; no client leader check; bad name prints msg (9,0x65). Recipe under server:lock with the alliance-three-client fixture (docs/alliance-three-client-paired-observations-20261201.json): reference alliance leader /acmd add party B leader, partner /join, then /acmd kick <party B leader>; expect c2s 0x071 kind 5 and party B removed."
   },
   {
    "family": "party",
@@ -7882,7 +7886,8 @@
    "scorecard_rows": [
     "world-render: Lava surface sheets at Ifrit's Cauldron: orange tint (op 0x16 channel order) and glow cracks over the pit",
     "world-render: Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class b mechanism (zone-static auto-run generators kind 5 with linked MMB 0x0B; scroll ops 0x27/0x28 per 1/60 s tick; fade op 0x2E), same as the matched waterfall and lava, but scroll rate, scale and fade numbers are unmeasured. Use kuluu-next-fk50.15.3 recipe case 2 (North Gustaberg tk01..03 near (-220..-300, 101, 456..470)) and case 3 (La Theine wta2 to wta4); camera pose mismatch is kuluu-next-fk50.15.6."
   },
   {
    "family": "zone",
@@ -10479,7 +10484,7 @@
    "confidence": "exists",
    "scenario": "Own-view motions for the remaining 42 emotes, including a frontal /slap replay",
    "reachability": "reachable: 0x05D",
-   "state": "partial: 2026-12-01 survey-485f-w17 captured 46 emotes own view in both clients (Kuluu frontal, reference rear or profile); /slap with a target: reference no motion, Kuluu extends an arm, decided needs-fix on kuluu-next-1yjl.33 pending a contact-range retrial; aim, bell, jobemote, jump and untargeted forms unobserved",
+   "state": "alias 2026-12-01",
    "reason": "Only six gestures have paired motion coverage. Compare remaining emotes, including ambiguous /slap, doze, dance, aim, and job-emote variants.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
    "evidence": "artifacts/parity-survey-e366/g17 notes that /slap is ambiguous and doze, dance, dance1-4, aim, and jobemote were not covered. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. Fresh frontal own-view /laugh, /psych and /salute samples match. /smile remains ambiguous and observer views remain open. See artifacts/survey-gesture97. Fresh frontal own-view /stagger, /surprised, /think and /toss samples match. /sulk and /stare remain inconclusive; observer views remain open. See artifacts/survey-gesture100. | w9 2026-12-01: 21 swept (rows added). Remaining: close-ups of stare, smile, doze, grin, muted, dance, bell (no visible change at sampled frames), the unswept emotes, frontal /slap. | h7 2026-12-01: Gap evidence lists many more linked rows; this lists the named frontal ones.",
@@ -10495,32 +10500,14 @@
     "survey_2026_12_01_xh2": "partial: /dance1 and /kneel captured on both clients from the own-view camera. The other 4 of the 6-emote sample and the /slap frontal replay were not captured."
    },
    "scorecard_rows": [
-    "communication: /angry: sampled own and observer motion",
-    "communication: /blush: sampled own and observer motion",
-    "communication: /clap: sampled own and observer motion",
-    "communication: /comfort: sampled own and observer motion",
-    "communication: /cry: sampled own and observer motion",
-    "communication: /fume: sampled own and observer motion",
-    "communication: /dance1: sampled own and observer motion",
-    "communication: /dance2: sampled own and observer motion",
-    "communication: /dance3: sampled own and observer motion",
-    "communication: /dance4: sampled own and observer motion",
-    "communication: /kneel: sampled own and observer motion",
-    "communication: /poke: sampled own and observer motion",
-    "communication: /praise: sampled own and observer motion",
-    "communication: /laugh: sampled frontal own-view motion",
-    "communication: /psych: sampled frontal own-view motion",
-    "communication: /salute: sampled frontal own-view motion",
-    "communication: /stagger: sampled frontal own-view motion",
-    "communication: /surprised: sampled frontal own-view motion",
-    "communication: /think: sampled frontal own-view motion",
-    "communication: /toss: sampled frontal own-view motion",
-    "communication: Emote motion classes for 33 emotes, own and observer view, targeted form: sigh amazed angry blush bow cheer clap comfort cry disgusted fume goodbye joy laugh no nod panic point poke praise psych salute stagger surprised think toss wave welcome yes dance1 dance2 dance3 dance4 kneel",
+    "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm",
     "communication: Emote motion for /smile, /stare, /doze, /grin, /muted and /dance (targeted form): no visible body motion",
-    "communication: Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
     "communication: Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
-    "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm"
-   ]
+    "slash-commands: /jump with no argument, outdoors",
+    "communication: /jobemote war, thf, blm and rdm: pose and prop effect, own and observer view",
+    "communication: /jobemote whm: own-view job emote motion with the bandage prop"
+   ],
+   "resolution_reason": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: s2c 0x05A handler 0x100a06e0 picks motion from three tables (mounted, chair, normal); ids 15, 17, 23, 27, 28, 30, 69-72 have no motion. /jump is command 0x34, not an emote. Variants are table entries covered by the listed rows."
   },
   {
    "family": "communication",
@@ -10568,7 +10555,8 @@
     "communication: Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
     "communication: Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
     "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (/aim with a ranged weapon, /bell body motion); b (races, text forms). Normal-table codes 0x7a aim (item +0x2c, motion 0xe0+v) and 0x7c bell (param+0x68) skip the facing loop. Recipe under server:lock with an observer pair: equip a bow, /aim <t>, then /aim without a ranged weapon; equip Dream Bell, /bell C4; compare own and observer views."
   },
   {
    "family": "communication",
@@ -11459,7 +11447,8 @@
     "world-render: Spell casting animation and aura: songs (Valor Minuet)",
     "world-render: Spell casting animation and aura: geomancy (Indi-Regen)",
     "world-render: Spell casting animation and aura: enhancing magic (Protect on self)"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class b for all schools except blue: s2c 0x028 handler 0x1009e400 selects cast motion per spell data, no per-school branch; existing cast rows cover white, black, summoning, songs, geomancy, enhancing and ninjutsu. Blue magic is class a: needs set_blue_spells staging (kuluu-next-xfr0), then one blue spell observed from the observer view."
   },
   {
    "family": "content",
@@ -11491,7 +11480,8 @@
     "npc: Fellow face choice: selected 1A character preview",
     "npc: Fellow face choice: 1A menu and confirmation",
     "npc: Adventuring Fellow: Red Ghost personality menu and Passionate confirmation"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a for name confirm and reject (no row); b for the rest. Generic event dialog (event 10031, Unlisted Qualities), no dedicated handler. Staging: addQuest(3,77), Quest[3][77] data 15728640. At Luto pick a name and confirm; repeat and pick No; expect the confirmation prompt and return to the name page."
   },
   {
    "family": "npc",
@@ -12257,7 +12247,8 @@
    "evidence": "Not run: needs both windows visible and an OS capture that includes the cursor (screencapture -C); the harness runs Kuluu hidden and control-port screenshots omit the OS pointer. | w9 2026-12-01 not run (shared desktop, real cursor). Conflict: docs/pointer-hover-observations.md (2026-11-30) records the reference drawing its own arrow sprite, while the 2026-11-29 user decision says the baseline follows the OS arrow; recheck before scoring. | survey-aabd 2026-12-01: conflict resolved in favour of observed reference behaviour; owner moved to kuluu-next-lg9.18. Paired Kuluu capture still needed to score.",
    "scorecard_rows": [
     "input: Game pointer sprite over world and actors"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a. Pointer .ani loader 0x100091b0, selector 0x100097f0, hide 0x10009780. The reference port stubs SetCursor (runtime/portable/user32.c, d3d8.c), so its host arrow is not authoritative. Recipe: both windows visible, capture with screencapture -C; hover the world, press a movement key, recapture; check host arrow presence and keyboard hide. Owner kuluu-next-lg9.18."
   },
   {
    "family": "world-render",
