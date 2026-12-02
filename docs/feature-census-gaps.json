@@ -9685,7 +9685,7 @@
    "owner_bead": "kuluu-next-f6s0.32.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: claim gate, milestone menus, grants, 365-day, invite-limit and party-changed refusals scored (zz16, zz24 16543735); day-70 swimsuit names differ (yxn4.67); invitee 40th-day repeat refusal and 100th-day days-left line need Kuluu captures",
+   "state": "scored 2026-12-02",
    "triage": {
     "fixture_group": "gold-world-pass",
     "reachable_on_xi_trial": "partial: Ambleon.lua; milestone dates need SQL-staged recruitment dates.",
@@ -9736,9 +9736,11 @@
     "npc: Ambleon's Gold World Pass 100th-day inviter menu",
     "npc: Ambleon's Gold World Pass 100th-day invitee menu",
     "npc: Ambleon's Gold World Pass invite limit refusal (15 people)",
-    "npc: Ambleon's Gold World Pass party makeup changed refusal"
+    "npc: Ambleon's Gold World Pass party makeup changed refusal",
+    "npc: Ambleon's Gold World Pass invitee 40th-day repeat refusal",
+    "npc: Ambleon's Gold World Pass received refusal reports remaining days (100th day, 265 days left)"
    ],
-   "observation_2026_12_02": "survey-e1c4-zz16 xi-trial 2026-12-02 (pin 4cb22de): docs/gold-world-pass-rewards-paired-observations-20261202.json; 5 matched rows, 1 needs-fix; reference-only text recorded for the invitee 1st-day grant (12 copper vouchers + Echad ring) and the repeat refusal. | zz24 16543735: 7 rows matched (docs/gold-world-pass-remainder-paired-observations-20261202.json); open: Kuluu invitee 40th-day repeat refusal and Kuluu 100th-day 'received, N days left' line (reference captured, Kuluu not)"
+   "observation_2026_12_02": "survey-e1c4-zz16 xi-trial 2026-12-02 (pin 4cb22de): docs/gold-world-pass-rewards-paired-observations-20261202.json; 5 matched rows, 1 needs-fix; reference-only text recorded for the invitee 1st-day grant (12 copper vouchers + Echad ring) and the repeat refusal. | zz24 16543735: 7 rows matched (docs/gold-world-pass-remainder-paired-observations-20261202.json); open: Kuluu invitee 40th-day repeat refusal and Kuluu 100th-day 'received, N days left' line (reference captured, Kuluu not) | zz32 3649049a: Kuluu invitee 40th-day repeat refusal and 100th-day days-left line match zz24 reference text; every case now has a row (day-70 swimsuit names different, yxn4.67). Inviter day-100 days-left not separately captured; inviter 40th/365th analogues match."
   },
   {
    "family": "chat",

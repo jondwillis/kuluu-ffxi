@@ -23687,6 +23687,22 @@
    "evidence": "docs/landed-kuluu-retrial-observations-20261202.json (Kuluu ON, 353 polls); reference ON branch from survey-485f-w35 (0 of 486 frames displaced)",
    "reason": "Both clients keep the camera still with the row ON (Kuluu deviation 3.2e-6, float noise). Kuluu matches only because it has no shake consumer; the OFF branch row stays different under vxne.4.3.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass invitee 40th-day repeat refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "Kuluu docs/gold-world-pass-leftover-paired-observations-20261202.json scenario invitee-40-grant-and-repeat-refusal (survey-e1c4-zz32, 3649049a) against reference text in docs/gold-world-pass-remainder-paired-observations-20261202.json (zz24, 16543735); same fixture recipe, xi-trial, pin 4cb22de1, baseline profile; lines identical",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ambleon's Gold World Pass received refusal reports remaining days (100th day, 265 days left)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.5",
+   "evidence": "Kuluu docs/gold-world-pass-leftover-paired-observations-20261202.json scenario 100-received-days-left (survey-e1c4-zz32, 3649049a) against reference text in docs/gold-world-pass-remainder-paired-observations-20261202.json (zz24, 16543735); same fixture recipe, xi-trial, pin 4cb22de1, baseline profile; lines identical",
+   "identity": "november"
   }
  ]
 }
