@@ -1,0 +1,69 @@
+{
+ "title": "Config fight-based paired observations: Damage Display modes and Effects interaction (survey-485f-w9)",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w9",
+ "beads": [
+  "kuluu-next-vxne.9.1",
+  "kuluu-next-vxne.4.2",
+  "kuluu-next-vxne.26",
+  "kuluu-next-vxne.6.3",
+  "kuluu-next-eww3"
+ ],
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "run-reference.py --reference-profile baseline --accept-agreement, 1280x720, control port 54391, launch-generated settings (live_verified false)",
+   "host": "MacBookPro.lan"
+  },
+  "kuluu": {
+   "executable": "target/debug/kuluu (mtime Dec 1 17:13, existing build, not rebuilt)",
+   "profile": "run-client.py --menu-profile baseline, minimal-ui Minimum 30 FPS, key drive 127.0.0.1:55390",
+   "source_head": "binary built by another session; exact commit not verified"
+  },
+  "server": "xi-trial (shared), no clock change"
+ },
+ "fixture": {
+  "pair": "sv5ref1114/sv5nat1114",
+  "characters": "Surveyfivr (char 17, SMN99/WHM49 reference), Surveyfivn (char 18, WAR99/WHM49 Kuluu)",
+  "recipe": "!zone 100; reference: !pos -400 -17.03 -214 then !exec GetMobByID(17187090) setPos/setMobMod NO_MOVE/setUnkillable, !pos -403 -17.03 -214, target via control 'target' index, '/attack <t>' by chat_send. Kuluu: same !exec on mob 17187093, key-drive chat, virtual gamepad left_y axis to walk into range, Tab target, '/attack <t>'. !mobhere pulled the hare but the character never saw it in West Ronfaure start area; the hare must be positioned with setPos at a spot with line of sight.",
+  "restoration": "before.sql and after.sql in artifacts/survey-485f/w9/fixture; UPDATE chars pos/zone and char_stats hp/mp back to the saved values. Remaining differences: chars playtime/lastupdate/last_logout columns and char_recast timestamps only. Both accounts logged out by process end; reference port 54391 cleared twice with lease.py clear (reference /shutdown not used; control has no quit)."
+ },
+ "cases": [
+  {
+   "id": "damage-display-modes",
+   "settings": "Config > Misc. Damage Display Log, Both, Screen on both clients; Effects all OFF",
+   "reference": {
+    "Log": "ref/log_*.png and ref/log.log.json: damage and miss lines in the log, no floating numbers in 12 sampled frames including own hits.",
+    "Screen": "ref/screenb_*.png: floating '20' and Miss popups appear; log crop (screenb_23) shows only miss lines and 'readies Foot Kick'; no 'hits ... for N points' lines. chat_log API still lists mode-20 lines, so only the rendered log is scored.",
+    "Both": "ref/both2_*.png, d_both_*.png: log lines and floating numbers."
+   },
+   "kuluu": {
+    "Log": "kuluu/klog_*.png: floating numbers (50, 80, Miss) appear under Log.",
+    "Screen": "kuluu/kscr_*.png, kmode_screen.png: popups (79, 177, 173, Miss) appear, and the log still shows damage lines; help text 'Damage will not be shown in the log window' is displayed.",
+    "Both": "kuluu/kboth*.png: lines and popups."
+   },
+   "outcome": "different, needs-fix, kuluu-next-vxne.9.1. Kuluu stores the value but nothing consumes it."
+  },
+  {
+   "id": "effects-in-battle-and-relation-popups",
+   "settings": "Effects You -> monster ON (reference row 3 set by Enter; Kuluu same), Damage Display Both",
+   "reference": "ref/d_fxoff_*.png: own floating numbers (21, 20) still appear and a hit spark shows with You -> monster ON.",
+   "kuluu": "kuluu/kfx_*.png: floating numbers (20, 175, Miss) still appear with You -> monster ON; no hit sparks sampled.",
+   "outcome": "partial: one relation row, own outgoing damage. Popups are independent of the Effects relation row in both clients. All effects during battle, other rows, Screen shaking, party/non-party relations and pets not covered. No row scored."
+  },
+  {
+   "id": "animation-frame-rate",
+   "note": "Not run. Needs --graphics-profile saved relaunches and frame-time sampling; session budget went to getting a fight on both clients."
+  },
+  {
+   "id": "hud-aspect-ratios",
+   "note": "Not run. eww3 other aspect ratios already scored matched at 960x720, 1280x720, 1680x720 by survey-503c-t1; the treasure pool at other sizes remains open."
+  }
+ ],
+ "findings": [
+  "Reference menu paths: Command menu opened with '-' (control key 'minus'); Config row is reached from the remembered page, so read the cursor before descending. Effects page is Config row 10 (nine downs from Gameplay).",
+  "Kuluu key-drive Up/Left keys do not move or turn the character; the virtual gamepad axis left_y does. Kuluu '/attack <t>' needs Tab target first and the mob inside melee range with line of sight.",
+  "Reference battle log lines were scored from rendered frames; chat_log mode numbers change with Surveyfivn lines (40/41) and do not mean a rendered row."
+ ]
+}
