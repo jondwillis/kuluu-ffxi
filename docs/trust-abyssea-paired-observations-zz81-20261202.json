@@ -1,0 +1,117 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-e1c4-zz81",
+ "scope": "Trust dismissal/refusal (gaps 670-672) and Abyssea visitant/atma (665, 666)",
+ "identities": {
+  "host": "JonathaMini8044 (Mac mini)",
+  "game": "30261102_0",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "root": "reference/xi-on-anything",
+   "profile": "baseline",
+   "control_port": 54381,
+   "window": "1280x720"
+  },
+  "kuluu": {
+   "main_commit": "e9f1ae3a",
+   "exe": "target/idx-pool-2/debug/kuluu",
+   "exe_sha256": "f07cd4814655f8f05fe6be0dd764180679d5d35d29b14f7e3e776179dfd5b881",
+   "profile": "--menu-profile baseline, minimal-ui 30 FPS, key-drive 54495, hidden window"
+  },
+  "server": "shared xi-trial LSB",
+  "characters": "Surveytwor (11, reference, accid 1008), Surveytwon (12, Kuluu, accid 1009)",
+  "zone": "West Ronfaure (100) via !zone 100, same spot; Abyssea - La Theine (132) via !pos -462 -1.8 784 132"
+ },
+ "ordered_inputs": [
+  "both: launched baseline reference and Kuluu, !zone 100",
+  "ref: /ma \"Shantotto\" <me>, /pcmd add Surveytwon",
+  "kuluu (typed line): /pcmd add Surveytwor, own trust cast, /refa all, /pcmd leave",
+  "ref: /join, /refa all, /pcmd leave",
+  "ref only: !togglegm twice, !zone 100, !pos -462 -1.8 784 132, !addallatma, !addkeyitem 1439-1441 and 1271-1272, !addcurrency cruor 5000, control target 614 + Enter"
+ ],
+ "fixture": {
+  "before": "artifacts/zz81/fixture/before.sql",
+  "note": "Restored with UPDATE from before.sql; GM visible flag toggled twice on the reference character."
+ },
+ "rows": [
+  {
+   "gap": 670,
+   "bead": "kuluu-next-f6s0.51",
+   "scenario": "Trust automatic dismissal when another player joins the party (invite refusal paths)",
+   "reference": "Shantotto II out (cast line + arrival speech). Reference leader /pcmd add Kuluu char: 'You are not authorized to perform that action.' (mode 123). Trust dismissed with /refa all (farewell line), then Kuluu invites reference; reference prints 'Surveytwon invites you to join a party.' and /join forms the two-member party (accounts_parties both partyid 12). While the Kuluu inviter still had a trust out, the invite line reached the reference but /join did nothing and no party formed.",
+   "kuluu": "Kuluu leader with a trust inviting the reference: no refusal line, invite delivered. Kuluu invitee shows 'Surveytwor invites you to join a party.' in the log bar. After /refa all and invite+join the party formed. Server refuses join/invite while a trust is out, so no join-triggered client dismissal occurs on LSB in either client.",
+   "frames": [
+    "artifacts/zz81/ref/a03.png",
+    "artifacts/zz81/ref/a10.png",
+    "artifacts/zz81/ref/a14.png",
+    "artifacts/zz81/kuluu/a09.png",
+    "artifacts/zz81/kuluu/a14.png",
+    "artifacts/zz81/kuluu/a20.png"
+   ],
+   "status": "missing",
+   "reason_class": null,
+   "reasoning": "Dismissal on join cannot be triggered on this server because the invite or join is refused while a trust is out. Observed invite-side lines are equal. Reference /join with a trust-holding inviter silent no-op not re-verified in Kuluu (Kuluu invitee case needs a second Kuluu client). Resumes with a server that lets a PC join a trust-holding party, or with a third client."
+  },
+  {
+   "gap": 672,
+   "bead": "kuluu-next-f6s0.51",
+   "scenario": "Invite refusal lines while alter egos are present",
+   "reference": "Reference inviter with trust, target without or with trust: 'You are not authorized to perform that action.' (mode 123). Reference inviter without trust, target with trust or remnant one-member party: '{You cannot invite that person at this time.' (mode 123).",
+   "kuluu": "Kuluu inviter without trust, target with trust: 'You cannot invite that person at this time.' (system, server). Kuluu inviter with trust and target with trust: same line. Kuluu inviter with trust, target without: invite goes through. Kuluu trust cast shortly after sending invites: 'While inviting a party member, you must wait a while before using Trust magic.' (mode 123).",
+   "frames": [
+    "artifacts/zz81/ref/a03.png",
+    "artifacts/zz81/ref/a07.png",
+    "artifacts/zz81/ref/a15.png",
+    "artifacts/zz81/ref/a17.png",
+    "artifacts/zz81/kuluu/a06.png",
+    "artifacts/zz81/kuluu/a07.png"
+   ],
+   "status": "different",
+   "reason_class": "undecided",
+   "reasoning": "Texts match where both clients were observed (cannot invite). Gaps: Kuluu inviter-with-trust refusal ('not authorized') not reproduced: Kuluu sent the invite instead of printing the refusal, while reference inviter with a trust got 'not authorized'. Mark that sub-case different/undecided: the line may be server-sent to the reference only when the reference client sends the invite packet, so confirm packet order. Separately the reference printed 'Unable to cast spells at this time.' (mode 122) for casts within minutes of an invite where Kuluu printed the 'While inviting' line; cause on the reference side unconfirmed (earlier mode 122 run may be a stuck chat line). Status for the row: different, undecided, pending packet capture."
+  },
+  {
+   "gap": 671,
+   "bead": "kuluu-next-f6s0.51",
+   "scenario": "Trust dismissal on battlefield entry and Mog House entry",
+   "reference": "Not reached.",
+   "kuluu": "Not reached.",
+   "frames": [
+    "artifacts/zz81/ref/a00.png"
+   ],
+   "status": "missing",
+   "reason_class": null,
+   "reasoning": "Bastok Markets refused a trust cast ('You cannot call forth alter egos here.'), and cities host the Mog House door, so a trust cannot exist at the door on this server; the zoning dismissal rows already cover the zone change. Battlefield entry needs an orb, a Burning Circle trade and a reachable entrance; not attempted for time. Resumes: BCNM in an outdoor trust-allowed zone with item grant, or a GM script that starts a battlefield directly."
+  },
+  {
+   "gap": 665,
+   "bead": "kuluu-next-f6s0.27.71",
+   "scenario": "Abyssea Visitant status icon and remaining-time display",
+   "reference": "Reference arrival (!pos into 132 after zone-out): lines 'Those without visitant status will be ejected from the area in 5 minutes. To learn about this status, please consult a Conflux Surveyor.' (mode 146) and 'Exiting in 5 minutes.' (mode 142), then 'Exiting in 4 minutes.' and 'Exiting in 3 minutes.' lines; no Visitant icon in the status bar during the hidden 5-minute window. With GM name flag visible the status bar showed a brown round icon and no expulsion lines. Surveyor with no stones says 'If you wish to journey within Abyssea, bring me traverser stones and I will grant you visitant status.'",
+   "kuluu": "Not run.",
+   "frames": [
+    "artifacts/zz81/ref/d01.png",
+    "artifacts/zz81/ref/d02.png",
+    "artifacts/zz81/ref/d06.png",
+    "artifacts/zz81/ref/d08.png",
+    "artifacts/zz81/ref/d10.png"
+   ],
+   "status": "missing",
+   "reason_class": null,
+   "reasoning": "Reference half partial; Kuluu half and the granted Visitant icon with timer (needs a trade of Traverser stones, KI 1271 and 1272 were granted) not observed. Resumes: trade stones through Surveyor menu (npc index 614), read icon and Status window timer on both clients."
+  },
+  {
+   "gap": 666,
+   "bead": "kuluu-next-f6s0.27.48",
+   "scenario": "Atma Infusionist event 2003 and Conflux Surveyor Atma lines",
+   "reference": "Staging done (!addallatma, KI 1439-1441, 5000 cruor, NPC indices 614 Surveyor, 616 Infusionist at distance 1 to 2.4 units). Infusionist menu not opened before wrap-up. Targeting works with the control 'target' command taking the entity index followed by Enter; the chat /target line left the input open.",
+   "kuluu": "Not run.",
+   "frames": [
+    "artifacts/zz81/ref/d06.png"
+   ],
+   "status": "missing",
+   "reason_class": null,
+   "reasoning": "Unreached for wrap-up. Resumes: target index 616 on the reference, Enter, record menu and lines; repeat on Kuluu."
+  }
+ ]
+}
