@@ -1,0 +1,105 @@
+{
+ "identities": {
+  "date": "2026-12-02",
+  "worker": "survey-e1c4-zz29",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-9mxi",
+  "server": "lock server xi-survey (same images as zz21). Workaround: UPDATE zone_settings SET zoneip='192.168.107.6' on the lock DB because OrbStack UDP forwarding to the map container dropped packets; lock release should restore it.",
+  "reference": "reference/xi-on-anything pin 4cb22de1, --reference-profile baseline, 1280x720, game install 30261102_0",
+  "kuluu": "target/idx-pool-2/debug/kuluu sha256 43e9e315495a97b1 (repo HEAD 803152e8 at write time), --menu-profile baseline, minimal graphics, 30 FPS, 1280x720",
+  "characters": "reference Shadecheck (id 7) got an Oversized sock by a mistaken additem; Kuluu Shadenative (id 8); both died to Eschan mobs at times and were raised",
+  "evidence_dir": "artifacts/survey-e1c4-zz29/ (gitignored)",
+  "limits": "Single paired run per scenario; Kuluu menus slow under host load 8-38."
+ },
+ "scenarios": [
+  {
+   "id": "geas-success-lines",
+   "member_bead": "kuluu-next-f6s0.27.18.2",
+   "inputs": "Zi'Tah ???, gfRefuse 0, gfReward 1, Yes on Commence battle",
+   "reference": "Five lines (captured zz21): tooth/trinket disappear; 30 minute time limit; ??? : A monster appears!; +100 escha silt total 1100; +5 escha beads total 25.",
+   "kuluu": "Same five lines in the same order with the same numbers. A 'Commence battle?' Yes/No prompt (default No) precedes them.",
+   "suggested_status": "matched",
+   "suggested_reason_class": "",
+   "notes": "Both clients captured; transcribed line by line.",
+   "proposed_row": "content: Geas Fete: success lines",
+   "frames": "kuluu/h3.c.png h4.c.png"
+  },
+  {
+   "id": "geas-refusal",
+   "member_bead": "kuluu-next-f6s0.27.18.2",
+   "inputs": "Zi'Tah ???, gfRefuse 1, Talk",
+   "reference": "'One or more party members do not possess a Wepwawet's tooth.' pink on screen; event ends. chat_log API adds a stray '{' and trailing '1' (log artifact, not on screen).",
+   "kuluu": "Same line; event ends and the client returns to world mode.",
+   "suggested_status": "matched",
+   "suggested_reason_class": "",
+   "notes": "On-screen text identical on both clients.",
+   "proposed_row": "content: Geas Fete: refusal",
+   "frames": "kuluu/i7.c.png ref/b8.c.png"
+  },
+  {
+   "id": "affi-ki-price",
+   "member_bead": "kuluu-next-f6s0.27.18.2",
+   "inputs": "Affi, vsMet 1, Receive key items > Tribulens",
+   "reference": "'A tribulens will run you 1000 silt.' then confirm defaulting to 'Maybe not' (zz21).",
+   "kuluu": "Same price line. Confirm 'Pay silt? (current silt: 200000)' with 'Yes. (pay 1000 silt)' / 'Maybe not.', cursor on 'Maybe not.'. Key item list header 'Choose which item? (silt: 200000)', 12 rows.",
+   "suggested_status": "matched",
+   "suggested_reason_class": "",
+   "notes": "Both captured. Kuluu key-item list row set seen: Never mind, Tribulens 1000, Reaper 50, three maps 50, Eschan urn 2000, cellar 10000, nef 50000, Primal nazar 0, Radialens 10000, Mollifier 500.",
+   "proposed_row": "content: Affi: key item price",
+   "frames": "kuluu/m7.c.png m9.c.png"
+  },
+  {
+   "id": "affi-ki-insufficient-silt",
+   "member_bead": "kuluu-next-f6s0.27.18.2",
+   "inputs": "Affi, vsXSilt 30 set before Talk, Tribulens, Yes",
+   "reference": "'What kinda dunce do you take me fer? That's not nearly enough silt!' (zz21)",
+   "kuluu": "Same line after silt showed 30 in the confirm title.",
+   "suggested_status": "matched",
+   "suggested_reason_class": "",
+   "notes": "vsXSilt applies only at the next Talk start, not mid-event (first attempt bought a Tribulens for 1000 silt; Kuluu silt then 199000). Re-talk applied it.",
+   "proposed_row": "content: Affi: insufficient silt",
+   "frames": "kuluu/m17.c.png"
+  },
+  {
+   "id": "affi-blessings",
+   "member_bead": "kuluu-next-f6s0.27.18.2",
+   "inputs": "Affi, vsMet 1, Check area blessings",
+   "reference": "Lines 'Oh right, the area blessings...' and 'These are the blessings currently in effect throughout the area...' then a query window 'Which active blessing will you check?' with rows 'None of them. Go back.', 'Temperance.', 'Fortitude.', ...",
+   "kuluu": "Same two lines, but no query window appeared. After a 10 s wait the 'What would you like to do?' menu returned directly.",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Kuluu skips the blessing query. Lock fixture may offer blessings only when the reference-side area state is set; both used the same fixture, so likely a Kuluu gap in the query option window for this event.",
+   "proposed_row": "content: Affi: area blessings query",
+   "frames": "kuluu/m3.c.png m5.c.png ref/b4.c.png"
+  },
+  {
+   "id": "register-of-deeds-stars",
+   "member_bead": "kuluu-next-f6s0.27.18.2",
+   "inputs": "Register of Deeds, rdS 1, Notorious monsters defeated, first rows",
+   "reference": "Menu 'What will you verify?' Nothing for now / Notorious monsters defeated / Victory tallies. Sub menu 'Monsters Defeated in Escha - Zi'Tah.' rows Go back, Wepwawet. \u3010\u2605\u3011, Lustful Lydia. \u3010\u2605\u3011, Aglaophotis. \u3010\u2605\u3011, Tangata Manu. \u3010\u2605\u3011.",
+   "kuluu": "Same menus, row names and order. Star marker renders as a box-star-box, the bracket glyphs \u3010 \u3011 show as missing-glyph boxes.",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "notes": "Rows, order and headings match. Only the full-width bracket glyphs are missing in the Kuluu-owned font. rdP0-7 not run.",
+   "proposed_row": "content: Register of Deeds: star rows",
+   "frames": "kuluu/r1.c.png r2.c.png r3.c.png ref/a2.c.png a3.c.png a4.c.png"
+  }
+ ],
+ "not_run": [
+  "dremi-ineligible-gratuity Kuluu leg and dremi-vorseal-purchase-menu both clients (need Ru'Aun placement with clients offline; time box spent on Zi'Tah)",
+  "Vorseal scenarios 4-14 option replies and vsE 9702-9704",
+  "Venture Roll vrScen 3,4,6,7,8 and a second zone",
+  "Rendezvous Point Appearances, headwear, fashion",
+  "A.M.A.N. Trove chest (no GM spawn attempted)",
+  "register rdP0-7"
+ ],
+ "open_questions_answered": [
+  "Reference on-screen refusal text has no stray brace; the chat_log '{' and trailing '1' are API artifacts.",
+  "vsXSilt is one-shot at Talk start, not mid-event.",
+  "Kuluu lacks the area blessing query window and the \u3010\u2605\u3011 bracket glyphs."
+ ],
+ "proposed_new_beads": [
+  "Kuluu Affi 'Which active blessing will you check?' query window missing",
+  "Kuluu font lacks \u3010 \u3011 glyphs in Register of Deeds rows"
+ ]
+}
