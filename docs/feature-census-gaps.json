@@ -3738,7 +3738,8 @@
     "provider": "reachable",
     "client_contract": "Option 146 (0x92) holds 18 Effects bits. Bits 1-16 are the relation matrix (0x100adee0) and bit 17 is screen shake (0x100adf70), per the Bead. This pass lists four more config_get readers of the word as candidate routes for bit 0 (static lead only).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72 (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72 (docs/config-command-leftovers-paired-observations-20261201.json)",
+    "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity (exit 75); in-battle scope needs a '!mobhere' fight with relation rows ON and OFF."
    },
    "scorecard_rows": [
     "config: Config > Effects: You->you and All effects during battle scope on a self Cure out of battle"
@@ -4193,7 +4194,8 @@
      "restore": "Log out; replay common restore for @c (DELETE/INSERT children, UPDATE chars). Items added by stage.sql disappear because char_inventory is replaced from the dump.",
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
-    }
+    },
+    "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity (clients queued 1807 s, exit 75). Staging now possible: GM '!mobhere' pulls a field mob; leased pair needs gmlevel 5. See docs/fishing-visuals-paired-observations-20261201.json method_notes."
    },
    "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'."
   },
@@ -4956,7 +4958,8 @@
      "restore": "Replay common restore for @c; for the contest run also restore fishing_contest and fishing_contest_entries (WHERE charid=@c) from a SELECT dump taken before the UPDATE.",
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
-    }
+    },
+    "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: incompatible-bait refusal not run, host capacity. Contest half is lock server (xi-survey, held by another session): not run."
    },
    "evidence": "No row. | h7 2026-12-01: Rows cover consumption, lure retention and two refusals.",
    "scorecard_rows": [
@@ -4981,7 +4984,8 @@
     "kuluu_state": "partial: results via the generic message path; no tool-break code",
     "provider": "reachable",
     "client_contract": "Original break line and actor disappearance are unobserved. Point lifecycle comes from server actor publication (inference).",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity. Matched rows already cover hatchet break, pickaxe break and Logging Point relocation; open: low-level no-yield break and other tool kinds."
    },
    "evidence": "Existing gathering rows cover result line and effects, not breaks or depletion."
   },
@@ -7607,7 +7611,8 @@
      "restore": "Log out; replay common restore for @c (DELETE/INSERT children, UPDATE chars). Items added by stage.sql disappear because char_inventory is replaced from the dump.",
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
-    }
+    },
+    "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity; resume with the Config Weapon Effect gap using '!mobhere' (docs/fishing-visuals-paired-observations-20261201.json)."
    },
    "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case relic-glow incomplete: both WHM99 with Mjollnir 21077 equipped; sheathed idle captured; Kuluu did not engage and the second mob was out of sight. Resume: stand both beside one low mob (!gotoid), target it in both (ktarget.sh), /attack, capture drawn idle and one weapon skill with Weapon Effect ON and OFF.",
    "duplicate_note": "Same owner (kuluu-next-vxne.6.5), same fixture, same mechanism: the glow is the !w01/!w11 scheduler that the Weapon Effect ON branch starts. This gap is the ON half of the config gap. Alias it to whatever row scores that ON branch."
@@ -11274,7 +11279,8 @@
     "provider": "reachable",
     "client_contract": "The screen-shake path checks bit 17 of the Effects word, option 146 (Bead comment, binary). This pass found no new trigger. A repeatable reference action that shakes the screen still has to be found.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72 (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72 (docs/config-command-leftovers-paired-observations-20261201.json)",
+    "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity; still needs a repeatable screen-shaking trigger."
    }
   },
   {

@@ -1,0 +1,34 @@
+{
+ "title": "Fishing, gathering and config-world-visuals gaps: survey-e1c4-wj attempt (host capacity block)",
+ "date": "2026-12-01",
+ "actor": "survey-e1c4-wj",
+ "identities": {
+  "host": "JonathaMini8044.lan (Mac mini, Darwin 24.3.0)",
+  "main_commit": "a890db48",
+  "reference": "pin 4cb22de, runtime baseline-osdpnx01 profile baseline (FFXI_FX* all 0, bundled textures off, nameplates off, game 30261102_0)",
+  "kuluu_binary": "target/debug/kuluu sha256 d52e6bdc2bd05c3018f88c361ce9cf55aab63d41eecaed26c2a1ff3b4cfafbee (built 2026-12-01 17:14)",
+  "server": "xi-trial"
+ },
+ "fixture": {
+  "leases": "pool pair: p1party1028 (Readability, char 6, reference) and stored67a (Banktrial, char 25, Kuluu); reference-port:54330",
+  "before_dump": "artifacts/survey-e1c4/wj/before.sql (md5 7fcc8f75ac197aa7a4270ecf2e4bccb6; chars rows lack a column list because scripts/trial-staging/dump.sh gained --complete-insert after the dump, so before-complete.sql adds the column list to the two chars rows)",
+  "mutations": "GM-level 5 and West Ronfaure start positions set by artifacts/survey-e1c4/wj/stage.sql after finding that both chars were GM level 0 ('!changejob' and '!additem' echoed as say lines with no effect)",
+  "restoration": "restore2.sql (DELETE/INSERT charid tables, UPDATE chars; the dropped table w5_scratch from another worker was removed from the script). after3.sql equals before-complete.sql for every row; only three dump-trailer lines (SET @OLD_AUTOCOMMIT / COMMIT) of the old dump format differ."
+ },
+ "method_notes": [
+  "Baseline reference launched once (load dipped to 11) and logged in as Readability in Northern San d'Oria at level 1 job MNK; GM commands had no effect at GM level 0.",
+  "After the GM staging, run-reference.py and run-client.py both waited 1807 s and exited 75: host load stayed at 17-43 on 8 CPUs (limit 12) and the client budget was full. An earlier reference wait also ended in exit 75 after 907 s.",
+  "Resume recipe for the glow and combat gaps: set gmlevel=5 and pos_zone=100 with pos -400,-17.03,-214 for the leased pair, launch both clients when host_capacity.py shows room, then chat '!changejob 2 99', '!additem 18264' (Spharai), equip with /equip main Spharai, say '!mobhere 17187108' (Forest Hare) and '!pos -400 -17.03 -214', Tab to the mob, '/attack <t>', and run Config > Misc. 3 Weapon Effect ON then OFF with frames at one fixed camera for idle, engaged and a weapon skill."
+ ],
+ "cases": [],
+ "proposed_rows": [],
+ "gap_states": {
+  "Config > Misc. 3: Weapon Effect ON/OFF changes weapon glow during idle and action visuals": "stay open: not run, host capacity (exit 75). The earlier staging blocker (no field mobs) is lifted by GM '!mobhere' (memory trial-combat-fixture-mobhere).",
+  "Relic/Empyrean weapon glow (Weapon Effect)": "stay open: same as the Config Weapon Effect gap",
+  "Config > Effects: All effects during battle toggle scope": "stay open: not run, host capacity; owner kuluu-next-vxne.4 is in_progress under implement-cf72",
+  "Config > Effects: Screen shaking toggle controls the screen-shake effect": "stay open: not run, host capacity; no repeatable screen-shaking trigger identified yet",
+  "Fishing: bait consumption, lure retained and incompatible bait refusal": "stay open: consumption, lure retention and no-bait refusals are already matched rows; incompatible-bait refusal not run. The contest half needs the lock server (xi-survey) held by another session: not run",
+  "Gathering: tool breaks and point depletion/reappearance": "stay open: existing matched rows cover hatchet break with an item, pickaxe break and Logging Point relocation (craft and gathering families); the low-level no-yield break and other tool kinds were not run, host capacity"
+ },
+ "beads": "No new Beads: no new differing rows. Resume under kuluu-next-vxne.6.5 (glow), kuluu-next-vxne.4 (effects) and kuluu-next-f6s0.29 (fishing, gathering)."
+}
