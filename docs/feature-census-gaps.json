@@ -4501,7 +4501,8 @@
      "remaining": "Server-side Petra and Gate Breach text ids are not traced."
     },
     "survey_2026_12_01_h12": "Why open: the only cover is existing_row 'instances: PvP registration (Ballista, Brenner)', which has status excluded and no reason_class. census_errors accepts scored/alias links only to matched rows or different/missing rows with reason_class needs-fix or intentional, so an excluded row is not coverage. A gap-level 'excluded' would need to be a census exclusion (misdescribed, duplicate, host-only, absent from pinned client); a missing provider is not that, and AGENTS.md says missing evidence is a task to collect. Disposition: keep open, no-provider, packet-injection route. Owner refined from the umbrella .27.2 to the 0x0E6 observation Bead .27.2.2 (already open; implementation Beads .27.2.3/.27.2.4 wait on it). Same treatment applies to Conflict (shares this gap and the nameplate gap).",
-    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.2."
+    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.2.",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-ak76 Ballista HUD fixtures (survey_2026_12_01_h12/h15 in triage). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Existing synthetic fixtures and h15 bundle. Related excluded row 'content: Ballista registration' does not score Petra/chevron HUD."
    },
    "evidence": "Feature exists in the pinned client (Jugner Forest messages 7389-7390 per gap 108; Square Enix Ballista guide https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict).",
    "owner_history": [
@@ -4527,7 +4528,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "Attack announcement = Al Zahbi event cutscenes (csids 5-13 per stronghold/outcome) plus 0x05F music change to 142 (lsb tests/systems/besieged/siege_events.lua). Besieged points line is battle msg ROM/27/72.DAT 54; morale gauge and battle HUD have no LSB data source; Besieged restriction text ROM/165/70.DAT 187. Region Info status is 0x05E conquest data (stubbed upstream).",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract: 0x05E Besieged block via pending Region Info request only; Imperial Standing 0x113; non-zero state not injectable; LSB zero state observable"
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract: 0x05E Besieged block via pending Region Info request only; Imperial Standing 0x113; non-zero state not injectable; LSB zero state observable",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Follow docs/survey-485f-r1-content-mechanisms-20261201.json: zero-state Region Info on stock LSB, then a synthetic 0x05E overlay for non-zero states. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r1 static contract: 0x05E Besieged block via Region Info request; 0x113 Imperial Standing. Non-zero state is not injectable; LSB zero state is observable."
    },
    "evidence": "Square Enix May/Aug 2025 updates (cited in basis) establish the morale gauge; layout data beseige1/2, imperial.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a+c: 0x05E (0x100998a0, callback 0x101e96c0) fills Region Info layouts beseige1/beseige2 (stronghold levels, forces bar vs 200, mirrors, prisoners); attack and end messages are zone text (zone 48 7773-7816, zones 51/52 7453/7643, 7454/7644); Imperial Standing from 0x113. No morale string or battle-HUD layout exists in this build, so those parts have no reference counterpart. Related row 'menus-level-2: Region Info > Besieged map and status panel'. Fixtures besieged-0x05e-region-info, zone-msg-besieged-48-*; bundle kuluu-next-4y3c."
@@ -4571,7 +4573,8 @@
       "camp-0x071-hdr"
      ],
      "recipe": "synthetic_fixtures_2026_12_01 recipe in this triage (lock bundle kuluu-next-4y3c)."
-    }
+    },
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the synthetic_fixtures_2026_12_01 0x071 mode 2 fixtures listed in triage. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. e1c4-wk static triage: s2c 0x071 mode 2 handler 0x100998d0. Synthetic fixtures already registered."
    },
    "evidence": "Layout data camparea, campresu, allied.",
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (0x071 mode 2 handler 0x100998d0 -> Region Info Campaign callback 0x101e9c80; empty-data line table 9 entry 6) + b (Allied Notes and sigil, matched status rows). LSB has no campaign engine or 0x071 send. Recipe: xi-survey bundle kuluu-next-4y3c, open Campaign map, inject camp-0x071-z00 + z13 within 10 s then camp-0x071-hdr. Unmatched rows: 'menus: Region Info > Campaign map view', 'slash-commands: /campaignmap with no argument, outdoors'."
@@ -4612,7 +4615,8 @@
       "npc: Event choice menus keep the chat log drawn while open"
      ],
      "recipe": "synthetic_fixtures_2026_12_01 recipe in this triage; 0x071 mode 3 trial kuluu-next-f6s0.27.65 (lock bundle kuluu-next-4y3c)."
-    }
+    },
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the e1c4-wk static_triage route (0x071 mode 3 synthetic overlay). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. e1c4-wk static triage: s2c 0x071 mode 3 via the Region Info callback."
    },
    "evidence": "Region Info Colonization row covers the map, not assignments.",
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (0x071 mode 3 -> one-shot Region Info callback 0x101e9830) + b (assignment NPCs use generic event menus). no-provider (no NPC scripts). Recipe: event overlays coalition-task-delegator-2007, delve-forri-porri-7600, skirmish-ornery-dhole-7599; mode 3 trial on Bead kuluu-next-f6s0.27.65. Generic rows include the needs-fix 'npc: One dialogue line shown at a time'."
@@ -4730,7 +4734,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "The client learns unlocked vouchers and runes from s2c 0x0AD GP_SERV_COMMAND_DUNGEON {Vouchers[8], Runes[64]} (lsb packets/s2c/0x0ad_dungeon.h, sent from c2s 0x00C gameok and SaveMazeUnlocks). Help ROM/165/75.DAT 676-679 cover rune filter, voucher/rune pickers and incompatibility; pouch lines are battle msgs ROM/27/72.DAT 567-568. The picker's opening event is unidentified.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract established: s2c 0x0AD bitsets (handler 0x100e6290), picker via event opcode 0x71/0x20; provider: synthetic (0x0AD inject + candidate overlay)"
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract established: s2c 0x0AD bitsets (handler 0x100e6290), picker via event opcode 0x71/0x20; provider: synthetic (0x0AD inject + candidate overlay)",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Synthetic 0x0AD inject plus candidate event overlay, as in the r1 contract. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r1 static contract: s2c 0x0AD bitsets (handler 0x100e6290); picker via event opcode 0x71/0x20."
    },
    "evidence": "Help strings ROM/165/75.DAT 676-679 (rune filter, select voucher/rune, incompatibility) exist in the pinned build.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x0AD (0x100e6290), layouts prvdungp/prvdunsi, event opcode 0x71 sub 0x20 (0x100b93e0). Picker: Lower Jeuno Shopfront 17780944 event 20001 (operands 0x1002-0x1008, confirm 9767-9781), Duplidocs 17780947-957 events 20008-20029. Fixture maze-picker-chatnachoq-20030 probably targets the wrong actor. No row exists; bundle kuluu-next-4y3c."
@@ -4783,7 +4788,8 @@
     "client_contract": "s2c 0x044 MON carries Species u16 and EquippedInstincts[12]; the change is requested from the client Equipment window via c2s 0x102 (upstream 0x102_extended_job.cpp:54, 251; monstrosity.cpp changeSpecies l.643, instinct limit checks). Pankration matches have no contract that can be established.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "partial: Teyrnon menus matched, monster form differs (fk50.4); species change and instinct equip are client 0x102 requests from the Equipment window (no Kuluu sender) and Pankration has no found server flow. Next: drive the reference Equipment window by control keys and capture 0x102/0x044/0x063; Kuluu pairing needs fk50.4 plus a 0x102 sender. Comment added to kuluu-next-f6s0.27.23.",
-    "survey_2026_12_01_h8": "xi-trial (reference side): !addallmonstrosity or !monunlock, Feretory Equipment window 0x102/0x044/0x063, !addcurrency infamy and Teyrnon event 7; Pankration not producible; Kuluu has no 0x102 sender. Recipe: Bead comment on kuluu-next-f6s0.27.23 (survey-485f-h8, 2026-12-01)."
+    "survey_2026_12_01_h8": "xi-trial (reference side): !addallmonstrosity or !monunlock, Feretory Equipment window 0x102/0x044/0x063, !addcurrency infamy and Teyrnon event 7; Pankration not producible; Kuluu has no 0x102 sender. Recipe: Bead comment on kuluu-next-f6s0.27.23 (survey-485f-h8, 2026-12-01).",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: Follow the h8 recipe comment on kuluu-next-f6s0.27.23 (!monunlock or !addallmonstrosity, !addcurrency infamy, Teyrnon event 7). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: Feretory window and Teyrnon event 7 on xi-trial; Pankration not producible. 6 rows already attached."
    },
    "evidence": "Monstrosity species and instincts remain open in kuluu-next-f6s0.27.23; Pankration remains open separately in kuluu-next-f6s0.27.24. Existing appearance issue kuluu-next-fk50.4 covers monster form only. Soultrapper success is separately scored under combat.",
    "scorecard_rows": [
@@ -4861,7 +4867,8 @@
      "trial_recipe": "Lock server (server:lock), one leased pair, any zone. Inject objective-phase-help-rows (phase title, help strip and one row), then objective-clear-empty, then objective-help-close; then objective-countdown-hms (h:mm:ss branch, static reading only) and objective-clear-empty. di-fence-blue-naga belongs to the Domain Invasion recipe. This is inference: ROM/333/16.DAT names no Odyssey, Sortie or Domain Invasion content, and the 0x075 renderer has no content-specific branch.",
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-jo28"
-    }
+    },
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Inject the five listed objective fixtures on one leased pair; trial_recipe in synthetic_fixtures_2026_12_01. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Synthetic objective fixtures exist (objective-phase-help-rows, objective-countdown-hms, di-fence-blue-naga, objective-clear-empty, objective-help-close)."
    },
    "evidence": "Pinned build has the currencies: ROM/165/75.DAT help 1041-1042 (Domain Points, NPC Zurim), 1086 (Gallimaufry, Sortie, NPCs Ruspix/Gama-Shama), 1087 (Moogle Segments, Pilgrim Moogle); labels ROM/165/77.DAT 513-514, 518-519. No \"gauge\" artefact identified. Overlaps gaps 101-103 (Odyssey) and 134 (Domain Invasion).",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x075 (0x10098e90) is the only gauge path; ROM/333/16 has only Objectives and Phase 1-6 titles, none for Odyssey, Sortie or DI. Odyssey/Sortie use of 0x075 is inference; a live 0x075 capture decides it. Fixtures objective-*, di-*; bundle kuluu-next-jo28."
@@ -5944,7 +5951,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "Lobby 0x22 reads the pass at offset 0x50 and 0x21 registers it. Errors are 316 incorrect, 317 expired, 339 first character only. The dialog shows 'Error code: FFXI-3N' (observed for 3316 and 3201).",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (reference race list, Galka stats and single-world list observed; the control port cannot type text into the reference name or pass fields, and no second world exists; next route: focused-window text input (CUA or a key-window launch) for creation, char_world_passes row for a valid pass, synthetic multi-world lobby)"
+    "survey_2026_12_01": "open (reference race list, Galka stats and single-world list observed; the control port cannot type text into the reference name or pass fields, and no second world exists; next route: focused-window text input (CUA or a key-window launch) for creation, char_world_passes row for a valid pass, synthetic multi-world lobby)",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: Reuse survey_2026_12_01 route: CUA key-window text input for creation; Gold World Pass via docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Needs focused-window text input for the reference name field and a second world; existing survey route stands."
    },
    "evidence": "lobby: Create Character first stage row covers race/gender stage only. Pinned error text ROM/165/70.DAT 8-9, 42-43 references Gold World Pass.",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: lobby 0x22 reads the pass at +0x50, 0x21 registers it, errors 316/317/339. Other races are reachable; a second world needs a multi-world lobby shim; the Pass needs a char_world_passes row."
@@ -5967,7 +5975,8 @@
     "provider": "reachable",
     "client_contract": "The reference shows a 16-slot grid, the camera pans to the selected model, an info block, and the cursor resets after /logout. All observed in 8409-m.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (character switch scored 2026-12-01 as 'lobby: Character list with several characters: Down changes the selection and the preview follows the selected character'; world switch needs a second lobby world; the reference world list shows only Nameless; next route: synthetic-provider multi-world fixture)"
+    "survey_2026_12_01": "open (character switch scored 2026-12-01 as 'lobby: Character list with several characters: Down changes the selection and the preview follows the selected character'; world switch needs a second lobby world; the reference world list shows only Nameless; next route: synthetic-provider multi-world fixture)",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Add a second world row on the lock server lobby, then pair the world switch. Character switch is already scored. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Character switch is already scored by two rows; world switch needs a second lobby world on the trial server."
    },
    "evidence": "16-slot grid row covers the grid only. | h7 2026-12-01: Rows cover character switching only.",
    "scorecard_rows": [
@@ -5995,7 +6004,8 @@
     "client_contract": "The text for ROM/27/76.DAT 184-185 is already compared (colour differs: red versus pink). The refusal is ROM/165/70.DAT 24-25. The mapping from table index to wire code is unverified.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (LSB does not enforce accounts.expansions; no refusal path to compare; not re-run this session; next route: synthetic provider returning lobby errors 24 and 25)",
-    "survey_2026_12_01_r2": "route b+c; kuluu-next-f6s0.32.3.1"
+    "survey_2026_12_01_r2": "route b+c; kuluu-next-f6s0.32.3.1",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Follow kuluu-next-f6s0.32.3.1 (synthetic lobby expansion and update notice overlay). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r2 route b+c via kuluu-next-f6s0.32.3.1."
    },
    "evidence": "Not PlayOnline-only: FFXiMain message tables in the pinned build carry it — ROM/165/70.DAT errors 24 \"Expansion pack area not registered.\", 25 \"Expansion pack area not installed.\"; ROM/27/76.DAT 184-185 \"Unable to enter next area. Expansion pack not registered/installed.\" Keep open.",
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): lobby 0x04 error reply (f_10115ea0) shows FFXI-(code+3000) through table 0x10351988 and ROM/165/70.DAT: 214 'Expansion pack area not registered.' (24), 215 not installed (25), 331 data updated (55). Fixture lobby-error-select; sweep codes 214/215/331."
@@ -6856,7 +6866,8 @@
     "provider": "event-overlay",
     "client_contract": "Not established; the original behaviour comes from the Square Enix July 2005 update cited in the Bead.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_r2": "route b; kuluu-next-yxn4.29; bundle kuluu-next-9mxi"
+    "survey_2026_12_01_r2": "route b; kuluu-next-yxn4.29; bundle kuluu-next-9mxi",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-9mxi NPC title event fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r2 route b, bundle kuluu-next-9mxi (event overlays)."
    },
    "evidence": "Matched title-changer row covers peer chat during a paid change.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Moozo-Koozo 17719498 events 674/675, fee menu 8988 includes 'Let the bard decide your title.'; announcement candidate 8994 is referenced only by Urbiolaine 17719643 event 3529; the daily random title is server state. Fixture title-npc-talk-674-675. Missing row for the random row and announcement."
@@ -7126,7 +7137,8 @@
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-ak76"
     },
-    "survey_2026_12_01_h12": "Keep open. Only cover is excluded row 'status: Master Levels and Trust Ascension pages with the unlocks', which cannot score the gap. Existing Bead kuluu-next-f6s0.27.2.5 already cites this census gap and injects s2c 0x08F; use it as owner (it covers equipment/slots; Faith Points and Celestite remain unreachable until a provider)."
+    "survey_2026_12_01_h12": "Keep open. Only cover is excluded row 'status: Master Levels and Trust Ascension pages with the unlocks', which cannot score the gap. Existing Bead kuluu-next-f6s0.27.2.5 already cites this census gap and injects s2c 0x08F; use it as owner (it covers equipment/slots; Faith Points and Celestite remain unreachable until a provider).",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the 0x08F synthetic fixtures in bundle kuluu-next-ak76. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h12: only the excluded row 'status: Master Levels and Trust Ascension pages with the unlocks' is related; it cannot score the gap. Owner injects s2c 0x08F."
    },
    "owner_history": [
     "kuluu-next-f6s0.27.2"
@@ -7691,7 +7703,8 @@
     "kuluu_state": "partial: kuluu-render/src/zone_doors.rs generic door animation, scene::sync_entities_system presence; no lamp or moongate evidence",
     "provider": "reachable",
     "client_contract": "Time-gated actors are server-driven: the client draws whatever presence and animation 8/9 the server's 0x00E updates carry. Kuluu maps 8/9 to the zone data's open/clos routines (and into/intc on arrival, marked inference) for the matching object (zone_doors.rs:33-46). Whether the streetlamps and moongates are door-type objects is not yet established.",
-    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, one leased pair. Lower Jeuno (zone 245) streetlamps are door-type NPCs 17780881 onward (names _l00.., door_id ASCII '_l00'). The first is at (-118.14, -1.2, -171.104): !pos -118 -1 -168 245. Option A: zero clock shift, '!exec GetNPCByID(17780881):setAnimation(xi.anim.OPEN_DOOR)', capture, then CLOSE_DOOR. Option B: '!addtime' to 00:50 and 04:50 Vana, then wait across 01:00 (Vhana lights the lamps) and 05:00 (communityServiceCleanup turns them off). A second prop: Ro'Maeve (122) moongates _3e0 17277196 (184.5, -7.1, 14.3) and _3e1 17277197, via the same setAnimation route. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. LSB scripts/zones/Lower_Jeuno/npcs.yaml: lamps have look type door, entity_flags 4099, animation close_door, status normal. They go through the s2c 0x00E animation open/close door path, the same one as doors. Zone.lua onGameHour: 01:00 lamps on, 05:00 off. The Selbina lamps row is a partial cover (time-gated lamp lighting). A Jeuno lamp pair would score the general case."
    },
    "evidence": "w7 2026-12-01: candidate Selbina-Mhaura ferry (the reference logged arrival announcements); no boundary timing extracted yet.",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: NPC visibility by time was not observed; only lamps were paired. Remains open on kuluu-next-fk50.15.1."
@@ -7713,7 +7726,8 @@
     "kuluu_state": "partial: weather.rs sample_zone_weather and skybox.rs interpolate keyframes; sun_moon.rs:531-566 uses a linear 10-minute light mix from research/xim, not the reference blend",
     "provider": "client-local",
     "client_contract": "Sky, fog and ambient colours interpolate time keyframes from each zone's weather records. Zone 231 suny has fog keyframes at 18:00/21:00/00:00, with linear fog ending at record +88 (docs/sandoria-lamp-draw-observations-20261129.json q4). The sun follows S(2*pi*t) with no offset, and the scene light swaps between sun and moon at 06:00 and 18:00 with a 0.1-per-update blend (docs/sun-direction-observations-20261129.json).",
-    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, Selbina (248) arrival pose. '!setweather 0' (clear). For h=0..23: '!addtime <seconds to reach h:00>' (absolute offset; 1 Vana hour = 144 earth s), zone out and in so 0x00A ntTime resyncs, capture the sky with the same camera on both clients. The three rows are partial covers; the remaining 21 hours need the sweep. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. luautils SetTimeOffset resets the offset and then adds the value, so !addtime is absolute. The client takes the clock from 0x00A, so each step needs a zone."
    },
    "evidence": "Row 'world-render: Dusk sky colour' covers one hour. | w7 2026-12-01 partial: Kuluu sky darker at every sampled hour 17:56-02:25 (for example 23:55 (56,51,61) against (24,25,39)), but the FOV difference (kuluu-next-fk50.90) moves sample regions. Dawn and 02:25-07:56 are not covered. Resume after the FOV calibration.",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: paired at 17:20, 17:50, 19:50, 23:4x and 05:23 only; rows 'Selbina sky colour at night (23:4x) and dawn (05:2x), camera tilted up' matched, dusk ~10-13% darker undecided. Remaining: the other hours and a dusk threshold decision with FOV-matched resample (kuluu-next-fk50.15.2)."
@@ -7760,7 +7774,8 @@
     "kuluu_state": "present, unpaired: kuluu-render/src/sun_moon.rs, moon_material.rs, celestial_particles.rs",
     "provider": "client-local",
     "client_contract": "The moon sits at camera_eye - 900*S, exactly opposite the sun (docs/sun-direction-observations-20261129.json). It is drawn only when the active weather's sky set has one, as a 12-frame sprite sheet from the zone data tinted by ops 0x4E/0x4F. Retail has 12 phases over 84 days (bg-wiki Moon_Phase); Kuluu's phase offset and 5.0 deg size (sun_moon.rs:27-41, 627) come from research/xim, not the reference.",
-    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, open sky (Selbina 248 or East Ronfaure 101). '!setweather 0'. Pick an offset T0 that lands at 22:00 Vana. For N=0..11: '!addtime T0+N*24192' (24192 s = 7 Vana days, one moon step, same time of day), zone, capture the moon at a fixed camera on both clients. Optional: the 0x00A moon-phase field confirms the phase. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. 1 Vana day = 3456 earth s, so the 7-day step preserves the hour. Row 'hud: Moon phase on the HUD (no icon in either)' does not cover the sky moon, so there is no alias."
    },
    "evidence": "Row 'hud: Moon phase on the HUD (no icon in either)' covers HUD only. | w7 2026-12-01 not observed: the moon enters a west-facing view only at about 04:30-06:00 Vana; the HUD moon text reads the same (I-10) in both clients.",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: not paired: reference camera could not be aimed at the moon (no pitch readback); Kuluu showed a Last Quarter crescent. Next: aim both by bearing in a full-moon window (kuluu-next-f6s0.39.4)."
@@ -7824,7 +7839,7 @@
    "owner_bead": "kuluu-next-7ox.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01 (survey-485f-h19; covered by rows world-render: Lift deck carries a walk-on rider (Palborough lift), up and down; transport: Ship deck during the voyage: deck, rail, weather and sky). Earlier: open",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "yes: ferry and lifts on LSB",
@@ -7834,10 +7849,14 @@
     "client_contract": "Ships: the rider stands on static deck-zone geometry while the client moves a voyage backdrop (kuluu-render/src/transport.rs VoyageBackdrop/pose_voyage; docs/feature-census-ferry.json); deck or camera sway in the reference is unobserved. Lifts: the server never moves riders. The client moves the deck to the upper floor on animation 11 (mv01) or the lower on 10 (mv10) and carries riders near the deck (docs/lift-observations.md; elevators.rs:1-15; the 1.5 yalm carry window is inference).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "split_recommended": "ferry backdrop motion seen from the deck versus lift rider carry",
-    "survey_2026_12_01": "open: the walk-on lift case was not run. Existing rows: reference rider stays on the deck at the same height (wo 2026-12-01); Kuluu carries a remote rider but a teleport-placed local rider is not carried (row 'world-render: Lift deck carries a rider standing on it (Palborough lift)', kuluu-next-7ox.3). Next: walk both characters onto the Palborough deck from the lower floor, pull the lever from the deck, sample z at 70 ms, and ride a ferry deck for sway."
+    "survey_2026_12_01": "open: the walk-on lift case was not run. Existing rows: reference rider stays on the deck at the same height (wo 2026-12-01); Kuluu carries a remote rider but a teleport-placed local rider is not carried (row 'world-render: Lift deck carries a rider standing on it (Palborough lift)', kuluu-next-7ox.3). Next: walk both characters onto the Palborough deck from the lower floor, pull the lever from the deck, sample z at 70 ms, and ride a ferry deck for sway.",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [alias, trial, cost None]: Alias. If the scorecard owner wants a ship-specific rider row, ride the Selbina-Mhaura ferry (zone 220/221) once on xi-trial with both clients, walking on the deck mid-voyage. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The walk-on lift row (matched, 2026-12-01) closes the open walk-on case named in survey_2026_12_01. The ship deck voyage row (matched) covers standing on a moving ship deck."
    },
    "evidence": "Split 2026-12-01 survey-d4e1 from the moving-platform gap; the ship passage was not run (needs a natural ferry schedule; transport-natural-schedule fixture group).",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Lift deck carries a walk-on rider (Palborough lift), up and down",
+    "transport: Ship deck during the voyage: deck, rail, weather and sky"
+   ],
    "static_triage_2026_12_01": "survey-e1c4-ww static recomp research (pin 4cb22de, game 30261102_0): class b mechanism. Every passenger crossing moves the rider into a separate static ship zone; no code compares the ship zone ids (0xdc, 0xdd, 0xe3, 0xe4), so sea and backdrop motion come from zone data and the rider grounds on ordinary deck collision. Docked ship entities (animations 18-25, spline paths) are scenery. Related rows: 'transport: Ship deck during the voyage: deck, rail, weather and sky' (matched, screenshot pair), 'world-render: Lift deck carries a walk-on rider (Palborough lift), up and down' (matched), 'world-render: Lift: standing height on the deck' (needs-fix). Kept open: deck height through the crossing and sway are unmeasured. Recipe: Selbina-Mhaura ferry on its natural 1152 s schedule, sample z and camera eye every 70 ms mid-voyage on both clients."
   },
   {
@@ -7904,7 +7923,8 @@
     "kuluu_state": "present (mechanism, unpaired): kuluu-render/src/particle_sim.rs time-of-day alpha (op 0x3F); zone_point_lights.rs build_active_scene_lights at_time",
     "provider": "client-local",
     "client_contract": "San d'Oria lamps fade, not toggle: Southern halo and room-glass alpha tracks lttm/gttl are 1.0 to 06:18, 0.0 at 06:54, 0.0 to 18:48, 1.0 at 19:24; lamp glass texm switches 07:00/18:56-19:32; point lights pttm (value 2.0, near/far 6/8) go 05:48-07:24 off and 18:55-20:20 on. Northern halo/glass optm is 1.0 to 06:23, 0.02 at 07:38, 0.0 at 17:31, 1.0 at 18:35; rptm 06:59-07:38 off, 18:11 on; point lights pttm (3.0) 06:00-07:36 off, 17:48-19:12 on (DAT 330 ROM/1/31.DAT and 331 ROM/1/32.DAT, alpha op 0x63 sampled by 0x3F, point light op 0x6C, same path as the tunnel kogl/kgal draw log).",
-    "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, North San d'Oria (231) and South San d'Oria (230) at the recorded lamp positions. '!addtime' to 16:50 and then 05:50 Vana. Hold for 30 Vana minutes (72 s) per boundary and capture every 2 s on both clients to time the fade. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The Selbina row matched lit and unlit states but not the switching moment or fade. Share the zone/clock session with gap 335 (same fixture group)."
    },
    "evidence": "w22 2026-12-01: docs/survey-485f-w22-fog-lights-lock-observations-20261201.json case light_counts",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: rows 'Selbina dock lamps unlit at 17:20 and 05:23, lit at night' matched and 'Selbina dock lamp glare halo at 17:50' needs-fix; switch-on minute not bracketed finer than 17:20-17:50 and dawn switch-off not bracketed. Remaining: a finer bracket (kuluu-next-fk50.15.1).",
@@ -7928,12 +7948,14 @@
     "provider": "client-local",
     "client_contract": "Rivers, falls and ponds are auto-run (header flags 0x1000) 0x0B static-mesh generators with persistent elements and section-3 UV scroll ops 0x27/0x28, the same class as the harbour sea1/sea2 generators in DAT 332 (scroll -0.0006/-0.0008 and +0.0001/-0.0010 per tick), so the harbour mechanism applies; North Gustaberg ROM/0/123.DAT has 50 kawa river tiles (V -0.0035 to +0.010) and 20 taki fall meshes (V -0.010 to -0.025), La Theine ROM/0/115.DAT has 7 izum pond meshes plus 51 wata spray sprite emitters (sheet wat1). Zone MZB meshes were not scanned, so scroll on zone geometry itself is unread, and no lava generator could be read.",
     "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required",
-    "survey_2026_12_01": "open: waterfall scored earlier (row 'North Gustaberg waterfall surface'); the census river and pond coordinates are not walkable water (wo 2026-12-01) and lava is unmapped (DAT 305). Next: find a river tile by scanning North Gustaberg ROM/0/123.DAT kawa placements for a position, then pair a frame sheet; map Ifrit's Cauldron DAT before a lava trial."
+    "survey_2026_12_01": "open: waterfall scored earlier (row 'North Gustaberg waterfall surface'); the census river and pond coordinates are not walkable water (wo 2026-12-01) and lava is unmapped (DAT 305). Next: find a river tile by scanning North Gustaberg ROM/0/123.DAT kawa placements for a position, then pair a frame sheet; map Ifrit's Cauldron DAT before a lava trial.",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [alias, trial, cost None]: Partial alias (lava and waterfall). River remainder on xi-trial: Zeruhn Mines (172) fishing area 'River', centre (-100.31, -1.0, 20.17), radius 20: '!pos -100.3 -1 20.2 172'. Fallback: Sauromugue Champaign (123) 'Gremini Falls' at (428, 20, 278). Capture at a fixed pose on both clients. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The lava row is now matched (it postdates the survey note 'lava is unmapped'). The river lead comes from vendor/server sql/fishing_area.sql area centres. Confirm the water surface in the zone DAT before the trial."
    },
    "evidence": "Row 'world-render: Harbour water colour, opacity and ripple scale' covers harbour water only. | Needs walkable lava-pool and river coordinates in Ifrit's Cauldron or another zone; arrival basalt matches (w5 20261201c).",
    "scorecard_rows": [
     "world-render: Lava surface sheets at Ifrit's Cauldron: orange tint (op 0x16 channel order) and glow cracks over the pit",
-    "world-render: Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose"
+    "world-render: Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose",
+    "world-render: North Gustaberg waterfall surface: white translucent scrolling water at the fall spot"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class b mechanism (zone-static auto-run generators kind 5 with linked MMB 0x0B; scroll ops 0x27/0x28 per 1/60 s tick; fade op 0x2E), same as the matched waterfall and lava, but scroll rate, scale and fade numbers are unmeasured. Use kuluu-next-fk50.15.3 recipe case 2 (North Gustaberg tk01..03 near (-220..-300, 101, 456..470)) and case 3 (La Theine wta2 to wta4); camera pose mismatch is kuluu-next-fk50.15.6."
   },
@@ -8597,7 +8619,8 @@
      "no_fixture_reason": "The Mog Segment award event is not identified in the pinned event DATs; only the 0x118 balance display is producible.",
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-jo28"
-    }
+    },
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse currency-mog-segments-0x118 (char_points.mog_segments = 6789, Status > Currencies 2). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Fixture currency-mog-segments-0x118 exists."
    },
    "evidence": "Square Enix May 10, 2021 update https://forum.square-enix.com/ffxi/threads/58129; Rabao fid 6667.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Rabao ??? 17789079 events 2000-2010, menu 2001 (12176, 12208, 12274, 12275), explanation 2006 (12209/12210); 12280 award line is server zone text; balance from 0x118. Fixtures currency-mog-segments-0x118, battle-msg-824-moogle-segments. Missing row for the segment menu and award line."
@@ -8798,7 +8821,8 @@
     "provider": "client-local",
     "client_contract": "Only the macro and Config files are mapped (mcr*, cnf.dat). The files for markers, tell history, gear sets and AH sort are unmapped (acq.dat is an unconfirmed guess).",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (depends on the working Save above; per-category file mapping not collected; next route: plant distinct marker files per USER/<hex> category and diff the slot after Save)"
+    "survey_2026_12_01": "open (depends on the working Save above; per-category file mapping not collected; next route: plant distinct marker files per USER/<hex> category and diff the slot after Save)",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: xi-trial, two leased characters: plant distinct cnf/mcr/AUCSORT.DAT/*.MRK/es* changes on character A, Save to Slot A, Load on B, then diff B's USER/<hex>. Expect the skipped files unchanged. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. e1c4-xg already found the USER walker 0x101c45a0 and the load dispatcher 0x10245900. Supplement: the walker skips is.dat, is_2.dat, bs.dat, cl.dat, ti.dat, mb.dat, sb.dat, sk.dat, ca.dat, wr*.dat, mix/aix/eix/moix.dat, timestamp.dat, slot.dat and the cmb* and newui_* prefixes. The dispatcher branches on cnf.dat, acq.dat, mcr*, AUCSORT.DAT, *.MRK and es*. So AH sort = AUCSORT.DAT, map markers = *.MRK and equipment sets = es* are portable; the skipped files are not."
    },
    "evidence": "Affordance row only. | h7 2026-12-01: Row covers two of the listed data kinds.",
    "scorecard_rows": [
@@ -9102,7 +9126,8 @@
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (xi-trial publishes three Lower Jeuno Game Table NPCs but Game_Table.lua onTrigger is an empty TODO; both clients show nothing after Enter on the table, vr3-talk2; next route: synthetic provider event overlay on Game_Table (docs/synthetic-provider.md, registry gap already listed as event-overlay) replaying the original rules and table events from Lower Jeuno fid 6665 messages 9606 and 9626-9629; event ids still to be read from the pinned DAT; the synthetic server was not started)",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.13; bundle kuluu-next-9mxi",
-    "survey_2026_12_01_h5": "survey-485f-h5: venture-roll-game-table-talk-10073-10075 now has 7 Talk and 3 update presets for all three tables (ROM/21/54.DAT blocks 155-157, one event each); fee, join and leave params stay probe_variant."
+    "survey_2026_12_01_h5": "survey-485f-h5: venture-roll-game-table-talk-10073-10075 now has 7 Talk and 3 update presets for all three tables (ROM/21/54.DAT blocks 155-157, one event each); fee, join and leave params stay probe_variant.",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse fixture venture-roll-game-table-talk-10073-10075. The fee, join and leave params stay probe_variant. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h5: venture-roll-game-table-talk-10073-10075 has 7 Talk and 3 update presets."
    },
    "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: events 10073-10075, dialog 9606-9634. Fixture venture-roll-game-table-talk-10073-10075. Missing row for the rules and join/leave flow."
@@ -9413,7 +9438,8 @@
      "restore": "Log out; DELETE FROM char_world_passes WHERE code BETWEEN @base AND @base+9 (stage.sql inserts only that range, plus rows it deletes: dump char_world_passes WHERE inviter=@i OR invitee IN (@i,@v) in the before-dump and re-INSERT); replay common restore for @i and @v (gil is restored from char_inventory).",
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
-    }
+    },
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Staging recipe exists; 2 rows attached (Ambleon vendor menu and quote)."
    },
    "evidence": "Quote row missing/needs-fix. | h7 2026-12-01: Rows cover menu and quote only.",
    "scorecard_rows": [
@@ -9463,7 +9489,8 @@
      "restore": "Log out; DELETE FROM char_world_passes WHERE code BETWEEN @base AND @base+9 (stage.sql inserts only that range, plus rows it deletes: dump char_world_passes WHERE inviter=@i OR invitee IN (@i,@v) in the before-dump and re-INSERT); replay common restore for @i and @v (gil is restored from char_inventory).",
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
-    }
+    },
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass (reward milestone steps). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Staging recipe exists."
    },
    "evidence": "Matched two-person-party requirement row covers the refusal only.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Ambleon 17727573 zone 232 event 710, dialog 6652 lines 6753-6766. No fixture covers the reward branches; a provider overlay of event 710 params is needed."
@@ -9777,7 +9804,8 @@
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Presets set race/name/personality bits in p7; update menu 7 is answered with p6 = level | style << 8 (synU 1-3). The combat-style acknowledgement may need synUA 1. Hide masks p1/p2 are undecoded. Live paired trial pending.",
-    "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.15."
+    "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.15.",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya fellow fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya."
    },
    "evidence": "Texts cited in basis.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): zone 231 events 779-781, dialog 6651; fixture rendezvous-point-talk-779-781 (bundle kuluu-next-43ya). The fellow layout has no client reference."
@@ -9803,7 +9831,8 @@
     "survey_2026_12_01": "open (779-781 observed, needs-fix kuluu-next-yxn4.60; the event that opens the headwear page, zone text 13951/13965, is not identified) (docs/synthetic-provider-paired-observations-20261201b.json)",
     "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01",
     "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Same overlay; the Appearances row leads to query 13951 and 13965. Selection lists beyond 13965 are untraced. Live paired trial pending.",
-    "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.15."
+    "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.15.",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya fellow fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya."
    },
    "evidence": "Texts cited in basis.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same events as the combat-style gap; fixture rendezvous-point-talk-779-781 (bundle kuluu-next-43ya)."
@@ -10307,7 +10336,8 @@
     "provider": "event-overlay (admission); not-yet-producible (encounter, rewards)",
     "client_contract": "Pinned ROM/332/106.DAT 7708-7714 vocabulary and the ROM/332/104.DAT actor entries (prior notes); the event-to-text link is unidentified.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.18; bundle kuluu-next-9mxi"
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.18; bundle kuluu-next-9mxi",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-9mxi Geas Fete event fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r2 route b, bundle kuluu-next-9mxi."
    },
    "evidence": "ROM/332/109.DAT actor 0x0112022c. Pinned Zi’Tah dialog separately names eligibility, key-item removal, encounter and currency messages; current local actor lacks a qualified handler. Event 900 references generic procurement text and is not established as a Geas Fete surrogate. See kuluu-next-f6s0.27.18.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Escha Zi'Tah event 900, ROM/332/106.DAT 7708-7714, fixture grimslight-talk-900; bead totals on Currencies 2 (0x118, 0x10099660)."
@@ -10329,7 +10359,8 @@
     "provider": "event-overlay (existing fixture)",
     "client_contract": "Dremi binds events 9700-9704 (prior comment); the arguments are unidentified.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.17; bundle kuluu-next-9mxi"
+    "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.17; bundle kuluu-next-9mxi",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-9mxi Vorseal event fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. r2 route b, bundle kuluu-next-9mxi."
    },
    "evidence": "ROM/337/66.DAT actor 0x011212ef. Synthetic zero-argument event 9700 reached an introduction and two-choice menu; Kuluu emitted the same menu event but the menu was dismissed before capture. This does not establish eligibility, purchase or parity. See kuluu-next-f6s0.27.17.",
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Dremi events 9700-9704, fixture dremi-talk-9700-9704; Vorseal is a generic status effect."
@@ -10367,7 +10398,8 @@
      "trial_recipe": "Lock server (server:lock), one leased pair. 1) !zone 289, then !pos 0 -43.775 -238 289. 2) Inject di-fence-blue-naga: blue pillars, radius 25 around 0/-238 (LSB-lead values). 3) Inject di-participating-7772, di-elvorseal-receive-7607, di-elvorseal-fade-7607, di-evaluation-7767 (\"Successful attacks: 5.\"), di-points-7789 (Acquired 10, Held 250), di-critical-mass-7786, unity-tabulation-begin-7041; self /tell after each; capture chat lines. 4) Inject di-fence-clear: pillars removed. Restore: !zone 230. Not covered: Elvorseal status icon and the Domain Points currency total.",
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-jo28"
-    }
+    },
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the nine listed DI fixtures (synthetic_fixtures_2026_12_01). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Domain Invasion message fixtures di-* and unity-tabulation-begin-7041 exist."
    },
    "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): objective fence s2c 0x075 (0x10098e90); zone text generic; di-* fixtures and unity-tabulation-begin-7041 exist."
   },
@@ -11543,7 +11575,8 @@
     "kuluu_state": "partial: generic event/chat path only (kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, chat_panel.rs); face preview missing (kuluu-next-f6s0.27.44)",
     "provider": "reachable-with-staging",
     "client_contract": "Packed quest data stores size, face and personality fields (paired readbacks 16252928 and 15730688 in the Bead). Face 1A shows a close-up preview in the reference (Kuluu missing, .27.44).",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Pair the remaining fellow creation pages with the bundle kuluu-next-43ya fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Residual gap; 5 fellow rows already attached (face, personality, height, name)."
    },
    "scorecard_rows": [
     "npc: Luto Fellow Hume female name page: first names and Escape",
@@ -11784,7 +11817,8 @@
     },
     "survey_2026_12_01_h3": "Synthetic provider fixture ajahkeem-fellow-points-10104-10106 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlay on Ajahkeem (17772771, zone 243) with Talk 10105/10104/10106 presets, price reply via synU, and a char_points.fellow_point SQL seed for the Currencies row. Earning is not simulated and the price-slot mapping is a probe. Live paired trial pending.",
     "survey_2026_12_01_h12": "Keep open. The 'content: Adventuring Fellow' row is excluded, so it is not coverage, and the gap's 'reason' marks the retail feature lead as unverified for the pinned client. Owner refined to kuluu-next-f6s0.27.51 (synthetic Ajahkeem overlay, which names this gap; exchange half only; earning is not simulated).",
-    "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.51."
+    "survey_2026_12_01_h15": "Bundle kuluu-next-43ya member kuluu-next-f6s0.27.51.",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-43ya Fellow Points fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-43ya."
    },
    "owner_history": [
     "kuluu-next-f6s0.27.2"
@@ -11814,7 +11848,8 @@
     "survey_2026_12_01_h3": "Stays not-yet-producible. Summon is signal-pearl item use plus a summoned-fellow entity on the map server, not an NPC event, so a Lua overlay cannot produce it. Smallest alternative: a 0x00E fellow spawn packet recipe (layout from the pinned reader) plus !setallegiance staging for the Allied Tag refusal; no refusal text exists in the pinned DATs.",
     "static_triage_2026_12_01": "case d. Absent from the client: no Allied Tag refusal and no fellow-summon refusal string in any ROM DAT or in the DLL (the item-use send path was not traced). Present: unlock line 8386 'You can now summon your adventuring fellow to certain areas of past Vana'diel!' in dialog file 6518 (zone 98), used by an event of actor 17179412 (event DAT 5918, events 109/110/113); party-size refusal 9187 in dialog file 6664. Summon and refusal are server decisions on signal pearl use; the refusal message id is not knowable from the client. Needed: a retail capture of the refusal, or a provider choice of message for a 0x00E fellow spawn fixture. pinned recomp xi-on-anything 4cb22de1 and game 30261102_0 DATs; survey-e1c4-wl 2026-12-01; details in docs/synthetic-provider.md#static-triage-survey-e1c4-wl",
     "survey_2026_12_01_h12": "Keep open with owner kuluu-next-f6s0.27.2. Only cover is the excluded row 'content: Adventuring Fellow'. Triage says no fellow-specific refusal string exists and the reason class is undecided; do not exclude: the signal-pearl summon path exists in the pinned DATs, so a summoned-fellow packet replay is the route.",
-    "survey_2026_12_01_h15": "New member kuluu-next-f6s0.27.2.7 in bundle kuluu-next-43ya. Event overlay cannot produce it (pearl item use)."
+    "survey_2026_12_01_h15": "New member kuluu-next-f6s0.27.2.7 in bundle kuluu-next-43ya. Event overlay cannot produce it (pearl item use).",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the refusal half: the refusal is a server decision on pearl item use. The summon half stays with kuluu-next-f6s0.27.2.7. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15: an event overlay cannot produce it (pearl item use). No dedicated client refusal string was found; the refusal arrives as a generic server message. Related row 'content: Adventuring Fellow' is excluded. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed)."
    },
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class d. No fellow-summon or Allied Tag refusal string in any DAT or the DLL; summon is signal-pearl item use and the fellow is a generic 0x00E entity; unlock line 8386 in dialog file 6518. Refusal and summon are server decisions; no-provider. Needs a retail capture of the refusal message id or a 0x00E fellow-spawn fixture choice (Bead kuluu-next-f6s0.27.2.7)."
   },
@@ -11996,7 +12031,8 @@
     "client_contract": "Reservation event 2 and entry event 3 at Entry Gate _260 carry mercenary rank, KO-expel minutes, re-entry hours, chamber menu mask and lamp item ids; refusals are zone text (REQUIREMENTS_UNMET, ENTRY_PROHIBITED, CHAMBER_OCCUPIED, GLOWING_LAMP_OBTAINED).",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open: blocker EINHERJAR_ENABLED defaults to false and /server/settings has no override; _260 gate ignores trades. Next: synthetic provider overlay enabling Einherjar, with a Smoldering Lamp, level 60+ and ToAU Immortal Sentries completed.",
-    "survey_2026_12_01_h8": "lock-server: fixture einherjar-runtime-enable, bundle kuluu-next-4y3c; !exec xi.einherjar.settings.EINHERJAR_ENABLED = true, level 60+, !addmission and !completemission toau immortal_sentries, !additem 5413, trade at _260 (events 2 then 3). Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01)."
+    "survey_2026_12_01_h8": "lock-server: fixture einherjar-runtime-enable, bundle kuluu-next-4y3c; !exec xi.einherjar.settings.EINHERJAR_ENABLED = true, level 60+, !addmission and !completemission toau immortal_sentries, !additem 5413, trade at _260 (events 2 then 3). Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01).",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Follow the h8 recipe: EINHERJAR_ENABLED, level 60+, ToAU immortal_sentries, !additem 5413, trade at _260. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8 recipe and fixture einherjar-runtime-enable, bundle kuluu-next-4y3c."
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 78 Entry Gate 17097343 event 2 (chamber menu 8054-8056, rules 8086-8116); zone actor 2147483632 event 3 (entry 8057-8059, refusals 8069/8073/8081). Fixture einherjar-runtime-enable. Missing row for the chamber menu and refusals."
   },
@@ -12043,7 +12079,8 @@
     "kuluu_state": "present: generic DatOverlayPlugin / dat_mzb pipeline; no site-specific owner needed",
     "provider": "reachable",
     "client_contract": "The pinned game postdates the Aug 2025 update, so the removal should already be in the zone 263 MMB/MZB data that both clients load (inference). Official text: 'Someone has sprayed herbicide in Yorcia Weald, causing some obstacles located within it (bushes) to die off' (forum.square-enix.com/ffxi/threads/63174). Parity reduces to generic DAT placement and collision.",
-    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, trial, cost None]: Exclusion candidate. If retained: xi-trial, Yorcia Weald (263), walk the former bush sites; this is a generic DAT placement check. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The change is in zone DAT data. The pinned game postdates it, so both clients read the same DAT and there is no client behaviour to compare. Generic zone mesh and collision rows already apply. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed)."
    },
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): geometry and collision come from zone DATs through generic code; game 30261102_0 (2026-11-02) post-dates the 12 Aug 2025 update, so its data is post-update. No row exists; score with a paired traversal."
   },
@@ -12067,7 +12104,8 @@
     "provider": "packet-injection",
     "client_contract": "Official text says the colour of the effect for the ??? that appears in Temenos 'under certain conditions' changed (forum thread 63174); no condition is given. The colour is probably chosen client-side from the model 2423 routine plus the 0x00E animation/status bytes (inference, unconfirmed).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_r2": "route b; kuluu-next-fk50.46; bundle kuluu-next-ak76"
+    "survey_2026_12_01_r2": "route b; kuluu-next-fk50.46; bundle kuluu-next-ak76",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate, or keep under bundle kuluu-next-ak76 if the ??? colour condition is found. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The ??? colour is DAT/model data on the pinned game. The condition that selects the updated colour is unknown, so there is no client-side branch to compare. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed)."
    },
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): model 2423 via generic 0x00E (0x1009b550); colour probably model or effect data selected by the animation byte (unconfirmed). DATs post-update. Fixture temenos-qqq-0x00e; no row exists."
   },
@@ -12092,7 +12130,8 @@
     "client_contract": "Unobserved; would arrive as ordinary actor/action packets. No static contract.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): level is a 4-bit 0x05E overview field; battle feedback via generic actor/action packets; needs server-side source",
-    "survey_2026_12_01_h15": "Bundle kuluu-next-4y3c members kuluu-next-f6s0.27.65 (in progress, other session) and kuluu-next-f6s0.27.61.1."
+    "survey_2026_12_01_h15": "Bundle kuluu-next-4y3c members kuluu-next-f6s0.27.65 (in progress, other session) and kuluu-next-f6s0.27.61.1.",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-4y3c Besieged fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-4y3c (members .27.65 in progress, .27.61.1)."
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Region Info level is an unclamped 4-bit '%d' (12 needs no special case); combat is generic 0x00E/0x028. Missing row: 'Level 12 forces shown in Region Info'. Fixture besieged-level12-mamool-ja-savant-17043472."
   },
@@ -12187,7 +12226,8 @@
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-ak76"
     },
-    "survey_2026_12_01_h12": "Keep open. Existing_row is the excluded 'Master Levels and Trust Ascension pages' row, not coverage. Reachability shows 0x08E points and c2s 0x0C1 validate paths exist, so this is closer to reachable-with-staging than the sibling gap; refresh reachability at the next trial."
+    "survey_2026_12_01_h12": "Keep open. Existing_row is the excluded 'Master Levels and Trust Ascension pages' row, not coverage. Reachability shows 0x08E points and c2s 0x0C1 validate paths exist, so this is closer to reachable-with-staging than the sibling gap; refresh reachability at the next trial.",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the bundle kuluu-next-ak76 0x08E fixtures. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h12: 0x08E points and c2s 0x0C1 validate paths exist."
    },
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): same handlers and layouts; fixture trust-ascension-points-0x08e; bundle kuluu-next-ak76."
   },
@@ -12292,7 +12332,8 @@
     "provider": "client-local",
     "kuluu_state": "present: kuluu-render/src/lens_flare.rs + lens_flare.wesl depth-tap box; the paired midday comparison of flare elements and occlusion is still missing",
     "client_contract": "Each weather has its own flare chain (Selbina suny lf01: 17 meshes, 18 quads). Each quad's vertex alpha scales linearly with the depth-tested visible fraction of an 80x45 px box at the sun (at 720 rows); off-screen area counts as hidden. The apparent dusk fade was occlusion (kuluu-next-dczc/.1, closed); the sun sits at camera_eye + 1000*S (docs/sun-direction-observations-20261129.json).",
-    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, Selbina (248), '!setweather 0', '!addtime' to 12:00 Vana, zone. Face the sun, capture the flare elements, then pan so the lighthouse or cliffs cover the sun and capture again. Share the session with the 336 sweep. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The sun disk position row matched; the flare elements and occlusion are unpaired."
    },
    "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk: position different (needs-fix kuluu-next-fk50.60). Missing: flare-ring elements and scenery occlusion at midday (natural Vana'diel 10:00-14:00). | w7 2026-12-01 not observed: sun never unobstructed on screen. Next natural 16:00 window: raise both cameras into the reference FOV and pass the sun behind the pier posts.",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: 'suny' immediate 0x796e7573 used in 0x10168af0, 0x102442e0, 0x102470a0, 0x1018bd70, 0x1023ad30. Midday trial in a lock bundle (!addtime)."
@@ -12341,7 +12382,8 @@
     "provider": "reachable",
     "kuluu_state": "partial: kuluu-render/src/distortion_pass.rs draws the 0x22 haze; 0x00100000 effects are hidden on purpose (kuluu-next-fk50.9)",
     "client_contract": "Spell effect files are 0xAF0 + spell animation and every generator listed is referenced by its file's routines (scan of build/game-installs/30261102_0 with the ffxi-dat generator layout; directory names para/srow/sile/stop confirm the mapping). Type-0x22 elements (Slow 56, Silence 59, Aquaveil 55, abilities Hasso 173, Chainspell 20) draw through kuluu-render/src/distortion_pass.rs; bit-0x00100000 mesh/ring/weighted-mesh elements (Paralyze 58, Bind 258, Stun 252, Break 255, Bar-element 60-65) take the reference's separate screen-space class and are hidden in Kuluu by design. Heat Wave is the only weather carrying the bit (ka01 'dryw' in zones 103/110/119/151/248) and is already known to draw nothing; whether any of the spell cases is visible in the reference is unobserved.",
-    "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: Keep the existing staging: identify the effect, then cast it on the baseline profile. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Needs a distortion-bearing effect identified first (fk50.31)."
    },
    "evidence": "Not run: no effect with a visible distortion element identified yet.",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a (likely): effect class 0x00100000, draw 0x10043320; reference d3d8.c CopyRects skips scaled targets, so visibility on the host is uncertain (owner kuluu-next-fk50.31)."
@@ -12457,7 +12499,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "The strings are ROM/97/36.DAT XISTRING 63-81 and the hn* layouts. The record layouts are not decoded; that is the next static step.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (needs the reference POL stub FFXI_POL_HANDLES/FFXI_POL_CONTENTS; xi-trial lobby offers no handle data; not attempted this session)"
+    "survey_2026_12_01": "open (needs the reference POL stub FFXI_POL_HANDLES/FFXI_POL_CONTENTS; xi-trial lobby offers no handle data; not attempted this session)",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Keep open. Route: a stub stdio launcher supplying FFXI_POL_HANDLES/CONTENTS. Host redirection with --pol-status needs a small reference change, or a local DNS override to the lock server. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Reference running.md: --pol-status stdio with FFXI_POL_HANDLES (64 x 0x28 bytes) and FFXI_POL_CONTENTS (64 x 0x68 bytes) feeds handle data. That mode resolves the game hosts through DNS and does not redirect to --server, so it does not pair with xi-trial as documented."
    },
    "evidence": "docs/feature-census-discovery-audit.json layout.hn* entries.",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: hn* layouts (hnhead 0x10376e74), funcs 0x10241200/0x102413f0, ROM/97/36 XISTRING 63-81. Reachable only through the reference --pol-status stub (FFXI_POL_HANDLES/CONTENTS)."
@@ -13361,7 +13404,8 @@
     "client_contract": "Only the retail lead https://forum.square-enix.com/ffxi/threads/63276-September-10-2025-%28JST%29-Version-Update?p=669718.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.22; bundle kuluu-next-9mxi",
-    "survey_2026_12_01_h5": "survey-485f-h5: ancestry-moogle-talk-479-480 has 7 presets using the image race-change layout as input; the actor block holds events 479 and 480 only, so the inspection event is not separately identified."
+    "survey_2026_12_01_h5": "survey-485f-h5: ancestry-moogle-talk-479-480 has 7 presets using the image race-change layout as input; the actor block holds events 479 and 480 only, so the inspection event is not separately identified.",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse fixture ancestry-moogle-talk-479-480. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h5: ancestry-moogle-talk-479-480 has 7 presets. The inspection event is not separately identified."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: inspection inside events 832/479/579, lines 12254-12257, 12260, 12261; 12258/12259 (item list) probably server-sent. Live trial needed."
   },
@@ -13452,7 +13496,8 @@
      "restore": "Restore char_vars, char_inventory and chars from the before-dump.",
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
      "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
-    }
+    },
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: docs/trial-staging-recipes-20261201.json#recipes/race-change-ancestry (Port San d'Oria '!pos 75 -16 -119 232'). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Staging recipe race-change-ancestry exists."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: event VM, zone 232 actor 17727687 (236: 17744239, 239: 17756513); ineligible events 833/480/580; full flow 832/479/579, menu 12233, lists 12237-12241, confirms 12250-12251; opcodes 0xB6 look-set, 0xAB, 0x46 camera, 0x5C song 107; previous look on the Previous Race actor (17727689). No row shows the preview; live trial needed."
   },
@@ -13753,7 +13798,8 @@
     "client_contract": "Generic battlefield entry and exit events ('Leave the battlefield?'), countdown via s2c 0x075, delayToExit 4 s after the coffer opens (upstream aman_trove_mars.lua).",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open: blocker deployed battlefield.lua lists Trove 24/25 as Incomplete, no battlefield scripts, no ENABLE_AMAN_TROVE. Next: synthetic provider with upstream aman_trove scripts overlaid. Comment added to kuluu-next-f6s0.27.22.",
-    "survey_2026_12_01_h8": "not producible on the pinned image: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum, no Trove text ids; needs a derived image on a newer LSB tree. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01)."
+    "survey_2026_12_01_h8": "not producible on the pinned image: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum, no Trove text ids; needs a derived image on a newer LSB tree. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01).",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the pinned image. It would need a derived LSB image with Trove scripts (h8). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum and no Trove text ids in LSB 73e01519. It is not producible on the pinned server image. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed)."
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: generic battlefield events; countdown via 0x075. Not producible: LSB 73e01519 has no aman_trove scripts."
   },
@@ -13774,7 +13820,8 @@
     "client_contract": "Tier lines are zone dialog messageSpecial ids 7989-7992, matching pinned ROM/24/76.DAT; chest open uses entity animation OPEN_CRATE_GLOW, vanish uses STATUS_DISAPPEAR at 15 s with despawn at 18 s; rewards via the treasure pool (addTreasure). Audio and colour are unobserved.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open: same blocker as entry; next the synthetic provider overlay and paired capture of messageSpecial 7989-7992, OPEN_CRATE_GLOW and the vanish animation.",
-    "survey_2026_12_01_h8": "not producible on the pinned image: same blockers as entry; tier lines 7989-7992 recorded for the derived-image run. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01)."
+    "survey_2026_12_01_h8": "not producible on the pinned image: same blockers as entry; tier lines 7989-7992 recorded for the derived-image run. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01).",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the pinned image. It would need a derived LSB image with Trove scripts (h8). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum and no Trove text ids in LSB 73e01519. It is not producible on the pinned server image. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed)."
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Horlais (139) zone text 7989-8000 (chest, gil, hint lines) is server text in no event. Not producible on LSB 73e01519."
   },
@@ -13933,7 +13980,8 @@
     "provider": "event-overlay",
     "staging": "Lock server event overlay that attaches an onTrigger/onTrade script for Greyson (events 20082-20085), plus staged orbs/vouchers on the leased character.",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.22; bundle kuluu-next-9mxi",
-    "survey_2026_12_01_h8": "not producible beyond event start: fixture greyson-talk-20082-20085 (bundle kuluu-next-9mxi) starts 20082-20085; the orb and voucher exchange needs the upstream Greyson.lua and Trove globals. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01)."
+    "survey_2026_12_01_h8": "not producible beyond event start: fixture greyson-talk-20082-20085 (bundle kuluu-next-9mxi) starts 20082-20085; the orb and voucher exchange needs the upstream Greyson.lua and Trove globals. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01).",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse fixture greyson-talk-20082-20085 for event start; the exchange half follows 558/559. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: greyson-talk-20082-20085 starts the events; the exchange needs upstream Greyson.lua."
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Lower Jeuno 17781000 events 20082-20085 (11039-11111). Fixture greyson-talk-20082-20085. Missing row for the Greyson voucher menu."
   },
@@ -14107,7 +14155,8 @@
      ],
      "recipe": "kuluu-next-f6s0.27.2.6 (new trial Bead, tracked by lock bundle kuluu-next-ak76): pair, !setallegiance 2 both, A /checks B, fill UniqNo/ActIndex, inject, capture, !setallegiance 1."
     },
-    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6."
+    "survey_2026_12_01_h15": "Bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6.",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse the Ballista check-window fixture in bundle kuluu-next-ak76. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h15 bundle kuluu-next-ak76 member kuluu-next-f6s0.27.2.6. Related excluded rows: 'content: Ballista registration'."
    },
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a. 0x0C9 handler 0x100e5c30 stores u32@0x2C, ChevronFlags bit0 (u8@0x30) and BallistaFlags u16@0x32 for the Check window draw; bit1 with nonzero MesNo (u32@0x34) prints MesNo with five params via shared printer 0x100a1ab0. LSB 0x0C9 hard-codes these to 0: no-provider. Recipe: Bead kuluu-next-f6s0.27.2.6: !setallegiance 2 both, A /check B, inject ballista-0x0c9-general-chevrons with UniqNo/ActIndex filled, capture."
   },
@@ -14127,7 +14176,8 @@
     "staging": "Isolated private backend plus a loopback UDP proxy with configurable loss and delay (survey-network61 method, see kuluu-next-ucg3.19 comments). Never impair the shared xi-trial server.",
     "kuluu_state": "Network percentage owner tracked by kuluu-next-ucg3.19.1 (startup) and ucg3.19.2 (silence).",
     "client_contract": "Sample both clients' network percentage at fixed intervals under 5%, 20% loss and 200 ms added delay, then recovery.",
-    "static_pass": "2026-12-01 survey-aabd: triage added; trial not run."
+    "static_pass": "2026-12-01 survey-aabd: triage added; trial not run.",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Isolated private backend plus a loopback UDP loss/delay proxy (survey-network61 method). Never impair xi-trial. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Rows cover baseline, zone loading and 18 s silence. Loss and delay need the private proxy."
    },
    "scorecard_rows": [
     "status: Network percentage response to 18-second downstream silence",
@@ -14227,7 +14277,8 @@
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "provider": "reachable-with-staging",
-    "discovered": "2026-12-01 survey-485f-h10"
+    "discovered": "2026-12-01 survey-485f-h10",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, Southern San d'Oria (230). Repeat the w12 setStatus route: '!exec GetNPCByID(17719826):setStatus(xi.status.NORMAL)' (also 17719827 and the Valentione NPCs 17719656-17719659), '!pos -160 -2 54 230'. Reference check: control port 'lua' game.entity(530,'ServerId'/'Name'/'Render.Flags0'/'Movement.LocalPosition.X') instead of 'entities'. Capture model 1293 at (-160.3, -2.0, 54.3) on both clients. Restore with setStatus(xi.status.DISAPPEAR). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The w12 result 'actor 530 never spawned' is a measurement artifact. Kuluu artifacts/survey-485f/w12/events.jsonl line 12886 shows entity_upserted act_index 530 at (-160.309, 54.277, -2.0), name blank, name_vis 104. So the server did send 0x00E. The reference control.lua 'entities' command (lines 278-298) drops entities with an empty Name or Render.Flags0 == 0, and this decoration has a blank DAT name. LSB npcs.yaml 17719826: model 1293, entity_flags 2075, name_vis 104. The Starlight row (matched) uses the same nameless dynamic NPC mechanism."
    },
    "scorecard_rows": [],
    "static_triage_2026_12_01": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): class b mechanism: no client date gate or event mask (s2c 0x00A); Valentine actors appear on s2c 0x00E spawn and leave on despawn; no code compares against models 1285/1287/1293/1294/1302. Generic path matched by the Starlight and Egg Hunt seasonal rows. Kept open because the staged trial spawned no visible reference actor: the remaining check is whether these models render, after a staging route that makes the server send the 0x00E spawn (verify status with a packet capture before comparing)."
