@@ -526,6 +526,77 @@ class FellowAndGardenFixtures(unittest.TestCase):
         self.assertEqual(done.stdout.strip(), '1020,2,0,3,0,0,0,0,1', done.stderr)
 
 
+class VendorAndMinigameFixtures(FellowAndGardenFixtures):
+    """Vendor, exchange and NPC minigame provider fixtures (survey-485f-h5)."""
+
+    IDS = ('shabi-talk-5300', 'erudite-moogle-talk-3637-3638', 'ancestry-moogle-talk-479-480',
+           'venture-roll-game-table-talk-10073-10075', 'gobbie-habitox-presets-797-816',
+           'gobbie-bountibox-presets-6000-6014', 'gobbie-mystrix-presets-4000-4014', 'stinknix-shop-20070-20071')
+    STAGING = ('gobbie-box-staging-406-408', 'gobbie-box-daily-rollover-408', 'lucky-roll-mileon-staging')
+    DATS = {256: 'ROM9/5/53.DAT', 230: 'ROM/21/39.DAT', 236: 'ROM/21/45.DAT', 245: 'ROM/21/54.DAT',
+            232: 'ROM/21/41.DAT', 234: 'ROM/21/43.DAT'}
+    test_gap_routes_point_at_fixtures = None
+    test_rendezvous_overlay_keeps_the_cycling_default_and_replies_to_menu_7 = None
+    test_overlays_run_in_a_mock_player = None
+
+    def test_staging_fixtures_are_gm_commands_in_the_bundle(self):
+        registry = provider.load_registry()
+        for fixture_id in self.STAGING:
+            item = provider.fixture(registry, fixture_id)
+            self.assertEqual(item['kind'], 'gm-command')
+            self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+            self.assertEqual(item['lock_bundle'], 'kuluu-next-9mxi')
+            self.assertTrue(item['commands'] and item['probe_variant'] and item['layout_source'])
+            self.assertEqual(len(item['staging']['pos']), 4)
+
+    def test_gaps_route_to_registered_fixtures(self):
+        registry = provider.load_registry()
+        ids = {f['id'] for f in registry['fixtures']}
+        gaps = {g['scenario']: g for g in registry['gaps']}
+        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        groups = [g for g in census['gaps']
+                  if (g.get('triage') or {}).get('fixture_group') in ('vendor-exchange-synthetic', 'npc-minigames')]
+        self.assertGreater(len(groups), 10)
+        for entry in groups:
+            gap = gaps.get(entry['scenario'])
+            if gap is None or gap['fixture_kind'] == 'not-yet-producible':
+                continue
+            for fixture_id in gap['fixtures'] if 'fixtures' in gap else [gap['fixture']]:
+                self.assertIn(fixture_id, ids)
+                self.assertIn(entry['scenario'], provider.fixture(registry, fixture_id)['census_gaps'])
+        for scenario in ('Orvail Box Key: purchase and one-per-hour refusal', 'Stinknix: Celestite stock, purchase and refusal',
+                         'Erudite Moogle: exchange Elite Adventurer points for rewards',
+                         'Ancestry Moogle: inspect equipment affected by a gender change'):
+            self.assertIn(scenario, gaps)
+        for scenario in [g for g in gaps if g.startswith('Gobbie Mystery Box')]:
+            self.assertEqual(gaps[scenario]['owner_bead'], 'kuluu-next-f6s0.27.14')
+
+    def test_gobbie_overlays_keep_the_image_handlers_as_the_default(self):
+        for fixture_id in self.IDS[4:7]:
+            overlay = self.overlays(provider.fixture(provider.load_registry(), fixture_id))[0]
+            text = (provider.PROVIDER / overlay['file']).read_text()
+            for call in ('onTrade', 'onTrigger', 'onEventUpdate', 'onEventFinish'):
+                self.assertIn(f'xi.gobbieMysteryBox.{call}(', text)
+            self.assertIn('local events =', text)
+
+    def test_stinknix_overlay_keeps_the_seven_item_shop_and_a_probe_row(self):
+        text = (provider.PROVIDER / 'fixtures/stinknix-shop-20070-20071/Stinknix.lua').read_text()
+        self.assertEqual(text.count('xi.item.'), 7)
+        self.assertIn("player:getLocalVar('synC')", text)
+        self.assertIn('xi.shop.general(player, stock)', text)
+
+    def test_simple_overlays_keep_the_cycling_default(self):
+        for fixture_id in self.IDS[:4]:
+            overlay = self.overlays(provider.fixture(provider.load_registry(), fixture_id))[0]
+            text = (provider.PROVIDER / overlay['file']).read_text()
+            self.assertIn("local key = 'syntheticEvent' .. npc:getID()", text)
+            self.assertTrue(self.rows(text, 'cycle') == [] or 'local cycle = {' in text)
+
+    def test_venture_roll_lists_all_three_tables(self):
+        item = provider.fixture(provider.load_registry(), 'venture-roll-game-table-talk-10073-10075')
+        self.assertEqual([a['id'] for a in item['actors']], [17780925, 17780926, 17780927])
+
+
 class ShimFixtures(unittest.TestCase):
     """Region Info and lobby shims (kuluu-next-f6s0.27.65 and kuluu-next-f6s0.32.3.1, survey-485f-h2)."""
 

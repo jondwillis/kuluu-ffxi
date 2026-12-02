@@ -2729,10 +2729,10 @@
         "mount": "/server/scripts/zones/Lower_Jeuno/npcs/Game_Table.lua"
       },
       "events": {
-        "trigger": "by npc id: 17780925->10073, 17780926->10074, 17780927->10075",
-        "params": "all zero"
+        "trigger": "With synS, synE and synU at 0: the earlier cycling default (10073). With synS set: one Talk preset (presets.talk). synU replies with an update preset.",
+        "params": "Presets in presets. All nonzero values are probes unless the preset name says LSB layout."
       },
-      "layout_source": "Game Tables 17780925-17780927 with events 10073-10075. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor. The actor-to-event pairing is in id order and is an assumption.",
+      "layout_source": "Game Tables 17780925-17780927 carry events 10073-10075 (blocks 155-157, one event each) in ROM/21/54.DAT, SHA256 94a10cf70dffa1de440dfe728ed7d327520842626bd0643bd18908c0ce3b3956, game 30261102_0. The actor-to-event pairing follows actor id order. Event ids read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01); parameter slots are probes unless the registry entry says otherwise.",
       "staging": {
         "zone": 245,
         "pos": [
@@ -2745,8 +2745,200 @@
       },
       "limits": "No table, entry fee or turn state.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "Event-to-table pairing and the entry fee parameter slot are unverified.",
-      "lock_bundle": "kuluu-next-9mxi"
+      "probe_variant": "Event-to-table pairing, the entry fee slot and the join or leave parameters are undecoded; p0 and p1 values in the presets are probes. Turn ownership is not simulated.",
+      "lock_bundle": "kuluu-next-9mxi",
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "10073 zero params (table 1; tables 2 and 3 add their actor offset)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Game_Table": 10073
+            }
+          },
+          {
+            "n": 2,
+            "name": "10073 p0 = 1",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Game_Table": 10073
+            }
+          },
+          {
+            "n": 3,
+            "name": "10073 p0 = 2",
+            "p": [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Game_Table": 10073
+            }
+          },
+          {
+            "n": 4,
+            "name": "10073 p0 = 100 (entry fee probe)",
+            "p": [
+              100,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Game_Table": 10073
+            }
+          },
+          {
+            "n": 5,
+            "name": "10073 p1 = 100",
+            "p": [
+              0,
+              100,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Game_Table": 10073
+            }
+          },
+          {
+            "n": 6,
+            "name": "10073 p0 = 1, p1 = 1",
+            "p": [
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Game_Table": 10073
+            }
+          },
+          {
+            "n": 7,
+            "name": "10073 p0 = 1, p1 = 100, p2 = 1",
+            "p": [
+              1,
+              100,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Game_Table": 10073
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "all zero",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "p0 = 1",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "p0 = 1, p1 = 1, p2 = 1",
+            "p": [
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "actors": [
+        {
+          "id": 17780925,
+          "name": "Game Table",
+          "script": "Game_Table",
+          "source": "vendor/server data/zones/lower_jeuno/npcs.yaml (actor lead only)"
+        },
+        {
+          "id": 17780926,
+          "name": "Game Table",
+          "script": "Game_Table",
+          "source": "vendor/server data/zones/lower_jeuno/npcs.yaml (actor lead only)"
+        },
+        {
+          "id": 17780927,
+          "name": "Game Table",
+          "script": "Game_Table",
+          "source": "vendor/server data/zones/lower_jeuno/npcs.yaml (actor lead only)"
+        }
+      ],
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> venture-roll-game-table-talk-10073-10075",
+        "!exec player:setLocalVar('synS',1)  (10073 zero); 2 to 7 for the probe values; talk to tables 2 and 3 for 10074 and 10075 (event = preset event + actor offset)",
+        "Compare rules, join and leave lines against messages 9606 and 9626-9629 of fid 6665"
+      ]
     },
     {
       "id": "grimslight-talk-900",
@@ -2852,10 +3044,10 @@
         "mount": "/server/scripts/zones/Western_Adoulin/npcs/Rewardox.lua"
       },
       "events": {
-        "trigger": "5300 on Talk, three times: zero params, param 0 = 1, param 0 = 2",
-        "params": "param 0 varied as a probe"
+        "trigger": "With synS, synE and synU at 0: the earlier cycling default (5300, 5300, 5300). With synS set: one Talk preset (presets.talk). synU replies with an update preset.",
+        "params": "Presets in presets. All nonzero values are probes unless the preset name says LSB layout."
       },
-      "layout_source": "Shabi 17826177 event 5300; dialog 12782-12789. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor. Server data names this actor Rewardox (display name), so the mount uses that script name.",
+      "layout_source": "Shabi 17826177 carries event 5300 only (block events [65535, 5300]) in ROM9/5/53.DAT, SHA256 1abf7514eb9b35ba5c846a877c841602ff4a95adeb51170a98fd90d6000d7673, game 30261102_0; dialog 12782-12789. Event ids read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01); parameter slots are probes unless the registry entry says otherwise. Server data names this actor Rewardox (display name), so the mount uses that script name.",
       "staging": {
         "zone": 256,
         "pos": [
@@ -2868,8 +3060,180 @@
       },
       "limits": "No purchase, key item or hourly refusal state.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "The purchase and refusal branch selector is undecoded; param 0 values 1 and 2 are probes.",
-      "lock_bundle": "kuluu-next-9mxi"
+      "probe_variant": "The purchase and refusal branch selector is undecoded; the p0, p1 and p2 values in the presets are probes. The hourly limit is a retail lead only and needs per-player state this overlay does not keep.",
+      "lock_bundle": "kuluu-next-9mxi",
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "5300 zero params",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Rewardox": 5300
+            }
+          },
+          {
+            "n": 2,
+            "name": "5300 p0 = 1",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Rewardox": 5300
+            }
+          },
+          {
+            "n": 3,
+            "name": "5300 p0 = 2",
+            "p": [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Rewardox": 5300
+            }
+          },
+          {
+            "n": 4,
+            "name": "5300 p0 = 3",
+            "p": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Rewardox": 5300
+            }
+          },
+          {
+            "n": 5,
+            "name": "5300 p1 = 1",
+            "p": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Rewardox": 5300
+            }
+          },
+          {
+            "n": 6,
+            "name": "5300 p2 = 1",
+            "p": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Rewardox": 5300
+            }
+          },
+          {
+            "n": 7,
+            "name": "5300 p0 = 1, p1 = 3600 (hour limit probe)",
+            "p": [
+              1,
+              3600,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Rewardox": 5300
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "all zero",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "p0 = 1",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "p0 = 1, p1 = 1",
+            "p": [
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> shabi-talk-5300",
+        "!exec player:setLocalVar('synS',1) then Talk (5300 zero); repeat with synS 2..7 and capture each line; synS 0 restores the three-step cycle",
+        "!exec player:setLocalVar('synU',1) before Talk to send an update reply with p0 = 1 after a menu choice"
+      ]
     },
     {
       "id": "erudite-moogle-talk-3637-3638",
@@ -2893,10 +3257,10 @@
         "mount": "/server/scripts/zones/Southern_San_dOria/npcs/Erudite_Moogle.lua"
       },
       "events": {
-        "trigger": "3637, 3638, then 3637 and 3638 with param 0 = 1234",
-        "params": "param 0 = 1234 as a probe"
+        "trigger": "With synS, synE and synU at 0: the earlier cycling default (3637, 3638, 3637, 3638). With synS set: one Talk preset (presets.talk). synU replies with an update preset.",
+        "params": "Presets in presets. All nonzero values are probes unless the preset name says LSB layout."
       },
-      "layout_source": "Erudite Moogle 17719722 events 3637 and 3638; zone 230 strings 16746, 16786. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
+      "layout_source": "Erudite Moogle 17719722 carries events 3637 and 3638 only (block 354) in ROM/21/39.DAT, SHA256 9af8ffee2523e77e3bb857303fa6e39df2a573081d7a619a30c5599a120caa81, game 30261102_0; zone 230 strings 16746, 16786. Event ids read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01); parameter slots are probes unless the registry entry says otherwise.",
       "staging": {
         "zone": 230,
         "pos": [
@@ -2909,8 +3273,197 @@
       },
       "limits": "No point balance or reward.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "The point balance parameter slot is undecoded; 1234 in param 0 is a probe.",
-      "lock_bundle": "kuluu-next-9mxi"
+      "probe_variant": "The point balance, reward list and eligibility parameter slots are undecoded; 1234, 99999 and the p1 values are probes.",
+      "lock_bundle": "kuluu-next-9mxi",
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "3637 zero params",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Erudite_Moogle": 3637
+            }
+          },
+          {
+            "n": 2,
+            "name": "3638 zero params",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Erudite_Moogle": 3638
+            }
+          },
+          {
+            "n": 3,
+            "name": "3637 p0 = 1234",
+            "p": [
+              1234,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Erudite_Moogle": 3637
+            }
+          },
+          {
+            "n": 4,
+            "name": "3638 p0 = 1234",
+            "p": [
+              1234,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Erudite_Moogle": 3638
+            }
+          },
+          {
+            "n": 5,
+            "name": "3637 p0 = 0 (zero balance probe)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Erudite_Moogle": 3637
+            }
+          },
+          {
+            "n": 6,
+            "name": "3637 p0 = 1, p1 = 1",
+            "p": [
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Erudite_Moogle": 3637
+            }
+          },
+          {
+            "n": 7,
+            "name": "3638 p1 = 1234",
+            "p": [
+              0,
+              1234,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Erudite_Moogle": 3638
+            }
+          },
+          {
+            "n": 8,
+            "name": "3637 p0 = 99999",
+            "p": [
+              99999,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Erudite_Moogle": 3637
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "all zero",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "p0 = 1",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "p0 = 1234",
+            "p": [
+              1234,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> erudite-moogle-talk-3637-3638",
+        "!exec player:setLocalVar('synS',1)  (3637 zero), then 2 (3638), 3 and 4 (p0 = 1234), 5 (p0 = 0), 8 (p0 = 99999)",
+        "!exec player:setLocalVar('synU',3) to reply with p0 = 1234 after a selection"
+      ]
     },
     {
       "id": "mog-cowboy-talk-71-78",
@@ -2976,10 +3529,10 @@
         "mount": "/server/scripts/zones/Port_Bastok/npcs/Ancestry_Moogle.lua"
       },
       "events": {
-        "trigger": "479, 480 on successive Talks",
-        "params": "all zero"
+        "trigger": "With synS, synE and synU at 0: the earlier cycling default (479, 480). With synS set: one Talk preset (presets.talk). synU replies with an update preset.",
+        "params": "Presets in presets. All nonzero values are probes unless the preset name says LSB layout."
       },
-      "layout_source": "Ancestry Moogle 17744239 events 479 and 480; zone 236 strings 14179-14207. Other zones: 232 actor 17727687 events 832/833, 239 actor 17756513 events 579/580 (not mounted). Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
+      "layout_source": "Ancestry Moogle 17744239 carries events 479 and 480 only (block 242) in ROM/21/45.DAT, SHA256 c0e6dbad530f4645e2a35d92930ada37721c052caef47d65c426515a037adea8, game 30261102_0; zone 236 strings 14179-14207. Params for 479 and 480 follow the image LSB race-change handler as trial input; the gender-change equipment inspection events are not in this actor block. Event ids read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01); parameter slots are probes unless the registry entry says otherwise.",
       "staging": {
         "zone": 236,
         "pos": [
@@ -2992,8 +3545,166 @@
       },
       "limits": "No gender-change equipment list.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "The inspection list parameters are undecoded.",
-      "lock_bundle": "kuluu-next-9mxi"
+      "probe_variant": "The gender-change equipment inspection has no event in the pinned actor block beyond 479 and 480; presets 3 to 7 reuse the image race-change layout as trial input, not as behaviour authority. Other zones (232 actor 17727687 events 832/833, 239 actor 17756513 events 579/580) are not mounted.",
+      "lock_bundle": "kuluu-next-9mxi",
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "479 zero params",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Ancestry_Moogle": 479
+            }
+          },
+          {
+            "n": 2,
+            "name": "480 zero params",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Ancestry_Moogle": 480
+            }
+          },
+          {
+            "n": 3,
+            "name": "479 race 1 face 0 size 1 hair 0, 86400 s left (LSB race-change layout)",
+            "p": [
+              1,
+              0,
+              1,
+              0,
+              86400,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Ancestry_Moogle": 479
+            }
+          },
+          {
+            "n": 4,
+            "name": "479 race 5 face 3 size 2 hair 1, 3600 s left (LSB race-change layout)",
+            "p": [
+              5,
+              3,
+              2,
+              1,
+              3600,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Ancestry_Moogle": 479
+            }
+          },
+          {
+            "n": 5,
+            "name": "480 not purchased: p0 = 236 only (LSB layout)",
+            "p": [
+              236,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Ancestry_Moogle": 480
+            }
+          },
+          {
+            "n": 6,
+            "name": "480 on cooldown: p0 = 236, p5 = 5, p6 = 1 (LSB layout)",
+            "p": [
+              236,
+              0,
+              0,
+              0,
+              0,
+              5,
+              1,
+              0
+            ],
+            "e": {
+              "Ancestry_Moogle": 480
+            }
+          },
+          {
+            "n": 7,
+            "name": "480 on cooldown with 3600 s remaining in p4 (probe)",
+            "p": [
+              236,
+              0,
+              0,
+              0,
+              3600,
+              5,
+              1,
+              0
+            ],
+            "e": {
+              "Ancestry_Moogle": 480
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "all zero",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "p0 = 1",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> ancestry-moogle-talk-479-480",
+        "!exec player:setLocalVar('synS',3)  (479 with race 1, face 0, size 1, hair 0, 86400 s left); 4 for race 5; 5 to 7 for 480 refusals",
+        "!exec player:setLocalVar('synS',1) then 2 to compare the zero-parameter events; synS 0 restores the 479 then 480 cycle"
+      ]
     },
     {
       "id": "greyson-talk-20082-20085",
@@ -10705,6 +11416,1447 @@
       ],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-43ya"
+    },
+    {
+      "id": "gobbie-habitox-presets-797-816",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Gobbie Mystery Box: trade items for tally and redeem a dial key",
+        "Gobbie Mystery Box: confirm a spin, collect a prize and reclaim a held prize",
+        "Gobbie Mystery Box: limited-time and daily dial availability"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.14",
+      "zone": {
+        "id": 232,
+        "name": "Port San d'Oria"
+      },
+      "actor": {
+        "id": 17727634,
+        "name": "Habitox",
+        "script": "Habitox",
+        "source": "vendor/server data/zones/port_san_doria/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/gobbie-habitox-presets-797-816/Habitox.lua",
+        "mount": "/server/scripts/zones/Port_San_dOria/npcs/Habitox.lua"
+      },
+      "events": {
+        "trigger": "With synS, synT and synU at 0 the image Gobbie handlers run unchanged. With synS or synT set, one preset event starts instead; synU replies with an update preset.",
+        "params": "Presets in presets. DEFAULT carries four used-dial bits in p0..p3, hide flags in p6 and the tally in p7 (image layout, trial input)."
+      },
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "INTRO (first visit)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Habitox": 797
+            }
+          },
+          {
+            "n": 2,
+            "name": "DEFAULT, tally 100, no dial used, campaign dials hidden",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4480,
+              100
+            ],
+            "e": {
+              "Habitox": 798
+            }
+          },
+          {
+            "n": 3,
+            "name": "DEFAULT, special dial used (p0 = 1)",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4480,
+              100
+            ],
+            "e": {
+              "Habitox": 798
+            }
+          },
+          {
+            "n": 4,
+            "name": "DEFAULT, all four used bits set, tally 100",
+            "p": [
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              4480,
+              100
+            ],
+            "e": {
+              "Habitox": 798
+            }
+          },
+          {
+            "n": 5,
+            "name": "DEFAULT, campaign dials shown (hide flags 0), tally 100",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100
+            ],
+            "e": {
+              "Habitox": 798
+            }
+          },
+          {
+            "n": 6,
+            "name": "DEFAULT, tally 5 (below every dial cost)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4480,
+              5
+            ],
+            "e": {
+              "Habitox": 798
+            }
+          },
+          {
+            "n": 7,
+            "name": "HOLDING_ITEM zero params",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Habitox": 799
+            }
+          },
+          {
+            "n": 8,
+            "name": "DAILY_COOLDOWN zero params (undecoded)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Habitox": 802
+            }
+          },
+          {
+            "n": 9,
+            "name": "HIT_MAX zero params (undecoded)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Habitox": 803
+            }
+          },
+          {
+            "n": 10,
+            "name": "RESULT zero params (undecoded)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Habitox": 811
+            }
+          }
+        ],
+        "trade": [
+          {
+            "n": 1,
+            "name": "TRADE, item id in p0 (tally trade probe)",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Habitox": 800
+            }
+          },
+          {
+            "n": 2,
+            "name": "TRADE, item id in p0 and quantity 1 in p1 (probe)",
+            "p": [
+              -1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Habitox": 800
+            }
+          },
+          {
+            "n": 3,
+            "name": "BAD_TRADE, item id in p0",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Habitox": 801
+            }
+          },
+          {
+            "n": 4,
+            "name": "KEY_TRADE, item id and dial 6 (LSB layout)",
+            "p": [
+              -1,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Habitox": 812
+            }
+          },
+          {
+            "n": 5,
+            "name": "FULL_INV, item id and dial 6 (LSB layout)",
+            "p": [
+              -1,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Habitox": 814
+            }
+          },
+          {
+            "n": 6,
+            "name": "OTHER_BAD_TRADE, item id in p0",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Habitox": 815
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "spin result: item 4096, dial 1, status 0 (LSB layout)",
+            "p": [
+              4096,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "not enough points: 1, dial 1, status 1 (LSB layout)",
+            "p": [
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "dial already used: 1, dial 6, status 2 (LSB layout)",
+            "p": [
+              1,
+              6,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 4,
+            "name": "tally trade result probe: tally 100 in p0",
+            "p": [
+              100,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 5,
+            "name": "inventory full exit: item 4096, 0, 0, 1 (LSB layout)",
+            "p": [
+              4096,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "layout_source": "Habitox 17727634 events [65535, 797, 798, 799, 811, 800, 801, 802, 803, 65535, 812, 813, 814, 815, 816] (block 119); 816 is not named in the image script in ROM/21/41.DAT, SHA256 5d8ff00b95f98413692ef82987f61717141ba6d97b92eab0cf5c03e32f9a804c, game 30261102_0. Event names and the DEFAULT layout come from the image script scripts/globals/gobbie_mystery_box.lua (LSB 73e01519) as trial input, not as behaviour authority. Event ids read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01); parameter slots are probes unless the registry entry says otherwise.",
+      "staging": {
+        "zone": 232,
+        "pos": [
+          -0.7,
+          -8.0,
+          -132.7,
+          64
+        ],
+        "note": "About 2.5 yalms from the actor at the npcs.yaml height. Stage the character first with gobbie-box-staging-406-408. After a cross-zone !pos issue a second in-zone !pos to fix the height."
+      },
+      "limits": "Presets show client presentation only. Tally trade has no server logic here: no tally is added and no item is consumed. Prizes and spins run the image handler.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The TRADE event parameters, the extra last event, DAILY_COOLDOWN, HIT_MAX and RESULT parameters, and the tally-trade update reply are undecoded; their values are probes.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> gobbie-habitox-presets-797-816  (after the staging fixture SQL)",
+        "!exec player:setLocalVar('synS',2) then Talk (DEFAULT tally 100); synS 3 to 6 for used-dial and tally variants",
+        "!exec player:setLocalVar('synT',1) then trade an item (event 800 with the item id in p0); synT 2 to 6 for the other trade events",
+        "synS, synT and synU at 0 run the image flow: trade key 8973 for KEY_TRADE, then spin and reclaim"
+      ],
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "gobbie-bountibox-presets-6000-6014",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Gobbie Mystery Box: trade items for tally and redeem a dial key",
+        "Gobbie Mystery Box: confirm a spin, collect a prize and reclaim a held prize",
+        "Gobbie Mystery Box: limited-time and daily dial availability"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.14",
+      "zone": {
+        "id": 234,
+        "name": "Bastok Mines"
+      },
+      "actor": {
+        "id": 17735872,
+        "name": "Bountibox",
+        "script": "Bountibox",
+        "source": "vendor/server data/zones/bastok_mines/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/gobbie-bountibox-presets-6000-6014/Bountibox.lua",
+        "mount": "/server/scripts/zones/Bastok_Mines/npcs/Bountibox.lua"
+      },
+      "events": {
+        "trigger": "With synS, synT and synU at 0 the image Gobbie handlers run unchanged. With synS or synT set, one preset event starts instead; synU replies with an update preset.",
+        "params": "Presets in presets. DEFAULT carries four used-dial bits in p0..p3, hide flags in p6 and the tally in p7 (image layout, trial input)."
+      },
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "INTRO (first visit)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Bountibox": 6000
+            }
+          },
+          {
+            "n": 2,
+            "name": "DEFAULT, tally 100, no dial used, campaign dials hidden",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4480,
+              100
+            ],
+            "e": {
+              "Bountibox": 6001
+            }
+          },
+          {
+            "n": 3,
+            "name": "DEFAULT, special dial used (p0 = 1)",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4480,
+              100
+            ],
+            "e": {
+              "Bountibox": 6001
+            }
+          },
+          {
+            "n": 4,
+            "name": "DEFAULT, all four used bits set, tally 100",
+            "p": [
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              4480,
+              100
+            ],
+            "e": {
+              "Bountibox": 6001
+            }
+          },
+          {
+            "n": 5,
+            "name": "DEFAULT, campaign dials shown (hide flags 0), tally 100",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100
+            ],
+            "e": {
+              "Bountibox": 6001
+            }
+          },
+          {
+            "n": 6,
+            "name": "DEFAULT, tally 5 (below every dial cost)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4480,
+              5
+            ],
+            "e": {
+              "Bountibox": 6001
+            }
+          },
+          {
+            "n": 7,
+            "name": "HOLDING_ITEM zero params",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Bountibox": 6002
+            }
+          },
+          {
+            "n": 8,
+            "name": "DAILY_COOLDOWN zero params (undecoded)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Bountibox": 6005
+            }
+          },
+          {
+            "n": 9,
+            "name": "HIT_MAX zero params (undecoded)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Bountibox": 6006
+            }
+          },
+          {
+            "n": 10,
+            "name": "RESULT zero params (undecoded)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Bountibox": 6009
+            }
+          }
+        ],
+        "trade": [
+          {
+            "n": 1,
+            "name": "TRADE, item id in p0 (tally trade probe)",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Bountibox": 6003
+            }
+          },
+          {
+            "n": 2,
+            "name": "TRADE, item id in p0 and quantity 1 in p1 (probe)",
+            "p": [
+              -1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Bountibox": 6003
+            }
+          },
+          {
+            "n": 3,
+            "name": "BAD_TRADE, item id in p0",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Bountibox": 6004
+            }
+          },
+          {
+            "n": 4,
+            "name": "KEY_TRADE, item id and dial 6 (LSB layout)",
+            "p": [
+              -1,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Bountibox": 6010
+            }
+          },
+          {
+            "n": 5,
+            "name": "FULL_INV, item id and dial 6 (LSB layout)",
+            "p": [
+              -1,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Bountibox": 6012
+            }
+          },
+          {
+            "n": 6,
+            "name": "OTHER_BAD_TRADE, item id in p0",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Bountibox": 6013
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "spin result: item 4096, dial 1, status 0 (LSB layout)",
+            "p": [
+              4096,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "not enough points: 1, dial 1, status 1 (LSB layout)",
+            "p": [
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "dial already used: 1, dial 6, status 2 (LSB layout)",
+            "p": [
+              1,
+              6,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 4,
+            "name": "tally trade result probe: tally 100 in p0",
+            "p": [
+              100,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 5,
+            "name": "inventory full exit: item 4096, 0, 0, 1 (LSB layout)",
+            "p": [
+              4096,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "layout_source": "Bountibox 17735872 events [65535, 6000, 6001, 6002, 6009, 6003, 6004, 6005, 6006, 65535, 6010, 6011, 6012, 6013, 6014] (block 159); 6014 is not named in the image script in ROM/21/43.DAT, SHA256 abd18df934dc22485ee31f41357e02eeda5a2ccc7834a6f873a87eaef5e17cf0, game 30261102_0. Event names and the DEFAULT layout come from the image script scripts/globals/gobbie_mystery_box.lua (LSB 73e01519) as trial input, not as behaviour authority. Event ids read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01); parameter slots are probes unless the registry entry says otherwise.",
+      "staging": {
+        "zone": 234,
+        "pos": [
+          80.5,
+          0.0,
+          -85.5,
+          192
+        ],
+        "note": "About 2.5 yalms from the actor at the npcs.yaml height. Stage the character first with gobbie-box-staging-406-408. After a cross-zone !pos issue a second in-zone !pos to fix the height."
+      },
+      "limits": "Presets show client presentation only. Tally trade has no server logic here: no tally is added and no item is consumed. Prizes and spins run the image handler.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The TRADE event parameters, the extra last event, DAILY_COOLDOWN, HIT_MAX and RESULT parameters, and the tally-trade update reply are undecoded; their values are probes.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> gobbie-bountibox-presets-6000-6014  (after the staging fixture SQL)",
+        "!exec player:setLocalVar('synS',2) then Talk (DEFAULT tally 100); synS 3 to 6 for used-dial and tally variants",
+        "!exec player:setLocalVar('synT',1) then trade an item (event 800 with the item id in p0); synT 2 to 6 for the other trade events",
+        "synS, synT and synU at 0 run the image flow: trade key 8973 for KEY_TRADE, then spin and reclaim"
+      ],
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "gobbie-mystrix-presets-4000-4014",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Gobbie Mystery Box: trade items for tally and redeem a dial key",
+        "Gobbie Mystery Box: confirm a spin, collect a prize and reclaim a held prize",
+        "Gobbie Mystery Box: limited-time and daily dial availability"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.14",
+      "zone": {
+        "id": 230,
+        "name": "Southern San d'Oria"
+      },
+      "actor": {
+        "id": 17719641,
+        "name": "Mystrix",
+        "script": "Mystrix",
+        "source": "vendor/server data/zones/southern_san_doria/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/gobbie-mystrix-presets-4000-4014/Mystrix.lua",
+        "mount": "/server/scripts/zones/Southern_San_dOria/npcs/Mystrix.lua"
+      },
+      "events": {
+        "trigger": "With synS, synT and synU at 0 the image Gobbie handlers run unchanged. With synS or synT set, one preset event starts instead; synU replies with an update preset.",
+        "params": "Presets in presets. DEFAULT carries four used-dial bits in p0..p3, hide flags in p6 and the tally in p7 (image layout, trial input)."
+      },
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "INTRO (first visit)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mystrix": 4000
+            }
+          },
+          {
+            "n": 2,
+            "name": "DEFAULT, tally 100, no dial used, campaign dials hidden",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4480,
+              100
+            ],
+            "e": {
+              "Mystrix": 4001
+            }
+          },
+          {
+            "n": 3,
+            "name": "DEFAULT, special dial used (p0 = 1)",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4480,
+              100
+            ],
+            "e": {
+              "Mystrix": 4001
+            }
+          },
+          {
+            "n": 4,
+            "name": "DEFAULT, all four used bits set, tally 100",
+            "p": [
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              4480,
+              100
+            ],
+            "e": {
+              "Mystrix": 4001
+            }
+          },
+          {
+            "n": 5,
+            "name": "DEFAULT, campaign dials shown (hide flags 0), tally 100",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100
+            ],
+            "e": {
+              "Mystrix": 4001
+            }
+          },
+          {
+            "n": 6,
+            "name": "DEFAULT, tally 5 (below every dial cost)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4480,
+              5
+            ],
+            "e": {
+              "Mystrix": 4001
+            }
+          },
+          {
+            "n": 7,
+            "name": "HOLDING_ITEM zero params",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mystrix": 4002
+            }
+          },
+          {
+            "n": 8,
+            "name": "DAILY_COOLDOWN zero params (undecoded)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mystrix": 4005
+            }
+          },
+          {
+            "n": 9,
+            "name": "HIT_MAX zero params (undecoded)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mystrix": 4006
+            }
+          },
+          {
+            "n": 10,
+            "name": "RESULT zero params (undecoded)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mystrix": 4009
+            }
+          }
+        ],
+        "trade": [
+          {
+            "n": 1,
+            "name": "TRADE, item id in p0 (tally trade probe)",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mystrix": 4003
+            }
+          },
+          {
+            "n": 2,
+            "name": "TRADE, item id in p0 and quantity 1 in p1 (probe)",
+            "p": [
+              -1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mystrix": 4003
+            }
+          },
+          {
+            "n": 3,
+            "name": "BAD_TRADE, item id in p0",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mystrix": 4004
+            }
+          },
+          {
+            "n": 4,
+            "name": "KEY_TRADE, item id and dial 6 (LSB layout)",
+            "p": [
+              -1,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mystrix": 4010
+            }
+          },
+          {
+            "n": 5,
+            "name": "FULL_INV, item id and dial 6 (LSB layout)",
+            "p": [
+              -1,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mystrix": 4012
+            }
+          },
+          {
+            "n": 6,
+            "name": "OTHER_BAD_TRADE, item id in p0",
+            "p": [
+              -1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Mystrix": 4013
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "spin result: item 4096, dial 1, status 0 (LSB layout)",
+            "p": [
+              4096,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "not enough points: 1, dial 1, status 1 (LSB layout)",
+            "p": [
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 3,
+            "name": "dial already used: 1, dial 6, status 2 (LSB layout)",
+            "p": [
+              1,
+              6,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 4,
+            "name": "tally trade result probe: tally 100 in p0",
+            "p": [
+              100,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 5,
+            "name": "inventory full exit: item 4096, 0, 0, 1 (LSB layout)",
+            "p": [
+              4096,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "layout_source": "Mystrix 17719641 events [65535, 4000, 4001, 4002, 4009, 4003, 4004, 4005, 4006, 65535, 4010, 4011, 4012, 4013, 4014] (block 294); 4014 is not named in the image script in ROM/21/39.DAT, SHA256 9af8ffee2523e77e3bb857303fa6e39df2a573081d7a619a30c5599a120caa81, game 30261102_0. Event names and the DEFAULT layout come from the image script scripts/globals/gobbie_mystery_box.lua (LSB 73e01519) as trial input, not as behaviour authority. Event ids read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01); parameter slots are probes unless the registry entry says otherwise.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          106.0,
+          4.0,
+          53.5,
+          128
+        ],
+        "note": "About 2.5 yalms from the actor at the npcs.yaml height. Stage the character first with gobbie-box-staging-406-408. After a cross-zone !pos issue a second in-zone !pos to fix the height."
+      },
+      "limits": "Presets show client presentation only. Tally trade has no server logic here: no tally is added and no item is consumed. Prizes and spins run the image handler.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The TRADE event parameters, the extra last event, DAILY_COOLDOWN, HIT_MAX and RESULT parameters, and the tally-trade update reply are undecoded; their values are probes.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> gobbie-mystrix-presets-4000-4014  (after the staging fixture SQL)",
+        "!exec player:setLocalVar('synS',2) then Talk (DEFAULT tally 100); synS 3 to 6 for used-dial and tally variants",
+        "!exec player:setLocalVar('synT',1) then trade an item (event 800 with the item id in p0); synT 2 to 6 for the other trade events",
+        "synS, synT and synU at 0 run the image flow: trade key 8973 for KEY_TRADE, then spin and reclaim"
+      ],
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "stinknix-shop-20070-20071",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Stinknix: Celestite stock, purchase and refusal"
+      ],
+      "owner_bead": "kuluu-next-f6s0.28.15",
+      "zone": {
+        "id": 245,
+        "name": "Lower Jeuno"
+      },
+      "actor": {
+        "id": 17780841,
+        "name": "Stinknix",
+        "script": "Stinknix",
+        "source": "vendor/server data/zones/lower_jeuno/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/stinknix-shop-20070-20071/Stinknix.lua",
+        "mount": "/server/scripts/zones/Lower_Jeuno/npcs/Stinknix.lua"
+      },
+      "events": {
+        "trigger": "With synS and synE at 0 the image shop runs, plus one probe row when synC is set. With synS set, event 20070 or 20071 starts instead.",
+        "params": "Presets in presets. Probe row: synC item id, synPrice price in gil."
+      },
+      "presets": {
+        "talk": [
+          {
+            "n": 1,
+            "name": "20070 zero params (purpose undecoded)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Stinknix": 20070
+            }
+          },
+          {
+            "n": 2,
+            "name": "20071 zero params (purpose undecoded)",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Stinknix": 20071
+            }
+          },
+          {
+            "n": 3,
+            "name": "20070 p0 = 1",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Stinknix": 20070
+            }
+          },
+          {
+            "n": 4,
+            "name": "20071 p0 = 1",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "e": {
+              "Stinknix": 20071
+            }
+          }
+        ],
+        "update": [
+          {
+            "n": 1,
+            "name": "all zero",
+            "p": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "n": 2,
+            "name": "p0 = 1",
+            "p": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "layout_source": "Stinknix 17780841 carries 21 filler slots and events 20070 and 20071 (block 242) in ROM/21/54.DAT, SHA256 94a10cf70dffa1de440dfe728ed7d327520842626bd0643bd18908c0ce3b3956, game 30261102_0, read with scripts/event_dat_blocks.py by survey-485f-h5 (2026-12-01). The shop list is the image script scripts/zones/Lower_Jeuno/npcs/Stinknix.lua (LSB 73e01519) plus a probe row.",
+      "staging": {
+        "zone": 245,
+        "pos": [
+          -51.072,
+          5.149,
+          -119.2,
+          177
+        ],
+        "note": "About 2.5 yalms from the actor at (-51.072, 5.149, -116.699). After a cross-zone !pos issue a second in-zone !pos to fix the height."
+      },
+      "limits": "No Celestite stock is known. The probe row sells whatever item id the trial driver names, at a price the driver names.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "The Celestite item id, its price and the purpose of events 20070 and 20071 are undecoded. The probe row (synC, synPrice) is an arbitrary trial value. Retail stock needs a retail source.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> stinknix-shop-20070-20071",
+        "Talk with all selectors 0: the image seven-item shop (baseline of the generic shop window)",
+        "!exec player:setLocalVar('synC',<item id>) and !exec player:setLocalVar('synPrice',1000), then Talk: the probe row shows in the shop list; compare Buy, quantity, insufficient-gil and full-bag refusals",
+        "!exec player:setLocalVar('synS',1) then Talk: event 20070; synS 2 for 20071; capture both clients"
+      ],
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "gobbie-box-staging-406-408",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Gobbie Mystery Box: trade items for tally and redeem a dial key",
+        "Gobbie Mystery Box: confirm a spin, collect a prize and reclaim a held prize",
+        "Gobbie Mystery Box: limited-time and daily dial availability"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.14",
+      "commands": [
+        "python3 scripts/synthetic_provider.py sql \"UPDATE chars SET timecreated=NOW()-INTERVAL 60 DAY WHERE charname='<char>'\"   # box needs 45 days of age (GOBBIE_BOX_MIN_AGE)",
+        "python3 scripts/synthetic_provider.py sql \"UPDATE char_points cp JOIN chars c ON c.charid=cp.charid SET cp.daily_tally=100 WHERE c.charname='<char>'\"   # -1 starts the intro",
+        "python3 scripts/synthetic_provider.py sql \"DELETE v FROM char_vars v JOIN chars c ON c.charid=v.charid WHERE c.charname='<char>' AND v.varname IN ('gobbieBoxUsed','gobbieBoxHoldingItem')\"",
+        "!zone 232 then !pos -0.7 -8 -132.7 232 (Habitox); Bastok Mines Bountibox !pos 80.5 0 -85.5 234; Southern San d'Oria Mystrix !pos 106 4 53.5 230",
+        "406 key redemption: !additem 8973 1, trade the key from the Items menu (KEY_TRADE 812, dial 6); !additem 9217 1 for the abjuration dial, 9218 for fortune",
+        "407 held prize: !exec player:setCharVar('gobbieBoxHoldingItem',4096) then Talk (HOLDING_ITEM 799); fill the bag with !additem until full to see the refusal",
+        "407 spin: Talk, Open the box, pick dial 1 (10 points), confirm; leave with the bag full to hold the prize",
+        "408 used bit: !exec player:setCharVar('gobbieBoxUsed',1) (special dial used; bit 1 Adoulin, 2 Pictlogica, 3 Wanted; 15 sets all)"
+      ],
+      "layout_source": "Image script scripts/globals/gobbie_mystery_box.lua (LSB 73e01519): keyToDial 8973, 9217, 9218, 9274; costs 10 and 50; char vars gobbieBoxUsed and gobbieBoxHoldingItem; ENABLE_DAILY_TALLY on, GOBBIE_BOX_MIN_AGE 45. SQL follows docs/trial-staging-recipes-20261201.json#recipes/gobbie-mystery-box. Staging only; no behaviour authority.",
+      "staging": {
+        "zone": 232,
+        "pos": [
+          -0.7,
+          -8.0,
+          -132.7,
+          64
+        ],
+        "note": "Port San d'Oria Habitox. Character must be offline for the SQL."
+      },
+      "limits": "Real image logic runs. Trade for tally has no image logic; use the presets of gobbie-habitox-presets-797-816.",
+      "probe_variant": "Campaign dials (hide flags 0) and the anniversary key 9274 table are incomplete in the image; a prize list is not a retail list.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "gobbie-box-daily-rollover-408",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Gobbie Mystery Box: limited-time and daily dial availability"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.14",
+      "commands": [
+        "Stage the character as in gobbie-box-staging-406-408 with daily_tally 50 and !exec player:setCharVar('gobbieBoxUsed',15)",
+        "Open the box once and capture the dial list (all four used bits set)",
+        "!addtime 3600   # one Earth hour crosses at least one Vana'diel midnight (a Vana'diel day lasts 57.6 minutes); repeat until the map log shows 'Distributed daily tally points'",
+        "Talk again: expect tally 60 and the used bits cleared (UpdateDailyTallyPoints adds DAILY_TALLY_AMOUNT 10 and deletes gobbieBoxUsed for every character)",
+        "lock release resets the clock offset and the database"
+      ],
+      "layout_source": "src/world/daily_tally.cpp and time_server.cpp in LSB 73e01519: the Vana'diel day change runs UpdateDailyTallyPoints. Settings ENABLE_DAILY_TALLY 1, DAILY_TALLY_AMOUNT 10, DAILY_TALLY_LIMIT 50000. Server rule as trial input, not client authority.",
+      "staging": {
+        "zone": 232,
+        "pos": [
+          -0.7,
+          -8.0,
+          -132.7,
+          64
+        ],
+        "note": "Port San d'Oria Habitox. Needs the server:lock lease for !addtime (permission 5)."
+      },
+      "limits": "Rollover is LSB server behaviour; the pairing scores how each client presents the refreshed tally and cleared dials.",
+      "probe_variant": "The retail daily amount and the dates of limited-time dials are not known from the image; campaign windows are not staged.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "lucky-roll-mileon-staging",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Lucky Roll: wager, disclose daily tally, resolve threshold bonus and repeat eligibility"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.13",
+      "commands": [
+        "!zone 247 then !pos 26.08 9.201 62.8 247 (Mileon, actor 17788987, event 100)",
+        "!exec GetNPCByID(17788987):setLocalVar('[LuckyRoll]Rabao',399)   # shared tally just under 400",
+        "python3 scripts/synthetic_provider.py sql \"DELETE v FROM char_vars v JOIN chars c ON c.charid=v.charid WHERE c.charname='<char>' AND v.varname IN ('[LuckyRoll]Played','RabaoLastWon')\"   # character offline",
+        "Talk, wager 100 gil (needs gil >= 100; !addgil 5000 if short), roll, finish; Talk again for the repeat refusal",
+        "!exec GetNPCByID(17788987):setLocalVar('[LuckyRoll]Rabao',398) for an exact-400 or close-miss run (a roll of 1 or 2 reaches 399 to 400)"
+      ],
+      "layout_source": "Image script scripts/zones/Rabao/npcs/Mileon.lua (LSB 73e01519): local var [LuckyRoll]Rabao, char vars [LuckyRoll]Played and RabaoLastWon, event 100. docs/trial-staging-recipes-20261201.json#recipes/lucky-roll. Staging only.",
+      "staging": {
+        "zone": 247,
+        "pos": [
+          26.08,
+          9.201,
+          62.8,
+          213
+        ],
+        "note": "About 2.5 yalms from Mileon at (26.08, 9.201, 65.297). The tally is shared NPC state: hold server:lock alone."
+      },
+      "limits": "Real image logic runs; win thresholds are image rules, not retail authority. The Norg Repat counterpart is not staged.",
+      "probe_variant": "The retail tally disclosure and bonus thresholds are checked against pinned messages 10331-10344 only.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
     }
   ],
   "gaps": [
@@ -11496,6 +13648,63 @@
       "fixture": "harvest-festival-2005-settings",
       "route": "Harvest Festival part only. Sunbreeze, Doll Festival and flower viewing have no LSB script.",
       "not_producible": "Sunbreeze, Doll Festival and flower viewing: the client gate (date or server flag) is not traced, so no fixture can be named yet."
+    },
+    {
+      "scenario": "Gobbie Mystery Box: trade items for tally and redeem a dial key",
+      "family": "npc",
+      "owner_bead": "kuluu-next-f6s0.27.14",
+      "fixture_group": "npc-minigames",
+      "fixture_kind": "event-overlay",
+      "route": "Key trade runs the image flow after gm-command staging; the tally trade has no image logic, so Habitox, Bountibox and Mystrix presets start events 800 to 803 and 812 to 816 as probes.",
+      "fixtures": [
+        "gobbie-box-staging-406-408",
+        "gobbie-habitox-presets-797-816",
+        "gobbie-bountibox-presets-6000-6014",
+        "gobbie-mystrix-presets-4000-4014"
+      ]
+    },
+    {
+      "scenario": "Gobbie Mystery Box: confirm a spin, collect a prize and reclaim a held prize",
+      "family": "npc",
+      "owner_bead": "kuluu-next-f6s0.27.14",
+      "fixture_group": "npc-minigames",
+      "fixture_kind": "gm-command",
+      "route": "Image flow after staging: tally 100, held-prize char var, full bag.",
+      "fixtures": [
+        "gobbie-box-staging-406-408",
+        "gobbie-habitox-presets-797-816"
+      ]
+    },
+    {
+      "scenario": "Gobbie Mystery Box: limited-time and daily dial availability",
+      "family": "npc",
+      "owner_bead": "kuluu-next-f6s0.27.14",
+      "fixture_group": "npc-minigames",
+      "fixture_kind": "gm-command",
+      "route": "Used bits through char var gobbieBoxUsed; daily rollover through !addtime on the lock server; campaign dials only by hide-flag preset.",
+      "fixtures": [
+        "gobbie-box-daily-rollover-408",
+        "gobbie-box-staging-406-408",
+        "gobbie-habitox-presets-797-816"
+      ]
+    },
+    {
+      "scenario": "Stinknix: Celestite stock, purchase and refusal",
+      "family": "vendor",
+      "owner_bead": "kuluu-next-f6s0.28.15",
+      "fixture_group": "vendor-exchange-synthetic",
+      "fixture_kind": "event-overlay",
+      "route": "Image shop plus a probe row (synC, synPrice); events 20070 and 20071 by preset. Retail stock stays unknown.",
+      "fixture": "stinknix-shop-20070-20071"
+    },
+    {
+      "scenario": "Lucky Roll: wager, disclose daily tally, resolve threshold bonus and repeat eligibility",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.13",
+      "fixture_group": "npc-minigames",
+      "fixture_kind": "gm-command",
+      "route": "Image Mileon flow after setting the NPC tally and clearing char vars.",
+      "fixture": "lucky-roll-mileon-staging"
     }
   ]
 }

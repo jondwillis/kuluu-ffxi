@@ -2,39 +2,95 @@
 -- SYNTHETIC PROVIDER OVERLAY (kuluu-next-f6s0.27.13). Not LSB-produced behaviour.
 -- Area: Lower Jeuno (245)
 --  NPC: Game Table, actor 17780925 (published by data/zones/lower_jeuno/npcs.yaml)
--- The image has no working handler for this actor. This overlay starts original client event ids
--- on the published actor with the parameters named below. No dialogue, eligibility, trade
--- validation, reward or persistence is implemented. Event ids come from the zone 245 event DAT.
--- Parameters are named in the registry entry.
+-- The image has no working handler for this actor.
+-- This overlay starts original client event ids on the published actor with parameters chosen by
+-- the trial driver. No dialogue, eligibility, reward or persistence is implemented here. Event ids
+-- come from ROM/21/54.DAT. Parameters are named in the registry entry.
+-- Selectors are per-player local variables set with GM chat, for example
+-- !exec player:setLocalVar('synS', 1). Talk uses preset synS and an update reply uses synU.
+-- With synS at 0, synE and synP0..synP7 give a free probe. With every selector at 0 each Talk starts the next default step (cycle table).
 -----------------------------------
 ---@type TNpcEntity
 local entity = {}
 
--- Each actor id has its own list of steps. Each Talk starts the next step of that actor's list.
--- The counter is a per-player, per-actor local variable. A step is { event id, { eight parameters } }.
-local byId = {
-    [17780925] = { { 10073, { 0, 0, 0, 0, 0, 0, 0, 0 } } },
-    [17780926] = { { 10074, { 0, 0, 0, 0, 0, 0, 0, 0 } } },
-    [17780927] = { { 10075, { 0, 0, 0, 0, 0, 0, 0, 0 } } },
+-- Actor id of the first actor this script serves. A later actor adds its offset to every event id.
+local first = 17780925
+
+-- A preset is { e = event id of the first actor, p = { eight parameters } }. A -1 in a trade preset
+-- is replaced by the item id of the first traded item.
+local talk = {
+    { e = 10073, p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- 10073 zero params (table 1; tables 2 and 3 add their actor offset)
+    { e = 10073, p = { 1, 0, 0, 0, 0, 0, 0, 0 } }, -- 10073 p0 = 1
+    { e = 10073, p = { 2, 0, 0, 0, 0, 0, 0, 0 } }, -- 10073 p0 = 2
+    { e = 10073, p = { 100, 0, 0, 0, 0, 0, 0, 0 } }, -- 10073 p0 = 100 (entry fee probe)
+    { e = 10073, p = { 0, 100, 0, 0, 0, 0, 0, 0 } }, -- 10073 p1 = 100
+    { e = 10073, p = { 1, 1, 0, 0, 0, 0, 0, 0 } }, -- 10073 p0 = 1, p1 = 1
+    { e = 10073, p = { 1, 100, 1, 0, 0, 0, 0, 0 } }, -- 10073 p0 = 1, p1 = 100, p2 = 1
 }
 
-entity.onTrigger = function(player, npc)
-    local steps = byId[npc:getID()]
-    if steps == nil then
-        return
+local upd = {
+    { p = { 0, 0, 0, 0, 0, 0, 0, 0 } }, -- all zero
+    { p = { 1, 0, 0, 0, 0, 0, 0, 0 } }, -- p0 = 1
+    { p = { 1, 1, 1, 0, 0, 0, 0, 0 } }, -- p0 = 1, p1 = 1, p2 = 1
+}
+
+-- Default steps when synS and synE are 0: each Talk starts the next step of this list, cycling per player.
+local cycle = {
+    { e = 10073, p = { 0, 0, 0, 0, 0, 0, 0, 0 } },
+}
+
+local function pick(player, npc, list, selector, eventVar)
+    local s = player:getLocalVar(selector)
+    local offset = npc:getID() - first
+    local ev = nil
+    local p = {}
+    if s > 0 and list[s] then
+        ev = list[s].e + offset
+        for i = 1, 8 do p[i] = list[s].p[i] end
+    else
+        ev = player:getLocalVar(eventVar)
+        for i = 0, 7 do p[i + 1] = player:getLocalVar('synP' .. i) end
+        if ev == 0 then
+            return nil, p
+        end
     end
-    local key = 'syntheticEvent' .. npc:getID()
-    local n = player:getLocalVar(key)
-    player:setLocalVar(key, (n + 1) % #steps)
-    local step = steps[n + 1]
-    local p = step[2]
-    player:startEvent(step[1], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8])
+    return ev, p
 end
 
+entity.onTrigger = function(player, npc)
+    local ev, p = pick(player, npc, talk, 'synS', 'synE')
+    if ev == nil then
+        local steps = cycle
+        local key = 'syntheticEvent' .. npc:getID()
+        local n = player:getLocalVar(key)
+        player:setLocalVar(key, (n + 1) % #steps)
+        local step = steps[n + 1]
+        local q = step.p
+        player:startEvent(step.e + npc:getID() - first, q[1], q[2], q[3], q[4], q[5], q[6], q[7], q[8])
+        return
+    end
+    player:startEvent(ev, p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8])
+end
+
+-- Reply to a client event update with eight parameters: preset synU, or synU0..synU7 when synU is 99.
+-- With synU at 0 no reply is sent.
 entity.onEventUpdate = function(player, csid, option, npc)
+    local s = player:getLocalVar('synU')
+    local p = nil
+    if s == 99 then
+        p = {}
+        for i = 0, 7 do p[i + 1] = player:getLocalVar('synU' .. i) end
+    elseif s > 0 and upd[s] then
+        p = upd[s].p
+    end
+    if p then
+        player:updateEvent(p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8])
+
+    end
 end
 
 entity.onEventFinish = function(player, csid, option, npc)
+
 end
 
 return entity
