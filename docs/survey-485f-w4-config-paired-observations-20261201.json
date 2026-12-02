@@ -1,0 +1,96 @@
+{
+ "title": "Config client-local paired observations, idle timer and icon type (survey-485f-w4)",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w4",
+ "beads": [
+  "kuluu-next-vxne.9.5",
+  "kuluu-next-vxne.9.2.1",
+  "kuluu-next-vxne.8.3",
+  "kuluu-next-3l5b",
+  "kuluu-next-zdd.20",
+  "kuluu-next-vxne.9.1",
+  "kuluu-next-vxne.15",
+  "kuluu-next-vxne.4.2",
+  "kuluu-next-vxne.6.3",
+  "kuluu-next-eww3"
+ ],
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "profile": "run-reference.py --reference-profile baseline --accept-agreement; launches baseline-77020tzp (and two relaunches); live_verified false, generated settings, dummy audio, 1280x720",
+   "control_port": 54361,
+   "host": "MacBookPro.lan"
+  },
+  "kuluu": {
+   "executable": "target/debug/kuluu",
+   "sha256": "a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08",
+   "profile": "run-client.py --menu-profile baseline, Minimum 30 FPS, isolated HOME, 1280x720, key drive 127.0.0.1:55361",
+   "source_head": "binary built by another session; exact commit not verified"
+  },
+  "server": "xi-trial (shared), no clock change"
+ },
+ "fixture": {
+  "pair": "svref1111/svnat1111",
+  "reference_character": "Surveyref (char 9)",
+  "kuluu_character": "Surveynat (char 10)",
+  "snapshot": "artifacts/survey-485f/w4/fixture/before.sql, after.sql",
+  "restoration": "char 10 moved with !pos to West Ronfaure (-432,-50,368), restored by UPDATE chars to zone 234; char_flags.disconnecting for char 9 left at 1 by the reference auto-disconnect, reset to 0. Launch-local Config (Global idle 10, Misc Icon Type 1) discarded with each launch; both clients ended on Icon Type 2 / idle OFF defaults in new launches.",
+  "shutdown": "Reference /shutdown unloaded the control addon but the process kept running; the owned process (pid 53561) was ended with SIGTERM after 3 minutes. Account session row was already cleared."
+ },
+ "cases": [
+  {
+   "id": "auto-disconnect-input-reset",
+   "settings": "Global Auto-Disconnect 10 min on both clients",
+   "reference": {
+    "run1": "idle timer set 02:00:27Z (last control key). Control-port key 'right' at 02:04:31Z. 'Auto-disconnect in 60 seconds.' printed by 02:10:11Z (limit-60 s from 02:00:27Z, so the key did not reset it). Executing line then ending dialog, process exited 02:13Z.",
+    "run2": "timer set 02:16:41Z. SDL_PushEvent key event (scancode x) at 02:19:41Z: warning seen by 02:26:13Z (expected 02:25:41Z if not reset; 02:28:41Z if reset). SDL_PushEvent pointer click at 02:26:21Z: 'Executing auto-disconnect.' by 02:27:06Z, so not reset.",
+    "conclusion": "Control-port keys, injected SDL key events and injected SDL pointer events do not reset the reference idle timer. Real device input was not delivered; the real-input reset rule is unobserved."
+   },
+   "kuluu": "Kuluu key-drive key 'right' at 02:05:36Z reset the timer: warning at 02:14:36Z (+9:00), executing at 02:15:36Z (+10:00), process exited 02:15:46Z (artifacts/survey-485f/w4/kuluu.log).",
+   "frames": [
+    "artifacts/survey-485f/w4/ref/i1.png",
+    "artifacts/survey-485f/w4/ref/j1.png",
+    "artifacts/survey-485f/w4/kuluu/k50.png"
+   ],
+   "outcome": "unverified (real-input reset not reachable with injected input; needs CUA or hardware input)"
+  },
+  {
+   "id": "icon-type-magic",
+   "settings": "Config > Misc. Icon Type 1 then 2",
+   "reference": "Icon Type 1 Magic list: grey disc for every row (ref/t1magic.png). Items list shows item icons unchanged (ref/t1items.png). Type 2 restored (ref/e5.png). Job Abilities not reached (menu position).",
+   "kuluu": "Icon Type 1 applied (k30/k31): Magic list keeps Type 2 spell icons (kuluu/k25m.png); Items list unchanged (kuluu/k26i.png). Type 2 restored (k32).",
+   "outcome": "different/needs-fix, bead kuluu-next-vxne.27; Abilities and status icons not captured"
+  },
+  {
+   "id": "software-keyboard",
+   "note": "Ref Misc.4 Full set and chat entry reopened; no keyboard shown by keyboard entry, matching the 20261128 case. Gamepad branch needs the patched gamepad root. No new row."
+  },
+  {
+   "id": "macro-line-auto-translate",
+   "reference": "Ref macro line editor: '/p ' then control Tab left the line at '/p |' (ref/f9.png), same as 20261128. Chat line '/p ' + Tab (control key) did not open the picker in this run either (ref/g1.png, g2.png) although SDL/real Tab did in survey 61fc g1, so injected control Tab is not a valid route. SDL Tab in macro editor not repeated.",
+   "outcome": "inconclusive"
+  },
+  {
+   "id": "macro-books",
+   "reference": "Book Options list shows Confirm, Change Name, Copy, Paste (dim), Delete (ref/f4.png); Copy line option row in set (ref/f7.png: Copy highlights help 'Copy macro button content into temporary memory'). Kuluu Options list identical rows (kuluu/k28 as seen). Corruption notice not run.",
+   "outcome": "not scored"
+  },
+  {
+   "id": "fight-based-cases",
+   "cases": [
+    "vxne.9.1",
+    "vxne.4.2"
+   ],
+   "note": "Both clients placed in West Ronfaure near Forest Hare (!pos on Kuluu). Kuluu /targetnpc selected the hare and /attack returned 'Unable to see the Forest Hare.' (kuluu/fight2.png, fight3.png); key-drive Up hold did not move the character. No fight reached; no rows."
+  }
+ ],
+ "not_reached": [
+  "kuluu-next-vxne.15",
+  "kuluu-next-vxne.6.3",
+  "kuluu-next-eww3",
+  "kuluu-next-vxne.9.1",
+  "kuluu-next-vxne.4.2"
+ ]
+}
