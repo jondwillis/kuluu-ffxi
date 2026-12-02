@@ -4524,7 +4524,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "Talk starts event base with args (max items, brew flag, ..., bonanza id). The client sends option with low byte 2 and the chosen number in option>>8. Server update replies param7: 0 accept, 1 no gil or no slot, 3 already holds one. Finish option 3 charges 200000 gil and gives the item (LSB names it 'Bonanza Pearl'; verify the pinned string says marble).",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
-    "survey_2026_12_01_r3": "Port Bastok Bonanza Moogle 17744045 event 467: quiz if p1=0 (12742), menu 12745, purchase 12758/12759, own number 12761 (0-999, else 12767), confirm 12763 default row 1, price 12764/12765 (200000), result 2 | number<<8; p7 codes 12766/12799/12801.; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "Port Bastok Bonanza Moogle 17744045 event 467: quiz if p1=0 (12742), menu 12745, purchase 12758/12759, own number 12761 (0-999, else 12767), confirm 12763 default row 1, price 12764/12765 (200000), result 2 | number<<8; p7 codes 12766/12799/12801.; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Producible offline as fixture bonanza-moogle-talk-467 (overlay replacing Bonanza_Moogle.lua, event 467 with a p7 update reply); the dated window in events/mog_bonanza.lua is bypassed, not enabled. Reply code mapping is probe_variant. Provider stays reachable-with-staging; reveal NPC 17744045 with !exec setStatus(0)."
    },
    "evidence": "Matched top-menu row does not exercise marble purchase or number entry."
   },
@@ -4624,7 +4625,8 @@
     "client_contract": "Harvest: 2005 behaviour, including HQ upgrade of Pumpkin Head and Trick Staff on wearing the NQ item. Other three: decorations and NPCs only from client zone data and date (inference).",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "split_recommended": "only Harvest Festival has an LSB script; Sunbreeze, Doll Festival and flower viewing have none",
-    "survey_2026_12_01_r3": "Split recommended: Harvest Festival is covered by kuluu-next-f6s0.27.35; Sunbreeze, Doll Festival and Hanami need one gap each; their client data were not traced in this pass.; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "Split recommended: Harvest Festival is covered by kuluu-next-f6s0.27.35; Sunbreeze, Doll Festival and Hanami need one gap each; their client data were not traced in this pass.; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Harvest Festival part is producible as settings-overlay harvest-festival-2005-settings (XI_MAIN_HALLOWEEN_2005 and XI_MAIN_HALLOWEEN_YEAR_ROUND via lock acquire --settings; key names unverified until the map log shows the event). Sunbreeze, Doll Festival and flower viewing have no LSB script and no traced client gate: not producible, reason class undecided. Split the row per event."
    },
    "evidence": "Bundle of several events; split per event when trialled."
   },
@@ -11683,7 +11685,8 @@
     "kuluu_state": "absent beyond generic event path; Zeid cipher award and full-bag refusal already paired (docs/festive-moogle-*)",
     "client_contract": "The pell type selects the reward table (red = type 1, ochre = type 3). Equipment category 1 and items category 2. A selected item delivers it; otherwise the pell is returned with ITEM_RETURNED.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
-    "survey_2026_12_01_r3": "No new trace; existing contract stands.; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "No new trace; existing contract stands.; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Stock LSB script, no overlay: fixture festive-moogle-pell-redeem lists the GM staging (!additem 8714 or 9158, zone 232, trade event 807). Branches not yet paired: other reward rows, full-bag refusal on the red list, ochre cipher award."
    }
   },
   {
@@ -11702,7 +11705,8 @@
     "kuluu_state": "absent",
     "client_contract": "Retail behaviour only from the SE September 2026 announcement. The client-visible effect would be an item-obtained message at relog or zone.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
-    "survey_2026_12_01_r3": "No client event; only the standard item-obtained message after zone-in or relog. Stays not-yet-producible.; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "No client event; only the standard item-obtained message after zone-in or relog. Stays not-yet-producible.; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h4": "No fixture. Only the standard item-obtained message would be visible after a zone-in or relog and there is no LSB hook; staying not-yet-producible. Smallest alternative: !additem on a relogged character shows the same message but does not exercise the deferral, so it would not score this row."
    }
   },
   {
@@ -11787,7 +11791,8 @@
     "client_contract": "Per pinned event data in the 31 Bead: greeting, weapon preview ('View which?') with an item detail card, then confirmation.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01": "partial 2026-12-01 run 4: start line 1057 paired (matched row). Reforge branch still open: startEvent never reached it with any parameter; try the Trade route with a reforgeable item, which needs a staged inventory item.",
-    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.55; Reforge branch is event 1059 (11527 Reforge the {item p0}?, query 11528 default No), not a param of 1058. 1058 p0=0 gives 11506 and the Iris explanation 11507-11524.; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.55; Reforge branch is event 1059 (11527 Reforge the {item p0}?, query 11528 default No), not a param of 1058. 1058 p0=0 gives 11506 and the Iris explanation 11507-11524.; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Fixture smithy-moogle-talk-1057 extended: Talk starts 1057, successive Trades start 1058 (p0 0, p0 20663) and 1059 (reforge confirm, p0 20663 and 21540). Registry DAT hash corrected to the measured c68cacd2... Award and Iris consumption are not producible."
    }
   },
   {
@@ -11826,7 +11831,8 @@
     "client_contract": "Zone 249 event 404: 8405 round {p0 bits 0-7}, 8406/8407, query 8408 with Check/Receive wording from phase bits; overall query 8429, warning 8420, confirm 8422 (exemplar) / 8423 (EXP), result bits 0-5 kind (2/3) and bits 16-31 = 2; item 8425/8426. Event 405 is a debug menu.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "staging": "Overlay Coordinator_Moogle (Mhaura 17797321, cutscene_only; setStatus(0)) event 404 with round and phase bits in p0.",
-    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.52; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.52; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Fixture coordinator-moogle-talk-404 (Mhaura 17797321, reveal with setStatus(0)) starts event 404 with round and phase probes. Wording-phase bit map and reward amounts that use the parameter extension are probe_variant; an update reply may be needed."
    }
   },
   {
@@ -11846,7 +11852,8 @@
     "client_contract": "Text in zones 230/235/238 (zone 235: 15215-15272): registration 15226, rules 15228-15243, query 15245, prizes 15248-15259; trap feedback zone messages 15260-15272. Registration actors 17739949 (545/547) and 17740021 (694/695).",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "staging": "Overlay on Bastok Markets 17740021 (events 694/695, needs placement) and inject-command 0x02A messages 15261/15264/15271.",
-    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.54; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.54; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Partly producible: overlays on the two unplaced Moogle actors 17740021 (694/695) and 17739949 (545/547), which need !exec setPos and setStatus, plus zone messages 15261, 15264, 15271 (zone-msg-elite-trap-*). The mounts over scripts named blank and NPC[ad] are untested. Timed traps, /stare targeting and energy are not producible (server logic)."
    }
   },
   {
@@ -11885,7 +11892,8 @@
     "client_contract": "Zone 100 events: 71 queries 8272/8292/8297/8308 (results 300/310 start, 201 decline; p2 scent doses), 72 exchange 8328/8329/8330 (results 601/701/1001...), 76 tally p3-p7 counts 8320-8323 and menu 8326 (510/502), 77 menu 8326, 78 busy 8324.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "staging": "Overlay on West Ronfaure Moogle 17187573 keyed by npc:getID(), events 71/72/76/77 with local-var params.",
-    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.53; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.53; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Overlay on West Ronfaure Moogle 17187573 (mog-cowboy-talk-71-78 extended with probe steps 7-11 for events 71, 72 and 76). Cows, calves, herding and the Cattlepult are not producible (server logic)."
    }
   },
   {
@@ -11947,7 +11955,8 @@
     "kuluu_state": "absent",
     "client_contract": "Zone NPC trades. Wearing the NQ Pumpkin Head or Trick Staff and trading upgrades it to Horror Head (13917) or Treat Staff (17566), and so on. Retail costume trades beyond the 2005 flow are not implemented upstream.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
-    "survey_2026_12_01_r3": "No new trace; reachable-with-staging route stands.; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "No new trace; reachable-with-staging route stands.; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Producible as settings-overlay harvest-festival-2005-settings (stock harvest_festivals.lua, 2005 flow). Treat items and NPC list come from the image script at trial time (probe_variant); NQ Pumpkin Head 13916 and Trick Staff 17565 verified in item_basic.sql."
    }
   },
   {
@@ -12861,7 +12870,8 @@
     "provider": "reachable-with-staging",
     "staging": "Red pell plus one owned Rare/Ex item from the red list; trade the pell (owned mask in p2).",
     "client_contract": "Event [zone][3] p2 is the owned Rare/Ex mask; compare rows with p2 = 0 and with the owned bit set.",
-    "survey_2026_12_01_r3": "spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Stock LSB script: fixture festive-moogle-owned-rare-ex-mask owns Echad ring 27556 (Rare/Ex) before trading a red pell, compared with the unowned run. Bit-to-row rendering is the observation (probe_variant)."
    }
   },
   {
