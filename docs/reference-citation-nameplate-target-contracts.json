@@ -1,0 +1,616 @@
+{
+  "batch": "UI-C8",
+  "bead": "kuluu-next-dwfc.9",
+  "scope": "22 indexed citations in six nameplate and target-cursor files. Desk reconciliation of stored executable evidence, pinned static research and current Kuluu contracts. No client, server, build or production edit.",
+  "index": {
+    "path": "docs/reference-citation-audit.json",
+    "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+    "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+  },
+  "sources": [
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "indexed_sha256": "d499fd2c04bbd171d39fa159034914f3d9de9cd014677169833638fe4f44614e",
+      "current_sha256": "fa47baf2a191ab81ae158e7e7b80c56cac352e780ffc0583e379d1304e2e8172",
+      "citations": 12,
+      "drift": "file changed; every indexed line text found once, relocated"
+    },
+    {
+      "path": "kuluu-render/src/nameplate_final_pass.rs",
+      "indexed_sha256": "0611d6ead245f219feb846198d411e000a030db49a3fed1b45cf916b0c24d3ea",
+      "current_sha256": "3dc1c6b46524d1a1db6aa4f02d856c1a6f33c905d26a29bfa7b181658674c2c6",
+      "citations": 1,
+      "drift": "file changed; every indexed line text found once, relocated"
+    },
+    {
+      "path": "kuluu-render/src/nameplate_icons.rs",
+      "indexed_sha256": "53ee98fc2c419d8281965379b6a76d4266d1a7637f84a39605178fe84fc573dc",
+      "current_sha256": "6c7afcdcff3e267d846814db3618af51ab4b81d817f886d390536149130a0a2d",
+      "citations": 1,
+      "drift": "file changed; every indexed line text found once, relocated"
+    },
+    {
+      "path": "kuluu-render/src/nameplate_marker.rs",
+      "indexed_sha256": "141fa755ff3e6fc05446ce87ffb4a6b90d060cda25b4f915db132fe9b0105398",
+      "current_sha256": "f9a91eea36d1ca23833f4c773c46900da2491153d77be1886113b2b157d39c68",
+      "citations": 6,
+      "drift": "file changed; every indexed line text found once, relocated"
+    },
+    {
+      "path": "kuluu-render/src/nameplate_overlay.rs",
+      "indexed_sha256": "6dca3789ab9e11a61dcf7f2b3496e1438c986f78ce5fd9d36839ade274b2b9ef",
+      "current_sha256": "6dca3789ab9e11a61dcf7f2b3496e1438c986f78ce5fd9d36839ade274b2b9ef",
+      "citations": 1,
+      "drift": "none"
+    },
+    {
+      "path": "kuluu-render/src/target_cursor.rs",
+      "indexed_sha256": "2ddcddafd722aea726c2c88be2f1e56c302e0a2959bb46818390adb367fb914d",
+      "current_sha256": "9a3f1261c4d4a035cc979babdd621aa44250b5b9efe53c9e05d3cd1f0e2c691b",
+      "citations": 1,
+      "drift": "file changed; every indexed line text found once, relocated"
+    }
+  ],
+  "audit_head": "2d056cb4a86bc1a3220bd0d92f855ed71b512215",
+  "prior_audit_check": "No earlier docs/reference-citation-*-contracts.json lists any of these six files. UI-C6 covered nameplate_color.rs only.",
+  "authority": "research/XIClient and research/xim citations keep attribution only. Claims below rest on identified executable captures (reference pin 4cb22de/game 30261102_0, or October feca21f0/30261006_0 where named) or pinned static reading of build/reference-november at 4cb22de. No generated code is copied; guest details stay in the cited research document.",
+  "reference_identity": {
+    "november": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game": "30261102_0",
+      "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "executable": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+      "profile": "launcher baseline, 1280x720"
+    },
+    "october": {
+      "pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "game": "30261006_0",
+      "game_dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "executable": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+      "used_for": "nameplate-size observations (kuluu-next-1r1f) only"
+    },
+    "static": {
+      "tree": "build/reference-november/generated/all (pin 4cb22de)",
+      "file_sha256": {
+        "funcs_010.c": "564538b124849ecd19a0070acc75792033f2b2b65657f2d9bd7dcda58cca2fc8"
+      },
+      "read": "primary marker selector, desk re-read confirming F6 of docs/conflict-nameplate-colour-research-20261202.md and its actor-id branches"
+    }
+  },
+  "citations": [
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "indexed_line": 34,
+      "line": 37,
+      "line_sha256": "6fe8e9e049c730ccc16ea286e7cd6ca0b8982e66b0f6b69eddc04aa0ddf31863",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Fixed nameplate projection: near plane 0.1 yalm, far plane 65535, independent of the user camera projection.",
+      "disposition": "partial",
+      "evidence": "docs/combat-popup-observations.md 'Matched camera' (kuluu-next-91aj, 2026-11-24): reference projection read through d3d8_get_transform has a 0.1 near plane and no far plane.",
+      "limits": [
+        "Observed projection has no far plane; the 65535 constant differs from it by less than 2e-6 in z_ndc, so no visible gap is claimed.",
+        "Independence from a user-changed camera projection was not exercised."
+      ],
+      "next_existing_work": [
+        "kuluu-next-91aj",
+        "kuluu-next-tmsm"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "indexed_line": 39,
+      "line": 42,
+      "line_sha256": "4b8f9abc218b14990f2a603a3ce47b40b0c93a1ca4618bf48fb926598d358700",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Fixed-point view depth: z_ndc times 4096.",
+      "disposition": "partial",
+      "evidence": "Same 91aj trial: four Forest Hare names at measured view depths 9.53, 15.14, 23.29, 34.28 yalms. Letter rows match Kuluu within 1 px; width ratios 1:0.65:0.45:0.35 fit the law (4 + 409.6/d)/80 that this constant, the near plane and the fade bounds produce together.",
+      "limits": [
+        "The scale constant is identifiable only jointly with near plane and fade bounds.",
+        "Names are 7-11% wider across in the reference (host aspect, kuluu-next-tmsm)."
+      ],
+      "next_existing_work": [
+        "kuluu-next-91aj",
+        "kuluu-next-tmsm"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "indexed_line": 41,
+      "line": 44,
+      "line_sha256": "f8e58ea2b9eaeafa695cfdf254d005d08d9c97507fecc0f7dee43126bb402c2d",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Names with fixed-point depth at or past 4096 (z >= 1) are rejected.",
+      "disposition": "unresolved caller",
+      "evidence": "None. With the observed near 0.1 and no far plane, finite depths never reach the bound; the far floor (about 0.0625 scale) was not sampled.",
+      "limits": [
+        "Reject rule and far-floor visibility need a distant-name capture at known depth."
+      ],
+      "next_existing_work": [
+        "kuluu-next-91aj"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "indexed_line": 44,
+      "line": 47,
+      "line_sha256": "527eb3a4f6b358bf59be01c1b8b4002a6ffc93de447dba497ee049f6f70e7085",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Depth ramp: full scale below fixed depth 0xFB4 (about 5.4 yalms), linear fall to 0x1004.",
+      "disposition": "partial",
+      "evidence": "91aj four-depth law above (9.5-34 yalms). docs/nameplate-size-observations.json (kuluu-next-1r1f, October pin feca21f0 / game 30261006_0): local player name keeps unit scale at every zoom; distant NPC widths match Kuluu within 0.5 px.",
+      "limits": [
+        "Full-scale cap below about 5.4 yalms not sampled for a non-self actor.",
+        "Self exemption is observed; it is not part of this constant."
+      ],
+      "next_existing_work": [
+        "kuluu-next-91aj",
+        "kuluu-next-1r1f"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "indexed_line": 47,
+      "line": 50,
+      "line_sha256": "6204abadb03a072b4310920536e3ee0a2351b7fadf5c6c595f10eb03939de2b4",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Names closer than 1 yalm of view depth are dropped.",
+      "disposition": "unresolved caller",
+      "evidence": "None located. Near-camera hide distance not observed in either client.",
+      "limits": [
+        "Needs a first-person or wall-close capture at known depth."
+      ],
+      "next_existing_work": [
+        "kuluu-next-s03a"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "indexed_line": 51,
+      "line": 54,
+      "line_sha256": "ff65e16639de01f9e7483f6084774671a91993ae3cf3baff0d6ee91482dc95fd",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Glyph unit = 0.00234375 of viewport width across and height down (pre-transformed screen quad).",
+      "disposition": "observed contract",
+      "evidence": "docs/nameplate-size-observations.json derived.cell: unit is 0.00234375 of window width and height (3 x 1.6875 px at 1280x720); native-v2 local name x 551.5..779 vs reference 552..779.",
+      "limits": [
+        "One window size (1280x720). Reference names are 5.5-11% wider in the 91aj trial because the host rewrites camera aspect; undecided under kuluu-next-tmsm."
+      ],
+      "next_existing_work": [
+        "kuluu-next-1r1f",
+        "kuluu-next-tmsm"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "indexed_line": 54,
+      "line": 57,
+      "line_sha256": "0bce44d178421374ecbc0f7e8f512a68e921601314a7bfdc8dd2fe56a97e9a09",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "One name line = 8 glyph units tall.",
+      "disposition": "partial",
+      "evidence": "nameplate-size derived.cell: capital spans 9x11 vertex units, drawn box and advance 8x10. Name rows match within 1 px at four depths (91aj) and at two zooms (kuluu-next-pcc9).",
+      "limits": [
+        "Observed drawn cell height is 10 units; 8 matches the advance. The 'line height' wording is a label drift; composite placement matches."
+      ],
+      "next_existing_work": [
+        "kuluu-next-pcc9",
+        "kuluu-next-91aj"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "indexed_line": 59,
+      "line": 62,
+      "line_sha256": "ac73610221864bcff7462478b0497741aa2174afba54093542754fbf6565c946",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Selected-target plate alpha pulse: 16 degrees per retail frame, amplitude 32, bias 96.",
+      "disposition": "partial",
+      "evidence": "docs/config-targeting-paired-observations-20261202.json case A_target_expressions (pin 4cb22de, baseline): reference target name label luminance alternates 218-248 with the option ON and OFF.",
+      "limits": [
+        "Period, curve, amplitude and pulsing roles unmeasured. No scorecard row."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.37.9"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "indexed_line": 64,
+      "line": 67,
+      "line_sha256": "d00f89c18b14551c09409a4a1dd6a34acd0db92c5556baeac845a800686444e2",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Pulse alpha quantised as a shift right by 7 (divisor 128).",
+      "disposition": "partial",
+      "evidence": "Same as line 62; only the existence of a label pulse is observed.",
+      "limits": [
+        "Quantisation is not separable from pixels without the f6s0.37.9 series."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.37.9"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "indexed_line": 80,
+      "line": 83,
+      "line_sha256": "507cff53bbc48c2a57699bb070301356d1647035e49457b1d32a16be02de62c0",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Names draw in a screen-space pass after the world and its effects, as pre-transformed quads.",
+      "disposition": "partial",
+      "evidence": "kuluu-next-ptu4.22 reference spell2 frames (artifacts/ptu4.19-c7a1/ref/spell2, pin 4cb22de, baseline): a tree trunk covers the Forest Hare name, so names are depth-tested. 91aj: damage popup draws behind the name in the reference.",
+      "limits": [
+        "Whether fog or other effects touch names is unobserved; baseline FX getters are all 0.",
+        "The Transparent3d sort bias and final pass are host implementation choices (host-only)."
+      ],
+      "next_existing_work": [
+        "kuluu-next-ptu4.22",
+        "kuluu-next-s03a"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "indexed_line": 736,
+      "line": 997,
+      "line_sha256": "74ba6ef21df8b33a5afc5eb7d4a05ef77100d4ba71095dec949b5c7ba7eb8618",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Non-leading icon draws at 0.8 scale and advances 0.625; star tail draws at 0.5 with no advance and a -2 unit offset.",
+      "disposition": "unresolved caller",
+      "evidence": "None. No comparable two-icon plate was captured. docs/nameplate-bazaar-star-observations.json observes a three-star run above the name, a different construct; conflict trial did not observe the seeking secondary slot.",
+      "limits": [
+        "Needs a primary plus secondary marker capture (team allegiance plus seeking)."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.27.2.10",
+        "kuluu-next-fk50.92"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "indexed_line": 862,
+      "line": 1309,
+      "line_sha256": "c8c09a93f14935ef498aa81e727a57901ef40d517e14072714029708aa59389e",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Marker run separated from the name by a space.",
+      "disposition": "observed contract",
+      "evidence": "nameplate-size observed.self_name: mark right edge 24 px left of the first letter (3-unit space); native-v2 23.5 px.",
+      "limits": [
+        "Measured on the shape-group path. Owned lettering (row 490, intentional) keeps marker separation by inspection only."
+      ],
+      "next_existing_work": [
+        "kuluu-next-1r1f",
+        "kuluu-next-zqlo.1"
+      ],
+      "scorecard_rows": [
+        "targeting: Nameplate lettering drawn from owned scalable art at about 0.9:1"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/nameplate_final_pass.rs",
+      "indexed_line": 5,
+      "line": 5,
+      "line_sha256": "e99ee0ea7a9eaa71e31c1e27bc5ac00b02bfd73357a694bfe49870a79adda954",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Names reach the backbuffer after the scene and its effects.",
+      "disposition": "partial",
+      "evidence": "As billboard line 83: depth test against scenery observed (ptu4.22); post-effect exclusion unobserved.",
+      "limits": [
+        "The in-view pass, shared depth reuse and MSAA path are host-only implementation."
+      ],
+      "next_existing_work": [
+        "kuluu-next-ptu4.22",
+        "kuluu-next-s03a",
+        "kuluu-next-1o7p"
+      ],
+      "scorecard_rows": [
+        "targeting: Nameplate pass stability while standing still (Kuluu-only contract)"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/nameplate_icons.rs",
+      "indexed_line": 5,
+      "line": 5,
+      "line_sha256": "e8b874c14a2fa2a92f4f8e96f0bfae4cdf50770d479f5f4100364dd4e4b9198f",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Icon glyph on-screen size is its quad vertex span less one; texels crop from a separate sheet.",
+      "disposition": "partial",
+      "evidence": "nameplate-size derived: letter box and advance are vertex span less one; mark is a 15x15 unit box starting 2 units above the cell. Kuluu test shape_group_plate_matches_the_reference_name_at_1280x720 matches within 1-2 px.",
+      "limits": [
+        "nameplate-bazaar-star: reference icons are wider than tall at 16:9; Kuluu keeps square icons (kuluu-next-fk50.92)."
+      ],
+      "next_existing_work": [
+        "kuluu-next-fk50.92",
+        "kuluu-next-1r1f"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_overlay.rs",
+      "indexed_line": 9,
+      "line": 9,
+      "line_sha256": "d64a27f7b95cf1ac3d10b8d4fea5321cefbf4a00a41a172107e323753b2bb498",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Names drawn after scene and effects (layer 4 reserved for the final pass).",
+      "disposition": "partial",
+      "evidence": "As billboard line 83. The render-layer allocation itself has no reference counterpart.",
+      "limits": [
+        "Layer number and camera order are host-only."
+      ],
+      "next_existing_work": [
+        "kuluu-next-ptu4.22",
+        "kuluu-next-s03a"
+      ],
+      "scorecard_rows": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_marker.rs",
+      "indexed_line": 6,
+      "line": 6,
+      "line_sha256": "27bc65897adb577f8da99346b8927b8997726cacda8de0e3bd87aa302fa4e42a",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Plate = markers, space, name; glyphs 0x8E..0xB1 in the fontshp group; primary and secondary selectors choose them.",
+      "disposition": "partial",
+      "evidence": "Pinned static research docs/conflict-nameplate-colour-research-20261202.md F6 and UI-C8 desk re-read of the same pinned selector: PlayOnline, linkdead, Monstrosity, team block, away, GM, then 0x94, 0xAC, 0x9D, 0x91, 0xA8, 0x93, 0xA2/0xB1, 0xA1, bazaar 0x9C, then the pearl seed. Paired matched rows cover away, seeking, GM and bazaar markers.",
+      "limits": [
+        "Team glyph rank differs (row 2516). Actor-id branches for non-PC ids are absent (see line 115)."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.27.2.10",
+        "kuluu-next-kege"
+      ],
+      "scorecard_rows": [
+        "communication: /away and /online change another player's world nameplate marker",
+        "communication: Another player's seek-party flag: green seek icon and pale name on the nameplate",
+        "nameplate: GM icon and name after !togglegm, self and peer",
+        "bazaar: Bazaar icon on the seller's nameplate while the bazaar is open"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/nameplate_marker.rs",
+      "indexed_line": 46,
+      "line": 51,
+      "line_sha256": "c0fd6d86e2713f3783d9687d33256e9ea04cad5610813ab631e87ab83473d847",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Allegiance 2..6 select nation glyphs 0x9E, 0x9F, 0xA0, 0xA3, 0xA4.",
+      "disposition": "partial",
+      "evidence": "Static F6 jump table gives the same value-to-glyph map. docs/conflict-nameplate-paired-observations-20261202.json: reference draws a distinct crest per value 2..6 replacing the '?'; Kuluu keeps the '?'.",
+      "limits": [
+        "Kuluu ranks the nation glyph last; reference returns it right after Monstrosity. Glyph 0xA5 (types 6/7) is absent."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.27.2.10"
+      ],
+      "scorecard_rows": [
+        "nameplate: Conflict: nation crest glyph on team nameplates"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/nameplate_marker.rs",
+      "indexed_line": 60,
+      "line": 65,
+      "line_sha256": "a246a0234237fdd758a0a76da0813e3227789afcfe665cf2f23417c6cc8bda4c",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Glyph 0xAC is the job-master star, keyed off Flags3.LfgMasterFlag, drawn with its tail.",
+      "disposition": "stale/drifted",
+      "evidence": "nameplate-bazaar-star glyph_art: 0xAC is a green exclamation bubble; the star art is 0xAA/0xAD; a job master draws no bubble. Pinned selector tests an actor word bit (static F5 also uses it as a seeking input) for 0xAC; its packet writer is not traced.",
+      "limits": [
+        "Kuluu labels 0xAC as a star and appends a tail; row 1278 shows Kuluu drawing a small star plus a grey green-dotted icon on the self plate."
+      ],
+      "next_existing_work": [
+        "kuluu-next-upe3",
+        "kuluu-next-fk50.91",
+        "kuluu-next-f6s0.27.2.10"
+      ],
+      "scorecard_rows": [
+        "nameplate: Job master stars above the local player name"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/nameplate_marker.rs",
+      "indexed_line": 105,
+      "line": 115,
+      "line_sha256": "f9928fbc8f497e385a1a40cfdd7fc0ec4e5b959cec505da3de61352d65f01161",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Only PCs carry markers; 0x00E clears every marker flag, so NPCs, mobs, pets and trusts draw a bare name.",
+      "disposition": "stale/drifted",
+      "evidence": "Scorecard row 'NPC nameplate icon (A.M.A.N. Liaison)' (missing, kuluu-next-kege, ref-sh7, pin 4cb22de): the reference draws a leading icon on an NPC. Pinned selector: with the away-class flag set, actor ids whose high byte is 0x01 take glyphs 0xAE/0xAF/0xB0 by a 3-bit field instead of 0x90; the 0xA2/0xB1 branch picks 0xB1 for nonzero high bytes.",
+      "limits": [
+        "Which 0x00E field sets the NPC branch inputs is not traced. Kuluu's comment that the id test is 'a specific server type' is contradicted: LSB NPC and mob ids have high byte 0x01."
+      ],
+      "next_existing_work": [
+        "kuluu-next-kege"
+      ],
+      "scorecard_rows": [
+        "npc: NPC nameplate icon (A.M.A.N. Liaison)"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/nameplate_marker.rs",
+      "indexed_line": 115,
+      "line": 125,
+      "line_sha256": "3ffcc7dee037f8af4967720af6359cdc37f4e1d5f990169422738a3ac9f81cdf",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "Every star marker expands into a half-scale pair at draw time.",
+      "disposition": "stale/drifted",
+      "evidence": "Premise contradicted: the expanded glyph 0xAC is a bubble, not a star (glyph_art). Draw-time tail expansion itself has no executable or pinned static evidence.",
+      "limits": [
+        "Do not keep the tail rule without a pinned draw-path reading or capture."
+      ],
+      "next_existing_work": [
+        "kuluu-next-upe3",
+        "kuluu-next-f6s0.27.2.10"
+      ],
+      "scorecard_rows": [
+        "nameplate: Job master stars above the local player name"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/nameplate_marker.rs",
+      "indexed_line": 146,
+      "line": 161,
+      "line_sha256": "59b93e4ebe18d62b5af9489b3b0add12eb6a29a31757adbd3a179877dd114403",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "contract": "The 0xA2/0xB1 check reads a flag set only on the 0x00E NPC path; PC bazaar is glyph 0x9C.",
+      "disposition": "stale/drifted",
+      "evidence": "Pinned selector: the 0xA2/0xB1 branch returns 0xA2 for zero-high-byte (PC) ids and 0xB1 otherwise, so the 'NPC path only' premise is unsupported. Bazaar 0x9C from a separate actor flag is supported by the selector and the matched bazaar row.",
+      "limits": [
+        "Kuluu draws 0xA2 as Mentor from a different flag; the writer of the 0xA2/0xB1 input bit is not traced."
+      ],
+      "next_existing_work": [
+        "kuluu-next-f6s0.27.2.10",
+        "kuluu-next-fk50.91"
+      ],
+      "scorecard_rows": [
+        "bazaar: Bazaar icon on the seller's nameplate while the bazaar is open"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/target_cursor.rs",
+      "indexed_line": 29,
+      "line": 31,
+      "line_sha256": "12273784b46e6f899ea57a8152f1a5ffbf2feeeabb8b7ec270183a5a4f0c7cb8",
+      "historical_sources": [
+        "research/xim"
+      ],
+      "contract": "Sub-target in/out-of-range tint threshold per action family: spells and ranged 24, abilities and weapon skills 8, items 10 yalms.",
+      "disposition": "unresolved caller",
+      "evidence": "None. Source is a community implementation (research/xim), not an authority. Untracked source-comment witnesses (/attack <st> blue to 21.2, red from 27.5) have no evidence record.",
+      "limits": [
+        "Range should come from per-action client data or reference observation, not fixed family constants.",
+        "Tint gains (ff4040d0/ffd04040) are not indexed and also lack a recorded observation."
+      ],
+      "next_existing_work": [
+        "kuluu-next-1yjl.32"
+      ],
+      "scorecard_rows": []
+    }
+  ],
+  "disposition_counts": {
+    "partial": 12,
+    "unresolved caller": 4,
+    "observed contract": 2,
+    "stale/drifted": 4
+  },
+  "native_contracts": {
+    "projection_and_ramp": [
+      "Baseline (window-shaped) lettering: self name scale 1; others scale_for_view_depth = clamp((0x1004 - fixed)/80) with fixed = 4096*(1 - 0.1/d), hidden past 0x1004 or within 1 yalm.",
+      "Legible lettering adds NAMEPLATE_LEGIBILITY_SCALE 1.3 and a 0.45 floor; these are enhancement constants, not indexed here."
+    ],
+    "pulse": [
+      "Plate material alpha = target_alpha_pulse(frame) for the selected target id only; 1.0 otherwise. Frame advances at RETAIL_FPS 30."
+    ],
+    "markers": [
+      "nameplate_markers returns nothing for non-PC kinds.",
+      "Primary order: PlayOnline, linkdead, Monstrosity, besieged 0x20..0x27, away, GM, 0xAC (lfg_master), auto-party, seeking, mentor 0xA2, new player, bazaar, nation 2..6, pearl seed.",
+      "Secondary only for allegiance 2..0x63 excluding 0x28..0x2B: 0xAC, auto-party, seeking.",
+      "0xAC always followed by tail 0xAD; JobMasterFlag adds a crown sentinel drawn as a three-star run."
+    ],
+    "pass": [
+      "Plates live on render layer 4, drawn by NameplateFinalPassPlugin after post-processing and before upscaling, depth-tested against the main pass."
+    ],
+    "sub_target_tint": [
+      "Two-state tint: in range if distance < family constant (24/8/10, PickSub uses the candidate radius, Trade uses NPC interact range)."
+    ]
+  },
+  "comparison": "Geometry: name rows within 1 px and widths within 10% at matched focal and measured depths (kuluu-next-91aj method). Markers: exact glyph identity and order per fixture flag set. Pulse: period within one frame, amplitude ratio within 10%, same roles. Sub-target tint: exact colour state at each sampled distance with the threshold bracketed within 1 yalm. No unmeasured tolerance is granted.",
+  "architecture": "Reuse the nameplate composition of kuluu-next-7m8.18: NameColorPlugin, NameplateIconsPlugin, NameplateLetteringPlugins (one presenter) and NameplateFinalPassPlugin. Marker selection stays a pure function in nameplate_marker.rs fed by typed actor flags and actor-id class from the session projection; extend it for non-PC ids under kuluu-next-kege rather than adding an owner. Order: actor and target state, then markers/colour, then billboard raster, then the final pass. Reset pulse and rasters on target clear, despawn, zone and profile swap. Sub-target tint belongs to the target-cursor plugin split under kuluu-next-7m8.38; per-action range must come from a typed action-range provider, not family constants. Baseline and enhanced (Legible) profiles stay separately verifiable.",
+  "beads": {
+    "created": [
+      "kuluu-next-f6s0.37.9"
+    ],
+    "linked": [
+      "kuluu-next-91aj",
+      "kuluu-next-tmsm",
+      "kuluu-next-1r1f",
+      "kuluu-next-pcc9",
+      "kuluu-next-s03a",
+      "kuluu-next-ptu4.22",
+      "kuluu-next-1o7p",
+      "kuluu-next-zqlo.1",
+      "kuluu-next-fk50.91",
+      "kuluu-next-fk50.92",
+      "kuluu-next-upe3",
+      "kuluu-next-f6s0.27.2.10",
+      "kuluu-next-kege",
+      "kuluu-next-1yjl.32"
+    ]
+  },
+  "scorecard_observations": [
+    {
+      "row": "targeting: Nameplate lettering drawn from owned scalable art at about 0.9:1",
+      "concern": "Classified different/intentional, but AGENTS.md scores presentation differences inside tolerance as matched. docs/nameplate-owned-font-observations.json paired widths are within 10%; only one head-gap comparison is undecided. Evidence field cites a user report, not the paired trials. Not edited."
+    },
+    {
+      "row": "(none)",
+      "concern": "No scorecard row records the matched depth ramp and name height of kuluu-next-91aj/1r1f/pcc9, the target name pulse, or sub-target range tint. Not added; survey Beads hold them."
+    }
+  ],
+  "evidence_sha256": {
+    "docs/nameplate-size-observations.json": "b4c39d90cede515b33ac5d7f6a57de96293b409bafedb834e875ca3432d9b24b",
+    "docs/combat-popup-observations.md": "120b5da594229b4ff62e7a330e8259e94fd90a61528a3ce29f31a3996aaca3e2",
+    "docs/nameplate-bazaar-star-observations.json": "07399691d6387656898c7db9e0a4d31d2cebb31c5816c49bc4c61b7afe00e6ad",
+    "docs/config-targeting-paired-observations-20261202.json": "16beacca0668da09e76445f510d1f2064466fa2b51d432134805c4cd5b2ceb90",
+    "docs/conflict-nameplate-colour-research-20261202.md": "02cf15e328077f3cc1c92c15e52a57613970ac864f54faf29d6b846f281dbfa2",
+    "docs/conflict-nameplate-paired-observations-20261202.json": "2a2efa0661dfff2fbb55e3d9d86de2af5577586aced81ce7e95b40813ce35c48",
+    "docs/nameplate-owned-font-observations.json": "76ed8af8d010486d9f4fc51576fe7c4609b6d1d86fc4c60e31126d1fe7dc6da2",
+    "docs/displayhead-mount-doom-paired-observations-20261128.json": "c5f1a757ac96ffcc5804b4dd33460a43b99784231df3aa1b443fb8776017061f",
+    "docs/world-npc-mog-house-paired-observations-20261128.json": "c7dc40cefb49d706249d646f65827b61158cdeffc74e7e86da13412406b31326",
+    "docs/parity-scorecard.json": "1d8de532bfaf5cec247ccf37790d8b0a51924741e692d20370458e3bc9ceefd8"
+  },
+  "coverage_exit": "All 22 indexed citations in the six files have a disposition, current line hash and owner. UI-C1..C8 review 58 of 69 indexed citations across 16 of 22 cohort files. Six kuluu/src/view_native files (11 citations) and the unmatched contracts keep dwfc.9 open.",
+  "priority": "Marker selector corrections (non-PC ids, 0xAC identity, team rank) affect visible plates in ordinary towns; take them with kuluu-next-kege and f6s0.27.2.10 before pulse and range measurements.",
+  "subsequent_batch": "Parallel batch on kuluu/src/view_native files (entity_list_hud, slash_commands, text_input/event_map, text_input/map_screen, text_input/mod, text_input/target_action)."
+}
