@@ -10318,11 +10318,10 @@
   {
    "family": "content",
    "scenario": "Magian Moogle greeting",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/mg1.png, artifacts/parity-survey-61fc/w4/pairs/mg5.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints '[his/her]' instead of 'his'.",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. ",
    "identity": "november"
   },
   {
@@ -10338,12 +10337,11 @@
   {
    "family": "content",
    "scenario": "Magian Moogle first-visit introduction and 'Tackle the Trial of the Magians, kupo?' menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgt6.png, artifacts/parity-survey-61fc/w8/ref-chatlog-magian.json, artifacts/parity-survey-61fc/w8/nat-chatlog-magian.json",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-11-30 (Kuluu c7589f8a): the 13 lines and the menu match except 'found [his/her] way' (gender alternative, kuluu-next-yxn4.41)."
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. Menu and other intro lines were not re-captured; only the gender line was compared."
   },
   {
    "family": "content",
@@ -14788,11 +14786,10 @@
   {
    "family": "npc",
    "scenario": "Lucky Roll: resolve Mileon’s gendered greeting",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "artifacts/dice-games-568a/trial.json and r-greeting.png/k-greeting.png.",
-   "reason_class": "needs-fix",
-   "reason": "On the matched Rabao fixture the reference addresses the character as mister. Kuluu shows the literal alternative [mister/lady].",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. ",
    "identity": "november"
   },
   {
@@ -16350,12 +16347,11 @@
   {
    "family": "social",
    "scenario": "Unity: Igsli greeting resolves the player-gender alternative",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/02-talk",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
    "identity": "november",
-   "reason": "Reference 'A fair day to you, sir!'; Kuluu 'A fair day to you, [sir/ma'am]!'.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
   },
   {
    "family": "npc",
@@ -17451,22 +17447,20 @@
   {
    "family": "map",
    "scenario": "Rumoie's tour farewell resolves the player-gender alternative (milord)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'map: City landmark annotation'; frames artifacts/survey-8409-n/{ref,kul}/o10-after-tour.png",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
    "identity": "november",
-   "reason": "Reference 'Good day, milord.'; Kuluu 'Good day, [milord/milady].'.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
   },
   {
    "family": "quests-roe",
    "scenario": "Namonutice fame level 9 dialogue resolves the player-gender alternative",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'quests-roe: Fame level'; frames artifacts/survey-8409-n/{ref,kul}/q02-fame9.png",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
    "identity": "november",
-   "reason": "Same lines at fame 9 except the address: reference 'Sir Surveytwor!'; Kuluu '[Sir/Lady] Surveytwon!'.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
   },
   {
    "family": "npc",
@@ -17784,12 +17778,11 @@
   {
    "family": "npc",
    "scenario": "Shami: gender-specific greeting",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "artifacts/survey-shami50/ref-talk1.png; artifacts/survey-root-43/shami50/talk1.png; kuluu-next-f6s0.28.16",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired actor-bound trial: reference pin 4cb22de, game 30261102_0 baseline; Kuluu 2d765263 binary be28b1e6, Minimum 30 FPS. Fixture, inputs, settings and cleanup: kuluu-next-f6s0.28.16 comment 2026-11-28 23:06. Reference displays sir for the male character; Kuluu displays literal [sir/madam]."
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
   },
   {
    "family": "vendor",
@@ -18585,12 +18578,11 @@
   {
    "family": "npc",
    "scenario": "Chocobet counter closed: gendered address",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "artifacts/chocobet-retrial94/ref/closed2.png and kuluu/closed3.png; reference pin 4cb22de, game 30261102_0, Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.6.",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The closed-betting line addresses the male character as sir in the reference; Kuluu renders the literal [sir/ma’am] selector. This does not cover odds, wagers or settlement."
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
   },
   {
    "family": "npc",
@@ -18687,12 +18679,11 @@
   {
    "family": "npc",
    "scenario": "Chocobo Circuit grandstand arrival: gendered address",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "artifacts/grandstand-paid94/{ref,kuluu}/arrive.png; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.5.",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference arrival line resolves the male address as sir; Kuluu displays the literal [sir/ma’am] selector."
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
   },
   {
    "family": "npc",
@@ -18982,12 +18973,11 @@
   {
    "family": "vendor",
    "scenario": "Shami greeting gender token",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/kuluu/s1-k-menu1.png vs artifacts/survey-503c-t3/ref/s1-r-menu.png",
+   "evidence": "docs/retrial-yxn4-41-gender-observations-20261202.json; frames under artifacts/survey-485f/w55/kuluu/",
    "identity": "november",
-   "reason": "Kuluu prints literal [sir/madam], reference prints sir",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-02 on Kuluu 58f18444 (sha 99544480): male character resolves the player-gender alternative; Kuluu text equals the stored reference text. "
   },
   {
    "family": "vendor",
