@@ -4136,7 +4136,8 @@
    "scorecard_rows": [
     "targeting: Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 7 (ON clears it, default ON). Pulses the sub-target only while the sub-target cursor is up and in range (blue inside, yellow near limit, red beyond). The area cursor pulses every actor within the radius (cap 40) and 8 vertically. Recipe: solo-gm-targeting with an in-range mob, an out-of-range mob and a group; sub-target each, then an area spell cursor over the group, under ON and OFF."
+   "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 7 (ON clears it, default ON). Pulses the sub-target only while the sub-target cursor is up and in range (blue inside, yellow near limit, red beyond). The area cursor pulses every actor within the radius (cap 40) and 8 vertically. Recipe: solo-gm-targeting with an in-range mob, an out-of-range mob and a group; sub-target each, then an area spell cursor over the group, under ON and OFF.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: reference OFF still pulsed the <stnpc> body across 6 frames; existing row reason updated. Next: clean ON/OFF frame diff on the same target and camera, then the Kuluu OFF capture."
   },
   {
    "family": "config",
@@ -6288,7 +6289,8 @@
     "mog-house: Visit NPC dialog offers 'Visit the Mog House of a party member' and a host list when a party member's Mog House is open",
     "mog-house: Open Mog: Mog House menu row flips to Close Mog with help text and Layout greys while the house is open"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: class a. Visitor refusal check not located. Single-client recipe on xi-trial with one leased char (as ref-sh37/sh38): before-dump; set chars.moghouse to another leased char id and pos_zone to a Mog House zone (230); log in; try Mog House > 2F, the Mog Garden exit, talking to the Moogle and Layout; expect each refused; restore. Fulchia (event 893) needs two clients: host sets Open Mog (c2s 0x0CB); a closed house shows MOG_HOUSE_NOT_OPEN."
+   "static_triage_2026_12_01": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: class a. Visitor refusal check not located. Single-client recipe on xi-trial with one leased char (as ref-sh37/sh38): before-dump; set chars.moghouse to another leased char id and pos_zone to a Mog House zone (230); log in; try Mog House > 2F, the Mog Garden exit, talking to the Moogle and Layout; expect each refused; restore. Fulchia (event 893) needs two clients: host sets Open Mog (c2s 0x0CB); a closed house shows MOG_HOUSE_NOT_OPEN.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xl: visitor via chars.moghouse: reference Mog House row dim with refusal help; Kuluu opens the full Mog Menu and Layout. Existing row reason updated (kuluu-next-q9fn). Kuluu visitor door and Close Mog expulsion still open."
   },
   {
    "family": "movement",
@@ -7291,7 +7293,7 @@
    "owner_bead": "kuluu-next-f6s0.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: no ground-target action found; increments 1 and 50 gave no separable effect on the <st> cursor in the reference; Kuluu half not run",
+   "state": "partial: Geo-Regen <st> ground cursor scored 2026-12-01 (survey-e1c4-xk, Kuluu missing); increment effect on cursor movement, Geo-Poison enemy variant and terrain following open",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "reachable_on_xi_trial": "yes: ground-target spells (e.g. GEO Geo-spells) via !changejob GEO 99",
@@ -7304,7 +7306,8 @@
    },
    "evidence": "Row '/groundtargetst with no argument' covers readback only.",
    "scorecard_rows": [],
-   "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Handler 0x1007ec90 clamps 1..100 into config 0xc4 (default 10). Consumer 0x1015aff0 moves the ground point by dir x increment x frame delta x 0.01, camera-relative, snapped to terrain. Ground mode is gated by spell-record bit 0x20, set only on spells 798-827 (Geo-Regen..Geo-Gravity); the earlier trials (Dia <st>, Geo-Regen <me>) never entered it. Recipe on xi-trial: !changejob GEO 99; setMP 2000; /groundtargetst 1; /ma \"Geo-Regen\" <st>; hold Right 2 s, capture every 0.5 s; Escape; repeat at 100; expect about 100x displacement."
+   "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Handler 0x1007ec90 clamps 1..100 into config 0xc4 (default 10). Consumer 0x1015aff0 moves the ground point by dir x increment x frame delta x 0.01, camera-relative, snapped to terrain. Ground mode is gated by spell-record bit 0x20, set only on spells 798-827 (Geo-Regen..Geo-Gravity); the earlier trials (Dia <st>, Geo-Regen <me>) never entered it. Recipe on xi-trial: !changejob GEO 99; setMP 2000; /groundtargetst 1; /ma \"Geo-Regen\" <st>; hold Right 2 s, capture every 0.5 s; Escape; repeat at 100; expect about 100x displacement.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: row 'targeting: /groundtargetst ground cursor for /ma \"Geo-Regen\" <st>' missing, kuluu-next-f6s0.37. Next: find the ground-cursor move binding, then compare 1 and 100 displacement."
   },
   {
    "family": "targeting",
@@ -8813,7 +8816,7 @@
    "owner_bead": "kuluu-next-f6s0.32.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Load restores Config option values and macro files on another character (row lobby: Settings Management: Load); equipment sets, map markers, tell history and auction sort open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "lobby-roster",
     "reachable_on_xi_trial": "yes for local data on disposable characters.",
@@ -8829,7 +8832,8 @@
    "scorecard_rows": [
     "lobby: Settings Management: Load restores Config option values and macro files on another character"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Walker 0x101c45a0 lists USER/<id>/* with a skip list; load dispatcher 0x10245900 branches for cnf.dat, acq.dat, mcr*, AUCSORT.DAT, *.MRK and es*. Recipe on xi-trial with two disposable leased chars: stage a map marker, Equip. Set, AH sort and a /tell on A; hash-list USER/<hexA>; Save slot A; Load into B; hash-list; log in as B and check each item. Kuluu row 'lobby: Character list: Settings Management Load / Save affordances' is missing."
+   "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Walker 0x101c45a0 lists USER/<id>/* with a skip list; load dispatcher 0x10245900 branches for cnf.dat, acq.dat, mcr*, AUCSORT.DAT, *.MRK and es*. Recipe on xi-trial with two disposable leased chars: stage a map marker, Equip. Set, AH sort and a /tell on A; hash-list USER/<hexA>; Save slot A; Load into B; hash-list; log in as B and check each item. Kuluu row 'lobby: Character list: Settings Management Load / Save affordances' is missing.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xl: reference Slot A round trip restored the portable set (AUCSORT, acq, cnf, es*, mcr*, *.MRK) and not tell history; row 'lobby: Settings Management Save/Load round trip restores the portable file set' different, kuluu-next-7m8.27.13. Reference Save needs PlayOnlineViewer/pub/home00/open/ContentsData/FinalFantasyXI/ beside the install, else 'Unable to save settings file.' (host detail)."
   },
   {
    "family": "lobby",
@@ -11291,7 +11295,7 @@
    "confidence": "exists",
    "scenario": "Use /attack on a second mob while engaged",
    "reachability": "reachable: two held mobs; LSB handles the engage/change-target action packet, so only the client send and lock need a paired trial",
-   "state": "partial: Switch Target and Tab to a second mob matched (row combat: Switch battle target while engaged); the /attack command route open",
+   "state": "scored 2026-12-01",
    "reason": "Switch Target and Tab are paired. Type /attack against another live mob and compare target, engagement, and battle feedback.",
    "residual_of": "Switch battle target while engaged (/attack on a second mob)",
    "related_rows": [
@@ -11310,7 +11314,8 @@
    "scorecard_rows": [
     "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)"
    ],
-   "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. /attack handler 0x1007a7a0: with a target token it resolves the target (refuses msg 0x95), sends action category 0x0F when engaged else 0x02, then moves the lock; bare /attack while engaged sends 0x04. Recipe on xi-trial with two held mobs: /attack <t> on A; Tab to B; /attack <t>; expect c2s 0x01A category 0x0F with B's id; then bare /attack, expect 0x04. Capture packets on both sides."
+   "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. /attack handler 0x1007a7a0: with a target token it resolves the target (refuses msg 0x95), sends action category 0x0F when engaged else 0x02, then moves the lock; bare /attack while engaged sends 0x04. Recipe on xi-trial with two held mobs: /attack <t> on A; Tab to B; /attack <t>; expect c2s 0x01A category 0x0F with B's id; then bare /attack, expect 0x04. Capture packets on both sides.",
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: row 'targeting: /attack <t> while engaged and bare /attack: 0x01A categories' different, kuluu-next-f6s0.19. /attack Name and /ta <stnpc> did not retarget to a second mob in either client; Switch Target covers retargeting."
   },
   {
    "family": "craft",
