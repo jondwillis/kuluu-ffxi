@@ -1,0 +1,85 @@
+{
+ "date": "2026-12-01",
+ "worker": "survey-485f-w25",
+ "host": "MacBookPro",
+ "bead": "kuluu-next-f6s0.27.35",
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, control port 54325, 1280x720",
+  "kuluu": "target/debug/kuluu sha256 a626c1082e2b6448 (built 2026-12-01 17:13, not rebuilt; repo HEAD 3b704645), run-client.py --menu-profile baseline (isolated saved graphics via launcher), FFXI_KEY_DRIVE 127.0.0.1:55325, FFXI_AGENT_LISTEN",
+  "server": "lock server xi-survey (synthetic provider; not LSB-produced behaviour), LSB 73e01519 image, hold with --settings harvest-festival-2005-settings (container env XI_MAIN_HALLOWEEN_2005=1, XI_MAIN_HALLOWEEN_YEAR_ROUND=1 verified by docker exec env); lock released, database restored, checksum verified",
+  "characters": "Surveyfour (15, reference) and Surveyfoun (16, Kuluu), accounts sv4ref1114/sv4nat1114 private copies xssv4ref1114/xssv4nat1114, GM 5, Southern San d'Oria (230)"
+ },
+ "infrastructure_finding": "First logins timed out on map UDP (reference FFXI-3001, Kuluu zone_id 0, map log 'pending session expired'; InDatagrams stayed at 6). The first force-recreate of only the xi-survey map service did not restore delivery; a second recreate (docker compose -p xi-survey up -d --no-deps --force-recreate map, run on the mini through scripts/synthetic_provider.py compose) did (InDatagrams rose). Then FFXI-3201 'Same character is already logged in' for the reference after a killed first launch; waited about 90 s and relaunched. A stale reference process held control port 54325 until killed by pid. xi-trial was not touched.",
+ "server_facts": {
+  "seasonal_log": "Map log shows only StarlightCelebration as the started seasonal event; harvest_festivals.lua prints no Seasonal Event line, so the key names were verified from container env and the working trade handlers, not from the log.",
+  "npcs": "Southern San d'Oria handlers (HALLOWEEN_SKINS model ids): Machielle 17719303 (47), Corua 17719304 (50), Phamelise 17719305 (48), Apairemant 17719306 (46), Pourette 17719493 (49). Trade handler xi.events.harvestFestival.onHalloweenTrade. 44-item treat table, 33% reward roll, costume roll per untraded treat bit, 2005 flow only.",
+  "messages": "zone 230 text ids 7399 THANK_YOU_TREAT, 7400 HERE_TAKE_THIS, 7401 IF_YOU_WEAR_THIS, 7402 THANK_YOU"
+ },
+ "fixture": "!additem 4510 4394 4397 4413 4446 5646 (x2 each), 13916 Pumpkin Head and 17565 Trick Staff on both characters; both teleported with !pos near Phamelise (62 2 -4 230). Treat trades: reference by /item \"<name>\" <t> with target set through the control port; Kuluu by the FFXI_AGENT_LISTEN npc_trade command (inventory slot, target id 17719305 index 9) because Kuluu /item trade did not trade (see case D).",
+ "cases": [
+  {
+   "id": "A",
+   "title": "First trade of a treat: Acorn Cookie, then Ginger Cookie, Apple Pie to Phamelise",
+   "ordered_inputs": [
+    "target Phamelise",
+    "reference /item \"Acorn Cookie\" <t> | Kuluu npc_trade slot 54",
+    "same for Ginger Cookie, Cinna-cookie, Apple Pie"
+   ],
+   "reference": "Chat mode 142 'Thank you...' + 'And now for your treat...' (two lines in one message, THANK_YOU_TREAT). Status bar shows the Costume icon with 59m. The player is drawn as a creature costume model (frame ref/t2.png, pairs/p_t3.png). Item consumed (DB quantity 2 to 1).",
+   "kuluu": "Identical text 'Thank you...\\nAnd now for your treat...' (game_message log_mode 142). Costume icon 59m shown. Player model stays the normal race model (pairs/p_t3.png bottom). Item consumed (4510 quantity 2 to 1).",
+   "verdict": "text, effect icon and item consumption match; costume model differs (existing row status: Costume: creature model; owner kuluu-next-f6s0.35.2)"
+  },
+  {
+   "id": "B",
+   "title": "Repeat of an already traded treat",
+   "reference": "mode 142 'Thank you...' only (THANK_YOU) for the second Acorn Cookie (no costume, no reward).",
+   "kuluu": "'Thank you...' only. Same text.",
+   "verdict": "matched",
+   "frames": "pairs/p_t4.png"
+  },
+  {
+   "id": "C",
+   "title": "Reward branch while wearing Pumpkin Head and Trick Staff",
+   "reference": "After the Costume effect was removed (!exec player:delStatusEffect(xi.effect.COSTUME); wears-off line 'Surveyfour's Costume effect wears off.' mode 191) Pumpkin Pie gave 'Here, take this...' then 'Obtained: Horror head.' (mode 142, two messages). DB: item 13917 in inventory. Cinna-cookie and Apple Pie in the same state rolled the costume branch.",
+   "kuluu": "Cinna-cookie gave 'Here, take this...' then 'Obtained: Horror head.'; DB item 13917 present. Same lines and item. Wears-off line 'Surveyfoun's Costume effect wears off.' matches.",
+   "verdict": "matched (text, item id, order). The roll is random (33 percent), so the branches fell on different treats; lines per branch compared, not per treat",
+   "frames": "pairs/p_t6.png, ref/r11.png absent; ref lines from chat_log"
+  },
+  {
+   "id": "D",
+   "title": "Commands while the Costume effect is active",
+   "reference": "'/equip head \"Pumpkin Head\"', '/equip main \"Trick Staff\"' and '/item \"Cinna-cookie\" <t>' all print 'That command cannot be performed while wearing a costume.' (mode 123, pink) and change nothing. '!exec' GM commands still work.",
+   "kuluu": "/equip head and /equip main succeeded ('Equipment changed.', DB char_equip rows set) while the Costume icon showed. /item \"Pumpkin Pie\" <t> printed nothing and traded nothing (inventory unchanged).",
+   "verdict": "different, needs-fix",
+   "bead": "kuluu-next-m6m8",
+   "frames": "pairs/p_e1.png p_e2.png"
+  },
+  {
+   "id": "E",
+   "title": "Decorations and costumed NPC models",
+   "reference": "Starlight Celebration trees (not Harvest) are drawn in the plaza; the Harvest gap has no separate decoration actors (kuluu-next-f6s0.27.35 note by survey-485f-h6). Costumed NPC models (skins 46 to 50) were not framed.",
+   "kuluu": "Starlight trees drawn (see pairs/p_a2.png and p_b2.png, top ref, bottom Kuluu); NPC models not framed.",
+   "verdict": "not compared: both clients' cameras clipped into walls or the character at the NPC spots, and the Kuluu key-drive camera request did not change chase_yaw, so the five costumed NPCs were never framed. Left open in the gap state."
+  }
+ ],
+ "not_observed": [
+  "costumed NPC models (Machielle, Corua, Phamelise, Apairemant, Pourette) for the framed visual comparison",
+  "IF_YOU_WEAR_THIS (7401) hint branch (random costume picks ghost or skeleton did not occur)",
+  "other zones (Bastok, Windurst) and their NPCs",
+  "full bag refusal (no free slot) branch",
+  "treat trade through the menu trade window (the reference rows came from /item)",
+  "HQ upgrade of Trick Staff to Treat Staff (17566): only Horror Head (13917) was produced",
+  "costume model variety and costume expiry at 60 minutes"
+ ],
+ "frames_dir": "artifacts/survey-485f/w25/ (pairs, ref, kuluu; reference above, Kuluu below)",
+ "owner_beads": {
+  "comments": [
+   "kuluu-next-f6s0.27.35",
+   "kuluu-next-f6s0.35.2",
+   "kuluu-next-57fz"
+  ],
+  "new": [
+   "kuluu-next-m6m8"
+  ]
+ }
+}
