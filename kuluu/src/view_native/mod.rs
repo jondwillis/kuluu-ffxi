@@ -16,6 +16,7 @@ pub mod command_feedback;
 pub mod conquest;
 pub mod command_surface;
 pub mod cutscene_session;
+mod dat_roots;
 pub mod debug_heights;
 mod dev_event_release;
 pub mod dev_diagnostics;
@@ -178,75 +179,8 @@ pub(crate) struct RelayListen(
 #[derive(Resource, Default, Clone)]
 pub(crate) struct AgentListen(pub Option<String>);
 
+use dat_roots::insert_dat_roots;
 pub(crate) use kuluu_render::dat_root::SharedDatRoot as DatRootRes;
-
-/// Lets `insert_dat_roots` serve both the startup path (an `App` builder) and
-/// the launcher reload path (`Commands`), so the DAT-root list exists once.
-pub(crate) trait DatRootSink {
-    fn put<R: Resource>(&mut self, resource: R);
-}
-
-impl DatRootSink for App {
-    fn put<R: Resource>(&mut self, resource: R) {
-        self.insert_resource(resource);
-    }
-}
-
-impl DatRootSink for Commands<'_, '_> {
-    fn put<R: Resource>(&mut self, resource: R) {
-        self.insert_resource(resource);
-    }
-}
-
-/// Every consumer of a `DatRoot` reads it through its own resource, and each one
-/// must be re-inserted when the launcher changes the DAT path or that consumer
-/// silently keeps rendering from the previous root (kuluu-1tr2, kuluu-051).
-/// Adding a new `*DatRoot` means adding one line here and nowhere else.
-///
-/// Two consumers re-arm latched loads instead of re-opening them: the map
-/// DLL latch (map calibration and the Change Map catalog) and the command
-/// surface, whose slash-command list is the install's answer — a server
-/// shipping a patched client renames or drops commands.
-pub(crate) fn insert_dat_roots(
-    sink: &mut impl DatRootSink,
-    dat_root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,
-) {
-    sink.put(kuluu_render::minimap::retail::MinimapDatRoot(
-        dat_root.clone(),
-    ));
-    sink.put(kuluu_render::hud::status_ribbon::StatusIconDatRoot(
-        dat_root.clone(),
-    ));
-    sink.put(kuluu_render::hud::item_dat_root::ItemDatRoot(
-        dat_root.clone(),
-    ));
-    sink.put(kuluu_render::hud::player_search::SearchAreaTable(
-        dat_root
-            .as_deref()
-            .and_then(|root| ffxi_dat::search_regions::SearchAreas::read(root.root())),
-    ));
-    sink.put(kuluu_render::moon_material::MoonDatRoot(dat_root.clone()));
-    sink.put(kuluu_render::ui_element_atlas::UiElementDatRoot(
-        dat_root.clone(),
-    ));
-    sink.put(kuluu_render::cutscene::CutsceneFadeDatRoot(
-        dat_root.clone(),
-    ));
-    sink.put(kuluu_render::scheduler_runtime::ActionDatRoot(
-        dat_root.clone(),
-    ));
-    sink.put(kuluu_render::ffxi_actor_render::ActorDatRoot(
-        dat_root.clone(),
-    ));
-    // Re-arm the latched spell-DAT load so a settings-screen DAT reload doesn't
-    // serve suffixes from the previous install (kuluu-08rh).
-    sink.put(kuluu_render::ffxi_actor_render::SpellSuffixCache::default());
-    sink.put(kuluu_render::minimap::retail::MapCalibration::default());
-    sink.put(command_surface::CommandSurface::from_dat_root(
-        dat_root.as_deref(),
-    ));
-    sink.put(DatRootRes(dat_root));
-}
 
 #[cfg(unix)]
 #[derive(Resource, Clone)]
@@ -556,7 +490,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .insert_resource(RelayListen(relay_listen));
     let zone_names =
         ZoneNameResolver::from_dat(dat_root.as_deref(), ffxi_zone::zone_name);
-    insert_dat_roots(&mut app, dat_root);
+    insert_dat_roots(app.world_mut(), dat_root);
     if let Some(store) = crate::overlay_store::default_store() {
         app.insert_resource(crate::overlay_store::OverlayStoreRes { store });
     }
@@ -1205,7 +1139,7 @@ mod dat_root_wiring_tests {
     #[test]
     fn insert_dat_roots_hands_the_scheduler_runtime_the_shared_root() {
         let mut app = App::new();
-        insert_dat_roots(&mut app, None);
+        insert_dat_roots(app.world_mut(), None);
         assert!(
             app.world()
                 .get_resource::<kuluu_render::scheduler_runtime::ActionDatRoot>()
@@ -1217,7 +1151,7 @@ mod dat_root_wiring_tests {
             return;
         };
         let root = Arc::new(root);
-        insert_dat_roots(&mut app, Some(root.clone()));
+        insert_dat_roots(app.world_mut(), Some(root.clone()));
 
         let action_root = app
             .world()
@@ -1245,7 +1179,7 @@ mod dat_root_wiring_tests {
     #[test]
     fn insert_dat_roots_hands_the_actor_loader_the_shared_root() {
         let mut app = App::new();
-        insert_dat_roots(&mut app, None);
+        insert_dat_roots(app.world_mut(), None);
         assert!(
             app.world()
                 .get_resource::<kuluu_render::ffxi_actor_render::ActorDatRoot>()
@@ -1257,7 +1191,7 @@ mod dat_root_wiring_tests {
             return;
         };
         let root = Arc::new(root);
-        insert_dat_roots(&mut app, Some(root.clone()));
+        insert_dat_roots(app.world_mut(), Some(root.clone()));
 
         let actor_root = app
             .world()

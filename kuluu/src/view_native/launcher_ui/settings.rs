@@ -440,7 +440,7 @@ fn persist_and_reload(
     let app_count = root.app_summary().len();
     let arc = Arc::new(root);
 
-    crate::view_native::insert_dat_roots(commands, Some(arc.clone()));
+    commands.queue(move |world: &mut World| crate::view_native::insert_dat_roots(world, Some(arc)));
 
     cache.entries.clear();
     last_zone.file_id = None;
