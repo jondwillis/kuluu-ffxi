@@ -1926,7 +1926,8 @@
     "survey_2026_12_01_wz": "stays open: no expiry line or icon change at 270 s on either client (case invitation_timeout_and_decline); needs a provider that sends the expiry packet (docs/two-client-social-paired-observations-20261201.json)",
     "survey_2026_12_01": "open (0x0DE reasons 0, 1, 2, 3 and 4 all keep the invite in both clients; reason 3 paired 2026-12-01 in both roles as 'party: GROUP_SOLICIT_NO (0x0DE) reason 3 keeps the pending invite in both roles (synthetic provider)'. The 90 s expiry itself and its text cannot come from this server; next step: a provider that sends the retail expiry notification, which the reference never emits on 0x0DE)",
     "survey_2026_12_01_decision": "Keep open. The row 'party: Invitation timeout lines' is excluded only because LSB never expires invites (w6 waited 100 s and 270 s). The client lines are a server message, so a synthetic 0x029 or 0x0DC injection on xi-survey can produce them. Route: synthetic-provider, owner kuluu-next-f6s0.27.2.",
-    "survey_2026_12_01_h9": "survey-485f-h9 2026-12-01 offline fixtures (no run): registry entries party-invite-timeout-sysmes11-0x009, -sysmes11-0x053, -sysmes33-0x009 and party-invite-pending-0x0dc in lock bundle kuluu-next-ak76; 0x0DE reasons 0,1,2,4 already exist. Static trace of pin 4cb22de1 (game 30261102_0): s2c 0x0DC handlers 0x100e9d90 (group system) and 0x10205060 (party window, sets pending flag 0x1066555e); 0x0DE handler 0x100ea810 zeroes the group-system solicit fields and sets mode 6-9 or 0xD but never clears the window flag, matching the paired result that the icon and /join survive every reason. The invitee pending UI is cleared only locally: accept or decline calls 0x100e95d0 (c2s 0x074) then 0x102047f0. No s2c packet clears it. ROM/27/76.DAT (0x009 MesNo, 0x053 Number) and ROM/27/72.DAT (0x029) hold no expiry line; inviter-side candidates are sysmes 11 'Your invitation was declined.' and 33 'That person is currently away and cannot respond.'. Retail expiry text and side stay unverified; paired trial still required. Owner kuluu-next-f6s0.27.2."
+    "survey_2026_12_01_h9": "survey-485f-h9 2026-12-01 offline fixtures (no run): registry entries party-invite-timeout-sysmes11-0x009, -sysmes11-0x053, -sysmes33-0x009 and party-invite-pending-0x0dc in lock bundle kuluu-next-ak76; 0x0DE reasons 0,1,2,4 already exist. Static trace of pin 4cb22de1 (game 30261102_0): s2c 0x0DC handlers 0x100e9d90 (group system) and 0x10205060 (party window, sets pending flag 0x1066555e); 0x0DE handler 0x100ea810 zeroes the group-system solicit fields and sets mode 6-9 or 0xD but never clears the window flag, matching the paired result that the icon and /join survive every reason. The invitee pending UI is cleared only locally: accept or decline calls 0x100e95d0 (c2s 0x074) then 0x102047f0. No s2c packet clears it. ROM/27/76.DAT (0x009 MesNo, 0x053 Number) and ROM/27/72.DAT (0x029) hold no expiry line; inviter-side candidates are sysmes 11 'Your invitation was declined.' and 33 'That person is currently away and cannot respond.'. Retail expiry text and side stay unverified; paired trial still required. Owner kuluu-next-f6s0.27.2.",
+    "survey_2026_12_01_h12": "Keep as partial. Both scorecard_rows are the excluded row 'party: Invitation timeout lines', so the gap cannot become scored. Cleanest end state: if the 0x0DE reason 0/1/2/4 injection produces observed lines, add matched/different rows and re-link."
    },
    "scorecard_rows": [
     "party: Invitation timeout lines"
@@ -4355,7 +4356,7 @@
    "basis": "docs/feature-census-menu-data.json menu-data.ballista; docs/feature-census-battle-messages.json battle-message.pvp",
    "existing_row": "instances: PvP registration (Ballista, Brenner)",
    "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): s2c 0x0E6 BALLISTA modes 2 (scoreboard) and 3 (scout) declared but 'TODO: Unimplemented'; c2s 0x01A Ballista actions unimplemented; no match engine. Needs a 0x0E6 packet-replay fixture.",
-   "owner_bead": "kuluu-next-f6s0.27.2",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -4368,9 +4369,13 @@
     "client_contract": "Match state reaches the client through s2c 0x0E6 mode 2 {PetraCount, Score[3], Scoreboard[2], MatchPoints[3], MatchSet, Flammes, FlammeFlg} (lsb packets/s2c/0x0e6_ballista.h) and char-update Flags3.BallistaTeam/BallistaInfo. Text: battle msgs ROM/27/72.DAT 65, 124 Gate Breach, 133 Petra steal, 399 Petras vanish; system ROM/27/76.DAT 209-217 Petra/Gate Breach/recovery/camp, 219 'Chevrons earned', 227 'checks your Ballista data'. 0x0C9 inspect carries BallistaChevronCount/Flags.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)",
-    "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): 0x0E6 needs u16@4 low 6 bits = 1 (the 2026-11-30 fixtures had 0); mode 2 only stores values and the scoreboard HUD draws while own allegiance is 2..0x63 and not 0x28..0x2B. Fixture ballista-0x0e6-mode2-scoreboard corrected to 129 with !setallegiance 2 staging; trial kuluu-next-f6s0.27.2.2, implementation kuluu-next-f6s0.27.2.4."
+    "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): 0x0E6 needs u16@4 low 6 bits = 1 (the 2026-11-30 fixtures had 0); mode 2 only stores values and the scoreboard HUD draws while own allegiance is 2..0x63 and not 0x28..0x2B. Fixture ballista-0x0e6-mode2-scoreboard corrected to 129 with !setallegiance 2 staging; trial kuluu-next-f6s0.27.2.2, implementation kuluu-next-f6s0.27.2.4.",
+    "survey_2026_12_01_h12": "Why open: the only cover is existing_row 'instances: PvP registration (Ballista, Brenner)', which has status excluded and no reason_class. census_errors accepts scored/alias links only to matched rows or different/missing rows with reason_class needs-fix or intentional, so an excluded row is not coverage. A gap-level 'excluded' would need to be a census exclusion (misdescribed, duplicate, host-only, absent from pinned client); a missing provider is not that, and AGENTS.md says missing evidence is a task to collect. Disposition: keep open, no-provider, packet-injection route. Owner refined from the umbrella .27.2 to the 0x0E6 observation Bead .27.2.2 (already open; implementation Beads .27.2.3/.27.2.4 wait on it). Same treatment applies to Conflict (shares this gap and the nameplate gap)."
    },
-   "evidence": "Feature exists in the pinned client (Jugner Forest messages 7389-7390 per gap 108; Square Enix Ballista guide https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict)."
+   "evidence": "Feature exists in the pinned client (Jugner Forest messages 7389-7390 per gap 108; Square Enix Ballista guide https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict).",
+   "owner_history": [
+    "kuluu-next-f6s0.27.2"
+   ]
   },
   {
    "family": "content",
@@ -4737,7 +4742,8 @@
      "no_fixture_reason": "No momentum gauge exists in the pinned client: 0x075 rows are generic and server-named. Only the text lines are producible; the Reive NPCs, eligibility and bonus effects need a provider.",
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-4y3c"
-    }
+    },
+    "survey_2026_12_01_h12": "Keep open, owner .27.62 is right. Cover is the excluded row 'content: Reive entry (Colonization Reives, Ceizak Battlegrounds)' only. Static evidence in .27.62 says momentum is zone dialog text, so the scenario wording 'gauge' may be misdescribed; reword at next edit rather than exclude."
    },
    "evidence": "No momentum gauge observable on the trial server."
   },
@@ -4759,7 +4765,8 @@
     "provider": "no-provider",
     "client_contract": "Not established; it would need original rift and pyxis event IDs and arguments from the pinned zone event DATs.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract: Planar Rift events 6000-6002, Riftworn Pyxis 6003-6005, text ROM/24/63.DAT 11544-11672; provider: synthetic overlays"
+    "static_contract_20261201": "survey-485f-r1 (docs/survey-485f-r1-content-mechanisms-20261201.json): client_contract: Planar Rift events 6000-6002, Riftworn Pyxis 6003-6005, text ROM/24/63.DAT 11544-11672; provider: synthetic overlays",
+    "survey_2026_12_01_h12": "Keep open, owner .27.63 is right. Cover is the excluded row 'content: Voidwatch entry' only; no scoreable row exists until a synthetic provider runs."
    },
    "evidence": "Not an exclusion of the feature, only of the trial path."
   },
@@ -6788,7 +6795,7 @@
    "basis": "Square Enix November 2026 version update and pinned locked Status menu. Paired acceptance includes keyboard and controller two-column navigation when unlocked.",
    "existing_row": "status: Master Levels and Trust Ascension pages with the unlocks",
    "reachability": "LSB upstream has only stubs: s2c 0x08F and c2s 0x0C5/0x0C6 'Trust equipment is not implemented'; no Faith Points, Celestite, Syndella or slot data.",
-   "owner_bead": "kuluu-next-f6s0.27.2",
+   "owner_bead": "kuluu-next-f6s0.27.2.5",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -6811,8 +6818,12 @@
      "trial_recipe": "Lock server (server:lock), one leased trial character; record its job level, key items and char_points first. In a Mog House set main job level 99, !addkeyitem 3361 and !addkeyitem 3375 (edits outside a Mog House are refused with 70.DAT 178). 1) On the Status menu inject trust-ascension-celestite-0x08f, then open Status > Trust Ascension (76.DAT 201) > Celestite row > tank. Expect six rows \"Celestite (Acc.)\" to \"Celestite (M. Def.)\", Acc. and Defense green, help 75.DAT 1106. 2) Inject trust-ascension-equipment-0x08f-zero: no rows. LSB sends no 0x08F, so the injection persists. Cleanup: !delkeyitem 3375 and 3361, restore the job level, then zone or relog so the server resends 0x08E. Never confirm a spend. Open: Kind[10] meaning and slot expansion display are not decoded.",
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-ak76"
-    }
-   }
+    },
+    "survey_2026_12_01_h12": "Keep open. Only cover is excluded row 'status: Master Levels and Trust Ascension pages with the unlocks', which cannot score the gap. Existing Bead kuluu-next-f6s0.27.2.5 already cites this census gap and injects s2c 0x08F; use it as owner (it covers equipment/slots; Faith Points and Celestite remain unreachable until a provider)."
+   },
+   "owner_history": [
+    "kuluu-next-f6s0.27.2"
+   ]
   },
   {
    "family": "status",
@@ -7492,7 +7503,7 @@
    "owner_bead": "kuluu-next-vxne.6.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "excluded 2026-12-01",
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: !additem relic/empyrean weapons",
@@ -7523,10 +7534,12 @@
      "restore": "Log out; replay common restore for @c (DELETE/INSERT children, UPDATE chars). Items added by stage.sql disappear because char_inventory is replaced from the dump.",
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
-    }
+    },
+    "survey_2026_12_01_h12": "Duplicate. Same owner kuluu-next-vxne.6.5, same fixture and same mechanism as config gap 'Config > Misc. 3: Weapon Effect ON/OFF changes weapon glow during idle and action visuals' (the !w01/!w11 scheduler started by the ON branch). Precedent: 'input: Software keyboard text entry' was excluded as a duplicate. An alias is not possible because gap-to-gap alias is not a census state; alias needs classified scorecard_rows and neither gap has any."
    },
    "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case relic-glow incomplete: both WHM99 with Mjollnir 21077 equipped; sheathed idle captured; Kuluu did not engage and the second mob was out of sight. Resume: stand both beside one low mob (!gotoid), target it in both (ktarget.sh), /attack, capture drawn idle and one weapon skill with Weapon Effect ON and OFF.",
-   "duplicate_note": "Same owner (kuluu-next-vxne.6.5), same fixture, same mechanism: the glow is the !w01/!w11 scheduler that the Weapon Effect ON branch starts. This gap is the ON half of the config gap. Alias it to whatever row scores that ON branch."
+   "duplicate_note": "Same owner (kuluu-next-vxne.6.5), same fixture, same mechanism: the glow is the !w01/!w11 scheduler that the Weapon Effect ON branch starts. This gap is the ON half of the config gap. Alias it to whatever row scores that ON branch.",
+   "reason": "Duplicate of the gap \"config: Config > Misc. 3: Weapon Effect ON/OFF changes weapon glow during idle and action visuals\", which names the same behavior (relic/empyrean glow from the !w01/!w11 scheduler gated by option 190) under the same owner kuluu-next-vxne.6.5. Pair the relic/empyrean glow trial under that gap."
   },
   {
    "family": "world-render",
@@ -8379,7 +8392,7 @@
    "basis": "Square Enix Ballista rules https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict and Jugner Forest English messages 7389–7390, ROM/24/41.DAT (30261102_0).",
    "existing_row": null,
    "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): Scout answer is 0x0E6 mode 3 {RookUniqueNo, RookPosition, RookDistance} which is unimplemented; no Petra or match engine.",
-   "owner_bead": "kuluu-next-f6s0.27.2",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -8391,9 +8404,13 @@
     "provider": "no-provider",
     "client_contract": "Jugner Forest text 7389/7390 toggles Scout vs Sprint availability on Petra possession; help ROM/165/75.DAT 596-598. Scout returns Rook identity, position and distance in 0x0E6 mode 3; system ROM/27/76.DAT 209-210 refuse actions with/without a Petra.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): mode 3 prints 'The nearest Rook is <round(d*0.914)>[Ym], dir: <16-point compass>.' (ROM/165/73.DAT 57, 81.DAT 8-23) for nonzero RookUniqueNo, else 'There are no Rooks nearby.' (72.DAT 223). Fixtures ballista-0x0e6-mode3-rook (193) and -mode3-no-rook; trial kuluu-next-f6s0.27.2.2, implementation kuluu-next-f6s0.27.2.3."
+    "static_pass_2026_12_01": "2026-12-01 survey-aabd-r1 static (pinned recomp 4cb22de1): mode 3 prints 'The nearest Rook is <round(d*0.914)>[Ym], dir: <16-point compass>.' (ROM/165/73.DAT 57, 81.DAT 8-23) for nonzero RookUniqueNo, else 'There are no Rooks nearby.' (72.DAT 223). Fixtures ballista-0x0e6-mode3-rook (193) and -mode3-no-rook; trial kuluu-next-f6s0.27.2.2, implementation kuluu-next-f6s0.27.2.3.",
+    "survey_2026_12_01_h12": "Keep open (no scorecard row at all; the excluded rows 'content: Ballista registration' and 'instances: PvP registration (Ballista, Brenner)' do not cover Scout). Reassign to the Bead that already holds the Scout line / no-Rook line observation: kuluu-next-f6s0.27.2.2. Not an alias of the match gap: the match gap does not name Scout/Sprint."
    },
-   "evidence": "Jugner Forest ROM/24/41.DAT 7389-7390."
+   "evidence": "Jugner Forest ROM/24/41.DAT 7389-7390.",
+   "owner_history": [
+    "kuluu-next-f6s0.27.2"
+   ]
   },
   {
    "family": "instances",
@@ -8404,7 +8421,7 @@
    "owner_bead": "kuluu-next-f6s0.27.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: Afdeen outbound island travel matched (row instances: Afdeen: choose island travel and arrive at Abdhaljs Isle-Purgonorgo); instruction topics and Pursuivant return open",
    "triage": {
     "fixture_group": "brenner-provider",
     "reachable_on_xi_trial": "partial: Afdeen (upper_jeuno) travel works; Pursuivant listed in abdhaljs_isle_purgonorgo npcs.yaml but absent at the return point during trial.",
@@ -8412,7 +8429,8 @@
     "kuluu_state": "partial: generic event/chat path only (kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, chat_panel.rs)",
     "provider": "reachable-with-staging",
     "client_contract": "Afdeen event 179 option 1 moves to zone 44; Pursuivant event 3 option 1 returns to zone 244. Instruction subjects in Upper Jeuno text 8607 need server event-update handling that LSB lacks.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_h12": "State says 'open' but the gap's own evidence says the matched row 'instances: Afdeen: choose island travel and arrive at Abdhaljs Isle-Purgonorgo' covers outbound travel. Existing convention for a part-covered gap is 'partial: ...'. Residual: instruction topics (LSB lacks onEventUpdate) and Pursuivant return."
    },
    "evidence": "Matched Afdeen travel row covers outbound travel. Synthetic self-bound event 3 showed Teleport to Upper Jeuno? Yes/No default No in both clients; No left both in zone 44. This does not establish actor access or travel, and source qualification remains open. See kuluu-next-f6s0.27.12."
   },
@@ -8422,7 +8440,7 @@
    "basis": "Square Enix February 2006 Brenner rules https://www.playonline.com/pcd/update/ff11us/20060221ALyQT2/detail.html and 30261102_0 Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT. Messages 7440, 7468–7478, 7482 and 7567–7568 cover the capture and timer.",
    "existing_row": null,
    "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no match controller; 0x0E6 Flammes/FlammeFlg fields declared but unimplemented.",
-   "owner_bead": "kuluu-next-f6s0.27.12",
+   "owner_bead": "kuluu-next-f6s0.27.12.1",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -8446,9 +8464,13 @@
      "trial_recipe": "Lock server (server:lock), one leased pair, zone 44 Abdhaljs Isle-Purgonorgo via !zone 44 (the HUD itself has no zone check). 1) !setallegiance 5 and confirm the char update reaches each client (nameplate colour). If the deployed command refuses 5/6 or s2c 0x037 does not carry it, record no-provider for the HUD and still run step 5. 2) Inject brenner-0x0e6-flammes-team0: capture the scoreboard HUD (two Flamme rows of 3 slots, scores 75 and 60, Petra count 2). 3) Inject brenner-0x0e6-flammes-team1: team rows swap. 4) Inject brenner-0x0e6-suppressed: HUD stops drawing (Scoreboard[1] & 7 != 0 with allegiance 5/6). Optionally !setallegiance 6 and repeat step 2. 5) Inject zone-msg-brenner-44-7440, zone-msg-brenner-44-7468 and zone-msg-brenner-44-7522: capture the chat lines; other cited indices reuse the packet with another MesNum. Restore: !setallegiance 1, relog. Run in the same hold as the Ballista 0x0E6 allegiance trials.",
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-ak76"
-    }
+    },
+    "survey_2026_12_01_h12": "Keep open, packet-injection. Owner refined to kuluu-next-f6s0.27.12.1 (inject s2c 0x0E6 mode 2 Flamme state), which the gap's own triage cites (survey_2026_12_01_r2)."
    },
-   "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited."
+   "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited.",
+   "owner_history": [
+    "kuluu-next-f6s0.27.12"
+   ]
   },
   {
    "family": "instances",
@@ -8456,7 +8478,7 @@
    "basis": "Square Enix February 2006 Brenner rules https://www.playonline.com/pcd/update/ff11us/20060221ALyQT2/detail.html and 30261102_0 Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT. Messages 7522–7523 confirm both rule values.",
    "existing_row": null,
    "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): no match controller or burner repair logic.",
-   "owner_bead": "kuluu-next-f6s0.27.12",
+   "owner_bead": "kuluu-next-f6s0.27.12.1",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -8478,9 +8500,13 @@
      "trial_recipe": "Lock server (server:lock), one leased pair, zone 44 Abdhaljs Isle-Purgonorgo via !zone 44 (the HUD itself has no zone check). 1) !setallegiance 5 and confirm the char update reaches each client (nameplate colour). If the deployed command refuses 5/6 or s2c 0x037 does not carry it, record no-provider for the HUD and still run step 5. 2) Inject brenner-0x0e6-flammes-team0: capture the scoreboard HUD (two Flamme rows of 3 slots, scores 75 and 60, Petra count 2). 3) Inject brenner-0x0e6-flammes-team1: team rows swap. 4) Inject brenner-0x0e6-suppressed: HUD stops drawing (Scoreboard[1] & 7 != 0 with allegiance 5/6). Optionally !setallegiance 6 and repeat step 2. 5) Inject zone-msg-brenner-44-7440, zone-msg-brenner-44-7468 and zone-msg-brenner-44-7522: capture the chat lines; other cited indices reuse the packet with another MesNum. Restore: !setallegiance 1, relog. Run in the same hold as the Ballista 0x0E6 allegiance trials. Burner repair eligibility itself is a server rule; only its text (7522-7523) and the Flamme/Petra HUD state are injectable.",
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-ak76"
-    }
+    },
+    "survey_2026_12_01_h12": "Keep open. Owner refined to kuluu-next-f6s0.27.12.1; the gap triage cites that Bead with route b+c. Text rows 7522-7523 are injectable; eligibility is server logic and stays unobservable until a provider exists."
    },
-   "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited."
+   "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited.",
+   "owner_history": [
+    "kuluu-next-f6s0.27.12"
+   ]
   },
   {
    "family": "hud",
@@ -11199,7 +11225,7 @@
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "existing_row": null,
    "reachability": "no-provider (LSB upstream 76de4fbc, checked 2026-11-29): char_points.fellow_point stored and sent in 0x113, but no script earns or spends it.",
-   "owner_bead": "kuluu-next-f6s0.27.2",
+   "owner_bead": "kuluu-next-f6s0.27.51",
    "priority": 3,
    "confidence": "exists",
    "state": "open 2026-11-27",
@@ -11222,8 +11248,12 @@
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-43ya"
     },
-    "survey_2026_12_01_h3": "Synthetic provider fixture ajahkeem-fellow-points-10104-10106 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlay on Ajahkeem (17772771, zone 243) with Talk 10105/10104/10106 presets, price reply via synU, and a char_points.fellow_point SQL seed for the Currencies row. Earning is not simulated and the price-slot mapping is a probe. Live paired trial pending."
-   }
+    "survey_2026_12_01_h3": "Synthetic provider fixture ajahkeem-fellow-points-10104-10106 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlay on Ajahkeem (17772771, zone 243) with Talk 10105/10104/10106 presets, price reply via synU, and a char_points.fellow_point SQL seed for the Currencies row. Earning is not simulated and the price-slot mapping is a probe. Live paired trial pending.",
+    "survey_2026_12_01_h12": "Keep open. The 'content: Adventuring Fellow' row is excluded, so it is not coverage, and the gap's 'reason' marks the retail feature lead as unverified for the pinned client. Owner refined to kuluu-next-f6s0.27.51 (synthetic Ajahkeem overlay, which names this gap; exchange half only; earning is not simulated)."
+   },
+   "owner_history": [
+    "kuluu-next-f6s0.27.2"
+   ]
   },
   {
    "family": "content",
@@ -11246,7 +11276,8 @@
     "client_contract": "No fellow-specific refusal string exists in pinned DATs; summon is via the signal pearl item (fellow rescue lines ROM/24/88.DAT 8050-8109); refusal is likely a generic item-use failure. Reason class undecided.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01_r3": "spec and recipe in the owner Bead comment of 2026-12-01",
-    "survey_2026_12_01_h3": "Stays not-yet-producible. Summon is signal-pearl item use plus a summoned-fellow entity on the map server, not an NPC event, so a Lua overlay cannot produce it. Smallest alternative: a 0x00E fellow spawn packet recipe (layout from the pinned reader) plus !setallegiance staging for the Allied Tag refusal; no refusal text exists in the pinned DATs."
+    "survey_2026_12_01_h3": "Stays not-yet-producible. Summon is signal-pearl item use plus a summoned-fellow entity on the map server, not an NPC event, so a Lua overlay cannot produce it. Smallest alternative: a 0x00E fellow spawn packet recipe (layout from the pinned reader) plus !setallegiance staging for the Allied Tag refusal; no refusal text exists in the pinned DATs.",
+    "survey_2026_12_01_h12": "Keep open with owner kuluu-next-f6s0.27.2. Only cover is the excluded row 'content: Adventuring Fellow'. Triage says no fellow-specific refusal string exists and the reason class is undecided; do not exclude: the signal-pearl summon path exists in the pinned DATs, so a summoned-fellow packet replay is the route."
    }
   },
   {
@@ -11568,7 +11599,8 @@
      "trial_recipe": "Lock server (server:lock), one leased trial character; record its job level, key items and char_points first. In a Mog House set main job level 99, !addkeyitem 3361 and !addkeyitem 3375 (edits outside a Mog House are refused with 70.DAT 178). 1) Open Trust Ascension > first row > HP/MP (fp_cat2 list open; the server answers c2s 0x0C2 with its own 0x08E on open, so inject after). Inject trust-ascension-points-0x08e: expect \"50/1000\", Max HP 3/60 cost 4, Max MP 60/60 maxed with blank cost. 2) Repeat for Attributes and Skills: Combat Skills 5/60 cost 6, Magic Skills 0/60 cost 75 dimmed. 3) Inject trust-ascension-points-0x08e-empty (all rows dimmed), then -cleanup. Cleanup: !delkeyitem 3375 and 3361, restore the job level, then zone or relog so the server resends 0x08E. Never confirm a spend.",
      "by": "survey-e1c4-wc",
      "lock_bundle": "kuluu-next-ak76"
-    }
+    },
+    "survey_2026_12_01_h12": "Keep open. Existing_row is the excluded 'Master Levels and Trust Ascension pages' row, not coverage. Reachability shows 0x08E points and c2s 0x0C1 validate paths exist, so this is closer to reachable-with-staging than the sibling gap; refresh reachability at the next trial."
    }
   },
   {
@@ -13211,7 +13243,8 @@
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     },
     "staging": "Recipe: chocobo-circuit-grandstand (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
-    "survey_2026_12_01_r2": "route a; kuluu-next-f6s0.27.5"
+    "survey_2026_12_01_r2": "route a; kuluu-next-f6s0.27.5",
+    "survey_2026_12_01_h12": "No change proposed. Its duplicate_note asks to either close it as a split residual or trim the parent's residual list. The parent scenario ('race entry, race card and spectator result') does not name the pass, so excluding this gap would lose its acceptance target. Trim the pass mention from the parent's evidence instead."
    },
    "duplicate_note": "Same owner (kuluu-next-f6s0.27.5). The parent gap's evidence already lists 'Pass ... remain open'. Keep one of the two: either close this as a split residual or trim the parent's residual list.",
    "scorecard_rows": [
@@ -13228,8 +13261,8 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "open 2026-11-29",
-   "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
+   "state": "excluded 2026-12-01",
+   "reason": "Duplicate of the gap \"npc: Festive Moogle: redeem red and ochre Mog Pells\", whose staging passes the owned Rare/Ex equipmentMask; the owned-item reward rows are a branch of that exchange under the same owner kuluu-next-f6s0.27.28. Record the owned-item branch as its own scorecard row when paired.",
    "evidence": "LSB upstream sends an equipment mask for owned Rare/Ex items in the pell exchange event; the greyed or hidden row presentation is unobserved.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -13238,7 +13271,8 @@
     "staging": "Red pell plus one owned Rare/Ex item from the red list; trade the pell (owned mask in p2).",
     "client_contract": "Event [zone][3] p2 is the owned Rare/Ex mask; compare rows with p2 = 0 and with the owned bit set.",
     "survey_2026_12_01_r3": "spec and recipe in the owner Bead comment of 2026-12-01",
-    "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Stock LSB script: fixture festive-moogle-owned-rare-ex-mask owns Echad ring 27556 (Rare/Ex) before trading a red pell, compared with the unowned run. Bit-to-row rendering is the observation (probe_variant)."
+    "survey_2026_12_01_h4": "Lock bundle kuluu-next-57fz. Stock LSB script: fixture festive-moogle-owned-rare-ex-mask owns Echad ring 27556 (Rare/Ex) before trading a red pell, compared with the unowned run. Bit-to-row rendering is the observation (probe_variant).",
+    "survey_2026_12_01_h12": "Duplicate of the broader gap with the same owner kuluu-next-f6s0.27.28. The broader gap's reachability already stages the equipmentMask for owned Rare/Ex items (event [zone][3] param 2), so the owned-item rows are one branch of the red/ochre Pell exchange."
    }
   },
   {
