@@ -24075,6 +24075,42 @@
    "bead": "kuluu-next-vxne.24",
    "evidence": "docs/furniture-camera-collision-door-paired-observations-20261202.json floor probe",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi ineligible gratuity prompt and two-row menu (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-3-20261202.json dremi ineligible",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi refusal line resolves the gender alternative '[big guy/Sweetie]' (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-3-20261202.json dremi ineligible",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Whoa there, big guy!' for a male character; Kuluu prints the unresolved '[big guy/Sweetie]'. Same gender-alternative formatter gap as the Shiftrix row."
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi paid gratuity and 'Ask about what?' menu (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-3-20261202.json dremi gratuity paid",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi eligible query menu row visibility (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.17.4",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-3-20261202.json dremi eligible",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same overlay for both clients: reference shows 8 rows without an area-blessing row; Kuluu adds 'Check area blessings.' as row 2, so the client choice mask differs."
   }
  ]
 }
