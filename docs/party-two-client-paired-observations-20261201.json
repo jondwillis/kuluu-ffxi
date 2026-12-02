@@ -1,0 +1,132 @@
+{
+ "schema": "kuluu.party-two-client-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w16",
+ "identities": {
+  "summary": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, manifest build/reference-november/build/milestone-evidence/launches/baseline-c2f0u56r/runtime/reference-profile.json (not re-read; control addon only, no overrides), 1280x720, host MacBookPro, silent no-device audio; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built by another session, not rebuilt; repo HEAD 85ac7e66842a6880773b32e92ebf3459b500dc0e), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts sv3ref1114/sv3nat1114 chars Surveythrr(13)/Surveythrn(14), Southern San d'Oria (230) at about (159,-2,161); server xi-trial; reference control port 54316, Kuluu key-drive 127.0.0.1:55316; the host was at its client budget so both launches waited about 6 minutes for capacity and Kuluu frames show frame spikes",
+  "reference_control_port": 54316,
+  "kuluu_key_drive": "127.0.0.1:55316"
+ },
+ "fixture": {
+  "accounts": {
+   "reference": "sv3ref1114 accid 1010 char Surveythrr charid 13",
+   "kuluu": "sv3nat1114 accid 1011 char Surveythrn charid 14"
+  },
+  "staging": "GM !zone 230, !pos x y(height) z; party by /pcmd add and /join, broken by /pcmd breakup; GM !addeffect 40 and 41; !additem 12600 (Robe) and 12601 (Linen robe); /lockstyle on/off; /equip body Robe; /statusparty off and on. Settings are launch-local.",
+  "snapshot": "artifacts/survey-485f/w16/fixture/before.sql sha256 b16f6628c46ee6c9e69bb9918e3cc91a8be1493452ab43acfbf69c641a08b16c (all charid tables for chars 13 and 14, REPLACE rows, private data stays untracked in artifacts/)",
+  "restore": "artifacts/survey-485f/w16/fixture.py restore after both clients exited and accounts_sessions was empty; re-dump after.sql identical to before.sql apart from the 'Dump completed' timestamps. Leases released."
+ },
+ "methods": {
+  "kuluu_input": "Key-drive {text:'/'} then backspace then text then Enter (kc.cmd) for slash and GM commands; {key:'f2'} for the member target.",
+  "reference_input": "Control-port chat_send for slash and GM lines; keys for F2. chat_log is pre-filter and drops name bytes, so frames were used for visible state.",
+  "colour": "Name colour read from dominant bright pixels of 1280x720 crops; Kuluu captured at 2560x1440 and resized."
+ },
+ "cases": {
+  "party_nameplate_colour_both_roles": {
+   "bead": "kuluu-next-f6s0.36.1",
+   "inputs": [
+    "GM !zone 230 and !pos on both chars",
+    "frames p4 (before party)",
+    "ref /pcmd add Surveythrn",
+    "Kuluu /join",
+    "frames n1 (party formed)",
+    "ref /pcmd breakup",
+    "frames j1 (after breakup)"
+   ],
+   "frames": [
+    "artifacts/survey-485f/w16/ref/p4.png",
+    "artifacts/survey-485f/w16/kuluu/p4.png",
+    "artifacts/survey-485f/w16/ref/n1.png",
+    "artifacts/survey-485f/w16/kuluu/n1.png",
+    "artifacts/survey-485f/w16/ref/j1.png",
+    "artifacts/survey-485f/w16/kuluu/j1.png"
+   ],
+   "measured": "Dominant name pixel colour from 1280x720 crops (8-level bins). Reference view: party member Surveythrn (192,248,248) pale cyan after joining; before joining (128,192,248); non-party Surveyfour (128,192,248); self Surveythrr (128,192,248). Kuluu view: party member Surveythrr (176,226,226) cyan family; before joining (176,176,224)/(blue-lavender, with pre-party lighting); non-party Surveyfour (112,168,224); self (112,168,224). After breakup the member plate is blue again in both clients (j1).",
+   "result": "Same class in both roles: party member cyan, non-party and self blue, member colour reverts to blue after breakup. Kuluu is darker because its lighting differs, not a hue difference. Alliance half not reached: needs a second leased pair or four characters, and the host had no capacity for four clients."
+  },
+  "invitation_timeout_both_invitee_roles": {
+   "bead": "kuluu-next-f6s0.27.2",
+   "inputs": [
+    "ref /pcmd add Surveythrn (Kuluu invitee), no answer, frame at about 95 s",
+    "Kuluu /join, party, breakup",
+    "Kuluu /pcmd add Surveythrr (reference invitee), no answer, frames at about 25 s and 100 s",
+    "ref /decline"
+   ],
+   "frames": [
+    "artifacts/survey-485f/w16/kuluu/i1.png",
+    "artifacts/survey-485f/w16/kuluu/i2.png",
+    "artifacts/survey-485f/w16/ref/i2.png",
+    "artifacts/survey-485f/w16/ref/j1.png",
+    "artifacts/survey-485f/w16/ref/j3.png",
+    "artifacts/survey-485f/w16/ref/j4.png"
+   ],
+   "result": "Kuluu invitee: line 'Surveythrr invites you to join a party.' and green invite icon in the party box (i1); at about 95 s the icon remains and no new line appears (i2). Reference invitee: line 'Surveythrn invites you to join a party.' (chat_log, name bytes dropped) and green icon; at about 100 s the icon remains and no expiry line follows (j4, chat_log last line unchanged). Same behaviour in both roles, which repeats the earlier finding that the local LSB build never expires an invite. The retail 90 s expiry text and side stay unobserved: this server cannot produce it.",
+   "not_collected": "Expiry lines. They need a provider that sends the retail notification (lock server, synthetic provider); xi-trial cannot run it."
+  },
+  "party_icon_display": {
+   "bead": "kuluu-next-vxne.20",
+   "inputs": [
+    "party formed (ref leader, Kuluu member)",
+    "GM !addeffect 40 20 3000 on Kuluu char (Protect), !addeffect 41 20 3000 on ref char (Shell); !addeffect 43 on the ref char returned 'No effect on Surveythrr'",
+    "F2 on the other member in both clients",
+    "ref /statusparty off, Kuluu /statusparty off",
+    "both /statusparty on"
+   ],
+   "frames": [
+    "artifacts/survey-485f/w16/ref/pi1.png",
+    "artifacts/survey-485f/w16/kuluu/pi1.png",
+    "artifacts/survey-485f/w16/kuluu/pi2.png",
+    "artifacts/survey-485f/w16/ref/pi3.png",
+    "artifacts/survey-485f/w16/ref/pi4.png",
+    "artifacts/survey-485f/w16/kuluu/pi4.png"
+   ],
+   "result": "Reference ON with F2 on the member: lower-left panel with member name and Protect icons (pi1, pi3). Reference after /statusparty off: panel gone, target and party boxes remain (pi4). Kuluu ON with F2 on the member with Shell: no panel (pi2); Kuluu /statusparty off prints 'Party member status icons are disabled.' and changes nothing visible (pi4), as the ref line did (chat_log 'Party member status icons are disabled.' then 'enabled.'). Confirms the existing missing row. Alliance and sub-target negative controls, expiry and target changes not run.",
+   "note": "Kuluu config page toggle not driven; the slash command shares the setting in the reference (earlier u66 trial)."
+  },
+  "style_lock_observer_timing": {
+   "bead": "kuluu-next-vxne.25",
+   "inputs": [
+    "both wearers: /lockstyle on, /equip body Robe (bare look locked)",
+    "frame sl1 at about 3 s",
+    "/lockstyle off",
+    "frames sl3 (3 s), sl4 (about 35 s), sl5 (about 95 s)"
+   ],
+   "frames": [
+    "artifacts/survey-485f/w16/ref/sl1.png",
+    "artifacts/survey-485f/w16/kuluu/sl1.png",
+    "artifacts/survey-485f/w16/ref/sl3.png",
+    "artifacts/survey-485f/w16/kuluu/sl3.png",
+    "artifacts/survey-485f/w16/ref/sl4.png",
+    "artifacts/survey-485f/w16/kuluu/sl4.png",
+    "artifacts/survey-485f/w16/ref/sl5.png",
+    "artifacts/survey-485f/w16/kuluu/sl5.png"
+   ],
+   "result": "Both wearers keep the bare look after Robe equip while locked (ref chat: 'Style lock mode enabled.', 'Equipment changed.'). After /lockstyle off both wearers show the maroon Robe in their own view at 3 s ('Style lock mode disabled.'). Observers (reference watching Kuluu wearer, Kuluu watching reference wearer) still show the pre-unlock look at 3 s, 35 s and 95 s in both clients. Matches the w6 4 s finding and extends it to 95 s.",
+   "not_collected": "Equipment-removal attack and automatic unlock by it (no safe route), Config Static/Normal selector (already matched by earlier rows), observer refresh by zoning."
+  },
+  "party_invite_sound": {
+   "bead": "kuluu-next-8s0",
+   "result": "Not collected. The Kuluu client was launched muted (run-client.py default) and this reference launch had no sound-log root; the instrumented silent-sound root used by w6 (Alarm Type Off, 1, 2, 3) was not launched. Alarm Types 4-7 and alliance remain open. Kuluu invitee frames i1 and i2 show the invitation with no audio consumer (state unchanged)."
+  }
+ },
+ "proposed_rows": [
+  "nameplate: Party member name colour in both roles: member pale cyan, non-party and self blue, reverts after breakup (matched)",
+  "party: Invitation left unanswered for 95 s: invitee keeps the invite icon and no expiry line, Kuluu and reference invitees (matched; local LSB server)",
+  "equipment: Observer keeps the previous look for 95 s after /lockstyle off, both roles (matched)"
+ ],
+ "not_reached": [
+  "Alliance nameplate colour (needs four characters)",
+  "Party invite sound Alarm Type 4-7 and alliance; Kuluu has no consumer (kuluu-next-8s0)",
+  "Invitation expiry text (no provider on xi-trial)",
+  "Equipment-removal attack",
+  "Party Icon sub-target and alliance negative controls"
+ ],
+ "beads_created": [],
+ "beads_updated": [
+  "kuluu-next-vxne.25",
+  "kuluu-next-f6s0.36.1",
+  "kuluu-next-f6s0.27.2",
+  "kuluu-next-vxne.20",
+  "kuluu-next-8s0"
+ ]
+}
