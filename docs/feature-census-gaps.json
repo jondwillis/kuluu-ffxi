@@ -4137,7 +4137,8 @@
     "targeting: Target Expressions ON pulses the active sub-target actor; OFF leaves it unchanged"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x99 bit 7 (ON clears it, default ON). Pulses the sub-target only while the sub-target cursor is up and in range (blue inside, yellow near limit, red beyond). The area cursor pulses every actor within the radius (cap 40) and 8 vertically. Recipe: solo-gm-targeting with an in-range mob, an out-of-range mob and a group; sub-target each, then an area spell cursor over the group, under ON and OFF.",
-   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: reference OFF still pulsed the <stnpc> body across 6 frames; existing row reason updated. Next: clean ON/OFF frame diff on the same target and camera, then the Kuluu OFF capture."
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: reference OFF still pulsed the <stnpc> body across 6 frames; existing row reason updated. Next: clean ON/OFF frame diff on the same target and camera, then the Kuluu OFF capture.",
+   "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): Reference ON frames x_on_00..09.png and x_on_sheet.png; OFF and Kuluu not captured; the xk 'OFF still pulses' finding stays unconfirmed."
   },
   {
    "family": "config",
@@ -7307,7 +7308,8 @@
    "evidence": "Row '/groundtargetst with no argument' covers readback only.",
    "scorecard_rows": [],
    "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Handler 0x1007ec90 clamps 1..100 into config 0xc4 (default 10). Consumer 0x1015aff0 moves the ground point by dir x increment x frame delta x 0.01, camera-relative, snapped to terrain. Ground mode is gated by spell-record bit 0x20, set only on spells 798-827 (Geo-Regen..Geo-Gravity); the earlier trials (Dia <st>, Geo-Regen <me>) never entered it. Recipe on xi-trial: !changejob GEO 99; setMP 2000; /groundtargetst 1; /ma \"Geo-Regen\" <st>; hold Right 2 s, capture every 0.5 s; Escape; repeat at 100; expect about 100x displacement.",
-   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: row 'targeting: /groundtargetst ground cursor for /ma \"Geo-Regen\" <st>' missing, kuluu-next-f6s0.37. Next: find the ground-cursor move binding, then compare 1 and 100 displacement."
+   "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: row 'targeting: /groundtargetst ground cursor for /ma \"Geo-Regen\" <st>' missing, kuluu-next-f6s0.37. Next: find the ground-cursor move binding, then compare 1 and 100 displacement.",
+   "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): Not run: needs a GEO character with a ground-cursor binding; no capture."
   },
   {
    "family": "targeting",
@@ -10859,7 +10861,8 @@
     "config: Config > Effects: source and target relation toggles suppress battle effects",
     "config: Config > Misc.: Damage Display Screen shows popups and keeps hit, miss, critical and damage lines out of the rendered log"
    ],
-   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Damage Display option 0x13: Log 0 / Both 1 / Screen 2, default 1. Its sole reader runs after the chat-filter gate; Effects 0x92 never gates popups or lines. Recipe: vxne.4.2 cells on the w9 hare. T2 Log: lines, no popup. T3 Both plus Attacks by you ON: neither. T4 Both plus You->monster: popup and line kept, spark gone. T6 Screen plus self Cure (id 7) and WS (id 185): popups, no lines. T7 party member hit: partner sees popup and line in Both."
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Damage Display option 0x13: Log 0 / Both 1 / Screen 2, default 1. Its sole reader runs after the chat-filter gate; Effects 0x92 never gates popups or lines. Recipe: vxne.4.2 cells on the w9 hare. T2 Log: lines, no popup. T3 Both plus Attacks by you ON: neither. T4 Both plus You->monster: popup and line kept, spark gone. T6 Screen plus self Cure (id 7) and WS (id 185): popups, no lines. T7 party member hit: partner sees popup and line in Both.",
+   "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): T2 Log: lines, no popups. T3 Both + chat filter Attacks by you OFF: own hit lines absent ~85 s (inferred, no positive control after). T4 Both + Effects You->monster OFF: popups and lines still show; Effects gates particles only. T6 Screen: no log lines; popups 'Miss!', self Cure '54' blue-white, '173' on the hare. WS cell not run (/ws refused after !changejob). Kuluu cells all open."
   },
   {
    "family": "config",
