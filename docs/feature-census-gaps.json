@@ -4225,7 +4225,8 @@
     },
     "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity (clients queued 1807 s, exit 75). Staging now possible: GM '!mobhere' pulls a field mob; leased pair needs gmlevel 5. See docs/fishing-visuals-paired-observations-20261201.json method_notes."
    },
-   "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'."
+   "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'.",
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0xbe 0=ON (default) 1=OFF gates start of main, sub and separate weapon effects in the drawn state for all actors; OFF clears the pending start bit, so OFF->ON does not restart the glow until re-equip, redraw or zone. Recipe: relic-glow recipe plus OFF while drawn, ON after OFF without re-equip, and another player's weapon."
   },
   {
    "family": "config",
