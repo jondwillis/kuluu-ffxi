@@ -16738,11 +16738,11 @@
   {
    "family": "craft",
    "scenario": "Guild recipe advice: recipe list and required skill, crystal and materials",
-   "status": "missing",
-   "bead": "kuluu-next-oapa",
-   "evidence": "docs/craft-commerce-paired-observations-20261128.json case recipe-advice; artifacts/survey-8409-j/ref/advice-01..05.png; artifacts/survey-8409-j/cases/ramua-info-amateur",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.53",
+   "evidence": "docs/guild-recipe-tab-skirt-paired-observations-20261202.json",
    "identity": "november",
-   "reason": "Reference lists the Amateur recipes and prints skill, crystal and three materials with quantities. Kuluu cancels event 625 at unsupported opcode 0x8C after the rank question.",
+   "reason": "Orechiniel event 650 'Information on synthesis materials': reference prints the leather vest recipe lines; Kuluu stalls at unsupported op 0x8C sub 0 (offset 147) and cancels the event.",
    "reason_class": "needs-fix"
   },
   {
