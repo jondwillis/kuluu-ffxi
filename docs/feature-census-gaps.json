@@ -5107,7 +5107,7 @@
    "owner_bead": "kuluu-next-f6s0.29.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "craft-synthesis",
     "reachable_on_xi_trial": "unknown: Escutcheon progress depends on server support for the upgrade stage.",
@@ -5119,7 +5119,11 @@
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 2]: Trial, one char: !exec local i=player:addItem({id=26423,quantity=1}) i:setExData({status=1,bonusObjective=2,craftsmanship=2500,stage=1}) (or two lines within the 136-byte limit; check addItem return). Re-zone, open item detail; repeat stages 2-4 (5000/10000/30000) and objectives 1-28. Observable: craftsmanship detail lines (strings 1949+n). Evidence: LSB supports Escutcheon exdata (status, bonusObjective, craftsmanship, stage, signature); JOINERS_ASPIS 26423."
    },
    "evidence": "ROM/220/58.DAT entries 1949-1952 confirm the heading and example objective text. Kuluu published the same stage1/2500/daytime item extdata as the stored reference fixture, but the tested dirty-tree binary omitted the reference Craftsmanship 83.33% and second-page objective. Source-qualified paired repeat is required before a verdict. See kuluu-next-f6s0.29.10.",
-   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: extdata detail builder 0x10101bf0 (+4 status, +8 stage, +5 objective -> string 1949+n, +6 craftsmanship, extra line 0x7ce). Staged exdata paired trial."
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: extdata detail builder 0x10101bf0 (+4 status, +8 stage, +5 objective -> string 1949+n, +6 craftsmanship, extra line 0x7ce). Staged exdata paired trial.",
+   "scorecard_rows": [
+    "inventory: Unfinished Escutcheon item detail: Craftsmanship percent on page 1, penalty and craftsmanship-upgrade objective on page 2"
+   ],
+   "observation_2026_12_02": "survey-e1c4-yo static rule docs/escutcheon-display-research-20261202.md explains the 2026-11-24 reference states; implementation and 15 staged cases on kuluu-next-f6s0.29.14."
   },
   {
    "family": "craft",
