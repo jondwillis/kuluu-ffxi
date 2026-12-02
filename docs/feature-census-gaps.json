@@ -2652,7 +2652,8 @@
     "provider": "synthetic-provider (overlay needed); entry reachable on xi-trial",
     "client_contract": "Zone 280 events: furrow Talk 1012-1014 (p0 rank, p1 seed, p2 fertilizer, p3 seconds, p4 sprouts, p7 stage; query 7342), seed trade 1006-1008, fertilizer 1009-1011; grove Talk 1017-1024 (query 7372, hide by p2/p7), trade 1025-1032; vein Talk 1041-1048 (query 7387), trade 1049-1056; Pond Dredger 1003 (query 7399, No = 0x40000000) and bait trade 1002.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
-    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-furrow-1012-1014, mog-garden-grove-1017-1032, mog-garden-vein-1041-1056 and mog-garden-pond-dredger-1003 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlays start Talk/Trade events 1012-1014/1006-1011, 1017-1032, 1041-1056 and 1002-1003 with preset params (synS, synT). Reveal the hidden actors with one !exec. Event ids verified against the actor blocks of ROM/303/28.DAT. Not producible: result events 1033-1040 and 1057-1064, growth timers and harvest awards. Entry from the exit menu stays on the existing rows. Offline-tested only; live paired trial pending."
    },
    "evidence": "Existing row is the Mog House exit menu (different, needs-fix), not garden entry or gathering. GM-warped paired Green Thumb menu and zero-star count observed; normal entry and gathering remain open. See kuluu-next-f6s0.24.15. Paired GM-staged Green Thumb shop contents, initial preview and Escape return match for the local provider; no purchase or normal entry was tested. See kuluu-next-f6s0.24.15 and artifacts/garden-retrial94. Paired staged mission/badge entry matches menu, decline and arrival; Kuluu speaker is ??? while reference names Dangueubert. Eligibility and scrolled choices remain open. See artifacts/garden-entry94.",
    "scorecard_rows": [
@@ -7726,7 +7727,8 @@
     "provider": "synthetic-provider (overlay needed)",
     "client_contract": "Zone 280 event 1005: 7410 rank {p0}, bait line if p1, query 7399 Raise the net? (No = cancel 0x40000000, Yes = 0). Bait trade 1004: 7405 / 7402+7403 / 7404.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
-    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-coastal-net-1005 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Talk 1005 (rank, bait) and Trade 1004 on actor 17924149; reveal with !exec. No catch is awarded. Live paired trial pending."
    },
    "evidence": "Owner kuluu-next-f6s0.24.8 is blocked on the provider."
   },
@@ -7748,7 +7750,8 @@
     "provider": "synthetic-provider (overlay needed)",
     "client_contract": "Zone 280 event 1065: 7411, query 7412 Pick it up/Leave it be (Pick = 1); if p0 item, query 7413 Dispose? default Wait, Posthaste = 2 and 7414. Pre-unlock inspect line 7409.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
-    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.24.21; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-flotsam-1065 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Talk 1065 on actor 17924150 with p0 item-to-dispose presets. The shore line after collection needs server day-state and is not producible. Live paired trial pending."
    },
    "evidence": "Owner kuluu-next-f6s0.24.8 is blocked on the provider."
   },
@@ -7770,7 +7773,8 @@
     "provider": "synthetic-provider (overlay needed); growth over days not producible",
     "client_contract": "Zone 280 event 1075: 8607 then query 8609 (rows: nothing, raise new, parenting style, part, rearing priority 8610-8613/8711, Boss's Advice, cheering, move location 7335); hide mask from p0/p2 bits. Result scenes 2047-2074 untraced.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
-    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.49; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.49; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-chacharoon-1075 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Talk 1075 on 17924231 (1088 on 17924232) with p0/p1/p2 presets reaches 8607 and query 8609 and the first query of each row. Growth over days and result scenes 2047-2074 are not producible. Live paired trial pending."
    },
    "evidence": "ROM/303/32.DAT fid 85615 entries cited in basis."
   },
@@ -7792,7 +7796,8 @@
     "provider": "synthetic-provider (overlay needed) with event-update reply",
     "client_contract": "Event 1075 cheer row: 8614, 8615/8616 by p1 KI, event update (option 0) then s2c 0x05C reloads p0..p6, query 8617 rank, 8618 KI list, 8619-8628 cost/replace/insufficient/stop.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
-    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.49; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.49; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h3": "Synthetic provider fixture mog-garden-chacharoon-1075 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). The cheer row sends an event update; onEventUpdate answers with updateEvent from the synU preset. Star balance and cost parameters are probe values with undecoded slots (probe_variant). Live paired trial pending."
    },
    "evidence": "ROM/303/32.DAT fid 85615 entries cited in basis."
   },
@@ -9030,7 +9035,8 @@
     "provider": "synthetic-provider (overlay needed) with event-update reply (extend rendezvous-point-talk-779-781)",
     "client_contract": "Zone 231 event 779: 13948 top menu, 13950 battle menu; level/style row sends an update (option bits 0-7 menu 7, 8-23 sub) and prints 13671-13682 with p6 level and style word; styles 13744-13755, query 13645, ack 13756-13767. Field menu 13630 is not used by this block.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
-    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Presets set race/name/personality bits in p7; update menu 7 is answered with p6 = level | style << 8 (synU 1-3). The combat-style acknowledgement may need synUA 1. Hide masks p1/p2 are undecoded. Live paired trial pending."
    },
    "evidence": "Texts cited in basis."
   },
@@ -9053,7 +9059,8 @@
     "client_contract": "Event 779 appearances row -> query 13951 Headwear/Fashionable equipment, 13965 follows; selection lists beyond 13965 untraced.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
     "survey_2026_12_01": "open (779-781 observed, needs-fix kuluu-next-yxn4.60; the event that opens the headwear page, zone text 13951/13965, is not identified) (docs/synthetic-provider-paired-observations-20261201b.json)",
-    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.50; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h3": "Synthetic provider fixture rendezvous-point-talk-779-781 (extended) (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Same overlay; the Appearances row leads to query 13951 and 13965. Selection lists beyond 13965 are untraced. Live paired trial pending."
    },
    "evidence": "Texts cited in basis."
   },
@@ -10921,7 +10928,8 @@
     "provider": "synthetic-provider (overlay needed) plus char_points seed; earning not simulated",
     "client_contract": "Zone 243 event 10105: 14296, query 14299, query 14301, lists 14302-14307 (prices from param extension), modify 14308/14321/14325, confirm 14309/14310, results 14311-14324, refusal 14326. 10104 unlock lines 14293/14294.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
-    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.51; spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "mechanism Bead kuluu-next-f6s0.27.51; spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h3": "Synthetic provider fixture ajahkeem-fellow-points-10104-10106 (lock bundle kuluu-next-43ya; label: synthetic provider, not LSB-produced behaviour). Overlay on Ajahkeem (17772771, zone 243) with Talk 10105/10104/10106 presets, price reply via synU, and a char_points.fellow_point SQL seed for the Currencies row. Earning is not simulated and the price-slot mapping is a probe. Live paired trial pending."
    }
   },
   {
@@ -10944,7 +10952,8 @@
     "provider": "no-provider (summoned-fellow packet replay needed)",
     "client_contract": "No fellow-specific refusal string exists in pinned DATs; summon is via the signal pearl item (fellow rescue lines ROM/24/88.DAT 8050-8109); refusal is likely a generic item-use failure. Reason class undecided.",
     "static_pass": "2026-12-01 survey-aabd-r3 (pinned DAT static trace, game 30261102_0; live paired trial still required)",
-    "survey_2026_12_01_r3": "spec and recipe in the owner Bead comment of 2026-12-01"
+    "survey_2026_12_01_r3": "spec and recipe in the owner Bead comment of 2026-12-01",
+    "survey_2026_12_01_h3": "Stays not-yet-producible. Summon is signal-pearl item use plus a summoned-fellow entity on the map server, not an NPC event, so a Lua overlay cannot produce it. Smallest alternative: a 0x00E fellow spawn packet recipe (layout from the pinned reader) plus !setallegiance staging for the Allied Tag refusal; no refusal text exists in the pinned DATs."
    }
   },
   {
