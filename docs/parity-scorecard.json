@@ -24215,6 +24215,22 @@
    "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
    "reason": "Paired 2026-12-02 (survey-485f-w48), W held through a Tami dialog in both clients. Stick input not driven.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: bind sound effect 16023 plays once at Yes, at the same level",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.18",
+   "evidence": "docs/home-point-bind-effect-paired-observations-20261202.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point set: bind sparkle continues after \"Home point set!\" and the player can walk away before it ends",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.18",
+   "evidence": "docs/home-point-bind-effect-paired-observations-20261202.json",
+   "identity": "november"
   }
  ]
 }
