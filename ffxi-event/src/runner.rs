@@ -4,8 +4,8 @@
 use std::time::Duration;
 
 use ffxi_dat::dmsg::{
-    DialogPrompt, StringDat, AUTO_MARKER_PREFIX, CHOICE_MARKER_PREFIX, PLURAL_MARKER_PREFIX,
-    SET_COLOR_MARKER_PREFIX,
+    plain_marker, DialogPrompt, StringDat, AUTO_MARKER_PREFIX, CHOICE_MARKER_PREFIX,
+    MARKER_PLAYER_GENDER, PLURAL_MARKER_PREFIX, SET_COLOR_MARKER_PREFIX,
 };
 use ffxi_dat::event_dat::EventBlock;
 
@@ -684,6 +684,18 @@ fn resolve_plural_brackets(s: &str, params: &[i32]) -> String {
     })
 }
 
+/// Collapse `{PlayerGender}[male/female]` runs (dmsg code `7F 85`) to the
+/// branch for the local player: the first when `female` is `Some(false)`, the
+/// second when it is `Some(true)`. A single space between the marker and the
+/// bracket is dropped with the marker. With an unknown gender the bracket
+/// stays as text. A marker with no bracket after it is dropped.
+pub fn resolve_gender_brackets(s: &str, female: Option<bool>) -> String {
+    let marker = plain_marker(MARKER_PLAYER_GENDER);
+    let joined = s.replace(&format!("{marker} ["), &format!("{marker}["));
+    let prefix = &marker[..marker.len() - 1];
+    resolve_brackets(&joined, prefix, false, |_, _| female.map(usize::from))
+}
+
 /// Replace each `<prefix>N}[a/b/…]` run with the alternative `select` picks
 /// from the parameter index `N` and the number of alternatives. When `select`
 /// returns `None`, the bracket stays as text. A marker without a bracket is
@@ -1118,6 +1130,23 @@ mod tests {
     fn plural_without_its_parameter_keeps_the_bracket_and_a_bare_marker_drops() {
         assert_eq!(clean_display("day{Plural:4}[/s]", &[1]), "day[/s]");
         assert_eq!(clean_display("days{Plural:0}.", &[2]), "days.");
+    }
+
+    #[test]
+    fn gender_brackets_follow_the_local_player() {
+        let line = "Hey, {PlayerGender}[mister/lady]!";
+        assert_eq!(resolve_gender_brackets(line, Some(false)), "Hey, mister!");
+        assert_eq!(resolve_gender_brackets(line, Some(true)), "Hey, lady!");
+        assert_eq!(resolve_gender_brackets(line, None), "Hey, [mister/lady]!");
+        // ROM/337/63.DAT puts a space between the code and the bracket.
+        assert_eq!(
+            resolve_gender_brackets("{PlayerGender} [Lord/Lady] Zeid", Some(true)),
+            "Lady Zeid"
+        );
+        assert_eq!(
+            resolve_gender_brackets("bare {PlayerGender}.", Some(false)),
+            "bare ."
+        );
     }
 
     #[test]

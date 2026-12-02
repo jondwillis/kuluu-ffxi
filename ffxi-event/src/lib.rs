@@ -31,7 +31,10 @@ pub use cue::{
     SOUND_TYPE_SPECIAL_CHAT, SOUND_TYPE_SYSTEM, SOUND_TYPE_ZONE, STATUS_EVENT_CHOCOBO,
     STATUS_EVENT_IDLE, STATUS_EVENT_MOUNT, TPC_PACKAGE_OUT_OF_RANGE,
 };
-pub use runner::{clean_display, DialogFrame, DialogRunner, DialogStep, EVENT_CANCELLED_END_PARA};
+pub use runner::{
+    clean_display, resolve_gender_brackets, DialogFrame, DialogRunner, DialogStep,
+    EVENT_CANCELLED_END_PARA,
+};
 pub use vm::{
     EventChoice, EventMessage, EventVm, MapMarkerRef, Park, PendingTag, StepResult,
     OPCODE_BUDGET_PER_STEP,

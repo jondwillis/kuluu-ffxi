@@ -183,8 +183,8 @@ pub struct DialogSession {
     cancel_policy_update: Option<bool>,
     dat_root: Option<Arc<DatRoot>>,
     item_wording: ItemWording,
-    /// Logged-in character name, substituted for the `{PlayerName}` dialog marker.
-    player_name: String,
+    /// The logged-in character the `{PlayerName}` and `{PlayerGender}` markers name.
+    player: DialogPlayer,
     /// The player's server id: the wire id a LocalPlayer emote cue resolves to.
     player_id: u32,
     loaded_event_zone: Option<u16>,
@@ -270,7 +270,10 @@ impl DialogSession {
             cancel_policy_update: None,
             item_wording: ItemWording::new(dat_root.clone()),
             dat_root,
-            player_name,
+            player: DialogPlayer {
+                name: player_name,
+                race: None,
+            },
             player_id: 0,
             loaded_event_zone: None,
             loaded_string_zone: None,
@@ -520,7 +523,7 @@ impl DialogSession {
                 frame_to_dialog(
                     &active,
                     frame,
-                    &self.player_name,
+                    &self.player,
                     &self.item_wording,
                     runner.cancel_armed(),
                 )
@@ -530,7 +533,7 @@ impl DialogSession {
                 let dialog = frame_to_dialog(
                     &active,
                     frame,
-                    &self.player_name,
+                    &self.player,
                     &self.item_wording,
                     runner.cancel_armed(),
                 );
@@ -904,7 +907,7 @@ impl DialogSession {
                 frame_to_dialog(
                     active,
                     frame,
-                    &self.player_name,
+                    &self.player,
                     &self.item_wording,
                     runner.cancel_armed(),
                 )
@@ -930,7 +933,7 @@ impl DialogSession {
             DialogStep::Frame(frame) => Advance::Frame(frame_to_dialog(
                 active,
                 frame,
-                &self.player_name,
+                &self.player,
                 &self.item_wording,
                 runner.cancel_armed(),
             )),
@@ -974,6 +977,17 @@ impl DialogSession {
 
     pub fn set_player_position(&mut self, position: ffxi_event::vm::scene::EventPosition) {
         self.player_position = Some(position);
+    }
+
+    /// Remember the race byte of the player's own appearance (s2c 0x051), which
+    /// selects the `{PlayerGender}[male/female]` branch.
+    pub fn set_player_race(&mut self, race: u8) {
+        self.player.race = Some(race);
+    }
+
+    /// The logged-in character the dialog markers name.
+    pub fn player(&self) -> &DialogPlayer {
+        &self.player
     }
 
     /// Remember the player's server id: the wire id a LocalPlayer emote cue
@@ -2248,7 +2262,7 @@ fn resolve_fishing(
 fn frame_to_dialog(
     active: &ActiveEvent,
     frame: ffxi_event::DialogFrame,
-    player_name: &str,
+    player: &DialogPlayer,
     items: &ItemWording,
     cancel_armed: bool,
 ) -> DialogState {
@@ -2265,7 +2279,7 @@ fn frame_to_dialog(
     } = frame;
     let substitute = |text: String| {
         let text = substitute_nums(
-            substitute_names(text, player_name, active.npc_name.as_deref()),
+            substitute_names(text, player, active.npc_name.as_deref()),
             &params,
         );
         let text = substitute_entity_names(text, &params, items);
@@ -2314,11 +2328,43 @@ fn frame_to_dialog(
     }
 }
 
-/// Resolve the plain name markers the dmsg decoder leaves in dialog text:
-/// `{PlayerName}` → the logged-in character, `{SpeakerName}` → the speaking NPC.
-/// A `{SpeakerName}` with no known speaker name is left as-is.
-pub fn substitute_names(text: String, player_name: &str, speaker_name: Option<&str>) -> String {
-    let text = text.replace(&plain_marker(MARKER_PLAYER_NAME), player_name);
+/// The logged-in character that dialog text names and addresses.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct DialogPlayer {
+    pub name: String,
+    /// The race byte of the player's own appearance; `None` before s2c 0x051.
+    pub race: Option<u8>,
+}
+
+impl DialogPlayer {
+    /// A player with the given name and an unknown race.
+    pub fn named(name: &str) -> Self {
+        Self {
+            name: name.to_string(),
+            race: None,
+        }
+    }
+
+    /// Whether the race is a female one. The race byte is the character
+    /// creation code: Hume, Elvaan and Tarutaru have a male (1, 3, 5) and a
+    /// female (2, 4, 6) code, Mithra (7) is female and Galka (8) is male.
+    pub fn is_female(&self) -> Option<bool> {
+        match self.race? {
+            1 | 3 | 5 | 8 => Some(false),
+            2 | 4 | 6 | 7 => Some(true),
+            _ => None,
+        }
+    }
+}
+
+/// Resolve the plain player markers the dmsg decoder leaves in dialog text:
+/// `{PlayerName}` → the logged-in character, `{PlayerGender}[a/b]` → the
+/// branch for the character's gender, and `{SpeakerName}` → the speaking NPC.
+/// A `{SpeakerName}` with no known speaker name is left as-is, and so is a
+/// gender bracket while the race is unknown.
+pub fn substitute_names(text: String, player: &DialogPlayer, speaker_name: Option<&str>) -> String {
+    let text = text.replace(&plain_marker(MARKER_PLAYER_NAME), &player.name);
+    let text = ffxi_event::resolve_gender_brackets(&text, player.is_female());
     match speaker_name {
         Some(name) => text.replace(&plain_marker(MARKER_SPEAKER_NAME), name),
         None => text,
@@ -5376,7 +5422,7 @@ pub(crate) mod tests {
     fn substitutes_player_and_speaker_names() {
         let text = "{SpeakerName}: Well met, {PlayerName}.".to_string();
         assert_eq!(
-            substitute_names(text, "Zeid", Some("Trion")),
+            substitute_names(text, &DialogPlayer::named("Zeid"), Some("Trion")),
             "Trion: Well met, Zeid."
         );
     }
@@ -5385,7 +5431,7 @@ pub(crate) mod tests {
     fn leaves_speaker_marker_when_name_unknown() {
         let text = "{SpeakerName} greets {PlayerName}.".to_string();
         assert_eq!(
-            substitute_names(text, "Zeid", None),
+            substitute_names(text, &DialogPlayer::named("Zeid"), None),
             "{SpeakerName} greets Zeid."
         );
     }
@@ -5706,7 +5752,13 @@ pub(crate) mod tests {
             map_rows: Vec::new(),
             query_serial: 1,
         };
-        let dialog = frame_to_dialog(&active, frame, "Zeid", &ItemWording::default(), true);
+        let dialog = frame_to_dialog(
+            &active,
+            frame,
+            &DialogPlayer::named("Zeid"),
+            &ItemWording::default(),
+            true,
+        );
         assert_eq!(dialog.default_choice, Some(1), "the script's opening row");
         assert_eq!(dialog.nums, vec![0, 250]);
         assert_eq!(dialog.prompt.as_deref(), Some("Trion: 250 gil, Zeid."));
@@ -5851,7 +5903,13 @@ pub(crate) mod tests {
             "you must possess {KeyItemArticled:7} and have",
             vec![0, 0, 0, 0, 0, 0, 0, 138],
         );
-        let dialog = frame_to_dialog(&active, license, "Zeid", &wording, false);
+        let dialog = frame_to_dialog(
+            &active,
+            license,
+            &DialogPlayer::named("Zeid"),
+            &wording,
+            false,
+        );
         assert_eq!(
             dialog.prompt.as_deref(),
             Some("you must possess a chocobo license and have")
@@ -5859,7 +5917,13 @@ pub(crate) mod tests {
         assert!(dialog.contains_item, "the log colours the key item");
 
         let header = frame("Debug menu for {ChocoboName:0}{ChocoboName:1}:", Vec::new());
-        let dialog = frame_to_dialog(&active, header, "Zeid", &wording, false);
+        let dialog = frame_to_dialog(
+            &active,
+            header,
+            &DialogPlayer::named("Zeid"),
+            &wording,
+            false,
+        );
         assert_eq!(dialog.prompt.as_deref(), Some("Debug menu for :"));
     }
 
@@ -5896,7 +5960,13 @@ pub(crate) mod tests {
             map_rows: Vec::new(),
             query_serial: 1,
         };
-        let dialog = frame_to_dialog(&active, frame, "Surveynat", &wording, false);
+        let dialog = frame_to_dialog(
+            &active,
+            frame,
+            &DialogPlayer::named("Surveynat"),
+            &wording,
+            false,
+        );
         assert_eq!(
             dialog.prompt.as_deref(),
             Some("Fodderchief Flayer, a hero's story! The deeds of , in all their glory")
@@ -5990,6 +6060,68 @@ pub(crate) mod tests {
         assert_eq!(
             substitute_mission_names("No {MissionName:0:5".to_string(), &[1], &wording),
             "No {MissionName:0:5"
+        );
+    }
+
+    /// The Rabao greeting of the dice-game trial (artifacts/dice-games-568a):
+    /// the reference greets a male character as "mister" where Kuluu printed
+    /// "[mister/lady]". Zone 247 entry 10330 of the November build.
+    #[test]
+    fn installed_rabao_greeting_follows_the_player_gender() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Zeid".into());
+        let (text, _) = session.zone_chat_text(247, 10330, &[]).expect("greeting");
+        let greeting = |race| {
+            let player = DialogPlayer {
+                name: "Zeid".into(),
+                race,
+            };
+            substitute_names(ffxi_event::clean_display(&text, &[]), &player, None)
+        };
+        let male = greeting(Some(1));
+        assert!(male.starts_with("Hey, mister. You look like"), "{male}");
+        assert!(greeting(Some(7)).starts_with("Hey, lady. You look"));
+        assert!(greeting(None).starts_with("Hey, [mister/lady]. You look"));
+    }
+
+    #[test]
+    fn player_gender_follows_the_race_code() {
+        let gender = |race| {
+            DialogPlayer {
+                name: String::new(),
+                race,
+            }
+            .is_female()
+        };
+        for race in [1, 3, 5, 8] {
+            assert_eq!(gender(Some(race)), Some(false), "race {race}");
+        }
+        for race in [2, 4, 6, 7] {
+            assert_eq!(gender(Some(race)), Some(true), "race {race}");
+        }
+        assert_eq!(gender(Some(0)), None);
+        assert_eq!(gender(None), None);
+    }
+
+    #[test]
+    fn dialog_text_takes_the_branch_for_the_player_race() {
+        let mut session = DialogSession::new(None, "Zeid".into());
+        let line = || "Well done, {PlayerGender}[sir/milady], {PlayerName}.".to_string();
+        assert_eq!(
+            substitute_names(line(), session.player(), None),
+            "Well done, [sir/milady], Zeid."
+        );
+        session.set_player_race(4);
+        assert_eq!(
+            substitute_names(line(), session.player(), None),
+            "Well done, milady, Zeid."
         );
     }
 
