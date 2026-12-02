@@ -358,6 +358,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add_group(graphics::enhanced::EnhancedGraphicsPlugins);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
+            .add_group(minimap::MapPlugins)
             .add_group(audio::AudioPlugins)
             .add(local_mount_view_visibility::LocalMountViewVisibilityPlugin)
             .add(mount_departure::BaselineMountDeparturePlugin)
@@ -561,9 +562,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.init_resource::<audio::AudioMuteState>();
 
         app.add_plugins(weather::WeatherPlugin);
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(minimap::MapPlugins);
 
         app.add_plugins(ui_element_atlas::UiElementAtlasPlugin);
 

@@ -113,6 +113,23 @@ mod tests {
         world.query::<&T>().iter(world).count()
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn minimap_widget_ownership_preserves_the_compass_slot() {
+        for widget_installed in [false, true] {
+            let mut app = app(true);
+            if widget_installed {
+                app.init_resource::<crate::minimap::MinimapVisible>();
+            }
+            app.world_mut().run_schedule(EnterGame);
+            assert_eq!(
+                count::<crate::minimap::MinimapRoot>(&mut app),
+                usize::from(widget_installed)
+            );
+            assert_eq!(count::<compass::CompassPanel>(&mut app), 1);
+        }
+    }
+
     /// The plugin fills the stack's cluster once with one compass of four
     /// cardinals, one clock and one weather icon.
     #[test]

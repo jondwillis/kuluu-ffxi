@@ -289,6 +289,24 @@ pub struct NativeRunArgs {
     pub mute: bool,
 }
 
+/// The reference marks the selected actor with its arrow only: no ground ring
+/// and no white material pulse (docs/target-status-paired-observations-20261120.json).
+/// The baseline keeps the full retail map and compass. The minimap widget and top-down map are enhancements.
+fn viewer_presentation_for(
+    viewer: bevy::app::PluginGroupBuilder,
+    profile: kuluu_render::hud::command_menu::CommandMenuProfile,
+) -> bevy::app::PluginGroupBuilder {
+    use kuluu_render::hud::command_menu::CommandMenuProfile;
+    match profile {
+        CommandMenuProfile::Baseline => viewer
+            .disable::<kuluu_render::minimap::MinimapPlugin>()
+            .disable::<kuluu_render::minimap::topdown::TopdownBackendPlugin>()
+            .disable::<kuluu_render::target_ring::TargetRingPlugin>()
+            .disable::<kuluu_render::target_strobe::TargetHighlightPlugin>(),
+        CommandMenuProfile::Enhanced => viewer,
+    }
+}
+
 /// Builds and runs the native app.
 ///
 /// The DLSS project-id resource is inserted before DefaultPlugins: Bevy's
@@ -307,22 +325,6 @@ pub struct NativeRunArgs {
 /// after it or the deselect undoes the switch. The cutscene camera route
 /// runs after `resolve_camera` so its transform and focal writes win any
 /// same-frame collision push while the cutscene owns the operator camera.
-/// The reference marks the selected actor with its arrow only: no ground ring
-/// and no white material pulse (docs/target-status-paired-observations-20261120.json).
-/// The baseline profile omits both native additions; enhanced keeps them.
-fn target_presentation_for(
-    viewer: bevy::app::PluginGroupBuilder,
-    profile: kuluu_render::hud::command_menu::CommandMenuProfile,
-) -> bevy::app::PluginGroupBuilder {
-    use kuluu_render::hud::command_menu::CommandMenuProfile;
-    match profile {
-        CommandMenuProfile::Baseline => viewer
-            .disable::<kuluu_render::target_ring::TargetRingPlugin>()
-            .disable::<kuluu_render::target_strobe::TargetHighlightPlugin>(),
-        CommandMenuProfile::Enhanced => viewer,
-    }
-}
-
 pub fn run(args: NativeRunArgs) -> Result<()> {
     use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
     // Preserve native settings access by default. Baseline omits host menu extensions.
@@ -745,7 +747,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         viewer
     }
     .build();
-    app.add_plugins(target_presentation_for(viewer, menu_profile));
+    app.add_plugins(viewer_presentation_for(viewer, menu_profile));
     app.add_plugins((
         kuluu_render::npc_presentation_adapter::RemoteNpcMotionPlugins,
         kuluu_render::source_receipts::SourceReceiptPlugin::<NativeSource>::default(),
@@ -1171,13 +1173,33 @@ mod dat_root_wiring_tests {
         use kuluu_render::target_ring::TargetRingPlugin;
         use kuluu_render::target_strobe::TargetHighlightPlugin;
         let viewer = || kuluu_render::ViewerPlugins::<super::NativeSource>::default().build();
-        let baseline = super::target_presentation_for(viewer(), CommandMenuProfile::Baseline);
+        let baseline = super::viewer_presentation_for(viewer(), CommandMenuProfile::Baseline);
         assert!(baseline.enabled::<TargetCursorPlugin>());
         assert!(!baseline.enabled::<TargetRingPlugin>());
         assert!(!baseline.enabled::<TargetHighlightPlugin>());
-        let enhanced = super::target_presentation_for(viewer(), CommandMenuProfile::Enhanced);
+        let enhanced = super::viewer_presentation_for(viewer(), CommandMenuProfile::Enhanced);
         assert!(enhanced.enabled::<TargetRingPlugin>());
         assert!(enhanced.enabled::<TargetHighlightPlugin>());
+    }
+
+    #[test]
+    fn baseline_map_uses_retail_data_without_the_minimap_widget() {
+        use bevy::app::PluginGroup;
+        use kuluu_render::hud::command_menu::CommandMenuProfile;
+        use kuluu_render::minimap::{
+            retail::RetailBackendPlugin, topdown::TopdownBackendPlugin, MapDataPlugin,
+            MinimapPlugin,
+        };
+
+        for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
+            let viewer = kuluu_render::ViewerPlugins::<super::NativeSource>::default().build();
+            let group = super::viewer_presentation_for(viewer, profile);
+            assert!(group.enabled::<MapDataPlugin>());
+            assert!(group.enabled::<RetailBackendPlugin>());
+            let enhanced = profile == CommandMenuProfile::Enhanced;
+            assert_eq!(group.enabled::<MinimapPlugin>(), enhanced);
+            assert_eq!(group.enabled::<TopdownBackendPlugin>(), enhanced);
+        }
     }
 
     #[test]
