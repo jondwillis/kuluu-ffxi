@@ -2790,7 +2790,8 @@
    "evidence": "Row 'npc: Story cutscene: music suppression or change' (matched) is scoped to CoP 8-4 csid 758, where both keep the zone track; the zm81.1 comment by survey-e366 says events whose script changes music are not covered.",
    "owner_history": [
     "kuluu-next-7m8.21"
-   ]
+   ],
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: event opcode 0x5C; zone 232 csid 4 -> song 230, zone 236 csid 1 -> 152, zone 230 csid 503 / 231 csid 535 / 232 csid 500 -> 107 (sweep incomplete). Existing row covers only no-change; trial with !cs 4 in zone 232."
   },
   {
    "family": "audio",
@@ -2901,7 +2902,8 @@
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     }
    },
-   "evidence": "blocker: needs kuluu-next-zm81.1 sound log; also needs an Orchestrion furnishing placed, which Kuluu Layout cannot do yet (kuluu-next-f6s0.24.3)."
+   "evidence": "blocker: needs kuluu-next-zm81.1 sound log; also needs an Orchestrion furnishing placed, which Kuluu Layout cannot do yet (kuluu-next-f6s0.24.3).",
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b (likely): 'Orchestrion' only in item text (ROM/176/109, ROM/178/48); no handler; music comes from server packets."
   },
   {
    "family": "audio",
@@ -4948,7 +4950,8 @@
     "client_contract": "Heading and objective text come from ROM/220/58.DAT 1949-1952 (existing evidence). LSB's scripts/enum/escutcheon.lua lists 28 bonus objectives (daytime, nighttime, recipe-rank bands, crystals, weekdays, 3/5/7+ materials). The per-stage layout and the cap-per-tier percentage (2500 -> 83.33% implies a cap of 3000 at stage 1) are inference.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "ROM/220/58.DAT entries 1949-1952 confirm the heading and example objective text. Kuluu published the same stage1/2500/daytime item extdata as the stored reference fixture, but the tested dirty-tree binary omitted the reference Craftsmanship 83.33% and second-page objective. Source-qualified paired repeat is required before a verdict. See kuluu-next-f6s0.29.10."
+   "evidence": "ROM/220/58.DAT entries 1949-1952 confirm the heading and example objective text. Kuluu published the same stage1/2500/daytime item extdata as the stored reference fixture, but the tested dirty-tree binary omitted the reference Craftsmanship 83.33% and second-page objective. Source-qualified paired repeat is required before a verdict. See kuluu-next-f6s0.29.10.",
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: extdata detail builder 0x10101bf0 (+4 status, +8 stage, +5 objective -> string 1949+n, +6 craftsmanship, extra line 0x7ce). Staged exdata paired trial."
   },
   {
    "family": "craft",
@@ -5029,7 +5032,7 @@
    "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "fishing-gathering",
     "reachable_on_xi_trial": "yes: gathering points scripted; break chance and depletion are server-side.",
@@ -5040,7 +5043,16 @@
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity. Matched rows already cover hatchet break, pickaxe break and Logging Point relocation; open: low-level no-yield break and other tool kinds."
    },
-   "evidence": "Existing gathering rows cover result line and effects, not breaks or depletion."
+   "evidence": "Existing gathering rows cover result line and effects, not breaks or depletion.",
+   "scorecard_rows": [
+    "craft: Logging: hatchet break with an obtained item",
+    "craft: Logging Point relocation and reappearance after a successful cut",
+    "craft: Mining through /item \"Pickaxe\" <t> on a point",
+    "craft: Harvesting through /item \"Sickle\" <t> on a point",
+    "craft: Gathering: NPC trade window and result line",
+    "gathering: Excavation point: examine message and pickaxe trade result line"
+   ],
+   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): tool breaks and point depletion are server results shown with generic lines; no dedicated client path."
   },
   {
    "family": "craft",
@@ -5808,7 +5820,8 @@
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (reference race list, Galka stats and single-world list observed; the control port cannot type text into the reference name or pass fields, and no second world exists; next route: focused-window text input (CUA or a key-window launch) for creation, char_world_passes row for a valid pass, synthetic multi-world lobby)"
    },
-   "evidence": "lobby: Create Character first stage row covers race/gender stage only. Pinned error text ROM/165/70.DAT 8-9, 42-43 references Gold World Pass."
+   "evidence": "lobby: Create Character first stage row covers race/gender stage only. Pinned error text ROM/165/70.DAT 8-9, 42-43 references Gold World Pass.",
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: lobby 0x22 reads the pass at +0x50, 0x21 registers it, errors 316/317/339. Other races are reachable; a second world needs a multi-world lobby shim; the Pass needs a char_world_passes row."
   },
   {
    "family": "lobby",
@@ -6232,7 +6245,8 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
      "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
     }
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x1008db40 reads the ncol table 0x104e2d50 (loader 0x1011dd40) by actor allegiance from s2c 0x00D (0x10099ae0) and 0x037 (0x1009d0f0). !setallegiance paired trial."
   },
   {
    "family": "nameplate",
@@ -11953,7 +11967,8 @@
     "provider": "client-local",
     "client_contract": "The icon marks items deliverable to same-account, same-world characters, even Ex items (forum thread above). Whether flag 0x0010 is exactly that marker is inference.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: client item-detail badge (reference shows All-Rare-Ex); code address not found. Related rows: Level Sync equipment detail card badge order, 'items: Rare and Ex tags in the item description'."
   },
   {
    "family": "map",
@@ -12034,7 +12049,8 @@
     "client_contract": "Each weather has its own flare chain (Selbina suny lf01: 17 meshes, 18 quads). Each quad's vertex alpha scales linearly with the depth-tested visible fraction of an 80x45 px box at the sun (at 720 rows); off-screen area counts as hidden. The apparent dusk fade was occlusion (kuluu-next-dczc/.1, closed); the sun sits at camera_eye + 1000*S (docs/sun-direction-observations-20261129.json).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk: position different (needs-fix kuluu-next-fk50.60). Missing: flare-ring elements and scenery occlusion at midday (natural Vana'diel 10:00-14:00). | w7 2026-12-01 not observed: sun never unobstructed on screen. Next natural 16:00 window: raise both cameras into the reference FOV and pass the sun behind the pier posts."
+   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk: position different (needs-fix kuluu-next-fk50.60). Missing: flare-ring elements and scenery occlusion at midday (natural Vana'diel 10:00-14:00). | w7 2026-12-01 not observed: sun never unobstructed on screen. Next natural 16:00 window: raise both cameras into the reference FOV and pass the sun behind the pier posts.",
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: 'suny' immediate 0x796e7573 used in 0x10168af0, 0x102442e0, 0x102470a0, 0x1018bd70, 0x1023ad30. Midday trial in a lock bundle (!addtime)."
   },
   {
    "family": "input",
@@ -12080,7 +12096,8 @@
     "client_contract": "Spell effect files are 0xAF0 + spell animation and every generator listed is referenced by its file's routines (scan of build/game-installs/30261102_0 with the ffxi-dat generator layout; directory names para/srow/sile/stop confirm the mapping). Type-0x22 elements (Slow 56, Silence 59, Aquaveil 55, abilities Hasso 173, Chainspell 20) draw through kuluu-render/src/distortion_pass.rs; bit-0x00100000 mesh/ring/weighted-mesh elements (Paralyze 58, Bind 258, Stun 252, Break 255, Bar-element 60-65) take the reference's separate screen-space class and are hidden in Kuluu by design. Heat Wave is the only weather carrying the bit (ka01 'dryw' in zones 103/110/119/151/248) and is already known to draw nothing; whether any of the spell cases is visible in the reference is unobserved.",
     "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required"
    },
-   "evidence": "Not run: no effect with a visible distortion element identified yet."
+   "evidence": "Not run: no effect with a visible distortion element identified yet.",
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a (likely): effect class 0x00100000, draw 0x10043320; reference d3d8.c CopyRects skips scaled targets, so visibility on the host is uncertain (owner kuluu-next-fk50.31)."
   },
   {
    "family": "chat",
@@ -12169,7 +12186,8 @@
     "client_contract": "Chat-display body f_10129090_body (funcs_020.c): when the line attribute byte (+0x2a) equals 2 the line goes to virtual slot 0x48 of the window objects at 0x1057938c (spoolmsg) and 0x10579390 (splmsg2); open f_10138260/f_10138300, close f_101382b0/f_10138350, and f_10163070 closes on fulllog; meaning of attribute 2 not decoded.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "docs/feature-census-discovery-audit.json layout.spoolmsg and layout.splmsg2. | w8 2026-12-01: no spoolmsg/splmsg2 window for Say, Shout or Tell with the log in the default bar or covered by the full log; the trigger is unknown. Next: find the layout's caller in the recomp source. | Trigger found 2026-12-01 (docs/speaker-gmtell-trigger-research-20261201.md): a line on a channel set to Hold in Config > Chat Filters opens spoolmsg (log 1) and splmsg2 (log 2). Next: paired trial with Say/Shout/Tell on Hold, partner speaks; restore the filters afterwards."
+   "evidence": "docs/feature-census-discovery-audit.json layout.spoolmsg and layout.splmsg2. | w8 2026-12-01: no spoolmsg/splmsg2 window for Say, Shout or Tell with the log in the default bar or covered by the full log; the trigger is unknown. Next: find the layout's caller in the recomp source. | Trigger found 2026-12-01 (docs/speaker-gmtell-trigger-research-20261201.md): a line on a channel set to Hold in Config > Chat Filters opens spoolmsg (log 1) and splmsg2 (log 2). Next: paired trial with Say/Shout/Tell on Hold, partner speaks; restore the filters afterwards.",
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: strings 0x10370954/0x10370968, windows 0x1057938c/0x10579390 used by chat display 0x10129090; trigger is a channel set to Hold in Chat Filters. Paired two-client trial on xi-trial."
   },
   {
    "family": "lobby",
@@ -12191,7 +12209,8 @@
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (needs the reference POL stub FFXI_POL_HANDLES/FFXI_POL_CONTENTS; xi-trial lobby offers no handle data; not attempted this session)"
    },
-   "evidence": "docs/feature-census-discovery-audit.json layout.hn* entries."
+   "evidence": "docs/feature-census-discovery-audit.json layout.hn* entries.",
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: hn* layouts (hnhead 0x10376e74), funcs 0x10241200/0x102413f0, ROM/97/36 XISTRING 63-81. Reachable only through the reference --pol-status stub (FFXI_POL_HANDLES/CONTENTS)."
   },
   {
    "family": "lobby",
@@ -12237,7 +12256,8 @@
     "client_contract": "The game's XInputSetState is shimmed to input_rumble(left,right): a nonzero speed holds until the next call, 0 stops, and DirectInput effects are no-ops (dinput.c:686-689, 812-815, 866-874). Original Config > Gamepad launches FFXiPadConfig.exe (host/modern.c:1987); the vibration gate is probably padmode000 field 2, baseline ffxi.reg:15 '1,1,0,0,0,1' (inference from community posts). Which effects feed the 10008ed0 accumulators is unobserved.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "docs/feature-census-discovery-audit.json native.ViewerCorePlugin.rumble::RumblePlugin."
+   "evidence": "docs/feature-census-discovery-audit.json native.ViewerCorePlugin.rumble::RumblePlugin.",
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: XInputSetState pushed at 0x10008e48 (0x10008e10), per-frame 0x10007ae0 -> 0x10008ed0; the host forwards it only in XInput mode."
   },
   {
    "family": "vendor",
@@ -12257,7 +12277,8 @@
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.14; bundle kuluu-next-9mxi",
     "survey_2026_12_01_h5": "survey-485f-h5: shabi-talk-5300 has 7 Talk presets and 3 update presets; ROM9/5/53.DAT Shabi has event 5300 only; purchase params and hourly refusal are probe_variant."
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 256 actor 17826177 event 5300, lines 12782-12789; the server chooses the hourly refusal."
   },
   {
    "family": "content",
@@ -12436,7 +12457,7 @@
    "owner_bead": "kuluu-next-f6s0.28.15",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "Pinned 30261102_0 ROM/21/54.DAT actor block and official update crosswalk in kuluu-next-f6s0.28.15; no paired purchase trial. The current local handler publishes seven older goods and item_basic has no Celestite-named row. This is provider evidence only; pinned item IDs, actual stock and retail price remain unverified. See kuluu-next-f6s0.28.15.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -12445,7 +12466,15 @@
     "client_contract": "The shop window is generic UI. Retail stock and price need a retail source (Nov 10 2026 update thread, already linked in the Bead).",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_h5": "survey-485f-h5: event-overlay stinknix-shop-20070-20071 keeps the image shop, adds a probe row (synC item, synPrice) and presets for events 20070 and 20071 (ROM/21/54.DAT); Celestite id and retail stock undecoded."
-   }
+   },
+   "scorecard_rows": [
+    "vendor: Vendor Buy list: item names and prices",
+    "vendor: Vendor Buy confirmation menu",
+    "vendor: Vendor: gil and inventory result of one purchase and one sale",
+    "vendor: Vendor refusal with insufficient gil: shop window state after Enter",
+    "vendor: Vendor refusal with a full inventory (Ostalie, Leather Belt): no purchase, no gil change, no log line in either client"
+   ],
+   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): zone 245 actor 17780841, event 20070 empty, 20071 lines 10999/11000; generic shop window."
   },
   {
    "family": "vendor",
@@ -12626,7 +12655,8 @@
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.17; bundle kuluu-next-9mxi",
     "survey_2026_12_01_h5": "survey-485f-h5: erudite-moogle-talk-3637-3638 has 8 Talk and 3 update presets (events 3637 and 3638 only in ROM/21/39.DAT block 354); balance and reward slots are probe_variant."
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 230 actor 17719720 (nameless) event 3637 registration 16732-16745, event 3638 exchange 16746-16778. Fixture erudite-moogle-talk-3637-3638 targets 17719722, which has empty event code; retarget to 17719720."
   },
   {
    "family": "activities",
@@ -12674,7 +12704,8 @@
     "client_contract": "Retail lead only: https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html. The first step is resolving the Mog Cowboy actor from pinned NPC-name data.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.18; bundle kuluu-next-9mxi"
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 100 actor 17187573 events 71/72/76/78, menu 8329, prizes 8331-8339; 8325 probably server-sent."
   },
   {
    "family": "vendor",
@@ -13001,11 +13032,16 @@
    "owner_bead": "kuluu-next-f6s0.24.11.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "Event-item cancellation and refusal remain unobserved; compare escrow and gil. See kuluu-next-f6s0.24.11.2. Declining a quoted withdrawal preserves escrow and gil; zero-gil refusal remains open. Paired zero-gil confirmation silently preserved escrow on the tested provider; other refusal conditions remain open.",
    "scorecard_rows": [
+    "npc: Poudoruchant: event-item deposit and storage list content",
     "npc: Poudoruchant: decline the quoted holiday-tree withdrawal",
-    "npc: Poudoruchant: confirm holiday-tree withdrawal with zero gil"
+    "npc: Poudoruchant: confirm holiday-tree withdrawal with zero gil",
+    "npc: Poudoruchant: withdrawal with 249 gil ends silently, item kept",
+    "npc: Poudoruchant: withdrawal with a full bag refuses with the inventory line",
+    "npc: Poudoruchant: decline the fee leaves gil and storage unchanged",
+    "npc: Poudoruchant: Escape at the root, category, item and fee prompts leaves gil and storage unchanged"
    ],
    "triage": {
     "fixture_group": "item-storage",
@@ -13044,7 +13080,8 @@
     "npc: Poudoruchant: decline the fee leaves gil and storage unchanged",
     "npc: Poudoruchant: withdrawal with 249 gil ends silently, item kept",
     "npc: Poudoruchant: withdrawal with a full bag refuses with the inventory line"
-   ]
+   ],
+   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): generic event; refusals and escrow are decided by the server."
   },
   {
    "family": "npc",
@@ -13064,7 +13101,8 @@
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.28.22; bundle kuluu-next-9mxi",
     "survey_2026_12_01_h5": "survey-485f-h5: ancestry-moogle-talk-479-480 has 7 presets using the image race-change layout as input; the actor block holds events 479 and 480 only, so the inspection event is not separately identified."
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: inspection inside events 832/479/579, lines 12254-12257, 12260, 12261; 12258/12259 (item list) probably server-sent. Live trial needed."
   },
   {
    "family": "npc",
@@ -13074,7 +13112,7 @@
    "owner_bead": "kuluu-next-f6s0.28.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "evidence": "Official discovery lead only. Qualify offers, refusal, cancellation and settlement separately; neither client has been observed. Staged pair exchanged female Dancer’s Tiara 16139 for male 16138 and displayed the receipt in both. Kuluu used direct actor-bound trade and its executable source is unqualified, so no parity verdict is assigned. Inspection, ineligible, cancel and full-bag paths remain open. See kuluu-next-f6s0.28.22.",
    "triage": {
     "fixture_group": "vendor-exchange",
@@ -13105,7 +13143,15 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
      "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
     }
-   }
+   },
+   "scorecard_rows": [
+    "npc: Quest NPC trade: scripted reward and item consumption (Starting a Flame, 4 flint stones to Legata)",
+    "npc: NPC dialogue line text and continue marker",
+    "npc: One dialogue line shown at a time",
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "npc: Event choice menus keep the chat log drawn while open"
+   ],
+   "resolution_reason": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): trade with no dedicated event path; text 12225/12244/12253 and the generic obtained line."
   },
   {
    "family": "lobby",
@@ -13146,7 +13192,8 @@
      "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py,validate_recipes.py}",
      "survey": "survey-e1c4-we 2026-12-01; SQL column names checked against LSB image sql/*.sql by validate_recipes.py, not executed; unverified items listed in the recipe note"
     }
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: event VM, zone 232 actor 17727687 (236: 17744239, 239: 17756513); ineligible events 833/480/580; full flow 832/479/579, menu 12233, lists 12237-12241, confirms 12250-12251; opcodes 0xB6 look-set, 0xAB, 0x46 camera, 0x5C song 107; previous look on the Previous Race actor (17727689). No row shows the preview; live trial needed."
   },
   {
    "family": "content",
