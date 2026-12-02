@@ -20,7 +20,7 @@ use crate::hud::item_grid::{spawn_item_cell, CellOverlay};
 use crate::hud::item_ui::{self, text_font, theme, transparent_placeholder};
 use crate::snapshot::SceneState;
 
-#[derive(Resource, Debug, Clone, Copy, Default)]
+#[derive(Resource, Debug, Clone, Default)]
 pub struct CheckTarget {
     pub open: bool,
     pub target_id: Option<u32>,
@@ -28,6 +28,7 @@ pub struct CheckTarget {
     pub slot: u8,
     /// Focus sits on View Wares rather than on the grid.
     pub on_wares: bool,
+    caller: Option<crate::input_mode::MenuStack>,
 }
 
 impl CheckTarget {
@@ -39,7 +40,24 @@ impl CheckTarget {
             target_id: Some(target_id),
             slot: EquipmentIndex::Main as u8,
             on_wares: wares_enabled,
+            caller: None,
         };
+    }
+
+    pub fn open_from_commands(
+        &mut self,
+        target_id: u32,
+        wares_enabled: bool,
+        caller: &crate::input_mode::MenuStack,
+    ) {
+        self.open(target_id, wares_enabled);
+        self.caller = Some(caller.clone());
+    }
+
+    pub fn cancel(&mut self) -> crate::input_mode::InputMode {
+        let caller = self.caller.take();
+        self.close();
+        caller.map_or(crate::input_mode::InputMode::World, crate::input_mode::InputMode::Menu)
     }
 
     pub fn close(&mut self) {

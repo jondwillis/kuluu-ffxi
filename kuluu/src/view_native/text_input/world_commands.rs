@@ -709,9 +709,10 @@ fn run_context_command(
                 context.target_kind,
                 CommandsTargetKind::Pc | CommandsTargetKind::SelfPc
             ) {
-                writers.check_target.open(
+                writers.check_target.open_from_commands(
                     target.id,
                     kuluu_render::hud::check_view::wares_enabled(&scene.snapshot, target.id),
+                    stack,
                 );
                 Some(InputMode::Check)
             } else {
