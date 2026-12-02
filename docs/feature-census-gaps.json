@@ -1826,14 +1826,14 @@
   },
   {
    "family": "nameplate",
-   "scenario": "Party and alliance member name colour in nameplates",
+   "scenario": "Party member name colour in nameplates (own party)",
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "The party half matched (survey-8409-k). An alliance needs the invitee to lead a party (LSB 0x06e_group_solicit_req.cpp, checked 2026-11-29): four characters (A+B, C+D), or possibly two characters each leading a party with one Trust (unverified; retail forbids it).",
    "owner_bead": "kuluu-next-f6s0.36.1",
    "priority": 2,
    "confidence": "verify existence",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the own-party colour | Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
@@ -1849,8 +1849,7 @@
    ],
    "scorecard_rows": [
     "nameplate: Party member's nameplate turns party colour for the other client after joining",
-    "nameplate: Party member name colour in both roles: member pale cyan, non-party and self blue, reverts to blue after party breakup",
-    "party: Alliance formation by '/acmd add' and '/join' between two two-member parties"
+    "nameplate: Party member name colour in both roles: member pale cyan, non-party and self blue, reverts to blue after party breakup"
    ],
    "resolution_reason": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: NameColorSet 0x1008db40 colours group members through iterator mode 5, which has no own-party filter, so every alliance member gets ncol row 1 (PARTY), the same rule Kuluu name_color_choice applies to any party-list member. Static reading; no alliance nameplate capture."
   },
@@ -2606,7 +2605,8 @@
     "npc: Chocobet open counter: toteboard odds and countdowns"
    ],
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): event opcode 0xB4 sub 0x0F/0x10 opens/closes layout chocobor (0x1020aa40/0x1020aae0), sub 0x11/0x12 racecard; c2s 0x09B kind 1 and s2c 0x073 reply (0x100ec280). Clerks 17064070-17064094 zone 70 events 212-337. Ticket purchase and redeem are event dialogue. Related rows: Chocobet open counter menu, entrant list card, toteboard odds. Needs a 0x073 fixture: kuluu-next-f6s0.27.8.1 (bundle kuluu-next-9mxi). | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): Clerks 17064070-17064094 run one event (212..337) holding both windows: B4 11 opens the racecard, B4 0F the odds board, operands Work_Zone[9]/[7]. c2s 0x09B (Param, Kind 1 board/2 racecard). s2c 0x073 (0x100ec280) Ident u32@8 race/grade, 28 u16 odds in quinella order with 4 colour tiers; headers ROM/97/38.DAT 100-102. Opcode 0xBF reads s2c 0x069, not 0x074. Fixture hex chocobet-odds-0x073 on kuluu-next-f6s0.27.8.1; stage an event overlay on clerk 17064070 event 212 and inject after the window opens. Kuluu has no 0x073/0x074 decode and skips B4 0F/10/11/12.",
-   "observation_2026_12_02": "survey-e1c4-zp static research docs/chocobet-research-20261202.md (282a936a): event 212 menu/purchase and 221 redeem decoded; Kuluu stops at the quill numeric input 0x71/0x11 (owner yxn4.7); paired trial kuluu-next-f6s0.27.6.1 (lock); no rows until paired"
+   "observation_2026_12_02": "survey-e1c4-zp static research docs/chocobet-research-20261202.md (282a936a): event 212 menu/purchase and 221 redeem decoded; Kuluu stops at the quill numeric input 0x71/0x11 (owner yxn4.7); paired trial kuluu-next-f6s0.27.6.1 (lock); no rows until paired",
+   "needs": "kuluu-next-f6s0.27.8.1"
   },
   {
    "family": "activities",
@@ -2633,7 +2633,8 @@
    },
    "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8.",
    "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): registration is event dialogue (Alangriche 17063941 events 420-429/450, fixture alangriche-talk-420-429-450); the race uses s2c 0x074 (0x100ec2d0) read by event opcode 0xBF (0x100bbd80) in broadcast event 210. Needs a 0x074 fixture: kuluu-next-f6s0.27.8.1. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): s2c 0x074 (0x100ec2d0) racecard: Mode 1 reset/params, 2 entrant records, 3 names, 4 callback; fixtures cr074-race/-ent/-name/-end on kuluu-next-f6s0.27.8.1. Grade-name table and racecard strings unresolved.",
-   "observation_2026_12_02": "survey-e1c4-zz5 static research docs/chocobo-races-research-20261202.md (d825e027): zone 70 desks events 420-499, race desk 427 menus and option protocol, 0xBF sub widths bug in Kuluu, 0x069 results source; 'Private Race' only in line 9248; Beads kuluu-next-f6s0.27.8.2 kuluu-next-f6s0.27.8.3 kuluu-next-f6s0.27.8.4 kuluu-next-f6s0.27.8.5 (bundle 9mxi)"
+   "observation_2026_12_02": "survey-e1c4-zz5 static research docs/chocobo-races-research-20261202.md (d825e027): zone 70 desks events 420-499, race desk 427 menus and option protocol, 0xBF sub widths bug in Kuluu, 0x069 results source; 'Private Race' only in line 9248; Beads kuluu-next-f6s0.27.8.2 kuluu-next-f6s0.27.8.3 kuluu-next-f6s0.27.8.4 kuluu-next-f6s0.27.8.5 (bundle 9mxi)",
+   "needs": "kuluu-next-f6s0.27.8.1"
   },
   {
    "family": "activities",
@@ -2927,14 +2928,14 @@
   },
   {
    "family": "audio",
-   "scenario": "Mog House Orchestrion: select music and play it for visiting players",
+   "scenario": "Mog House Orchestrion: select music and play it for visiting players (first song-list page)",
    "basis": "Square Enix Starlight Celebration documentation: https://www.playonline.com/pcd2/topics/ff11us/detail/14409/detail.html",
    "existing_row": null,
    "reachability": "LSB scripts/globals/symphonic_curator.lua plus charutils.cpp:7749 isOrchestrionPlaced; moghouse.lua offers songs only for Spinet and Nanaa statues when no Orchestrion is placed; visitor playback is unverified",
    "owner_bead": "kuluu-next-zm81.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-485f-w59 2026-12-02 paired owner side with a properly placed Orchestrion: instrument list, ??? locked rows, confirm and track 108 match with GM visibility off; song-list paging differs; Kuluu cannot place furniture; reference visitor with no stored selection not captured | Earlier: partial: w57 Kuluu host with a placed Orchestrion showed no instrument list (unpaired, fixture may be at fault); reference visitor selection UI and music unobserved | Earlier: partial: scored 2026-12-02 owner side and visitor playback matched (live commit both directions, entry after commit); locked songs and ordinary eligibility with visible GM off not observed; reference visitor with no stored selection not captured",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to selection, owner preview and visitor playback | Earlier: partial: survey-485f-w59 2026-12-02 paired owner side with a properly placed Orchestrion: instrument list, ??? locked rows, confirm and track 108 match with GM visibility off; song-list paging differs; Kuluu cannot place furniture; reference visitor with no stored selection not captured | Earlier: partial: w57 Kuluu host with a placed Orchestrion showed no instrument list (unpaired, fixture may be at fault); reference visitor selection UI and music unobserved | Earlier: partial: scored 2026-12-02 owner side and visitor playback matched (live commit both directions, entry after commit); locked songs and ordinary eligibility with visible GM off not observed; reference visitor with no stored selection not captured",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "reachable_on_xi_trial": "partly: /server/scripts/globals/moghouse.lua selects songs when an Orchestrion/Spinet is installed; visitor playback unverified",
@@ -2969,7 +2970,10 @@
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b (likely): 'Orchestrion' only in item text (ROM/176/109, ROM/178/48); no handler; music comes from server packets.",
    "scorecard_rows": [
     "audio: Symphonic Curator Orchestrion selection: instrument query, song list, confirm prompt and default cursor",
-    "audio: Symphonic Curator song list: rows per window and Next page paging"
+    "audio: Orchestrion song for the owner: preview on selection, cancel restores Mog House 126, Yes keeps the track",
+    "audio: Orchestrion visitor: reference owner commits while a Kuluu visitor is inside: one s2c 0x05F slot 6 track 108 after Yes, no change during preview",
+    "audio: Orchestrion visitor: Kuluu owner commits while a reference visitor is inside: visitor stays on 126 during preview, switches to 108 about 1.5-2 s after Yes",
+    "audio: Orchestrion visitor enters after the owner committed (no owner re-zone): zone-in default 126 then the committed track 108"
    ],
    "observation_2026_12_02": "survey-e1c4-zk static docs/orchestrion-research-20261202.md: menus and songs are client data (event 30034, dialog 6773-6781); server sends 0x05F slot 6 to owner and visitors; trial S1-S7 on zm81.14; decoder slot cast on zm81.28. | zz63 docs/orchestrion-visitor-mh-logout-paired-observations-20261202.json"
   },
@@ -4044,14 +4048,14 @@
   },
   {
    "family": "config",
-   "scenario": "Config > Misc. 4: Software Keyboard Off, Full and Compact alter text entry",
+   "scenario": "Config > Misc. 4: Software Keyboard Off, Full and Compact with keyboard text entry",
    "basis": "docs/feature-census-october-config-effects.json",
    "existing_row": "config: Config page Misc. 4 opens with reference fields",
    "reachability": "client-local; the gamepad text-entry branch needs a connected gamepad in both clients",
    "owner_bead": "kuluu-next-vxne.8.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: keyboard-entry branch paired (row config: Software Keyboard Compact cannot be applied with a keyboard; different); gamepad text-entry branch open",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the keyboard-entry branch | Earlier: partial: keyboard-entry branch paired (row config: Software Keyboard Compact cannot be applied with a keyboard; different); gamepad text-entry branch open",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local",
@@ -4075,14 +4079,14 @@
   },
   {
    "family": "config",
-   "scenario": "Config > Misc. 3: Party Icon Display ON/OFF effect",
+   "scenario": "Config > Misc. 3: Party Icon Display ON/OFF effect (own-party peer)",
    "basis": "docs/feature-census-october-config-effects.json",
    "existing_row": "config: Config page Misc. 3 opens with reference fields",
    "reachability": "LSB upstream: party buffs via 0x076, two leased characters in one party. Option 194 (ON=1) is read by party-list draw 0x10229950.",
    "owner_bead": "kuluu-next-vxne.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: reference ON/OFF/ON, self, wear-off, trust (earlier) and peer timer digits (none at 14 to 6 s) scored 2026-12-01; Kuluu draws a name label only (different, needs-fix vxne.31); alliance peer open (needs four characters)",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the own-party peer, self, wear-off, trust and timer digits | Earlier: partial: reference ON/OFF/ON, self, wear-off, trust (earlier) and peer timer digits (none at 14 to 6 s) scored 2026-12-01; Kuluu draws a name label only (different, needs-fix vxne.31); alliance peer open (needs four characters)",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: parties form on the trial server",
@@ -4097,7 +4101,9 @@
    },
    "evidence": "docs/party-two-client-paired-observations-20261201.json",
    "scorecard_rows": [
-    "config: Party Icon Display: ON, OFF and ON again with a held peer target: the lower-left member panel with the peer's effect icons appears, hides and returns",
+    "config: Party Icon Display ON, OFF and ON again with a held peer target: the lower-left member panel with the peer's effect icons appears, hides and returns",
+    "config: Party Icon Display: /statusparty off/on lines, self-target has no panel, and wear-off drops the peer panel icon",
+    "config: Party Icon Display: targeting a trust shows no member panel",
     "config: Party Icon Display peer panel draws no timer digits on the peer's icons while an effect has 14 to 6 s left"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xc2 default ON; Timer Display 0xc3. Shows the selected member's icons (held slot, else target, else party cursor); excludes self, alliance slots and trusts/alter egos/fellows; timer shows at <=15 units remaining. Recipe: two leased chars in a party plus an alliance member and a trust; target peer, self, alliance member, trust, then let an effect expire, under ON and OFF; expect icons only for the own-party peer.",
@@ -4627,7 +4633,8 @@
     "combat: Ballista: battle messages 124, 399 and 65, self and other (synthetic provider)",
     "combat: Ballista: battle message 133 with no ability name (synthetic provider)",
     "instances: Ballista: system messages 209-215 and 229 (synthetic provider)"
-   ]
+   ],
+   "needs": "kuluu-next-f6s0.27.2.20"
   },
   {
    "family": "content",
@@ -4701,7 +4708,8 @@
    },
    "evidence": "Layout data camparea, campresu, allied.",
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (0x071 mode 2 handler 0x100998d0 -> Region Info Campaign callback 0x101e9c80; empty-data line table 9 entry 6) + b (Allied Notes and sigil, matched status rows). LSB has no campaign engine or 0x071 send. Recipe: xi-survey bundle kuluu-next-4y3c, open Campaign map, inject camp-0x071-z00 + z13 within 10 s then camp-0x071-hdr. Unmatched rows: 'menus: Region Info > Campaign map view', 'slash-commands: /campaignmap with no argument, outdoors'.",
-   "observation_2026_12_02": "survey-e1c4-zz static research docs/campaign-research-20261202.md (d974162d): 0x071 Mode 2 contract, map-open request and reset, marker and panel selector, Allied Notes sources, Arbiter/union/battle text ids; Beads kuluu-next-f6s0.27.61.2 kuluu-next-f6s0.27.61.3 kuluu-next-f6s0.27.61.4, markers on zdd.23.13, trial kuluu-next-f6s0.27.61.5 (bundle 4y3c)"
+   "observation_2026_12_02": "survey-e1c4-zz static research docs/campaign-research-20261202.md (d974162d): 0x071 Mode 2 contract, map-open request and reset, marker and panel selector, Allied Notes sources, Arbiter/union/battle text ids; Beads kuluu-next-f6s0.27.61.2 kuluu-next-f6s0.27.61.3 kuluu-next-f6s0.27.61.4, markers on zdd.23.13, trial kuluu-next-f6s0.27.61.5 (bundle 4y3c)",
+   "needs": "kuluu-next-f6s0.27.61.4"
   },
   {
    "family": "content",
@@ -4746,7 +4754,8 @@
    },
    "evidence": "Region Info Colonization row covers the map, not assignments.",
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (0x071 mode 3 -> one-shot Region Info callback 0x101e9830) + b (assignment NPCs use generic event menus). no-provider (no NPC scripts). Recipe: event overlays coalition-task-delegator-2007, delve-forri-porri-7600, skirmish-ornery-dhole-7599; mode 3 trial on Bead kuluu-next-f6s0.27.65. Generic rows include the needs-fix 'npc: One dialogue line shown at a time'.",
-   "observation_2026_12_02": "survey-e1c4-zz2 static research docs/adoulin-assignments-research-20261202.md (a1382df4): Currencies 2 request/one-shot 0x118, Coalition journal ports 0x100/0x108 and ready mask, Task Delegator and exchange lines, entry prompts are field dialog, timer is the shared 0x075 box; Beads kuluu-next-zdd.26.3 kuluu-next-f6s0.27.59.1, trial kuluu-next-f6s0.27.59.2; earlier r1 doc lines 12137/12314 corrected (spoils-information service)"
+   "observation_2026_12_02": "survey-e1c4-zz2 static research docs/adoulin-assignments-research-20261202.md (a1382df4): Currencies 2 request/one-shot 0x118, Coalition journal ports 0x100/0x108 and ready mask, Task Delegator and exchange lines, entry prompts are field dialog, timer is the shared 0x075 box; Beads kuluu-next-zdd.26.3 kuluu-next-f6s0.27.59.1, trial kuluu-next-f6s0.27.59.2; earlier r1 doc lines 12137/12314 corrected (spoils-information service)",
+   "needs": "kuluu-next-f6s0.27.59.1"
   },
   {
    "family": "content",
@@ -4878,7 +4887,8 @@
     "content: Maze tabula 5x5 grid: blocked cells and rune placement (rotation and error sound not observed)",
     "content: Maze voucher change asks notice 246 and clears runes on Yes",
     "content: Maze picker close sends c2s 0x0D8 only after a change"
-   ]
+   ],
+   "needs": "kuluu-next-f6s0.27.58.6"
   },
   {
    "family": "content",
@@ -7090,7 +7100,8 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixtures title-npc-talk-674-675 and title-announce-0x027-*. Daily random branch is masked by the overlay: unreachable without a real title_changer handler across the JST rollover. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "evidence": "Matched title-changer row covers peer chat during a paid change.",
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Moozo-Koozo 17719498 events 674/675, fee menu 8988 includes 'Let the bard decide your title.'; announcement candidate 8994 is referenced only by Urbiolaine 17719643 event 3529; the daily random title is server state. Fixture title-npc-talk-674-675. Missing row for the random row and announcement."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Moozo-Koozo 17719498 events 674/675, fee menu 8988 includes 'Let the bard decide your title.'; announcement candidate 8994 is referenced only by Urbiolaine 17719643 event 3529; the daily random title is server state. Fixture title-npc-talk-674-675. Missing row for the random row and announcement.",
+   "needs": "kuluu-next-ce2h"
   },
   {
    "family": "quests-roe",
@@ -8288,14 +8299,14 @@
   },
   {
    "family": "craft",
-   "scenario": "Crafting Escutcheon quest: natural customer-order assignment, proximity reminder and on-site synthesis",
+   "scenario": "Crafting Escutcheon quest: proximity reminder under a forced replay",
    "basis": "Square Enix November update and docs/escutcheon-proximity-observations-20261122.json",
    "existing_row": "craft: Crafting Escutcheon: qualified proximity reminder message and continuation",
    "reachability": "LSB Faulpie.lua only calls the generic xi.crafting.guildMaster* handlers. No customer-order quest or proximity logic was found in the LSB sources I could name. Needs an event replay or a patched provider that holds the order state.",
    "owner_bead": "kuluu-next-f6s0.29.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the replayed proximity reminder | Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "craft-synthesis",
     "reachable_on_xi_trial": "unknown: natural assignment requires an eligible server fixture (kuluu-next-f6s0.29.8 blocked).",
@@ -9144,13 +9155,13 @@
   },
   {
    "family": "instances",
-   "scenario": "Ballista: Scout, Sprint and Rook location with and without a Petra",
+   "scenario": "Ballista: Rook proximity chat lines",
    "basis": "Square Enix Ballista rules https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict and Jugner Forest English messages 7389–7390, ROM/24/41.DAT (30261102_0).",
    "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode3-rook, -mode3-no-rook",
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Rook chat lines paired (85831b37); Scout, Sprint and Petra location cases remain",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the Rook chat lines | Earlier: partial: Rook chat lines paired (85831b37); Scout, Sprint and Petra location cases remain",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Ballista match engine.",
@@ -12910,14 +12921,14 @@
   },
   {
    "family": "craft",
-   "scenario": "Fish Ranking contest: Chenon rules, entry, ranking list and award history",
+   "scenario": "Fish Ranking contest: Chenon introduction and current rules",
    "basis": "Layout ranking: Event VM opcode 0xB3 (jump table 0x100bc960) handler 100bbaf0 calls 1020b8b0, a 100-row list. Fragment request 100a3310 reads 0xe10 bytes (100 records of 36 bytes) through packet 0x04D. Feature identity: Fish Ranking NPC Chenon in Selbina (bg-wiki.com/ffxi/Chenon; ffxiclopedia Fish_Ranking). kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": null,
    "reachability": "LSB Chenon.lua + fishing_contest.lua. Contest and entries are SQL-stageable (tables fishing_contest, fishing_contest_entries). The ranking list is s2c 0x04D fragments (src/map/packets/s2c/0x04d_fragments_fishranking.cpp). A nonempty ranking and a forced PRESENTING stage are needed.",
    "owner_bead": "kuluu-next-f6s0.29.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Chenon introduction and current rules observed on the reference, Kuluu cancels event 10006 (row npc: Chenon Fish Ranking; missing); entry, ranking list and award history open",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the introduction and rules | Earlier: partial: Chenon introduction and current rules observed on the reference, Kuluu cancels event 10006 (row npc: Chenon Fish Ranking; missing); entry, ranking list and award history open",
    "triage": {
     "fixture_group": "fishing",
     "reachable_on_xi_trial": "yes, if the server has an active contest: Chenon (Selbina, !pos -13.472 -8.287 9.497 248) uses xi.fishingContest; AUTO_FISHING_CONTEST is true in settings/default/main.lua.",
@@ -13344,18 +13355,16 @@
   },
   {
    "family": "npc",
-   "scenario": "Smithy Moogle: reforge a Mog Bonanza weapon with Moogle Iris",
+   "scenario": "Smithy Moogle: reforge confirmation query (synthetic event 1059)",
    "basis": "Square Enix campaign announcement and guide; discovery lead, not pinned executable behavior",
    "reachability": "No Smithy_Moogle script on upstream (Ephemeral_Moogle_Smith is unrelated). Events 1057-1060 are injectable (presentation already paired); real trade and award need a custom handler.",
    "owner_bead": "kuluu-next-f6s0.27.31",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to the synthetic confirmation query | Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Paired synthetic event 1058 reaches a weapon-preview query and detail card; list presentation and focus-updated card differences are scored separately. Ordinary actor interaction, eligibility, valid and invalid trades and settlement remain open. See kuluu-next-f6s0.27.31 and artifacts/ancestry-retrial94/smithy.",
    "scorecard_rows": [
-    "npc: Smithy Moogle trade, 1059 p0=20663: 'Reforge the ice brand?' and the 'Proceed with the reforging?' Yes/No query; Yes ends the event (synthetic provider)",
-    "npc: Smithy Moogle synthetic reforge preview: item detail follows selection",
-    "chat: Obtain lines: item name form and plural"
+    "npc: Smithy Moogle trade, 1059 p0=20663: 'Reforge the ice brand?' and the 'Proceed with the reforging?' Yes/No query; Yes ends the event (synthetic provider)"
    ],
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -14399,7 +14408,8 @@
    "scorecard_rows": [
     "content: A.M.A.N. Trove: spoils tier lines 7989-7992",
     "content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001"
-   ]
+   ],
+   "needs": "kuluu-next-f6s0.27.22.1"
   },
   {
    "family": "content",
@@ -14427,7 +14437,8 @@
    "scorecard_rows": [
     "content: A.M.A.N. Trove: spoils tier lines 7989-7992",
     "content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001"
-   ]
+   ],
+   "needs": "kuluu-next-f6s0.27.22.1"
   },
   {
    "family": "chat",
@@ -14945,20 +14956,22 @@
   },
   {
    "family": "combat",
-   "scenario": "Locked-on diagonal travel selects the motion sector the reference selects (45/135 degree split)",
+   "scenario": "Locked-on keyboard eight-direction travel selects the reference motion sector",
    "basis": "A-C1 actors audit docs/reference-citation-actors-camera-contracts.json: reference classifier f_100a80d0 splits at the diagonals; Kuluu uses cosine bands 0.25/-0.75",
    "existing_row": null,
    "reachability": "Solo: lock on to a target and move at 30, 60, 120 and 150 degrees from the facing in both clients; burst-capture the motion",
    "owner_bead": "kuluu-next-dwfc.7.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: keyboard eight-direction locked travel paired and matched 2026-12-02 (survey-485f-w48); keyboard diagonals land on the 45/135 boundaries, so the split needs analog travel at 30/60/120/150 deg, unreached | Earlier: open",
+   "state": "scored 2026-12-02 (survey-485f-h87): narrowed to keyboard eight-direction travel | Earlier: partial: keyboard eight-direction locked travel paired and matched 2026-12-02 (survey-485f-w48); keyboard diagonals land on the 45/135 boundaries, so the split needs analog travel at 30/60/120/150 deg, unreached | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h60 (A-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "movement: Locked-on keyboard eight directions: forward run, diagonal run, side step, back-diagonal step and back step speeds, travel angles and arc heading"
+   ]
   },
   {
    "family": "movement",
@@ -16629,6 +16642,188 @@
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-e1c4 split"
    }
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Alliance member of another party: name colour in the world nameplate",
+   "basis": "knowledge of the retail client",
+   "existing_row": null,
+   "reachability": "The party half matched (survey-8409-k). An alliance needs the invitee to lead a party (LSB 0x06e_group_solicit_req.cpp, checked 2026-11-29): four characters (A+B, C+D), or possibly two characters each leading a party with one Trust (unverified; retail forbids it).",
+   "owner_bead": "kuluu-next-f6s0.36.1",
+   "priority": 2,
+   "confidence": "verify existence",
+   "state": "open",
+   "reason": "Observe the nameplate colour of an other-party alliance member from both clients on the alliance-three-client fixture, against non-party PC blue and own-party cyan.",
+   "residual_of": "nameplate: Party member name colour in nameplates (own party)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon quest: natural customer-order assignment",
+   "basis": "Square Enix November update and docs/escutcheon-proximity-observations-20261122.json",
+   "existing_row": null,
+   "reachability": "LSB Faulpie.lua only calls the generic xi.crafting.guildMaster* handlers. No customer-order quest or proximity logic was found in the LSB sources I could name. Needs an event replay or a patched provider that holds the order state.",
+   "owner_bead": "kuluu-next-f6s0.29.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Take the Escutcheon quest by its natural route on both clients and record the assigned customer order text and destination.",
+   "residual_of": "craft: Crafting Escutcheon quest: proximity reminder under a forced replay"
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon quest: on-site synthesis at the customer",
+   "basis": "Square Enix November update and docs/escutcheon-proximity-observations-20261122.json",
+   "existing_row": null,
+   "reachability": "LSB Faulpie.lua only calls the generic xi.crafting.guildMaster* handlers. No customer-order quest or proximity logic was found in the LSB sources I could name. Needs an event replay or a patched provider that holds the order state.",
+   "owner_bead": "kuluu-next-f6s0.29.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Synthesize the ordered item at the customer location and record the synthesis, delivery and reward lines on both clients.",
+   "residual_of": "craft: Crafting Escutcheon quest: proximity reminder under a forced replay"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle: ordinary Talk, eligibility, valid and invalid trade and Moogle Iris settlement",
+   "basis": "Square Enix campaign announcement and guide; discovery lead, not pinned executable behavior",
+   "existing_row": null,
+   "reachability": "No Smithy_Moogle script on upstream (Ephemeral_Moogle_Smith is unrelated). Events 1057-1060 are injectable (presentation already paired); real trade and award need a custom handler.",
+   "owner_bead": "kuluu-next-f6s0.27.31",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "open",
+   "reason": "Reach the Smithy Moogle by ordinary Talk with an eligible weapon and Moogle Iris; record the preview list, refusals and item/Iris changes on both clients. Needs LSB handler support or a settlement overlay.",
+   "residual_of": "npc: Smithy Moogle: reforge confirmation query (synthetic event 1059)"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fish Ranking contest: entry of a catch",
+   "basis": "Layout ranking: Event VM opcode 0xB3 (jump table 0x100bc960) handler 100bbaf0 calls 1020b8b0, a 100-row list. Fragment request 100a3310 reads 0xe10 bytes (100 records of 36 bytes) through packet 0x04D. Feature identity: Fish Ranking NPC Chenon in Selbina (bg-wiki.com/ffxi/Chenon; ffxiclopedia Fish_Ranking). kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
+   "existing_row": null,
+   "reachability": "LSB Chenon.lua + fishing_contest.lua. Contest and entries are SQL-stageable (tables fishing_contest, fishing_contest_entries). The ranking list is s2c 0x04D fragments (src/map/packets/s2c/0x04d_fragments_fishranking.cpp). A nonempty ranking and a forced PRESENTING stage are needed.",
+   "owner_bead": "kuluu-next-f6s0.29.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Enter a qualifying catch with Chenon and record the entry menu, confirmation and lines on both clients.",
+   "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fish Ranking contest: ranking list",
+   "basis": "Layout ranking: Event VM opcode 0xB3 (jump table 0x100bc960) handler 100bbaf0 calls 1020b8b0, a 100-row list. Fragment request 100a3310 reads 0xe10 bytes (100 records of 36 bytes) through packet 0x04D. Feature identity: Fish Ranking NPC Chenon in Selbina (bg-wiki.com/ffxi/Chenon; ffxiclopedia Fish_Ranking). kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
+   "existing_row": null,
+   "reachability": "LSB Chenon.lua + fishing_contest.lua. Contest and entries are SQL-stageable (tables fishing_contest, fishing_contest_entries). The ranking list is s2c 0x04D fragments (src/map/packets/s2c/0x04d_fragments_fishranking.cpp). A nonempty ranking and a forced PRESENTING stage are needed.",
+   "owner_bead": "kuluu-next-f6s0.29.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Open the ranking list at Chenon and record its rows and paging on both clients.",
+   "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fish Ranking contest: award history",
+   "basis": "Layout ranking: Event VM opcode 0xB3 (jump table 0x100bc960) handler 100bbaf0 calls 1020b8b0, a 100-row list. Fragment request 100a3310 reads 0xe10 bytes (100 records of 36 bytes) through packet 0x04D. Feature identity: Fish Ranking NPC Chenon in Selbina (bg-wiki.com/ffxi/Chenon; ffxiclopedia Fish_Ranking). kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
+   "existing_row": null,
+   "reachability": "LSB Chenon.lua + fishing_contest.lua. Contest and entries are SQL-stageable (tables fishing_contest, fishing_contest_entries). The ranking list is s2c 0x04D fragments (src/map/packets/s2c/0x04d_fragments_fishranking.cpp). A nonempty ranking and a forced PRESENTING stage are needed.",
+   "owner_bead": "kuluu-next-f6s0.29.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Open the award history at Chenon and record its rows on both clients.",
+   "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list paging beyond the first page",
+   "basis": "Square Enix Starlight Celebration documentation: https://www.playonline.com/pcd2/topics/ff11us/detail/14409/detail.html",
+   "existing_row": null,
+   "reachability": "LSB scripts/globals/symphonic_curator.lua plus charutils.cpp:7749 isOrchestrionPlaced; moghouse.lua offers songs only for Spinet and Nanaa statues when no Orchestrion is placed; visitor playback is unverified",
+   "owner_bead": "kuluu-next-zm81.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Page the song list on both clients with a fully unlocked instrument list and compare page size, order and cursor wrap.",
+   "residual_of": "audio: Mog House Orchestrion: select music and play it for visiting players (first song-list page)"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Party Icon Display for an alliance peer",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": null,
+   "reachability": "LSB upstream: party buffs via 0x076, two leased characters in one party. Option 194 (ON=1) is read by party-list draw 0x10229950.",
+   "owner_bead": "kuluu-next-vxne.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Hold an other-party alliance member as target with Party Icon Display ON and OFF; record the member panel on both clients. Needs four characters in an alliance.",
+   "residual_of": "config: Config > Misc. 3: Party Icon Display ON/OFF effect (own-party peer)"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 4: Software Keyboard Full and Compact with gamepad text entry",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": null,
+   "reachability": "client-local; the gamepad text-entry branch needs a connected gamepad in both clients",
+   "owner_bead": "kuluu-next-vxne.8.3",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Enter text with a gamepad under Off, Full and Compact; record the keyboard window layout on both clients. Needs a gamepad input route in both clients.",
+   "residual_of": "config: Config > Misc. 4: Software Keyboard Off, Full and Compact with keyboard text entry"
+  },
+  {
+   "family": "combat",
+   "scenario": "Locked-on analog travel at 30, 60, 120 and 150 degrees selects the reference motion sector",
+   "basis": "A-C1 actors audit docs/reference-citation-actors-camera-contracts.json: reference classifier f_100a80d0 splits at the diagonals; Kuluu uses cosine bands 0.25/-0.75",
+   "existing_row": null,
+   "reachability": "Solo: lock on to a target and move at 30, 60, 120 and 150 degrees from the facing in both clients; burst-capture the motion",
+   "owner_bead": "kuluu-next-dwfc.7.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Drive analog travel at 30/60/120/150 degrees while locked on; record the motion set chosen on both clients. Keyboard diagonals only reach the 45/135 boundaries.",
+   "residual_of": "combat: Locked-on keyboard eight-direction travel selects the reference motion sector"
+  },
+  {
+   "family": "movement",
+   "scenario": "Stick input held during an event or dialog does not move the player",
+   "basis": "A-C3 actors audit docs/reference-citation-actors-walker-contracts.json: the reference input gate during events is not traced (dwfc.7.8)",
+   "existing_row": null,
+   "reachability": "Solo: talk to a town NPC, hold W and the stick during the dialog and after it closes; record position in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.8",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Hold an analog stick during an open event on both clients and compare displacement.",
+   "residual_of": "movement: Movement keys and stick held during an event or dialog do not move the player"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: Scout location with and without a Petra",
+   "basis": "Square Enix Ballista rules https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict and Jugner Forest English messages 7389–7390, ROM/24/41.DAT (30261102_0).",
+   "existing_row": null,
+   "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode3-rook, -mode3-no-rook",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Trial the flagged 0x0E6 Scout packet with and without a Petra and record the text on both clients.",
+   "residual_of": "instances: Ballista: Rook proximity chat lines"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: Sprint location with and without a Petra",
+   "basis": "Square Enix Ballista rules https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict and Jugner Forest English messages 7389–7390, ROM/24/41.DAT (30261102_0).",
+   "existing_row": null,
+   "reachability": "synthetic-provider (packet-injection): fixtures ballista-0x0e6-mode3-rook, -mode3-no-rook",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Trial the flagged 0x0E6 Sprint packet with and without a Petra and record the text on both clients.",
+   "residual_of": "instances: Ballista: Rook proximity chat lines"
   }
  ]
 }
