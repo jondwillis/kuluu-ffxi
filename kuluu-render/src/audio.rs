@@ -805,24 +805,27 @@ pub fn sfx_attenuation(listener: Vec3, emitter: Vec3) -> f32 {
     pressure * window
 }
 
-/// The camera as the reference SE mixer hears it: position, orientation, and lens width.
+/// The camera as the reference SE mixer hears it: position, orientation, and lens.
 #[derive(Clone, Copy, Debug)]
 pub struct SfxCameraEar {
     pub world_from_view: bevy::math::Affine3A,
-    /// Tangent of half the horizontal field of view.
-    pub tan_half_width: f32,
+    /// Tangent of half the vertical field of view.
+    pub tan_half_vfov: f32,
 }
 
 impl SfxCameraEar {
     pub fn new(camera: &GlobalTransform, projection: Option<&Projection>) -> Self {
-        // Kuluu's default chase-camera lens: 60 degrees vertical at 16:9.
-        let tan_half_width = match projection {
-            Some(Projection::Perspective(p)) => (p.fov * 0.5).tan() * p.aspect_ratio,
-            _ => (30f32.to_radians()).tan() * 16.0 / 9.0,
+        let tan_half_vfov = match projection {
+            Some(Projection::Perspective(p)) => (p.fov * 0.5).tan(),
+            // The retail default focal length, about 57.5 degrees.
+            _ => {
+                crate::graphics_settings::RETAIL_PROJECTION_HALF_HEIGHT
+                    / crate::graphics_settings::RETAIL_DEFAULT_FOCAL_LENGTH
+            }
         };
         Self {
             world_from_view: camera.affine(),
-            tan_half_width,
+            tan_half_vfov,
         }
     }
 
@@ -834,11 +837,17 @@ impl SfxCameraEar {
     ///
     /// Bevy cameras look down -Z, so positive view depth is behind the eye. The reference
     /// divides by the depth with a floor of one unit, so a source beside the eye pans hard.
+    /// It scales by the focal length over 512, which is `0.375 / tan(vfov / 2)` because the
+    /// focal length is `192 / tan(vfov / 2)`. A source within 0.1 of the eye stays centred.
     pub fn place(&self, emitter: Vec3) -> (bool, u8) {
         let view = self.world_from_view.inverse().transform_point3(emitter);
         let behind = view.z > se_mixer::BEHIND_CAMERA_DEPTH;
-        let screen_x = view.x / (view.z.abs().max(1.0) * self.tan_half_width.max(f32::EPSILON));
-        (behind, se_mixer::pan_byte(screen_x))
+        if view.length() < se_mixer::PAN_MIN_DISTANCE {
+            return (behind, se_mixer::CENTRE_PAN);
+        }
+        let offset =
+            0.375 * view.x / (view.z.abs().max(1.0) * self.tan_half_vfov.max(f32::EPSILON));
+        (behind, se_mixer::pan_byte(offset))
     }
 }
 
@@ -2770,6 +2779,21 @@ mod tests {
         let lowered = sfx_mix(&cue, &listeners, 0.63);
         assert_eq!(lowered.index, 80);
         assert_eq!(sfx_mix(&cue, &listeners, 0.0).amplitude, 0.0);
+    }
+
+    #[test]
+    fn the_pan_scales_by_the_default_focal_length() {
+        let ear = ear_looking_at(Vec3::ZERO, -Vec3::Z);
+        let pan = |x: f32, z: f32| ear.place(Vec3::new(x, 0.0, z)).1;
+        assert_eq!(pan(1.0, -10.0), 68);
+        assert_eq!(pan(-0.1, -10.0), 63);
+        assert_eq!(pan(-1.0, -2.0), 42);
+        assert_eq!(pan(10.0, -1.0), 127);
+        assert_eq!(pan(-10.0, -1.0), 0);
+        // A source at the right edge of a 16:9 frame does not pan fully.
+        let edge = 16.0 / 9.0 * 192.0 / 350.0;
+        assert_eq!(pan(edge * 10.0, -10.0), 106);
+        assert_eq!(ear.place(Vec3::new(0.05, 0.0, 0.0)).1, se_mixer::CENTRE_PAN);
     }
 
     #[test]

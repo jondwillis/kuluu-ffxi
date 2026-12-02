@@ -102,3 +102,40 @@ and the 0.63-style first-frame dip. Confirms s = slider/100 and the camera-dista
 degrees) to fix Q, the pan scale.
 Unresolved: Q; near/far values carried by the level-up scheduler ops; exact camera eye field 
 (render context camera object, position fields).
+
+## Pan scale
+
+Static research, 2026-12-01, implement-9367-wm. No client launch. Same evidence identity as above: November `FFXiMain.dll` recomp (`build/reference-november/generated/all`, constants from `FFXiMain.unpacked.dll`), reference pin 4cb22de, game 30261102_0. Addresses are guest virtual addresses in that build. Behaviour is described; no recomp text is copied. Projection facts reuse `docs/reference-camera-focal-research-20261201.md`.
+
+Placement routine `0x10036c70` computes the volume index and the pan byte for one SE request.
+
+- Q is the camera focal length: float `cam[+0x2F4]` of the render-context object (global `0x10457aac`), read by `0x100152c0`.
+  - The same field sets the projection: vertical FOV = `2 * atan(192 / Q)`. So Q = `192 / tan(vfov / 2)`.
+  - Default Q = 350.0 (vertical FOV 57.50°). Third-person zoom moves it in 242..900 and saves it in config slot `0x49`. The first-person focal is 280.0.
+  - Q does not depend on the window size or the aspect ratio. At the 1280x720 baseline window it is still 350 unless a saved zoom applies.
+- Divisor W: the request gives a scale s_p. W = 512 when s_p = 0, else W = 512 x s_p. All scheduler and actor SE paths (level-up included) give s_p = 0, so W = 512. One caller at `0x1025440f` gives s_p = 512, so its cues stay centred.
+- Base pan b: a float on the request. Every observed caller gives b = 64.0.
+- View position: the source point goes through the D3D view matrix (`cam[+0x94]`, the matrix the game sets as `D3DTS_VIEW`). The projection is right-handed (`0x102d99f6` writes `_34 = -1`): visible points have viewZ < 0.
+- Formula, in this order:
+  1. z' = max(|viewZ|, 1).
+  2. f = Q x viewX / z' / W, clamped to -1..1.
+  3. p = b + f x b, as a float, clamped to 0.0..127.0.
+  4. The pan byte is p truncated toward zero (`0x1031326c` sets the x87 rounding mode to chop). Because p >= 0, this equals floor(p). Rounding applies to the sum, not to the offset.
+- When the camera-to-source distance is below 0.1, the routine returns before the pan step. p stays at b (64).
+- Sign: +viewX is the right of the screen (the right-handed projection keeps the x sign; the viewport maps +NDC x to the right). p > 64 gives a positive host pan, which attenuates the left ear. So a source on the right of the screen sounds on the right.
+
+Relation to the normalized screen x (NDC x, -1 at the left edge, +1 at the right edge):
+
+- f = Q x viewX / (z' x 512) = 0.375 x viewX / (z' x tan(vfov / 2)). It uses the vertical half-angle, not the horizontal one.
+- NDC x = viewX / (z' x tan(hfov / 2)), and tan(hfov / 2) = aspect x tan(vfov / 2). So f = 0.375 x aspect x NDC x.
+- The substitution f = NDC x is therefore not exact. The factor is 0.375 x aspect: 0.667 at a 16:9 projection aspect, 0.5 at 4:3.
+- The reference projection aspect is `1 / (cam[+0x2F0] x cam[+0x2E8])`. `cam[+0x2F0]` = h / (0.75 w). `cam[+0x2E8]` = 0.791, set once at construction (`0x1001086b`). At 1280x720 the reference aspect is about 1.686, so f = 0.632 x NDC x there. A source at the reference screen edge gets p = 104 (right) or 23 (left). Confidence medium for the 0.791 term; it does not affect the formula.
+
+Kuluu formula (exact, aspect-independent):
+
+- Q = 192 / tan(vfov / 2), with vfov the live Kuluu vertical FOV (Bevy `PerspectiveProjection::fov`). At Kuluu's default 57.50° this gives Q = 350.
+- f = clamp(Q x viewX / (max(|viewZ|, 1) x 512), -1, 1). Equivalent: f = clamp(0.375 x viewX / (max(|viewZ|, 1) x tan(vfov / 2)), -1, 1).
+- p = trunc(clamp(64 + 64 x f, 0, 127)).
+- Test values (Q = 350): viewX 1, viewZ -10 gives f = 0.0684, p = 68 (pan +634). viewX -0.1, viewZ -10 gives f = -0.00684, p = 63 (pan 0). viewX -1, viewZ -2 gives f = -0.342, p = 42 (pan -3333). viewX 10, viewZ -1 gives p = 127. viewX -10, viewZ -1 gives p = 0. A source at a 16:9 screen edge gives f = 0.667, p = 106.
+
+Difference from Kuluu (`se_mixer::pan_byte`, `SfxCameraEar::place`): Kuluu uses the horizontal half-angle (f = NDC x, 1.5x too wide at 16:9) and truncates the offset before adding 64 (negative offsets land one byte high). Reason class: needs-fix. The fallback lens in `SfxCameraEar::new` (60° vertical) should use Kuluu's default FOV (Q = 350).
