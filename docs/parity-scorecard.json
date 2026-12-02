@@ -19904,10 +19904,9 @@
   {
    "family": "communication",
    "scenario": "Linkshell Link List with member rank badges for an equipped shell",
-   "status": "different",
-   "evidence": "docs/two-client-social-paired-observations-20261201.json; docs/two-client-social-paired-observations-20261201.json case linkshell_link_list; frames ref/l4, kuluu/q4",
-   "reason": "Reference opens Link List with ranks. Kuluu greys the Linkshell row.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/social-linkshell-moghouse-paired-observations-20261201.json case A1 and A2; kuluu k4 k5 k6 s16, ref r5 s9; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 93eb7a8c (repo 43899303) minimal-ui 30 FPS baseline menus; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w19/",
+   "reason": "Kuluu Linkshell row is enabled with an equipped shell or pearl and Link List shows item icon, [JOB/SUB]Race, rank badge, name and short zone, in the same order as the reference. Prior grey row did not reproduce on this build. Held-but-unequipped pearl by trade not tested (row 'a linkpearl received by player trade' stays open).",
    "identity": "november",
    "bead": "kuluu-next-mwmc.6"
   },
@@ -21310,6 +21309,24 @@
    "bead": "kuluu-next-f6s0.39.1",
    "evidence": "docs/config-distance-pitch-paired-observations-20261201.json case weather_chip; West Ronfaure sunny, ref/zc.png and kuluu/k0.png under artifacts/survey-485f/w20/",
    "reason": "Neither client shows a weather icon or chip in sunny weather.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member menu rank matrix: owner sees Tell, To Sack, Kick on a pearl holder and Tell, To Pearl, Kick on a pearlsack holder; pearlsack holder sees Tell and dim Kick on owner and self",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3.1",
+   "evidence": "docs/social-linkshell-moghouse-paired-observations-20261201.json case A1 A2; kuluu k7 k9 s16 s17, ref r6 s10; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 93eb7a8c (repo 43899303) minimal-ui 30 FPS baseline menus; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w19/",
+   "reason": "Both clients show the same rows and order. Kuluu draws the unavailable Kick grey italic. Reference dim Kick colour not re-measured; reference matrix from docs/linkshell-rank-change-observations-20261123.json.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "To Sack and To Pearl by the owner: menu returns to the Linkshell item list, target's item becomes Pearlsack or Linkpearl and shows it in its own Linkshell window",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3.1",
+   "evidence": "docs/social-linkshell-moghouse-paired-observations-20261201.json case A1 A2; kuluu k8 s14 plus DB item 514/515, ref r3; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu target/debug/kuluu sha256 93eb7a8c (repo 43899303) minimal-ui 30 FPS baseline menus; chars Shadecheck/Shadenative, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w19/",
+   "reason": "Kuluu owner To Sack changed the reference target to item 514 (Pearlsack Surveyls in its window) and To Pearl restored 515; reference owner To Sack changed the Kuluu target and its window read Pearlsack Surveyls in green with a pearlsack icon. Packets not captured this session.",
    "identity": "november"
   }
  ]
