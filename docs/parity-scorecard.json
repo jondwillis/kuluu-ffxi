@@ -25976,6 +25976,26 @@
    "reason_class": "needs-fix",
    "reason": "Reference makes no XInputSetState calls with force feedback off (rumble log empty under the call-tag trial). Kuluu must gate every rumble request on the vibration setting (kuluu-next-6fme.1 setting gate); Kuluu output is not yet readable (kuluu-next-wuti).",
    "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message 7F 34 NN narration: lines auto-advance without input at the NN-second pace",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.54",
+   "evidence": "docs/event-narration-7f34-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "n/a",
+   "reason": "Zone 234 event 1, nine 7F 34 NN lines, no input: Kuluu advances every line unprompted. Line intervals 5.60 7.60 7.60 5.60 8.44 7.59 7.90 5.60 s against reference 5.82 7.76 7.89 5.73 8.63 7.74 8.50 5.78 s (each within 0.6 s, total 55.9 s against 57.9 s, 3 percent). Same 1.6 to 2 s cumulative lead as kuluu-next-f6s0.18.47."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message 7F 34 NN narration: unboxed left subtitle presentation",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.60",
+   "evidence": "docs/event-narration-7f34-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the nine lines as unboxed white text at the left with no prompt glyph. Kuluu draws each in the blue boxed centred window (artifacts/w17/kuluu/K7f34d-l1.png, l3, l6) with the HUD visually hidden."
   }
  ]
 }
