@@ -1,0 +1,69 @@
+{
+ "bead": "kuluu-next-f6s0.27.71",
+ "related_beads": [
+  "kuluu-next-f6s0.27.48",
+  "kuluu-next-f6s0.27.72",
+  "kuluu-next-f6s0.27.73"
+ ],
+ "worker": "survey-f8a8-w47",
+ "date": "2026-12-02",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, --reference-profile baseline (launcher manifest baseline-0c4evxib: nameplates off, ui-aspect off, empty texture and dat overrides, fps-divisor 2); xi-ref-vpad worktree",
+  "kuluu": "target/debug/kuluu sha256 7a04a4a9d0bb..., scripts/run-client.py, Minimum graphics, 30 FPS, main 8cb83b8e",
+  "host": "JonathaMini8044",
+  "server": "xi-trial (LSB)",
+  "characters": "Surveyref charid 9 (reference, accid 1006 svref1111) and Surveynat charid 10 (Kuluu, accid 1007 svnat1111); RDM 75 after !changejob"
+ },
+ "fixture": "Staged per side: !changejob RDM 75, !addallatma, key items 1271 1439 1440 1441, !addcurrency cruor 5000, !pos into zone 132. Reference Rune of Transfer talk issued key item Runic disc. Both characters restored from artifacts/survey-f8a8-w47/restore.sql; a fresh dump equals before.sql (diff 0 lines) after deleting the two lingering accounts_sessions rows. Leases released.",
+ "ordered_inputs": [
+  "zone 132 arrival: 5-minute ejection warning lines",
+  "Conflux Surveyor (index 614): Request visitant status, 1: 30 min., Confirm",
+  "status icon frames at +50 s, +69 s, +109 s, +321 s; /statustimer on",
+  "Atma Infusionist (index 616): Infuse me with atma, Atma of the Lion, Confirm",
+  "!instance 7704 once per side; talk Rune of Transfer (index 822) twice, Enter",
+  "!exec player:getInstance():setProgress(15) once per side: no reply and no visible change",
+  "!zone 230, !instance 7300 once per side (Zhayolm Remnants)"
+ ],
+ "frames": {
+  "reference": [
+   "artifacts/survey-f8a8-w47/ref/c300.png",
+   "artifacts/survey-f8a8-w47/ref/d7.png",
+   "artifacts/survey-f8a8-w47/ref/n1.png",
+   "artifacts/survey-f8a8-w47/ref/n3.png",
+   "artifacts/survey-f8a8-w47/ref/n4.png",
+   "artifacts/survey-f8a8-w47/ref/n5.png",
+   "artifacts/survey-f8a8-w47/ref/s1.png"
+  ],
+  "kuluu": [
+   "artifacts/survey-f8a8-w47/kuluu/c300.png",
+   "artifacts/survey-f8a8-w47/kuluu/d7.png",
+   "artifacts/survey-f8a8-w47/kuluu/n1.png",
+   "artifacts/survey-f8a8-w47/kuluu/n3.png",
+   "artifacts/survey-f8a8-w47/kuluu/n4.png",
+   "artifacts/survey-f8a8-w47/kuluu/n5.png",
+   "artifacts/survey-f8a8-w47/kuluu/s1.png"
+  ]
+ },
+ "observations": [
+  "Surveyor flow through Confirm again matches except the item word 'traverser stones' (already row kuluu-next-f6s0.27.75).",
+  "Visitant icon and a second Atma icon appear top-left in both clients and persist at +321 s. Neither client shows a countdown number, also after /statustimer on (reference replies 'Status icon timers are enabled.'; Kuluu prints no reply).",
+  "Atma of the Lion: effect text, '100 cruor is required...' line and 'expends 100 cruor and is now infused with an Atma of the Lion!' line match.",
+  "Nyzul Isle entry lines match: Commencing / Objective / 30 minutes / Lost key item. First Rune of Transfer talk prints 'New user confirmed. Issuing runic disc.' and 'Obtained key item: Runic disc.' in both. Second talk prints 'Runic disc confirmed. Please select a floor number.' then 'Select a floor.' with None and 1 in both. Only floor 1 is offered.",
+  "Salvage entry: five status icons top-left in both clients (effects 259-263 in Kuluu events). No restriction or objective text prints in either. Kuluu again prints the two cutscene error lines (existing row, f6s0.27.47).",
+  "Map did not crash on this run: xi-trial-map-1 stayed up through both !instance calls."
+ ],
+ "unpaired": [
+  "Visitant timer number: no timer is drawn on the icons; the Status window effect list was not reached (main menu key unknown in both clients).",
+  "Purge, reinfuse, examine infused atma, recent history, second and third infusion, effect 287 rows.",
+  "Nyzul floors 2 and beyond: setProgress(15) gave no reply; the floor list stays 'None, 1'. Floor objective HUD and WELCOME_TO_FLOOR lines not observed.",
+  "Salvage time limit text, cells and floor progress: nothing printed after entry in either client."
+ ],
+ "rows": [
+  "content: Abyssea: Visitant and Atma icons persist at 5 minutes with no timer number",
+  "content: Abyssea: Atma of the Lion effect text, price line and infusion result line",
+  "content: Abyssea: Atma Infusionist second talk menu after an infusion",
+  "content: Nyzul Isle: Rune of Transfer first talk issues the runic disc",
+  "content: Nyzul Isle: Rune of Transfer floor select menu on floor 1",
+  "content: Salvage: five restriction status icons on entry"
+ ]
+}

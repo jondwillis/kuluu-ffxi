@@ -16884,7 +16884,7 @@
    "owner_bead": "kuluu-next-f6s0.27.71",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 survey-f8a8-w47",
    "residual_of": "content: content: Abyssea: per-kill light tier lines (!addlights)",
    "basis": "Residual of census gap 218 'Abyssea: visitant time HUD, lights and Atma' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -16895,7 +16895,32 @@
    },
    "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): reference half only: arrival lines, hidden 5-minute window, no Visitant icon before stones; Surveyor index 614 asks for traverser stones. Staged !addallatma, KI 1439-1441, 1271-1272, cruor. Resume: trade stones at the Surveyor (target by entity index), record icon and timer on both clients.",
    "observation_2026_12_02_w5": "survey-f8a8-w5 (docs/abyssea-visitant-atma-paired-observations-20261202.json): Surveyor Visitant request paired through Confirm. Item-name word missing on Kuluu (needs-fix, kuluu-next-f6s0.27.75). Open: Kuluu icon, status timer, /heal line (reference quit early).",
-   "observation_2026_12_02_w5_run2": "Run 2: icon paired (matched row); item word and /heal on lines differ (beads f6s0.27.75, f6s0.27.76). Open: status-window timer readout."
+   "observation_2026_12_02_w5_run2": "Run 2: icon paired (matched row); item word and /heal on lines differ (beads f6s0.27.75, f6s0.27.76). Open: status-window timer readout.",
+   "scorecard_rows": [
+    "content: Abyssea: Visitant and Atma icons persist at 5 minutes with no timer number",
+    "content: Abyssea: Visitant status icon after confirm"
+   ],
+   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; remainder moved to residual gap \"Abyssea: Visitant remaining-time readout in the Status effect list\"",
+   "observation_2026_12_02_w47": "Icon paired (w5, w47). Timer number not drawn on icons in either client; Status window not reached."
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Visitant remaining-time readout in the Status effect list",
+   "owner_bead": "kuluu-next-f6s0.27.71",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: Open the Status window effect list in both clients (find the main-menu key) and record the Visitant timer at 0, 60 and 3",
+   "residual_of": "content: Abyssea: Visitant status icon and remaining-time display",
+   "basis": "Residual of census gap \"Abyssea: Visitant status icon and remaining-time display\" (split 2026-12-02 survey-f8a8-w47)",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable",
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "route_w36": "Section 667. xi-trial, 1 pair. Zone 132 Conflux Surveyor index 614, request 30 min Visitant, record the status-effect list timer at 0, 60 and 300 s in both clients. Fixture staging in docs/abyssea-visitant-atma-paired-observations-20261202.json (run2). Full route: docs/open-gap-routes-20261202-w36.md."
+   },
+   "needs": "kuluu-next-f6s0.27.71",
+   "reason": "Open the Status window effect list in both clients (find the main-menu key) and record the Visitant timer at 0, 60 and 300 s. Icons draw no number in either client.",
+   "observation_2026_12_02_w47": "Icon paired (w5, w47). Timer number not drawn on icons in either client; Status window not reached."
   },
   {
    "family": "content",
@@ -16903,7 +16928,7 @@
    "owner_bead": "kuluu-next-f6s0.27.48",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 survey-f8a8-w47",
    "residual_of": "content: content: Abyssea: per-kill light tier lines (!addlights)",
    "basis": "Residual of census gap 218 'Abyssea: visitant time HUD, lights and Atma' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -16914,7 +16939,33 @@
    },
    "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): Atma Infusionist index 616 located; menu not reached. Resume after the Visitant step.",
    "observation_2026_12_02_w5": "survey-f8a8-w5: not reached; reference client exited before the Infusionist menu. Resume at index 616 with the fixture already staged.",
-   "observation_2026_12_02_w5_run2": "Run 2: first menu paired (matched row). Atma list window and interact range are undecided rows. Open: completing an infusion and its lines."
+   "observation_2026_12_02_w5_run2": "Run 2: first menu paired (matched row). Atma list window and interact range are undecided rows. Open: completing an infusion and its lines.",
+   "scorecard_rows": [
+    "content: Abyssea: Atma of the Lion effect text, price line and infusion result line",
+    "content: Abyssea: Atma Infusionist second talk menu after an infusion",
+    "content: Abyssea: Atma Infusionist first menu rows and dialog lines"
+   ],
+   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; remainder moved to residual gap \"Abyssea: Atma purge, reinfuse, examine infused atma and recent-history menu rows\"",
+   "observation_2026_12_02_w47": "Infusion of one atma paired (w47). Purge, reinfuse, examine, history, further infusions not run."
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Atma purge, reinfuse, examine infused atma and recent-history menu rows",
+   "owner_bead": "kuluu-next-f6s0.27.48",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: Run Purge atma, Examine infused atma, Select from recent history, a second and third infusion and a reinfuse on both cli",
+   "residual_of": "content: Abyssea: Atma infusion and Atma lines",
+   "basis": "Residual of census gap \"Abyssea: Atma infusion and Atma lines\" (split 2026-12-02 survey-f8a8-w47)",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable",
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "route_w36": "Section 668. xi-trial, 1 pair, after the Visitant step. Atma Infusionist index 616: infuse, purge, reinfuse; record ATMA_INFUSED line, price and effect 287 rows. Full route: docs/open-gap-routes-20261202-w36.md."
+   },
+   "needs": "kuluu-next-f6s0.27.48",
+   "reason": "Run Purge atma, Examine infused atma, Select from recent history, a second and third infusion and a reinfuse on both clients; record the lines and char_effects 287 rows.",
+   "observation_2026_12_02_w47": "Infusion of one atma paired (w47). Purge, reinfuse, examine, history, further infusions not run."
   },
   {
    "family": "content",
@@ -16922,7 +16973,7 @@
    "owner_bead": "kuluu-next-f6s0.27.72",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 survey-f8a8-w47",
    "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
    "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -16931,7 +16982,33 @@
     "discovered": "2026-12-02 survey-e1c4 split",
     "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 669. Recipe nyzul-salvage-instance (w22) plus script facts: floor 1 free floor, 9 s timer then setProgress(15) activates the Rune of Transfer; floor 2+ with !exec player:getInstance():setProgress(15) (unverified). xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
-   }
+   },
+   "scorecard_rows": [
+    "content: Nyzul Isle: Rune of Transfer first talk issues the runic disc",
+    "content: Nyzul Isle: Rune of Transfer floor select menu on floor 1"
+   ],
+   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; remainder moved to residual gap \"Nyzul Isle: floor objective display and floors 2 and beyond\"",
+   "observation_2026_12_02_w47": "Entry lines, first talk and floor select menu paired (w47). Floors 2+ and objective HUD not reached."
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: floor objective display and floors 2 and beyond",
+   "owner_bead": "kuluu-next-f6s0.27.72",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: Find a way to reach floor 2 (setProgress(15) gave no reply or change on xi-trial) and record the floor objective text, W",
+   "residual_of": "content: Nyzul Isle: floor objective display and floors beyond floor 1",
+   "basis": "Residual of census gap \"Nyzul Isle: floor objective display and floors beyond floor 1\" (split 2026-12-02 survey-f8a8-w47)",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 669. Recipe nyzul-salvage-instance (w22) plus script facts: floor 1 free floor, 9 s timer then setProgress(15) activates the Rune of Transfer; floor 2+ with !exec player:getInstance():setProgress(15) (unverified). xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
+   },
+   "needs": "kuluu-next-f6s0.27.72",
+   "reason": "Find a way to reach floor 2 (setProgress(15) gave no reply or change on xi-trial) and record the floor objective text, WELCOME_TO_FLOOR line and timer on both clients.",
+   "observation_2026_12_02_w47": "Entry lines, first talk and floor select menu paired (w47). Floors 2+ and objective HUD not reached."
   },
   {
    "family": "content",
@@ -16939,7 +17016,7 @@
    "owner_bead": "kuluu-next-f6s0.27.73",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 survey-f8a8-w47",
    "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
    "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -16948,7 +17025,33 @@
     "discovered": "2026-12-02 survey-e1c4 split",
     "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
-   }
+   },
+   "scorecard_rows": [
+    "content: Salvage: five restriction status icons on entry",
+    "content: Salvage instance entry (!instance 7300, Zhayolm Remnants): no extra event error lines"
+   ],
+   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; remainder moved to residual gap \"Salvage: time limit, cells and floor progress after entry\"",
+   "observation_2026_12_02_w47": "Entry icons paired and the error-line row re-observed (w47). Nothing else prints after entry."
+  },
+  {
+   "family": "content",
+   "scenario": "Salvage: time limit, cells and floor progress after entry",
+   "owner_bead": "kuluu-next-f6s0.27.73",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: After !instance 7300 nothing printed in either client. Find a trigger for the time-limit lines, a cell use and a floor t",
+   "residual_of": "content: Salvage: instance HUD, cells and floor progress beyond entry",
+   "basis": "Residual of census gap \"Salvage: instance HUD, cells and floor progress beyond entry\" (split 2026-12-02 survey-f8a8-w47)",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
+   },
+   "needs": "kuluu-next-f6s0.27.73",
+   "reason": "After !instance 7300 nothing printed in either client. Find a trigger for the time-limit lines, a cell use and a floor transfer, then record both clients.",
+   "observation_2026_12_02_w47": "Entry icons paired and the error-line row re-observed (w47). Nothing else prints after entry."
   },
   {
    "family": "content",
