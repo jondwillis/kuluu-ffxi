@@ -1,0 +1,49 @@
+{
+ "survey": "survey-f8a8-w82",
+ "date": "2026-12-03",
+ "host": "JonathaMini8044.lan (Mac mini)",
+ "game": "30261102_0",
+ "reference_pin": "4cb22de (reference/xi-on-anything build, run-reference.py --reference-profile baseline, window 1280x720)",
+ "kuluu": "target/debug/kuluu built 2026-12-02 20:24, sha256 prefix 6eeafc36581f2bbf, no kuluu or ffxi-dat source change since; run-client.py --graphics-profile saved, FFXI_WINDOW_SIZE 1280x720",
+ "local_changes": "none to client source",
+ "server": "shared xi-trial, no !addtime or !setweather; natural time and weather",
+ "characters": {
+  "reference": "Surveythrr charid 13 acc sv3ref1114",
+  "kuluu": "Surveythrn charid 14 acc sv3nat1114"
+ },
+ "leases": "pair sv3ref1114/sv3nat1114, reference-port:54380, kuluu-keydrive-port:54381; released",
+ "frames": "artifacts/survey-f8a8/w82 (git-ignored): v1, p160, u1, a2, lt1 ref.png and kul.png pairs",
+ "infra": "Host load 10 to 22 delayed the reference launch about 15 min. Stale accounts_sessions rows for accid 1010 and 1011 produced FFXI-3201 on the first login; deleting them fixed it. Kuluu typed '!pos' through key-drive does not run the command; the agent socket chat command does.",
+ "poses": [
+  {
+   "id": "V1",
+   "pos": "!pos -200 5.7 459.3 106 (fall base pool), look-rot 0, pitch -0.1, Vana 07:26",
+   "result": "Both show the white translucent fall sheet in the foreground and the canyon beyond; camera matched (reference pitch -0.106, Kuluu 0.08). Already scored by earlier waterfall rows."
+  },
+  {
+   "id": "P160",
+   "pos": "!pos -160 0.5 460 106 (floor snaps to y 5.0 in both), look-rot 0, pitch -0.05, Vana 09:15",
+   "result": "Both show a dry rock canyon floor with no water: kw17-kw19 tiles (DAT y 0) are below the walkable floor. Not a river view."
+  },
+  {
+   "id": "U1",
+   "pos": "!pos -290 102 380 106 (kt03 river tile line), look-rot 128, Vana 09:31",
+   "result": "Unpaired: the reference holds y 102.0 over empty space (motion log) while Kuluu drops the character to y 39.5 on the plateau below. The two eyes differ by 62 yalm."
+  },
+  {
+   "id": "A2",
+   "pos": "!pos -280 103.75 440 106, look-rot 77, pitch -0.3, Vana 09:47",
+   "result": "Walkable in both, eye matched (reference 101.26, Kuluu 101.38 in y); both show dark rock floor and no river tile. Same as w72 A2."
+  },
+  {
+   "id": "LT1",
+   "pos": "!pos 369.8 51.4 296.8 102 (wta4 emitter), look-rot 237, Vana 10:14",
+   "result": "Rain in both (natural). No spray visible in either; the avatar fills the frame and the pitch differs (reference 0.002, Kuluu 0.05). Unscored, third unscored spray pose."
+  }
+ ],
+ "conclusion": "No river tile is framed at a pose both clients can hold. The far-tile fade band and the Gustaberg river surface stay unpaired. Resource: kuluu-next-73is.",
+ "fixture": {
+  "before": "charids 13 and 14: zone 248 prev 102 rot 0 pos 46,1.041,-47.5",
+  "restore": "UPDATE chars to those values and delete accounts_sessions rows for accid 1010,1011; read back equal to before.txt"
+ }
+}
