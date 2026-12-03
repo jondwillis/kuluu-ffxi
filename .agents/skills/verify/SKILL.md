@@ -25,6 +25,9 @@ Choose read-only getters for inspection. Client Lua, socket commands, and server
 The TCP key-drive and Unix agent listeners each serve one peer at a time.
 Send each listener's commands and readbacks/events through the same connection.
 A second connection cannot bypass an existing persistent collector.
+See [the agent socket reference](../../../docs/kuluu-agent-socket.md) for the launch variables, every agent command with an example, and recipes.
+The recipes cover talking to an NPC by id and index, GM chat, menu choices, and frame capture.
+The chat command needs `kind`: `{"cmd":"chat","kind":0,"text":"!pos 0 0 0 230"}`.
 
 For controller output, send `{"query":"rumble"}` on the persistent key-drive connection.
 Each event contains monotonic `time_ms`, `gamepad`, `kind`, `strong`, `weak`, and `duration_ms`.
