@@ -25902,6 +25902,15 @@
    "identity": "november"
   },
   {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines river sheets (effe/kaw1): flow period and appearance from the bridge",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.3",
+   "evidence": "docs/world-zones-w11-paired-observations-20261202.json scenario R1; artifacts/survey-f8a8/w11/cmp-w1.png, artifacts/survey-f8a8/w11/w1/ac.json",
+   "reason": "Both clients show the same dark streaked water beside the bridge and scroll with a 2.2 s period at about 5 frames per second (predicted 2.08 s from the DAT rate). Mean luma 34.8 reference, 32.1 Kuluu. The far-tile fade band was not measured.",
+   "identity": "november"
+  },
+  {
    "family": "chat",
    "scenario": "Zone dialog 7F 93 substitutes its string argument (Smilebringer 11011 with 'Survey', synthetic provider)",
    "status": "different",

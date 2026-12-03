@@ -146,6 +146,71 @@ class ReferenceProfileTests(unittest.TestCase):
             self.assertEqual(arguments[-2:], ['--pol-status', 'stdio'])
             self.assertEqual(arguments[arguments.index('--server') + 1], '127.0.0.1')
 
+    def run_launcher(self, root, credentials, *extra):
+        with patch.dict(REFERENCE['main'].__globals__, {
+                'ROOT': root, 'capture_stderr': contextlib.nullcontext,
+                'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), *extra]), \
+                patch('os.chdir'), patch('os.execv') as execute:
+            REFERENCE['main']()
+        arguments = execute.call_args.args[1]
+        runtime = Path(arguments[arguments.index('--data-dir') + 1])
+        return json.loads((runtime / 'reference-profile.json').read_text())
+
+    def test_virtual_gamepad_requires_the_compiled_marker(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.launcher_fixture(root)
+            with patch.dict(REFERENCE['main'].__globals__, {
+                    'ROOT': root, 'capture_stderr': contextlib.nullcontext,
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                    patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--virtual-gamepad']), \
+                    patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
+                with self.assertRaises(SystemExit) as rejected:
+                    REFERENCE['main']()
+            self.assertEqual(rejected.exception.code, 2)
+            self.assertIn('FFXI_VPAD virtual gamepad patch', errors.getvalue())
+            execute.assert_not_called()
+            self.assertFalse((ref / 'build/milestone-evidence').exists())
+
+    def test_rumble_log_requires_virtual_gamepad(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            _, _, credentials = self.launcher_fixture(root)
+            with patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--rumble-log', 'r.log']), \
+                    patch.dict(REFERENCE['main'].__globals__, {'ROOT': root}), \
+                    patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
+                with self.assertRaises(SystemExit):
+                    REFERENCE['main']()
+            self.assertIn('--rumble-log requires --virtual-gamepad', errors.getvalue())
+            execute.assert_not_called()
+
+    def test_virtual_gamepad_forwards_and_records_its_environment(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.launcher_fixture(root)
+            exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
+            exe.write_bytes(b'prefix ' + REFERENCE['VIRTUAL_GAMEPAD_MARKER'] + b' suffix')
+            rumble = root / 'rumble.log'
+            manifest = self.run_launcher(root, credentials, '--virtual-gamepad', '--rumble-log', str(rumble))
+            self.assertEqual(os.environ['FFXI_VPAD'], '1')
+            self.assertEqual(os.environ['SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS'], '1')
+            self.assertEqual(os.environ['FFXI_RUMBLELOG'], str(rumble))
+            recorded = manifest['virtual_gamepad']
+            self.assertEqual(recorded['marker'], 'XI virtual gamepad')
+            self.assertEqual(recorded['environment']['FFXI_RUMBLELOG'], str(rumble))
+            self.assertFalse(recorded['live_verified'])
+
+    def test_default_launch_ignores_inherited_virtual_gamepad_controls(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
+                'FFXI_VPAD': '1', 'FFXI_RUMBLELOG': '/tmp/x', 'SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS': '1'}, clear=True):
+            root = Path(temp).resolve()
+            _, _, credentials = self.launcher_fixture(root)
+            manifest = self.run_launcher(root, credentials)
+            for name in ('FFXI_VPAD', 'FFXI_RUMBLELOG', 'SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS'):
+                self.assertNotIn(name, os.environ)
+            self.assertNotIn('virtual_gamepad', manifest)
+
     def test_silent_audio_records_and_forwards_the_working_sink(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
                 'FFXI_NULL_AUDIO': '0', 'FFXI_SOUND_LOG': '1', 'SDL_AUDIODRIVER': 'coreaudio'}, clear=True):
