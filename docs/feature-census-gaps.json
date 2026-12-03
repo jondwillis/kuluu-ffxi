@@ -19510,10 +19510,9 @@
    "confidence": "exists",
    "reachability": "reachable",
    "scenario": "Config > Chat Filters foes rows 30-36 with a monster that readies a skill the observer's party fights, and the chatfilters_1 bits 0-1 suppression of others' melee lines",
-   "state": "open: split 2026-12-03 survey-f8a8-w99; the readies line (mode 110) was drawn once and no row was toggled against it; rows 32-35 target text beyond party-fight hits and misses was not isolated; chatfilters_1 bits 0-1 not staged.",
+   "state": "open: split 2026-12-03 survey-f8a8-w99; the readies line (mode 110) was drawn once and no row was toggled against it; rows 32-35 target text beyond party-fight hits and misses was not isolated; chatfilters_1 bits 0-1 not staged. | 2026-12-03 survey-962a: needs removed; reachable on xi-trial with the w99 fixture (chars 9/10, South Gustaberg party fight), no lock bundle required.",
    "reason": "Needs a monster that readies repeatedly and a non-party foe line; stage chatfilters_1 on the leased char only and restore.",
    "residual_of": "Config > Chat Filters foes rows 32-35 ON alone in a party fight, and row 36 with another player's starts-casting line",
-   "needs": "kuluu-next-yzry",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
@@ -19529,10 +19528,9 @@
    "confidence": "exists",
    "reachability": "reachable",
    "scenario": "Config > Log Window 1/Window 2 routing of For Others beneficial, detrimental and resist rows, For Self rows other than evade, and System lines",
-   "state": "open: split 2026-12-03 survey-f8a8-w99; only evade and recover were moved.",
+   "state": "open: split 2026-12-03 survey-f8a8-w99; only evade and recover were moved. | 2026-12-03 survey-962a: needs removed; reachable on xi-trial with the w99 fixture (chars 9/10, South Gustaberg party fight), no lock bundle required.",
    "reason": "Move each remaining For Others row (beneficial, detrimental, resist), each For Self row other than evade, and the System rows, and compare which window draws the matching lines.",
    "residual_of": "Config > Log Window 1/Window 2 routing of the remaining For Others and For Self rows and of System lines",
-   "needs": "kuluu-next-yzry",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
