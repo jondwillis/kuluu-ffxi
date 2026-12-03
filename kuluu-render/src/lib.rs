@@ -137,6 +137,8 @@ pub mod source_receipts;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod sub_area_activation;
 pub mod sub_target;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod zone_lod_readout;
 pub mod sun_moon;
 pub mod target_cursor;
 pub mod target_ring;

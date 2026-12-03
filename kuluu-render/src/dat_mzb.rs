@@ -1939,6 +1939,8 @@ pub struct ZoneMeshLod {
     pub thresholds: mzb::MmbLodThresholds,
     pub level_mask: u8,
     pub uses_lod_rendering: bool,
+    /// `MmbPlacement::id`, kept so the harness readout can name the placement.
+    pub placement: [u8; 16],
 }
 
 /// The two culls ZoneRenderer::RenderChunk2 picks between per chunk.
@@ -2260,6 +2262,7 @@ pub fn build_zone_mmb_spawns(
                     thresholds: p.lod_thresholds(),
                     level_mask: lod_set.level_mask(local),
                     uses_lod_rendering,
+                    placement: p.id,
                 }),
                 voyage_backdrop: false,
             });
@@ -4323,6 +4326,7 @@ mod lod_tests {
             thresholds: thresholds(10.0, 100.0, 1000.0),
             level_mask: level.mask(),
             uses_lod_rendering,
+            placement: [0; 16],
         }
     }
 
@@ -4420,6 +4424,7 @@ mod lod_tests {
             thresholds: thresholds(10.0, 100.0, 1000.0),
             level_mask: ALL_BANDS,
             uses_lod_rendering: false,
+            placement: [0; 16],
         };
         for dist in [0.0f32, 50.0, 500.0, 100_000.0] {
             assert!(all.is_drawn_at(dist * dist, FAR_ZONE));
@@ -4434,6 +4439,7 @@ mod lod_tests {
             thresholds: thresholds(10.0, 100.0, 1000.0),
             level_mask: ALL_BANDS,
             uses_lod_rendering: false,
+            placement: [0; 16],
         };
         let cull = ZoneChunkCull {
             draw_distance_sq: 300.0 * 300.0,
@@ -4444,6 +4450,7 @@ mod lod_tests {
 
         let flagged = ZoneMeshLod {
             uses_lod_rendering: true,
+            placement: [0; 16],
             ..plain
         };
         assert!(flagged.is_drawn_at(301.0 * 301.0, cull));
