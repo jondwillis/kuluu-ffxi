@@ -1,0 +1,27 @@
+{
+ "worker": "survey-f8a8-w16",
+ "date": "2026-12-02",
+ "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+ "game": "30261102_0",
+ "profile": "baseline",
+ "server": "xi-trial",
+ "pair": "Lobbyrone (reference, char 26) and Lobbykone (Kuluu, char 28)",
+ "cases": {
+  "term_filter_vfs": {
+   "status": "still blocked",
+   "evidence": "artifacts/survey-f8a8-w16/ref-trace.log: with FFXI_RECOMP_TRACE=1 the guest open of \\ffxiuser/prohibited.txt fails. The guest path maps to C:\\ffxiuser, which runtime/portable/vfs.c and host/host64.c do not mount.",
+   "owner": "kuluu-next-vxne.39",
+   "gap": "kuluu-next-vxne.9.3 stays partial"
+  },
+  "chat_filters": {
+   "status": "no new row",
+   "note": "Hold, Say, Shout and Tell filter frames repeated existing matched rows. Yell is not delivered on this server in either direction (Kuluu does not send yell; see 1yjl.20)."
+  },
+  "dream_bell_pose": {
+   "status": "not captured",
+   "note": "Dream Bell 18863 equipped on both characters by SQL (char_equip slot 2). Characters were not within view of each other, so the pose frame shows no listener. The pose row stays missing and open under kuluu-next-1yjl.42."
+  },
+  "emotes_residual": {"status": "not attempted", "owner": "kuluu-next-1yjl.13"}
+ },
+ "fixtures": "chars 26-29 restored; a fresh dump is byte identical to artifacts/survey-f8a8-w16/fixture/before.sql"
+}

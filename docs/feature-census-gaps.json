@@ -4226,7 +4226,7 @@
    "owner_bead": "kuluu-next-vxne.9.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: default Off and help lines matched for all three choices; On without prohibited.txt prints the missing-file line (rows config: Term Filter); the name-replacement effect with a populated prohibited.txt is open",
+   "state": "partial: default Off and help lines matched for all three choices; On without prohibited.txt prints the missing-file line (rows config: Term Filter); the name-replacement effect with a populated prohibited.txt is open | 2026-12-02 survey-f8a8-w16: FFXI_RECOMP_TRACE=1 logs CreateFileA failed for \\ffxiuser/prohibited.txt; the guest path is C:\\ffxiuser, which the reference VFS does not mount on macOS (it mounts the game dir, viewer dir, game\\USER and patch.ver). Blocked on kuluu-next-vxne.39; needs: kuluu-next-vxne.39",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: needs names to filter",
@@ -4247,7 +4247,8 @@
     "config: Term Filter On without prohibited.txt prints the missing-file line and stays Off"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xce Off 0 (default)/On 1/Display Name Only 2. Loads prohibited.txt then allowed.txt from \\ffxiuser (UTF-8, <=0x23f0 bytes); on failure reverts to Off with the message. Filters incoming shout, yell and Assist J/E only, skips GM lines. On drops the line; DNO shows 'Name : ***This message has been deleted.***'. Recipe needs a host mounting guest C:\\ffxiuser with prohibited.txt='TERM'; shout, yell and say 'test TERM test'.",
-   "observation_2026_12_02": "survey-e1c4-ye 2026-12-01: blocked on the reference side: \\ffxiuser/prohibited.txt is not mounted by the recomp VFS; adapter request kuluu-next-vxne.39."
+   "observation_2026_12_02": "survey-e1c4-ye 2026-12-01: blocked on the reference side: \\ffxiuser/prohibited.txt is not mounted by the recomp VFS; adapter request kuluu-next-vxne.39.",
+   "needs": "kuluu-next-vxne.39"
   },
   {
    "family": "config",
@@ -10437,7 +10438,7 @@
    "owner_bead": "kuluu-next-1yjl.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: delivery to a Kuluu listener observed 2026-12-02 (survey-485f-w54, level 99 performer needed); audio and /bellsw not captured | Earlier: partial: scored 2026-12-01 listener and performer sounds with bellsw on/off for C4 and C5, both clients (different, needs-fix)",
+   "state": "partial: delivery to a Kuluu listener observed 2026-12-02 (survey-485f-w54, level 99 performer needed); audio and /bellsw not captured | Earlier: partial: scored 2026-12-01 listener and performer sounds with bellsw on/off for C4 and C5, both clients (different, needs-fix) | 2026-12-02 survey-f8a8-w16: pose pairing not captured; both Lobbyrone and Lobbykone (level 99) logged in with a Dream Bell equipped by SQL, but the pair were not placed within view of each other (GM relocation did not take effect) and host load delayed launches. Staging needs both characters at one position in zone 230. Stale text \"needs zm81.1\" no longer applies; zm81.1 is closed.",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: Dream Bell handling not located in server scripts (no dream_bell item script)",
@@ -15177,7 +15178,7 @@
    "owner_bead": "kuluu-next-fk50.15.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "open | survey-f8a8-w15 2026-12-02: two La Theine runs gave no usable series (screenshots 5-20 s apart on a saturated host, capture_windows.py TCC -3801); needs 30 fps window capture.",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server",
@@ -15380,7 +15381,7 @@
    "owner_bead": "kuluu-next-fk50.95",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open | survey-f8a8-w15 2026-12-02: La Theine weather 1 vs 2 captured, but the reference camera is top-down (no pitch control) so no matched horizon; unpaired.",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server",
@@ -15701,7 +15702,7 @@
    "owner_bead": "kuluu-next-dwfc.4.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-485f-w58 2026-12-02 paired capture at the wta2 emitter: neither client draws spray in daylight Wind weather, so sway is not comparable; a time or weather gate would need lock-server | Earlier: open",
+   "state": "partial: survey-485f-w58 2026-12-02 paired capture at the wta2 emitter: neither client draws spray in daylight Wind weather, so sway is not comparable; a time or weather gate would need lock-server | Earlier: open | survey-f8a8-w15 2026-12-02 lock server: reference at wta2 ledge and wat7, weather 0/2/6/7/11/15 daytime and 0/6 at Vana 23:00, no spray drawn; no clock or weather gate found at these poses, camera pitch and wta4 base unreached (docs/vana-time-gm-lock-paired-observations-20261202.json). Still needs a pitchable reference camera.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -15739,7 +15740,7 @@
    "owner_bead": "kuluu-next-dwfc.5.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-485f-w58 found La Theine zone 0x2E emitters carry bit 0 clear and draw nothing visible in the reference; the flag-set branch is in spell effect DATs and was not walked | Earlier: open",
+   "state": "partial: survey-485f-w58 found La Theine zone 0x2E emitters carry bit 0 clear and draw nothing visible in the reference; the flag-set branch is in spell effect DATs and was not walked | Earlier: open | survey-f8a8-w15 2026-12-02: not a clock or weather gate; the flag-set branch is in spell-effect DATs and needs a cast target at distance, so a lock server clock does not reach it.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -16137,7 +16138,7 @@
    "owner_bead": "kuluu-next-dwfc.5.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open; w60 Yughott mist and Cure on self observed without a verdict; 0x23 and 0x5A not run | Earlier: open",
+   "state": "open; w60 Yughott mist and Cure on self observed without a verdict; 0x23 and 0x5A not run | Earlier: open | survey-f8a8-w15 2026-12-02 lock server: reference at Dangruf Wadi (-133.1,3,133.2) at Vana 06/09/12/15/18/23, weather 0: rock floor only, no geyser; the pose may be in a pit. Parse the 0x2C generator position from the zone DAT before the next trial.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
