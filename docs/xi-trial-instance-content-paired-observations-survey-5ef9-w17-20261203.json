@@ -1,0 +1,178 @@
+{
+ "worker": "survey-5ef9-w17",
+ "date": "2026-12-03",
+ "group": "trial-instance-content",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de, worktree /Users/jon/src/xi-ref-idlemask (build/Final Fantasy XI.app), game 30261102_0, --reference-profile baseline",
+  "kuluu": "target/debug/kuluu (built 2026-12-03 12:32) via scripts/run-client.py, --menu-profile baseline, hidden window, 1280x720",
+  "host": "MacBookPro",
+  "server": "xi-trial (LSB)",
+  "characters": "reference Shadecheck charid 7 (account jwref1102), Kuluu Shadenative charid 8 (account jwnat1102); GM level 5"
+ },
+ "fixture": "Salvage: !changejob RDM 75, !instance 7300 (zone 73). Trust: !changejob WAR 75, !addalltrusts, !addkeyitem 2053, !exec player:addQuest(3,137), !zone 144, /ma \"Shantotto\" <me>, Burning Circle entity 17367784 index 744 (talk), Beyond Infinity. Restore: chars pos, quests byte 209 (quest 3/137), key item 2053 (char 8), char_stats, char_jobs war/rdm, char_spells (addalltrusts) restored by UPDATE from artifacts/survey-5ef9-w17/before.sql values (restore.sql). Leases released. Reference process had no control after /shutdown (client sat at the title screen, session row gone) and was ended with SIGTERM on its own pid. Key item 2156 and key-item bit 3791 (byte 473 0x80) on char 8 were not changed.",
+ "ordered_inputs": [
+  "both: !changejob RDM 75; !instance 7300 (entry: Creating instance, Area line; five restriction icons; no 7427/7255 lines either side)",
+  "both: !additem 5365 1, /item \"Incus Cell\" <me>",
+  "both: !pos 420 0 -340 before stageComplete (7448 line)",
+  "both: !exec player:getInstance():setLocalVar('stageComplete',1); !pos 340 0 -592; !pos 420 0 -340 -> 'Use the device?' Yes/No; Up, Enter -> floor 2",
+  "both: !exec player:getInstance():fail()",
+  "both: /shutdown, relaunch; !changejob WAR 75, trust and battlefield staging; /ma Shantotto; talk Burning Circle; Down, Enter on Beyond Infinity"
+ ],
+ "frames": {
+  "dir": "artifacts/survey-5ef9-w17/{ref,kuluu}/",
+  "pairs": [
+   "e2 entry",
+   "c1 cell use",
+   "t2 'Use the device?' (cursor No)",
+   "t3b cursor Yes",
+   "t4 floor 2",
+   "f2 after fail()",
+   "b1 trust out",
+   "m5 BC menu (ref) / m8 (kuluu)",
+   "m6 ref entry lines",
+   "m10 kuluu battlefield"
+  ]
+ },
+ "observations": [
+  "Salvage entry via !instance 7300: both clients print 'Creating instance: 7300' and the zone Area line and show the five restriction icons. Neither prints 7427 (100 minutes) or 7255 (incredible pressure) on entry. Kuluu additionally prints the existing event 0 cutscene error lines (row f6s0.27.47).",
+  "Incus Cell use (item 5365): both print '<name> uses an incus cell.' then 'Main Weapon/Sub-Weapon restriction removed.' (zone text 7232). Five icons remain in both.",
+  "Floor 1 trigger area before stageComplete: both print 'The device doesn't respond...' (7448).",
+  "After setLocalVar('stageComplete',1) and re-entering the trigger area: both open the menu 'Use the device?' with Yes and No, cursor starting on No. Yes in both teleports to floor 2 (clock I-7 in both). Reference first frame at the trigger point shows sky only (floor not yet drawn); Kuluu draws the water pool. No chat lines in either. Socket and Slot NPCs on floor 2 were not reached.",
+  "!exec player:getInstance():fail(): reference prints 'The mission has failed. Leaving area.' (7428) and zones to Alzadaal Undersea Ruins. Kuluu prints 'Mission objective completed. Unlocking Rune of Release (K-10).' instead of the failure line, then zones to Alzadaal (Kuluu Area line shown). The Kuluu text is a Nyzul-style message, so the zone text id for instance zone 73 resolves against another message table (the zone_changed event for the instance shows zone 0).",
+  "Time-limit countdown (100 minutes) not run: it occupies the pair for 90 minutes; fail() was used as the expiry trigger instead.",
+  "Trust at Waughroon Shrine (zone 144): both print the cast line and Shantotto arrival speech and show the Trust model and party row.",
+  "Burning Circle (entity 17367784, index 744): reference menu 'Which battlefield will you enter?' has rows None and Beyond Infinity. Kuluu shows None, Beyond Infinity and a third row that is a lone '.'.",
+  "Reference entry lines: 'Shadecheck's level is currently restricted to 99.', 'Equipment affected by the level restriction will be adjusted accordingly.', 'The soul gem reacts to the soul gem clasp, sending a jolt of energy through your veins!', 'Lost key item: Soul gem clasp.', 'Entering the battlefield for \"Beyond Infinity\"!', 'Currently, 6 members of your party (including yourself) have clearance to enter the battlefield.', 'The time limit for this battle is 10 minutes.', then Atori-Tutori speech. No Trust dismissal line appears anywhere between the cast and the Atori speech. The party list shows Solo and the Shantotto model is gone. Timer 9:58 shows.",
+  "Kuluu entry: party list drops to Solo and the Shantotto row disappears. The Kuluu entry chat lines were not captured (agent socket was not attached for the first run); a second run could not be completed because the Kuluu character died to the Atori-Tutori fight and revival by GM did not clear the dead state. Level-restriction, Soul Gem and time limit lines in Kuluu are unobserved.",
+  "Kuluu connection indicator dropped to 0 percent for several seconds during entry and recovered; no disconnect."
+ ],
+ "scoring": [
+  {
+   "gap_scenario": "Salvage: time limit, cells and floor progress after entry",
+   "result": "different",
+   "rows": [
+    {
+     "text": "content: Salvage: Incus Cell use prints the restriction-removed line",
+     "status": "matched",
+     "proposed": true
+    },
+    {
+     "text": "content: Salvage: floor trigger before stage completion prints 'The device doesn't respond...'",
+     "status": "matched",
+     "proposed": true
+    },
+    {
+     "text": "content: Salvage: floor transfer device menu (Use the device? Yes/No) and floor 2 arrival",
+     "status": "matched",
+     "proposed": true
+    },
+    {
+     "text": "content: Salvage: instance failure line 7428 'The mission has failed. Leaving area.'",
+     "status": "different",
+     "proposed": true
+    }
+   ],
+   "reason_class": "needs-fix",
+   "paired_part": "Entry, cell use, 7448, floor-1 device menu, transfer to floor 2 and fail() expiry, both clients, same server.",
+   "residual_branches": [
+    "100-minute time-limit countdown lines 7432/7433 at 10 and 5 minutes and 60, 30, 10 seconds (needs 90 minutes of pair time)",
+    "Socket and Slot NPC lines 7454/7455 on floor 2",
+    "Entry lines 7427 and 7255: neither client printed them; server event 101 not reflected in chat on either side",
+    "Cells other than Incus (offsets above 7232)",
+    "Floor 2 sky first frame in the reference (sky only) versus Kuluu water pool: one sample, timing likely"
+   ],
+   "needs": "kuluu-next-f6s0.27.73",
+   "evidence": "artifacts/survey-5ef9-w17/{ref,kuluu}/e2,c1,t2,t3b,t4,f2.png; reference chat log lines 10-27 of the first run",
+   "new_kuluu_defect": {
+    "title": "Instance zone failure message shows 'Mission objective completed. Unlocking Rune of Release (K-10).' instead of 'The mission has failed. Leaving area.' in Salvage (zone 73 instance)",
+    "description": "After player:getInstance():fail() in Zhayolm Remnants the reference prints zone text 7428 'The mission has failed. Leaving area.'. Kuluu prints a Nyzul Isle objective line. Fix point: the zone message table lookup for instance zones. The zone_changed event and the cutscene error both report zone 0 for the instance, so the lookup likely keys on that id or on a stale table. Resolve zone text with the underlying zone id (73) for instance entries and re-run the pair."
+   }
+  },
+  {
+   "gap_scenario": "Trust dismissal messages and model despawn on battlefield entry",
+   "result": "different",
+   "rows": [
+    {
+     "text": "trust: Trust model and party row removed on battlefield entry (Beyond Infinity, Waughroon Shrine)",
+     "status": "matched",
+     "proposed": true
+    },
+    {
+     "text": "trust: No Trust dismissal chat line on battlefield entry",
+     "status": "missing",
+     "proposed": true
+    },
+    {
+     "text": "npc: Burning Circle entry menu rows (Beyond Infinity)",
+     "status": "different",
+     "proposed": true
+    }
+   ],
+   "reason_class": "needs-fix",
+   "paired_part": "Trust cast, Burning Circle menu, entry into Beyond Infinity, party list after entry, both clients. Reference lines recorded in full.",
+   "residual_branches": [
+    "Kuluu chat lines on entry (level restriction, Soul Gem, time limit) not captured: rerun with the agent socket attached from before the menu choice and a revived character",
+    "Whether Kuluu shows the Trust model despawn frame: m10 frame has no Shantotto model, but no frame between the entry and the zone change exists",
+    "Trust count after exit"
+   ],
+   "needs": "kuluu-next-f6s0.51",
+   "evidence": "artifacts/survey-5ef9-w17/{ref,kuluu}/b1,m5,m8,m6,m9,m10.png; reference chat log lines 152-160",
+   "new_kuluu_defect": {
+    "title": "Burning Circle (Waughroon Shrine) menu shows a third blank '.' row",
+    "description": "The reference menu lists None and Beyond Infinity only. Kuluu lists None, Beyond Infinity and a row that contains only '.'. Fix point: the event menu builder that turns option strings for event 32000-series entries; drop empty option strings. Record the packet option list first to confirm the server sent an empty third string."
+   }
+  },
+  {
+   "gap_scenario": "Basic message 828 '<category> attribute increased to N.' after an alter ego point spend (sysmes code 0x7F 0xB7)",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": "undecided",
+   "paired_part": "none",
+   "residual_branches": [
+    "needs synthetic messageBasic on the lock server"
+   ],
+   "needs": "lock-server work",
+   "evidence": "provider synthetic-provider",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Gathering sparkle models: efon/efof/pop0/dead effect toggles and init rerun on in-place model change",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": "undecided",
+   "paired_part": "none",
+   "residual_branches": [
+    "needs 0x00E injection on the lock server"
+   ],
+   "needs": "lock-server work",
+   "evidence": "provider synthetic-provider",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Dynamis-Divergence: enter the shared area through the solo entrance",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": "undecided",
+   "paired_part": "none",
+   "residual_branches": [
+    "provider not-yet-producible: no Dynamis-Divergence zone or script in the deployed LSB tree; entrance NPC unidentified"
+   ],
+   "needs": "synthetic provider with a zone and entrance fixture",
+   "evidence": "census triage",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "The Orb's Radiance: award mission-gated exclusive battlefield spoils",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": "undecided",
+   "paired_part": "none",
+   "residual_branches": [
+    "no server mission, battlefield or reward script exists; alias to scored treasure-pool rows per census"
+   ],
+   "needs": "synthetic provider",
+   "evidence": "census triage (provider none needed, alias)",
+   "new_kuluu_defect": null
+  }
+ ]
+}
