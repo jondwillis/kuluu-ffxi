@@ -1,0 +1,39 @@
+{
+ "bead": "kuluu-next-7aba",
+ "actor": "survey-f8a8-w64",
+ "date": "2026-12-02",
+ "fixture_group": "two-client-social",
+ "identity": "Reference: patched build /Volumes/Kuluu/src/xi-ref-chatwin, branch kuluu/chat-line-windows-20261203 commit 813fd32 on pin 4cb22de (chat-line-windows patch stack: chat_log returns post-filter battle lines with windows and split; recorded as a local change), game 30261102_0, baseline profile. Kuluu: target/debug/kuluu sha256 6eeafc36581f2bbf0690b10cef1e9d6b890a75e9a8549e527b4315f44d151a9e, repo HEAD 62e70cf6 at build, Minimum graphics 30 FPS, baseline profile. Pair: Shadecheck char 7 (reference), Shadenative char 8 (Kuluu), xi-trial, South Gustaberg zone 107.",
+ "setup": "Both characters WAR level 5 (own characters only, no mob DB edits), standing beside ordinary Tunnel Worms. Each row was toggled alone: chars.chatfilters_1 was read back after every change (row 14=64, 15=128, 16=256, 17=512; rows 14-17 all OFF baseline). A Chat Filters change takes effect on leaving the screen. Both clients used the same fight script (engage a worm, fight to the kill with hand-to-hand).",
+ "method": "Reference: chat_log is post-filter for battle rows and reports the log mode per line. Kuluu: agent chat_line events arrive pre-filter, so the modes that reached Kuluu are counted from events and the lines actually drawn are read from log window screenshots taken about every 1.2 s (artifacts/survey-f8a8-w64/kuluu/*_log.png).",
+ "case_A_self_rows": {
+  "baseline_all_rows_off": "Reference modes 20 (own hit), 21 (own miss), 28 (monster hit on you), 29 (monster miss on you) all reach window 1 (ref/A_base_rowsOFF.json). Kuluu draws all four (K_base_rowsOFF.json).",
+  "row14_attacks_by_you": {
+   "reference": "mode 20 disappears; 21, 28, 29 remain (ref/R14_attacks_by_you.json)",
+   "kuluu": "4 mode 20 lines arrived pre-filter and none was drawn; 21, 28, 29 drawn (kuluu/K14_attacks_by_you_log.png)",
+   "result": "matched"
+  },
+  "row15_missed_attacks_by_you": {
+   "reference": "mode 21 disappears; 20, 28, 29 remain (ref/R15_missed_by_you.json)",
+   "kuluu": "1 mode 21 line arrived pre-filter and was not drawn; own hits, monster hits and monster misses drawn (kuluu/K15_missed_by_you_log.png)",
+   "result": "matched"
+  },
+  "row16_attacks_you_evade": {
+   "reference": "mode 29 (monster misses you) disappears; 20, 21, 28 remain (ref/R16_evade_by_you.json)",
+   "kuluu": "4 mode 29 lines arrived pre-filter and none was drawn; own hits, own misses and monster hits drawn (kuluu/K16_evade_by_you_log.png). A second monster (Goblin Fisher) joined this fight; its hits are mode 28 and were drawn, its misses were hidden.",
+   "result": "matched"
+  },
+  "row17_damage_you_take": {
+   "reference": "mode 28 (monster hits you) disappears; 20, 21, 29 remain (ref/R17_damage_you_take.json)",
+   "kuluu": "7 mode 28 lines arrived pre-filter and none was drawn; own hits, own misses and the monster miss on you drawn (kuluu/K17_damage_you_take_log.png)",
+   "result": "matched"
+  },
+  "note": "These Kuluu results differ from the earlier survey-485f-w36 observation (Kuluu still printed the evade and own lines). The current binary includes the row-choice and filter-bit work of kuluu-next-1yjl.64 and 1yjl.65. kuluu-next-fljh should be re-checked against this evidence."
+ },
+ "not_paired": {
+  "for_others_rows_38_41_foes_32_35_specials_12_13_36_37": "Not run. The self-row fights used the whole session: Kuluu engage failed often (Unable to see, You lose sight, out of range) because worms roam between the placement and the engage, a Goblin Fisher killed the Kuluu character once (it was returned to the home point and re-placed), and the Kuluu Commands and Config menu cursors carry memory that drifted the toggle script. The third-party rows need a two-character fight in both directions.",
+  "log_window_routing_B": "Not run. Multi-window setup and per-category Window 1/Window 2 routing were not reached. The patched reference reports windows and split per line, so the reference half is available; the Kuluu half needs a drawn second window per category.",
+  "harness_lessons": "Kuluu Commands page memory: the '-' menu opens at the last page used, so a fixed Right press alternates pages. Config list and Chat Filters list cursors are remembered across closes. Reference mapping of rows 14-17 to log modes 20, 21, 29, 28 respectively is confirmed by individual toggles."
+ },
+ "fixture_restore": "Restored with scripts/fixture_restore_sql.py output (artifacts/survey-f8a8-w64/restore.sql) after both clients were shut down; a fresh dump equals before.sql. Leases released individually."
+}
