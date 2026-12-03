@@ -20,6 +20,46 @@ provider = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(provider)
 
 
+LSB_IMAGE = os.environ.get(
+    'KULUU_LSB_IMAGE',
+    'ghcr.io/landsandboat/server@sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db')
+_LUA = []
+
+
+def lua_command():
+    """Return argv for a LuaJIT (Lua 5.1 dialect, as the LSB server uses), or None.
+
+    Prefers a throwaway container of the local LSB server image with the provider
+    directory mounted read-only at the same path. Falls back to a local luajit or lua5.1.
+    """
+    if _LUA:
+        return _LUA[0]
+    cmd = None
+    docker = shutil.which('docker')
+    if docker:
+        try:
+            have = subprocess.run([docker, 'image', 'inspect', LSB_IMAGE], capture_output=True, timeout=30)
+        except (OSError, subprocess.TimeoutExpired):
+            have = None
+        if have is not None and have.returncode == 0:
+            cmd = [docker, 'run', '--rm', '--network', 'none', '--platform', 'linux/amd64',
+                   '-v', f'{provider.PROVIDER}:{provider.PROVIDER}:ro', '--entrypoint', 'luajit', LSB_IMAGE]
+    if cmd is None:
+        for name in ('luajit', 'lua5.1', 'lua'):
+            if shutil.which(name):
+                cmd = [shutil.which(name)]
+                break
+    _LUA.append(cmd)
+    return cmd
+
+
+def require_lua(case):
+    cmd = lua_command()
+    if not cmd:
+        case.skipTest('no Lua interpreter: need docker with the LSB server image, or a local luajit/lua5.1')
+    return cmd
+
+
 class PacketEncoding(unittest.TestCase):
     def test_header_matches_observed_lsb_capture_shape(self):
         # docs/shop-transaction-observations.json records an LSB 0x009 as '0912...': opcode 9, 36 bytes.
@@ -417,13 +457,15 @@ class ContentFixtures(unittest.TestCase):
             self.assertTrue(mount.startswith('/server/scripts/zones/') and mount.endswith('.lua'), mount)
 
     def test_overlays_parse_as_lua(self):
-        luac = shutil.which('luac')
-        if not luac:
-            self.skipTest('luac not installed')
-        for item in provider.load_registry()['fixtures']:
-            for o in item.get('overlays', [item['overlay']] if 'overlay' in item else []):
-                done = subprocess.run([luac, '-p', str(provider.PROVIDER / o['file'])], capture_output=True, text=True)
-                self.assertEqual(done.returncode, 0, f"{o['file']}: {done.stderr}")
+        lua = require_lua(self)
+        files = [provider.PROVIDER / o['file'] for item in provider.load_registry()['fixtures']
+                 for o in item.get('overlays', [item['overlay']] if 'overlay' in item else [])]
+        self.assertTrue(files)
+        names = ','.join(json.dumps(str(f)) for f in files)
+        check = (f"local bad=0 for _,f in ipairs({{{names}}}) do local g,e=loadfile(f) "
+                 "if not g then bad=bad+1 print(e) end end os.exit(bad==0 and 0 or 1)")
+        done = subprocess.run([*lua, '-e', check], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
     def test_bundle_fixtures_are_all_present(self):
         ids = {f['id'] for f in provider.load_registry()['fixtures']}
@@ -538,9 +580,7 @@ class ContentFixtures(unittest.TestCase):
             self.assertEqual(gaps[scenario]['fixture_kind'], 'event-overlay')
 
     def test_faulpie_overlay_runs_in_a_mock_player(self):
-        lua = shutil.which('lua')
-        if not lua:
-            self.skipTest('lua not installed')
+        lua = require_lua(self)
         script = provider.PROVIDER / 'fixtures/faulpie-escutcheon-order-3581/Faulpie.lua'
         mock_lua = (
             "xi={msg={channel={SYSTEM_3=1}},roe={onRecordTrigger=function() end},crafting={}} "
@@ -556,7 +596,7 @@ class ContentFixtures(unittest.TestCase):
             "local first=V.synEscState V.synEscState=1 xi.roe.onRecordTrigger(player,57,{itemID=851}) "
             "local second=V.synEscState e.onTrigger(player,{}) "
             "print(table.concat(out,'|'),first,second,V.synEscState,V.synEscIdx)")
-        done = subprocess.run([lua, '-e', mock_lua], capture_output=True, text=True)
+        done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
         self.assertTrue(done.stdout.startswith('roe57,0,30|3581,851,1,1,0,0,0,0,1|[synthetic provider] Synthesis record seen for item 851.|[synthetic provider] Order done.'), done.stderr + done.stdout)
         self.assertTrue(done.stdout.strip().endswith('2\t2\t0\t0'), done.stdout)
 
@@ -804,16 +844,14 @@ class FellowAndGardenFixtures(unittest.TestCase):
             self.assertIn(level | style << 8, [params[6] for _, params in self.rows(text, 'upd')])
 
     def test_overlays_run_in_a_mock_player(self):
-        lua = shutil.which('lua')
-        if not lua:
-            self.skipTest('lua not installed')
+        lua = require_lua(self)
         script = ROOT / 'scripts/synthetic-provider/fixtures/mog-garden-grove-1017-1032/Arboreal_Grove_2.lua'
         mock_lua = (
             "local V={synS=2,synT=0} local player={getLocalVar=function(_,k) return V[k] or 0 end,"
             "startEvent=function(_,...) print(table.concat({...},',')) end}"
             "local npc={getID=function() return 17924134 end}"
             f"local e=dofile('{script}') e.onTrigger(player,npc)")
-        done = subprocess.run([lua, '-e', mock_lua], capture_output=True, text=True)
+        done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
         self.assertEqual(done.stdout.strip(), '1020,2,0,3,0,0,0,0,1', done.stderr)
 
 
@@ -914,9 +952,7 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
         self.assertEqual(body[0], body[1].replace(guard, ''))
 
     def test_erudite_scripted_reply_deducts_points_and_sets_owned_flags(self):
-        lua = shutil.which('lua')
-        if not lua:
-            self.skipTest('lua not installed')
+        lua = require_lua(self)
         script = provider.PROVIDER / self.ERUDITE / 'blank.lua'
         mock_lua = (
             "local V={synS=7} local player={getLocalVar=function(_,k) return V[k] or 0 end,"
@@ -927,7 +963,7 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
             f"local e=dofile('{script}') e.onTrigger(player,npc)"
             " e.onEventUpdate(player,3638,11,npc) e.onEventUpdate(player,3638,3,npc)"
             " e.onEventUpdate(player,3638,67,npc) e.onEventUpdate(player,3638,2,npc)")
-        done = subprocess.run([lua, '-e', mock_lua], capture_output=True, text=True)
+        done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
         self.assertEqual(done.stdout.split(), ['3638,1603,1,0,0,0,0,0,0', '1523,1,16,0,0,0,0,0',
                                                '723,1,17,0,0,0,0,0', '723,1,17,0,0,0,0,0'], done.stderr)
 
