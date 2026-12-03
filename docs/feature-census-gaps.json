@@ -16886,18 +16886,19 @@
    "owner_bead": "kuluu-next-dwfc.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open | survey-19ec-sf1 2026-12-02: split, blocked; residual Bead kuluu-next-dwfc.4.15",
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
-   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
+   "evidence": "docs/scheduler-fps-pair-observations-20261202.json",
    "scenario": "Scheduler timing: auto-attack swing (at00) duration matches at 30 FPS in both clients",
-   "reason": "w63 engaged a Wild Rabbit but 5 fps capture could not resolve the swing; needs >= 30 fps paired capture. Capture route: scripts/capture_windows.py (kuluu-next-qemt, cf601905, 34.7 fps per window).",
+   "reason": "w63 engaged a Wild Rabbit but 5 fps capture could not resolve the swing; needs >= 30 fps paired capture. Capture route: scripts/capture_windows.py (kuluu-next-qemt, cf601905, 34.7 fps per window). survey-19ec-sf1: no spawn on xi-trial (needs xi-survey lock) and Kuluu capture is 10 fps; see kuluu-next-dwfc.4.15.",
    "triage": {
     "fixture_group": "scheduler-fps-pair",
     "provider": "xi-trial",
     "staging": "Zone: any field zone with an easy mob. '!changejob WAR 10', '!spawnmob' a weak mob, engage, capture swing frames with per-frame timestamps in both clients at 30 FPS cap (Kuluu 30 FPS; reference FFXI_FPS_LIMIT=30 baseline profile). One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
     "discovered": "2026-12-02 survey-485f-h90",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Scheduler timing' (survey-f8a8-w26)"
-   }
+   },
+   "needs": "kuluu-next-dwfc.4.15"
   },
   {
    "family": "world-render",
@@ -16905,9 +16906,9 @@
    "owner_bead": "kuluu-next-dwfc.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-19ec-sf1): walk-cycle cadence matched; swing split to kuluu-next-dwfc.4.15 | Earlier: open",
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
-   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
+   "evidence": "docs/scheduler-fps-pair-observations-20261202.json",
    "scenario": "Scheduler timing: Kuluu capped at 30 FPS matches the reference 30 FPS for routine and skeleton timing",
    "reason": "Run Kuluu --graphics-profile saved with a HOME whose graphics.json caps 30 FPS (route used by w62), then compare a timed routine and the swing. Capture route: scripts/capture_windows.py (kuluu-next-qemt, cf601905, 34.7 fps per window).",
    "triage": {
@@ -16916,7 +16917,10 @@
     "staging": "Any town zone; idle plus walk loop; paired window capture at 30 FPS in both clients; compare routine and skeleton cadence. One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
     "discovered": "2026-12-02 survey-485f-h90",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Scheduler timing' (survey-f8a8-w26)"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Scheduler timing: walk-cycle cadence at 30 FPS, Kuluu saved-profile cap against reference baseline"
+   ]
   },
   {
    "family": "world-render",
@@ -16924,9 +16928,9 @@
    "owner_bead": "kuluu-next-dwfc.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-19ec-sf1): walk-cycle cadence matched; swing split to kuluu-next-dwfc.4.15 | Earlier: open",
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
-   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
+   "evidence": "docs/scheduler-fps-pair-observations-20261202.json",
    "scenario": "Scheduler timing: reference under host load (FFXI_FPS_LIMIT=24 arm) slows while Kuluu keeps real time",
    "reason": "The baseline launcher forces FFXI_FPS_LIMIT=0; run a non-baseline reference arm and record it. h81 expects the reference to slow (candidate intentional/reference-defect).",
    "triage": {
@@ -16935,7 +16939,10 @@
     "staging": "Reference launched with FFXI_FPS_LIMIT=24 (settings recorded), Kuluu uncapped by host load; same walk loop; compare elapsed real time per animation cycle. One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
     "discovered": "2026-12-02 survey-485f-h90",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Scheduler timing' (survey-f8a8-w26)"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Scheduler timing: world speed with reference FFXI_FPS_LIMIT=24 against Kuluu (non-baseline reference arm)"
+   ]
   },
   {
    "family": "world-render",
@@ -16943,9 +16950,9 @@
    "owner_bead": "kuluu-next-dwfc.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-19ec-sf1): walk-cycle cadence matched; swing split to kuluu-next-dwfc.4.15 | Earlier: open",
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
-   "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json",
+   "evidence": "docs/scheduler-fps-pair-observations-20261202.json",
    "scenario": "Scheduler timing: routine and skeleton timing at 120 FPS in both clients",
    "reason": "The reference needs a non-baseline host frame option for 120 FPS; record the option and compare a timed routine and the swing.",
    "triage": {
@@ -16954,7 +16961,10 @@
     "staging": "Same walk loop at 120 FPS cap in both clients (--graphics-profile saved, matched settings); host must be idle (kuluu-next-nokr capacity gate). One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
     "discovered": "2026-12-02 survey-485f-h90",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Scheduler timing' (survey-f8a8-w26)"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Scheduler timing: walk-cycle cadence at 120 FPS, Kuluu cap against reference --fps-limit 120 (non-baseline)"
+   ]
   },
   {
    "family": "content",

@@ -27702,6 +27702,33 @@
    "reason": "Reference shows a bright warm glow above the cliff line with warm sky around it. Kuluu shows no glow, disc or flare there and a flatter pink sky.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduler timing: walk-cycle cadence at 30 FPS, Kuluu saved-profile cap against reference baseline",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4",
+   "evidence": "docs/scheduler-fps-pair-observations-20261202.json case a_30fps_pair",
+   "reason": "Both walk cycles run about 1.5 Hz (reference 1.46, Kuluu 1.50) at 30 FPS under load 14 to 19; swing not covered.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduler timing: walk-cycle cadence at 120 FPS, Kuluu cap against reference --fps-limit 120 (non-baseline)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4",
+   "evidence": "docs/scheduler-fps-pair-observations-20261202.json case d_120fps_pair",
+   "reason": "Both walk cycles run 1.5 Hz at 120 FPS, equal to 30 FPS; Kuluu could not hold 120 under capture.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduler timing: world speed with reference FFXI_FPS_LIMIT=24 against Kuluu (non-baseline reference arm)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4",
+   "evidence": "docs/scheduler-fps-pair-observations-20261202.json case c_ref_fps_limit_24",
+   "reason": "Reference keeps 60 sixtieths/s and a 1.5 Hz walk cycle at 24 FPS; no slow-down, Kuluu also real time.",
+   "identity": "november"
   }
  ]
 }
