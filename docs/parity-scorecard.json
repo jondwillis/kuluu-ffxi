@@ -23742,7 +23742,7 @@
    "scenario": "Rendezvous Point: 'What do you say?' menu placement, 3-row scroll and signal-pearl row colour",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.15.4",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario rendezvous-top-talk (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario rendezvous-top-talk (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc); docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 414 (Kuluu top-centre list, reference bottom-left scroller) (survey-4ce9-w41, lock mixed2 leg A, pin 4cb22de, game 30261102_0, baseline)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference: standard bottom-left event menu with 3 visible rows, scroll bar and the signal-pearl row in green. Kuluu: titled top-right window with all 6 rows, no scroll bar, no row colour. Placement, visible rows and emphasis differ, so this is outside the presentation tolerance."
@@ -29833,6 +29833,32 @@
    "bead": "kuluu-next-f6s0.27.2.24",
    "evidence": "docs/trial-allegiance-staging-paired-observations-survey-5ef9-w49-20261203.json; artifacts/survey-5ef9-w49/ (git-ignored); frames g2-a1-gm{4,5,6}, g2-remote.png",
    "reason": "Both clients draw the GM badge and a red name on the remote plate at allegiance 1 for visible GM levels 4, 5 and 6 (survey-5ef9-w49)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystrix trade presets synT 1-6: tally reply text (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.14",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 409 (survey-4ce9-w41, lock mixed2 leg A, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Rendezvous Point: fellow reply lines show the fellow name as speaker (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.98",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 414 (survey-4ce9-w41, lock mixed2 leg A, pin 4cb22de, game 30261102_0, baseline)",
+   "reason_class": "needs-fix",
+   "reason": "Reference labels the fellow's level/style reply lines 'Beatrice'; Kuluu prints the same text with speaker '???'. Speaker identity is missing information, not presentation.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valentione dynamic decoration (!synvalentione dyn): red lantern over the Southern San d'Oria stairs (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 583 (survey-4ce9-w41, lock mixed2 leg A, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november"
   }
  ]
 }
