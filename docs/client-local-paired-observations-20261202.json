@@ -1,0 +1,79 @@
+{
+ "actor": "survey-cl2",
+ "date": "2026-12-02",
+ "beads": [
+  "kuluu-next-lg9.5",
+  "kuluu-next-vxne.21",
+  "kuluu-next-6fme",
+  "kuluu-next-vxne.8.3"
+ ],
+ "identity": {
+  "host": "MacBookPro.lan (Darwin)",
+  "server": "xi-trial",
+  "pair": "tp1ref1202 / tp1nat1202 (Trialar reference, Trialak Kuluu; Hume NIN/THF 99, Bastok Mines 75,-137.1,-16)",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "app": "build/reference-november, launcher baseline profile (--reference-profile baseline), 1280x720, FFXI_MOTIONLOG for camera eye/look",
+   "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-x5axme6z/runtime/reference-profile.json",
+   "control_port": 54420
+  },
+  "kuluu": {
+   "executable": "target/idx-survey-w35/debug/kuluu sha256 a1077cedd42f87dd... (prefix)",
+   "source": "built from main at fe313e89 (checkout HEAD e3836f4a at run time; no commit since touches camera or pointer drag)",
+   "launch": "scripts/run-client.py --graphics-profile minimal-ui (isolated Minimum, 30 FPS), key-drive 54820, KULUU_UNFOCUSED_CONTINUOUS=1"
+  },
+  "pointer_route": "Reference: SDL3 motion/button events pushed through the control-port Lua host (artifacts/survey-cl2/drv/r.py hold). Kuluu: key-drive {cursor},{button}. Camera read: reference eye/look rows of FFXI_MOTIONLOG (pitch atan2, yaw atan2), Kuluu world_input chase_pitch/chase_yaw. Yaw sign conventions of the two readbacks are opposite; compare magnitude and the sign relation across settings.",
+  "evidence_dir": "artifacts/survey-cl2 (untracked): holdrate*.jsonl, mixA.jsonl, mixB.jsonl, holdrate_left.jsonl, edge_kuluu*.json",
+  "fixture": "No server edits. Config > Mouse/Cam. restored to Type 1, Edge OFF, third-person Inverted/Inverted on both clients before shutdown (reference values persist per character; Kuluu isolated settings)."
+ },
+ "cases": [
+  {
+   "id": "drag-rate-yaw",
+   "status": "matched",
+   "method": "Press at screen centre, move to an offset, hold 0.8 s, release; right button, Type 1, third-person X/Y Inverted.",
+   "result": "Yaw rate per offset (rad/s, ref | Kuluu magnitude): 10 px 0.064|0.065; 25 px 0.160|0.164; 50 px 0.293|0.327; 100 px 0.613|0.652. Within 11 percent at every offset; both linear in offset."
+  },
+  {
+   "id": "drag-rate-pitch",
+   "status": "matched",
+   "method": "Reset both to the pitch clamp, hold the offset 0.6 s from there (same start pitch). A first run from unequal start pitches (ref -0.18, Kuluu +0.31) showed Kuluu 0.64x; that was start-pitch dependence, not a rate difference.",
+   "result": "Pitch change after the hold: 10 px 0.019|0.023; 25 px 0.060|0.055; 50 px 0.124|0.120; 100 px 0.281|0.295. A 1.8 s hold at 100 px gives matching pitch traces from -1.034 to +0.31 (reference 0.058 rad ahead at 1.3 s, about 4 percent)."
+  },
+  {
+   "id": "mixed-axes",
+   "status": "matched",
+   "method": "Third-person X Normal / Y Inverted (A) and X Inverted / Y Normal (B) set in both clients through Config > Mouse/Cam.; 50 px drag each axis.",
+   "result": "A: X +50 gives ref -0.185, Kuluu +0.177 (the same sign relation as default axes); Y +50 gives 0.115 | 0.121. B: X +50 gives ref +0.164, Kuluu -0.187; Y +50 gives -0.115 | -0.128. Each axis flips independently in both clients."
+  },
+  {
+   "id": "left-drag-small-offset",
+   "status": "different",
+   "method": "Left button, Type 1, press at centre, move to a 10..120 px X offset, hold 0.8 s (reference also 3 s).",
+   "result": "Reference turns the camera at once and in proportion to the offset (10 px 0.044, 20 px 0.096, 40 px 0.201, 80 px 0.384 rad total), and the player never moves, even at 3 s. Kuluu ignores the drag below 61 px (1/21 of the width), then turns the camera with a player walk (80 px: yaw 0.73, position moved). Possible confound: the reference walking drag may need a start region near the player or a countdown that this injection did not meet."
+  },
+  {
+   "id": "stick-mixed-axes",
+   "status": "not-run",
+   "reason": "Needs the patched virtual-gamepad reference build; not launched in this session."
+  },
+  {
+   "id": "edge-pitch-kuluu-eye-unit",
+   "status": "not-observed",
+   "reason": "With Edge Panning ON (applied in Config), a focused Kuluu window (osascript frontmost verified) did not pan under key-drive cursor events at 1279/1/718/0 px edges nor under real CGEvent cursor warps (Quartz) at the right, top and bottom window edges; yaw, pitch and eye height stayed constant over 1.5 s. The earlier w41 check on bc2aa09a panned. Build idx-survey-w35 is fe313e89, which contains ba1a041e and 7a385570. Not explained; needs a build check on current main."
+  },
+  {
+   "id": "vxne.8.3-gamepad-branch",
+   "status": "already-paired",
+   "reason": "Gamepad Software Keyboard Full branch was paired by survey-f8a8-w14 (row input: pad R1 opens the Software Keyboard when Config > Misc. 4 is Full, different, needs-fix vxne.8.9). Census gaps 203 and 683 are already scored. No new observation here."
+  },
+  {
+   "id": "6fme-ffoff-weaponskill-spell",
+   "status": "blocked",
+   "reason": "Kuluu rumble readback is a stub (kuluu-next-wuti), so a Kuluu force-feedback-off or weapon-skill comparison has no observable. The reference side of force-feedback-off was observed by survey-f8a8-w14."
+  }
+ ],
+ "not_attempted": [
+  "kuluu-next-f6s0.37 gts-12 (needs a GEO fixture and a sloped zone), dwfc.5.2 selector 2, vxne.21 focus-return, lg9.18 focus loss and item drag, fk50.53 indoor bit, 0cy.11/0cy.13 convex wall: not reached; the session ended after the camera group."
+ ]
+}
