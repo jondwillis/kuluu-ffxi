@@ -1,0 +1,75 @@
+{
+ "schema_version": 1,
+ "worker": "survey-f8a8-w15",
+ "date": "2026-12-02",
+ "scope": "Lock-server trials: kuluu-next-sgqb (La Theine wata spray, Dangruf Wadi geyser 0x2C, 0x2E distance fade) and the vana-time-gm 06:00 light swap and cld1/cld2 fog gaps. No gap closed; every case is unreached or unpaired.",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini, 8 CPUs); lock server xi-survey via loopback ports 59431/59430/59001/59002; load average 17-25 throughout",
+  "game": "30261102_0",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, scripts/run-reference.py --reference-profile baseline --accept-agreement, control port 54480, 1280x720; first launch hit FFXI-3001 connection timeout while the host was saturated and was relaunched once",
+  "kuluu": "target/debug/kuluu built 2026-12-02 16:03 at an earlier main, --menu-profile baseline --graphics-profile saved, key-drive port 55480, commit of the working tree 4251ab18, SHA not recorded",
+  "pair": "Readability (xsp1party1028, reference, gmlevel raised to 5 by single-column UPDATE on the lock DB) and Surveysevn (xssv7nat1114, Kuluu, gmlevel 5)",
+  "fixture": "Lock DB only: chars.gmlevel and pos_* for charids 6 and 23. `lock release` reset the database from the baseline and verified the checksum. No xi-trial state touched."
+ },
+ "clock_method": "!addtime offset = (T*144 - (now+lead-1009810800)) mod 3456; confirmed by the !addtime echo (Vana 22:43 when 23:00 was due 40 s later). The client takes the new time at the next !pos zone-in. Chat sends closer than about 2 s apart garble the second line ('A command error occurred').",
+ "cases": {
+  "A_la_theine_wata_spray": {
+   "gap": "La Theine waterfall spray (effe/wata) sway",
+   "owner": "kuluu-next-dwfc.4.4",
+   "verdict": "unreached",
+   "result": "Reference only, at the wta2 ledge (372,59,305) with the default top-down camera: weather 0, 2, 6 (rain), 7 (squall), 11 (gales), 15 (thunderstorms) in daylight, and weather 0 and 6 at Vana 23:00. Also stood at wat7 (398.3,68.5,311) in rain at night. No spray or mist drawn in any frame. The wta4 base pose was never reached: a chat line sent too soon after another failed, and the camera cannot be pitched to look at the fall.",
+   "frames": [
+    "artifacts/survey-f8a8-w15/ref/sheet1.png",
+    "artifacts/survey-f8a8-w15/ref/sheet2.png",
+    "artifacts/survey-f8a8-w15/ref/n23.png"
+   ],
+   "conclusion": "No weather or Vana-time gate found among the tested values at these poses. The unknown stays a camera and position problem, not a clock gate, so the Kuluu half was not run."
+  },
+  "B_dangruf_wadi_geyser_0x2C": {
+   "gap": "Generator kinds 0x23, 0x2C, 0x5A and 0x5C",
+   "owner": "kuluu-next-dwfc.5.6",
+   "verdict": "unreached",
+   "result": "Reference at !pos -133.1 3 133.2 191, weather 0, Vana 06, 09, 12, 15, 18 and about 23: only rock floor in the top-down view; no geyser. Kuluu stood 2 yalms east and saw a shallow pool with grass. After a zoom-out and 1.5 s of forward walk the reference character was killed by a Goblin Thug and sent to its home point (Port San d'Oria); GM commands refuse while unconscious. The pose may sit in a pit rather than at the geysers, so the generator position, not the clock, is unverified.",
+   "frames": [
+    "artifacts/survey-f8a8-w15/ref/gt6.png",
+    "artifacts/survey-f8a8-w15/ref/gt9.png",
+    "artifacts/survey-f8a8-w15/ref/gt12.png",
+    "artifacts/survey-f8a8-w15/ref/gt15.png",
+    "artifacts/survey-f8a8-w15/ref/gt18.png",
+    "artifacts/survey-f8a8-w15/gt.png"
+   ],
+   "conclusion": "No time gate seen at this pose. Needs the 0x2C generator's real position (parse the zone DAT) and a camera with pitch control."
+  },
+  "C_0x2E_distance_fade": {
+   "gap": "Particle distance fade (op 0x2E)",
+   "owner": "kuluu-next-dwfc.5.5",
+   "verdict": "unreached",
+   "result": "Not run. Zone emitters carry bit 0 clear and draw nothing; the flag-set branch is in spell-effect DATs and needs a cast target, which no time or weather setting supplies. The sgqb premise (a clock gate) does not apply to this gap."
+  },
+  "D_scene_light_06_00_swap": {
+   "gap": "Scene light at 06:00 Vana: moon-to-sun light swap",
+   "owner": "kuluu-next-fk50.15.5",
+   "verdict": "unpaired",
+   "result": "Two runs set Vana 05:4x at zone-in in La Theine. Per-frame screenshots took 5-20 s each under load 17-25, far over the 24 s real swap, so no usable series. capture_windows.py failed with TCC -3801 (Screen Recording denied for the agent host), so no 30 fps window recording was possible.",
+   "needs": "Screen Recording permission for the agent host, or a lightly loaded host, then 30 fps capture_windows.py with both clients in zone."
+  },
+  "E_cld1_vs_cld2_fog": {
+   "gap": "Distant fog under overcast cld2 weather versus clear cld1",
+   "owner": "kuluu-next-fk50.95",
+   "verdict": "unpaired",
+   "result": "La Theine (480,69,235) / (470,69,235), Vana 11:00, weather 1 vs 2. Reference keeps a top-down camera I cannot pitch, so it shows no horizon; Kuluu (pitch 0.05, yaw -1.57) shows sky and cliff. The reference pair is visually identical and the Kuluu pair differs only slightly; with no matched horizon view the fog delta is not comparable.",
+   "frames": [
+    "artifacts/survey-f8a8-w15/fog.png"
+   ],
+   "needs": "Reference camera pitch control (SDL right-drag, ptr.py from earlier sessions) or a pose where the default camera sees the horizon."
+  }
+ },
+ "blockers": [
+  "Host load 17-25 on 8 CPUs: launches waited 8 min; screenshots 5-20 s.",
+  "ScreenCaptureKit TCC denied for the agent host.",
+  "Reference camera pitch needs an SDL right-drag tool that is not in this checkout.",
+  "Dangruf Wadi geyser position unparsed."
+ ],
+ "cleanup": "Reference exited by /shutdown, Kuluu by key-drive close, both verified by pid. lock released (DB baseline checksum verified). All w15 leases released.",
+ "skipped": "Optional yxn4.41 player-gender NPC re-trials (4 rows): not started, lock hold spent on the cases above and the host could not carry a third trial."
+}

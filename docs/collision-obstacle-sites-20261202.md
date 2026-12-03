@@ -25,3 +25,24 @@ Default thresholds also list small round pillars (radius 2.5 to 3.2): zone 232
 at (-46.39, -66.07), (-38.05, 2.02) and (-13.28, 22.0). None of these is
 identified as the fountain. The Port San d'Oria fountain stays unconfirmed
 until a candidate is walked in Kuluu.
+
+## Low basin search (survey-f8a8-w25)
+
+The first table needs wall height of 1 yalm and 8 faces. A fountain basin is lower.
+A second run used `MIN_HEIGHT` 0.4, `MIN_FACES` 6, radius 2 to 14, residual 0.2 and arc 150
+(same install, collision only). A `--png` option now writes a top-down map with candidates marked.
+The map for zone 232 is `artifacts/survey-f8a8/w25/zone232.png` (untracked).
+Walls fit by large circles are buildings, not fountains.
+
+Basin-like sites (concentric rims, low walls). Pose is x, y, z, rotation byte, as above:
+
+| Zone | Centre x, z | Radii | y range | Stand at | Rot | Note |
+| --- | --- | --- | --- | --- | --- | --- |
+| 230 | 119.94, 88.01 | 4.78 and 3.92 | -3.24 to 0.36 | 130.72, 0.0, 88.01 | 115 | Two concentric rims, 315 deg arc. Best fountain candidate. |
+| 232 | -13.3, 22.0 | 3.23, 2.9, 2.7, 2.61 | -14.1 to -9.0 | -4.23, -8.0, 22.36 | 118 | Stepped rims on three levels. |
+| 230 | 156.21, 139.03 | 3.51 | -19.5 to -2.0 | 165.72, -2.0, 139.03 | 117 | Three identical copies; likely a repeated fixture, not one basin. |
+
+Zone 232 is Port San d'Oria, 230 is Southern San d'Oria. The recording named the Port.
+The best low-rim site is in zone 230, so the zone is unresolved.
+Stay with the live walk in kuluu-next-qi9c acceptance 3 to pick the one that looks like a fountain.
+Dumps for re-run are `artifacts/survey-f8a8/w25/z230.tri` and `z232.tri` (untracked, use `--triangles`).
