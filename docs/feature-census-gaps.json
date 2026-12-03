@@ -13143,7 +13143,7 @@
    "owner_bead": "kuluu-next-fk50.31",
    "priority": 3,
    "confidence": "likely",
-   "state": "open: survey-19ec 2026-12-03 removed the tr1 Barfira row: the Kuluu capture (artifacts/survey-19ec-tr1/bfc_k) starts after the cast effect ended and the cameras differ, so no paired frame exists. Reference shell frame: artifacts/survey-19ec-tr1/bfc_r (orange/blue shell around the camera with apparent model doubling). Next: matched-camera Barfira self-cast with both captures spanning the cast, plus a reference draw log at 0x10043027/0x1004350E. | partial: 2026-12-02 w34 observed the reference draws the 0x22 class on the baseline host (Aquaveil control) but not at the day gate braziers (matched), and draws it at the night West Ronfaure bonfire (different, needs-fix kuluu-next-fk50.99); spells Slow, Silence (0x22) and Paralyze, Bind (0x00100000) not cast (fixture mob did not render); night lamps and gate braziers at night, and the Heat Wave negative control, not observed | survey-f8a8-w37 2026-12-02: Sneak (dis0) paired, same purple bubble stage in both, no visible haze difference; Aquaveil g002 paired only through the cast phase (reference ends on a white pillar the Kuluu capture window missed). Distortion still unresolved; Bar-thunder and the 0x22 mob cases not run survey-f8a8-w51 2026-12-02: Marine Bliss item use paired; reference draws a translucent blue sphere that Kuluu lacks (row owned by kuluu-next-fk50.31). The distortion pass itself stays unisolated. | survey-19ec-tr1 2026-12-03: Barfira self-cast paired (spells Barfire and other Bar spells not castable in the reference); reference showed a blue shell with streaks and no visible refraction, Kuluu a bubble shell; cameras differ so the row is undecided. Slow, Silence, Paralyze, Bind on a rendered mob, Chakra ring and a draw log still not run.",
+   "state": "scored 2026-12-03 survey-19ec-ds2: Barfira self-cast paired at matched cameras (same pose, pitch, look-rot, focal 350; both captures spanning the cast): sequence matched, shell look different (needs-fix fk50.31), 0x22 haze plus caster doubling matched (reference draw log shows 0x22-class returns 0x10042afc and 0x10042cac and no 0x10043027/0x1004350e, so Barfira does not use the 0x00100000 mesh class); Chakra visuals matched; see docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json | Earlier: open: survey-19ec 2026-12-03 removed the tr1 Barfira row: the Kuluu capture (artifacts/survey-19ec-tr1/bfc_k) starts after the cast effect ended and the cameras differ, so no paired frame exists. Reference shell frame: artifacts/survey-19ec-tr1/bfc_r (orange/blue shell around the camera with apparent model doubling). Next: matched-camera Barfira self-cast with both captures spanning the cast, plus a reference draw log at 0x10043027/0x1004350E. | partial: 2026-12-02 w34 observed the reference draws the 0x22 class on the baseline host (Aquaveil control) but not at the day gate braziers (matched), and draws it at the night West Ronfaure bonfire (different, needs-fix kuluu-next-fk50.99); spells Slow, Silence (0x22) and Paralyze, Bind (0x00100000) not cast (fixture mob did not render); night lamps and gate braziers at night, and the Heat Wave negative control, not observed | survey-f8a8-w37 2026-12-02: Sneak (dis0) paired, same purple bubble stage in both, no visible haze difference; Aquaveil g002 paired only through the cast phase (reference ends on a white pillar the Kuluu capture window missed). Distortion still unresolved; Bar-thunder and the 0x22 mob cases not run survey-f8a8-w51 2026-12-02: Marine Bliss item use paired; reference draws a translucent blue sphere that Kuluu lacks (row owned by kuluu-next-fk50.31). The distortion pass itself stays unisolated. | survey-19ec-tr1 2026-12-03: Barfira self-cast paired (spells Barfire and other Bar spells not castable in the reference); reference showed a blue shell with streaks and no visible refraction, Kuluu a bubble shell; cameras differ so the row is undecided. Slow, Silence, Paralyze, Bind on a rendered mob, Chakra ring and a draw log still not run.",
    "triage": {
     "fixture_group": "effects-distortion",
     "reachable_on_xi_trial": "unknown: depends on which effect uses the distortion model",
@@ -13161,11 +13161,14 @@
    "evidence": "docs/distortion-river-paired-observations-20261202.json",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a (likely): effect class 0x00100000, draw 0x10043320; reference d3d8.c CopyRects skips scaled targets, so visibility on the host is uncertain (owner kuluu-next-fk50.31).",
    "scorecard_rows": [
-    "world-render: West Ronfaure gate brazier haze (0x22 distortion, effe/fir1 and fir2) by day: no haze patch at 16 and 10 yalms",
-    "world-render: West Ronfaure night bonfire haze (0x22 distortion, mode/ligh/taki dis*) at (-293.5, 137.4) between Vana 21:18 and 04:22"
+    "world-render: Barfira self-cast effect sequence and duration at a matched camera (ground ring, beams, fire orb, blue shell, orange sphere, halo, fade)",
+    "world-render: Barfira shell look: blue shell brightness and orange inner sphere fill",
+    "world-render: Barfira haze: reference draws one 0x22-class copy (returns 0x10042afc, 0x10042cac), no 0x00100000 mesh class; faint caster doubling in both, straight edges stay straight",
+    "world-render: Chakra (MNK) self-use: doubling frame, chromatic-rimmed rune ring, green burst, sparkle fade"
    ],
    "observation_2026_12_02": "survey-e1c4-zq static research docs/screen-distortion-research-20261202.md (ac69243b): four distortion classes (fan, batched fan, mesh, ring); Kuluu draws only the fan, after post; Beads kuluu-next-fk50.31.2 kuluu-next-fk50.31.3 kuluu-next-fk50.31.4, trial kuluu-next-fk50.31.1; no rows until paired",
-   "needs": "kuluu-next-vtd2"
+   "needs": "kuluu-next-vtd2",
+   "resolution_evidence": "docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json"
   },
   {
    "family": "chat",
@@ -18846,6 +18849,21 @@
     "staging": "Set a search comment and a message title with the word; read the Search and message viewer output on the reference and Kuluu with ON and OFF.",
     "provider": "client-local",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Screen-space distortion on enemy-target effects (Slow, Silence, Paralyze, Bind) and a confirmed ring-class draw",
+   "owner_bead": "kuluu-next-fk50.31",
+   "priority": 3,
+   "confidence": "likely",
+   "state": "open: residual of the distortion gap, split 2026-12-03 survey-19ec-ds2; no rendered mob fixture on xi-trial, and four single-frame reference draw logs during Chakra caught no ring-class copy",
+   "residual_of": "world-render: Screen-space distortion drawn by visual effects",
+   "basis": "Residual of the distortion gap; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json",
+   "triage": {
+    "fixture_group": "effects-distortion",
+    "provider": "reachable-with-staging",
+    "staging": "Cast Slow 56, Silence 59 (0x22) and Paralyze 58, Bind 258 (0x00100000) on a rendered mob, or take a longer Chakra draw-log series: touch draws.txt.go every second from the cast for 6 s and keep each file. Kuluu has no draw log, so compare frames."
    }
   }
  ]

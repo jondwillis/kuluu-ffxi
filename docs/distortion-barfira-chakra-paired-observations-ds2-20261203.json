@@ -1,0 +1,63 @@
+{
+ "family": "world-render",
+ "actor": "survey-19ec-ds2",
+ "date": "2026-12-03",
+ "identities": {
+  "host": "MacBookPro",
+  "game": "30261102_0",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "profile": "baseline",
+   "port": 54330,
+   "draw_log": "FFXI_DRAWLOG with .go touched during the cast"
+  },
+  "kuluu": "target/debug/kuluu sha256 7ccd783df0228185 (not rebuilt), saved profile with Reference Minimum knobs 30 FPS (isolated HOME artifacts/survey-19ec-ds2/home graphics.json), key-drive 55860, 1280x720 reference / 2560x1440 key-drive frames",
+  "server": "xi-trial",
+  "characters": "Surveytwor (11, reference) and Surveytwon (12, Kuluu), WHM 99 then MNK 99 via !changejob, spells 66 56 58 59 added",
+  "fixture": "artifacts/survey-19ec-ds2/fixture/before.sql; restored with restore.sql; after.sql verified equal for chars, char_jobs, char_stats; row counts equal for char_spells, char_effects, char_recast; no accounts_sessions row"
+ },
+ "setup": {
+  "pose": "Zeruhn Mines bridge, !pos -107.3 -1.32 18.3 172 on both",
+  "camera": "camera_view.py pitch -0.2 look-rot 64 on both (reference achieved pitch -0.229, Kuluu 0.191 chase); reference focal reset to 350 with PageDown x24 then PageUp x3 (saved zoom was larger and drew the caster about 2.3 times too big); framing then matched within about 10 percent of caster height",
+  "timing": "Both captures started 3 to 4 s before the cast and ran past its end. Reference: capture_windows.py by pid at 15 fps (281 frames, 17.5 fps) and chat_send '/ma \"Barfira\" <me>'. Kuluu: artifacts/survey-19ec-ds2/kcap.py, one key-drive connection: types the line, then sends Enter 3 s into a 15 fps screenshot grid (a second connection waits for the first, which is why the first Kuluu clip, bf_k, missed the cast)."
+ },
+ "cases": [
+  {
+   "id": "B1",
+   "scenario": "Barfira (66) self-cast, matched camera",
+   "reference": "Hand sparks, ground ring, rising light beams with bubbles, fire orb above the head with a blue star burst, blue shell with an X of streaks, a saturated blue shell around a dark-rimmed orange disc, a large orange halo, fade. About 4.8 s from sparks to fade. Frames artifacts/survey-19ec-ds2/bf_r/ref f000070..f000160, sheet_r.png, cmp2.png, cmp3.png.",
+   "kuluu": "Same order: ground ring and bubbles, beams, fire orb and star burst, orbit streaks, blue shell, pink-orange ring sphere, orange halo, fade. About 5.2 s. Frames bf_k2/f000040..f000125, sheet_k2.png.",
+   "status": "matched",
+   "note": "Order and duration match."
+  },
+  {
+   "id": "B2",
+   "scenario": "Barfira shell look",
+   "reference": "Blue shell is bright and saturated; the orange inner sphere is a dark-brown gradient disc with an orange rim.",
+   "kuluu": "Blue shell is dimmer; the orange inner sphere is thin pink-orange rings over a bluish fill.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "note": "Visible in cmp3.png. Phase alignment is within about 2 frames; the difference is in colour and fill, not timing."
+  },
+  {
+   "id": "B3",
+   "scenario": "Barfira haze class and caster doubling",
+   "reference": "Draw logs taken 4.2, 4.9 and 5.6 s after the cast line (draws_4.2.txt, draws_4.9.txt, draws_5.6.txt) each hold exactly one 256x256 copy: returns 0x10042afc (copy of 1280x720 scene to the 256x256 target) and 0x10042cac (quad, vertex colour 3c404080, uv shifted about 0.04). That is the 0x22 class. No 0x10043027, 0x1004350e or 0x1004351f return appears, so the 0x00100000 mesh class is not drawn for Barfira. Idle control log (no cast) holds neither return. A second head and arm ghost is visible during the orange sphere (cmp3.png top middle).",
+   "kuluu": "A second head and arm ghost is visible during the blue-shell phase (cmp3.png bottom middle). Straight railing edges stay straight in both.",
+   "status": "matched",
+   "note": "Both show a faint doubled caster and no visible background displacement. Kuluu has no draw log; the doubling is the only observable."
+  },
+  {
+   "id": "C1",
+   "scenario": "Chakra (MNK 99) self-use",
+   "reference": "Model doubling frame, chromatic-rimmed red rune ring with circles, green burst, sparkle fade; frames ch_r2/ref (sheet_chr.png). Four draw logs at 0 to 4.8 s hold no 0x10043027 return and no ring-class draw, so the ring-class copy was not caught (the ring lasts about 1.7 s; 4 single-frame samples cannot exclude it).",
+   "kuluu": "Same frames in order: doubling frame, chromatic-rimmed ring with circles, green burst, sparkle fade (ch_k, sheet_chk.png).",
+   "status": "matched"
+  }
+ ],
+ "not_run": [
+  "Slow, Silence, Paralyze, Bind on a rendered mob: no mob fixture reachable",
+  "Chakra ring-class draw confirmed by log: not caught",
+  "Kuluu draw log: none exists"
+ ]
+}

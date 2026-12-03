@@ -27936,6 +27936,43 @@
    "evidence": "Paired 2026-12-03 (survey-19ec-tr1), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), ref pin 4cb22de baseline (port 54390), Kuluu target/debug/kuluu minimal-ui 30 FPS key-drive 55880, game 30261102_0; docs/trust-distortion-paired-observations-tr1-20261203.json case T1",
    "reason": "Both clients print the same refusal line and start no cast, no Trust model and no party row. Reference line also observed in Bastok Markets (zz81).",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Barfira self-cast effect sequence and duration at a matched camera (ground ring, beams, fire orb, blue shell, orange sphere, halo, fade)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "Paired 2026-12-03 (survey-19ec-ds2), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, fixture restored), Zeruhn Mines bridge !pos -107.3 -1.32 18.3 172, matched camera (pitch -0.2, look-rot 64, focal 350), reference pin 4cb22de baseline profile with FFXI_DRAWLOG, Kuluu target/debug/kuluu sha256 7ccd783d saved profile Reference Minimum 30 FPS, game 30261102_0; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json; frames under artifacts/survey-19ec-ds2/ (git-ignored). case B1.",
+   "reason": "Same stage order in both clips; about 4.8 s in the reference and 5.2 s in Kuluu.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Barfira shell look: blue shell brightness and orange inner sphere fill",
+   "status": "different",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "Paired 2026-12-03 (survey-19ec-ds2), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, fixture restored), Zeruhn Mines bridge !pos -107.3 -1.32 18.3 172, matched camera (pitch -0.2, look-rot 64, focal 350), reference pin 4cb22de baseline profile with FFXI_DRAWLOG, Kuluu target/debug/kuluu sha256 7ccd783d saved profile Reference Minimum 30 FPS, game 30261102_0; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json; frames under artifacts/survey-19ec-ds2/ (git-ignored). case B2; cmp3.png.",
+   "reason": "Reference: bright saturated blue shell around a dark-brown gradient orange disc with an orange rim. Kuluu: dimmer blue shell and thin pink-orange rings over a bluish fill. Same phase, different colour and fill.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Barfira haze: reference draws one 0x22-class copy (returns 0x10042afc, 0x10042cac), no 0x00100000 mesh class; faint caster doubling in both, straight edges stay straight",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "Paired 2026-12-03 (survey-19ec-ds2), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, fixture restored), Zeruhn Mines bridge !pos -107.3 -1.32 18.3 172, matched camera (pitch -0.2, look-rot 64, focal 350), reference pin 4cb22de baseline profile with FFXI_DRAWLOG, Kuluu target/debug/kuluu sha256 7ccd783d saved profile Reference Minimum 30 FPS, game 30261102_0; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json; frames under artifacts/survey-19ec-ds2/ (git-ignored). case B3; draws_4.2.txt, draws_4.9.txt, draws_5.6.txt and an idle control log.",
+   "reason": "The reference haze is a small 0x22 patch (colour alpha 0x3c, uv shift about 0.04) and shows a faint second head and arm during the shell. Kuluu shows the same faint doubling and no displacement of the railing in either client. Kuluu has no draw log, so only the visible result is compared.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Chakra (MNK) self-use: doubling frame, chromatic-rimmed rune ring, green burst, sparkle fade",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "Paired 2026-12-03 (survey-19ec-ds2), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, fixture restored), Zeruhn Mines bridge !pos -107.3 -1.32 18.3 172, matched camera (pitch -0.2, look-rot 64, focal 350), reference pin 4cb22de baseline profile with FFXI_DRAWLOG, Kuluu target/debug/kuluu sha256 7ccd783d saved profile Reference Minimum 30 FPS, game 30261102_0; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json; frames under artifacts/survey-19ec-ds2/ (git-ignored). case C1; sheet_chr.png, sheet_chk.png.",
+   "reason": "Same stages in the same order in both clips. The reference draw logs (four single-frame samples) did not catch a ring-class copy, so the mechanism stays unobserved; the visible result matches.",
+   "identity": "november"
   }
  ]
 }
