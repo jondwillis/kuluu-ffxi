@@ -291,11 +291,78 @@ Mechanisms, one per independent piece:
 ## 8. Open questions
 
 1. Which string operand `0xC3` reads (`Z63` in 823), and whether it is a `0x033` start string. A live trace of slot table `0x104893c0` answers this.
-2. Where the kind `0x86` naming word list comes from (formatter reads `esi+0x7f0`).
+2. Resolved: the kind `0x86` naming word list is `d_msg` file 55474. See [8.1](#81-naming-word-list-kind-0x86).
 3. What the ten `0xAD` actor methods do, and what `0x9D 04` does.
 4. The visible effect of `0x2F`, `0x92` and `0x7C` in raising scenes.
 5. Message id offsets for Zopago (234) and Pulonono (241).
 6. How the script reaches the census ids 10638, 10763, 10788-10790, 10939 and 11846 (computed message ids are suspected).
+
+### 8.1 Naming word list (kind `0x86`)
+
+Static research only. Actor `survey-19ec-cw1`, 2026-12-02, Mac mini. No client launch.
+Pin `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`, game `30261102_0`.
+Recomp read: `build/reference-november/generated/all/funcs_012.c`, `funcs_013.c`, `funcs_031.c`, `funcs_041.c`.
+Binary read: `build/reference-november/generated/FFXiMain.unpacked.dll`, SHA-256 `9ffe724c...3869` (same image as the Provenance list).
+
+Guest functions cited (provenance only):
+
+| Address | Role |
+| --- | --- |
+| `0x100bdc50` | Dialog formatter. Jump table `0x100be034` maps kind `0x86` to `0x100bde8e` and kind `0x87` to `0x100bdebc` |
+| `0x100bdbe0` | Reads one tag operand. `82 n0 n1 n2` gives message-parameter index `(n0&0x7F) \| (n1&0x7F)<<7 \| n2<<14` |
+| `0x100bd760` / `0x100bd820` | Formatter singleton at `0x1048ab68` and its constructor. It binds four `d_msg` string tables at object offsets `0x788`, `0x7f0`, `0x858`, `0x8c0` |
+| `0x101c9950` | Binds a string table to a file id. It reads the 0x40-byte `d_msg` header |
+| `0x101c9a20` | Returns field 0 of entry n through a small cache. It fails when n < 0, n >= entry count, or the entry is not loaded yet |
+| `0x1025cb90` / `0x1025cb20` | Language file-id tables (`0x1038bbd0`, `0x1038b450`, `0x1038b610`, `0x1038b7d0`) |
+
+Observable specification:
+
+1. A kind `0x86` tag names one message parameter. The formatter reads that parameter's value as a word index.
+2. It inserts the text of entry `index` of file id 55474 (`0xD8B2`). The constructor binds this id as a constant. The client language does not change it.
+3. Message 10699 has 30 rows. Row r is the tag `01 05 86 82 <0x80+r> 80 80`, so row r shows the word whose index is in message parameter r (r = 0..29).
+4. The index is a direct, zero-based entry index. There is no offset and no category base in the formatter.
+5. A missing word (index out of range, or the entry not loaded yet) makes the formatter return failure for the whole message build. Its visible effect was not traced.
+6. Kind `0x87` uses the same rule with the language table entry 28. That is file 55688 for English (`ROM/187/69.DAT`, table `0x1038b610`). 10699 does not use it.
+
+File 55474 (an interoperability contract):
+
+| Field | Value |
+| --- | --- |
+| Path | `ROM/202/48.DAT`, resolved through `VTABLE.DAT`/`FTABLE.DAT` |
+| SHA-256 | `c1a122609a086d410dd3a3b48d287b43f3852a3ba6fdfa22caaad10bb98850c0`, 46968 bytes |
+| Format | `d_msg`, bytes after the header inverted (flag at `0x0A` = 1), header 0x40, index 6648 bytes, entry count 831 |
+| Entry | Index of `(offset, length)` pairs. Each entry has one string field. Text is ASCII |
+| Parser | The same layout as `ffxi-dat` `parse_dmsg_entries` (`ffxi-dat/src/menu_text.rs`). `text(entry, 0)` gives the word |
+
+The words are grouped by letter count. Data-derived checks (index: word):
+
+| Letters | Indices | Count | First | Last |
+| --- | --- | --- | --- | --- |
+| 1 | 0-5 | 6 | 0 `G` | 5 `Z` |
+| 2 | 6-11 | 6 | 6 `II` | 11 `XI` |
+| 3 | 12-59 | 48 | 12 `Ace` | 59 `XII` |
+| 4 | 60-167 | 108 | 60 `Aile` | 167 `Zero` |
+| 5 | 168-341 | 174 | 168 `Acier` | 341 `Zippy` |
+| 6 | 342-535 | 194 | 342 `Airain` | 535 `Zephyr` |
+| 7 | 536-678 | 143 | 536 `Ardente` | 678 `Zillion` |
+| 8 | 679-762 | 84 | 679 `Baroness` | 762 `Zeppelin` |
+| 9 | 763-814 | 52 | 763 `Ambitious` | 814 `Wonderful` |
+| 10 | 815-828 | 14 | 815 `Amatsukaze` | 828 `Turbulente` |
+| 11 | 829-830 | 2 | 829 `Destruction` | 830 `Firecracker` |
+| 12-14 | none | 0 | - | - |
+
+More checks: 100 `Held`, 200 `Clair`, 300 `Queen`, 400 `Fubuki`, 500 `Silber`, 600 `Lavande`, 700 `Gagnante`, 800 `Schwarzes`.
+
+Where the indices come from: event 823 (actor 17719570, `ROM/21/39.DAT`) carries operand tables that the `0x9D` indexed reads use.
+At bytecode offsets 10521-10584 of that block, they hold pages per category (1, 1, 2, 4, 6, 7, 5, 3, 2, 1, 1, 1, 1, 1) and words per category (6, 6, 48, 108, 174, 194, 143, 84, 52, 14, 2, 0, 0, 0).
+These are the 14 categories of 10696. From offset 10585, a word table lists DAT indices 0-830 in order. Each category is padded with zeros to a multiple of 8 entries.
+The event therefore writes DAT entry indices into message parameters. Kuluu's VM already models parameters 0-39 (`ffxi-event/src/vm.rs` `params`).
+
+Remaining unknowns:
+
+- How the event fills rows past the category's last word on a partial page, and how the query hides them. The page loop was not traced.
+- What the reference shows for the 12-, 13- and 14-letter categories, which have no words. A live capture answers this.
+- The visible result of a formatter failure (item 5).
 
 ## 9. Paired trial recipe
 
