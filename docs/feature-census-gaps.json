@@ -15512,7 +15512,7 @@
    "owner_bead": "kuluu-next-fk50.53",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: scored 2026-12-02 (survey-485f-w53): Mog House and Chateau d'Oraguille floor shading paired and matched; the indoor bit itself was not read | Earlier: open",
+   "state": "partial: scored 2026-12-02 (survey-f8a8-w67): Zeruhn Mines (bit set) hour-constant lighting paired and matched; La Theine (bit clear) hour variation unpaired, see residual gap | Earlier: partial: scored 2026-12-02 (survey-485f-w53): Mog House and Chateau d'Oraguille floor shading paired and matched; the indoor bit itself was not read | Earlier: open",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local",
@@ -15520,7 +15520,9 @@
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'LOD switch distance, Indoor bit' (survey-f8a8-w26)",
     "route_w52": "docs/lod-indoor-static-routes-20261202.md section '2. Indoor bit': zone 172 (bit set) against zone 102 (bit clear), Vana 12:00 and 00:00 (survey-f8a8-w52)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Indoor-bit zone lighting stays constant across Vana hours (Zeruhn Mines bridge at 12:00, 00:00 and 06:00)"
+   ]
   },
   {
    "family": "world-render",
@@ -16119,14 +16121,17 @@
    "owner_bead": "kuluu-next-dwfc.4.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open (split 2026-12-03 survey-19ec from the Light Shot pairing by survey-19ec-cor1; Light Shot sheathed/engaged scored) | survey-f8a8-w57 2026-12-02: La Theine staging reached engaged COR 99 but the reference refused to target a field mob (Unable to see); Hot Shot not fired, stays open | survey-f8a8-w61 2026-12-02: retry failed again; WS needs engaged, reference Unable to see the Mad Sheep, Kuluu WS silent; Hot Shot not fired",
+   "state": "scored 2026-12-02 (survey-f8a8-w67, docs/lock-hold-w67-paired-observations-20261202.json): Hot Shot engaged paired, different/needs-fix (permanence not observed in either client; reference hide about 3.1 s with the swords returning after the gun, Kuluu about 2.6 s with the swords back while the gun is held). Residual not run: slot-2 timescale at a non-default time scale | Earlier: open (split 2026-12-03 survey-19ec from the Light Shot pairing by survey-19ec-cor1; Light Shot sheathed/engaged scored) | survey-f8a8-w57 2026-12-02: La Theine staging reached engaged COR 99 but the reference refused to target a field mob (Unable to see); Hot Shot not fired, stays open | survey-f8a8-w61 2026-12-02: retry failed again; WS needs engaged, reference Unable to see the Mad Sheep, Kuluu WS silent; Hot Shot not fired",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-03 survey-19ec split",
     "staging": "See parent gap staging; inventories of sv5 chars were full: !exec player:changeContainerSize(0, 50) before !additem."
    },
-   "residual_of": "Weapon part hide stage (0x75) with duration 0 or the engaged-only flag"
+   "residual_of": "Weapon part hide stage (0x75) with duration 0 or the engaged-only flag",
+   "scorecard_rows": [
+    "combat: Hot Shot weaponskill: both hand weapons hide when the action starts, the gun shows, and the weapons return afterwards (0x75 duration-0 hides)"
+   ]
   },
   {
    "family": "audio",
@@ -19114,6 +19119,25 @@
     "provider": "reachable",
     "discovered": "2026-12-03 survey-19ec-al1 (split)"
    }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Outdoor zone lighting follows the Vana hour (La Theine Plateau, indoor bit clear) at matched weather and camera (residual of the indoor-bit pairing)",
+   "basis": "docs/lod-indoor-static-routes-20261202.md section 2: zone 102 has weat records at 00:00, 05:00, 06:00, 12:00, 17:00 and 18:00",
+   "existing_row": null,
+   "reachability": "Solo on xi-survey: !setweather the same weather in both clients, !addtime to Vana 12:00, 00:00, 06:00, zone out and in, pitch 0 camera that the reference can reach at the waterfall site",
+   "owner_bead": "kuluu-next-fk50.53",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open (split 2026-12-02 survey-f8a8-w67): both clients vary with the hour, but Kuluu had Rain and the reference showed no rain icon, and the reference camera clamped at pitch -0.30 against Kuluu +0.05, so frames are not comparable",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-f8a8-w67",
+    "needs": "matched weather via !setweather on the lock server and a camera pose both clients reach"
+   },
+   "residual_of": "Indoor lighting when the zone environment record sets the indoor bit",
+   "scorecard_rows": []
   }
  ]
 }

@@ -1,0 +1,44 @@
+{
+ "identity": {
+  "date": "2026-12-02",
+  "worker": "survey-f8a8-w67",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "none (narrow hold for kuluu-next-dwfc.4.13 and kuluu-next-fk50.53)",
+  "server": "lock server xi-survey; evidence is synthetic provider (not LSB-produced behaviour).",
+  "reference": "/Volumes/Kuluu/src/xi-ref-vpad, baseline profile, pin 4cb22de1 plus patches, game 30261102_0, control port 54740, FFXI_MOTIONLOG set",
+  "kuluu": "target/debug/kuluu, --graphics-profile saved, key-drive port 54741",
+  "characters": "Reference Surveytwor (sv2ref1114, charid 11), Kuluu Surveytwon (sv2nat1114, charid 12).",
+  "evidence_dir": "artifacts/survey-f8a8-w67/",
+  "limits": "Effective enhancement, font and texture settings were not dumped. Kuluu used the saved graphics profile. Reference camera pitch reached 0.02 at Zeruhn and clamped at -0.30 at La Theine; Kuluu read +0.05. Hot Shot hide times are from 25 fps window capture with fire time set by the client send, so the two sides differ by about 0.2 s. The indoor bit was not read directly in either client. La Theine weather was Rain in Kuluu and unknown in the reference. Not run: Hot Shot slot-2 timescale, sheathed Hot Shot (WS needs engage). Server clock moved with !addtime; lock release restores the baseline."
+ },
+ "scenarios": [
+  {
+   "id": "hot-shot-engaged",
+   "member_bead": "kuluu-next-dwfc.4.13",
+   "result": "different (needs-fix)",
+   "reference_and_kuluu": "Reference hides both swords about 1.9 to 5.0 s after the order, gun shown 2.5 to 4.5 s, swords back identical to the pre-state. Kuluu hides them 0.75 to about 3.3 s and the swords reappear while the gun is still in hand. Neither is permanent.",
+   "scorecard_rows": [
+    "combat: Hot Shot weaponskill: both hand weapons hide when the action starts, the gun shows, and the weapons return afterwards (0x75 duration-0 hides)"
+   ],
+   "frames": "cap-g1-ref3, cap-g1-kuluu, sheet-g1-ref-hands2.png, sheet-g1-kuluu-hands.png"
+  },
+  {
+   "id": "indoor-172-hours",
+   "member_bead": "kuluu-next-fk50.53",
+   "result": "matched",
+   "reference_and_kuluu": "Zeruhn Mines lighting is hour-constant in both clients at Vana 12:40, 00:16 and 06:17. Kuluu about 12 percent darker.",
+   "scorecard_rows": [
+    "world-render: Indoor-bit zone lighting stays constant across Vana hours (Zeruhn Mines bridge at 12:00, 00:00 and 06:00)"
+   ],
+   "frames": "ref/g2-172-*, kuluu/g2-172-*, sheet-g2.png"
+  },
+  {
+   "id": "outdoor-102-hours",
+   "member_bead": "kuluu-next-fk50.53",
+   "result": "unpaired (weather and camera differ)",
+   "reference_and_kuluu": "Both clients vary with the hour at La Theine, but weather and camera pitch differ. Split to a residual gap.",
+   "scorecard_rows": [],
+   "frames": "ref/g2-102-*, kuluu/g2-102-*"
+  }
+ ]
+}

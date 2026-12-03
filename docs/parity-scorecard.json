@@ -28151,6 +28151,25 @@
    "reason_class": "needs-fix",
    "reason": "The reference draws no lower-left panel or name for the held allied peer with OFF or ON. Kuluu draws a name label in both states. Fix in kuluu-next-nuba.",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Hot Shot weaponskill: both hand weapons hide when the action starts, the gun shows, and the weapons return afterwards (0x75 duration-0 hides)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.13",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w67), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), reference /Volumes/Kuluu/src/xi-ref-vpad baseline profile (pin 4cb22de plus patches), Kuluu target/debug/kuluu saved graphics profile, game 30261102_0; docs/lock-hold-w67-paired-observations-20261202.json; frames under artifacts/survey-f8a8-w67/ (git-ignored). case G1 (La Theine Plateau, engaged COR 99/NIN 49, Troll Gun, Mad Sheep, 25 fps window capture); sheet-g1-ref-hands2.png, sheet-g1-kuluu-hands.png.",
+   "reason_class": "needs-fix",
+   "reason": "Both clients restore the swords, so the hide is not permanent in either. Reference hides them about 1.9 s to 5.0 s after the order, with the gun shown 2.5 s to 4.5 s, so the swords return after the gun is gone. Kuluu hides them 0.75 s to about 3.3 s and the swords reappear while the gun is still in hand. Hide span is about 3.1 s against 2.6 s.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Indoor-bit zone lighting stays constant across Vana hours (Zeruhn Mines bridge at 12:00, 00:00 and 06:00)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.53",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w67), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), reference /Volumes/Kuluu/src/xi-ref-vpad baseline profile (pin 4cb22de plus patches), Kuluu target/debug/kuluu saved graphics profile, game 30261102_0; docs/lock-hold-w67-paired-observations-20261202.json; frames under artifacts/survey-f8a8-w67/ (git-ignored). case G2 (Zeruhn Mines 172, !pos -107.3 -1.32 18.3 172, look-rot 0, pitch within 0.06 rad); ref/g2-172-*, kuluu/g2-172-*, sheet-g2.png.",
+   "reason": "Both clients show the same dark bridge and cave at all three hours; mean floor-rail colour moves by 2 levels in the reference and 0 in Kuluu. Kuluu is about 12 percent darker overall. Neither client's indoor bit was read directly.",
+   "identity": "november"
   }
  ]
 }
