@@ -27655,6 +27655,55 @@
    "identity": "november"
   },
   {
+   "family": "delivery",
+   "scenario": "Items menu detail card: Alt badge alone on an Alt-only item ('A' egg)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w58), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), Selbina, reference pin 4cb22de baseline (xi-ref-vpad, port 54310, FFXI_FX_* 0), Kuluu target/debug/kuluu (key-drive 54610), game 30261102_0; docs/client-local-paired-observations-w58-20261202.json",
+   "reason": "Both clients draw one Alt badge at the right of the title row for an Alt-only item.",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Items menu detail card: Alt, Rare, Ex badge order on a Rare, Ex, Alt item (Jeunoan tree)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w58), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), Selbina, reference pin 4cb22de baseline (xi-ref-vpad, port 54310, FFXI_FX_* 0), Kuluu target/debug/kuluu (key-drive 54610), game 30261102_0; docs/client-local-paired-observations-w58-20261202.json",
+   "reason": "Reference draws Alt, Rare, Ex with Alt one badge width left. Kuluu draws Rare, Alt, Ex.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Items menu detail card: badges on an augmented Ex item (Regular Maze Monger ball)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w58), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), Selbina, reference pin 4cb22de baseline (xi-ref-vpad, port 54310, FFXI_FX_* 0), Kuluu target/debug/kuluu (key-drive 54610), game 30261102_0; docs/client-local-paired-observations-w58-20261202.json",
+   "reason": "Reference draws Aug and Ex and no Alt. Kuluu draws Aug, Alt and Ex.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cloud canopy UV flow rate and direction at a matched sky view (Selbina, 40 s phase correlation)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.6",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w58), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), Selbina, reference pin 4cb22de baseline (xi-ref-vpad, port 54310, FFXI_FX_* 0), Kuluu target/debug/kuluu (key-drive 54610), game 30261102_0; docs/client-local-paired-observations-w58-20261202.json",
+   "reason": "Both clouds drift rightward. The reference shifts 12 px at 2 s and 24 px at 4 s; Kuluu 6 px and 8 px, so the reference sky moves about 2 to 3 times faster. Layer identity and time base untraced.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun-side sky glow with the sun just above the cliff line (Selbina west, Vana 16:58, matched camera)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.94",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w58), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), Selbina, reference pin 4cb22de baseline (xi-ref-vpad, port 54310, FFXI_FX_* 0), Kuluu target/debug/kuluu (key-drive 54610), game 30261102_0; docs/client-local-paired-observations-w58-20261202.json",
+   "reason": "Reference shows a bright warm glow above the cliff line with warm sky around it. Kuluu shows no glow, disc or flare there and a flatter pink sky.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
    "family": "world-render",
    "scenario": "Scheduler timing: walk-cycle cadence at 30 FPS, Kuluu saved-profile cap against reference baseline",
    "status": "matched",

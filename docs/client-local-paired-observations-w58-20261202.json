@@ -1,0 +1,39 @@
+{
+ "bead": "kuluu-next-dwfc.8.6",
+ "session": "survey-f8a8-w58",
+ "date": "2026-12-02",
+ "beads": [
+  "kuluu-next-dwfc.8.6",
+  "kuluu-next-fk50.94",
+  "kuluu-next-f6s0.28",
+  "kuluu-next-558",
+  "kuluu-next-zdd.116",
+  "kuluu-next-f6s0.37",
+  "kuluu-next-vxne.21",
+  "kuluu-next-zm81"
+ ],
+ "identity": {
+  "host": "Mac mini, xi-trial server shared",
+  "game": "30261102_0",
+  "reference": "xi-on-anything pin 4cb22de run from /Volumes/Kuluu/src/xi-ref-vpad (patched host; build/reference-november was missing in this worktree, recorded as a local change), baseline profile, FFXI_FX_* 0, control port 54310",
+  "kuluu": "target/debug/kuluu via scripts/run-client.py, Reference Minimum 30 FPS for the Items menu and saved graphics for the sky, key-drive port 54610, agent socket /tmp/kuluu-w58.sock",
+  "accounts": "pair pool: sv2ref1114 char 11 Surveytwor (reference), sv2nat1114 char 12 Surveytwon (Kuluu); leases reference-port 54310 and kuluu-keydrive-port 54610",
+  "capture": "scripts/capture_windows.py by pid (ScreenCaptureKit), 2 fps for the sky stills and 8 fps for the 40 s cloud run; scripts/camera_view.py aims both cameras; Vana clock from (time.time()-1009810800)*25 mod 86400"
+ },
+ "deviation": "No second same-account character was provisioned for delivery. The Items-menu detail card needs only item flags, so both characters had inventory slots staged by SQL and their pre-trial dump was restored (artifacts/survey-f8a8-w58/before.sql). Both characters were also moved to Selbina (zone 248) and set to GEO 99 with spell 798 for the ground-target attempt.",
+ "fixture_changes": "char_inventory slots 23-30 of chars 11 and 12 set to items 16535, 86, 18924, 1404, 138, 1488 and 17008 (slot 28 unchanged); char_jobs GEO 99, char_spells 798, chars position and zone. Restored from before.sql: every char_* table is byte identical; chars rows differ only in playtime, last_logout and lastupdate session bookkeeping; the stale accounts_sessions row for char 12 left by closing Kuluu was deleted.",
+ "cases": {
+  "delivery_items_menu_alt_only": "matched: 'A' egg (Alt only) shows one Alt badge at the right of the title row in both clients",
+  "delivery_items_menu_order": "different: Jeunoan tree (Rare, Ex, Alt). Reference order Alt, Rare, Ex (Alt one badge width left). Kuluu draws Rare, Alt, Ex.",
+  "delivery_items_menu_augmented": "different: Regular Maze Monger ball (augmented, Ex). Reference shows Aug, Ex and no Alt. Kuluu shows Aug, Alt, Ex.",
+  "cloud_uv_flow": "different: Selbina, matched camera, 40 s capture, phase correlation on the upper-right sky box (x 340-620, y 20-120 of the half-scale frame). Reference shifts +12 px at 2 s lag and +24 px at 4 s lag (rightward). Kuluu shifts +6 px and +8 px, same direction. Normalised correlation at 4/8/16 s lag: reference 0.81/0.62/0.46, Kuluu 0.94/0.86/0.71 (box 0,0,640,120). The reference sky moves and morphs about 2 to 3 times faster; direction matches; layer identity and time base not traced.",
+  "sun_glow_sky": "different: Selbina, matched camera (cliff and palms identical, pitch 0.3, look-rot 128 in Kuluu), Vana 16:58, frame pair sun2/f000004. The reference shows a bright warm glow just above the cliff line at about 0.45 of frame width and 0.33 of height with warm sky around it. Kuluu shows no glow, disc or flare there and a flatter pink sky.",
+  "groundtargetst_slope": "not scored: /ma \"Geo-Regen\" <st> opened the cursor on the reference (a blue ground ring is seen edge-on at the horizon) but no sloped ground was reached with a legible marker; Kuluu not run. Gap stays partial under kuluu-next-f6s0.37."
+ },
+ "not_paired": [
+  "Screen Edge Panning: not retried. Earlier sessions (survey-cl2, survey-ep1) show Kuluu does not pan under CGEvent warps and the reference does not pan under injected motion; no new route found in this session (kuluu-next-vxne.21, vxne.33).",
+  "Party battle music (kuluu-next-zm81): no route records audio for both clients (reference launcher mutes audio by default; zm81 is itself the open audio-route Bead) and no party fixture was built.",
+  "Sun disc and lens flare elements and occlusion: no disc or flare element was visible in either client at the sampled time; the lock trial stays on kuluu-next-fk50.101 (needs !addtime).",
+  "Delivery: Auction, Check, Delivery, Shop and Equipment cards and the delivery send list stay open under kuluu-next-558."
+ ]
+}
