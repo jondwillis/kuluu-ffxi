@@ -16669,10 +16669,11 @@
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-03 survey-f8a8-w93",
-    "static_w87": "survey-f8a8-w87 2026-12-03 (kuluu-next-dwfc.5.16), static only, game 30261102_0, pin 4cb22de: no spell, ability, weapon skill or mob skill plays file 693. It is the map model of map number 593 (loader rule N+100 below 600, else N+83191, VA 0x10179e0b), an event-only Adoulin interior that LSB never sends. All 103 flag-set 0x2E records are zone-static (maps/zones 593, 283, 173, 181, 291, 250, 202, 77). The kill sets remaining life to 1.0 (0x1004b15e); the element idle skips the countdown when max life is 0 (0x10044af7), so the flag is a no-op on singletons and only expires finite-life elements beyond far, where sec1 0x0A already stops emission. Visible difference only on re-entry before old elements expire (needs-fix, dwfc.5.5). docs/distance-fade-kill-flag-static-research-20261203.md; runsheet docs/lock-bundle-mixed-runsheet-20261202.md row 619."
+    "static_w87": "survey-f8a8-w87 2026-12-03 (kuluu-next-dwfc.5.16), static only, game 30261102_0, pin 4cb22de: no spell, ability, weapon skill or mob skill plays file 693. It is the map model of map number 593 (loader rule N+100 below 600, else N+83191, VA 0x10179e0b), an event-only Adoulin interior that LSB never sends. All 103 flag-set 0x2E records are zone-static (maps/zones 593, 283, 173, 181, 291, 250, 202, 77). The kill sets remaining life to 1.0 (0x1004b15e); the element idle skips the countdown when max life is 0 (0x10044af7), so the flag is a no-op on singletons and only expires finite-life elements beyond far, where sec1 0x0A already stops emission. Visible difference only on re-entry before old elements expire (needs-fix, dwfc.5.5). docs/distance-fade-kill-flag-static-research-20261203.md; runsheet docs/lock-bundle-mixed-runsheet-20261202.md row 619.",
+    "route_survey_5ef9_w3": "docs/effects-gap-routes-survey-5ef9-20261203.md Gap B: zone 283 Silver Knife lamps t_ad/effe/sd03 (18 finite-life flag-set emitters); !pos -40 -4.4 38 283, same-zone !pos -40 -4.4 100 for 1 s, back; capture 30 fps."
    },
    "scenario": "Particle distance fade (op 0x2E) kill flag re-entry: a finite-life flag-set emitter, back inside far within about 2 s of leaving it, shows the old elements or none",
-   "reachability": "No visible finite-life flag-set emitter is reachable yet: R1 sk06 draws nothing in either client, map 593 is not sent by LSB, zone 283 is too small for its far distance (40 yalms), zone 181 (Celestial Nexus 1rg1 to 1rg4, near 60 to 100, far 120) is a battle instance.",
+   "reachability": "xi-trial, client-local: zone 283 Silver Knife lamps by same-zone teleport into the void (route in triage.route_survey_5ef9_w3).",
    "state": "open: residual of the R1 gap scored by survey-f8a8-w93 2026-12-03; the re-entry check from 14 back to 10 yalms was not run because sk06 shows no puff to hold or drop (needs-fix on dwfc.5.5 stays the expected difference per static research)."
   },
   {
@@ -17200,7 +17201,8 @@
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h71 (FM-C3)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Position-track spawn offset' (survey-f8a8-w26)",
-    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
+    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)",
+    "route_survey_5ef9_w3": "docs/effects-gap-routes-survey-5ef9-20261203.md Gap A: Falling Star (item 5883, ROM/263/44.DAT iwa0) on xi-trial is the reachable paired route; Hennetiel nam3/nam4 start from s2c 0x039 (!entityvisual nam4), which Kuluu does not decode (kuluu-next-fk50.111) and becomes a residual after the Falling Star pair."
    },
    "scorecard_rows": [
     "world-render: Position-track generators: East Ronfaure sakn gyj2 jumping fish",
