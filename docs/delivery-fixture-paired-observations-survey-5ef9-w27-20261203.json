@@ -1,0 +1,115 @@
+{
+ "actor": "survey-5ef9-w27",
+ "date": "2026-12-03",
+ "fixture_group": "delivery-fixture",
+ "owner_bead": "kuluu-next-558",
+ "host": "MacBookPro.lan",
+ "server": "xi-trial (shared, no server:lock)",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_launch": "scripts/run-reference.py --reference-profile baseline --accept-agreement, control port 54527 (leased), 1280x720",
+  "kuluu_executable": "/tmp/w27/kuluu (copy of target/debug/kuluu built 2026-12-03 12:32)",
+  "kuluu_sha256": "56dab6d0385fa32aa4cb4f762b13e9fc0519121c6c52ca788224b09a8d957b5f (same binary as w16; no hud or delivery_box source commit since the build)",
+  "kuluu_git_commit": "78e8f8fcb9c529d903b63ead4938c26b5a813fd9 at launch; working tree held other sessions' edits in ffxi-event and kuluu-session",
+  "kuluu_launch": "scripts/run-client.py --executable /tmp/w27/kuluu --menu-profile baseline --graphics-profile minimal-ui, key-drive 55527, agent socket /tmp/kuluu-w27.sock; captures 2560x1440",
+  "accounts": "svref1111 (char 9 Surveyref, reference) and svnat1111 (char 10 Surveynat, Kuluu); two different accounts"
+ },
+ "fixture": {
+  "before_dump": "artifacts/survey-5ef9-w27/before.sql (git-ignored)",
+  "after_dump": "artifacts/survey-5ef9-w27/after.sql (git-ignored)",
+  "restore": "artifacts/survey-5ef9-w27/restore.sql",
+  "staging": "Both chars set to WAR 21 (char_stats mjob 1 mlvl 21, char_jobs war 21), char_equip cleared, char_inventory slots 8-16 replaced with: 16509 Aspir Knife and 12448 Bronze Cap with extdata 02 03 01 50 (augment HP+11, sub-kind 03), 12448 with 02 01 19 20 1F 20 (sub-kind 01), 20505 Condemners 02 03 01 50, 117 Wing Egg, 180 Bonbori, 17465 Mighty Cudgel (Lv70, non-Ex), 18924 Agni's Staff, 1488 'A' Egg. Session A pos_zone 230 pos 0,0,0 moghouse 0; session B moghouse=charid.",
+  "gm_lines": [
+   "!pos -142 -6 47 230 (both, once each)",
+   "/equip main \"Aspir Knife\" (both)"
+  ],
+  "restore_check": "non-chars tables re-dumped: 79 of 79 INSERT rows byte identical to before.sql; chars rows restored by UPDATE (pos_zone 234, pos, moghouse 0). Delivery_box row (Wing Egg 117 from char 10 to char 9, sent 0) created by an unidentified Kuluu input during session B was deleted; stale accounts_sessions row of char 9 deleted.",
+  "tmp_note": "Tmp not staged: the badge builder draws Tmp only for the temporary container (research item-badge-research-20261202.md); none of the five cards reads that container, and no durable route to a temporary item exists (char_inventory does not persist it)."
+ },
+ "trials": [
+  {
+   "id": "T1-equipment",
+   "frames": {
+    "reference": [
+     "artifacts/survey-5ef9-w27/ref-02-equip.png",
+     "artifacts/survey-5ef9-w27/ref-04-cond.png",
+     "artifacts/survey-5ef9-w27/ref-05d.png",
+     "artifacts/survey-5ef9-w27/ref-05e.png",
+     "artifacts/survey-5ef9-w27/ref-05f.png",
+     "artifacts/survey-5ef9-w27/ref-03b.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-5ef9-w27/kul-02-equip.png",
+     "artifacts/survey-5ef9-w27/kul-03-condemners.png",
+     "artifacts/survey-5ef9-w27/kul-05d.png",
+     "artifacts/survey-5ef9-w27/kul-05e.png"
+    ],
+    "crop": "artifacts/survey-5ef9-w27/crop-02-equip.png"
+   },
+   "result": "Main slot, level 21 WAR. Equipped augmented Aspir Knife: reference badges Aug, Ex; Kuluu Alt, Ex. Reference Condemners (Alt kept, flag 0x0001): Alt, Aug, Ex; not reachable in Kuluu's entered list. Both Bronze Caps (extdata 02 03 and 02 01) in the Head list: reference Aug, Ex on both rows; Kuluu no badge on either. Entered Main list: reference rows Condemners (grey), Aspir Knife, Mighty Cudgel (grey), Agni's Staff (grey); Kuluu rows Aspir Knife, Onion Sword x2 only (Onion Swords are held by char 10 only). Kuluu preview list before entering shows all white and drops apostrophes (Agnis Staff, Judges Bow)."
+  },
+  {
+   "id": "T2-shop",
+   "frames": {
+    "reference": [
+     "artifacts/survey-5ef9-w27/ref-16c.png",
+     "artifacts/survey-5ef9-w27/ref-17cap1.png",
+     "artifacts/survey-5ef9-w27/ref-17cap2.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-5ef9-w27/kul-16b.png",
+     "artifacts/survey-5ef9-w27/kul-18a.png",
+     "artifacts/survey-5ef9-w27/kul-18b.png",
+     "artifacts/survey-5ef9-w27/kul-18c.png"
+    ]
+   },
+   "result": "Sell list at Benaige. Reference Bronze Cap rows (both): Aug, Ex. Kuluu Bronze Cap: no badge. Kuluu Condemners: Alt, Ex (reference Alt, Aug, Ex on the same window class). Agni's Staff: Ex in both, grey in both. Mighty Cudgel white and Wing Egg and Bonbori grey in both on the Shop list. Aug stays missing in Kuluu."
+  },
+  {
+   "id": "T3-auction",
+   "result": "Not opened this run (Aug on the Auction card left as a residual)."
+  },
+  {
+   "id": "T4-check",
+   "frames": {
+    "reference": [
+     "artifacts/survey-5ef9-w27/ref-21chk.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-5ef9-w27/kul-20chk.png"
+    ]
+   },
+   "result": "Both chars at the shop spot, /check on each other. Aspir Knife card: reference Aug, Ex; Kuluu Alt, Ex (Kuluu drops Aug and keeps Alt)."
+  },
+  {
+   "id": "T5-delivery-send-list",
+   "frames": {
+    "reference": [
+     "artifacts/survey-5ef9-w27/ref-36a.png",
+     "artifacts/survey-5ef9-w27/ref-37a.png",
+     "artifacts/survey-5ef9-w27/ref-37b.png",
+     "artifacts/survey-5ef9-w27/ref-39a.png",
+     "artifacts/survey-5ef9-w27/ref-39b.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-5ef9-w27/kul-36a.png",
+     "artifacts/survey-5ef9-w27/kul-37a.png",
+     "artifacts/survey-5ef9-w27/kul-37b.png",
+     "artifacts/survey-5ef9-w27/kul-37c.png",
+     "artifacts/survey-5ef9-w27/kul-38c.png"
+    ]
+   },
+   "result": "Mog House Send list with a recipient on another account. Reference: Bronze Cap x2 (augmented) grey; Condemners grey; Wing Egg (Ex only) white and selectable (Return placed it in slot 1, card Rare, Ex); Bonbori (NODELIVERY only) grey; Mighty Cudgel white; Agni's Staff grey; 'A' Egg (Alt) white. Kuluu: Bronze Caps white; Condemners grey; Wing Egg grey; Bonbori white; Mighty Cudgel white; Agni's Staff grey; 'A' Egg white. Reference card for the augmented Bronze Cap: Aug, Ex."
+  },
+  {
+   "id": "T6-alt-send-other-account",
+   "result": "Reference: Return on the white 'A' Egg row with recipient Surveynat (other account) placed nothing in the slot grid and printed no chat line (chat_log held only the zone line). Kuluu: Enter on the same row moved focus to the empty slot grid and placed nothing. Nothing was sent by either on purpose; afterwards the server held one delivery_box row (Wing Egg from char 10 to char 9, unsent) from an unidentified Kuluu input. The refusal route and whether the Kuluu Enter targeted the egg were not isolated, so no row was scored."
+  }
+ ],
+ "unresolved": [
+  "Hung reference app pid 5829 (no sockets, control port closed after /shutdown) and its launcher wrapper pid 6726 were left running: kill was denied and lease clear found no listener.",
+  "Auction card Aug, Tmp on all five cards, and the Alt-to-other-account send outcome remain open."
+ ],
+ "leases": "released at finish"
+}

@@ -13728,13 +13728,35 @@
    "existing_row": null,
    "residual_of": "delivery: Rare, Ex and Alt badges on the Auction, Check, Delivery, Shop and Equipment detail cards",
    "reachability": "xi-trial: stage an augmented item (exdata) and a temporary item on a leased character; open each card in both clients.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w16); not yet trialled.",
+   "state": "scored: partial 2026-12-03 (survey-5ef9-w27): Aug badge different needs-fix (kuluu-next-zdd.116) on Equipment, Check, Shop and Delivery cards. Residual: Aug on the Auction card and Tmp on all five cards.",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Augmented item via exdata and a temporary item; compare badge presence and order.",
     "triaged": "survey-5ef9-w5 2026-12-03"
+   },
+   "scorecard_rows": [
+    "delivery: Equipment, Check, Shop and Delivery detail cards: Aug badge on augmented Aspir Knife, Bronze Cap and Condemners"
+   ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Aug badge on the Auction detail card and Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "basis": "Residual after survey-5ef9-w27 paired the Aug part 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "delivery: Aug and Tmp badges on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "reachability": "Auction sell list with an augmented item (fixture of w27: extdata 02 03 01 50 in slots 8-11) in both clients. Tmp needs a temporary-container item; no durable staging route found (research says the five cards never pass container 3), so it needs a GM route such as addTempItem or stays static.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w27); Auction not opened, Tmp not staged.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes for Aug; unknown for Tmp",
+    "staging": "Augmented item at the Auction counter; temporary item via GM.",
+    "triaged": "survey-5ef9-w27 2026-12-03"
    }
   },
   {
@@ -13747,14 +13769,17 @@
    "existing_row": null,
    "residual_of": "delivery: Rare, Ex and Alt badges on the Auction, Check, Delivery, Shop and Equipment detail cards",
    "reachability": "xi-trial: level 21 character holding Agni's Staff; open Equipment > main slot list in both clients; confirm the level filter rule.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w16); not yet trialled.",
+   "state": "scored: Agni's Staff plus Condemners and Mighty Cudgel listed greyed in the reference and omitted in Kuluu's entered list, different needs-fix (kuluu-next-da43) 2026-12-03 (survey-5ef9-w27).",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Level 21 character with Agni's Staff in inventory; compare the equipment list rows.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "delivery: Equipment main-slot list: above-level items (Condemners, Mighty Cudgel, Agni's Staff at level 21)"
+   ]
   },
   {
    "family": "delivery",
@@ -13790,14 +13815,18 @@
    "existing_row": null,
    "residual_of": "delivery: Delivery send list marks items that can be delivered to another character",
    "reachability": "xi-trial: !additem 117 and 180 on a leased character; open Delivery Send with a recipient on another account.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w24); not yet trialled.",
+   "state": "scored: Wing Egg and Bonbori rows inverted in Kuluu, different needs-fix (kuluu-next-i0cp) 2026-12-03 (survey-5ef9-w27).",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Wing Egg (117, 0xD040) and Bonbori (180, 0x3040) in inventory; open Delivery Send to another-account recipient in both clients.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "delivery: Delivery send list: Ex-only item (Wing Egg) white and NODELIVERY-only item (Bonbori) grey",
+    "delivery: Delivery send list: augmented non-Ex Bronze Cap greyed"
+   ]
   },
   {
    "family": "delivery",
@@ -13809,7 +13838,7 @@
    "existing_row": null,
    "residual_of": "delivery: Delivery send list marks items that can be delivered to another character",
    "reachability": "xi-trial: two leased accounts; send an Alt item from one to the other in both clients and compare the refusal or acceptance text.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w16); not yet trialled.",
+   "state": "open: tried 2026-12-03 (survey-5ef9-w27): reference Return on a white 'A' Egg row with a recipient on another account placed nothing and printed no line; Kuluu Enter placed nothing; refusal route not isolated, not scored. Needs: confirm the Kuluu Enter target, read the server refusal, and find the unexplained unsent Wing Egg delivery_box row from char 10 (see observation T6).",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
