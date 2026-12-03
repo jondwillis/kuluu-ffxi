@@ -81,6 +81,11 @@ Record fixture changes in Beads memories. The registry holds identities only.
 ### Shared resources
 
 - Trial accounts: one active client per account per server. Different characters on one account do not isolate sessions.
+  - Trial characters are cheap. When `lease.py acquire --pool pair` exits 3, run `python3 scripts/provision_trial_pair.py --pairs 2`.
+    This is pre-authorized. Do not wait for a free pair. Use `--dry-run` first if unsure.
+  - The script clones a level 99 character into new accounts on `xi-trial`. It writes private credential files and adds the registry entries.
+    It never changes an existing account. Commit the `docs/trial-characters.json` change.
+  - `--race N`, `--place zone:x,y,z,rot`, and `--template charid` give fixture variety. Each registry entry has a `fixture` note.
 - Reference control port: no owner check. Lease `reference-port:<port>` before you launch or drive a reference.
   Acquiring it also tests the real port. It fails while a previous reference still holds the port, which takes about 60 s after exit.
   Wait and retry, or try another port. To end a stale reference you own, run `lease.py clear reference-port:<port>`.

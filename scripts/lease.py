@@ -528,8 +528,9 @@ def acquire(args):
                     grant(state, names, args.owner, args.ttl, args.note)
                     print(json.dumps(group, indent=2))
                     return 0
-            print(f"No free {args.pool} accounts in {REGISTRY.name}. Add one; local LSB accounts are cheap.",
-                  file=sys.stderr)
+            print(f"No free {args.pool} accounts in {REGISTRY.name}. Add some: run "
+                  "`python3 scripts/provision_trial_pair.py --pairs 2`. It is pre-authorized "
+                  "(`--dry-run` shows the plan).", file=sys.stderr)
             print(holder_text(state, [a["resource"] for g in pool_candidates(args.pool) for a in g]),
                   file=sys.stderr)
             return EXIT_HELD
