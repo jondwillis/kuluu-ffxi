@@ -1,0 +1,66 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "date": "2026-12-02",
+ "actor": "survey-lock4",
+ "identities": {
+  "host": "MacBookPro (relay to Mac mini xi-survey)",
+  "game": "30261102_0",
+  "reference_commit": "4cb22de1 baseline profile",
+  "kuluu_binary": "target/debug/kuluu (Dec 2 12:35 build), --menu-profile baseline, minimal-ui",
+  "server": "xi-survey lock hold survey-lock4; synthetic provider (not LSB-produced behaviour); injected packets, not retail",
+  "mini_clone": "fast-forwarded to 523ecf30 (includes 5ff7ce22 stage fix); one stage after acquire, before any inject; no 'Cannot open file' lines",
+  "accounts": "xssv5ref1114 Surveyfivr (reference, port 54740), xssv5nat1114 Surveyfivn (Kuluu, key-drive 55740); sv3nat1114 leased, unused"
+ },
+ "deviations": [
+  "Kuluu chat history cannot scroll, so injections were screenshotted in groups of two (artifacts/ak76-lock4/k_b_*.png, k_b_all.png); reference text from control chat_log (ref_brenner2_chat.json).",
+  "Reference chat_log appends a '1' to every mode 142 line; ignored.",
+  "Reference lines carry a leading U+FF61 glyph on mode 161 (Mog Tablet); its rendering was not screenshotted in the reference.",
+  "The first Brenner loop word-split in zsh and injected nonexistent file names; the loop was re-run correctly. Reference chat_log seq 22-29 are that failed pass; the valid trial is seq 30-55."
+ ],
+ "scenarios": [
+  {
+   "id": "A1",
+   "bead": "kuluu-next-yxn4.73",
+   "fixture": "zone-msg-dialog-7f93-string-101-11011 in zone 101",
+   "reference": "mode 142: \"Hi there! I'm Survey, your friendly neighborhood smile sergeant!\" then \"I'm in charge of running the beginner level Smilebringer Boot Camp in this area.\"",
+   "kuluu": "\"Hi there! I'm , your friendly neighborhood smile sergeant!\" then the same second line. The 7F 93 string argument is not substituted; the comma is kept.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "frames": "artifacts/ak76-lock4/k_7f93.png, ref chat_log seq 11 in this hold"
+  },
+  {
+   "id": "A2",
+   "bead": "kuluu-next-f6s0.27.36",
+   "fixture": "zone-msg-mog-tablet-discovery-22 and -restored-23 in zone 103",
+   "reference": "mode 161: 'A mog tablet has been discovered in East Ronfaure!'; 'The complete set of mog tablets has been restored to Ru'Lude Gardens!' and 'The ancient magic of King Kupofried ...' (lines 2 at the margin)",
+   "kuluu": "Same text, both injections print; frame k_tab.png.",
+   "status": "matched on text (the packet delivers now that stage keeps the mount)",
+   "notes": "Row 'chat: Mog Tablet discovery and restore zone messages text' already matched on the earlier hold; the leading U+FF61 glyph in the reference log is unobserved on screen."
+  },
+  {
+   "id": "B1",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "fixture": "zone-msg-brenner-44-7471..7479, 7481..7483, 7602 and 7472 (String 'Survey') in zone 44 under allegiance 5",
+   "reference": "7472 'Survey has captured the Flamme from   Flammen-Brenner!   receive 0 points.'; 7471 '  Flammen-Brenner has been restored!'; 7473 'The Flamme you are holding will be returned in 0 minutes, 0 seconds.'; 7474 '... in 0 seconds.'; 7475 'The Flamme captured by  has returned to  !   receive 0 points.'; 7476 ' of   lights the Flamme!   receive 0 points.'; 7477 '  receive 0 points for protecting their Flamme.'; 7478 'You can only carry one Flamme at a time.'; 7479 'You have left the battle zone.'; 7481 '  receive 1 point for defending their Flammen-Brenner!'; 7482/7483 'Flamme have been lit in all   Flammen-Brenner, giving them Complete status!   will claim victory in 0 minutes, 0 seconds. / 0 seconds.'; 7602 'The Flammen-Brenner consumes 2 Petras from  and recovers 300 HP!'",
+   "kuluu": "7473-7475, 7478, 7479, 7482, 7483 identical. 7472 omits the name ('has captured the Flamme from ...'). 7471, 7476, 7477, 7481 identical except the leading spaces are stripped. 7602 prints literal {ChocoboName:0}.",
+   "status": "7473-7475,7478,7479,7482,7483 matched; 7472 different needs-fix (7F 93 argument, yxn4.73); 7471/7476/7477/7481 different needs-fix (leading spaces, as 7470/7484); 7602 different needs-fix (existing row, re-observed)",
+   "frames": "artifacts/ak76-lock4/k_b_all.png, ref_brenner2_chat.json"
+  },
+  {
+   "id": "T1",
+   "bead": "kuluu-next-fk50.46.1",
+   "fixture": "marker-gate-0x00e-std-2423-s0/s2/s3/s7 in zone 37 at (588,0.5,57.5)",
+   "reference": "No marker visible in the frame after each injection (r_mk_all.png).",
+   "kuluu": "No marker visible either (k_mk_all.png).",
+   "status": "not scored: neither client showed a sparkle; the injected actor at (590,0.5,62) is likely out of the fixed camera view or the model does not draw at this distance. Needs a camera turned toward the actor and entity state probes."
+  }
+ ],
+ "not_run": [
+  "f6s0.27.2.5 Trust Ascension 0x08F (needs Mog House, key items and level 99 setup)",
+  "f6s0.21.4.2 Vana'Bout, vxne.20.1 alliance party list",
+  "f6s0.27.2.15 (needs a character with Sprint)",
+  "Temenos marker trial T1 unscored",
+  "fk50.46.x further states (2423->2424 in-place change, kind6)"
+ ],
+ "cleanup": "!setallegiance 1 on both before leaving; clients shut down by /shutdown; lock release and lease release at end."
+}

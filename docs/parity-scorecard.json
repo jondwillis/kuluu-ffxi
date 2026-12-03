@@ -23862,7 +23862,7 @@
    "scenario": "Brenner: zone text 7602 Petra consumption with an empty chocobo name (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.2.17",
-   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S8c (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S8c (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile) | re-observed docs/ak76-lock4-paired-observations-20261202.json B1 (survey-lock4)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference leaves the name empty; Kuluu prints the literal {ChocoboName:0}."
@@ -25900,6 +25900,44 @@
    "evidence": "docs/effects-particle-w9-paired-observations-20261202.json; artifacts/survey-f8a8-w9/enb_r_sheet.png, artifacts/survey-f8a8-w9/enb_k_sheet.png",
    "reason": "Both clients show orbiting sparkles, rising light columns, a ground ring, upper swirl rings and the closing ice star in the same order and rough proportion. The 0x06 spawn radius value was not isolated.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F 93 substitutes its string argument (Smilebringer 11011 with 'Survey', synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.73",
+   "evidence": "docs/ak76-lock4-paired-observations-20261202.json A1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints \"I'm Survey, your friendly ...\"; Kuluu prints \"I'm , your friendly ...\" and never substitutes the 0x02A String argument."
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone text 7472 captured-the-Flamme line shows the capturing player's name (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.73",
+   "evidence": "docs/ak76-lock4-paired-observations-20261202.json B1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 'Survey has captured the Flamme from ...'; Kuluu omits the name (same 7F 93 argument defect)."
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone texts 7473-7475, 7478, 7479, 7482 and 7483 under allegiance 5 (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock4-paired-observations-20261202.json B1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone texts 7471, 7476, 7477 and 7481 keep their leading placeholder spaces (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1",
+   "evidence": "docs/ak76-lock4-paired-observations-20261202.json B1 (survey-lock4, synthetic provider, xi-survey lock hold, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference lines begin with one or two spaces where a zero-argument placeholder expands; Kuluu strips them. Same cause as the 7470/7484 row."
   }
  ]
 }
