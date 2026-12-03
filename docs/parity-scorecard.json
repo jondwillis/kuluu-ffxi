@@ -29547,6 +29547,82 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu draws an opaque black rectangle behind the pyxis; the reference draws none.",
    "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Equipment detail card badges (Alt, Ex)",
+   "status": "matched",
+   "bead": "kuluu-next-558",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason": "Presence and order match; badge position at card edge vs after the title is inside layout tolerance (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Check detail card badges (Alt, Ex on Aspir Knife)",
+   "status": "matched",
+   "bead": "kuluu-next-558",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason": "Match (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Shop, Auction and Delivery detail cards: single-badge and Alt+Ex presence",
+   "status": "matched",
+   "bead": "kuluu-next-558",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason": "Match on all three cards (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Shop detail card badge order on Rare plus Alt items (Seal of Genbu, Jeunoan tree)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws Alt left of Rare and Ex on the Shop card; Kuluu draws Rare, Alt, Ex. Same defect as the Items card (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Auction detail card badge order on a Rare plus Alt item (Seal of Genbu)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws Alt left of Rare and Ex on the Auction card; Kuluu draws Rare, Alt, Ex. Same defect as the Items card (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery detail card badge order on Rare, Alt items (Seal of Genbu, Jeunoan tree)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws Alt left of Rare and Ex on the Delivery card; Kuluu draws Rare, Alt, Ex. Same defect as the Items card (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send list greying of Ex and unsendable rows",
+   "status": "matched",
+   "bead": "kuluu-next-558",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason": "Six greyed and six white rows identical (survey-5ef9-w16)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send list marks an Alt Rare item (Seal of Genbu)",
+   "status": "different",
+   "bead": "kuluu-next-i0cp",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference greys Seal of Genbu (flags 0xB054); Kuluu shows it white. Rule not yet established (survey-5ef9-w16)."
   }
  ]
 }
