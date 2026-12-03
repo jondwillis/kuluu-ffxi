@@ -2572,7 +2572,7 @@
    "owner_bead": "kuluu-next-f6s0.27.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research only (282a936a); paired trial kuluu-next-f6s0.27.6.1 open | 2026-12-03 survey-5ef9-w10: Kuluu stops at the quill numeric entry (yxn4.7); toteboard also needs kuluu-next-f6s0.27.46",
+   "state": "scored: toteboard odds and entrant list rows are different (needs-fix, f6s0.27.46 and f6s0.27.45) from the paired introduction (survey-5ef9-w21 2026-12-03); quill purchase and redemption split to a residual. | Earlier: partial: static research only (282a936a); paired trial kuluu-next-f6s0.27.6.1 open | 2026-12-03 survey-5ef9-w10: Kuluu stops at the quill numeric entry (yxn4.7); toteboard also needs kuluu-next-f6s0.27.46",
    "triage": {
     "fixture_group": "chocobo-racing",
     "reachable_on_xi_trial": "yes (scripts present): globals/hobbies/chocobo_racing/betting.lua, toteboard.lua, chocobucks.lua; ENABLE_CHOCOBO_RACING = true.",
@@ -2609,12 +2609,57 @@
    },
    "evidence": "No scorecard row covers this workflow. Paired open counter first three options match, but Kuluu omits the entrant card. The reference capture came from its control port; the nearby Kuluu character accounts for the visible other nameplate. Staged interior geometry was absent; wagering and settlement remain open. See kuluu-next-f6s0.27.45 and artifacts/chocobet-open94. Paired toteboard shows an odds matrix and countdowns in the reference but none in Kuluu; no wager or settlement was tested. See kuluu-next-f6s0.27.46 and artifacts/chocobet-tote94.",
    "scorecard_rows": [
-    "npc: Chocobet open counter: first three menu options",
-    "npc: Chocobet open counter: entrant list card",
-    "npc: Chocobet open counter: toteboard odds and countdowns"
+    "npc: Chocobet open counter: toteboard odds and countdowns",
+    "npc: Chocobet open counter: entrant list card"
    ],
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): event opcode 0xB4 sub 0x0F/0x10 opens/closes layout chocobor (0x1020aa40/0x1020aae0), sub 0x11/0x12 racecard; c2s 0x09B kind 1 and s2c 0x073 reply (0x100ec280). Clerks 17064070-17064094 zone 70 events 212-337. Ticket purchase and redeem are event dialogue. Related rows: Chocobet open counter menu, entrant list card, toteboard odds. Needs a 0x073 fixture: kuluu-next-f6s0.27.8.1 (bundle kuluu-next-9mxi). | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): Clerks 17064070-17064094 run one event (212..337) holding both windows: B4 11 opens the racecard, B4 0F the odds board, operands Work_Zone[9]/[7]. c2s 0x09B (Param, Kind 1 board/2 racecard). s2c 0x073 (0x100ec280) Ident u32@8 race/grade, 28 u16 odds in quinella order with 4 colour tiers; headers ROM/97/38.DAT 100-102. Opcode 0xBF reads s2c 0x069, not 0x074. Fixture hex chocobet-odds-0x073 on kuluu-next-f6s0.27.8.1; stage an event overlay on clerk 17064070 event 212 and inject after the window opens. Kuluu has no 0x073/0x074 decode and skips B4 0F/10/11/12.",
-   "observation_2026_12_02": "survey-e1c4-zp static research docs/chocobet-research-20261202.md (282a936a): event 212 menu/purchase and 221 redeem decoded; Kuluu stops at the quill numeric input 0x71/0x11 (owner yxn4.7); paired trial kuluu-next-f6s0.27.6.1 (lock); no rows until paired",
+   "observation_2026_12_02": "survey-e1c4-zp static research docs/chocobet-research-20261202.md (282a936a): event 212 menu/purchase and 221 redeem decoded; Kuluu stops at the quill numeric input 0x71/0x11 (owner yxn4.7); paired trial kuluu-next-f6s0.27.6.1 (lock); no rows until paired"
+  },
+  {
+   "family": "activities",
+   "owner_bead": "kuluu-next-f6s0.27.6",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Chocobet: purchase a quill ticket and redeem it",
+   "basis": "Residual of 'Chocobet: view odds, purchase a ticket and redeem it' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "activities: Chocobet: view odds, purchase a ticket and redeem it",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); Kuluu stops at the quill numeric entry (kuluu-next-yxn4.7); reference purchase and redeem not yet paired",
+   "reachability": "betting.lua and toteboard.lua are implemented: 100 gil per quill, 28 quinella pairs, 75% payout, tickets valid 672 races, ticket options collect/keep/dispose.",
+   "triage": {
+    "fixture_group": "chocobo-racing",
+    "reachable_on_xi_trial": "yes (scripts present): globals/hobbies/chocobo_racing/betting.lua, toteboard.lua, chocobucks.lua; ENABLE_CHOCOBO_RACING = true.",
+    "staging": "Character with a registered/raised chocobo (GM debug menu on the VCS chocobo per settings comment), chocobucks/gil; lock server (lease server:lock) for race schedule. Recipe: chocobo-circuit-grandstand (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
+    "kuluu_state": "absent for 0x073/0x09B; that explains the missing odds matrix",
+    "provider": "reachable",
+    "client_contract": "C2S 0x09B (kind 1 = odds) is answered by S2C 0x073 {SlotIndex, Ident=(grade<<18)|raceNo, pad, Odds[28]} (LSB 0x073_chocobo_toteboard.h, citing atom0s XiPackets). Countdowns follow the schedule constants above.",
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "not run: wager and settlement not reached in this session (docs/events-quests-paired-observations-20261201.json)",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/chocobo-circuit-grandstand (local copy artifacts/survey-e1c4/recipes/chocobo-circuit-grandstand/)",
+     "server_class": "lock server (lease server:lock): race schedule (900 s cycle: bets close +47 s, start +359 s, end +555 s) follows the server clock",
+     "characters": "one leased char per side; run sides sequentially on the lock server",
+     "trial_steps": [
+      "Acquire server:lock (scripts/synthetic_provider.py lock acquire); verify clock; stage; start before a +0 s race slot.",
+      "Pass run: !addkeyitem 908, talk to stands NPC, choose option 16 (pass consumed), observe event 210 broadcast.",
+      "Gil run: !delkeyitem 908, option 17 (50 gil).",
+      "Bet before +47 s with 5 quills on a pair; wait to +555 s; redeem the ticket (collect/keep/dispose)."
+     ],
+     "gm_commands": [
+      "!addkeyitem 908 (CHOCOBO_CIRCUIT_GRANDSTAND_PASS): grandstand option 16 consumes it; option 17 charges 50 gil",
+      "!zone <Chocobo_Circuit zone id from zone_settings.sql> then walk to the stands NPC (stands.lua, event 261 + index)",
+      "Chocobet counter (betting.lua): 100 gil per quill, up to 999 quills, 28 pairs, 75% payout; ticket item 2479 valid 672 races"
+     ],
+     "expect_observations": [
+      "Entry menu rows, fee/pass consumption, race card, bet window closing line, odds board, result and payout"
+     ],
+     "restore": "Replay common restore for @c; release server:lock.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    },
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 7]: Lock server: staging recipe chocobo-circuit-grandstand (docs/trial-staging-recipes-20261201.json) plus synthetic s2c 0x073 toteboard fixture via scripts/synthetic_provider.py; walk view odds -> purchase -> redeem at the Chocobet counter. Evidence: LSB has 0x073 toteboard writer; scorecard aliases exist only for 'npc: Chocobet open counter: first three menu options' (matched) and toteboard/entrant rows (f6s0.27.45/.46 missing); ticket purchase/redeem have no row.",
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lock clock bundle kuluu-next-vw15]: Group C step 3: real 900 s race cycle needed for purchase and redeem; the odds screen alone can use the 0x073 fixture in 9mxi. Bead f6s0.27.6 now tracked by kuluu-next-vw15. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
+   },
    "needs": "kuluu-next-yxn4.7"
   },
   {
@@ -2717,7 +2762,7 @@
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
    "reachability": "xi-trial with ENABLE_CHOCOBO_RAISING: recipe chocobo-raising-forget (docs/trial-staging-recipes-20261201.json); open the stable clerk plan window and the condition view in both clients.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9.",
+   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21): the Kuluu naming bug (f6s0.27.7.8) blocks every Kuluu raising flow; 0xAA (f6s0.27.7.4) blocks only the scene clock hour. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9.",
    "triage": {
     "fixture_group": "chocobo-raising",
     "provider": "reachable",
@@ -2725,7 +2770,7 @@
     "staging": "Raised chocobo via GM debug menu; compare condition view, care plan and schedule rows.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    },
-   "needs": "kuluu-next-f6s0.27.7.4"
+   "needs": "kuluu-next-f6s0.27.7.8"
   },
   {
    "family": "activities",
@@ -2737,7 +2782,7 @@
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
    "reachability": "xi-trial: choose give-up and retire from the trainer menu on a disposable raised chocobo (char_chocobos restore replays).",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9.",
+   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21): the Kuluu naming bug (f6s0.27.7.8) blocks every Kuluu raising flow; 0xAA (f6s0.27.7.4) blocks only the scene clock hour. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9.",
    "triage": {
     "fixture_group": "chocobo-raising",
     "provider": "reachable",
@@ -2745,7 +2790,7 @@
     "staging": "Disposable raised chocobo; restore char_chocobos after the run.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    },
-   "needs": "kuluu-next-f6s0.27.7.4"
+   "needs": "kuluu-next-f6s0.27.7.8"
   },
   {
    "family": "activities",
@@ -2757,7 +2802,27 @@
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
    "reachability": "xi-trial: open the report from the trainer menu, compare the clock text and the cursor row when the menu reopens.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9.",
+   "state": "open: split 2026-12-03 (survey-5ef9-w21): menu cursor memory needs the naming fix (f6s0.27.7.8); the report scene clock hour is its own residual. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9.",
+   "triage": {
+    "fixture_group": "chocobo-raising",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Raised chocobo; reopen the trainer menu twice per client.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   },
+   "needs": "kuluu-next-f6s0.27.7.8"
+  },
+  {
+   "family": "activities",
+   "owner_bead": "kuluu-next-f6s0.27.7.9",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Chocobo raising: report scene clock hour (event 823)",
+   "basis": "Residual of 'Chocobo raising: report clock and menu cursor memory' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); scene clock holds a stale hour until opcode 0xAA is implemented (kuluu-next-f6s0.27.7.4)",
+   "reachability": "xi-trial: open the report from the trainer menu, compare the clock text and the cursor row when the menu reopens.",
    "triage": {
     "fixture_group": "chocobo-raising",
     "provider": "reachable",
@@ -4344,15 +4409,18 @@
    "existing_row": null,
    "residual_of": "config: Config > Misc. 4: Term Filter On/Display Name Only/Off changes displayed names",
    "reachability": "Client-local: the reference VFS mapping for a test prohibited.txt exists (kuluu-next-vxne.39, closed); Kuluu needs the dictionary loader (kuluu-next-vxne.42) before a paired run shows replaced names.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); waits for the Kuluu loader kuluu-next-vxne.42.",
-   "needs": "kuluu-next-vxne.42",
+   "state": "scored: paired in docs/term-filter-paired-observations-20261203.json (survey-19ec-tf2): On drops listed shout lines and Display Name Only replaces them in the reference, Kuluu shows them unchanged; both different, needs-fix, kuluu-next-vxne.42 (survey-5ef9-w21 2026-12-03). | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waits for the Kuluu loader kuluu-next-vxne.42.",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes once vxne.42 lands",
     "staging": "Mapped test prohibited.txt; NPC or item names containing a listed term; compare each of the three choices.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "config: Term Filter On with prohibited.txt and allowed.txt present drops shout and assist lines containing listed terms, honours (i) and (n) entries, lets allowed.txt entries through and leaves say unfiltered",
+    "config: Term Filter Display Name Only replaces filtered shout lines with 'Name :  ***This message has been deleted.***'"
+   ]
   },
   {
    "family": "config",
@@ -5178,15 +5246,18 @@
    "existing_row": null,
    "residual_of": "content: Monstrosity: species change, instincts and Pankration participation",
    "reachability": "LSB: c2s 0x102 EXTENDED_JOB mon_data in the Feretory; replies s2c 0x044 and 0x063. Kuluu needs the Customization window (kuluu-next-f6s0.27.23.2, which depends on the 0x102 sender .23.1).",
-   "state": "open: narrowed 2026-12-03 (survey-5ef9): instinct equip split to its own residual (Faculties, f6s0.27.23.3) | open: residual split 2026-12-03 (survey-5ef9-w5); species and instinct equip observed on the reference only; waits for kuluu-next-f6s0.27.23.2.",
-   "needs": "kuluu-next-f6s0.27.23.2",
+   "state": "scored: reference Customization > Species sends 0x102 mask 0x01; Kuluu has no Customization menu (docs/monstrosity-paired-observations-20261202.json step 7); row different, needs-fix (survey-5ef9-w21 2026-12-03). | Earlier: open: narrowed 2026-12-03 (survey-5ef9): instinct equip split to its own residual (Faculties, f6s0.27.23.3) | open: residual split 2026-12-03 (survey-5ef9-w5); species and instinct equip observed on the reference only; waits for kuluu-next-f6s0.27.23.2.",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable",
     "reachable_on_xi_trial": "yes once f6s0.27.23.2 lands",
     "staging": "Monipulator in the Feretory; change species and equip an instinct in each client; compare menu and resulting model.",
-    "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+    "triaged": "survey-5ef9-w5 2026-12-03",
+    "route": "Monipulator in the Feretory (zone 285); Main Menu > Customization in both clients."
+   },
+   "scorecard_rows": [
+    "content: Monstrosity: species change and instinct equip in the Customization menu"
+   ]
   },
   {
    "family": "content",
@@ -5198,15 +5269,19 @@
    "existing_row": null,
    "residual_of": "content: Monstrosity: species change, instincts and Pankration participation",
    "reachability": "LSB: c2s 0x102 EXTENDED_JOB mon_data in the Feretory; replies s2c 0x044 and 0x063. Kuluu needs the Customization window (kuluu-next-f6s0.27.23.3 (Faculties instinct list), which depends on the 0x102 sender .23.1).",
-   "state": "open: split 2026-12-03 (survey-5ef9) from the species-change residual; Kuluu needs the Faculties instinct list (kuluu-next-f6s0.27.23.3).",
-   "needs": "kuluu-next-f6s0.27.23.3",
+   "state": "scored: reference Faculties equip sends 0x102 mask 0x04; Kuluu has no Customization or Faculties menu (docs/monstrosity-paired-observations-20261202.json step 8); rows different or missing, needs-fix (survey-5ef9-w21 2026-12-03). | Earlier: open: split 2026-12-03 (survey-5ef9) from the species-change residual; Kuluu needs the Faculties instinct list (kuluu-next-f6s0.27.23.3).",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable",
     "reachable_on_xi_trial": "yes once f6s0.27.23.2 lands",
     "staging": "Monipulator in the Feretory; change species and equip an instinct in each client; compare menu and resulting model.",
-    "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+    "triaged": "survey-5ef9-w5 2026-12-03",
+    "route": "Monipulator in the Feretory (zone 285); Main Menu > Customization > Faculties in both clients."
+   },
+   "scorecard_rows": [
+    "content: Monstrosity: species change and instinct equip in the Customization menu",
+    "content: Monstrosity: Faculties Type and Refine by cost filters"
+   ]
   },
   {
    "family": "content",
@@ -7038,8 +7113,8 @@
    "existing_row": null,
    "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
    "reachability": "No LSB wire source; lock-server provider recipe in docs/provider-gap-staging-recipes-20261202.md section \"Gap 286\" (lock bundle kuluu-next-ak76).",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); codes 0x20/0x21/0x28/7 already paired; remaining codes unobserved.; needs the runnable lock-bundle Bead kuluu-next-f6s0.27.2.11",
-   "needs": "kuluu-next-f6s0.27.2.11",
+   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.2.11 to lock bundle kuluu-next-ak76; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); codes 0x20/0x21/0x28/7 already paired; remaining codes unobserved.; needs the runnable lock-bundle Bead kuluu-next-f6s0.27.2.11",
+   "needs": "kuluu-next-ak76",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "provider": "lock-server",
@@ -8825,15 +8900,37 @@
    "existing_row": null,
    "residual_of": "world-render: Waterfalls, rivers and lava surfaces",
    "reachability": "Needs Kuluu to hold server y without a floor (kuluu-next-9wsn); the reference already floats at y 102.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9); blocked on kuluu-next-9wsn (docs/residual-routes-paired-w82-20261203.json).",
-   "needs": "kuluu-next-9wsn",
+   "state": "scored: self floorless placement different, needs-fix, kuluu-next-9wsn (w82 pose U1); surface and far-tile fade remain a residual (survey-5ef9-w21 2026-12-03). | Earlier: open: residual split 2026-12-03 (survey-5ef9); blocked on kuluu-next-9wsn (docs/residual-routes-paired-w82-20261203.json).",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes once 9wsn lands",
     "staging": "!pos -290 102 380 106; matched yaw/pitch along the river; count tiles and fade.",
     "triaged": "survey-5ef9 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: North Gustaberg kt river line pose (-290 102 380 106): the player holds server y over empty space"
+   ]
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-fk50.15.3",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "North Gustaberg kt river line surface and far-tile fade at a held floorless pose",
+   "basis": "Residual of 'North Gustaberg kt river line from its floorless pose (-290 102 380 106): surface and far-tile fade' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "world-render: North Gustaberg kt river line from its floorless pose (-290 102 380 106): surface and far-tile fade",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); waits for Kuluu to hold server y without a floor (kuluu-next-9wsn)",
+   "reachability": "Needs Kuluu to hold server y without a floor (kuluu-next-9wsn); the reference already floats at y 102.",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes once 9wsn lands",
+    "staging": "!pos -290 102 380 106; matched yaw/pitch along the river; count tiles and fade.",
+    "triaged": "survey-5ef9 2026-12-03"
+   },
+   "needs": "kuluu-next-9wsn"
   },
   {
    "family": "world-render",
@@ -8844,7 +8941,7 @@
    "owner_bead": "kuluu-next-fk50.15.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w89 2026-12-03: route survey, no trial. Kuluu has no free camera or eye override (key-drive camera sets chase angles only, /noclip keeps grounding) and no server levitation exists, so the floorless pose cannot be held in Kuluu; the reference already holds y 102. Implement Bead kuluu-next-9wsn (Kuluu holds server y without a floor) unblocks the paired kt river and fade band pose | partial: survey-f8a8-w82 2026-12-03: unpaired. Fall base V1 matched the earlier waterfall rows; (-160 0.5 460 106) shows dry rock in both (kw tiles below the floor); the kt river line (-290 102 380 106) is floorless: the reference floats at y 102, Kuluu drops to 39.5, so no equal eye; A2 (-280 103.75 440 106) faces rock in both; La Theine wta4 in rain shows no spray in either, avatar in frame. Needs a free-height matched pose (kuluu-next-73is). Record docs/residual-routes-paired-w82-20261203.json | Earlier: partial: survey-f8a8-w72 2026-12-02: North Gustaberg A1 !pos -300 40 390 106 reached in daytime (Vana 07:19) with matched camera at pitch -0.25 and 0 (eye -300.03 38.40 386.00 in the motion log); both clients show the same rock and bridge and no river tile, so the Gustaberg route is not a paired surface from A1. A2 !pos -280 103.75 440 106 on the river bed faces a rock wall at pitch -0.3, also no tile. Fade band still unpaired; Gustaberg is not scored. Record at docs/residual-routes-paired-w72-20261202.json | Earlier: partial: survey-f8a8-w66 2026-12-02: camera matched in both clients at every eye distance 55-110 yalm in 5-yalm steps (lanes A/B/C, pitch 0 view along the river, eye y recorded; y floor clamp kept the eye above the water sheet), luminance profiles along the river equal within a constant offset with no step at 80-100 yalm; the band stays unobservable in baseline (tile edge-on, cave dark, own avatar blocks the view). Fade band unpaired (needs: kuluu-next-fk50.15.3 plus a lit viewpoint such as the North Gustaberg river tk01..03, unsurveyed) | Earlier: partial: survey-f8a8-w62 2026-12-02: Zeruhn poses at z 125 sit in rock, the camera cannot be matched and the river beyond about 78 yalm is dark; fade band still unpaired (needs: kuluu-next-fk50.15.3 plus a lit bright-cave pose with pitch 0) | Earlier: partial: survey-19ec-wf1 2026-12-02: Zeruhn ramp z -55 to -10 is walkable in both clients but the camera cannot reach pitch 0 there (rock ceiling, lit stretch out of view); La Theine wta4 and wat7 poses show no spray in either client at night or in rain, emitters off screen. Unscored; docs/world-zones-wf1-water-paired-observations-20261202.json | Earlier: partial: survey-f8a8-w48 2026-12-02: repeated at z 18, 78, 108, 128 with matched yaw; still too dark to count tile edges, poses beyond 78 yalms sit inside rock; unscored | Earlier: open: needs a matched camera yaw along the river. The reference exposes no camera yaw getter, so read the d3d8 view matrix as survey-485f-w15 did, or turn the character by DB heading before login. | survey-vt1 2026-12-02: matched yaw reached (DB heading 64 plus scripts/camera_view.py pitch 0 on both; same down-river view), but the cave is too dark at 80-100 yalms to count tile edges in either client, and Kuluu (saved profile, 2560x1600) differs from the reference (1280x720) in aspect. Unscored. Next: stand where the river is lit, or compare luminance profiles along the river axis at a matched 16:9 window. | Route ready on xi-trial (survey-f8a8-w68): lit North Gustaberg river tiles with op 0x2E band (near 60, far 100) at !pos -300 40 390 106, -280 103.75 440 106; see docs/residual-routes-w68-20261202.md",
+   "state": "open: scope note 2026-12-03 (survey-5ef9-w21): the La Theine spray part is tracked by the gap 'La Theine waterfall spray (effe/wata) sway'; this gap keeps only the Zeruhn river far-tile fade band, which needs kuluu-next-9wsn for a held floorless pose. | Earlier: partial: survey-f8a8-w89 2026-12-03: route survey, no trial. Kuluu has no free camera or eye override (key-drive camera sets chase angles only, /noclip keeps grounding) and no server levitation exists, so the floorless pose cannot be held in Kuluu; the reference already holds y 102. Implement Bead kuluu-next-9wsn (Kuluu holds server y without a floor) unblocks the paired kt river and fade band pose | partial: survey-f8a8-w82 2026-12-03: unpaired. Fall base V1 matched the earlier waterfall rows; (-160 0.5 460 106) shows dry rock in both (kw tiles below the floor); the kt river line (-290 102 380 106) is floorless: the reference floats at y 102, Kuluu drops to 39.5, so no equal eye; A2 (-280 103.75 440 106) faces rock in both; La Theine wta4 in rain shows no spray in either, avatar in frame. Needs a free-height matched pose (kuluu-next-73is). Record docs/residual-routes-paired-w82-20261203.json | Earlier: partial: survey-f8a8-w72 2026-12-02: North Gustaberg A1 !pos -300 40 390 106 reached in daytime (Vana 07:19) with matched camera at pitch -0.25 and 0 (eye -300.03 38.40 386.00 in the motion log); both clients show the same rock and bridge and no river tile, so the Gustaberg route is not a paired surface from A1. A2 !pos -280 103.75 440 106 on the river bed faces a rock wall at pitch -0.3, also no tile. Fade band still unpaired; Gustaberg is not scored. Record at docs/residual-routes-paired-w72-20261202.json | Earlier: partial: survey-f8a8-w66 2026-12-02: camera matched in both clients at every eye distance 55-110 yalm in 5-yalm steps (lanes A/B/C, pitch 0 view along the river, eye y recorded; y floor clamp kept the eye above the water sheet), luminance profiles along the river equal within a constant offset with no step at 80-100 yalm; the band stays unobservable in baseline (tile edge-on, cave dark, own avatar blocks the view). Fade band unpaired (needs: kuluu-next-fk50.15.3 plus a lit viewpoint such as the North Gustaberg river tk01..03, unsurveyed) | Earlier: partial: survey-f8a8-w62 2026-12-02: Zeruhn poses at z 125 sit in rock, the camera cannot be matched and the river beyond about 78 yalm is dark; fade band still unpaired (needs: kuluu-next-fk50.15.3 plus a lit bright-cave pose with pitch 0) | Earlier: partial: survey-19ec-wf1 2026-12-02: Zeruhn ramp z -55 to -10 is walkable in both clients but the camera cannot reach pitch 0 there (rock ceiling, lit stretch out of view); La Theine wta4 and wat7 poses show no spray in either client at night or in rain, emitters off screen. Unscored; docs/world-zones-wf1-water-paired-observations-20261202.json | Earlier: partial: survey-f8a8-w48 2026-12-02: repeated at z 18, 78, 108, 128 with matched yaw; still too dark to count tile edges, poses beyond 78 yalms sit inside rock; unscored | Earlier: open: needs a matched camera yaw along the river. The reference exposes no camera yaw getter, so read the d3d8 view matrix as survey-485f-w15 did, or turn the character by DB heading before login. | survey-vt1 2026-12-02: matched yaw reached (DB heading 64 plus scripts/camera_view.py pitch 0 on both; same down-river view), but the cave is too dark at 80-100 yalms to count tile edges in either client, and Kuluu (saved profile, 2560x1600) differs from the reference (1280x720) in aspect. Unscored. Next: stand where the river is lit, or compare luminance profiles along the river axis at a matched 16:9 window. | Route ready on xi-trial (survey-f8a8-w68): lit North Gustaberg river tiles with op 0x2E band (near 60, far 100) at !pos -300 40 390 106, -280 103.75 440 106; see docs/residual-routes-w68-20261202.md",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local",
@@ -15646,8 +15743,8 @@
    "existing_row": null,
    "residual_of": "npc: Greyson: A.M.A.N. Trove orb and voucher exchange",
    "reachability": "Needs non-zero event params in fixture greyson-talk-20082-20085 (kuluu-next-f6s0.27.22.2).",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); waits for the fixture params in kuluu-next-f6s0.27.22.2.",
-   "needs": "kuluu-next-f6s0.27.22.2",
+   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.22.2 to lock bundle kuluu-next-9mxi; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waits for the fixture params in kuluu-next-f6s0.27.22.2.",
+   "needs": "kuluu-next-9mxi",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "event-overlay",
@@ -17213,17 +17310,18 @@
    "owner_bead": "kuluu-next-dwfc.5.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w45 2026-12-02: North Gustaberg dis1 pose paired, no distortion in either client; trigger unidentified so the negative-life branch is untested; residual waits on dwfc.5.3 trigger trace | Earlier: open; w60 stills at the taki pose showed no distortion in either client; no verdict | Earlier: open",
+   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-dwfc.5.3 to the trigger-trace Bead kuluu-next-dwfc.5.17. | Earlier: partial: survey-f8a8-w45 2026-12-02: North Gustaberg dis1 pose paired, no distortion in either client; trigger unidentified so the negative-life branch is untested; residual waits on dwfc.5.3 trigger trace | Earlier: open; w60 stills at the taki pose showed no distortion in either client; no verdict | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h69 (FM-C2)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Negative-life generators' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Negative-life generators' (survey-f8a8-w26)",
+    "route_note": "needs a trigger trace for dis1/b164 (kuluu-next-dwfc.5.17); dwfc.5.3 is the Kuluu fix, not a prerequisite for the observation."
    },
    "scorecard_rows": [
     "world-render: North Gustaberg Amethyst Quadav pose (dis1 site): terrain, quadav and sky draw alike, no distortion either side"
    ],
-   "needs": "kuluu-next-dwfc.5.3"
+   "needs": "kuluu-next-dwfc.5.17"
   },
   {
    "family": "world-render",
@@ -17354,9 +17452,12 @@
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: residual of survey-5ef9-w2; Kuluu has no 0x039 decoder (route docs/effects-gap-routes-survey-5ef9-20261203.md)",
+   "state": "open: route note 2026-12-03 (survey-5ef9-w21): reference leg reachable via !entityvisual nil-actor 0x039; needs kept for the Kuluu decoder. | Earlier: open: residual of survey-5ef9-w2; Kuluu has no 0x039 decoder (route docs/effects-gap-routes-survey-5ef9-20261203.md)",
    "residual_of": "Position-track effects with a nonzero base or spread offset the spawn position (ROM9/0/9.DAT 4bl1, 3os1)",
-   "needs": "kuluu-next-fk50.111"
+   "needs": "kuluu-next-fk50.111",
+   "triage": {
+    "route": "Reference leg: send s2c 0x039 with a nil actor via the `!entityvisual` route (docs/effects-gap-routes-survey-5ef9-20261203.md). Only the reference is observed; Kuluu waits for the 0x039 decoder."
+   }
   },
   {
    "family": "world-render",
@@ -17805,7 +17906,7 @@
    "owner_bead": "kuluu-next-dwfc.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open | survey-19ec-sf1 2026-12-02: split, blocked; residual Bead kuluu-next-dwfc.4.15",
+   "state": "open: needs dropped 2026-12-03 (survey-5ef9-w21); dwfc.4.15 is the trial task for this gap, so the gap is reachable. | Earlier: open | survey-19ec-sf1 2026-12-02: split, blocked; residual Bead kuluu-next-dwfc.4.15",
    "residual_of": "world-render: Scheduler timing: Cure cast gauge runs in real time at reference 30 FPS and Kuluu 60 FPS",
    "evidence": "docs/scheduler-fps-pair-observations-20261202.json",
    "scenario": "Scheduler timing: auto-attack swing (at00) duration matches at 30 FPS in both clients",
@@ -17815,9 +17916,9 @@
     "provider": "xi-trial",
     "staging": "Zone: any field zone with an easy mob. '!changejob WAR 10', '!spawnmob' a weak mob, engage, capture swing frames with per-frame timestamps in both clients at 30 FPS cap (Kuluu 30 FPS; reference FFXI_FPS_LIMIT=30 baseline profile). One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
     "discovered": "2026-12-02 survey-485f-h90",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Scheduler timing' (survey-f8a8-w26)"
-   },
-   "needs": "kuluu-next-dwfc.4.15"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Scheduler timing' (survey-f8a8-w26)",
+    "route_w21": "Forest Hare on xi-trial (passive mob, no spawn command needed); capture the swing in the reference with scripts/capture_windows.py and in Kuluu likewise at 30 FPS."
+   }
   },
   {
    "family": "world-render",
@@ -18071,12 +18172,12 @@
     "fixture_group": "job-combat-gm",
     "discovered": "2026-12-03 survey-19ec-tr1 split",
     "provider": "needs-lock-server-overlay",
-    "lane": "xi-survey"
+    "lane": "xi-survey",
+    "route_w21": "Summon a Trust (lock-server overlay that skips the city zone check, per basis), then enter the Mog House door in both clients; compare dismissal lines and despawn."
    },
    "scenario": "Trust dismissal messages and model despawn on Mog House entry with a Trust out",
-   "state": "open",
-   "basis": "Every Mog House door zone is a city and xi-trial refuses Trust magic there; zoning dismisses Trusts. Needs a lock-server Lua overlay on scripts/globals/trust.lua that skips the zone check, then entry through the door in both clients.",
-   "needs": "kuluu-next-f6s0.51"
+   "state": "open: needs dropped 2026-12-03 (survey-5ef9-w21); f6s0.51 is this gap's owner, so the dependency was circular. | Earlier: open",
+   "basis": "Every Mog House door zone is a city and xi-trial refuses Trust magic there; zoning dismisses Trusts. Needs a lock-server Lua overlay on scripts/globals/trust.lua that skips the zone check, then entry through the door in both clients."
   },
   {
    "family": "trust",
@@ -18360,7 +18461,29 @@
     "staging": "Mog House with a placed Orchestrion and the sheet-music key items; staging steps in docs/orchestrion-song-paging-paired-observations-20261203.json (fixture). xi-trial, one pair.",
     "discovered": "2026-12-03 survey-19ec-sp2 (split)"
    },
-   "state": "open",
+   "state": "scored: Kuluu lacks the 16th track and the Next/Previous page rows, different, needs-fix, kuluu-next-zm81.32 (docs/orchestrion-song-paging-paired-observations-20261203.json); pages 2 to 4 contents split to a residual (survey-5ef9-w21 2026-12-03).",
+   "scorecard_rows": [
+    "audio: Orchestrion song list page 1: the 16th track (Tu'Lia) and the Next page row",
+    "audio: Orchestrion song list: Next page and Previous page open pages 2 to 4 (16 tracks per page, page 4 has 5 named tracks and 11 locked rows)"
+   ]
+  },
+  {
+   "family": "audio",
+   "owner_bead": "kuluu-next-zm81.14",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Orchestrion song list pages 2 to 4 contents on Kuluu: track names and locked rows",
+   "basis": "Residual of 'Orchestrion song list pages 2 to 4 on Kuluu: track names, locked rows and page navigation' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "audio: Orchestrion song list pages 2 to 4 on Kuluu: track names, locked rows and page navigation",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); Kuluu cannot reach pages 2 to 4 until the page rows exist (kuluu-next-zm81.32)",
+   "reachability": "LSB scripts/globals/symphonic_curator.lua plus charutils.cpp:7749 isOrchestrionPlaced; moghouse.lua offers songs only for Spinet and Nanaa statues when no Orchestrion is placed; visitor playback is unverified",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "reachable-with-staging",
+    "staging": "Mog House with a placed Orchestrion and the sheet-music key items; staging steps in docs/orchestrion-song-paging-paired-observations-20261203.json (fixture). xi-trial, one pair.",
+    "discovered": "2026-12-03 survey-19ec-sp2 (split)"
+   },
    "needs": "kuluu-next-zm81.32"
   },
   {
@@ -18491,7 +18614,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: 2026-12-02 survey-ak2: ak76-lock1 G4 and lock4 not_run show Sprint unreachable on the level 1 trial character; the Petra-held gate (code 0x17) was not reached on either client.",
+   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.2.15 to lock bundle kuluu-next-ak76; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: 2026-12-02 survey-ak2: ak76-lock1 G4 and lock4 not_run show Sprint unreachable on the level 1 trial character; the Petra-held gate (code 0x17) was not reached on either client.",
    "reason": "Trial the flagged 0x0E6 Sprint packet with and without a Petra and record the text on both clients.",
    "residual_of": "instances: Ballista: Rook proximity chat lines",
    "triage": {
@@ -18501,7 +18624,7 @@
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixtures in lock bundle kuluu-next-ak76"
    },
-   "needs": "kuluu-next-f6s0.27.2.15"
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "npc",
@@ -19266,12 +19389,12 @@
    "owner_bead": "kuluu-next-1yjl.35",
    "priority": 3,
    "confidence": "exists",
-   "state": "open (split 2026-12-03 survey-19ec from the Assist moderation pairing)",
-   "needs": "kuluu-next-1yjl.69",
+   "state": "open: needs dropped 2026-12-03 (survey-5ef9-w21); 1yjl.69 is the Kuluu implementation, the reference leg and Kuluu absence are observable now. | Earlier: open (split 2026-12-03 survey-19ec from the Assist moderation pairing)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
-    "discovered": "2026-12-03 survey-19ec split"
+    "discovered": "2026-12-03 survey-19ec split",
+    "route_w21": "Two characters on xi-trial, one per client, issuer staged per reachability/state; the Kuluu Mute List (kuluu-next-1yjl.69) is the fix for the expected difference, not a prerequisite for the paired observation."
    },
    "residual_of": "Assist moderation: charlnk Warn, Thumbs Up and Mute gates on received Assist lines, and the c2s 0x0B7 replies 306-315"
   },
@@ -19284,12 +19407,12 @@
    "owner_bead": "kuluu-next-1yjl.35",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: staging via chars/char_flags muted bit and charvars; one eligible pair at a time re-zoning",
-   "needs": "kuluu-next-1yjl.69",
+   "state": "open: needs dropped 2026-12-03 (survey-5ef9-w21); 1yjl.69 is the Kuluu implementation, the reference leg and Kuluu absence are observable now. | Earlier: open: staging via chars/char_flags muted bit and charvars; one eligible pair at a time re-zoning",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
-    "discovered": "2026-12-02 survey-social3 (split)"
+    "discovered": "2026-12-02 survey-social3 (split)",
+    "route_w21": "Two characters on xi-trial, one per client, issuer staged per reachability/state; the Kuluu Mute List (kuluu-next-1yjl.69) is the fix for the expected difference, not a prerequisite for the paired observation."
    },
    "residual_of": "chat: Assist channel (/assistj, /assiste) delivery and Assist chat warnings",
    "scorecard_rows": []
@@ -19395,14 +19518,34 @@
    "owner_bead": "kuluu-next-dwfc.5.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
-   "needs": "kuluu-next-dwfc.5.1.1",
+   "state": "scored: event 175 stall after line 3 different, needs-fix, kuluu-next-dwfc.5.1.1; mode 6 framing split to a residual (survey-5ef9-w21 2026-12-03). | Earlier: open",
    "residual_of": "world-render: Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-scene3"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Southern San d'Oria [S] !cs 175 80 72: Kuluu stops cue and dialog output after the third Mayakov line (e040)"
+   ]
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-dwfc.5.1",
+   "priority": 2,
+   "confidence": "exists",
+   "scenario": "Camera route attach mode 6 shot framing (e094, e098, e161) in zone 80 event 175",
+   "basis": "Residual of 'Camera route attach mode 6 shots (e094, e098, e161) after the third Mayakov line of zone 80 event 175' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "world-render: Camera route attach mode 6 shots (e094, e098, e161) after the third Mayakov line of zone 80 event 175",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); mode-6 chunks never run in Kuluu until the e040 stall is fixed (kuluu-next-dwfc.5.1.1)",
+   "reachability": "Zone 80 !cs 175 80 72; Kuluu event stalls after the e040 line, so the mode-6 camera chunks never run in Kuluu. Needs: the Kuluu stall after e040 fixed first",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-scene3"
+   },
+   "needs": "kuluu-next-dwfc.5.1.1"
   },
   {
    "family": "world-render",
@@ -19652,14 +19795,14 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "synthetic-provider (packet-injection): fixture ballista-0x0c9-general-chevrons",
-   "state": "open",
+   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.2.20 to lock bundle kuluu-next-ak76; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open",
    "reason": "0x053 injection of 219 and 227 was paired (conflict-text S10b, S10c) but the reference printed uninitialised bytes from short fixtures. Real carrier of 219/227 is unidentified. Needs full-length fixtures.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "survey_ak2": "2026-12-02 split from the chevron gap; observations in docs/ak76-conflict-text-paired-observations-20261202.json S10b/S10c are undecided rows, not a score"
    },
    "residual_of": "status: Check window: Ballista chevron row and chevron chat line from 0x0C9",
-   "needs": "kuluu-next-f6s0.27.2.20"
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "movement",
@@ -19969,7 +20112,7 @@
    "owner_bead": "kuluu-next-f6s0.27.69",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.69.2 to lock bundle kuluu-next-4y3c; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open",
    "reason": "w63 observed: Kuluu logs the 'Preparing teleport' line as chat channel say while the reference logs modes 151 then 190; chamber music 0x8F not observed; rows Confirm re-entry/battle conditions not opened; 3-minute expiry not run.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded.",
    "triage": {
@@ -19989,7 +20132,7 @@
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 78 Entry Gate 17097343 event 2 (chamber menu 8054-8056, rules 8086-8116); zone actor 2147483632 event 3 (entry 8057-8059, refusals 8069/8073/8081). Fixture einherjar-runtime-enable. Missing row for the chamber menu and refusals.",
    "observation_2026_12_02": "2026-12-02 survey-e1c4: owner moved to Einherjar epic kuluu-next-f6s0.27.69",
    "residual_of": "Einherjar: enter Wings I-III through a reservation and Glowing Lamp admission",
-   "needs": "kuluu-next-f6s0.27.69.2"
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "communication",
@@ -20178,7 +20321,7 @@
    "owner_bead": "kuluu-next-dwfc.2.2",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w98 2026-12-03 reference scored 11 of 15 and 6 of 12 presses sent about 0.7 s after the arrow frame; Kuluu scored all; arrow onset and press arrival not on one clock",
+   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-dwfc.2.9 to lock bundle kuluu-next-4y3c; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: survey-f8a8-w98 2026-12-03 reference scored 11 of 15 and 6 of 12 presses sent about 0.7 s after the arrow frame; Kuluu scored all; arrow onset and press arrival not on one clock",
    "reason": "Measure the reference arrow onset, end and press acceptance on one clock, then compare with Kuluu.",
    "residual_of": "Fight arrow scoring on the November pin: stamina arithmetic and wrong-direction penalty with a known 0x115",
    "triage": {
@@ -20187,7 +20330,7 @@
     "discovered": "2026-12-03 survey-f8a8-w98",
     "staging": "Lock server shim fishing-0x115-fight-serve-known; numpad presses at controlled delays after arrow onset."
    },
-   "needs": "kuluu-next-dwfc.2.9"
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "config",
