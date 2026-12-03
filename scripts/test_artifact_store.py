@@ -125,6 +125,24 @@ class ArtifactStore(unittest.TestCase):
         store.offload('case', 'first')
         self.assertEqual((Path(self.tiers[0]['root']) / 'case' / 'sub' / 'data').stat().st_ino, inode)
 
+    def test_source_change_during_copy_leaves_a_partial_and_no_index_entry(self):
+        directory = self.make()
+        real = store.rsync
+        def writer(source, destination):
+            real(source, destination)
+            (directory / 'sub' / 'data').write_bytes(b'changed')
+        with patch.object(store, 'rsync', writer):
+            with self.assertRaisesRegex(RuntimeError, 'changed during the copy'):
+                store.offload('case', 'first')
+        root = Path(self.tiers[0]['root'])
+        self.assertTrue((root / 'case.partial').exists())
+        self.assertFalse((root / 'case').exists())
+        self.assertIsNone(store.load_entry('case'))
+        self.assertFalse(directory.is_symlink())
+        os.utime(directory / 'sub' / 'data', (1, 1))
+        store.offload('case', 'first')
+        self.assertEqual((self.artifacts / 'case' / 'sub' / 'data').read_bytes(), b'changed')
+
     def test_adopt_indexes_an_existing_link(self):
         remote = Path(self.tiers[1]['mount']) / 'old' / 'case'
         (remote / 'sub').mkdir(parents=True)

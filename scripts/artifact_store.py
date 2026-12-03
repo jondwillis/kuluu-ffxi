@@ -269,7 +269,7 @@ def eligible(name, *, idle_hours=IDLE_HOURS, tracked=None):
 
 def rsync(source, destination):
     destination.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['rsync', '-rlt', f'{source}/', f'{destination}/'], check=True)
+    subprocess.run(['rsync', '-rlt', '--delete', f'{source}/', f'{destination}/'], check=True)
 
 
 def copy_verified(source, destination, manifest):
@@ -314,11 +314,13 @@ def offload(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
     if shutil.disk_usage(tier['root']).free < total_bytes(before) * 1.05:
         fail(f'{tier_name} has too little free space for {name}')
     copy_verified(source, destination, before)
+    if comparable(manifest_of(source)) != comparable(before):
+        # A writer touched the source during the copy. Keep the copy as a partial that the next run tops up.
+        os.rename(destination, destination.with_name(destination.name + PARTIAL))
+        fail(f'{name} changed during the copy; the copy is kept as a partial in {tier_name} and the local directory is kept')
     entry = {'name': name, 'bytes': total_bytes(before), 'files': len(before),
              'tiers': {tier_name: str(destination)}, 'created': time.time()}
     save_entry(entry, before)
-    if comparable(manifest_of(source)) != comparable(before):
-        fail(f'{name} changed during the copy; the copy stays in {tier_name} and the local directory is kept')
     retired = source.with_name(name + '.offloading')
     os.rename(source, retired)
     try:
@@ -330,7 +332,13 @@ def offload(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
             source.unlink()
         os.rename(retired, source)
         raise
-    shutil.rmtree(retired)
+    for attempt in range(3):
+        try:
+            shutil.rmtree(retired)
+            break
+        except OSError:
+            # Finder can write a .DS_Store into the directory while it is deleted. The verified copy is already live.
+            time.sleep(2)
     return entry
 
 
@@ -440,7 +448,7 @@ def plan(min_bytes=MIN_BYTES, idle_hours=IDLE_HOURS):
     return sorted(rows, key=lambda row: -row['bytes'])
 
 
-def offload_until(free_target_gib, tier_name, idle_hours, jobs=1):
+def offload_until(free_target_gib, tier_name, idle_hours, jobs=1, exclude=()):
     """Offload the largest idle directories, `jobs` at a time, until the local free target is met.
 
     Small files make one SMB copy latency-bound, so concurrent copies raise throughput.
@@ -448,14 +456,19 @@ def offload_until(free_target_gib, tier_name, idle_hours, jobs=1):
     """
     rows = plan(idle_hours=idle_hours)
     results = [{'name': r['name'], 'skipped': r['blocked']} for r in rows if r['blocked']]
-    queue = [r for r in rows if not r['blocked']]
+    queue = [r for r in rows if not r['blocked'] and r['name'] not in exclude]
     pending, guard = [0], threading.Lock()
+
+    tier_root = tier_named(load_config(), tier_name)['root']
 
     def work(row):
         with guard:
-            free = shutil.disk_usage(ARTIFACTS).free
-            if free + pending[0] >= free_target_gib * 2 ** 30:
+            if shutil.disk_usage(ARTIFACTS).free + pending[0] >= free_target_gib * 2 ** 30:
                 return None
+            if shutil.disk_usage(tier_root).free - pending[0] < row['bytes'] * 1.05:
+                outcome = {'name': row['name'], 'skipped': f'does not fit in {tier_name}'}
+                print(json.dumps(outcome), flush=True)
+                return outcome
             pending[0] += row['bytes']
         try:
             entry = offload(row['name'], tier_name, idle_hours=idle_hours)
@@ -501,6 +514,7 @@ def main(argv=None):
         if name == 'offload':
             command.add_argument('--until-free-gib', type=float, help='offload largest idle directories until this much is free')
             command.add_argument('--jobs', type=int, default=1, help='directories to copy at the same time')
+            command.add_argument('--exclude', action='append', default=[], help='directory to leave in place, such as one a live session writes')
     for name in ('adopt', 'fetch'):
         sub.add_parser(name).add_argument('names', nargs='+')
     args = parser.parse_args(argv)
@@ -516,7 +530,7 @@ def main(argv=None):
                 elif args.command == 'relink':
                     result = relink()
                 elif args.command == 'offload' and args.until_free_gib:
-                    result = offload_until(args.until_free_gib, args.tier, args.idle_hours, args.jobs)
+                    result = offload_until(args.until_free_gib, args.tier, args.idle_hours, args.jobs, args.exclude)
                 elif args.command == 'offload':
                     result = [offload(n, args.tier, idle_hours=args.idle_hours) for n in args.names]
                 elif args.command == 'replicate':
