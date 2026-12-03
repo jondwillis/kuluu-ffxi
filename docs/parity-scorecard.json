@@ -20956,9 +20956,47 @@
    "scenario": "Auto-Disconnect: mouse motion and wheel do not reset the idle timer; key, click and pad input do",
    "status": "different",
    "bead": "kuluu-next-vxne.36",
-   "evidence": "original polcore.dll Viewer 1.18.00n (unpacked SHA-256 a92c9aa7..8f6b) and FFXiMain.retail.dll d809ebe3..8e7d48fb, game 30261102_0, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2; static research and Unicorn emulation by survey-485f-h11 2026-12-01 (spec in Bead comments on kuluu-next-vxne.9.5/9.4); Kuluu side from source read of main @ HEAD 2026-12-01 (kuluu/src/view_native/idle_disconnect.rs accept_input; chat_language_filter stored in kuluu-render/src/hud/config_page/pages/global.rs with no mask consumer). Pinned reference port stubs gamecore slots 1148 and 362/363 (reference-defect), so live paired trial waits on kuluu-next-udw2. Live 2026-12-03 (survey-19ec-hp1, kuluu-next-udw2) on the patched reference host (commit 74bae67, baseline, 10 min): one key press (control-port key lshift) at 8:30 after the last input deferred the warning from 9:00 to 9:00 after the key (20:24:02 key, 'Auto-disconnect in 60 seconds.' at 20:33:02, 'Executing auto-disconnect.' at 20:34:03, ending dialog, exit). Mouse motion and Kuluu live behavior were not run.",
+   "evidence": "Live paired trial, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with the host patch scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 (private game namespace with Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference character Surveyfour (char 15) and Kuluu character Surveyfoun (char 16), both in Southern San d'Oria. Kuluu: target/debug/kuluu sha256 7ccd783d..6cf7 (repo HEAD 69dd08d2 at run time), saved profile with explicit Reference Minimum 30 FPS settings in an isolated HOME. survey-19ec-ud3 2026-12-03 (kuluu-next-udw2). Artifacts artifacts/survey-19ec-ud3/ (idle.log, agent1.events, agent.events, m1-m10.png, ref_end.png) and docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json. Timeline (10 min, last input T0): see the per-input rows below. Static rule: original polcore.dll Viewer 1.18.00n (unpacked a92c9aa7..8f6b) and FFXiMain.retail.dll d809ebe3..8e7d48fb (survey-485f-h11). Earlier: survey-19ec-hp1 key at 8:30 deferred the warning by a full period. | Earlier evidence: original polcore.dll Viewer 1.18.00n (unpacked SHA-256 a92c9aa7..8f6b) and FFXiMain.retail.dll d809ebe3..8e7d48fb, game 30261102_0, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2; static research and Unicorn emulation by survey-485f-h11 2026-12-01 (spec in Bead comments on kuluu-next-vxne.9.5/9.4); Kuluu side from source read of main @ HEAD 2026-12-01 (kuluu/src/view_native/idle_disconnect.rs accept_input; chat_language_filter stored in kuluu-render/src/hud/config_page/pages/global.rs with no mask consumer). Pinned reference port stubs gamecore slots 1148 and 362/363 (reference-defect), so live paired trial waits on kuluu-next-udw2. Live 2026-12-03 (survey-19ec-hp1, kuluu-next-udw2) on the patched reference host (commit 74bae67, baseline, 10 min): one key press (control-port key lshift) at 8:30 after the last input deferred the warning from 9:00 to 9:00 after the key (20:24:02 key, 'Auto-disconnect in 60 seconds.' at 20:33:02, 'Executing auto-disconnect.' at 20:34:03, ending dialog, exit). Mouse motion and Kuluu live behavior were not run.",
    "reason_class": "needs-fix",
-   "reason": "Original rule counts buffered key events (press or release), joystick events and left/right/middle button presses only. Kuluu also resets on cursor motion and wheel and ignores key releases. Bead kuluu-next-vxne.36.",
+   "reason": "Reference live: mouse motion does not reset, a left click does, a lone key release did not (injected). Kuluu live: cursor motion resets and a left click resets. Mouse wheel and gamepad input were not run on either client and stay in the census gaps. Kuluu counts cursor motion and wheel as activity; the reference rule does not. Bead kuluu-next-vxne.36.",
+   "identity": "november"
+  },
+  {
+   "scenario": "Auto-Disconnect: mouse motion alone does not reset the idle timer",
+   "status": "different",
+   "bead": "kuluu-next-vxne.36",
+   "evidence": "Live paired trial, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with the host patch scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 (private game namespace with Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference character Surveyfour (char 15) and Kuluu character Surveyfoun (char 16), both in Southern San d'Oria. Kuluu: target/debug/kuluu sha256 7ccd783d..6cf7 (repo HEAD 69dd08d2 at run time), saved profile with explicit Reference Minimum 30 FPS settings in an isolated HOME. survey-19ec-ud3 2026-12-03 (kuluu-next-udw2). Artifacts artifacts/survey-19ec-ud3/ (idle.log, agent1.events, agent.events, m1-m10.png, ref_end.png) and docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json. Reference: last input T0 20:57:25; five SDL pointer-motion events at T0+180 s; 'Auto-disconnect in 60 seconds.' at T0+540 s (21:06:25), the no-reset time, so motion did not restart the timer (artifacts/survey-19ec-ud3/idle.log). Kuluu: last input T0; three key-drive cursor moves at T0+181 s; no warning at T0+540 s (idle_disconnect log shows its first warning later, after the click).",
+   "reason_class": "needs-fix",
+   "reason": "Reference ignores pointer motion for idle; Kuluu restarts the timer on every CursorMoved event (idle_disconnect.rs accept_input). Matches the static rule that motion does not count. Bead kuluu-next-vxne.36.",
+   "family": "config",
+   "identity": "november"
+  },
+  {
+   "scenario": "Auto-Disconnect: a left mouse click restarts the full idle period",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.9.5",
+   "evidence": "Live paired trial, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with the host patch scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 (private game namespace with Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference character Surveyfour (char 15) and Kuluu character Surveyfoun (char 16), both in Southern San d'Oria. Kuluu: target/debug/kuluu sha256 7ccd783d..6cf7 (repo HEAD 69dd08d2 at run time), saved profile with explicit Reference Minimum 30 FPS settings in an isolated HOME. survey-19ec-ud3 2026-12-03 (kuluu-next-udw2). Artifacts artifacts/survey-19ec-ud3/ (idle.log, agent1.events, agent.events, m1-m10.png, ref_end.png) and docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json. Reference: SDL left button down and up at T0+571 s, 31 s after the warning; next warning at T0+1112 s (541 s after the click) and 'Executing auto-disconnect.' at T0+1171 s (600 s after the click), so the click cancelled the pending expiry and restarted the period. Kuluu: key-drive left button down and up at T0+572 s, before its own warning; warning at T0+1111 s, execute at T0+1171 s, process exit 10 s later.",
+   "reason": "Warning at click + 9 min and execute at click + 10 min on both clients, within 1 s. The reference click came after the warning and the Kuluu click before it; Kuluu's post-warning click is a residual census gap. Injected SDL and key-drive pointer events stand in for hardware input.",
+   "family": "config",
+   "identity": "november"
+  },
+  {
+   "scenario": "Auto-Disconnect: an orphan key-up with no preceding key-down does not restart the idle period",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.36",
+   "evidence": "Live paired trial, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with the host patch scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 (private game namespace with Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference character Surveyfour (char 15) and Kuluu character Surveyfoun (char 16), both in Southern San d'Oria. Kuluu: target/debug/kuluu sha256 7ccd783d..6cf7 (repo HEAD 69dd08d2 at run time), saved profile with explicit Reference Minimum 30 FPS settings in an isolated HOME. survey-19ec-ud3 2026-12-03 (kuluu-next-udw2). Artifacts artifacts/survey-19ec-ud3/ (idle.log, agent1.events, agent.events, m1-m10.png, ref_end.png) and docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json. Reference: SDL key-up event for scancode 27 with no preceding key-down at T0+1050 s; the warning still came at T0+1112 s (541 s after the click at T0+571 s), so the orphan release did not defer it. Kuluu: key-drive {key:x,up:true} at T0+1050 s; warning at T0+1111 s, no deferral.",
+   "reason": "Both clients ignored an orphan key-up: reference warning at T0+1112 s and Kuluu at T0+1111 s, neither deferred. A held key released after a long hold (the static rule's buffered release) is a separate residual census gap.",
+   "family": "config",
+   "identity": "november"
+  },
+  {
+   "scenario": "Auto-Disconnect: after the ending dialog appears the process waits for OK",
+   "status": "different",
+   "bead": "kuluu-next-vxne.43",
+   "evidence": "Live paired trial, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with the host patch scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 (private game namespace with Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference character Surveyfour (char 15) and Kuluu character Surveyfoun (char 16), both in Southern San d'Oria. Kuluu: target/debug/kuluu sha256 7ccd783d..6cf7 (repo HEAD 69dd08d2 at run time), saved profile with explicit Reference Minimum 30 FPS settings in an isolated HOME. survey-19ec-ud3 2026-12-03 (kuluu-next-udw2). Artifacts artifacts/survey-19ec-ud3/ (idle.log, agent1.events, agent.events, m1-m10.png, ref_end.png) and docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json. Reference: ending dialog from T0+1171 s (artifacts/survey-19ec-ud3/ref_end.png); the process was still alive and answering control 4.5 min later and exited with code 0 only after Enter. Kuluu: the process exited 10 s after the execute line (its ENDING_GRACE_SECS). The 2026-11-28 reference run exited before OK (docs/config-client-local-paired-observations-20261128.json case auto-disconnect).",
+   "reason_class": "needs-fix",
+   "reason": "The latest reference run held the dialog 4.5 min until OK; Kuluu exits 10 s after execute. The 2026-11-28 run exited with the dialog open, so kuluu-next-vxne.43 requires a fresh run on both reference builds before implementation.",
+   "family": "config",
    "identity": "november"
   },
   {
@@ -20966,9 +21004,18 @@
    "scenario": "Chat Language Filter ON masks profanity in received chat bodies with the sender name intact",
    "status": "different",
    "bead": "kuluu-next-vxne.37",
-   "evidence": "original polcore.dll Viewer 1.18.00n (unpacked SHA-256 a92c9aa7..8f6b) and FFXiMain.retail.dll d809ebe3..8e7d48fb, game 30261102_0, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2; static research and Unicorn emulation by survey-485f-h11 2026-12-01 (spec in Bead comments on kuluu-next-vxne.9.5/9.4); Kuluu side from source read of main @ HEAD 2026-12-01 (kuluu/src/view_native/idle_disconnect.rs accept_input; chat_language_filter stored in kuluu-render/src/hud/config_page/pages/global.rs with no mask consumer). Pinned reference port stubs gamecore slots 1148 and 362/363 (reference-defect), so live paired trial waits on kuluu-next-udw2. Live paired trial 2026-12-03 (survey-19ec-hp1, kuluu-next-udw2): patched reference host (/Users/jon/src/xi-ref-idlemask, commit 74bae67, patch scripts/reference-patches/idle-activity-dic-mask.patch sha256 ccd9e868..dd849604, baseline profile, game 30261102_0, vulgar2.dic d0f945de...) as receiver with Chat Language Filter ON: a /tell 'test fuck test' from a Kuluu sender shows 'test ???? test' with the sender prefix intact and the control 'test hello test' unchanged; after selecting OFF the same tell shows 'test fuck test'. Kuluu self-tell with the filter default ON shows 'test fuck test' unmasked (agent socket chat_line). Artifacts artifacts/survey-19ec-hp1/ (r15.png, r16.png, idle.log). Say, shout, party and linkshell were not observed.",
+   "evidence": "Live paired trial, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with the host patch scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 (private game namespace with Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference character Surveyfour (char 15) and Kuluu character Surveyfoun (char 16), both in Southern San d'Oria. Kuluu: target/debug/kuluu sha256 7ccd783d..6cf7 (repo HEAD 69dd08d2 at run time), saved profile with explicit Reference Minimum 30 FPS settings in an isolated HOME. survey-19ec-ud3 2026-12-03 (kuluu-next-udw2). Artifacts artifacts/survey-19ec-ud3/ (idle.log, agent1.events, agent.events, m1-m10.png, ref_end.png) and docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json. Reference receiver with the filter ON (default, verified in Config > Global, m5.png): Kuluu sender 'test fuck test' arrives as 'test ???? test' with the sender prefix intact on say, tell, emote, party and linkshell; the control 'test hello test' is unchanged on say, party and linkshell; shout or yell also masked (mode 10, the two lines were sent back to back and one arrived). Kuluu receiver with the filter at its default ON: the reference sender's 'test fuck test' shows unmasked on say, tell, emote and linkshell, and 'test fuck party' on party (agent socket chat_line events, artifacts/survey-19ec-ud3/agent1.events). Static rule: survey-485f-h11, docs/config-langfilter-autodisconnect-static-research-20261203.md. | Earlier evidence: original polcore.dll Viewer 1.18.00n (unpacked SHA-256 a92c9aa7..8f6b) and FFXiMain.retail.dll d809ebe3..8e7d48fb, game 30261102_0, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2; static research and Unicorn emulation by survey-485f-h11 2026-12-01 (spec in Bead comments on kuluu-next-vxne.9.5/9.4); Kuluu side from source read of main @ HEAD 2026-12-01 (kuluu/src/view_native/idle_disconnect.rs accept_input; chat_language_filter stored in kuluu-render/src/hud/config_page/pages/global.rs with no mask consumer). Pinned reference port stubs gamecore slots 1148 and 362/363 (reference-defect), so live paired trial waits on kuluu-next-udw2. Live paired trial 2026-12-03 (survey-19ec-hp1, kuluu-next-udw2): patched reference host (/Users/jon/src/xi-ref-idlemask, commit 74bae67, patch scripts/reference-patches/idle-activity-dic-mask.patch sha256 ccd9e868..dd849604, baseline profile, game 30261102_0, vulgar2.dic d0f945de...) as receiver with Chat Language Filter ON: a /tell 'test fuck test' from a Kuluu sender shows 'test ???? test' with the sender prefix intact and the control 'test hello test' unchanged; after selecting OFF the same tell shows 'test fuck test'. Kuluu self-tell with the filter default ON shows 'test fuck test' unmasked (agent socket chat_line). Artifacts artifacts/survey-19ec-hp1/ (r15.png, r16.png, idle.log). Say, shout, party and linkshell were not observed.",
    "reason_class": "needs-fix",
-   "reason": "The original client masks vulgar2.dic terms at log-write time for chat modes 0,1,3,4,5,8,26,27,33-35 (body) and 13-16,28 (whole line). Kuluu stores the option but applies no mask. Bead kuluu-next-vxne.37.",
+   "reason": "Reference masks the dictionary word in the body on every channel tried and keeps the sender name; Kuluu stores the option and applies no mask (no reader of chat_language_filter outside global.rs). Dictionary source stays undecided (installed vulgar2.dic at run time versus owned data). Bead kuluu-next-vxne.37.",
+   "identity": "november"
+  },
+  {
+   "scenario": "Chat Language Filter OFF shows the profanity unchanged in say, tell, emote and linkshell",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.9.4",
+   "evidence": "Live paired trial, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with the host patch scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 (private game namespace with Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference character Surveyfour (char 15) and Kuluu character Surveyfoun (char 16), both in Southern San d'Oria. Kuluu: target/debug/kuluu sha256 7ccd783d..6cf7 (repo HEAD 69dd08d2 at run time), saved profile with explicit Reference Minimum 30 FPS settings in an isolated HOME. survey-19ec-ud3 2026-12-03 (kuluu-next-udw2). Artifacts artifacts/survey-19ec-ud3/ (idle.log, agent1.events, agent.events, m1-m10.png, ref_end.png) and docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json. Reference receiver with the filter OFF (m6.png, m8.png): Kuluu sender 'test fuck test' arrives plain on say (seq 17), tell (18), emote (19), shout or yell (20), party (25) and linkshell (34). Kuluu receiver launched with chat_language_filter 0 in its isolated client-config.json for char 16 (the page value was not read back): the reference sender's 'test fuck test' shows plain on say, tell, emote and linkshell (agent.events).",
+   "reason": "Both clients show the word unchanged with the filter OFF. Kuluu shows it unchanged with ON as well, so the row says nothing about toggling; that is the ON row. The Kuluu OFF value rests on the config file, not a page readback.",
+   "family": "config",
    "identity": "november"
   },
   {
@@ -24979,11 +25026,11 @@
   {
    "family": "slash-commands",
    "scenario": "Dream Bell: a level 99 performer's /bell c4 shows the bell-ringing pose on a nearby listener",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.42",
-   "evidence": "docs/two-client-social-paired-observations-20261202.json#F_dream_bell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.74",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.dream_bell and artifacts/survey-soc6/cap/DBR_bell (survey-19ec-em1 and survey-19ec-soc6, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022)",
    "reason_class": "needs-fix",
-   "reason": "Kuluu listener renders the reference performer pose; the reference listener half and audio were not captured.",
+   "reason": "The reference listener of a reference /bell draws a standing arm-swing of about 2.5 s. A Kuluu listener of the reference /bell c4 draws a 3 s crouch, the same pose as its /kneel. The Kuluu performer seen by a reference listener matches (separate row).",
    "identity": "november"
   },
   {
@@ -27728,6 +27775,111 @@
    "bead": "kuluu-next-dwfc.4",
    "evidence": "docs/scheduler-fps-pair-observations-20261202.json case c_ref_fps_limit_24",
    "reason": "Reference keeps 60 sixtieths/s and a 1.5 Hz walk cycle at 24 FPS; no slow-down, Kuluu also real time.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /doubt, /shocked and /sulk by a reference Galka performer: reference gesture, Kuluu observer no motion",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference observer draws a gesture in 1 to 3 s (motion 8.6 to 15.7); the Kuluu observer shows only noise. Same difference as the Hume, Elvaan and Mithra rows.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /huh and /hurray by a reference Galka performer: reference arm gestures, Kuluu observer crouch",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "Reference draws an arm gesture; Kuluu draws a crouch (motion 31 and 35).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of untargeted /slap by a reference Galka performer: reference no motion, Kuluu observer extends an arm",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference observer shows no motion over 10 s; the Kuluu observer shows an arm extension at 1 to 3 s.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /doze by a reference Galka performer: no visible motion in either client",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "Both observers show only noise; the text line 'dozes off quietly.' appears in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /jump by a reference Galka performer: the reference observer draws a jump, the Kuluu observer no motion",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.11.1",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "Reference observer motion peaks at 23.7 at about 2 s after the send; the Kuluu observer shows noise only. Kuluu cannot send /jump (kuluu-next-1yjl.11.1).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of a no-argument /aim by a reference Galka performer: reference no motion and a local error, Kuluu observer arm motion",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference performer's /aim prints 'Failed to execute command.' and the reference observer shows no motion. The Kuluu observer shows arm motion at 1 to 4 s in that window; its cause is not isolated (the previous emote was a no-motion /jobemote). Treated as a difference until a re-trial isolates it.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of a no-argument /jobemote by a reference Galka NIN performer: no motion in either client",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference prints a command error on the performer and relays nothing; neither observer shows motion. The text variant stays on its own row.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view in a reference client of /doubt, /shocked, /sulk, /huh and /hurray sent by a Kuluu Galka performer",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.kuluu_galka_performer (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference observer draws the same gesture class and strength as for a reference performer; slap and doze draw nothing, as for a reference performer.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Dream Bell: a Kuluu performer's /bell c4 and /bell c5 seen by a reference listener, with a /kneel control",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.42",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.dream_bell (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference listener draws a standing arm-swing of about 2.5 s for both, the same pose the reference draws for its own performer's /bell; /kneel draws a crouch.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Title screen loop: one random 0xAF member per group, played in group order mov, ex1, ex2, ex3 each cycle",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.9",
+   "evidence": "artifacts/survey-19ec-tc1/clips.jsonl (sha256 d6a75588..., scripts/reference_title_clips.py, MacBookPro 2026-12-02, pin 4cb22de baseline, game 30261102_0, 1800 s, 3 cycles); Kuluu kuluu::launcher_camera trace from survey-19ec-ts1 2026-12-03 (1500 s title idle, isolated HOME saved profile, mask 0xFFF) recorded in the census gap state",
+   "reason": "Reference cycles mov5/ex1c/ex2b/ex3d, mov3/ex1c/ex2c/ex3e, mov3/ex1b/ex2a; Kuluu mov7/ex1c/ex2a/ex3c, mov7/ex1a/ex2a. Same structure, one random member per group in group order with all four groups gated on; picks differ only by randomness.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Title screen loop: clip start-to-start durations per routine",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.9",
+   "reason_class": "needs-fix",
+   "evidence": "artifacts/survey-19ec-tc1/clips.jsonl (sha256 d6a75588..., scripts/reference_title_clips.py, MacBookPro 2026-12-02, pin 4cb22de baseline, game 30261102_0, 1800 s, 3 cycles); Kuluu kuluu::launcher_camera trace from survey-19ec-ts1 2026-12-03 (1500 s title idle, isolated HOME saved profile, mask 0xFFF) recorded in the census gap state",
+   "reason": "Reference mov, ex1 and ex2 clips each last 169.1-169.5 s (uniform), ex3d 220.7 s, ex3e 247.5 s. Kuluu varies per clip: mov7 163 s, ex1c 166.1 s and ex1a 166 s, ex2a 176 s, ex3c 203 s, ex3e 242.3 s. Same-routine deltas ex1c -3.4 s, ex3e -5.2 s, and mixed signs (mov -6.5, ex2a +6.7) show Kuluu derives clip length by another rule, not a constant offset. kuluu-next-dwfc.5.9 owns the title routine timing.",
    "identity": "november"
   }
  ]

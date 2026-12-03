@@ -1,0 +1,86 @@
+{
+ "schema": "paired-observations/v1",
+ "date": "2026-12-03",
+ "actor": "survey-19ec-em1",
+ "owners": {
+  "emotes": "kuluu-next-1yjl.13",
+  "dream_bell": "kuluu-next-1yjl.42"
+ },
+ "identity": {
+  "host": "MacBookPro.lan (Darwin 27)",
+  "game": "30261102_0",
+  "reference": "4cb22de, run-reference.py --reference-profile baseline --accept-agreement --window 1280x720 --ui 1280x720; controller addon only",
+  "kuluu": "target/debug/kuluu sha256 prefix 7ccd783df022 (repo main 53283123 not rebuilt), run-client.py --menu-profile baseline; observer --graphics-profile saved with KULUU_UNFOCUSED_CONTINUOUS=1, performers minimal-ui 30 FPS",
+  "server": "xi-trial, Bastok Mines 234",
+  "capture": "reference observer: scripts/capture_windows.py by pid, 20 fps requested, 17 to 24 achieved, scale 0.5, 10 s per emote. Kuluu observer: scripts/capture_keydrive.py 12 fps requested, 8 to 9 achieved. Each run started the capture, waited for frames from both, then sent after 1.5 s. Kuluu performers typed through key-drive, so their motion starts about 2 to 3 s after the send time. Motion is the mean absolute pixel difference of a crop of the performer against a pre-send frame, per second; Kuluu observer baseline noise is about 7 to 10, reference about 3 to 4."
+ },
+ "fixture": {
+  "accounts": "tp4 Trialdr/Trialdk (Galka, race 8, NIN/THF 99), tp7 Trialgr/Trialgk (Tarutaru M, race 5), tp8 Trialhr/Trialhk (Hume F, race 2); chars 46,47,52,53,54,55",
+  "layout": "performer (90,-16,-122.1) rot 128; reference observer (84,-16,-125.6) rot 216; Kuluu observer (84,-16,-118.6) rot 0; all set by SQL while the characters were offline, never by setPos. A reference observer that logged in before the performer never listed it (entities radius 30) until the observer relogged; the performer must be in zone first.",
+  "dream_bell": "Dream Bell 18863 written to char_inventory slot 29 of char 55 (and 54 for the reference performer run), char_equip row (slotid 29, equipslotid 0), char_stats mlvl 99; before-state in artifacts/survey-19ec-em1/dbell-before.txt",
+  "restored": "slot 29 back to 17343 x98, char_equip rows deleted, mlvl 75, all six characters back at 234 75,-16,-137.1 rot 128; accounts_sessions empty (SQL checked)"
+ },
+ "cases": {
+  "galka_quiet_emotes": {
+   "inputs": "Reference Galka Trialdr performs /doubt /shocked /sulk /huh /hurray /slap /jump /jobemote /doze /aim; reference Trialgr and Kuluu Trialgk (Tarutaru M) observe",
+   "capture": "artifacts/survey-19ec-em1/cap/GA_* (doze, huh, hurray, jump) and cap/GB_* (doubt, shocked, sulk, slap, jobemote, aim); montages cap/m1.png and cap/gb_m.png",
+   "motion": {
+    "reference_observer": {
+     "doubt": 12.5,
+     "shocked": 15.7,
+     "sulk": 8.6,
+     "huh": 10.2,
+     "hurray": 14.5,
+     "jump": 23.7,
+     "slap": "none",
+     "jobemote": "none",
+     "aim": "none",
+     "doze": "none"
+    },
+    "kuluu_observer": {
+     "doubt": "none",
+     "shocked": "none",
+     "sulk": "none",
+     "huh": "crouch (30.8)",
+     "hurray": "crouch (35)",
+     "slap": "arm extension (24.9)",
+     "jump": "none",
+     "jobemote": "none",
+     "aim": "arm motion at 1 to 4 s (22 to 30), unexplained because the reference performer's local /aim failed and printed the error",
+     "doze": "none"
+    }
+   },
+   "text": "reference performer and observer chat: looks doubtful., looks shocked!, sulks., gives up, confused., gives a triumphant cry!, slaps his own face., dozes off quietly. /jobemote printed '...A command error occurred.' and /aim 'Failed to execute command.' on the performer only; jump prints no line.",
+   "result": "doze matches (no motion in both). doubt, shocked, sulk: the reference draws a gesture, Kuluu none. huh and hurray: the reference draws an arm gesture, Kuluu a crouch. slap: reference none, Kuluu extends an arm. jump: the reference draws a jump, Kuluu none. jobemote: no motion in either. aim: reference none."
+  },
+  "kuluu_galka_performer": {
+   "inputs": "Kuluu Galka Trialdk performs /doubt /shocked /sulk /huh /hurray /slap /doze /jobemote /aim; reference Trialgr observes",
+   "capture": "artifacts/survey-19ec-em1/cap/GK_*",
+   "motion": {
+    "doubt": 10.5,
+    "shocked": 16.7,
+    "sulk": 8.5,
+    "huh": 11.5,
+    "hurray": 14.6,
+    "slap": "none",
+    "doze": "none",
+    "jobemote": "none (no packet)",
+    "aim": "none (no packet)"
+   },
+   "result": "The reference observer draws the doubt, shocked, sulk, huh and hurray gestures with the same motion classes and strengths as for a reference performer. slap and doze draw nothing, as for a reference performer. /jobemote and /aim send no relayed emote line, as the reference performer's local error does."
+  },
+  "dream_bell": {
+   "kuluu_performer_reference_listener": {
+    "inputs": "Kuluu Hume F Trialhk with Dream Bell, level 99, performs /kneel, /bell c4, /bell, /bell c5; reference Trialhr listens at 6.5 yalms",
+    "capture": "cap/DB_kneel, DB_bellc4, DB_bell, DB_bellc5; montage cap/db_m.png",
+    "result": "The reference listener draws /kneel as a crouch of about 3 s, and /bell c4 and /bell c5 as a standing arm-swing of about 2.5 s. /bell with no pitch draws nothing because Kuluu sends no packet (known row). Chat shows only the kneel line; no /bell line."
+   },
+   "reference_performer_reference_listener": {
+    "inputs": "Reference Trialhr with Dream Bell performs /kneel, /bell c4, /bell, /bell c5; reference Trialgr observes",
+    "capture": "cap/DR_*; montage cap/dr_m.png",
+    "result": "The reference listener draws /kneel as a crouch and /bell c4, /bell and /bell c5 as the same standing arm-swing. This is the reference bell pose. Soc6 recorded that a Kuluu listener draws a crouch for the reference /bell c4, the pose it draws for /kneel (artifacts/survey-soc6/cap/DBR_bell vs DBR_kneel)."
+   },
+   "latch": "Both reference listeners had been placed by SQL before login and the performer was in zone first; no static-performer latch appeared."
+  }
+ }
+}

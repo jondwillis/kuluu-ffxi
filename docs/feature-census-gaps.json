@@ -3963,12 +3963,14 @@
     "survey_2026_12_01_xh": "blocked: the reference host stubs this option; no reference behavior to observe.",
     "survey_2026_12_01_xh2": "blocked: the reference host stubs this option; no reference behavior to observe.",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [alias, trial, cost 1]: Alias. Second clause (masking) is tracked by vxne.37; the reference host stubs DicFilter so the reference never masks. Evidence: Scorecard rows exist.",
-    "survey_2026_12_03_hp1": "survey-19ec-hp1 live, patched reference host 74bae67 (kuluu-next-udw2), baseline, game 30261102_0: receiver with filter ON shows a tell 'test fuck test' as 'test ???? test' with the sender prefix intact; OFF shows it plain; control line unchanged. Kuluu self-tell with the default ON shows the word unmasked: needs-fix (kuluu-next-vxne.37). Say, shout, party, linkshell and emote were not observed (receiver and sender were in different zones). Artifacts artifacts/survey-19ec-hp1/."
+    "survey_2026_12_03_hp1": "survey-19ec-hp1 live, patched reference host 74bae67 (kuluu-next-udw2), baseline, game 30261102_0: receiver with filter ON shows a tell 'test fuck test' as 'test ???? test' with the sender prefix intact; OFF shows it plain; control line unchanged. Kuluu self-tell with the default ON shows the word unmasked: needs-fix (kuluu-next-vxne.37). Say, shout, party, linkshell and emote were not observed (receiver and sender were in different zones). Artifacts artifacts/survey-19ec-hp1/.",
+    "survey_2026_12_03_ud3": "survey-19ec-ud3 live, patched reference host 74bae67 (kuluu-next-udw2), both characters in Southern San d'Oria: reference receiver ON masks the word on say, tell, emote, party, linkshell and shout or yell with the sender prefix intact; OFF shows it plain on the same channels; Kuluu shows it plain on ON and OFF (rows config: Chat Language Filter ON masks profanity in received chat bodies with the sender name intact; Chat Language Filter OFF shows the profanity unchanged in say, tell, emote and linkshell). Unpaired branches moved to residual gaps. Artifacts artifacts/survey-19ec-ud3/."
    },
    "evidence": "Row 'Config page Global opens with reference fields' covers fields only. A local retail Viewer vulgar2.dic was found and hashed; its version and successful reference loading remain unqualified. See kuluu-next-vxne.9.4. An isolated dictionary-present/absent trace supports successful vulgar2.dic loading, but the pinned reference host implements DicFilter as a stub, so it cannot establish original filtering behavior. An identified original-binary or independent observable route remains required. See kuluu-next-vxne.9.4. Read-only binary research identified the retail Viewer module and shifted original dictionary slots; their processing code exists, but no filtered-string result or client ON/OFF routing is established. See kuluu-next-vxne.9.4. Isolated emulation of identified retail Viewer slots with the hashed dictionary showed case-insensitive masking for one controlled term and unchanged controls, including a null-handle case. This is function-level evidence only; client ON/OFF routing and parity remain open. See kuluu-next-vxne.9.4 and artifacts/survey-unch94-filter. Original November client wrapper and option callback were identified; controlled emulation shows filtering is invoked only for stored mode zero with a non-null dictionary handle. Visible ON/OFF mapping and affected chat directions remain unverified. See kuluu-next-vxne.9.4. Normal reference Config ON → OFF → ON mapped to original guard mode 0 → 1 → 0 and dictionary handle present → null → present in isolated read-only memory checks. The host filter remains a stub, so visible masking and chat directions are still unverified. See kuluu-next-vxne.9.4. In the stubbed host, local /echo made no filter-slot call; self-tell made one with ON, none OFF and one after ON restored. A self-tell combines sending and receiving, so direction is unresolved. Controlled original-code emulation additionally tested punctuation, spacing, repeated words and full-width cases. See kuluu-next-vxne.9.4. | h7 2026-12-01: Row reason says the reference vocabulary is unknown and the effect stays unobserved.",
    "scorecard_rows": [
     "config: Chat Language Filter ON leaves the tested English profanity unchanged",
-    "config: Chat Language Filter ON masks profanity in received chat bodies with the sender name intact"
+    "config: Chat Language Filter ON masks profanity in received chat bodies with the sender name intact",
+    "config: Chat Language Filter OFF shows the profanity unchanged in say, tell, emote and linkshell"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0x18 ON/OFF, default ON. Masks only incoming 0x017 chat as it is written to the log; not retroactive. The recomp host stubs the dictionary, so the pinned reference cannot show masking. Recipe in kuluu-next-vxne.9.4 on a patched host (udw2, slots 362/363).",
    "alias_sample": "config: Chat Language Filter ON leaves the tested English profanity unchanged"
@@ -3988,11 +3990,14 @@
     "reachable_on_xi_trial": "yes: idle timer is client-driven; trial server accepts logout",
     "staging": "Set Auto-Disconnect to the shortest value; idle without input; record the time and lines until logout.",
     "kuluu_state": "Lead: global.rs has an auto-disconnect field only.",
-    "survey_2026_12_03_hp1": "survey-19ec-hp1 live, patched reference host 74bae67 (kuluu-next-udw2), baseline, 10 min: a key press at 8:30 moved the warning from 9:00 to 9:00 after the key (key 20:24:02, warning 20:33:02, 'Executing auto-disconnect.' 20:34:03, ending dialog, exit). Case 2 matches the static rule. Mouse motion, click, key release, pause and the Kuluu side were not run; the needs-fix rows stay with kuluu-next-vxne.36."
+    "survey_2026_12_03_hp1": "survey-19ec-hp1 live, patched reference host 74bae67 (kuluu-next-udw2), baseline, 10 min: a key press at 8:30 moved the warning from 9:00 to 9:00 after the key (key 20:24:02, warning 20:33:02, 'Executing auto-disconnect.' 20:34:03, ending dialog, exit). Case 2 matches the static rule. Mouse motion, click, key release, pause and the Kuluu side were not run; the needs-fix rows stay with kuluu-next-vxne.36.",
+    "survey_2026_12_03_ud3": "survey-19ec-ud3 live paired, patched reference host 74bae67 and Kuluu, 10 min: motion at 3:00 does not reset the reference (warning at 9:00) but resets Kuluu (needs-fix, vxne.36); a left click resets both (warning click + 9:00, execute click + 10:00); an orphan key-up reset neither (unscored). The reference process stayed on the ending dialog until OK; Kuluu exits 10 s after (row undecided). Unpaired branches moved to residual gaps. Artifacts artifacts/survey-19ec-ud3/."
    },
    "evidence": "docs/config-client-local-paired-observations-20261128.json case auto-disconnect. Timer reset by input and OFF stay as survey items on kuluu-next-vxne.9.5.",
    "scorecard_rows": [
-    "config: Config > Global: Auto-Disconnect 10 minutes warns at 60 seconds remaining, then disconnects and ends the game"
+    "config: Config > Global: Auto-Disconnect 10 minutes warns at 60 seconds remaining, then disconnects and ends the game",
+    "config: Auto-Disconnect: a left mouse click restarts the full idle period",
+    "config: Auto-Disconnect: mouse motion alone does not reset the idle timer"
    ]
   },
   {
@@ -10576,15 +10581,18 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial: level 99 staged pair (tp8 used), Dream Bell by SQL on leased characters",
-   "state": "open: split 2026-12-03 survey-19ec-soc6; the reference listener drew a static performer even for /kneel",
-   "reason": "Place the reference listener and the performer before the listener logs in, keep the performer standing in view after relog, then repeat both directions with a /kneel control. Also decide whether the Kuluu crouch for a reference /bell is the bell pose or the fallback for motion 73.",
+   "state": "scored 2026-12-03 survey-19ec-em1: Dream Bell 18863 staged by SQL on tp8 (restored). A Kuluu performer's /bell c4 and /bell c5 draw a standing arm-swing on a reference listener, matched against the reference performer on a reference listener; /kneel control crouches. The Kuluu listener's crouch for the reference /bell is the kneel fallback, not the bell pose: different needs-fix, kuluu-next-1yjl.74. Evidence docs/observer-emotes-em1-paired-observations-20261203.json#cases.dream_bell.",
+   "reason": "Closed: no residual.",
    "residual_of": "Dream Bell: nearby listeners hear the selected pitches only when bell sounds are enabled",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-03 survey-19ec-soc6 (split)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "slash-commands: Dream Bell: a level 99 performer's /bell c4 shows the bell-ringing pose on a nearby listener",
+    "slash-commands: Dream Bell: a Kuluu performer's /bell c4 and /bell c5 seen by a reference listener, with a /kneel control"
+   ]
   },
   {
    "family": "npc",
@@ -11204,10 +11212,10 @@
    "confidence": "exists",
    "scenario": "Observer view of emote motions beyond /bow and /cheer",
    "reachability": "reachable: 0x05A relay",
-   "state": "partial: 2026-12-02 survey-485f-w46 dense 0.1 s paired bursts with controlled facing, both directions, Elvaan and Mithra performers: Kuluu observer shows no motion for doubt, shocked, sulk, jump and /jobemote rdm, a crouch for huh and a hand raise for untargeted slap (reference: gestures, shrug, no motion for slap); the reference draws Kuluu's sends correctly; Kuluu cannot send /jump; targeted /point and /wave turn the performer only in its own view in the reference, Kuluu reverses this; Galka and Tarutaru performers and a reference observer of a reference jump unobserved | Earlier: partial: 2026-12-02 survey-485f-w39 frontal bursts (3 to 5 yalms, 5 frames) of doubt, shocked, sulk, huh, hurray, slap, /jobemote rdm and /jump in both directions: hurray differs (reference arm gesture, Kuluu observer seated), huh from Kuluu seen by reference shows the reference arm gesture, the rest showed no visible motion at the capture rate and stay inconclusive; aim, other races and controlled facing not observed | Earlier: partial: 2026-12-01 survey-485f-w17 observed 46 emotes ... frontal per-emote gesture class, aim, jobemote, jump and other races unobserved | Earlier: partial: 2026-12-01 survey-485f-w17 observed 46 emotes with the reference character seen in Kuluu and the Kuluu character seen in the reference client (targeted form, profile and rear views); 33 match by gesture class, 6 show no motion in either, doubt, shocked, sulk, huh, hurray and slap differ; untargeted forms matched (survey-e1c4-ye); frontal per-emote gesture class, aim, jobemote, jump and other races unobserved",
-   "reason": "Only /bow and /cheer have observer-view evidence. Capture another player's view of the remaining gestures.",
+   "state": "scored 2026-12-03 survey-19ec-em1: the quiet emotes (doubt, shocked, sulk, huh, hurray, slap, jump, jobemote, doze, aim) paired for a reference Galka performer (reference observer and Kuluu observer, 17 to 24 fps reference) and for a Kuluu Galka performer seen by a reference observer; also closes the reference observer of a reference /jump. 3 rows matched (doze, jobemote, Kuluu performer), 5 different needs-fix (beads 1yjl.33, 1yjl.11.1, 1yjl.13). Evidence docs/observer-emotes-em1-paired-observations-20261203.json. Split: isolate the Kuluu observer arm motion seen during a reference no-argument /aim.",
+   "reason": "Closed except the split /aim residual.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
-   "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. | w9 2026-12-01: same split as the own-view sweep. Remaining: the quiet and unswept emotes. | h7 2026-12-01: Rows cover the observer view.",
+   "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. | w9 2026-12-01: same split as the own-view sweep. Remaining: the quiet and unswept emotes. | h7 2026-12-01: Rows cover the observer view. | survey-19ec-em1 2026-12-03: docs/observer-emotes-em1-paired-observations-20261203.json, artifacts/survey-19ec-em1/cap.",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: emotes are server-relayed",
@@ -11223,31 +11231,35 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial two-client social]: Group G step 2: /aim with a bow, /jobemote, /jump, six differing emotes frontal, one more race. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "scorecard_rows": [
-    "communication: /angry: sampled own and observer motion",
-    "communication: /blush: sampled own and observer motion",
-    "communication: /clap: sampled own and observer motion",
-    "communication: /comfort: sampled own and observer motion",
-    "communication: /cry: sampled own and observer motion",
-    "communication: /fume: sampled own and observer motion",
-    "communication: /dance1: sampled own and observer motion",
-    "communication: /dance2: sampled own and observer motion",
-    "communication: /dance3: sampled own and observer motion",
-    "communication: /dance4: sampled own and observer motion",
-    "communication: /kneel: sampled own and observer motion",
-    "communication: /poke: sampled own and observer motion",
-    "communication: /praise: sampled own and observer motion",
-    "communication: Observer view of emote motions in both client roles: gestures listed in the reason",
-    "communication: Observer view of /slap, /huh, /hurray and /shocked motions",
-    "communication: Emote body motion for /sulk, own and observer view",
-    "communication: Emote motion classes for 33 emotes, own and observer view, targeted form: sigh amazed angry blush bow cheer clap comfort cry disgusted fume goodbye joy laugh no nod panic point poke praise psych salute stagger surprised think toss wave welcome yes dance1 dance2 dance3 dance4 kneel",
-    "communication: Emote motion for /smile, /stare, /doze, /grin, /muted and /dance (targeted form): no visible body motion",
-    "communication: Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
-    "communication: Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
-    "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm",
-    "communication: Untargeted emotes seen by the other client, both roles, 3 yalms facing (bow, cheer, wave, doubt, shocked, sulk, huh, hurray, slap, clap, laugh, bell): body motion and log lines"
+    "communication: Observer view of /doubt, /shocked and /sulk by a reference Galka performer: reference gesture, Kuluu observer no motion",
+    "communication: Observer view of /huh and /hurray by a reference Galka performer: reference arm gestures, Kuluu observer crouch",
+    "communication: Observer view of untargeted /slap by a reference Galka performer: reference no motion, Kuluu observer extends an arm",
+    "communication: Observer view of /doze by a reference Galka performer: no visible motion in either client",
+    "communication: Observer view of /jump by a reference Galka performer: the reference observer draws a jump, the Kuluu observer no motion",
+    "communication: Observer view of a no-argument /aim by a reference Galka performer: reference no motion and a local error, Kuluu observer arm motion",
+    "communication: Observer view of a no-argument /jobemote by a reference Galka NIN performer: no motion in either client",
+    "communication: Observer view in a reference client of /doubt, /shocked, /sulk, /huh and /hurray sent by a Kuluu Galka performer"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (/aim with a ranged weapon, /bell body motion); b (races, text forms). Normal-table codes 0x7a aim (item +0x2c, motion 0xe0+v) and 0x7c bell (param+0x68) skip the facing loop. Recipe under server:lock with an observer pair: equip a bow, /aim <t>, then /aim without a ranged weapon; equip Dream Bell, /bell C4; compare own and observer views.",
    "observation_2026_12_02": "survey-e1c4-ye 2026-12-01: 12 untargeted emotes, both roles, matched for motion presence and log lines (artifacts/survey-e1c4-ye/sheets/). Open: frontal per-emote gesture class for doubt/shocked/sulk/huh/hurray/slap, aim, jobemote, jump, other races."
+  },
+  {
+   "family": "communication",
+   "scenario": "Kuluu observer arm motion during a reference no-argument /aim: isolate whether it is a received emote or a leftover from the previous emote",
+   "basis": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial: tp4 and tp7 pairs in Bastok Mines, performer in zone before the reference observer logs in",
+   "state": "open: split 2026-12-03 survey-19ec-em1",
+   "reason": "Send /aim from a reference Galka performer twice with 15 s of idle before each send, and log the Kuluu agent socket for received emote events. Compare with a Kuluu idle control.",
+   "residual_of": "Observer view of emote motions beyond /bow and /cheer",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable",
+    "discovered": "2026-12-03 survey-19ec-em1 (split)"
+   },
+   "scorecard_rows": []
   },
   {
    "family": "communication",
@@ -16520,16 +16532,18 @@
    "owner_bead": "kuluu-next-dwfc.5.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx5 2026-12-03 paired title idle on sv2 pair, mask 0xFFF (reference [0x10457B44]): reference 1655 s at 1 fps (about 10 distinct scene backdrops, no repeat in 27 min), Kuluu zone_id polled 1357 s (141, 123, 33, 68, 126, 121, 2, 68; about 166 s per clip) before its client was killed by another worker. Clip names not identified for the reference (no readable zone in the control port) and three cycles not reached. Window capture of Kuluu returns white, so only zone_id order exists for Kuluu | survey-19ec-ts1 2026-12-03 paired 1500 s title idle, mask 0xFFF (reference [0x10457B44]), isolated HOME saved profile: Kuluu title scenes from the kuluu::launcher_camera trace: mov7 (zone 126) 163 s, ex1c (130) 166 s, ex2a (2) 176 s, ex3c (61) 203 s, mov7 163 s, ex1a (121) 166 s, ex2a (2): group order 0,1,2,3,0,1,2 with one random member per group, mov7 and ex2a each repeated, so Kuluu's title route (title_routes.rs) already picks one member per 0xAF group and the bead's run-all-members claim concerns only the ffxi-dat parser. Reference showed 1498 frames at 1 fps: at least 8 distinct backdrops (Zilart, Promathia and Aht Urhgan style scenes among them), no repeat; clip names and per-clip durations not readable because the title movie has internal cuts and fades. Both advance through varied clips without a fixed same-clip loop, but sequence and duration equivalence is not shown. No row scored; residual: read the reference title scheduler routine name (needs a control-port or hook source) to pair the group order. Kuluu shows the sign-in panel and the reference the lobby menu over the clips, a separate chrome comparison",
+   "state": "scored: survey-19ec 2026-12-02 paired with the dwfc.10 reference clip logger (scripts/reference_title_clips.py, 3 cycles, clip names and zones match 23.DAT) against Kuluu's ts1 launcher_camera trace: group order matched, per-clip durations different (needs-fix dwfc.5.9). Lobby menu vs sign-in panel chrome is a separate comparison. | open: survey-fx5 2026-12-03 paired title idle on sv2 pair, mask 0xFFF (reference [0x10457B44]): reference 1655 s at 1 fps (about 10 distinct scene backdrops, no repeat in 27 min), Kuluu zone_id polled 1357 s (141, 123, 33, 68, 126, 121, 2, 68; about 166 s per clip) before its client was killed by another worker. Clip names not identified for the reference (no readable zone in the control port) and three cycles not reached. Window capture of Kuluu returns white, so only zone_id order exists for Kuluu | survey-19ec-ts1 2026-12-03 paired 1500 s title idle, mask 0xFFF (reference [0x10457B44]), isolated HOME saved profile: Kuluu title scenes from the kuluu::launcher_camera trace: mov7 (zone 126) 163 s, ex1c (130) 166 s, ex2a (2) 176 s, ex3c (61) 203 s, mov7 163 s, ex1a (121) 166 s, ex2a (2): group order 0,1,2,3,0,1,2 with one random member per group, mov7 and ex2a each repeated, so Kuluu's title route (title_routes.rs) already picks one member per 0xAF group and the bead's run-all-members claim concerns only the ffxi-dat parser. Reference showed 1498 frames at 1 fps: at least 8 distinct backdrops (Zilart, Promathia and Aht Urhgan style scenes among them), no repeat; clip names and per-clip durations not readable because the title movie has internal cuts and fades. Both advance through varied clips without a fixed same-clip loop, but sequence and duration equivalence is not shown. No row scored; residual: read the reference title scheduler routine name (needs a control-port or hook source) to pair the group order. Kuluu shows the sign-in panel and the reference the lobby menu over the clips, a separate chrome comparison",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)",
     "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Title screen loop' (survey-f8a8-w24)"
    },
-   "scorecard_rows": [],
-   "resource_done": "title idle driver scripts/title_idle_capture.py built and verified 2026-12-02 (survey-res4); paired recordings and clip identification still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py",
-   "needs": "kuluu-next-dwfc.10"
+   "scorecard_rows": [
+    "world-render: Title screen loop: one random 0xAF member per group, played in group order mov, ex1, ex2, ex3 each cycle",
+    "world-render: Title screen loop: clip start-to-start durations per routine"
+   ],
+   "resource_done": "title idle driver scripts/title_idle_capture.py built and verified 2026-12-02 (survey-res4); paired recordings and clip identification still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py"
   },
   {
    "family": "world-render",
@@ -18641,6 +18655,132 @@
     "communication: Observer view of /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel by a reference Mithra performer: reference and Kuluu observers at 6.5 yalms",
     "communication: Observer view in a reference client of emotes sent by a Kuluu Mithra performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel"
    ]
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect mouse wheel and gamepad input reset the idle timer",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: not run on either client; the static rule says the wheel does not count and pad events do. Kuluu counts both.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "10 min on both clients; wheel event (SDL wheel) and a virtual pad button or axis at T0+3:00; read the warning time. Gamepad needs the patched virtual-gamepad reference build (xi-ref-vpad) combined with the idle patch.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect a key held then released after a long hold restarts the period at the release",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: an orphan key-up reset neither client; whether a release counts is unsettled. Kuluu counts presses only.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "10 min; key down, hold 5 min, key up; compare warning time against press time and release time. Separates a real release event from the orphan key-up that did not reset.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect a click after the warning cancels the pending expiry on Kuluu",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: the reference click came after the warning, the Kuluu click before it.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "10 min Kuluu; click at 9:30 after the warning; expect the next warning 9:00 later and no execute at 10:00.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect OFF never warns or disconnects",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: the OFF control was not run.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Select OFF on both clients and idle 12 min with no input; expect no warning and no disconnect.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Auto-Disconnect pauses in menus, KO and cutscene states and resumes",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: only the normal-play branch was run.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Idle in the Config menu, in KO countdown and in an event; read warning time against the static pause table.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Chat Language Filter on yell and shout, and toggle retroactivity",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.9.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: one of the back-to-back /y and /sh lines arrived on the reference (mode 10) and neither reached Kuluu; retroactivity not run.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Send /y and /sh separately with a 30 s gap; read the channel of each masked line; toggle the filter after a line shows and read whether old lines change.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
+   "basis": "survey-19ec-ud3 residual of the parent gap, split 2026-12-03",
+   "existing_row": "config: Config page Global opens with reference fields",
+   "reachability": "client-local: input injected locally; xi-trial accepts logout",
+   "owner_bead": "kuluu-next-vxne.37",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: only chat channels were run.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Set a search comment and a message title with the word; read the Search and message viewer output on the reference and Kuluu with ON and OFF.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   }
   }
  ]
 }
