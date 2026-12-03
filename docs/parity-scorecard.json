@@ -12124,7 +12124,35 @@
    "evidence": "docs/survey-485f-w9-config-paired-observations-20261201.json case damage-display-modes",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Fresh paired fight, same fixture (West Ronfaure, GM-staged Forest Hare, autoattack, baseline menu). Reference Log: damage lines in the chat log, no floating numbers. Reference Screen: floating numbers and Miss popups, damage-hit lines gone from the log while miss lines, readies lines and system lines stay. Reference Both: lines and popups. Kuluu ignores the setting: Log still shows floating numbers (50, 80, Miss) and Screen still prints 'hits the Forest Hare for N points of damage' lines. Own, monster-to-self relations only; party and non-party not covered."
+   "reason": "Fresh paired fight, same fixture (West Ronfaure, GM-staged Forest Hare, autoattack, baseline menu). Reference Log: damage lines in the chat log, no floating numbers. Reference Screen: floating numbers and Miss popups, damage-hit lines gone from the log while miss lines, readies lines and system lines stay. Reference Both: lines and popups. Kuluu ignores the setting: Log still shows floating numbers (50, 80, Miss) and Screen still prints 'hits the Forest Hare for N points of damage' lines. Own, monster-to-self relations only; party and non-party not covered. Party member hits now paired by the Log, Screen and Both rows from docs/config-damage-display-w104-20261203.json; weapon skills and spells are covered by the vxne.26 rows."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Damage Display Log shows own and a party member's melee hits as log lines only, with no floating numbers",
+   "status": "different",
+   "bead": "kuluu-next-vxne.38",
+   "evidence": "docs/config-damage-display-w104-20261203.json; frames artifacts/survey-f8a8/w104 (survey-f8a8-w104, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu Minimum 30 FPS, South Gustaberg Huge Hornet, xi-trial 2026-12-03)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Log: own and party hits give log lines only; no floating number in 24 sampled frames. Kuluu Log still draws own popups (42, Miss!) and the party member's popups (40, 56, Miss!)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Damage Display Screen shows own and a party member's hits as popups and hides their hit lines in the log",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9.1",
+   "evidence": "docs/config-damage-display-w104-20261203.json; frames artifacts/survey-f8a8/w104 (survey-f8a8-w104, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu Minimum 30 FPS, South Gustaberg Huge Hornet, xi-trial 2026-12-03)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference Screen: own and party hits give popups only; chat_log holds no hit, critical or damage-taken lines. Kuluu Screen draws the popups and also prints own and party member hit lines and the monster's hit and miss lines."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Damage Display Both shows own melee hits as popups and log lines",
+   "status": "matched",
+   "evidence": "docs/config-damage-display-w104-20261203.json; frames artifacts/survey-f8a8/w104 (survey-f8a8-w104, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu Minimum 30 FPS, South Gustaberg Huge Hornet, xi-trial 2026-12-03)",
+   "identity": "november",
+   "reason": "Reference Both: own popups plus own lines. Kuluu Both draws the same (BR frames)."
   },
   {
    "family": "config",

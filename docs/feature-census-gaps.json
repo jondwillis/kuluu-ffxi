@@ -867,9 +867,12 @@
    "owner_bead": "kuluu-next-ptu4.3",
    "priority": 2,
    "confidence": "exists",
-   "state": "scored 2026-11-27",
+   "state": "scored 2026-12-03 (survey-f8a8-w104): party member hits paired for Log (different, vxne.38), Screen (different, vxne.9.1) and Both (matched) | Earlier: scored 2026-11-27",
    "scorecard_rows": [
-    "config: Config > Misc.: On-screen damage display Log/Both/Screen choice"
+    "config: Config > Misc.: On-screen damage display Log/Both/Screen choice",
+    "config: Config > Misc.: Damage Display Log shows own and a party member's melee hits as log lines only, with no floating numbers",
+    "config: Config > Misc.: Damage Display Screen shows own and a party member's hits as popups and hides their hit lines in the log",
+    "config: Config > Misc.: Damage Display Both shows own melee hits as popups and log lines"
    ],
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md; ref1/pg_misc.png; current selector source kuluu-render/src/hud/config_page/pages/misc.rs."
   },

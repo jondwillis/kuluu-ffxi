@@ -1,0 +1,21 @@
+{
+ "bead": "kuluu-next-vxne.9.1",
+ "worker": "survey-f8a8-w104",
+ "date": "2026-12-03",
+ "frames": "artifacts/survey-f8a8/w104",
+ "identity": {
+  "reference": "xi-ref-chatwin on pin 4cb22de, game 30261102_0, baseline profile",
+  "kuluu": "target/debug/kuluu via scripts/run-client.py, Minimum 30 FPS, isolated settings",
+  "host": "JonathaMini8044, shared xi-trial LSB server, South Gustaberg",
+  "characters": "Surveyref char 9 (account 1006, reference), Surveynat char 10 (account 1007, Kuluu), one party, Huge Hornets, unkillable set on the attacker under test"
+ },
+ "method": "Setting 0/1/2 (Log/Both/Screen) set through Config > Misc. on both clients. Phase R: reference attacks alone. Phase K: Kuluu attacks alone. Popups read from screenshot sheets; reference lines from chat_log; Kuluu lines from log crops (agent chat_line events are pre-filter).",
+ "results": {
+  "log": {"reference": "Own and party hits give lines only; no floating numbers in 24 sampled frames.", "kuluu": "Own popups (42, Miss!) and party popups (40, 56, Miss!) drawn.", "verdict": "different, needs-fix vxne.38"},
+  "screen": {"reference": "Own and party hits give popups only; no hit, critical or damage-taken lines in chat_log.", "kuluu": "Popups drawn and also own, party member and monster hit and miss lines (SRlogs.png).", "verdict": "different, needs-fix vxne.9.1"},
+  "both": {"reference": "Own popups plus own lines.", "kuluu": "Same.", "verdict": "matched; party Both already matched by the vxne.26 row"}
+ },
+ "not_run": ["weapon skills, spells and other relations (covered by vxne.26 rows)", "Both with party hits re-collected from the reference side"],
+ "restore": "Damage Display left at Both (default) on both clients. Chars 9 and 10 restored from restore.sql; fresh dump identical to before.sql (after.sql). accounts_sessions rows for 1006 and 1007 deleted.",
+ "artifacts": "artifacts/survey-f8a8/w104 (ref and kuluu sheets, logs, before.sql, after.sql)"
+}
