@@ -15423,7 +15423,8 @@
     "provider": "lock-server",
     "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-yzry"
   },
   {
    "family": "world-render",
@@ -15441,7 +15442,8 @@
     "discovered": "2026-12-02 survey-485f-h63 (EN-C1)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-8nbt"
   },
   {
    "family": "world-render",
@@ -15536,7 +15538,8 @@
     "discovered": "2026-12-02 survey-485f-h63 (EN-C1)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-8nbt"
   },
   {
    "family": "world-render",
@@ -15655,7 +15658,8 @@
     "discovered": "2026-12-02 survey-485f-h64 (EN-C2)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-8nbt"
   },
   {
    "confidence": "exists",
@@ -16570,7 +16574,8 @@
     "discovered": "2026-12-02 survey-485f-h71 (FM-C3)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Sun eased colour, Sun lens flare, Cloud UV scroll' (survey-f8a8-w26)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-8nbt"
   },
   {
    "family": "world-render",
