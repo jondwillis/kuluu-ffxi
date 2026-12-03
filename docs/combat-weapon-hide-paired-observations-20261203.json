@@ -1,0 +1,40 @@
+{
+ "survey": "survey-19ec-cor1",
+ "date": "2026-12-03",
+ "bead": "kuluu-next-dwfc.4.13",
+ "identities": {
+  "reference": "pin 4cb22de, build/reference-november, game 30261102_0, baseline profile via scripts/run-reference.py, 1280x720 window, captured through capture_windows.py at scale 0.5 (about 22 fps, 640x376)",
+  "kuluu": "target/debug/kuluu (build of 2026-12-02 18:49), --graphics-profile saved with the user's saved graphics.json (Fidelity Enhanced, draw distance 2.0, fps cap 0), isolated HOME; frames from key-drive screenshot capture (capture_keydrive.py, about 9 fps, 2560x1600) because the Kuluu window capture returns a blank placeholder",
+  "server": "xi-trial, pair sv5ref1114/sv5nat1114 (chars 17 Surveyfivr reference, 18 Surveyfivn Kuluu), La Theine Plateau 102, Vana daylight"
+ },
+ "scenario": "Both chars COR 99 / NIN 49, Onion Sword main and sub (dual wield), Troll Gun range, Bronze Bullet ammo, Light Card x12; both targeted a Mad Sheep (idx 266) 3.6-13.5 yalms away and used Light Shot (ability 131) at the same moment (reference chat /ja \"Light Shot\" <t>; Kuluu agent action job_ability 131). Case A: both sheathed. Case B: both engaged (status 1).",
+ "case_A_sheathed": {
+  "reference": "Both swords stay on the hips for the whole action; the gun is drawn in the hand during the card and shot, then removed.",
+  "kuluu": "Both swords stay on the hips; the gun appears during the card and shot, then is removed. Kuluu draws a stronger glare flash.",
+  "verdict": "weapon visibility matches (engaged-only gate is false in both)",
+  "frames": "artifacts/survey-19ec-cor1/capB1 (not tracked)"
+ },
+ "case_B_engaged": {
+  "reference": "Drawn main and sub swords disappear about 1.05 s after the command (at the start of the action, before the gun comes out) and return about 3.5 s later (frame 91 to 166 of 306 at 22 fps, 3.54 s), after the shot and recoil finish.",
+  "kuluu": "Drawn swords disappear about 0.8 s after the command and return about 1.7-2.0 s later (frames 47 to about 74-76 of the key-drive capture), while the card flash is still playing and before the shot ends. The swords therefore hide in Kuluu too, for a shorter time than the reference.",
+  "verdict": "different: hide window about 3.5 s in the reference against about 1.8 s in Kuluu; the premise that Kuluu never hides the weapons is false for this routine",
+  "frames": "artifacts/survey-19ec-cor1/capB3 (not tracked)"
+ },
+ "not_run": [
+  "Hot Shot weapon skill (case C)",
+  "Duration-0 permanence after the action: the reference return at frame 166 may be an idle restart, not a stage",
+  "Timescale of the 15-frame slot-2 stage",
+  "Gap 'moving-target effects': the sheep stayed within 3.6-13.5 yalms and no 0x15/0x16/0x23 proxy effect was isolated, so the gap stays open"
+ ],
+ "limits": "Kuluu capture is about 9 fps with 0.1-0.2 s gaps, the reference about 22 fps; times are accurate to about 0.2 s. Kuluu ran the saved (Enhanced) graphics profile, not minimal-ui. The window capture helper waited on its host lock, so some runs were discarded and re-fired.",
+ "fixture": {
+  "changes": "container size of both chars raised to 80 (inventory was full), items 16534 x2, 2182 x12 added, jobs set COR99/NIN49, equipment, positions in zone 102",
+  "restore": "restored from a mariadb dump of the 23 charid tables (artifacts/survey-19ec-cor1/before.sql); a fresh dump differs only by one accounts_sessions row. !additem fails silently-looking with 'Come back after sorting your inventory' when the 30-slot inventory is full: use !exec player:changeContainerSize(0, 50) first."
+ },
+ "recipe_notes": [
+  "Mad Sheep idx 266 id 17195274: !mobhere puts it on the player; chars at (396,290) with the sheep at about 9 yalms gave a clean side camera.",
+  "Light Shot rejects targets beyond about 18 yalms and targets behind a tree ('Unable to see').",
+  "The reference keys Down and numeric movement do not walk the char; use !pos (zone reload about 15-20 s).",
+  "Kuluu window capture via capture_windows.py gave a blank frame; capture_keydrive.py works but the slash_line helper times out while it runs, so fire Kuluu through the agent action job_ability."
+ ]
+}

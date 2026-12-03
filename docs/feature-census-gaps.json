@@ -16014,7 +16014,7 @@
    "owner_bead": "kuluu-next-dwfc.4.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-485f-w51): song show-slot-2 paired (different, needs-fix); slot-0 hide unresolved at 640x360 and the engaged-only branch unpaired | Earlier: open",
+   "state": "scored 2026-12-03 (survey-19ec-cor1, docs/combat-weapon-hide-paired-observations-20261203.json): COR Light Shot sheathed matched, engaged different/needs-fix (reference hides main and sub about 3.5 s, Kuluu about 1.8 s; Kuluu does hide, so deltas 3 and 7 are partly stale). Residual not run: Hot Shot WS, duration-0 permanence reset path, slot-2 timescale | Earlier: partial: 2026-12-02 (survey-485f-w51): song show-slot-2 paired (different, needs-fix); slot-0 hide unresolved at 640x360 and the engaged-only branch unpaired | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",

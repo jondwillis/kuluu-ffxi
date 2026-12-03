@@ -27271,6 +27271,25 @@
    "evidence": "docs/transport-board-event-paired-observations-20261203.json; artifacts/survey-19ec-air1; reference baseline profile pin 4cb22de1, Kuluu target/debug/kuluu minimal-ui; november identity",
    "identity": "november",
    "reason": "Both clients show the ship pull out of the berth along the same path and pace through the event; Kuluu status 23 equals the wire animation 23, so TransportPlugin poses the same without consuming the event value."
+  },
+  {
+   "family": "combat",
+   "scenario": "COR Light Shot while sheathed: main and sub weapons stay on the hips (0x75 engaged-only hide gate false)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.13",
+   "evidence": "docs/combat-weapon-hide-paired-observations-20261203.json case_A_sheathed (survey-19ec-cor1, 2026-12-03)",
+   "identity": "november",
+   "reason": "Both clients keep the two swords on the hips through the card and shot and show the gun in the hand during the action. Kuluu draws a stronger flash; that is a separate effect row."
+  },
+  {
+   "family": "combat",
+   "scenario": "COR Light Shot while engaged: main and sub weapons hidden during the action (0x75 duration-0 hide, return timing)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.13",
+   "evidence": "docs/combat-weapon-hide-paired-observations-20261203.json case_B_engaged (survey-19ec-cor1, 2026-12-03)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the drawn swords at the start of the action and returns them about 3.5 s later, after the shot and recoil. Kuluu hides them at about the same start but returns them after about 1.8 s, while the card flash still plays. Capture rates were 22 fps (reference) and 9 fps (Kuluu), so times are good to about 0.2 s."
   }
  ]
 }
