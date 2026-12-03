@@ -20339,7 +20339,8 @@
     "staging": "Title and Message cannot be staged on LSB. Optional From probe: one delivery_box row with sender 'fuck' (recipe in docs/trial-server-gm-notes.md, Delivery rows and the message viewer).",
     "provider": "client-local",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
-   }
+   },
+   "needs": "kuluu-next-vxne.50"
   },
   {
    "family": "config",
