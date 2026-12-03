@@ -8,7 +8,58 @@ No pyobjc or Quartz is needed: the Swift helper also lists windows (compiled onc
 cached in ~/.cache/kuluu-capture). Targets may be labelled, for example: ref=pid:123 kuluu=pid:456.
 Both clients record in one helper process. List windows with --list. A target is a window id, pid:N, or an owner name.
 """
-import argparse, json, os, signal, subprocess, sys, time
+import argparse, contextlib, fcntl, json, os, re, signal, subprocess, sys, time
+
+LOCK_PATH = os.path.expanduser("~/.cache/kuluu-capture/helper.lock")
+
+
+@contextlib.contextmanager
+def helper_lock(timeout, path=LOCK_PATH, poll=0.2):
+    """Hold an exclusive host-wide lock while a ScreenCaptureKit helper runs.
+
+    Two helper processes at once stall each other (kuluu-next-qjb7), so a second caller waits here.
+    The kernel drops the lock when the holder exits, so a crashed holder never leaves a stale lock.
+    Exits with a message naming the holder when the wait passes `timeout` seconds.
+    """
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+    deadline = time.monotonic() + timeout
+    try:
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    holder = os.pread(fd, 64, 0).decode(errors="replace").strip()
+                    sys.exit(f"another capture_windows helper holds {path} (pid {holder or 'unknown'}); "
+                             f"waited {timeout:.0f}s. Wait for it or use --lock-timeout.")
+                time.sleep(poll)
+        os.ftruncate(fd, 0)
+        os.pwrite(fd, str(os.getpid()).encode(), 0)
+        yield
+    finally:
+        os.close(fd)
+
+
+def parse_session_state(root_text, wrangler_text=""):
+    """Reasons a capture can be blank, from `ioreg -n Root -d1` and `ioreg -n IODisplayWrangler -r` text."""
+    reasons = []
+    if '"IOConsoleLocked" = Yes' in root_text:
+        reasons.append("screen is locked")
+    m = re.search(r'"CurrentPowerState"\s*=\s*(\d+)', wrangler_text)
+    if m and int(m.group(1)) < 4:
+        reasons.append("display is asleep or dimmed")
+    return reasons
+
+
+def session_state():
+    """Blank-capture reasons for this host now, or [] when none are found or ioreg is unavailable."""
+    try:
+        run = lambda *c: subprocess.run(["ioreg", *c], capture_output=True, text=True, timeout=10).stdout
+        return parse_session_state(run("-n", "Root", "-d1"), run("-n", "IODisplayWrangler", "-r"))
+    except (OSError, subprocess.SubprocessError):
+        return []
 
 
 def list_windows():
@@ -98,6 +149,7 @@ def main():
     ap.add_argument("--seconds", type=float, default=10)
     ap.add_argument("--quality", type=float, default=0.6, help="JPEG quality 0-1")
     ap.add_argument("--scale", type=float, default=1.0)
+    ap.add_argument("--lock-timeout", type=float, default=60, help="seconds to wait for another helper to finish")
     a = ap.parse_args()
     if a.list:
         for w in list_windows():
@@ -113,20 +165,23 @@ def main():
         win = resolve(spec)
         wins.append((label or f"w{win['id']}", win))
     os.makedirs(a.out, exist_ok=True)
+    for reason in session_state():
+        print(f"warning: {reason}; ScreenCaptureKit gives blank frames then. Use scripts/capture_keydrive.py.", file=sys.stderr)
     t_wall0 = time.time()
     exe = helper_binary()
     # SCK delivers about 3% under the requested rate, so ask for 25% more.
     cmd = [exe, str(a.fps * 1.25), str(a.seconds), str(a.scale), str(a.quality)]
     cmd += [f'{win["id"]}={os.path.join(a.out, label)}' for label, win in wins]
-    proc, t_launch = subprocess.Popen(cmd, stdin=subprocess.DEVNULL), time.monotonic()
-    try:
-        proc.wait(timeout=a.seconds + 15)
-    except (KeyboardInterrupt, subprocess.TimeoutExpired):
-        proc.send_signal(signal.SIGINT)
+    with helper_lock(a.lock_timeout):
+        proc, t_launch = subprocess.Popen(cmd, stdin=subprocess.DEVNULL), time.monotonic()
         try:
-            proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+            proc.wait(timeout=a.seconds + 15)
+        except (KeyboardInterrupt, subprocess.TimeoutExpired):
+            proc.send_signal(signal.SIGINT)
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
     if proc.returncode == 3:
         sys.exit("ScreenCaptureKit was denied (TCC -3801). Grant Screen Recording to the app that runs this script "
                  "(Terminal, iTerm, or the agent host) in System Settings > Privacy & Security, then restart that app. "
@@ -156,7 +211,7 @@ def main():
         bc = r["blank_check"]
         if bc and bc["blank"]:
             print(f'{l}: WARNING {bc["blank"]}/{bc["sampled"]} sampled frames are blank; '
-                  "check the window id, display lock, and that the client renders (see verify skill)")
+                  "check the window id, display lock, and that the client renders; fallback: scripts/capture_keydrive.py (verify skill)")
 
 
 if __name__ == "__main__":

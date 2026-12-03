@@ -16284,7 +16284,6 @@
    "priority": 3,
    "confidence": "exists",
    "state": "open: survey-fx5 2026-12-03 paired title idle on sv2 pair, mask 0xFFF (reference [0x10457B44]): reference 1655 s at 1 fps (about 10 distinct scene backdrops, no repeat in 27 min), Kuluu zone_id polled 1357 s (141, 123, 33, 68, 126, 121, 2, 68; about 166 s per clip) before its client was killed by another worker. Clip names not identified for the reference (no readable zone in the control port) and three cycles not reached. Window capture of Kuluu returns white, so only zone_id order exists for Kuluu",
-   "needs": "kuluu-next-qjb7",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
@@ -16292,7 +16291,7 @@
     "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Title screen loop' (survey-f8a8-w24)"
    },
    "scorecard_rows": [],
-   "resource_done": "title idle driver scripts/title_idle_capture.py built and verified 2026-12-02 (survey-res4); paired recordings and clip identification still open"
+   "resource_done": "title idle driver scripts/title_idle_capture.py built and verified 2026-12-02 (survey-res4); paired recordings and clip identification still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py"
   },
   {
    "family": "world-render",
@@ -16311,8 +16310,7 @@
     "route_w26": "docs/world-render-gap-routes-20261202.md section '0x3D random block delay' (survey-f8a8-w26)"
    },
    "scorecard_rows": [],
-   "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open",
-   "needs": "kuluu-next-qjb7"
+   "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py"
   },
   {
    "family": "world-render",
