@@ -1,0 +1,54 @@
+{
+ "bead": "kuluu-next-0v2r",
+ "worker": "survey-ch1",
+ "date": "2026-12-02",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "host": "MacBookPro.lan",
+  "server": "xi-trial zone 230 (Southern San d'Oria)",
+  "reference_launch": "run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --accept-agreement; instantchat addon not loaded (baseline); control ports 54910 (subject Trialar, charid 40) and 54911 (speaker Shadecheck, charid 7)",
+  "kuluu": "target/debug/kuluu sha256 6ccead6b94e96516418d27e83621db36bfff152ca4cf2d57e4f3b93663c68a65 (built 2026-12-02 12:35, not rebuilt; repo HEAD f7c0312b), run-client.py --graphics-profile saved --menu-profile baseline, FFXI_WINDOW_SIZE=1280x720 (capture came out 2560x1440 and was scaled to 1280x720 for review), key drive 127.0.0.1:55910, subject Trialak (charid 41)",
+  "speaker": "reference Shadecheck for both runs; Kuluu run used speaker shouts for the flood, reference run used the subject's own shouts"
+ },
+ "settings": "Both subjects: Chat Filters Say = Hold; Windows > Shared Multi-window Vertical; Windows > Window 2 Resize Time at maximum (Right held until the slider stopped), Maximum lines 10, Minimum lines 0, Reactive window sizing ON. Window 1 left at defaults. Config is launch-local on both clients and had to be set again after each Kuluu relaunch.",
+ "method": "Speaker sends '/s TAG-HELD', two seconds later 13 '/sh TAG-Fn' lines 1.3 s apart (server throttles faster sends). Subject frames every 1.0 s (reference) or 1.0-1.5 s (Kuluu). Montages and frames live under artifacts/survey-ch1 (not tracked in Git); scripts in the same directory.",
+ "scenarios": {
+  "702_splmsg2_second_log_window": {
+   "reference": "With Multi-window Vertical, Say and Shout lines go to Window 2 (top) and area, echo and battle lines to Window 1 (bottom, labelled 'Window1:Say'). The held say 'Shadecheck : S3-HELD' stays an ordinary Window 2 row until Window 2 is full (10 rows) and it would scroll out. It is then pinned as a bordered row at the top of Window 2 (frames s3 shots 16-35, s5 shots 12-21); rows below shrink to 9 so the total stays 10. Three held says pinned together in s3 (S1-HELD, S2-HELD, S3-HELD) and expired oldest first. Window 1 showed no pinned row (its own echo flood did not hold a say). Lifetime at maximum Resize Time: the pinned row was present at 28.95 s and gone by 33.08 s after the say (s5), about 29-33 s.",
+   "kuluu": "Window 2 receives the held say and the shouts as ordinary rows, same routing as the reference. The held line scrolls out of the top at about 12-14 s (k2) and no bordered pinned row appears in any frame of k2 (27 frames) or k4 (90 frames).",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "scorecard_row": "chat: Speaker panel (splmsg2): on Window 2 a held Say line is pinned as a bordered top row once Window 2 is full; Window 1 shows none"
+  },
+  "702_routing_match": {
+   "reference": "Say and Shout in Window 2; area and echo lines in Window 1.",
+   "kuluu": "Say and Shout in Window 2; area and welcome lines in Window 1 (the map-markers save error lines also landed in Window 1).",
+   "status": "matched",
+   "scorecard_row": "chat: Multi-window Vertical default routing sends Say and Shout lines to Window 2 and area lines to Window 1"
+  },
+  "full_log_with_splmsg2": {
+   "reference": "S4 run, panel row pinned at the top of Window 2. F alone (Log Window mode) keeps it. F then Enter opens fulllog and the pinned row is not drawn. After two Escapes the normal log is back and 'Shadecheck : S4-HELD' is pinned at the top of Window 2 again (f_esc1, f_esc2), consistent with the static finding that closing the full log leaves splmsg2 open (reference defect candidate). Window 1 showed unfamiliar history lines (La Theine Plateau, Mad Sheep) in the full log; unexplained, not pursued.",
+   "kuluu": "No panel, so nothing to close or restore.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "scorecard_row": "chat: Speaker panel (splmsg2): the pinned Window 2 row returns after the full log closes (candidate reference defect)"
+  },
+  "703_idle_shrink": {
+   "reference": "While the pinned row is up Window 2 stays at 10 rows total (s3 frames 16-35, s5 frames 12-21). After the last shout (18.5 s) the log stayed at 10 rows until between 59 s and 63 s after the say (41-45 s after the last line); it then dropped one row (9 rows at 63-79 s). A separate 72 s idle run (i1) went 10 to 8 rows, about one row per 25-30 s. Window 1, left at default Resize Time with no panel, collapsed to 0 rows during the idle gaps.",
+   "kuluu": "Window 2 (maximum Resize Time) held 10 rows to between 48 s and 54 s after the say (30-36 s after the last line), then lost one row about every 30 s (first row F4 at 48 s, F5 at 54 s, F6 at 84 s, F7 at 114 s in k4). No panel, so nothing keeps the log from shrinking while a held line is up.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "scorecard_rows": [
+    "chat: Speaker panel keeps its log from idle-shrinking while a held line is shown",
+    "chat: Window 2 idle shrink at maximum Resize Time: first row lost about 41-45 s after the last line, then about one row per 30 s"
+   ],
+   "caveats": "Frame cadence was 1.0 s (reference) and 1.5 s (Kuluu); first-step times differ by about 10 s between clients, not resolved. Default Resize Time was not re-run here; the earlier note that Kuluu collapses in about 5 s at the default (survey-e1c4-yn) stays open on kuluu-next-1yjl.62."
+  }
+ },
+ "outage": "xi-trial-map-1 restarted at about 03:01 UTC during the session (not by this worker); both reference clients showed FFXI-4001 and were ended by killing their own pids. Udp InDatagrams was 1607 before login and rose after the restart (2808 to 2871 over five probes), so the standing recreate fix was not run. Kuluu exited once without error output and was relaunched twice.",
+ "fixture": {
+  "saved": "artifacts/survey-ch1/BEFORE.sql (charid tables, chars and accounts_sessions for charids 7, 40, 41; not tracked)",
+  "restore": "gen_restore.py then sql.sh; positions verified by SELECT (7: zone 107, 40 and 41: zone 234); accounts_sessions empty for accounts 1004, 1024, 1025."
+ }
+}

@@ -25671,6 +25671,54 @@
   },
   {
    "family": "chat",
+   "scenario": "Speaker panel (splmsg2): on Window 2 a held Say line is pinned as a bordered top row once Window 2 is full; Window 1 shows none",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "reason_class": "needs-fix",
+   "reason": "Reference pins the held Say line at the top of Window 2 for about 30 s at maximum Resize Time; Kuluu shows it as an ordinary row that scrolls out, in 117 frames.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Multi-window Vertical default routing sends Say and Shout lines to Window 2 and area lines to Window 1",
+   "status": "matched",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel (splmsg2): the pinned Window 2 row returns after the full log closes (candidate reference defect)",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the pinned row again after the full log closes; Kuluu has no panel to show or clear. Whether to reproduce the return (static reading calls it a defect) is decided when the panel exists.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel keeps its log from idle-shrinking while a held line is shown",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Window 2 stays at 10 rows while the pinned row is up. Kuluu has no panel, so nothing holds the log.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Window 2 idle shrink at maximum Resize Time: first row lost about 41-45 s after the last line, then about one row per 30 s",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lost its first row 30-36 s after the last line against 41-45 s on the reference, then one row per 30 s on both. Cadence was 1-1.5 s, so a finer timing trial sets the tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
    "scenario": "Assist channel: /aj and /ae aliases send and echo like /assistj and /assiste",
    "status": "missing",
    "bead": "kuluu-next-1yjl.35",

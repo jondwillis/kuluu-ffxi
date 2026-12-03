@@ -17666,8 +17666,8 @@
    "owner_bead": "kuluu-next-0v2r",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
-   "reason": "Open a second log window and record where the held lines appear on both clients.",
+   "state": "scored 2026-12-02 (survey-ch1): Window 2 pins a held Say line as a bordered top row (about 30 s at maximum Resize Time); Kuluu has no panel; full-log return of the row recorded as undecided; default routing matched",
+   "reason": "Reference pins the held line at the top of Window 2; Kuluu has no panel (needs-fix, kuluu-next-0v2r.2). Full-log return of the row is undecided (candidate reference defect).",
    "residual_of": "chat: Speaker message windows: Tell and Party held-line panels",
    "triage": {
     "fixture_group": "chat-two-client",
@@ -17676,7 +17676,12 @@
     "discovered": "2026-12-02 survey-485f-h90",
     "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 702. Recipe speaker-window-chat (w22) and docs/speaker-message-window-research-20261202.md scenarios 6-7: Hold on Say, log window 2 enabled, speaker floods; record the splmsg2 panel and the full-log close. Kuluu has no panel (records missing). xi-trial, 3 clients. Full route: docs/open-gap-routes-20261202-w36.md."
-   }
+   },
+   "scorecard_rows": [
+    "chat: Speaker panel (splmsg2): on Window 2 a held Say line is pinned as a bordered top row once Window 2 is full; Window 1 shows none",
+    "chat: Multi-window Vertical default routing sends Say and Shout lines to Window 2 and area lines to Window 1",
+    "chat: Speaker panel (splmsg2): the pinned Window 2 row returns after the full log closes (candidate reference defect)"
+   ]
   },
   {
    "family": "chat",
@@ -17687,14 +17692,39 @@
    "owner_bead": "kuluu-next-0v2r",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
-   "reason": "Leave the panel idle and record when and how it shrinks on both clients.",
+   "state": "scored 2026-12-02 (survey-ch1): reference holds Window 2 at 10 rows while the panel is up; Kuluu has no hold; first-step shrink timing differs by about 10 s at maximum Resize Time; default Resize Time re-check split",
+   "reason": "Kuluu lacks the hold (needs-fix, kuluu-next-0v2r.2); shrink timing at maximum Resize Time is within about 10 s, undecided.",
    "residual_of": "chat: Speaker message windows: Tell and Party held-line panels",
    "triage": {
     "fixture_group": "chat-two-client",
     "provider": "reachable-with-staging",
     "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. After a line shows, leave A idle and time the window shrink in both clients with per-frame timestamps.",
     "discovered": "2026-12-02 survey-485f-h90",
+    "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 703. Recipe speaker-window-chat (w22) and speaker-message-window-research scenarios 3 and 9: one held line, subject idle, per-frame timestamps of panel close and log shrink at minimum and maximum Resize Time. xi-trial, 3 clients. Full route: docs/open-gap-routes-20261202-w36.md."
+   },
+   "scorecard_rows": [
+    "chat: Speaker panel keeps its log from idle-shrinking while a held line is shown",
+    "chat: Window 2 idle shrink at maximum Resize Time: first row lost about 41-45 s after the last line, then about one row per 30 s"
+   ]
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker message window idle shrink at the default Resize Time",
+   "basis": "Layouts spoolmsg and splmsg2 (registry handlers 0x1057938c, 0x10579390). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; lines with attribute 2 go to slot 0x48 of both windows. 10163070 clears both when fulllog opens. The trigger condition is not settled from code alone. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
+   "existing_row": null,
+   "reachability": "reachable: two chars",
+   "owner_bead": "kuluu-next-0v2r",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "open",
+   "reason": "Re-check on matched Window 1 settings at the default Resize Time: reference 10 to 7 rows over 40-100 s against Kuluu about 5 s to 0 rows (survey-e1c4-yn, settings not matched).",
+   "residual_of": "Speaker message window idle shrink",
+   "triage": {
+    "fixture_group": "chat-two-client",
+    "provider": "reachable-with-staging",
+    "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. After a line shows, leave A idle and time the window shrink in both clients with per-frame timestamps.",
+    "discovered": "2026-12-02 survey-ch1",
     "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 703. Recipe speaker-window-chat (w22) and speaker-message-window-research scenarios 3 and 9: one held line, subject idle, per-frame timestamps of panel close and log shrink at minimum and maximum Resize Time. xi-trial, 3 clients. Full route: docs/open-gap-routes-20261202-w36.md."
    }
