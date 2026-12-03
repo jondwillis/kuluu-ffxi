@@ -1,0 +1,131 @@
+{
+ "identities": {
+  "date": "2026-12-03",
+  "worker": "survey-f8a8-w103",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-ak76",
+  "server": "lock server xi-survey (Docker on this host, published 100.83.177.9; auth 59431, map 59430, view 59001, search 59002); label: synthetic provider, not LSB-produced behaviour",
+  "game_hash": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (clean), baseline profile; manifests build/milestone-evidence/launches/baseline-oz49z45j, baseline-jzz3tvmc, baseline-s1o6tb00 and baseline-6ojejlv5 (runtime/reference-profile.json, all FFXI_FX_* 0 except ANISO/SAT/DRAW/DRAW_ENTITIES 1, bundled textures 0, 1280x720), control port 54330",
+  "kuluu": "target/debug/kuluu sha256 8606244af3f0904f9401fcf8a4968cf85b77b15cf7bdaf685d2ba5221de84fd5 (existing build, not rebuilt), repo HEAD dd01c8f5 at start, run-client.py --executable --menu-profile baseline; Minimum graphics 30 FPS for UI cases, --graphics-profile saved for the network and turnclip runs; key-drive port 54331, agent socket /tmp/kuluu-w103.sock",
+  "characters": "reference Shadecheck (charid 7, accid 1004), Kuluu Shadenative (charid 8, accid 1005); leased accounts jwref1102 and jwnat1102",
+  "fixture_changes": "zone_settings routed to 127.0.0.1:54332 for the network runs and restored to 100.83.177.9:59430; GM !zone, !pos, !setallegiance (restored to 1), !additem. Database restored by lock release (checksum verified).",
+  "evidence_dir": "artifacts/survey-f8a8/w103/ (git-ignored): ref/*.png, kuluu/*.png, ref/net/, kuluu/net/, turn/, fp-ref.jsonl, fp-kul.jsonl, kuluu/net_stats.jsonl, sched.json"
+ },
+ "scenarios": [
+  {
+   "id": "style-lock-0x11b",
+   "gap": 772,
+   "member_bead": "kuluu-next-vxne.44",
+   "inputs": "Both characters Static (Robe locked, Tunic or no body equipped), Southern San d'Oria, separated so each sees the other. Inject style-lock-0x11b-unlock-0, wait 95 s, inject style-lock-0x11b-lock-1. Read Config > Misc. 3 after each.",
+   "reference": "s2c 0x11B 1b05950400000000 arrives; no c2s reply. Config Misc. 3 Style Lock reads Normal. Wearer look unchanged; the observer still sees the Robe after more than 95 s. lock-1 (1b055b0601000000, no c2s) sets Misc. 3 back to Static. Frames ref/c05_ref_pre_unlock, c06_ref_after_unlock, c07_misc3_after_unlock, c08_ref_observer_rot, c09_misc3_after_lock.",
+   "kuluu": "Misc. 3 stays Static after unlock-0 (no s2c 0x11B consumer). Wearer and observer looks unchanged, as in the reference. Frames kuluu/c05_kul_pre_unlock, c06_kul_after_unlock, c07_misc3_after_unlock, c08_kul_observer_95s.",
+   "results": {
+    "config readback": "different, needs-fix (new Bead)",
+    "wearer and observer looks": "matched"
+   }
+  },
+  {
+   "id": "roe-development-slot42",
+   "gap": 526,
+   "member_bead": "kuluu-next-f6s0.21.3",
+   "inputs": "Quests > Records of Eminence > Current; inject roe-activelog-0x111-development-slot42, then roe-activelog-0x111-empty.",
+   "reference": "Current count changes to 1/30 and lists 'Unlocking Alter Ego Points' with a 0/1 bar. Frames ref/d00_quests, d01_quests_slot42, d02_roe_current_slot42.",
+   "kuluu": "Quests prints 'This command is not available yet.' No list. Frame kuluu/d04_quests_vb_injected.",
+   "results": {
+    "slot 42 in Current": "missing, needs-fix kuluu-next-f6s0.21.1 (decode kuluu-next-f6s0.21.5)"
+   }
+  },
+  {
+   "id": "vanabout-detail-removal",
+   "gap": 533,
+   "member_bead": "kuluu-next-f6s0.21.4.2",
+   "inputs": "Inject roe-plaudits-0x110 and roe-activelog-0x111-slots-43-62; Quests > Vana'Bout; slot 43 Enter, Remove Yes, partial hold, release, No; slot 53 Enter; VBD row Enter; cleanup -empty and roe-plaudits-0x110-zero.",
+   "reference": "Header Plaudits 789, Sparks 1234, Deeds 56; Vana'Bout row enabled. List with orb icons, cyan rows, bars (1/3, 6/1000). Slot 43 detail: Special Reward 25 plaudits, Number Required 1/3, Rewards 1000 Spa. 5000 EXP, (Not Repeatable). 'Remove objective?' Yes/No, then a hold prompt with the cursor on No; holding Yes shows a gauge (23 %), releasing early resets it, nothing sent. VBD (Domain Invasion) rows open no removal prompt. One unexplained s2c 0x110 100b6e08... arrived during the trial. Cleanup returned all values to 0. Frames ref/d03..d15.",
+   "kuluu": "No Quests window. Frame kuluu/d04_quests_vb_injected.",
+   "results": {
+    "detail and hold prompt": "missing, needs-fix",
+    "fixed VBD row": "missing, needs-fix kuluu-next-f6s0.21.4.4"
+   },
+   "not_run": "full hold and c2s 0x10D; personal reward selection (Coordinator Moogle event 404)"
+  },
+  {
+   "id": "ballista-scout-petra",
+   "gaps": [
+    702,
+    221
+   ],
+   "member_bead": "kuluu-next-f6s0.27.2.2",
+   "inputs": "Jugner Forest (104) at (-594, -7.76, -442). !setallegiance 3; inject ballista-0x0e6-mode2-petra3, /echo <petra>, mode3-rook-w103x, mode3-rook-w103z, mode3-no-rook; repeat with mode2-petra0; then !setallegiance 0 with petra3 and the mode 3 pair; restore !setallegiance 1.",
+   "reference": "'You set Shadecheck's allegiance to Bastok'. petra3: echo 'petra3 3', HUD shield '0-0' with flag and Petra icon 'x 3'. Rook: 'The nearest Rook is 23[Ym], dir: E.' (w103x) and 'dir: N.' (w103z), mode 121; no-Rook: 'There are no Rooks nearby.' petra0: echo 0, the same Rook and no-Rook lines, HUD 'x 0'. Allegiance 0 with petra3: <petra> stays unexpanded, Rook and no-Rook lines still print, HUD shield gone. PetraCount does not gate the Scout line. Frames ref/e01_ref_petra3, e02_ref_petra0, e03_ref_alleg0.",
+   "kuluu": "Allegiance system line prints; 0x0E6 packets arrive (kul.log recv 0x0e6) but there is no chat line, no HUD and no Petra icon. /echo <petra> prints the token unexpanded in every state. Frames kuluu/e01_kul_petra3, e01b_kul_echo_typed, e01c_kul_echo_sent, e02_kul_petra0_rook.",
+   "results": {
+    "Scout line by Petra and allegiance": "missing, needs-fix kuluu-next-f6s0.27.2.3",
+    "HUD shield and Petra icon": "missing, needs-fix kuluu-next-f6s0.27.2.4",
+    "<petra> token at 0 and under allegiance 0": "different, needs-fix kuluu-next-f6s0.27.2.13"
+   },
+   "not_run": "Sprint and Scout command entries and the Petra-held command gate (kuluu-next-f6s0.27.2.15)"
+  },
+  {
+   "id": "temenos-marker-gate",
+   "gap": 503,
+   "member_bead": "kuluu-next-fk50.46.1",
+   "inputs": "Zone 37; marker 16929269 index 501 at (590, 0.5, 62). Inject marker-gate-0x00e-std-2423-s0, change in place to std-1336-s0, back to 2423-s0; at (587.5, 0.5, 64) heading 0 inject 2423 s0, s3, s2, s7 with /targetnpc after each.",
+   "reference": "2423 s0: amber sparkle, /targetnpc selects '???'. In-place change to 1336: sparkle disappears, green '???' label appears. Back to 2423: sparkle returns, name hidden. s3, s2, s7: sparkle hidden; /targetnpc selects Temenos Furnace (marker not targetable). Frames ref/f02..f04, f03b_crop, f04_crop, f_s0_ref_tgt, f_s2_ref_tgt, f_s3_ref_tgt, f_s7_ref_tgt.",
+   "kuluu": "2423 s0: sparkle with a brown halo (tracked on kuluu-next-f6s0.29.1), selects ??? (index 501). 1336 in place: '???' label appears but the sparkle and halo stay at 3 s and 8 s. Back to 2423: matched. s3 and s2: sparkle shown, nothing selected; s7: sparkle shown, selects ???. Frames kuluu/f02..f04, f_s*_kul_tgt.",
+   "results": {
+    "in-place model change": "different, needs-fix kuluu-next-fk50.46.3",
+    "status 2/3/7 gate": "different, needs-fix kuluu-next-fk50.46.2"
+   },
+   "not_run": "models 2424 and 2422 and the 2423->2424 in-place change from the fk50.46.1 recipe"
+  },
+  {
+   "id": "network-loss-delay",
+   "gap": 713,
+   "member_bead": "kuluu-next-ucg3.19.3",
+   "inputs": "scripts/fault_proxy.py run --seed 1 --map udp:54332:100.83.177.9:59430 --schedule sched.json (s2c loss 0.2 at 75-135 s, 0.6 at 150-210 s, 0.9 at 225-285 s, delay 200 ms at 300 s, 1000 ms at 360 s, clear at 420 s), zone_settings routed to the proxy. Reference run (T0 1796317862.41, log fp-ref.jsonl) then Kuluu run (T0 1796318404.58, fp-kul.jsonl), each idle in Southern San d'Oria; HUD frames every 1 s (ref/net, kuluu/net) and Kuluu net_stats.",
+   "reference": "100 % through loss 0.2 and 0.6 and both delays. Loss 0.9: 100 % until 258 s, then 94 (259), 88 (262), 82 (265), 76 (268), 70 (271), 64 (274-276), back up 76 (277), 88 (280), 100 (283): steps of -6 and +12 every 3 s, as in the static rule (age of last fresh packet >= 10 s). R falls to 0 and S drops to 47-23 during the dip. With 1000 ms delay S drops from about 165 to 94. c2s rate follows s2c arrival (proxy: 76 c2s in 60 s at loss 0.9, 73 at 1000 ms delay, 141 at baseline).",
+   "kuluu": "100 % at baseline and loss 0.2 apart from 92 % blips (send_health). Loss 0.6: send_health dips to 84/67/50/17 % within seconds. Loss 0.9: the HUD swings between 0 % (red) and 100 % every 2-3 s. Delay 200 ms: 84-100 %. Delay 1000 ms: 0-67 %, red and orange arrows. recv_health stays 94-100. c2s rate is fixed at about 6.4/s regardless of loss or delay (384-392 per 60 s).",
+   "results": {
+    "percentage response": "different, needs-fix kuluu-next-ucg3.19.2"
+   },
+   "not_run": "jitter, upstream loss, blackholes, disconnect timeout and zone-change reset from the ucg3.19.3 schedule"
+  },
+  {
+   "id": "trust-ascension-aep",
+   "gap": 508,
+   "member_bead": "kuluu-next-f6s0.27.70.6",
+   "inputs": "Mog House then Southern San d'Oria; Status > Trust Ascension > Alter Ego Points; trust-ascension-points-0x08e, -after-spend, -cleanup.",
+   "reference": "Mog House: Max HP 3/60 NEXT 4 P, Max MP 60/60 blue, header 50/1000; Enter opens 'Use 4 alter ego points to raise your \"Max HP\" by one level?' with the cursor on No; Yes sends c2s 0x0C1 c104ef0108002169 (category 8); the server echoes an all-zero 0x08E within 34 ms and the view refreshes to 0/60 and 0/1000. Outside: first fe_main open sends c2s 0x0C6 twice (c6025100); rows grey, NEXT blank; Enter prints red 'That command cannot be used outside of your Mog House.' and opens no dialog. Frames ref/a03..a08, b02..b07.",
+   "kuluu": "Status > Trust Ascension highlighted with its help line; Enter opens no window. Frames kuluu/a03_status_ta, a04_ta_enter, b02_status_ta_out, b03_ta_enter_out.",
+   "results": {
+    "outside Mog House and c2s 0x0C1": "missing, needs-fix kuluu-next-f6s0.27.70.4"
+   }
+  },
+  {
+   "id": "trust-ascension-0x08f",
+   "gap": 315,
+   "member_bead": "kuluu-next-f6s0.27.2.5",
+   "inputs": "trust-ascension-equipment-0x08f-zero, -probe, -slots in the Mog House and outside.",
+   "reference": "zero: Tank editor with empty slots and list; help 'Change Celestite for tank alter egos. Effects vary based on slot level.' probe: three '.' slot rows, list 'Celestite (MB)' and '.' rows (Tank and Melee Fighter). slots: Tank Lv1 'Celestite (Acc.)', six owned items white with Acc. green, unowned dim; Support Lv1-Lv6 (slot 2 unowned 3x Atk. equipped); Healer Lv1-Lv5. After a zone change the editor is empty until re-injected. Outside: same editor, owned rows dimmer; second Enter prints the Mog House refusal and sends no 0x0C5. Frames ref/a09..a13c, b08..b10.",
+   "kuluu": "No Trust Ascension window. Frames kuluu/a04_ta_enter, b03_ta_enter_out.",
+   "results": {
+    "type editor": "missing, needs-fix kuluu-next-f6s0.27.2.5.4"
+   },
+   "not_run": "Celestite registration (c2s 0x0C5 inside the Mog House), Faith Points and slot expansion replies"
+  },
+  {
+   "id": "turnclip-probe",
+   "gap": 655,
+   "member_bead": "kuluu-next-dwfc.5.10",
+   "inputs": "Bastok Markets (235) at (-158.4, -4.839, -117.0), camera look-rot 15. Inject turnclip-0x00e-spawn-2712 (twice, the first during zone load), then a 13 s burst capture at 30 fps (artifacts/survey-f8a8/w103/turn/) with turnclip-0x00e-dir32 at about 2.5 s and turnclip-0x00e-dir0 at about 7.5 s.",
+   "reference": "Entity list holds id 17740776 index 1000 'NPC' at (-155, -114). In the burst the model 2712 actor (large beastman) appears at about 2.6 s with the label 'NPC' and Horatius is no longer drawn; after dir0 the actor rotates at about 8.3-9.0 s. No separate turn clip or loop is visible at this distance.",
+   "kuluu": "No injected actor is drawn and no label; Horatius stays in view for the whole burst.",
+   "results": "not scored: Kuluu draws no actor, so the loop count and half-clip cannot be compared. Next: check whether Kuluu creates an actor from an injected 0x00E for model 2712 (kul.log), then repeat with a closer camera."
+  }
+ ],
+ "not_run": [
+  "gap 760 Breakga: no s2c 0x028 mob-cast fixture exists",
+  "ak76 members kuluu-next-f6s0.27.2.20 and kuluu-next-yxn4.73"
+ ]
+}
