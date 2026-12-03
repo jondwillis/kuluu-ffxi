@@ -25263,7 +25263,7 @@
    "scenario": "Einherjar event 5 temporary item picker: bottom-left menu window with 3 visible rows and a scroll bar (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario gap609-event5-picker (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu)",
+   "evidence": "docs/einherjar-lock-paired-observations-zz71-20261202.json scenario gap609-event5-picker (survey-e1c4-zz71, b23a8d21; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 98bd1ece; frames artifacts/zz71/ref, artifacts/zz71/kuluu); docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (E1 re-trial 2026-12-03: same status)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference uses the standard bottom-left event menu window with 3 visible rows and a scroll bar. Kuluu opens a centred window titled '???' with every row. Same mechanism as the Dremi and Rendezvous long menus (yxn4.82); Kuluu's own event 17/18 menus already use the bottom-left window."
@@ -27279,7 +27279,7 @@
    "scenario": "Proto-Waypoint in Selbina: destination menu and explanation text (events 10012, 10013)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.20.12",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server)",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server); docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synWarp: matched again)",
    "identity": "november"
   },
   {
@@ -27666,7 +27666,7 @@
    "scenario": "Temenos Furnace event 1033 fusing line and Proceed prompt",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.40",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf1-*; kuluu/lf1-*",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf1-*; kuluu/lf1-*; docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synProbe: matched again)",
    "identity": "november",
    "reason": "Event 1033 with probe params: both print 'Fusing your dancer's tiara with 42 Temenos Units to create dancer's tiara.' and then Proceed? Yes/No, cursor on No, lower-left placement."
   },
@@ -27695,7 +27695,7 @@
    "scenario": "Temenos Furnace event 1039 'Enter number:' numeric prompt",
    "status": "different",
    "bead": "kuluu-next-yxn4.7",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf7-*; kuluu/lf7-*",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf7-*; kuluu/lf7-*; docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synProbe legs 10-12: Kuluu stalls at opcode 0x71 offset 1485, cancelled finish 0)",
    "identity": "november",
    "reason": "Event 1039: the reference prints 'Able to change up to 0. Enter 0 to cancel.' and opens an 'Enter number:' prompt. Kuluu prints the same two lines, then 'Cutscene error: event 1039 in zone 37 stalled at 0x71 (offset 1485, unsupported opcode); cancelled.' and shows no number prompt. Routed 2026-12-03 from survey Bead kuluu-next-f6s0.27.40 to implementation Bead kuluu-next-yxn4.7.",
    "reason_class": "needs-fix"
@@ -28006,7 +28006,7 @@
    "scenario": "Einherjar Smoldering Lamp trade event 2: prompt 8054, three-row menu 8055 (Cancel default) and chamber list 8056 (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.69.2",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario einherjar-reservation-menus (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped)",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario einherjar-reservation-menus (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped); docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (E1 re-trial 2026-12-03: same status)",
    "identity": "november"
   },
   {
@@ -28030,7 +28030,7 @@
    "scenario": "Einherjar Glowing Lamp trade event 3: 'Preparing teleport' line, 'Proceed to chamber?' menu rows and fade into the chamber (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.69.2",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario einherjar-lamp-entry (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped)",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario einherjar-lamp-entry (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped); docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (E1 re-trial 2026-12-03: same status)",
    "identity": "november"
   },
   {
@@ -28943,7 +28943,7 @@
    "scenario": "Objective utility countdown from 0x075 shows h:mm:ss (677:52:44) (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario objective-countdown-hms (g231_count, g231_count2) (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6)",
+   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario objective-countdown-hms (g231_count, g231_count2) (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6); docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synLimbus: Limbus 0x075 time-limit box absent in Kuluu)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference draws a top-left countdown box reading 677:52:44 (hours, white). Kuluu draws no countdown box after two injections, with and without a prior tell. Kuluu has no 0x075 decoder or HUD; the presenter must also print hours above 59:59."
@@ -29396,6 +29396,156 @@
    "evidence": "docs/solo-event-scene-paired-observations-20261202.json trial camera-175-stall (survey-scene3)",
    "reason_class": "needs-fix",
    "reason": "The reference plays the whole Mayakov scene (interior shots, many lines) and returns control; Kuluu shows lines 1 to 3 (cues e030, e040), then no cue, dialog or cutscene_ended for 150 s.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus NM overlay mob (Temenos 16929222): action, target and damage lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.42",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (M3)",
+   "reason_class": null,
+   "reason": "Same action text, target line and damage lines in both clients; the article Kuluu adds to the mob name is scored separately.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Battle message actor name: no article before a proper-name mob",
+   "status": "different",
+   "bead": "kuluu-next-zdd.124",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (M2, M3)",
+   "reason_class": "needs-fix",
+   "reason": "Reference writes 'Cerane I Virgaut readies Vorpal Blade.'; Kuluu writes 'The Cerane I Virgaut ...'.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign general overlay mob (East Ronfaure [S] 17109444): Shell III, Vorpal Blade, Javelin Throw and Protect IV lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.61",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (M2)",
+   "reason_class": null,
+   "reason": "Same cast, ready, use and damage lines in order; the article difference is scored under the actor-name row.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Temenos entry events 1000 and 1031: menus, text and cancel option 0x40000000 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.74",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synLimbus)",
+   "reason_class": null,
+   "reason": "Menus, text, cancel option value and server lines match.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus furnace settle: event text and server lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.40",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synSettle)",
+   "reason_class": null,
+   "reason": "Text and server lines match.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus furnace settle: the lid resets after the animation (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.95",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synSettle)",
+   "reason_class": "needs-fix",
+   "reason": "Reference closes the lid after the settle animation; Kuluu does not reset it.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus furnace item legs: the selected item card (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.94",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synSettle, synProbe)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the item card on the furnace item rows; Kuluu shows none.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus furnace events 1034 to 1039 with real parameters (synProbe legs 1-9 and 13): text and server lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.40",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synProbe)",
+   "reason_class": null,
+   "reason": "Legs 1-9 and 13 match in text and server lines apart from the item card row.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar teleport lines use chat modes 151 and 190 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.4",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (E1)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the teleport lines in chat modes 151/190/190; Kuluu routes them to Say.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze Monger Shopfront tabula view and messages 9767/9768 (Lower Jeuno, s2c 0x0AD) (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.58.5",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (L1)",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the Shopfront tabula view and prints 9767/9768; Kuluu has no 0x0AD view or picker.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Proto-Waypoint warp: Warp prompt defaults to No, 30-unit charge, arrival, and low-balance refusal (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.12",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synWarp)",
+   "reason_class": null,
+   "reason": "Same rows, default cursor, charge 500 to 470, arrival in zone 252, and the same three refusal lines at balance 10.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Voidwatch Riftworn Pyxis reward menus (event 6003 with item parameters) and spoils zone lines 11630, 11633 and 11639 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.63",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (Q2)",
+   "reason_class": null,
+   "reason": "Same menus, rows, star mark, pulse-cell rows, finish values and zone lines in both clients; 11667 shown in neither.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Voidwatch Riftworn Pyxis reward menu: the selected item row shows the item card (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.94",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (Q2)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the Anhur robe item card with Obtain this item?; Kuluu draws none.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone message with an unset {Num:N} parameter prints 0, not the placeholder (Voidwatch alignment 11639 Green) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.87",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (Q2)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Green: 0%'; Kuluu prints the literal '{Num:4}%'.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Riftworn Pyxis model has no black quad behind it",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.11",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (Q2)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws an opaque black rectangle behind the pyxis; the reference draws none.",
    "identity": "november"
   }
  ]
