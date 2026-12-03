@@ -4736,7 +4736,7 @@
    "owner_bead": "kuluu-next-f6s0.27.60",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research only (b6c3f831); paired trial kuluu-next-f6s0.27.60.1 open",
+   "state": "scored: survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json): Region Info panel, Imperial Standing box and attack announcement zone text paired; residuals split for the morale gauge/battle HUD and the zero-state restore",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no for battles: /server/scripts/globals/besieged.lua has standing/teleport helpers only; no attack, morale or beastman battle schedule (grep attack|morale finds none).",
@@ -4752,7 +4752,11 @@
    "evidence": "Square Enix May/Aug 2025 updates (cited in basis) establish the morale gauge; layout data beseige1/2, imperial.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a+c: 0x05E (0x100998a0, callback 0x101e96c0) fills Region Info layouts beseige1/beseige2 (stronghold levels, forces bar vs 200, mirrors, prisoners); attack and end messages are zone text (zone 48 7773-7816, zones 51/52 7453/7643, 7454/7644); Imperial Standing from 0x113. No morale string or battle-HUD layout exists in this build, so those parts have no reference counterpart. Related row 'menus-level-2: Region Info > Besieged map and status panel'. Fixtures besieged-0x05e-region-info, zone-msg-besieged-48-*; bundle kuluu-next-4y3c.",
    "observation_2026_12_02": "survey-e1c4-zr static research docs/besieged-research-20261202.md (b6c3f831): 0x05E Besieged layout and gate, beseige1/beseige2/imperial layouts, announcements 7773-7822 zone text; no morale/battle HUD surface found in this build (open); Beads kuluu-next-zdd.23.15 kuluu-next-zdd.23.16, zdd.23.13 comment, trial kuluu-next-f6s0.27.60.1; no rows until paired",
-   "needs": "kuluu-next-4y3c"
+   "scorecard_rows": [
+    "content: Besieged Region Info with synthetic 0x05E: Orders line and Battle Status force rows",
+    "content: Besieged Region Info with synthetic 0x05E: Imperial Standing box value",
+    "content: Al Zahbi Besieged attack and result zone text lines 7773-7816 (synthetic zone messages)"
+   ]
   },
   {
    "family": "content",
@@ -4763,7 +4767,7 @@
    "owner_bead": "kuluu-next-f6s0.27.61",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research only (d974162d); paired trial kuluu-next-f6s0.27.61.5 open",
+   "state": "scored: survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json): 0x071 mode 2 Region Info full path paired; partial/update paths and the Allied Notes currency menu split as residuals",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no for battles: /server/scripts/globals/campaign.lua exists but no Campaign battle engine identified.",
@@ -4801,7 +4805,9 @@
    "evidence": "Layout data camparea, campresu, allied.",
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (0x071 mode 2 handler 0x100998d0 -> Region Info Campaign callback 0x101e9c80; empty-data line table 9 entry 6) + b (Allied Notes and sigil, matched status rows). LSB has no campaign engine or 0x071 send. Recipe: xi-survey bundle kuluu-next-4y3c, open Campaign map, inject camp-0x071-z00 + z13 within 10 s then camp-0x071-hdr. Unmatched rows: 'menus: Region Info > Campaign map view', 'slash-commands: /campaignmap with no argument, outdoors'.",
    "observation_2026_12_02": "survey-e1c4-zz static research docs/campaign-research-20261202.md (d974162d): 0x071 Mode 2 contract, map-open request and reset, marker and panel selector, Allied Notes sources, Arbiter/union/battle text ids; Beads kuluu-next-f6s0.27.61.2 kuluu-next-f6s0.27.61.3 kuluu-next-f6s0.27.61.4, markers on zdd.23.13, trial kuluu-next-f6s0.27.61.5 (bundle 4y3c)",
-   "needs": "kuluu-next-4y3c"
+   "scorecard_rows": [
+    "content: Campaign Region Info with synthetic 0x071 mode 2: Controlled Areas, Allied Notes and front markers"
+   ]
   },
   {
    "family": "content",
@@ -13018,7 +13024,7 @@
    "owner_bead": "kuluu-next-f6s0.27.60",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w77 2026-12-03 level field not run (shim image missing); Besieged-specific battle rules not covered by the generic mob overlay.",
+   "state": "scored: survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json): level field paired (reference Lv 5/7/12, Kuluu none); battle behaviour split as a residual",
    "reason": "Run the Region Info level field when the shim image exists, and observe Besieged-specific Level 12 behaviour.",
    "evidence": "Official retail update only. Pinned reference and paired Kuluu behavior remain unobserved.",
    "triage": {
@@ -13035,9 +13041,10 @@
     "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 4y3c mob and message fixtures. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Region Info level is an unclamped 4-bit '%d' (12 needs no special case); combat is generic 0x00E/0x028. Missing row: 'Level 12 forces shown in Region Info'. Fixture besieged-level12-mamool-ja-savant-17043472.",
-   "needs": "kuluu-next-4y3c",
    "residual_of": "content: Besieged: encounter Level 12 beastmen and their visible battle feedback",
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "content: Besieged Region Info with synthetic 0x05E: force level field (Lv 5, 7, 12)"
+   ]
   },
   {
    "family": "content",
@@ -15014,7 +15021,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): cutscene text paired; the scene view differs (kuluu-next-dwfc.5.1); music is not observable in the reference",
+   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): cutscene text paired; the scene view differs (kuluu-next-dwfc.5.1); music is not observable in the reference | survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json): cs 12/13 text matched, chat mode differs (yxn4.91); camera/motion not compared and cs 13 not run after a zone-out, so it stays partial",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream GM command !besieged cs <stronghold> <start|win|loss> plays Al Zahbi events 5-13 with music 142; confirm the deployed image carries it.",
    "triage": {
@@ -15041,7 +15048,9 @@
     "content: Al Zahbi siege announcement cutscenes 5, 8 and 11: message text and order",
     "content: Al Zahbi victory speaker lines in cutscenes 6 and 9",
     "content: Al Zahbi Hall of Binding lines in cutscenes 7 and 10",
-    "content: Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays"
+    "content: Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays",
+    "content: Al Zahbi siege cutscenes 12 and 13: message text",
+    "content: Al Zahbi siege cutscenes 12 and 13: chat mode of the event lines"
    ],
    "resolution_reason": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): zone 48 event DAT events 5-13 on generic cast actors; music through 0x05F (0x100999f0). Fixtures besieged-cutscenes-alzahbi, music-0x05f-*.",
    "needs": "kuluu-next-4y3c"
@@ -19854,6 +19863,66 @@
    "residual_of": "content: Monstrosity: species change, instincts and Pankration participation",
    "reason": "LSB has no Pankration cage or match flow (soul plate and reflector exdata and Zandjarl only). Unknown input: the server flow and packets for Pankration participation, meaning registration, match start, results and the messages the client prints. A retail Pankration capture would supply it.",
    "reachability": "retail-only"
+  },
+  {
+   "family": "content",
+   "scenario": "Besieged: morale gauge and battle HUD during an attack",
+   "basis": "Split from census gap 'Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD' by survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json)",
+   "owner_bead": "kuluu-next-f6s0.27.60",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "content: Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD",
+   "scorecard_rows": [],
+   "state": "retail-only: static research (docs/besieged-research-20261202.md, b6c3f831) and the survey-e1c4-wo recomp triage found no morale string or battle-HUD layout in the pinned build, and LSB has no attack engine; retail 2025 update lead only",
+   "reason": "No pinned-build surface and no provider; re-open if a later pin adds the layout."
+  },
+  {
+   "family": "content",
+   "scenario": "Besieged: Region Info returns to the LSB zero state after the 0x05E shim is disabled",
+   "basis": "Split from census gap 'Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD' by survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json)",
+   "owner_bead": "kuluu-next-f6s0.27.60.1",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "content: Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD",
+   "scorecard_rows": [],
+   "state": "open: w11 saw the reference keep shim data after a reopen without zoning; a zone change after shim disable settles it",
+   "needs": "kuluu-next-4y3c"
+  },
+  {
+   "family": "content",
+   "scenario": "Besieged: Level 12 Besieged-specific battle behaviour",
+   "basis": "Split from census gap 'Besieged: Level 12 Region Info level field and Besieged-specific battle behaviour' by survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json)",
+   "owner_bead": "kuluu-next-f6s0.27.60",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "content: Besieged: Level 12 Region Info level field and Besieged-specific battle behaviour",
+   "scorecard_rows": [],
+   "state": "retail-only: LSB has no Besieged battle engine; combat arrives as generic 0x00E/0x028 (survey-e1c4-wo triage), and Besieged-specific rules exist only on retail",
+   "reason": "No provider for Besieged-specific battle rules."
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign Region Info: 0x071 mode 2 partial (offset+13<26) and header-update paths",
+   "basis": "Split from census gap 'Campaign battle: Allied Notes, campaign results and ops' by survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json)",
+   "owner_bead": "kuluu-next-f6s0.27.61.5",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "content: Campaign battle: Allied Notes, campaign results and ops",
+   "scorecard_rows": [],
+   "state": "open: w11 ran only the full z00+z13 path; recipe steps 4 and 5 in the triage synthetic_fixtures_2026_12_01",
+   "needs": "kuluu-next-4y3c"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign: Allied Notes row in the currencies menu with staged allied_notes",
+   "basis": "Split from census gap 'Campaign battle: Allied Notes, campaign results and ops' by survey-4ce9 2026-12-03 (w11 4y3c hold, docs/lock-bundle-4y3c-paired-observations-20261203.json)",
+   "owner_bead": "kuluu-next-f6s0.27.61.5",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "content: Campaign battle: Allied Notes, campaign results and ops",
+   "scorecard_rows": [],
+   "state": "open: w11 staged allied_notes=1234 but did not open the currencies menu",
+   "needs": "kuluu-next-4y3c"
   }
  ]
 }

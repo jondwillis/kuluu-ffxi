@@ -28965,6 +28965,74 @@
    "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario Venture Roll vrScen 1-3 (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6)",
    "identity": "november",
    "reason": "Talk menu rows (Join table (300 gil), Leave, Read manual) match. vrScen 1 \"The final place at the table has already been taken.\", vrScen 2 \"You do not have enough gil.\" and vrScen 3 \"Someone has dropped the die down the drain!...\" print the same text in both. vrScen 4-8 not run."
+  },
+  {
+   "family": "content",
+   "scenario": "Besieged Region Info with synthetic 0x05E: Orders line and Battle Status force rows",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.15",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-20261203.json member A1 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Reference /bmap in Al Zahbi shows 'Orders: Intercept Enemy' and three force rows (Mamool Ja Savages Advancing, Troll Mercenaries Attacking, Undead Swarm Retreating) plus map labels. Kuluu shows only the 'Orders:' and 'Battle Status:' headings; it does not decode the 0x05E Besieged block.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Besieged Region Info with synthetic 0x05E: force level field (Lv 5, 7, 12)",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.15",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-20261203.json member A1 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints Lv 5, Lv 7 and Lv 12 on the force rows; level 12 needs no special case. Kuluu prints no levels.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Besieged Region Info with synthetic 0x05E: Imperial Standing box value",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.23.16",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-20261203.json member A1 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows Imperial Standing 123456 in the box; Kuluu draws the box with no value.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign Region Info with synthetic 0x071 mode 2: Controlled Areas, Allied Notes and front markers",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.61.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-20261203.json member A2 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows Controlled Areas 7/6/5/8, Allied Notes 12345 and front markers (Norvallen, Derfland, Aragoneu, Jeuno, Quadav, Yagudo). Kuluu stays on 'Now obtaining information from server.'; it has no 0x071 mode 2 decoder.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Al Zahbi Besieged attack and result zone text lines 7773-7816 (synthetic zone messages)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.60.1",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-20261203.json member A3 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
+   "reason": "Both print identical text in log mode 142, and the same one of 7774/7777 prints nothing on both.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Al Zahbi siege cutscenes 12 and 13: message text",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.60",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-20261203.json member A4 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
+   "reason": "Both print the same cs 12 'Syaid :' line and the cs 13 Hall of Binding line with no speaker. cs 13 ran without a zone-out after cs 12 on both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Al Zahbi siege cutscenes 12 and 13: chat mode of the event lines",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.91",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-20261203.json member A4 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the lines in event modes 150/152 (cs 12) and 151/190 (cs 13); Kuluu prints both on the say channel. Mode sets colour and filter routing, so it is behaviour, not presentation.",
+   "identity": "november"
   }
  ]
 }
