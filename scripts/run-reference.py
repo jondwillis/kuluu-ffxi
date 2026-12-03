@@ -17,6 +17,9 @@ from reference_stderr import capture_stderr
 ROOT = Path(__file__).resolve().parents[1]
 # The host log line of a reference build that keeps lobby traffic on --server under --pol-status.
 VIRTUAL_GAMEPAD_MARKER = b'XI virtual gamepad'
+# The host log line of a reference build with the --ffxiuser-dir mount (scripts/reference-patches/ffxiuser-dir.patch).
+FFXIUSER_DIR_MARKER = b'[recomp] ffxiuser -> '
+FFXIUSER_FILES = ('prohibited.txt', 'allowed.txt')
 POL_STATUS_SERVER_MARKER = b'session with --server: game hosts stay on the server'
 REF = ROOT / 'reference/xi-on-anything'
 DATA = REF / 'build/milestone-evidence'
@@ -398,6 +401,9 @@ def main():
                          'See scripts/reference-patches/README.md.')
     ap.add_argument('--rumble-log', type=Path,
                     help='With --virtual-gamepad, append each host rumble call to this file (FFXI_RUMBLELOG).')
+    ap.add_argument('--ffxiuser-dir', type=Path,
+                    help='Mount this folder as the guest \\ffxiuser, where the term filter reads prohibited.txt and '
+                         'allowed.txt; reject executables without the patch. See scripts/reference-patches/README.md.')
     audio = ap.add_mutually_exclusive_group()
     audio.add_argument('--sound', action='store_true', help='Use the system audio device and clear inherited mute controls.')
     audio.add_argument('--silent-audio', action='store_true',
@@ -454,6 +460,19 @@ def main():
             ap.error(f'Cannot inspect the reference app: {error}')
         if not supports_virtual_gamepad:
             ap.error('--virtual-gamepad requires a reference app built with the FFXI_VPAD virtual gamepad patch.')
+    ffxiuser_files = None
+    if args.ffxiuser_dir is not None:
+        args.ffxiuser_dir = args.ffxiuser_dir.resolve()
+        if not args.ffxiuser_dir.is_dir():
+            ap.error(f'--ffxiuser-dir is not a folder: {args.ffxiuser_dir}')
+        try:
+            _, supports_ffxiuser_dir = inspect_executable(exe, FFXIUSER_DIR_MARKER)
+        except OSError as error:
+            ap.error(f'Cannot inspect the reference app: {error}')
+        if not supports_ffxiuser_dir:
+            ap.error('--ffxiuser-dir requires a reference app built with the ffxiuser-dir patch.')
+        ffxiuser_files = {name: hashlib.sha256((args.ffxiuser_dir / name).read_bytes()).hexdigest()
+                          for name in FFXIUSER_FILES if (args.ffxiuser_dir / name).is_file()}
     if args.silent_audio and not supports_silent_audio:
         ap.error('--silent-audio requires a reference app built with the FFXI_NULL_AUDIO null sink.')
     if args.silent_audio:
@@ -543,6 +562,12 @@ def main():
                             ('FFXI_VPAD', 'SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS', 'FFXI_RUMBLELOG') if name in os.environ},
             'live_verified': False,
         }
+    if ffxiuser_files is not None:
+        manifest['ffxiuser_dir'] = {
+            'path': str(args.ffxiuser_dir), 'files_sha256': ffxiuser_files,
+            'marker': FFXIUSER_DIR_MARKER.decode(), 'executable_sha256': executable_sha256,
+            'live_verified': False,
+        }
     manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
     print(f'[run-reference] profile manifest: {manifest_path}', file=sys.stderr, flush=True)
     print(f'[run-reference] audio mode: {audio_mode}', file=sys.stderr, flush=True)
@@ -562,6 +587,8 @@ def main():
                '--data-dir', str(runtime), '--reg-final', str(registry), *profile_flags]
     if args.pol_status:
         command += ['--pol-status', args.pol_status]
+    if args.ffxiuser_dir is not None:
+        command += ['--ffxiuser-dir', str(args.ffxiuser_dir)]
     if sys.platform == 'darwin':
         # A harness sandbox cannot be detected before launch without causing the abort itself.
         print('run-reference: this launch needs host WindowServer access. An abort in RegisterApplication '

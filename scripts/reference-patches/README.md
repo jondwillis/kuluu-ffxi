@@ -74,3 +74,15 @@ Without `--virtual-gamepad`, the launcher removes inherited `FFXI_VPAD`, `FFXI_R
 `quit-source-log.patch` (sha256 `f4c36c51...b83e458c`) is commit `34d136d` on top of the gamepad patch.
 The host log line `[recomp] quit` gains its cause: `(the window's close button)` or `(quit request: Cmd+Q, Dock Quit or a signal)`.
 It changes no behavior. The build in `/Volumes/Kuluu/src/xi-ref-vpad` includes both patches.
+
+## Term filter folder
+
+`ffxiuser-dir.patch` (sha256 `dfb8e4bf...87818d77`) adds `--ffxiuser-dir <folder>` to `host64`. Without the flag nothing changes.
+The game reads its term filter lists from guest `\ffxiuser/prohibited.txt` and `allowed.txt` at the drive root. The flag mounts that folder.
+The host logs `[recomp] ffxiuser -> <folder>`. The patch extends `tests/vfs_test.c` (`python3 tools/build_posix.py vfstest`) with the game's path.
+It was written at the pin `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`, as commit `5c2bf16` on branch `kuluu/ffxiuser-dir-20261202`.
+The source clone is `/Volumes/Kuluu/src/xi-ref-userdir`. The MacBook build is in `/Users/jon/src/xi-ref-userdir`, with `build/` and `generated/` from `build/reference-november`.
+To build on the Mac mini, copy `build/` and `generated/` from its submodule into the source clone and run `build/venv/bin/python tools/build_posix.py app --game <install>`.
+Launch with `scripts/run-reference.py --reference-root <clone> --ffxiuser-dir <folder>`.
+The launcher requires the marker `[recomp] ffxiuser -> ` and records the folder and its list hashes in the profile manifest.
+The list format and the paired-trial recipe for census gap 209 are on Bead `kuluu-next-vxne.39`.

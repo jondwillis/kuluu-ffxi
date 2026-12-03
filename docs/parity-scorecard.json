@@ -26649,34 +26649,116 @@
     "identity": "november"
   },
   {
-    "family": "world-render",
-    "scenario": "Foe Requiem cast on an enemy: target-stage rings and burst (Mad Sheep vs Goblin Thug)",
-    "status": "different",
-    "bead": "kuluu-next-dwfc.4.5",
-    "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.foe_requiem; ref/foe_ref_sheet.png, kul/foe_kul3_sheet.png, cmp3.png. Reference sampled at about 1 frame per second, Kuluu at 5 per second.",
-    "reason_class": "needs-fix",
-    "reason": "Caster stage matches: white and coloured notes, then staff-line rings around the caster. At the target the reference shows staff rings and one large white flash with purple and green star flares, then nothing. Kuluu shows small white notes on the target and then a pale halo ring that stays for the rest of the capture; no white flash was seen. The child-generator burst is not isolated. Confidence medium because the reference flash appears in one sampled frame.",
-    "identity": "november"
+   "family": "npc",
+   "scenario": "Erudite Moogle prize list keeps 12 rows with raw row ids ({Num:7}) and Back returns to the question",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.70",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case erudite-prize-list-num7; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/e1-e8; kuluu/e1-e8",
+   "identity": "november",
+   "reason": "Both clients list 12 prize rows ending with Back. Row 5 reads 'Purchase 12 pinches of pungent powder III for 10 points?' in both. Back returns to the 'Ask about which? (100 pt.)' question with the cursor on row 2."
   },
   {
-    "family": "world-render",
-    "scenario": "Sleepga II cast on an enemy: light pillar tint and target swirl",
-    "status": "different",
-    "bead": "kuluu-next-dwfc.4.7",
-    "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.sleepga_ii; ref/sleepga2_ref_sheet.png, kul/sleepga2_kul_sheet.png, cmp4.png.",
-    "reason_class": "needs-fix",
-    "reason": "Stage order matches: blue beams at the caster, a light pillar over a blue ring, a purple and green swirl, then Z marks and the sleep message. The pillar is pale yellow-green in the reference and orange-gold in Kuluu, same shape. Rain and dim light in both clients. Colour spread (op 0x1A) is the nearest suspect.",
-    "identity": "november"
+   "family": "npc",
+   "scenario": "Ancestry Moogle: events 479 and 480 with zero params print the welcome and website-hint lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case ancestry-zero-params; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/a1-a6; kuluu/a1-a6",
+   "identity": "november",
+   "reason": "Both clients print 'Welcome to the Race Change service, kupo!' then 'Please check the official website for more details regarding our service.' and end the event."
   },
   {
-    "family": "world-render",
-    "scenario": "Aera cast on an enemy: light pillar tint and detonation flash",
-    "status": "different",
-    "bead": "kuluu-next-dwfc.4.7",
-    "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.aera; ref/aera_ref_sheet.png, kul/aera_kul_sheet.png.",
-    "reason_class": "needs-fix",
-    "reason": "Both show a light pillar over a blue ring, then a round flash with rings, then nothing, and the target takes damage. The reference pillar is lime-green and its flash fills a large part of the frame with a white-yellow sphere. The Kuluu pillar is orange-gold and its flash is a smaller halo with thin rings. Camera distance differs (target about 4 yalms in the reference, about 5 in Kuluu), so flash size has lower confidence than the pillar tint.",
-    "identity": "november"
+   "family": "npc",
+   "scenario": "Ancestry Moogle: cooldown inspection prompt 'Have the moogle check?', Yes and No paths",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case ancestry-inspection; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/b1-b8,c1-c3; kuluu/b1-b8,c1-c3",
+   "identity": "november",
+   "reason": "With 480 on cooldown (p0 236, p5 5, p6 1) both clients print the thanks and trade-offer lines, 'Let me see if you have any.' and the ineligible-items line, then ask 'Have the moogle check?' with Yes, please and No, thank you. Yes prints 'Let's get down to business, kupo.' then 'That should cover it!'. No ends the event. The synthetic server sends no item list, so 12258 to 12261 are not compared."
+  },
+  {
+   "family": "npc",
+   "scenario": "Greyson: events 20082 to 20085 with zero params print the Records of Eminence refusal and the A.M.A.N. voucher explanation pages",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.1",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case greyson-zero-params; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/g1-g4,h1-h23; kuluu/g1-g4,h1-h23",
+   "identity": "november",
+   "reason": "Three Talks print the refusal line 'Hm? Forgive me, but you'll need to come back...'. The fourth Talk starts the 'Hello, it is a pleasure to meet you' explanation of 24 pages ending 'I'm also more than happy to explain...'. Both clients print the same pages in the same order. No voucher menu appears with zero params."
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: die lost at the join prints 'Someone has dropped the die down the drain!'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.13.6",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case venture-die-lost; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/v1-v4; kuluu/v1-v4",
+   "identity": "november",
+   "reason": "With vrScen 3 both clients print the talk lines, show Join table (300 gil), Leave, Read manual, and after Join print 'Someone has dropped the die down the drain! You can no longer continue playing.'."
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: draw ending prints seat totals and 'The game has ended in a draw!'",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.13.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case venture-draw; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/w1-w5,x1-x9; kuluu/w1-w5,x1-x9",
+   "reason_class": "needs-fix",
+   "reason": "With vrScen 7 both clients print 'The game has ended in a draw!' and the same totals and BUST line, but Kuluu leaves the seat names empty (\"'s final total is 8!\", ' has gone BUST!') where the reference prints Longnameone and Seat Two to Four. Same defect as the winner row: 0x05D name strings and 0xB4 sub 04 are absent (f6s0.27.13.2).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: game countdown clock shown top-left from the start reply",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.13.4",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case venture-countdown-clock; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/w4; kuluu/w4,w5",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows a boxed countdown clock (0:57) at the top-left of the screen while the primary roll and Double up? query are open. Kuluu shows none. This is the 0xB4 sub 0A/0B/0C event timer window tracked in f6s0.27.13.4. Kuluu also did not show the 'primary roll is N!' lines in the visible log in this run (same missing seat-name path).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Escha - Zi'Tah Grimslight event 900 with zero params prints 'You are unable to procure anything.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case grimslight-900; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/gm1,gm2; kuluu/gm1,gm2",
+   "identity": "november",
+   "reason": "Both clients print the single line 'You are unable to procure anything.' for each Talk. No menu opens with zero params. Other parameter branches (item procurement) were not run."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Hot and Cold: Keturah event 546 pitch pages up to 'VCS officials have been spending...'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.4",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case keturah-546-pages; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/kt1f,ku1-ku12; kuluu/kt1f,ku1-ku12",
+   "identity": "november",
+   "reason": "Both clients print the same 9 pages in the same order after 'Hey you! Yeah, I'm talking to you.' through 'VCS officials have been spending the past few weeks burying chests...'. Events 547 to 550 were not run."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event text: highlighted keyword runs ('new', 'original') draw in the reference highlight colour",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.84",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case keturah-keyword-colour; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/kt1f-r; kuluu/kt1f-k",
+   "reason_class": "needs-fix",
+   "reason": "In Keturah's line 'the all new, completely original Chocobo Hot and Cold Game' the reference draws 'new' and 'original' in magenta. Kuluu draws the whole line in the base colour. Same missing text-colour run handling as the item-name highlight in yxn4.84.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk: Alangriche event 420 welcome, 'What do you say?' choice and Tell me more history pages",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case alangriche-420; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/ch1,cs1e2,cy10,cw; kuluu/ch1,cs1e2,cz,cy10",
+   "identity": "november",
+   "reason": "Both clients print 'Welcome to the Chocobo Racing Association's (CRA) San d'Oria branch.' and 'This service desk is here to accommodate our beginning and intermediate racers.'. The reference opens 'What do you say?' with Tell me more, Sign me up and Not today. Tell me more prints the same history pages in both ('Why not!?' to 'And that's why I'm here...') and then Kuluu opens 'What would you like to know?'. The Kuluu 'What do you say?' frame was not captured because Kuluu lagged one step. Events 421 to 429 and 450 were not run."
+  },
+  {
+   "family": "chat",
+   "scenario": "Chocobo race signup announcements (mode 161) draw in the reference dimmed colour",
+   "status": "different",
+   "bead": "kuluu-next-iaz9",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case alangriche-announce-colour; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/ch1-r; kuluu/ch1-k",
+   "reason_class": "needs-fix",
+   "reason": "Both clients print 'Attention, racers. Signups for the following race are now open:' and the race lines. The reference draws them in a dimmed grey-lilac. Kuluu draws them in the base white. Chat line colour per channel is tracked in iaz9.",
+   "identity": "november"
   }
  ]
 }
