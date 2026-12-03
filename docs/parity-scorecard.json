@@ -23197,8 +23197,8 @@
    "scenario": "Conflict: nation crest glyph on team nameplates",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.2.10",
-   "evidence": "docs/conflict-nameplate-paired-observations-20261202.json (97f90558, survey-e1c4-zz7; ref 4cb22de baseline, Kuluu target/idx-pool-1/debug/kuluu sha256 a834ab95, chars 17/18, xi-trial, !setallegiance staging) remote 2..6 glyph",
-   "reason": "The reference draws a crest on every team plate (2..6); Kuluu keeps the '?' marker (D8 crest half).",
+   "evidence": "docs/conflict-nameplate-paired-observations-20261202.json (97f90558, survey-e1c4-zz7; ref 4cb22de baseline, Kuluu target/idx-pool-1/debug/kuluu sha256 a834ab95, chars 17/18, xi-trial, !setallegiance staging) remote 2..6 glyph; docs/xi-trial-allegiance-pond-paired-observations-survey-5ef9-w11-20261203.json",
+   "reason": "The reference draws a crest on every team plate (2..6); Kuluu keeps the '?' marker (D8 crest half). The same crest-versus-'?' difference shows beside the target window 'Target' label (survey-5ef9-w11).",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -29339,6 +29339,44 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference crystal stays above the head and lands with a white flash; Kuluu's falls to knees/feet, half under the floor, with no flash (key 0 replaces the spawn offset instead of adding it)."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "GM flag against team colour on a remote PC (allegiance 2..6, visible GM level 7 and 3)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.24",
+   "evidence": "docs/xi-trial-allegiance-pond-paired-observations-survey-5ef9-w11-20261203.json; artifacts/survey-5ef9-w11/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws team colour and crest over the GM flag; Kuluu draws the GM badge and colour (survey-5ef9-w11)."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Own nameplate GM badge and colour from the visible GM level",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.24",
+   "evidence": "docs/xi-trial-allegiance-pond-paired-observations-survey-5ef9-w11-20261203.json; artifacts/survey-5ef9-w11/ (git-ignored)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference own plate shows the GM badge and colour at allegiance 1; Kuluu never draws it on the own plate (survey-5ef9-w11)."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict team colour in the target window name (allegiance 2..6)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/xi-trial-allegiance-pond-paired-observations-survey-5ef9-w11-20261203.json; artifacts/survey-5ef9-w11/ (git-ignored)",
+   "identity": "november",
+   "reason": "Target window name colour matches for values 2..6 in both directions (survey-5ef9-w11)."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Conflict team colour in the minimap (PC dot is not team coloured)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/xi-trial-allegiance-pond-paired-observations-survey-5ef9-w11-20261203.json; artifacts/survey-5ef9-w11/ (git-ignored)",
+   "identity": "november",
+   "reason": "Neither client team-colours the minimap PC dot; checked at 2.4 and 8 yalms (survey-5ef9-w11)."
   }
  ]
 }

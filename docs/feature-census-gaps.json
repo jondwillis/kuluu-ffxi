@@ -6953,7 +6953,30 @@
    "existing_row": null,
    "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
    "reachability": "!setallegiance plus a GM flag on the same character on xi-trial; compare the nameplate colour in both clients.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled.",
+   "state": "scored: different needs-fix 2026-12-03 (survey-5ef9-w11); fix kuluu-next-f6s0.27.2.24.",
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "reachable-with-staging",
+    "reachable_on_xi_trial": "yes",
+    "staging": "!setallegiance 2..6 then toggle the GM flag; restore allegiance 1.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   },
+   "scorecard_rows": [
+    "nameplate: GM flag against team colour on a remote PC (allegiance 2..6, visible GM level 7 and 3)",
+    "nameplate: Own nameplate GM badge and colour from the visible GM level"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
+   "basis": "Residual after survey-5ef9-w11 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "nameplate: Nameplate GM flag precedence over team allegiance colour",
+   "reachability": "!setallegiance 4..6 and setVisibleGMLevel 4..6 on the observed character on xi-trial; tap 0x00D on both clients.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w11); not yet trialled.",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "provider": "reachable-with-staging",
@@ -6972,7 +6995,31 @@
    "existing_row": null,
    "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
    "reachability": "!setallegiance 2..6 on the observed character; target it and open the minimap in both clients.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled.",
+   "state": "scored: matched 2026-12-03 (survey-5ef9-w11).",
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "reachable-with-staging",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Target the allegiance-set character; capture target window and minimap dots.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   },
+   "scorecard_rows": [
+    "nameplate: Conflict team colour in the target window name (allegiance 2..6)",
+    "nameplate: Conflict team colour in the minimap (PC dot is not team coloured)",
+    "nameplate: Conflict: nation crest glyph on team nameplates"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Conflict team colour in the target window when targeting the own character",
+   "basis": "Residual after survey-5ef9-w11 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "nameplate: Conflict team colour in the target window and minimap",
+   "reachability": "!setallegiance 2..6 on self; target self in both clients and compare the target window name colour.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w11); not yet trialled.",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "provider": "reachable-with-staging",
@@ -8758,13 +8805,14 @@
    "existing_row": null,
    "residual_of": "world-render: Waterfalls, rivers and lava surfaces",
    "reachability": "Client-local on xi-trial: !pos 13.1 20.8 104.6 102, daytime, no rain; equal camera yaw and pitch toward the pond; capture 10 s at 30 fps in both clients. w48 looked at the wta4 base, not this pose.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9); not yet trialled at this pose.",
+   "state": "open: survey-5ef9-w11 2026-12-03 found the pose frames a dry basin floor (ground y 31.7) in both clients, and it rained. Next: pick a pose with a visible pond surface, daytime, no rain.",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "!pos 13.1 20.8 104.6 102; matched camera; compare surface colour, scroll and opacity.",
-    "triaged": "survey-5ef9 2026-12-03"
+    "triaged": "survey-5ef9 2026-12-03",
+    "note_w11": "The pose is wrong, not a client block. Pick a pose from the zone water mesh. Add 9wsn/73is to needs only if no floored pose exists."
    }
   },
   {
