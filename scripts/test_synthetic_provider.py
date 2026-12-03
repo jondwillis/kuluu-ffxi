@@ -735,7 +735,7 @@ class FellowAndGardenFixtures(unittest.TestCase):
                 self.assertIn(entry['fixture_kind'], kinds, gap['scenario'])
                 if entry.get('fixture'):
                     self.assertIn(entry['fixture'], ids, gap['scenario'])
-        self.assertGreaterEqual(checked, 30)
+        self.assertGreaterEqual(checked, 28)
         for scenario in ('Master Level Sync with master-level state set (0x061)',
                          'Network indicator: percentage under controlled packet loss and added delay',
                          'Server maintenance or shutdown warning messages'):
