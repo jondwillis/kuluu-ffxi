@@ -17642,7 +17642,7 @@
    "owner_bead": "kuluu-next-dwfc.4.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open (survey-f8a8-w9 2026-12-02): static candidate Foe Requiem g003 sec4 op-1 children g006, g005 (ROM/12/43.DAT); the song targets an enemy and xi-trial has no mob in reachable zones, so it needs a lock-server spawn. docs/effects-particle-w9-paired-observations-20261202.json",
+   "state": "open (survey-f8a8-w9 2026-12-02): static candidate Foe Requiem g003 sec4 op-1 children g006, g005 (ROM/12/43.DAT); the song targets an enemy and xi-trial has no mob in reachable zones, so it needs a lock-server spawn. docs/effects-particle-w9-paired-observations-20261202.json | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17706,7 +17706,7 @@
    "owner_bead": "kuluu-next-dwfc.4.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-02 survey-hit1 (kuluu-next-1uho): Kuluu non-crit capture paired with w50 ref A_melee1; matched. docs/effects-particle-paired-observations-20261202.json cases.A_player_normal_hit_hit1_g010",
+   "state": "scored 2026-12-02 survey-hit1 (kuluu-next-1uho): Kuluu non-crit capture paired with w50 ref A_melee1; matched. docs/effects-particle-paired-observations-20261202.json cases.A_player_normal_hit_hit1_g010 | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17724,7 +17724,7 @@
    "owner_bead": "kuluu-next-dwfc.4.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: no 0x2D element isolated in w50; identify a routine ending with 0x2D statically then paired tail capture",
+   "state": "open: no 0x2D element isolated in w50; identify a routine ending with 0x2D statically then paired tail capture | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17743,7 +17743,7 @@
    "owner_bead": "kuluu-next-dwfc.5.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-02 (survey-f8a8-w9): Enblizzard (g003 base 0.2) paired, stage order matches; numeric radius not observable by eye. Foe Requiem (base 0.5) needs an enemy target (lock-server spawn). docs/effects-particle-w9-paired-observations-20261202.json",
+   "state": "partial 2026-12-02 (survey-f8a8-w9): Enblizzard (g003 base 0.2) paired, stage order matches; numeric radius not observable by eye. Foe Requiem (base 0.5) needs an enemy target (lock-server spawn). docs/effects-particle-w9-paired-observations-20261202.json | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17762,7 +17762,7 @@
    "owner_bead": "kuluu-next-dwfc.5.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23",
+   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23 | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
