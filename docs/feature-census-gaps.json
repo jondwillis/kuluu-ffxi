@@ -4477,7 +4477,7 @@
    "owner_bead": "kuluu-next-vxne.21",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-cl2) Edge Panning ON on Kuluu (idx-survey-w35, fe313e89, window verified frontmost) did not pan under key-drive cursor events or real CGEvent cursor warps at the right, top and bottom edges, so eye-unit pitch is unobserved; cause unknown, recheck on current main | Earlier: partial: 2026-12-02 (survey-485f-w37) an unfocused Kuluu client does not pan under key-drive cursor events, so eye-unit pitch was not observed; reference pitch and focus-return not run. Earlier: partial: yaw matched; top and bottom pitch rates and focus-return resume not observed on the reference (no pointer command on the pinned control port; survey-485f-w20 2026-12-01)",
+   "state": "partial: 2026-12-02 (survey-cl3) cause found: Kuluu pans only with the Standard keybinds preset and Normal third-person axes (isolated profile defaults are Compact 2 and Inverted, so earlier no-pan runs were gated, not a regression); with both set it pans about 1.7 rad/s yaw and clamps pitch (top 0.40 to -1.14, bottom -1.06 to 0.96); reference gives no pan under injected SDL motion, so Compact 2 and Inverted-axis reference behavior and reference pitch stay open under vxne.33 | Earlier: partial: 2026-12-02 (survey-cl2) Edge Panning ON on Kuluu (idx-survey-w35, fe313e89, window verified frontmost) did not pan under key-drive cursor events or real CGEvent cursor warps at the right, top and bottom edges, so eye-unit pitch is unobserved; cause unknown, recheck on current main | Earlier: partial: 2026-12-02 (survey-485f-w37) an unfocused Kuluu client does not pan under key-drive cursor events, so eye-unit pitch was not observed; reference pitch and focus-return not run. Earlier: partial: yaw matched; top and bottom pitch rates and focus-return resume not observed on the reference (no pointer command on the pinned control port; survey-485f-w20 2026-12-01)",
    "scorecard_rows": [
     "config: Config > Mouse/Cam.: Screen Edge Panning ON/OFF behavior"
    ],
@@ -12968,7 +12968,7 @@
    "owner_bead": "kuluu-next-lg9.18",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: paired 2026-12-02 (survey-485f-w42): hide-on-keyboard, hide windows, snap glide, hover ring, drags, scroll grip and lobby pointer observed on the reference by injected SDL events and internal capture; Kuluu draws no sprite in any state; OS arrow visibility not observable on either client (internal capture omits it, desktop unusable), focus loss and item drag not run | Earlier: partial: in-frame sprite scored 2026-12-01; OS arrow visibility and hide-on-keyboard not paired",
+   "state": "partial: paired 2026-12-02 (survey-485f-w42): hide-on-keyboard, hide windows, snap glide, hover ring, drags, scroll grip and lobby pointer observed on the reference by injected SDL events and internal capture; Kuluu draws no sprite in any state; OS arrow visibility not observable on either client (internal capture omits it, desktop unusable), focus loss paired (survey-cl3: reference sprite unchanged by focus events, Kuluu none) and item drag to open world observed on the reference, drop-target carried icon not run | Earlier: partial: in-frame sprite scored 2026-12-01; OS arrow visibility and hide-on-keyboard not paired",
    "triage": {
     "fixture_group": "mouse-pointer",
     "reachable_on_xi_trial": "yes: any zone",

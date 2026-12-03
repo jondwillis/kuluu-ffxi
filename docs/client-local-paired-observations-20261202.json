@@ -71,9 +71,47 @@
    "id": "6fme-ffoff-weaponskill-spell",
    "status": "blocked",
    "reason": "Kuluu rumble readback is a stub (kuluu-next-wuti), so a Kuluu force-feedback-off or weapon-skill comparison has no observable. The reference side of force-feedback-off was observed by survey-f8a8-w14."
+  },
+  {
+   "id": "left-drag-reference-rerun",
+   "status": "different",
+   "method": "Reference only (survey-cl3, Trialar, Bastok Mines, Type 1, Full keyboard). Left press at (640,360), (640,560) and (640,160); optional 1 to 3 s stationary countdown before moving; offsets 80, 100 and 150 px X and 100 px Y; hold 1 to 2 s. Position from the control-port state, camera yaw from FFXI_MOTIONLOG eye/look rows.",
+   "result": "Camera yaw turns in proportion to the horizontal offset (80 px 0.52 rad in 1 s, 150 px 0.98 rad in 1 s, 2.03 rad in 2 s; 100 px 0.68 rad) with and without the countdown and from all three press points. A vertical offset leaves yaw unchanged. The player moved 0.00 units and its heading did not change in every run. The start region and countdown confound is closed: the reference never walks on this injected left drag.",
+   "note": "Kuluu from the same inputs is in left-drag-small-offset: no turn under 61 px and a walk beyond. lg9.21 row stays different, needs-fix."
+  },
+  {
+   "id": "edge-pan-gate-cause",
+   "status": "different",
+   "method": "Kuluu idx-survey-w35 (main source, fe313e89 mouse code unchanged) in scripts/run-client.py minimal-ui isolation, key-drive cursor events to (1279,360), (0,360), (640,0), (640,719) from centre, 1.5 s each, Edge Panning ON, Type 1, Normal view. Preset and third-person axes varied.",
+   "result": "No pan with the isolated profile default (no keybinds.json, so the Compact 2 first-run preset) and none with Standard preset plus Inverted third-person axes (the isolated default). With Standard preset (Full keyboard) and both third-person axes Normal, Kuluu pans: right yaw -7.28 to -9.83 rad (about -1.7 rad/s), left +2.8, top pitch 0.40 to -1.14, bottom -1.06 to 0.96 (clamped). Not a regression: apply_mouse_cam_modes publishes qualified_mode only for Standard preset and mouse.rs requires Normal third-person axes.",
+   "reference": "The reference does not pan under SDL motion events pushed through the control-port Lua host, with Edge ON and either axis setting (0.0 rad all four edges), so the pinned control port still lacks an edge probe; whether the reference pans with Inverted axes or Compact 2 stays unobserved.",
+   "note": "Both clients default to Inverted third-person axes on this account clone. Routed to vxne.33."
+  },
+  {
+   "id": "pointer-focus-loss",
+   "status": "different",
+   "method": "Reference only. SDL window events 0x20F (focus lost) and 0x20E (focus gained) pushed through the control-port Lua host with the pointer at (900,500), then moved to (905,505); frames ref/fl0..fl3.png in artifacts/survey-cl3 (untracked).",
+   "result": "The in-frame arrow sprite is drawn identically before focus loss, while focus is lost (and it follows pointer motion), and after focus returns. Focus alone changes nothing.",
+   "note": "Kuluu draws no in-frame sprite in any state (kuluu-next-lg9.18), so the pair is different. Synthetic focus events, not an OS application switch."
+  },
+  {
+   "id": "pointer-item-drag",
+   "status": "different",
+   "method": "Reference only. Items menu open; left press on the Hume Slacks row (80,80), move to (400,300) over empty world, hold 4 s; frame ref/it1.png.",
+   "result": "The pointer is a plain small arrow with no carried item icon and no ring; the menu cursor moved to the pressed row. A drop target (equipment or trade window) was not tried, so the carried-icon sprite (anc_m1) stays unobserved.",
+   "note": "Kuluu draws no sprite. Partial; the drop-target case remains for lg9.18."
   }
  ],
  "not_attempted": [
-  "kuluu-next-f6s0.37 gts-12 (needs a GEO fixture and a sloped zone), dwfc.5.2 selector 2, vxne.21 focus-return, lg9.18 focus loss and item drag, fk50.53 indoor bit, 0cy.11/0cy.13 convex wall: not reached; the session ended after the camera group."
- ]
+  "kuluu-next-f6s0.37 gts-12 (needs a GEO fixture and a sloped zone), dwfc.5.2 selector 2 (needs a female or other race that equips model 332), fk50.53 indoor bit (needs a guest memory read and the guild interior), 0cy.11/0cy.13 convex wall (needs a verified convex obstacle first): not reached by survey-cl3."
+ ],
+ "survey_cl3_identity": {
+  "host": "MacBookPro.lan",
+  "server": "xi-trial",
+  "pair": "tp1ref1202 / tp1nat1202 (Trialar, Trialak)",
+  "reference": "pin 4cb22de, game 30261102_0, build/reference-november baseline profile, 1280x720, control port 54430, FFXI_MOTIONLOG",
+  "kuluu": "target/idx-survey-w35/debug/kuluu via scripts/run-client.py minimal-ui 30 FPS with --focus, key-drive 54830; Standard keybinds preset seeded in the isolated runtime by artifacts/survey-cl3/rc_std.py for the Standard-preset runs",
+  "config_restore": "Both clients ran with launch-isolated runtime settings; the reference Edge Panning and axes were changed in Config and returned to OFF/Inverted except possibly third-person Y (not re-verified); the launch runtime is discarded",
+  "drivers": "artifacts/survey-cl3 (untracked)"
+ }
 }
