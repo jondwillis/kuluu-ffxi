@@ -7084,7 +7084,8 @@
    "basis": "Residual after survey-5ef9-w49 paired the visible nameplates 2026-12-03.",
    "residual_of": "nameplate: Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
    "reachability": "The reference packet tap records 0x00D id, size and frame only; reading the flag bytes needs a payload-capable tap or a Kuluu-side packet log.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w49); visible plates already scored, packet bytes not captured."
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w49); visible plates already scored, packet bytes not captured.",
+   "needs": "kuluu-next-lg9.18.3"
   },
   {
    "family": "nameplate",
