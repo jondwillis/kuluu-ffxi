@@ -1031,14 +1031,14 @@
   },
   {
    "family": "config",
-   "scenario": "Config > Misc. 2 Clipping Plane and Misc. Character Models Displayed have no Kuluu renderer consumers",
+   "scenario": "Config > Misc. 2 Clipping Plane removes distant geometry; Character Models Displayed has no Kuluu consumer (paired part)",
    "basis": "docs/feature-census-october-config-effects.json",
    "existing_row": "config: Config page Misc. opens with reference fields",
    "reachability": "LSB trial/private",
    "owner_bead": "kuluu-next-ctw2.3",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: 2026-12-03 (survey-f8a8-w96) Clipping Plane paired: reference 25/12/0 and Kuluu Min vs 25 both drop distant buildings at Min (row matched). Models Displayed limit 25 vs 50 not exercisable (only about 3 models in frame; Kuluu has no consumer); crowd membership stays with the open residual. | partial: 2026-12-02 (survey-485f-w37) reference slider is live and read back (0x3e 25/13/0) but the dusk fog change was below clock drift, inconclusive; Models Displayed crowd not run. Earlier: partial: rows and order paired 2026-12-01 (survey-485f-w20); Clipping Plane effect read from the reference draw log 2026-12-01 (survey-485f-w22): fog end scales by (v+25)/50, start 0, colour unchanged; Kuluu a626c108 consumes the slider and hazes far terrain at Min, but its fog has no readback and per-area fog is not split; Character Models Displayed unobserved Slider ranges paired 2026-12-03 (survey-f8a8-w31): reference readback Models 25-50 and Clipping 0-25, step 1, defaults 50 and 25 (docs/reference-readback-results-20261202.md); Kuluu page definitions declare the same, not observed live.",
+   "state": "scored 2026-12-03 (survey-962a): Clipping Plane effect paired by survey-f8a8-w96 (row matched); the missing Models Displayed consumer is scored by the combined slider row (different, needs-fix). Crowd membership stays with the open gap 'Config > Misc. Character Models Displayed threshold changes named crowd membership' (needs kuluu-next-gqop). | partial: 2026-12-03 (survey-f8a8-w96) Clipping Plane paired: reference 25/12/0 and Kuluu Min vs 25 both drop distant buildings at Min (row matched). Models Displayed limit 25 vs 50 not exercisable (only about 3 models in frame; Kuluu has no consumer); crowd membership stays with the open residual. | partial: 2026-12-02 (survey-485f-w37) reference slider is live and read back (0x3e 25/13/0) but the dusk fog change was below clock drift, inconclusive; Models Displayed crowd not run. Earlier: partial: rows and order paired 2026-12-01 (survey-485f-w20); Clipping Plane effect read from the reference draw log 2026-12-01 (survey-485f-w22): fog end scales by (v+25)/50, start 0, colour unchanged; Kuluu a626c108 consumes the slider and hazes far terrain at Min, but its fog has no readback and per-area fog is not split; Character Models Displayed unobserved Slider ranges paired 2026-12-03 (survey-f8a8-w31): reference readback Models 25-50 and Clipping 0-25, step 1, defaults 50 and 25 (docs/reference-readback-results-20261202.md); Kuluu page definitions declare the same, not observed live.",
    "scorecard_rows": [
     "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider",
     "config: Config > Misc. 2: Clipping Plane Min versus 25 removes distant buildings in Lower Jeuno"
