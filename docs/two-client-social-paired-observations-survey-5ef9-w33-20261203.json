@@ -1,0 +1,137 @@
+{
+ "worker": "survey-5ef9-w33",
+ "date": "2026-12-03",
+ "bead": "kuluu-next-1yjl.20",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "shared xi-trial",
+  "characters": {
+   "reference": "Surveyref (charid 9, account svref1111)",
+   "kuluu": "Surveynat (charid 10, account svnat1111)"
+  },
+  "reference_build": "/Volumes/Kuluu/src/xi-ref-chatwin (SMB mount of the mini volume), baseline profile",
+  "kuluu_build": "target/debug/kuluu, Minimum 15 FPS"
+ },
+ "setup_log": [
+  "Fixture dumped to artifacts/survey-5ef9-w33/before.sql (chars 9,10; accounts 1006,1007). Chars 9/10 had gmlevel 5 and loaded jobs, so the w20 job-0 GM-chat failure did not apply.",
+  "Reference launched (admitted by the load rule at load 6.9), entered the lobby, then phase 'entering'.",
+  "Kuluu launched and entered the zone (net_stats flowing).",
+  "Reference screenshot: Error code FFXI-3001 'No response from the FINAL FANTASY XI server. Connection timed out. Press OK to shut down.' Enter returned it to the character list (menu dbnamese); control reported character_launch stopped 'unexpected menu: ok'. Run stopped before any staging."
+ ],
+ "restore": "gen_restore.py from before.sql, then deleted accounts_sessions rows for 1006/1007; fresh dump identical to before.sql. Kuluu stopped with a key-drive slash /shutdown (PID 79319 exited). The reference process did not exit: PID 69784 (xi-ref-chatwin Final Fantasy XI) sits at the character list on control port 54533. lease.py clear refuses it as a non-reference process name, osascript quit and chat /shutdown did not end it, and a kill was denied by the permission classifier. Needs a human or coordinator to end PID 69784.",
+ "skipped": "The synthetic-provider spam-filter gap was skipped as instructed.",
+ "scoring": [
+  {
+   "gap_scenario": "Observer /aim with a ranged weapon equipped (performer vs observer ranged slot), and whether Kuluu's observer /slap arm extension is a received emote",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "Setup failure, no paired observation made. The reference (Surveyref char 9, patched xi-ref-chatwin build, control port 54533) reached the world-entry stage, then showed FFXI-4001/3001 'No response from the FINAL FANTASY XI server. Connection timed out.' at host load 8-10 while Kuluu (Surveynat, char 10) was logging in. Per the stop-if-reference-drops rule the run ended.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "Re-run when the reference session stays up; the second FFXI-3001/4001 drop on this pair suggests a server or relay problem on xi-trial rather than host load alone. Check the xi-trial world and map logs first.",
+   "evidence": "artifacts/survey-5ef9-w33/before.sql, after.sql, ref.log, kuluu.log, s0.png (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Config > Chat Filters foes rows 30-35",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "Setup failure, no paired observation made. The reference (Surveyref char 9, patched xi-ref-chatwin build, control port 54533) reached the world-entry stage, then showed FFXI-4001/3001 'No response from the FINAL FANTASY XI server. Connection timed out.' at host load 8-10 while Kuluu (Surveynat, char 10) was logging in. Per the stop-if-reference-drops rule the run ended.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "Re-run when the reference session stays up; the second FFXI-3001/4001 drop on this pair suggests a server or relay problem on xi-trial rather than host load alone. Check the xi-trial world and map logs first.",
+   "evidence": "artifacts/survey-5ef9-w33/before.sql, after.sql, ref.log, kuluu.log, s0.png (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "Setup failure, no paired observation made. The reference (Surveyref char 9, patched xi-ref-chatwin build, control port 54533) reached the world-entry stage, then showed FFXI-4001/3001 'No response from the FINAL FANTASY XI server. Connection timed out.' at host load 8-10 while Kuluu (Surveynat, char 10) was logging in. Per the stop-if-reference-drops rule the run ended.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "Re-run when the reference session stays up; the second FFXI-3001/4001 drop on this pair suggests a server or relay problem on xi-trial rather than host load alone. Check the xi-trial world and map logs first.",
+   "evidence": "artifacts/survey-5ef9-w33/before.sql, after.sql, ref.log, kuluu.log, s0.png (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Config > Chat Filters: chatfilters_1 bits 0-1 suppression of others' melee lines",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "Setup failure, no paired observation made. The reference (Surveyref char 9, patched xi-ref-chatwin build, control port 54533) reached the world-entry stage, then showed FFXI-4001/3001 'No response from the FINAL FANTASY XI server. Connection timed out.' at host load 8-10 while Kuluu (Surveynat, char 10) was logging in. Per the stop-if-reference-drops rule the run ended.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "Re-run when the reference session stays up; the second FFXI-3001/4001 drop on this pair suggests a server or relay problem on xi-trial rather than host load alone. Check the xi-trial world and map logs first.",
+   "evidence": "artifacts/survey-5ef9-w33/before.sql, after.sql, ref.log, kuluu.log, s0.png (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Config > Log Window 1/2 routing of For Self resist rows",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "Setup failure, no paired observation made. The reference (Surveyref char 9, patched xi-ref-chatwin build, control port 54533) reached the world-entry stage, then showed FFXI-4001/3001 'No response from the FINAL FANTASY XI server. Connection timed out.' at host load 8-10 while Kuluu (Surveynat, char 10) was logging in. Per the stop-if-reference-drops rule the run ended.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "Re-run when the reference session stays up; the second FFXI-3001/4001 drop on this pair suggests a server or relay problem on xi-trial rather than host load alone. Check the xi-trial world and map logs first.",
+   "evidence": "artifacts/survey-5ef9-w33/before.sql, after.sql, ref.log, kuluu.log, s0.png (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Config > Log Window 1/2: System rows flipped",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "Setup failure, no paired observation made. The reference (Surveyref char 9, patched xi-ref-chatwin build, control port 54533) reached the world-entry stage, then showed FFXI-4001/3001 'No response from the FINAL FANTASY XI server. Connection timed out.' at host load 8-10 while Kuluu (Surveynat, char 10) was logging in. Per the stop-if-reference-drops rule the run ended.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "Re-run when the reference session stays up; the second FFXI-3001/4001 drop on this pair suggests a server or relay problem on xi-trial rather than host load alone. Check the xi-trial world and map logs first.",
+   "evidence": "artifacts/survey-5ef9-w33/before.sql, after.sql, ref.log, kuluu.log, s0.png (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Assist Mute: success notices and Mute List",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "Setup failure, no paired observation made. The reference (Surveyref char 9, patched xi-ref-chatwin build, control port 54533) reached the world-entry stage, then showed FFXI-4001/3001 'No response from the FINAL FANTASY XI server. Connection timed out.' at host load 8-10 while Kuluu (Surveynat, char 10) was logging in. Per the stop-if-reference-drops rule the run ended.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "Re-run when the reference session stays up; the second FFXI-3001/4001 drop on this pair suggests a server or relay problem on xi-trial rather than host load alone. Check the xi-trial world and map logs first.",
+   "evidence": "artifacts/survey-5ef9-w33/before.sql, after.sql, ref.log, kuluu.log, s0.png (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Assist warnings and blocks",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "Setup failure, no paired observation made. The reference (Surveyref char 9, patched xi-ref-chatwin build, control port 54533) reached the world-entry stage, then showed FFXI-4001/3001 'No response from the FINAL FANTASY XI server. Connection timed out.' at host load 8-10 while Kuluu (Surveynat, char 10) was logging in. Per the stop-if-reference-drops rule the run ended.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "Re-run when the reference session stays up; the second FFXI-3001/4001 drop on this pair suggests a server or relay problem on xi-trial rather than host load alone. Check the xi-trial world and map logs first.",
+   "evidence": "artifacts/survey-5ef9-w33/before.sql, after.sql, ref.log, kuluu.log, s0.png (git-ignored)",
+   "new_kuluu_defect": null
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "actor": "survey-5ef9-w45",
+ "date": "2026-12-03",
+ "host": "MacBookPro.lan",
+ "beads": [
+  "kuluu-next-lg9.18",
+  "kuluu-next-vxne.33",
+  "kuluu-next-lg9.18.2"
+ ],
+ "identity": {
+  "reference": "build/reference-november pin 4cb22de, game 30261102_0, baseline profile, pid 37506, control port 54450, account sv4ref1114 char Surveyfour",
+  "kuluu": "target/debug/kuluu pid 37509, minimal-ui 30 FPS, key-drive 54850, account sv4nat1114 char Surveyfoun",
+  "zone": "Southern San d'Oria"
+ },
+ "artifacts": "artifacts/survey-5ef9-w45 (untracked): i0.png d1.png d2.png d3.png kd1.png kd3.png e0.png e1.png os_ref.png os_kul.png",
+ "cases": [
+  {
+   "id": "item-drag-drop-target-open-world",
+   "gap": "Carried item icon at the drop target when an item is dragged to the open world",
+   "status": "different",
+   "method": "Both clients, Items menu open (Fire Crystal row at about (80,80) logical). Reference: SDL left press on the row, move to (450,330) over empty world, hold 6 s, release; internal captures at 2.5 s, 4.5 s and after release. Kuluu: key-drive cursor to the row, button down, ten cursor steps to (450,330), 3.5 s, button up.",
+   "reference": "Plain small arrow at the pointer for the whole drag and after release (d1, d2, d3). No carried item icon, no ring. The menu highlight moved to the pressed row, the list stayed open and Fire Crystal 12 stayed in the list: dropping on open world does nothing.",
+   "kuluu": "The press on the row used the item at once: the Items window closed and input_mode became sub_target with the blue target arrow (kd1, kd3). No drag, no carried icon, and no in-frame pointer (OS cursor only). Escape cancelled the target; no item was used.",
+   "result": "The carried icon is absent on both clients at an open-world drop target, so that detail matches. The press behavior differs: the reference starts no use on press, Kuluu starts item use.",
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix"
+  },
+  {
+   "id": "os-arrow-visibility",
+   "gap": "OS arrow visibility over the game window on both clients",
+   "status": "not-observed",
+   "method": "Real pointer by CGEventPost (Accessibility trusted on this host) after activating each client by pid, then screencapture -C of the window rect. The guest followed the real pointer (cursor +4/+8 tracked the move to the pixel).",
+   "result": "The captured rect for the reference window showed a different session's reference window (Items list, Aspir Knife) stacked at the same bounds, with the OS arrow drawn over it. The Kuluu capture caught Mission Control. Neither capture shows an owned window, so no verdict for either client. Real pointer moves on this desktop can land on another session's client.",
+   "blocked_by": "kuluu-next-lg9.18.2"
+  },
+  {
+   "id": "edge-pitch-reference",
+   "gap": "Screen Edge Panning eye-unit pitch rates and focus-return resume",
+   "status": "not-observed",
+   "method": "Real pointer moves to centre, right (1279,360), top and bottom on the focused reference; guest readbacks of the cursor object (position, axes) and a 2.5 s screenshot diff at the right edge.",
+   "result": "Guest cursor position followed the pointer and clamped at the edges, enable byte 1, bounds 0,0,1280,720, but both pointer axes stayed 0 and no pan occurred. Cause found: the reference session reads Keyboard Size = 2 (Compact 2), which suppresses edge panning at every edge. Kuluu has the matching default (Compact 2 first-run preset, no pan). Trial needs Keyboard Size Full set through Config on both clients, then an unoccluded window for the pointer.",
+   "blocked_by": "kuluu-next-lg9.18.2"
+  }
+ ],
+ "cleanup": "Both clients shut down with /shutdown; PIDs 37506 and 37509 exited. No fixture or character state was changed."
+}

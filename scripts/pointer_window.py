@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Post real OS pointer events to an owned window, only while it is topmost.
+
+macOS only. Needs Accessibility trust for the calling terminal and pyobjc (Quartz, AppKit).
+Content coordinates are relative to the window rect minus --inset-top (title bar height).
+Subcommands: check, move, edge, capture. Exit 0 ok, 2 refused (not topmost or occluded), 1 error.
+"""
+import argparse
+import json
+import subprocess
+import sys
+import time
+
+REFUSED = 2
+
+
+def rect_contains(rect, x, y):
+    return rect[0] <= x < rect[0] + rect[2] and rect[1] <= y < rect[1] + rect[3]
+
+
+def content_rect(bounds, inset_top=0):
+    x, y, w, h = bounds
+    inset = min(max(inset_top, 0), h)
+    return (x, y + inset, w, h - inset)
+
+
+def content_to_screen(bounds, point, inset_top=0):
+    cx, cy, _, _ = content_rect(bounds, inset_top)
+    return (cx + point[0], cy + point[1])
+
+
+def edge_point(bounds, edge, inset_top=0):
+    """Screen point on the outermost content pixel of the edge, centred on the other axis."""
+    x, y, w, h = content_rect(bounds, inset_top)
+    return {
+        "left": (x, y + h / 2),
+        "right": (x + w - 1, y + h / 2),
+        "top": (x + w / 2, y),
+        "bottom": (x + w / 2, y + h - 1),
+    }[edge]
+
+
+def occluders(stack, target_id, point):
+    """stack lists windows front to back. Returns windows in front of the target that cover point."""
+    found = []
+    for w in stack:
+        if w["id"] == target_id:
+            return found
+        if w.get("alpha", 1.0) > 0.05 and rect_contains(w["bounds"], *point):
+            found.append(w)
+    return found + [{"id": target_id, "missing": True}]
+
+
+def interpolate(a, b, steps):
+    steps = max(1, steps)
+    return [(a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps) for i in range(1, steps + 1)]
+
+
+def quartz():
+    try:
+        import Quartz
+        return Quartz
+    except ImportError:
+        sys.exit("pointer_window: pyobjc Quartz is required (pip install pyobjc-framework-Quartz)")
+
+
+def window_stack():
+    Q = quartz()
+    opts = Q.kCGWindowListOptionOnScreenOnly | Q.kCGWindowListExcludeDesktopElements
+    out = []
+    for w in Q.CGWindowListCopyWindowInfo(opts, Q.kCGNullWindowID) or []:
+        b = w["kCGWindowBounds"]
+        if w.get("kCGWindowOwnerName") == "Window Server" and w.get("kCGWindowName") == "Cursor":
+            continue
+        out.append({
+            "id": int(w["kCGWindowNumber"]), "pid": int(w["kCGWindowOwnerPID"]),
+            "owner": w.get("kCGWindowOwnerName", ""), "layer": int(w.get("kCGWindowLayer", 0)),
+            "alpha": float(w.get("kCGWindowAlpha", 1.0)),
+            "bounds": (b["X"], b["Y"], b["Width"], b["Height"]),
+        })
+    return out
+
+
+def target_window(stack, pid):
+    mine = [w for w in stack if w["pid"] == pid and w["layer"] == 0 and w["bounds"][2] > 50 and w["bounds"][3] > 50]
+    if not mine:
+        sys.exit(f"pointer_window: no on-screen window for pid {pid}")
+    return mine[0]
+
+
+def raise_pid(pid):
+    from AppKit import NSApplicationActivateIgnoringOtherApps, NSRunningApplication
+    app = None
+    for _ in range(10):
+        app = NSRunningApplication.runningApplicationWithProcessIdentifier_(pid)
+        if app is not None:
+            break
+        time.sleep(0.2)
+    if app is not None:
+        app.activateWithOptions_(NSApplicationActivateIgnoringOtherApps)
+    else:
+        script = f'tell application "System Events" to set frontmost of (first process whose unix id is {pid}) to true'
+        if subprocess.call(["osascript", "-e", script], stderr=subprocess.DEVNULL):
+            sys.exit(f"pointer_window: cannot raise pid {pid}")
+    time.sleep(0.4)
+
+
+def locate(args, points_fn, raise_first=True):
+    """Raise, then return (window, screen points, occluders per point)."""
+    if raise_first:
+        raise_pid(args.pid)
+    stack = window_stack()
+    win = target_window(stack, args.pid)
+    points = points_fn(win["bounds"])
+    blockers = {}
+    for p in points:
+        found = occluders(stack, win["id"], p)
+        if found:
+            blockers[p] = found
+    return win, points, blockers
+
+
+def report(win, points, blockers, extra=None):
+    data = {
+        "window_id": win["id"], "pid": win["pid"], "bounds": win["bounds"],
+        "points": points, "topmost": not blockers,
+        "occluders": sorted({(w["owner"], w["id"]) for ws in blockers.values() for w in ws if "owner" in w}),
+    }
+    data.update(extra or {})
+    print(json.dumps(data))
+
+
+def post_move(point):
+    Q = quartz()
+    ev = Q.CGEventCreateMouseEvent(None, Q.kCGEventMouseMoved, point, Q.kCGMouseButtonLeft)
+    Q.CGEventPost(Q.kCGHIDEventTap, ev)
+
+
+def cursor_location():
+    Q = quartz()
+    loc = Q.CGEventGetLocation(Q.CGEventCreate(None))
+    return (loc.x, loc.y)
+
+
+def require_trusted():
+    try:
+        from ApplicationServices import AXIsProcessTrusted
+        if not AXIsProcessTrusted():
+            sys.exit("pointer_window: Accessibility permission is missing for this terminal")
+    except ImportError:
+        pass
+
+
+def parse_xy(text):
+    x, y = text.split(",")
+    return (float(x), float(y))
+
+
+def path_points(win_bounds, args):
+    start = cursor_location()
+    dest = content_to_screen(win_bounds, parse_xy(args.to), args.inset_top)
+    return interpolate(start, dest, args.steps) if rect_contains(win_bounds, *start) else [dest]
+
+
+def run(args):
+    if args.cmd == "check":
+        def pts(b):
+            if args.point:
+                return [content_to_screen(b, parse_xy(args.point), args.inset_top)]
+            r = content_rect(b, args.inset_top)
+            return [(r[0] + r[2] / 2, r[1] + r[3] / 2)]
+        win, points, blockers = locate(args, pts, raise_first=not args.no_raise)
+        report(win, points, blockers)
+        return REFUSED if blockers else 0
+    if args.cmd in ("move", "edge"):
+        if args.cmd == "move":
+            def pts(b):
+                dest = content_to_screen(b, parse_xy(args.to), args.inset_top)
+                return [dest]
+        else:
+            def pts(b):
+                return [edge_point(b, args.edge, args.inset_top)]
+        win, points, blockers = locate(args, pts, raise_first=not args.no_raise)
+        report(win, points, blockers, {"dry_run": args.dry_run})
+        if blockers:
+            return REFUSED
+        if args.dry_run:
+            return 0
+        require_trusted()
+        dest = points[0]
+        for p in interpolate(cursor_location(), dest, args.steps):
+            post_move(p)
+            time.sleep(0.01)
+        end = time.time() + (args.hold if args.cmd == "edge" else 0)
+        while time.time() < end:
+            post_move(dest)
+            time.sleep(0.05)
+        time.sleep(0.05)
+        print(json.dumps({"cursor": cursor_location()}))
+        return 0
+    if args.cmd == "capture":
+        win, points, blockers = locate(args, lambda b: [(b[0] + b[2] / 2, b[1] + b[3] / 2)], raise_first=not args.no_raise)
+        report(win, points, blockers)
+        if blockers:
+            return REFUSED
+        cmd = ["screencapture", "-x", "-C", "-o", "-l", str(win["id"]), args.out]
+        return subprocess.call(cmd)
+    return 1
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    for name in ("check", "move", "edge", "capture"):
+        s = sub.add_parser(name)
+        s.add_argument("--pid", type=int, required=True)
+        s.add_argument("--inset-top", type=float, default=0, help="title bar height excluded from content")
+        s.add_argument("--no-raise", action="store_true")
+        s.add_argument("--dry-run", action="store_true", help="report without posting events")
+        if name == "check":
+            s.add_argument("--point")
+        if name == "move":
+            s.add_argument("--to", required=True)
+            s.add_argument("--steps", type=int, default=8)
+        if name == "edge":
+            s.add_argument("--edge", choices=["left", "right", "top", "bottom"], required=True)
+            s.add_argument("--hold", type=float, default=0)
+            s.add_argument("--steps", type=int, default=8)
+        if name == "capture":
+            s.add_argument("--out", required=True)
+    args = p.parse_args(argv)
+    return run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

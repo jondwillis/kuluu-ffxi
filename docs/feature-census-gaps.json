@@ -2841,7 +2841,7 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-02 survey-19ec-cf1: both spam rows send bits 11/12 equally and leave ordinary shout and tell lines visible in both clients (docs/chat-filter-spam-rows-paired-observations-20261202.json); flagged-spam suppression has no trigger on LSB and is the Term Filter path (kuluu-next-vxne.39). Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "open 2026-12-03 survey-5ef9: no paired Mog Garden sample yet; ready as member 157 of docs/lock-bundle-43ya-runsheet-20261203.md (a37a1776). The prior 'scored' text described the chat-filter spam rows, not Mog Garden, and is withdrawn. Earlier: partial: the alias claim rests on static research; one paired sample is needed (alias rule 2026-12-02). Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "partial: ENABLE_MOG_GARDEN = 1; Mog_Garden/npcs has only Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle scripts; Pond/Coppice/Mineral and furrow actors need verification.",
@@ -4732,12 +4732,12 @@
    "existing_row": null,
    "residual_of": "config: Config > Mouse/Cam.: Screen Edge Panning rotates the camera when the pointer reaches the window edge",
    "reachability": "Client-local; reference pitch rates and focus-return need injected pointer motion and a window focus change on both clients (reference trial Bead kuluu-next-vxne.33).",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; reference pitch and focus-return unobserved.",
+   "state": "open: survey-5ef9-w45 2026-12-03 reference session reads Keyboard Size Compact 2 (edge suppressed); needs Full on both clients, helper scripts/pointer_window.py now exists",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
-    "staging": "Pointer at top and bottom edges per client; refocus the window and observe resume.",
+    "staging": "Pointer at top and bottom edges per client; refocus the window and observe resume. Use scripts/pointer_window.py (check, move, edge, capture); set Keyboard Size Full on both clients (Compact 2 suppresses edge pan). Live game-window check is the first step.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    }
   },
@@ -7054,14 +7054,37 @@
    "existing_row": null,
    "residual_of": "nameplate: Nameplate GM flag precedence over team allegiance colour",
    "reachability": "!setallegiance 4..6 and setVisibleGMLevel 4..6 on the observed character on xi-trial; tap 0x00D on both clients.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w11); not yet trialled.",
+   "state": "scored: different needs-fix 2026-12-03 (survey-5ef9-w49): remote plate team colour wins in the reference for allegiance 4..6 with GM levels 4..6, Kuluu draws the GM badge; allegiance 1 control matched; fix kuluu-next-f6s0.27.2.24. Residual: 0x00D flag bytes (tap has no payload).",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "provider": "reachable-with-staging",
     "reachable_on_xi_trial": "yes",
     "staging": "!setallegiance 2..6 then toggle the GM flag; restore allegiance 1.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "nameplate: GM flag against team colour on a remote PC (allegiance 4..6, visible GM level 4, 5 and 6)",
+    "nameplate: Remote GM badge and colour at allegiance 1 for visible GM levels 4, 5 and 6"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "existing_row": null,
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "reachable-with-staging",
+    "reachable_on_xi_trial": "yes",
+    "staging": "!setallegiance 2..6 then toggle the GM flag; restore allegiance 1.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   },
+   "scenario": "Nameplate GM flag precedence: 0x00D flag bytes for allegiance 4, 5 and 6 with GM levels 4, 5 and 6",
+   "basis": "Residual after survey-5ef9-w49 paired the visible nameplates 2026-12-03.",
+   "residual_of": "nameplate: Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
+   "reachability": "The reference packet tap records 0x00D id, size and frame only; reading the flag bytes needs a payload-capable tap or a Kuluu-side packet log.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w49); visible plates already scored, packet bytes not captured."
   },
   {
    "family": "nameplate",
@@ -7097,14 +7120,17 @@
    "existing_row": null,
    "residual_of": "nameplate: Conflict team colour in the target window and minimap",
    "reachability": "!setallegiance 2..6 on self; target self in both clients and compare the target window name colour.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w11); not yet trialled.",
+   "state": "scored: different needs-fix 2026-12-03 (survey-5ef9-w49); fix kuluu-next-f6s0.27.2.8.",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "provider": "reachable-with-staging",
     "reachable_on_xi_trial": "yes",
     "staging": "Target the allegiance-set character; capture target window and minimap dots.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "nameplate: Target window name colour and crest when targeting the own character (allegiance 2..6)"
+   ]
   },
   {
    "family": "nameplate",
@@ -8130,14 +8156,17 @@
    "existing_row": null,
    "residual_of": "targeting: /groundtargetst: movement increment and its effect on an active ground target",
    "reachability": "Client-local: open the cursor with /ma \"Geo-Regen\" <st> on a sloped surface and move the point; earlier runs reached no slope and the marker read only as a large ring.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); no sloped ground reached in survey-f8a8-w58 or survey-485f-w42.",
+   "state": "scored 2026-12-03 (survey-5ef9-w35): reference Y offset terrain-snapped on La Theine slope, Kuluu has no ground cursor",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes (needs a zone with a visible slope)",
     "staging": "Slope in view, cursor open, Ctrl+arrows across it; compare marker height.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "targeting: Ground-target point snaps to sloped ground (Y offset follows terrain)"
+   ]
   },
   {
    "family": "targeting",
@@ -13182,7 +13211,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static rule recorded (docs/adventuring-fellow-points-summon-research-20261202.md, zz46 97dba866): no client-side fellow or Allied Tag refusal text, summon uses generic usable-equipment path; spawn and party entry need a 0x00E fellow recipe (registry gap 37)",
+   "state": "scored 2026-12-03 survey-5ef9: split. Fellow spawn and party refusal lines are paired under gaps 'fellow speech lines' and 'party content refusal lines' (survey-e1c4-zz73, synthetic provider). The Allied Tag refusal and eligible-area list are retail-only residuals. No lock-hold trial can reproduce the server summon decision (docs/lock-bundle-43ya-runsheet-20261203.md). Earlier: partial: static rule recorded (docs/adventuring-fellow-points-summon-research-20261202.md, zz46 97dba866): no client-side fellow or Allied Tag refusal text, summon uses generic usable-equipment path; spawn and party entry need a 0x00E fellow recipe (registry gap 37)",
    "reason": "The official update says some past-Vana'diel areas permit fellows, but Allied Tag blocks summoning. Identify one eligible area, then compare unlocked summon, tagged refusal, state cleanup and retry after removing the tag.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. The update does not identify the exact zones or eligibility prerequisites, and no pinned reference trial is recorded.",
    "triage": {
@@ -13204,7 +13233,10 @@
    },
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class d. No fellow-summon or Allied Tag refusal string in any DAT or the DLL; summon is signal-pearl item use and the fellow is a generic 0x00E entity; unlock line 8386 in dialog file 6518. Refusal and summon are server decisions; no-provider. Needs a retail capture of the refusal message id or a 0x00E fellow-spawn fixture choice (Bead kuluu-next-f6s0.27.2.7).",
    "observation_2026_12_02": "2026-12-02 survey-e1c4: server owns eligibility and refusal choice; client lines 6403/6633/8004/12385 recorded",
-   "needs": "kuluu-next-43ya"
+   "scorecard_rows": [
+    "world-render: Dynamic NPC spawn with equipped look kind 1 (Synthfellow): body, hands and legs gear (synthetic provider, not LSB-produced behaviour)",
+    "chat: Fellow refusal zone messages 6403, 6633, 8004 and 12385: text and colour (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "activities",
@@ -14000,12 +14032,12 @@
    "existing_row": null,
    "residual_of": "input: Mouse pointer graphic and visibility over the game window",
    "reachability": "Internal capture omits the OS cursor; use a macOS screen capture that includes the cursor on the game window region with both clients focused.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not observable by internal capture.",
+   "state": "open: survey-5ef9-w45 2026-12-03 capture hit foreign windows on the shared desktop; helper kuluu-next-lg9.18.2 built, game-window check pending",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes (screen capture with cursor)",
-    "staging": "Cursor over the window in play, in menus and unfocused; capture with the cursor included.",
+    "staging": "Cursor over the window in play, in menus and unfocused; capture with the cursor included. Use scripts/pointer_window.py (check, move, edge, capture); set Keyboard Size Full on both clients (Compact 2 suppresses edge pan). Live game-window check is the first step.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    }
   },
@@ -14019,14 +14051,18 @@
    "existing_row": null,
    "residual_of": "input: Mouse pointer graphic and visibility over the game window",
    "reachability": "Drag an inventory item out of the Items menu onto the world in both clients; reference drag observed, drop-target icon not run.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); reference drag observed; carried icon at the drop target not run.",
+   "state": "scored: paired 2026-12-03 (survey-5ef9-w45); different/needs-fix",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Items menu drag to a world position; capture the pointer.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "input: Items row press-drag released over open world: press behavior and carried icon"
+   ],
+   "evidence": "docs/mouse-pointer-paired-observations-survey-5ef9-w45-20261203.json case item-drag-drop-target-open-world"
   },
   {
    "family": "world-render",
@@ -17385,7 +17421,7 @@
    "owner_bead": "kuluu-next-dwfc.5.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: scored 2026-12-02 (survey-485f-w61) model-less body (ruby robe, MId 0) equips and leaves the body look unchanged in both clients; decennial dress (MId 332) refused for a Hume male so selector table 2 is unreached | Earlier: open; survey-485f-w58 could not stage the body pieces (inventory full); no frames | Earlier: open | survey-f8a8-w57 2026-12-02: equipped pink dress paired matched when idle; no item identified that selects table 2, so the selector stays unreached | 2026-12-03 survey-4ce9: needs removed; harness Bead kuluu-next-vtd2 closed (item use and equip drivers exist).",
+   "state": "partial: 2026-12-03 (survey-5ef9-w35) decennial dress (MId 332) equips on a Hume F fixture in both clients and idle frames match; selector table 2 reach still unshown (no run frames). Needs: a run/walk pair capture on char_look race 2 (set by DB, restore after) | Earlier: partial: scored 2026-12-02 (survey-485f-w61) model-less body (ruby robe, MId 0) equips and leaves the body look unchanged in both clients; decennial dress (MId 332) refused for a Hume male so selector table 2 is unreached | Earlier: open; survey-485f-w58 could not stage the body pieces (inventory full); no frames | Earlier: open | survey-f8a8-w57 2026-12-02: equipped pink dress paired matched when idle; no item identified that selects table 2, so the selector stays unreached | 2026-12-03 survey-4ce9: needs removed; harness Bead kuluu-next-vtd2 closed (item use and equip drivers exist).",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",
@@ -17462,7 +17498,7 @@
    "confidence": "exists",
    "scenario": "Negative-life generator dis1 (North Gustaberg bonfire 1 heat haze, zone-load auto-run) ends on its first update",
    "residual_of": "world-render: Negative-life particle generators end on their first update",
-   "state": "open: route corrected by docs/negative-life-generator-triggers-20261203.md (the earlier route faced the waterfall; taki is a bonfire)",
+   "state": "survey-5ef9-w38 2026-12-03: dis1 bonfire 1 and dis2 control bonfire 2 on xi-trial (sv3 pair, chars 13/14, game 30261102_0, ref pin 4cb22de). Frames at 0/10/60 s in both clients. Reference shows no heat haze at either bonfire, so the control cannot show the expected dis2 haze and the route cannot separate dis1 from dis2. Kuluu 60 s frame at bonfire 1 shows no visible haze; at bonfire 2 the Kuluu camera was inside the character after !pos, no verdict. Unscored; needs an observation that makes dis2 haze visible in the reference (different camera angle, daylight, or a pixel diff of the dist mesh region). | Earlier: open: route corrected by docs/negative-life-generator-triggers-20261203.md (the earlier route faced the waterfall; taki is a bonfire)",
    "reachability": "xi-trial solo: !pos 500 -2 618 106, step back ~5 yalms, camera on bonfire 1 (500.05,0.06,618.28); frames at 0/10/60 s; control bonfire 2 at !pos 180 2 255 106 (dis2 haze expected)",
    "triage": {
     "fixture_group": "effects-particle",
@@ -17748,7 +17784,7 @@
    },
    "scorecard_rows": [],
    "resource_done": "fixture turnclip-0x00e-spawn-2712/-dir32/-dir0 in scripts/synthetic-provider/registry.json built 2026-12-02 (survey-res5): injected Bastok Markets NPC with model 2712 (ROM9/1/112.DAT @tl0 mode 1, @tr0 mode 2) turned both ways; encoding unit-tested, not run in a client. Paired trial still open; the reference trigger for @tl0/@tr0 is untraced",
-   "needs": "kuluu-next-ak76"
+   "needs": "kuluu-next-21nq"
   },
   {
    "family": "combat",
@@ -19630,9 +19666,12 @@
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-03 survey-19ec split",
-    "route_w21": "Two characters on xi-trial, one per client, issuer staged per reachability/state; the Kuluu Mute List (kuluu-next-1yjl.69) is the fix for the expected difference, not a prerequisite for the paired observation."
+    "route_w21": "Two characters on xi-trial, one per client, issuer staged per reachability/state; the Kuluu Mute List (kuluu-next-1yjl.69) is the fix for the expected difference, not a prerequisite for the paired observation.",
+    "route_w48": "Blocked: LSB getMasteryRank() is a stub returning 1 and the server never sends notices 311/313 or lists a Mute List (aman.cpp). No GM route; needs Bead kuluu-next-njac (docs/two-client-social-fixtures-20261203.md).",
+    "w48": "survey-5ef9-w48 2026-12-03"
    },
-   "residual_of": "Assist moderation: charlnk Warn, Thumbs Up and Mute gates on received Assist lines, and the c2s 0x0B7 replies 306-315"
+   "residual_of": "Assist moderation: charlnk Warn, Thumbs Up and Mute gates on received Assist lines, and the c2s 0x0B7 replies 306-315",
+   "needs": "kuluu-next-njac"
   },
   {
    "family": "chat",
@@ -19648,7 +19687,9 @@
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-social3 (split)",
-    "route_w21": "Two characters on xi-trial, one per client, issuer staged per reachability/state; the Kuluu Mute List (kuluu-next-1yjl.69) is the fix for the expected difference, not a prerequisite for the paired observation."
+    "route_w21": "Two characters on xi-trial, one per client, issuer staged per reachability/state; the Kuluu Mute List (kuluu-next-1yjl.69) is the fix for the expected difference, not a prerequisite for the paired observation.",
+    "route_w48": "Reachable with database staging, no build: reply 317/318 come from char var [ASSIST]Eligible vs playtime at zone-in; muted sender is silently dropped (char_flags.muted=1 plus [ASSIST]Muted var). Reply 316 is never sent by LSB: split it to a provider fixture (Bead kuluu-next-njac). SQL and save/restore in docs/two-client-social-fixtures-20261203.md F3.",
+    "w48": "survey-5ef9-w48 2026-12-03"
    },
    "residual_of": "chat: Assist channel (/assistj, /assiste) delivery and Assist chat warnings",
    "scorecard_rows": []
@@ -20331,20 +20372,20 @@
    "owner_bead": "kuluu-next-vxne.37",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "Config > Global: Chat Language Filter in the message viewer (From, Title and Message of delivery mail)",
+   "scenario": "Config > Global: Chat Language Filter in the message viewer (From, Title and Message of PlayOnline mail)",
    "basis": "Residual of 'Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)' after survey-5ef9-w6 paired rows (2026-12-03).",
    "existing_row": null,
    "residual_of": "config: Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
-   "reachability": "No LSB route on xi-trial: delivery_box has no title or message column and accounts_messages is unused by the server. Only the sender name is settable; see docs/trial-server-gm-notes.md.",
-   "state": "open: unreachable on xi-trial for Title and Message (survey-5ef9-w34, 2026-12-03). Needs a different server or a retail-like mail source.",
+   "reachability": "retail-only: the viewer shows a PlayOnline message, not delivery mail or a game packet. Opener: Friend List flistmai item 2 or flmes item 3 -> msglist (f_102021f0) -> item action f_10202380 -> read job f_100f7730 -> callback f_102023f0. From/Title/Message come from the PlayOnline message service (polcore slots 278/275/280, header +0x10 sender, body split at 0x07 by slot 271). LSB has no PlayOnline service; see docs/message-viewer-source-research-20261203.md.",
+   "state": "retail-only: survey-5ef9-w36 2026-12-03 (kuluu-next-vxne.50): no game-server opcode feeds f_102023f0; data is PlayOnline mail, so no synthetic packet fixture. The pinned reference also stubs slot 271, so its callback gets status 0x10 and prints nothing even with retail data; a pair needs an original-polcore split too.",
    "triage": {
-    "fixture_group": "config-client-local",
-    "reachable_on_xi_trial": "no",
-    "staging": "Title and Message cannot be staged on LSB. Optional From probe: one delivery_box row with sender 'fuck' (recipe in docs/trial-server-gm-notes.md, Delivery rows and the message viewer).",
-    "provider": "client-local",
+    "fixture_group": "retail-only-content",
+    "reachable_on_xi_trial": "no: PlayOnline message service only; LSB stores no title or message and has no PlayOnline service",
+    "staging": "Needs a retail PlayOnline message to the character (Friend List > messages). The reference needs slot 271 split (not the port stub) to print Title and Message. Optional From probe on LSB: see docs/trial-server-gm-notes.md.",
+    "provider": "retail",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
    },
-   "needs": "kuluu-next-vxne.50"
+   "reason": "Only a retail PlayOnline session supplies From, Title and Message (PlayOnline message service, polcore slots 278/275/280); the job runs only when slot 836 returns 1 (0x100f2060). No LSB table or game packet carries them. Evidence: docs/message-viewer-source-research-20261203.md (recomp 4cb22de, FFXiMain 30261102_0)."
   },
   {
    "family": "config",
@@ -20356,7 +20397,7 @@
    "existing_row": null,
    "residual_of": "config: Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
    "reachability": "Identify the message modes, then produce one line of each with a dictionary term.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
+   "state": "open: survey-5ef9-w39 2026-12-03 staged modes 13-16, 28 with printToPlayer on both clients; standard reference build never masks (port defect), Kuluu unmasked; colours of 14-16 differ; see docs/config-client-local-paired-observations-survey-5ef9-w39-20261203.json. Needs the idle-activity-dic-mask reference build for a mask comparison.",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -20428,7 +20469,9 @@
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable",
-    "discovered": "2026-12-03 survey-19ec-am1 (split)"
+    "discovered": "2026-12-03 survey-19ec-am1 (split)",
+    "route_w48": "Second reference account: 'lease.py acquire --pool reference' beside the pair; no build. Launch only when host load admits two reference clients (docs/two-client-social-fixtures-20261203.md F4).",
+    "w48": "survey-5ef9-w48 2026-12-03"
    },
    "scorecard_rows": []
   },
@@ -20680,9 +20723,12 @@
     "survey_2026_12_01_xh": "blocked: needs a second actor in bazaar, treasure pool, synthesis or fishing; not staged.",
     "survey_2026_12_01_xh2": "blocked: needs a second actor in bazaar, treasure pool, synthesis or fishing; not staged.",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial, two chars. Config > Chat Filters > System Lv. set 0..3 on B (Config list remembers last page). A opens bazaar (set price, /bazaar); B browses and buys (0x105/0x106/0x107 bazaar notices). At Lv0/1 also unequip to see 'Equipment removed.'. Countdown and lot-result parts: server-only on LSB (filter bits stored via c2s 0x0DB but no consumer); exclusion candidate for those sub-parts with that reason. Others' synthesis results are filtered server-side (LSB isPacketFiltered s2c 0x070). Evidence: LSB CCharEntity::isPacketFiltered only checks others_synthesis_and_fishing_results; other chatfilter bits are stored but unused.",
-    "static_pass_h25": "2026-12-02 survey-485f-h25: a client-side level table filters system lines by level (Lv1 examines and stares; Lv2 adds the bazaar looking lines; Lv3 adds logout and shutdown countdowns and Friend List status). This corrects the earlier server-side inference. Lot results bit has no client reader and LSB does not act on it, so it may be an exclusion candidate. Others' synthesis is filtered on the server, and Kuluu never sends that bit. Recipe R4 is in artifacts/survey-485f/h25/spec.md. Source-derived and unobserved."
+    "static_pass_h25": "2026-12-02 survey-485f-h25: a client-side level table filters system lines by level (Lv1 examines and stares; Lv2 adds the bazaar looking lines; Lv3 adds logout and shutdown countdowns and Friend List status). This corrects the earlier server-side inference. Lot results bit has no client reader and LSB does not act on it, so it may be an exclusion candidate. Others' synthesis is filtered on the server, and Kuluu never sends that bit. Recipe R4 is in artifacts/survey-485f/h25/spec.md. Source-derived and unobserved.",
+    "staging_w48": "Lot results: party both characters, then '!exec player:addTreasure(4096)' (needs a party pool; proven for solo only). Countdown: '!exec player:countdown(20)' (bar; chat line unobserved). Others' hits need the held mob (Bead kuluu-next-ktv1). Recipe: docs/two-client-social-fixtures-20261203.md F1.",
+    "w48": "survey-5ef9-w48 2026-12-03"
    },
-   "reason": "Open: unpaired."
+   "reason": "Open: unpaired.",
+   "needs": "kuluu-next-obdg.2"
   },
   {
    "family": "config",
@@ -20802,7 +20848,7 @@
    "existing_row": null,
    "residual_of": "config: Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
    "reachability": "Client-local: end an event with a client input and time the next warning; the reference gave no warning for 716 s after a server-side release.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w6). survey-5ef9-w39 2026-12-03: not run, reference Config > Global menu could not be driven to set 10 min (option 0x41 stays OFF); needs a reference Config navigation route.",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -20821,7 +20867,7 @@
    "existing_row": null,
    "residual_of": "config: Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
    "reachability": "Client-local: a camera or movie event id and a zone transition with the timer near its warning.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w6). survey-5ef9-w39 2026-12-03: not run, reference Config > Global menu could not be driven to set 10 min (option 0x41 stays OFF); needs a reference Config navigation route.",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -21121,8 +21167,11 @@
     "reachable_on_xi_trial": "yes: others' melee lines (modes 25/26 in party, 40/41 outside) draw on the reference at baseline for chars 9/10 (w99 baseline_check); chars 11/12 did not draw them.",
     "staging": "South Gustaberg (107), Surveyref (reference observer) and Surveynat (fighter) unpartied, one Huge Hornet. Chat Filters row N maps to chatfilters_1 bit N-6, so bits 0 and 1 are the rows whose index is 6 and 7. First sample a baseline fight for 60 s and count modes 40/41. Then set each of the two rows ON alone and sample again, then both ON. Capture post-filter chat_log modes on the reference and log-window screenshots in Kuluu; record which melee mode disappears. Restore: rows default.",
     "kuluu_state": "no consumer for chatfilters_1 bits 0-1.",
-    "triaged": "survey-5ef9-w4 2026-12-03"
-   }
+    "triaged": "survey-5ef9-w4 2026-12-03",
+    "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Replaces the South Gustaberg staging above.",
+    "w48": "survey-5ef9-w48 2026-12-03"
+   },
+   "needs": "kuluu-next-obdg.2"
   },
   {
    "family": "config",
@@ -21140,9 +21189,12 @@
     "reachable_on_xi_trial": "yes: two characters and a GM-placed mob on the shared trial server; recipe ran in w2 and w99 (docs/survey-4ce9-w2-chat-filters-20261203.json, docs/config-chat-filters-foes-w99-20261203.json).",
     "staging": "South Gustaberg (zone 107), chars 9/10 Surveyref (reference) and Surveynat (Kuluu), NOT partied. Put both next to one Huge Hornet or Tunnel Worm ('!exec' setPos beside the mob on the reference side). Surveynat engages; Surveyref observes. Toggle Chat Filters foes rows 30-35 one at a time (rest default), 60 s per step, and add foe lines the earlier runs never produced: a mob skill that inflicts a status ('!mobskill' with a status effect on the other player) and the defeat line. Capture the reference chat_log modes after filtering and list the mode that vanishes per row. Run the non-party samples before any party sample, because the reference crashed (SIGBUS) in the party state. Repeat in Kuluu with log-window screenshots, since Kuluu chat_line events are pre-filter. Restore: all rows default.",
     "kuluu_state": "ChatFilterPolicy consumes only battle modes 20, 21, 25, 26, 28, 29, 32, 33 (kuluu-next-1yjl.76 covers row 36 only).",
-    "triaged": "survey-5ef9-w4 2026-12-03"
+    "triaged": "survey-5ef9-w4 2026-12-03",
+    "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Replaces the South Gustaberg staging above; use !mobskill 309 for status lines.",
+    "w48": "survey-5ef9-w48 2026-12-03"
    },
-   "reachability": "reachable on xi-trial: see triage.staging"
+   "reachability": "reachable on xi-trial: see triage.staging",
+   "needs": "kuluu-next-obdg.2"
   },
   {
    "family": "config",
@@ -21160,8 +21212,11 @@
     "reachable_on_xi_trial": "yes: Log rows are client-local; the resist line needs one character and a monster.",
     "staging": "South Gustaberg (107), one character per client, Multi-window on. Set Log Window 1 For Self resist rows ON and Window 2 OFF. Cause own resist lines: '!changejob' to a level-99 caster and cast Slow or Paralyze on a monster until a resist line prints, or have a monster use a status skill on the character. Read the window and mode of each line on the reference (chat_log) and from Kuluu screenshots. Then swap the two windows and finish with Log > Default (Yes). Kuluu has one log window (kuluu-next-vxne.47), so its half is a single screenshot of the lines.",
     "kuluu_state": "single log window, no routing.",
-    "triaged": "survey-5ef9-w4 2026-12-03"
-   }
+    "triaged": "survey-5ef9-w4 2026-12-03",
+    "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Needs the chat-line-windows build (F2: /Volumes/Kuluu/src/xi-ref-chatwin, commit 813fd32, exe sha256 e098cdd3...cec65d); use !mobskill 309 (Spore, Paralysis) until a resist line prints.",
+    "w48": "survey-5ef9-w48 2026-12-03"
+   },
+   "needs": "kuluu-next-obdg.2"
   },
   {
    "family": "config",
@@ -21179,7 +21234,9 @@
     "reachable_on_xi_trial": "yes: client-local Log rows; system lines come from commands.",
     "staging": "Any zone, one character per client, Multi-window on. Set the System rows ON in Window 1 and OFF in Window 2, produce a mode 122 error line (an unknown /tell target) and a mode 157 command echo, and read the window of each line. Flip the two windows and repeat. End with Log > Default (Yes). Capture reference chat_log mode and window plus Kuluu screenshots.",
     "kuluu_state": "single log window, no routing.",
-    "triaged": "survey-5ef9-w4 2026-12-03"
+    "triaged": "survey-5ef9-w4 2026-12-03",
+    "staging_w48": "Needs no mob. Use the chat-line-windows reference build (docs/two-client-social-fixtures-20261203.md F2: /Volumes/Kuluu/src/xi-ref-chatwin, commit 813fd32, exe sha256 e098cdd3...cec65d); w33 drops came from leftover clients on the account, not from this build.",
+    "w48": "survey-5ef9-w48 2026-12-03"
    }
   },
   {

@@ -294,6 +294,22 @@ Do not rename binaries or copy them only so that CUA can find or target an appli
 Build or copy binaries only for a concrete source, build, packaging, or verification need. Record the reason in Beads.
 Resolve CUA discovery failures through application identifiers, process ownership, and window inspection before you change artifacts.
 
+### Real pointer and cursor capture for an owned window
+
+Use `scripts/pointer_window.py` (macOS, pyobjc, Accessibility trust for the terminal) when a trial needs the real OS pointer.
+It raises the owned PID, checks the window list, and posts events only when that window is topmost at every target point.
+It exits 2 and posts nothing when another owner's window covers the point.
+Coordinates are content pixels. Pass `--inset-top` for a title bar. `--dry-run` reports topmost and occluders without events.
+
+```
+python3 scripts/pointer_window.py check --pid P [--point x,y]
+python3 scripts/pointer_window.py move --pid P --to x,y [--steps N]
+python3 scripts/pointer_window.py edge --pid P --edge left|right|top|bottom --hold SECONDS
+python3 scripts/pointer_window.py capture --pid P --out file.png   # OS cursor composited
+```
+
+Set Keyboard Size to Full on both clients first. Compact 2 suppresses screen-edge panning.
+
 ### Paired window recording for motion trials
 
 Use `scripts/capture_windows.py` for rotation, swing, and timing trials. Single screenshots give about 5 fps.

@@ -1,0 +1,51 @@
+{
+ "survey": "survey-5ef9-w39",
+ "date": "2026-12-03",
+ "fixture_group": "config-client-local",
+ "beads": [
+  "kuluu-next-vxne.9.5",
+  "kuluu-next-vxne.37"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1 standard build/reference-november (unpatched: Auto-Disconnect slot 1148 and dictionary slots 362/363 are host stubs), baseline profile, game 30261102_0, run-reference.py --accept-agreement, control port 54490",
+  "kuluu": "target/debug/kuluu (shared prebuilt, mtime 2026-12-03 12:32), --graphics-profile saved, isolated HOME artifacts/survey-5ef9-w39/khome, auto_disconnect 0",
+  "server": "xi-trial; pair sv4ref1114/sv4nat1114, Surveyfour (char 15, reference) and Surveyfoun (char 16, Kuluu), Southern San d'Oria"
+ },
+ "setup_notes": [
+  "First reference launch dropped with FFXI-3001 before zone-in (as survey-5ef9-w33); a single relaunch entered the zone.",
+  "Reference Auto-Disconnect option 0x41 reads -1 (OFF) on a fresh launch. Setting 10 min needs the Config menu. The main menu rendered only a faint panel, and Up/Down toggled between 'Region Info' and 'Linkshell' help lines whatever the key, so Config > Global could not be reached. Idle trials 1 and 2 were not run (stopped at the first setup failure, per the task).",
+  "Standard build was used as instructed; the patched idle/dictionary build was not launched, so the reference cannot mask or restart on input."
+ ],
+ "trials": [
+  {
+   "id": "whole-line-modes",
+   "gap": "Chat Language Filter whole-line modes 13-16 and 28",
+   "inputs": "GM line !exec player:printToPlayer(\"test fuck N\", N) on each client for N = 13, 14, 15, 16, 28 and the unmasked-class control 17 (2.5 s apart). The server sends packet 0x017 with mode N and no sender.",
+   "reference": "Filter ON (default). Lines arrive with no sender, text unchanged ('test fuck N'): the unpatched build never masks (port defect, kuluu-next-udw2). chat_log modes: 13 -> 9, 14 -> 10, 15 -> 13, 16 -> 14, 28 -> 214, 17 -> 121. Frame rm1.png: 13 white, 14 pink, 15 light cyan, 16 cyan, 17 yellow.",
+   "kuluu": "Lines arrive unmasked (no filter consumer). Agent channel: 13 say, 14 shout, 15 party, 16 linkshell, 28 linkshell, 17 other. Frame km1.png (2560x1600): 13 white, 14 orange, 15 blue, 16 green. Kuluu hides the typed GM echo line that the reference logs.",
+   "frames": [
+    "artifacts/survey-5ef9-w39/rm1.png",
+    "artifacts/survey-5ef9-w39/km1.png"
+   ]
+  }
+ ],
+ "scoring": [
+  {
+   "gap_scenario": "Config > Global: Chat Language Filter whole-line modes 13-16 and 28",
+   "result": "unscored",
+   "reason": "Mask effect unobservable on the standard reference build; needs the idle-activity-dic-mask build (not allowed this run).",
+   "observation": "Colour and channel of modes 14-16 differ between the clients (pink/cyan/teal versus orange/blue/green); not scored because a colour mapping row needs an owning Bead."
+  },
+  {
+   "gap_scenario": "Config > Global: Auto-Disconnect after an event ends: restart versus continue of the idle period (client-ended event)",
+   "result": "unscored",
+   "reason": "Reference Config > Global could not be navigated to set 10 min."
+  },
+  {
+   "gap_scenario": "Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning",
+   "result": "unscored",
+   "reason": "Same setup failure."
+  }
+ ],
+ "cleanup": "Reference exited through /shutdown; Kuluu logout then kill of own PID 3481 (forced); possible stale accounts_sessions row for accid 1013. No GM staging changed character state."
+}
