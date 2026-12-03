@@ -1,0 +1,418 @@
+{
+ "survey": "survey-5ef9-w50",
+ "date": "2026-12-03",
+ "bead": "kuluu-next-9wsn",
+ "identity": {
+  "game": "30261102_0",
+  "reference": "pin 4cb22de, baseline profile, build/reference-november, 1280x720",
+  "kuluu": "target/debug/kuluu built 2026-12-03 12:32, --graphics-profile saved, FFXI_WINDOW_SIZE 1280x720",
+  "server": "shared xi-trial",
+  "characters": "reference Surveyref charid 9 acc svref1111; Kuluu Surveynat charid 10 acc svnat1111",
+  "local_changes": "none to client source"
+ },
+ "fixture": "!pos -290 102 380 106 (North Gustaberg), same line in both clients. Kuluu through agent chat; reference through slash_line.py (control chat_send).",
+ "axis_note": "Kuluu world_input published_self_pose labels are (x, server z, server y): height is the pose z field. The reference control player.position labels y and z swapped: height is z. Both columns below list height last.",
+ "inputs": "Reference: control keys numpad8, hold_ms 500 and 2000 (the baseline Full layout forward key). Kuluu: key-drive w held on one connection (saved profile; Numpad8 does not resolve in Kuluu key-drive). Samples about every 0.55 s.",
+ "timelines": {
+  "idle_after_placement": [
+   {
+    "label": "idle-0s",
+    "t_s": 0.0,
+    "kuluu_pose_xyz_height_z": [
+     -290.0,
+     380.0,
+     39.498
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": 0
+   },
+   {
+    "label": "idle-10s",
+    "t_s": 10.17,
+    "kuluu_pose_xyz_height_z": [
+     -290.0,
+     380.0,
+     39.498
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": 0
+   },
+   {
+    "label": "idle-30s",
+    "t_s": 30.04,
+    "kuluu_pose_xyz_height_z": [
+     -290.0,
+     380.0,
+     39.498
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": 0
+   }
+  ],
+  "walk_step_0.5s_hold": [
+   {
+    "label": "walk1-before",
+    "t_s": 0.0,
+    "kuluu_pose_xyz_height_z": [
+     -290.0,
+     380.0,
+     39.498
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk1-end-of-hold",
+    "t_s": 0.97,
+    "kuluu_pose_xyz_height_z": [
+     -287.499,
+     380.0,
+     39.528
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk1-after",
+    "t_s": 1.53,
+    "kuluu_pose_xyz_height_z": [
+     -287.499,
+     380.0,
+     39.528
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk1-after",
+    "t_s": 2.08,
+    "kuluu_pose_xyz_height_z": [
+     -287.499,
+     380.0,
+     39.528
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk1-after",
+    "t_s": 2.66,
+    "kuluu_pose_xyz_height_z": [
+     -287.499,
+     380.0,
+     39.528
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk1-after",
+    "t_s": 3.23,
+    "kuluu_pose_xyz_height_z": [
+     -287.499,
+     380.0,
+     39.528
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk1-after",
+    "t_s": 3.82,
+    "kuluu_pose_xyz_height_z": [
+     -287.499,
+     380.0,
+     39.528
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk1-after",
+    "t_s": 4.36,
+    "kuluu_pose_xyz_height_z": [
+     -287.499,
+     380.0,
+     39.528
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk1-after",
+    "t_s": 4.95,
+    "kuluu_pose_xyz_height_z": [
+     -287.499,
+     380.0,
+     39.528
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk1-after",
+    "t_s": 5.53,
+    "kuluu_pose_xyz_height_z": [
+     -287.499,
+     380.0,
+     39.528
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk1-after",
+    "t_s": 6.1,
+    "kuluu_pose_xyz_height_z": [
+     -287.499,
+     380.0,
+     39.528
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   }
+  ],
+  "walk_2s_hold": [
+   {
+    "label": "walk2-before",
+    "t_s": 0.0,
+    "kuluu_pose_xyz_height_z": [
+     -287.499,
+     380.0,
+     39.528
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk2-end-of-hold",
+    "t_s": 2.48,
+    "kuluu_pose_xyz_height_z": [
+     -277.497,
+     380.0,
+     40.093
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk2-after",
+    "t_s": 3.03,
+    "kuluu_pose_xyz_height_z": [
+     -277.497,
+     380.0,
+     40.093
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk2-after",
+    "t_s": 3.61,
+    "kuluu_pose_xyz_height_z": [
+     -277.497,
+     380.0,
+     40.093
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk2-after",
+    "t_s": 4.15,
+    "kuluu_pose_xyz_height_z": [
+     -277.497,
+     380.0,
+     40.093
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk2-after",
+    "t_s": 4.7,
+    "kuluu_pose_xyz_height_z": [
+     -277.497,
+     380.0,
+     40.093
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk2-after",
+    "t_s": 5.28,
+    "kuluu_pose_xyz_height_z": [
+     -277.497,
+     380.0,
+     40.093
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk2-after",
+    "t_s": 5.86,
+    "kuluu_pose_xyz_height_z": [
+     -277.497,
+     380.0,
+     40.093
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk2-after",
+    "t_s": 6.44,
+    "kuluu_pose_xyz_height_z": [
+     -277.497,
+     380.0,
+     40.093
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk2-after",
+    "t_s": 7.02,
+    "kuluu_pose_xyz_height_z": [
+     -277.497,
+     380.0,
+     40.093
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   },
+   {
+    "label": "walk2-after",
+    "t_s": 7.56,
+    "kuluu_pose_xyz_height_z": [
+     -277.497,
+     380.0,
+     40.093
+    ],
+    "reference_ctl_xyz_height_z": [
+     -290,
+     380,
+     102
+    ],
+    "reference_heading": -0.0
+   }
+  ]
+ },
+ "reference_extra": [
+  "Walk control: at a walkable pose (!pos -280 103.75 440 106) the same numpad8 hold moved the reference +5.3 x per 1.0 s hold, so the key path works.",
+  "At U1 the reference ignored numpad8 holds of 0.5 s, 1.0 s, 1.5 s and 2.0 s, and numpad2, numpad4, numpad6 and numpad8 each 1.0 s: x -290, y 380, height 102 never changed; only the heading changed (turn keys). It did not fall and did not translate.",
+  "Observed once in an earlier attempt: a 2.0 s numpad8 hold issued at U1 was followed, after a relocation, by a 7.7 yalm x step; treated as unexplained input lag, not a result.",
+  "Reference frame (frames walk2_after_ref.png): character stands on open sky over no visible floor; Kuluu frame shows the character on rock floor."
+ ],
+ "kuluu_extra": [
+  "Kuluu fell from 102 to 39.498 within the first poll after placement (under 1 s) and stayed there through 30 s idle.",
+  "Walking 0.5 s moved x by +2.5 (39.498 to 39.528 height), 2 s moved x by +10 (height 40.09): Kuluu walks on the plateau floor."
+ ],
+ "server_view": "chars rows read before logout: reference charid 9 pos_y 102.000 (zone 106, x -290, z 380); Kuluu charid 10 pos_y 40.093 (x -277.497, z 380). The server tracks each client's own height, so Kuluu reports the fallen height.",
+ "decision": {
+  "reference": "Holds height 102.0 over no floor for 30 s idle and after every walk input; it never falls and does not translate while there is no floor at the placement. Kuluu falls to 39.5 at once and walks on the plateau.",
+  "reason_class": "needs-fix",
+  "note": "The question 'does the reference fall after one walk step' is answered no: the reference neither falls nor moves. The falling rule for Kuluu is therefore: at a floorless server placement, hold the server height and block translation until a floor is in reach; no falling rule stays in the baseline."
+ },
+ "frames": "artifacts/survey-5ef9-w50 (git-ignored): idle0, idle30, walk1_before/after, walk2_before/after, *_ref.png and *_kul.png",
+ "infra": "Two first launches ran in the sandbox and queued; two stray reference processes for the same character (own PIDs) caused FFXI-4001 timeout and later FFXI-3101; killed own PIDs and relaunched once. The reference needs host WindowServer access (launch outside sandbox).",
+ "cleanup": "Reference ended with /shutdown, Kuluu with key-drive close; accounts_sessions rows for accid 1006 and 1007 cleared; chars rows 9 and 10 restored to the saved zone 234 positions and read back equal."
+}
