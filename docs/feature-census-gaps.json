@@ -10576,15 +10576,18 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial: level 99 staged pair (tp8 used), Dream Bell by SQL on leased characters",
-   "state": "open: split 2026-12-03 survey-19ec-soc6; the reference listener drew a static performer even for /kneel",
-   "reason": "Place the reference listener and the performer before the listener logs in, keep the performer standing in view after relog, then repeat both directions with a /kneel control. Also decide whether the Kuluu crouch for a reference /bell is the bell pose or the fallback for motion 73.",
+   "state": "scored 2026-12-03 survey-19ec-em1: Dream Bell 18863 staged by SQL on tp8 (restored). A Kuluu performer's /bell c4 and /bell c5 draw a standing arm-swing on a reference listener, matched against the reference performer on a reference listener; /kneel control crouches. The Kuluu listener's crouch for the reference /bell is the kneel fallback, not the bell pose: different needs-fix, kuluu-next-1yjl.74. Evidence docs/observer-emotes-em1-paired-observations-20261203.json#cases.dream_bell.",
+   "reason": "Closed: no residual.",
    "residual_of": "Dream Bell: nearby listeners hear the selected pitches only when bell sounds are enabled",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-03 survey-19ec-soc6 (split)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "slash-commands: Dream Bell: a level 99 performer's /bell c4 shows the bell-ringing pose on a nearby listener",
+    "slash-commands: Dream Bell: a Kuluu performer's /bell c4 and /bell c5 seen by a reference listener, with a /kneel control"
+   ]
   },
   {
    "family": "npc",
@@ -11204,10 +11207,10 @@
    "confidence": "exists",
    "scenario": "Observer view of emote motions beyond /bow and /cheer",
    "reachability": "reachable: 0x05A relay",
-   "state": "partial: 2026-12-02 survey-485f-w46 dense 0.1 s paired bursts with controlled facing, both directions, Elvaan and Mithra performers: Kuluu observer shows no motion for doubt, shocked, sulk, jump and /jobemote rdm, a crouch for huh and a hand raise for untargeted slap (reference: gestures, shrug, no motion for slap); the reference draws Kuluu's sends correctly; Kuluu cannot send /jump; targeted /point and /wave turn the performer only in its own view in the reference, Kuluu reverses this; Galka and Tarutaru performers and a reference observer of a reference jump unobserved | Earlier: partial: 2026-12-02 survey-485f-w39 frontal bursts (3 to 5 yalms, 5 frames) of doubt, shocked, sulk, huh, hurray, slap, /jobemote rdm and /jump in both directions: hurray differs (reference arm gesture, Kuluu observer seated), huh from Kuluu seen by reference shows the reference arm gesture, the rest showed no visible motion at the capture rate and stay inconclusive; aim, other races and controlled facing not observed | Earlier: partial: 2026-12-01 survey-485f-w17 observed 46 emotes ... frontal per-emote gesture class, aim, jobemote, jump and other races unobserved | Earlier: partial: 2026-12-01 survey-485f-w17 observed 46 emotes with the reference character seen in Kuluu and the Kuluu character seen in the reference client (targeted form, profile and rear views); 33 match by gesture class, 6 show no motion in either, doubt, shocked, sulk, huh, hurray and slap differ; untargeted forms matched (survey-e1c4-ye); frontal per-emote gesture class, aim, jobemote, jump and other races unobserved",
-   "reason": "Only /bow and /cheer have observer-view evidence. Capture another player's view of the remaining gestures.",
+   "state": "scored 2026-12-03 survey-19ec-em1: the quiet emotes (doubt, shocked, sulk, huh, hurray, slap, jump, jobemote, doze, aim) paired for a reference Galka performer (reference observer and Kuluu observer, 17 to 24 fps reference) and for a Kuluu Galka performer seen by a reference observer; also closes the reference observer of a reference /jump. 3 rows matched (doze, jobemote, Kuluu performer), 5 different needs-fix (beads 1yjl.33, 1yjl.11.1, 1yjl.13). Evidence docs/observer-emotes-em1-paired-observations-20261203.json. Split: isolate the Kuluu observer arm motion seen during a reference no-argument /aim.",
+   "reason": "Closed except the split /aim residual.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
-   "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. | w9 2026-12-01: same split as the own-view sweep. Remaining: the quiet and unswept emotes. | h7 2026-12-01: Rows cover the observer view.",
+   "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. | w9 2026-12-01: same split as the own-view sweep. Remaining: the quiet and unswept emotes. | h7 2026-12-01: Rows cover the observer view. | survey-19ec-em1 2026-12-03: docs/observer-emotes-em1-paired-observations-20261203.json, artifacts/survey-19ec-em1/cap.",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: emotes are server-relayed",
@@ -11223,31 +11226,35 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial two-client social]: Group G step 2: /aim with a bow, /jobemote, /jump, six differing emotes frontal, one more race. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "scorecard_rows": [
-    "communication: /angry: sampled own and observer motion",
-    "communication: /blush: sampled own and observer motion",
-    "communication: /clap: sampled own and observer motion",
-    "communication: /comfort: sampled own and observer motion",
-    "communication: /cry: sampled own and observer motion",
-    "communication: /fume: sampled own and observer motion",
-    "communication: /dance1: sampled own and observer motion",
-    "communication: /dance2: sampled own and observer motion",
-    "communication: /dance3: sampled own and observer motion",
-    "communication: /dance4: sampled own and observer motion",
-    "communication: /kneel: sampled own and observer motion",
-    "communication: /poke: sampled own and observer motion",
-    "communication: /praise: sampled own and observer motion",
-    "communication: Observer view of emote motions in both client roles: gestures listed in the reason",
-    "communication: Observer view of /slap, /huh, /hurray and /shocked motions",
-    "communication: Emote body motion for /sulk, own and observer view",
-    "communication: Emote motion classes for 33 emotes, own and observer view, targeted form: sigh amazed angry blush bow cheer clap comfort cry disgusted fume goodbye joy laugh no nod panic point poke praise psych salute stagger surprised think toss wave welcome yes dance1 dance2 dance3 dance4 kneel",
-    "communication: Emote motion for /smile, /stare, /doze, /grin, /muted and /dance (targeted form): no visible body motion",
-    "communication: Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
-    "communication: Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
-    "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm",
-    "communication: Untargeted emotes seen by the other client, both roles, 3 yalms facing (bow, cheer, wave, doubt, shocked, sulk, huh, hurray, slap, clap, laugh, bell): body motion and log lines"
+    "communication: Observer view of /doubt, /shocked and /sulk by a reference Galka performer: reference gesture, Kuluu observer no motion",
+    "communication: Observer view of /huh and /hurray by a reference Galka performer: reference arm gestures, Kuluu observer crouch",
+    "communication: Observer view of untargeted /slap by a reference Galka performer: reference no motion, Kuluu observer extends an arm",
+    "communication: Observer view of /doze by a reference Galka performer: no visible motion in either client",
+    "communication: Observer view of /jump by a reference Galka performer: the reference observer draws a jump, the Kuluu observer no motion",
+    "communication: Observer view of a no-argument /aim by a reference Galka performer: reference no motion and a local error, Kuluu observer arm motion",
+    "communication: Observer view of a no-argument /jobemote by a reference Galka NIN performer: no motion in either client",
+    "communication: Observer view in a reference client of /doubt, /shocked, /sulk, /huh and /hurray sent by a Kuluu Galka performer"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (/aim with a ranged weapon, /bell body motion); b (races, text forms). Normal-table codes 0x7a aim (item +0x2c, motion 0xe0+v) and 0x7c bell (param+0x68) skip the facing loop. Recipe under server:lock with an observer pair: equip a bow, /aim <t>, then /aim without a ranged weapon; equip Dream Bell, /bell C4; compare own and observer views.",
    "observation_2026_12_02": "survey-e1c4-ye 2026-12-01: 12 untargeted emotes, both roles, matched for motion presence and log lines (artifacts/survey-e1c4-ye/sheets/). Open: frontal per-emote gesture class for doubt/shocked/sulk/huh/hurray/slap, aim, jobemote, jump, other races."
+  },
+  {
+   "family": "communication",
+   "scenario": "Kuluu observer arm motion during a reference no-argument /aim: isolate whether it is a received emote or a leftover from the previous emote",
+   "basis": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial: tp4 and tp7 pairs in Bastok Mines, performer in zone before the reference observer logs in",
+   "state": "open: split 2026-12-03 survey-19ec-em1",
+   "reason": "Send /aim from a reference Galka performer twice with 15 s of idle before each send, and log the Kuluu agent socket for received emote events. Compare with a Kuluu idle control.",
+   "residual_of": "Observer view of emote motions beyond /bow and /cheer",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable",
+    "discovered": "2026-12-03 survey-19ec-em1 (split)"
+   },
+   "scorecard_rows": []
   },
   {
    "family": "communication",
@@ -16520,16 +16527,18 @@
    "owner_bead": "kuluu-next-dwfc.5.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx5 2026-12-03 paired title idle on sv2 pair, mask 0xFFF (reference [0x10457B44]): reference 1655 s at 1 fps (about 10 distinct scene backdrops, no repeat in 27 min), Kuluu zone_id polled 1357 s (141, 123, 33, 68, 126, 121, 2, 68; about 166 s per clip) before its client was killed by another worker. Clip names not identified for the reference (no readable zone in the control port) and three cycles not reached. Window capture of Kuluu returns white, so only zone_id order exists for Kuluu | survey-19ec-ts1 2026-12-03 paired 1500 s title idle, mask 0xFFF (reference [0x10457B44]), isolated HOME saved profile: Kuluu title scenes from the kuluu::launcher_camera trace: mov7 (zone 126) 163 s, ex1c (130) 166 s, ex2a (2) 176 s, ex3c (61) 203 s, mov7 163 s, ex1a (121) 166 s, ex2a (2): group order 0,1,2,3,0,1,2 with one random member per group, mov7 and ex2a each repeated, so Kuluu's title route (title_routes.rs) already picks one member per 0xAF group and the bead's run-all-members claim concerns only the ffxi-dat parser. Reference showed 1498 frames at 1 fps: at least 8 distinct backdrops (Zilart, Promathia and Aht Urhgan style scenes among them), no repeat; clip names and per-clip durations not readable because the title movie has internal cuts and fades. Both advance through varied clips without a fixed same-clip loop, but sequence and duration equivalence is not shown. No row scored; residual: read the reference title scheduler routine name (needs a control-port or hook source) to pair the group order. Kuluu shows the sign-in panel and the reference the lobby menu over the clips, a separate chrome comparison",
+   "state": "scored: survey-19ec 2026-12-02 paired with the dwfc.10 reference clip logger (scripts/reference_title_clips.py, 3 cycles, clip names and zones match 23.DAT) against Kuluu's ts1 launcher_camera trace: group order matched, per-clip durations different (needs-fix dwfc.5.9). Lobby menu vs sign-in panel chrome is a separate comparison. | open: survey-fx5 2026-12-03 paired title idle on sv2 pair, mask 0xFFF (reference [0x10457B44]): reference 1655 s at 1 fps (about 10 distinct scene backdrops, no repeat in 27 min), Kuluu zone_id polled 1357 s (141, 123, 33, 68, 126, 121, 2, 68; about 166 s per clip) before its client was killed by another worker. Clip names not identified for the reference (no readable zone in the control port) and three cycles not reached. Window capture of Kuluu returns white, so only zone_id order exists for Kuluu | survey-19ec-ts1 2026-12-03 paired 1500 s title idle, mask 0xFFF (reference [0x10457B44]), isolated HOME saved profile: Kuluu title scenes from the kuluu::launcher_camera trace: mov7 (zone 126) 163 s, ex1c (130) 166 s, ex2a (2) 176 s, ex3c (61) 203 s, mov7 163 s, ex1a (121) 166 s, ex2a (2): group order 0,1,2,3,0,1,2 with one random member per group, mov7 and ex2a each repeated, so Kuluu's title route (title_routes.rs) already picks one member per 0xAF group and the bead's run-all-members claim concerns only the ffxi-dat parser. Reference showed 1498 frames at 1 fps: at least 8 distinct backdrops (Zilart, Promathia and Aht Urhgan style scenes among them), no repeat; clip names and per-clip durations not readable because the title movie has internal cuts and fades. Both advance through varied clips without a fixed same-clip loop, but sequence and duration equivalence is not shown. No row scored; residual: read the reference title scheduler routine name (needs a control-port or hook source) to pair the group order. Kuluu shows the sign-in panel and the reference the lobby menu over the clips, a separate chrome comparison",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)",
     "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Title screen loop' (survey-f8a8-w24)"
    },
-   "scorecard_rows": [],
-   "resource_done": "title idle driver scripts/title_idle_capture.py built and verified 2026-12-02 (survey-res4); paired recordings and clip identification still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py",
-   "needs": "kuluu-next-dwfc.10"
+   "scorecard_rows": [
+    "world-render: Title screen loop: one random 0xAF member per group, played in group order mov, ex1, ex2, ex3 each cycle",
+    "world-render: Title screen loop: clip start-to-start durations per routine"
+   ],
+   "resource_done": "title idle driver scripts/title_idle_capture.py built and verified 2026-12-02 (survey-res4); paired recordings and clip identification still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py"
   },
   {
    "family": "world-render",

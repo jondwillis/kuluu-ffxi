@@ -24979,11 +24979,11 @@
   {
    "family": "slash-commands",
    "scenario": "Dream Bell: a level 99 performer's /bell c4 shows the bell-ringing pose on a nearby listener",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.42",
-   "evidence": "docs/two-client-social-paired-observations-20261202.json#F_dream_bell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.74",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.dream_bell and artifacts/survey-soc6/cap/DBR_bell (survey-19ec-em1 and survey-19ec-soc6, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022)",
    "reason_class": "needs-fix",
-   "reason": "Kuluu listener renders the reference performer pose; the reference listener half and audio were not captured.",
+   "reason": "The reference listener of a reference /bell draws a standing arm-swing of about 2.5 s. A Kuluu listener of the reference /bell c4 draws a 3 s crouch, the same pose as its /kneel. The Kuluu performer seen by a reference listener matches (separate row).",
    "identity": "november"
   },
   {
@@ -27728,6 +27728,111 @@
    "bead": "kuluu-next-dwfc.4",
    "evidence": "docs/scheduler-fps-pair-observations-20261202.json case c_ref_fps_limit_24",
    "reason": "Reference keeps 60 sixtieths/s and a 1.5 Hz walk cycle at 24 FPS; no slow-down, Kuluu also real time.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /doubt, /shocked and /sulk by a reference Galka performer: reference gesture, Kuluu observer no motion",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference observer draws a gesture in 1 to 3 s (motion 8.6 to 15.7); the Kuluu observer shows only noise. Same difference as the Hume, Elvaan and Mithra rows.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /huh and /hurray by a reference Galka performer: reference arm gestures, Kuluu observer crouch",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "Reference draws an arm gesture; Kuluu draws a crouch (motion 31 and 35).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of untargeted /slap by a reference Galka performer: reference no motion, Kuluu observer extends an arm",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference observer shows no motion over 10 s; the Kuluu observer shows an arm extension at 1 to 3 s.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /doze by a reference Galka performer: no visible motion in either client",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "Both observers show only noise; the text line 'dozes off quietly.' appears in the reference.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /jump by a reference Galka performer: the reference observer draws a jump, the Kuluu observer no motion",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.11.1",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "Reference observer motion peaks at 23.7 at about 2 s after the send; the Kuluu observer shows noise only. Kuluu cannot send /jump (kuluu-next-1yjl.11.1).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of a no-argument /aim by a reference Galka performer: reference no motion and a local error, Kuluu observer arm motion",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference performer's /aim prints 'Failed to execute command.' and the reference observer shows no motion. The Kuluu observer shows arm motion at 1 to 4 s in that window; its cause is not isolated (the previous emote was a no-motion /jobemote). Treated as a difference until a re-trial isolates it.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of a no-argument /jobemote by a reference Galka NIN performer: no motion in either client",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference prints a command error on the performer and relays nothing; neither observer shows motion. The text variant stays on its own row.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view in a reference client of /doubt, /shocked, /sulk, /huh and /hurray sent by a Kuluu Galka performer",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.kuluu_galka_performer (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference observer draws the same gesture class and strength as for a reference performer; slap and doze draw nothing, as for a reference performer.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Dream Bell: a Kuluu performer's /bell c4 and /bell c5 seen by a reference listener, with a /kneel control",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.42",
+   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.dream_bell (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference listener draws a standing arm-swing of about 2.5 s for both, the same pose the reference draws for its own performer's /bell; /kneel draws a crouch.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Title screen loop: one random 0xAF member per group, played in group order mov, ex1, ex2, ex3 each cycle",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.9",
+   "evidence": "artifacts/survey-19ec-tc1/clips.jsonl (sha256 d6a75588..., scripts/reference_title_clips.py, MacBookPro 2026-12-02, pin 4cb22de baseline, game 30261102_0, 1800 s, 3 cycles); Kuluu kuluu::launcher_camera trace from survey-19ec-ts1 2026-12-03 (1500 s title idle, isolated HOME saved profile, mask 0xFFF) recorded in the census gap state",
+   "reason": "Reference cycles mov5/ex1c/ex2b/ex3d, mov3/ex1c/ex2c/ex3e, mov3/ex1b/ex2a; Kuluu mov7/ex1c/ex2a/ex3c, mov7/ex1a/ex2a. Same structure, one random member per group in group order with all four groups gated on; picks differ only by randomness.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Title screen loop: clip start-to-start durations per routine",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.9",
+   "reason_class": "needs-fix",
+   "evidence": "artifacts/survey-19ec-tc1/clips.jsonl (sha256 d6a75588..., scripts/reference_title_clips.py, MacBookPro 2026-12-02, pin 4cb22de baseline, game 30261102_0, 1800 s, 3 cycles); Kuluu kuluu::launcher_camera trace from survey-19ec-ts1 2026-12-03 (1500 s title idle, isolated HOME saved profile, mask 0xFFF) recorded in the census gap state",
+   "reason": "Reference mov, ex1 and ex2 clips each last 169.1-169.5 s (uniform), ex3d 220.7 s, ex3e 247.5 s. Kuluu varies per clip: mov7 163 s, ex1c 166.1 s and ex1a 166 s, ex2a 176 s, ex3c 203 s, ex3e 242.3 s. Same-routine deltas ex1c -3.4 s, ex3e -5.2 s, and mixed signs (mov -6.5, ex2a +6.7) show Kuluu derives clip length by another rule, not a constant offset. kuluu-next-dwfc.5.9 owns the title routine timing.",
    "identity": "november"
   }
  ]
