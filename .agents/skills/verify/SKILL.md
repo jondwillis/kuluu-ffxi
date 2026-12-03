@@ -272,10 +272,12 @@ Each frame has `t_mono` (host uptime seconds, one clock for all windows) and `t_
 The summary shows achieved fps and the largest gap per window. Read it before you trust frame timing.
 SCK sends no frames while a window is static, so a still scene gives fewer frames.
 Kuluu windows record the same way as the reference: a 2026-12-02 trial of a debug client (plain and `KULUU_WINDOW_HIDDEN=1`, in zone) gave 35.8 fps with a 31 to 43 ms largest gap and real frames.
-Solid white frames did not reproduce. Likely causes are an ambiguous owner name, a locked display, or a client that is not rendering yet.
+Solid white frames did not reproduce (survey-cap1, kuluu-next-qjb7, 2026-12-03). A saved-profile debug client with `KULUU_UNFOCUSED_CONTINUOUS=1` gave 33 fps with real frames, at the launcher and in zone, on a host at load 19. The survey-fx5 white frames were not caused by the profile or the flags. Likely causes are a locked screen or sleeping display, an ambiguous owner name, or a client that is not rendering yet. The script now warns on stderr when `ioreg` shows a locked screen.
 Several Kuluu sessions run on one host, so target one client by `pid:N` or the window id from `--list`, not `kuluu`. An owner name that matches many windows prints a warning and takes the largest.
 After each capture the script samples the frames and prints `WARNING ... blank` when they are flat or white. Its `capture.json` has a `blank_check` entry per window. Do not use blank frames as timing evidence.
-If the check fires, confirm the client is in zone, then retry. The fallback is key-drive `{"screenshot":"frame.png"}` at about 5 fps, which gives no 33 ms resolution.
+If the check fires, confirm the client is in zone and the screen is unlocked, then retry.
+Fallback when window capture stays blank: `python3 scripts/capture_keydrive.py --port <FFXI_KEY_DRIVE port> --out DIR --fps 30 --seconds 10`. It sends key-drive `{"screenshot":...}` on a fixed grid and writes `fNNNNNN.png` and `timestamps.json`. `t_mono` is the request time on the same uptime clock as the SCK helper; `t_file_mono` is when the file appeared, so the frame was rendered between the two. It reads the GPU render target, so it ignores occlusion and locks. Its rate is bounded by the client: 12 to 15 fps on a host at load 19, with missing frames counted in `summary`. Do not use it for 33 ms effect offsets unless `summary.max_gap_s` and `latency_s` are small enough for the claim.
+`capture_windows.py` takes a host-wide lock (`~/.cache/kuluu-capture/helper.lock`), so a second helper waits (`--lock-timeout`, default 60 s) instead of stalling the first. The kernel drops the lock when its holder exits.
 Quartz and pyobjc are not needed. When `import Quartz` fails, `--list` and window lookup use the Swift helper (`capture_windows_sck --list`, CoreGraphics). It compiles on first use into `~/.cache/kuluu-capture`. The Mac mini has no pyobjc.
 Screen Recording permission is a user grant. If the helper reports TCC `-3801`, the script exits with that cause. Grant the app that runs the script (Terminal, iTerm, or the agent host) in System Settings > Privacy & Security > Screen Recording, then restart it. On 2026-12-02 (kuluu-next-zq0p) the agent host and Terminal on the mini lacked the grant, so the 15 fps target was not measured there. Do not change TCC without the user.
 
@@ -287,7 +289,7 @@ Frame 0 of each sequence must show the scene before the effect. The tool finds e
 - `sheet.png`: one row per step, reference, Kuluu, and the amplified difference.
 - `trace.png` and `summary.json`: the brightest-blob path of each client, path length, mean step, and mean gap.
 Sequences from `capture_windows.py` carry `timestamps.json`, so frame times are read from it. In-app screenshot sequences need `--ref-dt` and `--kuluu-dt`. Use crops to match player size, since the Kuluu camera is fixed. Score from `sheet.png`; the blob numbers support but do not replace it.
-Use one script run for all windows. Concurrent helper processes hang.
+Use one script run for all windows. Concurrent helper processes can hang; the script serializes them with a lock.
 Stop with SIGINT or SIGTERM. Frames take about 30 MB for two windows at 10 s and scale 0.5. Delete scratch captures.
 The first run compiles the Swift helper to `~/.cache/kuluu-capture`.
 Record source identity, build hashes, game hashes, settings, server image, scenario, and inspected artifacts in Beads.
