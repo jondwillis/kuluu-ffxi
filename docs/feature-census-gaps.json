@@ -20362,7 +20362,7 @@
    "existing_row": null,
    "residual_of": "config: Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
    "reachability": "Identify the message modes, then produce one line of each with a dictionary term.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
+   "state": "open: survey-5ef9-w39 2026-12-03 staged modes 13-16, 28 with printToPlayer on both clients; standard reference build never masks (port defect), Kuluu unmasked; colours of 14-16 differ; see docs/config-client-local-paired-observations-survey-5ef9-w39-20261203.json. Needs the idle-activity-dic-mask reference build for a mask comparison.",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -20808,7 +20808,7 @@
    "existing_row": null,
    "residual_of": "config: Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
    "reachability": "Client-local: end an event with a client input and time the next warning; the reference gave no warning for 716 s after a server-side release.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w6). survey-5ef9-w39 2026-12-03: not run, reference Config > Global menu could not be driven to set 10 min (option 0x41 stays OFF); needs a reference Config navigation route.",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -20827,7 +20827,7 @@
    "existing_row": null,
    "residual_of": "config: Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
    "reachability": "Client-local: a camera or movie event id and a zone transition with the timer near its warning.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w6). survey-5ef9-w39 2026-12-03: not run, reference Config > Global menu could not be driven to set 10 min (option 0x41 stays OFF); needs a reference Config navigation route.",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
