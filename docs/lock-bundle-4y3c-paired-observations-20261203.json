@@ -1,0 +1,71 @@
+{
+  "bundle": "kuluu-next-4y3c",
+  "runsheet": "docs/lock-bundle-4y3c-runsheet-20261203.md",
+  "actor": "survey-4ce9-w11",
+  "identity": {
+    "host": "JonathaMini8044.lan",
+    "game_hash": "30261102_0",
+    "reference_pin": "4cb22de1 (baseline profile; instrumented audio root xi-ref-audio, FFXI_SOUND_LOG=1)",
+    "lsb": "73e01519",
+    "shim_image": "xi-survey-shim:73e01519",
+    "kuluu_commit": "5019e07e2663a710129acd03a924a4bb4c27c194",
+    "kuluu_exe_sha256": "dbbfd6ef152af4ea24fdfa8c52ba0d57eb02560ccb36981d24a6c3d9eee8a5d7",
+    "settings": "reference baseline profile, silent audio; Kuluu run-client.py minimal-ui Reference Minimum 30 FPS, --menu-profile baseline, --sound",
+    "characters": {"reference": "Surveytwor (charid 11)", "kuluu": "Surveytwon (charid 12)"},
+    "staging": "char_points kinetic_unit=500 temenos_units=100 bayld=123456 imperial_standing=12345 allied_notes=1234 for both chars; map force-recreated once (stale OrbStack UDP forward fix)",
+    "provenance": "all observations are synthetic-provider packets or shim data, not LSB-produced behaviour"
+  },
+  "members": [
+    {
+      "id": "A1 besieged-0x05e-region-info",
+      "gaps": [222, 505], "owner_members": [".27.65", ".27.60", ".27.60.1"],
+      "scenario": "Open /bmap in Al Zahbi (48) with besieged 0x05E shim enabled",
+      "inputs": ["shim enable besieged-0x05e-region-info", "/bmap on both", "Escape (reference needs hold 400ms)"],
+      "reference": "Orders: Intercept Enemy. Battle Status rows: Mamool Ja Savages Lv 5 Advancing; Troll Mercenaries Lv 7 Attacking; Undead Swarm Lv 12 Retreating. Imperial Standing 123456. Map labels Bhaflau Thickets, West Aht Urhgan, Al Zahbi, Aht Urhgan Whitegate, Empire of Aht Urhgan.",
+      "kuluu": "Besieged page exists with headings Orders: and Battle Status: only; Imperial Standing box has no value; no force rows, levels, markers or labels; map crop differs and is blurry.",
+      "verdict": "different", "reason_class": "needs-fix",
+      "note": "Runsheet expected the page to be absent; it is present but unpopulated. Step A1.5 (LSB zero state returns) unresolved: reference kept shim data after shim disable and /bmap reopen; a zone change would disambiguate.",
+      "shots": "scratchpad shots a1_bmap, a1_bmap_off, a1_bmap_off2"
+    },
+    {
+      "id": "A2 campaign-0x071-mode2",
+      "gaps": [223], "owner_members": [".27.61", ".27.61.5"],
+      "scenario": "/campaignmap, close, reopen, inject camp-0x071-z00 and camp-0x071-z13",
+      "reference": "Controlled Areas box: San d'Oria 7, Bastok 6, Windurst 5, Beastmen 8. Allied Notes 12345. Front markers: Norvallen, Derfland, Aragoneu; Jeuno; Quadav Shieldwarriors; Yagudo Theomilitary.",
+      "kuluu": "Only 'Now obtaining information from server.'; no boxes, no markers.",
+      "verdict": "different", "reason_class": "needs-fix",
+      "note": "Kuluu decoder owner is .61.2. Allied Notes currencies menu step not run."
+    },
+    {
+      "id": "A3 besieged zone text lines",
+      "gaps": [], "owner_members": [".27.60.1"],
+      "scenario": "Inject zone-msg-besieged-48-7773, 7774, 7777, 7799, 7816",
+      "reference": "Log mode 142: 'Al Zahbi is under attack!'; 'The Mamool Ja Savages have breached the Balrahn Defense Line!' / 'They are advancing on the Imperial capital!'; 'The beastmen have entered the Hall of Binding!\\nThe Astral Candescence has been taken.'; 'Our enemies have retreated behind the Balrahn Line.\\nThe Imperial Army is victorious! I am sure the Empress is most pleased.' One of 7774/7777 printed nothing.",
+      "kuluu": "Identical text and mode 142; same one id printed nothing.",
+      "verdict": "matched", "reason_class": null,
+      "note": "Currency box check not separately run."
+    },
+    {
+      "id": "A4 siege cutscenes cs 12 and cs 13",
+      "gaps": [571], "owner_members": [],
+      "scenario": "!setmusic 0 142 then !cs 12, later !cs 13 in Al Zahbi (no zone-out between runs)",
+      "reference": "cs 12 chat: 'Syaid : Our enemies have retreated behind the Balrahn Line.\\nThe Imperial Army is victorious...' modes 150/152. cs 13 chat: 'The beastmen have entered the Hall of Binding!\\nThe Astral Candescence has been taken.' modes 151/190, no speaker. Player status 4 during event.",
+      "kuluu": "cs 12 same text with 'Syaid :' prefix on the say channel, cutscene camera shown (event 786444). cs 13 same text, say channel, no speaker (event 786445); full scheduler, hide, mount and motion cues emitted.",
+      "verdict": "matched on text; chat mode (say vs 150-152/190) differs; camera and motion not compared",
+      "reason_class": "undecided",
+      "note": "Kuluu cs 13 ran immediately after cs 12 without zone-out, so it is not a clean second run. Visual cutscene comparison not performed."
+    }
+  ],
+  "not_reached": [
+    "A5 music 0x05F slots", "C1 crowd Models Displayed (gqop)", "B1 Western Adoulin 256", "B2 Ceizak 261",
+    "Q1 Qufim Riftworn Pyxis", "W1/W2/W3 weather", "M1/M2/M3 mob overlays", "E1 Einherjar", "L1 Maze Monger",
+    "F1/F2 Selbina fishing arrow window", "Appendix synWarp, synLimbus, synSettle"
+  ],
+  "not_reached_reason": "Time and context budget exhausted after the stale map UDP forward cost a relaunch; setup was otherwise healthy.",
+  "fixture_corrections": [
+    "Runsheet A1 premise 'Kuluu lacks the Besieged page' is wrong: page exists without data.",
+    "Reference Escape needs keys hold_ms 400.",
+    "Mac mini map UDP forward can go stale; force-recreate map and verify the Udp InDatagrams counter before launching."
+  ],
+  "cleanup": "shims disabled; clients stopped by own PIDs"
+}
