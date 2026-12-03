@@ -84,9 +84,9 @@
   {
    "family": "npc",
    "scenario": "Explorer Moogle synthetic finder greeting resolves player-gender honorific",
-   "result": "not re-trialed",
-   "cause": "not re-trialed: needs server:lock (synthetic provider; event 10111 params [1,1,1])",
-   "stored_reference_evidence": "artifacts/survey-explorer83/recheck-ref/sign.png; artifacts/survey-explorer83/kul/sign.png; kuluu-next-f6s0.27.37"
+   "result": "matched",
+   "stored_reference_evidence": "artifacts/survey-explorer83/recheck-ref/sign.png; artifacts/survey-explorer83/kul/sign.png; kuluu-next-f6s0.27.37",
+   "retrial": "survey-f8a8-w30 on the lock server: male and female branches paired; see docs/9mxi-lock-bundle-paired-observations-w30-20261202.json"
   },
   {
    "family": "npc",
@@ -118,23 +118,23 @@
   {
    "family": "npc",
    "scenario": "Shiftrix (Reisenjima) introduction resolves the gender alternative 'Man[/-lady]' to the male form",
-   "result": "not re-trialed",
-   "cause": "not re-trialed: needs server:lock (xi-survey lock server evidence)",
-   "stored_reference_evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario shiftrix-intro-9700 (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)"
+   "result": "matched",
+   "stored_reference_evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario shiftrix-intro-9700 (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "retrial": "survey-f8a8-w30 on the lock server: male and female branches paired; see docs/9mxi-lock-bundle-paired-observations-w30-20261202.json"
   },
   {
    "family": "npc",
    "scenario": "Dremi refusal line resolves the gender alternative '[big guy/Sweetie]' (synthetic provider)",
-   "result": "not re-trialed",
-   "cause": "not re-trialed: needs server:lock (synthetic provider)",
-   "stored_reference_evidence": "docs/9mxi-lock-bundle-paired-observations-3-20261202.json dremi ineligible"
+   "result": "matched",
+   "stored_reference_evidence": "docs/9mxi-lock-bundle-paired-observations-3-20261202.json dremi ineligible",
+   "retrial": "survey-f8a8-w30 on the lock server: male and female branches paired; see docs/9mxi-lock-bundle-paired-observations-w30-20261202.json"
   },
   {
    "family": "npc",
    "scenario": "Dremi purchase thanks line resolves the gender alternative \"good [sir/lady]\" (synthetic provider)",
-   "result": "not re-trialed",
-   "cause": "not re-trialed: needs server:lock (synthetic provider)",
-   "stored_reference_evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json"
+   "result": "matched",
+   "stored_reference_evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json",
+   "retrial": "survey-f8a8-w30 on the lock server: male and female branches paired; see docs/9mxi-lock-bundle-paired-observations-w30-20261202.json"
   }
  ]
 }

@@ -18124,12 +18124,11 @@
   {
    "family": "npc",
    "scenario": "Explorer Moogle synthetic finder greeting resolves player-gender honorific",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
    "identity": "november",
-   "evidence": "artifacts/survey-explorer83/recheck-ref/sign.png; artifacts/survey-explorer83/kul/sign.png; kuluu-next-f6s0.27.37",
-   "reason_class": "needs-fix",
-   "reason": "Paired November Explorer Moogle event 10111 using a separately identified synthetic provider and parameters [1,1,1]; this does not establish actual finder eligibility or reward. Reference displays Mister; Kuluu displays literal [Mister/Miss]."
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w30-20261202.json scenarios yxn4-41-retrial-*",
+   "reason": "Paired re-trial 2026-12-02 (survey-f8a8-w30, closed bead kuluu-next-yxn4.41): Reference and Kuluu both print 'Oh, thank you, Mister...' for the male character and 'Miss...' for the female character (w30 frames ref/ and kuluu/ in artifacts/survey-f8a8-w30)."
   },
   {
    "family": "zoning",
@@ -23558,12 +23557,11 @@
   {
    "family": "npc",
    "scenario": "Shiftrix (Reisenjima) introduction resolves the gender alternative 'Man[/-lady]' to the male form",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json scenario shiftrix-intro-9700 (survey-e1c4-zz21, fd489b11; lock server xi-survey, pin 4cb22de1, baseline profile, Kuluu 790182dc)",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w30-20261202.json scenarios yxn4-41-retrial-*",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints the unresolved selector 'Man[/-lady]' in lines 1, 5, 6 and 7; the reference prints 'Man' for a male character. Same 7F 85 alternative mechanism as yxn4.41."
+   "reason": "Paired re-trial 2026-12-02 (survey-f8a8-w30, closed bead kuluu-next-yxn4.41): Both clients print 'Man' for the male character and 'Man-lady' for the female character in the 'If Man-lady want buy' line."
   },
   {
    "family": "npc",
@@ -24084,12 +24082,11 @@
   {
    "family": "npc",
    "scenario": "Dremi refusal line resolves the gender alternative '[big guy/Sweetie]' (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-3-20261202.json dremi ineligible",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w30-20261202.json scenarios yxn4-41-retrial-*",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'Whoa there, big guy!' for a male character; Kuluu prints the unresolved '[big guy/Sweetie]'. Same gender-alternative formatter gap as the Shiftrix row."
+   "reason": "Paired re-trial 2026-12-02 (survey-f8a8-w30, closed bead kuluu-next-yxn4.41): Both clients print 'Whoa there, big guy!' for the male character and 'Whoa there, Sweetie!' for the female character."
   },
   {
    "family": "npc",
@@ -24412,12 +24409,11 @@
   {
    "family": "npc",
    "scenario": "Dremi purchase thanks line resolves the gender alternative \"good [sir/lady]\" (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.41",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-4-20261202.json",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-w30-20261202.json scenarios yxn4-41-retrial-*",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints \"good sir\"; Kuluu prints the raw \"[sir/lady]\" alternative. Same mechanism as the Dremi refusal line."
+   "reason": "Paired re-trial 2026-12-02 (survey-f8a8-w30, closed bead kuluu-next-yxn4.41): Both clients print 'good sir' for the male character and 'good lady' for the female character."
   },
   {
    "family": "npc",

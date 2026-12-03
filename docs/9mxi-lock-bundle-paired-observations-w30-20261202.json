@@ -1,0 +1,79 @@
+{
+ "identity": {
+  "date": "2026-12-02",
+  "worker": "survey-f8a8-w30",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-9mxi",
+  "server": "lock server xi-survey; evidence is synthetic provider, not LSB-produced behaviour.",
+  "reference": "reference/xi-on-anything pin 4cb22de1, --reference-root reference/xi-on-anything, baseline profile, game 30261102_0, control port 54900; quit by xi_mcp t_quit, one hang cleared by kill",
+  "kuluu": "target/debug/kuluu at HEAD 706e6a1f, Minimum graphics, 30 FPS, key-drive port 54901, agent socket /tmp/kuluu-w30.sock; includes the yxn4.41 gender formatter fix",
+  "characters": "Reference Surveyfivr (char 17), Kuluu Surveyfivn (char 18). Hume male (char_look.race 1) first, then edited to Hume female (race 2) by SQL and re-login. Race restored to 1 at cleanup.",
+  "evidence_dir": "artifacts/survey-f8a8-w30/ (gitignored): ref/ and kuluu/ frames, ref*.log and kuluu*.log",
+  "limits": "Only the yxn4.41 re-trials, the Erudite prize list, the Dremi key list and the Shabi menu were run. Members 245, 236, 70, 100, 288, 234 and Moozo-Koozo were not run in this hold."
+ },
+ "scenarios": [
+  {
+   "id": "yxn4-41-retrial-explorer-moogle",
+   "member_bead": "kuluu-next-yxn4.41",
+   "result": "matched",
+   "reference": "Male: 'Mister'. Female: 'Oh, thank you, Miss...Surveyfivr!'",
+   "kuluu": "Same text in both branches; no literal [Mister/Miss].",
+   "scorecard_rows": [
+    "npc: Explorer Moogle synthetic finder greeting resolves player-gender honorific"
+   ]
+  },
+  {
+   "id": "yxn4-41-retrial-shiftrix",
+   "member_bead": "kuluu-next-yxn4.41",
+   "result": "matched",
+   "reference": "Male 'Man'; female 'If Man-lady want buy, need escha silt.'",
+   "kuluu": "Same in both branches.",
+   "scorecard_rows": [
+    "npc: Shiftrix (Reisenjima) introduction resolves the gender alternative 'Man[/-lady]' to the male form"
+   ]
+  },
+  {
+   "id": "yxn4-41-retrial-dremi-refusal",
+   "member_bead": "kuluu-next-yxn4.41",
+   "result": "matched",
+   "reference": "Male 'big guy'; female 'Whoa there, Sweetie! Looks like you're a little short on silt.'",
+   "kuluu": "Same in both branches.",
+   "scorecard_rows": [
+    "npc: Dremi refusal line resolves the gender alternative '[big guy/Sweetie]' (synthetic provider)"
+   ]
+  },
+  {
+   "id": "yxn4-41-retrial-dremi-purchase",
+   "member_bead": "kuluu-next-yxn4.41",
+   "result": "matched",
+   "reference": "Male 'good sir'; female 'Here you go. One reaper for you good lady.'",
+   "kuluu": "Same in both branches.",
+   "scorecard_rows": [
+    "npc: Dremi purchase thanks line resolves the gender alternative \"good [sir/lady]\" (synthetic provider)"
+   ]
+  },
+  {
+   "id": "erudite-prize-list-placement",
+   "member_bead": "kuluu-next-yxn4.82",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "reference": "Long prize and key lists open in the bottom-left menu window with a description pane and green item names.",
+   "kuluu": "Same rows and order in a centred window titled with the NPC name; no description pane, no green names. Dremi key list shows the same placement difference.",
+   "notes": "Already covered by existing yxn4.82 and yxn4.71 rows; no new row."
+  },
+  {
+   "id": "shabi-menu-12784-blank-rows",
+   "member_bead": "kuluu-next-yxn4.69",
+   "result": "matched for visible behaviour",
+   "reference": "Menu shows 'Orvail box key: 10000 gil.' and 'Never mind.' with no blank rows. 'Never mind.' closes the event with no purchase line.",
+   "kuluu": "Same two rows. Down then Enter on 'Never mind.' closes the menu with no purchase and no stray line.",
+   "notes": "The raw option id sent was not captured (no packet log); the visible result matches. Placement and description pane differences stay on yxn4.82 and yxn4.71 rows."
+  },
+  {
+   "id": "yxn4-70-num7-split",
+   "member_bead": "kuluu-next-yxn4.70",
+   "result": "not run",
+   "notes": "No scenario reached in this hold."
+  }
+ ]
+}
