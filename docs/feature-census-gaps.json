@@ -16868,7 +16868,7 @@
    "owner_bead": "kuluu-next-f6s0.51",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "retail-only",
    "residual_of": "trust: trust: Trust dismissal on zoning",
    "basis": "Residual of census gap 333 'Trust automatic dismissal on zone or when the party grows' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -16877,7 +16877,8 @@
     "discovered": "2026-12-02 survey-e1c4 split",
     "route_w36": "Section 672. Flagged unproducible on LSB: the server refuses an invite or join while a trust is out, in both directions (zz81 evidence), and the dismissal is a server despawn. Needs a server that lets a trust holder join; ak76 injection tests packet handling only. Full route: docs/open-gap-routes-20261202-w36.md."
    },
-   "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): unreachable on xi-trial; joining a trust-holding party is refused, so no dismissal on join happens; after /refa all the party forms. Resume: a third client, or a server that lets a PC join a trust-holding party."
+   "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): unreachable on xi-trial; joining a trust-holding party is refused, so no dismissal on join happens; after /refa all the party forms. Resume: a third client, or a server that lets a PC join a trust-holding party.",
+   "reason": "LSB refuses a party invite or join while either player has a trust out (zz81, docs/trust-abyssea-paired-observations-zz81-20261202.json), so no join-triggered dismissal reaches either client. Unknown input: the server packets (trust despawn 0x00E/0x0DD party update order and any message) sent when a PC joins a trust-holding party. A synthetic packet would guess that order. Needs a retail capture of a PC joining a party with a trust out."
   },
   {
    "family": "trust",
@@ -17479,7 +17480,7 @@
    "owner_bead": "kuluu-next-f6s0.32.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-f8a8): no-pass branch paired in docs/gold-world-pass-remainder-paired-observations-20261202.json scenario no-pass-branch-ambleon (zz24); same party-guidance text in both clients. The price quote stays with the issuance row (missing, needs-fix).",
    "reason": "Ask Ambleon on Kuluu without a pass and compare with the reference no-pass reply.",
    "residual_of": "npc: Gold World Pass issuance and outstanding-pass inspection",
    "triage": {
@@ -17490,7 +17491,11 @@
     "lock_recipe": "docs/trial-staging-recipes-20261201.json gold-world-pass; lock bundle kuluu-next-2xn8 (tracks kuluu-next-f6s0.32.5)",
     "staging_recipe_w22": "gwp-onetime-nopass (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 700. Already paired in docs/gold-world-pass-remainder-paired-observations-20261202.json (scenario no-pass-branch-ambleon, same text in both clients); looks closable by scoring. Recipe gwp-onetime-nopass (w22) if a re-run is wanted. Full route: docs/open-gap-routes-20261202-w36.md."
-   }
+   },
+   "scorecard_rows": [
+    "npc: Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
+    "npc: Ambleon’s Gold World Pass price quote and purchase confirmation"
+   ]
   },
   {
    "family": "chat",
