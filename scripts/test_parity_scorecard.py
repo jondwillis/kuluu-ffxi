@@ -124,5 +124,14 @@ class CensusTests(unittest.TestCase):
         self.assertIn('no known owning Bead', self.errors(state='scored', owner_bead='gone')[0])
 
 
+class OpenBreakdownTests(unittest.TestCase):
+    def test_open_gaps_split_by_what_they_wait_for(self):
+        records = {'k-lock': {'status': 'open', 'labels': ['lock-bundle']},
+                   'k-tool': {'status': 'in_progress'}, 'k-done': {'status': 'closed', 'labels': ['lock-bundle']}}
+        gaps = [{}, {'needs': 'k-done'}, {'needs': 'k-lock', 'residual_of': 'f: s'},
+                {'needs': 'k-tool'}, {'residual_of': 'f: t'}]
+        self.assertEqual(SCORECARD['open_breakdown'](gaps, records), (3, 1, 1, 2))
+
+
 if __name__ == '__main__':
     unittest.main()

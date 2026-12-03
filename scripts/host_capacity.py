@@ -420,20 +420,39 @@ def summary(state):
             f"(reserve {state['reserve_mb'] / 1024:.1f} GiB). Room for {paired_slots(state)} more paired worker(s).")
 
 
+# A worker prompt that names one of these launches clients. `queue-ok` in the description accepts a queue.
+CLIENT_PROMPT = re.compile(r"run-client\.py|run-reference\.py|--pool pair|paired (?:trial|worker)", re.IGNORECASE)
+QUEUE_OK = "queue-ok"
+
+
+def hook_decision(tool_input, state):
+    """Return (deny, text) for a spawn. Deny a client-launching worker when no paired slot is free."""
+    text = summary(state)
+    if paired_slots(state) > 0:
+        return False, text
+    launches = bool(CLIENT_PROMPT.search(str(tool_input.get("prompt") or "")))
+    if launches and QUEUE_OK not in str(tool_input.get("description") or ""):
+        return True, (text + " This worker launches clients and would queue for up to 15 min, then exit 75. "
+                      "Dispatch non-client work now (bead-cycle skill, Subagents). "
+                      f"To queue anyway, add {QUEUE_OK} to the description.")
+    return False, text + (" A worker that launches clients will queue in run-client.py/run-reference.py. "
+                          "Prefer non-client work or wait for a running worker to finish (bead-cycle skill, Subagents).")
+
+
 def hook():
-    """Claude Code PreToolUse hook on Agent: add the capacity line as context. Never blocks."""
+    """Claude Code PreToolUse hook on Agent: add the capacity line, and deny client workers at 0 slots."""
     try:
         event = json.load(sys.stdin)
     except ValueError:
         return
     if event.get("tool_name") not in ("Agent", "Task"):
         return
-    state = measure()
-    text = summary(state)
-    if paired_slots(state) == 0:
-        text += (" A worker that launches clients will queue in run-client.py/run-reference.py. "
-                 "Prefer non-client work or wait for a running worker to finish (bead-cycle skill, Subagents).")
-    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": text}}))
+    deny, text = hook_decision(event.get("tool_input") or {}, measure())
+    if deny:
+        output = {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": text}
+    else:
+        output = {"hookEventName": "PreToolUse", "additionalContext": text}
+    print(json.dumps({"hookSpecificOutput": output}))
 
 
 def main():

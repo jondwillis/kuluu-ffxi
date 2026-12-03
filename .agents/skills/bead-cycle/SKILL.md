@@ -36,6 +36,8 @@ Other agents may run at the same time, in any harness. Coordinate through files 
 Set `BEADS_ACTOR` to `<role>-<short-id>`, for example `implement-7f3a`. Beads and leases use it as the owner.
 `scripts/goal` sets it and holds a `session:$BEADS_ACTOR` lease while the harness runs.
 Give each worker a distinct actor. Set it in the worker environment or prefix each `bd` and lease command with it.
+A worker inherits the coordinator's environment. Prefix every lease, lock, and claim command with the worker's own actor.
+Claude Code: a PreToolUse hook (`.agents/hooks/worker_actor.py`) denies a subagent's unprefixed lease or claim. In Codex and pi, check worker commands yourself.
 In a session started another way, take `python3 scripts/lease.py acquire active:$BEADS_ACTOR --ttl 8h` and renew it.
 Without one of these leases, your claims look abandoned once they are 36 hours old.
 
@@ -142,14 +144,19 @@ Harness messaging tools can supplement this. They are not visible to other harne
 - Group findings under epics so the implementer can work related Beads back to back.
 - Audit discovery surfaces and reconcile known gaps before declaring Survey complete. Follow [the census completion audit](../../../docs/feature-census.md#completion-audit).
 - Close open gaps before you start a discovery audit. Start an audit only when no gap or resource work is reachable.
-- `python3 scripts/next_batch.py --mode survey` lists the resources that gaps wait for, then open census gaps by fixture group.
-  Gaps nearest to closure come first. Trial one group per fixture.
+- `python3 scripts/next_batch.py --mode survey` lists the resources that gaps wait for, then reachable open gaps by fixture group.
+  A reachable gap waits for no open Bead, and no other session holds its owning Bead. Residual gaps come first.
+  Dispatch paired workers only from reachable groups. Build `needs` resources with non-client workers; run `[lock]` resources in one hold.
 - A gap closes on a paired observation of both clients. Static research records the reference rule and plans the trial; it does not close a gap.
-- Give a paired worker few gaps and the task to close them. The worker also builds a missing fixture when that is small.
+- Give a paired worker one fixture group on a proven fixture and the task to close its gaps.
+  The worker stops and reports at the first fixture or setup failure. A non-client worker repairs the fixture.
+- Workers edit shared JSON registers by scenario text, not by index. They stage only their own hunks.
+- Send each GM command once, at least 2 s apart. The server drops or repeats floods.
 - When a trial pairs part of a gap, split it. Score the paired part and give each remaining branch its own residual gap.
 - When a gap waits for a fixture, character, harness tool, or Kuluu feature, name that Bead in the gap's `needs`.
 - [The census completion audit](../../../docs/feature-census.md#completion-audit) defines the split, `needs`, `alias_sample`, and the `retail-only` state.
 - Take totals from the `SUMMARY` block of `python3 scripts/parity_scorecard.py --check-census --summary`. Do not count truncated output.
+  Its `open by wait` line splits open gaps into reachable, lock hold, and other Bead. Progress shows as gaps that move to scored.
 
 ## Implement mode
 
@@ -205,6 +212,7 @@ Size the number of client-launching workers from the host, not from the backlog:
 - Run `python3 scripts/host_capacity.py` before you dispatch them. Start at most the paired-worker slots it reports.
 - A paired worker holds one Kuluu and one reference client. Workers that only read, research, or edit files do not count.
 - When it reports 0 slots, dispatch non-client work. Wait only when no non-client work remains.
+- Claude Code: at 0 slots the capacity hook denies a worker whose prompt launches clients. Add `queue-ok` to the description to queue anyway.
 - Tell each worker to shut down its clients between scenario groups, and to treat exit 75 as a queue, not a failure.
 - Claude Code: a PreToolUse hook on Agent adds the capacity line before each spawn. In Codex and pi, run the script yourself.
 

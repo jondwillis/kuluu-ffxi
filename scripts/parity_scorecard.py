@@ -232,6 +232,25 @@ def census_errors(gaps, rows, states):
     return errors
 
 
+def open_breakdown(unresolved, records):
+    """Count open gaps by what they wait for: (reachable, lock hold, other Bead, residual branches).
+
+    A gap waits while its `needs` names a Bead that is not closed. A `lock-bundle` Bead needs a `server:lock` hold.
+    """
+    reachable = lock = other = 0
+    for gap in unresolved:
+        needs = gap.get('needs')
+        record = records.get(needs) if isinstance(needs, str) else None
+        if not needs or (record or {}).get('status') == 'closed':
+            reachable += 1
+        elif 'lock-bundle' in ((record or {}).get('labels') or []):
+            lock += 1
+        else:
+            other += 1
+    residual = sum(1 for gap in unresolved if gap.get('residual_of'))
+    return reachable, lock, other, residual
+
+
 def top_counts(counter, limit=6):
     shown = ', '.join(f'{name} {count}' for name, count in counter.most_common(limit))
     rest = len(counter) - limit
@@ -326,6 +345,9 @@ def main(argv):
               + ', '.join(f'{state} {resolved[state]}' for state in RESOLVED_GAP_STATES)
               + f', {RETAIL_ONLY} {len(retail_only_gaps(gaps))}')
         if unresolved:
+            reachable, lock, other, residual = open_breakdown(unresolved, records)
+            print(f'  open by wait: reachable {reachable}, lock hold {lock}, other Bead {other}; '
+                  f'residual branches {residual}')
             print('  open by family: ' + top_counts(collections.Counter(gap['family'] for gap in unresolved)))
     incomplete = len(unresolved) if check_census else 0
     if errors or incomplete:
