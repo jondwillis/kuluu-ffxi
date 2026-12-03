@@ -14078,8 +14078,8 @@
    "owner_bead": "kuluu-next-vxne.25",
    "priority": 2,
    "confidence": "exists",
-   "state": "scored 2026-12-02 (survey-485f-w39): equipment removal with Static kept the locked look for wearer and observer in both roles; Kuluu shows Normal on first Config open for a stored-Static character (reference shows Static; needs-fix). | Earlier: partial: /lockstyle cross-check paired 2026-12-01; observer keeps the old look 95 s after unlock in both roles (survey-485f-w16) | w33 2026-12-02: Static and Normal with an alternate body matched in both directions 2026-12-01 (w33); equipment-removal attack and Kuluu's initial value for a character stored Static not observed",
-   "evidence": "docs/party-two-client-paired-observations-20261201.json",
+   "state": "scored 2026-12-03 (survey-19ec-sl1): reconciliation, no new trial; every vxne.25 case is matched in both role directions (docs/style-lock-paired-observations-sl1-20261203.json). Server-initiated removal-attack unlock split to kuluu-next-vxne.44 (no LSB 0x11B writer); stored-Static initial value is vxne.40. | scored 2026-12-02 (survey-485f-w39): equipment removal with Static kept the locked look for wearer and observer in both roles; Kuluu shows Normal on first Config open for a stored-Static character (reference shows Static; needs-fix). | Earlier: partial: /lockstyle cross-check paired 2026-12-01; observer keeps the old look 95 s after unlock in both roles (survey-485f-w16) | w33 2026-12-02: Static and Normal with an alternate body matched in both directions 2026-12-01 (w33); equipment-removal attack and Kuluu's initial value for a character stored Static not observed",
+   "evidence": "docs/style-lock-paired-observations-sl1-20261203.json; docs/party-two-client-paired-observations-20261201.json",
    "scorecard_rows": [
     "config: Style Lock Static automatically disables on main-job change in own Mog House",
     "config: Style Lock Static keeps the Robe look for wearer and observer after the tunic is equipped; Normal then shows the tunic to the wearer while the observer still shows the Robe, reference wearer seen by Kuluu and Kuluu wearer seen by reference",
@@ -18922,6 +18922,24 @@
     "fixture_group": "two-client-social",
     "provider": "reachable",
     "discovered": "2026-12-03 survey-19ec-am1 (split)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "config",
+   "scenario": "Style Lock: server-initiated automatic unlock after an equipment-removal attack (s2c 0x11B)",
+   "basis": "docs/style-lock-paired-observations-sl1-20261203.json",
+   "reachability": "Vendored LSB has no s2c 0x11B writer; needs an injected packet or lock server.",
+   "owner_bead": "kuluu-next-vxne.44",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: split 2026-12-03 survey-19ec-sl1; client-initiated removal is matched, server-initiated unlock not observable on xi-trial",
+   "residual_of": "Style Lock: alternate equipment appearance for wearer and observer without zoning",
+   "triage": {
+    "fixture_group": "lock-server",
+    "provider": "needs-injection",
+    "staging": "Static wearer with an alternate body; inject s2c 0x11B byte +4 = 0; record Config Misc. 3 readback and wearer and observer looks in both clients.",
+    "kuluu_state": "partial: kuluu/src/view_native/style_lock.rs"
    },
    "scorecard_rows": []
   }
