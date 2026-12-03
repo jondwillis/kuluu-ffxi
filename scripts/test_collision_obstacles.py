@@ -34,6 +34,15 @@ class CollisionObstacles(unittest.TestCase):
         px, _, pz = c["walk_in"]["pos"]
         self.assertAlmostEqual(math.hypot(px - 12.0, pz + 7.0), 10.0, delta=0.1)
 
+    def test_png_map_is_written(self):
+        import os, tempfile
+        tris = cylinder(12.0, -7.0, 4.0, 0.0, 2.0) + floor(-40, -40, 40, 40, 0.0)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "m.png")
+            co.write_png(path, tris, co.find_candidates(tris), size=128)
+            with open(path, "rb") as f:
+                self.assertEqual(f.read(8), b"\x89PNG\r\n\x1a\n")
+
     def test_flat_wall_is_not_a_candidate(self):
         wall = [
             ((0, 0, 0), (10, 0, 0), (10, 3, 0)),

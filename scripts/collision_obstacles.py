@@ -231,6 +231,54 @@ def find_candidates(tris):
     return found
 
 
+def write_png(path, tris, cands, size=1024):
+    """Top-down map: grey wall faces, red candidate circles, green stand points."""
+    import struct
+    import zlib
+
+    pts = [(v[0], v[2]) for t in tris for v in t]
+    if not pts:
+        return
+    x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts)
+    z0, z1 = min(p[1] for p in pts), max(p[1] for p in pts)
+    scale = (size - 1) / max(x1 - x0, z1 - z0, 1e-6)
+    img = [bytearray(b"\xff" * (size * 3)) for _ in range(size)]
+
+    def plot(x, z, rgb):
+        i, j = int((z - z0) * scale), int((x - x0) * scale)
+        if 0 <= i < size and 0 <= j < size:
+            img[i][j * 3:j * 3 + 3] = bytes(rgb)
+
+    for t in tris:
+        ny = normal_y(t)
+        if ny is not None and abs(ny) < VERTICAL_NY:
+            for k in range(3):
+                a, b = t[k], t[(k + 1) % 3]
+                n = max(2, int(math.hypot(b[0] - a[0], b[2] - a[2]) * scale))
+                for s in range(n + 1):
+                    f = s / n
+                    plot(a[0] + (b[0] - a[0]) * f, a[2] + (b[2] - a[2]) * f, (90, 90, 90))
+    for c in cands:
+        cx, cz = c["center"]
+        for deg in range(0, 360):
+            a = math.radians(deg)
+            for r in (c["radius"], c["radius"] + 0.3):
+                plot(cx + r * math.cos(a), cz + r * math.sin(a), (220, 0, 0))
+        sx, _, sz = c["walk_in"]["pos"]
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                plot(sx + dx / scale, sz + dz / scale, (0, 160, 0))
+    raw = b"".join(b"\x00" + bytes(r) for r in img)
+
+    def chunk(tag, data):
+        body = tag + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
 def run_dump(zone, root):
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     cmd = [sys.executable, os.path.join(repo, "scripts", "cargo.py"), "run", "-q", "-p",
@@ -252,6 +300,7 @@ def main(argv=None):
     ap.add_argument("--max-residual", type=float, default=MAX_RESIDUAL,
                     help="rms fit error as a fraction of the radius")
     ap.add_argument("--json", help="also write the candidates here")
+    ap.add_argument("--png", help="also write a top-down map with candidates marked")
     args = ap.parse_args(argv)
     MIN_RADIUS, MAX_RADIUS, MAX_RESIDUAL = args.min_radius, args.max_radius, args.max_residual
     if args.triangles:
@@ -259,7 +308,10 @@ def main(argv=None):
             lines = f.read().splitlines()
     else:
         lines = run_dump(args.zone, args.root)
-    cands = find_candidates(read_triangles(lines))
+    tris = read_triangles(lines)
+    cands = find_candidates(tris)
+    if args.png:
+        write_png(args.png, tris, cands)
     doc = {"zone": args.zone, "triangles": len(lines), "candidates": cands}
     text = json.dumps(doc, indent=1)
     if args.json:
