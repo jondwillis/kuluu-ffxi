@@ -232,6 +232,164 @@ Campaign battle lines (text only): `campaign-battle-lines-82` in zone 82, one `!
 | kuluu-next-f6s0.27 (umbrella register) | Not a scenario. It closes from the per-gap results. |
 | kuluu-next-f6s0.27.60.1, .61.5, .27.65 (non-zero Besieged and Colonization) | Need the shim image (`build-image`, not built or trialled). Without it only zero-state pages are observable. |
 
+## Next hold (w69 prep)
+
+Author: survey-f8a8-w69, 2026-12-02. File-only preparation. Nothing here was run.
+Sources: the `xi-trial-map-1` image (LSB `73e01519`, read with `docker exec`), the prior hold reports w46, w53, w60 and w63, and `docs/fishing-gap-research-20261202.md`.
+Every result carries the label `synthetic provider (not LSB-produced behaviour)`.
+Use "Before the hold" steps 1 to 10 and the "Capture rule" unchanged. This section covers only the gaps below.
+
+What earlier holds showed:
+- w46, w53 and w63 did not run fishing, Chenon, mob overlays or the hook timer. They ran out of time.
+- w60 ran fishing. Unattended casts worked (server timer 9 s on every cast). The injected timer 264 trial gave no result:
+  the reference had no server fishing state, so no server reply showed when it sent CheckHook. A timer 8 control gave no reply either.
+  Rule for this hold: always make a real `/fish` cast first, so the server holds fishing state.
+- c2s `0x110` is not visible on either side. Infer send times from the server reply time.
+
+| Gap | Owner | State for this hold |
+| --- | --- | --- |
+| Besieged Level 12 beastmen and battle feedback | f6s0.27.60 | Ready. Encounter leg needs no shim. The Region Info level field needs the shim image. |
+| Fish Ranking: ranking list, award history, entry of a catch | f6s0.29.11 | Ready. SQL and GM commands only. |
+| Hook delay: timer above 255 | dwfc.2.3 | Ready. Real cast plus two rendered 0x037 files. |
+| Fight arrow scoring | dwfc.2.2 | Not ready. Needs a 0x115 fixture. `needs` is now `kuluu-next-dwfc.2.6`. |
+| Escutcheon natural order and on-site synthesis | f6s0.29.8 | Not ready. LSB has no order logic. `needs` is now `kuluu-next-f6s0.29.17`. |
+
+Order of work: Selbina ranking leg, Selbina hook timer, Mamook, then the Selbina entry leg last (it restarts the map).
+
+Character ids (both sides, once, after `lock acquire`):
+`python3 scripts/synthetic_provider.py sql "SELECT charid, charname FROM chars WHERE charname IN ('<ref char>', '<nat char>')"`.
+Call them REF and NAT below. Replace them in each statement.
+
+### W1. Fish Ranking: ranking list and award history (f6s0.29.11, two gaps)
+
+Server facts (LSB image): Chenon is actor 17793134 in Selbina (248) at `-13.472 -8.287 9.497`. The script is `scripts/zones/Selbina/npcs/Chenon.lua`, then `scripts/globals/fishing_contest.lua`.
+The seed database already holds `fishing_contest` row status 4 (PRESENTING), criteria 0, measure 0, fishid 4469, and zero rows in `fishing_contest_entries`.
+So the ranking leg needs no map restart. The list is an empty list until you seed entries.
+
+Setup (one statement per `sql` call; the tool runs on the private database only):
+1. `python3 scripts/synthetic_provider.py sql "SELECT * FROM fishing_contest"`. Write the row in the notes. Confirm status 4.
+2. Seed 30 ranked entries from other characters:
+   `INSERT INTO fishing_contest_entries (charid, mjob, sjob, mlevel, slevel, race, allegiance, fishrank, score, submittime, contestrank, share, claimed) SELECT charid, 1, 2, 75, 37, 1 + (charid MOD 8), charid MOD 3, charid MOD 10, 1000 - 10 * ROW_NUMBER() OVER (ORDER BY charid), UNIX_TIMESTAMP(), IF(ROW_NUMBER() OVER (ORDER BY charid) <= 20, ROW_NUMBER() OVER (ORDER BY charid), 0), 1, 0 FROM chars WHERE charid NOT IN (REF, NAT) LIMIT 30`
+3. Add the two test characters at rank 3, unclaimed:
+   `REPLACE INTO fishing_contest_entries VALUES (REF, 1, 2, 75, 37, 1, 0, 3, 975, UNIX_TIMESTAMP(), 3, 1, 0), (NAT, 1, 2, 75, 37, 1, 0, 3, 975, UNIX_TIMESTAMP(), 3, 1, 0)`
+4. Seed the award history for both:
+   `REPLACE INTO char_fishing_contest_history VALUES (REF, 2, 1, 3, 4), (NAT, 2, 1, 3, 4)`
+5. `!setgil 5000` on each character.
+
+Inputs, one client at a time (reference first):
+1. `!zone 248`, then `!pos -13.5 -8.287 11.5 248`. Face Chenon.
+2. Talk to Chenon. This starts event 10006 with params status 4, fish 4469, criteria 0, measure 0. Record each intro line and the menu rows in order.
+3. Choose Ranking Results. Wait for the list. Record the title, the row count, the columns, the paging keys and the own-row marker. Keep the packet tap on: expect s2c 0x04D fragments (6 blocks at most per fragment) and c2s 0x04B requests.
+4. Back out. Choose Award History. Expected params: rank counts 2, 1, 3 and 4 in the history box (param 5 = `4<<24 | 3<<16 | 1<<8 | 2`). Record the rows.
+5. Choose Receive Award last. The own rank is 3, so the server gives 10000 gil, a Pelican Ring and the Silver Hook title. Record the lines. Choose it once only.
+6. Repeat the same inputs on Kuluu.
+
+Expected observations:
+- Reference: a 100-row ranking window (0xe10 bytes, 36 bytes a row), the award history box and the award lines.
+- Kuluu: event 10006 cancels at the unsupported opcode 0xB3 (kuluu-next-yxn4.50). No ranking window and no history box. Record the intro lines before the cancel and the event close. These rows stay `different`.
+- A shorter list than 100 rows is a valid result. Record the row count shown.
+
+Cleanup: none for the database. `lock release` resets it. Do not run the entry leg (W2) before this leg ends.
+
+### W2. Fish Ranking: entry of a catch (f6s0.29.11)
+
+Run after W1 because it needs a map restart.
+
+Setup:
+1. `python3 scripts/synthetic_provider.py sql "UPDATE fishing_contest SET status = 2, starttime = UNIX_TIMESTAMP(), nextstagetime = UNIX_TIMESTAMP() + 1209600"`.
+2. `python3 scripts/synthetic_provider.py sql "DELETE FROM fishing_contest_entries"`.
+3. `docker compose -p xi-survey restart map`. The contest row loads when Selbina starts, so the restart is required.
+   Wait for the login probe (about 150 s). Check `docker logs xi-survey-map-1` for `Cannot open file`. Log in both characters again.
+4. In Selbina: `!setgil 5000`, then `!addfish 4469 80 60` three times. Then one ranked fish: `!addfish 4469 80 60 1` (the fourth argument is the ranked flag). Use the fish id from the saved SELECT if it differs. Size is the first number and weight the second.
+5. `!pos -13.5 -8.287 11.5 248`.
+
+Inputs, one client at a time:
+1. Talk to Chenon. Event 10006 now has status 2. Record the intro and the rules text (View Current Rules, option 149).
+2. Trade one unranked fish to Chenon. Event 10007 starts with the score params. Answer No once and record the close.
+3. Trade the fish again and answer Yes. Record the 500 gil charge, the returned ranked fish, and the lines.
+4. Talk to Chenon and choose Confirm an Entry (option 151). Record the score line.
+5. Trade the ranked fish. Expected: the refusal branch (param 4 = 1). Record the line.
+6. Talk to Chenon and choose Withdraw an Entry (option 152). Record the lines.
+7. Repeat on Kuluu.
+
+Expected observations: reference shows the entry prompt, the 500 gil confirmation and the refusal. Kuluu trade to Chenon is unobserved: record whether the trade menu opens, whether event 10007 starts, and any cancel. Do not guess the Kuluu result.
+
+Cleanup: `lock release` resets `fishing_contest`, `fishing_contest_entries`, `char_fishing_contest_history` and the inventory. Write the pre-image SELECT of `fishing_contest` into the notes first.
+
+### W3. Hook delay: timer above 255 (dwfc.2.3)
+
+Server facts: the server timer is 9 s on every cast. The client reads the timer as u16 (reference) at packet offset 0x4A and arms it only on a change into status 56. A repeat of status 56 does not rearm it.
+So the injected timer must follow a status change. The server must hold a real cast, or no reply shows.
+
+Setup, both characters (as in the fishing notes of "7. Selbina"): zone 248, `!pos 44.5 1.04142 -44.5 248`, heading 64. Willow Fishing Rod 17391 in the ranged slot, Little Worm 17396 in ammo, fishing skill 20.0 (`!setskill 48 20` if needed; read the command usage first).
+Packet files, once per client (needs a live 0x037 of that character as the base):
+1. Reference: `xi.packets.last(false, 0x37)` on the control port returns the last 0x037. Kuluu: the zeroed recipe is the fallback; it clears other status fields for the short test.
+   Press the base up while the character is in status 0 (idle) for the status-0 file, and from a cast for the status-56 file.
+2. Status-0 file, then status-56 file, with `ServerId` the character id (REF or NAT):
+   `python3 scripts/synthetic_provider.py render ballista-0x037-self-gatebreach-off-team3 --base <hex> --set 0x24:u32=<ServerId> --set 0x30:u8=0 --set 0x4A:u16=0 --name hook-s0-<side>`
+   `python3 scripts/synthetic_provider.py render ballista-0x037-self-gatebreach-off-team3 --base <hex> --set 0x24:u32=<ServerId> --set 0x30:u8=56 --set 0x4A:u16=300 --set 0x34:u32=<original u32 at 0x34> --name hook-s56-300-<side>`
+   The recipe is a Ballista fixture. Its probe fields change the allegiance bits and one flag. The last `--set` restores 0x34 from the base. Check the output bytes before use.
+   Timer 300 is `0x2C 0x01`. The low byte is 44. A client that reads u8 waits 44 s. A client that reads u16 waits 300 s.
+   dwfc.2.6 adds a neutral `fishing-0x037-hook-timer` fixture. Use it when it exists.
+3. Print the delayed line: `python3 scripts/synthetic_provider.py inject-command hook-s0-<side> hook-s56-300-<side> --delay 3`. It prints one `!exec` line.
+
+Inputs, one client at a time:
+1. Start the packet tap on the reference. On Kuluu start the agent event collector.
+2. Type the printed `!exec` line. Within 2 s type `/fish`. The real server 0x037 (status 56, timer 9) arrives first and arms the client.
+3. Three seconds after the `!exec`, the status-0 file and then the status-56 timer-300 file arrive. This is a status change into 56.
+4. Do not press any key. Record these times against the real 0x037: the first fight line or status 62 (no bite) from the server, and any later change.
+5. Wait up to 330 s. Stop when a server reply arrives.
+6. Control run: the same inputs with `--set 0x4A:u16=8` in place of 300. Expect a reply at about 8 s from the rearm in both clients.
+7. Repeat with timer 264 (low byte 8) once. This is the w60 case, now with server state.
+
+Expected observations:
+- Kuluu (u8 read): CheckHook at about 44 s after the rearm for timer 300, and about 8 s for timer 264. It logs `hook_delay`.
+- Reference (u16 read, static finding): CheckHook at about 300 s and 264 s.
+- If the server replies to neither, the server dropped the cast after its own timeout. Record the time. Then the gap needs a reference-side send tap. File that as a Bead and do not guess.
+- A repeat of status 56 without the status-0 step should not rearm in the reference (static rule 4). The control step 6 proves the transition works.
+
+Cleanup: press Esc to give up if a fight starts. Wait for status 0. No server state to restore. Zone out and back in if either client stays in status 56.
+
+### W4. Besieged Level 12 beastmen and battle feedback (f6s0.27.60)
+
+Server facts: fixture `besieged-level12-mamool-ja-savant-17043472` mounts an overlay on Mamook (65) mob 17043472 (Mamool Ja Savant). The overlay keeps it still and passive, and it uses skill 1923 (Firespit), 1925 (Stave Toss) and 1921 (Forceful Blow) every 8 s, 12 times at most. It sets no level. The Savant is level 74 to 75 by default.
+The overlay is not a Besieged rule. State this in the result. The `setmoblevel` step makes the mob level 12, as the Aug. 12, 2025 update describes.
+
+Setup: no SQL. `!zone 65` on both clients. Both characters stay near each other, out of the mob's reach until it spawns.
+
+Inputs:
+1. Both clients: `!zone 65`.
+2. One client: `!despawnmob 17043472` (ignore "not spawned"), then `!mobhere 17043472`.
+3. Both clients: target the mob with the in-game target key. On the commanding client type `!setmoblevel 12` while it targets the mob. The server prints the old and new level.
+4. Record on both clients: the name line, the level shown on the target and check lines, the `/check` text if available, the target colour.
+5. Wait for the first action. Record the message line, the animation, the damage line and the target hit. Record two more steps.
+6. Optional: attack the mob. Record the defeat line, experience line and the lack of a Besieged reward. The overlay holds no Besieged reward logic.
+7. `!despawnmob 17043472`.
+
+Expected observations: both clients print the same ordinary action and damage lines (generic 0x028 and 0x029). The name and level text come from generic actor data. No Besieged HUD appears. Report "no visible Level 12 specific feedback" if both clients agree.
+
+Region Info level field (optional, needs the shim image `xi-survey-shim:73e01519`, which does not exist today; `kuluu-next-f6s0.27.65` is its owner and its lease expired):
+1. Only with the image: `XI_SURVEY_SHIM_IMAGE=xi-survey-shim:73e01519` at `lock acquire`, then `python3 scripts/synthetic_provider.py shim enable besieged-0x05e-region-info`.
+2. Open Region Info > Besieged (or `/bmap`) on each client. Arrapago level is 12 in the fixture. Record the level text.
+3. `shim disable` before release. If the image is absent, record "level field not run" and keep that leg open.
+
+Cleanup: `!despawnmob 17043472`. `lock release` removes the overlay.
+
+### W5. Fight arrow scoring (dwfc.2.2)
+
+Not ready. `registry.json` has no 0x115 fixture, and LSB sends a random 0x115 per fish, so the inputs cannot be compared against known stamina.
+`kuluu-next-dwfc.2.6` adds the fixture and settles whether an injected 0x115 starts a fight. The gap `needs` points to it.
+Until then a real fight can only show the prompt texts, which the fish1 pair already matched.
+Plan after dwfc.2.6: real cast, injected 0x115 with stamina 1000, delay 4, regeneration 128 (zero), rate 5, success damage 200, miss heal 100, intuition 0. Press the shown direction five times, then the wrong direction five times. Record the gauge after each press. Repeat with a high intuition value for golden arrows.
+
+### W6. Escutcheon natural order and on-site synthesis (f6s0.29.8, two gaps)
+
+Not ready. LSB has no customer-order logic: `Faulpie.lua` calls only the generic guild master handlers. `scripts/enum/escutcheon.lua` and `0x096_combine_ask.cpp` hold only the shield data and a TODO.
+The GM replay is the only route today: Faulpie 17719379, zone 230, `!cs 3581 851 1 1 0 0 0 0 1`. It shows text only and gives no order, no radius and no delivery.
+`kuluu-next-f6s0.29.17` adds a private Faulpie overlay that holds the order. The two gaps `needs` point to it.
+Retail-only check: the order is server state, so a retail account would be needed without that overlay. The user decision of 2026-12-01 authorizes the private handler, so the route is not unreachable.
+Plan after f6s0.29.17: Talk to Faulpie for an order (request index 1 to 3, then 10 to 12 as the exempt control), take the ordered item materials with `!additem`, `!setskill` for the craft, walk to Diadonour in West Ronfaure (zone 100), synthesise inside and outside the radius, and record the reminder, result and delivery lines on both clients.
+
 ## Hold plan
 
 Reachable in both clients, ready for the hold: `.27.57`, `.27.60` (cutscene part), `.27.62`, `.27.63`, `.27.59` and `.27.59.2` (menus), `.20.12`, `dwfc.2.2`, `dwfc.2.3`, `.29.4` (partial), `.27.40`, `.27.41`, `.27.69.2`, `.27.69.3`, `.27.69.4`, `dwfc.6.4`, `.27.61.1`.
