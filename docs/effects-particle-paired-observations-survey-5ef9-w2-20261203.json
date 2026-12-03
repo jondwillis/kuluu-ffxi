@@ -1,0 +1,420 @@
+{
+ "bead": "survey-5ef9-w2 (effects-particle paired trials)",
+ "date": "2026-12-03",
+ "worker": "survey-5ef9-w2",
+ "identity": {
+  "host": "MacBookPro.lan (load average about 15 during captures: another worker's stack and clients ran at the same time)",
+  "server": "xi-trial (shared trial server). No clock, weather or world-state GM commands.",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de, launcher baseline profile, launch baseline-tqwkiqdz; reference-profile.json: profile baseline, every FFXI_FX* 0 (FFXI_FX_ANISO/SAT/DRAW 1), FFXI_BUNDLED_TEXTURES 0, --fps-divisor 2 (30 fps), nameplates off, draw distance 1x1, empty texture and DAT override directories, no addons. fx.txt scalars 0. Window 1280x752.",
+  "kuluu": "target/debug/kuluu sha256 56dab6d0385fa32aa4cb4f762b13e9fc0519121c6c52ca788224b09a8d957b5f (shared target built 2026-12-03 12:32, working tree dirty with other sessions' ffxi-event and kuluu-session edits; repo HEAD at launch 639318e2). run-client.py --menu-profile baseline --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1, uncapped (about 113 fps) so frame rate is set by capture, 2560x1600 key-drive frames.",
+  "accounts": "tp1ref1202 (char 40 Trialar, reference), tp1nat1202 (char 41 Trialak, Kuluu). The registry pair sv2ref1114/sv2nat1114 (accid 1008/1009) is absent from the xi-trial accounts table, so the first lease was released and the tp1 pair leased instead.",
+  "leases": "account tp1ref1202, tp1nat1202, reference-port 54432, kuluu-keydrive-port 55432, build:idx-pool-1 (not rebuilt; binary reused from target/debug)",
+  "fixture": "Both characters !delallinventory, !changejob RDM 99, !mp 2000, !addspell 43/48/53/54, !additem 5882 x6, 5881 x6, 6190 x3, 6268 x3, 6457 x3, later 5883 x3. Stacked at !pos 147 -49.7 116 100 West Ronfaure. One cast at a time, each caster seen in its own client. Vana time was about 22:30 (night) for the spell and item batch and about 10:30 for Falling Star. DB restored from artifacts/survey-5ef9-w2/db/before.sql; re-dump after.sql matches on every charid table; accounts_sessions rows for accid 1024 and 1025 deleted.",
+  "capture": "Reference: scripts/capture_windows.py by pid, solo at 30 fps requested, achieved 12 to 29 fps (median about 20). Kuluu: scripts/capture_keydrive.py (GPU readback) because ScreenCaptureKit returned white frames for both Kuluu windows on this host; achieved 12 to 19 fps. The key-drive socket serves one peer, so Kuluu casts were sent on the agent socket (action cast_magic with the self id and index, use_item with container 0 and the slot). Reference casts used slash_line.py (chat_send). Reference 0x028 times from scripts/reference_packet_tap.py. Kuluu 0x028 times from the info log (map_client recv sub_opcodes) converted by the wall clock stamp of the send. Captures were run one client at a time because running both capture helpers at once cut each frame rate.",
+  "limits": "Frame rates below the 30 target in both clients, so easing curves and sub-frame scheduler offsets are not measurable. The Kuluu 0x028 anchor can include duplicate log lines and packets of the other character, so the last packet was used as the finish anchor."
+ },
+ "casts": {
+  "blink": {
+   "reference_packets_s": [
+    0.905,
+    5.31
+   ],
+   "kuluu_packets_s": [
+    0.308,
+    0.308,
+    4.393
+   ],
+   "ref_fps": 26.3,
+   "kuluu_fps": 19.0,
+   "dir": "artifacts/survey-5ef9-w2/blink_ref and artifacts/survey-5ef9-w2/blink_kul",
+   "sheet": "artifacts/survey-5ef9-w2/sheet_blink.png"
+  },
+  "stoneskin": {
+   "reference_packets_s": [
+    0.481,
+    5.659
+   ],
+   "kuluu_packets_s": [
+    0.024,
+    5.184
+   ],
+   "ref_fps": 22.9,
+   "kuluu_fps": 12.2,
+   "dir": "artifacts/survey-5ef9-w2/stoneskin_ref and artifacts/survey-5ef9-w2/stoneskin_kul",
+   "sheet": "artifacts/survey-5ef9-w2/sheet_stoneskin.png"
+  },
+  "protect": {
+   "reference_packets_s": [
+    0.513,
+    1.296
+   ],
+   "kuluu_packets_s": [
+    0.591,
+    0.591,
+    0.591,
+    1.078
+   ],
+   "ref_fps": 20.6,
+   "kuluu_fps": 14.6,
+   "dir": "artifacts/survey-5ef9-w2/protect_ref and artifacts/survey-5ef9-w2/protect_kul",
+   "sheet": "artifacts/survey-5ef9-w2/sheet_protect.png"
+  },
+  "shell": {
+   "reference_packets_s": [
+    0.658,
+    1.483
+   ],
+   "kuluu_packets_s": [
+    0.138,
+    0.138,
+    0.139,
+    0.955,
+    0.956
+   ],
+   "ref_fps": 21.0,
+   "kuluu_fps": 15.0,
+   "dir": "artifacts/survey-5ef9-w2/shell_ref and artifacts/survey-5ef9-w2/shell_kul",
+   "sheet": "artifacts/survey-5ef9-w2/sheet_shell.png"
+  },
+  "marine": {
+   "reference_packets_s": [
+    0.312,
+    1.441
+   ],
+   "kuluu_packets_s": [
+    0.088,
+    0.298,
+    1.495
+   ],
+   "ref_fps": 20.5,
+   "kuluu_fps": 15.4,
+   "dir": "artifacts/survey-5ef9-w2/marine_ref and artifacts/survey-5ef9-w2/marine_kul",
+   "sheet": "artifacts/survey-5ef9-w2/sheet_marine.png"
+  },
+  "shisai": {
+   "reference_packets_s": [
+    0.68,
+    1.941
+   ],
+   "kuluu_packets_s": [
+    0.875,
+    0.875,
+    0.875,
+    1.578
+   ],
+   "ref_fps": 21.8,
+   "kuluu_fps": 15.4,
+   "dir": "artifacts/survey-5ef9-w2/shisai_ref and artifacts/survey-5ef9-w2/shisai_kul",
+   "sheet": "artifacts/survey-5ef9-w2/sheet_shisai.png"
+  },
+  "spriggan": {
+   "reference_packets_s": [
+    0.316,
+    1.508
+   ],
+   "kuluu_packets_s": [
+    0.261,
+    1.524,
+    1.524,
+    1.533
+   ],
+   "ref_fps": 26.2,
+   "kuluu_fps": 15.4,
+   "dir": "artifacts/survey-5ef9-w2/spriggan_ref and artifacts/survey-5ef9-w2/spriggan_kul",
+   "sheet": "artifacts/survey-5ef9-w2/sheet_spriggan.png"
+  },
+  "komanezumi": {
+   "reference_packets_s": [
+    0.597,
+    1.998
+   ],
+   "kuluu_packets_s": [
+    0.41,
+    0.414,
+    0.561,
+    1.246,
+    1.246
+   ],
+   "ref_fps": 14.0,
+   "kuluu_fps": 15.0,
+   "dir": "artifacts/survey-5ef9-w2/komanezumi_ref and artifacts/survey-5ef9-w2/komanezumi_kul",
+   "sheet": "artifacts/survey-5ef9-w2/sheet_komanezumi.png"
+  },
+  "flarelet": {
+   "reference_packets_s": [
+    0.411,
+    1.672
+   ],
+   "kuluu_packets_s": [
+    0.384,
+    0.385,
+    1.173,
+    1.173
+   ],
+   "ref_fps": 12.8,
+   "kuluu_fps": 14.2,
+   "dir": "artifacts/survey-5ef9-w2/flarelet_ref and artifacts/survey-5ef9-w2/flarelet_kul",
+   "sheet": "artifacts/survey-5ef9-w2/sheet_flarelet.png"
+  }
+ },
+ "marine_bliss_repeats": {
+  "runs": 5,
+  "onset_rule": "first frame after the last 0x028 packet whose changed-pixel fraction exceeds the value at the packet by 0.03",
+  "reference_onset_after_last_packet_s": [
+   1.85,
+   1.3,
+   1.786,
+   1.649,
+   1.76
+  ],
+  "kuluu_onset_after_last_packet_s": [
+   1.569,
+   1.683,
+   1.5,
+   1.334,
+   1.74
+  ],
+  "reference_median_s": 1.65,
+  "kuluu_median_s": 1.57,
+  "reference_packets_s_by_run": [
+   [
+    0.312,
+    1.441
+   ],
+   [
+    0.734,
+    1.892,
+    2.266
+   ],
+   [
+    0.802,
+    0.835,
+    2.067
+   ],
+   [
+    0.422,
+    1.651
+   ],
+   [
+    0.848,
+    1.77
+   ]
+  ],
+  "kuluu_packets_s_by_run": [
+   [
+    0.088,
+    0.298,
+    1.495
+   ],
+   [
+    0.608,
+    1.825
+   ],
+   [
+    0.626,
+    1.104,
+    1.484,
+    1.485
+   ],
+   [
+    0.582,
+    1.526,
+    1.723
+   ],
+   [
+    0.573,
+    0.574,
+    0.904,
+    1.394
+   ]
+  ],
+  "note": "Run-to-run spread is 0.5 s in each client, frame period 50 to 80 ms, so a 17 to 33 ms opener difference is not separable. Medians differ by 0.08 s with Kuluu earlier, not later."
+ },
+ "falling_star": {
+  "runs": 3,
+  "result": "different",
+  "observation": "Reference: the golden crystal (hiwa rock) falls to about the head, stays there with a white landing flash and rays. Kuluu: the crystal falls to the same height, then drops to the knees and feet (half below the floor) with no white flash and a wider star burst. Matches the static prediction in docs/effects-gap-routes-survey-5ef9-20261203.md Gap A. Run 1 in Kuluu produced no item effect (no 0x028 in the log); runs 2 and 3 did.",
+  "sheet": "artifacts/survey-5ef9-w2/sheet_star2_full.png",
+  "dirs": [
+   "artifacts/survey-5ef9-w2/star1_ref",
+   "artifacts/survey-5ef9-w2/star1_kul",
+   "artifacts/survey-5ef9-w2/star2_ref",
+   "artifacts/survey-5ef9-w2/star2_kul",
+   "artifacts/survey-5ef9-w2/star3_ref",
+   "artifacts/survey-5ef9-w2/star3_kul"
+  ]
+ },
+ "zone_283_distance_fade": {
+  "result": "not-run",
+  "observation": "Reference at !pos -40 -4.4 38 283 at Vana 12:30 to 12:38 showed the room with no lamp glow in two camera directions (dbg7 frames). The lgw0 emitters are not drawn at this hour, so the leave and return test has no visible baseline. A night pass is needed, and the clock cannot be changed on xi-trial, so it needs the lock server (clock change) or a night window.",
+  "evidence": [
+   "artifacts/survey-5ef9-w2/dbg7/ref/f000002.jpg"
+  ]
+ },
+ "defects_found": [
+  "Kuluu chat log fills with 'Map markers: save failed (rename .../Application Support/kuluu/markers.json.tmp -> markers.json: No such file or directory)' lines in a client launched by run-client.py (HOME is a private runtime). Visible in every frame of the log window. Looks like a missing parent directory; no Bead filed here.",
+  "ScreenCaptureKit captures of Kuluu windows returned white frames (both this worker's and the other worker's windows) after the first minutes of the session; the reference windows captured fine. Fallback capture_keydrive.py works at 12 to 19 fps (kuluu-next-qjb7 area).",
+  "Spriggan Spark in Kuluu draws full-width horizontal purple and white streak bands across the screen at 1.2 to 2.5 s after the finish packet; the reference draws sparse purple dust at the character.",
+  "docs/trial-characters.json lists sv2ref1114 and sv2nat1114, which do not exist in the xi-trial accounts table, so lease.py hands out a dead pair first."
+ ],
+ "scoring": [
+  {
+   "gap_scenario": "Particle colour from op 0x1A (signed random rgb spread)",
+   "result": "different",
+   "rows": [
+    "world-render: Flarelet use: 0x1A aura tint and intensity",
+    "world-render: Spriggan Spark use: dust burst and screen-wide streaks",
+    "world-render: Komanezumi use: star sparkle density and size"
+   ],
+   "reason_class": "needs-fix (Flarelet, Spriggan Spark); undecided (Komanezumi)",
+   "bead": "kuluu-next-dwfc.4.7",
+   "paired_part": "Flarelet 6457, Spriggan Spark 6190 and Komanezumi 6268, one use each per client, 0x028 packets recorded in both. Flarelet: both start with a white flash at the same offset; the reference then holds a saturated blue flame aura around the body, Kuluu a dimmer purple-blue haze. Spriggan Spark: reference shows sparse purple dust and a dark plume; Kuluu shows the same plume plus wide horizontal purple and white bands that cover the frame width (a rendering defect). Komanezumi: both show cyan star sparkles in the same order; reference stars are larger and denser with a brighter glow, Kuluu has fewer and smaller. Attribution to op 0x1A is unproven; other ops run at the same time.",
+   "residual_branches": [
+    "Abilities 332, 333, 335 and 337 (0x1A via ability files) not run",
+    "Breakga (job mask empty on xi-trial)",
+    "Cause of the Flarelet tint difference not isolated to the 0x1A spread"
+   ],
+   "needs": "A pixel-level colour sample of the aura peak and a dwfc.4.7 fix attempt; the Spriggan Spark streak bands need their own defect Bead.",
+   "evidence": [
+    "artifacts/survey-5ef9-w2/sheet_flarelet.png",
+    "artifacts/survey-5ef9-w2/sheet_spriggan.png",
+    "artifacts/survey-5ef9-w2/sheet_komanezumi.png",
+    "artifacts/survey-5ef9-w2/flarelet_ref",
+    "artifacts/survey-5ef9-w2/flarelet_kul",
+    "artifacts/survey-5ef9-w2/spriggan_ref",
+    "artifacts/survey-5ef9-w2/spriggan_kul",
+    "artifacts/survey-5ef9-w2/komanezumi_ref",
+    "artifacts/survey-5ef9-w2/komanezumi_kul",
+    "artifacts/survey-5ef9-w2/summary_raw.json"
+   ],
+   "notes": "Reference 13 to 26 fps, Kuluu 14 to 15 fps."
+  },
+  {
+   "gap_scenario": "UV scroll motion across frames for multi-element generators (Blink 0x27, Stoneskin 0x28)",
+   "result": "partial",
+   "rows": [
+    "world-render: Spell effect particles: Blink self-cast effect phase",
+    "world-render: Spell effect particles: Stoneskin self-cast effect phase"
+   ],
+   "reason_class": "undecided",
+   "bead": "kuluu-next-dwfc.4.6",
+   "paired_part": "Blink and Stoneskin self-casts paired in effect phase at matched camera distance (character height 35 to 37 percent of the frame in both), sheets aligned on each client's finish 0x028 packet. Blink: the cast aura and the swirl onset match in order and time (swirl at 1.8 s after the finish packet in both), but the reference bubble has bright rings, a strong white burst at 2.4 s and ends at about 4 s, while Kuluu's swirl is thinner, shows no burst and ends earlier (empty frame at 3.0 s). Stoneskin: same stage order (green-gold spikes, dark shards, brown swirl, stars) with the same timing; Kuluu shard mesh is one large shard against several in the reference and the swirl tint is more orange. Scroll direction and rate could not be separated from these differences at 12 to 26 fps.",
+   "residual_branches": [
+    "UV scroll rate and direction of single elements",
+    "Blink burst missing in Kuluu may belong to dwfc.4.14 (burst core flash)"
+   ],
+   "needs": "A 30 fps or faster capture of both clients, for example on a quiet host, and a crop on one element.",
+   "evidence": [
+    "artifacts/survey-5ef9-w2/sheet_blink.png",
+    "artifacts/survey-5ef9-w2/sheet_stoneskin.png",
+    "artifacts/survey-5ef9-w2/blink_ref",
+    "artifacts/survey-5ef9-w2/blink_kul",
+    "artifacts/survey-5ef9-w2/stoneskin_ref",
+    "artifacts/survey-5ef9-w2/stoneskin_kul",
+    "artifacts/survey-5ef9-w2/mp_blink/sheet.png"
+   ],
+   "notes": "scripts/motion_pair.py aligned on effect start finds the Kuluu start at frame 3 (HUD change) so the pairs here were aligned on the 0x028 anchor instead."
+  },
+  {
+   "gap_scenario": "Eased keyframe tracks (track flags & 0xF nonzero) on effect fades, for example ROM9/0/8.DAT 1nma and ROM9/0/12.DAT i1da",
+   "result": "partial",
+   "rows": [
+    "world-render: Spell effect particles: Protect self-cast stages",
+    "world-render: Spell effect particles: Shell self-cast hexagram scale"
+   ],
+   "reason_class": "undecided (Protect); needs-fix candidate (Shell)",
+   "bead": "kuluu-next-dwfc.5.12",
+   "paired_part": "Protect and Shell self-casts, dense captures (reference 21 fps, Kuluu 15 fps; neither reached 30). Protect: stage order and timing match (stars, blue orb at 1.3 s, shards, hexagon at 2.0 to 2.5 s growing in both); the orb flash is a bright white-blue in the reference and a soft glow in Kuluu. Shell: the golden hexagram circles differ in scale behaviour. The reference shows a large circle (wider than the character) at 1.3 s that shrinks into two to three overlapping circles at 1.6 s. Kuluu shows one body-sized circle at a nearly constant size from 1.3 to 2.0 s. This fits an eased scale track that Kuluu samples linearly, but no easing curve was fitted.",
+   "residual_branches": [
+    "Easing curve shape (rise and fall) not measurable at 15 to 21 fps",
+    "Shell difference not attributed to easing"
+   ],
+   "needs": "A capture at 30 fps or higher in both clients and a sample of circle diameter against time.",
+   "evidence": [
+    "artifacts/survey-5ef9-w2/sheet_protect.png",
+    "artifacts/survey-5ef9-w2/sheet_shell.png",
+    "artifacts/survey-5ef9-w2/protect_ref",
+    "artifacts/survey-5ef9-w2/protect_kul",
+    "artifacts/survey-5ef9-w2/shell_ref",
+    "artifacts/survey-5ef9-w2/shell_kul",
+    "artifacts/survey-5ef9-w2/curves.json"
+   ],
+   "notes": "Changed-pixel curves correlate 0.90 to 0.96 between clients for Protect and Shell, which is coarse timing agreement only."
+  },
+  {
+   "gap_scenario": "Scheduler timing after a 0x3D random block whose opening delay is nonzero",
+   "result": "partial",
+   "rows": [
+    "world-render: Marine Bliss use: first effect after the finish packet"
+   ],
+   "reason_class": "undecided",
+   "bead": "kuluu-next-dwfc.5.9",
+   "paired_part": "Marine Bliss five uses per client, each client anchored on its own 0x028 packets (reference tap, Kuluu info log). Effect onset after the last packet: reference 1.30 to 1.85 s (median 1.65), Kuluu 1.33 to 1.74 s (median 1.57). The predicted Kuluu lag is one tick (17 ms) later; the medians differ by 0.08 s with Kuluu earlier and the spread is 0.5 s, so the opener difference is not measurable at these frame rates. Shisai Kaboku was used once per client; its effect is a faint sparkle in both and was not timed.",
+   "residual_branches": [
+    "Sub-frame (17 ms) offset: needs 60 fps capture and about 10 runs on a quiet host",
+    "Known sphere difference (fk50.31) seen again: reference glass sphere, Kuluu blue column"
+   ],
+   "needs": "A quiet host so the reference can capture at 60 fps, or an in-client frame counter anchored to the 0x028 packet.",
+   "evidence": [
+    "artifacts/survey-5ef9-w2/marine_ref",
+    "artifacts/survey-5ef9-w2/marine_kul",
+    "artifacts/survey-5ef9-w2/marine2_ref",
+    "artifacts/survey-5ef9-w2/marine2_kul",
+    "artifacts/survey-5ef9-w2/marine3_ref",
+    "artifacts/survey-5ef9-w2/marine3_kul",
+    "artifacts/survey-5ef9-w2/marine4_ref",
+    "artifacts/survey-5ef9-w2/marine4_kul",
+    "artifacts/survey-5ef9-w2/marine5_ref",
+    "artifacts/survey-5ef9-w2/marine5_kul",
+    "artifacts/survey-5ef9-w2/marine_stats.json",
+    "artifacts/survey-5ef9-w2/marine_onset_rise.json",
+    "artifacts/survey-5ef9-w2/sheet_marine.png",
+    "artifacts/survey-5ef9-w2/sheet_shisai.png"
+   ],
+   "notes": "Kuluu 0x028 log lines are duplicated and include other packets, so the anchor choice adds uncertainty."
+  },
+  {
+   "gap_scenario": "Position-track effects with a nonzero base or spread offset the spawn position (ROM9/0/9.DAT 4bl1, 3os1)",
+   "result": "different",
+   "rows": [
+    "world-render: Falling Star self-use: rock height and landing flash"
+   ],
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-dwfc.5.13",
+   "paired_part": "Falling Star (item 5883) three uses per client, side view. Reference crystal stays above the head with a white flash. Kuluu crystal falls to the knees and feet, half under the floor, with no flash. Run 1 in Kuluu had no effect (no 0x028); runs 2 and 3 matched each other.",
+   "residual_branches": [
+    "Hennetiel nam3/nam4 route needs a Kuluu 0x039 decoder (not run)",
+    "Other position-track routes (Holy II, Quake, Crackler, Popper, Phantom Roll) not run"
+   ],
+   "needs": "dwfc.5.13 fix: key 0 should add the spawn value instead of replacing it.",
+   "evidence": [
+    "artifacts/survey-5ef9-w2/sheet_star2_full.png",
+    "artifacts/survey-5ef9-w2/sheet_star1.png",
+    "artifacts/survey-5ef9-w2/sheet_star2.png",
+    "artifacts/survey-5ef9-w2/sheet_star3.png",
+    "artifacts/survey-5ef9-w2/star2_ref",
+    "artifacts/survey-5ef9-w2/star2_kul",
+    "artifacts/survey-5ef9-w2/star3_ref",
+    "artifacts/survey-5ef9-w2/star3_kul"
+   ],
+   "notes": "The no-effect Kuluu run 1 may be an item-use lag or a lost packet; not investigated."
+  },
+  {
+   "gap_scenario": "Particle distance fade (op 0x2E) kill flag re-entry: a finite-life flag-set emitter, back inside far within about 2 s of leaving it, shows the old elements or none",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": "undecided",
+   "bead": "kuluu-next-dwfc.5.5",
+   "paired_part": "None. The reference showed no lgw0 lamp glow in the Silver Knife at Vana 12:30 to 12:38.",
+   "residual_branches": [
+    "Whole gap: needs a night window or the lock server with a clock change"
+   ],
+   "needs": "Lock server (server:lock) to set night, then the Gap B route.",
+   "evidence": [
+    "artifacts/survey-5ef9-w2/dbg7/ref/f000002.jpg"
+   ],
+   "notes": "Recorded at the first setup failure and skipped per the instructions."
+  }
+ ]
+}
