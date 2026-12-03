@@ -7098,7 +7098,7 @@
    "owner_bead": "kuluu-next-yxn4.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static event decode recorded (docs/title-changer-event-research-20261202.md: client menus, masks, row 7 random, announcement lines are server messages via 0x027); provider steps A-G queued in bundle kuluu-next-9mxi; daily random draw is server-only",
+   "state": "partial: split 2026-12-02 (survey-ev2): the event 674/675 menu and page legs are paired and scored in gap 'NPC title selection: random-title menu row and event 674/675 pages on the provider overlay'. Open: the nearby 0x027 announcement lines (8990/8994 via title-announce-0x027-* fixtures, payer plus observer client) and the server-only daily random draw. Static decode: docs/title-changer-event-research-20261202.md.",
    "triage": {
     "fixture_group": "event-dialogue",
     "reachable_on_xi_trial": "unknown: local provider masks the random-title choice and emitted no bard announcement (docs/npc-title-selection-observations-20261122.json).",
@@ -7115,6 +7115,24 @@
    "evidence": "Matched title-changer row covers peer chat during a paid change.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Moozo-Koozo 17719498 events 674/675, fee menu 8988 includes 'Let the bard decide your title.'; announcement candidate 8994 is referenced only by Urbiolaine 17719643 event 3529; the daily random title is server state. Fixture title-npc-talk-674-675. Missing row for the random row and announcement.",
    "needs": "kuluu-next-9mxi"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC title selection: random-title menu row and event 674/675 pages on the provider overlay",
+   "basis": "Square Enix July 2005 update and docs/npc-title-selection-observations-20261122.json",
+   "existing_row": "npc: Title changer NPC: peer chat during an ordinary paid change on the local provider",
+   "reachability": "Provider overlay title-npc-talk-674-675 starts events 674 and 675 with one parameter bit 31 set; paired run on the local server (survey-ev2, docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc).",
+   "owner_bead": "kuluu-next-yxn4.29",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "scorecard_rows": [
+    "npc: Moozo-Koozo event 674 poem and refusal pages",
+    "npc: Moozo-Koozo event 674 deeds line with the title slot empty",
+    "npc: Moozo-Koozo event 675 fee menu rows and Nothing",
+    "npc: Moozo-Koozo event 675 bard-decides row and reply pages"
+   ],
+   "evidence": "Paired: Moozo-Koozo event 674 poem and refusal pages [matched] | event 674 deeds line with the title slot empty [different/needs-fix, kuluu-next-mdpy] | event 675 fee menu rows and Nothing [matched] | event 675 bard-decides row and reply pages [matched]; docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc."
   },
   {
    "family": "quests-roe",
