@@ -1,0 +1,42 @@
+{
+ "bead": "kuluu-next-dwfc.4.7",
+ "session": "survey-f8a8-w51",
+ "date": "2026-12-02",
+ "identity": {
+  "host": "Mac mini, xi-trial server shared",
+  "game": "30261102_0",
+  "reference": "xi-on-anything pin 4cb22de at /Volumes/Kuluu/src/xi-ref-vpad, baseline profile, FFXI_FX_* 0, 1280x720, frame-rate divisor 2 (30 fps), port 54540",
+  "kuluu": "target/debug/kuluu via scripts/run-client.py --graphics-profile saved, key-drive port 54541, agent socket /tmp/kuluu-w51.sock",
+  "accounts": "pair pool: svref1111 char 9 Surveyref (reference), svnat1111 char 10 Surveynat (Kuluu)",
+  "capture": "scripts/capture_windows.py --fps 30 --scale 0.5 by pid; slash lines through scripts/slash_line.py routes; Kuluu typed first, reference delayed so both submit together"
+ },
+ "deviation": "The recipes name the Mithra tp3 pair. The lease gave the sv pair, so race was set to Mithra (char_look.race 7, was 1) on chars 9 and 10 and inventory slots 18-29 were cleared. Both were restored from the before dump.",
+ "fixture_changes": ["char_look.race 1 to 7 on 9 and 10", "char_inventory location 0 slots 18-29 deleted on 9 and 10", "GM: !changejob, !zone, !pos, !additem, !addspell 1 53 54 55 64 101 249 250, !mp, !givexp, !reset (own recasts)"],
+ "cases": {
+  "flarelet": "matched: same blue-white head orb, Kuluu dimmer",
+  "spriggan": "different: reference pink-white hand sparks and smoke streak; Kuluu wide horizontal smear band",
+  "komanezumi": "different: reference dense orange/cyan glitter; Kuluu sparse sparkles",
+  "marine": "different: reference translucent blue sphere; Kuluu vertical streaks, no sphere (distortion)",
+  "shisai": "different: reference black stick, orbs, golden burst; Kuluu faint blue sparkles",
+  "konron": "matched at visible tier; 0x15 proxy not isolated",
+  "gosh": "matched at visible tier; Kuluu lacks yellow ground flare; 0x15 proxy not isolated",
+  "instant_warp": "not scored: both hold the same read pose over 9 s; warp occurred after the 18 s capture; no loop seen in either",
+  "clarion": "different: white-gold flash vs pink-lilac bubble ring",
+  "astral": "different: white star flash and hexagon missing in Kuluu",
+  "overkill": "matched",
+  "mikage": "different: white-green flash and green haze missing in Kuluu",
+  "levelup": "different: reference banner about 9 s after !givexp, Kuluu about 1 s; three runs on NIN 98 to 99",
+  "barthunder": "matched: yellow sphere then blue lightning in both",
+  "enblizzard": "matched: ice star in both, Kuluu smaller",
+  "blaze": "different: reference large flames; Kuluu orbs, fireball and rings",
+  "ice": "matched: ice spike ring in both, Kuluu paler"
+ },
+ "not_paired": [
+  "Cure heal number, Blink, Stoneskin and Aquaveil effect phase: not run in this session",
+  "Skirt and dress recipe (plan-b-skirt-dress): not run; gap 'PC model skirt selector table 2' keeps its existing partial state",
+  "Gap 'Scheduler timing after a 0x3D random block': needs packet arrival time; Kuluu frame stamping blocked (kuluu-next-qjb7); timing waits on kuluu-next-jabk",
+  "Gap 'Motion stage loop count and half-clip mode': Instant Warp showed no loop in either client; not isolated",
+  "Gap 'Screen-space distortion': Marine Bliss differs (sphere missing) but the distortion pass was not isolated",
+  "Stage 0x15 position proxy: casters were stationary; movement injection failed in both clients"
+ ]
+}

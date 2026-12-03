@@ -13113,7 +13113,7 @@
    "owner_bead": "kuluu-next-fk50.31",
    "priority": 3,
    "confidence": "likely",
-   "state": "partial: 2026-12-02 w34 observed the reference draws the 0x22 class on the baseline host (Aquaveil control) but not at the day gate braziers (matched), and draws it at the night West Ronfaure bonfire (different, needs-fix kuluu-next-fk50.99); spells Slow, Silence (0x22) and Paralyze, Bind (0x00100000) not cast (fixture mob did not render); night lamps and gate braziers at night, and the Heat Wave negative control, not observed | survey-f8a8-w37 2026-12-02: Sneak (dis0) paired, same purple bubble stage in both, no visible haze difference; Aquaveil g002 paired only through the cast phase (reference ends on a white pillar the Kuluu capture window missed). Distortion still unresolved; Bar-thunder and the 0x22 mob cases not run",
+   "state": "partial: 2026-12-02 w34 observed the reference draws the 0x22 class on the baseline host (Aquaveil control) but not at the day gate braziers (matched), and draws it at the night West Ronfaure bonfire (different, needs-fix kuluu-next-fk50.99); spells Slow, Silence (0x22) and Paralyze, Bind (0x00100000) not cast (fixture mob did not render); night lamps and gate braziers at night, and the Heat Wave negative control, not observed | survey-f8a8-w37 2026-12-02: Sneak (dis0) paired, same purple bubble stage in both, no visible haze difference; Aquaveil g002 paired only through the cast phase (reference ends on a white pillar the Kuluu capture window missed). Distortion still unresolved; Bar-thunder and the 0x22 mob cases not run survey-f8a8-w51 2026-12-02: Marine Bliss item use paired; reference draws a translucent blue sphere that Kuluu lacks (row owned by kuluu-next-fk50.31). The distortion pass itself stays unisolated.",
    "triage": {
     "fixture_group": "effects-distortion",
     "reachable_on_xi_trial": "unknown: depends on which effect uses the distortion model",
@@ -15381,7 +15381,8 @@
     "fixture_group": "solo-field",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h63 (EN-C1)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'LOD switch distance, Indoor bit' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'LOD switch distance, Indoor bit' (survey-f8a8-w26)",
+    "route_w52": "docs/lod-indoor-static-routes-20261202.md section '1. LOD switch sites': isolated placements A zone 100, B zone 101, C zone 238 with start poses (survey-f8a8-w52)"
    },
    "scorecard_rows": []
   },
@@ -15437,7 +15438,8 @@
     "fixture_group": "solo-town",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h63 (EN-C1)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'LOD switch distance, Indoor bit' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'LOD switch distance, Indoor bit' (survey-f8a8-w26)",
+    "route_w52": "docs/lod-indoor-static-routes-20261202.md section '2. Indoor bit': zone 172 (bit set) against zone 102 (bit clear), Vana 12:00 and 00:00 (survey-f8a8-w52)"
    },
    "scorecard_rows": []
   },
@@ -16503,7 +16505,7 @@
    "owner_bead": "kuluu-next-dwfc.5.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx4 2026-12-02 paired Marine Bliss on sv3 pair (game 30261102_0, pin 4cb22de, baseline ref, Kuluu debug build sha256 6ccead6b... at 3210de46, both captured frame-stamped by pid, 36 fps, characters apart in zone 102). Both clients play the same cast then blue effect; first effect 3.15 to 4.02 s after send, 0.4 to 0.5 s run-to-run jitter in each, so a 33 ms offset is not resolvable from send time. Needs a packet-arrival anchor | survey-fx5 2026-12-03 jw pair, reference 0x028 packet tap: start packet 0.48 s and finish packet 2.18 s after send, first bubble about 4.0 s (1.8 s after the finish packet, 30 Hz game frames); Kuluu info log stamps 0x028 receipt (start 0.03 s, finish 1.59 s after send), bubble onset 1.3 to 1.9 s after finish by 120 ms key-drive screenshots. Coarse agreement only; the 33 ms opener offset is not measurable because Kuluu window capture is white. Needs frame-stamped Kuluu capture",
+   "state": "open: survey-fx4 2026-12-02 paired Marine Bliss on sv3 pair (game 30261102_0, pin 4cb22de, baseline ref, Kuluu debug build sha256 6ccead6b... at 3210de46, both captured frame-stamped by pid, 36 fps, characters apart in zone 102). Both clients play the same cast then blue effect; first effect 3.15 to 4.02 s after send, 0.4 to 0.5 s run-to-run jitter in each, so a 33 ms offset is not resolvable from send time. Needs a packet-arrival anchor | survey-fx5 2026-12-03 jw pair, reference 0x028 packet tap: start packet 0.48 s and finish packet 2.18 s after send, first bubble about 4.0 s (1.8 s after the finish packet, 30 Hz game frames); Kuluu info log stamps 0x028 receipt (start 0.03 s, finish 1.59 s after send), bubble onset 1.3 to 1.9 s after finish by 120 ms key-drive screenshots. Coarse agreement only; the 33 ms opener offset is not measurable because Kuluu window capture is white. Needs frame-stamped Kuluu capture survey-f8a8-w51 2026-12-02: not paired again; needs packet arrival time, blocked on kuluu-next-qjb7 frame stamping and sub-frame timing in kuluu-next-jabk.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -16544,7 +16546,7 @@
    "owner_bead": "kuluu-next-dwfc.5.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger",
+   "state": "open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger survey-f8a8-w51 2026-12-02: Instant Warp on the Mithra sv pair again showed the same held pose in both clients, no loop seen; still not isolated.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
