@@ -1,0 +1,100 @@
+{
+ "bead": "kuluu-next-dwfc.8.1",
+ "session": "survey-f8a8-w54",
+ "date": "2026-12-02",
+ "identities": {
+  "kuluu": "main f1e7fb59 debug build target/debug/kuluu (native-window), --graphics-profile minimal-ui (Reference Minimum, 30 FPS); saved profile is Enhanced and was not used",
+  "reference": "xi-ref-vpad pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, --lod game, FFXI_FX_* 0 except ANISO/SAT/DRAW/DRAW_ENTITIES 1, option 0x3c = 50 read back; manifest live_verified false",
+  "server": "xi-trial, characters Surveyref (9) and Surveynat (10), own !pos only"
+ },
+ "site": {
+  "name": "A",
+  "zone": 100,
+  "placement": "_ron_w10_m",
+  "trans": [
+   158.51,
+   -59.55,
+   169.95
+  ],
+  "near": 30,
+  "mid": 50,
+  "far": 160,
+  "levels": 3,
+  "walk": "start !pos 158.51 -59.50 231.95; heading rot 64 toward -z; camera pitch 0, look-rot 64; player at z=169.95+d, eye at d+4 when not collided"
+ },
+ "steps_4yalm": {
+  "reference_eye": {
+   "62": 66.01,
+   "58": 62.01,
+   "54": 58.03,
+   "50": 54.02,
+   "46": 50.02,
+   "42": 46.02,
+   "38": 42.02,
+   "34": 37.04,
+   "30": 33.04,
+   "26": 30.05,
+   "22": 26.03,
+   "18": 22.03
+  },
+  "kuluu_eye": "d+4 at every step, 66.01 down to 22.03",
+  "note": "reference camera was pulled in 1-3 yalm by collision at d=34..26; measured eye rows used"
+ },
+ "sweeps_1yalm": {
+  "B_player_d_52_to_44": "eye 56.02..48.02",
+  "C_player_d_30_to_22": "eye 34.04..26.02 (Kuluu), 33.04..26.02 (reference)"
+ },
+ "foliage_dark_pixel_metric_x_eye_squared_over_1e6": {
+  "ref_B": {
+   "52": 69.17,
+   "50": 71.9,
+   "48": 73.13,
+   "46": 74.86,
+   "45": 80.64,
+   "44": 82.67
+  },
+  "kul_B": {
+   "52": 61.27,
+   "51": 68.62,
+   "50": 66.11,
+   "49": 120.35,
+   "48": 88.74,
+   "47": 70.24,
+   "46": 68.84,
+   "45": 72.69,
+   "44": 73.23
+  },
+  "ref_C": {
+   "30": 63.62,
+   "29": 59.78,
+   "28": 36.31,
+   "27": 36.52,
+   "26": 37.21,
+   "25": 47.9,
+   "24": 44.36,
+   "22": 42.95
+  },
+  "kul_C": {
+   "30": 85.49,
+   "29": 66.51,
+   "28": 57.46,
+   "27": 51.61,
+   "26": 34.67,
+   "25": 42.59,
+   "24": 41.74,
+   "22": 35.31
+  }
+ },
+ "readings": {
+  "reference": "metric step at eye 50.03 to 49.02 (low to medium, predicted 50); visual and metric change at eye 32.04 to 31.04 (unexplained) and 30.05 to 29.04 (medium to high, predicted 30)",
+  "kuluu": "metric noisy at eye 53.02 (frame outlier, weather and sky differ); drop between eye 31.04 and 30.04 only; no clear step at eye 50"
+ },
+ "conclusion": "Drawn LOD level cannot be read from images with enough confidence. Static band data (near 30, mid 50) agrees with the reference steps at eye 50 and 30. Kuluu steps are not resolved. No row scored.",
+ "caveats": [
+  "Weather and sky changed during runs (yellow, then gray overcast; Kuluu sky bluer in the A walk); Vana daylight ended about 21:09 real time, later frames are at night or dusk",
+  "Both characters share the zone; the idle client was parked at z=275 behind the camera",
+  "Other meshes near the line: small trees only"
+ ],
+ "next_check": "Relaunch the reference with FFXI_LODLOG=1 (host measurement aid, not baseline) and read the per-second changed counter while stepping eye distance 52 to 28; add a Kuluu LOD-level debug readout or log for the placement; then pair and score.",
+ "fixture": "Surveyref and Surveynat restored by SQL to the before state (zone 234 positions) and read back; both clients shut down and exited; leases released"
+}
