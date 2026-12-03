@@ -20,12 +20,16 @@ Scorer: the coordinator. Do not edit the scorecard. Write results to
 | G8 | Scheduled lamp switching at dusk and dawn (Northern San d'Oria 231) | 45l.1 | 13 |
 | G9 | Clock-controlled props: Lower Jeuno streetlamps lit at 01:00, off at 05:00 (245) | fk50.15.1 | 14 |
 | G10 | Clock-controlled props: Mhaura Laughing Bison ferry sign flips at hours 0 mod 4 (249) | fk50.15.1 | 15 |
+| G11 | Cloud canopy UV drift speed per layer at a fixed Vana time and weather (La Theine 102, `suny`/`clod` cld1 and cld2) | dwfc.8.6 | 16 |
 | O1 | Optional: Clipping Plane 0/12/25 fog scale, zone 100 at noon | fk50.39 | 11 |
 | O2 | Optional: lamp count, zone 231 at 22:00 | fk50.39 | 11 |
 
 G7 to G10 were added by survey-f8a8-w84 (2026-12-03) for the three census gaps of group `vana-time-gm` that had no `needs`.
 They fit this hold: each needs `!addtime`, `!setweather` or a fresh server restart, and each reuses a zone, the clock formula and the
 capture helpers of G1 to G6. They are in sections 12 to 15.
+
+G11 was added by survey-f8a8-w88 (2026-12-03) for bead dwfc.8.6, which this bundle tracks. It reuses the G1 zone, pose and clock.
+Its time base is traced in `docs/cloud-uv-scroll-time-base-research-20261203.md`.
 
 G5 was not in the task list. It carries the same `needs` and the same weather gate, so it is included.
 O1 and O2 are the recipes in the 8nbt description. The census has no `needs` gap for them. Their reference halves
@@ -60,10 +64,10 @@ Two launches. Group by the draw-log need.
 
 | Launch | Reference build | Scenarios in order |
 | --- | --- | --- |
-| 1 | pinned baseline, no draw log | G1 (pixels), G2, G3, G4, G5, G6 |
+| 1 | pinned baseline, no draw log | G1 (pixels), G11, G2, G3, G4, G5, G6 |
 | 2 (optional) | clone with the draw-log patch | G1 (FOGEND numbers), O1, O2 |
 
-Zone order inside launch 1: La Theine 102 (G1, G2), Selbina 248 (G3, then G7), Mount Zhayolm 61 (G4), Yahse 260 (G5),
+Zone order inside launch 1: La Theine 102 (G1, G11, G2), Selbina 248 (G3, then G7), Mount Zhayolm 61 (G4), Yahse 260 (G5),
 Northern San d'Oria 231 (G8), Lower Jeuno 245 (G9), Mhaura 249 (G10), Selbina 248 again (G6).
 Inside each zone the steps run in rising Vana time, so one forward pass covers them: G7 goes 00:00 to 23:30, G8 runs the dawn window
 (05:45 to 07:45) before the dusk window (17:15 to 19:20), G9 runs 01:00 then 05:00, and G10 runs 04:00, 08:00, 12:00, 16:00.
@@ -387,6 +391,52 @@ The reference look per sub is the observation to record.
 Scoring rule (proposal): matched when both clients show the same look for sub 0 and sub 1, and the look changes within 2 s of the server tick. If a client shows no change,
 the row is `different` and the reason class is `undecided` until a look of the standard model 1315 per sub is known. If the reference shows no change either, record that, mark the stops `unpaired`,
 and keep the Mhaura sign out of the scorecard as a null observation. Then run G6 (section 9, last) and section 10 (restore).
+
+## 16. G11: cloud canopy UV drift speed (La Theine 102, dwfc.8.6)
+
+Run it in launch 1 right after G1 and before G2: same zone, pose and clock, so no re-zone.
+Static trace (`docs/cloud-uv-scroll-time-base-research-20261203.md`): the reference adds `payload x delta` to the canopy U offset once per frame.
+`delta` is 2.0 at the 30 FPS baseline, so U moves `payload x 60` per second. Kuluu moves `payload x 30` per second today.
+
+DAT `ROM/0/115.DAT` (file 202) tick payloads, op `0x27` (U only):
+
+| LSB weather | Set | cld1 payload, base y | cld2 payload, base y | Reference cld1 / cld2 (texels/s, 256 px texture) |
+| --- | --- | --- | --- | --- |
+| 1 Sunshine | `suny` | 0.0002, 30 | 0.0001, 0 | 3.07 / 1.54 |
+| 2 Clouds | `clod` | 0.0002, 0 | 0.0003, 20 | 3.07 / 4.61 |
+
+Kuluu today gives half of each value. Predicted Kuluu/reference screen-shift ratio: 0.50 for every layer.
+
+Order (both clients):
+1. Keep the G1 clock (`!addtime` for T=11, lead 60). Check `!time`. The canopy colour tracks follow Vana time, so stay inside 11:00 to 12:00.
+2. `!setweather 1`. Wait 3 s. Both `!pos 480 69 235 102` lines. Do not move either character during the capture: the canopy follows the camera.
+3. Camera: `camera_view.py` on both clients with `--pitch 0.6 --look-rot 0`. If the reference clamps lower, use its highest reached pitch on both.
+   Record both readbacks. Go on only if pitch and yaw agree within 0.03 rad. Record the Kuluu and reference vertical field of view.
+4. Reference only, read-only probe before and after the capture (control `lua`):
+   `xi.memory.read_float(xi.memory.read_uint32(0x1047D158) + 0xEB0)` and `xi.memory.read_float(xi.memory.read_uint32(0x10457AAC) + 0x28)`.
+   Both must read 2.0. Read `xi.memory.read_uint32(xi.memory.read_uint32(0x10457AAC) + 0x34)` at start and end: expect a rise of about 300 in 10 s.
+   A value above 2.0 or a short frame count means the reference fell below 30 FPS. Then repeat the capture on a quieter host.
+5. Wait 5 s. Capture 10 s at 30 fps, both clients in one helper process:
+   `python3 scripts/capture_windows.py --out <dir>/g11-suny ref="Final Fantasy XI" kul=kuluu --fps 30 --seconds 10 --scale 0.5`.
+6. `!setweather 2`. Wait 3 s. Both `!pos` lines. Camera step again. Probe again. Wait 5 s. Capture 10 s to `<dir>/g11-clod`.
+7. Restore: `!setweather 0` before G2 sets its own weather.
+
+Measurement (no new tool needed):
+- `scripts/motion_pair.py` builds the side-by-side sheet for a visual check. Its blob trace measures particles, not texture flow (kuluu-next-jabk), so do not score from it.
+- For each client, take one sky crop above the terrain line, free of HUD, sun and moon (record the box). Use the same fractional box in both clients.
+- Phase-correlate the crop between frames at lags 1, 2, 4 and 8 s (frame times from `timestamps.json`), for every start frame that has a partner.
+  Take the median dx, dy per lag. This is the w58 Selbina method (`docs/client-local-paired-observations-w58-20261202.json`).
+- Two layers move at different rates. A dominant peak that does not grow linearly with lag means layer mixing. Then report both peaks and use the stronger.
+- Camera limit (kuluu-next-jabk): framing differences change pixels per texel. Scale the Kuluu shift by the ratio of `1/tan(vfov/2)` of the two clients,
+  and use the same output size. A remaining framing mismatch beyond the readback check makes the step `unpaired`, not `different`.
+
+Expected: both clients scroll the same way (w58 saw rightward in both). The reference shift grows linearly with lag. Kuluu shows about half of it.
+
+Scoring rule (proposal): per weather, ratio = Kuluu shift / reference shift at 4 s and 8 s lag.
+Matched when the direction agrees and the ratio is within 0.9 to 1.11 at both lags. Otherwise `different`, reason class `needs-fix`, owner dwfc.8.6.
+Score the existing rows "Cloud canopy UV flow rate and direction at a matched sky view (Selbina, 40 s phase correlation)" and
+"Cloud layer drift speed at a matched sky view (West Ronfaure, 4 s decorrelation)" only through the coordinator. Propose a new row for
+"Cloud canopy UV drift ratio at a matched sky view (La Theine 102, suny and clod, 10 s)" with this evidence.
 
 ## Result record per scenario
 

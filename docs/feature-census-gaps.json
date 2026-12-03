@@ -16054,7 +16054,7 @@
    "scenario": "Particle distance fade (op 0x2E) with and without flag bit 0: culled versus held at zero alpha",
    "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: distance fade branch on flag bit 0 is not compared; FM-C2: Kuluu drops the sec3 0x2E kill bit (103 records, for example ROM9/6/116.DAT sb01), owned by dwfc.5.5",
    "existing_row": null,
-   "reachability": "Solo: walk away from a zone emitter along a line; record the distance where it fades or vanishes in both clients",
+   "reachability": "Solo, lock bundle kuluu-next-sgqb: R1 Korroloka Tunnel (173) smoke sk06 at (-29.0, 0.95, -29.35), flag set, near 8 far 12, start !pos -31 1.2 -31 173 and step west along z -35; R2 Kazham (250) windows br00/br01 (flag set, singleton) beside br02/br03 (flag clear) at (-3, -8, -99.5..-114.5), near 30 far 40, Vana'diel night 19:20-05:05. File 693 (ROM9/6/116 sb01) is map 593's model DAT and is not reachable on LSB.",
    "owner_bead": "kuluu-next-dwfc.5.5",
    "priority": 3,
    "confidence": "exists",
@@ -16063,12 +16063,13 @@
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h66 (FX-C2)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Distance fade 0x2E flag' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Distance fade 0x2E flag' (survey-f8a8-w26)",
+    "static_w87": "survey-f8a8-w87 2026-12-03 (kuluu-next-dwfc.5.16), static only, game 30261102_0, pin 4cb22de: no spell, ability, weapon skill or mob skill plays file 693. It is the map model of map number 593 (loader rule N+100 below 600, else N+83191, VA 0x10179e0b), an event-only Adoulin interior that LSB never sends. All 103 flag-set 0x2E records are zone-static (maps/zones 593, 283, 173, 181, 291, 250, 202, 77). The kill sets remaining life to 1.0 (0x1004b15e); the element idle skips the countdown when max life is 0 (0x10044af7), so the flag is a no-op on singletons and only expires finite-life elements beyond far, where sec1 0x0A already stops emission. Visible difference only on re-entry before old elements expire (needs-fix, dwfc.5.5). docs/distance-fade-kill-flag-static-research-20261203.md; runsheet docs/lock-bundle-mixed-runsheet-20261202.md row 619."
    },
    "scorecard_rows": [
     "world-render: Silver Knife tavern chandelier lights at 6 and 12 yalms: draw alike"
    ],
-   "needs": "kuluu-next-dwfc.5.16"
+   "needs": "kuluu-next-sgqb"
   },
   {
    "confidence": "exists",
@@ -18301,7 +18302,7 @@
    "owner_bead": "kuluu-next-dwfc.8.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-f8a8-w58) rate and direction paired at Selbina: same rightward direction, reference about 2 to 3 times faster, needs-fix kuluu-next-dwfc.8.6. Layer identity and the time base remain untraced | Earlier: open: needs a trace or pixel-flow measure of each cloud layer; evidence docs/outdoor-sky-cloud-drift-paired-observations-20261202.json",
+   "state": "partial: 2026-12-03 (survey-f8a8-w88) time base traced: op 0x27/0x28 add payload x frame delta (whole sixtieths, 2.0 at 30 FPS) once per frame, so the reference scrolls payload x 60 per second and Kuluu payload x 30; La Theine suny cld1 0.0002 (3.07 texels/s), cld2 0.0001; docs/cloud-uv-scroll-time-base-research-20261203.md. Paired 10 s La Theine capture planned in lock bundle 8nbt runsheet section 16 | Earlier: partial: 2026-12-02 (survey-f8a8-w58) rate and direction paired at Selbina: same rightward direction, reference about 2 to 3 times faster, needs-fix kuluu-next-dwfc.8.6. Layer identity and the time base remain untraced | Earlier: open: needs a trace or pixel-flow measure of each cloud layer; evidence docs/outdoor-sky-cloud-drift-paired-observations-20261202.json",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "client-local",
@@ -18311,7 +18312,7 @@
    "scorecard_rows": [
     "world-render: Cloud canopy UV flow rate and direction at a matched sky view (Selbina, 40 s phase correlation)"
    ],
-   "needs": "kuluu-next-dwfc.8.6"
+   "needs": "kuluu-next-8nbt"
   },
   {
    "family": "world-render",
