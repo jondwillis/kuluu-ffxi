@@ -153,7 +153,7 @@
    "reference": "Menu 'Where will you go? (Kinetic Units: 500)' rows Nowhere, thanks / I'd rather read an explanation / Ru'Lude Gardens (30 units) / Mhaura (30 units) / Rabao... Warp prompt defaults to No. Yes: balance 500 -> 470 (DB), arrival in zone 252 (Norg), not 249. At balance 10: menu shows 'Kinetic Units: 10'; message 'Update option 6, balance 10.', 'Balance below 30: reply p0 = 1, no charge.', 'Event 10012 ended with option 99.'; no warp. Frames ref/w1-*, w2-*.",
    "kuluu": "Same menu rows, same Warp prompt defaulting to No, same charge (500 -> 470) and arrival in zone 252. At balance 10 the same three server lines and no warp. Frames kuluu/w1-*, w2-*.",
    "verdict": "matched",
-   "proposed_reason_class": "matched",
+   "proposed_reason_class": "n/a (matched)",
    "reasoning": "Menu text, default cursors, charge and zone arrival match. The runsheet expectation of zone 249 was wrong for this fixture: both clients arrived in 252.",
    "note": "Kuluu opens the dialog only after Tab-targeting the waypoint; Tab first picks the other PC at the same spot."
   },
