@@ -20981,21 +20981,21 @@
    "identity": "november"
   },
   {
-   "scenario": "Auto-Disconnect: a key release alone restarts the idle period",
-   "status": "unverified",
+   "scenario": "Auto-Disconnect: an orphan key-up with no preceding key-down does not restart the idle period",
+   "status": "matched",
    "bead": "kuluu-next-vxne.36",
    "evidence": "Live paired trial, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with the host patch scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 (private game namespace with Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference character Surveyfour (char 15) and Kuluu character Surveyfoun (char 16), both in Southern San d'Oria. Kuluu: target/debug/kuluu sha256 7ccd783d..6cf7 (repo HEAD 69dd08d2 at run time), saved profile with explicit Reference Minimum 30 FPS settings in an isolated HOME. survey-19ec-ud3 2026-12-03 (kuluu-next-udw2). Artifacts artifacts/survey-19ec-ud3/ (idle.log, agent1.events, agent.events, m1-m10.png, ref_end.png) and docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json. Reference: SDL key-up event for scancode 27 with no preceding key-down at T0+1050 s; the warning still came at T0+1112 s (541 s after the click at T0+571 s), so the orphan release did not defer it. Kuluu: key-drive {key:x,up:true} at T0+1050 s; warning at T0+1111 s, no deferral.",
-   "reason": "Not scored. The static rule says a buffered DirectInput release counts as activity, but the host may drop a release for a key that was never down, and the Kuluu release may not reach Bevy as an event. A held key released after a long hold would separate the cases (residual census gap). Kuluu's accept_input counts presses only.",
+   "reason": "Both clients ignored an orphan key-up: reference warning at T0+1112 s and Kuluu at T0+1111 s, neither deferred. A held key released after a long hold (the static rule's buffered release) is a separate residual census gap.",
    "family": "config",
    "identity": "november"
   },
   {
    "scenario": "Auto-Disconnect: after the ending dialog appears the process waits for OK",
    "status": "different",
-   "bead": "kuluu-next-vxne.9.5",
+   "bead": "kuluu-next-vxne.43",
    "evidence": "Live paired trial, reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with the host patch scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 (private game namespace with Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference character Surveyfour (char 15) and Kuluu character Surveyfoun (char 16), both in Southern San d'Oria. Kuluu: target/debug/kuluu sha256 7ccd783d..6cf7 (repo HEAD 69dd08d2 at run time), saved profile with explicit Reference Minimum 30 FPS settings in an isolated HOME. survey-19ec-ud3 2026-12-03 (kuluu-next-udw2). Artifacts artifacts/survey-19ec-ud3/ (idle.log, agent1.events, agent.events, m1-m10.png, ref_end.png) and docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json. Reference: ending dialog from T0+1171 s (artifacts/survey-19ec-ud3/ref_end.png); the process was still alive and answering control 4.5 min later and exited with code 0 only after Enter. Kuluu: the process exited 10 s after the execute line (its ENDING_GRACE_SECS). The 2026-11-28 reference run exited before OK (docs/config-client-local-paired-observations-20261128.json case auto-disconnect).",
-   "reason_class": "undecided",
-   "reason": "Two reference runs disagree: 2026-11-28 exited with the dialog open, this run stayed until OK. The patched host changed only slots 1148, 362 and 363, so the exit path is not obviously the cause. Re-run the no-input case on the patched build and the pinned build to decide whether the 10 s auto-exit in Kuluu is a match or a difference.",
+   "reason_class": "needs-fix",
+   "reason": "The latest reference run held the dialog 4.5 min until OK; Kuluu exits 10 s after execute. The 2026-11-28 run exited with the dialog open, so kuluu-next-vxne.43 requires a fresh run on both reference builds before implementation.",
    "family": "config",
    "identity": "november"
   },
