@@ -2841,7 +2841,7 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-02 survey-19ec-cf1: both spam rows send bits 11/12 equally and leave ordinary shout and tell lines visible in both clients (docs/chat-filter-spam-rows-paired-observations-20261202.json); flagged-spam suppression has no trigger on LSB and is the Term Filter path (kuluu-next-vxne.39). Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "open 2026-12-03 survey-5ef9: no paired Mog Garden sample yet; ready as member 157 of docs/lock-bundle-43ya-runsheet-20261203.md (a37a1776). The prior 'scored' text described the chat-filter spam rows, not Mog Garden, and is withdrawn. Earlier: partial: the alias claim rests on static research; one paired sample is needed (alias rule 2026-12-02). Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "partial: ENABLE_MOG_GARDEN = 1; Mog_Garden/npcs has only Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle scripts; Pond/Coppice/Mineral and furrow actors need verification.",
@@ -13185,7 +13185,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static rule recorded (docs/adventuring-fellow-points-summon-research-20261202.md, zz46 97dba866): no client-side fellow or Allied Tag refusal text, summon uses generic usable-equipment path; spawn and party entry need a 0x00E fellow recipe (registry gap 37)",
+   "state": "scored 2026-12-03 survey-5ef9: split. Fellow spawn and party refusal lines are paired under gaps 'fellow speech lines' and 'party content refusal lines' (survey-e1c4-zz73, synthetic provider). The Allied Tag refusal and eligible-area list are retail-only residuals. No lock-hold trial can reproduce the server summon decision (docs/lock-bundle-43ya-runsheet-20261203.md). Earlier: partial: static rule recorded (docs/adventuring-fellow-points-summon-research-20261202.md, zz46 97dba866): no client-side fellow or Allied Tag refusal text, summon uses generic usable-equipment path; spawn and party entry need a 0x00E fellow recipe (registry gap 37)",
    "reason": "The official update says some past-Vana'diel areas permit fellows, but Allied Tag blocks summoning. Identify one eligible area, then compare unlocked summon, tagged refusal, state cleanup and retry after removing the tag.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. The update does not identify the exact zones or eligibility prerequisites, and no pinned reference trial is recorded.",
    "triage": {
@@ -13207,7 +13207,10 @@
    },
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class d. No fellow-summon or Allied Tag refusal string in any DAT or the DLL; summon is signal-pearl item use and the fellow is a generic 0x00E entity; unlock line 8386 in dialog file 6518. Refusal and summon are server decisions; no-provider. Needs a retail capture of the refusal message id or a 0x00E fellow-spawn fixture choice (Bead kuluu-next-f6s0.27.2.7).",
    "observation_2026_12_02": "2026-12-02 survey-e1c4: server owns eligibility and refusal choice; client lines 6403/6633/8004/12385 recorded",
-   "needs": "kuluu-next-43ya"
+   "scorecard_rows": [
+    "world-render: Dynamic NPC spawn with equipped look kind 1 (Synthfellow): body, hands and legs gear (synthetic provider, not LSB-produced behaviour)",
+    "chat: Fellow refusal zone messages 6403, 6633, 8004 and 12385: text and colour (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "activities",
