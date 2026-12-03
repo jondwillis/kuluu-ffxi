@@ -1,0 +1,45 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-f8a8-w10",
+ "scope": "Self-targeted spell effects reachable without an enemy: avatar summons (Carbuncle 296, Fenrir 297, Ifrit 298, Leviathan 300) and Blink, Stoneskin, Protect. Gaps 703 (op 0x1A spells), 702 (Blink 0x27, Stoneskin 0x28) and 637 (Protect easing) touched.",
+ "identities": {
+  "host": "Mac mini; server xi-trial",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1, runtime 0.2.40, baseline profile via scripts/run-reference.py, control port 54562",
+  "kuluu": "target/idx-pool-3/debug/kuluu sha256 7d34d9d08c35936a..., built Dec 2 05:25, scripts/run-client.py minimal-ui (Reference Minimum, 30 FPS), key-drive 55562",
+  "accounts": "sv2ref1114 (char 11 Surveytwor, reference) and sv2nat1114 (char 12 Surveytwon, Kuluu)",
+  "capture": "t_screenshot (reference, about 3 fps) and key-drive shot (Kuluu, about 1.5 fps) with host timestamps in artifacts/survey-f8a8-w10/*_r.log and *_k.log; send times in *.send. Sheets and comparisons: artifacts/survey-f8a8-w10/*_cmp.png. Cameras not matched exactly (Kuluu chase 4.0)."
+ },
+ "fixture": {
+  "staging": "!changejob SMN 99 then RDM 99, !addspell 296 297 298 300 43 53 54, !pos 147 -49.7 116 100 (West Ronfaure). Pet released with /ja Release between summons.",
+  "restore": "artifacts/survey-f8a8-w10/fixture/before.sql restored through gen_restore.py and sql.sh; a fresh dump equals before.sql except accounts_sessions."
+ },
+ "cases": {
+  "avatar_summons_0x1A": {
+   "gap": 703,
+   "owner": "kuluu-next-dwfc.4.7",
+   "spells": "Carbuncle, Fenrir, Ifrit, Leviathan self-cast, SMN99",
+   "reference": "Cast aura (green orbs, streaks), ground ring with the avatar name, then a large white light burst with shafts and a coloured ground disc (Carbuncle blue crystal and shafts, Fenrir pink-purple disc, Ifrit fire disc, Leviathan white flash and water), the avatar appears inside the burst.",
+   "kuluu": "Cast aura and ring match in order. The avatar is already solid when the ring plays; the burst, shafts, crystal and ground disc are absent for all four.",
+   "verdict": "different, needs-fix. Existing Bead kuluu-next-ptu4.29 (Carbuncle arrival effect) covers it; this trial extends it to Fenrir, Ifrit and Leviathan and adds the early-appearance ordering. Shares the symptom of kuluu-next-dwfc.4.14 (Curilla). Minor extra: Leviathan wings are spread in Kuluu and folded in the reference at the end pose (undecided, animation pose)."
+  },
+  "blink_stoneskin_0x27_0x28": {
+   "gap": 702,
+   "reference_vs_kuluu": "Blink: sparkles, white ring swirl, flare, spiral discs, in the same order and proportion. Stoneskin: sparkles, ground ring, yellow glow, rock spikes, orange swirl, in the same order.",
+   "verdict": "matched at the visible tier (stage order and rough proportion). UV scroll direction and rate stay unresolved at 1.5 to 3 fps."
+  },
+  "protect": {
+   "gap": 637,
+   "verdict": "stage order matches (stars, hexagon, fade). The cyan orb seen in two reference frames was not seen in sampled Kuluu frames; coarse sampling cannot separate absence from a missed frame. Easing not measured."
+  }
+ },
+ "unreached": [
+  "Sleepga II 274, Breakga 365 and Aera 832: validtargets 4 (enemy only, spell_list). Need a spawned enemy on the lock server.",
+  "Gaps 612, 614, 634, 635, 638, 639, 642 to 644, 707: no trigger identified that avoids an enemy, a time or weather gate, or a moving target; not attempted this run. The ROM9/0 file to spell or trigger mapping is not in the repository."
+ ],
+ "cleanup": {
+  "processes": "Both clients ended with /shutdown and exited.",
+  "leases": "account pair sv2, reference-port:54562, kuluu-keydrive-port:55562, build:target/idx-pool-3 released.",
+  "fixture": "restored and verified."
+ }
+}

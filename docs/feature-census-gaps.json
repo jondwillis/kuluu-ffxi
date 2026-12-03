@@ -16086,7 +16086,7 @@
    "owner_bead": "kuluu-next-dwfc.5.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open; w60 Protect sequences look alike; easing not measured | Earlier: open",
+   "state": "open; w60 Protect sequences look alike; easing not measured | Earlier: open | survey-f8a8-w10 2026-12-02: Protect paired again, stage order matches, cyan orb unresolved at sampling rate, easing not measured",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -17269,7 +17269,7 @@
    "owner_bead": "kuluu-next-dwfc.4.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: w50 judged sequence and timing from stills only; scroll direction and rate need a frame-aligned comparison",
+   "state": "partial: survey-f8a8-w10 2026-12-02 paired Blink and Stoneskin self-casts: stage order and proportion matched at 1.5-3 fps (docs/effects-particle-w10-paired-observations-20261202.json); scroll direction and rate still need a frame-aligned comparison | Earlier: open: w50 judged sequence and timing from stills only; scroll direction and rate need a frame-aligned comparison",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17287,7 +17287,7 @@
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-02 (survey-f8a8-w9): Curilla summon paired; visible burst differs (needs-fix kuluu-next-dwfc.4.14, docs/effects-particle-w9-paired-observations-20261202.json). Cause not isolated to 0x1A; other 0x1A spells not run.",
+   "state": "partial 2026-12-02 (survey-f8a8-w9): Curilla summon paired; visible burst differs (needs-fix kuluu-next-dwfc.4.14, docs/effects-particle-w9-paired-observations-20261202.json). Cause not isolated to 0x1A; other 0x1A spells not run. | survey-f8a8-w10 2026-12-02: Carbuncle, Fenrir, Ifrit, Leviathan self-cast paired (docs/effects-particle-w10-paired-observations-20261202.json): cast aura and ring match, arrival burst missing and avatar appears early in Kuluu; different/needs-fix (kuluu-next-ptu4.29, kuluu-next-dwfc.4.14). Sleepga II, Breakga, Aera are enemy-target only: need a lock-server spawn.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
