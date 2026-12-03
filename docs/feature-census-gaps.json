@@ -16460,13 +16460,17 @@
    "owner_bead": "kuluu-next-dwfc.2.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-fish1): paired: server timer 9 s; fight response 9.46-9.66 s ref vs 9.1-9.5 s Kuluu, matched; early reel differs (needs-fix kuluu-next-dwfc.2.4); u16 width residual filed | Earlier: open",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "craft: Fishing: bite wait timer from the s2c 0x037 status-56 timer (9 s on xi-trial) to the fight response",
+    "craft: Fishing: Enter or Esc during the bite wait ends the cast"
+   ],
+   "evidence": "docs/fishing-paired-observations-20261202.json"
   },
   {
    "family": "craft",
@@ -16477,13 +16481,18 @@
    "owner_bead": "kuluu-next-dwfc.2.2",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-fish1): paired: timeout and texts matched; warning about 1.2 s early (needs-fix kuluu-next-dwfc.2.5); arrow scoring arithmetic residual filed | Earlier: open",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "craft: Fishing fight: time limit expiry sends the timeout result at about 30.7 s after the 0x115",
+    "craft: Fishing fight: the 'You don't know how much longer' warning moment",
+    "craft: Fishing fight: give-up, line-break and lost-catch lines"
+   ],
+   "evidence": "docs/fishing-paired-observations-20261202.json"
   },
   {
    "family": "craft",
@@ -16513,13 +16522,17 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-fish1): paired: status-62 results matched within 0.5 s; line break (60) release 5.3 s vs 3.5 s needs-fix kuluu-next-dwfc.2.5; other results and races residual filed | Earlier: open",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "craft: Fishing: release delay after a no-bite, give-up or timeout result (status 62)",
+    "craft: Fishing: release delay after a line break (status 60)"
+   ],
+   "evidence": "docs/fishing-paired-observations-20261202.json"
   },
   {
    "family": "craft",
@@ -16975,7 +16988,7 @@
    "owner_bead": "kuluu-next-f6s0.29.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open | survey-fish1 2026-12-02: attached to lock bundle kuluu-next-4y3c (tracks link on kuluu-next-f6s0.29.11); server:lock held by another worker",
    "reason": "Enter a qualifying catch with Chenon and record the entry menu, confirmation and lines on both clients.",
    "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules",
    "triage": {
@@ -16984,7 +16997,8 @@
     "staging": "Lock server (fishing_contest is one global row), Selbina, one leased character with fishing skill. SQL per docs/trial-staging-recipes-20261201.json recipe fishing-bait-and-contest: save fishing_contest row, set status=2 (ACCEPTING), !addfish a contest fish with size and weight, trade to Chenon. Trade the fish; capture acceptance line. Trade an already ranked fish for refusal.",
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/trial-staging-recipes-20261201.json fishing-bait-and-contest; lock bundle kuluu-next-vw15 (tracks kuluu-next-f6s0.29.11)"
-   }
+   },
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "craft",
@@ -16995,7 +17009,7 @@
    "owner_bead": "kuluu-next-f6s0.29.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open | survey-fish1 2026-12-02: attached to lock bundle kuluu-next-4y3c (tracks link on kuluu-next-f6s0.29.11); server:lock held by another worker",
    "reason": "Open the ranking list at Chenon and record its rows and paging on both clients.",
    "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules",
    "triage": {
@@ -17004,7 +17018,8 @@
     "staging": "Lock server (fishing_contest is one global row), Selbina, one leased character with fishing skill. SQL per docs/trial-staging-recipes-20261201.json recipe fishing-bait-and-contest: save fishing_contest row, set status=2 (ACCEPTING), !addfish a contest fish with size and weight, trade to Chenon. Seed fishing_contest_entries with 100 rows (or a nonempty set), set status=4 (PRESENTING); open Ranking Results (s2c 0x04D fragments) and capture the 100-row list window.",
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/trial-staging-recipes-20261201.json fishing-bait-and-contest; lock bundle kuluu-next-vw15 (tracks kuluu-next-f6s0.29.11)"
-   }
+   },
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "craft",
@@ -17015,7 +17030,7 @@
    "owner_bead": "kuluu-next-f6s0.29.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open | survey-fish1 2026-12-02: attached to lock bundle kuluu-next-4y3c (tracks link on kuluu-next-f6s0.29.11); server:lock held by another worker",
    "reason": "Open the award history at Chenon and record its rows on both clients.",
    "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules",
    "triage": {
@@ -17024,7 +17039,8 @@
     "staging": "Lock server (fishing_contest is one global row), Selbina, one leased character with fishing skill. SQL per docs/trial-staging-recipes-20261201.json recipe fishing-bait-and-contest: save fishing_contest row, set status=2 (ACCEPTING), !addfish a contest fish with size and weight, trade to Chenon. Open Award History at Chenon after seeding a past contest row; restore fishing_contest rows from the pre-image dump after the run.",
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/trial-staging-recipes-20261201.json fishing-bait-and-contest; lock bundle kuluu-next-vw15 (tracks kuluu-next-f6s0.29.11)"
-   }
+   },
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "audio",
@@ -17343,7 +17359,7 @@
    "owner_bead": "kuluu-next-dqg",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-fish1): paired: reference refuses /logout in the fight, Kuluu logs out about 3 s later; needs-fix kuluu-next-yxn4.86 | Earlier: open",
    "reason": "Run /logout in the fight phase on Kuluu with enough bait; the reference refuses it.",
    "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase",
    "triage": {
@@ -17351,7 +17367,11 @@
     "provider": "xi-trial",
     "staging": "Fishing rod, bait and a catchable spot (Selbina dock or Port Windurst) via recipe fishing-bait-and-contest in docs/trial-staging-recipes-20261201.json; one leased character on the Kuluu client. Source: kuluu-next-dqg, FI-C1 audit. Hook a fish, enter the fight phase, /logout, then relog and check rod, bait and state.",
     "discovered": "2026-12-02 survey-485f-h90"
-   }
+   },
+   "scorecard_rows": [
+    "craft: Fishing: /logout during the fight is refused ('You cannot use that command at this time.')"
+   ],
+   "evidence": "docs/fishing-paired-observations-20261202.json"
   },
   {
    "family": "craft",
@@ -17362,7 +17382,7 @@
    "owner_bead": "kuluu-next-dqg",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-fish1): paired for wait and fight (matched); release phase run on the reference only, residual filed | Earlier: open",
    "reason": "Drop the connection during wait and fight on both clients; record the arrival state after relogin.",
    "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase",
    "triage": {
@@ -17370,7 +17390,11 @@
     "provider": "xi-trial",
     "staging": "Fishing rod, bait and a catchable spot (Selbina dock or Port Windurst) via recipe fishing-bait-and-contest in docs/trial-staging-recipes-20261201.json; one leased character on the Kuluu client. Source: kuluu-next-dqg, FI-C1 audit. Cast, wait, bite, fight, release: kill the client network (drop the socket, not /logout) in each phase and relog; record rod and bait state and server action. Same fixture and session as other kuluu-next-dqg phase rows.",
     "discovered": "2026-12-02 survey-485f-h90"
-   }
+   },
+   "scorecard_rows": [
+    "craft: Fishing cleanup: client killed during the wait or the fight arrives idle after relogin and casts again"
+   ],
+   "evidence": "docs/fishing-paired-observations-20261202.json"
   },
   {
    "family": "status",
@@ -17934,12 +17958,11 @@
    "family": "communication",
    "scenario": "Observer emote motions for a Tarutaru F performer (/bow /cheer /wave /clap /point /kneel)",
    "basis": "docs/observer-emotes-paired-observations-20261202.json",
-   "owner_bead": "kuluu-next-ovc4",
+   "owner_bead": "kuluu-next-1yjl.13",
    "priority": 2,
    "confidence": "exists",
    "reachability": "LSB trial: tp4 (Galka) and tp6 (Tarutaru F) pairs in Bastok Mines",
-   "state": "partial: 2026-12-02 survey-emote1 six emote rows scored different with reason class undecided (the reference observer draws a remote Tarutaru F frozen, Kuluu animates); stays open until kuluu-next-ovc4 names the cause and the rows are classified",
-   "reason": "Decide whether the frozen remote Tarutaru F is a reference defect or retail behaviour (kuluu-next-ovc4), then classify the six rows.",
+   "state": "scored 2026-12-02 survey-emote2: six Taru F observer emote rows matched in a clean reference setup; the earlier frozen Taru was a race-independent reference render latch (screen-edge clip), scored as an intentional reference-defect row",
    "residual_of": "Observer view of emote motions beyond /bow and /cheer",
    "triage": {
     "fixture_group": "two-client-social",
@@ -17952,9 +17975,10 @@
     "communication: Observer view of /wave by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
     "communication: Observer view of /clap by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
     "communication: Observer view of /point by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
-    "communication: Observer view of /kneel by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms"
+    "communication: Observer view of /kneel by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Reference remote player stops redrawing (position and animation) after a setPos that leaves it partly clipped by the left screen edge; Kuluu keeps redrawing"
    ],
-   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer"
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup and #cases.reference_remote_latch"
   },
   {
    "family": "communication",
@@ -18010,6 +18034,84 @@
    },
    "residual_of": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
    "evidence": "docs/convex-wall-fountain-paired-observations-20261202.json unresolved"
+  },
+  {
+   "family": "craft",
+   "scenario": "Hook delay: s2c 0x037 status 56 timer above 255 or with the high byte set",
+   "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-dwfc.2.3",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Inject a status 56 with timer 300 and compare when each client sends CheckHook (u16 versus u8 read).",
+   "residual_of": "craft: Hook delay timing from s2c 0x037 (u16 timer at +0x4A on entry to status 0x32 or 0x38)",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "synthetic-provider",
+    "discovered": "2026-12-02 survey-fish1",
+    "staging": "Lock bundle kuluu-next-4y3c: synthetic 0x037 overlay with timer bytes 0x2C 0x01 at +0x4A; observe 300 s versus 44 s wait."
+   },
+   "needs": "kuluu-next-4y3c"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty",
+   "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-dwfc.2.2",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Drive arrow inputs against a known 0x115 and compare the gauge on both clients.",
+   "residual_of": "craft: Fight scoring, warning and timeout on the November pin (4cb22de, game 30261102_0)",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "lock-server",
+    "discovered": "2026-12-02 survey-fish1",
+    "staging": "Lock server with a 0x115 overlay (known stamina, delay, rate); press the shown direction, then the wrong one; video of the gauge."
+   },
+   "needs": "kuluu-next-4y3c"
+  },
+  {
+   "family": "craft",
+   "scenario": "Release delay for rod break, monster and fsh7-9 results and other races",
+   "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Collect rare results and a second race; Hume M 62 matched, 60 differs.",
+   "residual_of": "craft: Release delay after the fight resolves (3.25 s) with packet timestamps",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-fish1",
+    "staging": "xi-trial: more fights with a leased non-Hume character; rare results need a provider to force them."
+   }
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cleanup: disconnect during the release phase on Kuluu",
+   "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-dqg",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Kill the Kuluu client in status 62, wait out the relogin block (12-15 min), relog and recast; reference done.",
+   "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-fish1",
+    "staging": "One leased Kuluu char; kill own pid at status 62 plus 1.2 s; relogin after the server block ends; fixture as survey-fish1."
+   }
   }
  ]
 }
