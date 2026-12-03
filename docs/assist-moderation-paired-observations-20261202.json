@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-19ec-as1",
+ "bead": "kuluu-next-1yjl.35",
+ "scope": "Reference-only observation of the Assist line menu (charlnk) gates and the Warn, Thumbs Up and Mute server replies on xi-trial. Kuluu half: absent, no Assist line menu exists (kuluu-next-1yjl.68).",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, 1280x720, two clients on control ports 54840 and 54850",
+  "server": "xi-trial (LSB, ASSIST_CHANNEL_ENABLED true)",
+  "chars": "Lobbyrone (charid 26, account sv8ref1128) and Lobbykone (charid 28, account sv8nat1128), both gmlevel 5, languages 2"
+ },
+ "fixture": {
+  "staging": "UPDATE chars SET mentor=1 for both while offline; !completerecord 1448 <name>; !zone 235 (Bastok Markets) once per client; notice 'You will be able to use the Assist Channel until ...' (mode 121) confirms eligibility; /mentor typed on each client turns the mentor flag on (the 'M' icon then shows beside the own name; before /mentor the other client's name carried a red '?').",
+  "restore": "chars columns (mentor, zone, position, eminence blob) restored from artifacts/survey-19ec-as1/before.sql through a scratch table; char_stats row, char_flags rows restored; [ASSIST] char_vars deleted; after3.sql differs from before.sql only in char_effects, char_history, char_recast and chars timestamp columns; accounts_sessions empty."
+ },
+ "observations": {
+  "line_form": "Received Assist J line from a gmlevel 5 sender before /mentor: '[GM]Lobbykone(J) : hello J' (mode 220, blue). After the sender typed /mentor the line also carries a flag-style rank icon between the [GM] icon and the name: '[GM][rank icon]Lobbyrone(J) : t2'. The sender echo (mode 219) carries only the rank icon.",
+  "menu_gates": {
+   "mentor_flag_off_observer_rank_icon_absent": "Warn Player, Thumbs Up and Mute Player drawn dimmed (screen p54840_m3.png).",
+   "mentor_flag_on_line_with_rank_icon": "All three enabled (p54850_w1.png).",
+   "mentor_flag_on_line_without_rank_icon": "Warn Player and Thumbs Up dimmed, Mute Player enabled (p54840_g1.png via cropg1.png)."
+  },
+  "warn": "Confirm dialog 'Issue a warning?' (Yes/No, cursor on No). After Yes: issuer log (mode 121) 'You have given a warning to Lobbyrone's message.'; target log (mode 121) 'Someone has issued you a warning for your message.'. A second warning the same day: issuer log (mode 123) 'You have reached the maximum number of warnings that can be issued.'",
+  "thumbs_up": "Confirm dialog 'Give a thumbs up?'. After Yes: issuer (mode 121) 'You have given a thumbs up to Lobbyrone's message.'; target (mode 121) 'You have received a thumbs up for your message.'. A second thumbs up: issuer (mode 123) 'You have reached the maximum number of thumbs up that can be issued.'",
+  "mute": "Confirm dialog 'Add to the Mute list?'. After Yes on xi-trial the issuer log shows (mode 123) 'An error has occurred.' for a gmlevel 5 mentor-flag-on char with no mastery rank; no Mute notice. The target gets no line. Success path (notices 311, 335) unobserved.",
+  "server_state": "char_vars after the run: '[ASSIST][ThumbsUp]Cooldown' and '[ASSIST][Warnings]Cooldown' on the issuer, '[ASSIST][Evaluations]Today' on the target. No Mute list row; char_flags.muted stayed 0.",
+  "menu_navigation": "keys f, Enter open the full-screen log; Enter on a line opens menu charlnk. The menu cursor is remembered across openings and the log cursor starts on the last line of the window, so confirm each step with a screenshot. Frames: artifacts/survey-19ec-as1/p54850_t3.png, p54850_w2.png, p54850_mu3.png."
+ },
+ "unresolved": [
+  "Mute success notices and Mute List removal (need mastery rank 6 on the issuer).",
+  "Notices 316-318 (muted or warned sender blocks).",
+  "Kuluu half of every row: Kuluu has no Assist line menu (kuluu-next-1yjl.68)."
+ ]
+}
