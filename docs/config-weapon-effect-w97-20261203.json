@@ -1,0 +1,32 @@
+{
+ "schema": "w97 weapon effect re-trial",
+ "worker": "survey-f8a8-w97",
+ "date": "2026-12-03",
+ "identity": {
+  "host": "JonathaMini8044",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de",
+  "reference_profile": "baseline",
+  "kuluu_binary": "target/debug/kuluu (graphics profile saved)",
+  "server": "xi-trial",
+  "zone": "West Ronfaure",
+  "characters": "reference Surveythrr (id 13, WAR 99, Fermion Sword 20694 main); Kuluu Surveythrn (id 14, WAR 99, Fermion Sword)",
+  "windows": "reference 1280x720, Kuluu 1280x800; clocks unmatched"
+ },
+ "cases": {
+  "defaults": "Config > Misc. 3 Weapon Effect ON and Party Icon Display ON on both clients on this fixture (r_c5/r_c6, k_c6/k_c7).",
+  "reference_on_engaged": "ON: blade glow while engaged (r_eng_on_*); Kuluu shows hilt only (k_eng_on_*). Re-confirms row 1 difference (vxne.6.9).",
+  "reference_off_while_drawn": "OFF set while drawn: reference loop keeps running (r_we_off_while_drawn_*); Kuluu has no loop either way (k_we_off_while_drawn_*). Re-confirms row 2 difference.",
+  "redraw_off": "Redraw with OFF: no glow in either client (r_redraw_off_*, k_redraw_off_*). Row 4 stays matched.",
+  "damage_display": "Not scored. Own melee hits were not obtainable: the reference reports 'Unable to see the Forest Hare.' for every attack (character heading stayed 0 despite lockon, key turns and engage via !exec), so the Log/Both/Screen comparison for own hits was not run. Monster hit and miss lines and a floating 'Miss!' over the player were seen in the reference at the default Damage Display setting only.",
+  "party_icon": "Party two characters not run. Default ON/ON reading only; alliance-peer icons need four characters.",
+  "unrun": [
+   "NIN sub-hand re-trial",
+   "weapon-skill action",
+   "Damage Display Log/Both/Screen own hits",
+   "Party Icon Display with nearby party member"
+  ],
+  "restore": "Weapon Effect set back to ON on both clients; chars 13 and 14 charid tables restored from before.sql and verified identical (char_flags disconnecting reset to 0); accounts_sessions rows for 1010/1011 deleted; leases released."
+ },
+ "frames": "artifacts/survey-f8a8/w97 (git-ignored)"
+}

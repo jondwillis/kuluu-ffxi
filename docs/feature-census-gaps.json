@@ -4440,7 +4440,8 @@
     "config: Config > Misc. 3 Weapon Effect OFF takes effect at the next draw: a loop already running continues until sheathe, a redraw with OFF shows no glow, and switching ON again does not restart the glow until the next draw",
     "config: Config > Misc. 3 Weapon Effect ON with a drawn-weapon-effect weapon in the sub hand (NIN, Bronze Sword main, Fermion Sword sub): only the sub-hand blade flashes and glows on draw",
     "config: Config > Misc. 3 Weapon Effect OFF before draw: drawing and sheathing an effect weapon shows no flash and no glow"
-   ]
+   ],
+   "observation_2026_12_03": "w97 2026-12-03 (survey-f8a8-w97): re-trial with Fermion Sword on WAR 99, West Ronfaure: ON engaged glow in the reference and hilt only in Kuluu; OFF while drawn keeps the reference loop; redraw with OFF no glow in either; see docs/config-weapon-effect-w97-20261203.json. NIN sub hand and weapon skill not rerun."
   },
   {
    "family": "config",
