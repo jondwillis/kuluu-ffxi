@@ -9309,7 +9309,7 @@
    "owner_bead": "kuluu-next-f6s0.27.12.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 survey-e1c4 zz60: score widget re-run, still missing in Kuluu; mode2-flammes-none and team0/team1 not run. Earlier: partial: mode 2 score widget and allegiance icon paired (85831b37); Flamme seize, burner and team/suppressed variants remain",
+   "state": "scored 2026-12-02 (survey-ak2): Brenner Flamme state paired in zone 44 under allegiance 5/6; both clients observed, Kuluu differences carry needs-fix rows | Earlier: partial: 2026-12-02 survey-e1c4 zz60: score widget re-run, still missing in Kuluu; mode2-flammes-none and team0/team1 not run. Earlier: partial: mode 2 score widget and allegiance icon paired (85831b37); Flamme seize, burner and team/suppressed variants remain",
    "triage": {
     "fixture_group": "brenner-provider",
     "reachable_on_xi_trial": "no: needs an active two-team Brenner match; enum/brenner.lua only.",
@@ -9336,16 +9336,26 @@
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: Brenner synthetic fixtures (brenner-provider) for Flamme seize, burner lighting and Complete defense. Evidence: No LSB Brenner content.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Registry fixtures brenner-0x0e6-mode2-* and zone-msg-brenner-44-74xx are in ak76; allegiance 5/6 then restore 1. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
-   "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited.",
+   "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited. Paired: docs/ak76-lock2-paired-observations-20261202.json D1 (flammes, flammes-none, team0, team1, suppressed: reference widget and burner pips, Kuluu none); docs/ak76-lock3-paired-observations-20261202.json B1 and docs/ak76-lock4-paired-observations-20261202.json B1 (zone 44 texts 7440, 7468-7484, 7602); docs/ak76-conflict-text-paired-observations-20261202.json S6 (scoreboard Flamme glyphs).",
    "owner_history": [
     "kuluu-next-f6s0.27.12"
    ],
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (HUD) + b (text). Scoreboard HUD 0x10220a90 gated at 0x10220a20 on own-entity flag 0x1d0 bit 0x400, set by 0x1008e290 when allegiance (s2c 0x037 u32@0x34>>21) is in 2..0x63 and not 0x28..0x2B. s2c 0x0E6 handler 0x100a21c0 accepts flags (u16@4&0x3F)=1, modes 1 (two u32 globals), 2 (petra, score, scoreboard, match points/set, flammes on own entity; needs zone-ready), 3 (Scout reply). LSB has no 0x0E6 sender: no-provider. Draw branches on allegiance 5/6 for Flamme rows; zone-44 text 7440, 7468-7482, 7567-7568 via 0x02A. Recipe: xi-survey bundle ak76, Bead kuluu-next-f6s0.27.12.1: !zone 44, !setallegiance 5, inject brenner-0x0e6-flammes-team0/-team1/-suppressed and the zone-msg fixtures. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): Brenner adds a Flamme row under allegiance 5/6; Petra row always draws. Own half (Flammes >> 16*own) with own = Scoreboard[0] clamped 0..2; burner count from low-half bits 2,5,8,11,14; burner i lit at bit 3i. Any Scoreboard[1]&7 suppresses the HUD under 5/6. Recipe: !setallegiance 5, inject none/flammes/team0/team1/suppressed.",
    "scorecard_rows": [
-    "instances: Brenner: s2c 0x0E6 mode 2 score widget and allegiance nameplate icon"
+    "instances: Brenner: s2c 0x0E6 mode 2 score widget and allegiance nameplate icon",
+    "hud: Brenner: Flamme burner widget from 0x0E6 mode 2 under allegiance 5 (synthetic provider)",
+    "instances: Ballista: mode 2 scoreboard with Flamme glyphs and Flamme count (synthetic provider)",
+    "nameplate: Conflict: FlammeFlg Flamme-holder glyph on a remote plate via 0x067 (synthetic provider)",
+    "instances: Brenner: zone texts 7468, 7469 and 7480 under allegiance 5 (synthetic provider)",
+    "instances: Brenner: zone text 7440 match-start line keeps the word \"opposing\" (synthetic provider)",
+    "instances: Brenner: zone texts 7470 and 7484 keep the leading name placeholder spaces (synthetic provider)",
+    "instances: Brenner: zone texts 7473-7475, 7478, 7479, 7482 and 7483 under allegiance 5 (synthetic provider)",
+    "instances: Brenner: zone texts 7471, 7476, 7477 and 7481 keep their leading placeholder spaces (synthetic provider)",
+    "instances: Brenner: zone text 7472 captured-the-Flamme line shows the capturing player's name (synthetic provider)",
+    "instances: Brenner: zone text 7602 Petra consumption with an empty chocobo name (synthetic provider)",
+    "instances: Brenner: zone texts 7488-7490, 7522, 7523 and 7586 (synthetic provider)"
    ],
-   "observation_2026_12_02": "survey-e1c4-zz14 ak76 hold (85831b37) | 2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): score widget re-run, still missing in Kuluu; mode2-flammes-none and team0/team1 not run",
-   "needs": "kuluu-next-ak76"
+   "observation_2026_12_02": "survey-e1c4-zz14 ak76 hold (85831b37) | 2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): score widget re-run, still missing in Kuluu; mode2-flammes-none and team0/team1 not run | survey-ak2 verified lock2 D1, lock3 B1, lock4 B1 and conflict-text S6 against the rows"
   },
   {
    "family": "instances",
@@ -14883,15 +14893,15 @@
   },
   {
    "family": "status",
-   "scenario": "Check window: Ballista chevron count and the \"checks your Ballista data\" line",
+   "scenario": "Check window: Ballista chevron row and chevron chat line from 0x0C9",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
    "reachability": "synthetic-provider (packet-injection): fixture ballista-0x0c9-general-chevrons",
-   "state": "partial: static contract recorded (kuluu-next-f6s0.27.2 comment by survey-aabd-r1; pinned 4cb22de1, check window draw 0x10135380); synthetic 0x0C9 trial kuluu-next-f6s0.27.2.6 in lock bundle kuluu-next-ak76 (survey-485f 2026-12-02 bookkeeping) | Earlier: open 2026-11-29",
+   "state": "scored 2026-12-02 (survey-ak2): narrowed to the 0x0C9 chevron row and chat line; 219/227 carrier split to a residual gap | Earlier: partial: static contract recorded (kuluu-next-f6s0.27.2 comment by survey-aabd-r1; pinned 4cb22de1, check window draw 0x10135380); synthetic 0x0C9 trial kuluu-next-f6s0.27.2.6 in lock bundle kuluu-next-ak76 (survey-485f 2026-12-02 bookkeeping) | Earlier: open 2026-11-29",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
-   "evidence": "The 0x0C9 inspect packet carries BallistaChevronCount/Flags (LSB header) and ROM/27/76.DAT 227 holds the line; no provider qualified.",
+   "evidence": "The 0x0C9 inspect packet carries BallistaChevronCount/Flags (LSB header) and ROM/27/76.DAT 227 holds the line; no provider qualified. Paired: docs/ak76-lock2-paired-observations-20261202.json C1 (reference chevron row 'x 12' and mode 121 line; Kuluu no row) and docs/ak76-lock3-paired-observations-20261202.json B2 (Kuluu no chat line with log visible).",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
@@ -14911,7 +14921,10 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Fixture ballista-0x0c9-general-chevrons has lock_bundle None (flags0 variant is in ak76); set it when the registry is next edited. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a. 0x0C9 handler 0x100e5c30 stores u32@0x2C, ChevronFlags bit0 (u8@0x30) and BallistaFlags u16@0x32 for the Check window draw; bit1 with nonzero MesNo (u32@0x34) prints MesNo with five params via shared printer 0x100a1ab0. LSB 0x0C9 hard-codes these to 0: no-provider. Recipe: Bead kuluu-next-f6s0.27.2.6: !setallegiance 2 both, A /check B, inject ballista-0x0c9-general-chevrons with UniqNo/ActIndex filled, capture. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): 0x0C9 handler 0x100e5c30 drops records unless UniqNo/ActIndex match the pending check. ChevronCount u32@44, byte 48 bit0 icon, u16@50 target allegiance; draw 0x10135380 replaces the linkshell line with icon + 'x <count>' when both allegiances are 2..6. Byte 48 bit1 with MesNo prints 76.DAT 219 'Chevrons earned'. Entry 227 is server-sent. Kuluu equip_inspect.rs stops at offset 40 and check_view.rs has no chevron row.",
-   "needs": "kuluu-next-ak76"
+   "scorecard_rows": [
+    "check: Check window: Ballista chevron row from 0x0C9 (synthetic provider)",
+    "instances: Check window: Ballista chevron chat line (mode 121) after 0x0C9 (synthetic provider)"
+   ]
   },
   {
    "family": "status",
@@ -17154,7 +17167,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: 2026-12-02 survey-ak2: the mode 3 Rook and no-Rook packet is paired under the parent row. A Petra-dependent Scout gate was not observed: no fixture or trial varies Petra possession for Scout.",
    "reason": "Trial the flagged 0x0E6 Scout packet with and without a Petra and record the text on both clients.",
    "residual_of": "instances: Ballista: Rook proximity chat lines",
    "triage": {
@@ -17175,7 +17188,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: 2026-12-02 survey-ak2: ak76-lock1 G4 and lock4 not_run show Sprint unreachable on the level 1 trial character; the Petra-held gate (code 0x17) was not reached on either client.",
    "reason": "Trial the flagged 0x0E6 Sprint packet with and without a Petra and record the text on both clients.",
    "residual_of": "instances: Ballista: Rook proximity chat lines",
    "triage": {
@@ -17185,7 +17198,7 @@
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixtures in lock bundle kuluu-next-ak76"
    },
-   "needs": "kuluu-next-ak76"
+   "needs": "kuluu-next-f6s0.27.2.15"
   },
   {
    "family": "npc",
@@ -18112,6 +18125,23 @@
     "discovered": "2026-12-02 survey-fish1",
     "staging": "One leased Kuluu char; kill own pid at status 62 plus 1.2 s; relogin after the server block ends; fixture as survey-fish1."
    }
+  },
+  {
+   "family": "status",
+   "scenario": "Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier",
+   "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
+   "owner_bead": "kuluu-next-f6s0.27.2.20",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "synthetic-provider (packet-injection): fixture ballista-0x0c9-general-chevrons",
+   "state": "open",
+   "reason": "0x053 injection of 219 and 227 was paired (conflict-text S10b, S10c) but the reference printed uninitialised bytes from short fixtures. Real carrier of 219/227 is unidentified. Needs full-length fixtures.",
+   "triage": {
+    "fixture_group": "unsupported-content-provider",
+    "survey_ak2": "2026-12-02 split from the chevron gap; observations in docs/ak76-conflict-text-paired-observations-20261202.json S10b/S10c are undecided rows, not a score"
+   },
+   "residual_of": "status: Check window: Ballista chevron row and chevron chat line from 0x0C9",
+   "needs": "kuluu-next-f6s0.27.2.20"
   }
  ]
 }

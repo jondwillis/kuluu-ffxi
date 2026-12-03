@@ -26467,6 +26467,26 @@
    "reason_class": "intentional",
    "intent": "reference-defect",
    "reason": "Observed 2026-12-02 survey-emote2. A reference observer that sees a remote player moved by GM setPos so the model is partly cut off by the left screen edge keeps drawing that model at the clipped position and pose through later setPos moves and emotes, until the observer relogs. Reproduced twice with a Tarutaru F performer and twice with a Galka performer (not race specific); the same coordinates fully on screen, a far-left spot fully on screen, and a right-edge spot do not latch. The observer's entity list reports the new position and the emote chat line prints, and a fresh login draws the correct position, so the data reached the client and the render state is wrong. Retail animates other players' emotes, so a permanent latch is not a feature; Kuluu redrawing each frame is the correct behaviour and must not copy it. Whether the original code or the translation causes it is unresolved (no function-level read done); kuluu-next-ovc4 keeps that as an optional upstream note. Kuluu was not paired at the clipped position; its remote entities follow server positions each frame."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: system message 219 Chevrons earned from 0x053 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.20",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S10b (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Reference prints leftover buffer bytes for the short fixture; Kuluu prints zeros or an empty name. Recheck with full-length parameters before classing."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: system message 227 checks your Ballista data from 0x053 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.20",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S10c (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Reference prints leftover buffer bytes for the short fixture; Kuluu prints zeros or an empty name. Recheck with full-length parameters before classing."
   }
  ]
 }
