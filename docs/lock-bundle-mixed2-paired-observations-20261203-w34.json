@@ -1,0 +1,198 @@
+{
+ "bundle": "mixed2 (kuluu-next-ak76, 9mxi, 43ya, jo28, sgqb, 2xn8, yzry)",
+ "runsheet": "docs/lock-bundle-mixed2-runsheet-20261203.md (L1, B1 partial)",
+ "actor": "survey-4ce9-w34",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "game_hash": "30261102_0",
+  "reference_pin": "4cb22de1 (baseline profile; 1280x720)",
+  "lsb": "73e01519",
+  "kuluu_commit": "cd8a2e1e (main)",
+  "kuluu_exe_sha256": "8ce68124f37255880d807115e17564b91db6b65d038595206c2e145a35f79d39",
+  "settings": "reference baseline profile via scripts/run-reference.py; Kuluu via scripts/run-client.py minimal UI, 30 FPS, key drive 54441 and agent socket /tmp/k34.sock; frames under artifacts/survey-4ce9-w34/ref and kuluu",
+  "characters": {
+   "reference": "Surveytwor (charid 11)",
+   "kuluu": "Surveytwon (charid 12)"
+  },
+  "staging": "!pos 26 2.1 -5.1 230 on both; rendered 0x00D/0x075 packets via synthetic provider; G03 cleanup",
+  "provenance": "synthetic provider (not LSB-produced behaviour)"
+ },
+ "members": [
+  {
+   "id": "797 nameplate-0x00d-remote-bi0-bi7",
+   "gaps": [
+    797
+   ],
+   "owner_members": [
+    "797"
+   ],
+   "scenario": "Target header icon for a remote PC with BallistaInfo 0-7 (and T7 render bits), Southern San d'Oria 230, both clients target the other character.",
+   "inputs": [
+    "reference: !inject synthetic/<state>-Surveytwon.bin, control target 1025, shot",
+    "Kuluu: !inject synthetic/<state>-Surveytwor.bin (spawn packet, SendFlg patched to 0x1F), agent move heading 64, Tab until world_input selected id 11, shot",
+    "states nb0..nb7, nbt7, nbt7g; cleanup G03 on both"
+   ],
+   "reference": "Target window shows a header glyph per BallistaInfo: nb0 green shield, nb1 red banner, nb2 blue emblem, nb3 yellow emblem, nb4 and nb6 blue flag, nb5 and nb7 green shield; the target name colour also changes (nb1 red, nb2 blue, nb3 yellow, nb4 and nb6 cyan, others green). nbt7 and nbt7g keep the green shield.",
+   "kuluu": "Target window header draws no glyph for nb0-nb7 and nbt7g; the name stays green in every state. nbt7 alone shows a red question mark glyph at the right of the header.",
+   "verdict": "Kuluu lacks the per-BallistaInfo Target header glyph and name colour for 8 of 10 states",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Information the reference shows (team glyph and colour) is absent in Kuluu; no remaster rationale.",
+   "note": "T7 self case (0x037) not producible (runsheet section 8). Kuluu does not receive the real remote PC from the server (0x00D SendFlg 0x04 is General only), so the spawn packet was rendered with SendFlg 0x1F. Kuluu set_cursor_target agent command does not open the Target window; Tab with facing is the working route.",
+   "frames": {
+    "ref": [
+     "artifacts/survey-4ce9-w34/ref/797-nb0.png",
+     "artifacts/survey-4ce9-w34/ref/797-nb1.png",
+     "artifacts/survey-4ce9-w34/ref/797-nb2.png",
+     "artifacts/survey-4ce9-w34/ref/797-nb3.png",
+     "artifacts/survey-4ce9-w34/ref/797-nb4.png",
+     "artifacts/survey-4ce9-w34/ref/797-nb5.png",
+     "artifacts/survey-4ce9-w34/ref/797-nb6.png",
+     "artifacts/survey-4ce9-w34/ref/797-nb7.png",
+     "artifacts/survey-4ce9-w34/ref/797-nbt7.png",
+     "artifacts/survey-4ce9-w34/ref/797-nbt7g.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-4ce9-w34/kuluu/797-nb0.png",
+     "artifacts/survey-4ce9-w34/kuluu/797-nb1.png",
+     "artifacts/survey-4ce9-w34/kuluu/797-nb2.png",
+     "artifacts/survey-4ce9-w34/kuluu/797-nb3.png",
+     "artifacts/survey-4ce9-w34/kuluu/797-nb4.png",
+     "artifacts/survey-4ce9-w34/kuluu/797-nb5.png",
+     "artifacts/survey-4ce9-w34/kuluu/797-nb6.png",
+     "artifacts/survey-4ce9-w34/kuluu/797-nb7.png",
+     "artifacts/survey-4ce9-w34/kuluu/797-nbt7.png",
+     "artifacts/survey-4ce9-w34/kuluu/797-nbt7g.png"
+    ],
+    "sheet": "artifacts/survey-4ce9-w34/sheet-797-all.png"
+   }
+  },
+  {
+   "id": "232 objective-rows-hud",
+   "gaps": [
+    232
+   ],
+   "owner_members": [
+    "232"
+   ],
+   "scenario": "Odyssey, Sortie and Domain Invasion gauges: 0x075 objective rows, scoreboard and help line, injected to both clients in zone 230.",
+   "inputs": [
+    "!inject synthetic/<name>.bin on both, 3.5 s apart, one shot each: objective-rows-ffff, objective-rows-fffe-negative, objective-scoreboard, objective-help-behemoth, objective-help-close",
+    "cleanup: objective-clear-empty on both"
+   ],
+   "reference": "Top-left objective rows draw for rows-ffff (5 rows) and rows-fffe-negative (3 rows), a scoreboard list (3 rows) for objective-scoreboard, and an Objectives help bar 'Vanquish the behemoth!' for help-behemoth; help-close removes it.",
+   "kuluu": "No objective rows, scoreboard or help bar drawn for any injection; frames identical to baseline.",
+   "verdict": "Kuluu draws no 0x075 objective HUD",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Reference shows gauges and help text; Kuluu shows nothing.",
+   "note": "Synthetic packets only; real Odyssey/Sortie content not exercised.",
+   "frames": {
+    "ref": [
+     "artifacts/survey-4ce9-w34/ref/232-objective-rows-ffff.png",
+     "artifacts/survey-4ce9-w34/ref/232-objective-rows-fffe-negative.png",
+     "artifacts/survey-4ce9-w34/ref/232-objective-scoreboard.png",
+     "artifacts/survey-4ce9-w34/ref/232-objective-help-behemoth.png",
+     "artifacts/survey-4ce9-w34/ref/232-objective-help-close.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-4ce9-w34/kuluu/232-objective-rows-ffff.png",
+     "artifacts/survey-4ce9-w34/kuluu/232-objective-rows-fffe-negative.png",
+     "artifacts/survey-4ce9-w34/kuluu/232-objective-scoreboard.png",
+     "artifacts/survey-4ce9-w34/kuluu/232-objective-help-behemoth.png",
+     "artifacts/survey-4ce9-w34/kuluu/232-objective-help-close.png"
+    ],
+    "sheet": "artifacts/survey-4ce9-w34/sheet-232.png"
+   }
+  }
+ ],
+ "not_reached": [
+  {
+   "id": "B1 796",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B1 536",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B1 409",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B1 791",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B1 792",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B2 414/415",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B3 448/692",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B4 494",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B5 389/529/371",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B6 372/522",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B7 522 Shabi",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B8 523",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B9 362-365",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B10 444",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B11 445/446",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  },
+  {
+   "id": "B12 onward",
+   "gaps": [],
+   "reason": "Not reached: worker session context budget exhausted after B1 members 797 and 232; lock held with time remaining, no fixture failure."
+  }
+ ],
+ "fixture_corrections": [
+  "!pos takes no heading argument (last argument is a player name); G21 heading dropped.",
+  "Reference logged into the Mog House; fixed with !pos 26 2.1 -5.1 230.",
+  "Kuluu does not create the remote PC from the server 0x00D (SendFlg 0x04); render the spawn packet with SendFlg 0x1F plus position, speed, look and name.",
+  "Kuluu set_cursor_target has no effect; use agent move heading 64 then Tab.",
+  "Client pose y and z are swapped relative to GM pos_y and pos_z."
+ ],
+ "cleanup": "G03 !setallegiance 1 on both; objective-clear-empty injected on both; clients stopped by own PIDs; lock released; leases released."
+}
