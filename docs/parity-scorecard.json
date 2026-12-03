@@ -26895,8 +26895,8 @@
    "status": "different",
    "bead": "kuluu-next-yxn4.82",
    "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_a2.png, k_a3.png, k_n5.png, r_a2.png, r_a3.png, r_n3.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason_class": "undecided",
-   "reason": "Same text and order. Reference prints Atma effect, cost and Rune pages in the chat log with a continue arrow and shows only the choice menu bottom-left. Kuluu opens a centred titled window with 'Enter to continue' for each page and for the choice menus. Question: is a windowed page presentation inside the 0.9 tolerance, given the same text, order and keys? Not decided here.",
+   "reason_class": "needs-fix",
+   "reason": "Same text and order, but Kuluu moves the information: the reference prints the pages in the chat log with a continue arrow and keeps only the choice menu bottom-left; Kuluu opens a centred titled window per page and per menu. Location and window type are layout and emphasis, so this is outside the 0.9 tolerance (survey-19ec decision 2026-12-03). Same presentation owner as the long event menu case, needs kuluu-next-yxn4.82.",
    "identity": "november"
   },
   {
@@ -26958,10 +26958,10 @@
    "family": "content",
    "scenario": "Nyzul Isle: 'Floor 1 objective complete. Rune of Transfer activated.' leading glyph",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.72",
+   "bead": "kuluu-next-f6s0.27.72.1",
    "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_m1.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason_class": "undecided",
-   "reason": "Text matches. The reference log shows a stray glyph in front of 'loor' (control bytes at the start of the string); Kuluu prints a clean 'Floor 1 ...'. Question: does the original client draw a glyph there, or is this a reference translation defect to investigate before settling?",
+   "reason_class": "needs-fix",
+   "reason": "Text matches. The reference draws a glyph for the leading control bytes; Kuluu drops them. The recomp formatter translates the original, so the glyph is the original client output for this string, and Kuluu should render the same bytes the same way (survey-19ec decision 2026-12-03). If the control-byte trace shows a translation defect, reclassify as intentional reference-defect. Needs kuluu-next-f6s0.27.72.1.",
    "identity": "november"
   },
   {
