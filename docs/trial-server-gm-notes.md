@@ -9,6 +9,7 @@ See [Kuluu hosts](hosts.md) for the services and [the synthetic provider](synthe
 - [Server time and weather](#server-time-and-weather)
 - [Staging characters](#staging-characters)
 - [Hazards](#hazards)
+- [Delivery rows and the message viewer](#delivery-rows-and-the-message-viewer)
 - [Scenarios](#scenarios)
 
 ## GM commands
@@ -56,3 +57,24 @@ See [Kuluu hosts](hosts.md) for the services and [the synthetic provider](synthe
 - Port Jeuno airship departures on `xi-trial` follow `unix_time mod 864`: Bastok 182.5, Kazham 384.5, San d'Oria 614.5, Windurst 830.5 s.
   Event `0x032` arrives about 0.3 s before the departing `0x00E`.
 - Zone-in shows an Abyssea dialog that blocks the board event. Dismiss it (reference: Enter; Kuluu: `end_event`).
+
+## Delivery rows and the message viewer
+
+Surveyed 2026-12-03 (survey-5ef9-w34), read-only on `xi-trial`.
+
+- `delivery_box` has no title or message column: `charid, charname, box, slot, itemid, itemsubid, quantity, extra, senderid, sender, received, sent`.
+  The `xi_map` binary reads only these columns. The delivery slot text (see [delivery box 0x04B](delivery-box-0x04b.md)) shows the sender name and no title or body.
+- `accounts_messages` (`accid, name, sender_accid, type, data, sent`) is empty. No `xi_map`, `xi_search`, `xi_connect` or `xi_world` string names it, and no Lua script does.
+  No route fills the From/Title/Message viewer, so Title and Message cannot carry a dictionary term on LSB.
+- The only reachable text is the sender name (`sender`, 15 characters). The static research masks Title and Message, not From, so a sender row tests nothing new.
+  Use it only as a probe of the delivery slot text. Dictionary term from the earlier pair: `fuck` (masks to `????`).
+- Probe (recipient is the paired worker's leased character, here char 9; use a free `slot` 0 to 7 of `box` 1 and keep the sender off any real character):
+
+```sql
+INSERT INTO delivery_box (charid, charname, box, slot, itemid, itemsubid, quantity, senderid, sender, received, sent)
+VALUES (9, 'Surveyref', 1, 7, 4096, 0, 1, 0, 'fuck', 0, 0);
+-- cleanup
+DELETE FROM delivery_box WHERE charid = 9 AND box = 1 AND slot = 7 AND sender = 'fuck';
+```
+
+  Stage the Mog House first (see Staging characters). Check `SELECT slot FROM delivery_box WHERE charid = 9 AND box = 1` before choosing the slot.

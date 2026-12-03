@@ -20331,12 +20331,12 @@
    "basis": "Residual of 'Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)' after survey-5ef9-w6 paired rows (2026-12-03).",
    "existing_row": null,
    "residual_of": "config: Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
-   "reachability": "Needs a delivery-box mail fixture carrying a dictionary term.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
+   "reachability": "No LSB route on xi-trial: delivery_box has no title or message column and accounts_messages is unused by the server. Only the sender name is settable; see docs/trial-server-gm-notes.md.",
+   "state": "open: unreachable on xi-trial for Title and Message (survey-5ef9-w34, 2026-12-03). Needs a different server or a retail-like mail source.",
    "triage": {
     "fixture_group": "config-client-local",
-    "reachable_on_xi_trial": "yes",
-    "staging": "Set a search comment and a message title with the word; read the Search and message viewer output on the reference and Kuluu with ON and OFF.",
+    "reachable_on_xi_trial": "no",
+    "staging": "Title and Message cannot be staged on LSB. Optional From probe: one delivery_box row with sender 'fuck' (recipe in docs/trial-server-gm-notes.md, Delivery rows and the message viewer).",
     "provider": "client-local",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
    }
