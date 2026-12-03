@@ -11390,7 +11390,8 @@
    ],
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Log routing is client-local; the option storage is not fully decoded. Recipe: xi-trial pair, Multi-window Vertical. Log > Window 2 > For Self evade/effects row ON, Window 1 same row OFF. Fight the hare. Expect own evade and effect lines only in Window 2. The full For Self list may scroll; check it.",
    "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 Kuluu only: with Multi-window Vertical, For Self evade row ON in Window 2 and OFF in Window 1 routes \"misses\" lines to Window 2 only, hits to Window 1. Reference For Self routing not observed (before-values unrecorded, mob not aimed at the reference char).",
-   "observation_2026_12_02": "survey-e1c4-yd 2026-12-01 reference half (artifacts/survey-e1c4-yd/ref/gall.png): For Self evade row routes to Window 2 only, own hits in Window 1; matches xw Kuluu."
+   "observation_2026_12_02": "survey-e1c4-yd 2026-12-01 reference half (artifacts/survey-e1c4-yd/ref/gall.png): For Self evade row routes to Window 2 only, own hits in Window 1; matches xw Kuluu.",
+   "needs": "kuluu-next-7aba"
   },
   {
    "family": "config",
@@ -11425,7 +11426,8 @@
    ],
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Battle categories map to selectors in the 0x0B4 words: the top 2 bits pick the word and the low 30 bits the mask. The line is suppressed before Damage Display. Recipe: two clients; the second client fights a nearby mob. Toggle Attacks by party / by others ON. Expect their hit lines suppressed and their monster's lines kept.",
    "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 paired observer: Attacks/Missed by others and Missed by foes ON suppress no monster lines against a non-party partner in either client (matched). Partner own attack lines and by-party rows open; Kuluu agent engage had no effect.",
-   "observation_2026_12_02": "survey-e1c4-yd 2026-12-01 party observer: reference 'Attacks by party' ON hides partner hit lines; Kuluu does not (different). | survey-e1c4-yf: System Lv 1-3 not observed (map crash). Static spec from recomp: Lv>=1 hides 'Equipment removed.'; Lv>=2 hides s2c 0x108/0x106/0x107 lines; Lv3 countdowns server-gated. Rerun needed."
+   "observation_2026_12_02": "survey-e1c4-yd 2026-12-01 party observer: reference 'Attacks by party' ON hides partner hit lines; Kuluu does not (different). | survey-e1c4-yf: System Lv 1-3 not observed (map crash). Static spec from recomp: Lv>=1 hides 'Equipment removed.'; Lv>=2 hides s2c 0x108/0x106/0x107 lines; Lv3 countdowns server-gated. Rerun needed.",
+   "needs": "kuluu-next-7aba"
   },
   {
    "family": "config",
