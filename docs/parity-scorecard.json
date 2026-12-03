@@ -29804,6 +29804,35 @@
    "reason_class": "needs-fix",
    "reason": "Reference: plain arrow, no carried icon, release over world does nothing and the list stays open. Kuluu: pressing the row uses the item at once (sub_target arrow) and draws no pointer sprite. The carried-icon absence matches.",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "identity": "november",
+   "scenario": "Target window name colour and crest when targeting the own character (allegiance 2..6)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.8",
+   "evidence": "docs/trial-allegiance-staging-paired-observations-survey-5ef9-w49-20261203.json; artifacts/survey-5ef9-w49/ (git-ignored); frames g1-a2..a6, g1-montage.png",
+   "reason": "Reference own target name takes the own-plate colour with a crest (2 blue, 3 yellow, 4 blue-teal, 5 green, 6 blue-teal); Kuluu uses the remote mapping (2 red, 3 blue, 4 yellow-green, 5 blue-teal, 6 green) with the '?' marker (survey-5ef9-w49).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "nameplate",
+   "identity": "november",
+   "scenario": "GM flag against team colour on a remote PC (allegiance 4..6, visible GM level 4, 5 and 6)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.24",
+   "evidence": "docs/trial-allegiance-staging-paired-observations-survey-5ef9-w49-20261203.json; artifacts/survey-5ef9-w49/ (git-ignored); frames g2-a{4,5,6}-gm{4,5,6}, g2-remote.png",
+   "reason": "Reference draws team colour and crest with no GM badge for every allegiance 4..6 and GM level 4..6 combination; Kuluu draws the GM badge and red name on the remote plate (survey-5ef9-w49; same defect as the level 7 and 3 row).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "nameplate",
+   "identity": "november",
+   "scenario": "Remote GM badge and colour at allegiance 1 for visible GM levels 4, 5 and 6",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.24",
+   "evidence": "docs/trial-allegiance-staging-paired-observations-survey-5ef9-w49-20261203.json; artifacts/survey-5ef9-w49/ (git-ignored); frames g2-a1-gm{4,5,6}, g2-remote.png",
+   "reason": "Both clients draw the GM badge and a red name on the remote plate at allegiance 1 for visible GM levels 4, 5 and 6 (survey-5ef9-w49)."
   }
  ]
 }

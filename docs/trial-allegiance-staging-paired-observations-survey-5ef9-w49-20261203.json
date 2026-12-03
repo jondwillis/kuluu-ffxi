@@ -1,0 +1,97 @@
+{
+ "actor": "survey-5ef9-w49",
+ "date": "2026-12-03",
+ "beads": [
+  "kuluu-next-f6s0.27.2"
+ ],
+ "recipe": "docs/xi-trial-groups-runsheet-survey-5ef9-20261203.md section 2; staging as docs/xi-trial-allegiance-pond-paired-observations-survey-5ef9-w11-20261203.json",
+ "identities": {
+  "host": "MacBookPro.lan (macOS Darwin 27.0.0); trial server xi-trial (shared, no server:lock)",
+  "game": "30261102_0 (build/game-installs/30261102_0)",
+  "reference": {
+   "pin": "4cb22de (reference/xi-on-anything HEAD)",
+   "build": "build/reference-november",
+   "profile": "run-reference.py --reference-profile baseline --accept-agreement, control port 54490, pid 63980; Config > Advanced not opened; launch profile json not retained"
+  },
+  "kuluu": {
+   "executable": "/Users/jon/src/kuluu/target/debug/kuluu (prebuilt, mtime 2026-12-03 12:32, not rebuilt)",
+   "sha256": "56dab6d0385fa32aa4cb4f762b13e9fc0519121c6c52ca788224b09a8d957b5f",
+   "git_commit": "HEAD 249b862c at write time; the binary predates the working tree, so its exact source commit is not proven",
+   "profile": "run-client.py --menu-profile baseline --graphics-profile minimal-ui (Reference Minimum, 30 FPS), key-drive 127.0.0.1:55490, agent socket /tmp/kuluu-w49.sock, pid 63982"
+  },
+  "characters": "Surveyfour (charid 15, account sv4ref1114, reference client) and Surveyfoun (charid 16, account sv4nat1114, Kuluu client); gmlevel 5; leased pair for kuluu-next-f6s0.27.2",
+  "restore": "BEFORE.sql dump of charid 15,16 and accid 1012,1013 restored with gen_restore.py after both clients exited; chars rows read back: pos_zone 230, 154.097/-2/154.545 and 159.5/-2/161.315, gmlevel 5, campaign_allegiance 0; no accounts_sessions rows for 1012 or 1013. Allegiance 1 (chat 'allegiance to Player') and visible GM level 0 were also set before shutdown."
+ },
+ "input_notes": {
+  "staging": "GM lines via reference control chat_send and Kuluu agent-socket chat kind 0, each once, about 2.2 s apart. '!pos -0.5 -4.5 2 230' (reference) and '!pos 1.9 -4.5 2 230' (Kuluu) sent twice each; both stood in Southern San d'Oria 2.4 yalms apart. Kuluu chase yaw turned by pi so the reference character is in frame. Visible GM level set with '!exec player:setVisibleGMLevel(n)' on each character (no relog needed).",
+  "targeting": "F1 targets self in both clients (reference key f1, Kuluu key-drive F1); Kuluu world_input selected_entity read id 16 for every step, and the target survived each allegiance change.",
+  "packet_tap": "reference_packet_tap.py install --ids 0x00D; read returned 26 records (frame, size 72 or 104, no payload bytes), so flag bytes are not readable with this tool. No Kuluu packet tap exists."
+ },
+ "trials": [
+  {
+   "id": "T-own-target",
+   "gap": "nameplate: Conflict team colour in the target window when targeting the own character",
+   "inputs": "Both characters allegiance 1, F1 self target, then '!setallegiance n <own name>' on each for n 2..6; target window crop and own plate in both clients. Control at allegiance 1. A re-capture of n=6 later showed no refresh lag.",
+   "frames": [
+    "artifacts/survey-5ef9-w49/g1-a{2..6}-{ref,kul}.jpg",
+    "artifacts/survey-5ef9-w49/g1-a6-late-{ref,kul}.jpg",
+    "artifacts/survey-5ef9-w49/t3-{ref,kul}.jpg (allegiance 1)",
+    "artifacts/survey-5ef9-w49/g1-montage.png",
+    "artifacts/survey-5ef9-w49/g1-plates.png"
+   ],
+   "result": "different",
+   "observed": {
+    "reference": "The own target-window name takes the same colour as the own plate, with a nation crest in the header: allegiance 2 blue (blue crest), 3 yellow (tree crest), 4 blue-teal (pegasus), 5 green (lion), 6 blue-teal (pegasus). At allegiance 1 the name is blue with no crest.",
+    "kuluu": "The own target-window name uses the remote mapping and the '?' marker: 2 red, 3 blue, 4 yellow-green, 5 blue-teal, 6 green. At allegiance 1 the name is white.",
+    "note": "Same split as the existing own-plate row (kuluu-next-f6s0.27.2.8): the reference reads its own allegiance for the own character from another source than the remote plate value."
+   }
+  },
+  {
+   "id": "T-gm-4-6",
+   "gap": "nameplate: Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
+   "inputs": "Both characters at allegiance 1 (control) and then 4, 5 and 6; at each, visible GM level 4, 5 and 6 on both; remote plate crop in each client; reference 0x00D tap installed throughout.",
+   "frames": [
+    "artifacts/survey-5ef9-w49/g2-a{1,4,5,6}-gm{4,5,6}-{ref,kul}.jpg",
+    "artifacts/survey-5ef9-w49/g2-remote.png (crops: reference sees Surveyfoun, Kuluu sees Surveyfour)"
+   ],
+   "result": "different",
+   "observed": {
+    "reference": "Allegiance 1 with GM level 4, 5 or 6: GM badge and red name. Allegiance 4, 5 and 6 at every level 4..6: team colour (yellow, blue-teal, green) and nation crest, no GM badge. Team colour wins, as for levels 7 and 3 (w11).",
+    "kuluu": "Allegiance 1 with GM level 4, 5 or 6: GM badge and red name, same as the reference. Allegiance 4, 5 and 6 at every level 4..6: GM badge and red name on the remote plate; the team colour never shows. The own plate shows the team colour with the '?' marker and no GM badge.",
+    "packets": "26 s2c 0x00D records of size 72 and 104 arrived across the run; payload not captured."
+   }
+  }
+ ],
+ "scoring": [
+  {
+   "gap_scenario": "Conflict team colour in the target window when targeting the own character",
+   "result": "different",
+   "rows": [
+    {
+     "text": "nameplate: Target window name colour and crest when targeting the own character (allegiance 2..6)",
+     "status": "different",
+     "bead": "kuluu-next-f6s0.27.2.8",
+     "reason_class": "needs-fix"
+    }
+   ]
+  },
+  {
+   "gap_scenario": "Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
+   "result": "different",
+   "rows": [
+    {
+     "text": "nameplate: GM flag against team colour on a remote PC (allegiance 4..6, visible GM level 4, 5 and 6)",
+     "status": "different",
+     "bead": "kuluu-next-f6s0.27.2.24",
+     "reason_class": "needs-fix"
+    },
+    {
+     "text": "nameplate: Remote GM badge and colour at allegiance 1 for visible GM levels 4, 5 and 6",
+     "status": "matched",
+     "bead": "kuluu-next-f6s0.27.2.24"
+    }
+   ],
+   "residual": "0x00D flag bytes (tap has no payload)"
+  }
+ ]
+}

@@ -7055,14 +7055,37 @@
    "existing_row": null,
    "residual_of": "nameplate: Nameplate GM flag precedence over team allegiance colour",
    "reachability": "!setallegiance 4..6 and setVisibleGMLevel 4..6 on the observed character on xi-trial; tap 0x00D on both clients.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w11); not yet trialled.",
+   "state": "scored: different needs-fix 2026-12-03 (survey-5ef9-w49): remote plate team colour wins in the reference for allegiance 4..6 with GM levels 4..6, Kuluu draws the GM badge; allegiance 1 control matched; fix kuluu-next-f6s0.27.2.24. Residual: 0x00D flag bytes (tap has no payload).",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "provider": "reachable-with-staging",
     "reachable_on_xi_trial": "yes",
     "staging": "!setallegiance 2..6 then toggle the GM flag; restore allegiance 1.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "nameplate: GM flag against team colour on a remote PC (allegiance 4..6, visible GM level 4, 5 and 6)",
+    "nameplate: Remote GM badge and colour at allegiance 1 for visible GM levels 4, 5 and 6"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "existing_row": null,
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "reachable-with-staging",
+    "reachable_on_xi_trial": "yes",
+    "staging": "!setallegiance 2..6 then toggle the GM flag; restore allegiance 1.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   },
+   "scenario": "Nameplate GM flag precedence: 0x00D flag bytes for allegiance 4, 5 and 6 with GM levels 4, 5 and 6",
+   "basis": "Residual after survey-5ef9-w49 paired the visible nameplates 2026-12-03.",
+   "residual_of": "nameplate: Nameplate GM flag precedence: allegiance 4, 5 and 6 and GM levels 4, 5 and 6 with a 0x00D packet tap",
+   "reachability": "The reference packet tap records 0x00D id, size and frame only; reading the flag bytes needs a payload-capable tap or a Kuluu-side packet log.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w49); visible plates already scored, packet bytes not captured."
   },
   {
    "family": "nameplate",
@@ -7098,14 +7121,17 @@
    "existing_row": null,
    "residual_of": "nameplate: Conflict team colour in the target window and minimap",
    "reachability": "!setallegiance 2..6 on self; target self in both clients and compare the target window name colour.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w11); not yet trialled.",
+   "state": "scored: different needs-fix 2026-12-03 (survey-5ef9-w49); fix kuluu-next-f6s0.27.2.8.",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "provider": "reachable-with-staging",
     "reachable_on_xi_trial": "yes",
     "staging": "Target the allegiance-set character; capture target window and minimap dots.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "nameplate: Target window name colour and crest when targeting the own character (allegiance 2..6)"
+   ]
   },
   {
    "family": "nameplate",
