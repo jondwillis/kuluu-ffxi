@@ -28783,13 +28783,12 @@
   },
   {
    "scenario": "Chat Language Filter ON masks a dictionary term in yell and shout, each separately, with the sender kept",
-   "status": "different",
+   "status": "unverified",
    "bead": "kuluu-next-vxne.37",
    "evidence": "Live paired trial 2026-12-03 (survey-f8a8-w101), reference pin 4cb22de1 build /Volumes/Kuluu/src/xi-ref-w101 (idle patch 74bae67 plus virtual-gamepad commits e6a08e3 and 34d136d), baseline profile, game 30261102_0, xi-trial; reference char Surveytwor (11, acc 1008) and Kuluu char Surveytwon (12, acc 1009) in Southern San d'Oria; Kuluu target/debug/kuluu sha256 8606244a.. at HEAD dd01c8f5, isolated minimum profile. Auto-Disconnect 10 min on both. Artifacts artifacts/survey-f8a8/w101/ and docs/config-autodisconnect-langfilter-w101-20261203.json.",
-   "reason": "Reference masked bitch as ????? in shout and in yell with the sender kept; Kuluu applies no mask (static contract); the Kuluu received view was not captured.",
+   "reason": "Reference half observed (w101): the term is masked in shout and yell with the sender kept. Kuluu received view not captured; reopened by survey-962a 2026-12-03 until a paired Kuluu capture exists.",
    "family": "config",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "identity": "november"
   }
  ]
 }
