@@ -286,5 +286,61 @@
   },
   "next": "Pick a mob-bearing zone with open lighting, or an NPC-sized mob (spawnable via a Lua overlay in the local server), start Kuluu with FFXI_AGENT_LISTEN and cast through the action command. Esuna 0x1A residual not run (needs WHM pass with agent socket).",
   "cleanup": "Clients shut down (pids 71658, 71707, 71670 gone). Local server database removed with the lock; xi-trial untouched. Leases released."
+ },
+ "fx9_trial_20261202": {
+  "worker": "survey-fx9",
+  "date": "2026-12-02",
+  "bead": "kuluu-next-xxef",
+  "scope": "Enemy-target effects-particle gaps 704, 706 (Sleepga II, Aera), 707, 708, 709, 710",
+  "identities": {
+   "host": "Mac mini; server xi-trial",
+   "game": "30261102_0",
+   "reference": "reference/xi-on-anything pin 4cb22de, baseline profile, run-reference.py --window 1280x720 --ui 1280x720, control port 54660",
+   "kuluu": "target/debug/kuluu via run-client.py --graphics-profile saved, agent socket /tmp/kuluu-fx9.sock",
+   "accounts": "sv2ref1114 char 11 Surveytwor (reference), sv2nat1114 char 12 Surveytwon (Kuluu), GM level 5",
+   "capture": "reference: control-port screenshot loop, about 1 frame per second; Kuluu: agent-socket screenshot command every 0.2 s"
+  },
+  "recipe": {
+   "preconditions": "Map UDP check first: Udp InDatagrams in /proc/net/snmp of xi-trial-map-1 must rise. Lease a pair, dump chars with mariadb-dump (no triggers on restore: strip the DELIMITER blocks, insert chars first, then delete and re-insert the child tables, because the char_insert trigger adds default child rows).",
+   "stage": "SQL: UPDATE chars SET pos_zone=102,pos_x=417,pos_y=41,pos_z=279 for the reference char and 395,41,272 for the Kuluu char. Wait for Vana 06:00 or later (minutes = (unix - 1009810800) * 25/60). Log in both. In game, !changejob <JOB> 99 and !addspell <id> on each client. The !pos command takes x y HEIGHT z zone: !pos 427 41 304 102 puts the char among the mobs at (431,304). Party the pair (reference /pcmd add <name>; Kuluu agent command party_respond accept) so one claim covers both and spells on a claimed mob are allowed.",
+   "mobs": "La Theine near (431,304): Mad Sheep idx 266 id 17195274, Rock Eater idx 264 id 17195272, Goblin Thug idx 281, Goblin Weaver idx 283. Mobs aggro and melee the caster; a level 99 char takes 2 to 6 damage per hit. Rock Eater casts Stone and Bind and its Stone pillar looks like a player cast; prefer the Thug or the Sheep. Aera kills a mob in one cast.",
+   "jobs": "Foe Requiem BRD, Sleepga II BLM, Aera GEO (job mask byte 20 in spell_list). Breakga has an empty job mask: nobody can cast it.",
+   "reference_cast": "control port: target {index}, chat_send /lockon (camera faces the target; omit and the target is off screen), chat_send /ma \"Spell\" <t>, then a screenshot loop.",
+   "kuluu_cast": "agent socket: set_cursor_target {zone_id,target_index}, path_to to about 4 yalms from the target so the camera trails toward it, then action {target_id,target_index,kind:{kind:cast_magic,spell_id,pos_x:0,pos_y:0,pos_z:0}} and a screenshot {path} loop. set_target_lock did not turn the Kuluu camera.",
+   "cautions": "A mob claimed by one non-party char refuses spells from the other ('Your target is already claimed'). Do not print the agent-socket screenshot reply: it carries the image. Weather was rain at Vana 04-09 and clear later, same in both clients.",
+   "restore": "Delete and re-insert from the dump as above; a fresh dump of chars 11 and 12 equals the first one."
+  },
+  "cases": {
+   "foe_requiem": {
+    "gaps": [
+     704,
+     709
+    ],
+    "reference": "Notes and rings at the caster, staff rings at the target, one large white flash with purple and green star flares on the Mad Sheep, then clear.",
+    "kuluu": "Notes and rings at the caster, small white notes at the Goblin Thug, then a pale halo ring that persisted to the end of the 6 s capture; no flash seen. A first Kuluu run on the Rock Eater is confounded by its Stone cast.",
+    "verdict": "different, needs-fix (kuluu-next-dwfc.4.5). Medium confidence: reference sampling is 1 frame per second.",
+    "artifacts": "artifacts/survey-fx9/ref/foe_ref, kul/foe_kul2, kul/foe_kul3"
+   },
+   "sleepga_ii": {
+    "gap": 706,
+    "reference": "Blue beams, pale yellow-green pillar over a blue ring, purple and green swirl, Z marks, sheep asleep.",
+    "kuluu": "Same order; the pillar is orange-gold.",
+    "verdict": "different, needs-fix (kuluu-next-dwfc.4.7), pillar tint.",
+    "artifacts": "artifacts/survey-fx9/ref/sleepga2_ref, kul/sleepga2_kul, cmp4.png"
+   },
+   "aera": {
+    "gap": 706,
+    "reference": "Lime-green pillar, then a white-yellow sphere flash that fills the frame, then the sheep and Rock Eater die (446 and 382 damage).",
+    "kuluu": "Orange-gold pillar, then a smaller flash with thin rings; the Thug takes 486 damage and dies.",
+    "verdict": "different, needs-fix (kuluu-next-dwfc.4.7); flash size has lower confidence because the camera distance differs.",
+    "artifacts": "artifacts/survey-fx9/ref/aera_ref, kul/aera_kul"
+   },
+   "breakga": {
+    "gap": "new residual",
+    "result": "Reference: 'Surveytwor cannot cast Breakga'. spell_list jobs is all zero. Residual gap added: needs a monster caster on the lock server."
+   },
+   "melee_707": "Already matched (survey-hit1). The stale 'needs a controllable mob target' note was removed.",
+   "708_709_710": "708 needs no mob (zone routines only). 709: ring radius not measurable by eye. 710: a wandering mob target is now reachable; not run."
+  }
  }
 }

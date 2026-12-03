@@ -211,6 +211,67 @@ class ReferenceProfileTests(unittest.TestCase):
                 self.assertNotIn(name, os.environ)
             self.assertNotIn('virtual_gamepad', manifest)
 
+    def launch_with_ffxiuser_dir(self, root, credentials, folder):
+        with patch.dict(REFERENCE['main'].__globals__, {
+                'ROOT': root, 'capture_stderr': contextlib.nullcontext,
+                'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--ffxiuser-dir', str(folder)]), \
+                patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.chdir'), patch('os.execv') as execute:
+            try:
+                REFERENCE['main']()
+            except SystemExit as rejected:
+                return rejected, errors.getvalue(), execute
+        return None, errors.getvalue(), execute
+
+    def test_ffxiuser_dir_requires_the_compiled_marker(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.launcher_fixture(root)
+            folder = root / 'ffxiuser'
+            folder.mkdir()
+            rejected, errors, execute = self.launch_with_ffxiuser_dir(root, credentials, folder)
+            self.assertEqual(rejected.code, 2)
+            self.assertIn('ffxiuser-dir patch', errors)
+            execute.assert_not_called()
+            self.assertFalse((ref / 'build/milestone-evidence').exists())
+
+    def test_ffxiuser_dir_rejects_a_missing_folder(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.launcher_fixture(root)
+            exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
+            exe.write_bytes(b'prefix ' + REFERENCE['FFXIUSER_DIR_MARKER'] + b'%s suffix')
+            rejected, errors, execute = self.launch_with_ffxiuser_dir(root, credentials, root / 'absent')
+            self.assertEqual(rejected.code, 2)
+            self.assertIn('--ffxiuser-dir is not a folder', errors)
+            execute.assert_not_called()
+
+    def test_ffxiuser_dir_forwards_the_mount_and_records_its_files(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.launcher_fixture(root)
+            exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
+            exe.write_bytes(b'prefix ' + REFERENCE['FFXIUSER_DIR_MARKER'] + b'%s suffix')
+            folder = root / 'ffxiuser'
+            folder.mkdir()
+            (folder / 'prohibited.txt').write_bytes(b'kuluutest')
+            rejected, _, execute = self.launch_with_ffxiuser_dir(root, credentials, folder)
+            self.assertIsNone(rejected)
+            arguments = execute.call_args.args[1]
+            self.assertEqual(arguments[arguments.index('--ffxiuser-dir') + 1], str(folder))
+            runtime = Path(arguments[arguments.index('--data-dir') + 1])
+            recorded = json.loads((runtime / 'reference-profile.json').read_text())['ffxiuser_dir']
+            self.assertEqual(recorded['path'], str(folder))
+            self.assertEqual(recorded['files_sha256'], {'prohibited.txt': hashlib.sha256(b'kuluutest').hexdigest()})
+            self.assertFalse(recorded['live_verified'])
+
+    def test_default_launch_mounts_no_ffxiuser_dir(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            _, _, credentials = self.launcher_fixture(root)
+            manifest = self.run_launcher(root, credentials)
+            self.assertNotIn('ffxiuser_dir', manifest)
+
     def test_silent_audio_records_and_forwards_the_working_sink(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
                 'FFXI_NULL_AUDIO': '0', 'FFXI_SOUND_LOG': '1', 'SDL_AUDIODRIVER': 'coreaudio'}, clear=True):

@@ -287,6 +287,10 @@ The patch accepts the Kuluu key-drive names (Bevy's: `left_trigger` is the shoul
 Record patched build identity and host changes separately from the pinned game identity.
 Paired gameplay observations remain necessary for default mappings and confirm/cancel swapping.
 
+The default pinned reference has no guest `\ffxiuser` folder, so Config > Term Filter On always reports the missing list.
+`scripts/reference-patches/ffxiuser-dir.patch` adds `--ffxiuser-dir`. Pass `--ffxiuser-dir <folder>` to the launcher with that build as `--reference-root`.
+The folder holds the test `prohibited.txt`. Its format is on Bead `kuluu-next-vxne.39`.
+
 Prefer `game_state`, `game_screenshot`, and bounded `game_keys` calls over desktop focus and input.
 Inspect the screenshot before choosing a character or responding to a dialog.
 Observe again after each action on a screen not yet observed in this session; do not replay an unchecked sequence.

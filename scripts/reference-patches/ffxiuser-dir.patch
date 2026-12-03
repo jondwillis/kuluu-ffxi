@@ -1,0 +1,71 @@
+diff --git a/host/host64.c b/host/host64.c
+index 83811d3..c8b1565 100644
+--- a/host/host64.c
++++ b/host/host64.c
+@@ -23,6 +23,8 @@
+  *                                      the bundled ones (assets/textures) after these
+  *               [--user-dir <folder>]  the game's USER folder (settings, macros) there instead of
+  *                                      in the install, for installs that cannot be written (UWP)
++ *               [--ffxiuser-dir <folder>]  the game's \ffxiuser folder (its term filter lists,
++ *                                      prohibited.txt and allowed.txt) there; none by default
+  *
+  * --server is where the game's servers are: the lobby and every other host under the game's
+  * domain resolve to it instead of through DNS. Default 127.0.0.1 (this machine); --lobby is an
+@@ -1112,6 +1114,7 @@ int main(int argc, char** argv)
+     const char* packs[8];
+     unsigned npacks = 0;
+     const char* user_dir = NULL;
++    const char* ffxiuser_dir = NULL; /* --ffxiuser-dir: the drive root's \ffxiuser, unmounted by default */
+     uint32_t game_server = DEFAULT_GAME_SERVER;
+     LsbLogin lsb = { 0, 54231, 54230, 54001, NULL, NULL, "", NULL, NULL, NULL };
+     int have_session = 0; /* --session: a launcher signed in */
+@@ -1147,6 +1150,8 @@ int main(int argc, char** argv)
+             packs[npacks++] = argv[i + 1];
+         else if (!strcmp(argv[i], "--user-dir"))
+             user_dir = argv[i + 1];
++        else if (!strcmp(argv[i], "--ffxiuser-dir"))
++            ffxiuser_dir = argv[i + 1];
+         else if (!strcmp(argv[i], "--session"))
+         {
+             uint8_t v[16];
+@@ -1528,6 +1533,13 @@ int main(int argc, char** argv)
+         vfs_mount(guest_user, user_dir);
+         rt_log("[recomp] USER -> %s\n", user_dir);
+     }
++    if (ffxiuser_dir)
++    {
++        /* The game opens "\ffxiuser/prohibited.txt" and "allowed.txt" when its term filter is turned
++         * on: a folder at the root of the current drive, outside the install. */
++        vfs_mount("\\ffxiuser", ffxiuser_dir);
++        rt_log("[recomp] ffxiuser -> %s\n", ffxiuser_dir);
++    }
+     for (unsigned i = 0; i < ndats; ++i)
+     {
+         /* DAT overlays: files under their ROM*\ and sound*\ folders replace the install's */
+diff --git a/tests/vfs_test.c b/tests/vfs_test.c
+index 90ea8c9..14d0c6a 100644
+--- a/tests/vfs_test.c
++++ b/tests/vfs_test.c
+@@ -1,6 +1,8 @@
+ /* vfs.c's guest paths on a POSIX host: a mounted install whose files differ from the game's names
+  * only in case (a private-server install's "ROM/119/50.dat" for the game's "ROM\119\50.DAT") is
+- * found as Windows would find it; a path that is not there in any case keeps the game's name.
++ * found as Windows would find it; a path that is not there in any case keeps the game's name. A
++ * folder mounted at the drive root (host64's --ffxiuser-dir) takes the game's own "\ffxiuser/..."
++ * from the install's current directory.
+  *
+  *   python3 tools/build_posix.py vfstest
+  */
+@@ -52,6 +54,12 @@ int main(void)
+     expect("C:\\Game\\rom\\119\\NEW.DAT", root, "/ROM/119/NEW.DAT"); /* not there: the game's name */
+     expect("C:\\Game\\ROM\\9\\1.DAT", root, "/ROM/9/1.DAT");        /* no such folder in any case */
+ 
++    vfs_init("C:\\Game");
++    vfs_mount("\\ffxiuser", root);
++    expect("\\ffxiuser/prohibited.txt", root, "/prohibited.txt"); /* the term filter's path, as the game names it */
++    expect("C:\\FFXIUSER\\allowed.txt", root, "/allowed.txt");    /* the drive root under another case */
++    expect("C:\\Game\\ROM\\119\\51.DAT", root, "/ROM/119/51.DAT"); /* the install's mount is unchanged */
++
+     for (size_t i = 0; i < sizeof files / sizeof files[0]; ++i)
+         snprintf(path, sizeof path, "%s%s", root, files[i]), unlink(path);
+     for (size_t i = sizeof dirs / sizeof dirs[0]; i-- > 0;)
