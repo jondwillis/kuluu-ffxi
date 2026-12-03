@@ -19438,7 +19438,7 @@
    "confidence": "exists",
    "reachability": "reachable",
    "scenario": "Config > Chat Filters foes rows 32-35 with a monster the observer's party fights, and row 36 with another player's starts-casting or readies line",
-   "state": "open: residual of the third-party rows gap scored by survey-f8a8-w78 2026-12-03; rows 32-36 hid nothing in a non-party observer fight, but no line these rows target was sampled.",
+   "state": "open: residual of the third-party rows gap scored by survey-f8a8-w78 2026-12-03; rows 32-36 hid nothing in a non-party observer fight, but no line these rows target was sampled. | survey-f8a8-w95 2026-12-03 (docs/config-chat-filters-foes-rows-w95-20261203.json): nothing scored; the reference character drew no melee line at baseline, so rows 32-35 had no line to hide; row 36 left the starts-casting line visible ON and OFF; no Kuluu starts-casting pairing.",
    "reason": "Rows 32-35 need a monster that is the observer's foe; row 36 needs another player's starts-casting or readies line. Pair both clients through the UI.",
    "residual_of": "Config > Chat Filters third-party and special battle rows (others 38-41, foes 32-35, special 12, 13, 36, 37) suppress their matching lines",
    "evidence": "docs/config-chat-filters-paired-observations-w78-20261203.json limits",

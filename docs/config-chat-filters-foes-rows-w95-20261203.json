@@ -1,0 +1,21 @@
+{
+ "bead": "kuluu-next-1yjl.20",
+ "actor": "survey-f8a8-w95",
+ "date": "2026-12-03",
+ "fixture_group": "two-client-social",
+ "outcome": "partial, nothing scored: the reference observer on a fresh character drew no combat line at all, so no foes-row or log-routing comparison was valid",
+ "identity": "Reference: patched build /Volumes/Kuluu/src/xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile. Kuluu: target/debug/kuluu, Minimum 30 FPS. xi-trial characters Surveytwor 11 (account 1008, reference, WAR 4 to 5 via !changejob) and Surveytwon 12 (account 1009, Kuluu, WHM 99), South Gustaberg, Huge Hornet fights.",
+ "observations": [
+  "Reference observer, Chat Filters rows 12-41 all OFF, actor Kuluu, party and non-party, 1 m to 7 m from the fight: chat_log held no hit, miss, or damage line (modes 20/21/28/29/40/41) in any sample. It held monster readies (100, 110), defeats (36, 37, 44), experience, and 'starts casting' (mode 52 non-party, 51 party).",
+  "Config > Log > Default was run with Yes; the fresh-profile absence of melee lines did not change.",
+  "Reference observer in the party with rows 32, 33, 34, 35 each ON alone (70 s each, fight running): no additional or removed line class. With row 36 ON or OFF, 'Surveytwon starts casting Cure on Surveytwon.' stayed visible.",
+  "Kuluu observer, reference actor fighting in the party: the log window drew the monster's hits and misses on both party members and the party's hits (artifacts/survey-f8a8-w95/kuluu/kf2.png)."
+ ],
+ "limits": [
+  "The reference drew no melee lines at baseline, unlike survey-f8a8-w78 (Surveyref/Surveynat), so rows 32-35 had no line to hide. The cause is unresolved (candidate: per-character Log window lists or Chat Filters state on a fresh character).",
+  "Row 36 was not paired: the reference actor was WAR and could not cast, so no Kuluu-observer starts-casting sample exists.",
+  "Targets 2 (Log Window 1/2 routing), 3 (/aim with a ranged weapon) and 4 (System Lv. 3 countdowns, lot results) were not reached."
+ ],
+ "evidence": "artifacts/survey-f8a8-w95/{phase_A.json,phase_B.json,ref/A_s3*_c.png,ref/B_b3*_c.png,kuluu/kf2.png}",
+ "restore": "Chars 11, 12 and accounts 1008, 1009 restored from before.sql (sha256 b146650b..., 2179 lines); fresh dump identical; accounts_sessions rows deleted; leases released."
+}
