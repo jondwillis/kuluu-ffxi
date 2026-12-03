@@ -20334,7 +20334,7 @@
    "owner_bead": "kuluu-next-vxne.37",
    "priority": 3,
    "confidence": "exists",
-   "scenario": "Config > Global: Chat Language Filter in the message viewer (From, Title and Message of delivery mail)",
+   "scenario": "Config > Global: Chat Language Filter in the message viewer (From, Title and Message of PlayOnline mail)",
    "basis": "Residual of 'Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)' after survey-5ef9-w6 paired rows (2026-12-03).",
    "existing_row": null,
    "residual_of": "config: Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
