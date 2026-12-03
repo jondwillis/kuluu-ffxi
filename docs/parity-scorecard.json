@@ -26577,17 +26577,17 @@
     "bead": "kuluu-next-vxne.21.1",
     "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases compact1-right, chase-isolated-right, type2-right, chase-right. Kuluu: source only (kuluu/src/view_native/config_pages.rs apply_mouse_cam_modes). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
     "reason_class": "needs-fix",
-    "reason": "The reference pans at the right edge in each mode at the normal yaw rate. Kuluu admits edge panning only for the Standard preset, Type 1 and Normal view, so these modes do not pan by source. A Kuluu capture is still needed to score the row.",
+    "reason": "The reference pans at the right edge in each mode at the normal yaw rate. Kuluu admits edge panning only for the Standard preset, Type 1 and Normal view, so these modes do not pan by source. A Kuluu capture is still needed: survey-ep2 stopped before driving these modes (xi-trial map UDP forward down); the driver is artifacts/survey-ep2/launch.sh.",
     "identity": "november"
   },
   {
     "family": "config",
     "scenario": "Config > Mouse/Cam.: Screen Edge Panning at diagonal corners",
-    "status": "unverified",
+    "status": "different",
     "bead": "kuluu-next-vxne.21.1",
-    "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases normal-top-left, normal-top-right, normal-bottom-left, normal-bottom-right. Kuluu: source only (kuluu-render/src/mouse/screen_edge.rs ScreenEdgePanning::axis). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+    "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases normal-top-left, normal-top-right, normal-bottom-left, normal-bottom-right. Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-corners-modes-ep2 (survey-ep2, xi-local, Standard, Type 1, Normal view and axes). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
     "reason_class": "needs-fix",
-    "reason": "At each corner the reference changes yaw and eye height together at the single-edge rates. Kuluu returns a zero axis when both components are nonzero. A Kuluu capture is still needed to score the row.",
+    "reason": "At each corner the reference changes yaw and eye height together at the single-edge rates. Observed: Kuluu left yaw and pitch unchanged at all four corners over 1.5 s while the same run panned at the right and top edges.",
     "identity": "november"
   },
   {

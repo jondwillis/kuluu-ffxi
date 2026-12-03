@@ -100,6 +100,14 @@
    "method": "Reference only. Items menu open; left press on the Hume Slacks row (80,80), move to (400,300) over empty world, hold 4 s; frame ref/it1.png.",
    "result": "The pointer is a plain small arrow with no carried item icon and no ring; the menu cursor moved to the pressed row. A drop target (equipment or trade window) was not tried, so the carried-icon sprite (anc_m1) stays unobserved.",
    "note": "Kuluu draws no sprite. Partial; the drop-target case remains for lg9.18."
+  },
+  {
+   "id": "edge-pan-corners-modes-ep2",
+   "status": "different",
+   "method": "Kuluu target/idx-survey-w35/debug/kuluu via artifacts/survey-ep2/launch.sh (run-client.py minimal-ui 30 FPS, key-drive 55941) on the local lock server xi-local (loopback 57xxx), account xssv2nat1114, zone 232. Seeded isolated runtime: Standard preset, Edge ON, Type 1, Normal view, both axes Normal. Cursor moved from centre to right, top and the four corners, held 1.5 s (artifacts/survey-ep2/edge.py, A.json).",
+   "result": "Right edge: yaw -7.07 to -9.31 rad. Top edge: pitch 0.36 to -0.63 with yaw unchanged. All four corners: pitch and yaw unchanged (0.0 rad in both axes) over 1.5 s.",
+   "reference": "docs/screen-edge-additional-modes-20261127.json normal-top-left, -top-right, -bottom-left, -bottom-right: yaw and eye height both change at the single-edge rates.",
+   "note": "Corners are different (needs-fix, vxne.21.1). Compact 1, Type 2 and Chase Cam were not driven: the run stopped on the coordinator's order after the xi-trial map UDP forward failed; the local-server route worked. Remaining: launch artifacts/survey-ep2/launch.sh with args Compact1 0 0, Standard 1 0, Standard 0 1."
   }
  ],
  "not_attempted": [
