@@ -25671,6 +25671,54 @@
   },
   {
    "family": "chat",
+   "scenario": "Speaker panel (splmsg2): on Window 2 a held Say line is pinned as a bordered top row once Window 2 is full; Window 1 shows none",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "reason_class": "needs-fix",
+   "reason": "Reference pins the held Say line at the top of Window 2 for about 30 s at maximum Resize Time; Kuluu shows it as an ordinary row that scrolls out, in 117 frames.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Multi-window Vertical default routing sends Say and Shout lines to Window 2 and area lines to Window 1",
+   "status": "matched",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel (splmsg2): the pinned Window 2 row returns after the full log closes (candidate reference defect)",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the pinned row again after the full log closes; Kuluu has no panel to show or clear. Whether to reproduce the return (static reading calls it a defect) is decided when the panel exists.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel keeps its log from idle-shrinking while a held line is shown",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "reason_class": "needs-fix",
+   "reason": "Reference Window 2 stays at 10 rows while the pinned row is up. Kuluu has no panel, so nothing holds the log.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Window 2 idle shrink at maximum Resize Time: first row lost about 41-45 s after the last line, then about one row per 30 s",
+   "status": "different",
+   "bead": "kuluu-next-0v2r.2",
+   "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lost its first row 30-36 s after the last line against 41-45 s on the reference, then one row per 30 s on both. Cadence was 1-1.5 s, so a finer timing trial sets the tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
    "scenario": "Assist channel: /aj and /ae aliases send and echo like /assistj and /assiste",
    "status": "missing",
    "bead": "kuluu-next-1yjl.35",
@@ -26870,6 +26918,163 @@
    "bead": "kuluu-next-dwfc.5.7",
    "evidence": "docs/world-render-planCD-paired-observations-20261202.json scenarios.sites",
    "reason": "Both clients show the same dark ground texture and no visible cloud sprites over 6 s. The camera looks down, so cloud drift is not tested."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /dance1 to /dance4 by a Galka performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "Both observers show a different full-body dance for each of the four numbers, starting about 0.5 s after the send, peaking at 1.5 to 3 s and ending by about 5 s (frame-difference peaks 11-14 in the reference and 6-8 in Kuluu, whose crop is larger). Same timeline and gesture class.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of plain /dance by a Galka performer: no visible motion in either client",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "The reference observer and the Kuluu observer both see the performer stay in the idle pose for 10 s (frame difference 2 to 3, the same as the pre-send level). The earlier small sway was lighting drift.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote text for /dance, /dance1 to /dance4 on the observer: dances happily, passionate samba, elegant waltz, intricate jig, lively jig",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "Both observers print the same five lines, in chat mode 7 in the reference and as emote channel lines in Kuluu.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view in a reference client of emotes sent by a Kuluu Galka performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "The reference observer draws each emote from the Kuluu performer as it does for a reference performer: the same dance, crouch and arm gesture classes on the same timelines (dance1 peak 19 at 3 to 5 s, kneel crouch for about 3 s, bow, cheer, wave, clap and point smaller arm motions). Plain /dance stays idle, as in the reference. The Kuluu client sends the same relay.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view in a reference client of emotes sent by a Kuluu Tarutaru F performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc5-paired-observations-20261202.json (survey-soc5, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "reason": "The reference observer animates each emote from the Kuluu Tarutaru F performer (dance1 peak 11, dance2-4 peaks 7 to 9, kneel crouch for about 3 s, bow, cheer, wave, clap and point smaller). Plain /dance stays idle. Crop is small, so the gesture class is judged, not limb detail.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Visitant status icon has no remaining-time label under it",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.71",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/cmp_t1.png, r_t0.png, k_t0.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "At confirm and 100 s later both clients draw the Visitant icon with no time label, while the other effects in the bar carry labels (reference 23m and 39m, Kuluu 20m). Same information and emphasis.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Atma Infusionist infusion confirm and result line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.48",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_a5.png, r_a6c.png, k_a5.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Both list Atma of the Lion, print the three effect lines (Triple Attack+: Major, Physical damage taken -: Minor, Lightning elemental attack +: Major), the line '100 cruor is required to infuse the Atma of the Lion.', Confirm and Cancel, then 'expends 100 cruor and is now infused with an Atma of the Lion!' (mode 142). Kuluu's tail of the result line was read only through a truncated scene summary.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Atma status icon after infusion",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.48",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_a6c.png, k_a5.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Both clients show a purple Atma icon beside the Visitant icon a few seconds after the result line.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea and Nyzul: NPC page text shown in a centred dialog window versus the reference log-only pages",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_a2.png, k_a3.png, k_n5.png, r_a2.png, r_a3.png, r_n3.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "Same text and order, but Kuluu moves the information: the reference prints the pages in the chat log with a continue arrow and keeps only the choice menu bottom-left; Kuluu opens a centred titled window per page and per menu. Location and window type are layout and emphasis, so this is outside the 0.9 tolerance (survey-19ec decision 2026-12-03). Same presentation owner as the long event menu case, needs kuluu-next-yxn4.82.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: Rune of Transfer first click issues the runic disc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.72",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n2.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Both print 'New user confirmed. Issuing runic disc.' and 'Obtained key item: Runic disc.' (mode 142).",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: Rune of Transfer floor select menu and transfer confirm",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.72",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n3.png, r_n4.png, r_n6.png, k_n5.png, k_n7.png, k_n8.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Both print 'Runic disc confirmed. Please select a floor number.', then 'Select a floor.' with rows None. and 1., then 'Commencing transfer to Floor 1.' and the Yes/No 'Travel to Floor 1?'.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: Rune of Transfer activated menu 'Travel to the next floor?'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.72",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_m2.png, k_m1.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Both show Not yet., Exit the Assault area., Travel to the next floor. in that order after 'Floor 1 objective complete. Rune of Transfer activated.'.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: floor objective line after transfer",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.72",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_m4.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Floor 2 prints 'Objective: Eliminate specified enemies.' in both. Floor 1 shows 'all enemies' versus 'specified enemy' because the server picks the objective at random per run.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: no objective HUD or countdown on floors 1 and 2",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.72",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n7.png, r_m4.png, k_n10.png, k_m4.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Neither client draws an objective panel or an instance timer; only the Vana'diel clock. LSB sends no countdown packet for this instance.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: 'Transfer complete. Welcome to Floor N.' line after a floor transfer",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.72.1",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n7.png, r_m4.png, k_n10.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Transfer complete. Welcome to Floor 1.' and 'Floor 2.' (mode 146). Kuluu prints 'Data up to and including Floor 1 has been recorded on your Zeruhn report.' and 'Floor 2 ... recorded on your Palborough Mines logs.' in its place and no welcome line. A message id resolves to the wrong string on zone 77.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: 'Floor 1 objective complete. Rune of Transfer activated.' leading glyph",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.72.1",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_m1.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "Text matches. The reference draws a glyph for the leading control bytes; Kuluu drops them. The recomp formatter translates the original, so the glyph is the original client output for this string, and Kuluu should render the same bytes the same way (survey-19ec decision 2026-12-03). If the control-byte trace shows a translation defect, reclassify as intentional reference-defect. Needs kuluu-next-f6s0.27.72.1.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Kuluu chat log: 'Map markers: save failed' lines while idle",
+   "status": "different",
+   "bead": "kuluu-next-bx7b",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_s2.png, k_n10.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'Map markers: save failed (rename markers.json.tmp ... No such file or directory)' into the chat log every few seconds. The reference prints nothing. Kuluu defect, hides game lines.",
+   "identity": "november"
   }
  ]
 }

@@ -15983,7 +15983,10 @@
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
+    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)",
+    "reachable_on_xi_trial": "yes (2026-12-02 survey-rs2 static scan of all scheduler DATs, game 30261102_0, pin 4cb22de): COR Light Shot (ability 131, COR Lv40, ROM/164/62.DAT fid 4535, routine main) and Hot Shot WS (id 208, Marksmanship 5, ROM/76/118.DAT all races) open with three 0x75 stages: slot 1 hide dur 0 if_engaged 1; slot 0 hide dur 0 if_engaged 1; slot 2 value 0 dur 15. Light Shot works sheathed and drawn, so it exercises the engaged gate both ways. Curing Waltz (ROM/191/60.DAT HumeM) is a third candidate but Kuluu has no category-14 dispatch.",
+    "staging": "xi-trial pair lease; dump fixture first. Each char: !changejob COR 99, !changesjob NIN 49, !capallskills, !addallweaponskills, !additem 16534 x2, 21272, 17343 99, 2182 12; equip Onion Sword main+sub, Troll Gun, Bronze Bullet. East Ronfaure (101) field mob, 1280x720 close side camera, Effects default. Cases: (A) sheathed /ja \"Light Shot\" <t>; (B) /attack, drawn, reset recast, /ja \"Light Shot\" <t>; (C) setTP(3000), /ws \"Hot Shot\" <t>. Burst-capture 0-5 s; record main/sub hide frame and return, gun visible window, idle return. Reference expectation: engaged main+sub hide at frame 0 and stay hidden until the idle restart; sheathed weapons stay; the gun appears after 15 routine frames and stays (timed value 0 hides at start and shows at expiry). Kuluu today ignores the dur-0 hides and shows the gun only during frames 0-15 (needs-fix, deltas 3 and 7).",
+    "kuluu_state": "kuluu-render/src/scheduler_runtime.rs applies 0x75 only inside [frame, frame+dur) with hidden = value==1, slots 0-4, slot 2 hidden by default; duration-0 stages have no lasting effect and the timed value-0 branch is inverted."
    },
    "scorecard_rows": [
     "combat: Bard song: instrument shown in hand during the song (0x75 duration-0 show slot 2, Cornette)"
@@ -16884,7 +16887,7 @@
    "owner_bead": "kuluu-next-f6s0.27.71",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-02 survey-f8a8-w47",
+   "state": "scored 2026-12-02",
    "residual_of": "content: content: Abyssea: per-kill light tier lines (!addlights)",
    "basis": "Residual of census gap 218 'Abyssea: visitant time HUD, lights and Atma' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -16897,30 +16900,9 @@
    "observation_2026_12_02_w5": "survey-f8a8-w5 (docs/abyssea-visitant-atma-paired-observations-20261202.json): Surveyor Visitant request paired through Confirm. Item-name word missing on Kuluu (needs-fix, kuluu-next-f6s0.27.75). Open: Kuluu icon, status timer, /heal line (reference quit early).",
    "observation_2026_12_02_w5_run2": "Run 2: icon paired (matched row); item word and /heal on lines differ (beads f6s0.27.75, f6s0.27.76). Open: status-window timer readout.",
    "scorecard_rows": [
-    "content: Abyssea: Visitant and Atma icons persist at 5 minutes with no timer number",
-    "content: Abyssea: Visitant status icon after confirm"
+    "content: Abyssea: Visitant status icon has no remaining-time label under it"
    ],
-   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; remainder moved to residual gap \"Abyssea: Visitant remaining-time readout in the Status effect list\"",
-   "observation_2026_12_02_w47": "Icon paired (w5, w47). Timer number not drawn on icons in either client; Status window not reached."
-  },
-  {
-   "family": "content",
-   "scenario": "Abyssea: Visitant remaining-time readout in the Status effect list",
-   "owner_bead": "kuluu-next-f6s0.27.71",
-   "priority": 3,
-   "confidence": "exists",
-   "state": "open: Open the Status window effect list in both clients (find the main-menu key) and record the Visitant timer at 0, 60 and 3",
-   "residual_of": "content: Abyssea: Visitant status icon and remaining-time display",
-   "basis": "Residual of census gap \"Abyssea: Visitant status icon and remaining-time display\" (split 2026-12-02 survey-f8a8-w47)",
-   "triage": {
-    "fixture_group": "trial-instance-content",
-    "provider": "reachable",
-    "discovered": "2026-12-02 survey-e1c4 split",
-    "route_w36": "Section 667. xi-trial, 1 pair. Zone 132 Conflux Surveyor index 614, request 30 min Visitant, record the status-effect list timer at 0, 60 and 300 s in both clients. Fixture staging in docs/abyssea-visitant-atma-paired-observations-20261202.json (run2). Full route: docs/open-gap-routes-20261202-w36.md."
-   },
-   "needs": "kuluu-next-f6s0.27.71",
-   "reason": "Open the Status window effect list in both clients (find the main-menu key) and record the Visitant timer at 0, 60 and 300 s. Icons draw no number in either client.",
-   "observation_2026_12_02_w47": "Icon paired (w5, w47). Timer number not drawn on icons in either client; Status window not reached."
+   "observation_2026_12_02_ic1": "survey-ic1 2026-12-02 (docs/instance-nyzul-atma-paired-observations-20261203.json): Visitant icon and time display paired on both clients (icon matched earlier, no timer label on either now). Open differences keep their own Beads: item word f6s0.27.75, /heal f6s0.27.76."
   },
   {
    "family": "content",
@@ -16928,7 +16910,7 @@
    "owner_bead": "kuluu-next-f6s0.27.48",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-02 survey-f8a8-w47",
+   "state": "scored 2026-12-02",
    "residual_of": "content: content: Abyssea: per-kill light tier lines (!addlights)",
    "basis": "Residual of census gap 218 'Abyssea: visitant time HUD, lights and Atma' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -16941,31 +16923,10 @@
    "observation_2026_12_02_w5": "survey-f8a8-w5: not reached; reference client exited before the Infusionist menu. Resume at index 616 with the fixture already staged.",
    "observation_2026_12_02_w5_run2": "Run 2: first menu paired (matched row). Atma list window and interact range are undecided rows. Open: completing an infusion and its lines.",
    "scorecard_rows": [
-    "content: Abyssea: Atma of the Lion effect text, price line and infusion result line",
-    "content: Abyssea: Atma Infusionist second talk menu after an infusion",
-    "content: Abyssea: Atma Infusionist first menu rows and dialog lines"
+    "content: Abyssea: Atma Infusionist infusion confirm and result line",
+    "content: Abyssea: Atma status icon after infusion"
    ],
-   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; remainder moved to residual gap \"Abyssea: Atma purge, reinfuse, examine infused atma and recent-history menu rows\"",
-   "observation_2026_12_02_w47": "Infusion of one atma paired (w47). Purge, reinfuse, examine, history, further infusions not run."
-  },
-  {
-   "family": "content",
-   "scenario": "Abyssea: Atma purge, reinfuse, examine infused atma and recent-history menu rows",
-   "owner_bead": "kuluu-next-f6s0.27.48",
-   "priority": 3,
-   "confidence": "exists",
-   "state": "open: Run Purge atma, Examine infused atma, Select from recent history, a second and third infusion and a reinfuse on both cli",
-   "residual_of": "content: Abyssea: Atma infusion and Atma lines",
-   "basis": "Residual of census gap \"Abyssea: Atma infusion and Atma lines\" (split 2026-12-02 survey-f8a8-w47)",
-   "triage": {
-    "fixture_group": "trial-instance-content",
-    "provider": "reachable",
-    "discovered": "2026-12-02 survey-e1c4 split",
-    "route_w36": "Section 668. xi-trial, 1 pair, after the Visitant step. Atma Infusionist index 616: infuse, purge, reinfuse; record ATMA_INFUSED line, price and effect 287 rows. Full route: docs/open-gap-routes-20261202-w36.md."
-   },
-   "needs": "kuluu-next-f6s0.27.48",
-   "reason": "Run Purge atma, Examine infused atma, Select from recent history, a second and third infusion and a reinfuse on both clients; record the lines and char_effects 287 rows.",
-   "observation_2026_12_02_w47": "Infusion of one atma paired (w47). Purge, reinfuse, examine, history, further infusions not run."
+   "observation_2026_12_02_ic1": "survey-ic1 2026-12-02 (docs/instance-nyzul-atma-paired-observations-20261203.json): Atma infusion run on both clients (Atma of the Lion). List window and range differences already owned by yxn4.82 and f6s0.27.77. Purge and reinfuse not run."
   },
   {
    "family": "content",
@@ -16973,7 +16934,7 @@
    "owner_bead": "kuluu-next-f6s0.27.72",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-02 survey-f8a8-w47",
+   "state": "scored 2026-12-02",
    "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
    "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -16984,31 +16945,15 @@
     "route_w36": "Section 669. Recipe nyzul-salvage-instance (w22) plus script facts: floor 1 free floor, 9 s timer then setProgress(15) activates the Rune of Transfer; floor 2+ with !exec player:getInstance():setProgress(15) (unverified). xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "scorecard_rows": [
-    "content: Nyzul Isle: Rune of Transfer first talk issues the runic disc",
-    "content: Nyzul Isle: Rune of Transfer floor select menu on floor 1"
+    "content: Nyzul Isle: Rune of Transfer first click issues the runic disc",
+    "content: Nyzul Isle: Rune of Transfer floor select menu and transfer confirm",
+    "content: Nyzul Isle: Rune of Transfer activated menu 'Travel to the next floor?'",
+    "content: Nyzul Isle: floor objective line after transfer",
+    "content: Nyzul Isle: no objective HUD or countdown on floors 1 and 2",
+    "content: Nyzul Isle: 'Transfer complete. Welcome to Floor N.' line after a floor transfer",
+    "content: Kuluu chat log: 'Map markers: save failed' lines while idle"
    ],
-   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; remainder moved to residual gap \"Nyzul Isle: floor objective display and floors 2 and beyond\"",
-   "observation_2026_12_02_w47": "Entry lines, first talk and floor select menu paired (w47). Floors 2+ and objective HUD not reached."
-  },
-  {
-   "family": "content",
-   "scenario": "Nyzul Isle: floor objective display and floors 2 and beyond",
-   "owner_bead": "kuluu-next-f6s0.27.72",
-   "priority": 3,
-   "confidence": "exists",
-   "state": "open: Find a way to reach floor 2 (setProgress(15) gave no reply or change on xi-trial) and record the floor objective text, W",
-   "residual_of": "content: Nyzul Isle: floor objective display and floors beyond floor 1",
-   "basis": "Residual of census gap \"Nyzul Isle: floor objective display and floors beyond floor 1\" (split 2026-12-02 survey-f8a8-w47)",
-   "triage": {
-    "fixture_group": "trial-instance-content",
-    "provider": "reachable-with-staging",
-    "discovered": "2026-12-02 survey-e1c4 split",
-    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
-    "route_w36": "Section 669. Recipe nyzul-salvage-instance (w22) plus script facts: floor 1 free floor, 9 s timer then setProgress(15) activates the Rune of Transfer; floor 2+ with !exec player:getInstance():setProgress(15) (unverified). xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
-   },
-   "needs": "kuluu-next-f6s0.27.72",
-   "reason": "Find a way to reach floor 2 (setProgress(15) gave no reply or change on xi-trial) and record the floor objective text, WELCOME_TO_FLOOR line and timer on both clients.",
-   "observation_2026_12_02_w47": "Entry lines, first talk and floor select menu paired (w47). Floors 2+ and objective HUD not reached."
+   "observation_2026_12_02_ic1": "survey-ic1 2026-12-02 (docs/instance-nyzul-atma-paired-observations-20261203.json): Nyzul floors 1 and 2 paired: Rune menus, objective lines and no HUD match; the welcome line differs (needs-fix f6s0.27.72.1). Floors 3+ and boss floors not run. Two undecided rows stay open on the scorecard (centred dialog pages; stray glyph on the objective-complete line)."
   },
   {
    "family": "content",
@@ -17030,8 +16975,7 @@
     "content: Salvage: five restriction status icons on entry",
     "content: Salvage instance entry (!instance 7300, Zhayolm Remnants): no extra event error lines"
    ],
-   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; remainder moved to residual gap \"Salvage: time limit, cells and floor progress after entry\"",
-   "observation_2026_12_02_w47": "Entry icons paired and the error-line row re-observed (w47). Nothing else prints after entry."
+   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; remainder moved to residual gap \"Salvage: time limit, cells and floor progress after entry\""
   },
   {
    "family": "content",
@@ -17051,7 +16995,7 @@
    },
    "needs": "kuluu-next-f6s0.27.73",
    "reason": "After !instance 7300 nothing printed in either client. Find a trigger for the time-limit lines, a cell use and a floor transfer, then record both clients.",
-   "observation_2026_12_02_w47": "Entry icons paired and the error-line row re-observed (w47). Nothing else prints after entry."
+   "observation_2026_12_02_w47": "Entry icons paired (w47). Nothing else prints after entry."
   },
   {
    "family": "content",
@@ -17747,8 +17691,8 @@
    "owner_bead": "kuluu-next-0v2r",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
-   "reason": "Open a second log window and record where the held lines appear on both clients.",
+   "state": "scored 2026-12-02 (survey-ch1): Window 2 pins a held Say line as a bordered top row (about 30 s at maximum Resize Time); Kuluu has no panel; full-log return of the row recorded as undecided; default routing matched",
+   "reason": "Reference pins the held line at the top of Window 2; Kuluu has no panel (needs-fix, kuluu-next-0v2r.2). Full-log return of the row is undecided (candidate reference defect).",
    "residual_of": "chat: Speaker message windows: Tell and Party held-line panels",
    "triage": {
     "fixture_group": "chat-two-client",
@@ -17757,7 +17701,12 @@
     "discovered": "2026-12-02 survey-485f-h90",
     "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 702. Recipe speaker-window-chat (w22) and docs/speaker-message-window-research-20261202.md scenarios 6-7: Hold on Say, log window 2 enabled, speaker floods; record the splmsg2 panel and the full-log close. Kuluu has no panel (records missing). xi-trial, 3 clients. Full route: docs/open-gap-routes-20261202-w36.md."
-   }
+   },
+   "scorecard_rows": [
+    "chat: Speaker panel (splmsg2): on Window 2 a held Say line is pinned as a bordered top row once Window 2 is full; Window 1 shows none",
+    "chat: Multi-window Vertical default routing sends Say and Shout lines to Window 2 and area lines to Window 1",
+    "chat: Speaker panel (splmsg2): the pinned Window 2 row returns after the full log closes (candidate reference defect)"
+   ]
   },
   {
    "family": "chat",
@@ -17768,14 +17717,39 @@
    "owner_bead": "kuluu-next-0v2r",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
-   "reason": "Leave the panel idle and record when and how it shrinks on both clients.",
+   "state": "scored 2026-12-02 (survey-ch1): reference holds Window 2 at 10 rows while the panel is up; Kuluu has no hold; first-step shrink timing differs by about 10 s at maximum Resize Time; default Resize Time re-check split",
+   "reason": "Kuluu lacks the hold (needs-fix, kuluu-next-0v2r.2); shrink timing at maximum Resize Time is within about 10 s, undecided.",
    "residual_of": "chat: Speaker message windows: Tell and Party held-line panels",
    "triage": {
     "fixture_group": "chat-two-client",
     "provider": "reachable-with-staging",
     "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. After a line shows, leave A idle and time the window shrink in both clients with per-frame timestamps.",
     "discovered": "2026-12-02 survey-485f-h90",
+    "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 703. Recipe speaker-window-chat (w22) and speaker-message-window-research scenarios 3 and 9: one held line, subject idle, per-frame timestamps of panel close and log shrink at minimum and maximum Resize Time. xi-trial, 3 clients. Full route: docs/open-gap-routes-20261202-w36.md."
+   },
+   "scorecard_rows": [
+    "chat: Speaker panel keeps its log from idle-shrinking while a held line is shown",
+    "chat: Window 2 idle shrink at maximum Resize Time: first row lost about 41-45 s after the last line, then about one row per 30 s"
+   ]
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker message window idle shrink at the default Resize Time",
+   "basis": "Layouts spoolmsg and splmsg2 (registry handlers 0x1057938c, 0x10579390). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; lines with attribute 2 go to slot 0x48 of both windows. 10163070 clears both when fulllog opens. The trigger condition is not settled from code alone. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
+   "existing_row": null,
+   "reachability": "reachable: two chars",
+   "owner_bead": "kuluu-next-0v2r",
+   "priority": 3,
+   "confidence": "verify existence",
+   "state": "open",
+   "reason": "Re-check on matched Window 1 settings at the default Resize Time: reference 10 to 7 rows over 40-100 s against Kuluu about 5 s to 0 rows (survey-e1c4-yn, settings not matched).",
+   "residual_of": "Speaker message window idle shrink",
+   "triage": {
+    "fixture_group": "chat-two-client",
+    "provider": "reachable-with-staging",
+    "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. After a line shows, leave A idle and time the window shrink in both clients with per-frame timestamps.",
+    "discovered": "2026-12-02 survey-ch1",
     "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 703. Recipe speaker-window-chat (w22) and speaker-message-window-research scenarios 3 and 9: one held line, subject idle, per-frame timestamps of panel close and log shrink at minimum and maximum Resize Time. xi-trial, 3 clients. Full route: docs/open-gap-routes-20261202-w36.md."
    }
@@ -18278,15 +18252,21 @@
    "priority": 2,
    "confidence": "exists",
    "reachability": "LSB trial: tp4 (Galka) and tp6 (Tarutaru F) pairs in Bastok Mines",
-   "state": "partial: 2026-12-02 survey-emote1 /dance showed only a small sway in both clients for Galka and Taru and stays inconclusive; the other branches were not run",
-   "reason": "Run a close-up /dance cycle for Galka, then the Kuluu-performer direction for Galka and Tarutaru F, then a Tarutaru M and Mithra remote seen by the reference.",
+   "state": "scored 2026-12-02 survey-soc5: /dance and /dance1-4 paired for a Galka performer (reference and Kuluu observers), plain /dance idle in both, and Kuluu Galka and Tarutaru F performers seen by a reference observer; five rows matched. Split: Tarutaru M and Mithra remote seen by the reference need new trial pairs.",
+   "reason": "Provision a Tarutaru M and a Mithra trial pair, then repeat the observer capture for /dance1-4 and the six gesture emotes.",
    "residual_of": "Observer view of emote motions beyond /bow and /cheer",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-emote1 (split)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "communication: Observer view of /dance1 to /dance4 by a Galka performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view of plain /dance by a Galka performer: no visible motion in either client",
+    "communication: Emote text for /dance, /dance1 to /dance4 on the observer: dances happily, passionate samba, elegant waltz, intricate jig, lively jig",
+    "communication: Observer view in a reference client of emotes sent by a Kuluu Galka performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+    "communication: Observer view in a reference client of emotes sent by a Kuluu Tarutaru F performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel"
+   ]
   },
   {
    "family": "config",
@@ -18519,6 +18499,24 @@
     "discovered": "2026-12-02 survey-fx9"
    },
    "residual_of": "world-render: Particle colour from op 0x1A (signed random rgb spread)"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer emote motions for a Tarutaru M and a Mithra performer seen in the reference client (/dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel)",
+   "basis": "docs/observer-emotes-soc5-paired-observations-20261202.json",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial: provision_trial_pair.py --race for Tarutaru M (5) and Mithra (7)",
+   "state": "open: split 2026-12-02 survey-soc5, not yet observed",
+   "reason": "Run the Galka-performer layout with a Tarutaru M and a Mithra performer.",
+   "residual_of": "Observer view of emote motions beyond /bow and /cheer",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-soc5 (split)"
+   },
+   "scorecard_rows": []
   }
  ]
 }

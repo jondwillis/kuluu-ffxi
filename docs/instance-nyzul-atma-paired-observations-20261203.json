@@ -1,0 +1,35 @@
+{
+ "bead": "kuluu-next-f6s0.27.72",
+ "beads": [
+  "kuluu-next-f6s0.27.48",
+  "kuluu-next-f6s0.27.71",
+  "kuluu-next-f6s0.27.72",
+  "kuluu-next-f6s0.27.74"
+ ],
+ "worker": "survey-ic1",
+ "date": "2026-12-02",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, --window 1280x720 --ui 1280x720 (live_verified false)",
+  "kuluu": "target/debug/kuluu (built 2026-12-02 12:35), --graphics-profile saved, FFXI_WINDOW_SIZE=1280x720; the window captured at 2560x1440 (Retina), so crops are scaled",
+  "host": "MacBookPro.lan",
+  "server": "xi-trial (LSB), map UDP InDatagrams rose 1653 to 1700 in 3 s before login",
+  "characters": "Surveysixr 20 (reference), Surveysixn 21 (Kuluu), accounts sv6ref1114/sv6nat1114, GM level 5"
+ },
+ "fixture": "Before-dump scripts/trial-staging/dump.sh for charids 20,21 and accids 1016,1017; staged !zone 100, !addallatma, !addkeyitem 1439-1441 1271 1272, !addcurrency cruor 5000, !pos -462 -1.8 784 132 (Abyssea La Theine), !changejob RDM 75, !instance 7704, !exec player:getInstance():setProgress(15). Restored by gen_restore.py output; the after-dump matched the before-dump byte for byte (accounts_sessions rows empty). Leases released.",
+ "ordered_inputs": [
+  "Abyssea: Surveyor index 614 (reference: control target + Enter; Kuluu: agent action talk + key-drive Enter). Menu Request visitant status, 1: 30 min, Confirm.",
+  "Visitant icon top-left; status bar read at t0 and +100 s on both.",
+  "Atma Infusionist index 616: Infuse me with atma, Atma of the Lion, Confirm.",
+  "Nyzul: !instance 7704, !pos next to the Rune of Transfer, click Rune (first click issues runic disc), click again, floor menu, choose 1, Yes; then !exec setProgress(15), click Rune, Travel to the next floor."
+ ],
+ "frames": "artifacts/survey-ic1/ (ignored by git): r_*.png reference, k_*.png Kuluu, cmp_t1.png icon crop, kuluu-events.log agent chat events",
+ "observations": {
+  "visitant_timer": "Both clients show the brown Visitant icon with no remaining-time label under it, at confirm and 100 s later. Other effects in the bar (Signet-class icons) show labels (reference 23m/39m, Kuluu 20m).",
+  "atma_infusion": "Reference: list, 3 effect lines (mode 151/190), '100 cruor is required to infuse the Atma of the Lion.', Confirm/Cancel, then 'Surveysixr expends 100 cruor and is now infused with an Atma of the Lion!' (mode 142), purple Atma icon appears a few seconds later. Kuluu: same effect lines and cost line, line 'Surveysixn expends 100 cruor and is now infused with an Atm...' (scene summary truncates the tail), purple icon appears. Kuluu shows the effect, cost and Rune pages in a centred dialog window with 'Enter to continue'; the reference prints them only in the log with a continue arrow.",
+  "nyzul_floor1": "Both: 'Commencing Nyzul Isle Investigation!' etc. (paired earlier), first Rune click prints 'New user confirmed. Issuing runic disc.' and 'Obtained key item: Runic disc.' (mode 142), second click 'Runic disc confirmed. Please select a floor number.', menu 'Select a floor.' rows None and 1., then 'Commencing transfer to Floor 1.' and 'Travel to Floor 1?' Yes/No. After Yes the reference prints 'Transfer complete. Welcome to Floor 1.' (146) and 'Objective: Eliminate all enemies.'; Kuluu prints 'Data up to and including Floor 1 has been recorded on your Zeruhn report.' and 'Objective: Eliminate specified enemy.' (random objective).",
+  "nyzul_floor2": "After setProgress(15) both print 'Floor 1 objective complete. Rune of Transfer activated.' (146; the reference draws a stray leading glyph in place of F). Rune menu 'Travel to the next floor?' rows Not yet., Exit the Assault area., Travel to the next floor. match. Reference then prints 'Transfer complete. Welcome to Floor 2.' and 'Objective: Eliminate specified enemies.'; Kuluu prints 'Data up to and including Floor 2 has been recorded on your Palborough Mines logs.' and 'Objective: Eliminate specified enemies.'",
+  "hud": "Neither client draws an objective HUD or instance countdown on floors 1 and 2 (only the Vana'diel clock). LSB sends no 0x075 countdown for this instance.",
+  "kuluu_defect": "Kuluu chat is flooded with 'Map markers: save failed (rename ... markers.json.tmp ... No such file or directory)' lines; bead kuluu-next-bx7b."
+ },
+ "unobserved": "Limbus (f6s0.27.74) has no provider on LSB and waits for lock bundle kuluu-next-4y3c. Floors 3 and later and boss floors not run. Atma purge and reinfuse not run."
+}

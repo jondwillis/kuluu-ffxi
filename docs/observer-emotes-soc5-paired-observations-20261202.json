@@ -1,0 +1,48 @@
+{
+ "schema": "paired-observations/v1",
+ "date": "2026-12-02",
+ "actor": "survey-soc5",
+ "owners": {
+  "emotes": "kuluu-next-1yjl.13",
+  "dream_bell": "kuluu-next-1yjl.42"
+ },
+ "identity": {
+  "host": "MacBookPro.lan (Darwin 27)",
+  "game": "30261102_0",
+  "reference": "4cb22de, run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --accept-agreement, control ports 54731 and 54732",
+  "kuluu": "target/idx-survey-w35/debug/kuluu sha256 a1077cedd42f87dd5d5c8c205a8a11fa06acc428dc9ae0753120800262f57771 (repo main 1b2dea7a, not rebuilt), run-client.py --menu-profile baseline --graphics-profile saved, FFXI_WINDOW_SIZE=1280x720, window moved to x 1700 so it is not occluded",
+  "server": "xi-trial; map UDP checked before login (Udp InDatagrams 857 to 1777 on first reference login)",
+  "capture": "scripts/capture_windows.py by pid, 20 fps requested, 23.6-23.9 achieved, max gap 58 ms, scale 0.5, 10 s per emote, send at 3 s after capture start; Kuluu performer typed through key-drive so its motion starts about 2 s after the send time"
+ },
+ "fixture": {
+  "accounts": "tp4ref1202 Trialdr (Galka), tp4nat1202 Trialdk (Galka), tp6ref1202 Trialfr (Tarutaru F), tp6nat1202 Trialfk (Tarutaru F); Bastok Mines 234",
+  "layout": "performer at (90,-16,-122.1) rot 128; observers at (84,-16,-125.6) rot 216 (reference) and (84,-16,-118.6) rot 0 (Kuluu), set with GM !exec player:setPos",
+  "before": "artifacts/survey-soc5/before.txt",
+  "after": "artifacts/survey-soc5/after-tp.txt (all four back at zone 234, 75,-16,-137.1 rot 128)"
+ },
+ "cases": {
+  "galka_dance_observers": {
+   "inputs": "Reference Galka Trialdr performs /dance /dance1 /dance2 /dance3 /dance4; reference Tarutaru F Trialfr and Kuluu Tarutaru F Trialfk observe",
+   "capture": "artifacts/survey-soc5/cap/G_<emote>/{obsr,obsk,perf}; sheet cap/mont_G.png; frame-difference series by cap diff.py",
+   "result": "matched: /dance1-4 animate in both observers on the same timeline (active about 1 to 5 s; reference crop peaks 11-14, Kuluu 6-8). Plain /dance shows no motion in either (series flat at 2 to 3 vs 1 to 2).",
+   "text": "Kuluu emote lines captured on the agent socket (cap/k_events.txt): 'Trialdr dances happily.', 'performs a passionate samba.', 'an elegant waltz.', 'an intricate jig.', 'a lively jig.' Reference observer chat log prints the same five lines (mode 7/15)."
+  },
+  "kuluu_galka_performer": {
+   "inputs": "Kuluu Galka Trialdk performs dance, dance1-4, bow, cheer, wave, clap, point, kneel; reference Trialfr and Kuluu Trialfk observe",
+   "capture": "artifacts/survey-soc5/cap/K_<emote>, sheet cap/mont_K.png",
+   "result": "matched: the reference observer draws every emote with the gesture classes and timelines of a reference performer; plain /dance idle."
+  },
+  "kuluu_taru_f_performer": {
+   "inputs": "Kuluu Tarutaru F Trialfk performs the same eleven emotes; reference Trialfr observes (Kuluu Galka Trialdk also watching)",
+   "capture": "artifacts/survey-soc5/cap/T_<emote>, sheet cap/mont_T_s.png",
+   "result": "matched: reference observer animates each emote (dance1 peak 11, dance2-4 7-9, kneel about 3 s, small arm motions for the others); plain /dance idle.",
+   "limits": "4x crop of a small figure; the gesture class is judged."
+  },
+  "dream_bell": {
+   "state": "not observed",
+   "cause": "The map-server container restarted (docker ps showed xi-trial-map-1 Up 37 seconds, other containers up 4 hours) about 15 minutes after the Lobbyrone/Lobbykone sessions began. In the Kuluu and reference HUDs the link read 0% / R 0 after the staging setPos and neither client rendered the other. Per the task rules the run stopped; no container was restarted.",
+   "staging": "Dream Bell 18863 written to inventory slot 26 and equipped to main (char_equip row) for charids 26 and 28; both placed in zone 230 at (-366,-466) and (-362,-466). Restored: slot 26 itemId 573, equip rows removed, positions back to zone 248 (17.981,-14.559,99.83) and zone 230 (-366,-3.462,-466); see artifacts/survey-soc5/dbell-before2.txt and after-dbell.txt.",
+   "next": "Repeat with the same SQL staging once the map is stable; capture Kuluu performer to reference listener and reference performer to Kuluu listener, then /bellsw off."
+  }
+ }
+}
