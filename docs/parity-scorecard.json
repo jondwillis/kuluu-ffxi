@@ -26049,6 +26049,16 @@
   },
   {
    "family": "npc",
+   "scenario": "Event message 7F 34 01 then bare 7F 31: the line ends after one second without input",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json#trials 7F34-NN-bare31",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Zone 236 event 70 'Incoming ship!': the reference closes the line about 0.9 s after it opens with no input; Kuluu keeps the dialog about 3.0 s until the scene ends. Zone 230 event 75 'Hmm.': the reference closes it after about 1 s; Kuluu keeps 'Enter to continue' open for over 50 s with no input."
+  },
+  {
+   "family": "npc",
    "scenario": "Event message ending 7F 38 NN MM (crystal line): closes after its raw-tick timer and ignores Enter",
    "status": "different",
    "bead": "kuluu-next-f6s0.18.56",
@@ -26105,7 +26115,17 @@
    "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The reference fades, then shows an establishing plaza shot until the Lilisette line at 11.2 s; Kuluu goes black with only the dialog box until its Lilisette line. Cause is not isolated; the Bead covers camera route attach modes and the owner must confirm the black frame stems from them."
+   "reason": "The reference fades, then shows an establishing plaza shot until the Lilisette line at 11.2 s; Kuluu goes black with only the dialog box until its Lilisette line. Static check 2026-12-02 (survey-scene3): the w300 camera chunk has attach word 0x0 (mode 0, world space), so the black frame is not an attach-mode effect; the Bead must find the other cause."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Southern San d'Oria !cs 955 (Amaura, camera k020 scene): scene camera shots",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.1",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json#trials camera-955",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both clients play the same cues. The reference holds face-on close-ups of Amaura and cuts at about 5.5 s; Kuluu keeps one dark over-the-shoulder frame behind the player, with the player's head in front of Amaura, and does not change at the k010 cue. Kuluu also draws the room much darker than the reference."
   },
   {
    "family": "world-render",
