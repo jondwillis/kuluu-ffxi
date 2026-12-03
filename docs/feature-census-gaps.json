@@ -10733,7 +10733,7 @@
    "owner_bead": "kuluu-next-f6s0.27.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | 2026-12-03 survey-4ce9-w38 (docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 409): talk presets 1-6 and 8-10 paired matched; preset 7 second line ('You cannot obtain the / Come back after sorting your inventory.') unconfirmed in Kuluu (capture timing); trade presets not run (trade-window navigation diverged)",
+   "state": "scored 2026-12-03 survey-4ce9-w41 (docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 409): trade presets synT 1-6 paired matched; with the w38 talk presets this is the paired alias sample; preset 7 second line is a residual gap | partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | 2026-12-03 survey-4ce9-w38 (docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 409): talk presets 1-6 and 8-10 paired matched; preset 7 second line ('You cannot obtain the / Come back after sorting your inventory.') unconfirmed in Kuluu (capture timing); trade presets not run (trade-window navigation diverged)",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
@@ -10774,10 +10774,25 @@
     "npc: NPC Trade window: OK returns to the world with no menu open",
     "npc: Quest NPC trade: refusal of a wrong item (no scripted reaction; item kept; Commands menu reopens with Trade focused)",
     "npc: NPC dialogue line text and continue marker",
-    "npc: Gobbie Mystrix talk presets 1-6 and 8-10 (synS overlay): menus and dial lists (synthetic provider, not LSB-produced behaviour)"
+    "npc: Gobbie Mystrix talk presets 1-6 and 8-10 (synS overlay): menus and dial lists (synthetic provider, not LSB-produced behaviour)",
+    "npc: Gobbie Mystrix trade presets synT 1-6: tally reply text (synthetic provider, not LSB-produced behaviour)"
    ],
    "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Item-to-tally trade is a generic NPC trade (c2s 0x036) plus Habitox events 800-803 (dialog 6652 lines 11493-11498). No LSB provider; a synthetic overlay is tracked by kuluu-next-f6s0.27.14.2.",
-   "needs": "kuluu-next-9mxi"
+   "alias_sample": "npc: Gobbie Mystrix trade presets synT 1-6: tally reply text (synthetic provider, not LSB-produced behaviour)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystrix talk preset 7: inventory-full second line ('You cannot obtain the / Come back after sorting your inventory.')",
+   "owner_bead": "kuluu-next-f6s0.27.14",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "npc: Gobbie Mystery Box: trade items for tally and redeem a dial key",
+   "state": "open: w38 and w41 both saw the Kuluu second line differ or not appear; which text Kuluu prints was not recorded. Recapture both clients after the continue marker.",
+   "reachability": "lock server event overlay gobbie-mystrix-presets-4000-4014, synS 7, !pos 106 4 53.5 230; talk with agent action id/index (Tab does not select Mystrix)",
+   "needs": "kuluu-next-9mxi",
+   "triage": {
+    "fixture_group": "lock-event-overlay"
+   }
   },
   {
    "family": "npc",
@@ -10963,7 +10978,7 @@
    "owner_bead": "kuluu-next-f6s0.27.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual of 2026-12-03 survey-5ef9-w1. After Yes on Call for Feliz? the reference opened 'What do you say?'; Kuluu faded to black (scheduler 30904, ActorHide) and ended the event after ~8 s. Not repeated with a longer wait; the 2026-12-02 hold reached the level report in Kuluu, so confirm before filing a defect.",
+   "state": "open: residual of 2026-12-03 survey-5ef9-w1. After Yes on Call for Feliz? the reference opened 'What do you say?'; Kuluu faded to black (scheduler 30904, ActorHide) and ended the event after ~8 s. Not repeated with a longer wait; the 2026-12-02 hold reached the level report in Kuluu, so confirm before filing a defect. | 2026-12-03 survey-4ce9-w41 (docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 414): after Talk and Yes both clients reached the menu and the level/style reply text matches (the earlier Kuluu fade-out did not recur); style choice rows 13744-13755 and rpScen 1-8 remain unseparated (key desync from reference cursor memory; send Up xN before Return)",
    "residual_of": "Adventuring Fellow: choose a combat style and ask the fellow to report its level and style",
    "needs": "kuluu-next-43ya",
    "reachability": "synthetic-provider (event-overlay): fixture rendezvous-point-talk-779-781, update menu 7 reply p6 = level | style<<8; may need synUA 1",
@@ -16223,7 +16238,7 @@
    "owner_bead": "kuluu-next-f6s0.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: registry route did not spawn a visible actor at the reference; nothing to compare Fixture 2221007e (survey-4ce9-w18 2026-12-03): valentione-spawn-230, GM command !synvalentione [on|dyn|off] (command overlay, needs a map restart after stage); on shows 17719826, 17719827 and 17719656-17719659, dyn adds a nil-checked dynamic model 1293 NPC. Source-derived, unobserved.",
+   "state": "partial 2026-12-03 survey-4ce9-w41 (docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 583): dyn decoration paired matched; published Valentione NPCs not visible in either client from -150,-2,60 (reference entity list had 1 of 6); the off-state counts in the GM reply are server text and differ only through server state | partial: registry route did not spawn a visible actor at the reference; nothing to compare Fixture 2221007e (survey-4ce9-w18 2026-12-03): valentione-spawn-230, GM command !synvalentione [on|dyn|off] (command overlay, needs a map restart after stage); on shows 17719826, 17719827 and 17719656-17719659, dyn adds a nil-checked dynamic model 1293 NPC. Source-derived, unobserved.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "provider": "reachable-with-staging",
@@ -16232,7 +16247,9 @@
     "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 57fz GM setStatus route; reference probe first. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved.",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: GM setStatus route (docs/provider-gap-staging-recipes-20261202.md gap 576); the reference control entity command hides nameless actors, so read game.entity(530,...) instead. Trial Bead kuluu-next-f6s0.27.1.1 in lock bundle kuluu-next-9mxi."
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Valentione dynamic decoration (!synvalentione dyn): red lantern over the Southern San d'Oria stairs (synthetic provider, not LSB-produced behaviour)"
+   ],
    "static_triage_2026_12_01": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): class b mechanism: no client date gate or event mask (s2c 0x00A); Valentine actors appear on s2c 0x00E spawn and leave on despawn; no code compares against models 1285/1287/1293/1294/1302. Generic path matched by the Starlight and Egg Hunt seasonal rows. Kept open because the staged trial spawned no visible reference actor: the remaining check is whether these models render, after a staging route that makes the server send the 0x00E spawn (verify status with a packet capture before comparing).",
    "needs": "kuluu-next-9mxi"
   },
