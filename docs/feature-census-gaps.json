@@ -15123,8 +15123,8 @@
    "existing_row": null,
    "residual_of": "content: Limbus: inspect and open matter treasure chests under different tally states",
    "reachability": "Needs the server route for the battlefield coffer open request and reward events (kuluu-next-f6s0.27.41.1).",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); waits for the server route kuluu-next-f6s0.27.41.1.",
-   "needs": "kuluu-next-f6s0.27.41.1",
+   "state": "fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | open: residual split 2026-12-03 (survey-5ef9-w5); waits for the server route kuluu-next-f6s0.27.41.1.",
+   "needs": "kuluu-next-4y3c",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "provider": "synthetic-provider",
@@ -15297,7 +15297,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
+   "state": "fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
    "evidence": "Local provider lists Mars/Venus battlefields as incomplete; actual entry and exit remain unobserved. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -15316,7 +15316,8 @@
    "scorecard_rows": [
     "content: A.M.A.N. Trove: spoils tier lines 7989-7992",
     "content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001"
-   ]
+   ],
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "content",
@@ -15326,7 +15327,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
+   "state": "fixture ready 2026-12-03 (survey-5ef9-w7, efcd3ee7): run docs/lock-bundle-limbus-trove-runsheet-20261203.md in a lock hold | partial: static research docs/aman-trove-research-20261202.md (ebc42e9a); mechanisms yxn4.68, fk50.103, ucg3.20, yxn4.3; tier-line text trial f6s0.27.22.1 (9mxi), full-flow overlay trial kuluu-next-f6s0.27.22.2",
    "evidence": "Pinned Horlais dialog contains distinct chest feedback and remaining-outcome hints; official update nominates visual and sound cases. No live chest, reward or failure has been observed. See kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -15345,7 +15346,8 @@
    "scorecard_rows": [
     "content: A.M.A.N. Trove: spoils tier lines 7989-7992",
     "content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001"
-   ]
+   ],
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "chat",
