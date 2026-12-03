@@ -1,0 +1,370 @@
+{
+ "beads": [
+  "kuluu-next-dwfc.7.1",
+  "kuluu-next-lg9.5"
+ ],
+ "survey_actor": "survey-f8a8-w28",
+ "date": "2026-12-02",
+ "summary": "Paired virtual-gamepad trial. Locked-on analog travel at 30, 60, 120 and 150 degrees differs: the reference follows the stick angle and picks its motion set by the 45/135 sectors, Kuluu snaps travel to 45 or 135 degrees and runs at 60. Third-person right-stick camera under mixed X/Y settings has matching signs; Kuluu cuts both axes to about 0.7 on a diagonal tilt, the reference does not.",
+ "identities": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "trial_server": "xi-trial, ports 58430/58431/58001/58002",
+  "game": "30261102_0 (build/game-installs/30261102_0)",
+  "reference": {
+   "pin": "4cb22de",
+   "app": "/Volumes/Kuluu/src/xi-ref-vpad/build/Final Fantasy XI.app (branch kuluu/virtual-gamepad-20261202 at 34d136d, virtual gamepad control commands)",
+   "app_sha256_prefix": "2f2139e713ed0a6a",
+   "launch": "scripts/run-reference.py --reference-root /Volumes/Kuluu/src/xi-ref-vpad --virtual-gamepad --controller-trial-seed --reference-profile baseline",
+   "control_port": 54820,
+   "character": "Surveyref (charid 9, account svref1111)"
+  },
+  "kuluu": {
+   "executable": "target/idx-pool-2/debug/kuluu",
+   "sha256_prefix": "f07cd4814655f8f0",
+   "repo_head_at_write": "edfe6e5e",
+   "last_commit_touching_input_rs": "44411c0a",
+   "launch": "scripts/run-client.py, FFXI_KEY_DRIVE=54821, Reference Minimum 30 FPS saved profile, isolated HOME artifacts/survey-f8a8/w28/khome with keybinds.json {\"preset\": \"Standard\"}",
+   "character": "Surveynat (charid 10, account svnat1111)"
+  }
+ },
+ "settings": {
+  "reference": "baseline profile, 1280x720, padmode seed from --controller-trial-seed, no enhancements, texture packs, addons or overlays",
+  "kuluu": "Standard keyboard preset (Compact 2 has no lock key), Mouse/Cam. defaults except the mixed camera cases below, restored afterwards",
+  "window": "reference 1280x720, Kuluu 1280x800 capture"
+ },
+ "fixture": {
+  "zone": "Bastok Mines (234)",
+  "target": "Tami (index 74), lock-on verified by the red Locked label pixel count before every trial",
+  "start": "both characters at x 46, y -68.2 (height 0), facing east, Tami about 16.6 yalms east; placed by '!pos x 0 -68.2' without a zone argument",
+  "restore": "artifacts/survey-f8a8/w28/restore.sql applied after both logged out; chars rows 9 and 10 equal artifacts/survey-f8a8/w28/chars-before.tsv, gmlevel 5 unchanged",
+  "config": "Mixed camera cases set Config > Mouse/Cam. Third-Person Y/X by keys in both clients; both restored to Inverted/Inverted and verified by screenshot (ref/r4.png, kuluu/r4.png)"
+ },
+ "method": {
+  "reference_stick": "control port gamepad_attach, gamepad_axis left_x/left_y (Y down), 1.0 s hold, state sampled at about 30 Hz",
+  "kuluu_stick": "key-drive gamepad axis left_x/left_y, same hold, world_input self_pose at about 30 Hz",
+  "analysis": "travel angle is clockwise degrees from east over the first 0.5 s; speed is path length over motion onset to last change; artifacts/survey-f8a8/w28/drv/an2.py",
+  "reference_camera": "control port lua, d3d8_get_transform(2) view matrix, yaw=atan2(fx,fz) and pitch=asin(-fy) of the third row-vector (artifacts/survey-f8a8/w28/drv/rcam.lua)",
+  "kuluu_camera": "world_input camera.chase_yaw and chase_pitch (radians)",
+  "sign_convention": "Kuluu yaw has the opposite number sign to the reference yaw; the 2026-11-30 key rows and the survey-485f-w64 stick rows matched physical direction on this convention",
+  "samples": "one run per case; raw samples in artifacts/survey-f8a8/w28/ref/*.json, artifacts/survey-f8a8/w28/kuluu/*.json (not committed)"
+ },
+ "locked_analog_travel": {
+  "keyboard_baseline": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json (reference 5.0 forward, 3.75 side step, 3.7 back-diagonal, 1.67 back y/s)",
+  "cases": [
+   {
+    "id": "analog-30-right",
+    "stick_deg_from_facing": 30,
+    "stick": "LX 0.5, LY -0.866",
+    "reference": {
+     "speed_yps": 4.63,
+     "travel_angle_deg": 31.9,
+     "heading_end_deg": -12.2
+    },
+    "kuluu": {
+     "speed_yps": 5.15,
+     "travel_angle_deg": 41.4,
+     "heading_end_deg": -14.1
+    }
+   },
+   {
+    "id": "analog-60-right",
+    "stick_deg_from_facing": 60,
+    "stick": "LX 0.866, LY -0.5",
+    "reference": {
+     "speed_yps": 3.58,
+     "travel_angle_deg": 59.8,
+     "heading_end_deg": -15.0
+    },
+    "kuluu": {
+     "speed_yps": 4.47,
+     "travel_angle_deg": 41.6,
+     "heading_end_deg": -14.1
+    }
+   },
+   {
+    "id": "analog-120-right",
+    "stick_deg_from_facing": 120,
+    "stick": "LX 0.866, LY 0.5",
+    "reference": {
+     "speed_yps": 3.43,
+     "travel_angle_deg": 113.4,
+     "heading_end_deg": -13.5
+    },
+    "kuluu": {
+     "speed_yps": 3.86,
+     "travel_angle_deg": 133.0,
+     "heading_end_deg": -8.4
+    }
+   },
+   {
+    "id": "analog-150-right",
+    "stick_deg_from_facing": 150,
+    "stick": "LX 0.5, LY 0.866",
+    "reference": {
+     "speed_yps": 1.48,
+     "travel_angle_deg": 136.7,
+     "heading_end_deg": -3.5,
+     "note": "reference reached the Bastok Mines wall at x about 44 after 1.2 s; speed and later angle (144) are collision-limited"
+    },
+    "kuluu": {
+     "speed_yps": 3.61,
+     "travel_angle_deg": 132.9,
+     "heading_end_deg": -8.4,
+     "note": "Kuluu stopped at the same wall, x 43.5"
+    }
+   },
+   {
+    "id": "analog-60-left",
+    "stick_deg_from_facing": -60,
+    "stick": "LX -0.866, LY -0.5",
+    "reference": {
+     "speed_yps": 3.45,
+     "travel_angle_deg": -60.6,
+     "heading_end_deg": 14.0
+    },
+    "kuluu": {
+     "speed_yps": 4.88,
+     "travel_angle_deg": -41.7,
+     "heading_end_deg": 14.1
+    }
+   },
+   {
+    "id": "analog-120-left",
+    "stick_deg_from_facing": -120,
+    "stick": "LX -0.866, LY 0.5",
+    "reference": {
+     "speed_yps": 3.55,
+     "travel_angle_deg": -112.1,
+     "heading_end_deg": 13.0
+    },
+    "kuluu": {
+     "speed_yps": 3.67,
+     "travel_angle_deg": -132.8,
+     "heading_end_deg": 8.4
+    }
+   }
+  ],
+  "reading": [
+   "Reference travel angle follows the stick: 32, 60, 113 deg for sticks at 30, 60, 120 deg (the 150 case is wall-limited). The reference does not snap to 45 or 135.",
+   "Reference speed falls with the sector: 4.63 y/s at 30 deg (run set), 3.58 and 3.45 at 60 deg (near the 3.75 side step), 3.43 and 3.55 at 120 deg (near the 3.7 back diagonal).",
+   "Kuluu travel angle snaps: 41.4 to 41.6 deg for sticks at 30 and 60, and 133 deg for 120 and 150. Mirrored left sticks give -41.7 and -132.8.",
+   "Kuluu runs at 4.47 and 4.88 y/s for the 60 deg stick; the reference side-steps at 3.5 to 3.6.",
+   "Both clients keep facing Tami: heading ends within 6 deg of each other."
+  ],
+  "differences": [
+   {
+    "id": "analog-direction-snapped",
+    "row": "Locked-on analog stick travel follows the stick angle",
+    "status": "different",
+    "reason_class": "needs-fix",
+    "detail": "Kuluu quantizes the locked-on stick to 8 directions (45 and 135 deg travel); the reference travels along the stick angle (32, 60, 113 deg measured).",
+    "owner": "kuluu-next-dwfc.7.1"
+   },
+   {
+    "id": "analog-60-motion-set",
+    "row": "Locked-on analog stick motion set at 60 degrees",
+    "status": "different",
+    "reason_class": "needs-fix",
+    "detail": "Stick at 60 deg from facing: reference 3.45 to 3.58 y/s (side step); Kuluu 4.47 to 4.88 y/s (diagonal run).",
+    "owner": "kuluu-next-dwfc.7.1"
+   }
+  ],
+  "stays_open": [
+   "150 degree speed (and its mirror) needs a start point at least 6 yalms from a wall; the reference stopped at the wall after 1.2 s",
+   "Kuluu angle and speed after the classifier change"
+  ]
+ },
+ "mixed_xy_stick_camera": {
+  "settings": [
+   "Third Y Normal, X Inverted (hold 0.5 s)",
+   "Third Y Inverted, X Normal (hold 0.3 s)"
+  ],
+  "unit": "reference degrees, Kuluu radians; unlocked, menus closed, right stick only",
+  "note": "Pitch in the reference saturates near +/-60 deg at 0.5 s holds, so only signs and the yaw ratio are compared.",
+  "cases": {
+   "Y Normal, X Inverted": {
+    "reference": {
+     "up": {
+      "dyaw": 0.0,
+      "dpitch": 60.18
+     },
+     "down": {
+      "dyaw": 0.0,
+      "dpitch": -60.16
+     },
+     "right": {
+      "dyaw": 56.7,
+      "dpitch": 0.0
+     },
+     "left": {
+      "dyaw": -56.7,
+      "dpitch": 0.0
+     },
+     "up_right": {
+      "dyaw": 56.7,
+      "dpitch": 60.17
+     },
+     "down_right": {
+      "dyaw": 53.55,
+      "dpitch": -56.8
+     },
+     "down_left": {
+      "dyaw": -56.7,
+      "dpitch": -23.21
+     },
+     "up_left": {
+      "dyaw": -56.7,
+      "dpitch": 65.03
+     }
+    },
+    "kuluu": {
+     "up": {
+      "dyaw": 0.0,
+      "dpitch": 0.59
+     },
+     "down": {
+      "dyaw": 0.0,
+      "dpitch": -0.55
+     },
+     "right": {
+      "dyaw": -0.84,
+      "dpitch": 0.0
+     },
+     "left": {
+      "dyaw": 0.84,
+      "dpitch": 0.0
+     },
+     "up_right": {
+      "dyaw": -0.63,
+      "dpitch": 0.49
+     },
+     "down_right": {
+      "dyaw": -0.53,
+      "dpitch": -0.41
+     },
+     "down_left": {
+      "dyaw": 0.59,
+      "dpitch": -0.51
+     },
+     "up_left": {
+      "dyaw": 0.55,
+      "dpitch": 0.54
+     }
+    }
+   },
+   "Y Inverted, X Normal": {
+    "reference": {
+     "up": {
+      "dyaw": 0.0,
+      "dpitch": -41.59
+     },
+     "down": {
+      "dyaw": 0.0,
+      "dpitch": 41.59
+     },
+     "right": {
+      "dyaw": -37.8,
+      "dpitch": 0.0
+     },
+     "left": {
+      "dyaw": 37.8,
+      "dpitch": 0.0
+     },
+     "up_right": {
+      "dyaw": -37.8,
+      "dpitch": -41.59
+     },
+     "down_right": {
+      "dyaw": -37.8,
+      "dpitch": 41.59
+     },
+     "down_left": {
+      "dyaw": 37.8,
+      "dpitch": 16.57
+     },
+     "up_left": {
+      "dyaw": 37.8,
+      "dpitch": -23.05
+     }
+    },
+    "kuluu": {
+     "up": {
+      "dyaw": 0.0,
+      "dpitch": -0.44
+     },
+     "down": {
+      "dyaw": 0.0,
+      "dpitch": 0.47
+     },
+     "right": {
+      "dyaw": 0.47,
+      "dpitch": 0.0
+     },
+     "left": {
+      "dyaw": -0.47,
+      "dpitch": 0.0
+     },
+     "up_right": {
+      "dyaw": 0.36,
+      "dpitch": -0.35
+     },
+     "down_right": {
+      "dyaw": 0.34,
+      "dpitch": 0.33
+     },
+     "down_left": {
+      "dyaw": -0.34,
+      "dpitch": 0.26
+     },
+     "up_left": {
+      "dyaw": -0.32,
+      "dpitch": -0.24
+     }
+    }
+   }
+  },
+  "reading": [
+   "Signs match in both mixed settings: pitch follows Y alone, yaw follows X alone, on single-axis and diagonal tilts. With X Inverted both clients turn the view right for stick right; with X Normal both turn it left. With Y Normal stick up tilts up (pitch +) in both; with Y Inverted it tilts down in both.",
+   "Reference yaw on a diagonal tilt equals its single-axis yaw (56.7 and 56.7; 37.8 and 37.8): each axis scales on its own.",
+   "Kuluu yaw and pitch on a diagonal tilt fall to 0.63 to 0.77 of the single-axis values (0.84 to 0.53-0.63 yaw; 0.47 to 0.32-0.36 yaw; pitch 0.47 to 0.33-0.26): the stick is length-limited to the unit circle. The reference has a square range."
+  ],
+  "differences": [
+   {
+    "id": "stick-camera-diagonal-length-limit",
+    "row": "Third-person right-stick camera rate on a diagonal tilt",
+    "status": "different",
+    "reason_class": "needs-fix",
+    "detail": "Reference turn and tilt rates stay at the single-axis value when both axes are fully deflected; Kuluu scales both to about 0.7.",
+    "owner": "kuluu-next-lg9.5"
+   }
+  ],
+  "stays_open": [
+   "first-person mixed X/Y right stick",
+   "first-person mixed X/Y mouse drag (key-drive cursor drags do not engage in first person)"
+  ],
+  "recorded_not_scored": {
+   "id": "stick-camera-axis-rate",
+   "detail": "Reference 56.7 deg in 0.5 s and 37.8 deg in 0.3 s; Kuluu 48 deg (0.84 rad) and 27 deg (0.47 rad). Hold timing and ramp differ between samplers, so the ratio (0.71 to 0.85) is recorded, not scored. The earlier survey-485f-w64 rows reported 41.0 against 38.4 deg for a similar hold.",
+   "reason": "Hold timing and ramp differ between the samplers, so the rate ratio is not scored. A matched-cadence rate trial stays open on kuluu-next-lg9.5."
+  }
+ },
+ "proposed_rows": [
+  {
+   "family": "movement",
+   "scenario": "Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set",
+   "status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: third-person right-stick camera sign under mixed X/Y Normal/Inverted",
+   "status": "matched"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: third-person right-stick camera rate on a diagonal tilt",
+   "status": "different",
+   "reason_class": "needs-fix"
+  }
+ ]
+}

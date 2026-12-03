@@ -17096,15 +17096,18 @@
    "owner_bead": "kuluu-next-dwfc.7.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
-   "reason": "Drive analog travel at 30/60/120/150 degrees while locked on; record the motion set chosen on both clients. Keyboard diagonals only reach the 45/135 boundaries.",
+   "state": "scored 2026-12-02 (survey-f8a8-w28): analog 30, 60, 120 left and right paired, differences needs-fix on dwfc.7.1; 150 deg wall-limited in the reference, split to a residual | Earlier: open",
    "residual_of": "combat: Locked-on keyboard eight-direction travel selects the reference motion sector",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "staging": "One leased character, any outdoor zone (West Ronfaure); '!spawnmob' a passive target, lock on, hold analog at 30/60/120/150 degrees from facing, burst-capture motion in both clients. Same session as the keyboard eight-direction row kuluu-next-dwfc.7.1.",
     "discovered": "2026-12-02 survey-485f-h90"
-   }
+   },
+   "scorecard_rows": [
+    "movement: Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set"
+   ],
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json"
   },
   {
    "family": "movement",
@@ -17976,22 +17979,25 @@
   },
   {
    "family": "config",
-   "scenario": "Gamepad stick camera under mixed third- and first-person X/Y Normal/Inverted, and first-person mixed X/Y mouse drag",
+   "scenario": "Gamepad stick camera under mixed third-person X/Y Normal/Inverted",
    "basis": "docs/feature-census-october-config-controls.json (X Axis, Y Axis x2)",
    "existing_row": null,
    "reachability": "client-local; needs the patched virtual-gamepad reference (--virtual-gamepad) and the Kuluu key-drive gamepad seam",
    "owner_bead": "kuluu-next-lg9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: split 2026-12-02 (survey-cl2) from the X/Y camera-motion gap; third-person mouse mixed X/Y scored",
+   "state": "scored 2026-12-02 (survey-f8a8-w28): third-person mixed X/Y stick signs matched; diagonal tilt rate different (needs-fix on lg9.5); axis rate per second recorded, not scored | Earlier: open: split 2026-12-02 (survey-cl2) from the X/Y camera-motion gap; third-person mouse mixed X/Y scored",
    "residual_of": "config: Third-person and first-person camera motion under each X/Y Normal/Inverted setting",
-   "reason": "Set X Normal/Y Inverted and X Inverted/Y Normal in both clients, tilt the right stick, and compare camera deltas in third and first person; repeat the mouse drag in first person.",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-cl2"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: third-person right-stick camera sign under mixed X/Y Normal/Inverted",
+    "config: Config > Mouse/Cam.: third-person right-stick camera rate on a diagonal tilt"
+   ],
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json"
   },
   {
    "family": "movement",
@@ -18010,6 +18016,46 @@
    },
    "residual_of": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
    "evidence": "docs/convex-wall-fountain-paired-observations-20261202.json unresolved"
+  },
+  {
+   "family": "movement",
+   "scenario": "Locked-on analog stick travel at 150 degrees and its mirror in open ground, and the Kuluu result after the classifier change",
+   "basis": "survey-f8a8-w28 residual: the reference hit the Bastok Mines wall 1.2 s into the 150 degree trial",
+   "existing_row": null,
+   "reachability": "Solo: start at least 6 yalms from any wall, lock on, hold the stick at 150 and -150 degrees from facing for 1.0 s in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "The 150 degree reference speed was collision-limited (1.48 y/s), so only the travel angle trend is known. Re-run in open ground, then re-trial all analog angles after dwfc.7.1 lands.",
+   "residual_of": "movement: Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set",
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "staging": "Bastok Mines (234) at x 46 y -68.2 hit a wall at x 43.5; choose a start with 6 yalms behind the character.",
+    "discovered": "2026-12-02 survey-f8a8-w28"
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Gamepad stick camera under mixed first-person X/Y Normal/Inverted, first-person mixed X/Y mouse drag, and stick camera rate per second",
+   "basis": "docs/feature-census-october-config-controls.json (X Axis, Y Axis x2)",
+   "existing_row": null,
+   "reachability": "client-local; needs the patched virtual-gamepad reference (--virtual-gamepad) and the Kuluu key-drive gamepad seam",
+   "owner_bead": "kuluu-next-lg9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: split 2026-12-02 (survey-f8a8-w28) from the mixed third-person stick gap",
+   "residual_of": "config: Config > Mouse/Cam.: third-person right-stick camera sign under mixed X/Y Normal/Inverted",
+   "reason": "Set first-person X Normal with Y Inverted and the opposite in both clients, tilt the right stick, and compare camera deltas. Key-drive cursor drags do not engage in first person, so first-person mouse drag needs another driver. Compare camera rate per second at matched sampling.",
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-f8a8-w28"
+   },
+   "scorecard_rows": []
   }
  ]
 }
