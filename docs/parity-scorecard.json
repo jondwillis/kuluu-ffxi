@@ -27890,6 +27890,15 @@
    "evidence": "artifacts/survey-19ec-tc1/clips.jsonl (sha256 d6a75588..., scripts/reference_title_clips.py, MacBookPro 2026-12-02, pin 4cb22de baseline, game 30261102_0, 1800 s, 3 cycles); Kuluu kuluu::launcher_camera trace from survey-19ec-ts1 2026-12-03 (1500 s title idle, isolated HOME saved profile, mask 0xFFF) recorded in the census gap state",
    "reason": "Reference mov, ex1 and ex2 clips each last 169.1-169.5 s (uniform), ex3d 220.7 s, ex3e 247.5 s. Kuluu varies per clip: mov7 163 s, ex1c 166.1 s and ex1a 166 s, ex2a 176 s, ex3c 203 s, ex3e 242.3 s. Same-routine deltas ex1c -3.4 s, ex3e -5.2 s, and mixed signs (mov -6.5, ex2a +6.7) show Kuluu derives clip length by another rule, not a constant offset. kuluu-next-dwfc.5.9 owns the title routine timing.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift ride timing: start wait and travel time after Yes (Palborough lift), sampled at 67 ms",
+   "status": "matched",
+   "bead": "kuluu-next-7ox.2",
+   "evidence": "artifacts/survey-f8a8-w62/ride/{up1,down3}/samples.json (git-ignored); 2026-12-02 survey-f8a8-w62; reference /Volumes/Kuluu/src/xi-ref-vpad baseline; Kuluu --graphics-profile saved; chars 9/10 on xi-trial",
+   "identity": "november",
+   "reason": "Up ride: reference starts 6.75 s and travels 7.09 s (4.67 yalm/s); Kuluu starts 7.01 s and travels 7.85 s (4.22 yalm/s). Down ride: reference starts 6.34 s and travels 8.11 s (4.09 yalm/s); Kuluu starts 6.46 s and travels 7.90 s (4.20 yalm/s). Both clients end on the same decks (z -32.1169 and 1.0276). Spread between runs of one client exceeds the client difference."
   }
  ]
 }

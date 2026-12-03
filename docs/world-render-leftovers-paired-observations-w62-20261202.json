@@ -1,0 +1,59 @@
+{
+ "actor": "survey-f8a8-w62",
+ "date": "2026-12-02",
+ "evidence_root": "artifacts/survey-f8a8-w62/ (git-ignored)",
+ "rows": [
+  {
+   "family": "world-render",
+   "scenario": "Lift ride timing: start wait and travel time after Yes (Palborough lift), sampled at 67 ms",
+   "status": "matched",
+   "bead": "kuluu-next-7ox.2",
+   "evidence": "artifacts/survey-f8a8-w62/ride/{up1,down3}/samples.json (git-ignored); 2026-12-02 survey-f8a8-w62; reference /Volumes/Kuluu/src/xi-ref-vpad baseline; Kuluu --graphics-profile saved; chars 9/10 on xi-trial",
+   "identity": "november",
+   "reason": "Up ride: reference starts 6.75 s and travels 7.09 s (4.67 yalm/s); Kuluu starts 7.01 s and travels 7.85 s (4.22 yalm/s). Down ride: reference starts 6.34 s and travels 8.11 s (4.09 yalm/s); Kuluu starts 6.46 s and travels 7.90 s (4.20 yalm/s). Both clients end on the same decks (z -32.1169 and 1.0276). Spread between runs of one client exceeds the client difference."
+  }
+ ],
+ "lift_rides": {
+  "up1": {
+   "ref": {
+    "start_s": 6.75,
+    "travel_s": 7.09,
+    "yalm_s": 4.67
+   },
+   "kuluu": {
+    "start_s": 7.01,
+    "travel_s": 7.85,
+    "yalm_s": 4.22
+   }
+  },
+  "down3": {
+   "ref": {
+    "start_s": 6.34,
+    "travel_s": 8.11,
+    "yalm_s": 4.09
+   },
+   "kuluu": {
+    "start_s": 6.46,
+    "travel_s": 7.9,
+    "yalm_s": 4.2
+   }
+  },
+  "invalid_runs": "down1 and down2: Yes reached a different Kuluu connection or the rider stood off the deck; discarded."
+ },
+ "not_paired": [
+  {
+   "target": "Zeruhn Mines river far-tile fade band (fk50.15.3)",
+   "cause": "Camera cannot be matched at 75-105 yalm: poses sit in rock, Kuluu clamps pitch, river dark beyond about 78 yalm; Palborough fallback gave no river view",
+   "needs": "kuluu-next-fk50.15.3"
+  },
+  {
+   "target": "Selbina ferry leftovers and spline playback kind 0x3E (f6s0.30.1)",
+   "cause": "Not attempted: host load and lift work consumed the session; needs the Vana 06:40-08:00 dock window and key item 101",
+   "needs": "kuluu-next-f6s0.30.1"
+  }
+ ],
+ "fixture": {
+  "char9": "zone 234 pos 159.5 -2.0 160.539 rot 95 prevzone 100 home 230",
+  "char10": "zone 234 pos 156.0 -50.007 116.0 rot 0 prevzone 230 home 230"
+ }
+}
