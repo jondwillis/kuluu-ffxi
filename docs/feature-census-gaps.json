@@ -5130,7 +5130,7 @@
    "owner_bead": "kuluu-next-f6s0.27.58",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: item path paired (630ec1d9); R01 view-only, rotation key, error sound and lock-server unlock lists/event view remain on kuluu-next-f6s0.27.58.7",
+   "state": "scored 2026-12-03 survey-4ce9-w32 (4y3c chunk 3 hold, docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json): Shopfront tabula view observed in the reference, absent in Kuluu; R01 view-only, rotation key and error sound split to a residual | Earlier: partial: item path paired (630ec1d9); R01 view-only, rotation key, error sound and lock-server unlock lists/event view remain on kuluu-next-f6s0.27.58.7",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no without a server change: ENABLE_MMM = 0 in /server/settings/default/main.lua; Chatnachoq.lua calls xi.mmm shop handlers; data/maze.lua present.",
@@ -5154,9 +5154,9 @@
     "content: Maze picker rune help text for the selected voucher",
     "content: Maze tabula 5x5 grid: blocked cells and rune placement (rotation and error sound not observed)",
     "content: Maze voucher change asks notice 246 and clears runes on Yes",
-    "content: Maze picker close sends c2s 0x0D8 only after a change"
+    "content: Maze picker close sends c2s 0x0D8 only after a change",
+    "content: Maze Monger Shopfront tabula view and messages 9767/9768 (Lower Jeuno, s2c 0x0AD) (synthetic provider, not LSB-produced behaviour)"
    ],
-   "needs": "kuluu-next-4y3c",
    "observation_2026_12_02_w53": "survey-f8a8-w53 2026-12-02: reference Shopfront event 20001 order prompt observed (docs/lock-bundle-4y3c-paired-observations-w53-20261202.json); picker lists not reached, Kuluu half not run; gap stays open."
   },
   {
@@ -5463,7 +5463,7 @@
    "owner_bead": "kuluu-next-f6s0.27.63",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: parameterized 6003 fixture b0c566f2 (4y3c.1, docs/voidwatch-6003-params-20261203.md); run runsheet leg Q2. partial: chunk 2 Q1 (2026-12-03) zero-parameter event 6003 silent in both clients (matched, nothing to measure); reward, cruor and reveal lines need a parameterized 6003 fixture (kuluu-next-4y3c.1). partial: survey-f8a8-w46 2026-12-02 (4y3c): rift events 6000 to 6002 paired and matched; the pyxis and reward lines remain (kuluu-next-f6s0.27.63)",
+   "state": "scored 2026-12-03 survey-4ce9-w32 (4y3c chunk 3 hold, docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json): Q2 menus and zone lines matched; item card, {Num:4} placeholder and black quad differ | Earlier: partial: parameterized 6003 fixture b0c566f2 (4y3c.1, docs/voidwatch-6003-params-20261203.md); run runsheet leg Q2. partial: chunk 2 Q1 (2026-12-03) zero-parameter event 6003 silent in both clients (matched, nothing to measure); reward, cruor and reveal lines need a parameterized 6003 fixture (kuluu-next-4y3c.1). partial: survey-f8a8-w46 2026-12-02 (4y3c): rift events 6000 to 6002 paired and matched; the pyxis and reward lines remain (kuluu-next-f6s0.27.63)",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: ENABLE_VOIDWATCH = 1 but settings comment \"(Not Implemented)\"; scorecard Voidwatch entry excluded for the same reason.",
@@ -5498,10 +5498,13 @@
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Event choice menus keep the chat log drawn while open",
     "vendor: Shami: Deimos Orb selection item card",
-    "content: Voidwatch Planar Rift events 6000, 6001 and 6002: menu and text lines"
+    "content: Voidwatch Planar Rift events 6000, 6001 and 6002: menu and text lines",
+    "content: Voidwatch Riftworn Pyxis reward menus (event 6003 with item parameters) and spoils zone lines 11630, 11633 and 11639 (synthetic provider, not LSB-produced behaviour)",
+    "content: Voidwatch Riftworn Pyxis reward menu: the selected item row shows the item card (synthetic provider, not LSB-produced behaviour)",
+    "chat: Zone message with an unset {Num:N} parameter prints 0, not the placeholder (Voidwatch alignment 11639 Green) (synthetic provider, not LSB-produced behaviour)",
+    "world-render: Riftworn Pyxis model has no black quad behind it"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; rift and pyxis are event actors (Qufim events 6000-6005, ROM/24/63.DAT 11544-11672).",
-   "needs": "kuluu-next-4y3c"
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; rift and pyxis are event actors (Qufim events 6000-6005, ROM/24/63.DAT 11544-11672)."
   },
   {
    "family": "craft",
@@ -8310,7 +8313,7 @@
    "owner_bead": "kuluu-next-f6s0.20.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): menu and explanation paired and matched with zero Kinetic Units; cost and teleport need a provider that handles crystals and warps (kuluu-next-f6s0.20.12) | 2026-12-03 survey-4ce9: cost and teleport wait for the Kinetic Unit cost and warp overlay kuluu-next-0616. | 2026-12-03 survey-4ce9-w12: fixture built (commit 4a252b0c); the live run is in the kuluu-next-4y3c hold, so needs moved from kuluu-next-0616 to 4y3c.",
+   "state": "scored 2026-12-03 survey-4ce9-w32 (4y3c chunk 3 hold, docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json): synWarp matched | Earlier: partial: survey-f8a8-w46 2026-12-02 (4y3c): menu and explanation paired and matched with zero Kinetic Units; cost and teleport need a provider that handles crystals and warps (kuluu-next-f6s0.20.12) | 2026-12-03 survey-4ce9: cost and teleport wait for the Kinetic Unit cost and warp overlay kuluu-next-0616. | 2026-12-03 survey-4ce9-w12: fixture built (commit 4a252b0c); the live run is in the kuluu-next-4y3c hold, so needs moved from kuluu-next-0616 to 4y3c.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: Proto-Waypoint actors listed in npcs.yaml (mhaura, norg, rabao, rulude_gardens, selbina) but no Proto-Waypoint lua script under /server/scripts/zones.",
@@ -8347,10 +8350,10 @@
     "menu: Waypoint (Lower Jeuno): destination menu rows and order (What will you do? (Kinetic Units: 0), Nothing., Read an explanation., Go to Western Adoulin., Decline destination confirmation.)",
     "menu: Waypoint (Lower Jeuno): warp confirmation (Warp to your destination? Yes./No., cursor on No.) and Yes with 0 units ends the event without a warp",
     "menu: Waypoint: Kinetic Unit cost and expended lines resolve the plural ('(15 units)', 'You have expended 15 kinetic units ...')",
-    "transport: Proto-Waypoint in Selbina: destination menu and explanation text (events 10012, 10013)"
+    "transport: Proto-Waypoint in Selbina: destination menu and explanation text (events 10012, 10013)",
+    "transport: Proto-Waypoint warp: Warp prompt defaults to No, 30-unit charge, arrival, and low-balance refusal (synthetic provider, not LSB-produced behaviour)"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Selbina actor 17793139, events 10012/10013, ROM/25/57.DAT 7834-7848; same event mechanism as Waypoints.",
-   "needs": "kuluu-next-4y3c"
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Selbina actor 17793139, events 10012/10013, ROM/25/57.DAT 7834-7848; same event mechanism as Waypoints."
   },
   {
    "family": "transport",
@@ -13328,7 +13331,7 @@
    "owner_bead": "kuluu-next-f6s0.27.61",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: fixture repaired b0c566f2 (4y3c.2, mob 17109444 Cerane I Virgaut, zone 81); rerun as chunk 2 M2. partial: chunk 2 M2 (2026-12-03) fixture failure: mob 17109673 has no at: spawn position in east_ronfaure_s mobs.yaml; repair under kuluu-next-4y3c.2. partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-03 survey-4ce9-w32 (4y3c chunk 3 hold, docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json): paired sample M2 matched | Earlier: partial: fixture repaired b0c566f2 (4y3c.2, mob 17109444 Cerane I Virgaut, zone 81); rerun as chunk 2 M2. partial: chunk 2 M2 (2026-12-03) fixture failure: mob 17109673 has no at: spawn position in east_ronfaure_s mobs.yaml; repair under kuluu-next-4y3c.2. partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "The official update says each Allied Forces general gained abilities. Observe the general-specific action, target, messages and battle-state result on the pinned client; record which generals the fixture can reach.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. The update does not enumerate abilities or establish pinned behavior; no paired observation is recorded.",
    "triage": {
@@ -13357,10 +13360,12 @@
     "trust: Trust combat: trust engages, casts and speaks during a fight",
     "combat: Monster ability use line (Sandspin)",
     "world-render: Monster special-move preparation: orange ready rays and gold points around Forest Funguar preparing Frogkick",
-    "combat: Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)"
+    "combat: Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)",
+    "content: Campaign general overlay mob (East Ronfaure [S] 17109444): Shell III, Vorpal Blade, Javelin Throw and Protect IV lines (synthetic provider, not LSB-produced behaviour)",
+    "combat: Battle message actor name: no article before a proper-name mob"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; generals are generic 0x00E entities using 0x028 actions.",
-   "needs": "kuluu-next-4y3c"
+   "alias_sample": "content: Campaign general overlay mob (East Ronfaure [S] 17109444): Shell III, Vorpal Blade, Javelin Throw and Protect IV lines (synthetic provider, not LSB-produced behaviour)"
   },
   {
    "family": "content",
@@ -15204,7 +15209,7 @@
    "owner_bead": "kuluu-next-f6s0.27.40",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | 2026-12-03 survey-4ce9-w12: event 1033 is runnable under kuluu-next-4y3c; events 1034-1039 are the residual gap.",
+   "state": "scored 2026-12-03 survey-4ce9-w32 (4y3c chunk 3 hold, docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json): settle text matched; lid reset and item card differ | Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | 2026-12-03 survey-4ce9-w12: event 1033 is runnable under kuluu-next-4y3c; events 1034-1039 are the residual gap.",
    "evidence": "Paired synthetic Temenos event 1033 with zero arguments: reference showed 0 Temenos Units and empty item names; Kuluu displayed literal parameter markers on a binary with unrecorded source identity. Both presented Proceed? Yes/No, default No, and No closed. No ordinary furnace transaction was observed. See kuluu-next-f6s0.27.40 and artifacts/ancestry-retrial94/limbus. Qualify valid parameters and a current source-proven Kuluu build before deciding a row. A later nonzero synthetic probe rendered both item names and 42 in both clients, but only the reference showed an output item card. The tested Kuluu source remains unqualified, and the parameters are not an actual recipe. See kuluu-next-f6s0.27.40.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -15236,10 +15241,12 @@
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Event choice menus keep the chat log drawn while open",
     "vendor: Shami: Deimos Orb selection item card",
-    "npc: Festive Moogle: red Pell equipment list and selected-item card"
+    "npc: Festive Moogle: red Pell equipment list and selected-item card",
+    "content: Limbus furnace settle: event text and server lines (synthetic provider, not LSB-produced behaviour)",
+    "content: Limbus furnace settle: the lid resets after the animation (synthetic provider, not LSB-produced behaviour)",
+    "content: Limbus furnace item legs: the selected item card (synthetic provider, not LSB-produced behaviour)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; furnace is an event actor (Temenos 1033-1039, Apollyon 132-145); units arrive in 0x118.",
-   "needs": "kuluu-next-4y3c",
    "observation_2026_12_02_w53": "survey-f8a8-w53 2026-12-02 docs/lock-bundle-4y3c-paired-observations-w53-20261202.json: events 1033-1039 paired in Temenos. 1033 matched; 1034 menu placement, 1035-1038 empty-name text and 1039 numeric prompt differ (needs-fix, kuluu-next-f6s0.27.40). Trade, creation and reinforcement outcomes remain unproducible; gap stays open."
   },
   {
@@ -15250,7 +15257,7 @@
    "owner_bead": "kuluu-next-f6s0.27.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-03 survey-4ce9-w32 (4y3c chunk 3 hold, docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json): paired sample M3 matched | Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Official discovery lead only. Reference and Kuluu behavior and fixture prerequisites remain unobserved. Pinned zone dialogue describes 22 player-data-derived NM types, four appearing per Earth day, and delayed coffer influence. This is authored text, not observed spawn, timing or reward behavior. See kuluu-next-f6s0.27.42.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -15277,10 +15284,12 @@
     "world-render: Monster special-move preparation: orange ready rays and gold points around Forest Funguar preparing Frogkick",
     "combat: Monster death: fall animation and fade-out of the corpse",
     "combat: Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)",
-    "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)"
+    "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)",
+    "content: Limbus NM overlay mob (Temenos 16929222): action, target and damage lines (synthetic provider, not LSB-produced behaviour)",
+    "combat: Battle message actor name: no article before a proper-name mob"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; generic entities and 0x028 actions; zone text Temenos 7287-7291, Apollyon 7295-7299.",
-   "needs": "kuluu-next-4y3c"
+   "alias_sample": "content: Limbus NM overlay mob (Temenos 16929222): action, target and damage lines (synthetic provider, not LSB-produced behaviour)"
   },
   {
    "family": "content",
@@ -18108,7 +18117,7 @@
    "owner_bead": "kuluu-next-f6s0.27.74",
    "priority": 3,
    "confidence": "exists",
-   "state": "open | 2026-12-03 survey-4ce9: waits for the Limbus instance entry provider kuluu-next-4bg1 (4y3c runsheet 20261203). | 2026-12-03 survey-4ce9-w12: fixture built (commit 4a252b0c); live run in the kuluu-next-4y3c hold; single-player entry only. Renewed multi-player entry split to a retail-only gap.",
+   "state": "scored 2026-12-03 survey-4ce9-w32 (4y3c chunk 3 hold, docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json): entry matched; time-limit box absent in Kuluu (ucg3.20) | Earlier: open | 2026-12-03 survey-4ce9: waits for the Limbus instance entry provider kuluu-next-4bg1 (4y3c runsheet 20261203). | 2026-12-03 survey-4ce9-w12: fixture built (commit 4a252b0c); live run in the kuluu-next-4y3c hold; single-player entry only. Renewed multi-player entry split to a retail-only gap.",
    "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
    "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -18119,7 +18128,10 @@
     "route_w36": "Section 671. No Limbus provider on LSB; needs the synthetic provider overlay of lock bundle kuluu-next-4y3c (2 clients per side for renewed multi-player). Full route: docs/open-gap-routes-20261202-w36.md.",
     "needs": "kuluu-next-4y3c"
    },
-   "needs": "kuluu-next-4y3c"
+   "scorecard_rows": [
+    "content: Limbus Temenos entry events 1000 and 1031: menus, text and cancel option 0x40000000 (synthetic provider, not LSB-produced behaviour)",
+    "status: Objective utility countdown from 0x075 shows h:mm:ss (677:52:44) (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "trust",
@@ -20112,7 +20124,7 @@
    "owner_bead": "kuluu-next-f6s0.27.69",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.69.2 to lock bundle kuluu-next-4y3c; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open",
+   "state": "scored 2026-12-03 survey-4ce9-w32 (4y3c chunk 3 hold, docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json): teleport line channel differs (0v2r.4); chamber music, key item 8059 and cancel value not reached, split to a residual | Earlier: open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.69.2 to lock bundle kuluu-next-4y3c; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open",
    "reason": "w63 observed: Kuluu logs the 'Preparing teleport' line as chat channel say while the reference logs modes 151 then 190; chamber music 0x8F not observed; rows Confirm re-entry/battle conditions not opened; 3-minute expiry not run.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded.",
    "triage": {
@@ -20132,7 +20144,9 @@
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 78 Entry Gate 17097343 event 2 (chamber menu 8054-8056, rules 8086-8116); zone actor 2147483632 event 3 (entry 8057-8059, refusals 8069/8073/8081). Fixture einherjar-runtime-enable. Missing row for the chamber menu and refusals.",
    "observation_2026_12_02": "2026-12-02 survey-e1c4: owner moved to Einherjar epic kuluu-next-f6s0.27.69",
    "residual_of": "Einherjar: enter Wings I-III through a reservation and Glowing Lamp admission",
-   "needs": "kuluu-next-4y3c"
+   "scorecard_rows": [
+    "content: Einherjar teleport lines use chat modes 151 and 190 (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "communication",
@@ -20321,7 +20335,7 @@
    "owner_bead": "kuluu-next-dwfc.2.2",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-dwfc.2.9 to lock bundle kuluu-next-4y3c; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: survey-f8a8-w98 2026-12-03 reference scored 11 of 15 and 6 of 12 presses sent about 0.7 s after the arrow frame; Kuluu scored all; arrow onset and press arrival not on one clock",
+   "state": "open: reference side recorded 2026-12-03 by survey-4ce9-w32 (docs/fishing-arrow-clock-observations-20261203.json: 18 arrows, window 26-86 ticks, 0.27-1.14 s); a Kuluu capture under the same shim is still needed; fix the fight subcommand of scripts/reference_fishing_arrow_clock.py (no s2c 0x115 detection). | Earlier: open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-dwfc.2.9 to lock bundle kuluu-next-4y3c; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: survey-f8a8-w98 2026-12-03 reference scored 11 of 15 and 6 of 12 presses sent about 0.7 s after the arrow frame; Kuluu scored all; arrow onset and press arrival not on one clock",
    "reason": "Measure the reference arrow onset, end and press acceptance on one clock, then compare with Kuluu.",
    "residual_of": "Fight arrow scoring on the November pin: stamina arithmetic and wrong-direction penalty with a known 0x115",
    "triage": {
@@ -20669,10 +20683,14 @@
    "owner_bead": "kuluu-next-f6s0.27.40",
    "priority": 3,
    "confidence": "exists",
-   "state": "open | 2026-12-03 survey-4ce9-w12: parameter meanings of events 1034-1039 are unknown, so no synthetic body can produce a valid recipe or reinforcement. Unknown input: the argument layout (item ids, unit counts, matter) of each event. Next task: read the layout from the pinned event handlers and the DAT text, then build fixtures. | 2026-12-03 survey-4ce9-w20: layouts decoded in docs/limbus-furnace-event-params-20261203.md (499cef63). Remaining: fixture onEventUpdate must reply updateEvent(1|0) and settle; then a 4y3c lock-hold member. | 2026-12-03 survey-4ce9-w23: fixture synProbe route with onEventUpdate settlement landed (83a6589a); ready as 4y3c runsheet chunk 3 member synProbe.",
+   "state": "scored 2026-12-03 survey-4ce9-w32 (4y3c chunk 3 hold, docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json): legs 1-9, 13 matched; legs 10-12 number entry differ (yxn4.7) | Earlier: open | 2026-12-03 survey-4ce9-w12: parameter meanings of events 1034-1039 are unknown, so no synthetic body can produce a valid recipe or reinforcement. Unknown input: the argument layout (item ids, unit counts, matter) of each event. Next task: read the layout from the pinned event handlers and the DAT text, then build fixtures. | 2026-12-03 survey-4ce9-w20: layouts decoded in docs/limbus-furnace-event-params-20261203.md (499cef63). Remaining: fixture onEventUpdate must reply updateEvent(1|0) and settle; then a 4y3c lock-hold member. | 2026-12-03 survey-4ce9-w23: fixture synProbe route with onEventUpdate settlement landed (83a6589a); ready as 4y3c runsheet chunk 3 member synProbe.",
    "residual_of": "content: Limbus furnace: craft and reinforce equipment with area units and matter",
    "reachability": "synthetic-provider: fixture limbus-furnace-temenos-1033-1039 exists with unqualified parameters",
-   "needs": "kuluu-next-4y3c"
+   "scorecard_rows": [
+    "content: Limbus furnace events 1034 to 1039 with real parameters (synProbe legs 1-9 and 13): text and server lines (synthetic provider, not LSB-produced behaviour)",
+    "content: Limbus furnace item legs: the selected item card (synthetic provider, not LSB-produced behaviour)",
+    "content: Temenos Furnace event 1039 'Enter number:' numeric prompt"
+   ]
   },
   {
    "family": "content",
@@ -20910,6 +20928,29 @@
     "kuluu_state": "zone_particles.rs removes exact duplicates of (name, mesh, position), so Kuluu runs one copy.",
     "triaged": "survey-5ef9-w4 2026-12-03"
    }
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar: chamber music, key item line 8059, re-entry, battle condition text, cancel value and reservation expiry after Glowing",
+   "owner_bead": "kuluu-next-f6s0.27.69",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual of the 4y3c chunk 3 E1 trial (2026-12-03); needs an audio-enabled reference launch for the chamber music",
+   "residual_of": "content: Einherjar: chamber music, re-entry and battle condition text, teleport line channel and reservation expiry after Glowing",
+   "reachability": "lock-server synthetic provider, Hazhalm (78) einherjar-entry-hazhalm fixture",
+   "needs": "kuluu-next-4y3c",
+   "reason": "Remaining branches of the Einherjar residual after E1 paired the entry and teleport line channel."
+  },
+  {
+   "family": "content",
+   "scenario": "Maze tabula: R01 view-only mode, rune rotation key and placement error sound",
+   "owner_bead": "kuluu-next-f6s0.27.58",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual after the 4y3c chunk 3 L1 trial (2026-12-03); detail on kuluu-next-f6s0.27.58.7",
+   "residual_of": "content: Maze Monger runes and vouchers",
+   "reachability": "shared server, Maze Tabula item path (630ec1d9 fixture)",
+   "reason": "Branches of the Maze gap not yet paired."
   }
  ]
 }
