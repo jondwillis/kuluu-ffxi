@@ -7011,7 +7011,7 @@
    "existing_row": null,
    "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
    "reachability": "Set an NPC allegiance byte through the lock-server provider or a synthetic update; compare the NPC nameplate colour.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled. | fixtures npc-allegiance-0x00e-ceraule-a0..a6 built 9a3dfab0 (f6s0.27.2.23); run docs/lock-fixtures-survey-5ef9-w13-20261203.md section 1",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "provider": "synthetic-provider",
@@ -7019,7 +7019,7 @@
     "staging": "NPC entity update with the allegiance byte set.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    },
-   "needs": "kuluu-next-f6s0.27.2.23"
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "nameplate",
@@ -13065,7 +13065,7 @@
    "owner_bead": "kuluu-next-f6s0.27.19",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | overlay michaela trophy route + michaela-trophy-trade-staging built 9a3dfab0 (f6s0.27.78); run docs/lock-fixtures-survey-5ef9-w13-20261203.md section 3",
    "reason": "The official update describes an NPC that combines race trophies of a similar type into one display. Observe eligibility, same-type combination, mixed-type refusal, cancellation, inventory changes and the resulting display in the pinned client.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded. Michaela actor and pinned events 404/405 located; targeting did not succeed. See kuluu-next-f6s0.27.19. Settled actor-bound Talk produced no visible dialogue; exact packet trace and limits on kuluu-next-f6s0.27.19. Paired synthetic 404/405 text and defaults match; actual trophy-plus-stand admission, settlement and persistence remain open. See kuluu-next-f6s0.27.19. Synthetic stand submenu presentation differs and Never mind closes without an item; actual service admission and settlement remain open.",
    "triage": {
@@ -13086,7 +13086,7 @@
     "activities: Michaela (Chocobo Circuit 70) events 404/405: trophy stand greeting, menu and explanation lines (synthetic provider)"
    ],
    "resolution_reason": "survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Michaela 17064140 events 404/405 contain no 0xB4 or 0xBF instruction; generic event dialogue; fixture michaela-talk-404-405.",
-   "needs": "kuluu-next-f6s0.27.78"
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "activities",
@@ -20406,7 +20406,7 @@
    "reason": "Server-only rule. The daily title draw is server state; no client packet carries the draw itself, and the client only renders the title list the server sends in events 674/675. Those pages, the title slot and announcement lines 8990/8994 are already paired on the overlay (parent gap). LSB has no daily draw branch. Reopen only with a retail capture spanning the JST rollover that shows a client-side difference.",
    "triage": {
     "fixture_group": "event-dialogue",
-    "provider": "no-provider",
+    "provider": "server-only (excluded; no client surface)",
     "reachable_on_xi_trial": "no: LSB has no daily draw branch, and the deployed overlay masks it (static_pass_h39 on the parent gap).",
     "staging": "None. The draw is server state. A trial would need a real title_changer handler spanning the JST rollover on the lock server. The client-visible results (event 674/675 pages, title slot, announcement lines 8990/8994) are already paired on the overlay.",
     "kuluu_state": "not applicable: server rule.",
