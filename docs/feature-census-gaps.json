@@ -16030,6 +16030,24 @@
    ]
   },
   {
+   "family": "combat",
+   "scenario": "Weapon part hide stage (0x75): Hot Shot WS duration-0 permanence and slot-2 timescale stage (residual of the Light Shot pairing)",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: reference hides permanently on duration 0, hides on any nonzero value and triggers the weapon-effect redraw paths (0x1005BE14)",
+   "existing_row": null,
+   "reachability": "Solo on xi-trial: Hot Shot WS (id 208) with the dwfc.4.13 COR staging, case C (setTP 3000, /ws \"Hot Shot\" <t>), engaged and sheathed; burst-capture 0-5 s at matched camera",
+   "owner_bead": "kuluu-next-dwfc.4.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open (split 2026-12-03 survey-19ec from the Light Shot pairing by survey-19ec-cor1; Light Shot sheathed/engaged scored)",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-03 survey-19ec split",
+    "staging": "See parent gap staging; inventories of sv5 chars were full: !exec player:changeContainerSize(0, 50) before !additem."
+   },
+   "residual_of": "Weapon part hide stage (0x75) with duration 0 or the engaged-only flag"
+  },
+  {
    "family": "audio",
    "scenario": "Party battle music for a party-claimed monster inside and beyond 45 yalms",
    "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: the 45-yalm party-claim radius has no pinned reader; the matched party music row does not record the distance",
