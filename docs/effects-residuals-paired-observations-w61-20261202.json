@@ -1,0 +1,26 @@
+{
+ "bead": "kuluu-next-dwfc.5.11",
+ "session": "survey-f8a8-w61",
+ "date": "2026-12-02",
+ "identity": {
+  "host": "Mac mini, xi-trial server shared",
+  "game": "30261102_0",
+  "reference": "xi-on-anything pin 4cb22de at /Volumes/Kuluu/src/xi-ref-vpad, baseline profile, control port 54610; local change: build/reference-november missing (recorded as in w58)",
+  "kuluu": "target/debug/kuluu saved graphics profile, key-drive port 54611, agent socket /tmp/kuluu-w61.sock",
+  "accounts": "jwref1102 char 7 Shadecheck (reference), jwnat1102 char 8 Shadenative (Kuluu)",
+  "capture": "scripts/capture_windows.py 20 fps scale 0.5 by pid"
+ },
+ "cases": {
+  "curaga_0x16_moving_target": "matched at visible tier: Curaga cross-cast on a moving partner, no proxy difference seen (capture set cur1)"
+ },
+ "not_paired": [
+  "Hot Shot WS (dwfc.4.13): WS needs engaged state; reference answered Unable to see the Mad Sheep after facing and lockon attempts, Kuluu WS action produced no visible effect; not fired on either client",
+  "0x23 moving-target (Blink/Ice Spikes on a wandering mob): not reached",
+  "Position-track nonzero offset (dwfc.5.13): not attempted; 4bl1/3os1 pose not reached this session",
+  "/groundtargetst slope snap (f6s0.37): not attempted; no GEO staging done"
+ ],
+ "fixture_changes": [
+  "Chars 7 and 8 restaged (jobs, items, spells, La Theine positions) via GM commands.",
+  "Restored from artifacts/survey-f8a8-w61/before.sql with a bytes-safe restore (gen_restore.py fails on a 0xff byte in the chars row); fresh dump byte-identical to before.sql; own accounts_sessions rows deleted."
+ ]
+}

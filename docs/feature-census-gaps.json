@@ -7605,7 +7605,7 @@
    "owner_bead": "kuluu-next-f6s0.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-f8a8-w58) cursor opened on the reference by /ma \"Geo-Regen\" <st> but no sloped ground reached; gts-12 still open | Earlier: partial: paired 2026-12-02 (survey-485f-w42): gts-13 persistence scored (reference persists, Kuluu does not) and gts-7 scored on Kuluu; slope snap gts-12 still open (no slope reached, marker legible only as a large ring) | Earlier: partial: paired 2026-12-02 (gts-1..6, 8..11 scored); slope snap gts-12, increment change while open gts-7, persistence gts-13 open",
+   "state": "partial: 2026-12-02 (survey-f8a8-w58) cursor opened on the reference by /ma \"Geo-Regen\" <st> but no sloped ground reached; gts-12 still open | Earlier: partial: paired 2026-12-02 (survey-485f-w42): gts-13 persistence scored (reference persists, Kuluu does not) and gts-7 scored on Kuluu; slope snap gts-12 still open (no slope reached, marker legible only as a large ring) | Earlier: partial: paired 2026-12-02 (gts-1..6, 8..11 scored); slope snap gts-12, increment change while open gts-7, persistence gts-13 open | survey-f8a8-w61 2026-12-02: not attempted this session; gts-12 still open",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "reachable_on_xi_trial": "yes: ground-target spells (e.g. GEO Geo-spells) via !changejob GEO 99",
@@ -16066,7 +16066,7 @@
    "owner_bead": "kuluu-next-dwfc.4.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open (split 2026-12-03 survey-19ec from the Light Shot pairing by survey-19ec-cor1; Light Shot sheathed/engaged scored) | survey-f8a8-w57 2026-12-02: La Theine staging reached engaged COR 99 but the reference refused to target a field mob (Unable to see); Hot Shot not fired, stays open",
+   "state": "open (split 2026-12-03 survey-19ec from the Light Shot pairing by survey-19ec-cor1; Light Shot sheathed/engaged scored) | survey-f8a8-w57 2026-12-02: La Theine staging reached engaged COR 99 but the reference refused to target a field mob (Unable to see); Hot Shot not fired, stays open | survey-f8a8-w61 2026-12-02: retry failed again; WS needs engaged, reference Unable to see the Mad Sheep, Kuluu WS silent; Hot Shot not fired",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
@@ -16471,7 +16471,7 @@
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w48 2026-12-02: East Ronfaure pose 381 -38 45 paired; reference fish crosses the feet, Kuluu draws none (needs-fix dwfc.5.13); which of 4bl1 or 3os1 draws it not identified | Earlier: partial: scored 2026-12-02 (survey-485f-w60): substitute East Ronfaure sakn gyj2 differs (fish missing in Kuluu); 4bl1 and 3os1 not observed | Earlier: open",
+   "state": "partial: survey-f8a8-w48 2026-12-02: East Ronfaure pose 381 -38 45 paired; reference fish crosses the feet, Kuluu draws none (needs-fix dwfc.5.13); which of 4bl1 or 3os1 draws it not identified | Earlier: partial: scored 2026-12-02 (survey-485f-w60): substitute East Ronfaure sakn gyj2 differs (fish missing in Kuluu); 4bl1 and 3os1 not observed | Earlier: open | survey-f8a8-w61 2026-12-02: not attempted this session",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -17992,7 +17992,7 @@
    "owner_bead": "kuluu-next-dwfc.5.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23 | survey-f8a8-w37 2026-12-02: Blink 0x23 and Ice Spikes not reached (map-server restart blocked re-entry); no moving-target case run | survey-fx9 2026-12-02: a moving enemy target is now reachable (La Theine recipe in kuluu-next-xxef; party the pair, cast on a wandering mob); not run in this batch. | survey-f8a8-w57 2026-12-02: Konron Hassen with a moving caster (numpad8 reference, w Kuluu) paired; no proxy difference visible; the 0x16/0x23 target-moving cases stay open",
+   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23 | survey-f8a8-w37 2026-12-02: Blink 0x23 and Ice Spikes not reached (map-server restart blocked re-entry); no moving-target case run | survey-fx9 2026-12-02: a moving enemy target is now reachable (La Theine recipe in kuluu-next-xxef; party the pair, cast on a wandering mob); not run in this batch. | survey-f8a8-w57 2026-12-02: Konron Hassen with a moving caster (numpad8 reference, w Kuluu) paired; no proxy difference visible; the 0x16/0x23 target-moving cases stay open | survey-f8a8-w61 2026-12-02: Curaga (0x16) on a moving partner paired, matched at visible tier (docs/effects-residuals-paired-observations-w61-20261202.json); 0x23 moving-target (Blink/Ice Spikes) still open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
