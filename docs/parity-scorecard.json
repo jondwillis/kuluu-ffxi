@@ -2297,7 +2297,7 @@
    "scenario": "Quests window Records of Eminence branch (Current n/30, Objective List, Vana'Bout, Sparks, Deeds, Unity Accolades, Number Completed)",
    "status": "missing",
    "bead": "kuluu-next-f6s0.21.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro1.png, artifacts/parity-survey-61fc/w4/pairs/ro2.png, artifacts/parity-survey-61fc/w4/pairs/ro3.png",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro1.png, artifacts/parity-survey-61fc/w4/pairs/ro2.png, artifacts/parity-survey-61fc/w4/pairs/ro3.png; docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 792 (Kuluu Quests prints 'This command is not available yet.'; Missions opens nothing) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
    "reason_class": "needs-fix",
    "reason": "Kuluu Commands page 2 shows Quests dimmed.",
    "identity": "november"
@@ -24767,7 +24767,7 @@
    "scenario": "Status > Trust Ascension > Alter Ego Points: categories, point rows, spend dialog with No default and post-spend refresh (synthetic 0x08E)",
    "status": "missing",
    "bead": "kuluu-next-f6s0.27.70.4",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey)",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey); docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 791 (reconfirms: reference opens Alter Ego Points and the Tank page; Kuluu opens nothing) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference opens HP/MP, Attributes, Skills; Max HP row 3/60 NEXT 4 P, header 50/1000; spend dialog defaults to No; Yes refreshes from the server 0x08E; maxed row ignores Enter. Kuluu: the enabled row opens nothing."
@@ -25181,7 +25181,7 @@
    "scenario": "Erudite Moogle prize list: standard bottom-left menu window (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r, kuluu/e4-k; re-observed synS 9 docs/lock-bundle-mixed2-paired-observations-20261203.json (literal 'blank' header row, no help pane)",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r, kuluu/e4-k; re-observed synS 9 docs/lock-bundle-mixed2-paired-observations-20261203.json (literal 'blank' header row, no help pane); docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 536 (reconfirms: Kuluu draws a 12-row centred panel headed 'blank'; reference a 3-row scroller) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws the prize list and the confirm menu in a centred titled window with the title 'blank'; the reference uses the bottom-left menu window with no title."
@@ -25191,7 +25191,7 @@
    "scenario": "Erudite Moogle prize list: item-description hover pane (synthetic provider, not LSB-produced behaviour)",
    "status": "missing",
    "bead": "kuluu-next-yxn4.71",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r; re-observed synS 9 docs/lock-bundle-mixed2-paired-observations-20261203.json (literal 'blank' header row, no help pane)",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r; re-observed synS 9 docs/lock-bundle-mixed2-paired-observations-20261203.json (literal 'blank' header row, no help pane); docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 536 (reconfirms: Kuluu has no item help pane) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows the item description pane for the hovered prize row; Kuluu has none (menu row descriptors not modelled)."
@@ -29239,7 +29239,7 @@
    "scenario": "Status > Master Levels with 0x061 unlocked: Master Levels window and left-panel M.Level, Exemplar Points and Next M.Level lines (synthetic provider, not LSB-produced behaviour)",
    "status": "missing",
    "bead": "kuluu-next-f6s0.64",
-   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203.json trial 796-master-levels; artifacts/mixed2-w1/m796-unlocked-ref.png, m796-unlocked-nat.png, m796-unlocked-panel-nat.png",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203.json trial 796-master-levels; artifacts/mixed2-w1/m796-unlocked-ref.png, m796-unlocked-nat.png, m796-unlocked-panel-nat.png; docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 796 (reconfirms: reference opens the window, Kuluu opens nothing) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
    "reason_class": "needs-fix",
    "reason": "Reference opens a Master Levels window on Enter and adds M.Level 10 / Exemplar Points 1,234 / Next M.Level 5,000 to the left panel; Kuluu enables the row but opens nothing and keeps Level/EXP/NEXT only.",
    "identity": "november"
@@ -29768,6 +29768,22 @@
    "identity": "november",
    "reason": "Kuluu does not show other players' search comments (zdd.7.4); mask also needs vxne.37.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle synS 11 point total (16383 pt.), synS 6 first-visit lines and the list row 0, 1 and 8 replies and system lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.1",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 536 (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystrix talk presets 1-6 and 8-10 (synS overlay): menus and dial lists (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.14",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 409 (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
+   "identity": "november"
   }
  ]
 }

@@ -10703,7 +10703,7 @@
    "owner_bead": "kuluu-next-f6s0.27.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | 2026-12-03 survey-4ce9-w38 (docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 409): talk presets 1-6 and 8-10 paired matched; preset 7 second line ('You cannot obtain the / Come back after sorting your inventory.') unconfirmed in Kuluu (capture timing); trade presets not run (trade-window navigation diverged)",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
@@ -10743,7 +10743,8 @@
     "trade: NPC trade: menus closed after OK",
     "npc: NPC Trade window: OK returns to the world with no menu open",
     "npc: Quest NPC trade: refusal of a wrong item (no scripted reaction; item kept; Commands menu reopens with Trade focused)",
-    "npc: NPC dialogue line text and continue marker"
+    "npc: NPC dialogue line text and continue marker",
+    "npc: Gobbie Mystrix talk presets 1-6 and 8-10 (synS overlay): menus and dial lists (synthetic provider, not LSB-produced behaviour)"
    ],
    "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Item-to-tally trade is a generic NPC trade (c2s 0x036) plus Habitox events 800-803 (dialog 6652 lines 11493-11498). No LSB provider; a synthetic overlay is tracked by kuluu-next-f6s0.27.14.2.",
    "needs": "kuluu-next-9mxi"
@@ -14714,14 +14715,17 @@
    "owner_bead": "kuluu-next-f6s0.28.17",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: residual of 2026-12-03 survey-5ef9-w1 lock-copy hold (not run)",
+   "state": "scored 2026-12-03 survey-4ce9-w38 (docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 536): synS 11, first-visit lines and rows 0/1/8 replies match; list layout and help pane stay on the existing rows | open: residual of 2026-12-03 survey-5ef9-w1 lock-copy hold (not run)",
    "residual_of": "Erudite Moogle: exchange Elite Adventurer points for rewards",
-   "needs": "kuluu-next-9mxi",
    "reachability": "synthetic-provider: fixture erudite-moogle-talk-3637-3638 on actor 17719720 (lock bundle kuluu-next-9mxi)",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
     "provider": "event-overlay"
-   }
+   },
+   "scorecard_rows": [
+    "npc: Erudite Moogle synS 11 point total (16383 pt.), synS 6 first-visit lines and the list row 0, 1 and 8 replies and system lines (synthetic provider, not LSB-produced behaviour)",
+    "npc: Erudite Moogle prize list: item-description hover pane (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "activities",
