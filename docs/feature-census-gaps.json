@@ -16897,7 +16897,8 @@
     "staging": "Zone: any field zone with an easy mob. '!changejob WAR 10', '!spawnmob' a weak mob, engage, capture swing frames with per-frame timestamps in both clients at 30 FPS cap (Kuluu 30 FPS; reference FFXI_FPS_LIMIT=30 baseline profile). One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
     "discovered": "2026-12-02 survey-485f-h90",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Scheduler timing' (survey-f8a8-w26)"
-   }
+   },
+   "needs": "kuluu-next-dwfc.4.15"
   },
   {
    "family": "world-render",
