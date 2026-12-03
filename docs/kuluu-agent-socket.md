@@ -140,6 +140,9 @@ Send a GM command (needs a GM account on the trial server):
 `!exec` runs server Lua. Own the account and clean up afterwards.
 Do not type GM commands in the window. Enter can open /tell instead.
 
+Typed chat through key-drive (survey-vt1, 2026-12-02): send `{"key":"Enter"}`, then `{"text":"..."}`, wait about 0.15 s per character, then `{"key":"Enter"}`.
+The reference control port takes the same line in one command: `t_chat_send` with `{"line":"..."}`.
+
 Select a menu option:
 
 1. Read the `event_dialog` event. Take `event_id`, `act_index`, `event_num`, `choices`.
