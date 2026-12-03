@@ -249,3 +249,12 @@ End: `shim disable`.
 2. Shut down both clients and the headless partner.
 3. `python3 scripts/synthetic_provider.py lock release` (database restored, checksum verified, overlays and shim configs removed, lease freed). Then `python3 scripts/lease.py release`.
 4. Comment each member Bead with its result path. The coordinator scores rows; do not edit `docs/parity-scorecard.json` or `docs/feature-census-gaps.json`.
+
+## Appendix: Proto-Waypoint warp, Limbus entry and furnace settlement (survey-4ce9-w7, 2026-12-03)
+
+Fixtures: `proto-waypoint-selbina-10012` (0616), `limbus-entry-temenos-1000-1031` and `limbus-timelimit-0x075` (4bg1), `limbus-furnace-temenos-1033-1039` (27.40). All values are probes. The registry recipes hold the exact GM lines (each at most 130 bytes).
+
+1. Proto-Waypoint (gap 330, `kuluu-next-0616`). Stage `kinetic_unit` 500, `!pos -29.5 -0.777 -28 248`, `!exec player:setLocalVar('synWarp',1)`. Talk to actor 17793139. Cancel once, then pick Mhaura. Read the printed update and finish options. Set `synOptBase` or `synDest` if no warp follows. Expect a charge of 30 once and arrival in 249. Repeat at balance 10: no charge, no warp. Capture the menu and the cost lines.
+2. Limbus entry (gap 682, `kuluu-next-4bg1`). After `lock acquire`, run `render limbus-timelimit-0x075 --set "8:u32=<now-1009810800>" --name limbus-timelimit`. `!zone 37`, `!pos 584 0.62 64 37`, `!exec player:setLocalVar('synLimbus',1)`. Talk to Operator 16929279 twice (events 1031, 1032), then to Module 16929278 (event 1000). Capture the countdown box and the floor lines. Multi-player entry is not producible here.
+3. Furnace (gap 555, `kuluu-next-f6s0.27.40`). Stage `temenos_units` 100 and `!additem 16138`. `!exec player:setLocalVar('synSettle',1)`. Talk to the Furnace, pick Yes, read the printed option, set `synYes` if it is not 1. Repeat with 10 units for the shortfall line (zone text 7286). Events 1034-1039 stay unsettled.
+4. Clear every `syn*` local var and `lock release` as in Cleanup.

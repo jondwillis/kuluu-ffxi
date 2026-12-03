@@ -478,7 +478,8 @@ class ContentFixtures(unittest.TestCase):
             'campaign-0x071-mode2-part1', 'besieged-cutscenes-alzahbi', 'coalition-task-delegator-2007',
             'delve-forri-porri-7600', 'skirmish-ornery-dhole-7599', 'reive-momentum-score-7194',
             'voidwatch-planar-rift-6000', 'voidwatch-riftworn-pyxis-6003', 'proto-waypoint-selbina-10012',
-            'limbus-furnace-temenos-1033-1039', 'limbus-coffer-temenos-1027', 'trust-ascension-equipment-0x08f-zero',
+            'limbus-furnace-temenos-1033-1039', 'limbus-coffer-temenos-1027', 'limbus-entry-temenos-1000-1031',
+            'limbus-timelimit-0x075', 'trust-ascension-equipment-0x08f-zero',
             'trust-ascension-equipment-0x08f-probe', 'brenner-0x0e6-mode2-flammes', 'brenner-0x0e6-mode2-flammes-none',
             'vanabout-plaudits-0x110', 'temenos-qqq-0x00e', 'mog-tablet-0x00e-spawn-17187553',
             'alangriche-talk-420-429-450', 'title-npc-talk-674-675', 'venture-roll-game-table-talk-10073-10075',
@@ -918,6 +919,75 @@ class FellowAndGardenFixtures(unittest.TestCase):
         done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
         self.assertEqual(done.stdout.strip(), '1020,2,0,3,0,0,0,0,1', done.stderr)
 
+    def run_mock(self, rel, vars_, currency, steps, npc_id=0, items=None):
+        """Run an overlay against a small mock player; return its printed trace."""
+        lua = require_lua(self)
+        script = ROOT / 'scripts/synthetic-provider/fixtures' / rel
+        mock_lua = (
+            f"local V={vars_} local C={currency} local I={items or '{}'} local out={{}} "
+            "npcUtil={giveItem=function(_,i) out[#out+1]='give '..i end} "
+            "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,"
+            "startEvent=function(_,...) out[#out+1]='start '..table.concat({...},',') end,"
+            "updateEvent=function(_,...) out[#out+1]='update '..table.concat({...},',') end,"
+            "printToPlayer=function(_,m) out[#out+1]=m end,injectPacket=function(_,f) out[#out+1]='inject '..f end,"
+            "messageSpecial=function(_,...) out[#out+1]='msg '..table.concat({...},',') end,"
+            "getCurrency=function(_,k) return C[k] or 0 end,delCurrency=function(_,k,n) C[k]=(C[k] or 0)-n end,"
+            "hasItem=function(_,i) return (I[i] or 0)>0 end,delItem=function(_,i) I[i]=I[i]-1 return true end,"
+            "setPos=function(_,x,y,z,r,zone) out[#out+1]='pos '..zone end} "
+            f"local npc={{getID=function() return {npc_id} end}} local e=dofile('{script}') {steps} "
+            "print(table.concat(out,'|'))")
+        done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip().split('|')
+
+    def test_proto_waypoint_warp_charges_once_and_default_cycles(self):
+        rel = 'proto-waypoint-selbina-10012/Proto-Waypoint.lua'
+        cycle = self.run_mock(rel, '{}', '{}', 'e.onTrigger(player,npc) e.onTrigger(player,npc)')
+        self.assertEqual(cycle, ['start 10012,0,0,0,0,0,0,0,0', 'start 10013,0,0,0,0,0,0,0,0'])
+        warp = self.run_mock(rel, '{synWarp=1}', '{kinetic_unit=500}', (
+            "e.onTrigger(player,npc) e.onEventUpdate(player,10012,4,npc) e.onEventFinish(player,10012,0,npc)"))
+        self.assertEqual(warp[0], 'start 10012,67108863,0,248,500,0,0,0,0')
+        self.assertEqual(warp[2], 'update ')
+        self.assertIn('Charged 30 (500 to 470)', warp[-2])
+        self.assertEqual(warp[-1], 'pos 249')
+        poor = self.run_mock(rel, '{synWarp=1}', '{kinetic_unit=10}', (
+            "e.onTrigger(player,npc) e.onEventUpdate(player,10012,4,npc) e.onEventFinish(player,10012,0,npc)"))
+        self.assertIn('update 1', poor)
+        self.assertNotIn('pos 249', poor)
+
+    def test_furnace_settlement_is_opt_in_and_consumes_once(self):
+        rel = 'limbus-furnace-temenos-1033-1039/Temenos_Furnace.lua'
+        done = self.run_mock(rel, '{synSettle=1}', '{temenos_units=100}',
+                             'e.onTrigger(player,npc) e.onEventFinish(player,1033,1,npc)', items='{[16138]=1}')
+        self.assertEqual(done[0], 'start 1033,16138,42,16139,0,0,0,0,0')
+        self.assertIn('give 16139', done)
+        self.assertIn('100 to 58', done[-1])
+        short = self.run_mock(rel, '{synSettle=1}', '{temenos_units=10}',
+                              'e.onEventFinish(player,1033,1,npc)', items='{[16138]=1}')
+        self.assertIn('msg 7286', short)
+        self.assertNotIn('give 16139', short)
+
+    def test_limbus_entry_overlays_act_only_on_their_actors(self):
+        rel = 'limbus-entry-temenos-1000-1031/Temenos_Operator.lua'
+        self.assertEqual(self.run_mock(rel, '{}', '{}', 'e.onTrigger(player,npc)', npc_id=1), [''])
+        plain = self.run_mock(rel, '{}', '{}', 'e.onTrigger(player,npc) e.onTrigger(player,npc)', npc_id=16929279)
+        self.assertEqual(plain, ['start 1031,0,0,0,0,0,0,0,0', 'start 1032,0,0,0,0,0,0,0,0'])
+        entry = self.run_mock(rel, '{synLimbus=1,synOpen=1}', '{}', 'e.onTrigger(player,npc)', npc_id=16929279)
+        self.assertEqual(entry[:3], ['inject synthetic/limbus-timelimit.bin', 'msg 7328,5', 'msg 7304'])
+        module = self.run_mock('limbus-entry-temenos-1000-1031/Matter_Diffusion_Module.lua', '{}', '{}',
+                               'e.onTrigger(player,npc)', npc_id=16929278)
+        self.assertEqual(module, ['start 1000,0,0,0,0,0,0,0,0'])
+
+    def test_recipe_gm_lines_stay_within_the_chat_limit(self):
+        for item in provider.load_registry()['fixtures']:
+            if item['id'] not in ('proto-waypoint-selbina-10012', 'limbus-furnace-temenos-1033-1039',
+                                  'limbus-entry-temenos-1000-1031'):
+                continue
+            for step in item['recipe']:
+                for part in step.split('!')[1:]:
+                    gm = '!' + part.split(', then')[0].split('. ')[0].split(' (')[0].strip()
+                    self.assertLessEqual(len(gm.encode()), 130, gm)
+
 
 class VendorAndMinigameFixtures(FellowAndGardenFixtures):
     """Vendor, exchange and NPC minigame provider fixtures (survey-485f-h5)."""
@@ -932,6 +1002,10 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
     test_gap_routes_point_at_fixtures = None
     test_rendezvous_overlay_keeps_the_cycling_default_and_replies_to_menu_7 = None
     test_overlays_run_in_a_mock_player = None
+    test_proto_waypoint_warp_charges_once_and_default_cycles = None
+    test_furnace_settlement_is_opt_in_and_consumes_once = None
+    test_limbus_entry_overlays_act_only_on_their_actors = None
+    test_recipe_gm_lines_stay_within_the_chat_limit = None
 
     def test_staging_fixtures_are_gm_commands_in_the_bundle(self):
         registry = provider.load_registry()
