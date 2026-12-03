@@ -19232,7 +19232,7 @@
    "owner_bead": "kuluu-next-vxne.9.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-03",
+   "state": "open: reference half captured by survey-f8a8-w101 (dictionary term masked in shout and yell, sender kept); the Kuluu received view was not captured (chat window hidden in the minimum frame), so the pairing is incomplete. Rerun with the reference sending /sh and /y and a Kuluu chat-log capture.",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
