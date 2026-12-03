@@ -42,7 +42,7 @@ Status: Ready = fixture present and the route is runnable. Partial = runnable fo
 | jo28 | 446 | Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points | Ready | B11 |
 | jo28 | 796 | Status > Master Levels panel with master-level state set by 0x061 (locked and highlight variants) | Ready | B1 |
 | yzry | 591 | Self knockback: movement lock and displacement on the knocked-back player | Ready (GM `!mobskill`, no fixture) | B14 |
-| sgqb | 619 | La Theine waterfall spray (effe/wata) sway | Ready, low yield (no gate found) | B15 |
+| sgqb | 619 | La Theine waterfall spray (effe/wata) sway | Ready (no gate; 30-yalm camera cull, faint mist) | B15 |
 | sgqb | 622 | Particle distance fade (op 0x2E) route R2: Kazham windows br00 and br01 beside br02 and br03 | Ready (needs night) | B21 |
 | sgqb | 646 | Generator kinds 0x23, 0x2C, 0x5A and 0x5C (including ROM/0/27.DAT dam0/cur0/mis0) | Ready (poses from DAT) | B15, B16 |
 | sgqb | 725 | Effect stop (0x2D) on a live generator or haze field | Ready | B17 |
@@ -261,8 +261,8 @@ Poses are from [emitter positions](emitter-positions-20261202.md). The Kuluu sid
 
 | Idx | Fixture and pose | Ordered inputs | Capture | Scores | Cleanup |
 | --- | --- | --- | --- | --- | --- |
-| 619 (B15) | `!pos 364.07 67.65 306.87 102 11` (wta2), `!pos 379.45 51.86 294.24 102 139` (wta4), `!pos 405.37 70.68 318.05 102 96` (wat7) | Per pose: camera step, 10 s burst. No time or weather gate was found (w15, w48): use natural weather only, no `!setweather` | Burst per pose | 619: La Theine waterfall spray (effe/wata) sway | none |
-| 646 (B16) | `!pos -426.21 4.1 -4.3 191 171`, `!pos -236.07 4.0 527.13 191 11`, `!pos -472.81 4.43 192.19 191 192` | Per pose: camera step, 10 s burst. Walk each pose once first (poses use collision floor, not navmesh). Also cast Cure on self for 0x5C | Burst per pose | 646: Generator kinds 0x23, 0x2C, 0x5A and 0x5C | none |
+| 619 (B15) | `!pos 379.45 51.86 294.24 102 139` (wta4, first), `!pos 364.07 67.65 306.87 102 11` (wta2), `!pos 405.37 70.68 318.05 102 96` (wat7) | No gate except a 30-yalm camera cull ([w25](sgqb-spray-gate-research-20261203.md)). Any Vana time; no `!addtime`. Any weather; if rain (6, 7), `!setweather 0` and zone in. Per pose: camera eye within 25 yalms, pitched at the emitter; wait 7 s; 10 s burst. Find the faint grey mist by frame differencing | Burst per pose | 619: La Theine waterfall spray (effe/wata) sway | Natural weather returns |
+| 646 (B16) | `!pos -426.21 4.1 -4.3 191 171`, `!pos -236.07 4.0 527.13 191 11`, `!pos -472.81 4.43 192.19 191 192` | Per pose: camera step, 10 s burst. Walk each pose once first (poses use collision floor, not navmesh). Also cast Cure on self for 0x5C. Steam bursts are server-triggered: with GM protection, enter `!pos -133.1 3 133.2 191`, `!pos -213.1 3 93.3 191`, `!pos -66.8 3 533.4 191` ([w25](sgqb-spray-gate-research-20261203.md)) | Burst per pose | 646: Generator kinds 0x23, 0x2C, 0x5A and 0x5C | none |
 | 495 (B15) | `fellow-0x00e-spawn-zone102`, `!pos 345 24.1 -33.5 102 64`; `zone-msg-fellow-refusal-102-6403`, `-6633`, `-8004`, `-12385` | `!zone 102`, second `!pos`, inject the 0x00E fellow, then each refusal 3 s apart | Screenshot per line | 495: Adventuring Fellow: summon in eligible past areas and refuse while under Allied Tag (spawn recipe unvalidated) | `!setallegiance 0` per the fixture |
 
 ### B17 Zone 16 Promyvion-Holla (tier B)
