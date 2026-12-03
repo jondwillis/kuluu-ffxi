@@ -26963,6 +26963,42 @@
    "identity": "november"
   },
   {
+   "family": "communication",
+   "scenario": "Observer view of /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel by a reference Tarutaru M performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc6-paired-observations-20261203.json#cases.taru_m_reference_performer (survey-19ec-soc6, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "Both observers animate /dance1-4 on the same timeline (about 1 to 5 s) and draw the same gesture classes; kneel crouch for about 3 s. Plain /dance stays idle in both. Gestures at a small crop are judged by class.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view in a reference client of emotes sent by a Kuluu Tarutaru M performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc6-paired-observations-20261203.json#cases.kuluu_taru_m_performer (survey-19ec-soc6, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference observer animates /dance1-4 and each gesture class from the Kuluu performer as it does for a reference performer; plain /dance idle.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel by a reference Mithra performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc6-paired-observations-20261203.json#cases.mithra_reference_performer (survey-19ec-soc6, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "Both observers animate /dance1-4 and the six gestures with kneel crouch; plain /dance idle. A reference observer moved with setPos while the performer was in view showed it static for every emote (the known render latch); a relogged observer animated it, and that run is scored.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view in a reference client of emotes sent by a Kuluu Mithra performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-soc6-paired-observations-20261203.json#cases.kuluu_mithra_performer (survey-19ec-soc6, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "The reference observer animates /dance1-4 and each gesture class from the Kuluu Mithra performer; plain /dance idle.",
+   "identity": "november"
+  },
+  {
    "family": "content",
    "scenario": "Abyssea: Visitant status icon has no remaining-time label under it",
    "status": "matched",

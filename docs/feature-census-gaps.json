@@ -10542,7 +10542,7 @@
    "owner_bead": "kuluu-next-1yjl.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: delivery to a Kuluu listener observed 2026-12-02 (survey-485f-w54, level 99 performer needed); audio and /bellsw not captured | Earlier: partial: scored 2026-12-01 listener and performer sounds with bellsw on/off for C4 and C5, both clients (different, needs-fix) | 2026-12-02 survey-f8a8-w16: pose pairing not captured; both Lobbyrone and Lobbykone (level 99) logged in with a Dream Bell equipped by SQL, but the pair were not placed within view of each other (GM relocation did not take effect) and host load delayed launches. Staging needs both characters at one position in zone 230. Stale text \"needs zm81.1\" no longer applies; zm81.1 is closed.",
+   "state": "partial 2026-12-03 survey-19ec-soc6: pose pairing half observed on the tp8 pair (Lobbyrone and Lobbykone were in use by survey-f8a8-w50): a reference performer's /bell c4 draws a crouch of about 3 s on a Kuluu listener, the same pose as /kneel; the Kuluu performer seen by a reference listener was not obtained (static performer even for the /kneel control). Residual gap split below. Audio rows unchanged. | Earlier: partial: delivery to a Kuluu listener observed 2026-12-02 (survey-485f-w54, level 99 performer needed); audio and /bellsw not captured | Earlier: partial: scored 2026-12-01 listener and performer sounds with bellsw on/off for C4 and C5, both clients (different, needs-fix) | 2026-12-02 survey-f8a8-w16: pose pairing not captured; both Lobbyrone and Lobbykone (level 99) logged in with a Dream Bell equipped by SQL, but the pair were not placed within view of each other (GM relocation did not take effect) and host load delayed launches. Staging needs both characters at one position in zone 230. Stale text \"needs zm81.1\" no longer applies; zm81.1 is closed.",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: Dream Bell handling not located in server scripts (no dream_bell item script)",
@@ -10563,6 +10563,24 @@
     "slash-commands: Dream Bell: a nearby listener hears the performed note (C4 se006142, C5 se006169) and nothing with /bellsw off",
     "slash-commands: Dream Bell: performer's own bell sound follows the note and /bellsw off silences it"
    ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Dream Bell pose on a reference listener: a Kuluu performer's /bell c4 seen by a reference observer, plus a /kneel control",
+   "basis": "docs/observer-emotes-soc6-paired-observations-20261203.json#cases.dream_bell",
+   "owner_bead": "kuluu-next-1yjl.42",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial: level 99 staged pair (tp8 used), Dream Bell by SQL on leased characters",
+   "state": "open: split 2026-12-03 survey-19ec-soc6; the reference listener drew a static performer even for /kneel",
+   "reason": "Place the reference listener and the performer before the listener logs in, keep the performer standing in view after relog, then repeat both directions with a /kneel control. Also decide whether the Kuluu crouch for a reference /bell is the bell pose or the fallback for motion 73.",
+   "residual_of": "Dream Bell: nearby listeners hear the selected pitches only when bell sounds are enabled",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-03 survey-19ec-soc6 (split)"
+   },
+   "scorecard_rows": []
   },
   {
    "family": "npc",
@@ -18531,15 +18549,20 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial: provision_trial_pair.py --race for Tarutaru M (5) and Mithra (7)",
-   "state": "open: split 2026-12-02 survey-soc5, not yet observed",
-   "reason": "Run the Galka-performer layout with a Tarutaru M and a Mithra performer.",
+   "state": "scored 2026-12-03 survey-19ec-soc6: /dance1-4 and the six gesture emotes paired for a reference Tarutaru M performer (reference and Kuluu observers), a reference Mithra performer (reference and Kuluu observers), and Kuluu Tarutaru M and Mithra performers seen by a reference observer; four rows matched. Plain /dance is idle in both. A reference observer moved with setPos latched static until relogged (known render latch). Evidence docs/observer-emotes-soc6-paired-observations-20261203.json.",
+   "reason": "Closed: no residual for these two races.",
    "residual_of": "Observer view of emote motions beyond /bow and /cheer",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-soc5 (split)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "communication: Observer view of /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel by a reference Tarutaru M performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view in a reference client of emotes sent by a Kuluu Tarutaru M performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel",
+    "communication: Observer view of /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel by a reference Mithra performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view in a reference client of emotes sent by a Kuluu Mithra performer: /dance1-4, /bow, /cheer, /wave, /clap, /point, /kneel"
+   ]
   }
  ]
 }

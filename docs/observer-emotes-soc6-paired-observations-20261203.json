@@ -1,0 +1,53 @@
+{
+ "schema": "paired-observations/v1",
+ "date": "2026-12-03",
+ "actor": "survey-19ec-soc6",
+ "owners": {
+  "emotes": "kuluu-next-1yjl.13",
+  "dream_bell": "kuluu-next-1yjl.42"
+ },
+ "identity": {
+  "host": "MacBookPro.lan (Darwin 27)",
+  "game": "30261102_0",
+  "reference": "4cb22de, run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --accept-agreement",
+  "kuluu": "target/debug/kuluu sha256 prefix 7ccd783df022 (built 2026-12-02 18:49, repo main 86eeb435 not rebuilt), run-client.py --menu-profile baseline; the Kuluu observer ran with --graphics-profile saved and KULUU_UNFOCUSED_CONTINUOUS=1; Kuluu performers ran Minimum 30 FPS",
+  "server": "xi-trial, map UDP checked before login",
+  "capture": "reference observer: scripts/capture_windows.py by pid, 20 fps requested, 24 achieved, scale 0.5, 10 s per emote, send at 3.5 s. Kuluu observer: scripts/capture_keydrive.py, 12 fps requested, 8 to 9 achieved (window capture of a Kuluu window returned flat frames, so the render-target fallback was used). Kuluu performer typed through key-drive, so its motion starts about 2 s after the send time."
+ },
+ "fixture": {
+  "accounts": "tp7ref1202 Trialgr and tp7nat1202 Trialgk (Tarutaru M, race 5); tp3ref1202 Trialcr and tp3nat1202 Trialck (Mithra, race 7); Bastok Mines 234",
+  "layout": "performer at (90,-16,-122.1) rot 128; reference observer at (84,-16,-125.6) rot 216 or (84,-16,-130) rot 216 (the first spot hides a Mithra behind the observer's own avatar); Kuluu observer at (84,-16,-118.6) rot 0; the idle performer parked at spawn (75,-16,-137.1) rot 128; set with GM !exec player:setPos",
+  "restored": "all four characters back at 234, 75,-16,-137.1 rot 128 (SQL checked); artifacts/survey-soc6/before.txt"
+ },
+ "cases": {
+  "taru_m_reference_performer": {
+   "inputs": "Reference Trialgr (Tarutaru M) performs /dance /dance1-4 /bow /cheer /wave /clap /point /kneel; reference Mithra Trialcr and Kuluu Mithra Trialck observe",
+   "capture": "artifacts/survey-soc6/cap/TR_<emote> (obsr, obsk); montages cap/mont_TRobsk.png",
+   "result": "matched: both observers animate /dance1-4 on the same timeline (about 1 to 5 s) and draw the gesture emotes with the same classes (bow lean, cheer arms up, wave and clap and point arm motions, kneel crouch about 3 s). Plain /dance stays idle in both."
+  },
+  "kuluu_taru_m_performer": {
+   "inputs": "Kuluu Trialgk (Tarutaru M) performs the same eleven emotes; reference Trialcr observes",
+   "capture": "artifacts/survey-soc6/cap/TK_<emote>",
+   "result": "matched: the reference observer animates /dance1-4 and each gesture class, kneel crouch about 3 s; plain /dance idle.",
+   "limits": "Small figure at 0.5 scale; gesture class is judged."
+  },
+  "mithra_reference_performer": {
+   "inputs": "Reference Trialcr (Mithra) performs the eleven emotes; reference Trialgr and Kuluu Trialgk (Tarutaru M) observe",
+   "capture": "artifacts/survey-soc6/cap/MR_<emote> (Kuluu observer, first run), cap/MR3_<emote> (reference observer after relog)",
+   "result": "matched: both observers animate /dance1-4 and the six gestures, kneel crouch; plain /dance idle.",
+   "reference_remote_latch": "MR and MR2 reference observer frames showed the Mithra static for every emote including /dance1-4 while the Kuluu observer animated it. The observer had been moved with setPos while the performer was in view. After a relog of the observer (MR3) it animated every emote. This repeats the latch recorded in observer-emotes-paired-observations-20261202.json#cases.reference_remote_latch; the static frames are not scored."
+  },
+  "kuluu_mithra_performer": {
+   "inputs": "Kuluu Trialck (Mithra) performs the eleven emotes; fresh reference observer Trialgr",
+   "capture": "artifacts/survey-soc6/cap/MK_<emote>",
+   "result": "matched: the reference observer animates /dance1-4 and each gesture class, kneel crouch; plain /dance idle."
+  },
+  "dream_bell": {
+   "state": "partial",
+   "fixture_route": "Lobbyrone and Lobbykone (sv8) were in use by survey-f8a8-w50 (reference login returned FFXI-3201 'already logged in'). My SQL staging there was reverted conditionally. The pair tp8 (Trialhr and Trialhk, chars 54 and 55) was used instead: Dream Bell 18863 written to inventory slot 29 (was 17343 x98), main-hand char_equip row, mlvl 75 to 99; all restored (artifacts/survey-soc6/dbell2-before.txt).",
+   "reference_performer_kuluu_listener": "Reference Trialhr /bell c4 at (90,-122.1); Kuluu Trialhk at (84,-118.6) draws a crouch lasting about 3 s (cap/DBR_bell), the same pose it draws for the reference /kneel (cap/DBR_kneel). No chat line appears for /bell, as noted for the reference in the November trial. Whether the crouch is the bell pose or the Kuluu fallback for emote motion 73 is not established.",
+   "kuluu_performer_reference_listener": "Not obtained. Kuluu Trialhk /bell c4 printed no chat line. A first reference listener showed a static performer for both /bell and /kneel (latched after a setPos, cap/DBK and DBK2). After a relog the listener still showed a static performer for /kneel and /bell although its chat printed 'Trialhk kneels respectfully' (cap/DBK3). The reference listener's render of the Kuluu performer is therefore unresolved.",
+   "next": "Place the reference listener and the performer before the listener logs in, with the performer standing at the same spot after relog, then repeat both directions with a /kneel control."
+  }
+ }
+}
