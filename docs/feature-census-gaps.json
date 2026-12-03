@@ -17381,6 +17381,90 @@
     "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Target window header icon: Ballista BallistaInfo 0-7 shield and wyvern/griffon replacing the new-adventurer flag",
+   "basis": "Bead kuluu-next-bobe; paired lock2 B1",
+   "existing_row": "hud: Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)",
+   "reachability": "synthetic-provider: nameplate-0x00d-remote-alleg6-bi0..bi7 rendered with the remote id and index",
+   "owner_bead": "kuluu-next-bobe",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-lock2 B1, reconfirmed in the lock3 audit): BallistaInfo 0-7 on a remote; scorecard_rows hold the result",
+   "scorecard_rows": [
+    "hud: Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Target window header icon precedence for non-Ballista flags: away, anon, mentor, GM, NPC and self targets against the new-adventurer flag",
+   "basis": "Bead kuluu-next-bobe residual after the paired BallistaInfo part",
+   "existing_row": null,
+   "reachability": "lock server: !setflag-style GM commands on a remote Kuluu or reference character; self target by /target <me>",
+   "owner_bead": "kuluu-next-bobe",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "hud: Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)",
+   "scorecard_rows": []
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone text 7440 and 7470/7484 placeholder and selector expansion under allegiance 5",
+   "basis": "survey-lock3 B1: three Brenner lines differ",
+   "existing_row": null,
+   "reachability": "synthetic-provider: zone-msg-brenner-44-7440, -7470, -7484",
+   "owner_bead": "kuluu-next-f6s0.27.12.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-lock3 B1)",
+   "scorecard_rows": [
+    "instances: Brenner: zone texts 7468, 7469 and 7480 under allegiance 5 (synthetic provider)",
+    "instances: Brenner: zone text 7440 match-start line keeps the word \"opposing\" (synthetic provider)",
+    "instances: Brenner: zone texts 7470 and 7484 keep the leading name placeholder spaces (synthetic provider)"
+   ]
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: remaining zone-44 lines 7471-7479, 7481-7483 and 7602 under allegiance 5",
+   "basis": "survey-lock3 residual: only 7440, 7468-7470, 7480, 7484, 7488, 7522, 7523, 7586 were injected",
+   "existing_row": null,
+   "reachability": "synthetic-provider: zone-msg-brenner-44-74xx fixtures staged",
+   "owner_bead": "kuluu-next-f6s0.27.12.1",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "instances: Brenner: zone texts 7468, 7469 and 7480 under allegiance 5 (synthetic provider)",
+   "scorecard_rows": []
+  },
+  {
+   "family": "instances",
+   "scenario": "Check window: Ballista chevron chat line after 0x0C9 (mode 121)",
+   "basis": "survey-lock3 B2 with lock2 C1",
+   "existing_row": null,
+   "reachability": "synthetic-provider: ballista-0x0c9-general-chevrons rendered for the checked actor",
+   "owner_bead": "kuluu-next-f6s0.27.2.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-lock3 B2)",
+   "scorecard_rows": [
+    "instances: Check window: Ballista chevron chat line (mode 121) after 0x0C9 (synthetic provider)"
+   ]
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F 93 with a string argument (0x02A) and name-bearing zone lines (Mog Tablet 22/23, Brenner 7472)",
+   "basis": "survey-lock3: fixtures with a zero UniqueNo or the 11011 entry print nothing in either client",
+   "existing_row": null,
+   "reachability": "needs a 0x02A fixture that the reference prints: speaker/string layout unknown",
+   "owner_bead": "kuluu-next-yxn4.73",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "needs": "kuluu-next-k8bx",
+   "residual_of": "chat: Zone dialog 7F 93 with an empty string keeps the following comma (Smilebringer 11011, East Ronfaure)",
+   "scorecard_rows": []
   }
  ]
 }

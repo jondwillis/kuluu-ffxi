@@ -23324,6 +23324,41 @@
         "!exec player:setLocalVar('synKI', 0)",
         "!exec player:setLocalVar('synR7', 0)"
       ]
+    },
+    {
+      "id": "zone-msg-dialog-7f93-string-101-11011",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Dialog formatter: code 7F 93 string argument"
+      ],
+      "owner_bead": "kuluu-next-yxn4.73",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK (String[32] argument)",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 101 message 11011)",
+            "value": 43779
+          },
+          {
+            "offset": 30,
+            "type": "cstr",
+            "name": "String[0] argument",
+            "value": "Survey"
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x02a_talknumwork.h (LSB, GPL): UniqueNo u32 at 4, num[4] i32 at 8, ActIndex u16 at 24, MesNum u16 at 26 (0x8000 added for a player target without name), Type u8 at 28, Flag u8 at 29, String[32] at 30; 64 bytes with the header. Zone message base and index from kuluu-next-f6s0.27.36 and .27.39 (ROM/24/40.DAT dialog table for Valkurm Dunes, zone 103: 22 discovery, 23 restoration, 37 three selector notices).",
+      "values_note": "Zone 101 message index 11011 starts 'Hi there! I'm <string>, your friendly...' per kuluu-next-yxn4.73. The string argument is an arbitrary trial value.",
+      "staging": {
+        "zone": 101,
+        "note": "Move both clients with !zone 101, then inject on each client."
+      },
+      "limits": "Trial 2026-12-02 (survey-lock3): neither client printed a line, with UniqueNo/ActIndex zero or set to a nearby NPC. The speaker or string layout that the reference prints is unresolved (kuluu-next-k8bx)."
     }
   ],
   "gaps": [
