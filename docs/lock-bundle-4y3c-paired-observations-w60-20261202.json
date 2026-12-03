@@ -1,0 +1,40 @@
+{
+ "identity": {
+  "date": "2026-12-02",
+  "worker": "survey-f8a8-w60",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-4y3c",
+  "server": "lock server xi-survey; evidence is synthetic provider (not LSB-produced behaviour).",
+  "reference": "/Volumes/Kuluu/src/xi-ref-vpad (commit 34d136d = pin 4cb22de plus host log naming and opt-in vpad, game 30261102_0), baseline profile, control port 54330",
+  "kuluu": "target/debug/kuluu, --menu-profile baseline, key-drive port 54630",
+  "characters": "Reference Lobbyrone (sv8ref1128, charid 26), Kuluu Lobbykone (sv8nat1128, charid 28), Selbina zone 248, fishing skill 200, rod 17391, bait 17396.",
+  "evidence_dir": "artifacts/survey-f8a8-w60/ (gitignored): c0/d0-d6 tap and kev json, timer264/timer8 taps",
+  "limits": "Run: fishing only. Not run: Einherjar (.27.69.2-.4), mob overlays (.27.61.1), Campaign (.27.61, .61.5), Trust Ascension (.27.2.5), Limbus coffers. Cause: the hold spent its time on host-capacity waits and the fishing group; no scorecard or gaps rows were changed."
+ },
+ "scenarios": [
+  {
+   "id": "fishing-unattended-casts",
+   "member_bead": "kuluu-next-dwfc.2.2",
+   "result": "different",
+   "reference_and_kuluu": "Unattended /fish at Selbina, server hook timer 12 s. Reference chat 0x036 warning arrives 23.7-24.7 s after the 0x115 packet; Kuluu local warning arrives 22.98-23.19 s after fish_hooked (n=4). Timeout 30.5-31.7 s reference, 30.0-30.5 s Kuluu. Reference chat lines include about 0.6-0.7 s server round trip, so the Kuluu warning is about 0.6-1.5 s early. Consistent with existing needs-fix dwfc.2.5. Arrow scoring (dwfc.2.2) not exercised: no 0x115 injection and the reference gauge is not numerically readable.",
+   "scorecard_rows": [],
+   "frames": "d0-d6-tap.json, d0-d6-kev.json"
+  },
+  {
+   "id": "fishing-timer-above-255",
+   "member_bead": "kuluu-next-dwfc.2.3",
+   "result": "not scored",
+   "reference_and_kuluu": "Injected s2c 0x037 status 56 with u16 timer 264 (u8 reads 8). Kuluu logged hook_delay 8 and CheckHook at about 9 s with a server reply. Reference stayed at status 56 with no reply for 7.5 min. Control with timer 8: reference also gave no reply in 30 s, so the missing reply is explained by absent server fishing state for the reference character. The 264 trial is therefore inconclusive; the gap needs a real cast with a server hook timer above 255 or a reference-side timer readout.",
+   "scorecard_rows": [],
+   "frames": "timer264-tap.json, timer264-tap2.json, timer8-tap.json"
+  },
+  {
+   "id": "fishing-rare-results",
+   "member_bead": "kuluu-next-f6s0.27.29.4",
+   "result": "not scored",
+   "reference_and_kuluu": "Rod break, monster and fsh7-9 results were not produced.",
+   "scorecard_rows": [],
+   "frames": ""
+  }
+ ]
+}
