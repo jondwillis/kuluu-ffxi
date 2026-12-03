@@ -27975,6 +27975,46 @@
    "identity": "november"
   },
   {
+   "family": "content",
+   "scenario": "Einherjar Smoldering Lamp trade event 2: prompt 8054, three-row menu 8055 (Cancel default) and chamber list 8056 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario einherjar-reservation-menus (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar reservation success lines: Gathering data, recorded on glowing lamp, 3-minute claim note, Obtained Glowing lamp (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario einherjar-reservation-success (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar reservation lockout refusal 8062 text (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario einherjar-lockout-8062 (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar Glowing Lamp trade event 3: 'Preparing teleport' line, 'Proceed to chamber?' menu rows and fade into the chamber (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario einherjar-lamp-entry (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Temenos Coffer #3 and #4 and Apollyon Coffer #1 Talk: Talk sent, no dialogue, log line or menu in either client (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario limbus-coffers-silent (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped)",
+   "identity": "november"
+  },
+  {
    "family": "communication",
    "scenario": "Observer motion of a received no-argument /aim from a reference Galka performer without a ranged weapon: reference none, Kuluu plays the aim arm pose",
    "status": "different",
