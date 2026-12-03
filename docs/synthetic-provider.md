@@ -182,6 +182,30 @@ Open question for the paired trial: the reference consumer that picks `@tl0` or 
 A facing change on a stationary actor may not start it. If neither client shows a turn, try `!exec` with `npc:setPos(...)` on a real NPC through `scripts/commands`.
 The loop byte with bit 7 (`ROM/192/98.DAT` main, file 58829) has no trigger yet; this fixture covers the mode nibble only.
 
+## Crowd fixture (kuluu-next-gqop)
+
+Gaps: `Character Models Displayed threshold` (kuluu-next-ctw2.3) and `Al Zahbi active-character crowd` (kuluu-next-fk50.44).
+LSB caps the PC spawn list at 32 within 45 yalms and cannot create live PCs, so the fixture injects s2c 0x00D spawns for N fake PCs into each viewer.
+
+- Layout: 124-byte 0x00D, SendFlg 0x1F (Pos, Status, Hp, Name, Look). Offsets are the ones of the live-trialed `pc-look-head-*` fixtures and the Kuluu decoder `ffxi-proto/src/decode/entity.rs`:
+  UniqueNo 4, ActIndex 8, SendFlg 10, Dir 11, X 12, Z 16, Y 20, Speed 28, SpeedBase 29, Hpp 30, ServerStatus 31, GrapIDTbl 72 (face | race<<8, slot i tagged i<<12), Name 90.
+  No reference build was read for this fixture; the encoder is covered by `scripts/test_synthetic_provider.py` (`CrowdPackets`).
+- Members: UniqueNo `--id-base` + n (default 900000), ActIndex 0x600 + n (up to 256). Race cycles 1..8, face changes every 8 members, head alternates bare and model 15, other slots bare. Names `Crowd001`.
+  Equipment beyond the head is not varied. Positions are a golden-angle spiral of 1.5 yalm steps around `--center`. The direction byte is arbitrary.
+- The packets exist only on the viewer's client. They are not server state, so the clients never see each other's crowd and `lock release` needs no cleanup.
+
+```sh
+python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-gqop
+# in each client: !zone 48, then stand still and read the position, for example from the control-port status call
+python3 scripts/synthetic_provider.py crowd --count 48 --center <X> <Y> <Z>   # run after acquire, because stage empties the packet directory
+# type the printed "spawn:" line in each client; type "despawn:" or zone out to remove the crowd
+```
+
+Do not run `crowd` before `lock acquire` stages: `stage` empties `packets/`. The command is forwarded to the lock host like `render`, which needs this commit in that clone.
+Run the spawn line in each client at the same position. Set Character Models Displayed to 25, 38 and 50 in each client and record which `Crowd` names draw.
+Run the same in a control zone (for example `!zone 245`) for the Al Zahbi comparison.
+Open questions for the first live run: whether `injectPacket` in a `!exec` loop delivers 48 packets in one go; whether the client draws a spawn without a sent 0x00E; whether the direction byte faces inward.
+
 ## Verified runs
 
 - 2026-11-30, host Mac mini, image `3177d4f6`, reference pin `4cb22de` baseline profile, game `30261102_0`:

@@ -34,6 +34,7 @@ The word `local` selects Compose project `xi-local` on loopback ports 57xxx and 
 import argparse
 import datetime
 import json
+import math
 import os
 from pathlib import Path
 import hashlib
@@ -94,7 +95,7 @@ LOCAL_DISK_FLOOR_GIB = 5.0
 SHARED_MAP = 'xi-trial-map-1'
 # A second map server holds about 2.8 GiB. The floor adds the other services and headroom for the VM.
 MEMORY_FLOOR_GIB = 4.5
-FORWARDED_COMMANDS = {'lock', 'stage', 'seed', 'up', 'stop', 'down', 'status', 'sql', 'place', 'shim', 'render'}
+FORWARDED_COMMANDS = {'lock', 'stage', 'seed', 'up', 'stop', 'down', 'status', 'sql', 'place', 'shim', 'render', 'crowd'}
 DEFAULT_SSH = '100.83.177.9'
 DEFAULT_CLONE = '/Volumes/Kuluu/src/kuluu'
 BASELINE_DIR = STAGE / 'baseline'
@@ -561,6 +562,81 @@ def cmd_render(args):
     out.write_bytes(injection_file(packet))
     print(f'wrote {out}')
     print(f'!inject synthetic/{out.name}')
+
+
+# Crowd of remote PCs (kuluu-next-gqop). LSB caps the PC spawn list at 32 within 45 yalms and the trial pool
+# has few accounts, so a display-cap trial injects s2c 0x00D spawns for fake PCs into the viewer instead.
+# Layout provenance: the packet offsets are the ones of the live-trialed 0x00D fixtures (pc-look-head-*),
+# which follow the Kuluu decoder ffxi-proto/src/decode/entity.rs (body offsets + 4): PosHead UniqueNo 0,
+# ActIndex 4, SendFlg 6, Dir 7, X 8, Z 12, Y 16, Speed 24, SpeedBase 25, Hpp 26, ServerStatus 27;
+# GrapIDTbl 0x44; Name 0x56; SendFlg bits Pos 0x01, Status 0x02, Hp 0x04, Name 0x08, Look 0x10, Despawn 0x20.
+CROWD_OPCODE = '0x00D'
+CROWD_SIZE = 124
+CROWD_SEND_SPAWN = 0x01 | 0x02 | 0x04 | 0x08 | 0x10
+CROWD_SEND_DESPAWN = 0x20
+CROWD_DIR = 'synthetic/crowd'
+CROWD_MAX = 256  # PC indices 0x600..0x6FF
+CROWD_HEADS = (0, 15)  # no head model, and the Bronze Cap model used by the pc-look fixtures
+GOLDEN_ANGLE = 2.399963229728653
+
+
+def crowd_look(n):
+    """GrapIDTbl bytes for fake PC n: race 1..8 cycling, face by round, head alternating, other slots bare."""
+    race = n % 8 + 1
+    face = (n // 8) % 16
+    head = CROWD_HEADS[(n // 2) % len(CROWD_HEADS)]
+    slots = [face | race << 8, head] + [0] * 7
+    return b''.join(struct.pack('<H', model | i << 12) for i, model in enumerate(slots))
+
+
+def crowd_position(n, center, spacing):
+    """Deterministic spiral position around `center` (x, y, z): returns (x, y, z, direction byte)."""
+    cx, cy, cz = center
+    radius = spacing * math.sqrt(n + 1)
+    angle = n * GOLDEN_ANGLE
+    heading = round((angle + math.pi) / (2 * math.pi) * 256) % 256  # faces the centre; sign convention unverified
+    return cx + radius * math.cos(angle), cy, cz + radius * math.sin(angle), heading
+
+
+def encode_crowd_pc(n, center=(0.0, 0.0, 0.0), spacing=1.5, id_base=900000, index_base=0x600, despawn=False):
+    """Encode the 0x00D spawn (or despawn) of fake PC n. The packet carries the standard 4-byte header."""
+    if not 0 <= n < CROWD_MAX or index_base + n > 0x6FF:
+        raise ValueError(f'crowd member {n} outside the PC index range')
+    data = bytearray(CROWD_SIZE)
+    struct.pack_into('<H', data, 0, int(CROWD_OPCODE, 16) | CROWD_SIZE // 4 << 9)
+    struct.pack_into('<IH', data, 4, id_base + n, index_base + n)
+    if despawn:
+        data[10] = CROWD_SEND_DESPAWN
+        return bytes(data)
+    x, y, z, heading = crowd_position(n, center, spacing)
+    data[10] = CROWD_SEND_SPAWN
+    data[11] = heading
+    struct.pack_into('<fff', data, 12, x, z, y)  # the wire stores x, z, y
+    data[28:32] = bytes((40, 40, 100, 0))  # speed, base speed, hp percent, server status
+    data[72:90] = crowd_look(n)
+    data[90:90 + 16] = f'Crowd{n + 1:03d}'.encode('ascii').ljust(16, b'\0')
+    return bytes(data)
+
+
+def crowd_inject_lines(count):
+    """The two GM lines (spawn, despawn) that inject files c1..cN and d1..dN into the commanding client."""
+    return [f"!exec for i=1,{count} do player:injectPacket('{CROWD_DIR}/{kind}'..i..'.bin')end" for kind in 'cd']
+
+
+def cmd_crowd(args):
+    """Write the crowd packet files into the staged packet directory and print the inject lines."""
+    if not 1 <= args.count <= CROWD_MAX:
+        raise SystemExit(f'--count must be 1..{CROWD_MAX}')
+    out = Path(args.out) if args.out else STAGE / 'packets' / 'crowd'
+    out.mkdir(parents=True, exist_ok=True)
+    for n in range(args.count):
+        for kind, despawn in (('c', False), ('d', True)):
+            packet = encode_crowd_pc(n, tuple(args.center), args.spacing, args.id_base, args.index_base, despawn)
+            (out / f'{kind}{n + 1}.bin').write_bytes(injection_file(packet))
+    print(f'wrote {args.count} spawn and despawn packets in {out}')
+    spawn, despawn = crowd_inject_lines(args.count)
+    print(f'spawn:   {spawn}')
+    print(f'despawn: {despawn}')
 
 
 def cmd_encode(args):
@@ -1307,6 +1383,15 @@ def main():
     render.add_argument('--name', help='output name under the staged packet directory (default FIXTURE-rendered)')
     render.add_argument('--out', help='write to this absolute path instead')
     render.set_defaults(func=cmd_render)
+    crowd = sub.add_parser('crowd', help='write 0x00D spawn packets for N fake PCs and print the inject lines')
+    crowd.add_argument('--count', type=int, default=48, help='number of fake PCs (default 48)')
+    crowd.add_argument('--center', type=float, nargs=3, default=(0.0, 0.0, 0.0), metavar=('X', 'Y', 'Z'),
+                       help="the viewer's position in world axes; the crowd spirals around it")
+    crowd.add_argument('--spacing', type=float, default=1.5, help='spiral radius step in yalms (default 1.5)')
+    crowd.add_argument('--id-base', type=lambda v: int(v, 0), default=900000, help='UniqueNo of the first fake PC')
+    crowd.add_argument('--index-base', type=lambda v: int(v, 0), default=0x600, help='ActIndex of the first fake PC')
+    crowd.add_argument('--out', help='write to this absolute directory instead of the staged packet directory')
+    crowd.set_defaults(func=cmd_crowd)
     encode = sub.add_parser('encode', help='print the encoded packet as hex')
     encode.add_argument('fixture')
     encode.set_defaults(func=cmd_encode)

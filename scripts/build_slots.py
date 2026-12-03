@@ -32,13 +32,17 @@ def jobs(slots, cpus=None, reserved=0.0):
     return max(1, int(free // slots))
 
 
-def client_reservation():
-    """Cores that the clients now running on this host use; 0 when they cannot be measured."""
+def wait_for_load(environment):
+    """Wait for load room, then return (cores the running clients use, whether the host admitted the build).
+
+    A host that cannot be measured reserves nothing and admits the build.
+    """
     try:
         import host_capacity
-        return host_capacity.measure()["client_cpu"]
-    except Exception:
-        return 0.0
+        state, admitted = host_capacity.wait_for_build(environment=environment)
+    except Exception:  # A capacity failure must never block a build.
+        return 0.0, True
+    return (state or {}).get("client_cpu", 0.0), admitted
 
 
 def needs_slot(options):
@@ -81,10 +85,14 @@ def session(options, environment=os.environ):
     explicit = "CARGO_BUILD_JOBS" in environment or any(
         argument in ("-j", "--jobs") or argument.startswith(("-j", "--jobs=")) for argument in options)
     child = dict(environment)
-    if not explicit:
-        child["CARGO_BUILD_JOBS"] = str(jobs(slots, reserved=client_reservation()))
     directory = storage.build_lease_directory(storage.ROOT)
     queued = time.time()
+    reserved, admitted = wait_for_load(environment)
+    if not explicit:
+        child["CARGO_BUILD_JOBS"] = str(jobs(slots, reserved=reserved) if admitted else 1)
+    # Test binaries start one thread per core unless told otherwise; keep them inside the job share.
+    if "RUST_TEST_THREADS" not in environment:
+        child["RUST_TEST_THREADS"] = child.get("CARGO_BUILD_JOBS") or str(jobs(slots, reserved=reserved))
     with build_slot(directory, slots):
         started = time.time()
         try:

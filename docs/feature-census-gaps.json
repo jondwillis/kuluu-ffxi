@@ -12708,6 +12708,7 @@
    "existing_row": null,
    "reachability": "LSB applies the same 32-PC/45-yalm spawn cap in every zone, with no Al Zahbi rule (zone_entities.cpp, checked 2026-11-29). Only a Trust or synthetic-replay crowd in Al Zahbi, compared with a control zone, can test a client-side zone-48 exemption.",
    "owner_bead": "kuluu-next-fk50.44",
+   "needs": "kuluu-next-gqop",
    "priority": 3,
    "confidence": "exists",
    "state": "excluded 2026-12-01",
