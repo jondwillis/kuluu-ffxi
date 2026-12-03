@@ -8416,7 +8416,7 @@
    "owner_bead": "kuluu-next-fk50.15.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w89 2026-12-03: route survey, no trial. Kuluu has no free camera or eye override (key-drive camera sets chase angles only, /noclip keeps grounding) and no server levitation exists, so the floorless pose cannot be held in Kuluu; the reference already holds y 102. Implement Bead kuluu-next-9wsn (Kuluu holds server y without a floor) unblocks the paired kt river and fade band pose | partial: survey-f8a8-w82 2026-12-03: unpaired. Fall base V1 matched the earlier waterfall rows; (-160 0.5 460 106) shows dry rock in both (kw tiles below the floor); the kt river line (-290 102 380 106) is floorless: the reference floats at y 102, Kuluu drops to 39.5, so no equal eye; A2 (-280 103.75 440 106) faces rock in both; La Theine wta4 in rain shows no spray in either, avatar in frame. Needs a free-height matched pose (kuluu-next-73is). Record docs/residual-routes-paired-w82-20261203.json | Earlier: partial: survey-f8a8-w62 2026-12-02: no new pairing; residual in the Zeruhn fade gap (needs: kuluu-next-fk50.15.3) | Earlier: partial: survey-f8a8-w48 2026-12-02: Reisenjima river pose paired, water colour differs (needs-fix fk50.15.3); Zeruhn Mines far-tile fade repeated, cave too dark again; La Theine pond not found at wta4 base | Earlier: partial 2026-12-02 (survey-f8a8-w11): lava matched at one pose; waterfall different (needs-fix kuluu-next-fk50.15.6); Zeruhn Mines river flow period and look matched on a main build. Open: river far-tile fade band, La Theine spray, ponds (residual gap below). Static rule: docs/water-surface-research-20261202.md",
+   "state": "scored 2026-12-03 (survey-5ef9): waterfall, river and lava surfaces paired through its five scorecard_rows (lava matched; North Gustaberg fall: sheet matched, spray/sheet layers at the arrival pose different needs-fix fk50.15.6; Zeruhn river flow matched; Reisenjima river colour different needs-fix fk50.15.3). Residuals: Zeruhn fade band and La Theine spray (existing gaps), still pond surface, and the floorless North Gustaberg river pose (needs kuluu-next-9wsn). | partial: survey-f8a8-w89 2026-12-03: route survey, no trial. Kuluu has no free camera or eye override (key-drive camera sets chase angles only, /noclip keeps grounding) and no server levitation exists, so the floorless pose cannot be held in Kuluu; the reference already holds y 102. Implement Bead kuluu-next-9wsn (Kuluu holds server y without a floor) unblocks the paired kt river and fade band pose | partial: survey-f8a8-w82 2026-12-03: unpaired. Fall base V1 matched the earlier waterfall rows; (-160 0.5 460 106) shows dry rock in both (kw tiles below the floor); the kt river line (-290 102 380 106) is floorless: the reference floats at y 102, Kuluu drops to 39.5, so no equal eye; A2 (-280 103.75 440 106) faces rock in both; La Theine wta4 in rain shows no spray in either, avatar in frame. Needs a free-height matched pose (kuluu-next-73is). Record docs/residual-routes-paired-w82-20261203.json | Earlier: partial: survey-f8a8-w62 2026-12-02: no new pairing; residual in the Zeruhn fade gap (needs: kuluu-next-fk50.15.3) | Earlier: partial: survey-f8a8-w48 2026-12-02: Reisenjima river pose paired, water colour differs (needs-fix fk50.15.3); Zeruhn Mines far-tile fade repeated, cave too dark again; La Theine pond not found at wta4 base | Earlier: partial 2026-12-02 (survey-f8a8-w11): lava matched at one pose; waterfall different (needs-fix kuluu-next-fk50.15.6); Zeruhn Mines river flow period and look matched on a main build. Open: river far-tile fade band, La Theine spray, ponds (residual gap below). Static rule: docs/water-surface-research-20261202.md",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "yes: zones with waterfalls/rivers/lava exist on LSB",
@@ -8442,8 +8442,46 @@
    ],
    "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class b mechanism (zone-static auto-run generators kind 5 with linked MMB 0x0B; scroll ops 0x27/0x28 per 1/60 s tick; fade op 0x2E), same as the matched waterfall and lava, but scroll rate, scale and fade numbers are unmeasured. Use kuluu-next-fk50.15.3 recipe case 2 (North Gustaberg tk01..03 near (-220..-300, 101, 456..470)) and case 3 (La Theine wta2 to wta4); camera pose mismatch is kuluu-next-fk50.15.6.",
    "observation_2026_12_02": "survey-e1c4-yr static: water is generator-only UV scroll per element, ToD alpha track on falls and mist, fade band 0x2e, no specular; Kuluu matches statically except per-generator scroll offset (K2) and untested ToD alpha. | survey-e1c4-yy (cc2b43f9): water S1-S13 not run (needs relocations, 12:00/22:00 and rain); unscored note: Kuluu shows a ripple ring around the character in Selbina water, reference frame did not, depths differed",
-   "observation_2026_12_02_w11": "River matched: both clients scroll the kaw1 sheets with a 2.2 s period (DAT prediction 2.08 s), mean luma 34.8 reference vs 32.1 Kuluu, 24 frames each at about 5 per second. docs/world-zones-w11-paired-observations-20261202.json scenario R1.",
-   "needs": "kuluu-next-9wsn"
+   "observation_2026_12_02_w11": "River matched: both clients scroll the kaw1 sheets with a 2.2 s period (DAT prediction 2.08 s), mean luma 34.8 reference vs 32.1 Kuluu, 24 frames each at about 5 per second. docs/world-zones-w11-paired-observations-20261202.json scenario R1."
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-fk50.15.3",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Still pond water surface: La Theine pond (!pos 13.1 20.8 104.6 102)",
+   "basis": "Residual of 'Waterfalls, rivers and lava surfaces' after its five rows were paired (survey-5ef9 split 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "world-render: Waterfalls, rivers and lava surfaces",
+   "reachability": "Client-local on xi-trial: !pos 13.1 20.8 104.6 102, daytime, no rain; equal camera yaw and pitch toward the pond; capture 10 s at 30 fps in both clients. w48 looked at the wta4 base, not this pose.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9); not yet trialled at this pose.",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "!pos 13.1 20.8 104.6 102; matched camera; compare surface colour, scroll and opacity.",
+    "triaged": "survey-5ef9 2026-12-03"
+   }
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-fk50.15.3",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "North Gustaberg kt river line from its floorless pose (-290 102 380 106): surface and far-tile fade",
+   "basis": "Residual of 'Waterfalls, rivers and lava surfaces' (survey-5ef9 split 2026-12-03); w82/w89 found the only river view is floorless.",
+   "existing_row": null,
+   "residual_of": "world-render: Waterfalls, rivers and lava surfaces",
+   "reachability": "Needs Kuluu to hold server y without a floor (kuluu-next-9wsn); the reference already floats at y 102.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9); blocked on kuluu-next-9wsn (docs/residual-routes-paired-w82-20261203.json).",
+   "needs": "kuluu-next-9wsn",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes once 9wsn lands",
+    "staging": "!pos -290 102 380 106; matched yaw/pitch along the river; count tiles and fade.",
+    "triaged": "survey-5ef9 2026-12-03"
+   }
   },
   {
    "family": "world-render",
