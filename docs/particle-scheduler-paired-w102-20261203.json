@@ -1,0 +1,114 @@
+{
+ "bead": "kuluu-next-dwfc.5 (survey-f8a8-w102)",
+ "date": "2026-12-03",
+ "worker": "survey-f8a8-w102",
+ "identity": {
+  "host": "JonathaMini8044",
+  "server": "xi-trial (shared trial server, no clock, weather or map changes)",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de, clean tree, launcher baseline profile; runtime/reference-profile.json in launch baseline-8yzyold0: profile baseline, every FFXI_FX* 0, --fps-divisor 2 (30 fps), nameplates off, draw distance 1x1, no texture overrides",
+  "kuluu": "target/debug/kuluu sha256 8606244af3f0904f9401fcf8a4968cf85b77b15cf7bdaf685d2ba5221de84fd5 (built 2026-12-03 02:23), repo HEAD 4e5128a2, scripts/run-client.py --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1",
+  "accounts": "sv3ref1114 (char 13 Surveythrr, reference), sv3nat1114 (char 14 Surveythrn, Kuluu)",
+  "settings": "Reference window 1280x748 at 30 fps; Kuluu window 1280x828, saved profile, uncapped (31-35 fps captured). Chase camera pitch about -0.25 rad in both (reference -0.27 to -0.29, Kuluu 0.246 in key-drive sign), look-rot 0.",
+  "capture": "scripts/capture_windows.py ScreenCaptureKit by pid, one helper, t_mono host clock shared with the drivers; 30 fps target (6 fps for the long Hennetiel watches); frames in artifacts/survey-f8a8/w102/<case>/{ref,kul} (git-ignored)",
+  "fixture": "Both characters !changejob RDM 99, !addspell 106/53/101, !additem 5882 3; stacked at !pos 147 -49.7 116 100 so each client renders both casts. Restored from artifacts/survey-f8a8/w102/db/before.sql (md5 a59293e7df0c2e6341500c3aa270de8f); re-dump after.sql byte identical; accounts_sessions rows for accid 1010/1011 deleted."
+ },
+ "method": "Each case: one cast or item use sent at a recorded t_mono, both windows captured at the same time. scratchpad radial.py diffs every frame against a post-effect baseline frame in a crop around the character (pixel changed when the RGB diff sum exceeds 60) and reports changed-pixel count, p90 |dx| from the crop centre and a 30 px radial histogram. spikes.py diffs each frame against the clip median for the zone-emitter watches. Static DAT walks only chose triggers and predictions.",
+ "cases": {
+  "phalanx_0x06_base_radius": {
+   "gap": "kuluu-next-dwfc.5.4 (Spawn spread 0x06 base radius)",
+   "trigger": "Phalanx (spell 106) self-cast; effect file 2906, generator g001 sec2 0x06 rv 0.0 base 0.6 (static walk). Reference rule r = base + ufrand(rv) is a shell; Kuluu builds r = (rv+base)*u, a filled ball.",
+   "trials": [
+    {
+     "dir": "artifacts/survey-f8a8/w102/phalanx-ref",
+     "caster": "reference character",
+     "send_t_mono": 7055142.202,
+     "reference": "buff cloud 6.43-7.86 s after send; peak 68.8k changed px at 7.18 s, p90 |dx| 145 px, about 43% of changed px beyond 90 px from the axis",
+     "kuluu": "buff cloud 6.31-7.74 s; peak 37k px, p90 99 px, 11-15% beyond 90 px"
+    },
+    {
+     "dir": "artifacts/survey-f8a8/w102/phalanx-kul",
+     "caster": "Kuluu character",
+     "send_t_mono": 7055247.593,
+     "reference": "onset 7.08-7.19 s, peak 67.5k px, p90 142 px, about 1.3 s long",
+     "kuluu": "onset 7.00-7.08 s, peak 41.4k px, p90 101-103 px, about 1.3 s long"
+    }
+   ],
+   "crop": "360x400 around the character: reference +460+130, Kuluu +460+150",
+   "visual": "Reference: a wide cyan swirl band with an open centre around the body (shell). Kuluu: orange and cyan wisps that hug the body (ball).",
+   "result": "different, needs-fix kuluu-next-dwfc.5.4. Spread about 1.45x wider in the reference with a hollow centre, consistent with the shell rule. Attribution to 0x06 is a static prediction; other generators run at the same time.",
+   "scorecard_row": "world-render: Phalanx self-cast buff cloud: radial spread (0x06 base radius 0.6, shell against ball)"
+  },
+  "blink_run_0x23_proxy": {
+   "gap": "kuluu-next-dwfc.5.11 (0x23 position proxy while the target moves)",
+   "trigger": "Blink (spell 53) self-cast; effect file 2853 tgt0/mai0 start with stage 0x23 at delay 0 (static walk). Hold forward 3 s from the 'gains the effect of Blink' line.",
+   "trials": [
+    {
+     "dir": "artifacts/survey-f8a8/w102/blink-run-ref",
+     "caster": "reference character",
+     "events": "artifacts/survey-f8a8/w102/logs/blink-run-ref-events.json",
+     "send_t_mono": 7055322.009,
+     "done_line_s": 8.57,
+     "run_s": [
+      8.64,
+      11.69
+     ],
+     "reference": "own view: the bubble rings travel with the running caster (frames 9.25-9.94 s), gone by about 10.5 s",
+     "kuluu": "remote caster: movement appears about 0.9 s later (about 9.6 s) and the rings end at about 9.57 s, so the remote case is inconclusive"
+    },
+    {
+     "dir": "artifacts/survey-f8a8/w102/blink-run-kul",
+     "caster": "Kuluu character",
+     "events": "artifacts/survey-f8a8/w102/logs/blink-run-kul-events.json",
+     "send_t_mono": 7055392.576,
+     "done_line_s": 9.44,
+     "run_s": [
+      9.44,
+      12.45
+     ],
+     "kuluu": "own view: the rings travel with the receding running character (9.70-10.66 s)",
+     "reference": "camera did not frame the remote runner"
+    }
+   ],
+   "result": "matched for a self-cast caster who runs: in each client's own view the 0x23-proxied rings follow the caster. A remote moving target (network lag) is not covered.",
+   "scorecard_row": "world-render: Blink self-cast (0x23 position proxy) while the caster runs: bubble rings follow the caster"
+  },
+  "marine_bliss_0x3D_opener": {
+   "gap": "kuluu-next-dwfc.5.9 (0x3D random block opening delay)",
+   "trigger": "Marine Bliss (item 5882) used by the reference character",
+   "dir": "artifacts/survey-f8a8/w102/marine-bliss-ref",
+   "send_t_mono": 7055468.645,
+   "reference": "sharp rise of changed pixels at about 3.93-3.98 s after send",
+   "kuluu": "sharp rise at about 3.69-3.78 s",
+   "result": "not scored. Kuluu shows server-driven effects 0.1-0.25 s before the reference for the same event (Phalanx shows the same lead), so a 1-tick (17-33 ms) opener difference cannot be separated at 30 fps from send time. Needs a per-client packet-arrival anchor (reference: scripts/reference_packet_tap.py; Kuluu: 0x028 receipt in the info log) with frame-stamped capture. Known sphere difference (fk50.31) seen again."
+  },
+  "hennetiel_position_track": {
+   "gap": "kuluu-next-dwfc.5.13 (position-track base/spread offset, ROM9/0/9.DAT 4bl1, 3os1)",
+   "trigger": "Zone 262 Foret de Hennetiel, zone file 83897. Static: scheduler nam4 runs 4os1@0, 4bl1@30, 4os2, 4zp1, 4hk2, 4hk1; nam3 runs 3os1@0, 3bl1 and others; kil1-4 hold only op 0x5F naming namN; nothing in the file starts kil or nam, so the trigger is unknown (possibly a fishing or event cue).",
+   "poses": [
+    {
+     "pose": "!pos -487.0 2.04 -367.88 262, look-rot 43 (4bl1 emitter kind 0x0B at -480 -0.1 -380)",
+     "dirs": [
+      "artifacts/survey-f8a8/w102/hennetiel-4bl1 (12 s at 30 fps)",
+      "artifacts/survey-f8a8/w102/hennetiel-4bl1-long (45 s at 6 fps)"
+     ],
+     "result": "no effect drawn in either client; no frame above the clip median beyond water motion"
+    },
+    {
+     "pose": "!pos 73.52 2.07 -466.49 262, look-rot 117 (3os1)",
+     "dirs": [
+      "artifacts/survey-f8a8/w102/hennetiel-3os1-long (45 s at 6 fps)"
+     ],
+     "result": "no effect drawn in either client. Reference change at 0-4 s is camera settling; the Kuluu change at 29.7 s (frames 205-207) is water surface motion, no particles (checked against reference frame 207)."
+    }
+   ],
+   "vana_time": "about 05:14-07:15",
+   "result": "not scored: the routines did not play in either client at these poses and times. The trigger for nam3/nam4 is still untraced."
+  },
+  "triage_without_trial": {
+   "kuluu-next-dwfc.4.7 Breakga": "spell 365, animation 271, effect file 0xAF0+271. Job mask empty on xi-trial; the only natural caster is Waraxe_Beak (zone 77, scripted NM spawntype 128, spell list 55). Needs a synthetic 0x028 cast from a mob (kuluu-next-ak76) or a lock-server spawn; GM spawns of world mobs are outside the xi-trial rules.",
+   "kuluu-next-dwfc.5.10 Motion loop count": "No xi-trial trigger found for ROM9/1 @tl0/@tr0 loop stages; the turnclip-0x00e-spawn-2712 fixture is in scripts/synthetic-provider/registry.json, so the paired trial waits on the synthetic injection batch kuluu-next-ak76.",
+   "kuluu-next-dwfc.5.8 Negative stage delay": "The traced routine is the zone 47 ferry door _1b0 `into`; the trial DB has no zone 47 npc_list rows and the ferry phase follows the server timetable (Zone.lua onTransportEvent 1028). Not attempted; waits on the server-clock and ferry timetable bundle kuluu-next-vw15."
+  }
+ }
+}

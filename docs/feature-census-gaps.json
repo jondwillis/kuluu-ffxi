@@ -16711,7 +16711,7 @@
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w48 2026-12-02: East Ronfaure pose 381 -38 45 paired; reference fish crosses the feet, Kuluu draws none (needs-fix dwfc.5.13); which of 4bl1 or 3os1 draws it not identified | Earlier: partial: scored 2026-12-02 (survey-485f-w60): substitute East Ronfaure sakn gyj2 differs (fish missing in Kuluu); 4bl1 and 3os1 not observed | Earlier: open | survey-f8a8-w61 2026-12-02: not attempted this session",
+   "state": "partial: survey-f8a8-w48 2026-12-02: East Ronfaure pose 381 -38 45 paired; reference fish crosses the feet, Kuluu draws none (needs-fix dwfc.5.13); which of 4bl1 or 3os1 draws it not identified | Earlier: partial: scored 2026-12-02 (survey-485f-w60): substitute East Ronfaure sakn gyj2 differs (fish missing in Kuluu); 4bl1 and 3os1 not observed | Earlier: open | survey-f8a8-w61 2026-12-02: not attempted this session | survey-f8a8-w102 2026-12-03: Foret de Hennetiel (262) 4bl1 pose (-487 2.04 -367.88) and 3os1 pose (73.52 2.07 -466.49) watched 12 s at 30 fps and 45 s at 6 fps each in both clients at Vana 05:14-07:15: neither client drew the routines. Static: nam3/nam4 (zone file 83897) start them, kil1-4 only name namN, and nothing in the file starts kil or nam, so the trigger is untraced (docs/particle-scheduler-paired-w102-20261203.json).",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -16799,7 +16799,7 @@
    "owner_bead": "kuluu-next-dwfc.5.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx4 2026-12-02 paired Marine Bliss on sv3 pair (game 30261102_0, pin 4cb22de, baseline ref, Kuluu debug build sha256 6ccead6b... at 3210de46, both captured frame-stamped by pid, 36 fps, characters apart in zone 102). Both clients play the same cast then blue effect; first effect 3.15 to 4.02 s after send, 0.4 to 0.5 s run-to-run jitter in each, so a 33 ms offset is not resolvable from send time. Needs a packet-arrival anchor | survey-fx5 2026-12-03 jw pair, reference 0x028 packet tap: start packet 0.48 s and finish packet 2.18 s after send, first bubble about 4.0 s (1.8 s after the finish packet, 30 Hz game frames); Kuluu info log stamps 0x028 receipt (start 0.03 s, finish 1.59 s after send), bubble onset 1.3 to 1.9 s after finish by 120 ms key-drive screenshots. Coarse agreement only; the 33 ms opener offset is not measurable because Kuluu window capture is white. Needs frame-stamped Kuluu capture survey-f8a8-w51 2026-12-02: not paired again; needs packet arrival time, blocked on kuluu-next-qjb7 frame stamping and sub-frame timing in kuluu-next-jabk.",
+   "state": "open: survey-fx4 2026-12-02 paired Marine Bliss on sv3 pair (game 30261102_0, pin 4cb22de, baseline ref, Kuluu debug build sha256 6ccead6b... at 3210de46, both captured frame-stamped by pid, 36 fps, characters apart in zone 102). Both clients play the same cast then blue effect; first effect 3.15 to 4.02 s after send, 0.4 to 0.5 s run-to-run jitter in each, so a 33 ms offset is not resolvable from send time. Needs a packet-arrival anchor | survey-fx5 2026-12-03 jw pair, reference 0x028 packet tap: start packet 0.48 s and finish packet 2.18 s after send, first bubble about 4.0 s (1.8 s after the finish packet, 30 Hz game frames); Kuluu info log stamps 0x028 receipt (start 0.03 s, finish 1.59 s after send), bubble onset 1.3 to 1.9 s after finish by 120 ms key-drive screenshots. Coarse agreement only; the 33 ms opener offset is not measurable because Kuluu window capture is white. Needs frame-stamped Kuluu capture survey-f8a8-w51 2026-12-02: not paired again; needs packet arrival time, blocked on kuluu-next-qjb7 frame stamping and sub-frame timing in kuluu-next-jabk. | survey-f8a8-w102 2026-12-03: Marine Bliss paired again with frame-stamped capture in both clients (30 fps): onset reference 3.93-3.98 s, Kuluu 3.69-3.78 s after send. Kuluu leads the reference by 0.1-0.25 s for every server-driven effect this session (Phalanx too), so the 1-tick opener difference is not separable from send time. Next: anchor each client on its own 0x028 receipt (scripts/reference_packet_tap.py, Kuluu info log) and compare the onset after it (docs/particle-scheduler-paired-w102-20261203.json).",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -16808,8 +16808,7 @@
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "scorecard_rows": [],
-   "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py",
-   "needs": "kuluu-next-vtd2"
+   "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py"
   },
   {
    "family": "world-render",
@@ -16820,14 +16819,14 @@
    "owner_bead": "kuluu-next-dwfc.5.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx2 did not reach it; door or ship trigger untraced",
+   "state": "open: survey-fx2 did not reach it; door or ship trigger untraced | survey-f8a8-w102 2026-12-03: not attempted; the trial DB has no zone 47 npc_list rows and the door phase follows the ferry timetable (Zone.lua onTransportEvent 1028), which is server-clock work, not time-of-day lighting. needs moved from kuluu-next-8nbt to kuluu-next-vw15.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Negative stage delay' (survey-f8a8-w26)",
     "route_w35": "survey-f8a8-w35 2026-12-02, static. Negative stage values (signed 16-bit delay or duration >= 0x8000) in 9 shipped routines: zone 47 Open sea route to Mhaura /s_gg/door/_1b0/into (file 147 ROM4/0/1.DAT sha a7ea8f68829e34550e63bd1848e235daa81e59b31bc3e67ecda4bfab734a4a12; ModelRotation delay -5400, Kuluu reads 60136 frames so the stage never fires); 9 Pso'Xja pne4/pkid (file 109 ROM3/0/8.DAT, dur -224 and 0x3F delay -234); 54 Arrapago Reef 1pba/llll (file 154 ROM4/0/7.DAT, 0x3F dur -820, 0x03 delay -1020); 79 Caedarva Mire 2pbb/s004 (file 179 ROM4/0/32.DAT, delay -1819); 133, 189, 275 Outer Ra'Kaznar door/m_up/d1s1 (same file ROM9/0/22.DAT sha de2548fdcf1148bb17449dbe0a865194df2210b85ceb7ae43670785919356caf, 0x03 d1kl delay -195); 267 Kamihr Drifts iced/e1cl (file 83902 ROM9/0/14.DAT, km25 delay -440). Only `into` has a traced trigger: Kuluu plays it when a door entity arrives with animation byte OpenDoor (kuluu-render/src/zone_doors.rs ROUTINE_OPEN_ON_ARRIVAL, an inference, not a citation); no other negative routine key is named in the zone event DATs. Route: `!zone 47`, stand at the Cargo Ship Door _1b0 (npc 16969768, at 0.345 -8.694 -0.5, door_id 811741535, starts close_door). The door must be open when it first comes into view, so zone in during the docked phase or relog while it is open; watch the fourth rotation leaf of _1b0 in both clients: expected reference open at once, Kuluu stuck closed. Record the routine key the reference starts. Needs the ship door phase, which follows the server clock, so it is on lock bundle 8nbt (the phase rule is unverified; ship.cpp is not vendored). Statically a unit test of the signed parse closes the format half without any trial.",
-    "needs": "kuluu-next-8nbt"
+    "needs": "kuluu-next-vw15"
    },
    "scorecard_rows": []
   },
@@ -16840,7 +16839,7 @@
    "owner_bead": "kuluu-next-dwfc.5.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger survey-f8a8-w51 2026-12-02: Instant Warp on the Mithra sv pair again showed the same held pose in both clients, no loop seen; still not isolated.",
+   "state": "open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger survey-f8a8-w51 2026-12-02: Instant Warp on the Mithra sv pair again showed the same held pose in both clients, no loop seen; still not isolated. | survey-f8a8-w102 2026-12-03: no xi-trial trigger for the ROM9/1 @tl0/@tr0 loop stages found; the paired trial waits on the turnclip fixture run in the synthetic injection batch kuluu-next-ak76 (the old needs kuluu-next-vtd2 is closed).",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -16850,7 +16849,7 @@
    },
    "scorecard_rows": [],
    "resource_done": "fixture turnclip-0x00e-spawn-2712/-dir32/-dir0 in scripts/synthetic-provider/registry.json built 2026-12-02 (survey-res5): injected Bastok Markets NPC with model 2712 (ROM9/1/112.DAT @tl0 mode 1, @tr0 mode 2) turned both ways; encoding unit-tested, not run in a client. Paired trial still open; the reference trigger for @tl0/@tr0 is untraced",
-   "needs": "kuluu-next-vtd2"
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "combat",
@@ -18376,7 +18375,7 @@
    "owner_bead": "kuluu-next-dwfc.5.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-02 (survey-f8a8-w9): Enblizzard (g003 base 0.2) paired, stage order matches; numeric radius not observable by eye. Foe Requiem (base 0.5) paired 2026-12-02 (survey-fx9) on La Theine mobs: ring size is not measurable by eye at 1 to 5 frames per second; open for a measured frame comparison. docs/effects-particle-w9-paired-observations-20261202.json",
+   "state": "scored 2026-12-03 (survey-f8a8-w102): Phalanx (g001 0x06 base 0.6) paired twice with frame-diff spread; reference cloud p90 |dx| 142-145 px with a hollow centre, Kuluu 99-103 px filled; different, needs-fix kuluu-next-dwfc.5.4 (docs/particle-scheduler-paired-w102-20261203.json) | Earlier: partial 2026-12-02 (survey-f8a8-w9): Enblizzard (g003 base 0.2) paired, stage order matches; numeric radius not observable by eye. Foe Requiem (base 0.5) paired 2026-12-02 (survey-fx9) on La Theine mobs: ring size is not measurable by eye at 1 to 5 frames per second; open for a measured frame comparison. docs/effects-particle-w9-paired-observations-20261202.json",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -18384,7 +18383,10 @@
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Spawn spread 0x06' (survey-f8a8-w26)",
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
-   "residual_of": "world-render: Tilted spawn spread ring (0x07 authored rotation) and 0x06 base radius"
+   "residual_of": "world-render: Tilted spawn spread ring (0x07 authored rotation) and 0x06 base radius",
+   "scorecard_rows": [
+    "world-render: Phalanx self-cast buff cloud: radial spread (0x06 base radius 0.6, shell against ball)"
+   ]
   },
   {
    "family": "world-render",
@@ -18417,7 +18419,7 @@
    "owner_bead": "kuluu-next-dwfc.5.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual of the 0x15/0x16 proxy gap (scored 2026-12-02, survey-f8a8-w61). w37 and w61 did not reach a 0x23 moving-target case; route in docs/world-render-gap-routes-20261202.md section '0x15/0x16/0x23 proxy'.",
+   "state": "scored 2026-12-03 (survey-f8a8-w102): Blink self-cast (file 2853 tgt0/mai0 open with stage 0x23) while the caster runs; rings follow the caster in each client's own view, matched (docs/particle-scheduler-paired-w102-20261203.json). A remote moving target was inconclusive (rings end before the remote runner moves) and is not required by this row | Earlier: open: residual of the 0x15/0x16 proxy gap (scored 2026-12-02, survey-f8a8-w61). w37 and w61 did not reach a 0x23 moving-target case; route in docs/world-render-gap-routes-20261202.md section '0x15/0x16/0x23 proxy'.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -18425,7 +18427,9 @@
     "route_w26": "docs/world-render-gap-routes-20261202.md section '0x15/0x16/0x23 proxy' (survey-f8a8-w26)",
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Blink self-cast (0x23 position proxy) while the caster runs: bubble rings follow the caster"
+   ],
    "residual_of": "Effect through a 0x15 (Fira cas0) or 0x16 position proxy while caster or target moves"
   },
   {
@@ -19073,13 +19077,14 @@
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 4,
    "confidence": "exists",
-   "state": "open (survey-fx9 2026-12-02): split from the 0x1A colour gap; needs a lock-server monster spawn",
+   "state": "open (survey-fx9 2026-12-02): split from the 0x1A colour gap; needs a lock-server monster spawn | survey-f8a8-w102 2026-12-03: static: animation 271, effect file 0xAF0+271; the only natural caster on xi-trial is Waraxe_Beak (zone 77, scripted NM spawntype 128, spell list 55). GM mob spawns are outside the xi-trial rules, so it needs an injected 0x028 Breakga cast from a mob in the synthetic batch kuluu-next-ak76 (or a lock-server spawn).",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lock-server",
     "discovered": "2026-12-02 survey-fx9"
    },
-   "residual_of": "world-render: Particle colour from op 0x1A (signed random rgb spread)"
+   "residual_of": "world-render: Particle colour from op 0x1A (signed random rgb spread)",
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "communication",

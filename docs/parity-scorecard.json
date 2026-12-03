@@ -28676,6 +28676,25 @@
    "reason_class": "needs-fix",
    "evidence": "docs/chat-routing-damage-party-w100-20261203.json (survey-f8a8-w100 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8/w100",
    "reason": "Reference: the other player's starts-casting, hits, Protect gain, readies and Petro Eyes lines go to Window 2; recover and evade rows left ON stay in Window 1. Kuluu draws them in both windows."
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Phalanx self-cast buff cloud: radial spread (0x06 base radius 0.6, shell against ball)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.4",
+   "reason_class": "needs-fix",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w102), xi-trial pair sv3ref1114/sv3nat1114 (char 13 Surveythrr reference, char 14 Surveythrn Kuluu), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (FFXI_FX_* 0, 30 fps, 1280x748), Kuluu target/debug/kuluu sha256 8606244a saved profile (1280x828, 31-35 fps), game 30261102_0, host JonathaMini8044, scripts/capture_windows.py 30 fps by pid; docs/particle-scheduler-paired-w102-20261203.json cases.phalanx_0x06_base_radius; artifacts/survey-f8a8/w102/phalanx-ref and phalanx-kul (git-ignored).",
+   "reason": "Two casts (one per caster), same crop, frame diff against a post-effect baseline. Reference cloud peaks at 67-69k changed px with p90 |dx| 142-145 px and a hollow centre (cyan band around the body). Kuluu peaks at 37-41k px with p90 99-103 px, wisps hugging the body. Timing and duration (about 1.3 s) agree. Wider hollow spread fits the reference shell rule r = base + ufrand(rv) against Kuluu's filled ball; attribution to g001 0x06 is a static prediction."
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Blink self-cast (0x23 position proxy) while the caster runs: bubble rings follow the caster",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.11",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w102), xi-trial pair sv3ref1114/sv3nat1114 (char 13 Surveythrr reference, char 14 Surveythrn Kuluu), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (FFXI_FX_* 0, 30 fps, 1280x748), Kuluu target/debug/kuluu sha256 8606244a saved profile (1280x828, 31-35 fps), game 30261102_0, host JonathaMini8044, scripts/capture_windows.py 30 fps by pid; docs/particle-scheduler-paired-w102-20261203.json cases.blink_run_0x23_proxy; artifacts/survey-f8a8/w102/blink-run-ref and blink-run-kul, event files in artifacts/survey-f8a8/w102/logs (git-ignored).",
+   "reason": "Forward held for 3 s from the 'gains the effect of Blink' line. In each client's own view the bubble rings travel with the running caster (reference 9.25-9.94 s, Kuluu 9.70-10.66 s after send) and end about 1 s later. A remote moving target is not covered: the remote runner moves after the rings end."
   }
  ]
 }
