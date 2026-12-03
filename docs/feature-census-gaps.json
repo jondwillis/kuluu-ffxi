@@ -17985,14 +17985,14 @@
   },
   {
    "family": "world-render",
-   "scenario": "Effect through a 0x15 (Fira cas0), 0x16 or 0x23 position proxy while caster or target moves",
+   "scenario": "Effect through a 0x15 (Fira cas0) or 0x16 position proxy while caster or target moves",
    "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: stages 0x15/0x16/0x22/0x23 build a position proxy actor; Kuluu ignores 0x16/0x23 and no runtime uses them",
    "existing_row": null,
    "reachability": "client-local",
    "owner_bead": "kuluu-next-dwfc.5.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23 | survey-f8a8-w37 2026-12-02: Blink 0x23 and Ice Spikes not reached (map-server restart blocked re-entry); no moving-target case run | survey-fx9 2026-12-02: a moving enemy target is now reachable (La Theine recipe in kuluu-next-xxef; party the pair, cast on a wandering mob); not run in this batch. | survey-f8a8-w57 2026-12-02: Konron Hassen with a moving caster (numpad8 reference, w Kuluu) paired; no proxy difference visible; the 0x16/0x23 target-moving cases stay open | survey-f8a8-w61 2026-12-02: Curaga (0x16) on a moving partner paired, matched at visible tier (docs/effects-residuals-paired-observations-w61-20261202.json); 0x23 moving-target (Blink/Ice Spikes) still open",
+   "state": "scored: survey-f8a8-w57 2026-12-02 paired a moving caster (Konron Hassen, 0x15) and survey-f8a8-w61 2026-12-02 paired a moving Curaga target (0x16); both matched at the visible tier. The 0x23 moving-target branch is split into a residual gap. | earlier: open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23 | survey-f8a8-w37 2026-12-02: Blink 0x23 and Ice Spikes not reached (map-server restart blocked re-entry); no moving-target case run | survey-fx9 2026-12-02: a moving enemy target is now reachable (La Theine recipe in kuluu-next-xxef; party the pair, cast on a wandering mob); not run in this batch. | survey-f8a8-w57 2026-12-02: Konron Hassen with a moving caster (numpad8 reference, w Kuluu) paired; no proxy difference visible; the 0x16/0x23 target-moving cases stay open | survey-f8a8-w61 2026-12-02: Curaga (0x16) on a moving partner paired, matched at visible tier (docs/effects-residuals-paired-observations-w61-20261202.json); 0x23 moving-target (Blink/Ice Spikes) still open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -18000,7 +18000,30 @@
     "route_w26": "docs/world-render-gap-routes-20261202.md section '0x15/0x16/0x23 proxy' (survey-f8a8-w26)",
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Item use (Konron Hassen) by a moving caster: effect pose and pillar",
+    "world-render: Spell cast (Curaga, 0x16 proxy) on a moving party member: effect follows the target"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Effect through a 0x23 position proxy while the target moves (Blink or Ice Spikes on a wandering mob)",
+   "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: stages 0x15/0x16/0x22/0x23 build a position proxy actor; Kuluu ignores 0x16/0x23 and no runtime uses them",
+   "existing_row": null,
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-dwfc.5.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual of the 0x15/0x16 proxy gap (scored 2026-12-02, survey-f8a8-w61). w37 and w61 did not reach a 0x23 moving-target case; route in docs/world-render-gap-routes-20261202.md section '0x15/0x16/0x23 proxy'.",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section '0x15/0x16/0x23 proxy' (survey-f8a8-w26)",
+    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
+   },
+   "scorecard_rows": [],
+   "residual_of": "Effect through a 0x15 (Fira cas0) or 0x16 position proxy while caster or target moves"
   },
   {
    "family": "world-render",

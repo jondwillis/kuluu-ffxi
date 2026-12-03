@@ -27702,6 +27702,15 @@
    "identity": "november"
   },
   {
+   "family": "world-render",
+   "scenario": "Spell cast (Curaga, 0x16 proxy) on a moving party member: effect follows the target",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.11",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w61), xi-trial pair jwref1102/jwnat1102 (chars 7 Shadecheck reference, 8 Shadenative Kuluu), zone 102 La Theine Plateau, reference pin 4cb22de baseline at /Volumes/Kuluu/src/xi-ref-vpad (port 54610, FFXI_FX_* 0), Kuluu target/debug/kuluu saved profile (key-drive 54611), game 30261102_0, scripts/capture_windows.py 20 fps by pid, capture set artifacts/survey-f8a8-w61/cap (cur1); docs/effects-residuals-paired-observations-w61-20261202.json",
+   "reason": "With the target walking during the Curaga cast, both clients draw the effect on the moving partner; no position-proxy difference is visible at the visible tier.",
+   "identity": "november"
+  },
+  {
    "family": "delivery",
    "scenario": "Items menu detail card: Alt badge alone on an Alt-only item ('A' egg)",
    "status": "matched",
