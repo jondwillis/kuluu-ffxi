@@ -1,0 +1,28 @@
+{
+ "schema_version": 1,
+ "worker": "survey-vt3",
+ "date": "2026-12-02",
+ "scope": "Attempted world-zones staging recipes (w7r7 monster families, 45l.1 North San d'Oria lamps, fk50.15.1/.2/.3). No row scored.",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "reference": "pin 4cb22de, baseline profile, 1280x720 window and UI, port 54420",
+  "kuluu": "target/debug/kuluu built 2026-12-02 18:49 from main 1b2dea7a plus uncommitted concurrent edits, saved graphics profile, FFXI_WINDOW_SIZE=1280x720, window hidden, key-drive 55420",
+  "pair": "svref1111/svnat1111 (Surveyref charid 9, Surveynat charid 10); leases released"
+ },
+ "map_check": "xi-trial-map-1 Udp InDatagrams rose 651 -> 699 -> 3358 during the session; GM commands worked (map up).",
+ "findings": [
+  "West Ronfaure monsters are not spawned on arrival. !gotoid 17187061 (Bomb) answers 'has not been given coordinates'; !gotoid 17187373 (Pyracmon) answered nothing and did not move the character. !spawnmob 17187061 then !mobhere 17187061 brought Bomb to the character within seconds in both clients. !spawnmob 17187373 answered 'Invalid mob ID'. So the recipe's !gotoid-only stage does not work; use !spawnmob then !mobhere.",
+  "Both clients drew the Bomb (red body, beside the player) at Vana 08:20-08:22. Not scored: the Bomb stood on the player, Kuluu's frame was covered by a chat log of 'Map markers: save failed (rename .../kuluu/markers.json.tmp: No such file or directory)' lines, and no idle/walk/melee series was captured.",
+  "Kuluu key-drive screenshot at FFXI_WINDOW_SIZE=1280x720 is 2560x1440 (Retina, same 16:9); reference capture is 1280x720. Compare by ratio.",
+  "Kuluu chat shows repeated markers.json save failures when ~/Library/Application Support/kuluu is absent: a Kuluu defect candidate, unfiled.",
+  "Kuluu key-drive chat '/shutdown' timed out and the client kept running; the owned pid was ended with SIGTERM (forced exit).",
+  "Timing: a 10m48s cargo build ran through the dawn window (05:45-07:45) with no staged client. Vana clock then reached 08:20 at first Kuluu frame. Dusk 17:15 and dawn 05:45 windows need both clients staged before the build finishes: build first, then lease and stage."
+ ],
+ "unscored": [
+  "w7r7 Pyracmon, Bull, Yagudo Votary, Evil Weapon, Antican: not attempted",
+  "45l.1 North San d'Oria dawn/dusk: not attempted",
+  "fk50.15.1 Lower Jeuno lamp, fk50.15.2 odd hours, fk50.15.3 Zeruhn luminance: not attempted"
+ ],
+ "cleanup": "Both characters restored to zone 234 pos 54,0,-68.2 (before-chars in artifacts/survey-vt3, git-ignored). Both clients stopped."
+}

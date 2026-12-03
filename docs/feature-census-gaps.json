@@ -11773,7 +11773,7 @@
       {
        "zone": "West Ronfaure 100",
        "actors": "17187373 Pyracmon (ahri, lv1), 17187061 Bomb (bomb, lv8-10, region e_225), 17187333 Bull_[Herd1] (buta, lv1)",
-       "stage": "!pos 147 -49.7 116 100 then !gotoid <actor>; or !mobhere <actor> one at a time"
+       "stage": "!pos 147 -49.7 116 100 then !gotoid <actor>; or !mobhere <actor> one at a time (survey-vt3 2026-12-02: West Ronfaure mobs are unspawned on arrival, so !gotoid fails; use !spawnmob <id> then !mobhere <id>, which worked for Bomb 17187061; Pyracmon 17187373 answered Invalid mob ID)"
       },
       {
        "zone": "Castle Oztroja 151",
