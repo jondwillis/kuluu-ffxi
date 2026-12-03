@@ -4477,7 +4477,7 @@
    "owner_bead": "kuluu-next-vxne.21",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-cl2) Edge Panning ON on Kuluu (idx-survey-w35, fe313e89, window verified frontmost) did not pan under key-drive cursor events or real CGEvent cursor warps at the right, top and bottom edges, so eye-unit pitch is unobserved; cause unknown, recheck on current main | Earlier: partial: 2026-12-02 (survey-485f-w37) an unfocused Kuluu client does not pan under key-drive cursor events, so eye-unit pitch was not observed; reference pitch and focus-return not run. Earlier: partial: yaw matched; top and bottom pitch rates and focus-return resume not observed on the reference (no pointer command on the pinned control port; survey-485f-w20 2026-12-01)",
+   "state": "partial: 2026-12-02 (survey-cl3) cause found: Kuluu pans only with the Standard keybinds preset and Normal third-person axes (isolated profile defaults are Compact 2 and Inverted, so earlier no-pan runs were gated, not a regression); with both set it pans about 1.7 rad/s yaw and clamps pitch (top 0.40 to -1.14, bottom -1.06 to 0.96); reference gives no pan under injected SDL motion, so Compact 2 and Inverted-axis reference behavior and reference pitch stay open under vxne.33 | Earlier: partial: 2026-12-02 (survey-cl2) Edge Panning ON on Kuluu (idx-survey-w35, fe313e89, window verified frontmost) did not pan under key-drive cursor events or real CGEvent cursor warps at the right, top and bottom edges, so eye-unit pitch is unobserved; cause unknown, recheck on current main | Earlier: partial: 2026-12-02 (survey-485f-w37) an unfocused Kuluu client does not pan under key-drive cursor events, so eye-unit pitch was not observed; reference pitch and focus-return not run. Earlier: partial: yaw matched; top and bottom pitch rates and focus-return resume not observed on the reference (no pointer command on the pinned control port; survey-485f-w20 2026-12-01)",
    "scorecard_rows": [
     "config: Config > Mouse/Cam.: Screen Edge Panning ON/OFF behavior"
    ],
@@ -8010,7 +8010,16 @@
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, one leased pair. Lower Jeuno (zone 245) streetlamps are door-type NPCs 17780881 onward (names _l00.., door_id ASCII '_l00'). The first is at (-118.14, -1.2, -171.104): !pos -118 -1 -168 245. Option A: zero clock shift, '!exec GetNPCByID(17780881):setAnimation(xi.anim.OPEN_DOOR)', capture, then CLOSE_DOOR. Option B: '!addtime' to 00:50 and 04:50 Vana, then wait across 01:00 (Vhana lights the lamps) and 05:00 (communityServiceCleanup turns them off). A second prop: Ro'Maeve (122) moongates _3e0 17277196 (184.5, -7.1, 14.3) and _3e1 17277197, via the same setAnimation route. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. LSB scripts/zones/Lower_Jeuno/npcs.yaml: lamps have look type door, entity_flags 4099, animation close_door, status normal. They go through the s2c 0x00E animation open/close door path, the same one as doors. Zone.lua onGameHour: 01:00 lamps on, 05:00 off. The Selbina lamps row is a partial cover (time-gated lamp lighting). A Jeuno lamp pair would score the general case.",
     "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (fk50.15.1 attached), group B4: Lower Jeuno lamp 17780881 via !gotoid if !pos is off the navmesh; scan NPC spawn log 06:00 vs 18:00 for time-gated NPCs. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed.",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)",
+    "staging_recipe_20261202": {
+     "gap": "fk50.15.1 clock NPCs/props",
+     "id": "survey-prep1 2026-12-02; static from game 30261102_0 zone DATs (ffxi-dat examples zone-generators and collision-triangles), pin 4cb22de; no client launched, nothing observed",
+     "position": "Lower Jeuno (245) lamp NPC 17780881 at (-118.14, -1.2, -171.104); Ro'Maeve (122) moongates 17277196 (184.5, -7.1, 14.3) and 17277197. The earlier !pos -118 -1 -168 245 left the character outside walkable geometry, so use the id warp.",
+     "stage": "!gotoid 17780881 (lands next to the NPC); camera_view pitch 0.1 toward the lamp. Option A: !exec GetNPCByID(17780881):setAnimation(xi.anim.OPEN_DOOR) then CLOSE_DOOR (known: reference lights it, Kuluu does not, kuluu-next-fk50.98). Option B natural clock: lamps on at Vana 01:00, off at 05:00, on at 18:00 (Zone.lua onGameHour).",
+     "window": "Window parity: run the reference with 'python3 scripts/run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --character <name>' and Kuluu with 'FFXI_WINDOW_SIZE=1280x720 python3 scripts/run-client.py --graphics-profile saved --character <name>' (kuluu/src/view_native/mod.rs reads FFXI_WINDOW_SIZE for any profile; the saved profile does not set it, so the earlier Kuluu window fell back to the saved 2560x1600 size; the minimal-ui profile defaults to 1280x720 but is not a 3D appearance baseline). Check both captures have the same pixel size and aspect before scoring (a Retina host may report 2x; compare the ratio and use the same capture tool on both). Saved profile needs graphics matched by hand: same fps cap, texture filtering, lights, render scale 1.0.",
+     "waiting": "Vana clock without !addtime: Vana minutes = (unix - 1009810800) * 25 / 60 (ffxi_vocab VANA_EPOCH_UNIX; 1 Vana minute = 2.4 s, 1 Vana hour = 144 s, 1 Vana day = 57.6 min). Helper: python3 -c \"import time;m=int((time.time()-1009810800)*25/60);t=H*60+M;print(((t-m%1440)%1440)*2.4/60,'min to H:M')\" with H and M set. Confirm against the HUD clock or the 0x00A time once; the server offset is 0 unless someone ran !addtime. Next boundary is a 57.6 min wait at most; lock-server only if you use !addtime or setAnimation, which change shared state (restore with !addtime 0). Time-gated NPC visibility (06:00 vs 18:00 spawn log) is not identified from the local zone YAML (no hour fields in artifacts/monster-families-cdx27/zones/*/npcs.yaml); take it from the LSB scripts in the server image.",
+     "check": "Same window size; lamp lit/dark state at each edge in both clients."
+    }
    },
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: NPC visibility by time was not observed; only lamps were paired. Remains open on kuluu-next-fk50.15.1. | survey-e1c4-ya 2026-12-01: Lower Jeuno lamp NPC 17780881 dark at animation 9 in both clients; setAnimation(8) lights it in the reference only (kuluu-next-fk50.98). No server-driven switch across 01:00; 05:00 edge and other time-gated NPCs open.",
@@ -8041,7 +8050,16 @@
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, Selbina (248) arrival pose. '!setweather 0' (clear). For h=0..23: '!addtime <seconds to reach h:00>' (absolute offset; 1 Vana hour = 144 earth s), zone out and in so 0x00A ntTime resyncs, capture the sky with the same camera on both clients. The three rows are partial covers; the remaining 21 hours need the sweep. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. luautils SetTimeOffset resets the offset and then adds the value, so !addtime is absolute. The client takes the clock from 0x00A, so each step needs a zone.",
     "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (fk50.15.2 attached), group B1: remaining 14 hours in Selbina; repeat 15:00 with camera away from the sun. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed.",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)",
+    "staging_recipe_20261202": {
+     "gap": "fk50.15.2 sky hours",
+     "id": "survey-prep1 2026-12-02; static from game 30261102_0 zone DATs (ffxi-dat examples zone-generators and collision-triangles), pin 4cb22de; no client launched, nothing observed",
+     "position": "Selbina dock arrival pose (zone 248), as in the scored hours; keep the camera away from the sun at 15:00.",
+     "stage": "Natural-clock sweep without !addtime: stay at the pose and capture one still per client at each Vana :00 for 24 hours (a still every 144 s; full cycle 57.6 min). !setweather 0 needs a lock lease; without it, use only clear spells of natural weather and record the weather id.",
+     "window": "Window parity: run the reference with 'python3 scripts/run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --character <name>' and Kuluu with 'FFXI_WINDOW_SIZE=1280x720 python3 scripts/run-client.py --graphics-profile saved --character <name>' (kuluu/src/view_native/mod.rs reads FFXI_WINDOW_SIZE for any profile; the saved profile does not set it, so the earlier Kuluu window fell back to the saved 2560x1600 size; the minimal-ui profile defaults to 1280x720 but is not a 3D appearance baseline). Check both captures have the same pixel size and aspect before scoring (a Retina host may report 2x; compare the ratio and use the same capture tool on both). Saved profile needs graphics matched by hand: same fps cap, texture filtering, lights, render scale 1.0.",
+     "waiting": "Vana clock without !addtime: Vana minutes = (unix - 1009810800) * 25 / 60 (ffxi_vocab VANA_EPOCH_UNIX; 1 Vana minute = 2.4 s, 1 Vana hour = 144 s, 1 Vana day = 57.6 min). Helper: python3 -c \"import time;m=int((time.time()-1009810800)*25/60);t=H*60+M;print(((t-m%1440)%1440)*2.4/60,'min to H:M')\" with H and M set. Confirm against the HUD clock or the 0x00A time once; the server offset is 0 unless someone ran !addtime.",
+     "check": "Odd hours 01 to 23 plus 15:00 repeat; compare mean sky luminance per hour."
+    }
    },
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: paired at 17:20, 17:50, 19:50, 23:4x and 05:23 only; rows 'Selbina sky colour at night (23:4x) and dawn (05:2x), camera tilted up' matched, dusk ~10-13% darker undecided. Remaining: the other hours and a dusk threshold decision with FOV-matched resample (kuluu-next-fk50.15.2).",
@@ -8251,7 +8269,18 @@
     "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, North San d'Oria (231) and South San d'Oria (230) at the recorded lamp positions. '!addtime' to 16:50 and then 05:50 Vana. Hold for 30 Vana minutes (72 s) per boundary and capture every 2 s on both clients to time the fade. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The Selbina row matched lit and unlit states but not the switching moment or fade. Share the zone/clock session with gap 335 (same fixture group).",
     "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (45l.1 attached), group B3: 16:50 and 05:50 boundaries at 2 s capture, North San d'Oria lamp frame still missing. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed.",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)",
+    "staging_recipe_20261202": {
+     "gap": "45l.1 North San d'Oria lamp",
+     "id": "survey-prep1 2026-12-02; static from game 30261102_0 zone DATs (ffxi-dat examples zone-generators and collision-triangles), pin 4cb22de; no client launched, nothing observed",
+     "position": "North San d'Oria (zone 231) lamp cluster at DAT position (152.1, -4.58, -24.9): four ltla halo layers of one lamp (DAT 331 ROM/1/32.DAT, generators sp-series). Floor at y -0.2 (FFXI y is down, so the lamp is 4.4 yalms above the floor). 16 of 16 compass directions at 8 yalms and 8 of 16 at 12 yalms have floor and no wall triangle on the line to the lamp; the failed -207.5 -7.2 102.4 area has none (nearest lamps 28 yalms away, walls on every side).",
+     "stage": "!pos 152.1 -0.2 -16.9 231 64  (8 yalms south of the lamp, facing -z). If the chase camera hits a wall behind, use !pos 152.1 -0.2 -12.9 231 64.",
+     "camera": "python3 scripts/camera_view.py reference --port <ref-control-port> --pitch 0.2 --look-rot 64 --start-rot 64 [--motionlog F]; python3 scripts/camera_view.py kuluu --port <kuluu-agent-port> --pitch 0.2 --look-rot 64. Pitch 0 is the horizon, positive looks up; the lamp top is about 4.4 yalms above the floor at 8 yalms range (pitch about 0.25). Take one still in each client first and check the lamp glass is in frame before the timed burst.",
+     "window": "Window parity: run the reference with 'python3 scripts/run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --character <name>' and Kuluu with 'FFXI_WINDOW_SIZE=1280x720 python3 scripts/run-client.py --graphics-profile saved --character <name>' (kuluu/src/view_native/mod.rs reads FFXI_WINDOW_SIZE for any profile; the saved profile does not set it, so the earlier Kuluu window fell back to the saved 2560x1600 size; the minimal-ui profile defaults to 1280x720 but is not a 3D appearance baseline). Check both captures have the same pixel size and aspect before scoring (a Retina host may report 2x; compare the ratio and use the same capture tool on both). Saved profile needs graphics matched by hand: same fps cap, texture filtering, lights, render scale 1.0.",
+     "time_window": "Northern lamp tracks (static, DAT 331): glass/halo optm 1.0 to 06:23, 0.02 at 07:38; 0.0 at 17:31, 1.0 at 18:35; point lights pttm on 17:48-19:12, off 06:00-07:36. Burst dusk 17:15-19:20 (288 s real) and dawn 05:45-07:45 (288 s real), one frame every 6 s (2.5 Vana min) per client.",
+     "waiting": "Vana clock without !addtime: Vana minutes = (unix - 1009810800) * 25 / 60 (ffxi_vocab VANA_EPOCH_UNIX; 1 Vana minute = 2.4 s, 1 Vana hour = 144 s, 1 Vana day = 57.6 min). Helper: python3 -c \"import time;m=int((time.time()-1009810800)*25/60);t=H*60+M;print(((t-m%1440)%1440)*2.4/60,'min to H:M')\" with H and M set. Confirm against the HUD clock or the 0x00A time once; the server offset is 0 unless someone ran !addtime. Arrive staged 3 min before the window. Dusk repeats every 57.6 min and dawn 33.6 min after dusk starts (17:20 to 05:50 is 12.5 Vana h = 30 min real), so one natural wait per boundary is at most 57.6 min. Lock-server only if you use !addtime; with the natural clock no lock is needed, but both clients must be in the same zone session for the whole window.",
+     "check": "Both stills show the lamp glass and halo; the zone-in lit state matches the time (lit before 06:23 or after 18:35)."
+    }
    },
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: rows 'Selbina dock lamps unlit at 17:20 and 05:23, lit at night' matched and 'Selbina dock lamp glare halo at 17:50' needs-fix; switch-on minute not bracketed finer than 17:20-17:50 and dawn switch-off not bracketed. Remaining: a finer bracket (kuluu-next-fk50.15.1).",
@@ -8310,7 +8339,19 @@
     "fixture_group": "world-zones",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-f8a8-w11 (split)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Rivers, lava and falls; river far-tile fade' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Rivers, lava and falls; river far-tile fade' (survey-f8a8-w26)",
+    "staging_recipe_20261202": {
+     "gap": "fk50.15.3 Zeruhn river far-tile fade",
+     "id": "survey-prep1 2026-12-02; static from game 30261102_0 zone DATs (ffxi-dat examples zone-generators and collision-triangles), pin 4cb22de; no client launched, nothing observed",
+     "position": "Zeruhn Mines (zone 172) river generators /d_co/effe/kaw1: two layers of 10 tiles each (kwh0-kwh9 mnm at y -3.1 and kw00-kw09 mnn at y +3.1), tile centres x -100, z -140 to 220 in 40 yalm steps (360 yalm run along z). Lamp generators (ligh/hi12 'ramp') lie at x -81, z 17.0/23.0/57.0/63.0 and x -50.7/-69.3, z 5-65, so the stretch z 5 to 65 beside the river is lit; the rest of the run has no lamps within 40 yalms of x -100 (this is why 80-100 yalms down-river was black from the bridge at z 18).",
+     "stage": "Move the eye so the 80-100 yalm band falls on the lit stretch: stand 80 to 100 yalms before it. Looking +z, the band centre z 35 is reached from z -55 (!pos -107.3 -1.32 -55 172 64, then verify with world_input that the pose held: the DB floor under the bridge is y about -1.3 at z 18 and the collision scan shows floor strata near y -9 and y +5 around x -107 at z -55, so the drop may fail). Fallback that needs no walking: stand at the known bridge pose !pos -107.3 -1.32 18.3 172, look -z (look-rot 192 = pitch 0, yaw reversed) so the 80-100 band is z -62 to -82 (dark), and instead compare luminance along the river axis: capture both clients at matched 16:9, convert to grayscale, and compare the mean brightness of the strip over the river axis per 20-px column from the near to the far edge; the fade shows as a ramp to the clear colour where the tile alpha reaches 0 at far 100.",
+     "camera": "python3 scripts/camera_view.py reference --port <ref> --pitch 0 --look-rot 64 --start-rot 64; python3 scripts/camera_view.py kuluu --port <kuluu> --pitch 0 --look-rot 64 (look-rot 64 is -z in the compass-byte convention; check the first still shows the river tiles receding). Set DB heading 64 before login as survey-vt1 did, then camera_view corrects the residual.",
+     "window": "Window parity: run the reference with 'python3 scripts/run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --character <name>' and Kuluu with 'FFXI_WINDOW_SIZE=1280x720 python3 scripts/run-client.py --graphics-profile saved --character <name>' (kuluu/src/view_native/mod.rs reads FFXI_WINDOW_SIZE for any profile; the saved profile does not set it, so the earlier Kuluu window fell back to the saved 2560x1600 size; the minimal-ui profile defaults to 1280x720 but is not a 3D appearance baseline). Check both captures have the same pixel size and aspect before scoring (a Retina host may report 2x; compare the ratio and use the same capture tool on both). Saved profile needs graphics matched by hand: same fps cap, texture filtering, lights, render scale 1.0.",
+     "count": "Step the character back along the river in 10 yalm steps with !pos (z, z-10, ...) and record per step the last visible tile edge in both clients; the op 0x2E band is near 80 and far 100 yalms, tile spacing 40.",
+     "fallback_zone": "Palborough Mines (143) has the only other kaw tiles with mnm/mnn meshes (14 tiles x 40 yalm along x at y -28.7, z 20, x -100 to 420); lig1 lamps near x 80-160, z 38-45. Floor not probed.",
+     "alt_la_theine_spray": "unchanged: !pos 369.8 51.4 296.8 102",
+     "check": "Same pixel size and aspect in both captures; lit tiles visible at 40, 80 and 100 yalms."
+    }
    },
    "residual_of": "Waterfalls, rivers and lava surfaces",
    "scorecard_rows": []
@@ -11714,7 +11755,37 @@
     "provider": "reachable",
     "client_contract": "Resource inventory and batch 1-5 trials already exist (docs/monster-animation-family-trials-*.json). Howling timing is matched. The Slime/Skeleton cases are unclassified pending qualified no-hit and target-guard repeats. No new static work in this pass.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Monster families' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Monster families' (survey-f8a8-w26)",
+    "staging_recipe_20261202": {
+     "gap": "w7r7 monster families",
+     "id": "survey-prep1 2026-12-02; static from game 30261102_0 zone DATs (ffxi-dat examples zone-generators and collision-triangles), pin 4cb22de; no client launched, nothing observed",
+     "sampled_symbols": "Skeleton symbols with paired evidence: ork, usa (hare), beet, kani, shee, wasp, gob_, chocobo, kame/lizard/sapling rows, mimi (worm), ghos, mico (funguar), bat2, bat, hell (hound), slim, skel, para (leech). The inventory lists 396 symbol buckets; 215 unsampled symbols have a fixture actor (docs/monster-animation-resource-inventory-20261127.json families[].representative_fixture).",
+     "spots": [
+      {
+       "zone": "West Ronfaure 100",
+       "actors": "17187373 Pyracmon (ahri, lv1), 17187061 Bomb (bomb, lv8-10, region e_225), 17187333 Bull_[Herd1] (buta, lv1)",
+       "stage": "!pos 147 -49.7 116 100 then !gotoid <actor>; or !mobhere <actor> one at a time"
+      },
+      {
+       "zone": "Castle Oztroja 151",
+       "actors": "17395713 Yagudo_Votary (yagu, lv22-23, region w_1)",
+       "stage": "!gotoid 17395713"
+      },
+      {
+       "zone": "Batallia Downs 105",
+       "actors": "17207635 Evil_Weapon (evil, lv37-38, region se_339)",
+       "stage": "!gotoid 17207635"
+      },
+      {
+       "zone": "Eastern Altepa Desert 114",
+       "actors": "17244177 Antican_Auxiliarius (antm, lv35-38, region e_14)",
+       "stage": "!gotoid 17244177"
+      }
+     ],
+     "method": "One family per run with the batch methods in docs/monster-animation-family-trials-batch4-20261127.json (own-target combat, idle, walk-in, melee, first signature action). Confirm the actor is in the client entity list before the pair (Slime Gusgen failed because the server entity had no coordinates). Actor zone is (id >> 12) & 0x1ff. Enumerate more candidates with the inventory JSON: families whose skeleton_names_hex is not in the sampled list, grouped by representative_fixture.zone. Facing control waits on rpig.",
+     "window": "Window parity: run the reference with 'python3 scripts/run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --character <name>' and Kuluu with 'FFXI_WINDOW_SIZE=1280x720 python3 scripts/run-client.py --graphics-profile saved --character <name>' (kuluu/src/view_native/mod.rs reads FFXI_WINDOW_SIZE for any profile; the saved profile does not set it, so the earlier Kuluu window fell back to the saved 2560x1600 size; the minimal-ui profile defaults to 1280x720 but is not a 3D appearance baseline). Check both captures have the same pixel size and aspect before scoring (a Retina host may report 2x; compare the ratio and use the same capture tool on both). Saved profile needs graphics matched by hand: same fps cap, texture filtering, lights, render scale 1.0.",
+     "check": "Each family: idle, walk, melee and one special action matched or classified; record the actor id, zone and skeleton symbol."
+    }
    },
    "scorecard_rows": [
     "world-render: Monster families: idle pose and model (hare, scarab beetle, orc, chocobo)",
@@ -12968,7 +13039,7 @@
    "owner_bead": "kuluu-next-lg9.18",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: paired 2026-12-02 (survey-485f-w42): hide-on-keyboard, hide windows, snap glide, hover ring, drags, scroll grip and lobby pointer observed on the reference by injected SDL events and internal capture; Kuluu draws no sprite in any state; OS arrow visibility not observable on either client (internal capture omits it, desktop unusable), focus loss and item drag not run | Earlier: partial: in-frame sprite scored 2026-12-01; OS arrow visibility and hide-on-keyboard not paired",
+   "state": "partial: paired 2026-12-02 (survey-485f-w42): hide-on-keyboard, hide windows, snap glide, hover ring, drags, scroll grip and lobby pointer observed on the reference by injected SDL events and internal capture; Kuluu draws no sprite in any state; OS arrow visibility not observable on either client (internal capture omits it, desktop unusable), focus loss paired (survey-cl3: reference sprite unchanged by focus events, Kuluu none) and item drag to open world observed on the reference, drop-target carried icon not run | Earlier: partial: in-frame sprite scored 2026-12-01; OS arrow visibility and hide-on-keyboard not paired",
    "triage": {
     "fixture_group": "mouse-pointer",
     "reachable_on_xi_trial": "yes: any zone",
@@ -17571,7 +17642,7 @@
    "owner_bead": "kuluu-next-dwfc.4.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open (survey-f8a8-w9 2026-12-02): static candidate Foe Requiem g003 sec4 op-1 children g006, g005 (ROM/12/43.DAT); the song targets an enemy and xi-trial has no mob in reachable zones, so it needs a lock-server spawn. docs/effects-particle-w9-paired-observations-20261202.json",
+   "state": "open (survey-f8a8-w9 2026-12-02): static candidate Foe Requiem g003 sec4 op-1 children g006, g005 (ROM/12/43.DAT); the song targets an enemy and xi-trial has no mob in reachable zones, so it needs a lock-server spawn. docs/effects-particle-w9-paired-observations-20261202.json | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17635,7 +17706,7 @@
    "owner_bead": "kuluu-next-dwfc.4.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-02 survey-hit1 (kuluu-next-1uho): Kuluu non-crit capture paired with w50 ref A_melee1; matched. docs/effects-particle-paired-observations-20261202.json cases.A_player_normal_hit_hit1_g010",
+   "state": "scored 2026-12-02 survey-hit1 (kuluu-next-1uho): Kuluu non-crit capture paired with w50 ref A_melee1; matched. docs/effects-particle-paired-observations-20261202.json cases.A_player_normal_hit_hit1_g010 | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17653,7 +17724,7 @@
    "owner_bead": "kuluu-next-dwfc.4.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: no 0x2D element isolated in w50; identify a routine ending with 0x2D statically then paired tail capture",
+   "state": "open: no 0x2D element isolated in w50; identify a routine ending with 0x2D statically then paired tail capture | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17672,7 +17743,7 @@
    "owner_bead": "kuluu-next-dwfc.5.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-02 (survey-f8a8-w9): Enblizzard (g003 base 0.2) paired, stage order matches; numeric radius not observable by eye. Foe Requiem (base 0.5) needs an enemy target (lock-server spawn). docs/effects-particle-w9-paired-observations-20261202.json",
+   "state": "partial 2026-12-02 (survey-f8a8-w9): Enblizzard (g003 base 0.2) paired, stage order matches; numeric radius not observable by eye. Foe Requiem (base 0.5) needs an enemy target (lock-server spawn). docs/effects-particle-w9-paired-observations-20261202.json | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17691,7 +17762,7 @@
    "owner_bead": "kuluu-next-dwfc.5.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23",
+   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23 | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",

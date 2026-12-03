@@ -272,5 +272,19 @@
   },
   "gap_effect": "No census gap closed. Gaps 639 (position-track offset) and 704 (0x1A burst) receive partial observations. Gaps 702, 705, 706, 707 (enemy target), 640 (needs clouds), 635, 644 need a mob, weather or an untraced trigger and were not reached.",
   "cleanup": "Both clients ended with /shutdown (pids 87949 and 87997 gone); fixture restored and verified."
+ },
+ "fx7_trial_20261202": {
+  "worker": "survey-fx7",
+  "date": "2026-12-02",
+  "scope": "Enemy-target effects-particle gaps 704, 706 (Sleepga II), 707, 708, 709, 710",
+  "result": "No cast paired. No census row scored, no gap closed.",
+  "findings": {
+   "no_wild_mobs": "SELECT on xi-trial and on the lock-baseline copy: every mob_spawn_points row sits in an instanced or scripted zone (spawntype 128, or Legion zone 287). No open-field zone has a spawn point, so no wild mob exists to target. The only spawnable mob in a normal zone is Fafnir (id 17408018, Dragons_Aery 154, level 90, 60000 HP, !mobhere moves it onto the caller).",
+   "server_lock": "server:lock was held by survey-f8a8-w30 (about 4 h left). The local lock server (python3 scripts/synthetic_provider.py local lock acquire) started in 37 s and was used instead; released and removed afterwards.",
+   "local_trial": "Accounts xssv7ref1114 and xssv7nat1114 (chars Surveysevr, Surveysevn), BRD 99, Dragons_Aery, reference pin 4cb22de1 baseline, Kuluu target/debug/kuluu minimal-ui 30 FPS, local server ports 57431/57430/57001. !mobhere 17408018 worked. Artifacts artifacts/survey-fx7/.",
+   "why_not_paired": "Fafnir is aggressive and ignores !exec setMobAbilityEnabled/NO_MOVE/disengage in this image (it kept drawing in and hitting the Kuluu character under !godmode). The cave is near-dark and the chase camera sits inside its model, so effect frames are not comparable. /ma \"Foe Requiem\" <stnpc> on the reference started no cast. Key-drive chat is unreliable for casts and no agent socket was enabled."
+  },
+  "next": "Pick a mob-bearing zone with open lighting, or an NPC-sized mob (spawnable via a Lua overlay in the local server), start Kuluu with FFXI_AGENT_LISTEN and cast through the action command. Esuna 0x1A residual not run (needs WHM pass with agent socket).",
+  "cleanup": "Clients shut down (pids 71658, 71707, 71670 gone). Local server database removed with the lock; xi-trial untouched. Leases released."
  }
 }

@@ -26291,7 +26291,7 @@
    "bead": "kuluu-next-lg9.21",
    "evidence": "docs/client-local-paired-observations-20261202.json case left-drag-small-offset (survey-cl2 2026-12-02)",
    "reason_class": "needs-fix",
-   "reason": "Reference turns 0.044 to 0.384 rad in 0.8 s without moving the player; Kuluu ignores drags under 61 px and walks beyond. The reference walking-drag gate may be unmet by the injected press, so lg9.21 re-runs the reference first.",
+   "reason": "Reference turns 0.044 to 0.384 rad in 0.8 s without moving the player; Kuluu ignores drags under 61 px and walks beyond. survey-cl3 re-ran the reference with press points near and away from the player, a 1 to 3 s countdown and offsets to 150 px: it turns in proportion and never walks, so the confound is closed.",
    "identity": "november"
   },
   {
@@ -26530,6 +26530,36 @@
    "reason_class": "needs-fix",
    "reason": "Paired 2026-12-02 (survey-f8a8-w28). Reference yaw on a full diagonal tilt equals the single-axis value (56.7 and 37.8 deg); Kuluu falls to 0.63-0.77 of its single-axis value because the stick is limited to the unit circle.",
    "identity": "november-virtual-gamepad-34d136d"
+  },
+  {
+    "family": "input",
+    "scenario": "Game pointer unchanged by window focus loss and return",
+    "status": "different",
+    "bead": "kuluu-next-lg9.18",
+    "evidence": "docs/client-local-paired-observations-20261202.json case pointer-focus-loss (survey-cl3)",
+    "reason_class": "needs-fix",
+    "reason": "Reference arrow sprite stays drawn and keeps following motion through synthetic focus lost and gained events; Kuluu draws no sprite.",
+    "identity": "november"
+  },
+  {
+    "family": "input",
+    "scenario": "Game pointer while dragging an Items row over empty world",
+    "status": "different",
+    "bead": "kuluu-next-lg9.18",
+    "evidence": "docs/client-local-paired-observations-20261202.json case pointer-item-drag (survey-cl3)",
+    "reason_class": "needs-fix",
+    "reason": "Reference shows a plain arrow with no carried icon over the world; Kuluu draws no sprite. The drop-target carried icon is unobserved.",
+    "identity": "november"
+  },
+  {
+    "family": "config",
+    "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Compact 2 preset or Inverted third-person axes",
+    "status": "missing",
+    "bead": "kuluu-next-vxne.33",
+    "evidence": "docs/client-local-paired-observations-20261202.json case edge-pan-gate-cause (survey-cl3)",
+    "reason_class": "undecided",
+    "reason": "Kuluu pans only with the Standard preset and Normal third-person axes, and neither client's isolated default meets that. The reference gives no pan under injected SDL motion for any axis setting, so its behavior for the other combinations is unobserved.",
+    "identity": "november"
   }
  ]
 }
