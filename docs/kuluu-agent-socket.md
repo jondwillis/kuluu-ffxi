@@ -99,6 +99,7 @@ One JSON object per line. Full list: the header of `kuluu/src/view_native/key_dr
 | `{"screenshot":"/tmp/f.png"}` | Capture the app window asynchronously. |
 | `{"query":"world_input"}` | Reply: local target, mode, pose, session stage. |
 | `{"query":"chat_sources"}` | Reply: published chat sources. |
+| `{"query":"zone_lod","placement":"_ron_w10_m"}` | Reply: per placement entity `level` (`high`, `medium`, `low`), `drawn`, `eye_distance`, `thresholds` (`near`, `mid`, `far`). `placement` is optional and exact. Read-only; selection is unchanged. |
 | `{"query":"knobs"}` | Reply: what this build can drive. |
 | `{"cursor":[x,y]}`, `{"button":"left","down":true}` | Pointer input in logical pixels. |
 | `{"camera":{"pitch":0.0,"yaw":-1.57}}` | Set the chase camera in radians. `world_input` reads it back. `scripts/camera_view.py` maps reference values. |

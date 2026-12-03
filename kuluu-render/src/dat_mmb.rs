@@ -223,6 +223,7 @@ impl Plugin for DatOverlayPlugin {
             .init_resource::<crate::dat_mzb::ZoneChunkLightMap>()
             .init_resource::<crate::dat_mzb::LoadMzbInFlight>()
             .init_resource::<crate::dat_mzb::ZoneGeomCache>()
+            .init_resource::<crate::zone_lod_readout::ZoneLodReadout>()
             .init_resource::<crate::ffxi_actor_render::ActorLoadInFlight>()
             .init_resource::<crate::ffxi_actor_render::ActorDatRoot>()
             .init_resource::<crate::camera::SelfBodyFade>()
@@ -250,6 +251,8 @@ impl Plugin for DatOverlayPlugin {
                     crate::dat_mzb::resolve_draw_distance,
                     crate::dat_mzb::cull_entities_by_distance,
                     crate::dat_mzb::select_zone_mmb_lod,
+                    crate::zone_lod_readout::report_zone_lod
+                        .after(crate::dat_mzb::select_zone_mmb_lod),
                     crate::dat_mzb::apply_sub_area_shell_visibility,
                     crate::dat_mzb::apply_zone_geom_visibility,
                 ),
@@ -1143,6 +1146,7 @@ mod tests {
                 },
                 level_mask: 0b111,
                 uses_lod_rendering: true,
+                placement: [0; 16],
             }),
             ..zone_placement_at(pos)
         }

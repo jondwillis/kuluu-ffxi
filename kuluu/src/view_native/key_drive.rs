@@ -33,6 +33,7 @@
 //!   {"gamepad":{"connection":"disconnect"}} disconnect the synthetic pad
 //!   {"reset":true}          release synthetic keys and disconnect the pad
 //!   {"wheel":[0,-1]}         scroll [dx, dy] lines at the current pointer, each within +-20
+//!   {"query":"zone_lod","placement":"_ron_w10_m"} read drawn LOD per zone placement; `placement` optional
 //!
 //! `world_input` preserves raw scene fields. Its `session` object identifies app phase and published session stage.
 //! Session poses require an identified in-zone publication; readbacks do not establish transport liveness or rendered visibility.
@@ -42,6 +43,7 @@
 mod camera_set;
 mod input_injection;
 mod rumble;
+mod zone_lod;
 
 use camera_set::CameraSet;
 use input_injection::{Injection, Request, SyntheticInput};
@@ -187,6 +189,11 @@ pub enum KeyMsg {
     ReadChatSources(tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal reply capability for a read of local input state and published scene data.
     ReadWorldInput(tokio::sync::oneshot::Sender<serde_json::Value>),
+    /// Internal reply capability for the zone placement LOD readout, optionally for one placement.
+    ReadZoneLod(
+        Option<[u8; 16]>,
+        tokio::sync::oneshot::Sender<serde_json::Value>,
+    ),
     /// Internal only (never produced by [KeyMsg::from_json_line]): the
     /// deferred release half of a typed character, re-queued one frame after
     /// its press so `just_pressed` consumers see the edge.
@@ -199,6 +206,8 @@ struct StateQueryLine {
     query: String,
     #[serde(default)]
     clear: bool,
+    #[serde(default)]
+    placement: Option<String>,
 }
 
 impl KeyMsg {
@@ -220,8 +229,10 @@ impl KeyMsg {
             return match query.query.as_str() {
                 "rumble" => Some(Self::Query(StateQuery::Rumble(query.clear))),
                 _ if v.get("clear").is_some() => None,
+                _ if query.placement.is_some() && query.query != "zone_lod" => None,
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
                 "world_input" => Some(Self::Query(StateQuery::WorldInput)),
+                "zone_lod" => zone_lod::parse_query(query.placement),
                 _ => None,
             };
         }
@@ -599,12 +610,14 @@ pub enum StateQuery {
     Rumble(bool),
     ChatSources,
     WorldInput,
+    ZoneLod(Option<[u8; 16]>),
 }
 
 fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::Value {
     let mut response = match query {
         StateQuery::Rumble(_) => serde_json::json!({"query":"rumble","events":[]}),
         StateQuery::ChatSources => chat_sources_response(None),
+        StateQuery::ZoneLod(placement) => zone_lod::response(None, placement),
         StateQuery::WorldInput => {
             let mut response = world_input_response(None, None, None, None, None);
             response["source"] = serde_json::Value::Null;
@@ -645,6 +658,7 @@ async fn queued_state_query_response(
         queue.push(match query {
             StateQuery::ChatSources => KeyMsg::ReadChatSources(reply),
             StateQuery::WorldInput => KeyMsg::ReadWorldInput(reply),
+            StateQuery::ZoneLod(placement) => KeyMsg::ReadZoneLod(placement, reply),
             StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
         });
     }
@@ -778,6 +792,7 @@ pub struct HostControlRequests<'w> {
     captures: Option<ResMut<'w, Messages<super::screenshot::ScreenshotRequest>>>,
     closes: Option<ResMut<'w, Messages<bevy::window::WindowCloseRequested>>>,
     echoes: Option<ResMut<'w, Messages<kuluu_render::ToastEvent>>>,
+    zone_lod: Option<Res<'w, kuluu_render::zone_lod_readout::ZoneLodReadout>>,
 }
 
 /// First: drain the queue into global `KeyboardInput` events so every
@@ -835,6 +850,10 @@ pub fn key_drive_system(
             );
             reading["rumble_count"] = controls.rumble.as_ref().map(|trace| trace.len()).into();
             let _ = reply.send(reading);
+            continue;
+        }
+        if let KeyMsg::ReadZoneLod(placement, reply) = msg {
+            let _ = reply.send(zone_lod::response(controls.zone_lod.as_deref(), placement));
             continue;
         }
         if let KeyMsg::ReadRumble(clear, reply) = msg {
@@ -899,7 +918,8 @@ pub fn key_drive_system(
             | KeyMsg::Query(_)
             | KeyMsg::ReadChatSources(_)
             | KeyMsg::ReadRumble(_, _)
-            | KeyMsg::ReadWorldInput(_) => unreachable!(),
+            | KeyMsg::ReadWorldInput(_)
+            | KeyMsg::ReadZoneLod(..) => unreachable!(),
             KeyMsg::Resize(size) => {
                 if let Some(window_state) = window_state.as_mut() {
                     window_state.resolution.set(size.x as f32, size.y as f32);

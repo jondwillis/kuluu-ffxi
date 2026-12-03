@@ -19,7 +19,7 @@ Choose read-only getters for inspection. Client Lua, socket commands, and server
 
 | Kuluu channel | Use and limits |
 | --- | --- |
-| `FFXI_KEY_DRIVE` TCP socket | JSON-line `{"query":"world_input"}` and `{"query":"chat_sources"}` provide focused published state. These responses are not full scene snapshots. |
+| `FFXI_KEY_DRIVE` TCP socket | JSON-line `{"query":"world_input"}` `{"query":"chat_sources"}`, and `{"query":"zone_lod","placement":"<name>"}` (drawn LOD level and eye distance per zone placement) provide focused published state. These responses are not full scene snapshots. |
 | `FFXI_AGENT_LISTEN` Unix socket | Session events and commands. Its event snapshot/replay is not a full `SceneSnapshot`; inspect the current protocol before relying on fields. |
 | Existing `relay` feature | Full published scene snapshots, including entities, decoded looks, and source availability. Use the owned loopback WebSocket endpoint with `?format=json`. |
 
