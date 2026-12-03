@@ -50,7 +50,43 @@ class LeaseTest(unittest.TestCase):
         with mock.patch.object(lease.time, "time", return_value=lease.time.time() + 5):
             self.assertEqual(self.run_lease("acquire", "a", "--owner", "two")[0], 0)
 
+    def temp_registry(self, present):
+        root = Path(self.directory.name) / "evidence"
+        root.mkdir(exist_ok=True)
+        accounts = []
+        for name, side, pair in [("r1", "reference", "k1"), ("k1", "kuluu", "r1"),
+                                 ("r2", "reference", "k2"), ("k2", "kuluu", "r2")]:
+            accounts.append({"account": name, "credentials": f"{name}.json", "side": side, "pair": pair})
+            if name in present:
+                (root / f"{name}.json").write_text("{}")
+        registry = Path(self.directory.name) / "registry.json"
+        registry.write_text(json.dumps({"credentials_root": str(root), "accounts": accounts}))
+        stack = contextlib.ExitStack()
+        stack.enter_context(mock.patch.object(lease, "REGISTRY", registry))
+        stack.enter_context(mock.patch.object(lease, "ROOT", Path("/")))
+        self.addCleanup(stack.close)
+
+    def test_pair_pool_skips_pairs_without_credential_files(self):
+        self.temp_registry({"r2", "k2"})
+        code, out, _ = self.run_lease("acquire", "--pool", "pair", "--owner", "one")
+        self.assertEqual(code, 0)
+        self.assertEqual([a["account"] for a in json.loads(out)], ["r2", "k2"])
+
+    def test_pair_pool_needs_both_credential_files(self):
+        self.temp_registry({"r1", "r2", "k2"})
+        code, out, _ = self.run_lease("acquire", "--pool", "pair", "--owner", "one")
+        self.assertEqual([a["account"] for a in json.loads(out)], ["r2", "k2"])
+
+    def test_pool_reports_missing_credentials_on_exhaustion(self):
+        self.temp_registry(set())
+        for pool in ("pair", "kuluu"):
+            code, out, err = self.run_lease("acquire", "--pool", pool, "--owner", "one")
+            self.assertEqual(code, lease.EXIT_HELD)
+            self.assertEqual(out, "")
+            self.assertIn("credential files missing", err)
+
     def test_pair_pool_is_atomic_and_prefers_registered_pairs(self):
+        self.temp_registry({"r1", "k1", "r2", "k2"})
         code, out, _ = self.run_lease("acquire", "--pool", "pair", "--owner", "one")
         self.assertEqual(code, 0)
         first = json.loads(out)

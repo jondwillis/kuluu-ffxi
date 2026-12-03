@@ -313,6 +313,11 @@ def pool_candidates(pool):
     return preferred + [[a] for a in accounts if a["side"] == "any"]
 
 
+def has_credentials(group):
+    """Check, without reading contents, that every credential file of a group exists on this host."""
+    return all(Path(a["credentials"]).is_file() for a in group)
+
+
 def holder_text(state, resources):
     lines = []
     for resource in resources:
@@ -522,7 +527,10 @@ def acquire(args):
         return lock_step(args)
     with locked_state(lease_dir()) as state:
         if args.pool:
-            for group in pool_candidates(args.pool):
+            candidates = pool_candidates(args.pool)
+            usable = [g for g in candidates if has_credentials(g)]
+            skipped = len(candidates) - len(usable)
+            for group in usable:
                 names = [a["resource"] for a in group]
                 if all(free_for(state, name, args.owner) for name in names):
                     grant(state, names, args.owner, args.ttl, args.note)
@@ -531,8 +539,10 @@ def acquire(args):
             print(f"No free {args.pool} accounts in {REGISTRY.name}. Add some: run "
                   "`python3 scripts/provision_trial_pair.py --pairs 2`. It is pre-authorized "
                   "(`--dry-run` shows the plan).", file=sys.stderr)
-            print(holder_text(state, [a["resource"] for g in pool_candidates(args.pool) for a in g]),
-                  file=sys.stderr)
+            if skipped:
+                print(f"Skipped {skipped} {args.pool} candidates: credential files missing on this host "
+                      f"({socket.gethostname()}).", file=sys.stderr)
+            print(holder_text(state, [a["resource"] for g in usable for a in g]), file=sys.stderr)
             return EXIT_HELD
         busy = []
         for resource in args.resources:
