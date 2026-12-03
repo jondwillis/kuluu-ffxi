@@ -15068,13 +15068,17 @@
    "owner_bead": "kuluu-next-dwfc.7.8",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: keyboard branch paired and matched 2026-12-02 (survey-485f-w48); stick branch unreached | Earlier: open",
+   "state": "scored 2026-12-02: keyboard branch (survey-485f-w48) and stick branch (survey-f8a8-w13) paired and matched",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h62 (A-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "movement: Movement key held through an NPC dialog: no movement while it is open; running starts when it closes without a new press",
+    "movement: Left stick held through an NPC dialog: no movement while it is open; running starts when it closes without a new push"
+   ],
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json; docs/stick-held-through-event-paired-observations-20261202.json"
   },
   {
    "family": "combat",
@@ -16941,7 +16945,7 @@
    "owner_bead": "kuluu-next-dwfc.7.8",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-f8a8-w13)",
    "reason": "Hold an analog stick during an open event on both clients and compare displacement.",
    "residual_of": "movement: Movement keys and stick held during an event or dialog do not move the player",
    "triage": {
@@ -16949,7 +16953,11 @@
     "provider": "client-local",
     "staging": "One leased character in a town (Southern San d'Oria, near a Talk NPC); talk, hold W and the stick during dialog and after it closes; record position in both clients. Same session as the keyboard variant under kuluu-next-dwfc.7.8.",
     "discovered": "2026-12-02 survey-485f-h90"
-   }
+   },
+   "scorecard_rows": [
+    "movement: Left stick held through an NPC dialog: no movement while it is open; running starts when it closes without a new push"
+   ],
+   "evidence": "docs/stick-held-through-event-paired-observations-20261202.json"
   },
   {
    "family": "instances",

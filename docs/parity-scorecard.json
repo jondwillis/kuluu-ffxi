@@ -25947,6 +25947,15 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference lines begin with one or two spaces where a zero-argument placeholder expands; Kuluu strips them. Same cause as the 7470/7484 row."
+  },
+  {
+   "family": "movement",
+   "scenario": "Left stick held through an NPC dialog: no movement while it is open; running starts when it closes without a new push",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.7.8",
+   "evidence": "docs/stick-held-through-event-paired-observations-20261202.json",
+   "reason": "Paired 2026-12-02 (survey-f8a8-w13), Bastok Mines Tami dialog, virtual pad (reference, patched xi-ref-vpad with controller trial seed) and key-drive synthetic pad (Kuluu). Two repeats each: 0.000 yalm displacement while the dialog is open (4.1 s held in the reference, 3.35 s in Kuluu), running starts after the last closing Enter with the stick still held, 5.0 y/s in both. Sampling 13 Hz reference, 28 Hz Kuluu; onset lag is not compared numerically.",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,68 @@
+{
+ "beads": [
+  "kuluu-next-dwfc.7.8",
+  "kuluu-next-feel"
+ ],
+ "survey_actor": "survey-f8a8-w13",
+ "date": "2026-12-02",
+ "summary": "Paired analog-stick trial. A left stick held back through a Tami dialog moves neither client while the dialog is open. Running starts when the last Enter closes the dialog, with the stick still held and no new push. Matched.",
+ "identities": {
+  "host": "JonathaMini8044.lan",
+  "trial_server": "xi-trial via 127.0.0.1 ports 58430/58431/58001/58002",
+  "game": "30261102_0",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "build": "/Volumes/Kuluu/src/xi-ref-vpad (patched: e6a08e3 virtual gamepad, 34d136d quit source)",
+   "app_sha256": "2f2139e713ed0a6a6505b73d5ba7e6249cc852a46d23e1110572fe659413abe2",
+   "launch": "scripts/run-reference.py --reference-profile baseline --virtual-gamepad --controller-trial-seed --accept-agreement",
+   "profile_manifest": "build/milestone-evidence/launches/baseline-v9grqil7/runtime/reference-profile.json (in the xi-ref-vpad checkout)",
+   "live_verified": false,
+   "note": "Patched host: the virtual pad is the only addition. No enhancements, texture packs, addons or overlays. The seed supplies controller registry values; it is not a retail default."
+  },
+  "kuluu": {
+   "executable": "target/debug/kuluu built 2026-12-02 16:03",
+   "sha256": "3892f7add010aa2c10647b4b1a302c2841203a5bdbb47586a1cedbba9542f3b5",
+   "source_commit": "not recorded for this build; main head at trial f5dd9160",
+   "launch": "scripts/run-client.py minimal-ui, 30 FPS Reference Minimum, FFXI_KEY_DRIVE=55700, KULUU_UNFOCUSED_CONTINUOUS=1"
+  }
+ },
+ "settings": "Reference baseline profile, 30 FPS pacing, window 1280x720. Kuluu minimal-ui 30 FPS. Position-only trial, so saved 3D graphics were not matched; no rendering claim is made. Standard default keyboard layouts; the virtual pad is pad 0 in the reference and the key-drive synthetic pad in Kuluu.",
+ "fixture": {
+  "characters": "Surveyfour charid 15 acc 1012 (reference, sv4ref1114), Surveyfoun charid 16 acc 1013 (Kuluu, sv4nat1114)",
+  "before_dump": "artifacts/survey-f8a8-w13/fixture/before.sql",
+  "before_sha256": "c65d24736863cb87e490b316ed8ac53d7781f5658dd779f5ab6a1bb96e769238",
+  "gm": "!zone 234, !pos on the two leased characters; !delquest 1 37, !delkeyitem 152 and !setcharvar Quest[1][37]Prog 0 before every Tami dialog and after the last one (the first dialog flags the Groceries quest and later dialogs are one short line).",
+  "restore": "scripts/trial-staging/gen_restore.py output applied with sql.sh after both clients exited; a fresh dump equals before.sql line for line (excluding table comment lines)."
+ },
+ "method": "Both characters at (58.6, -68.2) in Bastok Mines facing east, Tami (index 74) 4 yalm ahead and targeted by /target Tami. Enter opens the dialog. After the dialog shows, the left stick is held backward (left_y +1, SDL wire value; reference 32767) for the rest of the dialog. Enter is tapped until the dialog is closed. The stick stays held for 2 s, then is released. Backward in the unlocked mode turns the character and runs west, away from Tami, in a straight line. Poses: reference control state polled at 12.8-13.9 Hz on the owned connection that holds the pad; Kuluu world_input polled at 28.5 Hz on the owned key-drive connection that holds the synthetic pad.",
+ "sampling_limit": "Reference 13 Hz (about 77 ms per sample), Kuluu 28.5 Hz (about 35 ms). The reference state clock reads late (see w48 note). No numeric timing claim is made below those limits; only ordering is claimed.",
+ "cases": {
+  "free_run_control": {
+   "scenario": "Same start, stick held with no dialog.",
+   "reference": "Forward 5.0 y/s; the stick moves the actor with the seed (artifacts/survey-f8a8-w13/ref/free_2.json).",
+   "kuluu": "Forward about 5 y/s (artifacts/survey-f8a8-w13/kuluu/free_2.json).",
+   "note": "Kuluu stops about 1 yalm short of an NPC and passes through after a pause; the reference passes at once. That contact difference is already recorded under kuluu-next-f6s0.45 and is not part of this row."
+  },
+  "stick_through_dialog": {
+   "reference": {
+    "event_1": "stick on 4.06 s, last close Enter 8.18 s, first displacement 8.25 s, displacement before onset 0.000 yalm, run speed 5.05 y/s",
+    "event_2": "stick on 3.93 s, last close Enter 8.04 s, first displacement 8.11 s, displacement before onset 0.000 yalm, run speed 4.97 y/s",
+    "traces": [
+     "artifacts/survey-f8a8-w13/ref/event_1.json",
+     "artifacts/survey-f8a8-w13/ref/event_2.json"
+    ]
+   },
+   "kuluu": {
+    "event_1": "stick on 1.57 s, last close Enter 4.92 s, first displacement 5.08 s, displacement before onset 0.000 yalm, run speed about 5 y/s",
+    "event_2": "stick on 1.74 s, last close Enter 5.09 s, first displacement 5.32 s, displacement before onset 0.000 yalm, run speed 5.08 y/s",
+    "traces": [
+     "artifacts/survey-f8a8-w13/kuluu/event_1.json",
+     "artifacts/survey-f8a8-w13/kuluu/event_2.json"
+    ]
+   },
+   "result": "matched: zero displacement while the dialog is open (reference 4.1 s held, Kuluu 3.35 s held, two repeats each), running begins right after the closing Enter without a new push, speed 5 y/s in both."
+  }
+ },
+ "unreached": "Stick pushed before the dialog opens, stick-driven camera during an event, and a stick held through a cutscene (not a Talk dialog) were not tried.",
+ "artifacts_note": "artifacts/ is untracked; traces are retained locally under artifacts/survey-f8a8-w13."
+}
