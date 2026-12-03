@@ -1,0 +1,54 @@
+{
+ "identities": {
+  "host": "MacBookPro",
+  "game": "30261102_0",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "profile": "baseline",
+   "port": 54390
+  },
+  "kuluu": "target/debug/kuluu minimal-ui 30 FPS, isolated HOME artifacts/survey-19ec-tr1/home, key-drive 55880",
+  "server": "xi-trial",
+  "characters": "Surveytwor (11, reference) and Surveytwon (12, Kuluu)",
+  "date": "2026-12-03",
+  "actor": "survey-19ec-tr1"
+ },
+ "fixture": "before-dump artifacts/survey-19ec-tr1/fixture/before.sql; restored by gen_restore.py; verified char_stats mjob, 773 char_spells each, positions, no accounts_sessions row",
+ "cases": [
+  {
+   "id": "T1",
+   "scenario": "Trust call in Western Adoulin (Mog House door city, !zone 256) with all trusts added",
+   "reference": "/ma \"Shantotto\" <me>: 'You cannot call forth alter egos here.' No cast, no model, no party row. Same line in Bastok Markets (zz81).",
+   "kuluu": "Same line, system yellow, in the log bar. No cast.",
+   "frames": "artifacts/survey-19ec-tr1/k3/f000000.png; reference chat_log seq 30",
+   "status": "matched"
+  },
+  {
+   "id": "T2",
+   "scenario": "Mog House entry with a Trust out",
+   "result": "Not producible on xi-trial. Every Mog House door zone is a city and the server refuses Trust magic there (T1), and zoning dismisses Trusts. Needs a lock-server Lua overlay on scripts/globals/trust.lua that skips the zone check, then entry through the door."
+  },
+  {
+   "id": "T3",
+   "scenario": "Battlefield entry with a Trust out",
+   "result": "Not attempted. Orb battlefields need trade-window staging at the Burning Circle in both clients plus an outdoor trust zone; mission battles need event menus. Not small. Split to a residual gap."
+  },
+  {
+   "id": "D1",
+   "scenario": "Barfira (spell 66) self-cast in Western Adoulin; /ma \"Barfire\" and the other Bar spells answered 'A command error occurred.' in the reference after !addspell, Barfira, Aquaveil and Slow cast. Barfire (60, the cited mesh-bit case) was therefore not castable.",
+   "reference": "Hand sparks and orbs, bubble ring, then a large blue shell with an X of streaks around the camera for about 2 s after the cast, then fade. In the sampled frames straight edges of arches and walls stay straight under the shell: no visible background displacement. Ghost doubling of the model seen in the first black-void capture was a mis-placed !pos (void under the zone) and is not scored.",
+   "kuluu": "Own cast shows a ground ring, bubbles and sparkle, then a translucent bubble shell with orange ring; no displacement. Kuluu frames of the reference caster seen from afar show the same shell. The reference camera sat close behind the caster against an arch, the Kuluu camera far; shell scale is not comparable.",
+   "frames": [
+    "artifacts/survey-19ec-tr1/bfc_r/r026.png",
+    "artifacts/survey-19ec-tr1/bfc_r/r030.png",
+    "artifacts/survey-19ec-tr1/k_own_cast.png",
+    "artifacts/survey-19ec-tr1/bfa_k",
+    "artifacts/survey-19ec-tr1/bfc_k"
+   ],
+   "status": "different",
+   "reason_class": "undecided",
+   "question": "Is the shell and X-streak size and timing within tolerance? Needs matched cameras (both clients with the same camera distance, then a draw log for returns 0x10043027 and 0x1004350E). The reference showed no visible refraction for this Barfira case, so nothing here requires Kuluu to draw the 0x00100000 class; whether Barfira carries the bit is unverified."
+  }
+ ],
+ "limits": "Reference draw log not read; Barfira class membership unverified; Kuluu cast timing was not captured in one clip aligned to the reference clip."
+}
