@@ -1,0 +1,21 @@
+{
+ "actor": "survey-f8a8-w66",
+ "date": "2026-12-02",
+ "evidence_root": "artifacts/survey-f8a8-w66/ (git-ignored)",
+ "rows": [],
+ "not_paired": [
+  {
+   "target": "Zeruhn Mines river far-tile fade band (fk50.15.3)",
+   "cause": "Camera matched at every eye distance 55-110 yalm (5-yalm steps, lanes A/B/C) and luminance profiles equal within a constant offset with no step, but the fade band is not observable in baseline: tile edge-on, cave dark, own avatar blocks the view; y -2.5 clamps to the floor in both clients so the eye cannot be lowered below the sheet. Needs a lit viewpoint (North Gustaberg river, unsurveyed).",
+   "bead": "kuluu-next-fk50.15.3"
+  },
+  {
+   "target": "Selbina ferry boarding and route spline kind 0x3E (f6s0.30.1)",
+   "cause": "Window 06:37:36 UTC reached with key item 101 in both clients; ship entity at the dock slot in both (reference sampled at 0.7 s, Kuluu per packet) and parked at (-401.468, -123.873, 0) between windows. No ship model rendered at the dock in either client; walking into the area 485 cuboid and !pos inside it fired no event, so event 200/512, ride duration and spline playback were not captured. Second window not retried.",
+   "bead": "kuluu-next-f6s0.30.1"
+  }
+ ],
+ "fixture": {
+  "char9": "Surveyref (account 1006), char10 Surveynat (account 1007) on xi-trial; key item 101 granted, zone and position moved; restored from artifacts/survey-f8a8-w66/before.sql, fresh dump identical, accounts_sessions rows deleted"
+ }
+}
