@@ -11346,7 +11346,6 @@
     "config: Config > Chat Filters chooser cycles OFF, ON, Hold in the same order",
     "config: Chat Filters Say/Party/Tell ON and Hold keep the other player's lines in the single log window",
     "config: Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
-    "config: Config > Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
     "config: Chat Filters Say and Shout OFF keep the other player's and own Say/Shout lines in the single log window",
     "config: Chat Filters Say, Shout and Tell Hold open no held-speaker panel; the other player's lines stay in the normal log bar",
     "config: Chat Filters Hold keeps another player's lines in the collapsed log bar about 10 s, twice the OFF time, with no row cap",
