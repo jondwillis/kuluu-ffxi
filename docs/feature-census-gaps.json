@@ -16699,7 +16699,7 @@
    "owner_bead": "kuluu-next-dwfc.5.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open; w60 Protect sequences look alike; easing not measured | Earlier: open | survey-f8a8-w10 2026-12-02: Protect paired again, stage order matches, cyan orb unresolved at sampling rate, easing not measured | survey-fx6 2026-12-02: Barthunder paired (different, needs-fix dwfc.5.13; docs/effects-particle-paired-observations-20261202.json fx6_trial_20261202); Preludes, Wild Carrot, 4bl1 and 3os1 not observed. | survey-f8a8-w37 2026-12-02: Protect and Shell paired on sv3, stage order matches (stars, hexagon, glow), easing not measured at 25-30 fps sampling",
+   "state": "open; w60 Protect sequences look alike; easing not measured | Earlier: open | survey-f8a8-w10 2026-12-02: Protect paired again, stage order matches, cyan orb unresolved at sampling rate, easing not measured | survey-fx6 2026-12-02: Barthunder paired (different, needs-fix dwfc.5.13; docs/effects-particle-paired-observations-20261202.json fx6_trial_20261202); Preludes, Wild Carrot, 4bl1 and 3os1 not observed. | survey-f8a8-w37 2026-12-02: Protect and Shell paired on sv3, stage order matches (stars, hexagon, glow), easing not measured at 25-30 fps sampling | 2026-12-03 survey-4ce9: needs removed; kuluu-next-jabk closed (scripts/motion_pair.py ran on w50 Blink and Cure). Capture new pairs at matched camera distance.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -16709,8 +16709,7 @@
    },
    "scorecard_rows": [
     "world-render: Spell effect particles: Barthunder self-cast end stages"
-   ],
-   "needs": "kuluu-next-jabk"
+   ]
   },
   {
    "family": "world-render",
@@ -18305,7 +18304,7 @@
    "owner_bead": "kuluu-next-dwfc.4.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w10 2026-12-02 paired Blink and Stoneskin self-casts: stage order and proportion matched at 1.5-3 fps (docs/effects-particle-w10-paired-observations-20261202.json); scroll direction and rate still need a frame-aligned comparison | Earlier: open: w50 judged sequence and timing from stills only; scroll direction and rate need a frame-aligned comparison | survey-fx6 2026-12-02: Cura self-cast paired, burst core missing in Kuluu (different, needs-fix dwfc.4.14); Esuna not paired. | survey-f8a8-w37 2026-12-02: Blink and Stoneskin re-paired through the cast phase only; effect-phase capture lost to a map-server restart, scroll rate still unmeasured",
+   "state": "partial: survey-f8a8-w10 2026-12-02 paired Blink and Stoneskin self-casts: stage order and proportion matched at 1.5-3 fps (docs/effects-particle-w10-paired-observations-20261202.json); scroll direction and rate still need a frame-aligned comparison | Earlier: open: w50 judged sequence and timing from stills only; scroll direction and rate need a frame-aligned comparison | survey-fx6 2026-12-02: Cura self-cast paired, burst core missing in Kuluu (different, needs-fix dwfc.4.14); Esuna not paired. | survey-f8a8-w37 2026-12-02: Blink and Stoneskin re-paired through the cast phase only; effect-phase capture lost to a map-server restart, scroll rate still unmeasured | 2026-12-03 survey-4ce9: needs removed; kuluu-next-jabk closed (scripts/motion_pair.py ran on w50 Blink and Cure). Capture new pairs at matched camera distance.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -18314,7 +18313,6 @@
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "residual_of": "world-render: UV scroll on a generator with several elements",
-   "needs": "kuluu-next-jabk",
    "scorecard_rows": [
     "world-render: Spell effect particles: Cura self-cast burst core flash"
    ]
