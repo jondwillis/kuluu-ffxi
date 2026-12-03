@@ -16982,7 +16982,10 @@
     "provider": "client-local",
     "staging": "Needs a connected gamepad in both clients (physical device or host HID); Config > Misc. 4 Software Keyboard Full and Compact; open a chat line with the pad and compare the on-screen keyboard. Source: docs/feature-census-october-config-effects.json. Mark blocked on hardware only if no gamepad is present; try the same gamepad row's setup first.",
     "discovered": "2026-12-02 survey-485f-h90"
-   }
+   },
+   "scorecard_rows": [
+    "input: pad R1 opens the Software Keyboard when Config > Misc. 4 is Full"
+   ]
   },
   {
    "family": "combat",
