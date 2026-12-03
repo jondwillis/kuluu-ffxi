@@ -329,15 +329,42 @@ Cleanup: `!setweather` to the saved values; `!despawnmob`; release.
 
 ### Chunk 3: Temenos (37), Hazhalm (78), Lower Jeuno (245). Gaps 556, 682, 555, 770, 228 (5 gaps, 5 members)
 
-Members: M3 (gap 556, `.27.42`), synLimbus (gap 682, `kuluu-next-4bg1`), synSettle (gap 555, `.27.40`), E1 (gap 770, `.27.69.2`, `.69.3`, `.69.4`), L1 (gap 228, `.27.58`, `.27.58.7`). Zone moves: 37 -> 78 -> 245.
+Members: M3 (gap 556, `.27.42`), synLimbus (gap 682, `kuluu-next-4bg1`), synSettle (gap 555, `.27.40`), synProbe (gap 799, `.27.40`, `kuluu-next-4y3c`; see "Chunk 3 member synProbe" below), E1 (gap 770, `.27.69.2`, `.69.3`, `.69.4`), L1 (gap 228, `.27.58`, `.27.58.7`). Zone moves: 37 -> 78 -> 245.
 Pre-hold: map UDP check; audio launch for E1 (chamber music); after acquire, render the timer: `render limbus-timelimit-0x075 --set "8:u32=<now-1009810800>" --name limbus-timelimit` (appendix item 2); map force-recreate after the render so the overlay loads.
 Steps:
 1. `!zone 37`. M3: `!despawnmob 16929222`, `!mobhere 16929222`; capture; despawn. Scenario text: "Limbus: encounter notorious monsters and receive battle feedback" (stand-in only).
 2. synLimbus: `!pos 584 0.62 64 37`, set `synLimbus` local var after the `!pos`; talk to Operator 16929279 twice (events 1031, 1032), then Module 16929278 (event 1000). Capture the countdown box and floor lines. Single-player only. Kuluu has no Limbus UI (grep); record frames.
-3. synSettle: stage `temenos_units` 100, `!additem 16138`, set `synSettle`; talk to the Furnace (588 0.5 60), pick Yes, set `synYes` if the printed option is not 1; repeat with 10 units for the shortfall line (7286). Events 1034-1039 stay open (gap 799 not ready).
+3. synSettle: stage `temenos_units` 100, `!additem 16138`, set `synSettle`; talk to the Furnace (588 0.5 60), pick Yes, set `synYes` if the printed option is not 1; repeat with 10 units for the shortfall line (7286). Events 1034-1039 run in the synProbe member (gap 799). Run synProbe after this step, in zone 37 at the furnace.
 4. `!zone 78`; E1: follow leg E (setup, steps 1-5). Skip step 3 (gap 614 is scored). Kuluu cancel value stays "not reached".
 5. `!zone 245`; L1 reference only: leg L steps 1-3. Kuluu half is a recorded absence.
 Evidence `...-chunk3.json`. Cleanup: clear every `syn*` local var; `EINHERJAR_ENABLED = false`; release.
+
+### Chunk 3 member synProbe: Limbus furnace events 1034-1039 (gap 799, `kuluu-next-4y3c`, owner `.27.40`)
+
+Fixture `limbus-furnace-temenos-1033-1039`, overlay `Temenos_Furnace.lua` (probe route added 2026-12-03; stage the overlay again before the hold). Spec: `docs/limbus-furnace-event-params-20261203.md`. Every item pairing, count and unit cost is a probe, not a retail recipe. Both clients are driven by the same server, so the server lines match; the observation is each client's rendering.
+Stand at the furnace (`!pos 588 0.5 60 37`). Every GM line is at most 62 bytes. Staging lines run once: `!exec player:setCurrency('temenos_units',200)`; `!additem 26624`; `!additem 9999 12`; `!additem 23063`; `!additem 26625`; `!additem 10018`; `!additem 10019`; `!additem 10020`; `!additem 10006 10`; `!additem 10007`; `!additem 10008`; `!additem 10009`; `!additem 10010`. Re-add inputs before each success leg, because a success consumes them.
+Each leg: `!exec player:setLocalVar('synProbe',<id>)`, Talk to the Temenos Furnace, answer as listed, capture the text, the item card, the animation (or its absence) and the server `[synthetic provider]` line. Repeat on the other client under the same staging. Order (A = success, B = failure; B uses `!exec player:setLocalVar('synFail',1)`, cleared with 0):
+
+| Leg | Event | Client input | Server update option | Server reply and settlement | Expected on both clients |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1034 A | Row 1 (Alabaster Earring), Yes | 1 | p0 1; removes 9999 x1, 20 units, gives 26119 | "Alabaster Matter detected" (7283), "Which?" (7284), "Proceed?"; furnace animation; finish option 1 |
+| 2 | 1034 A | Row 2 (Alabaster Mantle), Yes | 2 | p0 1; gives 26275 | Same, mantle row; finish option 1 |
+| 3 | 1034 B | Row 1, Yes | 1 | p0 0, text 7286 | No animation; 7286 line; finish option 0 |
+| 4 | 1035 A | Yes | 1 | p0 1; removes 9999 x5, 30 units (item 23063 must be in the bag, is not consumed) | Item card for 23063, 7285 "Commencing enhancement" with 5 Alabaster Matter and 30 Units; animation; finish 1 |
+| 5 | 1035 B | Yes | 1 | p0 0, 7286 | No animation; 7286; finish 0 |
+| 6 | 1036 A | Create | 1 | p0 1; removes 10018, 10019, 10020; gives 10022 | Card of 10022, 7297 "Confirming ...", 7298 "What will you do?"; animation; finish 1 |
+| 7 | 1036 A, shards | `!exec player:setLocalVar('synAlt',1)` then Create | 1 | p0 1; removes 10018, 10019 and one each of 10006-10010; gives 10022 | 7327 text "... and all five types of shards confirmed"; animation; finish 1 |
+| 8 | 1037 A | Create | 1 | p0 1; removes 10018, 10019; gives 10022 | Card of 10022, 7299, 7298; animation; finish 1 |
+| 9 | 1038 A | Yes | 1 | p0 1; removes 26625 (23063 must be in the bag) | Card of 23063, 7300 "Carrying over", 7301 "Your ... will be consumed"; animation; finish 1 |
+| 10 | 1039 A | Row 1 (Trust), entry 3, Create | 196610 (2 + 3 x 65536) | p0 1; removes 6 of 10006, gives 3 of 10007 | Menu without Hope, 7306 "Able to change up to 5", 7307 "Changing 6 ... into 3 ...", 7298; animation; finish 1 |
+| 11 | 1039 over limit | Row 1, entry 7 | none | none | Back to the menu |
+| 12 | 1039 cancel | Row 1, entry 0 | none | none | Event ends, finish 0 |
+| 13 | 1033 A | `synProbe` 1033, Yes | 1 | p0 1; removes 26624, 50 units, gives 26625 | 7278 "Fusing your ... with 50 Temenos Units ...", Proceed?; animation; finish 1 |
+
+Declined legs: answer No (or "None of these.", "Do not create", "Do nothing"): no update line, finish option 0.
+Failure by real shortage: set `temenos_units` to 5 instead of `synFail` for one leg of 1035 to confirm the same reply.
+Unresolved here: which packet releases the reference SENDTAG wait (the server now sends both 0x05C and 0x052), the item-card dwords (sent as 0), and the retail failure text timing. Record the item-card, animation and 7286 timing frames for each client.
+Cleanup: `!exec player:setLocalVar('synProbe',0)`, `synFail` 0, `synAlt` 0, `synSettle` 0, `temenos_units` back to 0 with `!exec player:setCurrency('temenos_units',0)`, remove staged items with `!delitem`.
 
 ### Chunk 4: Selbina (248). Gaps 330, 780, 753 (3 gaps, 3 members)
 
@@ -354,7 +381,7 @@ Evidence `...-chunk4.json`. Cleanup: `shim disable`; release.
 
 | Member | Gap | Reason |
 | --- | --- | --- |
-| Limbus furnace events 1034-1039 | 799 | Parameter layout unknown; a build task precedes any run |
+| Limbus furnace events 1034-1039 | 799 | Ready: layout recorded in `docs/limbus-furnace-event-params-20261203.md`; the fixture probe route is built. Run as the synProbe member of chunk 3 |
 | `.27.74` multi-player Limbus entry | 682 remainder | Retail-only; chunk 3 covers single-player entry only |
 | `.27.62` Reive gauge | 234 | Waits for the Kuluu gauge widget |
 | `.27.41`, `.27.22`, `.27.10`, `.27.2.5` | 557, 565, 566, 572, 373, 791 | As in "Not ready" above |

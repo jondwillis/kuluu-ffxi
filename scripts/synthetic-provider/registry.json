@@ -4541,15 +4541,16 @@
         ],
         "note": "The 2026-11-29 trials stood at the furnace coordinate (588, 0.5, 60). Target the Temenos Furnace and Talk."
       },
-      "limits": "Default: no inventory, unit deduction or creation. With synSettle 1 (kuluu-next-f6s0.27.40): event 1033 Yes with enough temenos_units and the source item removes one source item, deducts the cost and gives the result item; too few units sends zone text 7286. Reinforcement events 1034-1039 stay at zero parameters (parameter use undecoded). Costs, items and the Yes option value are probes.",
+      "limits": "Default: no inventory, unit deduction or creation. With synProbe 1033-1039 (kuluu-next-4y3c): probe parameter sets per event; onEventUpdate settles probe items and units and replies updateEvent 1 (success) or 0 (failure, text 7286 on a unit shortfall or synFail 1); costs and pairings are probes. With synSettle 1 (kuluu-next-f6s0.27.40): event 1033 Yes with enough temenos_units and the source item removes one source item, deducts the cost and gives the result item; too few units sends zone text 7286. Costs, items and the Yes option value are probes.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "Parameter meanings of events 1034-1039 are undecoded and sent as zero. Parameters of 1033 are a probe taken from the earlier GM !cs trial.",
+      "probe_variant": "Parameters of 1034-1039 follow docs/limbus-furnace-event-params-20261203.md (item ids real, pairings and costs probes). Parameters of 1033 default to the earlier GM !cs trial probe.",
       "lock_bundle": "kuluu-next-4y3c",
       "recipe": [
         "!zone 37 then !pos 588 0.5 60 37 (furnace). Stage: !exec player:setCurrency('temenos_units',100) and !additem 16138 (probe source item).",
         "On each client: !exec player:setLocalVar('synSettle',1). Talk to the Temenos Furnace: \"Fusing your ... with 42 Temenos Units ...\" then Proceed?. Pick Yes.",
         "The server prints the option the client returned. If it is not 1, set !exec player:setLocalVar('synYes',N) and repeat. Expect the obtained line for item 16139, source item gone, units 100 to 58.",
-        "Repeat with !exec player:setCurrency('temenos_units',10): expect \"You do not have enough Temenos Units.\" and no change. Clear with synSettle 0."
+        "Repeat with !exec player:setCurrency('temenos_units',10): expect \"You do not have enough Temenos Units.\" and no change. Clear with synSettle 0.",
+        "Probe route for 1034-1039 (kuluu-next-4y3c, docs/limbus-furnace-event-params-20261203.md): !exec player:setLocalVar('synProbe',1034) (1033-1039; 0 clears). Talk, answer Yes. A success reply (p0 1) plays the animation and finishes with option 1; a failure reply (p0 0) plays none and finishes with 0. !exec player:setLocalVar('synFail',1) forces the failure reply with 7286. For 1036 !exec player:setLocalVar('synAlt',1) selects the five-shard text. All sets and costs are probes, not retail recipes; the runsheet member for gap 799 lists staging per event."
       ]
     },
     {

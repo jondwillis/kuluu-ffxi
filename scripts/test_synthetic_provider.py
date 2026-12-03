@@ -989,14 +989,14 @@ class FellowAndGardenFixtures(unittest.TestCase):
         script = ROOT / 'scripts/synthetic-provider/fixtures' / rel
         mock_lua = (
             f"local V={vars_} local C={currency} local I={items or '{}'} local out={{}} "
-            "npcUtil={giveItem=function(_,i) out[#out+1]='give '..i end} "
+            "npcUtil={giveItem=function(_,i) out[#out+1]='give '..(type(i)=='table' and i[1] or i) end} "
             "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,"
             "startEvent=function(_,...) out[#out+1]='start '..table.concat({...},',') end,"
             "updateEvent=function(_,...) out[#out+1]='update '..table.concat({...},',') end,"
             "printToPlayer=function(_,m) out[#out+1]=m end,injectPacket=function(_,f) out[#out+1]='inject '..f end,"
             "messageSpecial=function(_,...) out[#out+1]='msg '..table.concat({...},',') end,"
             "getCurrency=function(_,k) return C[k] or 0 end,delCurrency=function(_,k,n) C[k]=(C[k] or 0)-n end,"
-            "hasItem=function(_,i) return (I[i] or 0)>0 end,delItem=function(_,i) I[i]=I[i]-1 return true end,"
+            "hasItem=function(_,i) return (I[i] or 0)>0 end,delItem=function(_,i,q) I[i]=I[i]-(q or 1) return true end,getItemCount=function(_,i) return I[i] or 0 end,"
             "setPos=function(_,x,y,z,r,zone) out[#out+1]='pos '..zone end} "
             f"local npc={{getID=function() return {npc_id} end}} local e=dofile('{script}') {steps} "
             "print(table.concat(out,'|'))")
@@ -1030,6 +1030,27 @@ class FellowAndGardenFixtures(unittest.TestCase):
                               'e.onEventFinish(player,1033,1,npc)', items='{[16138]=1}')
         self.assertIn('msg 7286', short)
         self.assertNotIn('give 16139', short)
+
+    def test_furnace_probe_route_replies_success_and_failure(self):
+        rel = 'limbus-furnace-temenos-1033-1039/Temenos_Furnace.lua'
+        ok = self.run_mock(rel, '{synProbe=1033}', '{temenos_units=100}',
+                           'e.onTrigger(player,npc) e.onEventUpdate(player,1033,1,npc) e.onEventFinish(player,1033,1,npc)',
+                           items='{[26624]=1}')
+        self.assertEqual(ok[0], 'start 1033,26624,50,26625,0,0,0,0,0')
+        self.assertIn('give 26625', ok)
+        self.assertIn('update 1,0,0,0,0,0,0,0', ok)
+        poor = self.run_mock(rel, '{synProbe=1033}', '{temenos_units=10}',
+                             'e.onEventUpdate(player,1033,1,npc)', items='{[26624]=1}')
+        self.assertIn('msg 7286', poor)
+        self.assertIn('update 0,0,0,0,0,0,0,0', poor)
+        forced = self.run_mock(rel, '{synProbe=1035,synFail=1}', '{temenos_units=100}',
+                               'e.onEventUpdate(player,1035,1,npc)', items='{[9999]=5,[23063]=1}')
+        self.assertIn('msg 7286', forced)
+        self.assertIn('update 0,0,0,0,0,0,0,0', forced)
+        shards = self.run_mock(rel, '{synProbe=1039}', '{}', 'e.onEventUpdate(player,1039,196610,npc)',
+                               items='{[10006]=10}')
+        self.assertIn('give 10007', shards)
+        self.assertIn('update 1,0,0,0,0,0,0,0', shards)
 
     def test_limbus_entry_overlays_act_only_on_their_actors(self):
         rel = 'limbus-entry-temenos-1000-1031/Temenos_Operator.lua'
