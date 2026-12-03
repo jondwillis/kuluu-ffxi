@@ -17334,7 +17334,7 @@
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): no bundle yet; propose adding kuluu-next-f6s0.29.8 to kuluu-next-4y3c",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Registry route gm-command replay on Faulpie (zone 230, event 3581). Natural order assignment is server order state with no LSB logic; the replay shows only the client side. Bead kuluu-next-f6s0.29.8 in lock bundle kuluu-next-4y3c."
    },
-   "needs": "kuluu-next-f6s0.29.17"
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "craft",
@@ -17356,7 +17356,7 @@
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): no bundle yet; propose adding kuluu-next-f6s0.29.8 to kuluu-next-4y3c",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Same replay as the assignment gap, then synthesis inside and outside the customer radius with !addtime-free staging (!setskill, !additem). Bead kuluu-next-f6s0.29.8 in lock bundle kuluu-next-4y3c."
    },
-   "needs": "kuluu-next-f6s0.29.17"
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "npc",

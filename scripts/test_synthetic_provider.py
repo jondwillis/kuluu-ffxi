@@ -518,6 +518,44 @@ class ContentFixtures(unittest.TestCase):
         text = (provider.PROVIDER / 'fixtures/michaela-talk-404-405/Michaela.lua').read_text()
         self.assertIn('entity.onTrade', text)
 
+    def test_faulpie_escutcheon_order_fixture(self):
+        registry = provider.load_registry()
+        item = provider.fixture(registry, 'faulpie-escutcheon-order-3581')
+        self.assertEqual(item['kind'], 'event-overlay')
+        self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+        self.assertEqual((item['zone']['id'], item['actor']['id']), (230, 17719379))
+        self.assertEqual(item['overlay']['mount'], '/server/scripts/zones/Southern_San_dOria/npcs/Faulpie.lua')
+        text = (provider.PROVIDER / item['overlay']['file']).read_text()
+        self.assertIn('SYNTHETIC PROVIDER OVERLAY', text)
+        for needle in ('local EVENT = 3581', 'local DIADONOUR = 17187500', 'local DIADONOUR_ZONE = 100',
+                       'xi.crafting.guildMasterOnTrigger', 'xi.crafting.guildMasterOnTrade',
+                       'xi.crafting.guildMasterOnEventFinish', 'xi.roe.onRecordTrigger', 'idx >= 10'):
+            self.assertIn(needle, text)
+        gaps = {g['scenario']: g for g in registry['gaps']}
+        for scenario in item['census_gaps']:
+            self.assertEqual(gaps[scenario]['fixture'], item['id'])
+            self.assertEqual(gaps[scenario]['fixture_kind'], 'event-overlay')
+
+    def test_faulpie_overlay_runs_in_a_mock_player(self):
+        lua = shutil.which('lua')
+        if not lua:
+            self.skipTest('lua not installed')
+        script = provider.PROVIDER / 'fixtures/faulpie-escutcheon-order-3581/Faulpie.lua'
+        mock_lua = (
+            "xi={msg={channel={SYSTEM_3=1}},roe={onRecordTrigger=function() end},crafting={}} "
+            "GetNPCByID=function() return {} end "
+            "local V={synEscIdx=1} local out={} "
+            "local player={getCharVar=function(_,k) return V[k] or 0 end,setCharVar=function(_,k,v) V[k]=v end,"
+            "startEvent=function(_,...) out[#out+1]=table.concat({...},',') end,"
+            "printToPlayer=function(_,m) out[#out+1]=m end,getZoneID=function() return 100 end,"
+            "checkDistance=function() return 10 end} "
+            f"local e=dofile('{script}') e.onTrigger(player,{{}}) "
+            "xi.roe.onRecordTrigger(player,1,{itemID=851}) e.onTrigger(player,{}) "
+            "print(table.concat(out,'|'),V.synEscState,V.synEscIdx)")
+        done = subprocess.run([lua, '-e', mock_lua], capture_output=True, text=True)
+        self.assertTrue(done.stdout.startswith('3581,851,1,1,0,0,0,0,1|[synthetic provider] Order done.'), done.stderr + done.stdout)
+        self.assertTrue(done.stdout.strip().endswith('0\t0'), done.stdout)
+
 
 class SeasonalEventFixtures(unittest.TestCase):
     """Seasonal-event-provider fixtures of kuluu-next-57fz (survey-485f-h4)."""

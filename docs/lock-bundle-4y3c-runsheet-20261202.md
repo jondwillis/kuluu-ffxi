@@ -252,7 +252,7 @@ What earlier holds showed:
 | Fish Ranking: ranking list, award history, entry of a catch | f6s0.29.11 | Ready. SQL and GM commands only. |
 | Hook delay: timer above 255 | dwfc.2.3 | Ready. Real cast plus two rendered 0x037 files. |
 | Fight arrow scoring | dwfc.2.2 | Not ready. Needs a 0x115 fixture. `needs` is now `kuluu-next-dwfc.2.6`. |
-| Escutcheon natural order and on-site synthesis | f6s0.29.8 | Not ready. LSB has no order logic. `needs` is now `kuluu-next-f6s0.29.17`. |
+| Escutcheon natural order and on-site synthesis | f6s0.29.8 | Ready with fixture `faulpie-escutcheon-order-3581` (f6s0.29.17). See W6. |
 
 Order of work: Selbina ranking leg, Selbina hook timer, Mamook, then the Selbina entry leg last (it restarts the map).
 
@@ -384,11 +384,21 @@ Plan after dwfc.2.6: real cast, injected 0x115 with stamina 1000, delay 4, regen
 
 ### W6. Escutcheon natural order and on-site synthesis (f6s0.29.8, two gaps)
 
-Not ready. LSB has no customer-order logic: `Faulpie.lua` calls only the generic guild master handlers. `scripts/enum/escutcheon.lua` and `0x096_combine_ask.cpp` hold only the shield data and a TODO.
-The GM replay is the only route today: Faulpie 17719379, zone 230, `!cs 3581 851 1 1 0 0 0 0 1`. It shows text only and gives no order, no radius and no delivery.
-`kuluu-next-f6s0.29.17` adds a private Faulpie overlay that holds the order. The two gaps `needs` point to it.
-Retail-only check: the order is server state, so a retail account would be needed without that overlay. The user decision of 2026-12-01 authorizes the private handler, so the route is not unreachable.
-Plan after f6s0.29.17: Talk to Faulpie for an order (request index 1 to 3, then 10 to 12 as the exempt control), take the ordered item materials with `!additem`, `!setskill` for the craft, walk to Diadonour in West Ronfaure (zone 100), synthesise inside and outside the radius, and record the reminder, result and delivery lines on both clients.
+Fixture: `faulpie-escutcheon-order-3581` (`kuluu-next-f6s0.29.17`, synthetic provider behaviour, not LSB-produced). It overlays `Faulpie.lua`, keeps the guild master handlers, and holds the order in char vars.
+Without the overlay LSB has no customer-order logic, and the GM replay `!cs 3581 851 1 1 0 0 0 0 1` shows text only. The user decision of 2026-12-01 authorizes the private handler.
+Stage it with `python3 scripts/synthetic_provider.py place <char> faulpie-escutcheon-order-3581` (it is mounted at stage time like every overlay).
+Probes, not retail rules: the 50 yalm radius, the request-index slot (`synEscSlot`, default 2) and the printed lines. Record them as such.
+
+Per client, reference first, then Kuluu:
+1. `!zone 230`, `!pos -177.0 -1.0 9.891 230`, face Faulpie. `!exec player:setCharVar('synEscIdx', 1)`. Talk: event 3581 starts without `!cs`. Record the lines, the choice and the close.
+2. Take the ordered item materials with `!additem` (item in `synEscItem`, default 851) and `!setskill` for the craft. `!zone 100`, then `!pos` within 10 yalms of Diadonour (-263.472, -71.999, 414.459).
+3. Synthesise the ordered item inside the radius. Expect one `[synthetic provider] Order done. Synthesis at the customer...` line and `synEscState` 2. Check with `!exec print(player:getCharVar('synEscState'))` if needed.
+4. `!exec player:setCharVar('synEscState', 1)`, move beyond the radius (or set `synEscRadius` to 5), and synthesise again. Expect the reminder line and state 3.
+5. Return to Faulpie and Talk: the delivery line prints and the order clears.
+6. Control: `!exec player:setCharVar('synEscIdx', 10)` (10 to 12 are proximity-exempt), repeat steps 1 to 3 from any distance. Expect state 2.
+7. If no order line appears after a synthesis, the `params.itemID` path of the roe trigger did not reach the hook. Record that and stop the leg; do not guess.
+
+Retail-only check: the order is server state. No retail account is used. This fixture is the only route.
 
 ## Hold plan
 

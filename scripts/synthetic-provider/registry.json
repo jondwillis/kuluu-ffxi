@@ -185,6 +185,57 @@
       ]
     },
     {
+      "id": "faulpie-escutcheon-order-3581",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Crafting Escutcheon quest: natural customer-order assignment",
+        "Crafting Escutcheon quest: on-site synthesis at the customer"
+      ],
+      "owner_bead": "kuluu-next-f6s0.29.17",
+      "zone": {
+        "id": 230,
+        "name": "Southern San d'Oria"
+      },
+      "actor": {
+        "id": 17719379,
+        "name": "Faulpie",
+        "script": "Faulpie",
+        "source": "image /server/scripts/zones/Southern_San_dOria/npcs/Faulpie.lua (LSB guild master handlers, kept by the overlay)"
+      },
+      "overlay": {
+        "file": "fixtures/faulpie-escutcheon-order-3581/Faulpie.lua",
+        "mount": "/server/scripts/zones/Southern_San_dOria/npcs/Faulpie.lua"
+      },
+      "events": {
+        "trigger": "Talk with char var synEscIdx 1..12 and synEscState 0 starts event 3581 with item, request index and the forced-replay constants; Talk with synEscState 1 repeats it; Talk with state 2 or 3 prints the delivery line and clears the order. synEscIdx 0 runs the ordinary LSB guild master handler.",
+        "params": "p1 = synEscItem (default 851), p2 = request index (slot set by synEscSlot, default 2), p3 = 1, p8 = 1, others 0. This is the replay shape of docs/escutcheon-proximity-observations-20261122.json; which slot holds the request index is not decoded.",
+        "completion": "The overlay wraps xi.roe.onRecordTrigger once. A synthesis of the item in synEscItem while synEscState is 1 sets state 2 (index 10-12, or inside the radius of Diadonour, actor 17187500, zone 100) or 3 (elsewhere) and prints a line tagged [synthetic provider] with the player's own message channel."
+      },
+      "layout_source": "Event 3581 for actor 17719379 in ROM/21/39.DAT file 6050, branch map and replay parameters in docs/escutcheon-proximity-observations-20261122.json (game 30261102_0, recomp 4cb22de1). Server API names read from the xi-trial-map-1 image (LSB 73e01519): xi.crafting.guildMaster* handlers, xi.roe.onRecordTrigger with params.itemID, player:checkDistance, GetNPCByID, player:printToPlayer. Diadonour position from data/zones/west_ronfaure/npcs.yaml.",
+      "staging": {
+        "zone": 230,
+        "pos": [
+          -177.0,
+          -1.0,
+          9.891,
+          0
+        ],
+        "note": "About 2 yalms east of Faulpie (-178.882, -2, 9.891). Then !exec player:setCharVar('synEscIdx', 1) and Talk. For the radius legs go to zone 100 and stand within and beyond the radius of Diadonour (-263.472, -71.999, 414.459)."
+      },
+      "limits": "No retail rule: the 50 yalm default radius, the printed lines, the request-index slot and the hand-in are probes. The synthesis hook relies on params.itemID reaching xi.roe.onRecordTrigger for a successful synthesis; confirm on the first hold. State lives in char vars, so lock release must clear synEsc* vars (database reset does). The overlay prints lines through printToPlayer, not through the zone text table, so it does not reproduce a client-side text id.",
+      "trials": [],
+      "probe_variant": "synEscIdx 1-9 customer order and 10-12 exempt control; synEscSlot 1..8 moves the request index; synEscRadius sets the radius.",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py place <char> faulpie-escutcheon-order-3581",
+        "!exec player:setCharVar('synEscIdx',1) then Talk to Faulpie: event 3581 starts without !cs (synEscIdx 10 for the exempt control)",
+        "!additem for the ordered materials (item in synEscItem), !setskill for the craft, then !zone 100 and go near Diadonour (-263.5, -72.0, 414.5)",
+        "Synthesise inside the radius, repeat with synEscState reset (!exec player:setCharVar('synEscState',0)) outside it; record the printed line and the next Talk (delivery line)",
+        "!exec player:setCharVar('synEscRadius',20) narrows the radius; synEscSlot 3 moves the request index to parameter 3"
+      ],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
       "id": "michaela-talk-404-405",
       "kind": "event-overlay",
       "census_gaps": [
@@ -25365,18 +25416,20 @@
       "family": "craft",
       "owner_bead": "kuluu-next-f6s0.29.8",
       "fixture_group": "craft-synthesis",
-      "fixture_kind": "gm-command",
+      "fixture_kind": "event-overlay",
       "route": "Replay Faulpie event 3581 (zone 230, actor 17719379) with !cs 3581 851 1 1 0 0 0 0 1 and the customer selector variants from docs/escutcheon-proximity-observations-20261122.json; lock bundle kuluu-next-4y3c.",
-      "limits": "Order assignment is server state. Request index and customer selector values are not enumerated; treat the reference half as retail-only if the replay does not start the order."
+      "limits": "Order assignment is server state. Request index and customer selector values are not enumerated; treat the reference half as retail-only if the replay does not start the order.",
+      "fixture": "faulpie-escutcheon-order-3581"
     },
     {
       "scenario": "Crafting Escutcheon quest: on-site synthesis at the customer",
       "family": "craft",
       "owner_bead": "kuluu-next-f6s0.29.8",
       "fixture_group": "craft-synthesis",
-      "fixture_kind": "gm-command",
+      "fixture_kind": "event-overlay",
       "route": "After the replay, synthesise with !setskill and !additem staging inside and outside the customer radius; lock bundle kuluu-next-4y3c.",
-      "limits": "Order assignment is server state. Request index and customer selector values are not enumerated; treat the reference half as retail-only if the replay does not start the order."
+      "limits": "Order assignment is server state. Request index and customer selector values are not enumerated; treat the reference half as retail-only if the replay does not start the order.",
+      "fixture": "faulpie-escutcheon-order-3581"
     }
   ]
 }
