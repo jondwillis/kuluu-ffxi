@@ -1,6 +1,6 @@
 {
   "schema": "kuluu-lobby-provider/1",
-  "description": "One synthetic character with flag bit1. By elimination this is the race-change flag; its consumer is not confirmed.",
+  "description": "One synthetic character with flag bit1 (race change). f_100ef980 copies it to view +0x94; f_10243020 draws the mark left of the name.",
   "serves": [
     "kuluu-next-f6s0.32.7 (race change preview and cancel)",
     "kuluu-next-7m8.27.10 (race-change star)"

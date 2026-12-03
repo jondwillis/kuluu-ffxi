@@ -63,7 +63,9 @@ Point each client at the provider:
 
 `--log` appends JSON lines. Each line has `ev`, `mono` and `wall`, as in `docs/fault-proxy.md`.
 Events: `start`, `conn`, `session`, `rewrite`, `local`, `upstream_error` and `stop`.
+Key counter events: `key_pad`, `key_pad_timeout` and `key_drift`. See [Lobby key counter](#lobby-key-counter-lsb).
 A `rewrite` line for 0x20 lists the names that the client received.
+A `key_drift` line means the map key will not match. Treat the zone-in of that session as invalid.
 
 ## Layouts and provenance
 
@@ -134,15 +136,49 @@ A new entry copies bytes +0x2C..+0x8C from `appearance_from`, then sets the name
 | 0x07 select | 0x58 | +0x1C content id, +0x20 u16 char id, +0x24 name | Rewrites to `select_as`, or answers `replies.select` |
 | 0x14 delete | 0x34 | +0x1C content id | Answers `replies.delete` |
 | 0x1F get characters | 0x2C | none | Answers `login.list_error` |
-| 0x24 get worlds | 0x2C | none | Answers the fixture world list |
+| 0x21 register | 0x90 (Kuluu 0x40) | +0x1C content id, +0x30 0x60-byte info block | Answers `replies.register`; adds the character |
+| 0x22 name check | 0x60 (Kuluu 0x40) | +0x20 name, +0x40 world name | Answers `replies.name_check`; keeps the name |
+| 0x24 get worlds | 0x2C | none | Forwards. Replaces the 0x23 reply with the fixture worlds. Answers `login.list_error` |
 | 0x26 login | 0x98 | none | Answers `login.error` |
 | 0x28 rename | 0x44 | +0x1C content id, +0x24 new name | Answers `replies.rename` |
 | 0x2B world pick | 0x44 | +0x1C content id, +0x20 u32 world id | Answers `replies.world_pick` |
+
+Builder cases (jump table at `0x10116d90`, index at `0x10116db8`):
+- 0x22 at `0x10116a67`: +0x1C slot content id from ctx+0x148+i*0x8C, where i is at ctx+0x140.
+  +0x20 name from entry +0x0C. +0x30 password. +0x40 world name from entry +0x1C. +0x50 Gold World Pass from ctx+0xA08.
+- 0x21 at `0x101169de`: +0x1C slot content id, +0x20 password, +0x30 0x60 bytes from entry +0x2C.
+- So the reference sends the new character's appearance in the shape of a roster entry at +0x2C.
+  The provider copies those 0x60 bytes to entry +0x2C of the new roster entry.
+- Kuluu sends 0x40-byte packets (`kuluu-session` `build_view_name_check`, `build_view_register_char`).
+  They have no content id and no world name. Race is at +0x30 and face at +0x3C.
+  The provider copies +0x30..+0x40 to entry +0x2C..+0x3C. The rest of the entry comes from `appearance_from`.
+- LSB answers 0x21 only for the name that its 0x22 reserved. So `validate` rejects a local `name_check` with a forwarded `register`.
 
 The 0x07 rewrite keeps the +0x48 checksum. LSB does not check it (`docs/lobby-login-bytes.md`).
 0x2B evidence: `f_10246240` lists worlds 1..199 by name. It skips the world whose name matches entry +0x1C.
 It stores the chosen id with `f_10116650` at ctx+0x1A18. Then `1023cb60` sends the request.
 `f_10244c00` at `0x10244f50` calls it when view +0x2C is not 0. No code sets that field; see the recomp answers.
+
+### Lobby key counter (LSB)
+
+Source: LandSandBoat `73e01519`, `src/login/view_session.cpp` and `src/login/data_session.cpp`. Not from the recomp.
+LSB counts lobby steps per session. The 0x0B map hand-off seeds the map key with this counter plus 3 (`data_session.cpp:366`).
+Kuluu counts the same steps (`kuluu-session` `lobby_wire.rs`). The reference counts them in its game code.
+- A 0x05 sets the counter to the 0x05 +0x1C key plus 1 (`view_session.cpp:569`).
+- These requests step it once: 0x07, 0x14, 0x1F, 0x21, 0x22, 0x24, 0x28, 0x2B.
+- These replies step it once: 0x03, 0x0B, 0x20, 0x23.
+- A 0x04 steps it once only after 0x22, 0x24, 0x28 or 0x2B.
+
+A local answer steps the client counter but not the server counter.
+The provider keeps this drift per session hash (`Provider.key_drift`).
+Before it forwards the next view packet, it sends one 0x24 per two steps of drift.
+Each 0x24 and its 0x23 add two server steps. The provider drops the 0x23, so the client does not count it.
+It sends one 0x24 at a time and waits up to 5 s for the reply. LSB reads with `async_read_some`, so joined packets can be lost.
+0x2B cannot pad: LSB has no 0x2B case and then stops reading that connection.
+An odd drift cannot be repaired. It comes from a local 0x04 to 0x07, 0x14 or 0x21. The provider logs `key_drift`.
+A 0x05 resets the drift to 0.
+
+The 0x24 request is now always forwarded, so the server counts it. Only its 0x23 reply is replaced.
 
 ### Data port list (LSB format, not from the recomp)
 
@@ -173,7 +209,9 @@ Schema id: `kuluu-lobby-provider/1`.
         "add": [{"content_id": 900201, "char_id": 15729153, "name": "Renameme",
                  "rename_required": true, "appearance_from": "@first", "select_as": "@first"}]
       },
-      "replies": {"select": "forward", "delete": "ok", "rename": "ok", "world_pick": "forward"}
+      "replies": {"select": "forward", "delete": "ok", "rename": "ok", "world_pick": "forward",
+                  "name_check": "forward", "register": "forward"},
+      "create": {"world_id": 2, "content_id": 900901, "char_id": 15730945, "select_as": "@first"}
     }
   }
 }
@@ -188,12 +226,18 @@ Schema id: `kuluu-lobby-provider/1`.
 - A reply is `"forward"`, `"ok"` or a 0x04 error code. Replies apply to added and edited entries only.
 - A local rename `"ok"` changes the name and clears bit0 in later lists. A local delete `"ok"` hides the entry.
 - Added entries in shipped fixtures use content ids from 900101 and char ids from 0xF00101.
+- A local `name_check` `"ok"` keeps the name and world name of the 0x22.
+  A local `register` `"ok"` then adds a roster entry. Nothing is written to the database.
+- The new entry takes the 0x21 content id when it names an empty upstream slot. Otherwise it takes `create.content_id` plus n.
+- Its world is the 0x22 world name when it matches a fixture world. Otherwise it is `create.world_id`.
+- Its char id is `create.char_id` plus n. A select logs in as `create.select_as`.
 
 ## Fixtures and the gaps they serve
 
 | Fixture | State | Owner Beads |
 | --- | --- | --- |
-| `two-worlds.json` | Two worlds. Upstream characters on world 1, one added character on world 2. | `kuluu-next-f6s0.32`, `kuluu-next-f6s0.32.6` |
+| `roster-states.json` | Two worlds. Upstream characters on world 1. Otherworld on world 2, Renameme with bit0, Racechange with bit1. Local rename, delete and creation. | `kuluu-next-q8gx`, `kuluu-next-f6s0.32`, `kuluu-next-f6s0.32.6`, `kuluu-next-f6s0.32.7` |
+| `two-worlds.json` | Two worlds. Upstream characters on world 1, one added character on world 2. Local creation, default world 2. | `kuluu-next-f6s0.32`, `kuluu-next-f6s0.32.6` |
 | `rename-required.json` | One added character with bit0 set. Local rename OK. | `kuluu-next-f6s0.32.6`, `kuluu-next-7m8.27.7` |
 | `race-change.json` | One added character with bit1 set. | `kuluu-next-f6s0.32.7`, `kuluu-next-7m8.27.10` |
 | `multi-character.json` | Eight added characters, race values 1..8, on two worlds. | `kuluu-next-f6s0.32`, `kuluu-next-f6s0.32.6` |
@@ -306,3 +350,70 @@ Answer: 0x2B is a character world transfer. No input sets view +0x2C in this bui
 - Error code meanings come from live trials only. The provider does not interpret codes.
 - Per-account profiles need the data and view hashes to match. Confirm this live for each client.
 - Live status: no client has run through the provider yet. All live acceptance is open.
+- Does each client send 0x07 after a local 0x28 rename OK? LSB sets its selected character in 0x28; the provider does not.
+- After a local 0x21 OK, does the reference send 0x1F, or go to the roster with its own copy?
+- Does the reference world stage write the chosen world name into entry +0x1C before 0x22? The provider trusts 0x22 +0x40.
+- Kuluu sends no world name in 0x22. Its new characters always go to `create.world_id`.
+- A local select error leaves an odd drift. Select after such an error can fail at zone-in.
+- Does the xi-trial relay upstream run the same key counter? The loopback test models `73e01519` only.
+- Settings backup: the Server slot needs a gamecore storage stand-in (`kuluu-next-wg6q`), not this provider.
+
+## Runsheet: roster states under a lock hold
+
+Run this only under a lock hold that owns the lock server (`server:lock`) and a free paired slot.
+Do not change the server configuration. The provider changes only lobby replies.
+
+### Leases and provider
+
+```
+BEADS_ACTOR=<owner> python3 scripts/lease.py acquire proxy-port:54310 --note kuluu-next-q8gx
+python3 scripts/lobby_provider.py validate scripts/lobby-provider/*.json
+python3 scripts/lobby_provider.py run --fixture scripts/lobby-provider/roster-states.json \
+  --listen 54310,54311,54312,54313 --upstream 59431,59430,59001,59002 --log /tmp/lp-<owner>.jsonl
+```
+
+For the trial relay, leave out `--upstream`. Run one fixture for each provider start.
+
+### Launch flags
+
+Reference:
+
+```
+XI_CONTROL_PORT=<port> python3 scripts/run-reference.py --reference-profile baseline --accept-agreement \
+  --credentials <ref creds> --character <ref char> --server-ports 54310,54311,54312
+```
+
+Kuluu:
+
+```
+KULUU_UNFOCUSED_CONTINUOUS=1 FFXI_KEY_DRIVE=127.0.0.1:<port> python3 scripts/run-client.py --menu-profile baseline \
+  --graphics-profile saved --credentials <nat creds> --character <nat char> --server-ports 54310,54311,54312,54313 \
+  --server 127.0.0.1
+```
+
+Leave out `--character` to stop at the character list. The reference flag takes three ports.
+
+### States and census gaps
+
+The scenario text is exact, from `docs/feature-census-gaps.json`.
+
+| Fixture | Client action | Census gap scenario |
+| --- | --- | --- |
+| `roster-states.json` | Open the character list. Compare rows, worlds and marks. | "Character list with several characters: switch character and world" |
+| `roster-states.json` | Look for a world switch control on the roster. The reference has none (dormant 0x2B). | "Character list: switch world from the roster" |
+| `roster-states.json` | Select Renameme. Record the rename prompt, enter a name, record the result row. | "Forced character rename at login (You need to change this character's name.)" |
+| `roster-states.json` | Record the yellow Renameme row before rename. | "World Transfer: resolve a destination name collision from the yellow roster entry" |
+| `roster-states.json` | Record the mark left of Racechange. | "Character list: race-change eligibility marker on a roster entry" |
+| `two-worlds.json` | Create Character. Type the name first. Record the world stage. | "Create Character world stage with two worlds listed" |
+| `two-worlds.json` | Pick Kuluutwo and finish creation. Record the new row and its world. | "Create Character on a second world" |
+| A fixture with `login.expansions`; `lobby-error.json` with `--select-error 214` or `215` | Scenarios S1..S10 in `docs/lobby-expansion-notices-research-20261202.md` (owner `kuluu-next-f6s0.32.13`) | "Expansion entitlement and update notices in the lobby" |
+| none | Settings Management Server slot | "Settings Management: per-character local and server backup and restore". Not stageable here; see `kuluu-next-wg6q`. |
+
+### Checks for each run
+
+1. The log has a `session` line for each client and a 0x20 `rewrite` line with the fixture names.
+2. The log has no `key_drift` and no `key_pad_timeout` line. Otherwise discard the zone-in result.
+3. A select of Otherworld, Renameme or Racechange enters the zone of the first upstream character.
+4. After creation, the log has `local` 0x22 and 0x21 `ok` lines, and the next 0x20 lists the new name.
+5. Record host, game hash, reference pin, fixture, provider log path and captures on the owner Bead.
+6. Release `proxy-port:54310`.

@@ -1,9 +1,10 @@
 {
   "schema": "kuluu-lobby-provider/1",
-  "description": "Two worlds. Upstream characters move to world 1; one synthetic character sits on world 2. 0x24 gets a local two-world 0x23 list. 0x2B gets a local OK.",
+  "description": "Two worlds. Upstream characters move to world 1; one synthetic character sits on world 2. The server's 0x23 world list is replaced with the two fixture worlds. 0x2B gets a local OK. Character creation (0x22, 0x21) is answered locally and adds the new character to the roster; no database write.",
   "serves": [
     "kuluu-next-f6s0.32 (switch character and world)",
-    "kuluu-next-f6s0.32.6 (other worlds)"
+    "kuluu-next-f6s0.32.6 (other worlds)",
+    "kuluu-next-q8gx (create on a second world)"
   ],
   "worlds": [
     {
@@ -38,7 +39,14 @@
         ]
       },
       "replies": {
-        "world_pick": "ok"
+        "world_pick": "ok",
+        "name_check": "ok",
+        "register": "ok"
+      },
+      "create": {
+        "world_id": 2,
+        "select_as": "@first",
+        "note": "Kuluu sends no world name in 0x22, so its characters land on world 2."
       }
     }
   }

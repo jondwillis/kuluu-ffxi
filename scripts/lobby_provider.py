@@ -13,9 +13,12 @@ The view stream is framed IXFF packets. The provider rewrites these server packe
   0x05 login good: expansion and feature bits (+0x20, +0x24).
   0x20 character list: roster entries of 0x8c bytes.
   0x23 world list: entries of 0x14 bytes.
-It answers some client packets itself (0x26 login, 0x1F/0x24 list, 0x07, 0x14, 0x28, 0x2B) when the fixture says so.
+It answers some client packets itself (0x26 login, 0x1F/0x24 list errors, 0x07, 0x14, 0x21, 0x22, 0x28, 0x2B)
+when the fixture says so. A local 0x22/0x21 pair creates a character in the fixture roster, not in the database.
 Each rewritten or local server packet gets a new MD5 identifier at +0x0C, as the game checks it.
 The data stream 0x03 list (Kuluu reads it, the reference host ignores it) gets the same additions.
+Local answers leave the server's lobby key counter behind the client's. Before the next forwarded request,
+the provider sends the server extra 0x24 requests and drops their replies, so the 0x0B map key still matches.
 docs/lobby-provider.md lists each field with its provenance in the pinned reference.
 """
 import argparse
@@ -84,7 +87,7 @@ EQUIPMENT_SLOTS = 8
 E_ZONE_LO = 0x48
 E_ZONE_HI = 0x4F
 FLAG_RENAME = 0x01  # f_100ef950, consumed by f_10244c00 at 0x10244f70
-FLAG_RACE_CHANGE = 0x02  # f_100ef980; meaning by elimination, consumer not confirmed
+FLAG_RACE_CHANGE = 0x02  # f_100ef980 -> view +0x94; f_10243020 draws the mark left of the name
 EMPTY_NAME = " "  # 0x103502b8: a status 1 slot with this name is an empty, creatable slot
 
 # --- world list (0x23, count u32 at +0x1c, entries at +0x20) -------------------------------------------
@@ -97,6 +100,29 @@ REQ_CONTENT_ID = 0x1C
 REQ_CHAR_ID = 0x20
 REQ_NAME = 0x24
 REQ_WORLD_ID = 0x20  # 0x2B: u32 from ctx+0x1a18, set by f_10116650
+
+# --- character creation requests (builder f_10116760) -------------------------------------------------
+# The reference fills both from the selected roster slot (index ctx+0x140, entry at ctx+0x148+i*0x8c).
+# 0x22 name check, 0x60 bytes (case 0x10116a67): +0x1c slot content id, +0x20 name (entry +0x0c),
+#   +0x30 passwd, +0x40 world name (entry +0x1c), +0x50 Gold World Pass (ctx+0xa08).
+# 0x21 register, 0x90 bytes (case 0x101169de): +0x1c slot content id, +0x20 passwd,
+#   +0x30 0x60 bytes copied from entry +0x2c (the character info block).
+# Kuluu sends both as 0x40 bytes with no content id and no world name (lobby_client.rs
+# build_view_name_check, build_view_register_char). LSB reads the 0x22 name and pass and the 0x21 info bytes.
+CREATE_NAME = 0x20
+CREATE_WORLD_NAME = 0x40
+CREATE_PASS = 0x50
+REGISTER_INFO = 0x30
+
+# --- lobby key counter (LSB 73e01519 src/login/view_session.cpp) ------------------------------------------
+# Both clients step a counter once per request below and once per reply below. LSB counts the same
+# requests and replies it sees and seeds the map key with it (data_session.cpp, 0x0B). A 0x04 error
+# steps it only when it answers one of KEY_ERROR_REQUESTS. A 0x05 resets both sides to its key + 1.
+KEY_REQUESTS = frozenset({0x07, 0x14, 0x1F, 0x21, 0x22, 0x24, 0x28, 0x2B})
+KEY_REPLIES = frozenset({0x03, 0x0B, 0x20, 0x23})
+KEY_ERROR_REQUESTS = frozenset({0x22, 0x24, 0x28, 0x2B})
+PAD_SIZE = 0x2C  # a 0x24 request; LSB reads only the command and the session hash
+PAD_TIMEOUT = 5.0
 
 # --- data port (LSB/Kuluu interoperability, not derived from the recomp) -------------------------------
 DATA_CHAR_LIST_REQ = 0xA1
@@ -311,7 +337,8 @@ ENTRY_KEYS = {"content_id", "char_id", "world_id", "status", "flags", "rename_re
               "name", "world_name", "race", "face", "equipment", "zone"}
 ADD_KEYS = ENTRY_KEYS | {"appearance_from", "select_as", "note"}
 EDIT_KEYS = ENTRY_KEYS - {"content_id"} | {"match", "remove", "note"}
-REPLY_KEYS = {"select", "delete", "rename", "world_pick"}
+REPLY_KEYS = {"select", "delete", "rename", "world_pick", "name_check", "register"}
+CREATE_KEYS = {"world_id", "select_as", "content_id", "char_id", "zone", "note"}
 
 
 def reply_value(value, where):
@@ -373,6 +400,17 @@ def validate(fixture):
             raise ValueError(f"{where}.replies: unknown keys {sorted(set(replies) - REPLY_KEYS)}")
         for name in REPLY_KEYS:
             replies[name] = reply_value(replies.get(name, "forward"), f"{where}.replies.{name}")
+        if replies["name_check"] != "forward" and replies["register"] == "forward":
+            # LSB's 0x21 needs the name its own 0x22 reserved; without it, it closes the connection.
+            raise ValueError(f"{where}.replies: a local name_check needs a local register")
+        create = profile.setdefault("create", {})
+        if set(create) - CREATE_KEYS:
+            raise ValueError(f"{where}.create: unknown keys {sorted(set(create) - CREATE_KEYS)}")
+        create.setdefault("content_id", 900901)
+        create.setdefault("char_id", 0xF00901)
+        create.setdefault("select_as", "@first")
+        if worlds is not None and "world_id" in create and create["world_id"] not in {w["id"] for w in worlds}:
+            raise ValueError(f"{where}.create: world_id {create['world_id']} not in worlds")
     return fixture
 
 
@@ -387,6 +425,21 @@ def world_name(worlds, world_id):
     return None
 
 
+def world_id_named(worlds, name):
+    for world in worlds or ():
+        if world["name"] == name:
+            return world["id"]
+    return None
+
+
+def key_steps(request, reply_command=None):
+    """Key counter steps for one request and its reply, as LSB counts them."""
+    steps = 1 if request in KEY_REQUESTS else 0
+    if reply_command in KEY_REPLIES or (reply_command == S2C_ERROR and request in KEY_ERROR_REQUESTS):
+        steps += 1
+    return steps
+
+
 class Profile:
     """The roster state of one account profile. Local renames and deletes change it."""
 
@@ -399,9 +452,12 @@ class Profile:
         self.edits = profile["roster"]["edit"]
         self.keep_upstream = profile["roster"]["keep_upstream"]
         self.keep_empty = profile["roster"].get("keep_empty", True)
+        self.create = profile["create"]
         self.upstream = {}  # content id -> decoded upstream entry, from the last 0x20
         self.removed = set()  # content ids removed by a local delete
-        self.overrides = {}  # content id -> fields set by a local rename
+        self.overrides = {}  # content id -> fields set by a local rename or world pick
+        self.pending = None  # the last 0x22 name check: name and world name
+        self.created = 0
 
     def edit_for(self, entry):
         """Return the first edit whose `match` is this content id, this name, or "*"."""
@@ -444,7 +500,8 @@ class Profile:
             if template is None and populated(entry):
                 template = entry["raw"]
             if not populated(entry):
-                if self.keep_empty:
+                # A local 0x21 fills the reference's selected empty slot, so that slot is no longer empty.
+                if self.keep_empty and entry["content_id"] not in self.synthetic_ids():
                     empty.append(entry["raw"])
                 continue
             if not self.keep_upstream or entry["content_id"] in self.removed:
@@ -478,7 +535,10 @@ class Profile:
             fields.setdefault("race_change", False)
             fields.update(self.overrides.get(add["content_id"], {}))
             raw = bytearray(base) if base is not None else bytearray(ENTRY_SIZE)
-            if base is None:
+            info = add.get("info")
+            if info is not None:
+                raw[E_CHARDATA:E_CHARDATA + len(info)] = info
+            elif base is None:
                 fields.setdefault("race", 1)
                 fields.setdefault("face", 1)
             live.append(encode_entry(fields, bytes(raw)))
@@ -494,7 +554,10 @@ class Profile:
             return populated(known) if known is not None else entry["char_id"] != 0
 
         live, rest = [], []
+        synthetic = self.synthetic_ids()
         for entry in upstream:
+            if entry["content_id"] in synthetic:
+                continue
             known = self.upstream.get(entry["content_id"])
             edit = self.edit_for(known) if known is not None else None
             if entry["content_id"] in self.removed or (edit is not None and edit.get("remove")):
@@ -510,6 +573,37 @@ class Profile:
                              "world_id": add.get("world_id", 0)})
         return (live + rest)[:ROSTER_MAX]
 
+    def note_name_check(self, packet):
+        """Remember the 0x22 name and world name for the 0x21 that follows."""
+        name = text(packet[CREATE_NAME:CREATE_NAME + 15]) if len(packet) >= CREATE_NAME + 15 else ""
+        world = text(packet[CREATE_WORLD_NAME:CREATE_WORLD_NAME + 15]) if len(packet) >= CREATE_PASS else None
+        self.pending = {"name": name, "world_name": world}
+        return self.pending
+
+    def register(self, packet):
+        """Add the character that a local 0x21 creates. Return its roster spec."""
+        pending = self.pending or {"name": "", "world_name": None}
+        self.pending = None
+        content_id = struct.unpack_from("<I", packet, REQ_CONTENT_ID)[0] if len(packet) >= REQ_CONTENT_ID + 4 else 0
+        if content_id == 0 or content_id in self.synthetic_ids() or populated(self.upstream.get(content_id, {
+                "status": 0, "content_id": 0, "name": ""})):
+            content_id = self.create["content_id"] + self.created
+        world = world_id_named(self.worlds, pending["world_name"]) if pending["world_name"] else None
+        if world is None:
+            world = self.create.get("world_id")
+        spec = {"content_id": content_id, "char_id": self.create["char_id"] + self.created,
+                "name": pending["name"] or f"Created{self.created + 1}", "appearance_from": "@first",
+                "select_as": self.create["select_as"], "info": bytes(packet[REGISTER_INFO:REGISTER_INFO + CHARDATA_LEN])}
+        if world is not None:
+            spec["world_id"] = world
+        if pending["world_name"] and world_name(self.worlds, world) is None:
+            spec["world_name"] = pending["world_name"]
+        if "zone" in self.create:
+            spec["zone"] = self.create["zone"]
+        self.created += 1
+        self.adds.append(spec)
+        return spec
+
 
 # --- provider -----------------------------------------------------------------------------------------
 class Provider:
@@ -521,6 +615,8 @@ class Provider:
         self.worlds = fixture.get("worlds")
         self.profiles = {}
         self.sessions = {}  # session hash (data 0xA1 +12) -> account id
+        self.key_drift = {}  # session hash -> client key steps the server has not seen
+        self.pad_templates = {}  # session hash -> the client's last 0x24, reused as padding
         self.servers = []
 
     def log(self, event, **fields):
@@ -546,6 +642,8 @@ class Provider:
         if head is None:
             return packet
         command = head[1]
+        if command == S2C_LOGIN_GOOD:
+            self.key_drift[conn.get("hash")] = 0
         profile = self.profile(conn.get("account"))
         if profile is None:
             return packet
@@ -566,7 +664,20 @@ class Provider:
         return packet
 
     def answer_c2s(self, packet, conn):
-        """Return (packet to forward or None, local reply or None) for one client view packet."""
+        """Return (packet to forward or None, local reply or None) for one client view packet.
+
+        A local reply is counted as key drift: the client stepped its key counter, the server did not.
+        """
+        forward, reply = self.answer_view(packet, conn)
+        if forward is None and reply is not None:
+            request = header(packet)[1]
+            steps = key_steps(request, header(reply)[1])
+            if steps:
+                ident = conn.get("hash")
+                self.key_drift[ident] = self.key_drift.get(ident, 0) + steps
+        return forward, reply
+
+    def answer_view(self, packet, conn):
         head = header(packet)
         if head is None:
             return packet, None
@@ -586,9 +697,34 @@ class Provider:
             code = profile.login["list_error"]
             self.log("local", cmd=f"{command:#04x}", reply="error", code=code)
             return None, encode_error(code)
-        if command == C2S_GET_WORLDS and self.worlds is not None:
-            self.log("local", cmd="0x24", reply="worlds", sent=len(self.worlds))
-            return None, encode_worlds(self.worlds)
+        if command == C2S_GET_WORLDS:
+            # Forwarded so that the server counts it; rewrite_s2c replaces the 0x23 it returns.
+            self.pad_templates[ident] = bytes(packet)
+            return packet, None
+        if command == C2S_NAME_CHECK:
+            pending = profile.note_name_check(packet)
+            reply = profile.replies["name_check"]
+            if reply == "forward":
+                return packet, None
+            if reply == "ok":
+                self.log("local", cmd="0x22", reply="ok", **pending)
+                return None, encode_ok()
+            profile.pending = None
+            self.log("local", cmd="0x22", reply="error", code=reply, **pending)
+            return None, encode_error(reply)
+        if command == C2S_REGISTER:
+            reply = profile.replies["register"]
+            if reply == "forward":
+                profile.pending = None
+                return packet, None
+            if reply == "ok":
+                spec = profile.register(packet)
+                self.log("local", cmd="0x21", reply="ok", content_id=spec["content_id"], name=spec["name"],
+                         world_id=spec.get("world_id"), info_bytes=len(spec["info"]))
+                return None, encode_ok()
+            profile.pending = None
+            self.log("local", cmd="0x21", reply="error", code=reply)
+            return None, encode_error(reply)
         if len(packet) < REQ_NAME:
             return packet, None
         content_id = struct.unpack_from("<I", packet, REQ_CONTENT_ID)[0]
@@ -625,6 +761,10 @@ class Provider:
                 self.log("local", cmd="0x14", reply="ok", content_id=content_id)
             elif command == C2S_WORLD_PICK:
                 world = struct.unpack_from("<I", packet, REQ_WORLD_ID)[0]
+                moved = {"world_id": world}
+                if world_name(self.worlds, world):
+                    moved["world_name"] = world_name(self.worlds, world)
+                profile.overrides.setdefault(content_id, {}).update(moved)
                 self.log("local", cmd="0x2b", reply="ok", content_id=content_id, world_id=world)
             else:
                 self.log("local", cmd=f"{command:#04x}", reply="ok", content_id=content_id)
@@ -686,6 +826,9 @@ class Provider:
                     break
                 forward, reply = self.answer_c2s(packet, conn)
                 if forward is not None:
+                    head = header(forward)
+                    if head is not None and head[1] != C2S_LOGIN:
+                        await self.settle_key(conn, server_writer)
                     server_writer.write(forward)
                     await server_writer.drain()
                 if reply is not None:
@@ -696,11 +839,48 @@ class Provider:
         finally:
             server_writer.close()
 
+    def pad_packet(self, ident):
+        template = self.pad_templates.get(ident)
+        packet = bytearray(template) if template is not None else build(C2S_GET_WORLDS, PAD_SIZE)
+        packet[IDENT] = ident or bytes(16)
+        return bytes(packet)
+
+    async def settle_key(self, conn, server_writer):
+        """Send padding 0x24 requests until the server's key counter matches the client's.
+
+        Each 0x24 and its 0x23 (or 0x04) reply step the server twice; view_s2c drops the reply.
+        An odd drift cannot be repaired: LSB has no request that steps once and still replies.
+        """
+        ident = conn.get("hash")
+        drift = self.key_drift.get(ident, 0)
+        while drift >= 2:
+            waiter = asyncio.get_running_loop().create_future()
+            conn.setdefault("pad", []).append(waiter)
+            server_writer.write(self.pad_packet(ident))
+            await server_writer.drain()
+            try:
+                reply = await asyncio.wait_for(waiter, PAD_TIMEOUT)
+            except asyncio.TimeoutError:
+                conn["pad"].remove(waiter)
+                self.log("key_pad_timeout", drift=drift)
+                break
+            drift -= key_steps(C2S_GET_WORLDS, reply)
+            self.key_drift[ident] = drift
+            self.log("key_pad", reply=f"{reply:#04x}", drift=drift)
+        if drift:
+            self.log("key_drift", drift=drift, note="map key will not match the server")
+
     async def view_s2c(self, reader, writer, conn):
         try:
             async for packet in frames(reader):
                 if packet is None:
                     break
+                head = header(packet)
+                if conn.get("pad") and head is not None and head[1] in (S2C_WORLD_LIST, S2C_ERROR):
+                    waiter = conn["pad"].pop(0)
+                    if not waiter.done():
+                        waiter.set_result(head[1])
+                    continue
                 writer.write(bytes(self.rewrite_s2c(packet, conn)))
                 await writer.drain()
         except (ConnectionError, OSError):

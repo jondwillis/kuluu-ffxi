@@ -210,12 +210,80 @@ class LocalAnswers(unittest.TestCase):
         self.assertIsNone(forward)
         self.assertEqual(struct.unpack_from("<I", reply, 0x20)[0], 0x139)
 
-    def test_world_request_answered_from_fixture(self):
+    def test_world_request_forwarded_and_reply_rewritten(self):
         provider = lp.Provider(lp.validate({"schema": lp.SCHEMA, "worlds": [{"id": 3, "name": "Three"}],
                                             "accounts": {"*": {}}}))
-        forward, reply = provider.answer_c2s(c2s(0x24, 0x2C), {})
+        packet = c2s(0x24, 0x2C)
+        self.assertEqual(provider.answer_c2s(packet, {}), (packet, None))  # the server must count it
+        upstream = lp.encode_worlds([{"id": 0x20, "name": "Trial"}])
+        self.assertEqual(lp.decode_worlds(provider.rewrite_s2c(upstream, {})), [{"id": 3, "name": "Three"}])
+
+    def test_name_check_and_register_create_a_roster_entry(self):
+        provider = lp.Provider(lp.validate({
+            "schema": lp.SCHEMA, "worlds": [{"id": 1, "name": "One"}, {"id": 2, "name": "Two"}],
+            "accounts": {"*": {"replies": {"name_check": "ok", "register": "ok"},
+                               "create": {"world_id": 1, "select_as": "Shadecheck"}}}}))
+        profile = provider.profile(None)
+        profile.roster([lp.decode_entry(upstream_entry(10, 0x10, "Shadecheck")), lp.decode_entry(empty_entry(12))])
+        # Reference shapes: 0x22 is 0x60 bytes with the world name at +0x40; 0x21 is 0x90 with the info block.
+        check = c2s(0x22, 0x60, [(0x1C, "<I", 12), (0x20, "s", "Newborn"), (0x40, "s", "Two")])
+        forward, reply = provider.answer_c2s(check, {})
         self.assertIsNone(forward)
-        self.assertEqual(lp.decode_worlds(reply), [{"id": 3, "name": "Three"}])
+        self.assertEqual(lp.header(reply), (0x20, 0x03))
+        info = bytes(range(1, 0x61))
+        register = bytearray(c2s(0x21, 0x90, [(0x1C, "<I", 12)]))
+        register[0x30:0x90] = info
+        forward, reply = provider.answer_c2s(bytes(register), {})
+        self.assertIsNone(forward)
+        self.assertEqual(lp.header(reply), (0x20, 0x03))
+        out = lp.decode_roster(provider.rewrite_s2c(lp.encode_roster(
+            [upstream_entry(10, 0x10, "Shadecheck"), empty_entry(12)]), {}))
+        self.assertEqual([(e["content_id"], e["name"], e["world_id"], e["world_name"]) for e in out],
+                         [(10, "Shadecheck", 0, "Upstream"), (12, "Newborn", 2, "Two")])
+        self.assertEqual(out[1]["raw"][0x2C:0x8C], info)  # the info block goes back where the client read it
+        self.assertEqual([e["content_id"] for e in profile.data_list(
+            [{"content_id": 10, "char_id": 0x10, "world_id": 0}, {"content_id": 12, "char_id": 0, "world_id": 0}])],
+            [10, 12])
+        select = c2s(0x07, 0x58, [(0x1C, "<I", 12), (0x24, "s", "Newborn")])
+        forward, _ = provider.answer_c2s(select, {})
+        self.assertEqual(struct.unpack_from("<I", forward, 0x1C)[0], 10)
+
+    def test_kuluu_shaped_create_uses_fixture_world(self):
+        provider = lp.Provider(lp.validate({
+            "schema": lp.SCHEMA, "worlds": [{"id": 1, "name": "One"}, {"id": 2, "name": "Two"}],
+            "accounts": {"*": {"replies": {"name_check": "ok", "register": "ok"}, "create": {"world_id": 2}}}}))
+        provider.profile(None).roster([lp.decode_entry(upstream_entry(10, 0x10, "Shadecheck"))])
+        provider.answer_c2s(c2s(0x22, 0x40, [(0x20, "s", "Kuluuborn")]), {})
+        _, reply = provider.answer_c2s(c2s(0x21, 0x40, [(0x30, "B", 7), (0x3C, "B", 4)]), {})
+        self.assertEqual(lp.header(reply), (0x20, 0x03))
+        out = lp.decode_roster(provider.rewrite_s2c(lp.encode_roster([upstream_entry(10, 0x10, "Shadecheck")]), {}))
+        created = out[1]
+        self.assertEqual((created["content_id"], created["char_id"], created["name"], created["world_name"]),
+                         (900901, 0xF00901, "Kuluuborn", "Two"))
+        self.assertEqual(created["race"], 7)
+        self.assertEqual(created["raw"][0x38], 4)  # packet +0x3C lands at entry +0x38
+        self.assertEqual(created["raw"][0x50], 0x5A)  # bytes past Kuluu's 0x10 info bytes keep the template
+
+    def test_name_check_error_code(self):
+        provider = lp.Provider(lp.validate({"schema": lp.SCHEMA, "accounts": {"*": {
+            "replies": {"name_check": 313, "register": "ok"}}}}))
+        _, reply = provider.answer_c2s(c2s(0x22, 0x60, [(0x20, "s", "Taken")]), {"hash": SESSION})
+        self.assertEqual(struct.unpack_from("<I", reply, 0x20)[0], 313)
+        self.assertEqual(provider.key_drift[SESSION], 2)  # 0x22 is one of the requests whose 0x04 steps
+
+    def test_key_drift_per_local_answer(self):
+        provider = self.provider(roster={"add": [{"content_id": 900, "char_id": 1, "name": "Synth"}]},
+                                 replies={"rename": "ok", "select": 7, "delete": "ok"})
+        conn = {}
+        provider.answer_c2s(c2s(0x28, 0x44, [(0x1C, "<I", 900), (0x24, "s", "Other")]), conn)
+        self.assertEqual(provider.key_drift[SESSION], 2)
+        provider.answer_c2s(c2s(0x07, 0x58, [(0x1C, "<I", 900)]), conn)  # request steps, its 0x04 does not
+        self.assertEqual(provider.key_drift[SESSION], 3)
+        provider.rewrite_s2c(lp.seal(lp.build(0x05, 0x28)), conn)
+        self.assertEqual(provider.key_drift[SESSION], 0)
+        self.assertEqual(lp.key_steps(0x26, 0x05), 0)
+        self.assertEqual(lp.key_steps(0x24, 0x04), 2)
+        self.assertEqual(lp.key_steps(0x14, 0x04), 1)
 
     def test_select_alias_rewrites_ids_and_name(self):
         provider = self.provider(roster={"add": [{"content_id": 900, "char_id": 0x900, "name": "Synth",
@@ -290,6 +358,32 @@ class Fixtures(unittest.TestCase):
                 fx = lp.load_fixture(path)
                 self.assertTrue(fx.get("serves"))
 
+    def test_fixture_replies_round_trip(self):
+        upstream = lp.encode_roster([upstream_entry(10, 0x10, "Shadecheck"), empty_entry(12)])
+        for path in sorted(FIXTURES.glob("*.json")):
+            with self.subTest(path=path.name):
+                fx = lp.load_fixture(path)
+                provider = lp.Provider(fx)
+                roster = provider.rewrite_s2c(bytes(upstream), {})
+                self.assertTrue(lp.sealed(roster))
+                names = [e["name"] for e in lp.decode_roster(roster)]
+                for add in fx["accounts"]["*"].get("roster", {}).get("add", []):
+                    self.assertIn(add["name"], names)
+                if fx.get("worlds"):
+                    worlds = provider.rewrite_s2c(lp.encode_worlds([{"id": 0x20, "name": "Trial"}]), {})
+                    self.assertTrue(lp.sealed(worlds))
+                    self.assertEqual(lp.decode_worlds(worlds), fx["worlds"])
+
+    def test_roster_states_fixture(self):
+        provider = lp.Provider(lp.load_fixture(FIXTURES / "roster-states.json"))
+        out = lp.decode_roster(provider.rewrite_s2c(
+            lp.encode_roster([upstream_entry(10, 0x10, "Shadecheck"), empty_entry(12)]), {}))
+        self.assertEqual([(e["name"], e["world_name"], e["rename_required"], e["race_change"]) for e in out],
+                         [("Shadecheck", "Kuluuone", False, False), ("Otherworld", "Kuluutwo", False, False),
+                          ("Renameme", "Kuluuone", True, False), ("Racechange", "Kuluuone", False, True),
+                          (" ", "", False, False)])  # the upstream empty slot stays for Create Character
+        self.assertEqual(out[0]["equipment"], out[1]["equipment"])  # appearance_from "@first"
+
     def test_invalid_fixtures(self):
         bad = [
             {"schema": "x", "accounts": {"*": {}}},
@@ -300,6 +394,9 @@ class Fixtures(unittest.TestCase):
             {"schema": lp.SCHEMA, "accounts": {"*": {"replies": {"rename": "maybe"}}}},
             {"schema": lp.SCHEMA, "worlds": [{"id": 1, "name": "A"}],
              "accounts": {"*": {"roster": {"add": [{"content_id": 1, "char_id": 1, "name": "X", "world_id": 2}]}}}},
+            {"schema": lp.SCHEMA, "accounts": {"*": {"replies": {"name_check": "ok"}}}},
+            {"schema": lp.SCHEMA, "worlds": [{"id": 1, "name": "A"}], "accounts": {"*": {"create": {"world_id": 2}}}},
+            {"schema": lp.SCHEMA, "accounts": {"*": {"create": {"colour": 1}}}},
         ]
         for case in bad:
             with self.subTest(case=json.dumps(case)):
@@ -313,6 +410,7 @@ class FakeUpstream:
     def __init__(self):
         self.view_seen = []
         self.servers = []
+        self.key = 0  # LSB's lobby key counter, counted as view_session.cpp does
 
     async def start(self):
         for handler in (self.auth, self.data, self.view, self.auth):
@@ -351,18 +449,25 @@ class FakeUpstream:
                 packet = head + await reader.readexactly(size - 4)
                 command = struct.unpack_from("<I", packet, 8)[0]
                 self.view_seen.append(packet)
+                self.key += lp.key_steps(command)
                 if command == 0x26:
                     reply = lp.build(0x05, 0x28)
                     struct.pack_into("<III", reply, 0x1C, 0x12345678, 0x0FFF, 0x1)
+                    self.key = 0x12345678 + 1  # view_session.cpp:569 seeds the counter from 0x05 +0x1C plus one
                 elif command == 0x1F:
                     reply = bytes(lp.encode_roster([upstream_entry(10, 0x10, "Shadecheck"), empty_entry(12)]))
+                elif command == 0x24:
+                    reply = lp.encode_worlds([{"id": 0x20, "name": "Trial"}])
                 elif command == 0x07:
                     reply = lp.build(0x0B, 0x48)
                     struct.pack_into("<I", reply, 0x1C, struct.unpack_from("<I", packet, 0x1C)[0])
                     reply[0x24:0x34] = packet[0x24:0x34]
                     struct.pack_into("<IIII", reply, 0x38, 0x0100007F, 54230, 0x0100007F, 54002)
+                    # Not a real field: the counter after this 0x0B steps it, which seeds the map key.
+                    struct.pack_into("<I", reply, 0x20, (self.key + 1) & 0xFFFFFFFF)
                 else:
                     continue
+                self.key += lp.key_steps(0, struct.unpack_from("<I", reply, 8)[0])
                 writer.write(bytes(lp.seal(reply)))
                 await writer.drain()
         except (asyncio.IncompleteReadError, ConnectionError):
@@ -374,12 +479,32 @@ async def read_ixff(reader):
     return head + await reader.readexactly(struct.unpack("<I", head)[0] - 4)
 
 
+class ClientKey:
+    """The client side of the key counter: every request sent and every reply received."""
+
+    def __init__(self):
+        self.value = 0
+        self.request = None
+
+    def sent(self, packet):
+        self.request = lp.header(packet)[1]
+        self.value += lp.key_steps(self.request)
+
+    def got(self, packet):
+        command = lp.header(packet)[1]
+        if command == 0x05:
+            self.value = struct.unpack_from("<I", packet, 0x1C)[0] + 1
+        else:
+            self.value += lp.key_steps(self.request, command) - lp.key_steps(self.request)
+
+
 class Loopback(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.upstream = FakeUpstream()
         ports = await self.upstream.start()
         fx = lp.load_fixture(FIXTURES / "rename-required.json")
         fx["worlds"] = [{"id": 1, "name": "One"}]
+        fx["accounts"]["*"]["replies"].update(name_check="ok", register="ok")
         self.provider = lp.Provider(fx, "127.0.0.1", ports)
         await self.provider.start((0, 0, 0, 0))
         self.ports = dict(zip(lp.PORT_NAMES, self.provider.ports()))
@@ -394,6 +519,8 @@ class Loopback(unittest.IsolatedAsyncioTestCase):
     async def connect(self, kind):
         reader, writer = await asyncio.open_connection("127.0.0.1", self.ports[kind])
         self.writers.append(writer)
+        if kind == "view":
+            self.view_reader = reader
         return reader, writer
 
     async def test_auth_and_search_pass_bytes_through(self):
@@ -447,8 +574,41 @@ class Loopback(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(lp.sealed(handoff))
 
         commands = [struct.unpack_from("<I", p, 8)[0] for p in self.upstream.view_seen]
-        self.assertEqual(commands, [0x26, 0x1F, 0x07])  # the 0x28 rename never reached the server
+        # The 0x28 rename never reached the server; one padding 0x24 replaced its two key steps.
+        self.assertEqual(commands, [0x26, 0x1F, 0x24, 0x07])
         self.assertEqual(self.upstream.view_seen[-1][0x24:0x34], b"Shadecheck" + bytes(6))
+
+    async def exchange(self, key, reader, writer, packet):
+        key.sent(packet)
+        writer.write(packet)
+        await writer.drain()
+        reply = await asyncio.wait_for(read_ixff(reader), 5)
+        key.got(reply)
+        return reply
+
+    async def test_key_counter_matches_after_rename_and_create(self):
+        _, view_writer = await self.connect("view")
+        view_reader = self.view_reader
+        key = ClientKey()
+        await self.exchange(key, view_reader, view_writer, c2s(0x26, 0x98))
+        worlds = await self.exchange(key, view_reader, view_writer, c2s(0x24, 0x2C))
+        self.assertEqual(lp.decode_worlds(worlds), [{"id": 1, "name": "One"}])
+        await self.exchange(key, view_reader, view_writer, c2s(0x1F, 0x2C))
+        await self.exchange(key, view_reader, view_writer,
+                            c2s(0x28, 0x44, [(0x1C, "<I", 900201), (0x24, "s", "Freshname")]))
+        await self.exchange(key, view_reader, view_writer,
+                            c2s(0x22, 0x60, [(0x1C, "<I", 12), (0x20, "s", "Newborn"), (0x40, "s", "One")]))
+        await self.exchange(key, view_reader, view_writer, c2s(0x21, 0x90, [(0x1C, "<I", 12), (0x30, "<H", 3)]))
+        roster = await self.exchange(key, view_reader, view_writer, c2s(0x1F, 0x2C))
+        self.assertEqual([(e["name"], e["content_id"]) for e in lp.decode_roster(roster)],
+                         [("Shadecheck", 10), ("Freshname", 900201), ("Newborn", 12)])
+        handoff = await self.exchange(key, view_reader, view_writer,
+                                      c2s(0x07, 0x58, [(0x1C, "<I", 12), (0x24, "s", "Newborn")]))
+        self.assertEqual(lp.header(handoff), (0x48, 0x0B))
+        self.assertEqual(struct.unpack_from("<I", handoff, 0x20)[0], key.value)
+        commands = [struct.unpack_from("<I", p, 8)[0] for p in self.upstream.view_seen]
+        self.assertEqual(commands, [0x26, 0x24, 0x1F, 0x24, 0x24, 0x24, 0x1F, 0x07])
+        self.assertTrue(all(p[0x0C:0x1C] == SESSION for p in self.upstream.view_seen))
 
 
 if __name__ == "__main__":
