@@ -1,0 +1,261 @@
+{
+ "actor": "survey-5ef9-w16",
+ "date": "2026-12-03",
+ "fixture_group": "delivery-fixture",
+ "owner_bead": "kuluu-next-558",
+ "host": "MacBookPro.lan (load 10 to 33 from concurrent workers; launches waited on the capacity gate)",
+ "server": "xi-trial (shared, no server:lock)",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_launch": "scripts/run-reference.py --reference-profile baseline --accept-agreement, control port 54516 (leased), 1280x720; effective baseline profile as launched by the script (no enhancement flags passed)",
+  "kuluu_executable": "/tmp/w16/kuluu (copy of target/debug/kuluu built 2026-12-03 12:32)",
+  "kuluu_sha256": "56dab6d0385fa32aa4cb4f762b13e9fc0519121c6c52ca788224b09a8d957b5f",
+  "kuluu_git_commit": "cb0f5d407e3c0ee40626c3ae4b297ad7448885b3 (HEAD at launch; the working tree held other sessions' uncommitted edits in ffxi-event and kuluu-session, so the binary may include them)",
+  "kuluu_launch": "scripts/run-client.py --executable /tmp/w16/kuluu --menu-profile baseline --graphics-profile minimal-ui (Reference Minimum, 30 FPS, UI scale 1.0, muted), key-drive 55516, agent socket /tmp/kuluu-w16.sock; captures are 2560x1440 physical",
+  "accounts": "tp11ref1203 (charid 60 Trialkr, reference) and tp11nat1203 (charid 61 Trialkk, Kuluu); provisioned from template char 10 (commit 'Register trial pair tp11'); sv2 pair skipped as dead",
+  "pids": "launch wrappers 37177 (reference) and 37178 (Kuluu) for session A; session B wrappers were not recorded (both exited after /shutdown)"
+ },
+ "fixture": {
+  "before_dump": "artifacts/survey-5ef9-w16/before.sql",
+  "after_dump": "artifacts/survey-5ef9-w16/after.sql (git-ignored; dump kept out of Git)",
+  "staging": "char_inventory slots 8-16 of both chars replaced with 17008, 18924, 138, 1488, 86, 1404, 16535, 16509, 5431 (qty 1, no exdata, so no augment); chars gmlevel 5 unchanged; level 21 WAR (clone of char 10), so no level change was needed. Session A: pos_zone 230 pos 0,0,0 moghouse 0. Session B: moghouse=charid, pos_zone 230.",
+  "gm_lines": [
+   "!pos -142 -6 47 230",
+   "!gotoname Auction Counter (failed: 'Auction not found'; the command takes one word)",
+   "!gotoname Auction_Counter (listed [1]-[4] counters)",
+   "!gotoname Auction_Counter 1 (moved both to counter id 17719411 index 115)"
+  ],
+  "restore": "gen_restore.py before.sql + sql.sh; re-dump after.sql: every INSERT outside the chars table is byte identical (96 of 96 rows). chars read back gmlevel 5, moghouse 0, pos_zone 234, pos 600.039,-0.425,-333.177. accounts_sessions rows deleted (0 left). No delivery_box rows exist for either char; nothing was sent.",
+  "equip_change": "/equip main 'Aspir Knife' on both chars (char_equip row); restored by the dump."
+ },
+ "trials": [
+  {
+   "id": "T1-equipment",
+   "inputs": [
+    "/equip main \"Aspir Knife\" (both)",
+    "- (menu), Down, Enter (Equipment)",
+    "cursor on Main slot; Enter into list; Down x3 (Bronze Sword) and Down (Agni's Staff)"
+   ],
+   "frames": {
+    "reference": [
+     "artifacts/survey-5ef9-w16/ref-03-equip.png",
+     "artifacts/survey-5ef9-w16/ref-05-eq-bronze.png",
+     "artifacts/survey-5ef9-w16/ref-06-eq-agni.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-5ef9-w16/kul-03-equip.png",
+     "artifacts/survey-5ef9-w16/kul-05-eq-bronze.png",
+     "artifacts/survey-5ef9-w16/kul-06-eq-agni.png"
+    ],
+    "crop": "artifacts/survey-5ef9-w16/crop-03-equip.png"
+   },
+   "result": "Aspir Knife (Alt, Ex): both show Alt then Ex; reference draws them at the card's right edge, Kuluu right after the title text. No-badge swords show none in either. The equip list differs: the reference lists Agni's Staff (grey, Lv.80), Kuluu does not list it, so Agni's Ex-only card was not reachable in Kuluu through Equipment."
+  },
+  {
+   "id": "T2-shop",
+   "inputs": [
+    "!pos -142 -6 47 230",
+    "reference: target index 21 + Enter; Kuluu: agent action talk Benaige (17719317, index 21)",
+    "Down, Enter (Sell)",
+    "Down through 17008, 18924, 138, 1488, 86, 1404, 16535 (sell list bottom card)"
+   ],
+   "frames": {
+    "reference": [
+     "artifacts/survey-5ef9-w16/ref-09-sell.png",
+     "artifacts/survey-5ef9-w16/ref-10-shop-mmm.png",
+     "artifacts/survey-5ef9-w16/ref-12-shop-tree.png",
+     "artifacts/survey-5ef9-w16/ref-15-shop-genbu.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-5ef9-w16/kul-09-sell.png",
+     "artifacts/survey-5ef9-w16/kul-10-shop-mmm.png",
+     "artifacts/survey-5ef9-w16/kul-12-shop-tree.png",
+     "artifacts/survey-5ef9-w16/kul-15-shop-genbu.png"
+    ],
+    "crop": "artifacts/survey-5ef9-w16/crop-shop-all.png"
+   },
+   "result": "Presence matches for all 7 cards. Alt alone ('A' egg), Ex alone (Agni), Rare alone (SD tree), Alt+Ex (Reg. MMM ball) and none (Bronze sword) match in content and order. Order differs for Jeunoan tree (reference Alt, Rare, Ex; Kuluu Rare, Alt, Ex) and Seal of Genbu (reference Alt, Rare; Kuluu Rare, Alt). Placement: reference at card right edge, Kuluu after the title."
+  },
+  {
+   "id": "T3-auction",
+   "inputs": [
+    "!gotoname Auction_Counter 1",
+    "reference: target 115 + Enter; Kuluu: agent talk 17719411/115",
+    "Down, Enter (Sell), Down x10 to 'A' egg, then one Down each to SD tree, Genbu, Bronze sword"
+   ],
+   "frames": {
+    "reference": [
+     "artifacts/survey-5ef9-w16/ref-21-auc-sell.png",
+     "artifacts/survey-5ef9-w16/ref-22-auc-egg.png",
+     "artifacts/survey-5ef9-w16/ref-23-auc-sdtree.png",
+     "artifacts/survey-5ef9-w16/ref-24-auc-genbu.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-5ef9-w16/kul-21-auc-sell.png",
+     "artifacts/survey-5ef9-w16/kul-22-auc-egg.png",
+     "artifacts/survey-5ef9-w16/kul-23-auc-sdtree.png",
+     "artifacts/survey-5ef9-w16/kul-24-auc-genbu.png"
+    ],
+    "crop": "artifacts/survey-5ef9-w16/crop-auc-all.png"
+   },
+   "result": "Contrary to the runsheet note, Kuluu draws badges on the Auction sell card. 'A' egg (Alt) and SD tree (Rare) match; Seal of Genbu differs in order (reference Alt, Rare; Kuluu Rare, Alt). Ex items (MMM ball, Agni, Jeunoan) are greyed and unsellable in both, so no Ex card was reachable here."
+  },
+  {
+   "id": "T4-check",
+   "inputs": [
+    "both at the auction counter, 0 yalms apart (not 2.4)",
+    "/check Trialkk (reference), /check Trialkr (Kuluu)",
+    "reference: Up x4 then Up to the Main slot (a first Up batch was dropped); Kuluu selects Main by default"
+   ],
+   "frames": {
+    "reference": [
+     "artifacts/survey-5ef9-w16/ref-31-check2.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-5ef9-w16/kul-30-check.png"
+    ],
+    "crop": "artifacts/survey-5ef9-w16/crop-check.png"
+   },
+   "result": "Aspir Knife card on the check window shows Alt then Ex in both. Reference places badges at the card right edge; Kuluu after the title. Only an Alt+Ex item was checkable (Rare items are not equippable)."
+  },
+  {
+   "id": "T5-delivery-card",
+   "inputs": [
+    "session B in own Mog House (zone 230)",
+    "/target Moogle + Enter (Kuluu opened the Mog menu; reference needed a second Enter)",
+    "Down, Enter (Delivery Box); Down, Enter (Send)",
+    "Enter recipient: Kuluu key-drive text 'Trialkk'; reference chat_input text 'Trialkk' (typed keys were ignored by the string dialog)",
+    "Enter, Down, Enter (recipient OK), Enter (slot), Enter (item list); Down x7 then Down per item"
+   ],
+   "frames": {
+    "reference": [
+     "artifacts/survey-5ef9-w16/ref-42-send.png",
+     "artifacts/survey-5ef9-w16/ref-50-mmm.png",
+     "artifacts/survey-5ef9-w16/ref-52-jtree.png",
+     "artifacts/survey-5ef9-w16/ref-55-genbu.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-5ef9-w16/kul-42-send.png",
+     "artifacts/survey-5ef9-w16/kul-50-mmm.png",
+     "artifacts/survey-5ef9-w16/kul-52-jtree.png",
+     "artifacts/survey-5ef9-w16/kul-55-genbu.png"
+    ]
+   },
+   "result": "Both open the same Deliveries window and show the bottom item card with badges. MMM ball (Alt, Ex), Agni (Ex), 'A' egg (Alt), SD tree (Rare) match. Jeunoan tree: reference Alt, Rare, Ex; Kuluu Rare, Alt, Ex. Seal of Genbu: reference Alt, Rare; Kuluu Rare, Alt."
+  },
+  {
+   "id": "T6-send-list-marks",
+   "inputs": [
+    "same window as T5; read row colours for all ten visible rows and after scrolling to 'A' egg, SD tree, Seal of Genbu, Bronze sword"
+   ],
+   "frames": {
+    "reference": [
+     "artifacts/survey-5ef9-w16/ref-49-list.png",
+     "artifacts/survey-5ef9-w16/ref-53-egg.png",
+     "artifacts/survey-5ef9-w16/ref-55-genbu.png",
+     "artifacts/survey-5ef9-w16/ref-56-bronze.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-5ef9-w16/kul-49-list.png",
+     "artifacts/survey-5ef9-w16/kul-53-egg.png",
+     "artifacts/survey-5ef9-w16/kul-55-genbu.png",
+     "artifacts/survey-5ef9-w16/kul-56-bronze.png"
+    ]
+   },
+   "result": "Rows grey identically in both for Hume Slacks, Hume Tunic, Hume M Gloves, Reg. MMM Ball, Agni's Staff and Jeunoan Tree (greyed rows are not deliverable); white in both for Lizard Egg, Onion Swords, Adventurer Cpn., 'A' Egg, San d'Orian Tree, Bronze Sword. Seal of Genbu (Rare, Alt; flag word 0xB054) is grey in the reference and white in Kuluu. The reference appears to grey on a flag Kuluu does not test; the cause is not established. Nothing was sent."
+  }
+ ],
+ "scoring": [
+  {
+   "gap_scenario": "Rare, Ex and Alt badges on the Auction, Check, Delivery, Shop and Equipment detail cards",
+   "result": "partial",
+   "rows": [
+    {
+     "row": "delivery: Equipment detail card badges (Alt, Ex)",
+     "status": "matched",
+     "note": "presence and order; badge position at card edge vs after the title is inside the layout tolerance"
+    },
+    {
+     "row": "delivery: Shop detail card badge order on Rare plus Alt items (Seal of Genbu, Jeunoan tree)",
+     "status": "different"
+    },
+    {
+     "row": "delivery: Auction detail card badge order on a Rare plus Alt item (Seal of Genbu)",
+     "status": "different"
+    },
+    {
+     "row": "delivery: Delivery detail card badge order on Rare, Alt items (Seal of Genbu, Jeunoan tree)",
+     "status": "different"
+    },
+    {
+     "row": "delivery: Check detail card badges (Alt, Ex on Aspir Knife)",
+     "status": "matched"
+    },
+    {
+     "row": "delivery: Shop, Auction and Delivery detail cards: single-badge and Alt+Ex presence",
+     "status": "matched"
+    }
+   ],
+   "reason_class": "needs-fix",
+   "reason": "Kuluu orders Rare before Alt. The reference draws Alt left of Rare and Ex. The reference order is confirmed on the Shop, Auction and Delivery cards, as on the Items card.",
+   "paired_part": "All five surfaces were opened in both clients. Cards observed: Equipment (Aspir Knife), Shop and Delivery (MMM ball, Agni, Jeunoan tree, 'A' egg, SD tree, Seal of Genbu, Bronze sword), Auction ('A' egg, SD tree, Seal of Genbu, Bronze sword), Check (Aspir Knife).",
+   "residual_branches": [
+    "Equipment card on a Rare plus Alt item: none is equippable, so unreachable",
+    "Ex-only and Rare, Alt, Ex cards on Auction: Ex items are greyed and unsellable in both clients",
+    "Equipment Ex-only card (Agni's Staff): Kuluu does not list it for a level 21 character; the reference lists it greyed",
+    "Aug badge and Tmp on these surfaces: no augmented or temporary staged item (exdata was NULL)",
+    "Check card for Rare items: unreachable"
+   ],
+   "needs": "Kuluu order fix (kuluu-next-558 implementation) before the Shop, Auction and Delivery order rows can re-score matched; paired re-trial after the fix.",
+   "evidence": [
+    "artifacts/survey-5ef9-w16/crop-03-equip.png",
+    "artifacts/survey-5ef9-w16/crop-shop-all.png",
+    "artifacts/survey-5ef9-w16/crop-auc-all.png",
+    "artifacts/survey-5ef9-w16/crop-check.png",
+    "artifacts/survey-5ef9-w16/ref-52-jtree.png",
+    "artifacts/survey-5ef9-w16/kul-52-jtree.png"
+   ],
+   "new_kuluu_defect": "Kuluu draws Rare before Alt on detail cards (Rare, Alt, Ex; Rare, Alt). The reference draws Alt, Rare, Ex, with Alt leftmost. Same defect as the Items-menu card row. Also: the Equipment list omits Agni's Staff, which the reference lists greyed for a level 21 character (new, undecided: needs a reference check of the level filter)."
+  },
+  {
+   "gap_scenario": "Delivery send list marks items that can be delivered to another character",
+   "result": "partial",
+   "rows": [
+    {
+     "row": "delivery: Delivery send list greying of Ex and unsendable rows",
+     "status": "matched",
+     "note": "six greyed and six white rows identical"
+    },
+    {
+     "row": "delivery: Delivery send list marks an Alt Rare item (Seal of Genbu)",
+     "status": "different"
+    }
+   ],
+   "reason_class": "needs-fix",
+   "reason": "Reference greys Seal of Genbu (flag 0xB054, Rare and Alt) in the send list. Kuluu shows it white. Alt items without Rare ('A' egg) are white in both.",
+   "paired_part": "Send list opened in both clients with the same inventory; ten visible rows plus 'A' egg, SD tree, Seal of Genbu and Bronze sword compared.",
+   "residual_branches": [
+    "Cause of the Genbu grey is unresolved: collect the reference rule (flag bit or key-item type) by static research or by testing items with single flag bits",
+    "Send with a real recipient on another account (Alt means same-account): not done, nothing was sent",
+    "Alt items on a second account: client does not test the account (item-badge-research note)"
+   ],
+   "needs": "Reference research on the send-list eligibility test, then a Kuluu fix, then re-trial.",
+   "evidence": [
+    "artifacts/survey-5ef9-w16/ref-55-genbu.png",
+    "artifacts/survey-5ef9-w16/kul-55-genbu.png",
+    "artifacts/survey-5ef9-w16/ref-49-list.png",
+    "artifacts/survey-5ef9-w16/kul-49-list.png"
+   ],
+   "new_kuluu_defect": "Seal of Genbu is sendable (white) in the Kuluu send list and greyed in the reference."
+  }
+ ],
+ "setup_notes": [
+  "gotoname takes a single word: use Auction_Counter plus an index.",
+  "Reference string dialog ignores typed key events; chat_input fills it.",
+  "Reference 'keys' arrays can be dropped; send arrow keys one per call.",
+  "Reference capture writes an XIF1 file; convert with tools/replay.py png().",
+  "Both characters shared one spot, so the Check pair stood at 0 yalms."
+ ],
+ "leases": "account tp11ref1203, tp11nat1203, reference-port 54516, kuluu-keydrive-port 55516: release pending at commit"
+}

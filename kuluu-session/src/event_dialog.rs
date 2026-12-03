@@ -2285,6 +2285,7 @@ fn frame_to_dialog(
         let text = substitute_entity_names(text, &params, items);
         let text = clear_event_chocobo_names(text);
         let text = substitute_title_names(text, &params, items);
+        let text = substitute_naming_words(text, &params, items);
         let text = substitute_mission_names(text, &params, items);
         substitute_weather_names(substitute_area_names(text, &params, items), &params, items)
     };
@@ -2510,6 +2511,7 @@ pub struct ItemWording {
     weather: std::sync::OnceLock<Option<ffxi_dat::weather_names::WeatherNames>>,
     key_items: std::sync::OnceLock<ffxi_dat::KeyItemTextTable>,
     titles: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
+    naming_words: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
     missions: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     quests: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
 }
@@ -2523,6 +2525,7 @@ impl ItemWording {
             weather: std::sync::OnceLock::new(),
             key_items: std::sync::OnceLock::new(),
             titles: std::sync::OnceLock::new(),
+            naming_words: std::sync::OnceLock::new(),
             missions: std::sync::OnceLock::new(),
             quests: std::sync::OnceLock::new(),
         }
@@ -2549,6 +2552,30 @@ impl ItemWording {
             })
             .get(title_id)
             .filter(|name| !name.is_empty())
+            .map(str::to_string)
+    }
+
+    /// A wording with the naming words given, for tests without an install.
+    #[cfg(test)]
+    fn with_naming_words(table: ffxi_dat::MenuTextTable) -> Self {
+        let wording = Self::default();
+        let _ = wording.naming_words.set(table);
+        wording
+    }
+
+    /// The chocobo naming word at zero-based `index` of the install's word
+    /// table. An index past the table, or an empty entry, is unresolved.
+    fn naming_word(&self, index: u16) -> Option<String> {
+        self.naming_words
+            .get_or_init(|| match self.root.as_deref() {
+                Some(root) => ffxi_dat::MenuTextTable::open_from_root(
+                    root,
+                    ffxi_dat::menu_text::NAMING_WORD_FILE_ID,
+                ),
+                None => ffxi_dat::MenuTextTable::default(),
+            })
+            .get(index)
+            .filter(|word| !word.is_empty())
             .map(str::to_string)
     }
 
@@ -2854,6 +2881,20 @@ pub fn substitute_area_names(text: String, params: &[i32], wording: &ItemWording
 pub fn substitute_title_names(text: String, params: &[i32], wording: &ItemWording) -> String {
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_TITLE, &|index| {
         wording.title_name(u16::try_from(*params.get(index)?).ok()?)
+    })
+}
+
+/// Resolve `{NamingWord:N}`: `params[N]` is a zero-based index into the
+/// install's chocobo naming word table. The naming word lists of the
+/// chocobo raising events (zone 230 entry 10699) use it. The reference's
+/// output for an index outside the table is not observed, so it prints
+/// nothing here.
+pub fn substitute_naming_words(text: String, params: &[i32], wording: &ItemWording) -> String {
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_NAMING_WORD, &|index| {
+        let word = u16::try_from(*params.get(index)?)
+            .ok()
+            .and_then(|word| wording.naming_word(word));
+        Some(word.unwrap_or_default())
     })
 }
 
@@ -6407,6 +6448,22 @@ pub(crate) mod tests {
                 "{Title:0}."
             );
         }
+    }
+
+    #[test]
+    fn naming_words_print_the_table_entry_each_parameter_indexes() {
+        let wording = ItemWording::with_naming_words(ffxi_dat::MenuTextTable::from_entries(vec![
+            "G".to_string(),
+            "Ace".to_string(),
+            "Zero".to_string(),
+        ]));
+        let text = "{NamingWord:0}|{NamingWord:1}|{NamingWord:2}|{NamingWord:3}|{NamingWord:4}";
+        // Parameter 2 is past the table, 3 is negative, 4 is not carried.
+        let params = [2, 0, 99, -1];
+        assert_eq!(
+            substitute_naming_words(text.to_string(), &params, &wording),
+            "Zero|G|||{NamingWord:4}"
+        );
     }
 
     fn drain(rx: &mut tokio::sync::broadcast::Receiver<AgentEvent>) -> Vec<AgentEvent> {

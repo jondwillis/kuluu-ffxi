@@ -13701,12 +13701,58 @@
    "existing_row": null,
    "residual_of": "delivery: Mark items that can be delivered to another character on the same account",
    "reachability": "Two same-account characters with Rare/Ex/Alt items; open each card in both clients (verify Bead kuluu-next-558).",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; Items-menu card already paired.",
+   "state": "scored: partial, badge order different needs-fix (kuluu-next-zdd.116) 2026-12-03 (survey-5ef9-w16).",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Rare, Ex, Alt items in inventory; open each card type and compare badge order.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   },
+   "scorecard_rows": [
+    "delivery: Equipment detail card badges (Alt, Ex)",
+    "delivery: Check detail card badges (Alt, Ex on Aspir Knife)",
+    "delivery: Shop, Auction and Delivery detail cards: single-badge and Alt+Ex presence",
+    "delivery: Shop detail card badge order on Rare plus Alt items (Seal of Genbu, Jeunoan tree)",
+    "delivery: Auction detail card badge order on a Rare plus Alt item (Seal of Genbu)",
+    "delivery: Delivery detail card badge order on Rare, Alt items (Seal of Genbu, Jeunoan tree)"
+   ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Aug and Tmp badges on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "basis": "Residual after survey-5ef9-w16 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "delivery: Rare, Ex and Alt badges on the Auction, Check, Delivery, Shop and Equipment detail cards",
+   "reachability": "xi-trial: stage an augmented item (exdata) and a temporary item on a leased character; open each card in both clients.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w16); not yet trialled.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Augmented item via exdata and a temporary item; compare badge presence and order.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Equipment list: an Ex item above the character's level (Agni's Staff at level 21) is listed greyed in the reference and omitted in Kuluu",
+   "basis": "Residual after survey-5ef9-w16 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "delivery: Rare, Ex and Alt badges on the Auction, Check, Delivery, Shop and Equipment detail cards",
+   "reachability": "xi-trial: level 21 character holding Agni's Staff; open Equipment > main slot list in both clients; confirm the level filter rule.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w16); not yet trialled.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Level 21 character with Agni's Staff in inventory; compare the equipment list rows.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    }
   },
@@ -13720,12 +13766,35 @@
    "existing_row": null,
    "residual_of": "delivery: Mark items that can be delivered to another character on the same account",
    "reachability": "Two same-account characters; open the delivery send list with Alt and non-Alt items in both clients.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled.",
+   "state": "scored: partial, Seal of Genbu greying different needs-fix (kuluu-next-i0cp) 2026-12-03 (survey-5ef9-w16).",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Alt and non-Alt items in the delivery box; compare list marks.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   },
+   "scorecard_rows": [
+    "delivery: Delivery send list greying of Ex and unsendable rows",
+    "delivery: Delivery send list marks an Alt Rare item (Seal of Genbu)"
+   ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Delivery send of an Alt item to a character on another account, and Alt items on a second account",
+   "basis": "Residual after survey-5ef9-w16 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "delivery: Delivery send list marks items that can be delivered to another character",
+   "reachability": "xi-trial: two leased accounts; send an Alt item from one to the other in both clients and compare the refusal or acceptance text.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w16); not yet trialled.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Two accounts; attempt the send; do not keep the item moved (restore fixture).",
     "triaged": "survey-5ef9-w5 2026-12-03"
    }
   },
