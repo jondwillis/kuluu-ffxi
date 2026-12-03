@@ -122,7 +122,7 @@ Start: `!zone 48`. Stand idle out of battle. Record the Vana'diel clock; day or 
 **A1. Besieged 0x05E (shim)** (.27.65, .27.60, .27.60.1, gaps 222 and 505)
 1. `python3 scripts/synthetic_provider.py shim enable besieged-0x05e-region-info`, then `shim status`.
 2. Reference: open Region Info with `/bmap` (c2s 0x05A), choose the Besieged page. Kuluu: open Region Info, Besieged page.
-3. Expected (static, from the fixture): reference shows Arrapago level 12 and Imperial Standing 123456; the Conquest block is zero while the shim is on. Kuluu is expected to lack the Besieged page; record what is drawn. Do not predict the result in evidence.
+3. Expected (static, from the fixture): reference shows Arrapago level 12 and Imperial Standing 123456; the Conquest block is zero while the shim is on. Correction (hold 2, survey-4ce9-w11): Kuluu HAS the Besieged page (`RegionMap::Besieged`, `/besiegedmap`), but it is unpopulated: only the `Orders:` and `Battle Status:` headings and an empty Imperial Standing box. No 0x05E decoder exists in the Kuluu crates (grep, 2026-12-03). Record what is drawn. Do not predict the result in evidence.
 4. Capture: reference `xi.packets.last(false, 0x5E)` and a screenshot; Kuluu event log and a screenshot. Check that the reference Imperial Standing box (packet 0xB0 `%10d`) reads the 0x05E value.
 5. `shim disable`, reopen Region Info: LSB zero state returns (criterion 3 of `.27.65`).
 Scores: family `content`; `docs/besieged-paired-observations-<date>.json`.
@@ -258,3 +258,106 @@ Fixtures: `proto-waypoint-selbina-10012` (0616), `limbus-entry-temenos-1000-1031
 2. Limbus entry (gap 682, `kuluu-next-4bg1`). After `lock acquire`, run `render limbus-timelimit-0x075 --set "8:u32=<now-1009810800>" --name limbus-timelimit`. `!zone 37`, `!pos 584 0.62 64 37`, `!exec player:setLocalVar('synLimbus',1)`. Talk to Operator 16929279 twice (events 1031, 1032), then to Module 16929278 (event 1000). Capture the countdown box and the floor lines. Multi-player entry is not producible here.
 3. Furnace (gap 555, `kuluu-next-f6s0.27.40`). Stage `temenos_units` 100 and `!additem 16138`. `!exec player:setLocalVar('synSettle',1)`. Talk to the Furnace, pick Yes, read the printed option, set `synYes` if it is not 1. Repeat with 10 units for the shortfall line (zone text 7286). Events 1034-1039 stay unsettled.
 4. Clear every `syn*` local var and `lock release` as in Cleanup.
+
+## Remaining chunks (after hold 2)
+
+Author: survey-4ce9-w19, 2026-12-03. File-only preparation. Nothing here was run.
+Hold 2 (`docs/lock-bundle-4y3c-paired-observations-20261203.json`) ran only A1-A4: A1 and A2 `different/needs-fix`, A3 and A4 text matched. Use these chunks in place of the legs A5-F2 and the Appendix above. The leg text above still gives the exact steps; each chunk below gives the order, captures and scoring.
+Each chunk is one hold for one pair. All results carry `synthetic provider (not LSB-produced behaviour)`. Run chunks in order; stop after any chunk.
+
+### Premises re-verified (2026-12-03)
+
+Registry (read only): every fixture named below exists, including `camp-0x071-hdr`, `colonization-0x071-mode3`, `music-0x05f-*`, `proto-waypoint-selbina-10012`, `limbus-entry-temenos-1000-1031`, `limbus-timelimit-0x075`, `limbus-furnace-temenos-1033-1039`, `fishing-0x115-fight-serve-known`. There is no `besieged-0x05e-clear` fixture: the zero state is `shim disable`. `shim enable` keeps one fixture per role, so the Besieged and Colonization shims can run together; `shim disable` clears all kinds.
+Kuluu (grep of the crates):
+- Region Info: Besieged, Campaign and Colonization pages exist (`kuluu/src/view_native/conquest.rs`, `kuluu-render/src/hud/region_maps.rs`); no decoder for s2c 0x05E or 0x071 (owner `.27.61.2`). Allied Notes and Kinetic Units and Temenos Units rows exist in `kuluu-render/src/hud/currencies.rs`.
+- s2c 0x05F is decoded and sent as `MusicChanged` (`kuluu-session/src/session/mod.rs`), so A5 has a Kuluu half. Run it with `--sound` and `RUST_LOG=info,audio=info` (log line `0x05F MUSIC packet`).
+- Weather: the event VM treats 0x77 as `OP_STOP_CLOCK` with the hour operand only; the weather half is server-driven (`ffxi-event/src/vm.rs`). Kuluu has no restore at 0x78, so expect a difference on W1 and W2.
+- Character Models Displayed: slider only (`config_pages/misc.rs`); grep finds no render consumer, so expect no body-count change in Kuluu (to be observed, not assumed).
+- Absent in Kuluu: Maze 0x0AD view and picker, Coalition journal (`kuluu-next-zdd.26.3` open), Einherjar, Voidwatch, Limbus, Proto-Waypoint warp, Reive gauge. Record each as the Kuluu half of a `different` row only when the frames show it.
+
+### Map UDP check (every chunk, before any client launch)
+
+1. After `lock acquire` and the map `--force-recreate` (never `restart`), wait for `map-server is ready` in `docker logs xi-survey-map-1`; also check there is no `Cannot open file`.
+2. Read the counter: `docker exec xi-survey-map-1 grep '^Udp:' /proc/net/snmp` (second line, column `InDatagrams`). Send one datagram: `printf x | nc -u -w1 100.83.177.9 59430`. Read again. A counter that did not rise means a stale forward: force-recreate the map once more and recheck. Do not launch until it rises.
+3. After you SIGTERM a Kuluu client, wait for `Clearing map server session` before relaunch.
+4. Reference menus: Escape closes only when held 400 ms (`keys` with `hold_ms` 400).
+
+### GM line byte table (limit 130; keep new lines at or under 115)
+
+| Line | Bytes |
+| --- | --- |
+| `python3 scripts/synthetic_provider.py inject-command camp-0x071-z00 --delay 10` (also `-z13`, `-hdr`) | 86 |
+| `!inject synthetic/camp-0x071-z00.bin` (also `-z13`, `-hdr`) | 36 |
+| `!inject synthetic/music-0x05f-slot8-ignored.bin` (longest music line) | 48 |
+| `!exec xi.einherjar.settings.EINHERJAR_ENABLED = true` / `= false` | 52 / 53 |
+| `!exec GetNPCByID(17097390):setPos(500,-226.8,6,0)` | 49 |
+| `!exec player:setLocalVar('synWarp',1)` (synLimbus, synSettle: same form) | 37 |
+| `!exec player:messageSpecial(7293, 0, 12, 0)` | 43 |
+| `!exec for i=1,3 do local f=player:addItem({id=4469,quantity=1}) f:setExData({size=80,weight=60,isRanked=false}) end` (not needed here) | 115 |
+| `!addcurrency allied_notes 1234` / `imperial_standing 12345` / `bayld 123456` | 30 / 36 / 29 |
+
+### Chunk 1: Al Zahbi (48), Western Adoulin (256), Ceizak (261). Gaps 802, 804, 805, 571, 472, 224 (6 gaps, 8 members)
+
+Members: R3 (gap 805), R2 (gap 804), A4b (gap 571 cs 13), A5 (gap 571 music), C1 (`kuluu-next-gqop`, gap 472; gap 501 excluded), R1 (gap 802), B1 (gap 224), B2 (optional, no gap). Owners: `.27.61`, `.27.61.5`, `.27.60`, `.27.57`, `gqop`, `.27.65`, `.27.59`, `.27.59.2`. Zone moves: 48 -> 256 -> 261.
+Pre-hold: "Before the hold" steps 1-10 with the audio launch (step 5); map UDP check; stage `allied_notes=1234`, `imperial_standing=12345`, `bayld=123456` for both characters.
+Steps:
+1. `!zone 48`. Stay idle.
+2. R3 (gap 805): `!addcurrency allied_notes 1234`; open the currencies menu in both clients and read the Allied Notes row (Kuluu row exists; record the value shown). Read Imperial Standing in the same menu (open A3 check). Scenario text: "Campaign: Allied Notes row in the currencies menu with staged allied_notes".
+3. R2 (gap 804): open Region Info > Campaign, close, reopen. Inject `camp-0x071-z00` only (ZoneOffset 0; 0+13 < 26, so the callback must not fire): record that the map stays unpopulated. Then `camp-0x071-hdr` (ZoneOffset 26, AlliedNotes 54321): record whether the Allied panel changes to 54321 without a map redraw. Then `camp-0x071-z13`: map and allied page populate. Use the 86-byte timed line if the map must stay unfocused. Scenario: "Campaign Region Info: 0x071 mode 2 partial (offset+13<26) and header-update paths". Kuluu half: nothing decoded; two frames suffice.
+4. A4b: `!zone 48` again (clean run), `!setmusic 0 142`, `!cs 13`; record text, chat mode and the music line; wait for the scene to end. Then `!zone 48`, `!cs 12` for the pair of the same measure. Record camera and the first and last frame of each scene in both clients (the earlier run compared text only).
+5. A5: audio launch. Inject `music-0x05f-slot8-ignored`, `music-0x05f-day-142`, `music-0x05f-night-142`, 10 s apart. Record `.bgw` opens (reference, `FFXI_SOUND_LOG=1`) and the Kuluu `0x05F MUSIC packet` and audio log lines. Zone out and back to restore.
+6. C1: `crowd --count 48 --center X Y Z` with the Kuluu position from the control port; type the `spawn:` line; confirm 40 or more names; set Models Displayed 25, 38 and 50 in each client and count bodies; `despawn:` or zone out. If the crowd does not appear, record the failing step on `gqop` and continue.
+7. R1 (gap 802): `shim enable besieged-0x05e-region-info`; open `/bmap` Besieged page in both clients (shim data visible); `shim disable`; then `!zone 256` (the zone change is the test); open `/bmap` Besieged page again. Expected question: the reference returns to the LSB zero state after a zone change. Scenario: "Besieged: Region Info returns to the LSB zero state after the 0x05E shim is disabled".
+8. B1 (gap 224): in 256, `shim enable colonization-0x071-mode3`, `!addcurrency bayld 123456`; open Region Info > Colonization and the Coalition journal in both clients. Kuluu lacks the journal (`zdd.26.3`). `shim disable`; reopen.
+9. B2 optional: `!zone 261`, Talk to `delve-fracture-ceizak-5501`; record menu rows.
+Captures: frame or log line for every step, fixture id, host, Kuluu commit, pins. Evidence file `docs/lock-bundle-4y3c-paired-observations-<date>-chunk1.json`.
+Cleanup: `shim disable`; `despawn:`; `!setmusic` reset by zone change; shut both clients; lock release (Cleanup section above).
+
+### Chunk 2: Qufim (126), Beaucedine (111), any outdoor zone, 82, 81. Gaps 599, 664, 235, 498, 499 (5 gaps, 6 members)
+
+Members: Q1 (gap 235), W1 (gap 599), W2 (gap 599), W3 (gap 664), M1 (gap 498), M2 (gap 499). Owners: `.27.63`, `dwfc.6.4`, `7m8.22`, `.27.61.1`. Zone moves: 126 -> 111 -> any outdoor zone (use 111) -> 82 -> 81.
+Pre-hold: map UDP check; default launch (no audio needed). Save the current weather of each zone first.
+Steps:
+1. `!zone 126`. Q1: talk to `voidwatch-riftworn-pyxis-6003`; record the status-reveal position in each client (w46: Kuluu 0,0,0) and the menu lines.
+2. W1: `!setweather 0`, `!zone 126`, `!cs 1`; frames before, during and after in both clients; read the Kuluu weather transition log. Scenario: "Cutscene weather override with opcode 0x77 and restore with 0x78".
+3. `!zone 111`. W2: `!setweather 12`, `!cs 151`; record weather during and after; restore the saved weather.
+4. W3 in 111: `!setweather <id>` for one weather, record sky and fog in both clients; repeat for a second weather (table in `docs/world-render-gap-routes-20261202.md`). Restore the saved weather.
+5. `!zone 82`. M1: `!despawnmob 17113422` then `!mobhere 17113422`; capture 12 actions at most (8 s each); then the `campaign-battle-lines-82` `messageSpecial` lines (text only); `!despawnmob 17113422`.
+6. `!zone 81`. M2: the same with mob 17109673.
+Report each overlay as acted or silent. Score generic NPC action rows only. Evidence `...-chunk2.json`.
+Cleanup: `!setweather` to the saved values; `!despawnmob`; release.
+
+### Chunk 3: Temenos (37), Hazhalm (78), Lower Jeuno (245). Gaps 556, 682, 555, 770, 228 (5 gaps, 5 members)
+
+Members: M3 (gap 556, `.27.42`), synLimbus (gap 682, `kuluu-next-4bg1`), synSettle (gap 555, `.27.40`), E1 (gap 770, `.27.69.2`, `.69.3`, `.69.4`), L1 (gap 228, `.27.58`, `.27.58.7`). Zone moves: 37 -> 78 -> 245.
+Pre-hold: map UDP check; audio launch for E1 (chamber music); after acquire, render the timer: `render limbus-timelimit-0x075 --set "8:u32=<now-1009810800>" --name limbus-timelimit` (appendix item 2); map force-recreate after the render so the overlay loads.
+Steps:
+1. `!zone 37`. M3: `!despawnmob 16929222`, `!mobhere 16929222`; capture; despawn. Scenario text: "Limbus: encounter notorious monsters and receive battle feedback" (stand-in only).
+2. synLimbus: `!pos 584 0.62 64 37`, set `synLimbus` local var after the `!pos`; talk to Operator 16929279 twice (events 1031, 1032), then Module 16929278 (event 1000). Capture the countdown box and floor lines. Single-player only. Kuluu has no Limbus UI (grep); record frames.
+3. synSettle: stage `temenos_units` 100, `!additem 16138`, set `synSettle`; talk to the Furnace (588 0.5 60), pick Yes, set `synYes` if the printed option is not 1; repeat with 10 units for the shortfall line (7286). Events 1034-1039 stay open (gap 799 not ready).
+4. `!zone 78`; E1: follow leg E (setup, steps 1-5). Skip step 3 (gap 614 is scored). Kuluu cancel value stays "not reached".
+5. `!zone 245`; L1 reference only: leg L steps 1-3. Kuluu half is a recorded absence.
+Evidence `...-chunk3.json`. Cleanup: clear every `syn*` local var; `EINHERJAR_ENABLED = false`; release.
+
+### Chunk 4: Selbina (248). Gaps 330, 780, 753 (3 gaps, 3 members)
+
+Members: synWarp (gap 330, `kuluu-next-0616`), F1 (gap 780, `dwfc.2.9`, `dwfc.2.2`), F2 optional (gap 753, `.29.4`). Zone move: one. Merge into chunk 3 if time remains and chunk 3 ran first.
+Pre-hold: map UDP check; stage `kinetic_unit` 500 for both; gear for fishing (Willow Rod 17391, Little Worm 17396).
+Steps:
+1. `!zone 248`, `!pos -29.5 -0.777 -28 248`, set `synWarp`; talk to actor 17793139; cancel once, pick Mhaura; expect charge 30 and arrival in 249 (appendix item 1). Repeat at balance 10: no charge, no warp. Kuluu has the Kinetic Units row only; the warp dialog is a recorded difference.
+2. Return: `!pos 44.5 1.04142 -44.5 248`, rotation 64. `shim enable fishing-0x115-fight-serve-known` (needs BEADS_ACTOR as holder).
+3. F1: run `reference_fishing_arrow_clock.py` as in leg F1; the tool never ran live, so the first run checks the tool. Accept `counts.arrows >= 5`.
+4. F2: five casts per client; record any rod break, line break or monster.
+Evidence `...-chunk4.json`. Cleanup: `shim disable`; release.
+
+### Not ready or not in a chunk
+
+| Member | Gap | Reason |
+| --- | --- | --- |
+| Limbus furnace events 1034-1039 | 799 | Parameter layout unknown; a build task precedes any run |
+| `.27.74` multi-player Limbus entry | 682 remainder | Retail-only; chunk 3 covers single-player entry only |
+| `.27.62` Reive gauge | 234 | Waits for the Kuluu gauge widget |
+| `.27.41`, `.27.22`, `.27.10`, `.27.2.5` | 557, 565, 566, 572, 373, 791 | As in "Not ready" above |
+| Weather table 2 (W3) | 664 | Bundle 8nbt may also claim it; run only if no other result exists |
+
+Census check: open gaps with `needs` naming `kuluu-next-4y3c` are 224, 228, 234, 235, 330, 373, 472, 498, 499, 555, 556, 571, 599, 682, 799, 802, 804, 805 (plus scored 504, 689, 694, 695, 751 and excluded 501). Gap 802, 804, 805 are new residuals; 799 (furnace events) was missing from the sheet and is not ready. `bd children kuluu-next-4y3c` is empty: members are `tracks` links only.
