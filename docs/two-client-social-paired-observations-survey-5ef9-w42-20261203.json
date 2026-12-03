@@ -1,0 +1,140 @@
+{
+ "worker": "survey-5ef9-w42",
+ "date": "2026-12-03",
+ "bead": "kuluu-next-1yjl.20",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "shared xi-trial",
+  "characters": {
+   "reference": "Surveyref (charid 9, account svref1111)",
+   "kuluu": "Surveynat (charid 10, account svnat1111)"
+  },
+  "reference_build": "build/reference-november (standard), control port 54520",
+  "kuluu_build": "target/debug/kuluu (Dec 3 12:32), Minimum 15 FPS"
+ },
+ "setup_log": [
+  "Pre-launch: no process or accounts_sessions row for accid 1006/1007 (other rows 1010/1012/1013 belong to other workers). Orphan drops did not recur.",
+  "Fixture dumped to artifacts/survey-5ef9-w42/before.sql.",
+  "Both clients entered Bastok Mines and held the session throughout; reference state showed job 0 level 0 but GM chat lines worked (!getpos does not exist on this server; !pos works from Kuluu for both characters).",
+  "Moved both to South Gustaberg (!pos 274 0.2 -192 107). Zone 107 has live Huge Hornet, Tunnel Worm and Goblin Footprint actors, though mob_spawn_points/mob_groups hold no rows for it.",
+  "Engaged Huge Hornet 17215529 from Kuluu at 3 yalms: no melee lines reached the reference chat_log in about 60 s; Kuluu log printed 'The Huge Hornet is out of range.' and 'Unable to see the Huge Hornet.'",
+  "Stopped without scoring."
+ ],
+ "restore": "gen_restore.py from before.sql; chars 9/10 back in zone 234; fresh dump matches before.sql except chars rows; no accounts_sessions rows for 1006/1007. Kuluu stopped with /shutdown, reference with chat /shutdown; both PIDs confirmed exited.",
+ "scoring": [
+  {
+   "gap_scenario": "Observer /aim with a ranged weapon equipped (performer vs observer ranged slot), and whether Kuluu's observer /slap arm extension is a received emote",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "No paired observation made. Both clients entered zone and held sessions (no FFXI-3001/4001 drop), but the melee staging for chatfilters_1/foes rows failed: Huge Hornets in South Gustaberg wander and fly, Kuluu engage printed 'out of range' and 'Unable to see the Huge Hornet', and a GM !exec setPos of the mob did not bring it into reach. The standard build/reference-november also has no chat_log windows field, so Log Window routing gaps need the chat-line-windows patch or screenshot-only routing reads. Stopped to avoid unscored churn.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "A stable melee fixture: a mob that stays in reach and line of sight (lock-server mob placement or an engaged mob held with a sleep/stun GM command), plus the chat-line-windows reference patch for Log Window routing gaps. Assist gaps need an issuer with mastery rank 6. /aim reference-observer needs a second reference account.",
+   "evidence": "artifacts/survey-5ef9-w42/ (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Config > Chat Filters foes rows 30-35",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "No paired observation made. Both clients entered zone and held sessions (no FFXI-3001/4001 drop), but the melee staging for chatfilters_1/foes rows failed: Huge Hornets in South Gustaberg wander and fly, Kuluu engage printed 'out of range' and 'Unable to see the Huge Hornet', and a GM !exec setPos of the mob did not bring it into reach. The standard build/reference-november also has no chat_log windows field, so Log Window routing gaps need the chat-line-windows patch or screenshot-only routing reads. Stopped to avoid unscored churn.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "A stable melee fixture: a mob that stays in reach and line of sight (lock-server mob placement or an engaged mob held with a sleep/stun GM command), plus the chat-line-windows reference patch for Log Window routing gaps. Assist gaps need an issuer with mastery rank 6. /aim reference-observer needs a second reference account.",
+   "evidence": "artifacts/survey-5ef9-w42/ (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "No paired observation made. Both clients entered zone and held sessions (no FFXI-3001/4001 drop), but the melee staging for chatfilters_1/foes rows failed: Huge Hornets in South Gustaberg wander and fly, Kuluu engage printed 'out of range' and 'Unable to see the Huge Hornet', and a GM !exec setPos of the mob did not bring it into reach. The standard build/reference-november also has no chat_log windows field, so Log Window routing gaps need the chat-line-windows patch or screenshot-only routing reads. Stopped to avoid unscored churn.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "A stable melee fixture: a mob that stays in reach and line of sight (lock-server mob placement or an engaged mob held with a sleep/stun GM command), plus the chat-line-windows reference patch for Log Window routing gaps. Assist gaps need an issuer with mastery rank 6. /aim reference-observer needs a second reference account.",
+   "evidence": "artifacts/survey-5ef9-w42/ (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Config > Chat Filters: chatfilters_1 bits 0-1 suppression of others' melee lines",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "No paired observation made. Both clients entered zone and held sessions (no FFXI-3001/4001 drop), but the melee staging for chatfilters_1/foes rows failed: Huge Hornets in South Gustaberg wander and fly, Kuluu engage printed 'out of range' and 'Unable to see the Huge Hornet', and a GM !exec setPos of the mob did not bring it into reach. The standard build/reference-november also has no chat_log windows field, so Log Window routing gaps need the chat-line-windows patch or screenshot-only routing reads. Stopped to avoid unscored churn.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "A stable melee fixture: a mob that stays in reach and line of sight (lock-server mob placement or an engaged mob held with a sleep/stun GM command), plus the chat-line-windows reference patch for Log Window routing gaps. Assist gaps need an issuer with mastery rank 6. /aim reference-observer needs a second reference account.",
+   "evidence": "artifacts/survey-5ef9-w42/ (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Config > Log Window 1/2 routing of For Self resist rows",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "No paired observation made. Both clients entered zone and held sessions (no FFXI-3001/4001 drop), but the melee staging for chatfilters_1/foes rows failed: Huge Hornets in South Gustaberg wander and fly, Kuluu engage printed 'out of range' and 'Unable to see the Huge Hornet', and a GM !exec setPos of the mob did not bring it into reach. The standard build/reference-november also has no chat_log windows field, so Log Window routing gaps need the chat-line-windows patch or screenshot-only routing reads. Stopped to avoid unscored churn.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "A stable melee fixture: a mob that stays in reach and line of sight (lock-server mob placement or an engaged mob held with a sleep/stun GM command), plus the chat-line-windows reference patch for Log Window routing gaps. Assist gaps need an issuer with mastery rank 6. /aim reference-observer needs a second reference account.",
+   "evidence": "artifacts/survey-5ef9-w42/ (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Config > Log Window 1/2: System rows flipped between Window 1 and Window 2",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "No paired observation made. Both clients entered zone and held sessions (no FFXI-3001/4001 drop), but the melee staging for chatfilters_1/foes rows failed: Huge Hornets in South Gustaberg wander and fly, Kuluu engage printed 'out of range' and 'Unable to see the Huge Hornet', and a GM !exec setPos of the mob did not bring it into reach. The standard build/reference-november also has no chat_log windows field, so Log Window routing gaps need the chat-line-windows patch or screenshot-only routing reads. Stopped to avoid unscored churn.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "A stable melee fixture: a mob that stays in reach and line of sight (lock-server mob placement or an engaged mob held with a sleep/stun GM command), plus the chat-line-windows reference patch for Log Window routing gaps. Assist gaps need an issuer with mastery rank 6. /aim reference-observer needs a second reference account.",
+   "evidence": "artifacts/survey-5ef9-w42/ (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Assist Mute: success notices and Mute List entry/removal after a confirmed Mute",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "No paired observation made. Both clients entered zone and held sessions (no FFXI-3001/4001 drop), but the melee staging for chatfilters_1/foes rows failed: Huge Hornets in South Gustaberg wander and fly, Kuluu engage printed 'out of range' and 'Unable to see the Huge Hornet', and a GM !exec setPos of the mob did not bring it into reach. The standard build/reference-november also has no chat_log windows field, so Log Window routing gaps need the chat-line-windows patch or screenshot-only routing reads. Stopped to avoid unscored churn.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "A stable melee fixture: a mob that stays in reach and line of sight (lock-server mob placement or an engaged mob held with a sleep/stun GM command), plus the chat-line-windows reference patch for Log Window routing gaps. Assist gaps need an issuer with mastery rank 6. /aim reference-observer needs a second reference account.",
+   "evidence": "artifacts/survey-5ef9-w42/ (git-ignored)",
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Assist warnings and blocks: muted flag and [ASSIST] warning charvars then re-zone",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "reason": "No paired observation made. Both clients entered zone and held sessions (no FFXI-3001/4001 drop), but the melee staging for chatfilters_1/foes rows failed: Huge Hornets in South Gustaberg wander and fly, Kuluu engage printed 'out of range' and 'Unable to see the Huge Hornet', and a GM !exec setPos of the mob did not bring it into reach. The standard build/reference-november also has no chat_log windows field, so Log Window routing gaps need the chat-line-windows patch or screenshot-only routing reads. Stopped to avoid unscored churn.",
+   "paired_part": "none",
+   "residual_branches": [
+    "whole gap unchanged"
+   ],
+   "needs": "A stable melee fixture: a mob that stays in reach and line of sight (lock-server mob placement or an engaged mob held with a sleep/stun GM command), plus the chat-line-windows reference patch for Log Window routing gaps. Assist gaps need an issuer with mastery rank 6. /aim reference-observer needs a second reference account.",
+   "evidence": "artifacts/survey-5ef9-w42/ (git-ignored)",
+   "new_kuluu_defect": null
+  }
+ ],
+ "rows_added": [],
+ "residuals_added": []
+}
