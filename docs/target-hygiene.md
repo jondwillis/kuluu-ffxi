@@ -308,7 +308,12 @@ Local packages include workspace members and path packages outside the member li
 A changed package invalidates itself and each package whose files name a path inside it.
 Examples are `#[path]`, `include_str!`, C includes and symlinks.
 Then the guard also invalidates every package that depends on an invalidated package.
+
 Other packages stay cached.
+
+The receipt hashes every tracked and nonignored file, including documentation. Ignored artifacts and `.beads` are excluded.
+Freeze the whole build checkout until the wrapper exits. Committing evidence docs during Cargo invalidates provenance even when Rust sources are unchanged.
+Preserve the failed receipt, then rerun the wrapper against a stable tree. Do not disable or narrow the guard to excuse concurrent edits.
 
 These changes invalidate every local package and its dependents:
 

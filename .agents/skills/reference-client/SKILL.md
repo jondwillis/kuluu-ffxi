@@ -7,6 +7,7 @@ description: Build, launch, inspect, and drive the pinned xi-on-anything referen
 
 Use `reference/xi-on-anything` as the executable reference. Preserve its pin.
 Use Beads for work and evidence. Keep `/Users/jon/src/ffxi` files unchanged.
+Read [recomp notes](references/recomp-notes.md) before you choose a generated tree, build a reference variant, sample motion, or test character creation.
 
 ## Reference recomp modifications and baseline settings
 

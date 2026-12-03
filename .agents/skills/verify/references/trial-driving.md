@@ -1,0 +1,78 @@
+# Trial driving notes
+
+Read this file before you drive a Kuluu client through key-drive, or time effects in a paired trial.
+These facts come from past trials. Each one costs a wasted run when you do not know it.
+
+## Contents
+
+- [Key-drive input](#key-drive-input)
+- [GM lines and chat](#gm-lines-and-chat)
+- [Capture and hover UI](#capture-and-hover-ui)
+- [Launch state and persistence](#launch-state-and-persistence)
+- [Timing and effects](#timing-and-effects)
+- [Harness limits](#harness-limits)
+
+## Key-drive input
+
+- The baseline keyboard is the reference Full layout (since `7ab6bc47`). Walk with `numpad8`, `numpad2`, `numpad4`, `numpad6`, not W/A/S/D.
+  A character that does not move on W in a baseline trial is expected, not a regression.
+- Key names are exact. Use `-` or `NumpadSubtract` for the menu key, `Up`/`Down`/`Left`/`Right` for arrows, and `NumpadAdd` for Select active window (compact preset).
+  `Minus`, `ArrowRight`, and `ArrowLeft` are not resolved. The driver drops unknown names without an error.
+- Hold a key on ONE key-drive connection: down, sleep, up, then close. The listener releases held keys when a connection closes.
+  The `nat.py` template opens a new connection per request, so `{"key":X,"down":true}` holds may not persist.
+  A stale held key can keep moving the character. Send `{"reset":true}` before any stationary check.
+- `FFXI_AGENT_LISTEN` needs a short socket path. Unix socket names are limited to about 104 bytes, and the scratchpad path is too long.
+- The `{"cursor":[x,y]}` input reaches bevy_ui focus with `KULUU_WINDOW_HIDDEN=1`. `RelativeCursorPosition` over the chat log works.
+  A wheel over the chat log scrolls 0.12 rows per unit (`kuluu-next-7m8.9.22`).
+  The enhanced hover card (`HoveredEntity` from 3D picking) did not appear under the key-drive cursor. Picking over world meshes may need more input (`kuluu-next-erhs`).
+
+## GM lines and chat
+
+- Send GM `!` commands to Kuluu with the agent `chat` action. Typed `!` text acts as hotkeys and can toggle `/heal`.
+- The survey harness `type` action (`both.py --type`) works only for text that opens the chat line itself, such as `/` commands.
+  For `!` text the letters are dropped. The trailing Enter then acts on the world: it acquires a target, opens the action menu, or starts a tell.
+- Key-drive can type a `!` line when you open the chat line first. Tap `{"key":"/"}`, tap Backspace to delete the slash,
+  send `{"text":"!addeffect 40 10 120"}`, then Enter. The line also echoes in Say.
+- The reference control port `chat` action does not trigger every typed command. `/trade` did nothing through it but works as key events.
+  Before you score a reference command as "no effect", retype it through key events and confirm `chat_input` in state.
+  Key events need a leading space to open the chat line (survey `rtext.py` with `RTEXT_KEYS=1`).
+- The `chat` action asserts when the command JSON is too long (a 124-character text failed). Use `type` for long text.
+  The `type` action takes about 0.05 s per character.
+
+## Capture and hover UI
+
+- A key-drive `{"screenshot"}` request clears bevy picking's `HoverMap` for one frame. Hover-only UI, such as the entity hover card and tooltips, is hidden in single screenshots.
+  Capture hover UI with `KULUU_FRAME_CAPTURE_DIR` frame sequences (warmup and frames env vars; raw RGBA plus JSON).
+- The chat log idle-hides one row per 5.1 s. Older lines can be gone before a capture. A missing line is not a lost message.
+- A Kuluu window capture can be blank. Use `scripts/capture_keydrive.py`.
+
+## Launch state and persistence
+
+- `scripts/run-client.py` with the default `minimal-ui` graphics profile creates a fresh temporary `HOME` and XDG dirs per launch (`prepare_graphics_profile`).
+  `client-options.json` and other config stores do not persist between launches.
+  A check that reloads options after a process restart needs `--graphics-profile saved`, or one process with in-app `/logout` and character switching.
+
+## Timing and effects
+
+- Compare stochastic timings (particle tails, effect ends) as distributions, not against one reference interval.
+  Measured spread (`kuluu-next-f6s0.38.2.3`): Pie tail sd 0.058 s, Potion sd 0.118 s over 7 trials. A single-trial 0.2 s rule fails between reference trials.
+- Working rule, pending user confirmation:
+  - Run at least 4 Kuluu trials at 27 fps or more.
+  - The Kuluu mean stays within 0.2 s of the reference mean.
+  - Each Kuluu trial stays within the reference range widened by 0.2 s.
+  - Use one detector for both clients (`artifacts/item-clock-c7a1/ref-spread/tools/reftail.py`).
+- A `sendall` receipt and a fixed 2.5 s wait do not show that a local trial effect is active.
+  On binary `164f1719` (2026-11-15), `validStatusIconsUpdated` plus authoritative relay projection took 4.37 to 5.86 s.
+  Before movement, wait for all of these:
+  - a fresh complete-row event boundary;
+  - matching owned actor and effect publication;
+  - `liveInZone` context;
+  - relay status.
+
+  Abort on `onDisconnected`. Serial retry `movement-dd85/nat2` matched all 5 manual locks. Run `nat1` pressed keys before effect receipt and is not acceptance.
+- Reference and Kuluu runs a few minutes apart differ by about 25x in Vana'diel time (153 s real is 1 h 04 min).
+  Do not compare lighting or shadows across them.
+
+## Harness limits
+
+- The reference harness delivers its first burst frame about 0.4 s after a key press. It cannot resolve shorter transitions.

@@ -7,6 +7,7 @@ description: Verify this workspace's Kuluu client against the shared trial serve
 
 Use Beads for acceptance cases, session ownership, evidence, and unresolved checks.
 Keep the legacy checkout unchanged. Do not import its harness or account defaults.
+Read [trial driving notes](references/trial-driving.md) before you drive a client with key-drive or time effects in a trial.
 
 ## Choose the state probe
 

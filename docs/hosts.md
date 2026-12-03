@@ -78,3 +78,43 @@ The mini serves these on its Tailscale address `100.83.177.9`. They are not reac
 - Record the host with CPU, timing, and energy measurements. The two machines differ.
 - Client launches on each host pass a capacity gate. Run `python3 scripts/host_capacity.py` for its state.
   The verify skill, section Host capacity, gives the load and memory limits and their per-host overrides.
+
+## Troubleshooting
+
+### Map UDP forward stops delivering
+
+The OrbStack UDP forward for the map server can go stale after the map container restarts.
+It happened on `xi-trial` after the 2026-12-01 restart and again on 2026-12-03.
+
+- Symptoms: reference `FFXI-3001`; Kuluu `zone_id` 0 or `no server packets for 60s`; map log `pending session expired, client did not connect`.
+  The lobby TCP ports still work.
+- Check: send a datagram to `100.83.177.9:58430` with `nc -u`. Watch `Udp InDatagrams` in `/proc/net/snmp` of `xi-trial-map-1`. A stuck counter confirms it.
+- Fix, on the mini: `cd /Users/jon/kuluu-trial && docker compose -p xi-trial up -d --no-deps --force-recreate map`.
+  Wait for `map-server is ready`, then recheck the counter.
+- Standing approval (user, 2026-12-03): run this fix without asking when the check confirms a stale forward.
+- The lock server `xi-survey` showed the same failure on `100.83.177.9:59430` (counter stuck at 6; `rm -sf` and `up` did not fix it once).
+  Recreate its map container and run the same counter check before lock work.
+  If the forward stays broken, the OrbStack or host UDP forward on the mini needs repair.
+  A workaround that worked on 2026-12-02: release `server:lock`, then use the local lock server on the MacBook (see [the synthetic provider](synthetic-provider.md#local-server)).
+
+### Connect forward loops to itself
+
+After an OrbStack restart (2026-12-01), the `xi-trial` connect forward `100.83.177.9:58001` looped back to itself.
+About 950 OrbStack-owned `ESTABLISHED` connections ran `100.83.177.9:* -> 100.83.177.9:58001`. The container saw 0 sessions on 54001.
+Every login hung at `setting up connection`, while 58430 and 58431 still worked.
+
+- Diagnose: `lsof -nP -iTCP:58001 -sTCP:ESTABLISHED`, plus the container `/proc/net/tcp` count for `:D2F1`.
+- Fix (user-approved once; ask before repeating): `cd ~/kuluu-trial && docker compose -p xi-trial up -d --no-deps --force-recreate connect`.
+- The `kuluu-trial` directory is on the mini. Its path was not checked from the MacBook.
+
+## Paired trials on the mini
+
+Paired trials work on the mini (checked 2026-11-30). Differences from the MacBook:
+
+- Reference: `XI_CONTROL_PORT=<port> python3 scripts/run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline --accept-agreement --credentials <ref json> --character <Name>`.
+  `--reference-root` is required. The `build/reference-november` root in `reference/baseline.json` is absent on the mini, and the mini app hash differs from the MacBook's.
+- Kuluu: `FFXI_KEY_DRIVE=127.0.0.1:<port> FFXI_AGENT_LISTEN=<sock> KULUU_WINDOW_HIDDEN=1 FFXI_WINDOW_SIZE=1280x720 python3 scripts/run-client.py --executable <worktree>/target/debug/kuluu --credentials <json> --character <Name> --menu-profile baseline`.
+- A cold Kuluu build takes about 15 min on the single slot.
+- Agent shells have no Accessibility permission, so they send no OS pointer input. Pointer-only scenarios need a user session.
+- Key-drive names are lowercase. Unknown names are dropped silently. See [trial driving notes](../.agents/skills/verify/references/trial-driving.md).
+- The driver helpers `artifacts/survey-503c-t1/drv` are not in this clone. Rewrite them or recover them from the mini.

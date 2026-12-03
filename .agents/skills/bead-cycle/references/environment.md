@@ -53,6 +53,7 @@ python3 scripts/lease.py release --all                                # every le
 - Lock holds: `python3 scripts/synthetic_provider.py lock acquire` leases `server:lock`, queues FIFO, and starts the server.
   `lock release` resets the database from the baseline. `lock status` shows the holder and queue.
   Send world-state commands such as `!addtime` and `!setweather` only to the lock server.
+- GM command gotchas and server staging recipes: [trial server and GM notes](../../../../docs/trial-server-gm-notes.md).
 - Lock bundles are Beads with label `lock-bundle`. Members are bundle children or Beads linked with `bd dep add <bundle> <member> -t tracks`.
   A `tracks` link keeps the member's parent and does not block. `scripts/next_batch.py` lists bundles and tags them `[lock]`.
 - Private lock copy: `python3 scripts/synthetic_provider.py local lock acquire`, and `local lock release` to remove it.
@@ -87,12 +88,14 @@ python3 scripts/lease.py release --all                                # every le
 Bucket mapping and enforcement:
 
 - Claude Code: tag the Agent description and pass `model` and `effort`: `light` haiku/low, `standard` sonnet/medium, `deep` opus/high, `frontier` fable/high.
-  PreToolUse hooks enforce three rules:
+  PreToolUse hooks enforce four rules:
   - `.agents/hooks/subagent_bucket.py` denies a spawn whose bucket, model, and effort disagree.
   - `scripts/host_capacity.py hook` adds the capacity line, and at 0 slots denies a worker whose prompt launches clients. `queue-ok` in the description overrides.
   - `.agents/hooks/worker_actor.py` denies a subagent's lease, lock, or claim command that names no actor of its own.
-  Session-start hooks run `hub_push.py --status`. Ordinary workers inherit loaded project instructions.
+  - `scripts/memory_check.py hook` denies a `bd remember` that reads as a per-run log or exceeds the memory budget.
+  Session-start hooks run `hub_push.py --status` and `memory_check.py --startup`. Ordinary workers inherit loaded project instructions.
 - Codex: ask for the named agent, for example "spawn reference-researcher" (`.codex/agents/`). Give each worker the model and effort of its bucket.
-  Session-start hooks run `hub_push.py --status`. Run `host_capacity.py` before dispatch and check worker commands for an actor yourself.
+  Session-start hooks run `hub_push.py --status` and `memory_check.py --startup`. Run `host_capacity.py` before dispatch.
+  Check worker commands for an actor, and check a new memory against `.beads/PRIME.md` yourself.
 - pi: no built-in subagents. Work sequentially, or install a subagent extension such as `pi-subagents` and record that choice.
-  Run `hub_push.py --status` and `host_capacity.py` yourself, and check worker commands for an actor.
+  Run `hub_push.py --status`, `memory_check.py`, and `host_capacity.py` yourself, and check worker commands for an actor.

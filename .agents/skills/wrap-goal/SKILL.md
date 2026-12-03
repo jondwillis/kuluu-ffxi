@@ -25,6 +25,8 @@ Default to a resumable pause. An explicit request to stop immediately limits wor
    Reuse an existing Bead for remaining scope. File linked follow-ups for distinct work and add real blocking dependencies where needed.
    Close only Beads whose acceptance is satisfied. Reopen and unassign unfinished claims owned by this run unless ownership was accepted.
    Preserve genuinely blocked status and name the unblocker. Use Beads for cross-harness handoff and identify the receiver when known.
+   Put the run summary in the notes of the batch parent or the Bead to resume first, not in a memory.
+   Memories load into every session, so a handoff there costs every later run context.
 
 ## Set the run state
 

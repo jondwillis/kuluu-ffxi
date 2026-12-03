@@ -8,6 +8,7 @@ description: Design, implement, compose, or replace Kuluu client features using 
 Implement client behavior as selectable Bevy plugins with stable semantic boundaries.
 Support progressive replacement from reference behavior through quality-of-life additions to comprehensive changes across subsystems.
 This skill defines architecture; it does not authorize importing historical code or changing the reference pin.
+Read [user decisions](../../../docs/user-decisions.md) before you design menus, launcher, input, or graphics-preset behavior.
 
 ## Establish the behavior
 

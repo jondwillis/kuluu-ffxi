@@ -17,10 +17,12 @@ import json
 import re
 import sys
 
+# Match only at a command position, so text in a heredoc or a commit message does not trip the hook.
+START = r"(?:^|[;&|(]|\n)\s*(?:\w+=\S*\s+)*"
 OWNED = re.compile(
-    r"lease\.py\s+(?:acquire|renew|release|clear)\b"
-    r"|synthetic_provider\.py\s+(?:local\s+)?lock\s+(?:acquire|release)\b"
-    r"|\bbd\s+update\b[^\n;&|]*--claim\b"
+    START + r"(?:python3?\s+)?\S*(?:lease\.py\s+(?:acquire|renew|release|clear)\b"
+    r"|synthetic_provider\.py\s+(?:local\s+)?lock\s+(?:acquire|release)\b)"
+    r"|" + START + r"bd\s+update\b[^\n;&|]*--claim\b"
 )
 NAMED = re.compile(r"\bBEADS_ACTOR=\S|--owner[\s=]\S|--actor[\s=]\S")
 

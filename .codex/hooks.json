@@ -18,6 +18,11 @@
             "type": "command",
             "timeout": 20,
             "command": "root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0; test -f \"$root/scripts/hub_push.py\" || exit 0; python3 \"$root/scripts/hub_push.py\" --status"
+          },
+          {
+            "type": "command",
+            "timeout": 20,
+            "command": "root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0; test -f \"$root/scripts/memory_check.py\" || exit 0; python3 \"$root/scripts/memory_check.py\" --startup"
           }
         ]
       }

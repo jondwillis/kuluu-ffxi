@@ -1,0 +1,67 @@
+# Reference recomp notes
+
+Read this file when you pick a reference build or tree, read guest addresses, sample motion, or start a character-creation trial.
+A wrong build identity gives silent garbage, so check it first.
+
+## Contents
+
+- [Which generated tree to read](#which-generated-tree-to-read)
+- [Isolated reference variants on the Mac mini](#isolated-reference-variants-on-the-mac-mini)
+- [Observation techniques](#observation-techniques)
+- [Character creation](#character-creation)
+- [Addon packet handlers](#addon-packet-handlers)
+
+## Which generated tree to read
+
+- For game `30261102_0` (pin `4cb22de`), read recomp C and take guest addresses from `build/reference-november/generated` (2026-11-02, DLL sha256 `9ffe724c...`).
+- `reference/xi-on-anything/generated` in the main worktree is the 2026-09-03 image. Its addresses do not match the baseline.
+  September addresses read garbage in live observers (`zdd.29.35` lost a day to this; `survey-ep1` hit it again).
+
+## Isolated reference variants on the Mac mini
+
+Both variants are clones of the pin with a small patch. They are separate roots, so the baseline reference stays unchanged.
+Pass the root with `--reference-root`. Build with `build/venv/bin/python`, because system `python3` lacks capstone.
+
+- **Aspect off:** `/Volumes/Kuluu/src/xi-ref-aspect` is pin `4cb22de` plus `artifacts/reference-aspect-off/reference-aspect-off.patch` (sha256 `d636d862...2761ceef`; `host/host64.c` only).
+  `FFXI_ASPECT=off` (or `--aspect off`) stops the host's per-frame `fix_aspect`, so Config > Misc. 2 Background Aspect Ratio shows. The default is unchanged.
+  App sha256 `d8eb7d98...a5d72816`, game `30261102_0`. Launch: `FFXI_ASPECT=off python3 scripts/run-reference.py --reference-root /Volumes/Kuluu/src/xi-ref-aspect --accept-agreement`.
+  Confirm the `client.log` line `aspect ratio: off; the scene keeps the game's shape`.
+  It was built but never launched. Use it only for `kuluu-next-vxne.6.1`.
+- **Silent instrumented audio:** `/Volumes/Kuluu/src/xi-ref-audio` is pin `4cb22de` plus two patches from `scripts/reference-patches/`, applied in order:
+  - `silent-sound-diagnostics.patch` (sha256 `2d842690...e82a73ae`);
+  - `silent-sound-volume-log.patch` (sha256 `8a543464...0e96c7`), which logs `volume buf=N playing=P vol=<hundredths dB>`.
+
+  App sha256 `30aaa625...a52cdfe`, game `30261102_0`.
+  - Rebuild: clone the submodule, check out `4cb22de`, `git apply` both patches, and rsync `build/` and `generated/` from `reference/xi-on-anything`.
+    Then run `build/venv/bin/python tools/build_posix.py app --game build/game-installs/30261102_0`. The first build takes about 10 min; later builds are incremental.
+  - Launch: `FFXI_SOUND_LOG=1 XI_CONTROL_PORT=<leased> python3 scripts/run-reference.py --reference-root /Volumes/Kuluu/src/xi-ref-audio --silent-audio --credentials <ref login> --character <name>`.
+    Wait for `[run-reference] verified silent audio sink startup`.
+  - Log format: `[sound] t=<epoch ms> open <file> handle=`, plus play and stop with an FNV hash, and volume.
+    Music streams reopen `music###.bgw` about every 280 ms. SE buffers are 196608-byte rings, so hashes do not identify sounds. Use file opens.
+  - Collapse the log with `artifacts/survey-c8a2/wn/drv/snd.py LOG [SINCE_MS]`.
+  - Kuluu silent pairing: use a private `HOME` with `Library/Application Support/kuluu/audio.json` `{master:0.0}` and `graphics.json`.
+    Run `run-client.py --sound --graphics-profile saved` with `RUST_LOG=info,audio=info`. `sfx requested` still logs (`volume=0.0`).
+    Kuluu baseline movement is `numpad8`, not W.
+
+## Observation techniques
+
+- For motion or contact evidence, sample once per frame with a Lua observer on the control port.
+  Use `xi.events.on('frame')` and `xi.game.entity(1024,'Movement.LocalPosition.X'|'.Y'|'.Z')` plus `'Heading'`. Example: `artifacts/0cy9-ref/obs.lua` and `run.py`.
+  Polling `state` at 10 Hz aliases. It hid a per-frame 0.17 in/out cycle at walls (`kuluu-next-0cy.9`).
+
+## Character creation
+
+- Reference character creation needs PlayOnline Viewer dictionaries. The host mounts `<game>/../PlayOnlineViewer`.
+  Without `data/dic/vulgar2.dic` and `entryz.dic`, the local name filter fails and every name shows `FFXI-3322` before any lobby packet.
+- Copy both files from `~/Library/Application Support/kuluu/installs/retail/SquareEnix/PlayOnlineViewer/data/dic` into `<trial>/PlayOnlineViewer/data/dic`.
+  `artifacts/parity-survey-61fc/w17/ref.py --viewer-dic` does this. `scripts/prepare-reference-viewer.py` prepares the viewer namespace.
+- The trial server's `CLIENT_VER` warning is harmless (`VER_LOCK 2`).
+
+## Addon packet handlers
+
+Observed on `build/reference-october` (pin `feca21f`, 2026-11-10). Recheck on the November build before you rely on it.
+
+- An addon `xi.events.on('packet_in')` handler that returns `true` does NOT stop the client from processing incoming `0x034`, `0x052`, or `0x05C`.
+  The handler runs and counts, but the event still opens. Do not use it to hold client states.
+- LSB sends the `0x052` event release for every `0x05B` update from C++. It does not depend on the Lua `onEventUpdate` reply.
+- Native chat commands are limited to 120 bytes. Split long `!exec` restore lines and verify them before shutdown.

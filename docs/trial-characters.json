@@ -1,5 +1,5 @@
 {
-  "description": "Local LSB trial accounts that agents may lease. Credentials stay in the ignored private files named here. Fixture state changes often; record it in Beads memories, not here.",
+  "description": "Local LSB trial accounts that agents may lease. Credentials stay in the ignored private files named here. Fixture state changes often; record changes and reverts on the owning Bead. Update an entry's fixture note only for a change that stays.",
   "server": "xi-trial: shared LSB containers xi-trial-* on the Mac mini (scripts/trial-server/compose.yaml)",
   "host": "100.83.177.9",
   "docker_context": "xi-trial",

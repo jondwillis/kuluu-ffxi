@@ -50,6 +50,11 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PROJECT_DIR}/scripts/hub_push.py\" --status",
             "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/scripts/memory_check.py\" --startup",
+            "timeout": 20
           }
         ]
       }
@@ -77,6 +82,11 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PROJECT_DIR}/.agents/hooks/worker_actor.py\"",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/scripts/memory_check.py\" hook",
+            "timeout": 10
           }
         ]
       }

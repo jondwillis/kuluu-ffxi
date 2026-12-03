@@ -66,5 +66,6 @@
 # - github.token    → use GITHUB_TOKEN env var instead
 
 no-git-ops: false
-
 backup.enabled: false
+prime:
+    max-memory-chars: 8000
