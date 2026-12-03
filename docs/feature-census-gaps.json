@@ -11922,7 +11922,7 @@
    "confidence": "exists",
    "scenario": "Monster-family animation coverage beyond the sampled actors",
    "reachability": "LSB upstream: !spawnmob or zone spawns. Candidates come from docs/monster-animation-resource-inventory-20261127.json (770 skeleton groups, 406 symbol buckets; not yet a monster-only denominator).",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | 2026-12-03 survey-4ce9-w3: xi-trial has no natural field spawns (mob_groups empty for zones 100/151/105/114); needs kuluu-next-obdg.2 (!spawnmob under server:lock).",
    "reason": "Existing paired rows cover eight named actors. This task enumerates the remaining model/skeleton families and requires paired idle, locomotion, melee and reachable signature-action observations.",
    "residual_of": "Monster families: idle, walk, attack and special-move animations",
    "related_rows": [
@@ -11981,7 +11981,8 @@
     "world-render: Monster special move: Bandersnatch Howling body poses and order (owned-target first-person trial)",
     "combat: Monster death: fall animation and fade-out of the corpse"
    ],
-   "resolution_reason": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): no family-specific code: motion selection uses generic four-char codes on every actor and skeletons/motions come from model DATs; the only special case is an NPC-type idle bucket for models 960-969, 2425-2429, 2495-2499 (mostly treasure boxes). The census gap is covered by the generic path the matched rows show. Residual data-variant classes (three-body bat2, shared-skeleton meshes, motion-only files, slime, skeleton) are tracked on kuluu-next-w7r7."
+   "resolution_reason": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): no family-specific code: motion selection uses generic four-char codes on every actor and skeletons/motions come from model DATs; the only special case is an NPC-type idle bucket for models 960-969, 2425-2429, 2495-2499 (mostly treasure boxes). The census gap is covered by the generic path the matched rows show. Residual data-variant classes (three-body bat2, shared-skeleton meshes, motion-only files, slime, skeleton) are tracked on kuluu-next-w7r7.",
+   "needs": "kuluu-next-obdg.2"
   },
   {
    "family": "chat",
