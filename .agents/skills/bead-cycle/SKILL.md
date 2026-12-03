@@ -1,6 +1,6 @@
 ---
 name: bead-cycle
-description: Run the Kuluu fidelity loop on Beads in `survey` or `implement` mode and coordinate concurrent agent sessions.
+description: Run the Kuluu fidelity loop on Beads in `survey` or `implement` mode and coordinate concurrent agent sessions. Use it whenever a session picks, claims, trials, implements, or closes Beads, dispatches workers, or leases shared trial resources, even when the request names only one of those steps.
 ---
 
 # Bead cycle
@@ -12,6 +12,9 @@ Two roles share one backlog. Each session runs one mode:
 
 The [handoff contract](#handoff-contract) connects the two modes. Survey writes to it; implement checks against it.
 The fidelity target and the way-forward rules are in `AGENTS.md`. Apply them in both modes.
+
+This file gives the rules and why they exist. [This deployment](references/environment.md) gives the servers, hosts, limits, and harness settings.
+Read its matching section before you lease, launch, or dispatch. Update that file, not these rules, when the environment changes.
 
 ## Every Bead
 
@@ -29,97 +32,58 @@ State the cause and the decision needed. Then continue with the next ready Bead.
 
 ## Coordinate with other sessions
 
-Other agents may run at the same time, in any harness. Coordinate through files and Beads, which every harness can use.
+Other agents may run at the same time, in any harness, on any host. Coordinate through files and Beads, which every harness can use.
 
 ### Identity
 
-Set `BEADS_ACTOR` to `<role>-<short-id>`, for example `implement-7f3a`. Beads and leases use it as the owner.
-`scripts/goal` sets it and holds a `session:$BEADS_ACTOR` lease while the harness runs.
-Give each worker a distinct actor. Set it in the worker environment or prefix each `bd` and lease command with it.
-A worker inherits the coordinator's environment. Prefix every lease, lock, and claim command with the worker's own actor.
-Claude Code: a PreToolUse hook (`.agents/hooks/worker_actor.py`) denies a subagent's unprefixed lease or claim. In Codex and pi, check worker commands yourself.
-In a session started another way, take `python3 scripts/lease.py acquire active:$BEADS_ACTOR --ttl 8h` and renew it.
-Without one of these leases, your claims look abandoned once they are 36 hours old.
+Each session and each worker has its own actor in `BEADS_ACTOR`. Beads and leases record it as the owner.
+A worker inherits its coordinator's environment. Without its own actor, its claims and leases belong to the coordinator and nobody releases them cleanly.
+So prefix every lease, lock, and claim command in a worker with the worker's actor. Some harnesses do not keep shell variables between commands.
+Hold a session lease while you run. Other sessions then see your claims as live, not abandoned. [Identity](references/environment.md#identity) gives the commands.
 
 ### Session start
 
-Run `python3 scripts/hub_push.py --status`. It reports how far `main` is behind or ahead of the hub branch.
-Session-start hooks run it in Claude Code and Codex. In pi, run it yourself.
-Run `python3 scripts/backlog_hygiene.py`. It reports stale claims, blocked Beads whose dependencies are closed, and merged clean worktrees.
-Add `--apply` to reset the stale claims, remove the worktrees, and prune missing ones. Review the blocked Beads yourself: reopen or close them.
+Stale code and stale claims waste a batch. Check both before you take work.
+Run `python3 scripts/hub_push.py --status` for the distance from the hub branch. Some harnesses run it at session start.
+Run `python3 scripts/backlog_hygiene.py` for stale claims, blocked Beads whose dependencies closed, and merged worktrees.
+Add `--apply` to reset the stale claims and remove the worktrees. Review the blocked Beads yourself: reopen or close them.
 
-### Code from the other host
+### Code from other hosts
 
-Code moves between hosts only through the hub branch. Beads and shared leases are live; commits are not.
-Run `python3 scripts/hub_push.py --sync` in the main worktree before each batch and each verification build.
+Commits reach other hosts only through the hub branch. Beads and shared leases are live; commits are not.
+Run `python3 scripts/hub_push.py --sync` in the main worktree before each batch and each verification build, so you verify current code.
 It merges only when the merge cannot conflict or touch uncommitted files. Otherwise it stops and names the files.
-`scripts/goal` runs it once at launch.
 Run `bd epic close-eligible` when epics may have finished.
 
 ### Leases
 
-`scripts/lease.py` grants advisory leases on shared resources. Take a lease before you use a resource. Release it when done.
-Build directory and port leases belong to one host. Every other lease is shared by both hosts through the Beads Dolt server.
-`lease.py` exits 4 when that shared store is unreachable. Report the outage; do not track the resource another way.
-
-```sh
-python3 scripts/lease.py acquire --pool pair --note kuluu-next-abcd   # one reference and one Kuluu account
-python3 scripts/lease.py acquire --pool kuluu --note kuluu-next-abcd  # one Kuluu account
-python3 scripts/lease.py acquire reference-port:54300 --ttl 30m
-python3 scripts/lease.py acquire server:lock --wait --wait-timeout 30m --note "!addtime for dusk lighting"
-python3 scripts/lease.py queue
-python3 scripts/lease.py list
-python3 scripts/lease.py release reference-port:54300
-```
-
-Account leases print the character names and the private credential path from `docs/trial-characters.json`.
-Exit status 3 means every candidate is held; the holders are printed.
-Do not release another owner's lease unless its process is gone. Then use `--force` and record it in Beads.
-
-Trial characters are not precious. Trial server accounts are cheap to add.
-If the pool is empty, provision another account and character, add it to the registry, and record the procedure in Beads.
-Record fixture changes in Beads memories. The registry holds identities only.
+Take a lease before you use a shared resource, and release it when done. Leases are advisory, so they work only when every session takes them.
+When the lease store is unreachable, report the outage. Tracking the resource another way splits the truth between sessions.
+Release another owner's lease only when its process is gone. Record that release in Beads.
+Trial characters and accounts are cheap. When a pool is empty, provision more instead of waiting; that is pre-authorized.
+[Leases](references/environment.md#leases) gives the commands, pools, exit codes, and provisioning script.
 
 ### Shared resources
 
-- Trial accounts: one active client per account per server. Different characters on one account do not isolate sessions.
-  - Trial characters are cheap. When `lease.py acquire --pool pair` exits 3, run `python3 scripts/provision_trial_pair.py --pairs 2`.
-    This is pre-authorized. Do not wait for a free pair. Use `--dry-run` first if unsure.
-  - The script clones a level 99 character into new accounts on `xi-trial`. It writes private credential files and adds the registry entries.
-    It never changes an existing account. Commit the `docs/trial-characters.json` change.
-  - `--race N`, `--place zone:x,y,z,rot`, and `--template charid` give fixture variety. Each registry entry has a `fixture` note.
-- Reference control port: no owner check. Lease `reference-port:<port>` before you launch or drive a reference.
-  Acquiring it also tests the real port. It fails while a previous reference still holds the port, which takes about 60 s after exit.
-  Wait and retry, or try another port. To end a stale reference you own, run `lease.py clear reference-port:<port>`.
-  Without `--yes` it only shows the process. It ends only reference executables, and never one under another owner's live lease.
-  Record each clear in Beads; a forced exit can leave the account logged in on the server until timeout.
-- Server choice: classify each trial before you start it.
-  - Shared-server work uses `xi-trial`: UI, menus, inventory, chat inside a leased pair, and GM commands that touch only leased characters.
-  - Lock-server work uses `xi-survey`: `!addtime`, `!setweather`, spawns in shared zones, map restarts, Lua overlays, synthetic packets,
-    timing and packet-order trials, DB edits beyond your own fixture, and scenarios that need no other players.
-  - Never run these on `xi-trial`. The `server-clock` lease is retired and `lease.py` refuses it.
-  - Take lock-server work through `python3 scripts/synthetic_provider.py lock acquire`. It leases `server:lock`, waits in a FIFO queue, and starts the server.
-    Run `lock release` when done. It resets the database from the baseline. `lock status` shows the holder and queue.
-  - Beads with label `lock-bundle` group trials that share one acquisition. Run the bundle and its ready members in one hold.
-  - Members are bundle children, or Beads linked with `bd dep add <bundle> <member> -t tracks`. A `tracks` link keeps the member's parent and does not block.
-  - A worker whose scenario needs server time attaches it to a matching bundle instead of waiting for the lock.
-    `scripts/next_batch.py` lists them.
-  - A host that does not run the shared servers can start a local copy: `python3 scripts/synthetic_provider.py local lock acquire`.
-    Use it only when `server:lock` is held or queued and this host has a free paired slot. Hold it for one bundle.
-    `local lock release` removes it. [The synthetic provider](../../../docs/synthetic-provider.md#local-server) gives the ports and limits.
-- Build directories: reuse a suitable target with its `build:<path>` lease. Allocate an auxiliary target when concurrent runs need isolation.
-  Never rebuild a target directory while a client runs from it. Launch with `scripts/run-client.py --executable`.
-  `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means the build is waiting.
-- Disk space: use the [shared storage policy](../../../docs/target-hygiene.md) to assess Sidecar offload or unused worktree retirement.
-  Preserve active sessions and evidence, and record recovery and the next verification check in Beads.
-- Trial fixtures: stage changes on the leased account. Save the original state before mutations and verify restoration before releasing it.
-  Use `scripts/fixture_restore_sql.py` when restoring an existing character from a complete row dump.
-- Host CPU: Kuluu clients, reference clients, and Cargo builds share each host's cores. The two hosts differ; record the host with measurements. Lower the Kuluu frame cap for checks that do not depend on timing.
-  `scripts/run-client.py` and `scripts/run-reference.py` wait for room before they start a client. They exit 75 if none appears in time.
-  `python3 scripts/host_capacity.py` shows clients, load, available memory, and free paired-worker slots. The [verify skill](../verify/SKILL.md#host-capacity) describes the limits.
-  `scripts/cargo.py` lowers each build's job count while clients run.
-  The verify skill gives the settings. Shut down each client when its checks finish. Avoid concurrent builds during CPU or timing measurements.
-- Shared working tree: stage only your own files. Never run `cargo fmt` there. Format your files with `rustfmt --edition 2021`.
+Classify each trial before you start it, by what it changes:
+
+- Shared-server work touches only your leased characters: UI, menus, inventory, chat inside a leased pair, and GM commands on those characters.
+- Lock-server work changes the world for every player or needs an empty world. Examples are server time and weather, shared-zone spawns, and map restarts.
+  Lua overlays, synthetic packets, timing and packet-order trials, and database edits beyond your fixture are lock-server work too.
+
+Never run lock-server work on the shared server. It changes the state that other sessions' trials depend on.
+Lock holds are exclusive and serialized, so hold time is the scarcest resource in survey work:
+
+- Group trials that share one acquisition into lock bundles, and attach a new lock trial to a matching bundle.
+- Prepare each bundle as a checked runsheet with non-client workers before you acquire. Then run every ready member in one hold.
+- While the lock is held or queued, run another bundle on a private lock copy if a host can run one and has a free paired slot.
+
+Kuluu clients, reference clients, and builds share each host's cores and memory. An overloaded host slows every client and spoils timing evidence.
+Launch clients through the gated runners. They wait for room and exit 75 when none appears; treat 75 as a queue, not a failure.
+Shut down each client when its checks finish. Record the host with every measurement, because hosts differ.
+Stage fixture changes only on leased accounts. Save the original state first, and verify restoration before you release the account.
+In a shared working tree, stage only your own files and never run repository-wide formatters. Other sessions' edits live there.
+[Servers](references/environment.md#servers) and [Clients, builds, and disk](references/environment.md#clients-builds-and-disk) give the commands.
 
 ### Messages between roles
 
@@ -144,19 +108,26 @@ Harness messaging tools can supplement this. They are not visible to other harne
 - Group findings under epics so the implementer can work related Beads back to back.
 - Audit discovery surfaces and reconcile known gaps before declaring Survey complete. Follow [the census completion audit](../../../docs/feature-census.md#completion-audit).
 - Close open gaps before you start a discovery audit. Start an audit only when no gap or resource work is reachable.
-- `python3 scripts/next_batch.py --mode survey` lists the resources that gaps wait for, then reachable open gaps by fixture group.
-  A reachable gap waits for no open Bead, and no other session holds its owning Bead. Residual gaps come first.
-  Dispatch paired workers only from reachable groups. Build `needs` resources with non-client workers; run `[lock]` resources in one hold.
-- A gap closes on a paired observation of both clients. Static research records the reference rule and plans the trial; it does not close a gap.
-- Give a paired worker one fixture group on a proven fixture and the task to close its gaps.
-  The worker stops and reports at the first fixture or setup failure. A non-client worker repairs the fixture.
-- Workers edit shared JSON registers by scenario text, not by index. They stage only their own hunks.
-- Send each GM command once, at least 2 s apart. The server drops or repeats floods.
+
+### Closing gaps
+
+A gap closes on a paired observation of both clients. Static research records the reference rule and plans the trial; it does not close a gap.
+`python3 scripts/next_batch.py --mode survey` lists what gaps wait for, then the reachable open gaps by fixture group, residual gaps first.
+A gap is reachable when no open Bead in its `needs` blocks it and no other session holds its owning Bead.
+
+- Dispatch paired workers only from reachable groups. A worker sent to a blocked gap spends its budget rediscovering the block.
+- Give a paired worker one fixture group on a fixture that has worked before. Setup failures cascade, and a fresh fixture is cheaper than a debugged one.
+  The worker stops and reports at the first fixture or setup failure. A non-client worker repairs the fixture, and the group goes back in the queue.
 - When a trial pairs part of a gap, split it. Score the paired part and give each remaining branch its own residual gap.
 - When a gap waits for a fixture, character, harness tool, or Kuluu feature, name that Bead in the gap's `needs`.
+  Name only what the trial truly requires. An inflated `needs` hides a reachable gap behind a scarce resource.
+- When gaps wait for a Kuluu defect, make the defect Bead meet the handoff contract and raise its priority. Survey cannot close those gaps itself.
+- Edit shared JSON registers by scenario text, not by position, and stage only your own hunks. Concurrent splits and closures shift positions.
+- Pace GM commands. A burst can be dropped or applied twice; [Pacing and limits](references/environment.md#pacing-and-limits) gives the interval.
 - [The census completion audit](../../../docs/feature-census.md#completion-audit) defines the split, `needs`, `alias_sample`, and the `retail-only` state.
-- Take totals from the `SUMMARY` block of `python3 scripts/parity_scorecard.py --check-census --summary`. Do not count truncated output.
-  Its `open by wait` line splits open gaps into reachable, lock hold, and other Bead. Progress shows as gaps that move to scored.
+
+Take totals from the `SUMMARY` block of `python3 scripts/parity_scorecard.py --check-census --summary`. Do not count truncated output.
+Its `open by wait` line splits open gaps into reachable, lock hold, and other Bead. Splits keep the open count flat, so report scored gaps too.
 
 ## Implement mode
 
@@ -166,7 +137,7 @@ Harness messaging tools can supplement this. They are not visible to other harne
 3. Restructure code the change touches when it improves clarity, performance, or fidelity. Preserve other sessions' work.
 4. Verify with [verify](../verify/SKILL.md): targeted tests, and Kuluu rendered output against the Bead's recorded reference observation.
 5. Review your own comments against `docs/comment-policy.md`. Commit locally with only your files.
-   Then run `python3 scripts/hub_push.py` from the `main` worktree, so the other machine receives the commit.
+   Then run `python3 scripts/hub_push.py` from the `main` worktree, so other hosts receive the commit.
 6. Close the Bead with the evidence scope. Leave its scorecard rows as they are; the [re-trial pass](#re-trial-pass) scores them.
 
 Do not launch the reference to close a Bead when its recorded observation covers the scenario.
@@ -207,14 +178,12 @@ Assign integration and closure explicitly. The worker reports commits, checks, e
 Concurrent code edits need separate files or a private worktree.
 Wait for running subagents to report before you close a Bead.
 
-Size the number of client-launching workers from the host, not from the backlog:
+Size client-launching workers from the host, not from the backlog. Extra workers only queue behind the capacity gate:
 
 - Run `python3 scripts/host_capacity.py` before you dispatch them. Start at most the paired-worker slots it reports.
 - A paired worker holds one Kuluu and one reference client. Workers that only read, research, or edit files do not count.
 - When it reports 0 slots, dispatch non-client work. Wait only when no non-client work remains.
-- Claude Code: at 0 slots the capacity hook denies a worker whose prompt launches clients. Add `queue-ok` to the description to queue anyway.
 - Tell each worker to shut down its clients between scenario groups, and to treat exit 75 as a queue, not a failure.
-- Claude Code: a PreToolUse hook on Agent adds the capacity line before each spawn. In Codex and pi, run the script yourself.
 
 ### Keep the session busy
 
@@ -223,8 +192,8 @@ Run this check before you end a turn, start a wait, or answer a goal check-in:
 
 1. Run `python3 scripts/host_capacity.py` and `python3 scripts/next_batch.py` for your mode.
 2. Fill each free paired-worker slot with a reachable group whose fixture and family leases are free.
-3. Keep up to two non-client workers running, unless the user sets another limit. Give them work in this order:
-   - In survey mode, resources that open gaps wait for: fixtures, characters, harness tools, and trial drivers.
+3. Keep a few non-client workers running; [Pacing and limits](references/environment.md#pacing-and-limits) gives the default. Give them work in this order:
+   - In survey mode, resources that open gaps wait for: fixtures, characters, harness tools, trial drivers, and lock runsheets.
    - Recomp or binary research for a trial that is queued, Bead writing, and backlog restructuring.
    - Census audits, when nothing above is reachable.
 4. Do your own non-client work: integrate reports, decide reason classes, and restructure Beads.
@@ -238,8 +207,10 @@ A goal check-in asks for this check, not only for a status report.
 Workers apply the same rule inside their scope:
 
 - During a long sample, build, or lease wait, prepare the next scenario, write evidence, or read recomp source.
-- Wait with `scripts/wait_for.py --timeout SECONDS --pid PID CONDITION`. It has a deadline and fails when the producer dies. Never write until-loops or run several waiters on one condition.
+- Wait with `scripts/wait_for.py`, which has a deadline and fails when the producer dies. Do not write until-loops or stack waiters on one condition.
 - Use the harness's completion notifications. Check intermediate output only when a decision depends on it.
+
+### Worker capability
 
 Choose each worker's capability from the expected difficulty of its task, not from the parent's model:
 
@@ -251,17 +222,12 @@ Choose each worker's capability from the expected difficulty of its task, not fr
 Start the task description with the bucket, for example `[standard] implement fk50.61`.
 Move a stuck worker up one bucket rather than starting high.
 Each harness maps buckets to its own models. Keep model names out of Beads and harness-agnostic text.
+[Harnesses](references/environment.md#harnesses) gives each harness's mapping and the hooks that enforce these rules.
 
 Keep standing setup, capture defaults, and cleanup in the shared skills. Use commit attribution supplied by the harness.
 
 The optional `reference-researcher` agent observes the reference or researches the binary, then writes the observable specification into the Bead.
 Use it to keep long traces and dumps out of the main context. It does not implement.
-
-Harness specifics:
-
-- Claude Code: tag the Agent description and pass `model` and `effort`: `light` haiku/low, `standard` sonnet/medium, `deep` opus/high, `frontier` fable/high. A PreToolUse hook (`.agents/hooks/subagent_bucket.py`) denies a mismatched spawn. Ordinary workers inherit loaded project instructions.
-- Codex: ask for the named agent, for example "spawn reference-researcher" (`.codex/agents/`). Give each worker the model and reasoning effort that match its bucket, where the session allows it.
-- pi: has no built-in subagents. Work sequentially, or install a subagent extension such as `pi-subagents` and record that choice. Give each worker the model that matches its bucket, where the extension allows it.
 
 ## Unattended runs
 

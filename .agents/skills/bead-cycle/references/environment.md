@@ -1,0 +1,98 @@
+# Bead cycle: this deployment
+
+The skill states the rules and their reasons. This file states how the current Kuluu deployment carries them out.
+When servers, hosts, limits, or harnesses change, update this file and leave the skill's rules alone.
+[Kuluu hosts](../../../../docs/hosts.md) describes the machines and shared services.
+
+## Contents
+
+- [Identity](#identity)
+- [Leases](#leases)
+- [Servers](#servers)
+- [Clients, builds, and disk](#clients-builds-and-disk)
+- [Pacing and limits](#pacing-and-limits)
+- [Harnesses](#harnesses)
+
+## Identity
+
+- Actor form: `<role>-<short-id>`, for example `implement-7f3a`. Workers append a suffix, for example `survey-f8a8-w7`.
+- `scripts/goal` sets `BEADS_ACTOR` and holds a `session:$BEADS_ACTOR` lease while the harness runs.
+- In a session started another way, take `python3 scripts/lease.py acquire active:$BEADS_ACTOR --ttl 8h` and renew it.
+- Without either lease, claims look abandoned after 36 hours, and `backlog_hygiene.py --apply` resets them.
+- Worker command form: `BEADS_ACTOR=survey-f8a8-w7 python3 scripts/lease.py acquire --pool pair --note <bead>`.
+
+## Leases
+
+```sh
+python3 scripts/lease.py acquire --pool pair --note kuluu-next-abcd   # one reference and one Kuluu account
+python3 scripts/lease.py acquire --pool kuluu --note kuluu-next-abcd  # one Kuluu account
+python3 scripts/lease.py acquire reference-port:54300 --ttl 30m
+python3 scripts/lease.py acquire server:lock --wait --wait-timeout 30m --note "!addtime for dusk lighting"
+python3 scripts/lease.py queue
+python3 scripts/lease.py list
+python3 scripts/lease.py release reference-port:54300
+python3 scripts/lease.py release --all                                # every lease the owner holds
+```
+
+- Build directory and port leases belong to one host. Every other lease is shared through the Beads Dolt server.
+- Exit 3: every candidate is held; the holders are printed. Exit 4: the shared store is unreachable.
+- Account leases print character names and the private credential path from `docs/trial-characters.json`.
+  The registry holds identities only. Each entry's `fixture` note describes its character state.
+- Release a dead owner's lease with `--force`, and record it in Beads.
+- Empty pair pool: run `python3 scripts/provision_trial_pair.py --pairs 2` (pre-authorized; `--dry-run` previews).
+  It clones a level 99 character into new accounts, writes private credential files, and adds registry entries.
+  It never changes an existing account. `--race N`, `--place zone:x,y,z,rot`, and `--template charid` vary the fixture.
+  Commit the `docs/trial-characters.json` change. Record fixture changes in Beads memories.
+- Trial accounts allow one active client per account per server. Characters on one account do not isolate sessions.
+- Restore a character from a complete row dump with `scripts/fixture_restore_sql.py`.
+
+## Servers
+
+- Shared server: `xi-trial`. Lock server: `xi-survey`. Both run on the host that serves shared services.
+- The `server-clock` lease is retired; `lease.py` refuses it.
+- Lock holds: `python3 scripts/synthetic_provider.py lock acquire` leases `server:lock`, queues FIFO, and starts the server.
+  `lock release` resets the database from the baseline. `lock status` shows the holder and queue.
+  Send world-state commands such as `!addtime` and `!setweather` only to the lock server.
+- Lock bundles are Beads with label `lock-bundle`. Members are bundle children or Beads linked with `bd dep add <bundle> <member> -t tracks`.
+  A `tracks` link keeps the member's parent and does not block. `scripts/next_batch.py` lists bundles and tags them `[lock]`.
+- Private lock copy: `python3 scripts/synthetic_provider.py local lock acquire`, and `local lock release` to remove it.
+  Use it only when `server:lock` is held or queued and the host has a free paired slot. Hold it for one bundle.
+  It refuses on the host that serves the shared servers. [The synthetic provider](../../../../docs/synthetic-provider.md#local-server) gives ports and limits.
+- Reference control port: no owner check. Leasing `reference-port:<port>` also tests the real port.
+  A port stays busy for about 60 s after its reference exits. Wait, or take another port.
+  `lease.py clear reference-port:<port>` shows a stale reference you own; `--yes` ends it. It never ends one under another owner's live lease.
+  A forced exit can leave the account logged in until the server times it out. Record each clear in Beads.
+
+## Clients, builds, and disk
+
+- `python3 scripts/host_capacity.py` shows clients, load, memory, and free paired-worker slots. The [verify skill](../../verify/SKILL.md#host-capacity) gives the limits.
+- `scripts/run-client.py` and `scripts/run-reference.py` wait for room, by default up to 15 min, then exit 75.
+- `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means it waits.
+  It lowers job counts while clients run. Avoid concurrent builds during CPU or timing measurements.
+- Reuse a target with its `build:<path>` lease. Never rebuild a target while a client runs from it; launch with `scripts/run-client.py --executable`.
+- Allocate an auxiliary target when concurrent runs need isolation.
+- Lower the Kuluu frame cap for checks that do not depend on timing.
+- Format your own Rust files with `rustfmt --edition 2021`. `cargo fmt` rewrites other sessions' files.
+- Disk: the [shared storage policy](../../../../docs/target-hygiene.md) covers Sidecar offload and worktree retirement.
+  Preserve active sessions and evidence. Record the recovery and the next verification check in Beads.
+
+## Pacing and limits
+
+- GM commands: send each once, at least 2 s apart. Bursts are dropped or applied twice.
+- Waiting: `scripts/wait_for.py --timeout SECONDS --pid PID CONDITION`. It fails when the producer dies.
+- A session keeps up to two non-client workers running unless the user sets another limit.
+
+## Harnesses
+
+Bucket mapping and enforcement:
+
+- Claude Code: tag the Agent description and pass `model` and `effort`: `light` haiku/low, `standard` sonnet/medium, `deep` opus/high, `frontier` fable/high.
+  PreToolUse hooks enforce three rules:
+  - `.agents/hooks/subagent_bucket.py` denies a spawn whose bucket, model, and effort disagree.
+  - `scripts/host_capacity.py hook` adds the capacity line, and at 0 slots denies a worker whose prompt launches clients. `queue-ok` in the description overrides.
+  - `.agents/hooks/worker_actor.py` denies a subagent's lease, lock, or claim command that names no actor of its own.
+  Session-start hooks run `hub_push.py --status`. Ordinary workers inherit loaded project instructions.
+- Codex: ask for the named agent, for example "spawn reference-researcher" (`.codex/agents/`). Give each worker the model and effort of its bucket.
+  Session-start hooks run `hub_push.py --status`. Run `host_capacity.py` before dispatch and check worker commands for an actor yourself.
+- pi: no built-in subagents. Work sequentially, or install a subagent extension such as `pi-subagents` and record that choice.
+  Run `hub_push.py --status` and `host_capacity.py` yourself, and check worker commands for an actor.

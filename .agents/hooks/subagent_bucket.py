@@ -2,8 +2,9 @@
 """Hold Claude Code subagent spawns to the bead-cycle difficulty buckets.
 
 Claude Code runs this from a PreToolUse hook on the Agent tool. The bead-cycle
-skill, section "Subagents", defines the buckets and lists Claude Code's model
-and effort for each one. Keep BUCKETS below in step with that line.
+skill, section "Worker capability", defines the buckets. Its deployment file,
+`references/environment.md` section "Harnesses", lists Claude Code's model and
+effort for each one. Keep BUCKETS below in step with that line.
 
 A spawn of `general-purpose` or of a project agent must start its description
 with a bucket tag and pass the matching `model` and `effort`. Otherwise the hook
@@ -43,7 +44,7 @@ def problem(tool_input: dict) -> str | None:
     if not match:
         return (
             "Start the Agent description with a difficulty bucket: [light], [standard], "
-            "[deep] or [frontier] (bead-cycle skill, Subagents). Default to [standard] "
+            "[deep] or [frontier] (bead-cycle skill, Worker capability). Default to [standard] "
             "with model sonnet and effort medium."
         )
     bucket = match.group(1).lower()
