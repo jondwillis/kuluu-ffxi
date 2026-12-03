@@ -1,0 +1,47 @@
+{
+ "bead": "kuluu-next-qqf2",
+ "actor": "survey-f8a8-w71",
+ "date": "2026-12-03",
+ "fixture_group": "two-client-social",
+ "identity": "Reference: patched build /Volumes/Kuluu/src/xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile; chat_log returns post-filter lines with windows and split. Kuluu: target/debug/kuluu sha256 6eeafc36581f2bbf0690b10cef1e9d6b890a75e9a8549e527b4315f44d151a9e, repo HEAD 5df1f12a at build, Minimum graphics 30 FPS. Pair: Shadecheck char 7 (reference), Shadenative char 8 (Kuluu), xi-trial, South Gustaberg zone 107, both WAR level 6-7.",
+ "status": "partial: two-character fight harness works in both directions; per-row runs reached only row 12 (alone) and the all-others-rows staging; Window 1/Window 2 routing not reached.",
+ "method": "cfight.py: one actor engages a Huge Hornet or Ding Bats with one combined !exec (setPos beside the mob, engage); the other character stands 3 m away as observer. Phase A actor=reference (Kuluu observer, read from log-window screenshots); Phase B actor=Kuluu (reference observer, read from chat_log modes). Special action source: item Flarelet (/item \"Flarelet\" <me>), log mode 90.",
+ "observations": {
+  "row12_special_actions_started_on_by_you": {
+   "reference": "Row 12 ON hides 'Shadecheck uses a flarelet.' (mode 90) for the actor; OFF baseline shows it (ref/baseItem.json). Own hits (20) and monster hits (28) stay.",
+   "kuluu": "Row 12 ON (list screenshot kuluu/g2c.png) still draws 'Shadenative uses a flarelet.' (kuluu/k12B_05.png).",
+   "result": "different (already scored by w36; Bead kuluu-next-fljh)",
+   "evidence": [
+    "ref/baseItem.json",
+    "ref/r12A.json",
+    "kuluu/k12B_05.png",
+    "kuluu/g2c.png"
+   ]
+  },
+  "others_rows_observer": {
+   "reference": "Rows 40 and 41 ON in the list (ref/rl2c.png; rows 38 and 39 OFF from the same chatfilters words), Kuluu actor: observer chat_log still holds modes 40, 41 and 44 (ref/gA_B.json).",
+   "kuluu": "Rows 38-41 ON (kuluu/h1c.png), reference actor: all of the other character's hit and kill lines and the monster hits on it are drawn (kuluu/gA_A_06.png, gA_A_06 last frame).",
+   "result": "no suppression of non-party other-player lines in either client; not a clean per-row pair (reference rows 38 and 39 were OFF).",
+   "evidence": [
+    "ref/gA_B.json",
+    "ref/rl2c.png",
+    "kuluu/h1c.png",
+    "kuluu/ab.png"
+   ]
+  },
+  "system_lv1_check_result": {
+   "reference": "System Lv. 1 ON (ref/q4c.png) still prints the own /check result 'seems like easy prey' (mode 191).",
+   "kuluu": "System Lv. 1 ON (kuluu/s6c.png) still prints it (kuluu/c1c.png).",
+   "result": "both print the own check result; the examine-notice difference ('<name> examines you.') stays under the existing different row."
+  },
+  "bit_map_finding": "Reference and Kuluu show different rows ON from the same chatfilters words: with chatfilters_1 bits 30 and 31 and chatfilters_2 bits 0 and 1 the reference showed rows 40 and 41 ON and Kuluu showed rows 38-41 ON (Kuluu also had bits 4-5 and 24-29 set, so the inputs differ). Row 12 = chatfilters_1 bit 4 and row 13 = bit 5 on both. Rows 32-37 do not follow row-8 bit numbers; not resolved.",
+  "kuluu_defaults_finding": "After the staged words Kuluu showed NPC special started, Others' synthesis and fishing results and Lot results ON while the reference showed them OFF; cause not isolated (staged bits 24-29 may map to them)."
+ },
+ "menu_drive_notes": "Both clients remember the Commands page, the Commands cursor, the Config list cursor and the Chat Filters list cursor across opens (Kuluu: from Config, Enter, Enter opens the list at the last row; reference: same). Blind Down presses from a remembered cursor reach Log Out on Kuluu (three logouts) and Search or Party on the reference. After a session row is deleted the first login fails with 'Disconnected from server'; the second works.",
+ "not_paired": [
+  "rows 13, 32-37 alone in both clients",
+  "rows 38-41 each alone",
+  "Window 1/Window 2 routing (no category routed)"
+ ],
+ "fixture_restore": "artifacts/survey-f8a8-w71/before.sql vs after.sql: zero diff lines outside accounts_sessions after both clients logged out and sessions cleared."
+}
