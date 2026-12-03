@@ -1193,6 +1193,39 @@ class RenderFixtures(unittest.TestCase):
         with self.assertRaises(SystemExit):
             provider.render_packet({'opcode': '0x009', 'size': 8, 'fields': []}, [(6, 'u32', 1)])
 
+    def test_cstr_patch_writes_the_0x02a_string_argument(self):
+        # The 0x02A handler passes String (offset 30) to the line as its 0x7F 0x93 argument.
+        recipe = provider.fixture(provider.load_registry(), 'zone-msg-dialog-7f93-string-101-11011')['packet']
+        patch = provider.parse_patch('30:cstr=A=Cd')
+        self.assertEqual(patch, (30, 'cstr', 'A=Cd'))
+        data = provider.render_packet(recipe, [patch])
+        self.assertEqual(data[30:37], b'A=Cd\0y\0', 'the zero byte ends the new text; later bytes stay')
+        self.assertEqual(int.from_bytes(data[26:28], 'little'), 0x8000 + 11011)
+        with self.assertRaises(SystemExit):
+            provider.parse_patch('30:cstr=Café')
+        with self.assertRaises(SystemExit):
+            provider.render_packet(recipe, [provider.parse_patch('60:cstr=Long')])
+
+
+class StageInPlace(unittest.TestCase):
+    def test_restage_keeps_the_mounted_packet_directory(self):
+        # The map server bind-mounts packets/; a new directory would hide every file from it.
+        registry = provider.load_registry()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(provider, 'STAGE', Path(tmp)), \
+                mock.patch.object(provider, 'read_env', return_value={'XI_SURVEY_HOST': '127.0.0.1'}), \
+                mock.patch.object(provider, 'shim_image_lines', return_value=([], [])):
+            packets = Path(tmp) / 'packets'
+            provider.stage(registry)
+            inode = packets.stat().st_ino
+            (packets / 'old-rendered.bin').write_bytes(b'x')
+            (packets / 'leftover').mkdir()
+            provider.stage(registry)
+            self.assertEqual(packets.stat().st_ino, inode)
+            names = {p.name for p in packets.iterdir()}
+            self.assertNotIn('old-rendered.bin', names)
+            self.assertNotIn('leftover', names)
+            self.assertIn('zone-msg-dialog-7f93-string-101-11011.bin', names)
+
 
 class LockLifecycle(unittest.TestCase):
     """Drive lock acquire and release with every external step replaced by a recorder."""

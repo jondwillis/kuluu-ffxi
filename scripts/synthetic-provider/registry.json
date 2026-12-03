@@ -6861,16 +6861,22 @@
             "type": "u16",
             "name": "MesNum (0x8000 + zone 44 message 7472)",
             "value": 40240
+          },
+          {
+            "offset": 30,
+            "type": "cstr",
+            "name": "String[0] argument (0x7F 0x93 subject)",
+            "value": "Survey"
           }
         ]
       },
       "layout_source": "0x02A layout as zone-msg-super-kupower-37 (LSB 0x02a_talknumwork.h lead). Zone 44 strings per docs/survey-485f-r2-provider-routes-20261201.json gaps 377 and 378 (survey-485f-r2; ROM/27/76.DAT 229).",
-      "values_note": "Zone 44 message 7472; UniqueNo, ActIndex and num[] are zero.",
+      "values_note": "Zone 44 message 7472 starts with 7F 93, the capturing player's name, then '<0C 00 choice> Flammen-Brenner'. String 'Survey' is an arbitrary trial value; UniqueNo, ActIndex and num[] are zero.",
       "staging": {
         "zone": 44,
         "note": "Inject in the Brenner hold after the 0x0E6 fixtures."
       },
-      "limits": "Text line only. Message parameters (num[]) are undecoded and zero.",
+      "limits": "Text line only. Message parameters (num[]) are undecoded and zero. The survey-lock3 run (2026-12-02) sent no packet because of the stale packets mount (see zone-msg-dialog-7f93-string-101-11011), so the line is unobserved.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Message parameters (num[]) are not decoded and stay zero.",
       "lock_bundle": "kuluu-next-ak76"
@@ -23352,13 +23358,19 @@
           }
         ]
       },
-      "layout_source": "vendor/server/src/map/packets/s2c/0x02a_talknumwork.h (LSB, GPL): UniqueNo u32 at 4, num[4] i32 at 8, ActIndex u16 at 24, MesNum u16 at 26 (0x8000 added for a player target without name), Type u8 at 28, Flag u8 at 29, String[32] at 30; 64 bytes with the header. Zone message base and index from kuluu-next-f6s0.27.36 and .27.39 (ROM/24/40.DAT dialog table for Valkurm Dunes, zone 103: 22 discovery, 23 restoration, 37 three selector notices).",
-      "values_note": "Zone 101 message index 11011 starts 'Hi there! I'm <string>, your friendly...' per kuluu-next-yxn4.73. The string argument is an arbitrary trial value.",
+      "layout_source": "Pinned reference 4cb22de, game 30261102_0, static reading (survey-res5, kuluu-next-k8bx): the s2c 0x02A handler 0x100a12a0 reads UniqueNo u32 at 4, num[4] i32 at 8, ActIndex u16 at 24, MesNum u16 at 26, Type u8 at 28, Flag u8 at 29 and String[32] at 30. With MesNum bit 15 set it skips the actor check, prints entry MesNum & 0x7FFF of the current zone dialog table without a speaker, and passes String to the line as the 0x7F 0x93 argument (line context +0xc10, set in 0x100c2e20). LSB 0x02a_talknumwork.h agrees. Entry text: ROM/24/38.DAT entry 11011.",
+      "values_note": "Zone 101 entry 11011 is 'Hi there! I'm <7F 93>, your friendly neighborhood smile sergeant!' then 'I'm in charge of running the <0C 00 choice> level Smilebringer Boot Camp in this area.' The string 'Survey' is an arbitrary trial value. num[0] = 0 selects 'beginner'. Use render --set 30:cstr=<text> for another string.",
       "staging": {
         "zone": 101,
         "note": "Move both clients with !zone 101, then inject on each client."
       },
-      "limits": "Trial 2026-12-02 (survey-lock3): neither client printed a line, with UniqueNo/ActIndex zero or set to a nearby NPC. The speaker or string layout that the reference prints is unresolved (kuluu-next-k8bx)."
+      "limits": "Trial 2026-12-02 (survey-lock3) printed nothing in either client because the server never sent the packet: a mid-hold `stage` replaced the bind-mounted packets directory, and every later !inject logged 'CLuaBaseEntity::injectPacket : Cannot open file' (xi-survey-map-1 log 23:48:49-23:52:06 UTC; manifest staged_at 15:47:51 PST). stage now empties the directory in place. The fixture layout was not at fault. Kuluu prints nothing for 7F 93 yet (kuluu-next-yxn4.73).",
+      "expected": {
+        "reference_static": "Mode 142 lines: \"Hi there! I'm Survey, your friendly neighborhood smile sergeant!\" and \"I'm in charge of running the beginner level Smilebringer Boot Camp in this area.\"",
+        "suppressed_when": "Bit 0x40 is set in either of two client state words (0x104808fc, or 0x1047fb40, which event start packets write); the zone table lacks the entry; or the line expander fails. Checked at 0x100a13da."
+      },
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
     }
   ],
   "gaps": [

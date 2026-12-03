@@ -202,6 +202,7 @@ For static UI, menu, text, and state checks, pass `--fps-cap 15` or set `KULUU_V
 Keep 30 FPS, or `--graphics-profile saved`, for timing, motion, animation, particle, audio, and packet-order trials.
 An unfocused window updates at most 60 times a second, whatever its cap.
 For frame-rate trials above 60 FPS, set `KULUU_UNFOCUSED_CONTINUOUS=1`. The window then keeps its cap without keyboard focus.
+With `--graphics-profile saved` and no `KULUU_UNFOCUSED_CONTINUOUS=1`, window capture can show a stale zone-entry frame that is not blank. Set `KULUU_UNFOCUSED_CONTINUOUS=1` for saved-profile captures (survey-fx4).
 `KULUU_COMPUTE_THREADS=<n>` sets the compute pool size. The default is at most 2; change it only for performance comparisons.
 Main schedules run on Bevy's single-threaded executor. `KULUU_SCHEDULE_EXECUTOR=multi` restores the multi-threaded one for comparisons.
 To find per-frame change sources, build with `--features native-window,change-trace`.

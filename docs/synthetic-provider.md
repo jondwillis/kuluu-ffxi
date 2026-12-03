@@ -143,6 +143,9 @@ It calls `CLuaBaseEntity::injectPacket`, which reads header byte 1, reads twice 
 The tool writes packet files to `/server/synthetic/<id>.bin` with four bytes of zero padding.
 The padding covers opcodes at or above 0x100, where byte 1 also carries the ninth opcode bit.
 The packet goes only to the character who types the command. Two-client scenarios inject on each client separately.
+The running map server bind-mounts the packet directory. `stage` empties it in place and keeps the directory, so a hold keeps its mount.
+A copy older than this change replaced the directory. Every later `!inject` in that hold then failed with "Cannot open file" (survey-lock3, B4).
+Check `docker logs xi-survey-map-1` for that message when an injected line is missing in both clients.
 
 ### Run-time values (`render`)
 
@@ -150,6 +153,7 @@ A static fixture cannot hold ids that the server assigns at login. `render <fixt
 
 - `--id <ServerId> --index <ActIndex> [--pos X Y Z --dir D]` fill a 0x00D self or remote update.
 - `--set OFFSET:TYPE=VALUE` overwrites one field. `--bit OFFSET:BIT=0|1` changes one bit and keeps the others.
+  Type `cstr` writes ASCII text and one zero byte, for example `--set 30:cstr=Name` for the 0x02A string argument.
 - `--base <hex>` starts from a captured packet instead of the recipe. Only recipe fields with `"probe": true` apply, then `--set` and `--bit`.
   A probe field with `"mask"` changes only the masked bits.
 - `--name <name>` names the output. Use one name per character, for example `<fixture>--<character>`.

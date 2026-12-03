@@ -259,9 +259,16 @@ def stage(registry):
         env_path.write_text(text + ('' if text.endswith('\n') else '\n') + f'XI_SURVEY_HOST={DEFAULT_HOST}\n')
     packets = STAGE / 'packets'
     overlays = STAGE / 'overlays'
-    for directory in (packets, overlays):
-        shutil.rmtree(directory, ignore_errors=True)
-        directory.mkdir()
+    shutil.rmtree(overlays, ignore_errors=True)
+    overlays.mkdir()
+    # The running map server bind-mounts this directory. Replacing it would leave the container on the
+    # deleted copy, and every later `!inject` fails with "Cannot open file". So it is emptied in place.
+    packets.mkdir(exist_ok=True)
+    for entry in packets.iterdir():
+        if entry.is_dir() and not entry.is_symlink():
+            shutil.rmtree(entry)
+        else:
+            entry.unlink()
     mounts = []
     for item in registry['fixtures']:
         if 'packet' in item:
@@ -429,15 +436,23 @@ PATCH_FORMATS = {'u8': '<B', 'u16': '<H', 'i16': '<h', 'u32': '<I', 'i32': '<i',
 
 
 def parse_patch(text):
-    """Parse OFFSET:TYPE=VALUE into (offset, type, value). OFFSET and integer VALUE accept 0x prefixes."""
+    """Parse OFFSET:TYPE=VALUE into (offset, type, value).
+
+    OFFSET and integer VALUE accept 0x prefixes. Type `cstr` takes the rest of the text as ASCII and
+    writes it with one terminating zero byte.
+    """
     try:
         place, value = text.split('=', 1)
         offset, kind = place.split(':', 1)
         offset = int(offset, 0)
     except ValueError:
         raise SystemExit(f'bad --set {text!r}; use OFFSET:TYPE=VALUE, for example 4:u32=0x1000e')
+    if kind == 'cstr':
+        if not value.isascii():
+            raise SystemExit(f'bad --set {text!r}; a cstr value must be ASCII')
+        return offset, kind, value
     if kind not in PATCH_FORMATS:
-        raise SystemExit(f'bad --set type {kind!r}; use one of {", ".join(PATCH_FORMATS)}')
+        raise SystemExit(f'bad --set type {kind!r}; use cstr or one of {", ".join(PATCH_FORMATS)}')
     return offset, kind, float(value) if kind == 'f32' else int(value, 0)
 
 
@@ -503,7 +518,7 @@ def render_packet(recipe, patches, base=None, bits=()):
         data = bytearray(base)
         overlay_probe_fields(data, recipe)
     for offset, kind, value in patches:
-        raw = struct.pack(PATCH_FORMATS[kind], value)
+        raw = field_bytes({'type': kind, 'value': value})
         if offset < 4 or offset + len(raw) > len(data):
             raise SystemExit(f'--set at {offset} does not fit in {len(data)} bytes')
         data[offset:offset + len(raw)] = raw
@@ -1286,7 +1301,7 @@ def main():
     render.add_argument('--index', type=lambda v: int(v, 0), help='ActIndex (offset 8) of the live actor')
     render.add_argument('--pos', type=float, nargs=3, metavar=('X', 'Y', 'Z'), help='live position for the Position block')
     render.add_argument('--dir', type=lambda v: int(v, 0), default=0, help='direction byte at offset 11')
-    render.add_argument('--set', action='append', default=[], help='OFFSET:TYPE=VALUE patch, repeatable')
+    render.add_argument('--set', action='append', default=[], help='OFFSET:TYPE=VALUE patch, repeatable; TYPE cstr writes ASCII text and a zero byte')
     render.add_argument('--bit', action='append', default=[], help='OFFSET:BIT=0|1 single-bit patch, repeatable')
     render.add_argument('--base', help='captured packet in hex; replaces the recipe, then probe fields and patches apply')
     render.add_argument('--name', help='output name under the staged packet directory (default FIXTURE-rendered)')

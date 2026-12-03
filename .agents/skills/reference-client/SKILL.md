@@ -104,6 +104,12 @@ Preserve account reservations and permissions; continue independent investigatio
 Do not invent observations, classify unknown behavior as vanilla, or defer required observation until after implementation.
 Keep suspected reference defects explicit; faithful behavior does not require silently reproducing an unexplained translation failure.
 
+## Timing and title-screen tools
+
+- `scripts/reference_packet_tap.py --port <port> install --ids 0x028`, then `read --out tap.json`, records incoming packets with a frame counter and `t_mono`. `t_mono` is the clock of `scripts/capture_windows.py`. The control JSON keeps six digits, so the tool sends times as strings and converts the clock offset itself.
+- `scripts/title_idle_capture.py` records both clients at the title. Launch both without `--character`. The reference then stops at its lobby menu, Kuluu at the sign-in screen.
+- `scripts/turn_clip_models.py` lists NPC models whose `@tl0` and `@tr0` routines use half-clip Motion stages.
+
 ## Coordinate sessions
 
 Treat each account on each server as exclusive to one active client.
