@@ -27899,16 +27899,6 @@
    "evidence": "Paired 2026-12-03 (survey-19ec-tr1), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), ref pin 4cb22de baseline (port 54390), Kuluu target/debug/kuluu minimal-ui 30 FPS key-drive 55880, game 30261102_0; docs/trust-distortion-paired-observations-tr1-20261203.json case T1",
    "reason": "Both clients print the same refusal line and start no cast, no Trust model and no party row. Reference line also observed in Bastok Markets (zz81).",
    "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Barfira self-cast: blue shell with X streaks after the cast, no visible background refraction in the reference",
-   "status": "different",
-   "bead": "kuluu-next-fk50.31",
-   "evidence": "Paired 2026-12-03 (survey-19ec-tr1), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), ref pin 4cb22de baseline (port 54390), Kuluu target/debug/kuluu minimal-ui 30 FPS key-drive 55880, game 30261102_0; docs/trust-distortion-paired-observations-tr1-20261203.json case D1; frames artifacts/survey-19ec-tr1/bfc_r, bfa_k, k_own_cast.png",
-   "reason_class": "undecided",
-   "reason": "The reference draws a large blue shell with crossing streaks around its close camera and shows no visible displacement of straight edges. Kuluu draws a ground ring, bubbles and a bubble shell with an orange ring and no displacement. The cameras differ (reference close behind the caster, Kuluu far), so shell size and timing are not comparable. Question: are shell size, streak shape and duration inside the tolerance? Resolved by a matched-camera pair plus a draw log on returns 0x10043027 and 0x1004350E. Barfire (60) could not be cast in the reference ('A command error occurred.'), and whether Barfira carries bit 0x00100000 is unverified.",
-   "identity": "november"
   }
  ]
 }
