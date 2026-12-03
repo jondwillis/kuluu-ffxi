@@ -11633,26 +11633,27 @@
     "activities: Chocobo digging: nothing found line",
     "craft: Chocobo digging: 'You dig and you dig, but find nothing.'"
    ],
-   "reachability": "Triage was wrong: chocobo_digging/logic.lua is ordinary gysahl digging. Upstream Keturah.lua is only startEvent(546, VanadielTime(), 0, 5). No marker, distance feedback or hunt logic exists, so it needs a private provider or packet replay.",
+   "reachability": "Reachable through synthetic overlay hotcold-field-jugner-901 (Alexius, zone 104): it starts zone-block marker event 901 on the player and replays dig lines 8647-8657. LSB has no Hot and Cold logic; distance rules, crate spawn and cleanup stay server-side and unproducible.",
    "owner_bead": "kuluu-next-f6s0.27.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: field flow decoded statically (event 901 params, dig lines, attendant gates) in docs/chocobo-hot-and-cold-research-20261203.md; fixture hotcold-field-jugner-901 awaits a paired trial in lock bundle kuluu-next-9mxi. Earlier: alias rule 2026-12-02, alias 2026-12-01",
    "evidence": "The paired November trials cover only the attendant introduction and three-map prerequisite refusal. They do not cover field marker placement, dig feedback, fatigue or hunt termination. Start with the existing eligible-field fixture request in kuluu-next-f6s0.27.4; include cancellation/disconnect cleanup if the field event starts. | h7 2026-12-01: Gap evidence already says so.",
    "triage": {
     "fixture_group": "chocobo-raising-synthetic",
     "reachable_on_xi_trial": "yes likely: globals/hobbies/chocobo_digging/logic.lua and VCS scripts.",
     "staging": "Registered chocobo, chocograph KI, Tandjana wildgrass.",
     "kuluu_state": "absent beyond generic event dialog",
-    "provider": "partial: event-overlay (menus); not-yet-producible (field dig)",
+    "provider": "event-overlay (menus: keturah-talk-546-550; field: hotcold-field-jugner-901) plus packet-injection (zone-msg-hotcold-104-*); distance logic not producible",
     "client_contract": "Retail rules (wildgrass, marker, distance reactions, fatigue, end) are only from https://www.playonline.com/pcd/update/ff11us/20060822VOL2B1/detail.html. The hunt's zone dialog lines are not yet decoded. The client side is event 546 plus server messages (inference).",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.4; bundle kuluu-next-9mxi",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Menus: fixture keturah-talk-546-550. Field marker and dig feedback are server zone-text lines and an entity; zone-text ids are not decoded yet, so that branch waits on kuluu-next-f6s0.27.4. Lock bundle kuluu-next-9mxi.",
-    "route_f8a8_w23": "survey-f8a8-w23 2026-12-02: Zone text decoded from the pinned zone dialog DATs (game 30261102_0). Jugner Forest (zone 104) messages 8646 to 8657; eight zones carry the block. Fixtures zone-msg-hotcold-104-8646 to 8657 inject the lines (lock bundle kuluu-next-9mxi). Marker event 901 and distance logic stay unproducible on LSB. See docs/chocobo-dig-zone-text-research-20261202.md."
+    "route_f8a8_w23": "survey-f8a8-w23 2026-12-02: Zone text decoded from the pinned zone dialog DATs (game 30261102_0). Jugner Forest (zone 104) messages 8646 to 8657; eight zones carry the block. Fixtures zone-msg-hotcold-104-8646 to 8657 inject the lines (lock bundle kuluu-next-9mxi). Marker event 901 and distance logic stay unproducible on LSB. See docs/chocobo-dig-zone-text-research-20261202.md.",
+    "route_5ef9_w32": "survey-5ef9-w32 2026-12-03: Marker is zone-block event 901 (ROM/20/41.DAT 0x8c72): p0/p1 east/north milli-yalms, p2 zone, p3 slot, p4=1 and p5=99 bonus lines 8658/8659; no SENDTAG. Dig lines 8647-8657 are server zone messages. Fixture hotcold-field-jugner-901 (lock bundle kuluu-next-9mxi). See docs/chocobo-hot-and-cold-research-20261203.md."
    },
    "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Field marker is global-actor event 901 with event opcodes 0x89 (map open) and 0x8B (marker), which Kuluu's VM already emits; dig feedback and hunt end are zone messages 8647-8657. No LSB provider.",
-   "needs": "kuluu-next-f6s0.27.4.1"
+   "needs": "kuluu-next-9mxi"
   },
   {
    "family": "content",
