@@ -108,6 +108,7 @@ Keep suspected reference defects explicit; faithful behavior does not require si
 
 - `scripts/reference_packet_tap.py --port <port> install --ids 0x028`, then `read --out tap.json`, records incoming packets with a frame counter and `t_mono`. `t_mono` is the clock of `scripts/capture_windows.py`. The control JSON keeps six digits, so the tool sends times as strings and converts the clock offset itself.
 - `scripts/title_idle_capture.py` records both clients at the title. Launch both without `--character`. The reference then stops at its lobby menu, Kuluu at the sign-in screen.
+- `scripts/reference_title_clips.py --port P --seconds 1500 --out clips.jsonl` logs the title clip (`mov*`, `ex*`), its zone, start time and cycle. It is read-only and takes the clip list from the `loop` routine in `ROM/0/23.DAT`.
 - `scripts/turn_clip_models.py` lists NPC models whose `@tl0` and `@tr0` routines use half-clip Motion stages.
 
 ## Coordinate sessions
