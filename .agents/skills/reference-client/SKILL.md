@@ -254,6 +254,26 @@ A held arrow turns about 4 frames past key-up and a bare tap turns 0.11 rad. Pit
 Result at La Theine 397.6 311.2: reference pitch -0.013 and look rotation 1.61 rad (target 1.571); Kuluu pitch 0.000 and yaw -3.1416. The scene matches at the horizon.
 Give the Kuluu chase rig 1.5 s to ease before the readback.
 
+### Slash lines: /item, /ja, /equip
+
+Verified live 2026-12-03 (kuluu-next-vtd2, pin 4cb22de, game 30261102_0, xi-trial, chars 9 and 10).
+`python3 scripts/slash_line.py reference --port P '<line>'` sends the line with control `chat_send` and prints the log lines it caused. Its `kuluu` form is in [the verify skill](../verify/SKILL.md#slash-lines-through-key-drive).
+Do not use the Items menu `Use` confirm or the typed chat line for this. `chat_send` runs the line as typed and needs no menu.
+
+| Line | Result |
+| --- | --- |
+| `/item "Flarelet" <me>` | `X uses a flarelet.`; the stack drops by 1 in `char_inventory` within about 3 s. |
+| `/ja "Warcry" <me>` | `X uses Warcry.` and the effect line. Needs a loaded job. |
+| `/equip body "Hume Tunic"` | `Equipment changed.`; `char_equip` slot 5 holds the inventory slot. |
+
+Rules:
+- Quote item and ability names, and end an item or ability line with `<me>`. An unquoted or unknown name prints `>> /ja ...` then `...A command error occurred.`.
+- A fixture character with stale job rows can print that error for every ability (`state` shows job 0, level 0, HP 37). Send `!changejob WAR 99` once; the next `/ja` then works. Dump the character first and restore it after.
+- `/equip` slot words and refusals are in `docs/equip-command-observations.json`. A worn or unheld item prints nothing.
+- Wait about 3 s before reading `chat_log`; the server reply arrives after the command.
+- Send each line once. A GM line (`!additem 6457 3`) goes through the same `chat_send`.
+- Shut down with `chat_send` `/shutdown`; then confirm `accounts_sessions` has no row for the account.
+
 ### Chat line and picker input
 
 `keys` and `key` inject DirectInput state only. The chat line reads characters as WM_CHAR and Tab or Backspace as WM_KEYDOWN.
