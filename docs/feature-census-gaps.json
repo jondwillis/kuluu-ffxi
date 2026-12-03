@@ -16517,7 +16517,8 @@
     "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Title screen loop' (survey-f8a8-w24)"
    },
    "scorecard_rows": [],
-   "resource_done": "title idle driver scripts/title_idle_capture.py built and verified 2026-12-02 (survey-res4); paired recordings and clip identification still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py"
+   "resource_done": "title idle driver scripts/title_idle_capture.py built and verified 2026-12-02 (survey-res4); paired recordings and clip identification still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py",
+   "needs": "kuluu-next-dwfc.10"
   },
   {
    "family": "world-render",
