@@ -11781,7 +11781,7 @@
       {
        "zone": "West Ronfaure 100",
        "actors": "17187373 Pyracmon (ahri, lv1), 17187061 Bomb (bomb, lv8-10, region e_225), 17187333 Bull_[Herd1] (buta, lv1)",
-       "stage": "!pos 147 -49.7 116 100 then !gotoid <actor>; or !mobhere <actor> one at a time"
+       "stage": "!pos 147 -49.7 116 100 then !gotoid <actor>; or !mobhere <actor> one at a time (survey-vt3 2026-12-02: West Ronfaure mobs are unspawned on arrival, so !gotoid fails; use !spawnmob <id> then !mobhere <id>, which worked for Bomb 17187061; Pyracmon 17187373 answered Invalid mob ID)"
       },
       {
        "zone": "Castle Oztroja 151",
@@ -17986,10 +17986,10 @@
   },
   {
    "family": "world-render",
-   "scenario": "Event door: values other than status 8 and 9 and the entity +0x120 render-bit gate",
-   "basis": "split from the paired scene trial 2026-12-02 survey-scene2",
+   "scenario": "Event door: values other than status 8 and 9 (opcode 0x4F transport status in airship and ship board events)",
+   "basis": "split from the paired scene trial 2026-12-02 survey-scene2; narrowed 2026-12-02 survey-rs1: every shipped 0x4F sits in a transport block, and the render-bit gate split to its own excluded gap",
    "existing_row": null,
-   "reachability": "Needs an event that writes 0x4F or a door entity with the gate bit set; the Port Bastok event 141 only exercises 0x4C and 0x4D.",
+   "reachability": "Natural transport departure on xi-trial: stand in the run's boarding cuboid with the pass key item when the ship departs; LSB onTransportEvent starts the board event while the ship is spawned. A !cs start does not spawn the ship. Static: docs/event-transport-status-mode15-static-research-20261202.md.",
    "owner_bead": "kuluu-next-dwfc.8.5",
    "priority": 3,
    "confidence": "exists",
@@ -17998,11 +17998,30 @@
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
-    "staging": "Static: find an event with opcode 0x4F or a gated door; then run it on xi-trial in both clients.",
+    "staging": "One leased pair, separate trial each side or both in one zone. Port Jeuno (246), ship 17784936: one airship departs about every 216 s, rotating San d'Oria, Windurst, Bastok and Kazham berths. !addkeyitem 8 (AIRSHIP_PASS). Watch the ship 0x00E: arrival animation 18, 22, 20 or 24 names the berth; departure follows 180 s later (Kazham 166 s). Before departure, !pos into that berth's cuboid: San d'Oria 474 (x -84.1..-51.9, y 7.1..12.9, z 113.1..141.2, try -58 12 118), Bastok 475 (x -86.1..-53.9, z -141.2..-113.1, try -58 12 -118), Windurst 476 (x -22.1..10.1, z -141.2..-113.1). Expect board event 10010, 10012 or 10011 with 0x4F value 19, 21 or 23, equal to the wire departing animation. Fallback Port Bastok (236) event 71: cuboid 315 (x -40.3..-12.3, y 3.1..8.9, z -93.4..-61.2), ship 17743971, every 864 s, departure 176 s after the arrival-18 0x00E. Capture video of the ship and log s2c 0x00E (ship) and 0x032 order. The player then zones to the airship; restore with !delkeyitem 8 and the fixture position.",
     "discovered": "2026-12-02 survey-scene2",
-    "route_w36": "Section 721. Locators for the untried 0x4F candidates: zone 246 events 10010-10013 actor 17784936 (ROM/21/55.DAT block 1), zone 232 event 700 actor 17727598 (ROM/21/41.DAT block 87), zone 240 event 10002 actor 17760420 (ROM/21/49.DAT block 1). Skip any whose actor is not spawned in both clients. Full route: docs/open-gap-routes-20261202-w36.md."
+    "route_w36": "Section 721. Locators for the untried 0x4F candidates: zone 246 events 10010-10013 actor 17784936 (ROM/21/55.DAT block 1), zone 232 event 700 actor 17727598 (ROM/21/41.DAT block 87), zone 240 event 10002 actor 17760420 (ROM/21/49.DAT block 1). Skip any whose actor is not spawned in both clients. Full route: docs/open-gap-routes-20261202-w36.md.",
+    "route_rs1": "kuluu-next-dwfc.8.5.1 notes (survey-rs1): Kuluu decodes 0x4F but trigger_event_doors drops values other than 8 and 9 and TransportPlugin poses from the wire only. Predicted matched, because the board-event value equals the wire departing animation; a later ship departure in Kuluu than in the reference would be needs-fix on the transport plugin."
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event door: entity +0x120 bit 0x4 render gate (opcode 0xAB sub 3) on status writes 0x4C, 0x4D and 0x4F",
+   "basis": "split 2026-12-02 survey-rs1 from 'Event door: values other than status 8 and 9'",
+   "existing_row": null,
+   "reachability": "Not reachable in shipped data. Only 0xAB sub 3 sets the bit and sub 4 clears it, on the thread's own actor; the status writes also act on their own actor. In the installed zone event DATs, 296 actors use 0xAB sub 3 or 4 and none of them writes 0x4C, 0x4D or 0x4F.",
+   "owner_bead": "kuluu-next-dwfc.8.5",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "excluded 2026-12-02",
+   "reason": "The gate never changes a shipped door or ship status: no installed actor block combines 0xAB sub 3 with a status write, and no other client code sets entity +0x120 bit 0x4 (recomp build/reference-november, handler 0x100bac90, jump table 0x100bb108). Kuluu's missing gate has no observable effect on shipped content.",
+   "residual_of": "world-render: Door opened by an event: animation, render gate and state after the event ends",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-rs1"
    },
-   "needs": "kuluu-next-dwfc.8.5.1"
+   "evidence": "docs/event-transport-status-mode15-static-research-20261202.md"
   },
   {
    "family": "world-render",
@@ -18075,14 +18094,15 @@
    "owner_bead": "kuluu-next-dwfc.5.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: no trigger found",
-   "needs": "kuluu-next-dwfc.5.1.2",
+   "state": "excluded 2026-12-02 (survey-rs1, kuluu-next-dwfc.5.1.2)",
+   "reason": "Unreachable in shipped data and on any server. A raw byte search of the 30261102_0 install finds the name rtes only in ROM/231/62.DAT, as the camera chunk, scheduler rtes and its own stage; no other scheduler, no event DAT and no FFXiMain.dll literal names it. Every 0x45 routine name is inline bytes and every 0x45 file operand is a constant, so server parameters cannot select it. Zone 89 event 28, the only loader of file 57182, names 38 of its 40 schedulers but not r105 or rtes. Retail cannot reach it either, so retail-only does not apply.",
    "residual_of": "world-render: Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-scene3"
-   }
+   },
+   "evidence": "docs/event-transport-status-mode15-static-research-20261202.md"
   },
   {
    "family": "world-render",
