@@ -4732,15 +4732,14 @@
    "existing_row": null,
    "residual_of": "config: Config > Mouse/Cam.: Screen Edge Panning rotates the camera when the pointer reaches the window edge",
    "reachability": "Client-local; reference pitch rates and focus-return need injected pointer motion and a window focus change on both clients (reference trial Bead kuluu-next-vxne.33).",
-   "state": "open: survey-5ef9-w45 2026-12-03 reference session reads Keyboard Size Compact 2 (edge suppressed); needs Full on both clients and kuluu-next-lg9.18.2",
+   "state": "open: survey-5ef9-w45 2026-12-03 reference session reads Keyboard Size Compact 2 (edge suppressed); needs Full on both clients, helper scripts/pointer_window.py now exists",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
-    "staging": "Pointer at top and bottom edges per client; refocus the window and observe resume.",
+    "staging": "Pointer at top and bottom edges per client; refocus the window and observe resume. Use scripts/pointer_window.py (check, move, edge, capture); set Keyboard Size Full on both clients (Compact 2 suppresses edge pan). Live game-window check is the first step.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   },
-   "needs": "kuluu-next-lg9.18.2"
+   }
   },
   {
    "family": "config",
@@ -14033,15 +14032,14 @@
    "existing_row": null,
    "residual_of": "input: Mouse pointer graphic and visibility over the game window",
    "reachability": "Internal capture omits the OS cursor; use a macOS screen capture that includes the cursor on the game window region with both clients focused.",
-   "state": "open: survey-5ef9-w45 2026-12-03 capture hit foreign windows on the shared desktop; needs kuluu-next-lg9.18.2",
+   "state": "open: survey-5ef9-w45 2026-12-03 capture hit foreign windows on the shared desktop; helper kuluu-next-lg9.18.2 built, game-window check pending",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes (screen capture with cursor)",
-    "staging": "Cursor over the window in play, in menus and unfocused; capture with the cursor included.",
+    "staging": "Cursor over the window in play, in menus and unfocused; capture with the cursor included. Use scripts/pointer_window.py (check, move, edge, capture); set Keyboard Size Full on both clients (Compact 2 suppresses edge pan). Live game-window check is the first step.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   },
-   "needs": "kuluu-next-lg9.18.2"
+   }
   },
   {
    "family": "input",
