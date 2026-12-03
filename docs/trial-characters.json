@@ -46,7 +46,9 @@
     {"account": "tp9ref1202", "accid": 1040, "characters": [{"name": "Trialir", "charid": 56}], "credentials": "tp9-ref-login.json", "side": "reference", "pair": "tp9nat1202", "fixture": "race 3 for observer-emote and race-coverage trials (survey-19ec)"},
     {"account": "tp9nat1202", "accid": 1041, "characters": [{"name": "Trialik", "charid": 57}], "credentials": "tp9-nat-login.json", "side": "kuluu", "pair": "tp9ref1202", "fixture": "race 3 for observer-emote and race-coverage trials (survey-19ec)"},
     {"account": "tp10ref1202", "accid": 1042, "characters": [{"name": "Trialjr", "charid": 58}], "credentials": "tp10-ref-login.json", "side": "reference", "pair": "tp10nat1202", "fixture": "Unity fixture pair: both characters in Unity leader 1 (kuluu-next-1yjl.72)"},
-    {"account": "tp10nat1202", "accid": 1043, "characters": [{"name": "Trialjk", "charid": 59}], "credentials": "tp10-nat-login.json", "side": "kuluu", "pair": "tp10ref1202", "fixture": "Unity fixture pair: both characters in Unity leader 1 (kuluu-next-1yjl.72)"}
+    {"account": "tp10nat1202", "accid": 1043, "characters": [{"name": "Trialjk", "charid": 59}], "credentials": "tp10-nat-login.json", "side": "kuluu", "pair": "tp10ref1202", "fixture": "Unity fixture pair: both characters in Unity leader 1 (kuluu-next-1yjl.72)"},
+    {"account": "tp11ref1203", "accid": 1044, "characters": [{"name": "Trialkr", "charid": 60}], "credentials": "tp11-ref-login.json", "side": "reference", "pair": "tp11nat1203", "fixture": "template char 10"},
+    {"account": "tp11nat1203", "accid": 1045, "characters": [{"name": "Trialkk", "charid": 61}], "credentials": "tp11-nat-login.json", "side": "kuluu", "pair": "tp11ref1203", "fixture": "template char 10"}
   ],
   "excluded": [
     {"account": "verilight", "accid": 1000, "reason": "No agent credential file; treat as owned by the user."}
