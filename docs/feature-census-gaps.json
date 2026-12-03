@@ -7874,7 +7874,7 @@
    "owner_bead": "kuluu-next-f6s0.20.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): menu and explanation paired and matched with zero Kinetic Units; cost and teleport need a provider that handles crystals and warps (kuluu-next-f6s0.20.12)",
+   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): menu and explanation paired and matched with zero Kinetic Units; cost and teleport need a provider that handles crystals and warps (kuluu-next-f6s0.20.12) | 2026-12-03 survey-4ce9: cost and teleport wait for the Kinetic Unit cost and warp overlay kuluu-next-0616.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: Proto-Waypoint actors listed in npcs.yaml (mhaura, norg, rabao, rulude_gardens, selbina) but no Proto-Waypoint lua script under /server/scripts/zones.",
@@ -7914,7 +7914,7 @@
     "transport: Proto-Waypoint in Selbina: destination menu and explanation text (events 10012, 10013)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Selbina actor 17793139, events 10012/10013, ROM/25/57.DAT 7834-7848; same event mechanism as Waypoints.",
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-0616"
   },
   {
    "family": "transport",
@@ -17379,7 +17379,7 @@
    "owner_bead": "kuluu-next-f6s0.27.74",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open | 2026-12-03 survey-4ce9: waits for the Limbus instance entry provider kuluu-next-4bg1 (4y3c runsheet 20261203).",
    "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
    "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -17389,7 +17389,8 @@
     "staging_recipe_w22": "limbus-no-provider (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane lock-server",
     "route_w36": "Section 671. No Limbus provider on LSB; needs the synthetic provider overlay of lock bundle kuluu-next-4y3c (2 clients per side for renewed multi-player). Full route: docs/open-gap-routes-20261202-w36.md.",
     "needs": "kuluu-next-4y3c"
-   }
+   },
+   "needs": "kuluu-next-4bg1"
   },
   {
    "family": "trust",
