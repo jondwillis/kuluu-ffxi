@@ -25973,8 +25973,8 @@
    "status": "missing",
    "bead": "kuluu-next-6fme.1",
    "evidence": "docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json",
-   "reason_class": "undecided",
-   "reason": "Reference makes no XInputSetState calls with force feedback off; Kuluu side needs rumble readback.",
+   "reason_class": "needs-fix",
+   "reason": "Reference makes no XInputSetState calls with force feedback off (rumble log empty under the call-tag trial). Kuluu must gate every rumble request on the vibration setting (kuluu-next-6fme.1 setting gate); Kuluu output is not yet readable (kuluu-next-wuti).",
    "identity": "november-virtual-gamepad"
   }
  ]
