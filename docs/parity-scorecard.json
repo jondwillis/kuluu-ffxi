@@ -26532,43 +26532,43 @@
    "identity": "november-virtual-gamepad-34d136d"
   },
   {
-    "family": "input",
-    "scenario": "Game pointer unchanged by window focus loss and return",
-    "status": "different",
-    "bead": "kuluu-next-lg9.18",
-    "evidence": "docs/client-local-paired-observations-20261202.json case pointer-focus-loss (survey-cl3)",
-    "reason_class": "needs-fix",
-    "reason": "Reference arrow sprite stays drawn and keeps following motion through synthetic focus lost and gained events; Kuluu draws no sprite.",
-    "identity": "november"
+   "family": "input",
+   "scenario": "Game pointer unchanged by window focus loss and return",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/client-local-paired-observations-20261202.json case pointer-focus-loss (survey-cl3)",
+   "reason_class": "needs-fix",
+   "reason": "Reference arrow sprite stays drawn and keeps following motion through synthetic focus lost and gained events; Kuluu draws no sprite.",
+   "identity": "november"
   },
   {
-    "family": "input",
-    "scenario": "Game pointer while dragging an Items row over empty world",
-    "status": "different",
-    "bead": "kuluu-next-lg9.18",
-    "evidence": "docs/client-local-paired-observations-20261202.json case pointer-item-drag (survey-cl3)",
-    "reason_class": "needs-fix",
-    "reason": "Reference shows a plain arrow with no carried icon over the world; Kuluu draws no sprite. The drop-target carried icon is unobserved.",
-    "identity": "november"
+   "family": "input",
+   "scenario": "Game pointer while dragging an Items row over empty world",
+   "status": "different",
+   "bead": "kuluu-next-lg9.18",
+   "evidence": "docs/client-local-paired-observations-20261202.json case pointer-item-drag (survey-cl3)",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows a plain arrow with no carried icon over the world; Kuluu draws no sprite. The drop-target carried icon is unobserved.",
+   "identity": "november"
   },
   {
-    "family": "config",
-    "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Inverted third-person axes",
-    "status": "different",
-    "bead": "kuluu-next-vxne.21.1",
-    "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases inverted-right, inverted-top, compact1-right (X Inverted); docs/screen-edge-coordinate-qualification-20261127.json observed_behavior full_on_* (both axes Inverted). Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-gate-cause (survey-cl3). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
-    "reason_class": "needs-fix",
-    "reason": "The reference pans with any third-person axis inversion, in the same yaw and eye-height direction as Normal axes (the producer cancels the integrator inversion). Kuluu gives no pan unless both third-person axes are Normal, and would apply the axis signs to the edge axis if admitted.",
-    "identity": "november"
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Inverted third-person axes",
+   "status": "different",
+   "bead": "kuluu-next-vxne.21.1",
+   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases inverted-right, inverted-top, compact1-right (X Inverted); docs/screen-edge-coordinate-qualification-20261127.json observed_behavior full_on_* (both axes Inverted). Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-gate-cause (survey-cl3). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+   "reason_class": "needs-fix",
+   "reason": "The reference pans with any third-person axis inversion, in the same yaw and eye-height direction as Normal axes (the producer cancels the integrator inversion). Kuluu gives no pan unless both third-person axes are Normal, and would apply the axis signs to the edge axis if admitted.",
+   "identity": "november"
   },
   {
-    "family": "config",
-    "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Compact 2 keyboard size",
-    "status": "matched",
-    "bead": "kuluu-next-vxne.33",
-    "evidence": "Reference: docs/screen-edge-coordinate-qualification-20261127.json observed_behavior.compact2_on_right and docs/screen-edge-panning-prerequisites-observations.json observed_prerequisites.keyboard_size. Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-gate-cause (Compact 2 first-run preset, Inverted axes, four edges). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
-    "reason": "Both clients publish no edge pan with Keyboard Size Compact 2, Edge ON, Type 1, Normal view and Inverted axes. The reference skips the edge band test when [0x10663924]+0x44 == 2 (Compact 2), so the suppression covers every edge.",
-    "identity": "november"
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Compact 2 keyboard size",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.33",
+   "evidence": "Reference: docs/screen-edge-coordinate-qualification-20261127.json observed_behavior.compact2_on_right and docs/screen-edge-panning-prerequisites-observations.json observed_prerequisites.keyboard_size. Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-gate-cause (Compact 2 first-run preset, Inverted axes, four edges). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+   "reason": "Both clients publish no edge pan with Keyboard Size Compact 2, Edge ON, Type 1, Normal view and Inverted axes. The reference skips the edge band test when [0x10663924]+0x44 == 2 (Compact 2), so the suppression covers every edge.",
+   "identity": "november"
   },
   {
    "family": "config",
@@ -26581,72 +26581,72 @@
    "identity": "november"
   },
   {
-    "family": "config",
-    "scenario": "Config > Mouse/Cam.: Screen Edge Panning at diagonal corners",
-    "status": "different",
-    "bead": "kuluu-next-vxne.21.1",
-    "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases normal-top-left, normal-top-right, normal-bottom-left, normal-bottom-right. Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-corners-modes-ep2 (survey-ep2, xi-local, Standard, Type 1, Normal view and axes). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
-    "reason_class": "needs-fix",
-    "reason": "At each corner the reference changes yaw and eye height together at the single-edge rates. Observed: Kuluu left yaw and pitch unchanged at all four corners over 1.5 s while the same run panned at the right and top edges.",
-    "identity": "november"
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning at diagonal corners",
+   "status": "different",
+   "bead": "kuluu-next-vxne.21.1",
+   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases normal-top-left, normal-top-right, normal-bottom-left, normal-bottom-right. Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-corners-modes-ep2 (survey-ep2, xi-local, Standard, Type 1, Normal view and axes). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+   "reason_class": "needs-fix",
+   "reason": "At each corner the reference changes yaw and eye height together at the single-edge rates. Observed: Kuluu left yaw and pitch unchanged at all four corners over 1.5 s while the same run panned at the right and top edges.",
+   "identity": "november"
   },
   {
-    "family": "nameplate",
-    "scenario": "Alliance member of another party: name colour in the world nameplate",
-    "status": "different",
-    "bead": "kuluu-next-f6s0.36.1",
-    "evidence": "docs/alliance-three-client-paired-observations-20261202.json case nameplate-ally-colour; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ s1c, a2, a3",
-    "reason_class": "needs-fix",
-    "reason": "Reference: an allied member of the other party keeps the non-party PC blue (131,195,255), before and after the alliance; the own-party member is pale cyan. Kuluu colours the allied member with the own-party cyan (145,191,191 against 146,192,192). Fix in kuluu-next-8kco.",
-    "identity": "november"
+   "family": "nameplate",
+   "scenario": "Alliance member of another party: name colour in the world nameplate",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.36.1",
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case nameplate-ally-colour; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ s1c, a2, a3",
+   "reason_class": "needs-fix",
+   "reason": "Reference: an allied member of the other party keeps the non-party PC blue (131,195,255), before and after the alliance; the own-party member is pale cyan. Kuluu colours the allied member with the own-party cyan (145,191,191 against 146,192,192). Fix in kuluu-next-8kco.",
+   "identity": "november"
   },
   {
-    "family": "nameplate",
-    "scenario": "Alliance member of another party: Target window name colour",
-    "status": "different",
-    "bead": "kuluu-next-f6s0.36.1",
-    "evidence": "docs/alliance-three-client-paired-observations-20261202.json case target-ally-colour; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ pi_on_f2, pi_on_f11, t2, t4",
-    "reason_class": "needs-fix",
-    "reason": "Reference Target window: allied leader blue (130,193,255), own-party member pale cyan (193,255,255). Kuluu: allied leader (171,225,226) equals own-party (171,225,225). Same decision owner as the nameplate row (kuluu-next-8kco).",
-    "identity": "november"
+   "family": "nameplate",
+   "scenario": "Alliance member of another party: Target window name colour",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.36.1",
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case target-ally-colour; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ pi_on_f2, pi_on_f11, t2, t4",
+   "reason_class": "needs-fix",
+   "reason": "Reference Target window: allied leader blue (130,193,255), own-party member pale cyan (193,255,255). Kuluu: allied leader (171,225,226) equals own-party (171,225,225). Same decision owner as the nameplate row (kuluu-next-8kco).",
+   "identity": "november"
   },
   {
-    "family": "map",
-    "scenario": "Full Map draws a marker for each allied-party member and tells it from the own-party dot",
-    "status": "matched",
-    "bead": "kuluu-next-rvly.5",
-    "evidence": "docs/alliance-three-client-paired-observations-20261202.json case map-ally-markers; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ m1_r, m6_r, m3_k, m6_k",
-    "reason": "Both clients draw one marker per allied member and keep them apart from the red own-party dot. Glyph differences are scored in the next row; positions and cleanup remain in the residual census gap.",
-    "identity": "november"
+   "family": "map",
+   "scenario": "Full Map draws a marker for each allied-party member and tells it from the own-party dot",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.5",
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case map-ally-markers; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ m1_r, m6_r, m3_k, m6_k",
+   "reason": "Both clients draw one marker per allied member and keep them apart from the red own-party dot. Glyph differences are scored in the next row; positions and cleanup remain in the residual census gap.",
+   "identity": "november"
   },
   {
-    "family": "map",
-    "scenario": "Full Map allied-party marker glyph and colour",
-    "status": "different",
-    "bead": "kuluu-next-rvly.5",
-    "evidence": "docs/alliance-three-client-paired-observations-20261202.json case map-ally-markers; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ m6_r, m6_k",
-    "reason_class": "needs-fix",
-    "reason": "Reference allied marker is a small blue-grey elongated pin; Kuluu draws a cyan round dot the size of the own-party dot. Own-party red dots match. Fix in kuluu-next-ido5.",
-    "identity": "november"
+   "family": "map",
+   "scenario": "Full Map allied-party marker glyph and colour",
+   "status": "different",
+   "bead": "kuluu-next-rvly.5",
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case map-ally-markers; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ m6_r, m6_k",
+   "reason_class": "needs-fix",
+   "reason": "Reference allied marker is a small blue-grey elongated pin; Kuluu draws a cyan round dot the size of the own-party dot. Own-party red dots match. Fix in kuluu-next-ido5.",
+   "identity": "november"
   },
   {
-    "family": "map",
-    "scenario": "Compass radar draws allied-party member dots in the same tint as own-party dots",
-    "status": "matched",
-    "bead": "kuluu-next-rvly.5",
-    "evidence": "docs/alliance-three-client-paired-observations-20261202.json case compass-ally-dots; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ c3_comp",
-    "reason": "Both clients show three pink dots for the own-party member and two allied members, with green NPC dots; allied members are not recoloured apart from the party in either client.",
-    "identity": "november"
+   "family": "map",
+   "scenario": "Compass radar draws allied-party member dots in the same tint as own-party dots",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.5",
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case compass-ally-dots; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ c3_comp",
+   "reason": "Both clients show three pink dots for the own-party member and two allied members, with green NPC dots; allied members are not recoloured apart from the party in either client.",
+   "identity": "november"
   },
   {
-    "family": "config",
-    "scenario": "Party Icon Display ON with a held other-party alliance member: no lower-left member panel",
-    "status": "different",
-    "bead": "kuluu-next-vxne.20",
-    "evidence": "docs/alliance-three-client-paired-observations-20261202.json case party-icon-alliance-peer; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ cfg5c, pi_on_f2, pi_on_f11, kc5, kon_f2, kon_tab",
-    "reason_class": "needs-fix",
-    "reason": "Reference with ON: own-party F2 shows the lower-left name and icon panel, allied F11 shows nothing there. Kuluu draws a lower-left name label for the held allied member and no icons. Fix in kuluu-next-nuba; own-party icons stay with kuluu-next-vxne.31.",
-    "identity": "november"
+   "family": "config",
+   "scenario": "Party Icon Display ON with a held other-party alliance member: no lower-left member panel",
+   "status": "different",
+   "bead": "kuluu-next-vxne.20",
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case party-icon-alliance-peer; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ cfg5c, pi_on_f2, pi_on_f11, kc5, kon_f2, kon_tab",
+   "reason_class": "needs-fix",
+   "reason": "Reference with ON: own-party F2 shows the lower-left name and icon panel, allied F11 shows nothing there. Kuluu draws a lower-left name label for the held allied member and no icons. Fix in kuluu-next-nuba; own-party icons stay with kuluu-next-vxne.31.",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -26761,146 +26761,61 @@
    "identity": "november"
   },
   {
-    "family": "world-render",
-    "scenario": "Foe Requiem cast on an enemy: target-stage rings and burst (Mad Sheep vs Goblin Thug)",
-    "status": "different",
-    "bead": "kuluu-next-dwfc.4.5",
-    "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.foe_requiem; ref/foe_ref_sheet.png, kul/foe_kul3_sheet.png, cmp3.png. Reference sampled at about 1 frame per second, Kuluu at 5 per second.",
-    "reason_class": "needs-fix",
-    "reason": "Caster stage matches: white and coloured notes, then staff-line rings around the caster. At the target the reference shows staff rings and one large white flash with purple and green star flares, then nothing. Kuluu shows small white notes on the target and then a pale halo ring that stays for the rest of the capture; no white flash was seen. The child-generator burst is not isolated. Confidence medium because the reference flash appears in one sampled frame.",
-    "identity": "november"
-  },
-  {
-    "family": "world-render",
-    "scenario": "Sleepga II cast on an enemy: light pillar tint and target swirl",
-    "status": "different",
-    "bead": "kuluu-next-dwfc.4.7",
-    "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.sleepga_ii; ref/sleepga2_ref_sheet.png, kul/sleepga2_kul_sheet.png, cmp4.png.",
-    "reason_class": "needs-fix",
-    "reason": "Stage order matches: blue beams at the caster, a light pillar over a blue ring, a purple and green swirl, then Z marks and the sleep message. The pillar is pale yellow-green in the reference and orange-gold in Kuluu, same shape. Rain and dim light in both clients. Colour spread (op 0x1A) is the nearest suspect.",
-    "identity": "november"
-  },
-  {
-    "family": "world-render",
-    "scenario": "Aera cast on an enemy: light pillar tint and detonation flash",
-    "status": "different",
-    "bead": "kuluu-next-dwfc.4.7",
-    "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.aera; ref/aera_ref_sheet.png, kul/aera_kul_sheet.png.",
-    "reason_class": "needs-fix",
-    "reason": "Both show a light pillar over a blue ring, then a round flash with rings, then nothing, and the target takes damage. The reference pillar is lime-green and its flash fills a large part of the frame with a white-yellow sphere. The Kuluu pillar is orange-gold and its flash is a smaller halo with thin rings. Camera distance differs (target about 4 yalms in the reference, about 5 in Kuluu), so flash size has lower confidence than the pillar tint.",
-    "identity": "november"
-  },
-  {
-   "family": "content",
-   "scenario": "Abyssea: Visitant status icon has no remaining-time label under it",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.71",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/cmp_t1.png, r_t0.png, k_t0.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason": "At confirm and 100 s later both clients draw the Visitant icon with no time label, while the other effects in the bar carry labels (reference 23m and 39m, Kuluu 20m). Same information and emphasis.",
-   "identity": "november"
-  },
-  {
-   "family": "content",
-   "scenario": "Abyssea: Atma Infusionist infusion confirm and result line",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.48",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_a5.png, r_a6c.png, k_a5.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason": "Both list Atma of the Lion, print the three effect lines (Triple Attack+: Major, Physical damage taken -: Minor, Lightning elemental attack +: Major), the line '100 cruor is required to infuse the Atma of the Lion.', Confirm and Cancel, then 'expends 100 cruor and is now infused with an Atma of the Lion!' (mode 142). Kuluu's tail of the result line was read only through a truncated scene summary.",
-   "identity": "november"
-  },
-  {
-   "family": "content",
-   "scenario": "Abyssea: Atma status icon after infusion",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.48",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_a6c.png, k_a5.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason": "Both clients show a purple Atma icon beside the Visitant icon a few seconds after the result line.",
-   "identity": "november"
-  },
-  {
-   "family": "content",
-   "scenario": "Abyssea and Nyzul: NPC page text shown in a centred dialog window versus the reference log-only pages",
+   "family": "world-render",
+   "scenario": "Foe Requiem cast on an enemy: target-stage rings and burst (Mad Sheep vs Goblin Thug)",
    "status": "different",
-   "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_a2.png, k_a3.png, k_n5.png, r_a2.png, r_a3.png, r_n3.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason_class": "undecided",
-   "reason": "Same text and order. Reference prints Atma effect, cost and Rune pages in the chat log with a continue arrow and shows only the choice menu bottom-left. Kuluu opens a centred titled window with 'Enter to continue' for each page and for the choice menus. Question: is a windowed page presentation inside the 0.9 tolerance, given the same text, order and keys? Not decided here.",
-   "identity": "november"
-  },
-  {
-   "family": "content",
-   "scenario": "Nyzul Isle: Rune of Transfer first click issues the runic disc",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.72",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n2.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason": "Both print 'New user confirmed. Issuing runic disc.' and 'Obtained key item: Runic disc.' (mode 142).",
-   "identity": "november"
-  },
-  {
-   "family": "content",
-   "scenario": "Nyzul Isle: Rune of Transfer floor select menu and transfer confirm",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.72",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n3.png, r_n4.png, r_n6.png, k_n5.png, k_n7.png, k_n8.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason": "Both print 'Runic disc confirmed. Please select a floor number.', then 'Select a floor.' with rows None. and 1., then 'Commencing transfer to Floor 1.' and the Yes/No 'Travel to Floor 1?'.",
-   "identity": "november"
-  },
-  {
-   "family": "content",
-   "scenario": "Nyzul Isle: Rune of Transfer activated menu 'Travel to the next floor?'",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.72",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_m2.png, k_m1.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason": "Both show Not yet., Exit the Assault area., Travel to the next floor. in that order after 'Floor 1 objective complete. Rune of Transfer activated.'.",
-   "identity": "november"
-  },
-  {
-   "family": "content",
-   "scenario": "Nyzul Isle: floor objective line after transfer",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.72",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_m4.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason": "Floor 2 prints 'Objective: Eliminate specified enemies.' in both. Floor 1 shows 'all enemies' versus 'specified enemy' because the server picks the objective at random per run.",
-   "identity": "november"
-  },
-  {
-   "family": "content",
-   "scenario": "Nyzul Isle: no objective HUD or countdown on floors 1 and 2",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.72",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n7.png, r_m4.png, k_n10.png, k_m4.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason": "Neither client draws an objective panel or an instance timer; only the Vana'diel clock. LSB sends no countdown packet for this instance.",
-   "identity": "november"
-  },
-  {
-   "family": "content",
-   "scenario": "Nyzul Isle: 'Transfer complete. Welcome to Floor N.' line after a floor transfer",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.27.72.1",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n7.png, r_m4.png, k_n10.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "bead": "kuluu-next-dwfc.4.5",
+   "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.foe_requiem; ref/foe_ref_sheet.png, kul/foe_kul3_sheet.png, cmp3.png. Reference sampled at about 1 frame per second, Kuluu at 5 per second.",
    "reason_class": "needs-fix",
-   "reason": "Reference prints 'Transfer complete. Welcome to Floor 1.' and 'Floor 2.' (mode 146). Kuluu prints 'Data up to and including Floor 1 has been recorded on your Zeruhn report.' and 'Floor 2 ... recorded on your Palborough Mines logs.' in its place and no welcome line. A message id resolves to the wrong string on zone 77.",
+   "reason": "Caster stage matches: white and coloured notes, then staff-line rings around the caster. At the target the reference shows staff rings and one large white flash with purple and green star flares, then nothing. Kuluu shows small white notes on the target and then a pale halo ring that stays for the rest of the capture; no white flash was seen. The child-generator burst is not isolated. Confidence medium because the reference flash appears in one sampled frame.",
    "identity": "november"
   },
   {
-   "family": "content",
-   "scenario": "Nyzul Isle: 'Floor 1 objective complete. Rune of Transfer activated.' leading glyph",
+   "family": "world-render",
+   "scenario": "Sleepga II cast on an enemy: light pillar tint and target swirl",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.72",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_m1.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason_class": "undecided",
-   "reason": "Text matches. The reference log shows a stray glyph in front of 'loor' (control bytes at the start of the string); Kuluu prints a clean 'Floor 1 ...'. Question: does the original client draw a glyph there, or is this a reference translation defect to investigate before settling?",
-   "identity": "november"
-  },
-  {
-   "family": "content",
-   "scenario": "Kuluu chat log: 'Map markers: save failed' lines while idle",
-   "status": "different",
-   "bead": "kuluu-next-bx7b",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_s2.png, k_n10.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.sleepga_ii; ref/sleepga2_ref_sheet.png, kul/sleepga2_kul_sheet.png, cmp4.png.",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'Map markers: save failed (rename markers.json.tmp ... No such file or directory)' into the chat log every few seconds. The reference prints nothing. Kuluu defect, hides game lines.",
+   "reason": "Stage order matches: blue beams at the caster, a light pillar over a blue ring, a purple and green swirl, then Z marks and the sleep message. The pillar is pale yellow-green in the reference and orange-gold in Kuluu, same shape. Rain and dim light in both clients. Colour spread (op 0x1A) is the nearest suspect.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Aera cast on an enemy: light pillar tint and detonation flash",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.aera; ref/aera_ref_sheet.png, kul/aera_kul_sheet.png.",
+   "reason_class": "needs-fix",
+   "reason": "Both show a light pillar over a blue ring, then a round flash with rings, then nothing, and the target takes damage. The reference pillar is lime-green and its flash fills a large part of the frame with a white-yellow sphere. The Kuluu pillar is orange-gold and its flash is a smaller halo with thin rings. Camera distance differs (target about 4 yalms in the reference, about 5 in Kuluu), so flash size has lower confidence than the pillar tint.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "North Gustaberg Amethyst Quadav pose (dis1 site): terrain, quadav and sky draw alike, no distortion either side",
+   "bead": "kuluu-next-dwfc.5.3",
+   "evidence": "docs/world-render-planCD-paired-observations-20261202.json scenarios.sites",
+   "reason": "Both clients at !pos 500 -2 618 106 show two Amethyst Quadavs, tree, rocks and ground alike with no screen distortion over 6 s. The dis1 generator trigger is unidentified, so this does not test the negative life branch."
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "Yughott Grotto ledge pose: mist patch at the cliff base draws in both clients",
+   "bead": "kuluu-next-dwfc.5.6",
+   "evidence": "docs/world-render-planCD-paired-observations-20261202.json scenarios.sites",
+   "reason": "At !pos 428 -38 -24 142 both clients draw the grey mist patch on the ledge, the mossy rock and the sky alike over 6 s. Kuluu does not parse kind 0x2C, so the mist owner kind is not shown to be 0x2C."
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "Qufim Island hub pose (-116,-2,428) ground view: dark terrain under the character alike",
+   "bead": "kuluu-next-dwfc.5.7",
+   "evidence": "docs/world-render-planCD-paired-observations-20261202.json scenarios.sites",
+   "reason": "Both clients show the same dark ground texture and no visible cloud sprites over 6 s. The camera looks down, so cloud drift is not tested."
   },
   {
    "family": "communication",

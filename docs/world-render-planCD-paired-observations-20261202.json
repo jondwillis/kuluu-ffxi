@@ -1,0 +1,21 @@
+{
+ "schema_version": 1,
+ "worker": "survey-f8a8-w45",
+ "date": "2026-12-02",
+ "scope": "Plan C and D zone sites on xi-trial, daytime only. Sites paired: 106, 142, 126, 106 waterfall. Not run: 101 4bl1/3os1, 260 mos1 (weather gate), 283 and 291 0x2E walk-away lines, La Theine, Zeruhn fade, Palborough lift, Selbina ferry, LOD walk, negative stage delay, indoor bit.",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini M1)",
+  "game": "30261102_0",
+  "reference": "pin 4cb22de, /Volumes/Kuluu/src/xi-ref-vpad baseline profile, control port 54451",
+  "kuluu": "scripts/run-client.py minimal-ui profile (saved Enhanced profile could not match the baseline), 30 FPS",
+  "capture": "scripts/capture_windows.py a=pid b=pid --seconds 5-6 --fps 30 --scale 0.5; frames in logs/w45/ (git-ignored)"
+ },
+ "scenarios": {
+  "sites": {
+   "106 dis1 pose": "logs/w45/s106-sheet.png: matched, no distortion",
+   "142 mist pose 428 -38 -24": "logs/w45/s142b-sheet.png: matched mist patch (pose 435 -38 -24 clips the reference camera into the cliff, logs/w45/s142-sheet.png)",
+   "126 hub pose": "logs/w45/s126-sheet.png: matched, downward camera, drift not tested",
+   "106 waterfall -200 5.7 459.3": "logs/w45/s106f-sheet.png: different but cameras unequal (Kuluu pitched higher); supports known fk50.15.6, no new row"
+  }
+ }
+}

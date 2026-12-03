@@ -16288,14 +16288,17 @@
    "owner_bead": "kuluu-next-dwfc.5.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open; w60 stills at the taki pose showed no distortion in either client; no verdict | Earlier: open",
+   "state": "partial: survey-f8a8-w45 2026-12-02: North Gustaberg dis1 pose paired, no distortion in either client; trigger unidentified so the negative-life branch is untested; residual waits on dwfc.5.3 trigger trace | Earlier: open; w60 stills at the taki pose showed no distortion in either client; no verdict | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h69 (FM-C2)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Negative-life generators' (survey-f8a8-w26)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: North Gustaberg Amethyst Quadav pose (dis1 site): terrain, quadav and sky draw alike, no distortion either side"
+   ],
+   "needs": "kuluu-next-dwfc.5.3"
   },
   {
    "family": "world-render",
@@ -16306,7 +16309,7 @@
    "owner_bead": "kuluu-next-dwfc.5.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open; w60 Yughott mist and Cure on self observed without a verdict; 0x23 and 0x5A not run | Earlier: open | survey-f8a8-w15 2026-12-02 lock server: reference at Dangruf Wadi (-133.1,3,133.2) at Vana 06/09/12/15/18/23, weather 0: rock floor only, no geyser; the pose may be in a pit. Parse the 0x2C generator position from the zone DAT before the next trial. | survey-f8a8-w37 2026-12-02: Cure self-cast paired, same cast orbs, rings and pillars; the 0x5C heal-number generators were not isolated (chat log carries the number but the number sprite was not captured)",
+   "state": "partial: survey-f8a8-w45 2026-12-02: Yughott ledge mist paired and alike; Kuluu does not parse 0x2C so the 0x2C owner is not shown; Dangruf Wadi geyser poses wait on kuluu-next-sgqb | Earlier: open; w60 Yughott mist and Cure on self observed without a verdict; 0x23 and 0x5A not run | Earlier: open | survey-f8a8-w15 2026-12-02 lock server: reference at Dangruf Wadi (-133.1,3,133.2) at Vana 06/09/12/15/18/23, weather 0: rock floor only, no geyser; the pose may be in a pit. Parse the 0x2C generator position from the zone DAT before the next trial. | survey-f8a8-w37 2026-12-02: Cure self-cast paired, same cast orbs, rings and pillars; the 0x5C heal-number generators were not isolated (chat log carries the number but the number sprite was not captured)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -16314,7 +16317,9 @@
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Kinds 0x23 0x2C 0x5A 0x5C' (survey-f8a8-w26)",
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Yughott Grotto ledge pose: mist patch at the cliff base draws in both clients"
+   ],
    "needs": "kuluu-next-sgqb"
   },
   {
@@ -16400,14 +16405,17 @@
    "owner_bead": "kuluu-next-dwfc.5.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: not reached 2026-12-02 survey-fx2; needs clouds or sunshine in Yahse 260",
+   "state": "partial: survey-f8a8-w45 2026-12-02: Qufim hub pose paired from a downward camera, cloud drift not tested; Yahse mos1 skipped (weather gate, lock bundle 8nbt) | Earlier: open: not reached 2026-12-02 survey-fx2; needs clouds or sunshine in Yahse 260",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h71 (FM-C3)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Batched 0x56 cloud' (survey-f8a8-w26)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Qufim Island hub pose (-116,-2,428) ground view: dark terrain under the character alike"
+   ],
+   "needs": "kuluu-next-8nbt"
   },
   {
    "family": "world-render",
