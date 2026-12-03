@@ -161,6 +161,27 @@ A static fixture cannot hold ids that the server assigns at login. `render <fixt
 Capture a reference packet with the control-port `lua` call `xi.packets.last(false,0x37)`. Use the same base for both clients, with each character's own id.
 `render` is forwarded to the shared host like `stage`, so the file lands in the staged directory of the lock server.
 
+## Turn-in-place fixture (kuluu-next-w7xb)
+
+Gap: "Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)" (owner dwfc.5.10).
+
+- Model: NPC model 2712 is `ROM9/1/112.DAT` (file id 53007). Its `turn` directory holds `@tl0` (Motion stage loop byte 1, mode 1: first half) and `@tr0` (loop byte 1, mode 2: second half).
+  Its 'turn' directory sits beside `idl0`, `wlk0` and `dft0`. `scripts/turn_clip_models.py --game build/game-installs/30261102_0` lists all 137 NPC model DATs with such stages.
+- No open-zone NPC uses one: an `npc_list` and `mob_pools` scan of the LSB database finds only instance zones (Nyzul Isle 1534, 1540, 1589, 1592; Ruhotz Silvermines 2252 and mob 2255; Everbloom Hollow 2255; Ghoyus Reverie 1546).
+  So the fixture injects the actor.
+- Trigger: three 0x00E packets on one actor in Bastok Markets, no server support needed.
+  Spawn with model 2712 and dir 0, then position-only updates to dir 32 and back to dir 0, so both turn senses occur.
+  Use `render turnclip-0x00e-spawn-2712 --set 50:u16=1534` for a model that real NPCs use.
+
+```sh
+python3 scripts/synthetic_provider.py inject-command turnclip-0x00e-spawn-2712 turnclip-0x00e-dir32 turnclip-0x00e-dir0
+```
+
+Run on the lock server in each client at `!zone 235`, standing near Horatius. Type one line, wait 3 s, type the next.
+Open question for the paired trial: the reference consumer that picks `@tl0` or `@tr0` is not located in the generated C.
+A facing change on a stationary actor may not start it. If neither client shows a turn, try `!exec` with `npc:setPos(...)` on a real NPC through `scripts/commands`.
+The loop byte with bit 7 (`ROM/192/98.DAT` main, file 58829) has no trigger yet; this fixture covers the mode nibble only.
+
 ## Verified runs
 
 - 2026-11-30, host Mac mini, image `3177d4f6`, reference pin `4cb22de` baseline profile, game `30261102_0`:

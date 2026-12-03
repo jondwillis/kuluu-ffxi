@@ -1830,6 +1830,45 @@ class RacecardFixtures(unittest.TestCase):
         self.assertEqual(len(lines), 6)
 
 
+class TurnClipFixtures(unittest.TestCase):
+    """Injected NPC that turns in place with a half-clip model (kuluu-next-w7xb)."""
+
+    GAP = 'Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)'
+    IDS = ['turnclip-0x00e-spawn-2712', 'turnclip-0x00e-dir32', 'turnclip-0x00e-dir0']
+
+    def packet(self, fixture_id):
+        return provider.encode_packet(provider.fixture(provider.load_registry(), fixture_id)['packet'])
+
+    def test_gap_routes_to_the_three_fixtures(self):
+        registry = provider.load_registry()
+        census = {g['scenario'] for g in json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())['gaps']}
+        self.assertIn(self.GAP, census)
+        gap, = [g for g in registry['gaps'] if g['scenario'] == self.GAP]
+        self.assertEqual(gap['fixtures'], self.IDS)
+        for fixture_id in self.IDS:
+            item = provider.fixture(registry, fixture_id)
+            self.assertIn(self.GAP, item['census_gaps'])
+            self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+            self.assertEqual(item['staging']['zone'], 235)
+
+    def test_spawn_carries_the_turn_model_and_a_free_actor_index(self):
+        packet = self.packet(self.IDS[0])
+        actor = int.from_bytes(packet[4:8], 'little')
+        self.assertEqual(int.from_bytes(packet[8:10], 'little'), actor - 0x1000000 - 235 * 0x1000)
+        self.assertGreater(actor - 0x1000000 - 235 * 0x1000, 441)
+        self.assertEqual(packet[10], 0x1F)
+        self.assertEqual(int.from_bytes(packet[0x30:0x32], 'little'), 0)
+        self.assertEqual(int.from_bytes(packet[0x32:0x34], 'little'), 2712)
+
+    def test_turns_change_only_the_facing_of_the_same_actor(self):
+        spawn, left, back = (self.packet(i) for i in self.IDS)
+        for turn in (left, back):
+            self.assertEqual(turn[4:10], spawn[4:10])
+            self.assertEqual(turn[10], 0x01)
+            self.assertEqual(turn[12:24], spawn[12:24])
+        self.assertEqual((spawn[11], left[11], back[11]), (0, 32, 0))
+
+
 class FellowMarkerFixtures(unittest.TestCase):
     """Fellow speech, memory recall, fellow refusal and marker-class fixtures (survey-e1c4-zz72)."""
 

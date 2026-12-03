@@ -16242,7 +16242,7 @@
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
    "scorecard_rows": [],
-   "needs": "kuluu-next-w7xb"
+   "resource_done": "fixture turnclip-0x00e-spawn-2712/-dir32/-dir0 in scripts/synthetic-provider/registry.json built 2026-12-02 (survey-res5): injected Bastok Markets NPC with model 2712 (ROM9/1/112.DAT @tl0 mode 1, @tr0 mode 2) turned both ways; encoding unit-tested, not run in a client. Paired trial still open; the reference trigger for @tl0/@tr0 is untraced"
   },
   {
    "family": "combat",
