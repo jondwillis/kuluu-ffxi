@@ -11633,23 +11633,24 @@
     "activities: Chocobo digging: nothing found line",
     "craft: Chocobo digging: 'You dig and you dig, but find nothing.'"
    ],
-   "reachability": "Triage was wrong: chocobo_digging/logic.lua is ordinary gysahl digging. Upstream Keturah.lua is only startEvent(546, VanadielTime(), 0, 5). No marker, distance feedback or hunt logic exists, so it needs a private provider or packet replay.",
+   "reachability": "Reachable through synthetic overlay hotcold-field-jugner-901 (Alexius, zone 104): it starts zone-block marker event 901 on the player and replays dig lines 8647-8657. LSB has no Hot and Cold logic; distance rules, crate spawn and cleanup stay server-side and unproducible.",
    "owner_bead": "kuluu-next-f6s0.27.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: field flow decoded statically (event 901 params, dig lines, attendant gates) in docs/chocobo-hot-and-cold-research-20261203.md; fixture hotcold-field-jugner-901 awaits a paired trial in lock bundle kuluu-next-9mxi. Earlier: alias rule 2026-12-02, alias 2026-12-01",
    "evidence": "The paired November trials cover only the attendant introduction and three-map prerequisite refusal. They do not cover field marker placement, dig feedback, fatigue or hunt termination. Start with the existing eligible-field fixture request in kuluu-next-f6s0.27.4; include cancellation/disconnect cleanup if the field event starts. | h7 2026-12-01: Gap evidence already says so.",
    "triage": {
     "fixture_group": "chocobo-raising-synthetic",
     "reachable_on_xi_trial": "yes likely: globals/hobbies/chocobo_digging/logic.lua and VCS scripts.",
     "staging": "Registered chocobo, chocograph KI, Tandjana wildgrass.",
     "kuluu_state": "absent beyond generic event dialog",
-    "provider": "partial: event-overlay (menus); not-yet-producible (field dig)",
+    "provider": "event-overlay (menus: keturah-talk-546-550; field: hotcold-field-jugner-901) plus packet-injection (zone-msg-hotcold-104-*); distance logic not producible",
     "client_contract": "Retail rules (wildgrass, marker, distance reactions, fatigue, end) are only from https://www.playonline.com/pcd/update/ff11us/20060822VOL2B1/detail.html. The hunt's zone dialog lines are not yet decoded. The client side is event 546 plus server messages (inference).",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-f6s0.27.4; bundle kuluu-next-9mxi",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Menus: fixture keturah-talk-546-550. Field marker and dig feedback are server zone-text lines and an entity; zone-text ids are not decoded yet, so that branch waits on kuluu-next-f6s0.27.4. Lock bundle kuluu-next-9mxi.",
-    "route_f8a8_w23": "survey-f8a8-w23 2026-12-02: Zone text decoded from the pinned zone dialog DATs (game 30261102_0). Jugner Forest (zone 104) messages 8646 to 8657; eight zones carry the block. Fixtures zone-msg-hotcold-104-8646 to 8657 inject the lines (lock bundle kuluu-next-9mxi). Marker event 901 and distance logic stay unproducible on LSB. See docs/chocobo-dig-zone-text-research-20261202.md."
+    "route_f8a8_w23": "survey-f8a8-w23 2026-12-02: Zone text decoded from the pinned zone dialog DATs (game 30261102_0). Jugner Forest (zone 104) messages 8646 to 8657; eight zones carry the block. Fixtures zone-msg-hotcold-104-8646 to 8657 inject the lines (lock bundle kuluu-next-9mxi). Marker event 901 and distance logic stay unproducible on LSB. See docs/chocobo-dig-zone-text-research-20261202.md.",
+    "route_5ef9_w32": "survey-5ef9-w32 2026-12-03: Marker is zone-block event 901 (ROM/20/41.DAT 0x8c72): p0/p1 east/north milli-yalms, p2 zone, p3 slot, p4=1 and p5=99 bonus lines 8658/8659; no SENDTAG. Dig lines 8647-8657 are server zone messages. Fixture hotcold-field-jugner-901 (lock bundle kuluu-next-9mxi). See docs/chocobo-hot-and-cold-research-20261203.md."
    },
    "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Field marker is global-actor event 901 with event opcodes 0x89 (map open) and 0x8B (marker), which Kuluu's VM already emits; dig feedback and hunt end are zone messages 8647-8657. No LSB provider.",
    "needs": "kuluu-next-9mxi"
@@ -13728,13 +13729,35 @@
    "existing_row": null,
    "residual_of": "delivery: Rare, Ex and Alt badges on the Auction, Check, Delivery, Shop and Equipment detail cards",
    "reachability": "xi-trial: stage an augmented item (exdata) and a temporary item on a leased character; open each card in both clients.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w16); not yet trialled.",
+   "state": "scored: partial 2026-12-03 (survey-5ef9-w27): Aug badge different needs-fix (kuluu-next-zdd.116) on Equipment, Check, Shop and Delivery cards. Residual: Aug on the Auction card and Tmp on all five cards.",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Augmented item via exdata and a temporary item; compare badge presence and order.",
     "triaged": "survey-5ef9-w5 2026-12-03"
+   },
+   "scorecard_rows": [
+    "delivery: Equipment, Check, Shop and Delivery detail cards: Aug badge on augmented Aspir Knife, Bronze Cap and Condemners"
+   ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Aug badge on the Auction detail card and Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "basis": "Residual after survey-5ef9-w27 paired the Aug part 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "delivery: Aug and Tmp badges on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "reachability": "Auction sell list with an augmented item (fixture of w27: extdata 02 03 01 50 in slots 8-11) in both clients. Tmp needs a temporary-container item; no durable staging route found (research says the five cards never pass container 3), so it needs a GM route such as addTempItem or stays static.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w27); Auction not opened, Tmp not staged.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes for Aug; unknown for Tmp",
+    "staging": "Augmented item at the Auction counter; temporary item via GM.",
+    "triaged": "survey-5ef9-w27 2026-12-03"
    }
   },
   {
@@ -13747,14 +13770,17 @@
    "existing_row": null,
    "residual_of": "delivery: Rare, Ex and Alt badges on the Auction, Check, Delivery, Shop and Equipment detail cards",
    "reachability": "xi-trial: level 21 character holding Agni's Staff; open Equipment > main slot list in both clients; confirm the level filter rule.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w16); not yet trialled.",
+   "state": "scored: Agni's Staff plus Condemners and Mighty Cudgel listed greyed in the reference and omitted in Kuluu's entered list, different needs-fix (kuluu-next-da43) 2026-12-03 (survey-5ef9-w27).",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Level 21 character with Agni's Staff in inventory; compare the equipment list rows.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "delivery: Equipment main-slot list: above-level items (Condemners, Mighty Cudgel, Agni's Staff at level 21)"
+   ]
   },
   {
    "family": "delivery",
@@ -13790,14 +13816,18 @@
    "existing_row": null,
    "residual_of": "delivery: Delivery send list marks items that can be delivered to another character",
    "reachability": "xi-trial: !additem 117 and 180 on a leased character; open Delivery Send with a recipient on another account.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w24); not yet trialled.",
+   "state": "scored: Wing Egg and Bonbori rows inverted in Kuluu, different needs-fix (kuluu-next-i0cp) 2026-12-03 (survey-5ef9-w27).",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Wing Egg (117, 0xD040) and Bonbori (180, 0x3040) in inventory; open Delivery Send to another-account recipient in both clients.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "delivery: Delivery send list: Ex-only item (Wing Egg) white and NODELIVERY-only item (Bonbori) grey",
+    "delivery: Delivery send list: augmented non-Ex Bronze Cap greyed"
+   ]
   },
   {
    "family": "delivery",
@@ -13809,7 +13839,7 @@
    "existing_row": null,
    "residual_of": "delivery: Delivery send list marks items that can be delivered to another character",
    "reachability": "xi-trial: two leased accounts; send an Alt item from one to the other in both clients and compare the refusal or acceptance text.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w16); not yet trialled.",
+   "state": "open: tried 2026-12-03 (survey-5ef9-w27): reference Return on a white 'A' Egg row with a recipient on another account placed nothing and printed no line; Kuluu Enter placed nothing; refusal route not isolated, not scored. Needs: confirm the Kuluu Enter target, read the server refusal, and find the unexplained unsent Wing Egg delivery_box row from char 10 (see observation T6).",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "client-local",
@@ -15840,13 +15870,13 @@
    "basis": "Residual of 'Greyson: A.M.A.N. Trove orb and voucher exchange' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "npc: Greyson: A.M.A.N. Trove orb and voucher exchange",
-   "reachability": "Needs non-zero event params in fixture greyson-talk-20082-20085 (kuluu-next-f6s0.27.22.2).",
-   "state": "open: needs kuluu-next-f6s0.27.22.3 (param decode and preset) 2026-12-03 survey-5ef9; 9mxi runsheet found the fixture params all zero. | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.22.2 to lock bundle kuluu-next-9mxi; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waits for the fixture params in kuluu-next-f6s0.27.22.2.",
-   "needs": "kuluu-next-f6s0.27.22.3",
+   "reachability": "Reachable on the lock server through fixture greyson-talk-20082-20085 presets synS 1-6 (event 20084 p0 vouchers held, p1 vouchers bought this month, p2 gil; event 20085 p0 total). Param table: docs/aman-trove-research-20261202.md 'Greyson event parameters' (kuluu-next-f6s0.27.22.3). A lock hold in bundle kuluu-next-9mxi runs the pair.",
+   "state": "open: needs lock bundle kuluu-next-9mxi 2026-12-03 (survey-5ef9-w29); params decoded and presets added, no paired observation yet. | open: needs kuluu-next-f6s0.27.22.3 (param decode and preset) 2026-12-03 survey-5ef9; 9mxi runsheet found the fixture params all zero. | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.22.2 to lock bundle kuluu-next-9mxi; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waits for the fixture params in kuluu-next-f6s0.27.22.2.",
+   "needs": "kuluu-next-9mxi",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "event-overlay",
-    "reachable_on_xi_trial": "yes once f6s0.27.22.2 lands",
+    "reachable_on_xi_trial": "no: the event overlay mounts on the lock server; presets synS 1-6 landed (kuluu-next-f6s0.27.22.3)",
     "staging": "Synthetic event 20082 to 20085 with exchange params; compare menu rows and replies.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    }
@@ -20280,7 +20310,49 @@
    "owner_bead": "kuluu-next-vxne.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: only chat channels were run; w101 confirmed the dictionary mask on yell and shout only. Other surfaces need the Search and message viewer fixture; prohibited word lists from other players need lock bundle kuluu-next-ak76.",
+   "state": "scored 2026-12-03 (survey-5ef9-w6): search comment branch paired (missing, zdd.7.4); residuals split. | open: only chat channels were run; w101 confirmed the dictionary mask on yell and shout only. Other surfaces need the Search and message viewer fixture; prohibited word lists from other players need lock bundle kuluu-next-ak76.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Set a search comment and a message title with the word; read the Search and message viewer output on the reference and Kuluu with ON and OFF.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   },
+   "scorecard_rows": [
+    "config: Chat Language Filter ON masks a dictionary term in another player's search comment"
+   ]
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.37",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Chat Language Filter in the message viewer (From, Title and Message of delivery mail)",
+   "basis": "Residual of 'Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)' after survey-5ef9-w6 paired rows (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
+   "reachability": "No LSB route on xi-trial: delivery_box has no title or message column and accounts_messages is unused by the server. Only the sender name is settable; see docs/trial-server-gm-notes.md.",
+   "state": "open: unreachable on xi-trial for Title and Message (survey-5ef9-w34, 2026-12-03). Needs a different server or a retail-like mail source.",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "no",
+    "staging": "Title and Message cannot be staged on LSB. Optional From probe: one delivery_box row with sender 'fuck' (recipe in docs/trial-server-gm-notes.md, Delivery rows and the message viewer).",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   },
+   "needs": "kuluu-next-vxne.50"
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.37",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Chat Language Filter whole-line modes 13-16 and 28",
+   "basis": "Residual of 'Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)' after survey-5ef9-w6 paired rows (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
+   "reachability": "Identify the message modes, then produce one line of each with a dictionary term.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -20679,7 +20751,7 @@
    "owner_bead": "kuluu-next-vxne.9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: Kuluu pad press after the warning cancels the expiry; the reference control-port virtual pad did not reset (attach and south press) and may not feed the guest idle path, so the reference needs a real device or another injection route.",
+   "state": "scored 2026-12-03 (survey-5ef9-w6): matched; reference default XInput seed does not reset (reference-defect, vxne.48); real hardware pad not run. | open: Kuluu pad press after the warning cancels the expiry; the reference control-port virtual pad did not reset (attach and south press) and may not feed the guest idle path, so the reference needs a real device or another injection route.",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -20688,7 +20760,9 @@
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
    },
    "residual_of": "Config > Global: Auto-Disconnect mouse wheel resets the idle timer",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Auto-Disconnect: gamepad button and stick events restart the full idle period"
+   ],
    "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
   },
   {
@@ -20700,7 +20774,7 @@
    "owner_bead": "kuluu-next-vxne.9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: cutscene and event pause not timed on either client; reference home-point teleport happened untimed. Resume timing after a KO raise also unmeasured.",
+   "state": "scored 2026-12-03 (survey-5ef9-w6): NPC dialog branch paired (different, vxne.49); residuals split. | open: cutscene and event pause not timed on either client; reference home-point teleport happened untimed. Resume timing after a KO raise also unmeasured.",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -20709,8 +20783,48 @@
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
    },
    "residual_of": "Config > Global: Auto-Disconnect pauses in menus and KO and resumes",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Auto-Disconnect: an NPC event dialog pauses the idle expiry"
+   ],
    "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Auto-Disconnect after an event ends: restart versus continue of the idle period (client-ended event)",
+   "basis": "Residual of 'Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes' after survey-5ef9-w6 paired rows (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
+   "reachability": "Client-local: end an event with a client input and time the next warning; the reference gave no warning for 716 s after a server-side release.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Idle in the Config menu, in KO countdown and in an event; read warning time against the static pause table.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   }
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Global: Auto-Disconnect during a non-dialog cutscene and during zoning",
+   "basis": "Residual of 'Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes' after survey-5ef9-w6 paired rows (2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
+   "reachability": "Client-local: a camera or movie event id and a zone transition with the timer near its warning.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w6).",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Idle in the Config menu, in KO countdown and in an event; read warning time against the static pause table.",
+    "provider": "client-local",
+    "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
+   }
   },
   {
    "family": "config",
@@ -20721,7 +20835,7 @@
    "owner_bead": "kuluu-next-vxne.9.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: not run; needs the reference Config toggle after a masked line shows. Kuluu received view also not captured (chat window hidden in the minimum frame).",
+   "state": "scored 2026-12-03 (survey-5ef9-w6): reference half paired; Kuluu has no mask (missing, vxne.37). | open: not run; needs the reference Config toggle after a masked line shows. Kuluu received view also not captured (chat window hidden in the minimum frame).",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
@@ -20730,7 +20844,9 @@
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
    },
    "residual_of": "Config > Global: Chat Language Filter on yell and shout",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Chat Language Filter toggle changes only lines received afterwards"
+   ],
    "evidence": "docs/config-autodisconnect-langfilter-w101-20261203.json"
   },
   {

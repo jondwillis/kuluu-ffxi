@@ -29689,6 +29689,85 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference greys 'A' Egg (0x3050, Alt) in ref-55/ref-56 (the w16 read used ref-53, where the cursor covers the row); Kuluu shows it white (survey-5ef9-w24 re-read)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Equipment, Check, Shop and Delivery detail cards: Aug badge on augmented Aspir Knife, Bronze Cap and Condemners",
+   "status": "different",
+   "bead": "kuluu-next-zdd.116",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w27), xi-trial chars 9 (reference) and 10 (Kuluu) on accounts svref1111/svnat1111, WAR 21, reference pin 4cb22de baseline port 54527, Kuluu /tmp/w27/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json; Equipment (Aspir Knife, Bronze Cap rows), Check (Aspir Knife), Shop sell (Bronze Cap, Condemners), Delivery send list (Bronze Cap); frames artifacts/survey-5ef9-w27 ref-02-equip, kul-02-equip, ref-21chk, kul-20chk, ref-17cap1, kul-18a, ref-37a",
+   "reason": "Reference draws Aug (Aspir Knife Aug, Ex without Alt; Bronze Cap Aug, Ex; Condemners Alt, Aug, Ex). Kuluu draws no Aug: Aspir Knife shows Alt, Ex; Bronze Cap no badge; Condemners Alt, Ex.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send list: Ex-only item (Wing Egg) white and NODELIVERY-only item (Bonbori) grey",
+   "status": "different",
+   "bead": "kuluu-next-i0cp",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w27), xi-trial chars 9 (reference) and 10 (Kuluu) on accounts svref1111/svnat1111, WAR 21, reference pin 4cb22de baseline port 54527, Kuluu /tmp/w27/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json; Mog House send list with a recipient on another account; frames ref-37b, kul-37b, kul-37c, ref-39b (Wing Egg placed in slot 1)",
+   "reason": "Reference: Wing Egg white and selectable, Bonbori grey. Kuluu: Wing Egg grey, Bonbori white. Both rows are inverted.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send list: augmented non-Ex Bronze Cap greyed",
+   "status": "different",
+   "bead": "kuluu-next-i0cp",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w27), xi-trial chars 9 (reference) and 10 (Kuluu) on accounts svref1111/svnat1111, WAR 21, reference pin 4cb22de baseline port 54527, Kuluu /tmp/w27/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json; frames ref-37a, kul-37a",
+   "reason": "Reference greys the augmented Bronze Cap (extdata 02 03 and 02 01) in the send list. Kuluu shows both white.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Equipment main-slot list: above-level items (Condemners, Mighty Cudgel, Agni's Staff at level 21)",
+   "status": "different",
+   "bead": "kuluu-next-da43",
+   "evidence": "Paired 2026-12-03 (survey-5ef9-w27), xi-trial chars 9 (reference) and 10 (Kuluu) on accounts svref1111/svnat1111, WAR 21, reference pin 4cb22de baseline port 54527, Kuluu /tmp/w27/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w27-20261203.json; frames ref-02-equip, ref-03b, kul-02-equip, kul-03-condemners, k3.png",
+   "reason": "Reference lists Condemners, Mighty Cudgel (non-Ex, Lv70) and Agni's Staff greyed. Kuluu's entered list omits all three; its preview list shows them white without apostrophes. Omission is not tied to Ex.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Auto-Disconnect: gamepad button and stick events restart the full idle period",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.9.5",
+   "evidence": "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[0]; reference --padmode-xinput 0 pad press: warning +543.9 s, execute +603.5 s; Kuluu key-drive pad: +540.5 s, +600.5 s; survey-5ef9-w6 2026-12-03",
+   "identity": "november",
+   "reason": ""
+  },
+  {
+   "family": "config",
+   "scenario": "Auto-Disconnect: an NPC event dialog pauses the idle expiry",
+   "status": "different",
+   "bead": "kuluu-next-vxne.49",
+   "evidence": "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[1]; event 615 held open: reference no warning 7.5 min past unpaused time, Kuluu warned at T0+540",
+   "identity": "november",
+   "reason": "Kuluu idle_disconnect gates only on stage != InZone, so an open event dialog does not pause the timer.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Language Filter toggle changes only lines received afterwards",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.37",
+   "evidence": "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[2]; reference: lines keep the mask state they were written with across ON/OFF; Kuluu applies no mask",
+   "identity": "november",
+   "reason": "Kuluu has no Chat Language Filter mask (vxne.37), so the toggle has nothing to apply.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Language Filter ON masks a dictionary term in another player's search comment",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7.4",
+   "evidence": "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[3]; reference ON: 'test ???? comment' (mode 204), OFF plain; Kuluu has no search comment text request or viewer",
+   "identity": "november",
+   "reason": "Kuluu does not show other players' search comments (zdd.7.4); mask also needs vxne.37.",
+   "reason_class": "needs-fix"
   }
  ]
 }

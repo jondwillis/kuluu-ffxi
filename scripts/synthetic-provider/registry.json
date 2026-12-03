@@ -5510,10 +5510,60 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "Menus only. The field marker and dig feedback are not producible.",
+      "limits": "Menus only. The field marker and dig lines are in fixture hotcold-field-jugner-901.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case; any nonzero value is an arbitrary probe, not a retail value.",
       "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "hotcold-field-jugner-901",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "zone": {
+        "id": 104,
+        "name": "Jugner Forest"
+      },
+      "actor": {
+        "id": 17203813,
+        "name": "Alexius",
+        "script": "Alexius",
+        "source": "vendor/server data/zones/jugner_forest/npcs.yaml (at 99.912, 5.396, 385.975; trigger only)"
+      },
+      "overlay": {
+        "file": "fixtures/hotcold-field-jugner-901/Alexius.lua",
+        "mount": "/server/scripts/zones/Jugner_Forest/npcs/Alexius.lua"
+      },
+      "events": {
+        "trigger": "synS 0: successive Talks run event 901 {120000,400000,104,0,0,0}, then lines 8651, 8650, 8649, 8648, 8647, 8652, 8654, 8655. synS 1-6: the preset on every Talk. Event 901 starts from a 500 ms timer after the Talk release, so the 0x034 names the player and the client reads the zone block.",
+        "params": "Event 901 (zone block 0x7FFFFFF0, ROM/20/41.DAT 0x8c72): p0 marker east and p1 north in thousandths of a yalm (LSB x and z), p2 map zone, p3 marker slot (0 first clears slot 1 and waits 15 frames), p4 = 1 adds line 8658, p5 = 99 adds line 8659; p6-p7 unread; no SENDTAG, end option 0. Lines 8647-8657 are zone messages (messageSpecial, 0x02A). Presets synS 1 901 {120000,400000,104,0,1,99}; 2 901 {99912,385975,104,1,0,0}; 3 8651, 8649, 8648, 8647; 4 8654, 8655; 5 8657; 6 8653, 8656."
+      },
+      "layout_source": "Event 901 decoded statically from event DAT ROM/20/41.DAT (SHA256 f4038adac1fddd86f05457106b8b64b225436e9afe3b624ccad32c2443283a0b, block 0, offsets 0x8c72-0x8cf8) and dialog ROM/24/41.DAT (SHA256 d2027ef2b84c63e3ac2cababd2eb7a259535acc53e993de3a7a34d8beb57611d, lines 8646-8659), game 30261102_0, recomp 4cb22de, by survey-5ef9-w32 (kuluu-next-f6s0.27.4.1). Table with offsets in docs/chocobo-hot-and-cold-research-20261203.md. The image ships no script for this actor.",
+      "staging": {
+        "zone": 104,
+        "pos": [
+          99.912,
+          5.396,
+          383.4,
+          64
+        ],
+        "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Talk unmounted (LSB refuses Talk while mounted). Mounted variant: !chocobo, then !exec player:startEvent(901,120000,400000,104,0,1,99) and !exec player:messageSpecial(8648)."
+      },
+      "limits": "No hunt state, distance rule, dig handling, crate spawn, reward or cleanup. Reaction lines are replayed in a fixed order. Alexius quest states for A Purchase of Arms and Sin Hunting take precedence over the overlay.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Coordinates and bonus values are probes chosen to reach each client branch of event 901, not retail values. Whether retail starts 901 on the player is not observed.",
+      "lock_bundle": "kuluu-next-9mxi",
+      "recipe": [
+        "Both clients: !zone 104 then !pos 99.912 5.396 383.4 104",
+        "synS 0, Talk Alexius: capture the map, the marker and line 8646",
+        "Talk 8 more times: capture 8651, 8650, 8649, 8648, 8647, 8652, 8654 and 8655",
+        "!exec player:setLocalVar('synS', 1), Talk: capture 8658 and 8659 after 8646",
+        "synS 2, Talk, then synS 0 and Talk to step 1: capture the slot 1 clear",
+        "synS 3 to 6, Talk each: capture the bursts",
+        "Mounted variant: !chocobo, then !exec player:startEvent(901,120000,400000,104,0,1,99)"
+      ]
     },
     {
       "id": "shabi-talk-5300",
@@ -6585,7 +6635,8 @@
       "id": "greyson-talk-20082-20085",
       "kind": "event-overlay",
       "census_gaps": [
-        "Greyson: A.M.A.N. Trove orb and voucher exchange"
+        "Greyson: A.M.A.N. Trove orb and voucher exchange",
+        "Greyson: voucher and orb exchange menu with non-zero event params (fixture greyson-talk-20082-20085)"
       ],
       "owner_bead": "kuluu-next-f6s0.27.22",
       "zone": {
@@ -6603,10 +6654,10 @@
         "mount": "/server/scripts/zones/Lower_Jeuno/npcs/Greyson.lua"
       },
       "events": {
-        "trigger": "20082-20085 on successive Talks",
-        "params": "all zero"
+        "trigger": "synS 0: 20082-20085 on successive Talks with zero params. synS 1-6: the preset event and params below on every Talk.",
+        "params": "20082 (Records of Eminence refusal 11039) and 20083 (first-meeting intro) read no param. 20084 menu 11068: p0 vouchers held (orb list 11069, Mars needs >= 6, Venus >= 10; buy rows fail with 11111 above 9999), p1 vouchers bought this month (buy rows refuse with 11075 at >= 5; 'remaining' = 5 - p1), p2 gil (one voucher 100000; buy-all 100000 x (5 - p1); else 11074). End option Work_Zone[1]: 1 Mars, 2 Venus, 3 one voucher, 4 buy-all, 0 otherwise. 20085: p0 total vouchers received (11110). Presets synS 1 {12,0,1500000} all succeed; 2 {7,1,1000000} Mars ok, Venus short; 3 {3,5,50000} orbs short, month limit; 4 {0,2,50000} gil short; 5 {9999,0,1500000} carry limit; 6 20085 {12}."
       },
-      "layout_source": "Greyson 17781000 (NPC list ROM/27/54.DAT idx 261) events 20082-20085. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
+      "layout_source": "Greyson 17781000 (NPC list ROM/27/54.DAT idx 261) events 20082-20085. Param layout decoded statically from event DAT ROM/21/54.DAT (SHA256 94a10cf70dffa1de440dfe728ed7d327520842626bd0643bd18908c0ce3b3956, block 231) and dialog ROM/25/54.DAT (SHA256 ed04190977b5eb3a266dbf5ab4f257491ea15e5c05c198840f586420b973375b, lines 11039-11111), game 30261102_0, by survey-5ef9-w29 (kuluu-next-f6s0.27.22.3); table with bytecode offsets in docs/aman-trove-research-20261202.md section 'Greyson event parameters'. The image ships no script for this actor.",
       "staging": {
         "zone": 245,
         "pos": [
@@ -6619,7 +6670,7 @@
       },
       "limits": "No orb or voucher state.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case; any nonzero value is an arbitrary probe, not a retail value.",
+      "probe_variant": "Zero parameters are the base case. Preset values are probes chosen to reach each client-side branch of 20084; they are not retail values.",
       "lock_bundle": "kuluu-next-9mxi"
     },
     {
@@ -27340,8 +27391,9 @@
       "fixture_group": "chocobo-raising-synthetic",
       "fixture_kind": "event-overlay+packet-injection",
       "fixture": "keturah-talk-546-550",
-      "route": "Overlay on Keturah cycling events 546-550 for the menus. For the field text, !zone 104 and inject zone-msg-hotcold-104-8646 to 8657 (zone 104 messages; other Hot and Cold zones use other ids, see docs/chocobo-dig-zone-text-research-20261202.md). The marker (event 901, opcodes 0x89/0x8B) and the distance logic are not producible on LSB.",
+      "route": "Overlay on Keturah cycling events 546-550 for the menus. Overlay hotcold-field-jugner-901 on Alexius (zone 104) starts marker event 901 on the player and replays dig lines 8647-8657 (docs/chocobo-hot-and-cold-research-20261203.md). Packet fixtures zone-msg-hotcold-104-8646 to 8657 inject single lines. Distance rules, crate spawn and cleanup are server logic and stay unproducible.",
       "also_fixtures": [
+        "hotcold-field-jugner-901",
         "zone-msg-hotcold-104-8646",
         "zone-msg-hotcold-104-8647",
         "zone-msg-hotcold-104-8648",
@@ -27357,6 +27409,7 @@
       ],
       "trial_fixtures": [
         "keturah-talk-546-550",
+        "hotcold-field-jugner-901",
         "zone-msg-hotcold-104-8646",
         "zone-msg-hotcold-104-8647",
         "zone-msg-hotcold-104-8648",

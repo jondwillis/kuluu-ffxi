@@ -504,3 +504,90 @@ Procedure for 2 or 3:
    dialog file has none.
 9. The Terminal Coffer has status `cutscene_only` in LSB data. How does
    retail make it targetable after the last chest?
+
+## Greyson event parameters
+
+Decoded statically by survey-5ef9-w29 on 2026-12-03 (Bead
+`kuluu-next-f6s0.27.22.3`). No client was launched. Unobserved until a
+paired trial runs the presets.
+
+Sources (game 30261102_0):
+
+- Event DAT `ROM/21/54.DAT`, SHA256
+  `94a10cf70dffa1de440dfe728ed7d327520842626bd0643bd18908c0ce3b3956`.
+  Block 231, actor 17781000 (Greyson). Directory: 65535 at `0x000`,
+  20082 at `0x001`, 20083 at `0x01F`, 20084 at `0x1AB`, 20085 at
+  `0x666`. Offsets are into the block's `EventData`.
+- Dialog `ROM/25/54.DAT` (file 6665), SHA256
+  `ed04190977b5eb3a266dbf5ab4f257491ea15e5c05c198840f586420b973375b`.
+  Lines 11039 to 11111.
+
+Operand rules used: `0x1002`-`0x1009` are packet params p0-p7
+(Work_Zone[2..9]); `0x1000` is the menu choice; `0x1001` is the event-end
+option (EndPara); `0x1700`+n is message param 8+n; `0x8000`|i is entry i of
+the block reference table. `0x02` IF jumps when its test fails, so the
+code after it runs when the stated condition holds.
+
+The server selects the event. No param gates which event runs.
+
+| Event | Role | Params read |
+| --- | --- | --- |
+| 20082 | Refusal 11039 ("come back when you have a little more experience ... Records of Eminence") | None |
+| 20083 | First meeting, explanation pages 11040-11066 | None. `0x02F` sets p0 = 9277 (the voucher item) for the item name |
+| 20084 | Menu 11068 and the exchange and purchase flows | p0, p1, p2 (copied to locals at `0x1AB`-`0x1B5`) |
+| 20085 | 11110 "I have received a total of N vouchers" | p0 (`0x666`, printed as message param 1 at `0x677`) |
+
+Menu 11068 (QUERY at `0x1CF`) has ten rows and hide mask 0. No param
+hides a row. Rows: 0 Nothing (end), 1 Exchanging vouchers, 2 Purchasing
+vouchers, 3 A.M.A.N. Trove, 4 Orbs, 5 Obtaining vouchers, 6 Rainbow chests,
+7 Belligerent bangs, 8 Previously used orbs, 9 You. Rows 3 to 9 print
+fixed pages. Row 5 prints the monthly limit 5 from a constant (`0x4CF`).
+
+Event 20084 param table:
+
+| Slot | Meaning | Values and gates | Provenance (block offset, opcode) |
+| --- | --- | --- | --- |
+| p0 | Vouchers held | Printed in orb list 11069 ("You have N vouchers", message param 8) | `0x1AB` `03` L0 = p0; `0x1F4` `03` param 8 = L0; QUERY 11069 at `0x203` |
+| p0 | Same | Mars orb (9275, row 1): trade when p0 >= 6, else 11071 | `0x1F9` param 9 = 6; `0x233` `02` kind 4 (L0 vs 6), success 11072 at `0x241` |
+| p0 | Same | Venus orb (9276, row 2): trade when p0 >= 10, else 11071 | `0x1FE` param 10 = 10; `0x294` `02` kind 4 (L0 vs 10) |
+| p0 | Same | Purchase: refuse with 11111 (cannot carry) when p0 + bought > 9999 | `0x327` `0B` INC, `0x32A` `02` kind 5 vs 9999; buy-all `0x389` `07` ADD, `0x38E` |
+| p0 | Same | New total after purchase printed in 11078 (message param 1) | `0x341` and `0x3B5` `03` p1 = L1 |
+| p1 | Vouchers bought this month | Purchase rows run when p1 < 5, else 11075 (monthly limit) | `0x1B0` L2 = p1; `0x317` and `0x36A` `02` kind 3 (L2 vs 5) |
+| p1 | Same | 11073 row 2 prints "(5 - p1 remaining)" (message param 9); buy-all buys 5 - p1 | `0x2E8`-`0x2F2` L3 = 5 - L2, param 9 = L3 |
+| p2 | Gil on hand | Buy one: needs p2 >= 100000, else 11074 | `0x1B5` L4 = p2; `0x2E3` param 8 = 100000; `0x31F` `02` kind 4 |
+| p2 | Same | Buy all: needs p2 >= 100000 x (5 - p1), else 11074; then confirm 11076 | `0x372`-`0x37C` param 10 = 100000 x L3; `0x381` `02` kind 4; QUERY 11076 at `0x396` |
+| p3-p7 | Not read | None | No operand `0x1005`-`0x1009` in block 231 |
+
+The event overwrites p0 and p1 with item ids (9275, 9276, 9277) before
+each message that names an item. Message param 30 (`0x1716`) holds the
+orb chosen for the 11070 confirmation (`0x21E`, `0x27F`).
+
+Event-end option (Work_Zone[1], sent at EXECEND `0x664`):
+
+| Value | Set at | Meaning |
+| --- | --- | --- |
+| 0 | (initial) | No transaction |
+| 1 | `0x23C` | Trade for a Mars orb |
+| 2 | `0x29D` | Trade for a Venus orb |
+| 3 | `0x333` | Buy one voucher |
+| 4 | `0x3A7` | Buy all remaining vouchers |
+
+The event has no SENDTAG. The client decides every branch from p0-p2 and
+the player's choices. The server acts only on the end option. So the
+menu can be driven by params alone.
+
+Fixture presets in `greyson-talk-20082-20085` (selector `synS`; probe
+values, not retail values):
+
+| synS | Event | p0, p1, p2 | Expected client branch |
+| --- | --- | --- | --- |
+| 0 | 20082-20085 cycle | 0, 0, 0 | Earlier zero-param base case |
+| 1 | 20084 | 12, 0, 1500000 | Mars and Venus deal 11072; buy one 11077/11078 total 13; buy all 5 for 500000, total 17 |
+| 2 | 20084 | 7, 1, 1000000 | Mars deal; Venus 11071; 11073 shows 4 remaining; buy all 4 for 400000 |
+| 3 | 20084 | 3, 5, 50000 | Both orbs 11071; both purchase rows 11075; 0 remaining |
+| 4 | 20084 | 0, 2, 50000 | Buy one and buy all 11074; 3 remaining |
+| 5 | 20084 | 9999, 0, 1500000 | Buy one and buy all 11111 |
+| 6 | 20085 | 12, 0, 0 | 11110 with a total of 12 vouchers |
+
+Open: the message param 8 in 11069 uses plural code `7F 92 08`; Kuluu's
+plural handling for that code is not checked here.
