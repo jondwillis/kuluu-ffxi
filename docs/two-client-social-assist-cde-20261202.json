@@ -1,0 +1,54 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-social3",
+ "bead": "kuluu-next-1yjl.35",
+ "scope": "Assist cases C (ineligible sender), D (Config > Chat Filters ON/OFF/Hold delivery), E (Assist J font colour) and observer view of a Galka performer",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "ports": [
+    54571,
+    54572
+   ],
+   "window": "1280x720"
+  },
+  "kuluu": {
+   "exe": "target/idx-survey-w35/debug/kuluu",
+   "exe_sha256": "a1077cedd42f87dd5d5c8c205a8a11fa06acc428dc9ae0753120800262f57771",
+   "source_revision": "unavailable (prebuilt 14:20 binary)",
+   "profile": "minimal-ui, key-drive 55571, KULUU_UNFOCUSED_CONTINUOUS=1"
+  },
+  "server": "xi-trial"
+ },
+ "fixture": {
+  "chars": "Surveyfivr 17 (reference sender), Surveysevr 22 (reference receiver), Surveyfivn 18 (Kuluu receiver); Bastok Markets 235; all three mentor=1 languages=2, RoE 1448 done, [ASSIST]Eligible set by re-zone (!zone 235, one client at a time)",
+  "restore": "chars row (mentor, languages, zone, position, eminence), char_look.race, [ASSIST] char_vars restored from before.sql; dump diff shows only char_effects, char_flags, char_history, char_recast bookkeeping; no accounts_sessions rows left; artifacts/survey-social3/before.sql, after.sql",
+  "staging_note": "An eligible char becomes ineligible only after chars.eminence is restored with the char offline and the [ASSIST] char_vars deleted; mentor=0 and var deletion alone leave the zone-in notice and eligibility (the RoE 1448 completion in the eminence blob decides)."
+ },
+ "cases": {
+  "C_ineligible_sender": {
+   "result": "Reference sender (RoE 1448 not complete, no [ASSIST]Eligible, no zone-in notice) echoes '/assiste' and '/assistj' locally (modes 221 and 219: 'Surveyfivr(E) : inel_E E', '(J)'). An ordinary say sent between them reaches both observers. Neither the eligible reference observer (chat log) nor the Kuluu observer (screenshots) receives any Assist line, and no warning or system line appears on any of the three clients.",
+   "answers": "Open question 7 of docs/assist-channel-research-20261202.md: the echo shows for an ineligible sender and no server reply follows.",
+   "kuluu": "Observer half only: Kuluu shows nothing for the dropped lines, like the reference. Kuluu cannot send, so its own sender echo remains the existing missing row.",
+   "frames": "artifacts/survey-social3/ref1/c_s.png, ref2/c_r.png, kuluu/k_c3.png, k_c5.png"
+  },
+  "D_filters": {
+   "result": "Reference observer: Config > Chat Filters row cycle is ON, Hold, OFF (Enter on a row). With Assist J = Hold and Assist E = OFF the observer still shows 'hold_t E(OFF)' and 'hold_t J(Hold)' in the single Say window, blue, same as with both ON and with the commands /assistesw and /assistjsw toggled (prints 'The /AssistE chat filter is currently enabled/disabled.'). Defaults seen at login: Assist J ON, Assist E ON, Yell ON, others OFF. Kuluu: toggling /assistesw and /assistjsw prints the same notice text; Kuluu shows every received Assist line in both states. Hold routing to a speaker window was not observable with one log window.",
+   "agrees_with": "scorecard row 'Assist J/E Chat Filters rows do not hide server-printed assist lines (modes 220/222) at OFF, ON or Hold' (survey-e1c4-yg), now observed with real sender delivery.",
+   "frames": "artifacts/survey-social3/ref2/h1.png h2.png h3.png h4.png f_on.png r3.png; kuluu/k_f2.png k_f4.png",
+   "note": "Reference menu navigation: key 'minus' opens the main menu; the menu cursor is remembered per list, so check a screenshot after each step. The key 'minus' and '/menu' state reads are unreliable; stray Enter presses can open a trade request (one 'You offer to trade with Surveyfivr' was produced and cancelled with Escape)."
+  },
+  "E_colour": {
+   "result": "Config > Font Colors > Chat lists 'Assistance in Japanese (\"Assist J\")' and 'Assistance in English (\"Assist E\")' rows. The Assist J RGB editor sample renders blue; a pixel sample of the sample text is about (19,171,255); the line colour in the log window is the same blue. Kuluu draws received Assist lines dim grey and ignores the colour; its Font Colors Assist rows default to [140,170,255] (unverified, differs in R). The Assist E editor was not opened.",
+   "frames": "artifacts/survey-social3/ref2/e1.png, e2.png, f_on.png"
+  },
+  "emote_motion_galka": {
+   "result": "Performer Surveyfivr with char_look.race 8 renders as Galka in the reference observer and in Kuluu (observer). A 10 fps frame-stamped capture (scripts/capture_windows.py, pids, scale 0.5) of /cheer then /bow shows no visible bow motion in the Kuluu observer; the reference performer's own view shows only a slight lean. Reference observer framing was not set up, so no row is scored.",
+   "capture": "artifacts/survey-social3/cap_galka (kuluu, ref1, ref2), sheet_*_bow.png",
+   "kuluu_local_avatar_race_5": "Confirmed: with chars.char_look.race=5 for Surveyfivn the Kuluu local avatar is drawn Hume-sized (head model changed, body proportions Hume) while the reference lists the same character as a distinct entity (type 'npc', spawn_flags 1 in game_entities). The Kuluu local avatar does not render a Tarutaru. Reference view of the Tarutaru was not obtained (camera framing)."
+  }
+ },
+ "cleanup_notes": "Kuluu client exit hung after 'main returning' (pid kept running after the session ended); one process was ended with SIGTERM after the session was gone. A kuluu process (pid 17861, started about 16:52 local) may not have been mine; recorded in the Bead."
+}

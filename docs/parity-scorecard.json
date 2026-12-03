@@ -25996,6 +25996,46 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference draws the nine lines as unboxed white text at the left with no prompt glyph. Kuluu draws each in the blue boxed centred window (artifacts/w17/kuluu/K7f34d-l1.png, l3, l6) with the HUD visually hidden."
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: an ineligible sender's /assistj and /assiste lines are dropped for eligible observers with no warning on any client",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.35",
+   "evidence": "docs/two-client-social-assist-cde-20261202.json#cases.C_ineligible_sender; artifacts/survey-social3 (ref 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35/debug/kuluu sha a1077cedd42f, xi-trial, Bastok Markets 235)",
+   "reason_class": null,
+   "reason": "Reference and Kuluu observers receive no Assist line and print no warning; a say sent between the lines is delivered to both. The server decides this, so the observer half matches. The Kuluu sender echo is the separate missing row.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: Assist J and Assist E OFF, ON and Hold with a real sender still show every received line in the log window",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.35",
+   "evidence": "docs/two-client-social-assist-cde-20261202.json#cases.D_filters; artifacts/survey-social3 (ref 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35/debug/kuluu sha a1077cedd42f, xi-trial, Bastok Markets 235)",
+   "reason_class": null,
+   "reason": "Reference observer Config UI at Hold/OFF/ON and Kuluu command toggles both show every Assist line. Hold routing to a speaker window is unobserved (one log window).",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > Chat: Assist J and Assist E rows with the reference default blue",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.46",
+   "evidence": "docs/two-client-social-assist-cde-20261202.json#cases.E_colour; artifacts/survey-social3 (ref 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35/debug/kuluu sha a1077cedd42f, xi-trial, Bastok Markets 235)",
+   "reason_class": "needs-fix",
+   "reason": "Reference default Assist J is blue (about 19,171,255 by pixel sample) and colours received Assist lines. Kuluu draws them dim grey and ignores the row; its stored default [140,170,255] differs in R. The Kuluu Font Colors page was not opened in this trial, and Assist E default is unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Local avatar race: a character whose server look race is Tarutaru (5) draws as that race on its own client",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/two-client-social-assist-cde-20261202.json#cases.emote_motion_galka; artifacts/survey-social3 (ref 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35/debug/kuluu sha a1077cedd42f, xi-trial, Bastok Markets 235)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the local avatar Hume-sized with server race 5; the reference tracks the same character as a distinct entity. Reference own-view of a race-5 character was not captured; fixture pairs tp4 (Galka) and tp6 (Tarutaru) can supply it.",
+   "identity": "november"
   }
  ]
 }
