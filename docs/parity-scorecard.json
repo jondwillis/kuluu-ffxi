@@ -26557,12 +26557,41 @@
   },
   {
     "family": "config",
-    "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Compact 2 preset or Inverted third-person axes",
-    "status": "missing",
+    "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Inverted third-person axes",
+    "status": "different",
+    "bead": "kuluu-next-vxne.21.1",
+    "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases inverted-right, inverted-top, compact1-right (X Inverted); docs/screen-edge-coordinate-qualification-20261127.json observed_behavior full_on_* (both axes Inverted). Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-gate-cause (survey-cl3). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+    "reason_class": "needs-fix",
+    "reason": "The reference pans with any third-person axis inversion, in the same yaw and eye-height direction as Normal axes (the producer cancels the integrator inversion). Kuluu gives no pan unless both third-person axes are Normal, and would apply the axis signs to the edge axis if admitted.",
+    "identity": "november"
+  },
+  {
+    "family": "config",
+    "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Compact 2 keyboard size",
+    "status": "matched",
     "bead": "kuluu-next-vxne.33",
-    "evidence": "docs/client-local-paired-observations-20261202.json case edge-pan-gate-cause (survey-cl3)",
-    "reason_class": "undecided",
-    "reason": "Kuluu pans only with the Standard preset and Normal third-person axes, and neither client's isolated default meets that. The reference gives no pan under injected SDL motion for any axis setting, so its behavior for the other combinations is unobserved.",
+    "evidence": "Reference: docs/screen-edge-coordinate-qualification-20261127.json observed_behavior.compact2_on_right and docs/screen-edge-panning-prerequisites-observations.json observed_prerequisites.keyboard_size. Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-gate-cause (Compact 2 first-run preset, Inverted axes, four edges). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+    "reason": "Both clients publish no edge pan with Keyboard Size Compact 2, Edge ON, Type 1, Normal view and Inverted axes. The reference skips the edge band test when [0x10663924]+0x44 == 2 (Compact 2), so the suppression covers every edge.",
+    "identity": "november"
+  },
+  {
+    "family": "config",
+    "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Compact 1 keyboard size, Type 2 mouse or Chase Cam view",
+    "status": "unverified",
+    "bead": "kuluu-next-vxne.21.1",
+    "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases compact1-right, chase-isolated-right, type2-right, chase-right. Kuluu: source only (kuluu/src/view_native/config_pages.rs apply_mouse_cam_modes). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+    "reason_class": "needs-fix",
+    "reason": "The reference pans at the right edge in each mode at the normal yaw rate. Kuluu admits edge panning only for the Standard preset, Type 1 and Normal view, so these modes do not pan by source. A Kuluu capture is still needed to score the row.",
+    "identity": "november"
+  },
+  {
+    "family": "config",
+    "scenario": "Config > Mouse/Cam.: Screen Edge Panning at diagonal corners",
+    "status": "unverified",
+    "bead": "kuluu-next-vxne.21.1",
+    "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases normal-top-left, normal-top-right, normal-bottom-left, normal-bottom-right. Kuluu: source only (kuluu-render/src/mouse/screen_edge.rs ScreenEdgePanning::axis). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+    "reason_class": "needs-fix",
+    "reason": "At each corner the reference changes yaw and eye height together at the single-edge rates. Kuluu returns a zero axis when both components are nonzero. A Kuluu capture is still needed to score the row.",
     "identity": "november"
   }
  ]

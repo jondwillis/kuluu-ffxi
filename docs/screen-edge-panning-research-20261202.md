@@ -23,6 +23,7 @@ Earlier evidence reused:
 - Top and bottom edges change eye height, not an angle. The rate is ticks × 0.10667 eye units, so 6.4 units/s at 60 ticks/s.
 - No fixed pitch clamp exists on this path. Collision probes and an eye-height drift hold bound it.
 - The edge direction does not depend on X/Y Inverted. The producer cancels the integrator's inversion.
+- No gate exists on Full vs Compact 1, Type 1 vs Type 2, Normal vs Chase Cam view, or axis inversion. Only Keyboard Size Compact 2 suppresses the edge (stored live cases in `docs/screen-edge-additional-modes-20261127.json` agree).
 - Focus loss does not clear the guest cursor position. Static prediction: panning continues or resumes after focus returns without new motion. This needs a live trial.
 - The earlier trial could not reach the edge because the control port has no pointer command. The launcher also starts the reference as a background app unless `--focus` is passed.
 - A CoreGraphics mouse-moved event posted through JXA can drive the pointer. The recipe is below.
@@ -41,7 +42,7 @@ Earlier evidence reused:
 - Gate (all must hold):
   - Pointer mode byte `+0x4c` is 0 or 2.
   - Config `0x8f` (143) raw value is 0. Raw 0 is ON. The Kuluu visible value ON=1 is the inverse encoding.
-  - `0x1025f680` returns false. It tests `[0x10663924]+0x44 == 2`. Its meaning is not established.
+  - `0x1025f680` returns false. It tests `[0x10663924]+0x44 == 2`. That member is Keyboard Size (Full 0, Compact 1 1, Compact 2 2), per the live readback in `docs/screen-edge-panning-prerequisites-observations.json`. So Compact 2 suppresses edge panning at every edge (survey-ep1).
 - Band: the bounds are shorts at `0x10622a6c/6e/70/72` (left, top, right, bottom).
   - x ≤ left+1 gives horizontal −1. x ≥ right−1 gives +1.
   - y ≤ top+1 gives vertical −1. y ≥ bottom−1 gives +1.
@@ -164,7 +165,7 @@ Kuluu pair: run `scripts/run-client.py` with Minimum graphics at 30 FPS and the 
 ## Open questions
 
 - Meaning of `[0x10457f2c]` (zeroes yaw and eye rise under free run).
-- Meaning of `0x1025f680` (`[0x10663924]+0x44 == 2`) and of route 1 (`[0x10664a40]+8`).
+- Meaning of route 1 (`[0x10664a40]+8`). `0x1025f680` is the Compact 2 Keyboard Size test (see the gate above).
 - Which button and drag states set pointer mode `+0x4c` to values other than 0 or 2.
 - Whether `0x10489130` is the first-person flag, and what action 4 does in first person.
 - Consumer of the edge timer `+0x9c` and flag `+0xa0`.
