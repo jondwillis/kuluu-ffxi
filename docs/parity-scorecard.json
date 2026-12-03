@@ -27920,6 +27920,15 @@
    "identity": "november"
   },
   {
+   "family": "world-render",
+   "scenario": "Lift ride timing: start wait and travel time after Yes (Palborough lift), sampled at 67 ms",
+   "status": "matched",
+   "bead": "kuluu-next-7ox.2",
+   "evidence": "artifacts/survey-f8a8-w62/ride/{up1,down3}/samples.json (git-ignored); 2026-12-02 survey-f8a8-w62; reference /Volumes/Kuluu/src/xi-ref-vpad baseline; Kuluu --graphics-profile saved; chars 9/10 on xi-trial",
+   "identity": "november",
+   "reason": "Up ride: reference starts 6.75 s and travels 7.09 s (4.67 yalm/s); Kuluu starts 7.01 s and travels 7.85 s (4.22 yalm/s). Down ride: reference starts 6.34 s and travels 8.11 s (4.09 yalm/s); Kuluu starts 6.46 s and travels 7.90 s (4.20 yalm/s). Both clients end on the same decks (z -32.1169 and 1.0276). Spread between runs of one client exceeds the client difference."
+  },
+  {
    "family": "trust",
    "scenario": "Trust call refused in a Mog House door city (Western Adoulin, Bastok Markets): 'You cannot call forth alter egos here.'",
    "status": "matched",
