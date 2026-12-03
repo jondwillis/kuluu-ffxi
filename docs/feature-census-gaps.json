@@ -11348,7 +11348,8 @@
     "config: Chat Filters Hold keeps another player's lines in the collapsed log bar about 10 s, twice the OFF time, with no row cap"
    ],
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): The only client reader of the 0x0B4 filter words is on the battle-message path; s2c 0x017 chat never passes it, so OFF/ON chat suppression is server-side. Hold mask is config 0x34 and opens spoolmsg/splmsg2 (overlaps gap 511). Remaining: Hold release. Set Say Hold, partner sends /s; expect spoolmsg and a panel of at most 4 lines. Repeat for Shout and Tell Hold. Yell OFF in a yell zone: server-side suppression only. Hold bits for other rows are unknown.",
-   "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 paired (artifacts/survey-e1c4-xw/): Hold opens no speaker panel in either client (matched); reference Hold lines stay ~10 s, no row cap, time out with no release; Kuluu Hold = OFF ~5 s (different, kuluu-next-1yjl.62)."
+   "observation_2026_12_01": "survey-e1c4-xw 2026-12-01 paired (artifacts/survey-e1c4-xw/): Hold opens no speaker panel in either client (matched); reference Hold lines stay ~10 s, no row cap, time out with no release; Kuluu Hold = OFF ~5 s (different, kuluu-next-1yjl.62).",
+   "needs": "kuluu-next-1yjl.72"
   },
   {
    "family": "config",
