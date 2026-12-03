@@ -18906,6 +18906,24 @@
    "observation_2026_12_02": "2026-12-02 survey-e1c4: owner moved to Einherjar epic kuluu-next-f6s0.27.69",
    "residual_of": "Einherjar: enter Wings I-III through a reservation and Glowing Lamp admission",
    "needs": "kuluu-next-f6s0.27.69.2"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer /aim with a ranged weapon equipped (performer vs observer ranged slot), and whether Kuluu's observer /slap arm extension is a received emote",
+   "basis": "docs/aim-observer-residual-am1-paired-observations-20261203.json",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "LSB trial: tp4/tp7 pairs in Bastok Mines; equip a bow on the performer only, then on the observer only",
+   "state": "open: split 2026-12-03 survey-19ec-am1",
+   "reason": "am1 scored the no-ranged-weapon /aim case only. Reference refusal may depend on the performer's or the observer's ranged slot; em1 /slap arm extension untested as a received emote.",
+   "residual_of": "Kuluu observer arm motion during a reference no-argument /aim: isolate whether it is a received emote or a leftover from the previous emote",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable",
+    "discovered": "2026-12-03 survey-19ec-am1 (split)"
+   },
+   "scorecard_rows": []
   }
  ]
 }
