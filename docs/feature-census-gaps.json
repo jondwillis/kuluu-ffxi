@@ -17409,7 +17409,7 @@
    "owner_bead": "kuluu-next-dwfc.5.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-dwfc.5.3 to the trigger-trace Bead kuluu-next-dwfc.5.17. | Earlier: partial: survey-f8a8-w45 2026-12-02: North Gustaberg dis1 pose paired, no distortion in either client; trigger unidentified so the negative-life branch is untested; residual waits on dwfc.5.3 trigger trace | Earlier: open; w60 stills at the taki pose showed no distortion in either client; no verdict | Earlier: open",
+   "state": "partial 2026-12-03: triggers identified statically (survey-4ce9-w39, docs/negative-life-generator-triggers-20261203.md); the parent was split into a dis1 branch and a b164 branch (residual gaps). | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-dwfc.5.3 to the trigger-trace Bead kuluu-next-dwfc.5.17. | Earlier: partial: survey-f8a8-w45 2026-12-02: North Gustaberg dis1 pose paired, no distortion in either client; trigger unidentified so the negative-life branch is untested; residual waits on dwfc.5.3 trigger trace | Earlier: open; w60 stills at the taki pose showed no distortion in either client; no verdict | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17419,8 +17419,36 @@
    },
    "scorecard_rows": [
     "world-render: North Gustaberg Amethyst Quadav pose (dis1 site): terrain, quadav and sky draw alike, no distortion either side"
-   ],
-   "needs": "kuluu-next-dwfc.5.17"
+   ]
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-dwfc.5.3",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Negative-life generator dis1 (North Gustaberg bonfire 1 heat haze, zone-load auto-run) ends on its first update",
+   "residual_of": "world-render: Negative-life particle generators end on their first update",
+   "state": "open: route corrected by docs/negative-life-generator-triggers-20261203.md (the earlier route faced the waterfall; taki is a bonfire)",
+   "reachability": "xi-trial solo: !pos 500 -2 618 106, step back ~5 yalms, camera on bonfire 1 (500.05,0.06,618.28); frames at 0/10/60 s; control bonfire 2 at !pos 180 2 255 106 (dis2 haze expected)",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-dwfc.5.3",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Negative-life generator b164 (scheduler brmn, zone 9) ends on its first update",
+   "residual_of": "world-render: Negative-life particle generators end on their first update",
+   "state": "open: brmn is started only by event ROM3/0/75.DAT block 13 actor 16814528 event 0 (no known retail server trigger); trial route is LSB !entityvisual brmn (s2c 0x039), which Kuluu cannot decode yet",
+   "reachability": "xi-trial solo: !pos 123.5 16 -288 9, face (123.5,13,-295), !entityvisual brmn in each client; count crhn elements",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local"
+   },
+   "needs": "kuluu-next-fk50.111"
   },
   {
    "family": "world-render",
