@@ -1,0 +1,217 @@
+# Lock bundle kuluu-next-obdg.2 run sheet: mob spawn staging for monster-family pairs and the swing timing
+
+Author: survey-4ce9-w9, 2026-12-03. File-only preparation. Nothing here was run. No client, lease or lock was used.
+Every result from this hold carries the label `synthetic provider (not LSB-produced behaviour)`: the mobs are GM-spawned, not field spawns.
+Pins: reference `4cb22de1` (baseline profile), game `30261102_0`, lock server image `3177d4f6` (LSB `73e01519`, source `build/lsb-server`).
+Scorer: the coordinator. Do not edit the scorecard or the census. Write results to
+`docs/lock-bundle-obdg2-paired-observations-<date>.json` and comment on each owner Bead.
+
+## Scope
+
+| Id | Member | Gap | Needs a mob because |
+| --- | --- | --- | --- |
+| M1 | kuluu-next-w7r7 | census 475, monster families beyond the sampled actors | xi-trial has no field mob rows (`mob_groups` and `mob_spawn_points` are empty for zones 100, 151, 105, 114) |
+| M2 | kuluu-next-dwfc.4.15 | census 673, auto-attack swing (at00) wall time at 30 FPS | a mob to swing at; Kuluu needs a dense capture route |
+| C1 to C3 | candidates, see the last section | 769, 214, 760 | a spawned, held mob. Add the `needs` link only if the coordinator agrees |
+
+Acceptance (from the bundle Bead): at least one unsampled family paired across idle, locomotion and melee in one hold; evidence JSON
+committed; `kuluu-next-w7r7` commented; the `lock release` checksum verified.
+M2 acceptance: swing start-to-end wall time measured in both clients from frames of at least 30 fps; row scored matched, or needs-fix with a
+Bead naming `SchedulerRuntimePlugin`.
+
+## What the LSB source says (verified in build/lsb-server at 73e01519)
+
+Files: `scripts/commands/<name>.lua`. Permission is the `cmdprops.permission` value. The trial characters have gmlevel 5, so every line works.
+
+| Command | Permission | Syntax and behaviour |
+| --- | --- | --- |
+| `!spawnmob` | 1 | `!spawnmob <mob ID> (despawntime) (respawntime)`. Answers `Spawned <name> <id>.`, `Invalid mob ID.` (no entity), or `Mob is already spawned`. |
+| `!mobhere` | 1 | `!mobhere (mobID) (noDepop)`. Spawns the mob if it is not spawned, then `setPos` to the caller. Without an id it uses the cursor target. If the caller is in another zone it despawns the mob and says so, unless `noDepop`. The mob lands on the caller's own position. |
+| `!despawnmob` | 1 | `!despawnmob (mobID)`; cursor target if no id. |
+| `!mobskill` | 1 | `!mobskill <skillID> {mob ID} {tp}`. Sets TP to at least 1000, then `useMobAbility(skillID)`. The mob id is optional; without it the cursor target is used. The mob should be engaged on the caller. |
+| `!exec` | 4 | `!exec <Lua>`. Sandbox: `player` is the caller, `target` is the cursor target; `GetMobByID` and `xi` are reachable. |
+| `!immortal` | 1 | Toggles `setUnkillable` on the cursor target mob (local var `Immortal`), or on the caller. It needs the cursor target. Prefer the id form below. |
+| `!setmobmod` | 3 | Cursor target only: `!setmobmod NO_MOVE 1`. Prefer the id form below. |
+| `!getid` | 1 | Prints `<name>'s ID is: <id>` for the cursor target. Use it to guard the target before every trial (batch 5 hit a wrong target). |
+| `!getmobaction` | 1 | `!getmobaction <id>` prints the mob's action id. |
+| `!setmoblevel` | 1 | Cursor target only. Not needed. |
+| `!hp`, `!godmode` | 1 | Not used. `!godmode` adds visible effects and would change the capture. |
+
+Id forms (all through `!exec`, bytes in the table below). `player:` calls need the caller to be the engaged character.
+No command makes a mob passive by itself. A mob that is not engaged and has no roam region stays put. Hold it with `NO_MOVE`.
+
+- Place: `!exec local m=GetMobByID(ID);local p=player;m:setPos(p:getXPos()+4,p:getYPos(),p:getZPos(),128)` (4 yalms east, rotation 128 faces the player, same convention as `look-rot` in `camera_view.py`; read back and correct if the model faces away).
+- Hold and protect: `!exec local m=GetMobByID(ID);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setUnkillable(true)`
+- Release hold: `!exec GetMobByID(ID):setMobMod(xi.mobMod.NO_MOVE,0)`
+- Engage on the caller: `!exec GetMobByID(ID):updateEnmity(player)`
+- Silence the mob's own swings if a pure idle-while-engaged pose is wanted (as in the Howling timing, survey-8409-d): `!exec GetMobByID(ID):setAutoAttackEnabled(false)`
+- Force a skill with a fresh TP: `!mobskill <skill id> <mob id>` or `!exec local m=GetMobByID(ID);m:setTP(3000);m:useMobAbility(SKILL,player)` (proven in `docs/solo-combat-paired-observations-20261128.json` howling_timing).
+- Force a spell: `!exec GetMobByID(ID):castSpell(SPELL,player)` (`lua_base_entity.cpp` `castSpell(spell, entity)` exists; not yet run here).
+- Clear: `!exec local m=GetMobByID(ID);m:setUnkillable(false);m:setMobMod(xi.mobMod.NO_MOVE,0)`, then `!despawnmob ID`.
+
+GM line lengths (ids are 8 digits). Limit 130 bytes; w98 saw 129 rejected and 115 pass, so keep every line at or under 115.
+
+| Line | Bytes |
+| --- | --- |
+| `!spawnmob 17187262` | 18 |
+| `!mobhere 17187262` | 17 |
+| `!despawnmob 17187262` | 20 |
+| `!mobskill 308 17187262` | 22 |
+| `!getid` | 6 |
+| place line | 101 |
+| hold and protect | 89 |
+| engage | 47 |
+| release hold | 57 |
+| clear | 90 |
+| force skill with TP | 76 |
+| `!pos 147 -49.7 116 100` | 23 |
+
+Pace: one line per 3 s or more. The map drops or doubles bursts. Send each GM line once, with `scripts/slash_line.py`:
+`python3 scripts/slash_line.py reference --port <P> '<line>'` and `python3 scripts/slash_line.py kuluu --key-drive <PORT> '<line>'`.
+Kuluu in world mode: a text that starts with `/` opens the chat line; `!` lines go through the same helper. Never press Enter first (it opens the Commands menu).
+Wait 3 s, then read `chat_log` (reference) or the agent socket `chat_line` (Kuluu) for the answer.
+
+## Pitfalls folded in (vt3, vt4, w3, sf1)
+
+1. Reference launch needs `--reference-root reference/xi-on-anything`, `--reference-profile baseline`, `--window 1280x720 --ui 1280x720`. Kuluu: `FFXI_WINDOW_SIZE=1280x720`, `--graphics-profile saved`, `--menu-profile baseline`.
+   Kuluu key-drive screenshots at that size are 2560x1440 (Retina, same 16:9); compare by ratio. Record the effective settings of both sides once.
+2. Saved graphics profile with an isolated HOME that already holds `Library/Application Support/kuluu` (an absent folder floods the log with `markers.json save failed`, kuluu-next-bx7b). Use `graphics.json` with fps_cap 30, vsync false, and `KULUU_UNFOCUSED_CONTINUOUS=1` (sf1). Never share a HOME between two Kuluu clients.
+3. `!pos` takes four arguments `x y z zone`; a fifth is read as a player name. The recipe spot `!pos 147 -49.7 116 100` is open ground in West Ronfaure. `!pos -126 -62 340` and `285` are void.
+4. `!mobhere` puts the mob on the character. Offset it with the place line, or the camera sits inside the model.
+5. After a zone change a mob must be spawned again. `!mobhere` spawns it by itself.
+6. Reference `Unable to see` on a target in a tree line or behind the player (w97): place the mob 4 yalms ahead, camera facing it (`scripts/camera_view.py ... --look-rot 0`), target with `/targetnpc`, then check with `!getid` that the id matches before the trial.
+7. Natural mobs near the spot may aggro. Stay in the recipe spot; it had no actor besides the player in w3.
+8. Kuluu `/shutdown` over key-drive can time out. End an owned pid with SIGTERM only after the 45 s wait; record the forced exit.
+9. After killing a Kuluu client, wait about 100 s before relaunching the same character (FFXI-3201).
+10. The map server can crash in a mob roam tick (`RoamRegion::contains`) and then restart; clients time out (FFXI-4001). Keep mobs NO_MOVE except in the locomotion step. If it happens, relaunch and re-spawn.
+11. Build first, then lease and stage. A cargo build of 10 minutes ate a dawn window in vt3.
+12. Check `uptime` (load under 6) before the hold. The 30 FPS swing timing is wrong under load 14 to 19 (sf1).
+
+## Fixture
+
+- Pair: one `sv*` pair (`python3 scripts/lease.py acquire --pool pair --note kuluu-next-obdg.2`). The lock server holds private copies named `xs<login>`. Also lease one reference port and one key-drive port.
+- Job: both characters `!changejob WAR 10` for the swing step so the engaged melee is slow and readable and the same on both sides. Record main-hand and delay readback. Use WAR 99 for the family steps if the mob is level 35 or higher.
+- Own-role pairing (batches 3 to 5): the mob is engaged on one character at a time. Run the reference character's fight with the Kuluu character parked in another zone (`!pos 387 41.014 290 107`), then the reverse. Each client frames its own character fighting. Use the same camera distance and bearing on both clients.
+- Mob placement: the character at the recipe spot, the mob 4 yalms east.
+- Kuluu build: current main, `python3 scripts/cargo.py build`, record the commit and the SHA-256 of `target/debug/kuluu`. Do not rebuild while a client runs; launch with `scripts/run-client.py --executable`.
+
+## 1. Before the hold
+
+1. `export BEADS_ACTOR=<actor>`; `python3 scripts/hub_push.py --sync`; `uptime`; `python3 scripts/host_capacity.py`.
+2. Build once. Record commit and SHA-256.
+3. Lease the pair, a reference port and a key-drive port.
+4. `python3 scripts/synthetic_provider.py lock acquire --ttl 4h --note kuluu-next-obdg.2`. Another worker held `server:lock` when this sheet was written, so this queues. The acquire records the baseline checksum; keep its output.
+5. Read-only database check on the lock host (this is the gate for the id lists below):
+   `docker --context xi-survey exec -i xi-survey-database-1 sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" xidb --batch -e "select count(*) from mob_spawn_points where mobid between 16777216+100*4096 and 16777216+101*4096-1"'`
+   (adjust the context name to the real one in `docs/hosts.md`). On xi-trial this was 0 for zone 100. The ids below come from the earlier probes, not from SQL, so the in-game answer to `!spawnmob` is the real gate.
+6. Credentials: `python3 scripts/synthetic_provider.py creds <login>.json build/synthetic-provider/creds/{ref,nat}.json`.
+7. Launch (leased ports):
+   - Reference: `XI_CONTROL_PORT=<port> python3 scripts/run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline --accept-agreement --window 1280x720 --ui 1280x720 --credentials build/synthetic-provider/creds/ref.json --character <ref char> --server-ports 59431,59430,59001`
+   - Kuluu: `FFXI_KEY_DRIVE=127.0.0.1:<port> FFXI_WINDOW_SIZE=1280x720 KULUU_UNFOCUSED_CONTINUOUS=1 python3 scripts/run-client.py --graphics-profile saved --menu-profile baseline --credentials build/synthetic-provider/creds/nat.json --character <nat char> --server-ports 59431,59430,59001,59002`
+8. Verify the effective settings (baseline profile, no texture pack, addon or overlay, Kuluu 30 FPS cap, 1280x720). Record the unmatched ones.
+9. `!time` once; write the Vana time to the evidence file. Do not change the clock in this hold.
+
+## 2. Family steps (M1)
+
+One family at a time, one id at a time. Replace `ID` with the id that answered `Spawned`.
+
+### Candidate ids per family
+
+Zone of an id is `(id - 16777216) >> 12`. Probes: `survey-vt4` (12-02, valid on xi-trial), `survey-vt3` (12-02), inventory
+`docs/monster-animation-resource-inventory-20261127.json` (November ids, now partly stale).
+
+| Family (skeleton) | Zone | First id | Source and note | Skill ids (LSB lists) |
+| --- | --- | --- | --- | --- |
+| bomb (`bomb`) | West Ronfaure 100 | 17187061 Bomb | vt3: `!spawnmob` then `!mobhere` worked in both clients | Bomb list 56: 509 Self-Destruct (ends the mob), 510 Berserk. Use 510. Bomb Toss 591 is not in list 56 |
+| buta (`buta`, buffalo) | West Ronfaure 100 | 17187350 Calf [Herd2] | vt4 valid. `Bull_[Herd1]` 17187333 was not found. Confirm the received model is the buta bucket | Buffalo list 57: 493 Rampant Gnaw, 494 Big Horn, 495 Snort, 496 Rabid Dance, 497 Lowing. Use 494 |
+| ahriman (`ahri`) | West Ronfaure 100 | 17187373 Pyracmon | vt3: `Invalid mob ID`; vt4: Pyracmon 17093288 is an instance zone 77 mob. Probe neighbours 17187365 to 17187381 one by one | Ahriman list 4: 550 Hypnosis, 548 Blindeye, 549 Eyes On Me. Use 550 |
+| yagudo (`yagu`) | Castle Oztroja 151 | 17395713 Yagudo Votary | inventory; vt4 saw 17305659 only in instance zone 129. `!zone 151`, probe | Yagudo list 270: 764 Howl, 620 Sweep. Use 620 |
+| evil weapon (`evil`) | Batallia Downs 105 | 17207635 Evil Weapon | inventory; vt4: not found by name in WR. `!zone 105`, probe | none found in the trimmed `mob_skill_lists`; run melee only and record the family action as not reachable |
+| antlion (`arij`) | Attohwa Chasm 7, or Abyssea Attohwa 215 | 17657980 Funnel Antlion (215) | inventory; field ids in zone 7 are unknown. Probe by name in Attohwa Chasm, else `!zone 215` | Antlion list 26: 275 Sand Blast, 276 Sand Pit, 277 Venom Spray, 279 Mandibular Bite. Use 275 |
+| bat, single (`bat `) | West Ronfaure 100 | 17187127 Mouse Bat | vt4 valid. Batch 2 sampled the November single bat; this is a re-pair on the current ids | Bat list 46: 394 Blood Drain, 392 Ultrasonics. Use 394 |
+| bat, flock (`bat2`, three bodies) | West Ronfaure 100 | 17187235 Ding Bats | vt4 valid. Three-body class named by survey-e1c4 | Bats list 47: 395 Jet Stream, 393 Sonic Boom. Use 395 |
+| slime (`slim`) | Gusgen Mines 196 | 17580118 Jelly | batch 3 id; zone 196 has no `mob_groups` row on xi-trial now, so probe. Place after `!zone 196` and `!pos -60.1 -59.14 -180.37 196` | Slime lists 228 to 230: 432 Fluid Toss, 431 Fluid Spread, 433 Digest. Use 432 |
+| skeleton (`skel`) | Gusgen Mines 196 | 17580045 Gusgen skeleton | batch 4 and 5 id (batch 5 had the target-guard failure: 17580047 was selected instead). West Ronfaure also has Enchanted Bones 17187084 and 17187040 as November ids | Skeleton list 227: 478 Hell Slash, 479 Horror Cloud. Use 478 |
+
+Unsampled classes named for this hold by survey-e1c4 and w13: the bat classes (`bat `, `bat2`), slime, skeleton, and the motion-only and shared-skeleton
+variants. Recommended order: bat2 and bat (same zone, no re-zone), then bomb, buta, ahriman (West Ronfaure), then slime and skeleton (Gusgen),
+then yagudo, evil weapon, antlion. Stop a family at the first `Invalid mob ID` after the neighbour probe and record it as not reachable; do not guess ids.
+
+Neighbour probe: ids of one name are contiguous. For a stale id, send `!spawnmob` for the id minus 8 up to plus 8, 3 s apart (17 lines, about 51 s).
+The answer names the species. Despawn the wrong ones with `!despawnmob`. Record the id that matched.
+
+### Steps for one family (both roles)
+
+Run the reference role first, then the Kuluu role. Waits are real seconds.
+
+1. Both clients zoned to the family zone; the observer character parked in zone 107 (`!pos 387 41.014 290 107`). Active character at the recipe spot (`!pos 147 -49.7 116 100` in West Ronfaure).
+2. `!spawnmob ID`. Read the answer. If `Invalid mob ID.`, apply the neighbour probe, then stop the family.
+3. `!mobhere ID`, wait 3 s, then the place line (4 yalms east), wait 3 s, then the hold and protect line, wait 3 s.
+4. Camera: `python3 scripts/camera_view.py reference --port <P> --pitch 0 --look-rot 0 --motionlog <file>` and the `kuluu` form with `--port <key-drive port>`. Read both poses back and use the reference value on Kuluu if it clamps.
+5. Record the received model look and skeleton: reference `entities` for the id, Kuluu agent `world_input` or entity query. Compare against the inventory model index. A family is identified by the skeleton symbol in the table, not by the name.
+6. Idle: unengaged, held, 8 s capture. Reference `scripts/capture_windows.py --out <dir> ref="Final Fantasy XI" --fps 30 --seconds 8 --scale 0.5`; Kuluu `scripts/capture_keydrive.py --port <PORT> --out <dir> --fps 10 --seconds 8` or the visible-window route in section 3.
+7. Locomotion (walk or run): release the hold, engage (`updateEnmity`), then walk the active character 12 yalms west with the keys for 3 s so the mob chases. Capture 10 s. Re-hold the mob afterwards and replace it with the place line. If the mob refuses to move, record that as the result (mob AI), not as a client difference.
+8. Melee: place the mob, hold it, engage it, `/targetnpc`, `!getid` (must print the id), `/attack <t>`. Capture 12 s (at least three swings). Auto-attack stays on.
+9. Family action: with the mob engaged, `!mobskill SKILL ID`, or the force skill line with TP 3000. Burst capture 6 s at 30 fps, started 1 s before the line is sent. Read the chat log lines (readies, damage) in both clients.
+10. Clear: the clear line, `!despawnmob ID`, wait 3 s. For the second role, repeat from step 1 with the roles swapped. Observer parking changes with the roles.
+
+Expected captures per family: idle clip, locomotion clip, melee clip, family action clip, per client, with the id, the received model, skeleton symbol, Vana time, camera pose and crop box.
+Classification is the coordinator's. A pair is comparable only when camera, distance, light and weather match. Record the Vana time; no clock changes in this hold.
+Pairs the clients cannot present equally (the mob refuses to chase, the target is hidden) are recorded as results with the cause.
+
+## 3. Swing timing at 30 FPS (M2, gap 673)
+
+Use the first family that spawned (a low-level WR mob: Wild Rabbit 17186866 or Forest Funguar 17187262 from vt4). Both characters `!changejob WAR 10`, no
+weapon change. Reference at the baseline 30 FPS (`fps_divisor 2`), Kuluu `fps_cap 30`.
+
+1. Fixture as in section 2, steps 1 to 5, mob held and unkillable, auto-attack off for the mob (`setAutoAttackEnabled(false)`) so only the player swings.
+2. Engage the mob, `/targetnpc`, `!getid`, `/attack <t>`. Let it run 20 s per client (about five swings at hand-to-hand delay). Record the weapon delay.
+3. Reference: capture 30 fps from the window and, in the same helper process, run the per-frame Lua observer used for Howling
+   (`artifacts/survey-8409-d/howl/observer.lua` pattern): entity fields and every 0x028 with the player as actor, stamped with `xi.clock`.
+   33 fps alone is proven for the reference (sf1).
+4. Kuluu, dense route, in this order:
+   - A. Visible window: bring the Kuluu window on screen, unoccluded and frontmost, and capture both clients in one helper:
+     `python3 scripts/capture_windows.py --out <dir> ref="Final Fantasy XI" kul=kuluu --fps 30 --seconds 20 --scale 0.5`.
+     sf1 saw dark frames for an occluded saved-profile window; a visible one is the fix to test. Reject a run whose frame stamps show less than 25 fps.
+   - B. Smaller capture size: relaunch Kuluu with `FFXI_WINDOW_SIZE=640x360`, then
+     `python3 scripts/capture_keydrive.py --port <PORT> --out <dir> --fps 30 --seconds 20 --query-first`. The tool prints achieved fps and the largest gap; accept at 25 fps or better. Only timing is read from this run; record the size change.
+   - C. Log route (cross-check, already proven for Howling): `COMBAT_ACT` and `CLIP_OK` log lines with microsecond stamps for the swing, plus
+     pipelined key-drive screenshots with receipts (every 60 ms), same detector on both clients.
+5. Detector, one for both clients: crop around the player; swing start is the first frame after the combat action packet whose luminance change exceeds the
+   threshold (use the Howling thresholds: mean abs change over 4.5 and over 700 pixels changed by more than 50), swing end is the first later frame below
+   the settle threshold. Five swings per client. Report start-to-end wall time (ms), the spread, and the interval between swings.
+6. Result: matched when the mean durations agree within one frame at the slower capture rate and within 10 percent; otherwise needs-fix on `SchedulerRuntimePlugin`
+   with a Bead. If neither dense route reaches 25 fps, record the achieved rate and keep the row open; do not infer a duration from 10 fps frames.
+
+## 4. Evidence JSON
+
+`docs/lock-bundle-obdg2-paired-observations-<date>.json` with: identity (host, game, reference pin and app sha, Kuluu commit and executable SHA, settings,
+pair, ports), per family `{family, skeleton symbol, zone, id, answer to !spawnmob, received model, role order, idle, locomotion, melee, action, frame paths and
+timestamps, crop boxes, verdict, cause for not reachable}`, the M2 table (frames per second achieved per route, per-swing times), the cleanup readbacks, and the
+`lock release` checksum line.
+
+## 5. Cleanup
+
+1. Every spawned id: the clear line, `!despawnmob ID`.
+2. Characters back to the pre-run position (`before-chars` taken at the start: zone, x, y, z for both) with `!pos`; job back to the recorded one with `!changejob`.
+3. Both clients shut down with `chat_send /shutdown` (reference) and the Kuluu `/shutdown`; confirm the sessions are gone. SIGTERM an owned pid only after 45 s.
+4. `python3 scripts/synthetic_provider.py lock release`. It resets `xidb` from the baseline and verifies the table checksum; paste its checksum line into the evidence.
+   Lock release resets every mob, character and flag change made here. No other restore is needed.
+5. `python3 scripts/lease.py release --all`. Comment results on `kuluu-next-w7r7`, `kuluu-next-dwfc.4.15` and `kuluu-next-obdg.2`.
+
+## 6. Other open gaps that need a spawned mob (candidates)
+
+Scan of `docs/feature-census-gaps.json` (open and partial rows). xi-trial has no field spawns, so earlier workers could not stage these.
+
+| Index | Scenario | Owner | Recommendation |
+| --- | --- | --- | --- |
+| 769 | Screen-space distortion on enemy-target effects (Slow, Silence, Paralyze, Bind) and a confirmed ring-class draw | fk50.31 | Add `needs kuluu-next-obdg.2`. The row says "no rendered mob fixture on xi-trial". Held mob 6 yalms ahead; cast each spell from the character; capture the mob and the screen. Reuse the hold and protect line. |
+| 214 | Weapon Effect ON/OFF during a weapon skill (Fast Blade with a glowing weapon) | vxne.6.5 | Add `needs kuluu-next-obdg.2`. A weapon skill needs an engaged target in reach; w97 could not target a Forest Hare in the reference. A held, placed mob fixes it. Needs the relic weapon recipe in the Bead. |
+| 760 | Breakga (spell 365) cast by a monster | dwfc.4.7 | Add as an alternative to `ak76`: `!exec GetMobByID(ID):castSpell(365,player)` on a spawned mob replaces the injected 0x028. The binding exists; the call has not been run, so a failed cast sends the row back to `ak76`. |
+| 591 | Self knockback from a mob move | dwfc.7.7 | No. It is already linked to `kuluu-next-yzry`, which takes a spawned mob with a knockback skill. |
+| 630 | Party battle music for a party-claimed monster inside and beyond 45 yalms | zm81 | No. Route w36 uses Sapphirine Quadav ids 17158192 to 17158197 in Ruhotz Silvermines 93, which have database rows. |
+| 784, 786 | Chat filter foes rows with a readied skill; log routing of resist rows | 1yjl.20 | No. Both say reachable with the w99 fixture (South Gustaberg natural mobs). A held mob would help only if that fixture is gone. |
+| 625, 645, 623, 725 | Particle and generator gaps | dwfc.5.x | No. None needs a mob. |
+
+Other mob-related rows in the census (monster death, `/check`, claim colour, battle music, nameplate colours, mob casts, enmity lines) are scored; they stay with their scores.
+Index 475 (M1) and 673 (M2) are the two rows this bundle serves.
