@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "worker": "survey-vt4",
+ "date": "2026-12-02",
+ "scope": "Second attempt at world-zones staging (w7r7, 45l.1, fk50.15.1/.2/.3). No row scored.",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "reference": "pin 4cb22de, baseline profile, 1280x720 window and UI, port 54420",
+  "kuluu": "target/debug/kuluu built 2026-12-02 18:49 (not rebuilt), saved graphics profile, FFXI_WINDOW_SIZE=1280x720, hidden window, key-drive 55420, isolated HOME artifacts/survey-vt4/home",
+  "pair": "sv2ref1114/sv2nat1114 (Surveytwor charid 11, Surveytwon charid 12)"
+ },
+ "map_check": "xi-trial-map-1 Udp InDatagrams rose 4012 -> 4076 after one probe; no recreate needed.",
+ "findings": [
+  "!pos takes (x) (y) (z) (zone ID) (player). The recipe '!pos 152.1 -0.2 -16.9 231 64' reads 64 as a player name and fails with 'Player named \"64\" not found'. Use four arguments.",
+  "North San d'Oria 152.1 -0.2 -16.9 and 160 -0.2 -16.9 are not walkable ground: the reference drew an empty void at 160, a wall face at 152.1, and Kuluu drew sky or wall. The lamp recipe needs new coordinates found by looking, not a !pos guess. !zone 231 lands on (128.8,-3) in a garden with no lamp in view.",
+  "West Ronfaure !pos -126 -62 340 and 285 are outside the gate platform: the reference drew black void (and once a zone change to 230). The arrival point (-126,273,-62) is on the gate platform; mobs fetched with !mobhere stand on the characters there. A field spot with open ground is needed.",
+  "Valid West Ronfaure mob ids for !spawnmob then !mobhere (probed): 17187262 Forest Funguar, 17187235 Ding Bats, 17186992 Carrion Worm, 17187150 Goblin Weaver, 17187350 Calf [Herd2], 17187127 Mouse Bat, 17187289 Lancing Lamorak, 17187190 Orcish Mesmerizer, 17187208 Scarab Beetle, 17187250 Wild Sheep, 17187199 Goblin Thug, 17186866 Wild Rabbit. The DB mob_spawn_points table holds only instance zones, so ids cannot be read from SQL for field zones. Pyracmon 17093288 and Yagudo Votary 17305659 belong to instance zones 77 and 129; Bull, Evil Weapon and Antican were not found.",
+  "!mobhere on a mob that is already spawned works only after !spawnmob in the same zone instance; after a zone change the mob must be spawned again ('Mob is already spawned' then no position until re-fetched).",
+  "Kuluu key-drive: Enter does not open the chat line in world mode here (it opens the Commands menu). Send {\"text\":\"/\"}, then {\"text\":\"s <line>\"}, then Enter; read input_mode 'chat' in between. Escape clears the menu stack. One key-drive peer at a time: a held socket blocks queries.",
+  "Re-launching a Kuluu character right after killing it gives FFXI-3201 'Same character is already logged in'; wait about 100 s.",
+  "markers.json save failures: ~/Library/Application Support/kuluu already existed, yet 'save failed (rename markers.json.tmp)' flooded the first launch while other Kuluu clients shared that HOME. With an isolated HOME that holds Library/Application Support/kuluu the flood was absent (0 lines). Cause looks like concurrent clients racing on the shared markers.json.tmp (kuluu-next-bx7b).",
+  "Dawn series Vana 04:35-06:00 captured in North San d'Oria garden (artifacts/survey-vt4/dawn, git-ignored): cameras differ (reference faces a wall behind two overlapped characters, Kuluu faces a courtyard), no lamp in frame. Not scored."
+ ],
+ "unscored": [
+  "w7r7: no family paired (staging blocked by platform geometry)",
+  "45l.1: no dawn or dusk lamp pair",
+  "fk50.15.1, fk50.15.2, fk50.15.3: not attempted"
+ ],
+ "cleanup": "Characters restored to before-chars positions (11: zone 235 -177,-31,-8; 12: zone 230 -470.209,-1.298,786.6). Own pids ended: Kuluu 33811, reference 19203 and 19227."
+}
