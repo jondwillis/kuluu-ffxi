@@ -19023,6 +19023,60 @@
     "provider": "reachable-with-staging",
     "staging": "Two clients: observer plus the peer; form one-member parties via a temporary third client (see the evidence doc fixture note); Kuluu cannot send alliance invites, so the reference client is the inviter."
    }
+  },
+  {
+   "basis": "docs/alliance-map-party-icon-trial-20261203.json",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: split 2026-12-03 survey-19ec-al1",
+   "scorecard_rows": [],
+   "reachability": "LSB trial: xi-trial Bastok Mines, reference inviter forms the alliance from two one-member parties (see basis fixture note)",
+   "family": "ui",
+   "scenario": "Map: allied-party marker removal while the Map stays open, and own-party marker visibility before the Markers list is entered",
+   "owner_bead": "kuluu-next-rvly.5",
+   "reason": "al1 scored open-time marker visibility and live update for an alliance peer only; removal while open (reference) and own-party markers were not observed.",
+   "residual_of": "Map",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable",
+    "discovered": "2026-12-03 survey-19ec-al1 (split)"
+   }
+  },
+  {
+   "basis": "docs/alliance-map-party-icon-trial-20261203.json",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: split 2026-12-03 survey-19ec-al1",
+   "scorecard_rows": [],
+   "reachability": "LSB trial: xi-trial Bastok Mines, reference inviter forms the alliance from two one-member parties (see basis fixture note)",
+   "family": "party",
+   "scenario": "Alliance peer status-effect icons in the party/alliance list",
+   "owner_bead": "kuluu-next-vxne.20",
+   "reason": "al1 could not apply an effect to the peer: !addeffect without a name hit the caller. Use a named target or a buff spell cast on the peer.",
+   "residual_of": "Config Party Icon Display",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable",
+    "discovered": "2026-12-03 survey-19ec-al1 (split)"
+   }
+  },
+  {
+   "basis": "docs/alliance-map-party-icon-trial-20261203.json",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: split 2026-12-03 survey-19ec-al1",
+   "scorecard_rows": [],
+   "reachability": "LSB trial: xi-trial Bastok Mines, reference inviter forms the alliance from two one-member parties (see basis fixture note)",
+   "family": "config",
+   "scenario": "Config Misc. 3 Party Icon Display default value on a clean baseline profile",
+   "owner_bead": "kuluu-next-vxne.20",
+   "reason": "Reference defaulted to ON in the al1 launch and OFF in the earlier survey; check a fresh baseline profile and new character.",
+   "residual_of": "Config Party Icon Display",
+   "triage": {
+    "fixture_group": "config-pages",
+    "provider": "reachable",
+    "discovered": "2026-12-03 survey-19ec-al1 (split)"
+   }
   }
  ]
 }
