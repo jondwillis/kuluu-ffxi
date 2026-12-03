@@ -1,0 +1,51 @@
+{
+ "actor": "survey-5ef9-w35",
+ "date": "2026-12-03",
+ "beads": [
+  "kuluu-next-f6s0.37",
+  "kuluu-next-f6s0.37.5",
+  "kuluu-next-f6s0.37.8",
+  "kuluu-next-dwfc.5.2"
+ ],
+ "identity": {
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference": "launcher baseline profile, control port 54430",
+  "kuluu": "target/debug/kuluu via scripts/run-client.py minimal-ui",
+  "server": "xi-trial",
+  "chars": "Surveythrr charid 13 (reference), Surveythrn charid 14 (Kuluu), pair lease sv3ref1114/sv3nat1114",
+  "zone": "102 La Theine Plateau at (483.453, 70.845, 245.927), camera facing the hillside"
+ },
+ "fixture": "!changejob GEO 99 and !addspell 798 on both; char_look race 1 -> 2 (Hume F) on both for gap 2; !additem 10252. Before dump artifacts/survey-5ef9/w35/before.sql; restore.sql re-inserted char_look, char_jobs, char_inventory, char_equip, char_stats and related rows and reset char 14 position; after.sql matches before.sql for every restored table (chars differs only by playtime and last-login stamps).",
+ "cases": [
+  {
+   "id": "gts-12",
+   "title": "Ground-target point snaps to sloped ground",
+   "inputs": "/gtst 100; /ma \"Geo-Regen\" <st>; N x Ctrl+Up (200 ms hold) then Enter; c2s 0x01A read through an xi.events packet_out hook (offset floats at 0x10)",
+   "reference_result": "Offset (x,y,z) with Y negative up: 1 tap (2 yalm) y=+0.092; 5 taps (10 yalm) y=+0.612; 10 taps (20.0 yalm, offset -8.10,18.29) y=-1.564; 20 taps (40 yalm) y=-3.489; Ctrl+Down 8 and 20 taps (16 and 40 yalm) y=-0.2694 both (flat plateau). Y changes non-linearly with distance on the hillside and stays constant on the flat, so the point is terrain-snapped.",
+   "kuluu_result": "Ctrl+Up x10 leaves a plain sub-target arrow over self, no ground marker or move; Enter then prints 'Surveythrn cannot cast Geo-Regen.' and no cursor offset is sent. No ground cursor exists, so no Y can be measured.",
+   "frames": [
+    "artifacts/survey-5ef9/w35/ref-cur1.png",
+    "artifacts/survey-5ef9/w35/ref-cur2.png",
+    "artifacts/survey-5ef9/w35/ref-cur3.png",
+    "artifacts/survey-5ef9/w35/kul-cur.png",
+    "artifacts/survey-5ef9/w35/kul-cast.png"
+   ],
+   "suggested_status": "missing",
+   "suggested_reason_class": "needs-fix"
+  },
+  {
+   "id": "E",
+   "title": "Skirt selector table 2 (decennial dress, MId 332) on a Hume F",
+   "inputs": "char_look race 2; !additem 10252; /equip body \"Decennial Dress\"",
+   "reference_result": "Equipment changed; dress rendered idle (ref-dress-idle.png).",
+   "kuluu_result": "Equipment changed; dress rendered idle (kul-dress-idle.png). Idle pose and dress match in order and look.",
+   "unobserved": "Running pose comparison not captured (reference key hold did not move the character). Whether MId 332 selects skirt table 2 is not shown by an idle frame.",
+   "suggested_status": "unverified for selector 2"
+  }
+ ],
+ "frames_extra": [
+  "artifacts/survey-5ef9/w35/ref-dress-idle.png",
+  "artifacts/survey-5ef9/w35/kul-dress-idle.png"
+ ]
+}

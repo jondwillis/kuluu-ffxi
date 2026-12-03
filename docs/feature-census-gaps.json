@@ -8130,14 +8130,17 @@
    "existing_row": null,
    "residual_of": "targeting: /groundtargetst: movement increment and its effect on an active ground target",
    "reachability": "Client-local: open the cursor with /ma \"Geo-Regen\" <st> on a sloped surface and move the point; earlier runs reached no slope and the marker read only as a large ring.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); no sloped ground reached in survey-f8a8-w58 or survey-485f-w42.",
+   "state": "scored 2026-12-03 (survey-5ef9-w35): reference Y offset terrain-snapped on La Theine slope, Kuluu has no ground cursor",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes (needs a zone with a visible slope)",
     "staging": "Slope in view, cursor open, Ctrl+arrows across it; compare marker height.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "scorecard_rows": [
+    "targeting: Ground-target point snaps to sloped ground (Y offset follows terrain)"
+   ]
   },
   {
    "family": "targeting",
@@ -17385,7 +17388,7 @@
    "owner_bead": "kuluu-next-dwfc.5.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: scored 2026-12-02 (survey-485f-w61) model-less body (ruby robe, MId 0) equips and leaves the body look unchanged in both clients; decennial dress (MId 332) refused for a Hume male so selector table 2 is unreached | Earlier: open; survey-485f-w58 could not stage the body pieces (inventory full); no frames | Earlier: open | survey-f8a8-w57 2026-12-02: equipped pink dress paired matched when idle; no item identified that selects table 2, so the selector stays unreached | 2026-12-03 survey-4ce9: needs removed; harness Bead kuluu-next-vtd2 closed (item use and equip drivers exist).",
+   "state": "partial: 2026-12-03 (survey-5ef9-w35) decennial dress (MId 332) equips on a Hume F fixture in both clients and idle frames match; selector table 2 reach still unshown (no run frames). Needs: a run/walk pair capture on char_look race 2 (set by DB, restore after) | Earlier: partial: scored 2026-12-02 (survey-485f-w61) model-less body (ruby robe, MId 0) equips and leaves the body look unchanged in both clients; decennial dress (MId 332) refused for a Hume male so selector table 2 is unreached | Earlier: open; survey-485f-w58 could not stage the body pieces (inventory full); no frames | Earlier: open | survey-f8a8-w57 2026-12-02: equipped pink dress paired matched when idle; no item identified that selects table 2, so the selector stays unreached | 2026-12-03 survey-4ce9: needs removed; harness Bead kuluu-next-vtd2 closed (item use and equip drivers exist).",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",

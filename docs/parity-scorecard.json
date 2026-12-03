@@ -22835,6 +22835,16 @@
   },
   {
    "family": "targeting",
+   "scenario": "Ground-target point snaps to sloped ground (Y offset follows terrain)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "docs/solo-gm-targeting-paired-observations-survey-5ef9-w35-20261203.json gts-12; pin 4cb22de, game 30261102_0, baseline, Kuluu debug build, La Theine Plateau xi-trial 2026-12-03; frames under artifacts/survey-5ef9/w35/",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference 0x01A offset Y varies with distance on the hillside (+0.61, -1.56, -3.49 at 10, 20, 40 yalm) and stays -0.269 on flat ground. Kuluu has no ground cursor and refuses the cast."
+  },
+  {
+   "family": "targeting",
    "scenario": "Ground-target cast: c2s 0x01A carries the point offset from the target, zero on an unmoved confirm",
    "status": "different",
    "bead": "kuluu-next-f6s0.37.8",
