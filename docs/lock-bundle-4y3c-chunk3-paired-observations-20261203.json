@@ -1,0 +1,251 @@
+{
+ "bundle": "kuluu-next-4y3c",
+ "runsheet": "docs/lock-bundle-4y3c-runsheet-20261203.md (Chunks 3 and 4, Chunk 2 reruns M2 and Q2)",
+ "actor": "survey-4ce9-w32",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "game_hash": "30261102_0",
+  "reference_pin": "4cb22de1 (baseline profile; 1280x720)",
+  "lsb": "73e01519",
+  "kuluu_commit": "ee197e4e (main)",
+  "kuluu_exe_sha256": "68c93203bd2a8e8a718f345f8af0a3d0482ea3ff7c570fac6439a0c24be53b4f",
+  "settings": "reference baseline profile via scripts/run-reference.py; Kuluu via scripts/run-client.py minimal UI, 30 FPS, key drive and agent socket /tmp/k32.sock; frames under artifacts/survey-4ce9-w32/ref and kuluu",
+  "characters": {
+   "reference": "Surveyref (charid 9)",
+   "kuluu": "Surveynat (charid 10)"
+  },
+  "staging": "GM lines and SQL on the private database; kinetic_unit 500 then 10; temenos units and items per leg; shim fishing-0x115-fight-serve-known for F1",
+  "provenance": "all observations are synthetic-provider overlays or GM-driven server state, not LSB-produced behaviour"
+ },
+ "members": [
+  {
+   "id": "M3 limbus-nm-temenos-agoge-16929222",
+   "gaps": [
+    556
+   ],
+   "owner_members": [
+    ".27.42"
+   ],
+   "scenario": "Temenos (37): passive overlay mob 16929222 (skills 2, 3) placed with !mobhere; both clients observed.",
+   "inputs": [
+    "!pos into zone 37; !despawnmob 16929222 then !mobhere 16929222; capture; !despawnmob"
+   ],
+   "reference": "Mob acts on the nearest player; action text, target line and damage lines shown. Frames ref/m3-r1.png m3-r2.png.",
+   "kuluu": "Same action text and server lines; mob name carries the article 'The'. Frames kuluu/ files named m3-*.",
+   "verdict": "overlay mob acted in both",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Generic NPC action rows only. The overlay is a stand-in, not a Limbus rule.",
+   "note": "Scored as generic mob action; Limbus NM selection not producible."
+  },
+  {
+   "id": "synLimbus limbus-entry-temenos-1000-1031 + limbus-timelimit-0x075",
+   "gaps": [
+    682
+   ],
+   "owner_members": [
+    "4bg1"
+   ],
+   "scenario": "Temenos entry event 1000/1031 and the 0x075 time-limit packet, synLimbus flag set.",
+   "inputs": [
+    "!exec player:setLocalVar('synLimbus',1)",
+    "talk to entry NPC; confirm; pick option; read cancel option"
+   ],
+   "reference": "Menus, text and cancel option 1073741824 shown; Limbus countdown box shown after 0x075. Frames ref/sl-*.png.",
+   "kuluu": "Text, menus, cancel option and server lines match. No Limbus countdown box despite receiving 0x075. Frames kuluu/sl-*.png.",
+   "verdict": "differs: countdown box absent in Kuluu",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Kuluu receives 0x075 and shows no time-limit box; the reference draws one.",
+   "note": ""
+  },
+  {
+   "id": "synSettle limbus-furnace settle",
+   "gaps": [
+    555
+   ],
+   "owner_members": [
+    "27.40"
+   ],
+   "scenario": "Temenos furnace event with synSettle flag; item deposit and animation.",
+   "inputs": [
+    "!exec player:setLocalVar('synSettle',1)",
+    "talk furnace; trade items; read animation and lid"
+   ],
+   "reference": "Item card shown on the furnace; lid resets after the animation. Frames ref/sf-*.png.",
+   "kuluu": "Text and server lines match. No item card; furnace lid is not reset after the animation. Frames kuluu/sf-*.png.",
+   "verdict": "differs: item card and lid reset",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Two visible furnace differences: missing item card and unreset lid.",
+   "note": ""
+  },
+  {
+   "id": "synProbe legs 1-13 limbus-furnace-temenos-1033-1039",
+   "gaps": [
+    799
+   ],
+   "owner_members": [
+    "27.40"
+   ],
+   "scenario": "Temenos furnace event 1033-1039 (synProbe), 13 legs each client, server lines compared.",
+   "inputs": [
+    "!exec player:setLocalVar('synProbe',1) and currency/items per runsheet lines 350-375",
+    "legs 1-13 as in the runsheet; numbers entered in the reference with drv/rtext.py (SDL text) then Return"
+   ],
+   "reference": "All 13 legs observed. Legs 10-12 give 'Changing 6 shards of hope into 3 shards of trust.' (7298, finish 1), then the number re-prompt with finish 0; leg 13 'Fusing your agoge mask with 50 Temenos Units...' finish 1. Frames ref/p1..p13.",
+   "kuluu": "Legs 1-9 and 13 match in text and server lines. No item card; furnace lid stays closed. Legs 10-12: event 1039 stalls at opcode 0x71 (offset 1485) and is cancelled with finish 0 (number entry not supported). Frames kuluu/p*.",
+   "verdict": "legs 1-9 and 13 match; legs 10-12 differ",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Kuluu cannot complete the number-entry prompt in event 1039.",
+   "note": ""
+  },
+  {
+   "id": "E1 einherjar-entry-hazhalm",
+   "gaps": [
+    770
+   ],
+   "owner_members": [
+    "einherjar"
+   ],
+   "scenario": "Hazhalm (78): Einherjar entry gate, events 2 and 3, chamber lists, qm2 picker.",
+   "inputs": [
+    "!pos into zone 78; talk to the entry NPCs; pick chambers; target qm2 (actor 17097389 index 685)"
+   ],
+   "reference": "Gate, event prompts, chamber lists and Yes/Not yet rows shown. Teleport lines use chat modes 151/190/190. qm2 picker is a bottom-left window with 3 visible rows and a scrollbar. Cancel packet 0x5b offset 8 = 0x40000000. Frames ref/e1-*.",
+   "kuluu": "Gate, prompts, lists and rows match. Teleport lines go to Say. qm2 picker is a centred '???' window. Cancel value not reached. Frames kuluu/e1-*.",
+   "verdict": "partly differs",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Teleport line channel and qm2 picker layout differ.",
+   "note": "Chamber music not observed (no audio launch). Key item line 8059 not reached. Kuluu Rossweisse's Chamber was held by the reference reservation, so Kuluu used Grimgerde's."
+  },
+  {
+   "id": "L1 lower-jeuno-shopfront",
+   "gaps": [
+    228
+   ],
+   "owner_members": [
+    "L1"
+   ],
+   "scenario": "Lower Jeuno (245): Shopfront tabula view and 9767/9768, reference only.",
+   "inputs": [
+    "!pos into zone 245; /targetnpc fails on the Shopfront, use control target <index>; talk"
+   ],
+   "reference": "Shopfront tabula view and messages 9767/9768 observed. Chatnachoq returns 'This content is disabled.' Frames ref/l1-*.",
+   "kuluu": "Kuluu has no 0x0AD view and no picker (recorded absence).",
+   "verdict": "reference observed; Kuluu absent",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Kuluu lacks the tabula view and picker.",
+   "note": ""
+  },
+  {
+   "id": "synWarp proto-waypoint-selbina-10012",
+   "gaps": [
+    330
+   ],
+   "owner_members": [
+    "kuluu-next-0616"
+   ],
+   "scenario": "Selbina (248): Proto-Waypoint 17793139 (index 115), synWarp set, kinetic_unit 500 then 10.",
+   "inputs": [
+    "!pos -29.5 -0.777 -28 248; !exec player:setLocalVar('synWarp',1); kinetic_unit 500",
+    "talk; cancel once; talk; pick Mhaura (4th row); at 'Warp to your destination?' pick Yes",
+    "set kinetic_unit 10 by SQL, re-zone, set synWarp, repeat"
+   ],
+   "reference": "Menu 'Where will you go? (Kinetic Units: 500)' rows Nowhere, thanks / I'd rather read an explanation / Ru'Lude Gardens (30 units) / Mhaura (30 units) / Rabao... Warp prompt defaults to No. Yes: balance 500 -> 470 (DB), arrival in zone 252 (Norg), not 249. At balance 10: menu shows 'Kinetic Units: 10'; message 'Update option 6, balance 10.', 'Balance below 30: reply p0 = 1, no charge.', 'Event 10012 ended with option 99.'; no warp. Frames ref/w1-*, w2-*.",
+   "kuluu": "Same menu rows, same Warp prompt defaulting to No, same charge (500 -> 470) and arrival in zone 252. At balance 10 the same three server lines and no warp. Frames kuluu/w1-*, w2-*.",
+   "verdict": "matched",
+   "proposed_reason_class": "matched",
+   "reasoning": "Menu text, default cursors, charge and zone arrival match. The runsheet expectation of zone 249 was wrong for this fixture: both clients arrived in 252.",
+   "note": "Kuluu opens the dialog only after Tab-targeting the waypoint; Tab first picks the other PC at the same spot."
+  },
+  {
+   "id": "F1 fishing-arrow-window",
+   "gaps": [
+    780
+   ],
+   "owner_members": [
+    "dwfc.2.9",
+    "dwfc.2.2"
+   ],
+   "scenario": "Selbina bank (44.5,1.04142,-44.5) rot 64, shim fishing-0x115-fight-serve-known, reference only.",
+   "inputs": [
+    "shim enable fishing-0x115-fight-serve-known; Willow Fishing Rod equipped, Little Worm in ammo, fishing skill 20",
+    "reference_fishing_arrow_clock.py install --plan n,c150,w300,n,c600,w900,c1200,n,w150,c450; /fish; read after 45 s; remove",
+    "shim disable"
+   ],
+   "reference": "18 arrows (arrow 0 stale dir -1), 7 pressed (3 correct stamina -200, 4 wrong +100), 11 expired; window ticks 26-86 at 2.0 ticks per frame, shown 0.27-1.14 s; press arrival 2 frames. Evidence docs/fishing-arrow-clock-observations-20261203.json.",
+   "kuluu": "Not run (Kuluu window is static knowledge, per runsheet).",
+   "verdict": "reference observed",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Accept counts.arrows >= 5 holds. The fight subcommand ended with 'no s2c 0x115' in 16 casts although the listener saw 0x115 (id 277), so the manual install/read path was used.",
+   "note": "Tool defect: fight packet detection needs a fix."
+  },
+  {
+   "id": "M2 campaign-general-east-ronfaure-s-17109444",
+   "gaps": [
+    499
+   ],
+   "owner_members": [
+    "campaign"
+   ],
+   "scenario": "East Ronfaure [S] (81): mob 17109444 (Cerane I Virgaut) placed with !despawnmob then !mobhere.",
+   "inputs": [
+    "!pos 308 -30.49 -116 81 both clients; !despawnmob 17109444; !mobhere 17109444; capture; !despawnmob"
+   ],
+   "reference": "Mob spawned and acted: starts casting / casts Shell III, readies / uses Vorpal Blade (839), Javelin Throw (185), Vorpal Blade (684), starts casting Protect IV; Surveyref was defeated. Frames ref/m2-*.",
+   "kuluu": "Same lines relayed for the nearby PC with the article 'The Cerane I Virgaut'; Kuluu char not targeted. Frames kuluu/m2-*.",
+   "verdict": "overlay mob acted in both",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Mob overlay works with the repaired actor. Article difference in Kuluu action lines.",
+   "note": "The reference character was KO'd; returned with Back to Home Point."
+  },
+  {
+   "id": "Q2 voidwatch-riftworn-pyxis-6003",
+   "gaps": [
+    235
+   ],
+   "owner_members": [
+    "kuluu-next-4y3c.1"
+   ],
+   "scenario": "Qufim (126): pyxis 17293811 with params, !pos 150 -20 147 126, setStatus(2) then (0).",
+   "inputs": [
+    "reference: control target 499 then Return; Kuluu: Tab twice then Return",
+    "talk 1 (p0 = 4112): menu, pick item",
+    "talk 2 (p0 = 11856, p1 = 4112): menu, item row, 11631, 11666 rows, No",
+    "talk 3: all zero",
+    "zone lines messageSpecial 11633/11630/11639"
+   ],
+   "reference": "Talk 1: 'Which item will you obtain?' rows None of them / Potion / Relinquish all / Obtain all. Talk 2: rows None of them / \u2605Anhur robe / Potion / Relinquish all / Obtain all; item row shows an Anhur robe item card with 'Obtain this item?'; then 'Obtain the anhur robe?' Yes / No / Obtain as pulse cell. Talk 3: silent. Zone lines: 'Surveyref obtains the potion!', 'Surveyref obtains 50 cruor. (Total: 1250)', 'Your attack staggers the fiend! Alignment level increases!' Blue 40% Red 30% Yellow 20% Green: 0% White 10%. Frames ref/q2-*.",
+   "kuluu": "Same menus, rows, star on the Anhur robe and Obtain-as-pulse-cell rows, and the same finish. No item card. Zone lines match except Green shows the literal '{Num:4}%'. Kuluu shows a black rectangle behind the pyxis. The 11667 notice was not seen in either client. Frames kuluu/q2-*.",
+   "verdict": "partly differs",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Missing item card, unresolved {Num:4} placeholder for an unset parameter, and pyxis black quad.",
+   "note": ""
+  }
+ ],
+ "not_reached": [
+  {
+   "id": "F2 other rod results",
+   "gaps": [
+    753
+   ],
+   "reason": "Optional; skipped for time after F1 and the chunk 2 reruns."
+  },
+  {
+   "id": "E1 chamber music and key item 8059",
+   "gaps": [
+    770
+   ],
+   "reason": "No audio launch; key item line not reached."
+  }
+ ],
+ "fixture_corrections": [
+  "Proto-Waypoint Mhaura row warps to zone 252 (Norg) in this fixture, not 249; runsheet expectation corrected.",
+  "Lower Jeuno Shopfront cannot be picked by /targetnpc; use control target <index>.",
+  "!pos re-zones and clears local vars; set synWarp and similar after the zone-in.",
+  "Kuluu Tab targeting selects the other character at the same spot first; Tab again to reach the NPC.",
+  "reference_fishing_arrow_clock.py fight misses the s2c 0x115 that the listener records; use install, /fish, read, remove.",
+  "M2 mob 17109444 works with !despawnmob then !mobhere; the KO'd reference character needs Back to Home Point before further GM commands.",
+  "Pyxis 17293811 and the Planar Rift share a spot; target pyxis by index 499."
+ ],
+ "cleanup": "kinetic_unit and temenos_units set to 0; fishing shim disabled; mob 17109444 despawned; reference exited via /shutdown; Kuluu stopped by its own PID 29572; syn* local vars cleared by zoning/DB reset; lock release resets the DB."
+}
