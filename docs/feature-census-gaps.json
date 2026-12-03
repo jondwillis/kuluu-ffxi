@@ -17447,7 +17447,7 @@
    "owner_bead": "kuluu-next-f6s0.29.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w81 2026-12-03 the synthesis hook cannot fire because record 57 is never taken; the reference synthesis UI and result line work. Unobserved on both clients.",
+   "state": "open: survey-f8a8-w81 2026-12-03 the synthesis hook could not fire because record 57 was never taken. survey-f8a8-w91 2026-12-03: place now stages record 57 in chars.eminence while offline (f6s0.29.18, static and tests only); next 4y3c hold runs W6.",
    "reason": "Synthesize the ordered item at the customer location and record the synthesis, delivery and reward lines on both clients.",
    "residual_of": "craft: Crafting Escutcheon quest: proximity reminder under a forced replay",
    "triage": {
@@ -17458,7 +17458,7 @@
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): no bundle yet; propose adding kuluu-next-f6s0.29.8 to kuluu-next-4y3c",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Same replay as the assignment gap, then synthesis inside and outside the customer radius with !addtime-free staging (!setskill, !additem). Bead kuluu-next-f6s0.29.8 in lock bundle kuluu-next-4y3c."
    },
-   "needs": "kuluu-next-f6s0.29.18"
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "npc",
@@ -18774,7 +18774,7 @@
    "owner_bead": "kuluu-next-dwfc.2.2",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w81 2026-12-03 no reference key route scored an arrow (keys and SDL events); the server 0x115 cannot be held back. Golden variant in the residual gap below.",
+   "state": "open: survey-f8a8-w81 2026-12-03 no reference key route scored an arrow (keys and SDL events; dwfc.2.8). survey-f8a8-w91 2026-12-03: the fish-fight shim gives the server 0x115 known fields (fishing-0x115-fight-serve-known, dwfc.2.7, static and tests only); next 4y3c hold with the shim image runs W5.",
    "reason": "Drive arrow inputs against a known 0x115 and compare the gauge on both clients.",
    "residual_of": "craft: Fight scoring, warning and timeout on the November pin (4cb22de, game 30261102_0)",
    "triage": {
@@ -18783,7 +18783,7 @@
     "discovered": "2026-12-02 survey-fish1",
     "staging": "Lock server with a 0x115 overlay (known stamina, delay, rate); press the shown direction, then the wrong one; video of the gauge."
    },
-   "needs": "kuluu-next-dwfc.2.7"
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "craft",
@@ -19281,7 +19281,7 @@
    "owner_bead": "kuluu-next-dwfc.2.2",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w81 2026-12-03 golden variant not run; it needs a known 0x115 held at the hook wait.",
+   "state": "open: survey-f8a8-w81 2026-12-03 golden variant not run. survey-f8a8-w91 2026-12-03: shim fixture fishing-0x115-fight-serve-golden-intuition100 sets the server 0x115 intuition to 100 (dwfc.2.7, static and tests only); next 4y3c hold with the shim image runs W5.",
    "reason": "Drive a golden arrow against a held 0x115 with high intuition and compare the gauge on both clients.",
    "residual_of": "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty",
    "triage": {
@@ -19290,7 +19290,7 @@
     "discovered": "2026-12-02 survey-fish1",
     "staging": "Lock server with a 0x115 overlay (known stamina, delay, rate); press the shown direction, then the wrong one; video of the gauge."
    },
-   "needs": "kuluu-next-dwfc.2.7"
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "config",

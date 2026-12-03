@@ -2,6 +2,7 @@
 
 import argparse
 import importlib.util
+import io
 import json
 import struct
 import math
@@ -13,6 +14,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
+from contextlib import redirect_stdout
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('synthetic_provider', ROOT / 'scripts/synthetic_provider.py')
@@ -572,33 +574,93 @@ class ContentFixtures(unittest.TestCase):
         for needle in ('local EVENT = 3581', 'local DIADONOUR = 17187500', 'local DIADONOUR_ZONE = 100',
                        'xi.crafting.guildMasterOnTrigger', 'xi.crafting.guildMasterOnTrade',
                        'xi.crafting.guildMasterOnEventFinish', 'xi.roe.onRecordTrigger', 'idx >= 10',
-                       'params.itemid or params.itemID', 'setEminenceProgress(57'):
+                       'params.itemid or params.itemID', 'hasEminenceRecord(57)'):
             self.assertIn(needle, text)
+        # Lua cannot add a record; place stages record 57 in chars.eminence while the character is offline.
+        self.assertNotIn('player:setEminenceProgress', text)
+        self.assertEqual(item['staging']['roe_active'], [57])
         gaps = {g['scenario']: g for g in registry['gaps']}
         for scenario in item['census_gaps']:
             self.assertEqual(gaps[scenario]['fixture'], item['id'])
             self.assertEqual(gaps[scenario]['fixture_kind'], 'event-overlay')
 
-    def test_faulpie_overlay_runs_in_a_mock_player(self):
+    def faulpie_mock_run(self, active, steps):
         lua = require_lua(self)
         script = provider.PROVIDER / 'fixtures/faulpie-escutcheon-order-3581/Faulpie.lua'
         mock_lua = (
             "xi={msg={channel={SYSTEM_3=1}},roe={onRecordTrigger=function() end},crafting={}} "
             "GetNPCByID=function() return {} end "
-            "local V={synEscIdx=1} local out={} "
+            "local V={synEscIdx=1} local out={} local D=10 "
             "local player={getCharVar=function(_,k) return V[k] or 0 end,setCharVar=function(_,k,v) V[k]=v end,"
             "startEvent=function(_,...) out[#out+1]=table.concat({...},',') end,"
             "printToPlayer=function(_,m) out[#out+1]=m end,getZoneID=function() return 100 end,"
-            "checkDistance=function() return 10 end,hasEminenceRecord=function() return false end,"
-            "setEminenceProgress=function(_,id,p,g) out[#out+1]='roe'..id..','..p..','..g end} "
-            f"local e=dofile('{script}') e.onTrigger(player,{{}}) "
-            "xi.roe.onRecordTrigger(player,57,{itemid=851}) "
-            "local first=V.synEscState V.synEscState=1 xi.roe.onRecordTrigger(player,57,{itemID=851}) "
-            "local second=V.synEscState e.onTrigger(player,{}) "
-            "print(table.concat(out,'|'),first,second,V.synEscState,V.synEscIdx)")
+            f"checkDistance=function() return D end,hasEminenceRecord=function(_,id) return {active} and id==57 end}} "
+            f"local e=dofile('{script}') {steps} "
+            "print(table.concat(out,'|')) print(V.synEscState,V.synEscIdx)")
         done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
-        self.assertTrue(done.stdout.startswith('roe57,0,30|3581,851,1,1,0,0,0,0,1|[synthetic provider] Synthesis record seen for item 851.|[synthetic provider] Order done.'), done.stderr + done.stdout)
-        self.assertTrue(done.stdout.strip().endswith('2\t2\t0\t0'), done.stdout)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.splitlines()
+
+    def test_faulpie_overlay_runs_in_a_mock_player(self):
+        # Record 57 active: the order starts silently, a synthesis of 851 at the customer gives state 2,
+        # a second one 80 yalms away gives state 3, and Talk prints the delivery line and clears the order.
+        lines, state = self.faulpie_mock_run('true', (
+            "e.onTrigger(player,{}) xi.roe.onRecordTrigger(player,57,{itemid=851}) out[#out+1]=V.synEscState "
+            "V.synEscState=1 D=80 xi.roe.onRecordTrigger(player,57,{itemid=851,skillType=6}) "
+            "out[#out+1]=V.synEscState e.onTrigger(player,{})"))
+        tag = '[synthetic provider] '
+        self.assertEqual(lines.split('|'), [
+            '3581,851,1,1,0,0,0,0,1',
+            tag + 'Synthesis record seen for item 851.',
+            tag + 'Order done. Synthesis at the customer or exempt from proximity.', '2',
+            tag + 'Synthesis record seen for item 851.',
+            tag + 'Order done. Reminder: craft this request near the customer in West Ronfaure.', '3',
+            tag + 'Delivery: order accepted away from the customer.'])
+        self.assertEqual(state, '0\t0')
+
+    def test_faulpie_overlay_warns_when_record_57_is_not_active(self):
+        lines, state = self.faulpie_mock_run('false', "e.onTrigger(player,{})")
+        self.assertEqual(lines.split('|'), [
+            '[synthetic provider] Record 57 is not active, so a synthesis cannot complete the order. '
+            'Log out and run place.', '3581,851,1,1,0,0,0,0,1'])
+        self.assertEqual(state, '1\t1')
+
+    def test_place_stages_records_of_eminence_offline(self):
+        blob = bytearray(provider.EMINENCE_SIZE)
+        blob[0:2] = (4018).to_bytes(2, 'little')
+        blob[64:68] = (7).to_bytes(4, 'little')
+        blob[60:62] = (4018).to_bytes(2, 'little')
+        out = provider.eminence_with_records(bytes(blob), [57])
+        self.assertEqual(len(out), 700)
+        self.assertEqual(int.from_bytes(out[2:4], 'little'), 57, 'first free player slot')
+        self.assertEqual(out[68:72], bytes(4), 'progress 0')
+        self.assertEqual((out[:2], out[60:62], out[64:68]), (blob[:2], blob[60:62], blob[64:68]))
+        self.assertEqual(provider.eminence_with_records(out, [57]), out, 'an active record keeps its slot')
+        empty = provider.eminence_with_records(b'', [57])
+        self.assertEqual((len(empty), empty[:2], empty[2:]), (700, b'\x39\x00', bytes(698)))
+        full = b''.join((n + 1).to_bytes(2, 'little') for n in range(30)) + bytes(640)
+        with self.assertRaises(SystemExit):
+            provider.eminence_with_records(full, [57])
+        calls = []
+
+        def sql(statement, capture=False):
+            calls.append(statement)
+            if 'accounts_sessions' in statement:
+                return subprocess.CompletedProcess([], 0, 'COUNT(*)\n0\n', '')
+            if 'HEX(eminence)' in statement:
+                return subprocess.CompletedProcess([], 0, 'HEX(eminence)\nNULL\n', '')
+            return subprocess.CompletedProcess([], 0, '', '')
+
+        with mock.patch.object(provider, 'private_sql', sql), redirect_stdout(io.StringIO()):
+            provider.cmd_place(argparse.Namespace(character='Surveytwor', fixture='faulpie-escutcheon-order-3581'))
+        self.assertIn(f"eminence=UNHEX('{empty.hex().upper()}'), pos_zone=230", calls[-1])
+        self.assertIn("WHERE charname='Surveytwor'", calls[-1])
+
+        def online(statement, capture=False):
+            return subprocess.CompletedProcess([], 0, 'COUNT(*)\n1\n', '')
+
+        with mock.patch.object(provider, 'private_sql', online), self.assertRaises(SystemExit):
+            provider.cmd_place(argparse.Namespace(character='Surveytwor', fixture='faulpie-escutcheon-order-3581'))
 
 
 class SeasonalEventFixtures(unittest.TestCase):
@@ -1229,6 +1291,8 @@ class ShimFixtures(unittest.TestCase):
             if item['shim'] == 'region-info':
                 self.assertIn(item['serve']['replaces'], ('0x05E', '0x071-mode3'))
                 self.assertIn('packet', item)
+            elif item['shim'] == 'fish-fight':
+                self.assertEqual((item['serve']['replaces'], item['packet']['opcode']), ('0x115', '0x115'))
             else:
                 self.assertNotIn('packet', item)
         gaps = {g['scenario']: g for g in registry['gaps']}
@@ -1241,7 +1305,11 @@ class ShimFixtures(unittest.TestCase):
             self.assertIn(needle, module)
         patch = (provider.PROVIDER / 'lsb/data_session_lobby_error.patch').read_text()
         self.assertIn('synthetic/lobby-error.cfg', patch)
-        self.assertEqual(set(provider.SHIM_CONFIGS.values()), {'region-info.cfg', 'lobby-error.cfg'})
+        module = (provider.PROVIDER / 'lsb/synthetic_fish_fight.cpp').read_text()
+        for needle in ('0x115', 'synthetic/fish-fight.cfg', 'OnPushPacket', 'hookedFish', 'fish->special',
+                       'REGISTER_CPP_MODULE'):
+            self.assertIn(needle, module)
+        self.assertEqual(set(provider.SHIM_CONFIGS.values()), {'region-info.cfg', 'lobby-error.cfg', 'fish-fight.cfg'})
         for path in provider.LSB_PATCHES + provider.LSB_MODULES:
             self.assertTrue((provider.PROVIDER / path).is_file(), path)
 
@@ -2273,6 +2341,43 @@ class FishingFixtures(unittest.TestCase):
             self.assertIn(fixture_id, [gap['fixture'], *gap['also_fixtures']])
         self.assertIn('LSB 76de4fbc', provider.fixture(registry, 'fishing-0x115-fight-known')['layout_source'])
         self.assertIn('ignored', provider.fixture(registry, 'fishing-0x115-fight-known')['limits'])
+
+    def test_serve_fixtures_give_the_server_0x115_the_known_fields(self):
+        # kuluu-next-dwfc.2.7: the fish-fight module copies these bytes into the server's own 0x115.
+        registry = provider.load_registry()
+        gap = {g['scenario']: g for g in registry['gaps']}[self.FIGHT_GAP]
+        for serve_id, inject_id in (('fishing-0x115-fight-serve-known', 'fishing-0x115-fight-known'),
+                                    ('fishing-0x115-fight-serve-golden-intuition100',
+                                     'fishing-0x115-fight-golden-intuition100')):
+            item = provider.fixture(registry, serve_id)
+            self.assertEqual((item['kind'], item['shim'], item['owner_bead']),
+                             ('packet-serve', 'fish-fight', 'kuluu-next-dwfc.2.7'))
+            self.assertEqual(self.packet(serve_id), self.packet(inject_id))
+            self.assertEqual(item['census_gaps'], [self.FIGHT_GAP])
+            self.assertIn(serve_id, gap['also_fixtures'])
+            self.assertEqual(provider.injection_file(self.packet(serve_id))[1] & ~1, 12, 'module size check')
+        golden = self.packet('fishing-0x115-fight-serve-golden-intuition100')
+        self.assertEqual(int.from_bytes(golden[20:24], 'little'), 100)
+        self.assertGreaterEqual(100, 2 * 50, 'above two intuition draws of 1 to 50')
+
+    def test_fish_fight_shim_enable_and_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            (stage / 'packets').mkdir()
+            (stage / 'manifest.json').write_text(json.dumps({'shim_image': 'xi-survey-shim:test'}))
+            args = argparse.Namespace(owner='me', code=None, fixture='fishing-0x115-fight-serve-known')
+            with mock.patch.object(provider, 'STAGE', stage), \
+                    mock.patch.object(provider, 'require_holder', return_value=True), \
+                    redirect_stdout(io.StringIO()):
+                provider.shim_enable(args)
+                args.fixture = 'fishing-0x115-fight-serve-golden-intuition100'
+                provider.shim_enable(args)
+                self.assertEqual((stage / 'packets/fish-fight.cfg').read_text(),
+                                 'fishing-0x115-fight-serve-golden-intuition100.bin\n', 'one fight fixture at a time')
+                provider.clear_overlays()
+                self.assertFalse((stage / 'packets/fish-fight.cfg').exists(), 'lock release removes the shim')
+                with self.assertRaises(SystemExit):
+                    provider.shim_enable(argparse.Namespace(owner='me', code=None, fixture='fishing-0x115-fight-known'))
 
 
 class DoorAndStyleLockFixtures(unittest.TestCase):

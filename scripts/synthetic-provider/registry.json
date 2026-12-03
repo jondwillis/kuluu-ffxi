@@ -213,7 +213,7 @@
         "params": "p1 = synEscItem (default 851), p2 = request index (slot set by synEscSlot, default 2), p3 = 1, p8 = 1, others 0. This is the replay shape of docs/escutcheon-proximity-observations-20261122.json; which slot holds the request index is not decoded.",
         "completion": "The overlay wraps xi.roe.onRecordTrigger once. A synthesis of the item in synEscItem while synEscState is 1 sets state 2 (index 10-12, or inside the radius of Diadonour, actor 17187500, zone 100) or 3 (elsewhere) and prints a line tagged [synthetic provider] with the player's own message channel."
       },
-      "layout_source": "Event 3581 for actor 17719379 in ROM/21/39.DAT file 6050, branch map and replay parameters in docs/escutcheon-proximity-observations-20261122.json (game 30261102_0, recomp 4cb22de1). Server API names read from the xi-trial-map-1 image (LSB 73e01519): xi.crafting.guildMaster* handlers, xi.roe.onRecordTrigger (params key is itemid; the hook runs only for an active SUCCESSFUL_SYNTHESIS record, so the overlay activates record 57; corrected survey-f8a8-w80), player:checkDistance, GetNPCByID, player:printToPlayer. Diadonour position from data/zones/west_ronfaure/npcs.yaml.",
+      "layout_source": "Event 3581 for actor 17719379 in ROM/21/39.DAT file 6050, branch map and replay parameters in docs/escutcheon-proximity-observations-20261122.json (game 30261102_0, recomp 4cb22de1). Server API names read from the xi-trial-map-1 image (LSB 73e01519): xi.crafting.guildMaster* handlers, xi.roe.onRecordTrigger (params key is itemid; the hook runs only for an active SUCCESSFUL_SYNTHESIS record; corrected survey-f8a8-w80), player:checkDistance, GetNPCByID, player:printToPlayer. Diadonour position from data/zones/west_ronfaure/npcs.yaml. Record 57 route (survey-f8a8-w91, LSB 73e01519 source and the xi_map binary of that image): roeutils::event returns unless the active-record bitset holds a record of the event; only charutils::LoadChar (roeutils::onCharLoad, from the u16 active[31] of chars.eminence) and AddEminenceRecord (called only by the c2s 0x10C handler) set it. setEminenceProgress changes only an active record, and no Lua binding adds one. So `place` writes record 57 into the first free player slot of chars.eminence (u16 active at 0, u32 progress at 64, 700 bytes) while the character is offline; the zone-out save would overwrite an online edit.",
       "staging": {
         "zone": 230,
         "pos": [
@@ -222,13 +222,16 @@
           9.891,
           0
         ],
-        "note": "About 2 yalms east of Faulpie (-178.882, -2, 9.891). Then !exec player:setCharVar('synEscIdx', 1) and Talk. For the radius legs go to zone 100 and stand within and beyond the radius of Diadonour (-263.472, -71.999, 414.459)."
+        "note": "About 2 yalms east of Faulpie (-178.882, -2, 9.891). Run place while the character is offline: it also makes RoE record 57 active at the next login (staging roe_active). Then !exec player:setCharVar('synEscIdx', 1) and Talk. For the radius legs go to zone 100 and stand within and beyond the radius of Diadonour (-263.472, -71.999, 414.459).",
+        "roe_active": [
+          57
+        ]
       },
-      "limits": "No retail rule: the 50 yalm default radius, the printed lines, the request-index slot and the hand-in are probes. The synthesis hook relies on params.itemID reaching xi.roe.onRecordTrigger for a successful synthesis; confirm on the first hold. State lives in char vars, so lock release must clear synEsc* vars (database reset does). The overlay prints lines through printToPlayer, not through the zone text table, so it does not reproduce a client-side text id.",
+      "limits": "No retail rule: the 50 yalm default radius, the printed lines, the request-index slot and the hand-in are probes. The synthesis hook needs record 57 active (staged by place, offline) and a successful synthesis: synthutils sends ROE_SYNTHSUCCESS only on success, with params itemid and skillType. Verified statically; confirm on the first hold. A failed synthesis prints nothing. Record 57 repeats with goal 30, so a few syntheses do not complete it. State lives in char vars, so lock release must clear synEsc* vars and the staged record (database reset does both). The overlay prints lines through printToPlayer, not through the zone text table, so it does not reproduce a client-side text id.",
       "trials": [],
       "probe_variant": "synEscIdx 1-9 customer order and 10-12 exempt control; synEscSlot 1..8 moves the request index; synEscRadius sets the radius.",
       "trial_commands": [
-        "python3 scripts/synthetic_provider.py place <char> faulpie-escutcheon-order-3581",
+        "python3 scripts/synthetic_provider.py place <char> faulpie-escutcheon-order-3581 (character offline; also activates RoE record 57)",
         "!exec player:setCharVar('synEscIdx',1) then Talk to Faulpie: event 3581 starts without !cs (synEscIdx 10 for the exempt control)",
         "!additem for the ordered materials (item in synEscItem), !setskill for the craft, then !zone 100 and go near Diadonour (-263.5, -72.0, 414.5)",
         "Synthesise inside the radius, repeat with synEscState reset (!exec player:setCharVar('synEscState',0)) outside it; record the printed line and the next Talk (delivery line)",
@@ -24362,6 +24365,186 @@
       "lock_bundle": "kuluu-next-4y3c"
     },
     {
+      "id": "fishing-0x115-fight-serve-known",
+      "kind": "packet-serve",
+      "census_gaps": [
+        "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty"
+      ],
+      "owner_bead": "kuluu-next-dwfc.2.7",
+      "shim": "fish-fight",
+      "serve": {
+        "on": "c2s 0x110 mode 2 (CheckHook) with a hooked catch",
+        "replaces": "0x115",
+        "config": "fish-fight.cfg",
+        "stock": "GP_SERV_COMMAND_FISH (body bytes only; header, sequence and send time stay LSB)"
+      },
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x115",
+        "name": "GP_SERV_COMMAND_FISH (fight start)",
+        "size": 24,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "stamina, max and current (body 0)",
+            "value": 1000
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "arrow delay (body 2)",
+            "value": 4
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "regeneration, 128 = zero (body 4)",
+            "value": 128
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "arrow rate, move_frequency (body 6)",
+            "value": 5
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "success damage (body 8)",
+            "value": 200
+          },
+          {
+            "offset": 14,
+            "type": "u16",
+            "name": "miss heal, arrow_regen (body 10)",
+            "value": 100
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "time limit in seconds (body 12)",
+            "value": 30
+          },
+          {
+            "offset": 18,
+            "type": "u8",
+            "name": "flags: bit 0 size, bit 1 cue (body 14)",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u32",
+            "name": "intuition (body 16)",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Packet layout as fishing-0x115-fight-known (LSB 0x115_fish.h; recomp 4cb22de1 handler 0x1009fd30). Server path, LSB 73e01519 source and the xi_map binary of that image (survey-f8a8-w91): fishingutils FishingAction RequestCheckHook (c2s 0x110 mode 2) sets PChar->hookedFish from FishingCheck and then pushes the only GP_SERV_COMMAND_FISH; CCharEntity::pushPacket calls every module's OnPushPacket (vtable slot 0x38) before it queues the packet. The fight values are rolled: CalculateStamina multiplies by GetRandomNumber(95, 105), CalculateLuckyTiming adds a moon roll, and FishingCheck picks the catch by weight, so no database row or setting gives known values. RequestEndMiniGame loses the catch unless the returned intuition equals hookedFish->special, so the module writes the fixture values into hookedFish too.",
+      "values_note": "Same values as fishing-0x115-fight-known: stamina 1000, delay 4, regeneration 128 (zero), rate 5, damage 200, heal 100, time 30 s, flags 0, intuition 0, so no arrow is golden.",
+      "probe_variant": "Golden control: fishing-0x115-fight-serve-golden-intuition100. Other values: render a file with --name and edit synthetic/fish-fight.cfg to name it.",
+      "staging": {
+        "zone": 248,
+        "note": "Lock server with the shim image (XI_SURVEY_SHIM_IMAGE). shim enable fishing-0x115-fight-serve-known, then the W3 Selbina setup (44.5 1.04142 -44.5, Willow Fishing Rod 17391, Little Worm 17396). Type /fish and do not inject: the server 0x115 that answers CheckHook carries the fixture fields. Check them on the reference with lua xi.packets.last(false, 0x115)."
+      },
+      "expected_reference": "The fight gauge starts at 1000 of 1000 (100 percent). The shown direction removes 200 (golden doubles it), a wrong direction adds 100 (minimum 1, quarter when golden), idle recovery applies after 30 ticks without input, and mode 5 warning is sent below 7 s remaining of 30 s. All static predictions from docs/fishing-gap-research-20261202.md item 3; the paired trial decides.",
+      "cleanup": "shim disable, or lock release (it removes fish-fight.cfg and resets the database with a checksum check).",
+      "limits": "Not built or run yet: build-image includes the module, and the first lock hold confirms one 0x115 with these fields. The shim changes only the 0x115 fields and the matching hookedFish values. The hook chance, the catch, the hook and sense messages, and the lose, snap and break rolls stay LSB. A cast that hooks nothing sends no 0x115. The module applies to every character on the lock server while fish-fight.cfg exists.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "fishing-0x115-fight-serve-golden-intuition100",
+      "kind": "packet-serve",
+      "census_gaps": [
+        "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty"
+      ],
+      "owner_bead": "kuluu-next-dwfc.2.7",
+      "shim": "fish-fight",
+      "serve": {
+        "on": "c2s 0x110 mode 2 (CheckHook) with a hooked catch",
+        "replaces": "0x115",
+        "config": "fish-fight.cfg",
+        "stock": "GP_SERV_COMMAND_FISH (body bytes only; header, sequence and send time stay LSB)"
+      },
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x115",
+        "name": "GP_SERV_COMMAND_FISH (fight start)",
+        "size": 24,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "stamina, max and current (body 0)",
+            "value": 1000
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "arrow delay (body 2)",
+            "value": 4
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "regeneration, 128 = zero (body 4)",
+            "value": 128
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "arrow rate, move_frequency (body 6)",
+            "value": 5
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "success damage (body 8)",
+            "value": 200
+          },
+          {
+            "offset": 14,
+            "type": "u16",
+            "name": "miss heal, arrow_regen (body 10)",
+            "value": 100
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "time limit in seconds (body 12)",
+            "value": 30
+          },
+          {
+            "offset": 18,
+            "type": "u8",
+            "name": "flags: bit 0 size, bit 1 cue (body 14)",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "u32",
+            "name": "intuition (body 16)",
+            "value": 100
+          }
+        ]
+      },
+      "layout_source": "Packet layout as fishing-0x115-fight-known (LSB 0x115_fish.h; recomp 4cb22de1 handler 0x1009fd30). Server path, LSB 73e01519 source and the xi_map binary of that image (survey-f8a8-w91): fishingutils FishingAction RequestCheckHook (c2s 0x110 mode 2) sets PChar->hookedFish from FishingCheck and then pushes the only GP_SERV_COMMAND_FISH; CCharEntity::pushPacket calls every module's OnPushPacket (vtable slot 0x38) before it queues the packet. The fight values are rolled: CalculateStamina multiplies by GetRandomNumber(95, 105), CalculateLuckyTiming adds a moon roll, and FishingCheck picks the catch by weight, so no database row or setting gives known values. RequestEndMiniGame loses the catch unless the returned intuition equals hookedFish->special, so the module writes the fixture values into hookedFish too.",
+      "values_note": "Same values as fishing-0x115-fight-golden-intuition100: stamina 1000, delay 4, regeneration 128 (zero), rate 5, damage 200, heal 100, time 30 s, flags 0, intuition 100. Intuition 100 is above two draws of 1 to 50, so every arrow is golden.",
+      "probe_variant": "Golden control of fishing-0x115-fight-serve-known.",
+      "staging": {
+        "zone": 248,
+        "note": "Lock server with the shim image (XI_SURVEY_SHIM_IMAGE). shim enable fishing-0x115-fight-serve-golden-intuition100, then the W3 Selbina setup (44.5 1.04142 -44.5, Willow Fishing Rod 17391, Little Worm 17396). Type /fish and do not inject: the server 0x115 that answers CheckHook carries the fixture fields. Check them on the reference with lua xi.packets.last(false, 0x115)."
+      },
+      "expected_reference": "The fight gauge starts at 1000 of 1000 (100 percent). The shown direction removes 200 (golden doubles it), a wrong direction adds 100 (minimum 1, quarter when golden), idle recovery applies after 30 ticks without input, and mode 5 warning is sent below 7 s remaining of 30 s. All static predictions from docs/fishing-gap-research-20261202.md item 3; the paired trial decides.",
+      "cleanup": "shim disable, or lock release (it removes fish-fight.cfg and resets the database with a checksum check).",
+      "limits": "Not built or run yet: build-image includes the module, and the first lock hold confirms one 0x115 with these fields. The shim changes only the 0x115 fields and the matching hookedFish values. The hook chance, the catch, the hook and sense messages, and the lose, snap and break rolls stay LSB. A cast that hooks nothing sends no 0x115. The module applies to every character on the lock server while fish-fight.cfg exists.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
       "id": "fishing-0x037-hook-timer",
       "kind": "packet-injection",
       "census_gaps": [
@@ -26134,11 +26317,13 @@
       "owner_bead": "kuluu-next-dwfc.2.2",
       "fixture_group": "fishing",
       "fixture_kind": "packet-injection",
-      "route": "Real /fish, then inject fishing-0x115-fight-known during the server hook wait; press the shown direction, then a wrong one; repeat with fishing-0x115-fight-golden-intuition100. Lock bundle kuluu-next-4y3c, runsheet W5.",
+      "route": "Shim image, shim enable fishing-0x115-fight-serve-known, real /fish: the server 0x115 carries the fixture fields (dwfc.2.7). Press the shown direction, then a wrong one; repeat with fishing-0x115-fight-serve-golden-intuition100. Lock bundle kuluu-next-4y3c, runsheet W5. The injection fixtures stay for a client-only check.",
       "limits": "Static: an injected 0x115 starts the client fight record without server state; the first 0x115 wins. The gauge is read from video on the reference.",
       "fixture": "fishing-0x115-fight-known",
       "also_fixtures": [
-        "fishing-0x115-fight-golden-intuition100"
+        "fishing-0x115-fight-golden-intuition100",
+        "fishing-0x115-fight-serve-known",
+        "fishing-0x115-fight-serve-golden-intuition100"
       ]
     },
     {

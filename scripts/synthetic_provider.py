@@ -392,16 +392,69 @@ def cmd_creds(args):
     print(f'wrote {out} for private login {ACCOUNT_PREFIX}{data["user"]}')
 
 
+# chars.eminence holds the Records of Eminence log as LSB 73e01519 saves it (roe.cpp SaveEminenceData):
+# u16 active[31] at 0 (slot 30 is the timed record), 2 padding bytes, u32 progress[31] at 64, then the
+# completion bits. LoadChar builds the active-record lookup from active[] at every zone-in, and only an
+# active record runs xi.roe.onRecordTrigger. No Lua binding adds a record (only c2s 0x10C does).
+EMINENCE_SIZE = 700
+EMINENCE_PLAYER_SLOTS = 30
+EMINENCE_PROGRESS_OFFSET = 64
+
+
+def eminence_with_records(blob, records):
+    """Return the chars.eminence blob with each record in `records` active at progress 0.
+
+    A record that is already active keeps its slot and progress. A new one takes the first free player
+    slot. A missing or short blob is padded with zero bytes.
+    """
+    data = bytearray((blob or b'')[:EMINENCE_SIZE].ljust(EMINENCE_SIZE, b'\0'))
+    active = [int.from_bytes(data[2 * slot:2 * slot + 2], 'little') for slot in range(EMINENCE_PLAYER_SLOTS)]
+    for record in records:
+        if not 0 < record < 4096:
+            raise SystemExit(f'record {record} is outside 1..4095')
+        if record in active:
+            continue
+        if 0 not in active:
+            raise SystemExit(f'no free Records of Eminence slot for record {record}')
+        slot = active.index(0)
+        active[slot] = record
+        data[2 * slot:2 * slot + 2] = record.to_bytes(2, 'little')
+        progress = EMINENCE_PROGRESS_OFFSET + 4 * slot
+        data[progress:progress + 4] = bytes(4)
+    return bytes(data)
+
+
+def stage_eminence(name, records):
+    """Make `records` active for an offline character. The next login loads them."""
+    online = private_sql(f"SELECT COUNT(*) FROM accounts_sessions s JOIN chars c ON c.charid=s.charid "
+                         f"WHERE c.charname='{name}';", capture=True).stdout.split()
+    if online[-1:] != ['0']:
+        # The zone-out save writes the in-memory log back over the row.
+        raise SystemExit(f'{name} is online; log out before place stages Records of Eminence')
+    rows = private_sql(f"SELECT HEX(eminence) FROM chars WHERE charname='{name}';", capture=True).stdout.split()
+    if len(rows) < 2:
+        raise SystemExit(f'no character {name}')
+    blob = b'' if rows[-1] == 'NULL' else bytes.fromhex(rows[-1])
+    return f"eminence=UNHEX('{eminence_with_records(blob, records).hex().upper()}'), "
+
+
 def cmd_place(args):
-    """Move an offline private character to a fixture's staging position."""
+    """Move an offline private character to a fixture's staging position.
+
+    A `roe_active` list in the staging block also makes those Records of Eminence active.
+    """
     staging = fixture(load_registry(), args.fixture).get('staging', {})
     if 'pos' not in staging:
         raise SystemExit(f'{args.fixture} has no staging position')
     x, y, z, rot = staging['pos']
     name = args.character.replace("'", '')
-    private_sql(f"UPDATE chars SET pos_zone={staging['zone']}, pos_prevzone={staging['zone']}, "
+    records = staging.get('roe_active', [])
+    eminence = stage_eminence(name, records) if records else ''
+    private_sql(f"UPDATE chars SET {eminence}pos_zone={staging['zone']}, pos_prevzone={staging['zone']}, "
                 f"pos_x={x}, pos_y={y}, pos_z={z}, pos_rot={rot} WHERE charname='{name}';"
                 f"SELECT charname, pos_zone, pos_x, pos_y, pos_z FROM chars WHERE charname='{name}';")
+    if records:
+        print(f'Records of Eminence active at next login: {", ".join(map(str, records))}')
 
 
 GM_LINE_LIMIT = 136  # The map server rejects longer GM chat lines (docs/synthetic-provider.md).
@@ -651,15 +704,15 @@ def cmd_status(args):
 
 
 # ---- shims -----------------------------------------------------------------------------------
-# A shim changes how the lock server answers one client request. Two C++ patches in
-# scripts/synthetic-provider/lsb/ do the work; both read a small file in /server/synthetic,
+# A shim changes how the lock server answers one client request. C++ patches and modules in
+# scripts/synthetic-provider/lsb/ do the work; each reads a small file in /server/synthetic,
 # so enabling and disabling need no restart. They exist only in the derived image that
 # `build-image` makes. Stage with XI_SURVEY_SHIM_IMAGE=<tag> to run it. Without that image
 # `shim enable` refuses, and the stock LSB answers every request.
-SHIM_CONFIGS = {'region-info': 'region-info.cfg', 'lobby-error': 'lobby-error.cfg'}
+SHIM_CONFIGS = {'region-info': 'region-info.cfg', 'lobby-error': 'lobby-error.cfg', 'fish-fight': 'fish-fight.cfg'}
 LSB_REVISION = '73e015192696e3208d0e3af46215db8fc79fb49c'
 LSB_PATCHES = ['lsb/data_session_lobby_error.patch']
-LSB_MODULES = ['lsb/synthetic_region_info.cpp']
+LSB_MODULES = ['lsb/synthetic_region_info.cpp', 'lsb/synthetic_fish_fight.cpp']
 
 
 def shim_config_path(kind):
@@ -694,6 +747,11 @@ def shim_enable(args):
             raise SystemExit('--code 1..65535 is required for a lobby-error fixture')
         shim_config_path(kind).write_text(f'{args.code}\n')
         print(f'lobby select now answers loginErrors code {args.code} (FFXI-{3000 + args.code})')
+        return
+    if kind == 'fish-fight':
+        # One fight fixture at a time: the module reads the first name only.
+        shim_config_path(kind).write_text(f"{item['id']}.bin\n")
+        print(f"every server 0x115 now carries the fields of {item['id']}")
         return
     keep = [name for name in shim_lines(kind)
             if shim_role(fixture(registry, name.removesuffix('.bin'))) != shim_role(item)]

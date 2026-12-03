@@ -122,6 +122,8 @@ The `player:timer` binding is not verified on the lock server yet. Confirm it in
 Use `--menu-profile baseline` for Kuluu. The default enhanced profile draws event text in the centred panel, which is an enhancement.
 `sql "<statement>"` runs SQL on the private database only. Use it for fixture state, never on `xi-trial`.
 Shut both clients down before `place`; the server overwrites the position at logout.
+A `roe_active` list in a fixture's `staging` block makes `place` write those Records of Eminence into `chars.eminence`.
+The next login makes them active. Lua cannot add a record, and an edit while online is lost at the zone-out save, so `place` refuses an online character.
 
 ## Add a fixture
 
@@ -241,9 +243,9 @@ Open questions for the first live run: whether `injectPacket` in a `!exec` loop 
 
 ## Shims (derived image)
 
-Two requests have no Lua or `!inject` route: c2s 0x05A (Region Info) and the lobby character select.
-LSB answers both in C++ with its own data. `scripts/synthetic-provider/lsb/` holds two small patches for the pinned LSB source:
-a map module (`synthetic_region_info.cpp`) and a `data_session.cpp` patch. Each reads a file in `/server/synthetic`, so they need no restart.
+Three server answers have no Lua or `!inject` route: c2s 0x05A (Region Info), the lobby character select and the fishing fight start (s2c 0x115).
+LSB makes them in C++ with its own data. `scripts/synthetic-provider/lsb/` holds small changes for the pinned LSB source:
+two map modules (`synthetic_region_info.cpp`, `synthetic_fish_fight.cpp`) and a `data_session.cpp` patch. Each reads a file in `/server/synthetic`, so they need no restart.
 Without that file they change nothing.
 
 ```sh
@@ -251,11 +253,13 @@ python3 scripts/synthetic_provider.py build-image xi-survey-shim:73e01519   # lo
 XI_SURVEY_SHIM_IMAGE=xi-survey-shim:73e01519 python3 scripts/synthetic_provider.py lock acquire --note <bead>
 python3 scripts/synthetic_provider.py shim enable besieged-0x05e-region-info      # and colonization-0x071-mode3
 python3 scripts/synthetic_provider.py shim enable lobby-error-select --code <N>   # loginErrors code
+python3 scripts/synthetic_provider.py shim enable fishing-0x115-fight-serve-known  # or ...-golden-intuition100
 python3 scripts/synthetic_provider.py shim status
 python3 scripts/synthetic_provider.py shim disable                                # or lock release
 ```
 
 - `besieged-0x05e-region-info` and `colonization-0x071-mode3` replace the matching LSB packet in the 0x05A reply. The other stays stock.
+- A `fish-fight` fixture gives the body of every server 0x115 its fields. The server keeps its hook timing and catch, and takes the same values into its hooked-fish record.
 - The shim image differs from the pinned digest by these patches only. Record the tag with the evidence. It is untested until a lock trial builds it.
 - `lock release` deletes the shim files. Staging without `XI_SURVEY_SHIM_IMAGE` runs the pinned digest and `shim enable` refuses.
 

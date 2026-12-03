@@ -9,8 +9,11 @@
 -- (West Ronfaure, zone 100, actor 17187500). Every printed line starts with "[synthetic provider]".
 -- Hook route (xi-trial image, LSB 73e01519, read-only): the map server calls xi.roe.onRecordTrigger for
 -- a synthesis only for a record the player has active with trigger xi.roeTrigger.SUCCESSFUL_SYNTHESIS
--- (records 57 and 108-115). The ordered item is in no 108-115 record, so the overlay activates record 57
--- (Total Successful Synthesis Attempts) at order start. Params carry the item as params.itemid.
+-- (records 57 and 108-115). The ordered item is in no 108-115 record, so record 57 (Total Successful
+-- Synthesis Attempts) must be active. Lua cannot add a record: setEminenceProgress changes only an active
+-- one, and only c2s 0x10C adds one. `synthetic_provider.py place` writes record 57 into chars.eminence
+-- while the character is offline, and the next login makes it active. Params carry the item as
+-- params.itemid. Talk prints a warning line when record 57 is not active.
 -- Request indices 1-9 are customer orders. Indices 10-12 are the proximity-exempt control.
 -- No retail rule is claimed: the radius, the slot of the request index and the printed lines are probes.
 --
@@ -111,7 +114,7 @@ entity.onTrigger = function(player, npc)
     p[slot] = idx
     player:setCharVar('synEscState', 1)
     if not player:hasEminenceRecord(57) then
-        player:setEminenceProgress(57, 0, 30)
+        say(player, 'Record 57 is not active, so a synthesis cannot complete the order. Log out and run place.')
     end
 
     player:startEvent(EVENT, p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8])
