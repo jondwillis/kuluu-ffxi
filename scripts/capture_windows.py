@@ -4,13 +4,19 @@
 Uses ScreenCaptureKit through a small Swift helper, one helper process for all windows.
 It does not change focus and works for occluded windows. Writes
 <out>/<label>/fNNNNNN.jpg, <out>/<label>/timestamps.json and <out>/capture.json.
-List windows with --list. A target is a window id, pid:N, or an owner name.
+No pyobjc or Quartz is needed: the Swift helper also lists windows (compiled once with swiftc,
+cached in ~/.cache/kuluu-capture). Targets may be labelled, for example: ref=pid:123 kuluu=pid:456.
+Both clients record in one helper process. List windows with --list. A target is a window id, pid:N, or an owner name.
 """
 import argparse, json, os, signal, subprocess, sys, time
 
 
 def list_windows():
-    import Quartz
+    """Window list from Quartz when pyobjc exists, else from the ScreenCaptureKit helper (--list)."""
+    try:
+        import Quartz
+    except ImportError:
+        return list_windows_sck()
     opts = Quartz.kCGWindowListOptionAll | Quartz.kCGWindowListExcludeDesktopElements
     out = []
     for w in Quartz.CGWindowListCopyWindowInfo(opts, Quartz.kCGNullWindowID) or []:
@@ -22,6 +28,14 @@ def list_windows():
                     "onscreen": bool(w.get("kCGWindowIsOnscreen", False)),
                     "w": int(b["Width"]), "h": int(b["Height"])})
     return out
+
+
+def list_windows_sck():
+    r = subprocess.run([helper_binary(), "--list"], capture_output=True, text=True, timeout=30)
+    if r.returncode != 0:
+        sys.exit("window list failed: " + (r.stdout + r.stderr).strip()
+                 + "\nGrant Screen Recording to the terminal app in System Settings > Privacy & Security.")
+    return json.loads(r.stdout)
 
 
 def resolve(spec):
@@ -113,6 +127,10 @@ def main():
             proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             proc.kill()
+    if proc.returncode == 3:
+        sys.exit("ScreenCaptureKit was denied (TCC -3801). Grant Screen Recording to the app that runs this script "
+                 "(Terminal, iTerm, or the agent host) in System Settings > Privacy & Security, then restart that app. "
+                 "Fallback: key-drive {\"screenshot\":\"frame.png\"} gives about 5 fps.")
     result = {}
     for label, win in wins:
         f = os.path.join(a.out, label, "timestamps.json")

@@ -1,6 +1,7 @@
 // ScreenCaptureKit window recorder used by scripts/capture_windows.py.
 // Usage: capture_windows_sck <fps> <seconds> <scale> <jpegQuality> <windowID>=<outDir>...
 // One process records all windows (concurrent helper processes hang in SCShareableContent).
+// Usage: capture_windows_sck --list   prints a JSON array of windows (id, pid, owner, title, onscreen, w, h).
 // Writes outDir/fNNNNNN.jpg and outDir/timestamps.json. Stops on timeout, SIGINT, or SIGTERM.
 import Foundation
 import ScreenCaptureKit
@@ -34,6 +35,19 @@ final class Out: NSObject, SCStreamOutput {
 }
 
 let a = CommandLine.arguments
+if a.count == 2 && a[1] == "--list" {
+    // CoreGraphics lists windows without pyobjc and without Screen Recording permission.
+    var rows: [[String: Any]] = []
+    for w in (CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]]) ?? [] {
+        guard (w["kCGWindowLayer"] as? Int) == 0, let b = w["kCGWindowBounds"] as? [String: Any] else { continue }
+        rows.append(["id": w["kCGWindowNumber"] ?? 0, "pid": w["kCGWindowOwnerPID"] ?? 0,
+                     "owner": w["kCGWindowOwnerName"] ?? "", "title": w["kCGWindowName"] ?? "",
+                     "onscreen": (w["kCGWindowIsOnscreen"] as? Bool) ?? false,
+                     "w": Int((b["Width"] as? Double) ?? 0), "h": Int((b["Height"] as? Double) ?? 0)])
+    }
+    print(String(data: try! JSONSerialization.data(withJSONObject: rows), encoding: .utf8)!)
+    exit(0)
+}
 guard a.count >= 6, let fps = Double(a[1]), let secs = Double(a[2]),
       let scale = Double(a[3]), let quality = Double(a[4]) else { print("bad arguments"); exit(64) }
 var jobs: [(UInt32, String, Out)] = []
@@ -44,6 +58,7 @@ for t in a[5...] {
     jobs.append((wid, p[1], Out(dir: p[1], scale: scale, quality: quality)))
 }
 var stopFlag = false
+var exitCode: Int32 = 0
 var sigs: [DispatchSourceSignal] = []
 for sg in [SIGINT, SIGTERM] {
     signal(sg, SIG_IGN)
@@ -69,7 +84,10 @@ Task {
         for s in streams { try await s.startCapture() }
         let end = Date().addingTimeInterval(secs)
         while Date() < end && !stopFlag { try await Task.sleep(nanoseconds: 50_000_000) }
-    } catch { print("capture error: \(error)") }
+    } catch {
+        print("capture error: \(error)")
+        if "\(error)".contains("-3801") { exitCode = 3 }
+    }
     for s in streams { try? await s.stopCapture() }
     done.signal()
 }
@@ -82,6 +100,6 @@ DispatchQueue.global().async {
         let doc: [String: Any] = ["window_id": wid, "frame_size": out.size, "frames": fr]
         try? JSONSerialization.data(withJSONObject: doc).write(to: URL(fileURLWithPath: "\(dir)/timestamps.json"))
     }
-    exit(0)
+    exit(exitCode)
 }
 dispatchMain()

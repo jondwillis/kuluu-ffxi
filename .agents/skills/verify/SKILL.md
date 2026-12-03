@@ -273,6 +273,17 @@ Solid white frames did not reproduce. Likely causes are an ambiguous owner name,
 Several Kuluu sessions run on one host, so target one client by `pid:N` or the window id from `--list`, not `kuluu`. An owner name that matches many windows prints a warning and takes the largest.
 After each capture the script samples the frames and prints `WARNING ... blank` when they are flat or white. Its `capture.json` has a `blank_check` entry per window. Do not use blank frames as timing evidence.
 If the check fires, confirm the client is in zone, then retry. The fallback is key-drive `{"screenshot":"frame.png"}` at about 5 fps, which gives no 33 ms resolution.
+Quartz and pyobjc are not needed. When `import Quartz` fails, `--list` and window lookup use the Swift helper (`capture_windows_sck --list`, CoreGraphics). It compiles on first use into `~/.cache/kuluu-capture`. The Mac mini has no pyobjc.
+Screen Recording permission is a user grant. If the helper reports TCC `-3801`, the script exits with that cause. Grant the app that runs the script (Terminal, iTerm, or the agent host) in System Settings > Privacy & Security > Screen Recording, then restart it. On 2026-12-02 (kuluu-next-zq0p) the agent host and Terminal on the mini lacked the grant, so the 15 fps target was not measured there. Do not change TCC without the user.
+
+### Paired motion comparison from dense frames
+
+`scripts/motion_pair.py` (kuluu-next-jabk) judges motion across frames, such as UV scroll, orbit, and position tracks. It needs numpy and Pillow. Use `/opt/homebrew/Caskroom/miniconda/base/bin/python3` on the mini.
+`python3 scripts/motion_pair.py --ref DIR_OR_GLOB --kuluu DIR_OR_GLOB --out OUT [--ref-crop x0,y0,x1,y1] [--kuluu-crop ...] [--ref-dt 0.2 --kuluu-dt 0.15]`
+Frame 0 of each sequence must show the scene before the effect. The tool finds effect start in each sequence, pairs frames by time from that start, and writes:
+- `sheet.png`: one row per step, reference, Kuluu, and the amplified difference.
+- `trace.png` and `summary.json`: the brightest-blob path of each client, path length, mean step, and mean gap.
+Sequences from `capture_windows.py` carry `timestamps.json`, so frame times are read from it. In-app screenshot sequences need `--ref-dt` and `--kuluu-dt`. Use crops to match player size, since the Kuluu camera is fixed. Score from `sheet.png`; the blob numbers support but do not replace it.
 Use one script run for all windows. Concurrent helper processes hang.
 Stop with SIGINT or SIGTERM. Frames take about 30 MB for two windows at 10 s and scale 0.5. Delete scratch captures.
 The first run compiles the Swift helper to `~/.cache/kuluu-capture`.

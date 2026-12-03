@@ -35,5 +35,16 @@ class BlankReportTest(unittest.TestCase):
         self.assertEqual(capture_windows.blank_report([]), {"sampled": 0, "blank": 0})
 
 
+class ListWindowsTest(unittest.TestCase):
+    def test_sck_helper_list_has_window_fields(self):
+        import shutil
+        if shutil.which("swiftc") is None:
+            self.skipTest("swiftc missing")
+        rows = capture_windows.list_windows_sck()
+        self.assertIsInstance(rows, list)
+        for r in rows[:5]:
+            self.assertTrue({"id", "pid", "owner", "title", "onscreen", "w", "h"} <= set(r))
+
+
 if __name__ == "__main__":
     unittest.main()
