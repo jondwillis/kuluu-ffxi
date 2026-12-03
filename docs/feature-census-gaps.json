@@ -16254,7 +16254,8 @@
    "owner_bead": "kuluu-next-dwfc.5.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx4 2026-12-02 not reached; launchers auto-login so no title-screen idle capture. Needs a title-screen driver",
+   "state": "open: survey-fx5 2026-12-03 paired title idle on sv2 pair, mask 0xFFF (reference [0x10457B44]): reference 1655 s at 1 fps (about 10 distinct scene backdrops, no repeat in 27 min), Kuluu zone_id polled 1357 s (141, 123, 33, 68, 126, 121, 2, 68; about 166 s per clip) before its client was killed by another worker. Clip names not identified for the reference (no readable zone in the control port) and three cycles not reached. Window capture of Kuluu returns white, so only zone_id order exists for Kuluu",
+   "needs": "kuluu-next-qjb7",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
@@ -16272,14 +16273,15 @@
    "owner_bead": "kuluu-next-dwfc.5.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx4 2026-12-02 paired Marine Bliss on sv3 pair (game 30261102_0, pin 4cb22de, baseline ref, Kuluu debug build sha256 6ccead6b... at 3210de46, both captured frame-stamped by pid, 36 fps, characters apart in zone 102). Both clients play the same cast then blue effect; first effect 3.15 to 4.02 s after send, 0.4 to 0.5 s run-to-run jitter in each, so a 33 ms offset is not resolvable from send time. Needs a packet-arrival anchor",
+   "state": "open: survey-fx4 2026-12-02 paired Marine Bliss on sv3 pair (game 30261102_0, pin 4cb22de, baseline ref, Kuluu debug build sha256 6ccead6b... at 3210de46, both captured frame-stamped by pid, 36 fps, characters apart in zone 102). Both clients play the same cast then blue effect; first effect 3.15 to 4.02 s after send, 0.4 to 0.5 s run-to-run jitter in each, so a 33 ms offset is not resolvable from send time. Needs a packet-arrival anchor | survey-fx5 2026-12-03 jw pair, reference 0x028 packet tap: start packet 0.48 s and finish packet 2.18 s after send, first bubble about 4.0 s (1.8 s after the finish packet, 30 Hz game frames); Kuluu info log stamps 0x028 receipt (start 0.03 s, finish 1.59 s after send), bubble onset 1.3 to 1.9 s after finish by 120 ms key-drive screenshots. Coarse agreement only; the 33 ms opener offset is not measurable because Kuluu window capture is white. Needs frame-stamped Kuluu capture",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
    },
    "scorecard_rows": [],
-   "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open"
+   "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open",
+   "needs": "kuluu-next-qjb7"
   },
   {
    "family": "world-render",
