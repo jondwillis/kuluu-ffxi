@@ -16,7 +16,11 @@
       "kuluu": "No software keyboard. R1 opens nothing; the key-drive R1 press only wrote a screenshot (side effect of the seam, not a feature).",
       "status": "different",
       "reason_class": "needs-fix",
-      "beads": ["kuluu-next-vxne.8.9", "kuluu-next-vxne.8.10", "kuluu-next-vxne.8.3"]
+      "beads": [
+        "kuluu-next-vxne.8.9",
+        "kuluu-next-vxne.8.10",
+        "kuluu-next-vxne.8.3"
+      ]
     },
     {
       "id": "call-tag-vibration",
@@ -24,15 +28,21 @@
       "kuluu": "No call-tag source and no rumble readback (key-drive rumble query is a stub returning no events).",
       "status": "different",
       "reason_class": "needs-fix",
-      "beads": ["kuluu-next-6fme.1", "kuluu-next-wuti"]
+      "beads": [
+        "kuluu-next-6fme.1",
+        "kuluu-next-wuti"
+      ]
     },
     {
       "id": "force-feedback-off",
       "reference": "With padmode field 2 off the game makes no XInputSetState calls at all; the rumble log stayed empty under the same call-tag trial (ref/call_ffoff.txt).",
       "kuluu": "Comparison open: Kuluu gates vibration on the Kuluu-only GraphicsSettings.vibration and cannot report output.",
-      "status": "open",
-      "reason_class": "undecided",
-      "beads": ["kuluu-next-6fme.1"]
+      "status": "missing",
+      "reason_class": "needs-fix",
+      "beads": [
+        "kuluu-next-6fme.1"
+      ],
+      "decision": "survey-f8a8 2026-12-02: needs-fix under kuluu-next-6fme.1 setting gate; Kuluu readback waits for kuluu-next-wuti."
     },
     {
       "id": "confirm-cancel-swap",

@@ -22214,7 +22214,7 @@
   },
   {
    "family": "input",
-   "scenario": "input: controller vibration output scale and summing",
+   "scenario": "controller vibration output scale and summing",
    "status": "different",
    "bead": "kuluu-next-6fme.1",
    "evidence": "Static: docs/controller-vibration-research-20261202.md sections 2-4 and Kuluu comparison (survey-e1c4-yh, pin 4cb22de, game 30261102_0; Kuluu kuluu-render/src/rumble.rs at 7744e2d0). Live envelope pending a connected pad.",
@@ -22224,7 +22224,7 @@
   },
   {
    "family": "input",
-   "scenario": "input: chat call tags pulse the controller",
+   "scenario": "chat call tags pulse the controller",
    "status": "different",
    "bead": "kuluu-next-6fme.1",
    "evidence": "docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json (survey-f8a8-w14, 2026-12-02, pin 4cb22de, patched xi-ref-vpad, Kuluu 3892f7add010). Reference live-observed: party <call>/<callN> and near <ncallN> give a 2 s two-burst pulse at motor 18748; <scallN> and far <ncallN> silent. Kuluu has no source or readback.",
@@ -22234,7 +22234,7 @@
   },
   {
    "family": "input",
-   "scenario": "input: Config > Effects Screen shaking filter also stops controller vibration",
+   "scenario": "Config > Effects Screen shaking filter also stops controller vibration",
    "status": "different",
    "bead": "kuluu-next-6fme.1",
    "evidence": "Static: docs/controller-vibration-research-20261202.md sections 2-4 and Kuluu comparison (survey-e1c4-yh, pin 4cb22de, game 30261102_0; Kuluu kuluu-render/src/rumble.rs at 7744e2d0). Live envelope pending a connected pad.",
@@ -25959,7 +25959,7 @@
   },
   {
    "family": "input",
-   "scenario": "input: pad R1 opens the Software Keyboard when Config > Misc. 4 is Full",
+   "scenario": "pad R1 opens the Software Keyboard when Config > Misc. 4 is Full",
    "status": "different",
    "bead": "kuluu-next-vxne.8.9",
    "evidence": "docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json",
@@ -25969,7 +25969,7 @@
   },
   {
    "family": "input",
-   "scenario": "input: force feedback off stops all controller rumble calls",
+   "scenario": "force feedback off stops all controller rumble calls",
    "status": "missing",
    "bead": "kuluu-next-6fme.1",
    "evidence": "docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json",
