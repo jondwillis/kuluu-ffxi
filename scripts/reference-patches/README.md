@@ -125,3 +125,19 @@ Copy `build/` and `generated/` from the submodule, then run `build/venv/bin/pyth
 Launch with `scripts/run-reference.py --reference-root <clone>`. The launcher has no marker for this patch.
 Smoke test on xi-trial: with Config > Chat Filters rows 14 to 17 OFF, battle modes 20, 21, 28 and 29 read `[1]` with `split` false.
 Say and linkshell lines read `[1,2]` with `split` false. Turning the rows ON in the same fight removed those four modes after the Chat Filters screen closed.
+
+## Fog and light draw log
+
+`fog-light-drawlog.patch` (sha256 `49bbb69e...9174dfba`, see `fog-light-drawlog.json` and Bead `kuluu-next-fk50.108`) changes only `cap_draw` in `runtime/portable/d3d8.c`.
+It applies at the plain pin `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`. It is commit `c99668e` on branch `kuluu/fog-light-drawlog-20261203`.
+The source clone and Mac mini build are in `/Volumes/Kuluu/src/xi-ref-fog`.
+
+Each draw in an `FFXI_DRAWLOG` capture gains two lines:
+
+- `fogrs en .. table .. vertex .. range .. start .. end .. density .. color .. lighting .. ambient ..`: render states 28, 35, 140, 48, 36, 37, 38, 34, 137 and 139 as the game set them.
+- `lights <n>` and one `[<index> type <t> diffuse <r g b> dir <x y z>]` per enabled light. Type 1 is point, 2 spot, 3 directional. The direction is in world space.
+
+Copy `build/` and `generated/` from the submodule, then run `build/venv/bin/python tools/build_posix.py app --game <install>`.
+Launch with `FFXI_DRAWLOG=<private absolute path> scripts/run-reference.py --reference-root <clone> --reference-profile baseline`.
+Create `<path>.go` to capture one frame. The launcher has no marker for this patch.
+The scene-light record behind the directional scene light is described in `docs/scene-light-record-20261203.json`.

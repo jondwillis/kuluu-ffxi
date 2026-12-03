@@ -288,6 +288,14 @@ On that build each `chat_log` line also has `windows` (`[1]`, `[2]`, `[1,2]` or 
 Call `{"cmd":"chat_log","args":{"since":N,"limit":500}}`. In Lua, call `xi.chat.line_windows()` inside a `text_in` handler.
 It returns nil outside that handler and on builds without known routing. [The patch README](../../../scripts/reference-patches/README.md#chat-line-log-windows) lists what the check omits.
 
+### Fog and light state per draw
+
+`scripts/reference-patches/fog-light-drawlog.patch` applies at the plain pin. It adds two lines per draw to an `FFXI_DRAWLOG` capture.
+`fogrs` gives the fog render states, LIGHTING and AMBIENT. `lights` gives each enabled light's type, diffuse colour and world direction.
+On the Mac mini, `/Volumes/Kuluu/src/xi-ref-fog` holds that build. Lease `build:<clone>` and pass it as `--reference-root`.
+Create `<path>.go` to capture one frame. [The patch README](../../../scripts/reference-patches/README.md#fog-and-light-draw-log) gives the format.
+To read the scene light without a patch, use `xi.memory` at `[0x1065DCBC] + 0x14C`. `docs/scene-light-record-20261203.json` gives the layout.
+
 ### Chat line and picker input
 
 `keys` and `key` inject DirectInput state only. The chat line reads characters as WM_CHAR and Tab or Backspace as WM_KEYDOWN.

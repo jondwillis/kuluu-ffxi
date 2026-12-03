@@ -1,0 +1,67 @@
+{
+ "title": "Reference scene-light record: address, field layout and update rule",
+ "bead": "kuluu-next-fk50.108",
+ "consumer_beads": ["kuluu-next-fk50.15.5", "kuluu-next-8nbt"],
+ "actor": "survey-f8a8-w73",
+ "date_utc": "2026-12-03",
+ "host": "JonathaMini8044.lan",
+ "identities": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (submodule, clean tree)",
+  "game": "30261102_0",
+  "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (retail)",
+  "FFXiMain.unpacked.dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869 (generated/, image base 0x10000000, no relocation applied, so VAs are live guest addresses)",
+  "method": "Static only. Read the instruction comments in generated/all/funcs_*.c and float constants from FFXiMain.unpacked.dll. No generated code is copied into Kuluu.",
+  "related": "docs/sun-direction-observations-20261129.json (sun and moon vectors, mode word, env field names)"
+ },
+ "address": {
+  "environment_pointer": "0x1065DCBC (u32 global). The environment object is [0x1065DCBC].",
+  "record": "[0x1065DCBC] + 0x14C, 0x60 bytes (to +0x1AC). Child environments ([env+4], walked by 0x10188A70) have their own records; the scene light uses the root.",
+  "init_flag": "[0x1065DCBC] + 0x148 (u8). 0: the next update copies the targets with no blend, then sets 1. 0x10188600 clears it on every environment.",
+  "mode_word": "[[0x10457BD8]] (u32). 0x60: blend (normal play). Any other value: snap to the targets."
+ },
+ "layout": {
+  "note": "Offsets are from the environment object. Each entry is four f32 (x, y, z, w). Directions are FFXI world axes, Y down, and point the way the light travels (D = -S, see the related doc).",
+  "set_A_scene_light": {
+   "+0x14C": "direction. D3D light direction for scene-light mode 0. Renormalised after each blend.",
+   "+0x15C": "anchor position (camera_eye - 1000*D sun, or - 900*D moon). Blended, not normalised.",
+   "+0x16C": "light colour (RGB in 0..1, w 1.0). D3D diffuse for mode 0 = this times f32 [[env+0x18]+0x44]."
+  },
+  "set_B": {
+   "+0x17C": "direction, blended and renormalised like +0x14C. D3D light direction for scene-light mode 1.",
+   "+0x18C": "anchor position.",
+   "+0x19C": "light colour. D3D diffuse for mode 1 = this times f32 [[env+0x18]+0x24]."
+  }
+ },
+ "targets": {
+  "sun_or_moon_choice": "Sun while the sun's travel direction has y >= 0 ([env+0xA8] >= 0.0, sun at or above the horizon), moon otherwise. Set B uses [env+0x28], which holds the same value.",
+  "set_A_from": "sun: +0xA4 direction, +0xB4 anchor, +0xE4 colour. moon: +0xC4, +0xD4, +0xF4.",
+  "set_B_from": "sun: +0x24 direction, +0x34 anchor, +0x64 colour. moon: +0x44, +0x54, +0x74.",
+  "colour_sources": "0x10189760 fills +0x64, +0xE4 and the other colour fields from keyframe bytes (byte / 255, w 1.0): +0x64 from keyframe +0x0C..+0x0E, +0xE4 from keyframe +0x2C..+0x2E."
+ },
+ "update_rule": {
+  "where": "0x10188CF0 (celestial update), called by 0x10188BD0 with the clock global [0x1065DCD0], from the walk 0x10188A70 that 0x1018CE30 starts on [0x1065DCBC].",
+  "skip": "If bit 0 of [[env+0x18]] is set, or 0x10188BD0 finds no keyframe set, the record takes the preset sun values (+0xA4.., +0x24..) with no clock computation.",
+  "snap_mode": "Mode word not 0x60: all six vectors are copied from the chosen targets.",
+  "blend_mode": "Mode word 0x60, init flag set: for each set, delta = target_dir - dir; dir += 0.1 * delta; dir = normalize(dir); k = |dot(delta, dir)|. anchor += 0.1 * (target_anchor - anchor). If k > 0.5, colour *= 0.7; otherwise colour += 0.1 * (target_colour - colour). x, y and z only; w is not changed.",
+  "constants": "0.1 = 0x3DCCCCCD and 0.7 = 0x3F333333 (immediates), 0.5 at 0x1032AA08, 0.0 at 0x1032A5D8, pi 3.1415 at 0x1032AD30, 2pi 6.283 at 0x1032AD2C.",
+  "rate_unknown": "The blend runs once per call of 0x10188CF0. Its call rate (per frame or per fixed tick) was not measured. A live read gives the real-time trajectory."
+ },
+ "consumers": {
+  "0x1018CF70": "builds one D3DLIGHT8 (Type 3 directional) through 0x1018A270(light, mode). Mode 0 reads set A, mode 1 reads set B. Ambient RGB comes from the global 0x1065DBEC. Specular is 0.",
+  "0x1018A270_flag": "If u32 [[0x1065DCBC] - 0x1C] is not 1, the light is a fixed white (diffuse 255.0, direction (0, 1, 0)) and the record is not read. The meaning of that word is not known.",
+  "0x10185A90": "scene light setup. Calls 0x1018CF70 with mode 0 when its two-light flag (renderer +0x394A4) is 0, then the game SetLight wrapper 0x1000BF30 (IDirect3DDevice8::SetLight, vtable +0xB0) and LightEnable (+0xB8).",
+  "0x1018A140": "two-light branch: a sun light (direction +0xA4, colour +0xE4) and a moon light (+0xC4, +0xF4), both times [[env+0x18]+0x44], unblended. The record is not used there.",
+  "other_callers_of_0x1018CF70": "0x100467E0, 0x100A57F0, 0x1017CAE0 (modes not classified)."
+ },
+ "xi_memory_read": {
+  "recipe": "local env = xi.memory.read_uint32(0x1065DCBC); local dx = xi.memory.read_float(env + 0x14C); local dy = xi.memory.read_float(env + 0x150); local dz = xi.memory.read_float(env + 0x154). Read the colour at env + 0x16C..0x174 and the mode word at xi.memory.read_uint32(xi.memory.read_uint32(0x10457BD8)).",
+  "to_bevy": "Kuluu maps FFXI to Bevy as (x, -y, -z). The direction to the light is -D.",
+  "cross_check": "With the fog-light draw-log patch (scripts/reference-patches/fog-light-drawlog.patch), the lights line of a lit world draw gives the D3D direction as set. It should equal +0x14C while the two-light branch is off."
+ },
+ "unresolved": [
+  "Live read of the record across 05:50 to 06:10 and 17:50 to 18:10 (fk50.15.5) was not done in this static pass.",
+  "Call rate of the blend (frames or ticks).",
+  "Meaning of the word at [0x1065DCBC] - 0x1C and when the renderer two-light flag (+0x394A4) is set.",
+  "Which draws use mode 1 (set B) and how the keyframe colours +0x64 and +0xE4 differ in use."
+ ]
+}

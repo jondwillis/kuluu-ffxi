@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "origin": "survey-f8a8-w73, 2026-12-03, Bead kuluu-next-fk50.108",
+  "source_evidence": "commit c99668e on branch kuluu/fog-light-drawlog-20261203 in /Volumes/Kuluu/src/xi-ref-fog",
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "sha256": "49bbb69e7294fdb782cf43358b29019439df7d6195fc9642d74d99c39174dfba",
+  "files": ["runtime/portable/d3d8.c"],
+  "reuse": "Platform-host patch only (cap_draw in the d3d8 layer). No generated or original game code included.",
+  "application": [
+    "Clone the pin into an isolated directory and lease build:<clone>.",
+    "git apply this patch; git apply --check passes at the pin.",
+    "Copy build/ and generated/ from the submodule, then run build/venv/bin/python tools/build_posix.py app --game <install>.",
+    "Launch with FFXI_DRAWLOG=<private absolute path> scripts/run-reference.py --reference-root <clone> --reference-profile baseline.",
+    "Create <path>.go to capture the next frame (checked every 30 frames)."
+  ],
+  "output": [
+    "  fogrs en <FOGENABLE> table <FOGTABLEMODE> vertex <FOGVERTEXMODE> range <RANGEFOGENABLE> start <f> end <f> density <f> color <FOGCOLOR hex> lighting <LIGHTING> ambient <AMBIENT hex>",
+    "  lights <n> [<index> type <1 point|2 spot|3 directional> diffuse <r g b> dir <x y z>] ..."
+  ],
+  "limitations": [
+    "Values are the device state the game set, not the back end's effective fog (see the existing 'fog a/b' fields).",
+    "Light directions are D3D world space as set; positions, range and attenuation are not printed.",
+    "The capture covers one frame per .go file; it does not give timing."
+  ]
+}

@@ -43,8 +43,8 @@ were measured in survey-485f-w22. Only the Kuluu halves are open.
 9. Capture on a lightly loaded host. w15 ran at load 17-25 and got 5-20 s per screenshot. Check `uptime` before the hold.
    Use `scripts/capture_windows.py` at 30 fps for the swap. It needs Screen Recording permission for the agent host (w15 saw TCC -3801).
    If it returns white Kuluu frames, use `scripts/capture_keydrive.py` for Kuluu (kuluu-next-qjb7).
-10. Missing pieces, none of which blocks a pixel pairing (see "Tool gaps" at the end):
-    the fog and light draw-log patch is not in git, and the reference scene-light record address is not recorded.
+10. The fog and light draw-log patch is `scripts/reference-patches/fog-light-drawlog.patch` (kuluu-next-fk50.108).
+    The scene-light record is at `[0x1065DCBC] + 0x14C` (`docs/scene-light-record-20261203.json`). Neither blocks a pixel pairing.
 
 ## Order of work
 
@@ -151,8 +151,11 @@ Expected: the reference light direction swings by a 0.1-per-update blend. It tra
 Kuluu mixes linearly over about 24 s. From w30, Kuluu shows a luminance step of about +25 percent within 4 real seconds at 18:01,
 and the reference stays smooth. Measure per-frame mean luminance of the actor (crop on the character) and of the sunlit ground.
 Plot the time series for both clients. State which light still steps (direction or colour).
-Optional reference read: the reference scene-light record direction by `xi.memory` at each sample. This needs the record address
-(not recorded; see "Tool gaps"). Skip it unless the address exists.
+Optional reference read: the scene-light record by `xi.memory` at each sample (the pinned build is enough, no patch).
+`env = read_uint32(0x1065DCBC)`. Direction: three f32 at `env + 0x14C`. Colour: three f32 at `env + 0x16C`.
+Mode word: `read_uint32(read_uint32(0x10457BD8))`, 0x60 in normal play. Layout and update rule: `docs/scene-light-record-20261203.json`.
+The colour is multiplied by 0.7 per update while the direction still swings (|dot(delta, dir)| > 0.5). That can show as a dim dip at the swap.
+Record the direction and colour per sample with the frame time. This is the fk50.15.5 trajectory.
 
 Between runs: no restore is needed. The next `!addtime` is absolute.
 
@@ -227,11 +230,12 @@ Restore: `!addtime 0`.
 
 ## 11. Launch 2 (optional): draw-log recipes
 
-Run only if the draw-log reference clone exists. The w22 clone `/Volumes/Kuluu/src/xi-ref-fog` holds only `third_party` on this host and the
-patch `artifacts/survey-485f/w22/fog-light-draw-log.patch` is not in this checkout. Rebuild first (pre-hold task, not part of the hold):
-isolated clone of the pin, apply the patch that prints per-draw FOGENABLE, FOGTABLEMODE, FOGSTART, FOGEND, FOGCOLOR, light count and light
-types in `cap_draw`, build, and launch with `scripts/run-reference.py --reference-root <clone> --reference-profile baseline` and
-`FFXI_DRAWLOG=<private absolute path>`. Record the patch hash. Treat this reference as a labelled local modification.
+The patch is `scripts/reference-patches/fog-light-drawlog.patch` (sha256 `49bbb69e...9174dfba`). Its README section gives the output format.
+On the Mac mini the built clone is `/Volumes/Kuluu/src/xi-ref-fog` (pin plus commit `c99668e`). Lease `build:/Volumes/Kuluu/src/xi-ref-fog`.
+Elsewhere, rebuild first (pre-hold task): isolated clone of the pin, `git apply` the patch, copy `build/` and `generated/`, build the app.
+Launch with `FFXI_DRAWLOG=<private absolute path> scripts/run-reference.py --reference-root <clone> --reference-profile baseline`.
+Create `<path>.go` to capture one frame. Read the `fogrs` and `lights` lines of each draw.
+Record the patch hash. Treat this reference as a labelled local modification.
 
 Config pages remember their last page. Use Config > Misc. 2 > Clipping Plane. Drive the slider with Left and Right (w22 method).
 
@@ -252,8 +256,7 @@ verdict (matched, different, unpaired) with a reason class for any difference.
 
 ## Tool gaps
 
-- The fog and light draw-log patch is not in git and not on this host. Filed as kuluu-next-fk50.108.
-  It does not block G1 to G6, which pair by pixels.
-- The reference scene-light record address is not recorded in `docs/sun-direction-observations-20261129.json`. Same Bead.
+- Closed by kuluu-next-fk50.108: the draw-log patch is `scripts/reference-patches/fog-light-drawlog.patch`,
+  and the scene-light record is in `docs/scene-light-record-20261203.json`. The blend call rate is still unmeasured.
 - `camera_view.py` is not yet live-checked (kuluu-next-xjqd). Section 2, step 3 does that check at the start of the hold.
 - No moon-phase tool is missing. `!addtime` with 84-day multiples fixes the phase (section 9).

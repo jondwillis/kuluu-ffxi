@@ -1,0 +1,46 @@
+From c99668e86582bf24cc076e8a42fbabf72325cb6b Mon Sep 17 00:00:00 2001
+From: Jon Willis <jondwillis@gmail.com>
+Date: Wed, 2 Dec 2026 23:17:46 -0800
+Subject: [PATCH] Log the fog render states and enabled lights of each captured
+ draw
+
+FFXI_DRAWLOG draw logs gain two lines per draw: the fog render states as
+the game set them (enable, table and vertex mode, range, start, end,
+density, colour) with LIGHTING and AMBIENT, and the enabled lights with
+type, diffuse colour and world direction.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ runtime/portable/d3d8.c | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/runtime/portable/d3d8.c b/runtime/portable/d3d8.c
+index d3af04d..a875d93 100644
+--- a/runtime/portable/d3d8.c
++++ b/runtime/portable/d3d8.c
+@@ -3184,6 +3184,22 @@ static void cap_draw(GfxDraw* d, uint32_t prim, uint32_t count, uint32_t first,
+     g_cap_inset = 0;
+     fprintf(f, " z %u/%u func %u fog %u/%u lit %u caster %u water %u", d->depth.zenable, d->depth.zwrite, d->depth.zfunc, d->fs.fog,
+         d->vs.fog_vertex, d->vs.lighting, d->caster, d->water);
++    /* the fog render states as the game set them: FOGENABLE, FOGTABLEMODE, FOGVERTEXMODE, RANGEFOGENABLE,
++     * FOGSTART, FOGEND, FOGDENSITY, FOGCOLOR; then the enabled lights (type 1 point, 2 spot, 3
++     * directional) with their diffuse colour and their direction as set, in the world */
++    fprintf(f, "\n  fogrs en %u table %u vertex %u range %u start %.3f end %.3f density %.6f color %08x lighting %u ambient %08x",
++        crs[28], crs[35], crs[140], crs[48], u2f(crs[36]), u2f(crs[37]), u2f(crs[38]), crs[34], crs[137], crs[139]);
++    uint32_t nl = 0;
++    for (int i = 0; i < g_light_top; ++i)
++        nl += g_dev.cur.light[i].enabled != 0;
++    fprintf(f, "\n  lights %u", nl);
++    for (int i = 0; i < g_light_top; ++i)
++    {
++        const uint32_t* v = g_dev.cur.light[i].v;
++        if (g_dev.cur.light[i].enabled)
++            fprintf(f, " [%d type %u diffuse %.3f %.3f %.3f dir %.4f %.4f %.4f]", i, v[0], u2f(v[1]), u2f(v[2]), u2f(v[3]),
++                u2f(v[16]), u2f(v[17]), u2f(v[18]));
++    }
+     if (!d->vs.rhw)
+     {
+         const float* P = g_dev.cur.xf[3];
+-- 
+2.48.1
+
