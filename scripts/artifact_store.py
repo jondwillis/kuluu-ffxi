@@ -21,6 +21,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -210,10 +211,18 @@ def newest_change(path, hours):
 
 
 def open_handles(path):
-    result = subprocess.run(['lsof', '-n', '-P', '+D', str(path)], capture_output=True, text=True)
-    if result.returncode not in (0, 1) or result.stderr.strip():
-        fail(f'could not establish open handles: {result.stderr.strip()}')
-    return bool(result.stdout.strip())
+    """Return the first holder as `command pid`, or None. One retry skips short-lived readers such as indexers."""
+    for attempt in range(2):
+        result = subprocess.run(['lsof', '-n', '-P', '+D', str(path)], capture_output=True, text=True)
+        if result.returncode not in (0, 1) or result.stderr.strip():
+            fail(f'could not establish open handles: {result.stderr.strip()}')
+        lines = result.stdout.strip().splitlines()[1:]
+        if not lines:
+            return None
+        if attempt == 0:
+            time.sleep(5)
+    fields = lines[0].split()
+    return f'{fields[0]} pid {fields[1]}'
 
 
 def tracked_names():
@@ -252,8 +261,9 @@ def eligible(name, *, idle_hours=IDLE_HOURS, tracked=None):
     leased = lease_conflict(name)
     if leased:
         return f'live lease: {leased}'
-    if open_handles(path):
-        return 'open handles'
+    holder = open_handles(path)
+    if holder:
+        return f'open handles: {holder}'
     return None
 
 
@@ -267,9 +277,7 @@ def copy_verified(source, destination, manifest):
     if destination.exists() or destination.is_symlink():
         fail(f'destination exists: {destination}')
     partial = destination.with_name(destination.name + PARTIAL)
-    if partial.exists():
-        shutil.rmtree(partial)
-    rsync(source, partial)
+    rsync(source, partial)  # tops up an interrupted copy; the manifest comparison decides whether it is complete
     copied = manifest_of(partial, workers=8)
     if comparable(copied) != comparable(manifest):
         fail(f'copy does not match its manifest; kept for inspection: {partial}')
@@ -432,21 +440,35 @@ def plan(min_bytes=MIN_BYTES, idle_hours=IDLE_HOURS):
     return sorted(rows, key=lambda row: -row['bytes'])
 
 
-def offload_until(free_target_gib, tier_name, idle_hours, replicate_to=None):
-    results = []
-    for row in plan(idle_hours=idle_hours):
-        if shutil.disk_usage(ARTIFACTS).free >= free_target_gib * 2 ** 30:
-            break
-        if row['blocked']:
-            results.append({'name': row['name'], 'skipped': row['blocked']})
-            continue
+def offload_until(free_target_gib, tier_name, idle_hours, jobs=1):
+    """Offload the largest idle directories, `jobs` at a time, until the local free target is met.
+
+    Small files make one SMB copy latency-bound, so concurrent copies raise throughput.
+    The stop test counts bytes still being copied as pending, so the run does not overshoot.
+    """
+    rows = plan(idle_hours=idle_hours)
+    results = [{'name': r['name'], 'skipped': r['blocked']} for r in rows if r['blocked']]
+    queue = [r for r in rows if not r['blocked']]
+    pending, guard = [0], threading.Lock()
+
+    def work(row):
+        with guard:
+            free = shutil.disk_usage(ARTIFACTS).free
+            if free + pending[0] >= free_target_gib * 2 ** 30:
+                return None
+            pending[0] += row['bytes']
         try:
             entry = offload(row['name'], tier_name, idle_hours=idle_hours)
-            results.append({'name': row['name'], 'offloaded': entry['bytes']})
-            print(json.dumps(results[-1]), flush=True)
+            outcome = {'name': row['name'], 'offloaded': entry['bytes']}
         except (RuntimeError, OSError, subprocess.SubprocessError) as error:
-            results.append({'name': row['name'], 'failed': str(error)})
-            print(json.dumps(results[-1]), flush=True)
+            outcome = {'name': row['name'], 'failed': str(error)}
+        with guard:
+            pending[0] -= row['bytes']
+        print(json.dumps(outcome), flush=True)
+        return outcome
+
+    with ThreadPoolExecutor(jobs) as pool:
+        results += [r for r in pool.map(work, queue) if r]
     return results
 
 
@@ -478,6 +500,7 @@ def main(argv=None):
         command.add_argument('--idle-hours', type=float, default=IDLE_HOURS)
         if name == 'offload':
             command.add_argument('--until-free-gib', type=float, help='offload largest idle directories until this much is free')
+            command.add_argument('--jobs', type=int, default=1, help='directories to copy at the same time')
     for name in ('adopt', 'fetch'):
         sub.add_parser(name).add_argument('names', nargs='+')
     args = parser.parse_args(argv)
@@ -493,7 +516,7 @@ def main(argv=None):
                 elif args.command == 'relink':
                     result = relink()
                 elif args.command == 'offload' and args.until_free_gib:
-                    result = offload_until(args.until_free_gib, args.tier, args.idle_hours)
+                    result = offload_until(args.until_free_gib, args.tier, args.idle_hours, args.jobs)
                 elif args.command == 'offload':
                     result = [offload(n, args.tier, idle_hours=args.idle_hours) for n in args.names]
                 elif args.command == 'replicate':
