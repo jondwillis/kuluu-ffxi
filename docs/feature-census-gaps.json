@@ -19642,9 +19642,12 @@
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-03 survey-19ec split",
-    "route_w21": "Two characters on xi-trial, one per client, issuer staged per reachability/state; the Kuluu Mute List (kuluu-next-1yjl.69) is the fix for the expected difference, not a prerequisite for the paired observation."
+    "route_w21": "Two characters on xi-trial, one per client, issuer staged per reachability/state; the Kuluu Mute List (kuluu-next-1yjl.69) is the fix for the expected difference, not a prerequisite for the paired observation.",
+    "route_w48": "Blocked: LSB getMasteryRank() is a stub returning 1 and the server never sends notices 311/313 or lists a Mute List (aman.cpp). No GM route; needs Bead kuluu-next-njac (docs/two-client-social-fixtures-20261203.md).",
+    "w48": "survey-5ef9-w48 2026-12-03"
    },
-   "residual_of": "Assist moderation: charlnk Warn, Thumbs Up and Mute gates on received Assist lines, and the c2s 0x0B7 replies 306-315"
+   "residual_of": "Assist moderation: charlnk Warn, Thumbs Up and Mute gates on received Assist lines, and the c2s 0x0B7 replies 306-315",
+   "needs": "kuluu-next-njac"
   },
   {
    "family": "chat",
@@ -19660,7 +19663,9 @@
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-social3 (split)",
-    "route_w21": "Two characters on xi-trial, one per client, issuer staged per reachability/state; the Kuluu Mute List (kuluu-next-1yjl.69) is the fix for the expected difference, not a prerequisite for the paired observation."
+    "route_w21": "Two characters on xi-trial, one per client, issuer staged per reachability/state; the Kuluu Mute List (kuluu-next-1yjl.69) is the fix for the expected difference, not a prerequisite for the paired observation.",
+    "route_w48": "Reachable with database staging, no build: reply 317/318 come from char var [ASSIST]Eligible vs playtime at zone-in; muted sender is silently dropped (char_flags.muted=1 plus [ASSIST]Muted var). Reply 316 is never sent by LSB: split it to a provider fixture (Bead kuluu-next-njac). SQL and save/restore in docs/two-client-social-fixtures-20261203.md F3.",
+    "w48": "survey-5ef9-w48 2026-12-03"
    },
    "residual_of": "chat: Assist channel (/assistj, /assiste) delivery and Assist chat warnings",
    "scorecard_rows": []
@@ -20440,7 +20445,9 @@
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable",
-    "discovered": "2026-12-03 survey-19ec-am1 (split)"
+    "discovered": "2026-12-03 survey-19ec-am1 (split)",
+    "route_w48": "Second reference account: 'lease.py acquire --pool reference' beside the pair; no build. Launch only when host load admits two reference clients (docs/two-client-social-fixtures-20261203.md F4).",
+    "w48": "survey-5ef9-w48 2026-12-03"
    },
    "scorecard_rows": []
   },
@@ -20692,7 +20699,9 @@
     "survey_2026_12_01_xh": "blocked: needs a second actor in bazaar, treasure pool, synthesis or fishing; not staged.",
     "survey_2026_12_01_xh2": "blocked: needs a second actor in bazaar, treasure pool, synthesis or fishing; not staged.",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial, two chars. Config > Chat Filters > System Lv. set 0..3 on B (Config list remembers last page). A opens bazaar (set price, /bazaar); B browses and buys (0x105/0x106/0x107 bazaar notices). At Lv0/1 also unequip to see 'Equipment removed.'. Countdown and lot-result parts: server-only on LSB (filter bits stored via c2s 0x0DB but no consumer); exclusion candidate for those sub-parts with that reason. Others' synthesis results are filtered server-side (LSB isPacketFiltered s2c 0x070). Evidence: LSB CCharEntity::isPacketFiltered only checks others_synthesis_and_fishing_results; other chatfilter bits are stored but unused.",
-    "static_pass_h25": "2026-12-02 survey-485f-h25: a client-side level table filters system lines by level (Lv1 examines and stares; Lv2 adds the bazaar looking lines; Lv3 adds logout and shutdown countdowns and Friend List status). This corrects the earlier server-side inference. Lot results bit has no client reader and LSB does not act on it, so it may be an exclusion candidate. Others' synthesis is filtered on the server, and Kuluu never sends that bit. Recipe R4 is in artifacts/survey-485f/h25/spec.md. Source-derived and unobserved."
+    "static_pass_h25": "2026-12-02 survey-485f-h25: a client-side level table filters system lines by level (Lv1 examines and stares; Lv2 adds the bazaar looking lines; Lv3 adds logout and shutdown countdowns and Friend List status). This corrects the earlier server-side inference. Lot results bit has no client reader and LSB does not act on it, so it may be an exclusion candidate. Others' synthesis is filtered on the server, and Kuluu never sends that bit. Recipe R4 is in artifacts/survey-485f/h25/spec.md. Source-derived and unobserved.",
+    "staging_w48": "Lot results: party both characters, then '!exec player:addTreasure(4096)' (needs a party pool; proven for solo only). Countdown: '!exec player:countdown(20)' (bar; chat line unobserved). Others' hits need the held mob (Bead kuluu-next-ktv1). Recipe: docs/two-client-social-fixtures-20261203.md F1.",
+    "w48": "survey-5ef9-w48 2026-12-03"
    },
    "reason": "Open: unpaired."
   },
@@ -21133,7 +21142,9 @@
     "reachable_on_xi_trial": "yes: others' melee lines (modes 25/26 in party, 40/41 outside) draw on the reference at baseline for chars 9/10 (w99 baseline_check); chars 11/12 did not draw them.",
     "staging": "South Gustaberg (107), Surveyref (reference observer) and Surveynat (fighter) unpartied, one Huge Hornet. Chat Filters row N maps to chatfilters_1 bit N-6, so bits 0 and 1 are the rows whose index is 6 and 7. First sample a baseline fight for 60 s and count modes 40/41. Then set each of the two rows ON alone and sample again, then both ON. Capture post-filter chat_log modes on the reference and log-window screenshots in Kuluu; record which melee mode disappears. Restore: rows default.",
     "kuluu_state": "no consumer for chatfilters_1 bits 0-1.",
-    "triaged": "survey-5ef9-w4 2026-12-03"
+    "triaged": "survey-5ef9-w4 2026-12-03",
+    "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Replaces the South Gustaberg staging above.",
+    "w48": "survey-5ef9-w48 2026-12-03"
    }
   },
   {
@@ -21152,7 +21163,9 @@
     "reachable_on_xi_trial": "yes: two characters and a GM-placed mob on the shared trial server; recipe ran in w2 and w99 (docs/survey-4ce9-w2-chat-filters-20261203.json, docs/config-chat-filters-foes-w99-20261203.json).",
     "staging": "South Gustaberg (zone 107), chars 9/10 Surveyref (reference) and Surveynat (Kuluu), NOT partied. Put both next to one Huge Hornet or Tunnel Worm ('!exec' setPos beside the mob on the reference side). Surveynat engages; Surveyref observes. Toggle Chat Filters foes rows 30-35 one at a time (rest default), 60 s per step, and add foe lines the earlier runs never produced: a mob skill that inflicts a status ('!mobskill' with a status effect on the other player) and the defeat line. Capture the reference chat_log modes after filtering and list the mode that vanishes per row. Run the non-party samples before any party sample, because the reference crashed (SIGBUS) in the party state. Repeat in Kuluu with log-window screenshots, since Kuluu chat_line events are pre-filter. Restore: all rows default.",
     "kuluu_state": "ChatFilterPolicy consumes only battle modes 20, 21, 25, 26, 28, 29, 32, 33 (kuluu-next-1yjl.76 covers row 36 only).",
-    "triaged": "survey-5ef9-w4 2026-12-03"
+    "triaged": "survey-5ef9-w4 2026-12-03",
+    "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Replaces the South Gustaberg staging above; use !mobskill 309 for status lines.",
+    "w48": "survey-5ef9-w48 2026-12-03"
    },
    "reachability": "reachable on xi-trial: see triage.staging"
   },
@@ -21172,7 +21185,9 @@
     "reachable_on_xi_trial": "yes: Log rows are client-local; the resist line needs one character and a monster.",
     "staging": "South Gustaberg (107), one character per client, Multi-window on. Set Log Window 1 For Self resist rows ON and Window 2 OFF. Cause own resist lines: '!changejob' to a level-99 caster and cast Slow or Paralyze on a monster until a resist line prints, or have a monster use a status skill on the character. Read the window and mode of each line on the reference (chat_log) and from Kuluu screenshots. Then swap the two windows and finish with Log > Default (Yes). Kuluu has one log window (kuluu-next-vxne.47), so its half is a single screenshot of the lines.",
     "kuluu_state": "single log window, no routing.",
-    "triaged": "survey-5ef9-w4 2026-12-03"
+    "triaged": "survey-5ef9-w4 2026-12-03",
+    "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Needs the chat-line-windows build (F2: /Volumes/Kuluu/src/xi-ref-chatwin, commit 813fd32, exe sha256 e098cdd3...cec65d); use !mobskill 309 (Spore, Paralysis) until a resist line prints.",
+    "w48": "survey-5ef9-w48 2026-12-03"
    }
   },
   {
@@ -21191,7 +21206,9 @@
     "reachable_on_xi_trial": "yes: client-local Log rows; system lines come from commands.",
     "staging": "Any zone, one character per client, Multi-window on. Set the System rows ON in Window 1 and OFF in Window 2, produce a mode 122 error line (an unknown /tell target) and a mode 157 command echo, and read the window of each line. Flip the two windows and repeat. End with Log > Default (Yes). Capture reference chat_log mode and window plus Kuluu screenshots.",
     "kuluu_state": "single log window, no routing.",
-    "triaged": "survey-5ef9-w4 2026-12-03"
+    "triaged": "survey-5ef9-w4 2026-12-03",
+    "staging_w48": "Needs no mob. Use the chat-line-windows reference build (docs/two-client-social-fixtures-20261203.md F2: /Volumes/Kuluu/src/xi-ref-chatwin, commit 813fd32, exe sha256 e098cdd3...cec65d); w33 drops came from leftover clients on the account, not from this build.",
+    "w48": "survey-5ef9-w48 2026-12-03"
    }
   },
   {
