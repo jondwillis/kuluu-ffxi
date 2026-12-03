@@ -1,0 +1,61 @@
+{
+ "identity": {
+  "date": "2026-12-03",
+  "worker": "survey-f8a8-w81",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-4y3c",
+  "server": "lock server xi-survey (LSB 73e01519 image); evidence is synthetic provider (not LSB-produced behaviour).",
+  "reference": "reference/xi-on-anything pin 4cb22de, game 30261102_0, baseline profile, control port 54370",
+  "kuluu": "target/debug/kuluu, key-drive port 54371, agent socket /tmp/kuluu-w81.sock",
+  "characters": "Reference Surveytwor (sv2ref1114, charid 11), Kuluu Surveytwon (sv2nat1114, charid 12). Faulpie id 17719379 index 83.",
+  "evidence_dir": "artifacts/survey-f8a8-w81/ (git-ignored: ref w5r/w6r screenshots, w5r presses/frames json, kuluu events.jsonl, helper scripts)",
+  "limits": "W2 not run (time and host load 8-12; w77 crash cause not isolated). W5 unpaired: neither control-port keys nor SDL key events scored on the reference; golden variant not run; real server 0x115 cannot be held back. W6 synthesis hook cannot fire: record 57 is never taken (LSB hasEminenceRecord stays false after setEminenceProgress; the reference Objective List lacks it), so on-site synthesis is unobserved on both clients."
+ },
+ "scenarios": [
+  {
+   "id": "escutcheon-query",
+   "member_bead": "kuluu-next-f6s0.29.8",
+   "result": "match",
+   "reference_and_kuluu": "Talk to Faulpie with an order held: both clients show the same order lines, then the query 'Everything okay?' with 'Everything's great!' and 'It could be better...' and the same reply to each choice.",
+   "scorecard_rows": [
+    "craft: Crafting Escutcheon: event 3581 query 'Everything okay?' and its two choices after the order lines (fixture order, synthetic provider)"
+   ],
+   "frames": "ref w6r-*; kuluu w6k-*"
+  },
+  {
+   "id": "escutcheon-wrapper-lines",
+   "member_bead": "kuluu-next-f6s0.29.8",
+   "result": "match, one difference",
+   "reference_and_kuluu": "Wrapper reminder lines and 'Delivery: order accepted away from the customer.' display identically (mode 121); delivery clears synEscIdx on both characters. The RoE placeholder differs: reference 'Total Successful Synthesis Attempts', Kuluu '<record>'. The delivery destination difference (blank vs West Ronfaure) is already scored by w77 under f6s0.29.7.",
+   "scorecard_rows": [
+    "craft: Crafting Escutcheon: wrapper reminder lines and away-from-customer delivery line (synthetic provider, mode 121)",
+    "craft: Crafting Escutcheon: Records of Eminence placeholder names record 57 in the wrapper line (synthetic provider)"
+   ],
+   "frames": "ref w6d-r2; kuluu w6d-*"
+  },
+  {
+   "id": "escutcheon-onsite-synthesis",
+   "member_bead": "kuluu-next-f6s0.29.8",
+   "result": "unpaired",
+   "reference_and_kuluu": "Reference synthesis UI works (menu, crystal, grid, materials, result line) but the order hook did not fire. Cause: record 57 is never taken. Fix filed as kuluu-next-f6s0.29.18.",
+   "scorecard_rows": [],
+   "frames": "ref w6r-*"
+  },
+  {
+   "id": "fishing-arrow-scoring",
+   "member_bead": "kuluu-next-dwfc.2.2",
+   "result": "unpaired",
+   "reference_and_kuluu": "The server 0x115 arrives 14-16 s after /fish. No key route moved the gauge beyond drain on the reference. Key route Bead kuluu-next-dwfc.2.8; hold-back shim Bead kuluu-next-dwfc.2.7.",
+   "scorecard_rows": [],
+   "frames": "ref w5r-*"
+  },
+  {
+   "id": "fish-ranking-entry",
+   "member_bead": "kuluu-next-f6s0.29.11",
+   "result": "not run",
+   "reference_and_kuluu": "Not run in this hold (time and capacity).",
+   "scorecard_rows": [],
+   "frames": ""
+  }
+ ]
+}

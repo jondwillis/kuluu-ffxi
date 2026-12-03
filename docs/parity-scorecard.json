@@ -28247,6 +28247,32 @@
    "reason_class": "needs-fix",
    "reason": "The reference shows the gun 0.47 to 0.60 s (mean 0.55 s) after the swords vanish, as 15 routine frames at 30 FPS. Kuluu shows the gun 0.04 to 0.08 s after (mean 0.05 s), within 1 to 2 frames. Needs-fix on kuluu-next-dwfc.4.13: hide the slot at stage start and show at expiry for a timed value-0 stage.",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon: event 3581 query 'Everything okay?' and its two choices after the order lines (fixture order, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.8",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w81), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference pin 4cb22de baseline profile, Kuluu target/debug/kuluu (menu baseline), game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w81-20261203.json; artifacts/survey-f8a8-w81/ (git-ignored).",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon: wrapper reminder lines and away-from-customer delivery line (synthetic provider, mode 121)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.8",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w81), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference pin 4cb22de baseline profile, Kuluu target/debug/kuluu (menu baseline), game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w81-20261203.json; artifacts/survey-f8a8-w81/ (git-ignored). Lines come from the overlay wrapper called directly; the synthesis hook did not fire.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon: Records of Eminence placeholder names record 57 in the wrapper line (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.5",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w81), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference pin 4cb22de baseline profile, Kuluu target/debug/kuluu (menu baseline), game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w81-20261203.json; artifacts/survey-f8a8-w81/ (git-ignored).",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference prints 'Records of Eminence: Total Successful Synthesis Attempts.'. Kuluu prints 'Records of Eminence: <record>.' with the record name unresolved. Owner 0x8c.5 (record name resolution)."
   }
  ]
 }

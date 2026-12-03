@@ -17418,7 +17418,7 @@
    "owner_bead": "kuluu-next-f6s0.29.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w77 2026-12-03 the reference query choices after 'So, how is the request going?' were not read; Kuluu shows 'Everything okay?' with two choices.",
+   "state": "scored 2026-12-03 (survey-f8a8-w81): query and choices paired, match",
    "reason": "Read the reference query text and choices of event 3581 and the delivery Talk, then compare.",
    "residual_of": "craft: Crafting Escutcheon quest: natural customer-order assignment",
    "triage": {
@@ -17429,8 +17429,9 @@
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): no bundle yet; propose adding kuluu-next-f6s0.29.8 to kuluu-next-4y3c",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Registry route gm-command replay on Faulpie (zone 230, event 3581). Natural order assignment is server order state with no LSB logic; the replay shows only the client side. Bead kuluu-next-f6s0.29.8 in lock bundle kuluu-next-4y3c."
    },
-   "needs": "kuluu-next-4y3c",
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "craft: Crafting Escutcheon: event 3581 query 'Everything okay?' and its two choices after the order lines (fixture order, synthetic provider)"
+   ]
   },
   {
    "family": "craft",
@@ -17441,7 +17442,7 @@
    "owner_bead": "kuluu-next-f6s0.29.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w77 2026-12-03 the fixture synthesis hook did not fire on the reference (no 'Order done' line, synEscState stayed 1 after two successful syntheses of item 851, probe on xi.roe.onRecordTrigger printed nothing); Kuluu synthesis not run.",
+   "state": "open: survey-f8a8-w81 2026-12-03 the synthesis hook cannot fire because record 57 is never taken; the reference synthesis UI and result line work. Unobserved on both clients.",
    "reason": "Synthesize the ordered item at the customer location and record the synthesis, delivery and reward lines on both clients.",
    "residual_of": "craft: Crafting Escutcheon quest: proximity reminder under a forced replay",
    "triage": {
@@ -17452,7 +17453,7 @@
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): no bundle yet; propose adding kuluu-next-f6s0.29.8 to kuluu-next-4y3c",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Same replay as the assignment gap, then synthesis inside and outside the customer radius with !addtime-free staging (!setskill, !additem). Bead kuluu-next-f6s0.29.8 in lock bundle kuluu-next-4y3c."
    },
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-f6s0.29.18"
   },
   {
    "family": "npc",
@@ -17486,7 +17487,7 @@
    "owner_bead": "kuluu-next-f6s0.29.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w77 2026-12-03 not run; the map server crashed at the !addfish step (tombstone 'terminate called without an active exception', last packet 0x00B5), so no entry was staged. Retry with the entry staged by SQL.",
+   "state": "open: survey-f8a8-w81 2026-12-03 not run (time and host load); w77 crash at !addfish still unisolated. Retry with the entry staged by SQL or !exec id 4469.",
    "reason": "Enter a qualifying catch with Chenon and record the entry menu, confirmation and lines on both clients.",
    "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules",
    "triage": {
@@ -18768,7 +18769,7 @@
    "owner_bead": "kuluu-next-dwfc.2.2",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w77 2026-12-03 unpaired; an injected 0x115 reached both clients but no arrow input registered on the reference, and the golden variant was not run. Kuluu applied the injected 0x115 and the server 0x115 then replaced it; the reference behaviour is unobserved.",
+   "state": "open: survey-f8a8-w81 2026-12-03 no reference key route scored an arrow (keys and SDL events); the server 0x115 cannot be held back. Golden variant in the residual gap below.",
    "reason": "Drive arrow inputs against a known 0x115 and compare the gauge on both clients.",
    "residual_of": "craft: Fight scoring, warning and timeout on the November pin (4cb22de, game 30261102_0)",
    "triage": {
@@ -18777,7 +18778,7 @@
     "discovered": "2026-12-02 survey-fish1",
     "staging": "Lock server with a 0x115 overlay (known stamina, delay, rate); press the shown direction, then the wrong one; video of the gauge."
    },
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-dwfc.2.7"
   },
   {
    "family": "craft",
@@ -19265,6 +19266,26 @@
    "residual_of": "Indoor lighting when the zone environment record sets the indoor bit",
    "scorecard_rows": [],
    "needs": "kuluu-next-8nbt"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fight arrow scoring on the November pin: golden arrow variant with known intuition",
+   "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-dwfc.2.2",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open: survey-f8a8-w81 2026-12-03 golden variant not run; it needs a known 0x115 held at the hook wait.",
+   "reason": "Drive a golden arrow against a held 0x115 with high intuition and compare the gauge on both clients.",
+   "residual_of": "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "lock-server",
+    "discovered": "2026-12-02 survey-fish1",
+    "staging": "Lock server with a 0x115 overlay (known stamina, delay, rate); press the shown direction, then the wrong one; video of the gauge."
+   },
+   "needs": "kuluu-next-dwfc.2.7"
   }
  ]
 }
