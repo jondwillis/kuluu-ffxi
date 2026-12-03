@@ -1462,7 +1462,7 @@ class MobOverlayFixtures(unittest.TestCase):
 
     GAPS = {
         'campaign-physician-jugner-s-17113422': 'Campaign battle: physician NPCs heal and enhance nearby allied troops',
-        'campaign-general-east-ronfaure-s-17109673': 'Campaign battle: Allied Forces generals use their unique abilities',
+        'campaign-general-east-ronfaure-s-17109444': 'Campaign battle: Allied Forces generals use their unique abilities',
         'besieged-level12-mamool-ja-savant-17043472': 'Besieged: encounter Level 12 beastmen and their visible battle feedback',
         'limbus-nm-temenos-agoge-16929222': 'Limbus: encounter notorious monsters and receive battle feedback',
     }

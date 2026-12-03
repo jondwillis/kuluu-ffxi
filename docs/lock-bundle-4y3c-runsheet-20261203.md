@@ -32,7 +32,7 @@ Open or partial gaps in `docs/feature-census-gaps.json` whose `needs` names `kul
 | 224 | Delve, Skirmish, Coalition assignments | .27.59, .27.59.2 | partial | Yes: B1 (Colonization mode 3 and journal) |
 | 228 | Maze Monger runes and vouchers | .27.58, .27.58.7 | partial | Yes: reference only, L1 |
 | 234 | Reive momentum gauge | .27.62 | partial (gauge differs, needs-fix) | No: waits on the Kuluu gauge fix |
-| 235 | Voidwatch: rift, pyxis rewards, lines | .27.63 | partial | Yes: Q1 (pyxis position only) |
+| 235 | Voidwatch: rift, pyxis rewards, lines | .27.63 | partial | Yes: Q1 (pyxis position), Q2 (item list and lines) |
 | 330 | Proto-Waypoints: cost and teleport | .20.12 | partial | No: needs new resource `kuluu-next-0616` |
 | 373 | Odyssey: next enhanced amplifier | .27.10 | partial (alias) | No: belongs to bundle jo28, retail-only remainder |
 | 555 | Limbus furnace: craft and reinforce | .27.40 | partial (alias) | No: reward logic not producible; w53 samples exist |
@@ -169,7 +169,15 @@ Live check never ran; if the crowd does not appear, record the failing step on g
 
 ### Q and W. Qufim (126), Beaucedine (111) and weather
 
-**Q1.** (.27.63, gap 235) `!zone 126`. Talk to the Riftworn Pyxis 6003 (`voidwatch-riftworn-pyxis-6003`). Record the status-reveal position in each client (w46: Kuluu showed 0,0,0, unresolved) and the menu lines. Rewards and cruor lines are not producible; keep them open.
+**Q1.** (.27.63, gap 235) `!zone 126`. Talk to the Riftworn Pyxis 6003 (`voidwatch-riftworn-pyxis-6003`). Record the status-reveal position in each client (w46: Kuluu showed 0,0,0, unresolved) and the menu lines. Rewards and cruor lines are not producible by the overlay; the item list and text lines run in Q2.
+
+**Q2.** (.27.63, gap 235, `kuluu-next-4y3c.1`, after Q1, same zone 126) Event 6003 with the item list; params and sources in `docs/voidwatch-6003-params-20261203.md` (p0..p7 are item ids). Ordered inputs, both clients:
+1. `!zone 126`. Reveal the pyxis: `!exec GetNPCByID(17293811):setStatus(2)`, then `!exec GetNPCByID(17293811):setStatus(0)` (Q1 correction). The Planar Rift 17293808 sits at the same spot and wins the nearest pick: use `/targetnpc` then Enter in the reference; in Kuluu Tab and read the target id.
+2. Talk 1 (step 1: p0 = 4112). Expect the menu 11665 'Which item will you obtain?': None of them, one item row (name of 4112), Relinquish all, Obtain all. Pick the item row. Expect 11631 'Obtain this item?'. Answer, then record the finish option.
+3. Talk 2 (step 2: p0 = 11856, p1 = 4112). Expect the pulse-cell variant: 11667 notice ('One or more of the items you are about to obtain can be converted into pulse cells.') and 11666 rows Yes, No, Obtain as pulse cell. Choose No.
+4. Talk 3 (step 3: all zero). Expect silence (the Q1 result).
+5. Zone lines, one per command, in order (text only): `!exec player:messageSpecial(11633, 4112)`, `!exec player:messageSpecial(11630, 50, 1250)`, `!exec player:messageSpecial(11639, 40, 30, 20, 10)`. Expect '<name> obtains the <item>!', '<name> obtains 50 cruor. (Total: 1250)', and the alignment line with Blue 40, Red 30, Yellow 20, White 10 (Green unset).
+Longest GM line is 51 bytes. Score only rows both clients show; the item names of 4112 and 11856 are recorded, not assumed. Rewards, cruor ledger and alignment logic are not produced.
 
 **W1.** (dwfc.6.4, gap 599) Natural Qufim weather is thunder, so the 0x77 operand shows no change. Save the current weather first (`!getweather` if available, else note the zone default).
 1. `!setweather 0`, `!zone 126`, `!cs 1`. Capture frames before, during and after the event, in both clients.
@@ -184,7 +192,7 @@ Live check never ran; if the crowd does not appear, record the failing step on g
 All three overlays are untested live: `castSpell` and `useMobAbility` on a passive NO_AGGRO mob, and mobs with no skill list (Achtelle, Agoge). They are stand-ins, not Campaign or Limbus rules.
 For each, both clients: `!zone <id>`; one client `!despawnmob <mob id>`, then `!mobhere <mob id>`. The mob acts every 8 s on the nearest player, 12 actions at most. Capture log, target line, message and animation. Fallback `!mobskill <skill id> <mob id>`. End with `!despawnmob <mob id>`.
 - **M1** zone 82, `campaign-physician-jugner-s-17113422`, mob 17113422 (castSpell 4/46/57). Gap 498. Then `campaign-battle-lines-82`: one `!exec player:messageSpecial(...)` per command in the listed order (text only).
-- **M2** zone 81, `campaign-general-east-ronfaure-s-17109673`, mob 17109673 (mob skills 1737, 1735). Gap 499.
+- **M2** zone 81, `campaign-general-east-ronfaure-s-17109444`, mob 17109444 (Cerane I Virgaut, mob skills 1737, 1735). Gap 499. Chunk 2 failed with the first actor 17109673 (Achtelle), which has no `at:` spawn position in `east_ronfaure_s/mobs.yaml`, so `!mobhere` replied 'Invalid mobID.'. Mob 17109444 has `at: [315.980, -30.493, -115.970, 32]`, so `!despawnmob 17109444` (ignore 'not spawned') then `!mobhere 17109444` places it. Repair: `kuluu-next-4y3c.2`. Registry and tests pass (219 OK); a live spawn is still unrun.
 - **M3** zone 37, `limbus-nm-temenos-agoge-16929222`, mob 16929222 (skills 2, 3). Gap 556 (.27.42). Real notorious monster selection is not producible.
 Record a verdict on each overlay: acted or did not act. A silent mob is a valid result. Score generic NPC action rows only, and say so.
 
@@ -318,12 +326,12 @@ Cleanup: `shim disable`; `despawn:`; `!setmusic` reset by zone change; shut both
 Members: Q1 (gap 235), W1 (gap 599), W2 (gap 599), W3 (gap 664), M1 (gap 498), M2 (gap 499). Owners: `.27.63`, `dwfc.6.4`, `7m8.22`, `.27.61.1`. Zone moves: 126 -> 111 -> any outdoor zone (use 111) -> 82 -> 81.
 Pre-hold: map UDP check; default launch (no audio needed). Save the current weather of each zone first.
 Steps:
-1. `!zone 126`. Q1: talk to `voidwatch-riftworn-pyxis-6003`; record the status-reveal position in each client (w46: Kuluu 0,0,0) and the menu lines.
+1. `!zone 126`. Q1: talk to `voidwatch-riftworn-pyxis-6003`; record the status-reveal position in each client (w46: Kuluu 0,0,0) and the menu lines. Then Q2 (item list 6003 and the three `messageSpecial` lines).
 2. W1: `!setweather 0`, `!zone 126`, `!cs 1`; frames before, during and after in both clients; read the Kuluu weather transition log. Scenario: "Cutscene weather override with opcode 0x77 and restore with 0x78".
 3. `!zone 111`. W2: `!setweather 12`, `!cs 151`; record weather during and after; restore the saved weather.
 4. W3 in 111: `!setweather <id>` for one weather, record sky and fog in both clients; repeat for a second weather (table in `docs/world-render-gap-routes-20261202.md`). Restore the saved weather.
 5. `!zone 82`. M1: `!despawnmob 17113422` then `!mobhere 17113422`; capture 12 actions at most (8 s each); then the `campaign-battle-lines-82` `messageSpecial` lines (text only); `!despawnmob 17113422`.
-6. `!zone 81`. M2: the same with mob 17109673.
+6. `!zone 81`. M2: the same with mob 17109444 (was 17109673, unplaced; see M2 in the member list).
 Report each overlay as acted or silent. Score generic NPC action rows only. Evidence `...-chunk2.json`.
 Cleanup: `!setweather` to the saved values; `!despawnmob`; release.
 

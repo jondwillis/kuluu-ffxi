@@ -1,7 +1,7 @@
 -----------------------------------
--- SYNTHETIC PROVIDER OVERLAY (kuluu-next-f6s0.27.61.1). Not LSB-produced behaviour.
+-- SYNTHETIC PROVIDER OVERLAY (kuluu-next-f6s0.27.61.1; actor moved to a placed mob by kuluu-next-4y3c.2). Not LSB-produced behaviour.
 -- Area: East Ronfaure [S] (81)
---  Mob: Achtelle, actor 17109673 (published by data/zones/east_ronfaure_s/mobs.yaml)
+--  Mob: Cerane I Virgaut, actor 17109444 (published with an at: position by data/zones/east_ronfaure_s/mobs.yaml)
 -- The image has no script for this mob. It stands in for an Allied Forces general: a humanoid actor that uses generic mob abilities.
 -- The overlay keeps the mob still and passive. Every 8 s it acts once on the nearest player in the zone,
 -- cycling through the steps below. It stops after 12 actions or when the mob dies or despawns.

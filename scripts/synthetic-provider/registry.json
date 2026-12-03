@@ -4439,8 +4439,8 @@
         "mount": "/server/scripts/zones/Qufim_Island/npcs/Riftworn_Pyxis.lua"
       },
       "events": {
-        "trigger": "6003 on Talk",
-        "params": "all zero"
+        "trigger": "Successive Talks by the same player start 6003 with step 1, step 2, step 3, then repeat",
+        "params": "Event 6003 reads exactly eight parameters, p0..p7, as the item ids of the reward list (0 is an empty slot); nothing else. Step 1: p0 = 4112, others 0 (one plain item). Step 2: p0 = 11856 (one of the pulse-cell item ids the event tests), p1 = 4112. Step 3: all zero (silent baseline, event ends at once). Cruor and alignment lines are not event parameters: they are zone messages 11630 and 11639 sent by voidwatch-spoils-lines-126. Source and meaning per parameter: docs/voidwatch-6003-params-20261203.md."
       },
       "layout_source": "ROM/20/63.DAT actor 17293811 (event 6003); refers to 11631, 11637, 11665. Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
       "staging": {
@@ -4452,7 +4452,35 @@
           64
         ]
       },
-      "limits": "Empty reward list expected with zero params.",
+      "limits": "Step 3 (zero params) is silent by design. Steps 1 and 2 are untested live: the item names for 4112 and 11856 are not decoded, and no reward, cruor or alignment is applied by the overlay. Item ids 4112 and 11856 are representative choices, not retail drops.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "voidwatch-spoils-lines-126",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Voidwatch: rift, pyxis rewards and cruor/light lines"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.63",
+      "zone": {
+        "id": 126,
+        "name": "Qufim Island"
+      },
+      "commands": [
+        "!zone 126",
+        "!exec player:messageSpecial(11633, 4112)",
+        "!exec player:messageSpecial(11630, 50, 1250)",
+        "!exec player:messageSpecial(11639, 40, 30, 20, 10)"
+      ],
+      "layout_source": "Zone 126 dialog table ROM/24/63.DAT (game 30261102_0, entry index = message id, body XOR 0x80, decoded by survey-4ce9-w31 2026-12-03). 11633 '<name> obtains the <item p0>!'. 11630 '<name> obtains <p0> cruor. (Total: <p1>)'. 11639 'Your attack staggers the fiend! Alignment level increases! Blue: p0% Red: p1% Yellow: p2% Green: p4% White: p3%'. All end with 7F 31 00 07. messageSpecial sends the id and up to four parameters (s2c 0x02A) to the commanding character only; p4 (Green) cannot be set, so it shows 0 or empty. Parameter meaning: docs/voidwatch-6003-params-20261203.md.",
+      "staging": {
+        "zone": 126,
+        "note": "Any position in Qufim Island; the line resolves against the current zone's table. Send the lines one per GM command, in the listed order."
+      },
+      "limits": "Text only. No rift, pyxis state, cruor ledger or alignment engine. Retail sender, timing and recipient rules are not produced.",
+      "probe_variant": "11633 uses p0 = 4112 (item id); 11630 uses 50 cruor and total 1250; 11639 uses Blue 40, Red 30, Yellow 20, White 10. Values are arbitrary.",
+      "expected_reference": "Three zone-message lines in order: '<name> obtains the <item>!', '<name> obtains 50 cruor. (Total: 1250)', 'Your attack staggers the fiend! Alignment level increases!' with the percent rows.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-4y3c"
     },
@@ -16349,7 +16377,7 @@
       ]
     },
     {
-      "id": "campaign-general-east-ronfaure-s-17109673",
+      "id": "campaign-general-east-ronfaure-s-17109444",
       "kind": "mob-overlay",
       "census_gaps": [
         "Campaign battle: Allied Forces generals use their unique abilities"
@@ -16360,14 +16388,14 @@
         "name": "East_Ronfaure_[S]"
       },
       "actor": {
-        "id": 17109673,
-        "name": "Achtelle",
-        "script": "Achtelle",
+        "id": 17109444,
+        "name": "Cerane I Virgaut",
+        "script": "Cerane_I_Virgaut",
         "source": "image /server/data/zones/east_ronfaure_s/mobs.yaml (server data, actor lead only)"
       },
       "overlay": {
-        "file": "fixtures/campaign-general-east-ronfaure-s-17109673/Achtelle.lua",
-        "mount": "/server/scripts/zones/East_Ronfaure_[S]/mobs/Achtelle.lua"
+        "file": "fixtures/campaign-general-east-ronfaure-s-17109444/Cerane_I_Virgaut.lua",
+        "mount": "/server/scripts/zones/East_Ronfaure_[S]/mobs/Cerane_I_Virgaut.lua"
       },
       "actions": [
         "skill 1737 vorpal_blade",
@@ -16378,15 +16406,15 @@
         "zone": 81,
         "note": "No stored stand position. Use !zone then !mobhere; the mob comes to the GM."
       },
-      "limits": "Achtelle is a level 1 elvaan scripted mob of East Ronfaure [S], not an Allied Forces general. The two abilities are generic mob_skills rows that the mob has no skill list for (skill_list_id 145 has no rows), so any action drawn shows the generic 0x028 path, not unique general abilities.",
+      "limits": "Cerane I Virgaut is a level 70 elvaan mob of East Ronfaure [S] with an at: spawn position, not an Allied Forces general. The first actor, 17109673 (Achtelle), had no at: entry and could not be placed (chunk 2 M2). The two abilities are generic mob_skills rows that the mob has no skill list for (skill_list_id 145 has no rows, shared by Cerane I Virgaut), so any action drawn shows the generic 0x028 path, not unique general abilities.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-4y3c",
       "recipe": [
         "python3 scripts/synthetic_provider.py lock acquire --ttl 2h --note kuluu-next-4y3c (stages every registry overlay, starts xi-survey, probes login)",
         "Both clients: !zone 81",
-        "Either client: !despawnmob 17109673 (ignore 'not spawned'), then !mobhere 17109673. The mob moves to the commanding GM and onMobSpawn starts the cycle",
+        "Either client: !despawnmob 17109444 (ignore 'not spawned'), then !mobhere 17109444. The mob moves to the commanding GM and onMobSpawn starts the cycle",
         "Check that the first action animates and prints its message line in both clients. The fallback is !mobskill <id> <mob id> with a mob_skills row.",
-        "Capture the log and the action animation in each client for the first cycle (8 s per step, 12 steps), then !despawnmob 17109673",
+        "Capture the log and the action animation in each client for the first cycle (8 s per step, 12 steps), then !despawnmob 17109444",
         "python3 scripts/synthetic_provider.py lock release (resets the database and removes the overlays)"
       ]
     },
@@ -25808,9 +25836,10 @@
       "fixture_kind": "event-overlay",
       "fixture": "voidwatch-planar-rift-6000",
       "also_fixtures": [
-        "voidwatch-riftworn-pyxis-6003"
+        "voidwatch-riftworn-pyxis-6003",
+        "voidwatch-spoils-lines-126"
       ],
-      "route": "Overlays start Planar Rift events 6000-6002 and Riftworn Pyxis 6003 with zero parameters in Qufim Island."
+      "route": "Overlays start Planar Rift events 6000-6002 with zero parameters and Riftworn Pyxis 6003 with an item list (p0..p7 are item ids) in Qufim Island. The cruor and alignment lines come from voidwatch-spoils-lines-126."
     },
     {
       "scenario": "Expansion entitlement and update notices in the lobby",
@@ -26235,7 +26264,7 @@
       "owner_bead": "kuluu-next-f6s0.27",
       "fixture_group": "mob-overlay-synthetic",
       "fixture_kind": "mob-overlay",
-      "fixture": "campaign-general-east-ronfaure-s-17109673",
+      "fixture": "campaign-general-east-ronfaure-s-17109444",
       "route": "GM spawns the overlay mob with !mobhere; its Lua script casts or uses one generic ability on the nearest player so each client draws 0x00E spawn and 0x028 action packets. Stand-in actor and ability ids only; no content rules (kuluu-next-f6s0.27.61.1)."
     },
     {
