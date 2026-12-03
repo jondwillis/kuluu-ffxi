@@ -73,5 +73,25 @@
    "reason": "needs-fix",
    "completeness": "no-new-capture"
   }
+ ],
+ "attempts": [
+  {
+   "worker": "survey-4ce9-w33",
+   "date": "2026-12-03",
+   "summary": "Second attempt to launch client B (char 8 Shadenative) alongside client A (char 7 Shadecheck): two run-client.py launches each exited 75 after 906-910 s (host load 11-25, above ceiling 16 or no idle cores; other workers' clients and OrbStack held the host). Client A launched once and ended on its own before B was admitted. No GM lines or fights ran. Chars 7 and 8 dump after the attempt is identical to before.sql (artifacts/survey-4ce9-w33/before.sql, after.sql); no sessions left; leases released.",
+   "logs": [
+    "artifacts/survey-4ce9-w33/launch_a.log",
+    "artifacts/survey-4ce9-w33/launch_b1.log",
+    "artifacts/survey-4ce9-w33/launch_b.log"
+   ],
+   "rows_still_no_new_capture": [
+    "Attacks by others/evaded by others",
+    "foes 32-35 and others 36-37",
+    "others 38-41",
+    "row 36 starts-casting",
+    "vxne.4 All-ON You->monster cell"
+   ],
+   "cause": "temporary host-capacity infrastructure failure (exit 75), repeated; rerun when host_capacity.py shows a free slot for two clients"
+  }
  ]
 }
