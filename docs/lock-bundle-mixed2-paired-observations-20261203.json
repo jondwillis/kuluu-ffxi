@@ -1,0 +1,249 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "author": "survey-5ef9-w1",
+ "date": "2026-12-03",
+ "host": "MacBookPro.lan (M1 Max), local server xi-local (compose project, image 3177d4f6, LSB 73e01519), private baseline copy, not the shared server:lock",
+ "game_hash": "30261102_0",
+ "reference_commit": "4cb22de (baseline profile, launcher run-reference.py --reference-profile baseline)",
+ "kuluu": {
+  "commit": "639318e2 plus other sessions' uncommitted work (ffxi-event vm, kuluu-session event_transport)",
+  "binary": "target/debug/kuluu",
+  "sha256": "56dab6d0385fa32aa4cb4f762b13e9fc0519121c6c52ca788224b09a8d957b5f"
+ },
+ "settings": "Reference baseline profile, 1280x720, no texture pack/addon/overlay, 30 FPS pacing. Kuluu menu-profile baseline, graphics-profile saved (screenshots 2560x1600 window). Not size-matched.",
+ "accounts": "sv6ref1114 char 20 Surveysixr (reference) / sv6nat1114 char 21 Surveysixn (Kuluu), private xs copies on the local stack",
+ "tooling": "/tmp/w1/drv.py (reference control chat_send/keys/capture; Kuluu agent socket via persistent relay, key-drive keys)",
+ "trials": [
+  {
+   "id": "536-synS9-main",
+   "gap_idx": 536,
+   "zone": 230,
+   "fixture": "erudite-moogle-talk-3637-3638, actor 17719720 index 424, synS 9",
+   "inputs": "talk; Down+Enter (view/purchase prizes)",
+   "reference": "Main query: Ask about which? (100 pt.) with rows participate / view/purchase prizes / learn more, NPC line Erudite Moogle: What do you need, kupo?. Prizes list: scrolling 3-row query with item help pane (Shaded moogle rod +1: 50 pt.)",
+   "kuluu": "Same main query rows and order. Prizes list is a larger 12-row centred panel with the header word blank above Purchase which? (100 pt.), same row content and order (rod 50, tome 5, pungent powder x12 10, II, III, A.M.A.N. vouchers, gobbiedial keys, Back), no item help pane",
+   "result": "partial",
+   "difference": "Kuluu list panel shows a literal blank header row; reference has item help pane. Row text and order match.",
+   "frames": [
+    "artifacts/mixed2-w1/b536-s9-talk1-ref.png",
+    "artifacts/mixed2-w1/b536-s9-talk1-nat.png",
+    "artifacts/mixed2-w1/b536-s9-prizes-ref.png",
+    "artifacts/mixed2-w1/b536-s9-prizes-nat.png"
+   ]
+  },
+  {
+   "id": "536-synS6-8-10",
+   "gap_idx": 536,
+   "inputs": "synS 6, 8, 10: Talk",
+   "reference": "synS 6/8/10 chat lines: What do you need, kupo? (6: registration-desk line for Elite Adventurer Training Program first); main query Ask about which? (100 pt.) with 3 rows",
+   "kuluu": "identical chat_line texts via agent events; same 3-row main query (synS 10 pair screenshot)",
+   "result": "matched for lines and main menu on synS 6,8,9,10; synS 11 and list rows 0,1,8 not run",
+   "frames": [
+    "artifacts/mixed2-w1/b536-s6-a-ref.png",
+    "artifacts/mixed2-w1/b536-s6-a-nat.png",
+    "artifacts/mixed2-w1/b536-s10-ref.png",
+    "artifacts/mixed2-w1/b536-s10-nat.png"
+   ]
+  },
+  {
+   "id": "796-master-levels",
+   "gap_idx": 796,
+   "zone": 230,
+   "inputs": "G01 setplayerlevel 99 both; no party (single character per side, runsheet asks for a party of two); inject master-level-locked, highlight, unlocked 0x061; main menu with minus, Status, Master Levels row, Enter",
+   "reference": "After unlocked 0x061: Enter on Master Levels opens a Master Levels window (title bar, list) and the left status panel shows M.Level 10, Exemplar Points 1,234, Next M.Level 5,000. Locked: row focused, help text View all master levels achieved so far., no window.",
+   "kuluu": "Locked: row focused with same help text, no window (same as reference). After unlocked: Master Levels row drawn enabled and focus works, but Enter opens no Master Levels window and the left status panel shows only Level 99 / EXP / NEXT Level, with no M.Level or Exemplar Points lines",
+   "result": "different",
+   "notes": "Menu cursor drift between clients (reference skips disabled rows) means the unlocked Kuluu frame is one row off in one capture; the status-panel difference is stable across captures. Reference character shows stale Lv49 White Mage in the left panel before 0x061 (job rows stale), Kuluu Lv99 Warrior.",
+   "frames": [
+    "artifacts/mixed2-w1/m796-locked-ref.png",
+    "artifacts/mixed2-w1/m796-locked-nat.png",
+    "artifacts/mixed2-w1/m796-unlocked-ref.png",
+    "artifacts/mixed2-w1/m796-unlocked-nat.png",
+    "artifacts/mixed2-w1/m796-unlocked-panel-nat.png"
+   ]
+  },
+  {
+   "id": "232-objective-hud",
+   "gap_idx": 232,
+   "zone": 230,
+   "inputs": "inject objective-rows-ffff then objective-help-behemoth, then help-close and clear-empty",
+   "reference": "0x075 rows draw a top-left objective list; help injection draws an Objectives help bar reading Vanquish the behemoth!",
+   "kuluu": "No objective rows and no help bar drawn after either injection (no 0x075 HUD), as in the first hold",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "frames": [
+    "artifacts/mixed2-w1/o232-rows-ref.png",
+    "artifacts/mixed2-w1/o232-rows-nat.png",
+    "artifacts/mixed2-w1/o232-help-ref.png",
+    "artifacts/mixed2-w1/o232-help-nat.png"
+   ]
+  },
+  {
+   "id": "414-rendezvous-yes",
+   "gap_idx": 414,
+   "zone": 231,
+   "fixture": "rendezvous-point-talk-779-781 actor 17723650 index 258; !pos without rotation (the runsheet trailing rotation number is read as a player name by this server)",
+   "inputs": "Talk; Up, Enter on Call for Feliz?",
+   "reference": "Prompt Call for Feliz? (Yes / Not now, cursor on Not now). After Yes the fellow is called and a follow-up query What do you say? (Never mind / Let us chat / Let us talk about quests ...) opens",
+   "kuluu": "Same first prompt and cursor default. After Yes the screen goes black (cutscene scheduler dat 30904, ActorHide cue on the Rendezvous Point), then event_ended; no What do you say? query appeared in about 8 s",
+   "result": "different",
+   "notes": "Combat style, level report, headwear and fashion steps (414/415) not reached in Kuluu because the follow-up query never opened; reference steps beyond the first query not run either.",
+   "frames": [
+    "artifacts/mixed2-w1/r414-talk1-ref.png",
+    "artifacts/mixed2-w1/r414-talk1-nat.png",
+    "artifacts/mixed2-w1/r414-yes-ref.png",
+    "artifacts/mixed2-w1/r414-nat-postyes.png"
+   ]
+  }
+ ],
+ "scoring": [
+  {
+   "gap_scenario": "Erudite Moogle: exchange Elite Adventurer points for rewards",
+   "result": "partial",
+   "rows": [
+    "shop-currency: Erudite Moogle: exchange Elite Adventurer points for rewards (synS 6, 8, 9, 10 menus and lines)"
+   ],
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-9mxi",
+   "paired_part": "synS 6, 8, 9, 10: chat lines and the 3-row main query match; synS 9 prizes list rows and order match",
+   "residual_branches": [
+    "synS 11",
+    "list rows 0, 1 and 8 purchase/refusal on synS 9",
+    "synS 6 first-visit lines 16746-16763"
+   ],
+   "needs": null,
+   "difference": "Prizes list in Kuluu is a 12-row centred panel with a literal blank header row above Purchase which? (100 pt.) and no item help pane; reference is a scrolling 3-row query with an item help pane",
+   "evidence": [
+    "artifacts/mixed2-w1/b536-s9-prizes-ref.png",
+    "artifacts/mixed2-w1/b536-s9-prizes-nat.png",
+    "artifacts/mixed2-w1/b536-s10-ref.png",
+    "artifacts/mixed2-w1/b536-s10-nat.png"
+   ],
+   "new_kuluu_defect": "Kuluu Erudite Moogle prize list renders the literal word blank as a header row and omits the item help pane. Expected: a scrolling query list that shows the focused item description in a help pane above it, with no extra header row. Evidence: b536-s9-prizes-nat.png vs -ref.png. Owner is the shop/event-menu plugin that draws npc query lists."
+  },
+  {
+   "gap_scenario": "Status > Master Levels panel with master-level state set by 0x061 (locked and highlight variants)",
+   "result": "different",
+   "rows": [
+    "status-panels: Status > Master Levels panel with master-level state set by 0x061 (unlocked state)"
+   ],
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-jo28",
+   "paired_part": "locked state: row focus and help text match; unlocked state compared",
+   "residual_branches": [
+    "highlight variant captured but menu drift made the frames unusable (Kuluu cursor was on Profile); rerun with an explicit row check",
+    "party of two not formed (one character per side)"
+   ],
+   "needs": null,
+   "evidence": [
+    "artifacts/mixed2-w1/m796-locked-ref.png",
+    "artifacts/mixed2-w1/m796-locked-nat.png",
+    "artifacts/mixed2-w1/m796-unlocked-ref.png",
+    "artifacts/mixed2-w1/m796-unlocked-nat.png",
+    "artifacts/mixed2-w1/m796-unlocked-panel-nat.png"
+   ],
+   "new_kuluu_defect": "After s2c 0x061 sets Master Level 10 with Exemplar Points 1,234 and Next M.Level 5,000, the reference draws a Master Levels window on Enter and shows M.Level / Exemplar Points / Next M.Level lines in the left status panel. Kuluu enables the row but opens no window and the left panel keeps Level 99 EXP 0 NEXT Level 0. Expected: both. Owner: status panel plugin consuming 0x061."
+  },
+  {
+   "gap_scenario": "Odyssey, Sortie and Domain Invasion gauges",
+   "result": "different",
+   "rows": [
+    "objective-hud: 0x075 objective rows and help bar"
+   ],
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-jo28",
+   "paired_part": "rows and help injections (objective-rows-ffff, objective-help-behemoth) on both clients",
+   "residual_branches": [
+    "objective-rows-fffe-negative",
+    "objective-scoreboard",
+    "countdown box and phase rows (already needs-fix in first hold)"
+   ],
+   "needs": null,
+   "evidence": [
+    "artifacts/mixed2-w1/o232-rows-ref.png",
+    "artifacts/mixed2-w1/o232-rows-nat.png",
+    "artifacts/mixed2-w1/o232-help-ref.png",
+    "artifacts/mixed2-w1/o232-help-nat.png"
+   ],
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Adventuring Fellow: choose a combat style and ask the fellow to report its level and style",
+   "result": "partial",
+   "rows": [
+    "fellow-menus: Adventuring Fellow: Rendezvous Point Call for Feliz prompt and follow-up query"
+   ],
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-43ya",
+   "paired_part": "Talk and the Call for Feliz? prompt (rows and default cursor match)",
+   "residual_branches": [
+    "combat style choice and level/style report",
+    "rpScen 1 to 8",
+    "Appearances > Combat styles",
+    "headwear and fashion (gap 415)"
+   ],
+   "needs": null,
+   "evidence": [
+    "artifacts/mixed2-w1/r414-talk1-ref.png",
+    "artifacts/mixed2-w1/r414-talk1-nat.png",
+    "artifacts/mixed2-w1/r414-yes-ref.png",
+    "artifacts/mixed2-w1/r414-nat-postyes.png"
+   ],
+   "new_kuluu_defect": "After answering Yes to Call for Feliz? at the Rendezvous Point (event 779) the reference opens a follow-up What do you say? query; Kuluu fades to black (cutscene scheduler 30904, ActorHide on the NPC), then ends the event after about 8 s with no query. The follow-up (fellow talk) is missing or not reached. Needs a repeat with a longer wait to rule out a slow cutscene before filing."
+  },
+  {
+   "gap_scenario": "Target header icon for remote BallistaInfo 0-7",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "bead": "kuluu-next-ak76",
+   "paired_part": null,
+   "residual_branches": [
+    "whole scenario"
+   ],
+   "needs": null,
+   "evidence": []
+  },
+  {
+   "gap_scenario": "Gobbie Mystery Box: trade items for tally and redeem a dial key",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "bead": "kuluu-next-9mxi",
+   "paired_part": null,
+   "residual_branches": [
+    "whole scenario"
+   ],
+   "needs": null,
+   "evidence": []
+  },
+  {
+   "gap_scenario": "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "bead": "kuluu-next-43ya",
+   "paired_part": null,
+   "residual_branches": [
+    "whole scenario"
+   ],
+   "needs": null,
+   "evidence": []
+  }
+ ],
+ "lessons": [
+  "!pos on this server is x y z zone [player]; the trailing rotation number in runsheet G21 and block poses is read as a player name (Player named 190 not found). Drop it.",
+  "run-client.py: argparse prefix match makes --server 127.0.0.1 override --server-ports; omit --server (the runsheet launch line is wrong).",
+  "Killing a Kuluu client by PID leaves a map session for about 4 minutes (recv_parse ignored, lobby select refused 201, then no server packets for 60 s). Use /shutdown, or wait for cleanupSessions, instead of relaunching at once; each failed relaunch costs minutes under load.",
+  "Kuluu agent socket: one peer only and a dropped client connection can wedge it; hold one persistent relay connection (tool /tmp/w1/relay.py pattern) and read events from a log. world_input status not_in_zone contains in_zone: match the full status string.",
+  "Main menu key is minus on both clients (reference key name minus, Kuluu key-drive -). Reference cursor skips disabled rows, so repeated Down presses drift between clients; check the focused row in each frame.",
+  "Host load was 15 to 40 during the hold: builds queue on the capacity gate, zone-in takes 1 to 3 minutes and screenshots 20 s. Only about four gaps fit in the time used.",
+  "Kuluu prints Map markers: save failed (missing ~/Library/Application Support/kuluu) into the chat log on every frame set and hides dialogue; mkdir it before capture."
+ ],
+ "skipped": [
+  {
+   "blocks": "B1 remainder (797, 409, 791, 792), B3 to B21, L2, L3",
+   "reason": "Hold time was spent on setup (build queued behind host load 40, three Kuluu relaunches because of stale map sessions, agent-socket wedge) and menu-driving per row; stopped after B1 partial and B2 first prompt. No fixture failure; all rows are not-run, not blocked."
+  }
+ ]
+}
