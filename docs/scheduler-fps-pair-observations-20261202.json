@@ -1,0 +1,52 @@
+{
+ "title": "Scheduler timing at 30, 24 and 120 FPS: walk-cycle cadence paired observations (survey-19ec-sf1)",
+ "date": "2026-12-02",
+ "actor": "survey-19ec-sf1",
+ "bead": "kuluu-next-dwfc.4",
+ "identity": {
+  "host": "MacBookPro (macOS arm64, 10 CPUs, Apple M1 Max); trial server xi-trial via loopback relay; West Ronfaure (zone 100)",
+  "host_load": "uptime load averages during runs: 13.7 to 19.4 on the 30 FPS runs (host_capacity: 4-5 Kuluu + 5-6 reference clients, 0 cores of room); 8.1 to 9.0 on the 120 and 24 FPS runs. Other sessions ran concurrently; no Cargo build was started by this session.",
+  "game": "30261102_0 (FFXiMain.dll d809ebe3)",
+  "reference": "build/reference-november pin 4cb22de via scripts/run-reference.py --reference-profile baseline --accept-agreement. 30 FPS arm: unmodified baseline (generated launch config fps_divisor 2, FFXI_FPS_LIMIT 0). 120 and 24 FPS arms: NON-BASELINE launch, the same launcher text with '--fps-divisor 2' replaced by '--fps-divisor 0 --fps-limit 120' (120 arm) and by '--fps-divisor 0' with FFXI_FPS_LIMIT=24 (24 arm), through a scratch wrapper outside the repository. All other baseline settings unchanged. FFXI_FRAMELOG=1 recorded the pacer.",
+  "kuluu": "target/debug/kuluu sha256 7ccd783df02281857de037e2cf12768472cfff05e6f8dac33266c0225d616cf7 (built 2026-12-02 18:49; checkout head at launch 53283123, binary source commit not recorded); scripts/run-client.py --graphics-profile saved --menu-profile baseline, isolated HOME artifacts/survey-19ec-sf1/home with a Reference Minimum graphics.json, vsync false, fps_cap 30 then 120; KULUU_UNFOCUSED_CONTINUOUS=1.",
+  "accounts": "sv6ref1114 (Surveysixr, charid 20, reference), sv6nat1114 (Surveysixn, charid 21, Kuluu); both gmlevel 5; WAR 10 via !changejob; position reset with !pos before each run.",
+  "leases": "pair sv6ref1114/sv6nat1114; reference-port:54361; kuluu-keydrive-port:55861",
+  "method": "Both clients walk the same open field for 8 s (reference numpad8, Kuluu w; 5 yalms/s in both). Reference: scripts/capture_windows.py ScreenCaptureKit. Kuluu: scripts/capture_keydrive.py (about 10 fps) because ScreenCaptureKit returned dark frames for the occluded Kuluu window. A crop around the player is reduced by SVD; the per-component spectrum is read with an irregular-time DFT using the frame timestamps. The walk-cycle step rate is the fundamental, with its second harmonic near twice that. Resolution is about 0.1 Hz per 8 s window. Scratch scripts: /tmp/sf1/cyc2.py (not kept)."
+ },
+ "cases": [
+  {
+   "case": "a_30fps_pair",
+   "gap": "Kuluu capped at 30 FPS matches the reference 30 FPS (walk cycle)",
+   "result": "matched",
+   "ref": "Baseline 30 FPS, 33 fps window capture: step fundamentals 1.37 to 1.5 Hz with the harmonic at 2.93 Hz in a30g1 and a30g2 (about 1.46 Hz).",
+   "kuluu": "30 FPS cap (perf log 29.5 fps idle): fundamental 1.49 to 1.50 Hz with 2.99 to 3.01 Hz harmonic in a30g1, a30g2, a30f1.",
+   "reading": "Step rate 1.46 vs 1.50 Hz, within the 0.1 Hz resolution and 3 percent. Same real-time cadence at 30 FPS in both clients.",
+   "caveat": "Walk cycle only; the swing is not covered (see kuluu-next-dwfc.4.15). Kuluu capture is 10 fps and host load was 14 to 19, so the check bounds a cadence difference at about 10 percent, not 33 ms offsets. Walking into terrain in some runs gave no peak; those runs are excluded."
+  },
+  {
+   "case": "d_120fps_pair",
+   "gap": "routine and skeleton timing at 120 FPS in both clients (walk cycle)",
+   "result": "matched",
+   "ref": "Non-baseline --fps-divisor 0 --fps-limit 120: FRAMELOG 120.0 fps, delta 0.500, 60.0 sixtieths/s (world at the wall clock). Step fundamental 1.50 Hz (d120_1, d120_2) with 3.0 Hz harmonic.",
+   "kuluu": "fps_cap 120, vsync off: perf log 96 to 104 fps idle, 25 to 77 fps while key-drive frame capture ran. Step fundamental 1.47 to 1.50 Hz with 2.97 to 3.0 Hz harmonic (d120_1, d120_2).",
+   "reading": "Walk cadence is 1.5 Hz at 120 FPS in both clients, equal to the 30 FPS cadence: neither client scales animation time with frame rate.",
+   "caveat": "Reference 120 FPS needs a non-baseline launch; recorded above. Kuluu did not hold 120 under capture and the host cannot show a clean 120. Cadence held at the lower rate too. The swing is not covered."
+  },
+  {
+   "case": "c_ref_fps_limit_24",
+   "gap": "reference with FFXI_FPS_LIMIT=24 slows while Kuluu keeps real time",
+   "result": "matched",
+   "ref": "FFXI_FPS_LIMIT=24 acts only while the divisor is 0 (host/frame.c frame_present returns when not uncapped); the baseline launcher forces it to 0 and uses divisor 2, where it has no effect. Arm with divisor 0 and FFXI_FPS_LIMIT=24: FRAMELOG 22.2 to 24.0 fps, delta 2.5, 60.0 sixtieths/s, so the world keeps real time. Step fundamental 1.5 Hz (c24_1, c24_2). At baseline divisor 2 under host load 15 to 19, 5 yalms/s walk speed was kept (39 to 40 yalms in 8.1 s).",
+   "kuluu": "Step fundamental 1.5 Hz (c24_1, c24_2); 5 yalms/s.",
+   "reading": "The expected reference slow-down was not observed. The reference keeps wall-clock speed at 24 FPS in uncapped mode, as Kuluu does.",
+   "caveat": "Movement speed is server-bound, so only the animation cadence and FRAMELOG carry the claim. The baseline divisor 2 pacer under CPU starvation below 12 fps was not driven separately; capture-loaded reference frames at 12 to 14 fps kept 1.5 Hz in the a30 runs where the character was not blocked."
+  },
+  {
+   "case": "b_swing_30fps",
+   "gap": "auto-attack swing (at00) duration at 30 FPS",
+   "result": "unverified",
+   "reading": "Not paired. A mob needs !spawnmob/!mobhere, which needs the xi-survey lock; Kuluu window capture is dark and key-drive capture is 10 fps.",
+   "residual": "kuluu-next-dwfc.4.15"
+  }
+ ]
+}
