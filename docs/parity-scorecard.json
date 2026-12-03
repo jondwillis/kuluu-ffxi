@@ -17432,7 +17432,7 @@
    "family": "lobby",
    "scenario": "Create Character: invalid Gold World Pass shows FFXI-3316 'Incorrect Gold World Pass.' and returns to the world stage",
    "status": "missing",
-   "bead": "kuluu-next-7m8.27.1",
+   "bead": "kuluu-next-7m8.27.1.1",
    "evidence": "docs/lobby-session-paired-observations-20261128.json case creation-mithra-gwp",
    "identity": "november",
    "reason": "Reference clears the pass after OK. Kuluu has no world or pass field.",
