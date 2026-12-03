@@ -47,6 +47,13 @@
   },
   "kuluu-only": {
    "scope": "Kuluu observation or host contract with no reference capture cited."
+  },
+  "november-virtual-gamepad-34d136d": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_app_sha256": "2f2139e713ed0a6a (prefix)",
+   "host_changes": "Virtual gamepad control commands (gamepad_attach, gamepad_axis, gamepad_detach) in /Volumes/Kuluu/src/xi-ref-vpad branch kuluu/virtual-gamepad-20261202 at 34d136d; baseline profile with --controller-trial-seed. See docs/lockon-analog-mixed-stick-paired-observations-20261202.json."
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3).",
@@ -26498,6 +26505,35 @@
    "reason_class": "intentional",
    "reason": "Short synthetic fixture: the reference prints stale buffer bytes for parameters the packet did not carry; Kuluu prints zeros or an empty name. Printing uninitialised memory is a defect Kuluu should not copy (survey-19ec decision 2026-12-02). The full-length parameter case stays open as the residual 219/227 gap, needs kuluu-next-f6s0.27.2.20.",
    "intent": "reference-defect"
+  },
+  {
+   "family": "movement",
+   "scenario": "Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.7.1",
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-f8a8-w28), 1.0 s stick holds locked on Tami in Bastok Mines. Reference travel angle follows the stick (32, 60, 113 deg for 30, 60, 120) and the speed drops with the sector (4.63, 3.58, 3.43 y/s); Kuluu snaps travel to 41.5 deg for 30 and 60 and 133 deg for 120 and 150, and runs the 60 deg stick at 4.47 y/s. Heading stays on Tami in both. 150 deg is wall-limited in the reference and stays a residual gap.",
+   "identity": "november-virtual-gamepad-34d136d"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: third-person right-stick camera sign under mixed X/Y Normal/Inverted",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
+   "reason": "Paired 2026-12-02 (survey-f8a8-w28). Y Normal with X Inverted and Y Inverted with X Normal: pitch follows Y alone and yaw follows X alone in both clients, on single-axis and diagonal tilts.",
+   "identity": "november-virtual-gamepad-34d136d"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: third-person right-stick camera rate on a diagonal tilt",
+   "status": "different",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-02 (survey-f8a8-w28). Reference yaw on a full diagonal tilt equals the single-axis value (56.7 and 37.8 deg); Kuluu falls to 0.63-0.77 of its single-axis value because the stick is limited to the unit circle.",
+   "identity": "november-virtual-gamepad-34d136d"
   }
  ]
 }

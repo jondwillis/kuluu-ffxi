@@ -15904,7 +15904,8 @@
    "triage": {
     "fixture_group": "party-two-client",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
+    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)",
+    "route_w36": "Section 621. xi-trial, 2 accounts in one party, zone 93 Ruhotz Silvermines (field zones have no mob spawns on xi-trial; SELECT 2026-12-02). A engages Sapphirine_Quadav 17158192-17158197, B stands unengaged at 30 then 60 yalms. Read music from the reference .bgw open log (--silent-audio, FFXI_SOUND_LOG=1) and the Kuluu audio log. Expect slot 3 within 45 yalms, solo control slot 2. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "scorecard_rows": []
   },
@@ -16619,7 +16620,8 @@
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
-    "discovered": "2026-12-02 survey-485f-h72 (FM-C5)"
+    "discovered": "2026-12-02 survey-485f-h72 (FM-C5)",
+    "route_w36": "Section 657. xi-trial, no lock. Selbina ferry to Mhaura: key item 101, board at the dock in the Vana 06:40-08:00 window (3.2 real min of each 19.2 min cycle), zone 221 ship, sample ship position and heading from 0x00E at 1 Hz in both clients to zone 249. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "scorecard_rows": []
   },
@@ -16782,7 +16784,8 @@
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable",
-    "discovered": "2026-12-02 survey-e1c4 split"
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "route_w36": "Section 667. xi-trial, 1 pair. Zone 132 Conflux Surveyor index 614, request 30 min Visitant, record the status-effect list timer at 0, 60 and 300 s in both clients. Fixture staging in docs/abyssea-visitant-atma-paired-observations-20261202.json (run2). Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): reference half only: arrival lines, hidden 5-minute window, no Visitant icon before stones; Surveyor index 614 asks for traverser stones. Staged !addallatma, KI 1439-1441, 1271-1272, cruor. Resume: trade stones at the Surveyor (target by entity index), record icon and timer on both clients.",
    "observation_2026_12_02_w5": "survey-f8a8-w5 (docs/abyssea-visitant-atma-paired-observations-20261202.json): Surveyor Visitant request paired through Confirm. Item-name word missing on Kuluu (needs-fix, kuluu-next-f6s0.27.75). Open: Kuluu icon, status timer, /heal line (reference quit early).",
@@ -16800,7 +16803,8 @@
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable",
-    "discovered": "2026-12-02 survey-e1c4 split"
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "route_w36": "Section 668. xi-trial, 1 pair, after the Visitant step. Atma Infusionist index 616: infuse, purge, reinfuse; record ATMA_INFUSED line, price and effect 287 rows. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): Atma Infusionist index 616 located; menu not reached. Resume after the Visitant step.",
    "observation_2026_12_02_w5": "survey-f8a8-w5: not reached; reference client exited before the Infusionist menu. Resume at index 616 with the fixture already staged.",
@@ -16819,7 +16823,8 @@
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-e1c4 split",
-    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 669. Recipe nyzul-salvage-instance (w22) plus script facts: floor 1 free floor, 9 s timer then setProgress(15) activates the Rune of Transfer; floor 2+ with !exec player:getInstance():setProgress(15) (unverified). xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -16835,7 +16840,8 @@
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-e1c4 split",
-    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -16851,7 +16857,9 @@
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-e1c4 split",
-    "staging_recipe_w22": "limbus-no-provider (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane lock-server"
+    "staging_recipe_w22": "limbus-no-provider (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane lock-server",
+    "route_w36": "Section 671. No Limbus provider on LSB; needs the synthetic provider overlay of lock bundle kuluu-next-4y3c (2 clients per side for renewed multi-player). Full route: docs/open-gap-routes-20261202-w36.md.",
+    "needs": "kuluu-next-4y3c"
    }
   },
   {
@@ -16866,7 +16874,8 @@
    "triage": {
     "fixture_group": "job-combat-gm",
     "provider": "reachable",
-    "discovered": "2026-12-02 survey-e1c4 split"
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "route_w36": "Section 672. Flagged unproducible on LSB: the server refuses an invite or join while a trust is out, in both directions (zz81 evidence), and the dismissal is a server despawn. Needs a server that lets a trust holder join; ak76 injection tests packet handling only. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): unreachable on xi-trial; joining a trust-holding party is refused, so no dismissal on join happens; after /refa all the party forms. Resume: a third client, or a server that lets a PC join a trust-holding party."
   },
@@ -16883,7 +16892,8 @@
     "fixture_group": "job-combat-gm",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-e1c4 split",
-    "staging_recipe_w22": "trust-dismiss-gm (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "trust-dismiss-gm (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 673. Recipe trust-dismiss-gm (w22). Trusts are refused in cities, so Mog House needs a trust-allowed zone with a Mog House door (unverified); battlefield needs a key-item-only outdoor battle. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): trusts cannot be called in Bastok Markets, so none can be out at a city Mog House door; battlefield entry not attempted. Resume: outdoor BCNM with item grant or GM battlefield start; a Mog House door in a zone that allows trusts."
   },
@@ -16924,7 +16934,8 @@
     "provider": "reachable-with-staging",
     "staging": "Four leased characters: A+B party, C+D party. A invites C to the alliance after C leads a party (LSB 0x06e_group_solicit_req.cpp); any town zone, all four adjacent. Compare A's view of C and D nameplate colour in both clients. Party half already matched (survey-8409-k). Related recipe: f6s0.26.3 alliance rows.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "staging_recipe_w22": "alliance-three-client (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial (positions only; parties are formed in the client)"
+    "staging_recipe_w22": "alliance-three-client (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial (positions only; parties are formed in the client)",
+    "route_w36": "Section 675. Recipe alliance-three-client (w22): 4 characters, reference leader R+P1, Kuluu leader K+P2 (headless partners), R invites K, compare each side's view of the other party's member. xi-trial, positions only. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -17072,7 +17083,8 @@
     "fixture_group": "mog-house-furnished",
     "provider": "reachable-with-staging",
     "staging": "Mog House: '!additem' Orchestrion and enough sheet music to exceed one list page, place the Orchestrion, open the song list and page forward in both clients. xi-trial, no lock. Source: recipe mog-house-orchestrion in docs/trial-staging-recipes-20261201.json; kuluu-next-zm81.14.",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "route_w36": "Section 682. xi-trial, owner only. !additem 426, sheet-music key items 2152-2154, 2341, 2342, 2564, 2790-2792, 3136, 3191, 3226-3228, 3268, 3329-3332, 3344, 3350, 3360, place in Mog House, page the event-6776 list (16 rows, Previous/Next, 4 pages) and wrap the cursor in both clients. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -17092,7 +17104,8 @@
     "provider": "reachable-with-staging",
     "staging": "Alliance needs a second party: three leased characters minimum (A+B party, C leading a second party joined to the alliance, per LSB 0x06e_group_solicit_req.cpp). Toggle Config > Misc. 3 Party Icon Display (option 194) and compare the alliance panel rows with party buffs applied via 0x076 (e.g. cast Protect on C). Can share the session with the alliance nameplate gap.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "staging_recipe_w22": "alliance-three-client (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial (positions only; parties are formed in the client)"
+    "staging_recipe_w22": "alliance-three-client (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial (positions only; parties are formed in the client)",
+    "route_w36": "Section 683. Same alliance fixture as 675 (recipe alliance-three-client, w22), toggle option 194 with a 0x076 buff on the peer. Injected alternate: kuluu-next-vxne.20.1 under lock bundle ak76. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -17126,15 +17139,18 @@
    "owner_bead": "kuluu-next-dwfc.7.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
-   "reason": "Drive analog travel at 30/60/120/150 degrees while locked on; record the motion set chosen on both clients. Keyboard diagonals only reach the 45/135 boundaries.",
+   "state": "scored 2026-12-02 (survey-f8a8-w28): analog 30, 60, 120 left and right paired, differences needs-fix on dwfc.7.1; 150 deg wall-limited in the reference, split to a residual | Earlier: open",
    "residual_of": "combat: Locked-on keyboard eight-direction travel selects the reference motion sector",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
     "staging": "One leased character, any outdoor zone (West Ronfaure); '!spawnmob' a passive target, lock on, hold analog at 30/60/120/150 degrees from facing, burst-capture motion in both clients. Same session as the keyboard eight-direction row kuluu-next-dwfc.7.1.",
     "discovered": "2026-12-02 survey-485f-h90"
-   }
+   },
+   "scorecard_rows": [
+    "movement: Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set"
+   ],
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json"
   },
   {
    "family": "movement",
@@ -17450,7 +17466,8 @@
     "staging": "Lock server or xi-trial with a SQL-staged pass: Port San d'Oria dealer Ambleon (event 710), one leased account, a pass row in char_world_passes (1000 gil via !addgil), recipe gold-world-pass in docs/trial-staging-recipes-20261201.json. Source: kuluu-next-f6s0.32.5. Pre-image the char_world_passes row, create a character with the pass, then retry with the used pass; lobby errors 316/317/339.",
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/trial-staging-recipes-20261201.json gold-world-pass; lock bundle kuluu-next-2xn8 (tracks kuluu-next-f6s0.32.5)",
-    "staging_recipe_w22": "gwp-onetime-nopass (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "gwp-onetime-nopass (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 699. Recipe gwp-onetime-nopass (w22) plus a character-less disposable account (accounts INSERT as in scripts/provision_trial_pair.py clone_sql, no chars row). Stage a char_world_passes row, create a character with the code in both clients, retry with a second account. xi-trial; lobby limits may need bundle 2xn8. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -17471,7 +17488,8 @@
     "staging": "Lock server or xi-trial with a SQL-staged pass: Port San d'Oria dealer Ambleon (event 710), one leased account, a pass row in char_world_passes (1000 gil via !addgil), recipe gold-world-pass in docs/trial-staging-recipes-20261201.json. Source: kuluu-next-f6s0.32.5. Kuluu side only: talk to Ambleon with no valid pass and capture the no-pass reply and price quote; reference pair uses the same account state.",
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/trial-staging-recipes-20261201.json gold-world-pass; lock bundle kuluu-next-2xn8 (tracks kuluu-next-f6s0.32.5)",
-    "staging_recipe_w22": "gwp-onetime-nopass (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "gwp-onetime-nopass (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 700. Already paired in docs/gold-world-pass-remainder-paired-observations-20261202.json (scenario no-pass-branch-ambleon, same text in both clients); looks closable by scoring. Recipe gwp-onetime-nopass (w22) if a re-run is wanted. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -17514,7 +17532,8 @@
     "provider": "reachable-with-staging",
     "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. Config chat windows set to two; B sends say, party and linkshell lines; record splmsg2 on the second window.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 702. Recipe speaker-window-chat (w22) and docs/speaker-message-window-research-20261202.md scenarios 6-7: Hold on Say, log window 2 enabled, speaker floods; record the splmsg2 panel and the full-log close. Kuluu has no panel (records missing). xi-trial, 3 clients. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -17534,7 +17553,8 @@
     "provider": "reachable-with-staging",
     "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. After a line shows, leave A idle and time the window shrink in both clients with per-frame timestamps.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 703. Recipe speaker-window-chat (w22) and speaker-message-window-research scenarios 3 and 9: one held line, subject idle, per-frame timestamps of panel close and log shrink at minimum and maximum Resize Time. xi-trial, 3 clients. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -17719,7 +17739,10 @@
    "confidence": "exists",
    "state": "open",
    "residual_of": "hud: Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)",
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "triage": {
+    "route_w36": "Section 713. xi-trial, no lock (all flags are per-character). Subject S plus viewers R and K: !exec player:setNewPlayer, !setmentor 1, !togglegm, /away, /anon over the matrix in the doc; targets S, a town NPC and self (/target <me>). Record header icon and name colour. Full route: docs/open-gap-routes-20261202-w36.md."
+   }
   },
   {
    "family": "instances",
@@ -17864,7 +17887,8 @@
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "staging": "Static: find an event with opcode 0x4F or a gated door; then run it on xi-trial in both clients.",
-    "discovered": "2026-12-02 survey-scene2"
+    "discovered": "2026-12-02 survey-scene2",
+    "route_w36": "Section 721. Locators for the untried 0x4F candidates: zone 246 events 10010-10013 actor 17784936 (ROM/21/55.DAT block 1), zone 232 event 700 actor 17727598 (ROM/21/41.DAT block 87), zone 240 event 10002 actor 17760420 (ROM/21/49.DAT block 1). Skip any whose actor is not spawned in both clients. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "needs": "kuluu-next-dwfc.8.5.1"
   },
@@ -18016,22 +18040,25 @@
   },
   {
    "family": "config",
-   "scenario": "Gamepad stick camera under mixed third- and first-person X/Y Normal/Inverted, and first-person mixed X/Y mouse drag",
+   "scenario": "Gamepad stick camera under mixed third-person X/Y Normal/Inverted",
    "basis": "docs/feature-census-october-config-controls.json (X Axis, Y Axis x2)",
    "existing_row": null,
    "reachability": "client-local; needs the patched virtual-gamepad reference (--virtual-gamepad) and the Kuluu key-drive gamepad seam",
    "owner_bead": "kuluu-next-lg9.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: split 2026-12-02 (survey-cl2) from the X/Y camera-motion gap; third-person mouse mixed X/Y scored",
+   "state": "scored 2026-12-02 (survey-f8a8-w28): third-person mixed X/Y stick signs matched; diagonal tilt rate different (needs-fix on lg9.5); axis rate per second recorded, not scored | Earlier: open: split 2026-12-02 (survey-cl2) from the X/Y camera-motion gap; third-person mouse mixed X/Y scored",
    "residual_of": "config: Third-person and first-person camera motion under each X/Y Normal/Inverted setting",
-   "reason": "Set X Normal/Y Inverted and X Inverted/Y Normal in both clients, tilt the right stick, and compare camera deltas in third and first person; repeat the mouse drag in first person.",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-cl2"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: third-person right-stick camera sign under mixed X/Y Normal/Inverted",
+    "config: Config > Mouse/Cam.: third-person right-stick camera rate on a diagonal tilt"
+   ],
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json"
   },
   {
    "family": "movement",
@@ -18145,6 +18172,46 @@
    },
    "residual_of": "status: Check window: Ballista chevron row and chevron chat line from 0x0C9",
    "needs": "kuluu-next-f6s0.27.2.20"
+  },
+  {
+   "family": "movement",
+   "scenario": "Locked-on analog stick travel at 150 degrees and its mirror in open ground, and the Kuluu result after the classifier change",
+   "basis": "survey-f8a8-w28 residual: the reference hit the Bastok Mines wall 1.2 s into the 150 degree trial",
+   "existing_row": null,
+   "reachability": "Solo: start at least 6 yalms from any wall, lock on, hold the stick at 150 and -150 degrees from facing for 1.0 s in both clients",
+   "owner_bead": "kuluu-next-dwfc.7.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "The 150 degree reference speed was collision-limited (1.48 y/s), so only the travel angle trend is known. Re-run in open ground, then re-trial all analog angles after dwfc.7.1 lands.",
+   "residual_of": "movement: Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set",
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "staging": "Bastok Mines (234) at x 46 y -68.2 hit a wall at x 43.5; choose a start with 6 yalms behind the character.",
+    "discovered": "2026-12-02 survey-f8a8-w28"
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Gamepad stick camera under mixed first-person X/Y Normal/Inverted, first-person mixed X/Y mouse drag, and stick camera rate per second",
+   "basis": "docs/feature-census-october-config-controls.json (X Axis, Y Axis x2)",
+   "existing_row": null,
+   "reachability": "client-local; needs the patched virtual-gamepad reference (--virtual-gamepad) and the Kuluu key-drive gamepad seam",
+   "owner_bead": "kuluu-next-lg9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: split 2026-12-02 (survey-f8a8-w28) from the mixed third-person stick gap",
+   "residual_of": "config: Config > Mouse/Cam.: third-person right-stick camera sign under mixed X/Y Normal/Inverted",
+   "reason": "Set first-person X Normal with Y Inverted and the opposite in both clients, tilt the right stick, and compare camera deltas. Key-drive cursor drags do not engage in first person, so first-person mouse drag needs another driver. Compare camera rate per second at matched sampling.",
+   "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-f8a8-w28"
+   },
+   "scorecard_rows": []
   }
  ]
 }
