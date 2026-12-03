@@ -37,3 +37,12 @@ Those paired acceptance checks remain open in `kuluu-next-lg9.13` and `kuluu-nex
 The manifest records it as `controller_trial_seed.force_feedback_override`. Omitting it keeps the identified seed.
 The patched build at `build/reference-vpad-p3ap` (branch `codex/virtual-gamepad-lg9-13` plus a local rumble-log commit) writes `FFXI_RUMBLELOG=<file>`.
 Each line is `<monotonic ns> <pad index> <low> <high>` per host rumble call. Launch it with `--reference-root build/reference-vpad-p3ap`.
+
+## XInput override and the idle timer
+
+`--padmode-xinput 0|1` needs `--controller-trial-seed`. It replaces only field 6 of the seeded `padmode000` value (`0x10456de8`, XInput).
+The manifest records it as `controller_trial_seed.xinput_override`.
+The Auto-Disconnect idle check reads a per-frame buffered DirectInput joystick event count in the guest (`+0xc94` of the input object).
+Only the DirectInput `GetDeviceData` poll fills it. With the seed's field 6 at 1 the game polls `XInputGetState_` instead, so pad input never counts as idle activity.
+`--padmode-xinput 0` makes the game poll the DirectInput joystick, where the host turns state changes into buffered events (kuluu-next-vxne.48).
+Live verification is pending.

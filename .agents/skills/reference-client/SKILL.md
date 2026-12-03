@@ -334,6 +334,7 @@ The host patch and Kuluu adapter both accept SDL-oriented stick Y values; negati
 The patch accepts the Kuluu key-drive names (Bevy's: `left_trigger` is the shoulder) and SDL's names. Its pairing table is in `docs/control-gamepad.md`.
 Record patched build identity and host changes separately from the pinned game identity.
 Paired gameplay observations remain necessary for default mappings and confirm/cancel swapping.
+For pad input that must reset the Auto-Disconnect idle timer, add `--padmode-xinput 0`. The idle check counts only buffered DirectInput joystick events, not XInput polls (kuluu-next-vxne.48).
 
 ### Fishing fight arrows
 

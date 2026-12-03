@@ -201,6 +201,26 @@ class ReferenceProfileTests(unittest.TestCase):
             self.assertEqual(recorded['environment']['FFXI_RUMBLELOG'], str(rumble))
             self.assertFalse(recorded['live_verified'])
 
+    def test_padmode_xinput_replaces_only_field_six(self):
+        seed = {'padsin000': 'x', 'padmode000': '1,1,0,0,0,1'}
+        off = REFERENCE['with_xinput'](seed, '0')
+        self.assertEqual(off['padmode000'], '1,1,0,0,0,0')
+        self.assertEqual(off['padsin000'], 'x')
+        self.assertEqual(seed['padmode000'], '1,1,0,0,0,1')
+        self.assertEqual(REFERENCE['with_force_feedback'](seed, '0')['padmode000'], '1,0,0,0,0,1')
+
+    def test_padmode_xinput_requires_the_controller_seed(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            _, _, credentials = self.launcher_fixture(root)
+            with patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--padmode-xinput', '0']), \
+                    patch.dict(REFERENCE['main'].__globals__, {'ROOT': root}), \
+                    patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
+                with self.assertRaises(SystemExit):
+                    REFERENCE['main']()
+            self.assertIn('--padmode-xinput requires --controller-trial-seed', errors.getvalue())
+            execute.assert_not_called()
+
     def test_default_launch_ignores_inherited_virtual_gamepad_controls(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
                 'FFXI_VPAD': '1', 'FFXI_RUMBLELOG': '/tmp/x', 'SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS': '1'}, clear=True):

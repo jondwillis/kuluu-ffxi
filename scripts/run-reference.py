@@ -113,11 +113,25 @@ def read_controller_seed(reference_root):
     return selected, record
 
 
+def with_padmode_field(values, index, flag):
+    """Return the seed with only one zero-based padmode000 field replaced."""
+    fields = values['padmode000'].split(',')
+    fields[index] = flag
+    return {**values, 'padmode000': ','.join(fields)}
+
+
 def with_force_feedback(values, flag):
     """Return the seed with only padmode000 field 2 (force feedback) replaced."""
-    fields = values['padmode000'].split(',')
-    fields[1] = flag
-    return {**values, 'padmode000': ','.join(fields)}
+    return with_padmode_field(values, 1, flag)
+
+
+def with_xinput(values, flag):
+    """Return the seed with only padmode000 field 6 (XInput) replaced.
+
+    With XInput off the game reads the pad through its DirectInput joystick buffer. That buffer
+    feeds the idle-activity check (Auto-Disconnect); the XInput path does not (kuluu-next-vxne.48).
+    """
+    return with_padmode_field(values, 5, flag)
 
 
 def write_private(path, payload):
@@ -396,6 +410,9 @@ def main():
                     help='Seed the identified bundled controller entries into this launch registry.')
     ap.add_argument('--padmode-force-feedback', choices=('0', '1'),
                     help='With --controller-trial-seed, set only force feedback (field 2 of padmode000) in this launch registry.')
+    ap.add_argument('--padmode-xinput', choices=('0', '1'),
+                    help='With --controller-trial-seed, set only XInput (field 6 of padmode000). 0 routes pad input through the '
+                         'DirectInput buffer that the Auto-Disconnect idle check reads.')
     ap.add_argument('--virtual-gamepad', action='store_true',
                     help='Enable the patched control-port virtual gamepad (FFXI_VPAD=1); reject executables without it. '
                          'See scripts/reference-patches/README.md.')
@@ -495,8 +512,12 @@ def main():
     try:
         if args.padmode_force_feedback is not None and not args.controller_trial_seed:
             raise ValueError('--padmode-force-feedback requires --controller-trial-seed')
+        if args.padmode_xinput is not None and not args.controller_trial_seed:
+            raise ValueError('--padmode-xinput requires --controller-trial-seed')
         if args.controller_trial_seed:
             controller_seed = read_controller_seed(ref)
+            if args.padmode_xinput is not None:
+                controller_seed = (with_xinput(controller_seed[0], args.padmode_xinput), controller_seed[1])
             if args.padmode_force_feedback is not None:
                 controller_seed = (with_force_feedback(controller_seed[0], args.padmode_force_feedback), controller_seed[1])
         runtime, profile_flags = prepare_profile(data, args.reference_profile, reference_root=ref)
@@ -555,6 +576,8 @@ def main():
         }
         if args.padmode_force_feedback is not None:
             manifest['controller_trial_seed']['force_feedback_override'] = args.padmode_force_feedback
+        if args.padmode_xinput is not None:
+            manifest['controller_trial_seed']['xinput_override'] = args.padmode_xinput
     if args.virtual_gamepad:
         manifest['virtual_gamepad'] = {
             'marker': VIRTUAL_GAMEPAD_MARKER.decode(), 'executable_sha256': executable_sha256,
