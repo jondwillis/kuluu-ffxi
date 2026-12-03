@@ -7990,7 +7990,8 @@
     "client_contract": "Time-gated actors are server-driven: the client draws whatever presence and animation 8/9 the server's 0x00E updates carry. Kuluu maps 8/9 to the zone data's open/clos routines (and into/intc on arrival, marked inference) for the matching object (zone_doors.rs:33-46). Whether the streetlamps and moongates are door-type objects is not yet established.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, one leased pair. Lower Jeuno (zone 245) streetlamps are door-type NPCs 17780881 onward (names _l00.., door_id ASCII '_l00'). The first is at (-118.14, -1.2, -171.104): !pos -118 -1 -168 245. Option A: zero clock shift, '!exec GetNPCByID(17780881):setAnimation(xi.anim.OPEN_DOOR)', capture, then CLOSE_DOOR. Option B: '!addtime' to 00:50 and 04:50 Vana, then wait across 01:00 (Vhana lights the lamps) and 05:00 (communityServiceCleanup turns them off). A second prop: Ro'Maeve (122) moongates _3e0 17277196 (184.5, -7.1, 14.3) and _3e1 17277197, via the same setAnimation route. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. LSB scripts/zones/Lower_Jeuno/npcs.yaml: lamps have look type door, entity_flags 4099, animation close_door, status normal. They go through the s2c 0x00E animation open/close door path, the same one as doors. Zone.lua onGameHour: 01:00 lamps on, 05:00 off. The Selbina lamps row is a partial cover (time-gated lamp lighting). A Jeuno lamp pair would score the general case.",
-    "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (fk50.15.1 attached), group B4: Lower Jeuno lamp 17780881 via !gotoid if !pos is off the navmesh; scan NPC spawn log 06:00 vs 18:00 for time-gated NPCs. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed."
+    "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (fk50.15.1 attached), group B4: Lower Jeuno lamp 17780881 via !gotoid if !pos is off the navmesh; scan NPC spawn log 06:00 vs 18:00 for time-gated NPCs. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed.",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: NPC visibility by time was not observed; only lamps were paired. Remains open on kuluu-next-fk50.15.1. | survey-e1c4-ya 2026-12-01: Lower Jeuno lamp NPC 17780881 dark at animation 9 in both clients; setAnimation(8) lights it in the reference only (kuluu-next-fk50.98). No server-driven switch across 01:00; 05:00 edge and other time-gated NPCs open.",
@@ -8020,7 +8021,8 @@
     "client_contract": "Sky, fog and ambient colours interpolate time keyframes from each zone's weather records. Zone 231 suny has fog keyframes at 18:00/21:00/00:00, with linear fog ending at record +88 (docs/sandoria-lamp-draw-observations-20261129.json q4). The sun follows S(2*pi*t) with no offset, and the scene light swaps between sun and moon at 06:00 and 18:00 with a 0.1-per-update blend (docs/sun-direction-observations-20261129.json).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, Selbina (248) arrival pose. '!setweather 0' (clear). For h=0..23: '!addtime <seconds to reach h:00>' (absolute offset; 1 Vana hour = 144 earth s), zone out and in so 0x00A ntTime resyncs, capture the sky with the same camera on both clients. The three rows are partial covers; the remaining 21 hours need the sweep. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. luautils SetTimeOffset resets the offset and then adds the value, so !addtime is absolute. The client takes the clock from 0x00A, so each step needs a zone.",
-    "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (fk50.15.2 attached), group B1: remaining 14 hours in Selbina; repeat 15:00 with camera away from the sun. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed."
+    "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (fk50.15.2 attached), group B1: remaining 14 hours in Selbina; repeat 15:00 with camera away from the sun. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed.",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: paired at 17:20, 17:50, 19:50, 23:4x and 05:23 only; rows 'Selbina sky colour at night (23:4x) and dawn (05:2x), camera tilted up' matched, dusk ~10-13% darker undecided. Remaining: the other hours and a dusk threshold decision with FOV-matched resample (kuluu-next-fk50.15.2).",
@@ -8152,7 +8154,8 @@
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "split_recommended": "ferry backdrop motion seen from the deck versus lift rider carry",
     "survey_2026_12_01": "open: the walk-on lift case was not run. Existing rows: reference rider stays on the deck at the same height (wo 2026-12-01); Kuluu carries a remote rider but a teleport-placed local rider is not carried (row 'world-render: Lift deck carries a rider standing on it (Palborough lift)', kuluu-next-7ox.3). Next: walk both characters onto the Palborough deck from the lower floor, pull the lever from the deck, sample z at 70 ms, and ride a ferry deck for sway.",
-    "static_pass_h19": "survey-485f-h19 2026-12-01 [alias, trial, cost None]: Alias. If the scorecard owner wants a ship-specific rider row, ride the Selbina-Mhaura ferry (zone 220/221) once on xi-trial with both clients, walking on the deck mid-voyage. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The walk-on lift row (matched, 2026-12-01) closes the open walk-on case named in survey_2026_12_01. The ship deck voyage row (matched) covers standing on a moving ship deck."
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [alias, trial, cost None]: Alias. If the scorecard owner wants a ship-specific rider row, ride the Selbina-Mhaura ferry (zone 220/221) once on xi-trial with both clients, walking on the deck mid-voyage. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The walk-on lift row (matched, 2026-12-01) closes the open walk-on case named in survey_2026_12_01. The ship deck voyage row (matched) covers standing on a moving ship deck.",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Ships and lifts' (survey-f8a8-w26)"
    },
    "evidence": "Split 2026-12-01 survey-d4e1 from the moving-platform gap; the ship passage was not run (needs a natural ferry schedule; transport-natural-schedule fixture group).",
    "scorecard_rows": [
@@ -8228,7 +8231,8 @@
     "client_contract": "San d'Oria lamps fade, not toggle: Southern halo and room-glass alpha tracks lttm/gttl are 1.0 to 06:18, 0.0 at 06:54, 0.0 to 18:48, 1.0 at 19:24; lamp glass texm switches 07:00/18:56-19:32; point lights pttm (value 2.0, near/far 6/8) go 05:48-07:24 off and 18:55-20:20 on. Northern halo/glass optm is 1.0 to 06:23, 0.02 at 07:38, 0.0 at 17:31, 1.0 at 18:35; rptm 06:59-07:38 off, 18:11 on; point lights pttm (3.0) 06:00-07:36 off, 17:48-19:12 on (DAT 330 ROM/1/31.DAT and 331 ROM/1/32.DAT, alpha op 0x63 sampled by 0x3F, point light op 0x6C, same path as the tunnel kogl/kgal draw log).",
     "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, North San d'Oria (231) and South San d'Oria (230) at the recorded lamp positions. '!addtime' to 16:50 and then 05:50 Vana. Hold for 30 Vana minutes (72 s) per boundary and capture every 2 s on both clients to time the fade. Restore with '!addtime 0'. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The Selbina row matched lit and unlit states but not the switching moment or fade. Share the zone/clock session with gap 335 (same fixture group).",
-    "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (45l.1 attached), group B3: 16:50 and 05:50 boundaries at 2 s capture, North San d'Oria lamp frame still missing. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed."
+    "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (45l.1 attached), group B3: 16:50 and 05:50 boundaries at 2 s capture, North San d'Oria lamp frame still missing. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed.",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json",
    "observation_2026_12_02": "implement-9367-wg bundle kuluu-next-3uul hold 2026-12-02 (Selbina dock, xi-survey 3177d4f6, pin 4cb22de), triaged by survey-e1c4: rows 'Selbina dock lamps unlit at 17:20 and 05:23, lit at night' matched and 'Selbina dock lamp glare halo at 17:50' needs-fix; switch-on minute not bracketed finer than 17:20-17:50 and dawn switch-off not bracketed. Remaining: a finer bracket (kuluu-next-fk50.15.1).",
@@ -8259,7 +8263,8 @@
     "survey_2026_12_01": "open: waterfall scored earlier (row 'North Gustaberg waterfall surface'); the census river and pond coordinates are not walkable water (wo 2026-12-01) and lava is unmapped (DAT 305). Next: find a river tile by scanning North Gustaberg ROM/0/123.DAT kawa placements for a position, then pair a frame sheet; map Ifrit's Cauldron DAT before a lava trial.",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [alias, trial, cost None]: Partial alias (lava and waterfall). River remainder on xi-trial: Zeruhn Mines (172) fishing area 'River', centre (-100.31, -1.0, 20.17), radius 20: '!pos -100.3 -1 20.2 172'. Fallback: Sauromugue Champaign (123) 'Gremini Falls' at (428, 20, 278). Capture at a fixed pose on both clients. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The lava row is now matched (it postdates the survey note 'lava is unmapped'). The river lead comes from vendor/server sql/fishing_area.sql area centres. Confirm the water surface in the zone DAT before the trial.",
     "static_pass_h26": "2026-12-02 survey-485f-h26: Zeruhn Mines river effe/kaw1 (zone 172). Stand at !pos -107.3 -1.32 18.3 172, face east, and take a 1 s burst plus a still 10 s later to measure scroll per layer. Then face north to see the 80-100 yalm fade. Recipe is in artifacts/survey-485f/h26/spec.md. Source-derived and unobserved.",
-    "static_pass_h38": "2026-12-02 survey-485f-h38: Route xi-trial pair, group C: repeat Zeruhn Mines river (h26 s2) on a main-branch Kuluu build; record HEAD and executable hash. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed. | Done 2026-12-02 survey-f8a8-w11 (main build, sha 3892f7ad): river scroll and look paired."
+    "static_pass_h38": "2026-12-02 survey-485f-h38: Route xi-trial pair, group C: repeat Zeruhn Mines river (h26 s2) on a main-branch Kuluu build; record HEAD and executable hash. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed. | Done 2026-12-02 survey-f8a8-w11 (main build, sha 3892f7ad): river scroll and look paired.",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Rivers, lava and falls; river far-tile fade' (survey-f8a8-w26)"
    },
    "evidence": "docs/distortion-river-paired-observations-20261202.json",
    "scorecard_rows": [
@@ -8285,7 +8290,8 @@
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-f8a8-w11 (split)"
+    "discovered": "2026-12-02 survey-f8a8-w11 (split)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Rivers, lava and falls; river far-tile fade' (survey-f8a8-w26)"
    },
    "residual_of": "Waterfalls, rivers and lava surfaces",
    "scorecard_rows": []
@@ -11671,7 +11677,8 @@
     "kuluu_state": "partial: ActorPosePlugins in kuluu-render",
     "provider": "reachable",
     "client_contract": "Resource inventory and batch 1-5 trials already exist (docs/monster-animation-family-trials-*.json). Howling timing is matched. The Slime/Skeleton cases are unclassified pending qualified no-hit and target-guard repeats. No new static work in this pass.",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Monster families' (survey-f8a8-w26)"
    },
    "scorecard_rows": [
     "world-render: Monster families: idle pose and model (hare, scarab beetle, orc, chocobo)",
@@ -12656,7 +12663,8 @@
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_r2": "route b; kuluu-next-fk50.46; bundle kuluu-next-ak76",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate, or keep under bundle kuluu-next-ak76 if the ??? colour condition is found. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The ??? colour is DAT/model data on the pinned game. The condition that selects the updated colour is unknown, so there is no client-side branch to compare. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed).",
-    "static_pass_h38": "2026-12-02 survey-485f-h38: Route synthetic injection, bundle ak76 (fk50.46 already a member). Add an identification step: vary 0x00E state bytes on the injected ??? and read the colour; static prerequisite is a zone-37 effect DAT colour scan. Not excluded. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed."
+    "static_pass_h38": "2026-12-02 survey-485f-h38: Route synthetic injection, bundle ak76 (fk50.46 already a member). Add an identification step: vary 0x00E state bytes on the injected ??? and read the colour; static prerequisite is a zone-37 effect DAT colour scan. Not excluded. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed.",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Temenos marker colour' (survey-f8a8-w26)"
    },
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): model 2423 via generic 0x00E (0x1009b550); colour probably model or effect data selected by the animation byte (unconfirmed). DATs post-update. Fixture temenos-qqq-0x00e; no row exists.",
    "scorecard_rows": [
@@ -12904,7 +12912,8 @@
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [recipe, lock, cost None]: Lock server, Selbina (248), '!setweather 0', '!addtime' to 12:00 Vana, zone. Face the sun, capture the flare elements, then pan so the lighthouse or cliffs cover the sun and capture again. Share the session with the 336 sweep. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The sun disk position row matched; the flare elements and occlusion are unpaired.",
     "static_pass_h33": "2026-12-02 survey-485f-h33: launch group S (lock-server clock, Selbina 09:00-15:00); recipe in artifacts/survey-485f/h33/spec.md. Reference gamepad input needs kuluu-next-p3ap. Source-derived and unobserved.",
-    "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (fk50.101 attached), group B1 with h33 s6 scenarios; share the Selbina hold with 336. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed."
+    "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (fk50.101 attached), group B1 with h33 s6 scenarios; share the Selbina hold with 336. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed.",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Sun eased colour, Sun lens flare, Cloud UV scroll' (survey-f8a8-w26)"
    },
    "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk: position different (needs-fix kuluu-next-fk50.60). Missing: flare-ring elements and scenery occlusion at midday (natural Vana'diel 10:00-14:00). | w7 2026-12-01 not observed: sun never unobstructed on screen. Next natural 16:00 window: raise both cameras into the reference FOV and pass the sun behind the pier posts.",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: 'suny' immediate 0x796e7573 used in 0x10168af0, 0x102442e0, 0x102470a0, 0x1018bd70, 0x1023ad30. Midday trial in a lock bundle (!addtime).",
@@ -12964,7 +12973,8 @@
     "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: Keep the existing staging: identify the effect, then cast it on the baseline profile. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Needs a distortion-bearing effect identified first (fk50.31).",
     "static_pass_h26": "2026-12-02 survey-485f-h26: recipe R-distortion in artifacts/survey-485f/h26/spec.md. Use the West Ronfaure gate brazier 0x22 haze (zone 100) with a draw log. Spell cases are Slow and Silence (0x22), and Paralyze and Bind (0x00100000 mesh). Kuluu does not draw zone-static 0x22 haze; see new Bead kuluu-next-fk50.99. Source-derived and unobserved. The trial must first confirm that the reference draws 0x22 at all under the baseline host.",
-    "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (fk50.31 attached), group B2: night West Ronfaure bonfire and braziers, Heat Wave control, spells on a mob that renders. Day half already on xi-trial. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed."
+    "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (fk50.31 attached), group B2: night West Ronfaure bonfire and braziers, Heat Wave control, spells on a mob that renders. Day half already on xi-trial. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed.",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Screen distortion' (survey-f8a8-w26)"
    },
    "evidence": "docs/distortion-river-paired-observations-20261202.json",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a (likely): effect class 0x00100000, draw 0x10043320; reference d3d8.c CopyRects skips scaled targets, so visibility on the host is uncertain (owner kuluu-next-fk50.31).",
@@ -15182,7 +15192,8 @@
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server",
-    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
    "scorecard_rows": []
   },
@@ -15199,7 +15210,8 @@
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'LOD switch distance, Indoor bit' (survey-f8a8-w26)"
    },
    "scorecard_rows": []
   },
@@ -15254,7 +15266,8 @@
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'LOD switch distance, Indoor bit' (survey-f8a8-w26)"
    },
    "scorecard_rows": []
   },
@@ -15271,7 +15284,8 @@
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server",
-    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)"
+    "discovered": "2026-12-02 survey-485f-h63 (EN-C1)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
    "scorecard_rows": []
   },
@@ -15389,7 +15403,8 @@
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server",
-    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
    "scorecard_rows": []
   },
@@ -15710,7 +15725,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h66 (FX-C2)"
+    "discovered": "2026-12-02 survey-485f-h66 (FX-C2)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'La Theine spray sway' (survey-f8a8-w26)"
    },
    "scorecard_rows": [],
    "needs": "kuluu-next-sgqb"
@@ -15748,7 +15764,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h66 (FX-C2)"
+    "discovered": "2026-12-02 survey-485f-h66 (FX-C2)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Distance fade 0x2E flag' (survey-f8a8-w26)"
    },
    "scorecard_rows": [],
    "needs": "kuluu-next-sgqb"
@@ -15769,7 +15786,8 @@
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "synthetic-provider",
-    "discovered": "2026-12-02 survey-e1c4-zz50"
+    "discovered": "2026-12-02 survey-e1c4-zz50",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Gathering sparkle' (survey-f8a8-w26)"
    },
    "observation_2026_12_02": "zz73 lock hold (docs/fellow-marker-lock-paired-observations-zz73-20261202.json, a07b4ff6) | zz75 (docs/lock-leftovers-paired-observations-zz75-20261202.json (zz75, 543c7718)): reference sparkle stays at 29.1 yalms (zone 37 walls stop further walking); 30-yalm test, Kuluu half, !addtime and 1336 timing not run. Resume: open area or marker placed so the player ends beyond 30 yalms. | zz80 (docs/einherjar-sparkle-lock-paired-observations-zz80-20261202.json (zz80, 89ccd6ff)): not reached. Zone 37 walls stop the player at 29.1 yalms. Resume: inject a marker 0x00E in an open zone (UniqueNo 0x1000000+zone*4096+index, e.g. zone 102 index 0x7F2, model 2423 at offset 50) on each client, walk away and record the vanish distance; then !addtime for 1336 timing."
   },
@@ -16076,7 +16094,8 @@
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h68 (FM-C1)"
+    "discovered": "2026-12-02 survey-485f-h68 (FM-C1)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Skirt selector table 2' (survey-f8a8-w26)"
    },
    "scorecard_rows": []
   },
@@ -16132,7 +16151,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h69 (FM-C2)"
+    "discovered": "2026-12-02 survey-485f-h69 (FM-C2)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Negative-life generators' (survey-f8a8-w26)"
    },
    "scorecard_rows": []
   },
@@ -16149,7 +16169,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h69 (FM-C2)"
+    "discovered": "2026-12-02 survey-485f-h69 (FM-C2)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Kinds 0x23 0x2C 0x5A 0x5C' (survey-f8a8-w26)"
    },
    "scorecard_rows": [],
    "needs": "kuluu-next-sgqb"
@@ -16198,7 +16219,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
-    "discovered": "2026-12-02 survey-485f-h71 (FM-C3)"
+    "discovered": "2026-12-02 survey-485f-h71 (FM-C3)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Eased keyframe tracks' (survey-f8a8-w26)"
    },
    "scorecard_rows": [],
    "needs": "kuluu-next-jabk"
@@ -16216,7 +16238,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
-    "discovered": "2026-12-02 survey-485f-h71 (FM-C3)"
+    "discovered": "2026-12-02 survey-485f-h71 (FM-C3)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Position-track spawn offset' (survey-f8a8-w26)"
    },
    "scorecard_rows": [
     "world-render: Position-track generators: East Ronfaure sakn gyj2 jumping fish"
@@ -16235,7 +16258,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
-    "discovered": "2026-12-02 survey-485f-h71 (FM-C3)"
+    "discovered": "2026-12-02 survey-485f-h71 (FM-C3)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Batched 0x56 cloud' (survey-f8a8-w26)"
    },
    "scorecard_rows": []
   },
@@ -16252,7 +16276,8 @@
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "xi-survey",
-    "discovered": "2026-12-02 survey-485f-h71 (FM-C3)"
+    "discovered": "2026-12-02 survey-485f-h71 (FM-C3)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Sun eased colour, Sun lens flare, Cloud UV scroll' (survey-f8a8-w26)"
    },
    "scorecard_rows": []
   },
@@ -16288,7 +16313,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
-    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
+    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section '0x3D random block delay' (survey-f8a8-w26)"
    },
    "scorecard_rows": [],
    "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py"
@@ -16306,7 +16332,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
-    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
+    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Negative stage delay' (survey-f8a8-w26)"
    },
    "scorecard_rows": []
   },
@@ -16323,7 +16350,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
-    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
+    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Motion loop count' (survey-f8a8-w26)"
    },
    "scorecard_rows": [],
    "resource_done": "fixture turnclip-0x00e-spawn-2712/-dir32/-dir0 in scripts/synthetic-provider/registry.json built 2026-12-02 (survey-res5): injected Bastok Markets NPC with model 2712 (ROM9/1/112.DAT @tl0 mode 1, @tr0 mode 2) turned both ways; encoding unit-tested, not run in a client. Paired trial still open; the reference trigger for @tl0/@tr0 is untraced"
@@ -16490,7 +16518,8 @@
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
-    "discovered": "2026-12-02 survey-485f-h72 (FM-C5)"
+    "discovered": "2026-12-02 survey-485f-h72 (FM-C5)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
    "scorecard_rows": []
   },
@@ -16616,7 +16645,8 @@
     "fixture_group": "scheduler-fps-pair",
     "provider": "xi-trial",
     "staging": "Zone: any field zone with an easy mob. '!changejob WAR 10', '!spawnmob' a weak mob, engage, capture swing frames with per-frame timestamps in both clients at 30 FPS cap (Kuluu 30 FPS; reference FFXI_FPS_LIMIT=30 baseline profile). One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Scheduler timing' (survey-f8a8-w26)"
    }
   },
   {
@@ -16634,7 +16664,8 @@
     "fixture_group": "scheduler-fps-pair",
     "provider": "xi-trial",
     "staging": "Any town zone; idle plus walk loop; paired window capture at 30 FPS in both clients; compare routine and skeleton cadence. One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Scheduler timing' (survey-f8a8-w26)"
    }
   },
   {
@@ -16652,7 +16683,8 @@
     "fixture_group": "scheduler-fps-pair",
     "provider": "xi-trial",
     "staging": "Reference launched with FFXI_FPS_LIMIT=24 (settings recorded), Kuluu uncapped by host load; same walk loop; compare elapsed real time per animation cycle. One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Scheduler timing' (survey-f8a8-w26)"
    }
   },
   {
@@ -16670,7 +16702,8 @@
     "fixture_group": "scheduler-fps-pair",
     "provider": "xi-trial",
     "staging": "Same walk loop at 120 FPS cap in both clients (--graphics-profile saved, matched settings); host must be idle (kuluu-next-nokr capacity gate). One leased character per client. Recipe source: docs/party-scheduler-timing-paired-observations-20261202.json (kuluu-next-dwfc.4, commit cf601905 paired 30 fps window capture).",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Scheduler timing' (survey-f8a8-w26)"
    }
   },
   {
@@ -17421,7 +17454,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-fx1 (split)"
+    "discovered": "2026-12-02 survey-fx1 (split)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Parent-death child burst' (survey-f8a8-w26)"
    },
    "residual_of": "world-render: Child generator effects (creation op 0x44) and the burst when the parent dies"
   },
@@ -17438,7 +17472,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-fx1 (split)"
+    "discovered": "2026-12-02 survey-fx1 (split)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'UV scroll multi-element' (survey-f8a8-w26)"
    },
    "residual_of": "world-render: UV scroll on a generator with several elements",
    "needs": "kuluu-next-jabk"
@@ -17456,7 +17491,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-fx1 (split)"
+    "discovered": "2026-12-02 survey-fx1 (split)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section '0x1A colour spread' (survey-f8a8-w26)"
    },
    "residual_of": "world-render: Particle colour from ops 0x17, 0x1A and 0x0B (signed random spread, u8 wrap, alpha drift)",
    "observation_2026_12_02_w9": "Curilla (902): reference large white-gold flash with the trust fading in; Kuluu small glow."
@@ -17474,7 +17510,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-fx1 (split)"
+    "discovered": "2026-12-02 survey-fx1 (split)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Normal melee spark' (survey-f8a8-w26)"
    },
    "residual_of": "combat: Melee hit spark (hit1 g010) and critical hit flash (hi14 g140) shape",
    "needs": "kuluu-next-1uho"
@@ -17492,7 +17529,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-fx1 (split)"
+    "discovered": "2026-12-02 survey-fx1 (split)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Effect stop 0x2D' (survey-f8a8-w26)"
    },
    "residual_of": "world-render: Effect dampen (0x1E) versus stop (0x2D) on a live generator or haze field"
   },
@@ -17509,7 +17547,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-fx1 (split)"
+    "discovered": "2026-12-02 survey-fx1 (split)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Spawn spread 0x06' (survey-f8a8-w26)"
    },
    "residual_of": "world-render: Tilted spawn spread ring (0x07 authored rotation) and 0x06 base radius"
   },
@@ -17526,7 +17565,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
-    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
+    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section '0x15/0x16/0x23 proxy' (survey-f8a8-w26)"
    },
    "scorecard_rows": []
   },
@@ -17543,7 +17583,8 @@
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Sun eased colour, Sun lens flare, Cloud UV scroll' (survey-f8a8-w26)"
    },
    "scorecard_rows": []
   },
