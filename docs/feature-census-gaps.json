@@ -17802,14 +17802,18 @@
    "owner_bead": "kuluu-next-dwfc.5.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-f8a8-w27): paired; differs, needs-fix kuluu-next-dwfc.5.1",
    "residual_of": "world-render: Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "staging": "One leased pair, zone 80; no lock server. Capture with capture_windows.py rather than per-frame screenshots.",
     "discovered": "2026-12-02 survey-scene2"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Southern San d'Oria [S] !cs 175 80 72: scene camera shots and dialog timing"
+   ],
+   "evidence": "docs/solo-event-scene-supplement-paired-observations-20261202.json"
   },
   {
    "family": "world-render",
@@ -17820,7 +17824,7 @@
    "owner_bead": "kuluu-next-dwfc.5.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: survey-f8a8-w27 2026-12-02 reference lost its connection (FFXI-3001) before the run; retry on a fresh reference session",
    "residual_of": "world-render: Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
    "triage": {
     "fixture_group": "solo-event-scene",
