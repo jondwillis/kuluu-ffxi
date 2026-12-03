@@ -13,8 +13,8 @@ Earlier holds that settled parts of this bundle: `docs/ak76-lock1..4-paired-obse
 | Item | Value |
 | --- | --- |
 | Open census gaps with `needs` = `kuluu-next-ak76` | 13 (gap 823 Style Lock is also tagged but already scored by w103; skip it) |
-| READY | 10: gaps 228, 304, 305, 804 (219 half), 809, 843, 844, 845, 846, 860 (allegiance 8/9 and D3 half) |
-| NOT READY | 3: gaps 697 (`kuluu-next-21nq`), 748 and 749 (`kuluu-next-wlvu`). Section 7 |
+| READY | 12 (748 and 749 added by `kuluu-next-wlvu`): gaps 748, 749, 228, 304, 305, 804 (219 half), 809, 843, 844, 845, 846, 860 (allegiance 8/9 and D3 half) |
+| NOT READY | 1: gap 697 (`kuluu-next-21nq`). Section 7 |
 | Held back inside READY gaps | gap 804 line 227 (`kuluu-next-f6s0.27.2.21`); gap 860 D5 (`kuluu-next-hyg2`); gap 845 reward selection (event 404, bundle `kuluu-next-57fz`) |
 | Lock hold | about 4 h. Request `--ttl 5h`. Block times in section 5 |
 | Blocks | P0, B1 Mog House, B2 zone 230, B3 zone 104, B4 zone 37, B5 network proxy (last, needs a client relaunch), P9 |
@@ -39,8 +39,8 @@ Gaps found with `python3 -c` on `docs/feature-census-gaps.json` (`needs` contain
 | 809 | Breakga (spell 365) effect, cast by a monster | `dwfc.4.7` (fixture `okwg`) | B3 | READY |
 | 846 | Temenos Limbus: markers 2424 and 2422 and the 2423 to 2424 in-place change | `fk50.46.1` | B4 | READY |
 | 843 | Network indicator under jitter, upstream loss, blackholes and zone change | `ucg3.19.3` | B5 | READY |
-| 748 | Ballista: Scout location with and without a Petra | `f6s0.27.2.2` | none | NOT READY |
-| 749 | Ballista: Sprint location with and without a Petra | `f6s0.27.2.2` (`f6s0.27.2.15`) | none | NOT READY |
+| 748 | Ballista: Scout location with and without a Petra | `f6s0.27.2.2` | B3 (748/749 Sprint fixture) | READY |
+| 749 | Ballista: Sprint location with and without a Petra | `f6s0.27.2.2` (`f6s0.27.2.15`) | B3 (748/749 Sprint fixture) | READY |
 | 697 | Motion stage loop count and half-clip mode | `dwfc.5.10` | none | NOT READY |
 
 Settled already, do not repeat: Style Lock 0x11B (gap 823, w103); Scout line by Petra and allegiance (w103 `ballista-scout-petra`); Brenner Flamme state and zone-44 lines (gaps 402, 403, 780, 781, 783 scored; Bead `f6s0.27.12.1` has no open gap, so no Brenner block); Temenos 2423 colour, 1336 change and status 2/3/7 gate (w103 `temenos-marker-gate`); RoE slot 42 (w103); Trust AEP menus and 0x08F type editor (w103); Vana'Bout detail, hold prompt and fixed VBD row (w103); network loss 0.2 to 0.9 and delay 200 and 1000 ms (w103 `network-loss-delay`). Mog Tablet gaps (577, 578, 783) do not need this bundle.
@@ -224,6 +224,27 @@ Uses the residual schedule of [network-indicator-research-20261202.md](network-i
 
 Expected reference: unknown for jitter and upstream loss; static prediction in the research doc (age of last fresh packet >= 10 s drops the percentage by 6 per 3 s). w103 showed Kuluu c2s rate fixed near 6.4/s whatever the loss.
 
+### 748/749 Sprint fixture (READY, 15 min inside B3, after C1)
+
+Finding (`kuluu-next-wlvu`): no character needs Sprint. Sprint and Scout are client-side Conflict slash commands (`/sprint`, `/scout`), not server abilities. Evidence:
+
+- `xidb.abilities` (xi-trial, 616 rows, ids 16 to 970) has no row named sprint or scout. `/server/scripts/effects/sprint.lua` is an empty effect handler (status 161). The server has no grant path, and there is no `addability` command in `/server/scripts/commands`.
+- The earlier failure used `/ja "Sprint" <me>`. That form is the wrong command. The reference answers plain `/sprint` and `/scout` outdoors locally, with system line 123 "You can only perform that action when participating in Conflict." and no action request (`docs/slash-command-november-retrial-observations.json`, commands `/sprint`, `/scout`; scorecard row "/sprint with no argument, outdoors").
+- `!setallegiance` takes 0 to 6 (`/server/scripts/commands/setallegiance.lua`, permission 1, optional name). Values 8 and 9 are refused.
+
+Recipe (no SQL, no job or level change, no staging to restore beyond allegiance). Character A is the reference character in Jugner Forest after G04:
+
+| Step | Input | Capture | Expected |
+| --- | --- | --- | --- |
+| S0 | `!setallegiance 0` (control) then `/sprint` and `/scout` | Chat line, frame | Line 123 refusal on the reference (repeat of the November result); Kuluu "not supported yet" |
+| S1 | `!setallegiance 3`, then `/sprint`, `/scout` with no Petra | Chat, frame, packet tap 0x01A | Observe: does the Conflict predicate hold from allegiance alone? If line 123 repeats, go to S2 anyway |
+| S2 | Inject `ballista-0x0e6-mode2-petra0`, then `/sprint`, `/scout` | Chat, packet tap 0x01A | Observe: menu or chat entries and any action request |
+| S3 | Inject `ballista-0x0e6-mode2-petra3`, `/echo <petra>`, then `/sprint`, `/scout` | Chat, frame, packet tap | Gate code 0x17 prediction: Sprint refused with message 7389 text "You can no longer use Sprint"; Scout allowed |
+| S4 | Inject `-petra0` again, `/sprint`, `/scout` | Chat | Sprint available again (message 7390 inverse) |
+| S5 | `!setallegiance 1 <name>` | none | Restore |
+
+Inject lines are the G03/G04 and registry `inject-command` forms already used in C1. Each GM line is under 130 bytes. If S1 to S4 all give line 123, the predicate needs more than allegiance and PetraCount: record that as the observation and file one follow-up Bead for the Conflict predicate source (0x101cd920 in the research doc, not an address for Kuluu code). Sprint cannot be granted by SQL because the server ability table has no Sprint id.
+
 ### P9. After the hold
 
 1. `python3 scripts/synthetic_provider.py lock release`. It resets `xidb` from the baseline and reports the checksum. Record "checksum verified" and confirm `zone_settings` is restored.
@@ -250,10 +271,8 @@ If time runs out, drop in this order: N2.5, B4 steps 4 and 5, K1, C1.3, V1.2.
 | Gap or part | Missing piece | Bead |
 | --- | --- | --- |
 | 697 Motion stage loop count | Kuluu draws no actor from the injected 0x00E (w103 `turnclip-probe`), so no pairing. Cause unknown: model 2712, ActIndex 1000 or a zone filter | `kuluu-next-21nq` (created) |
-| 748 Scout location (command entries and Petra-held gate) | The Scout line is paired. The command entries and gate code 0x17 need a trial character that has Sprint | `kuluu-next-wlvu` (existing) |
-| 749 Sprint location | Same: `/ja "Sprint" <me>` gives a command error for a level 1 character | `kuluu-next-wlvu` |
 | 804 line 227 | No carrier gives the name parameter; 0x053 leaves residue | `kuluu-next-f6s0.27.2.21` (existing) |
 | 860 D5 | No NPC away sub-value fixture and no named wire field | `kuluu-next-hyg2` (created) |
 | 845 reward selection | Event 404 fixture runs in bundle `kuluu-next-57fz` | `kuluu-next-57fz` |
 
-The census gap file was not edited: gaps 748, 749 and 697 keep `needs` = `kuluu-next-ak76`. The coordinator may repoint them to the Beads above once those close.
+The census gap file was not edited: gap 697 keeps `needs` = `kuluu-next-ak76`. The coordinator may repoint it to the Bead above once that closes. Gaps 748 and 749 were set back to `kuluu-next-ak76` by `kuluu-next-wlvu`.

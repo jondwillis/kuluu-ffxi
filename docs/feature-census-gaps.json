@@ -18840,7 +18840,7 @@
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixtures in lock bundle kuluu-next-ak76",
     "route_w83": "survey-f8a8-w83 2026-12-03: Petra possession is client state (0x0E6 mode 2 PetraCount, client +0x27c), not an item. New fixtures ballista-0x0e6-mode2-petra3 and -petra0 set it. Run !setallegiance 3 in Jugner Forest, inject petra3, check /echo <petra>, the Sprint and Scout entries and the mode 3 Scout line, then inject petra0 and repeat, with !setallegiance 0 as the control. The Conflict predicate and the effect of gate code 0x17 are unobserved; server Petra rules stay server-side. Bundle kuluu-next-ak76."
    },
-   "needs": "kuluu-next-wlvu",
+   "needs": "kuluu-next-ak76",
    "scorecard_rows": [
     "instances: Ballista: Scout Rook and no-Rook lines with PetraCount 3, PetraCount 0 and allegiance 0 (synthetic provider, not LSB-produced behaviour)",
     "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)"
@@ -18866,7 +18866,7 @@
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixtures in lock bundle kuluu-next-ak76"
    },
-   "needs": "kuluu-next-wlvu"
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "npc",
