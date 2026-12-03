@@ -20703,7 +20703,8 @@
     "staging_w48": "Lot results: party both characters, then '!exec player:addTreasure(4096)' (needs a party pool; proven for solo only). Countdown: '!exec player:countdown(20)' (bar; chat line unobserved). Others' hits need the held mob (Bead kuluu-next-ktv1). Recipe: docs/two-client-social-fixtures-20261203.md F1.",
     "w48": "survey-5ef9-w48 2026-12-03"
    },
-   "reason": "Open: unpaired."
+   "reason": "Open: unpaired.",
+   "needs": "kuluu-next-obdg.2"
   },
   {
    "family": "config",
@@ -21145,7 +21146,8 @@
     "triaged": "survey-5ef9-w4 2026-12-03",
     "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Replaces the South Gustaberg staging above.",
     "w48": "survey-5ef9-w48 2026-12-03"
-   }
+   },
+   "needs": "kuluu-next-obdg.2"
   },
   {
    "family": "config",
@@ -21167,7 +21169,8 @@
     "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Replaces the South Gustaberg staging above; use !mobskill 309 for status lines.",
     "w48": "survey-5ef9-w48 2026-12-03"
    },
-   "reachability": "reachable on xi-trial: see triage.staging"
+   "reachability": "reachable on xi-trial: see triage.staging",
+   "needs": "kuluu-next-obdg.2"
   },
   {
    "family": "config",
@@ -21188,7 +21191,8 @@
     "triaged": "survey-5ef9-w4 2026-12-03",
     "staging_w48": "Held mob: Bead kuluu-next-ktv1, recipe docs/two-client-social-fixtures-20261203.md F1 (West Ronfaure 100, Forest Funguar 17187262, GM lines only; xi-trial has no field mob rows and South Gustaberg hornets flew out of range in w42). Needs the chat-line-windows build (F2: /Volumes/Kuluu/src/xi-ref-chatwin, commit 813fd32, exe sha256 e098cdd3...cec65d); use !mobskill 309 (Spore, Paralysis) until a resist line prints.",
     "w48": "survey-5ef9-w48 2026-12-03"
-   }
+   },
+   "needs": "kuluu-next-obdg.2"
   },
   {
    "family": "config",
