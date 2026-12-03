@@ -22022,6 +22022,26 @@
   {
    "family": "config",
    "identity": "november",
+   "scenario": "Chat Filters Unity chooser cycles OFF and Hold only, and Unity OFF and Hold both still show another member's /unity line",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "reason_class": null,
+   "reason": "Both clients offer OFF then Hold then OFF (no ON). With Unity OFF and with Unity Hold each client printed the other client's /unity line in the log bar; no suppression. Hold lifetime difference is the existing row for Hold (kuluu-next-1yjl.62).",
+   "evidence": "artifacts/survey-19ec-un2/ (cap/R_off, R_hold, K_off, K_hold; ref/s4-s7; kuluu/k41c, k42c, k7c); pair tp10 Trialjr(58) ref and Trialjk(59) Kuluu in Unity 1, Bastok Mines, xi-trial, 2026-12-02; ref 4cb22de baseline profile game 30261102_0; Kuluu target/debug/kuluu (18:49 build) minimal-ui 30 FPS"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Unity chat line text color in the log bar",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20",
+   "reason_class": "undecided",
+   "reason": "Reference prints '{Trialjk} text' in cream/white; Kuluu prints '{Trialjr} text' in yellow. Frames are JPEG (reference) and PNG (Kuluu); the Font Colors setting was at defaults in both but the Unity color mapping is not read back. Next: read the reference Font Colors Unity entry and Kuluu's default.",
+   "evidence": "artifacts/survey-19ec-un2/ (cap/R_off, R_hold, K_off, K_hold; ref/s4-s7; kuluu/k41c, k42c, k7c); pair tp10 Trialjr(58) ref and Trialjk(59) Kuluu in Unity 1, Bastok Mines, xi-trial, 2026-12-02; ref 4cb22de baseline profile game 30261102_0; Kuluu target/debug/kuluu (18:49 build) minimal-ui 30 FPS"
+  },
+  {
+   "family": "config",
+   "identity": "november",
    "scenario": "Chat Filters Attacks by others, Missed attacks by others and Missed attacks by foes ON do not hide monster lines against another player",
    "status": "matched",
    "bead": "kuluu-next-1yjl.20",
