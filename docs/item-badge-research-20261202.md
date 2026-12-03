@@ -202,3 +202,26 @@ Whether the bazaar window serves both the purchase list and the own price-set li
 1. Which of `delivery` and `post1` is the send list. A trial or the message table decides it.
 2. Bazaar own price-set list: window or Items window path.
 3. Extdata layout at row `+0x2c` for delivery rows (the Aug check reads it). Check with a trial that sends an augmented item.
+
+## Delivery send list grey rule (w24)
+
+Bead: `kuluu-next-i0cp`. Actor: `survey-5ef9-w24`. Date: 2026-12-03. Static reading only.
+This answers open question 1 of the zz35 section.
+Read the generated tree `build/reference-november/generated/all` (build 2026-11-02, the `30261102_0` DLL above).
+`reference/xi-on-anything/generated` is an older build, and its addresses differ.
+
+| Address | Role |
+| --- | --- |
+| `0x1012f5a0` | Row colour of the delivery Send item picker (vtable `0x10334680` slot 12, global `[0x10579354]`). Grey `0x80404040`, white `0x80808080` |
+| `0x10130c80` | Sets delivery window byte `+0x1f2` (same account) from s2c 0x04B command `0x0C`: Result 1 and ResParam1 1 |
+| `0x101f2b3f` | Item list draw. It applies a lock-byte gate after the picker colour (jump table `0x101f2d70`) |
+
+Rule for an inventory row, with F the item DAT flag word:
+
+1. F has `0x0010` (Alt): grey unless the recipient check reported the same account. Also grey when the instance is augmented with extdata byte 1 bit `0x02` and F lacks `0x0001`. `0x2000` is not tested.
+2. Otherwise: grey when F has `0x2000` (NODELIVERY), or when the instance has that augment bit.
+3. Grey when the slot is equipped, or when it is the item that s2c 0x0E0 named for linkshell entry 1.
+4. Grey when the row lock byte is not 0, 5 or `0x1B`.
+
+Ex (`0x4000`) and Rare (`0x8000`) are not read. The w16 trial fits all 13 rows, with a recipient on another account. `'A' Egg` (`0x3050`) is grey in the reference frames.
+Confirming fixtures: Wing Egg 117 (`0xD040`, predicted white), Bonbori 180 (`0x3040`, predicted grey), and a recipient on the same account.
