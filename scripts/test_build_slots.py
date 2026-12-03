@@ -75,17 +75,26 @@ class BuildSlots(unittest.TestCase):
     def test_session_divides_processors_and_preserves_explicit_job_counts(self):
         with patch.object(slots.storage, "build_lease_directory", return_value=self.directory), \
                 patch.object(slots.os, "cpu_count", return_value=10), \
-                patch.object(slots, "client_reservation", return_value=0.0):
+                patch.object(slots, "wait_for_load", return_value=(0.0, True)):
             with slots.session(["build", "-p", "kuluu"], {"KULUU_BUILD_SLOTS": "2"}) as environment:
                 self.assertEqual(environment["CARGO_BUILD_JOBS"], "5")
+                self.assertEqual(environment["RUST_TEST_THREADS"], "5")
                 self.assertTrue((self.directory / "build-slot-0.lock").exists())
             for options, environment in ((["test", "-j", "3"], {}), (["check", "--jobs=3"], {}),
                                          (["check"], {"CARGO_BUILD_JOBS": "7"})):
                 with slots.session(options, environment) as child:
                     self.assertEqual(child.get("CARGO_BUILD_JOBS"), environment.get("CARGO_BUILD_JOBS"))
 
+    def test_session_builds_with_one_job_when_the_host_stays_loaded(self):
+        with patch.object(slots.storage, "build_lease_directory", return_value=self.directory), \
+                patch.object(slots, "wait_for_load", return_value=(2.0, False)):
+            with slots.session(["test"], {"KULUU_BUILD_SLOTS": "2", "RUST_TEST_THREADS": "3"}) as environment:
+                self.assertEqual(environment["CARGO_BUILD_JOBS"], "1")
+                self.assertEqual(environment["RUST_TEST_THREADS"], "3")
+
     def test_session_logs_its_wait_and_run_time_and_the_report_totals_them(self):
-        with patch.object(slots.storage, "build_lease_directory", return_value=self.directory):
+        with patch.object(slots.storage, "build_lease_directory", return_value=self.directory), \
+                patch.object(slots, "wait_for_load", return_value=(0.0, True)):
             with slots.session(["test", "-p", "kuluu"], {"BEADS_ACTOR": "implement-1", "CARGO_TARGET_DIR": "t"}):
                 pass
             with self.assertRaises(RuntimeError), slots.session(["build"], {}):
