@@ -17947,11 +17947,11 @@
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-e1c4 split",
     "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
-    "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
+    "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md.",
+    "route_survey_5ef9_w14": "xi-trial shared, no lock: !instance 7300 (zone 73) after !changejob RDM 75; Incus Cell 5365 use -> 7232; floor trigger !pos 420 0 -340 73 -> 7448; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md"
    },
    "reason": "After !instance 7300 nothing printed in either client. Find a trigger for the time-limit lines, a cell use and a floor transfer, then record both clients.",
-   "observation_2026_12_02_w47": "Entry icons paired (w47). Nothing else prints after entry.",
-   "needs": "kuluu-next-f6s0.27.79"
+   "observation_2026_12_02_w47": "Entry icons paired (w47). Nothing else prints after entry."
   },
   {
    "family": "content",
@@ -18040,12 +18040,12 @@
     "fixture_group": "job-combat-gm",
     "discovered": "2026-12-03 survey-19ec-tr1 split",
     "provider": "reachable-with-staging",
-    "lane": "xi-trial"
+    "lane": "xi-trial",
+    "route_survey_5ef9_w14": "xi-trial shared, no lock: Waughroon Shrine (144) Beyond Infinity, KI 2053 + quest 3/137, BC_Entrance -339.6 104.3 -260.3; save keyitems/quests first; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md"
    },
    "scenario": "Trust dismissal messages and model despawn on battlefield entry",
    "state": "open: survey-5ef9-w4 2026-12-03: needs kuluu-next-f6s0.51 removed: the needs named the owner observation Bead kuluu-next-f6s0.51; lane xi-trial needs only a Trust cipher character and a battlefield entry. | Earlier: open",
-   "basis": "Not attempted. Orb battlefields need Burning Circle trade staging in both clients; mission battles need event menus; the zone must also allow Trusts. Record a reachable battle first.",
-   "needs": "kuluu-next-f6s0.65"
+   "basis": "Not attempted. Orb battlefields need Burning Circle trade staging in both clients; mission battles need event menus; the zone must also allow Trusts. Record a reachable battle first."
   },
   {
    "family": "trust",
