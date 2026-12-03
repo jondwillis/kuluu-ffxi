@@ -26329,6 +26329,26 @@
    "reason_class": null
   },
   {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/convex-wall-fountain-paired-observations-20261202.json (survey-f8a8-w31; JonathaMini8044, reference 4cb22de baseline launch baseline-2x5q090t, game 30261102_0, Kuluu c784921b Minimum 30 FPS; Surveyfour vs Surveyfoun on xi-trial, zone 230)",
+   "reason_class": "needs-fix",
+   "reason": "Reference slides the same path in 3 of 3 runs to (134.1,74.8). Kuluu follows it to about (120,81.8) then sticks near (121.7,81.3) in 2 of 3 runs and wanders to (127.4,86.1) in 1 of 3.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): published heading follows the slide tangent",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/convex-wall-fountain-paired-observations-20261202.json (survey-f8a8-w31; JonathaMini8044, reference 4cb22de baseline launch baseline-2x5q090t, game 30261102_0, Kuluu c784921b Minimum 30 FPS; Surveyfour vs Surveyfoun on xi-trial, zone 230)",
+   "reason_class": "needs-fix",
+   "reason": "Reference heading rises to 0.8 and settles at 0.44-0.45 rad along the slide tangent in 3 of 3 runs. Kuluu published heading stays 0.0 in 3 of 3 runs; rendered facing was not sampled.",
+   "identity": "november"
+  },
+  {
    "family": "world-render",
    "status": "different",
    "reason_class": "needs-fix",
