@@ -144,7 +144,8 @@ Select a menu option:
 
 1. Read the `event_dialog` event. Take `event_id`, `act_index`, `event_num`, `choices`.
 2. Send `end_event_choice` with `choice` set to the zero-based index in `choices`.
-   Check the sign and base in a first trial. Record what the server did.
+   The index is zero-based: on the Moozo-Koozo fee menu (8 rows) choice 7 picked the eighth row 'Let the bard decide your title.' (survey-ev2, 2026-12-02, local server).
+   Send it after the dialog with `choices` arrives. Page-only dialogs (`choices` empty) advance with the key-drive `{"key":"Enter"}`; `end_event` skips the remaining pages.
 3. If the dialog has `custom_menu: true`, use `custom_menu_respond` with the label.
 4. If it has `text_entry: true`, use `text_input`.
 5. To leave: `end_event_back` for one level, `end_event` to end.

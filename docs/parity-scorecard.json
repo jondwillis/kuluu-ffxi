@@ -26229,6 +26229,74 @@
    "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.local_avatar_race (artifacts/survey-emote1/kuluu/k0.png, k2.png; ref/r0.png, r2.png)",
    "identity": "november",
    "reason": "Both clients draw a Galka and a Tarutaru F as their own avatar. The race 5 (Tarutaru M) row stays needs-fix."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: third-person right-button drag turn rate and tilt rate follow the pointer offset",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/client-local-paired-observations-20261202.json cases drag-rate-yaw, drag-rate-pitch (reference 4cb22de baseline, game 30261102_0; Kuluu idx-survey-w35 main fe313e89 minimal-ui 30 FPS; 2026-12-02 survey-cl2)",
+   "reason": "Yaw rate at 10, 25, 50 and 100 px offsets agrees within 11 percent; pitch change from the same clamp agrees within 5 percent at four offsets and along a 1.8 s trace. Left button and the stick are outside this row.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: mixed third-person X and Y axis settings flip each mouse-drag axis independently",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/client-local-paired-observations-20261202.json case mixed-axes (survey-cl2 2026-12-02, same identities)",
+   "reason": "With X Normal / Y Inverted and with X Inverted / Y Normal, each drag axis keeps the sign relation of the default pair and magnitudes agree within 10 percent. First person and the stick are not covered.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: left-button drag of 10 to 80 px turns the camera in proportion to the offset",
+   "status": "different",
+   "bead": "kuluu-next-lg9.21",
+   "evidence": "docs/client-local-paired-observations-20261202.json case left-drag-small-offset (survey-cl2 2026-12-02)",
+   "reason_class": "needs-fix",
+   "reason": "Reference turns 0.044 to 0.384 rad in 0.8 s without moving the player; Kuluu ignores drags under 61 px and walks beyond. The reference walking-drag gate may be unmet by the injected press, so lg9.21 re-runs the reference first.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Moozo-Koozo event 674 poem and refusal pages",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.29",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc; artifacts/survey-ev2/ (local server, synthetic fixture title-npc-talk-674-675)",
+   "identity": "november",
+   "reason": "Same two pages and wording in both clients with the random flag clear and the gil flag set; no menu.",
+   "reason_class": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Moozo-Koozo event 674 deeds line with the title slot empty",
+   "status": "different",
+   "bead": "kuluu-next-mdpy",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc; artifacts/survey-ev2/ (local server, synthetic fixture title-npc-talk-674-675)",
+   "identity": "november",
+   "reason": "Kuluu prints the raw token {Title:6}; the reference prints N/A, then both print an empty name after 'The deeds of'.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Moozo-Koozo event 675 fee menu rows and Nothing",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.29",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc; artifacts/survey-ev2/ (local server, synthetic fixture title-npc-talk-674-675)",
+   "identity": "november",
+   "reason": "Same pages, prompt, seven rows, default Nothing., three-row scrolling window and silent end on Nothing.",
+   "reason_class": null
+  },
+  {
+   "family": "npc",
+   "scenario": "Moozo-Koozo event 675 bard-decides row and reply pages",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.29",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc; artifacts/survey-ev2/ (local server, synthetic fixture title-npc-talk-674-675)",
+   "identity": "november",
+   "reason": "Eighth row 'Let the bard decide your title.' and the three reply pages are equal; choice index is zero-based in Kuluu.",
+   "reason_class": null
   }
  ]
 }

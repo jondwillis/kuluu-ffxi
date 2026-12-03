@@ -343,5 +343,57 @@
   "Kuluu Rendezvous Point 'What do you say?' menu layout and scroll",
   "Provider: chest spawn helper for A.M.A.N. Trove open/kesu trial",
   "!addkeyitem 2895 command error in lock bundle chat"
- ]
+ ],
+ "gap_304_title_npc": {
+  "date": "2026-12-02",
+  "worker": "survey-ev2",
+  "identity": "local server xi-local (survey-ev2, 2026-12-02, host MacBookPro, lease local-server) with synthetic provider fixture title-npc-talk-674-675 (not LSB-produced behaviour); reference pin 4cb22de1 baseline profile, game 30261102_0, characters Surveythrr (reference) and Surveythrn (Kuluu, target/debug/kuluu built after 1dccc7a4, baseline menu profile), accounts xssv3ref1114/xssv3nat1114 private copies; one run each, fresh login so the per-player step counter starts at step 1.",
+  "evidence_dir": "artifacts/survey-ev2/ (gitignored)",
+  "scenarios": [
+   {
+    "id": "title-npc-674-clear-and-gil-flag",
+    "member_bead": "kuluu-next-yxn4.29",
+    "inputs": "Talk steps 1 and 2 (event 674, params zero; bit 31 on index 7), Enter through every page",
+    "reference": "chat mode 150: poem 'A traveling bard walks far and near ... comes to my hands.' then 'I cannot weave a ballad fair / Out of moonbeams and thin air.'; no menu; event ends",
+    "kuluu": "event_dialog para 674: same poem page then same 'I cannot weave...' page; no menu; event_ended",
+    "suggested_status": "matched",
+    "suggested_reason_class": "",
+    "notes": "Both clients advance with Enter. Step 2 equals step 1 as expected (index 7 is not read by 674).",
+    "proposed_row": "npc: Moozo-Koozo event 674 poem and refusal pages"
+   },
+   {
+    "id": "title-npc-674-random-flag-deeds-line",
+    "member_bead": "kuluu-next-yxn4.29",
+    "inputs": "Talk step 3 (event 674, bit 31 on param index 6), Enter through every page",
+    "reference": "chat mode 150 \"N/A, a hero's story!\\nThe deeds of , in all their glory\" then the poem and 'I cannot weave a ballad fair...'",
+    "kuluu": "screen and event_dialog prompt \"{Title:6}, a hero's story!\\nThe deeds of , in all their glory\" (raw placeholder), then the same poem and refusal page; screenshot artifacts/survey-ev2/k_674_step3.png",
+    "suggested_status": "different",
+    "suggested_reason_class": "needs-fix",
+    "notes": "Kuluu prints the raw token {Title:6}; the reference prints N/A for the empty title slot. Filed kuluu-next-mdpy. The empty name after 'The deeds of' is equal in both (0x033 string slot, kuluu-next-yxn4.29.1).",
+    "proposed_row": "npc: Moozo-Koozo event 674 deeds line with the title slot empty"
+   },
+   {
+    "id": "title-npc-675-fee-menu-rows",
+    "member_bead": "kuluu-next-yxn4.29",
+    "inputs": "Talk steps 4 and 5 (event 675, params zero; bit 31 on index 7); Enter through the pages, read the query menu, pick Nothing (step 4) and a fee row (step 5)",
+    "reference": "pages: poem, 'Pay me what you think I'm worth / And songs of legend may spring forth.', 'Open your ears and take a ration / Of my melodic cantillation.'; menu 'How much will you give the bard?' with 7 rows Nothing., 200..700 gil., cursor on Nothing., 3 visible rows with a scroll bar; Nothing ends the event without a line; a fee row prints 'I cannot weave a ballad fair...' (gil short)",
+    "kuluu": "same three pages; same prompt, rows ['Nothing.','200 gil.','300 gil.','400 gil.','500 gil.','600 gil.','700 gil.'], default_choice 0, 3 visible rows with scroll bar (artifacts/survey-ev2/k_s6_menu.png); Nothing (choice 0) ends the event without a line; choice 2 printed 'I cannot weave a ballad fair...'",
+    "suggested_status": "matched",
+    "suggested_reason_class": "",
+    "notes": "Index 7 flag does not add a row in either client. Reference rows read from screenshots (artifacts/survey-ev2/rq_T6_top, rq_T12_*) and chat_log; the 7-down scroll capture of step 6 matched Kuluu menu paging.",
+    "proposed_row": "npc: Moozo-Koozo event 675 fee menu rows and Nothing"
+   },
+   {
+    "id": "title-npc-675-bard-decides-row",
+    "member_bead": "kuluu-next-yxn4.29",
+    "inputs": "Talk step 6 (event 675, bit 31 on param index 6); pick the last row",
+    "reference": "menu has 8 rows; last row 'Let the bard decide your title.' (bottom of the 3-row scrolling window, artifacts/survey-ev2/rq_T12_d7/r/f000000.jpg); picking it: 'Oh, what a soul, intrepid and bold / To care not how your name is told', \"I'll add you to my repertoire / And sing of you! So, au revoir!\", 'The power of song, a mystical thing / That comes forth only when you sing...'",
+    "kuluu": "menu rows 8 incl. 'Let the bard decide your title.'; end_event_choice choice 7 (zero-based) prints the same three pages in order (final page 'The power of song, a mystical thing\\nThat comes forth only when you sing.\\nA minstrel's job in life is never done.\\nSo sing a doodle-doodle-lay\\nAnd be upon your me...')",
+    "suggested_status": "matched",
+    "suggested_reason_class": "",
+    "notes": "Confirms end_event_choice choice is zero-based (index 7 = eighth row). Overlay logs only; no title or gil change. The daily random title and the 0x027 announcement lines are not covered (see gap 'NPC title selection: nearby announcement and daily random selection').",
+    "proposed_row": "npc: Moozo-Koozo event 675 bard-decides row and reply pages"
+   }
+  ]
+ }
 }

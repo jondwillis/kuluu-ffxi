@@ -4477,7 +4477,7 @@
    "owner_bead": "kuluu-next-vxne.21",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-485f-w37) an unfocused Kuluu client does not pan under key-drive cursor events, so eye-unit pitch was not observed; reference pitch and focus-return not run. Earlier: partial: yaw matched; top and bottom pitch rates and focus-return resume not observed on the reference (no pointer command on the pinned control port; survey-485f-w20 2026-12-01)",
+   "state": "partial: 2026-12-02 (survey-cl2) Edge Panning ON on Kuluu (idx-survey-w35, fe313e89, window verified frontmost) did not pan under key-drive cursor events or real CGEvent cursor warps at the right, top and bottom edges, so eye-unit pitch is unobserved; cause unknown, recheck on current main | Earlier: partial: 2026-12-02 (survey-485f-w37) an unfocused Kuluu client does not pan under key-drive cursor events, so eye-unit pitch was not observed; reference pitch and focus-return not run. Earlier: partial: yaw matched; top and bottom pitch rates and focus-return resume not observed on the reference (no pointer command on the pinned control port; survey-485f-w20 2026-12-01)",
    "scorecard_rows": [
     "config: Config > Mouse/Cam.: Screen Edge Panning ON/OFF behavior"
    ],
@@ -7098,7 +7098,7 @@
    "owner_bead": "kuluu-next-yxn4.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static event decode recorded (docs/title-changer-event-research-20261202.md: client menus, masks, row 7 random, announcement lines are server messages via 0x027); provider steps A-G queued in bundle kuluu-next-9mxi; daily random draw is server-only",
+   "state": "partial: split 2026-12-02 (survey-ev2): the event 674/675 menu and page legs are paired and scored in gap 'NPC title selection: random-title menu row and event 674/675 pages on the provider overlay'. Open: the nearby 0x027 announcement lines (8990/8994 via title-announce-0x027-* fixtures, payer plus observer client) and the server-only daily random draw. Static decode: docs/title-changer-event-research-20261202.md.",
    "triage": {
     "fixture_group": "event-dialogue",
     "reachable_on_xi_trial": "unknown: local provider masks the random-title choice and emitted no bard announcement (docs/npc-title-selection-observations-20261122.json).",
@@ -7115,6 +7115,24 @@
    "evidence": "Matched title-changer row covers peer chat during a paid change.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Moozo-Koozo 17719498 events 674/675, fee menu 8988 includes 'Let the bard decide your title.'; announcement candidate 8994 is referenced only by Urbiolaine 17719643 event 3529; the daily random title is server state. Fixture title-npc-talk-674-675. Missing row for the random row and announcement.",
    "needs": "kuluu-next-9mxi"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC title selection: random-title menu row and event 674/675 pages on the provider overlay",
+   "basis": "Square Enix July 2005 update and docs/npc-title-selection-observations-20261122.json",
+   "existing_row": "npc: Title changer NPC: peer chat during an ordinary paid change on the local provider",
+   "reachability": "Provider overlay title-npc-talk-674-675 starts events 674 and 675 with one parameter bit 31 set; paired run on the local server (survey-ev2, docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc).",
+   "owner_bead": "kuluu-next-yxn4.29",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02",
+   "scorecard_rows": [
+    "npc: Moozo-Koozo event 674 poem and refusal pages",
+    "npc: Moozo-Koozo event 674 deeds line with the title slot empty",
+    "npc: Moozo-Koozo event 675 fee menu rows and Nothing",
+    "npc: Moozo-Koozo event 675 bard-decides row and reply pages"
+   ],
+   "evidence": "Paired: Moozo-Koozo event 674 poem and refusal pages [matched] | event 674 deeds line with the title slot empty [different/needs-fix, kuluu-next-mdpy] | event 675 fee menu rows and Nothing [matched] | event 675 bard-decides row and reply pages [matched]; docs/9mxi-lock-bundle-paired-observations-20261202.json gap_304_title_npc."
   },
   {
    "family": "quests-roe",
@@ -11584,7 +11602,7 @@
    "confidence": "exists",
    "scenario": "Third-person and first-person camera motion under each X/Y Normal/Inverted setting",
    "reachability": "Client-local. Options 139-142 (third X/Y, first X/Y); mouse handler 0x10126050 reads 139/140/141 plus 143. Pair camera yaw/pitch deltas per setting in an open area.",
-   "state": "partial: keyboard and mouse-drag direction scored 2026-12-01 (survey-485f-w2); gamepad stick direction scored 2026-12-02 (survey-485f-w64, both-axes Normal and Inverted in third and first person, mixed X/Y not run); drag rate per pixel open | Earlier: partial: keyboard and mouse-drag direction scored 2026-12-01 (survey-485f-w2); gamepad stick direction and drag rate per pixel open",
+   "state": "scored 2026-12-02 (survey-cl2): third-person mouse-drag rate per pixel and mixed X/Y drag scored; keyboard and drag direction 2026-12-01 (survey-485f-w2); stick direction both-axes 2026-12-02 (survey-485f-w64) | Earlier: keyboard and mouse-drag direction scored 2026-12-01 (survey-485f-w2); gamepad stick direction scored 2026-12-02 (survey-485f-w64, both-axes Normal and Inverted in third and first person, mixed X/Y not run); drag rate per pixel open | Earlier: keyboard and mouse-drag direction scored 2026-12-01 (survey-485f-w2); gamepad stick direction and drag rate per pixel open",
    "reason": "Page fields and test consumers are recorded, but no live paired input trial covers inverted axes. Compare each axis in both camera modes at matched input cadence.",
    "residual_of": "Config > Mouse/Cam.: X Axis and Y Axis inversion for camera and first-person control",
    "related_rows": [
@@ -11616,7 +11634,9 @@
     "input: Gamepad right stick diagonal 0.30 per axis does not move the third-person camera",
     "input: Gamepad right stick turn rate above the dead zone is linear in deflection without renormalization",
     "input: Camera keys held together with the right stick",
-    "input: Gamepad first-person glance limit and return when the right stick is released"
+    "input: Gamepad first-person glance limit and return when the right stick is released",
+    "config: Config > Mouse/Cam.: third-person right-button drag turn rate and tilt rate follow the pointer offset",
+    "config: Config > Mouse/Cam.: mixed third-person X and Y axis settings flip each mouse-drag axis independently"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Options 139-142 (third X/Y default Inverted, first X/Y default Normal). Keys, stick and mouse drag share one sign flip; option 143 is Screen Edge Panning; no drag-rate slot exists. Remainder is the pad stick only: patched reference control-gamepad with the stick commands in the kuluu-next-lg9.5 comment of 2026-11-08, under each X/Y setting.",
    "observation_2026_12_02": "survey-e1c4-zc static docs/virtual-gamepad-trial-route-20261202.md: stick dead zone per axis |v|<42 of 127, no rescale; keys count only when both stick axes are 0; 139/140 (third) and 141/142 (first) negate stick X/Y; Kuluu uses radial 0.20 rescaled, sums keys and stick. Rows wait for the p3ap pad trial."
@@ -13147,7 +13167,7 @@
    "owner_bead": "kuluu-next-6fme",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: call-tag vibration paired 2026-12-02 (survey-f8a8-w14; row different, needs-fix); force-feedback-off reference observed, Kuluu side open; weapon skill, spell and effect-source rumble open (no reachable source) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); melee hits and kill paired 2026-12-02 (survey-485f-w64, zero motor output in both); weapon skill, spell and force-feedback-off comparison open (no nonzero source reached) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); live envelope with a connected pad, 0x5F action list and sequence-track source open",
+   "state": "partial: 2026-12-02 (survey-cl2) Kuluu force-feedback-off, weapon skill and spell comparisons have no observable until the rumble readback lands (needs kuluu-next-wuti) | Earlier: partial: call-tag vibration paired 2026-12-02 (survey-f8a8-w14; row different, needs-fix); force-feedback-off reference observed, Kuluu side open; weapon skill, spell and effect-source rumble open (no reachable source) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); melee hits and kill paired 2026-12-02 (survey-485f-w64, zero motor output in both); weapon skill, spell and force-feedback-off comparison open (no nonzero source reached) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); live envelope with a connected pad, 0x5F action list and sequence-track source open",
    "triage": {
     "fixture_group": "gamepad",
     "reachable_on_xi_trial": "yes: any zone; weapon skills and large spells on a training mob. Host forwarding of XInputSetState is unverified.",
@@ -13168,7 +13188,8 @@
     "input: Config > Effects Screen shaking filter also stops controller vibration",
     "input: Controller motors stay still during melee hits given and taken and a kill on a field mob"
    ],
-   "observation_2026_12_02": "survey-e1c4-yh static research docs/controller-vibration-research-20261202.md; setting is padmode000 field 2 (no in-game row, default on); host forwards via SDL_RumbleGamepad; live needs a pad (poll guest 0x10456de0). | survey-e1c4-zc: rumble witness is input_rumble behind FFXI_RUMBLELOG (route on p3ap); Kuluu readback needs wuti."
+   "observation_2026_12_02": "survey-e1c4-yh static research docs/controller-vibration-research-20261202.md; setting is padmode000 field 2 (no in-game row, default on); host forwards via SDL_RumbleGamepad; live needs a pad (poll guest 0x10456de0). | survey-e1c4-zc: rumble witness is input_rumble behind FFXI_RUMBLELOG (route on p3ap); Kuluu readback needs wuti.",
+   "needs": "kuluu-next-wuti"
   },
   {
    "family": "vendor",
@@ -17867,6 +17888,25 @@
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-emote1 (split)"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "config",
+   "scenario": "Gamepad stick camera under mixed third- and first-person X/Y Normal/Inverted, and first-person mixed X/Y mouse drag",
+   "basis": "docs/feature-census-october-config-controls.json (X Axis, Y Axis x2)",
+   "existing_row": null,
+   "reachability": "client-local; needs the patched virtual-gamepad reference (--virtual-gamepad) and the Kuluu key-drive gamepad seam",
+   "owner_bead": "kuluu-next-lg9.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: split 2026-12-02 (survey-cl2) from the X/Y camera-motion gap; third-person mouse mixed X/Y scored",
+   "residual_of": "config: Third-person and first-person camera motion under each X/Y Normal/Inverted setting",
+   "reason": "Set X Normal/Y Inverted and X Inverted/Y Normal in both clients, tilt the right stick, and compare camera deltas in third and first person; repeat the mouse drag in first person.",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-cl2"
    },
    "scorecard_rows": []
   }
