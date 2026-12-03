@@ -108,6 +108,14 @@
    "result": "Right edge: yaw -7.07 to -9.31 rad. Top edge: pitch 0.36 to -0.63 with yaw unchanged. All four corners: pitch and yaw unchanged (0.0 rad in both axes) over 1.5 s.",
    "reference": "docs/screen-edge-additional-modes-20261127.json normal-top-left, -top-right, -bottom-left, -bottom-right: yaw and eye height both change at the single-edge rates.",
    "note": "Corners are different (needs-fix, vxne.21.1). Compact 1, Type 2 and Chase Cam were not driven: the run stopped on the coordinator's order after the xi-trial map UDP forward failed; the local-server route worked. Remaining: launch artifacts/survey-ep2/launch.sh with args Compact1 0 0, Standard 1 0, Standard 0 1."
+  },
+  {
+   "id": "edge-pan-modes-ep3",
+   "status": "different",
+   "method": "Kuluu target/idx-survey-w35/debug/kuluu (sha256 a1077ced, repo fd990ba1) via artifacts/survey-ep3-launch.sh (run-client.py minimal-ui 30 FPS, key-drive 55941, seeded isolated runtime, Edge ON, axes Normal) on xi-trial (Udp InDatagrams in xi-trial-map-1 rose 626 to 1350 at login), account jwnat1102 Shadenative. Modes: Compact1 Type1 Normal; Standard Type2 Normal; Standard Type1 Chase Cam. Cursor moved from centre to x=1279 and x=0 at y=360, held 1.5 s (artifacts/survey-ep2/edge.py; results artifacts/survey-ep3/c1.json, t2.json, ch.json).",
+   "result": "Yaw change 0.0 rad at both edges in all three modes (yaw -1.5707964 throughout). Pitch change at most 0.0015 rad (Compact 1 settling), 0.0 rad in Type 2 and Chase Cam.",
+   "reference": "docs/screen-edge-additional-modes-20261127.json compact1-right, chase-isolated-right, type2-right, chase-right: yaw -0.05585 rad per 2-tick frame at the right edge. The task brief expected no pan in these modes; the stored reference evidence and the recomp gate (only Compact 2 suppresses) show a pan, so the stored evidence was kept.",
+   "note": "Different, needs-fix (vxne.21.1): Kuluu source gate excludes these modes. No new reference trial was run because stored cases cover all three modes."
   }
  ],
  "not_attempted": [

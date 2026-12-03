@@ -26571,14 +26571,14 @@
     "identity": "november"
   },
   {
-    "family": "config",
-    "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Compact 1 keyboard size, Type 2 mouse or Chase Cam view",
-    "status": "unverified",
-    "bead": "kuluu-next-vxne.21.1",
-    "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases compact1-right, chase-isolated-right, type2-right, chase-right. Kuluu: source only (kuluu/src/view_native/config_pages.rs apply_mouse_cam_modes). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
-    "reason_class": "needs-fix",
-    "reason": "The reference pans at the right edge in each mode at the normal yaw rate. Kuluu admits edge panning only for the Standard preset, Type 1 and Normal view, so these modes do not pan by source. A Kuluu capture is still needed: survey-ep2 stopped before driving these modes (xi-trial map UDP forward down); the driver is artifacts/survey-ep2/launch.sh.",
-    "identity": "november"
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Compact 1 keyboard size, Type 2 mouse or Chase Cam view",
+   "status": "different",
+   "bead": "kuluu-next-vxne.21.1",
+   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases compact1-right, chase-isolated-right, type2-right, chase-right (stored; pin 4cb22de, game 30261102_0, baseline profile; each pans yaw -0.05585 per 2-tick frame). Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-modes-ep3 (survey-ep3, xi-trial, account jwnat1102 Shadenative, target/idx-survey-w35/debug/kuluu sha256 a1077ced, repo fd990ba1, minimal-ui 30 FPS; artifacts/survey-ep3 c1.json, t2.json, ch.json). Static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+   "reason_class": "needs-fix",
+   "reason": "The reference pans at the right edge in Compact 1, Type 2 and Chase Cam (Keyboard Size Compact 2 is the only suppressor). Observed: Kuluu left yaw unchanged (0.0 rad change) and pitch within 0.002 rad at the right and left edges over 1.5 s in all three modes, so none pans. Kuluu admits the edge only for Standard, Type 1, Normal view. Fix in kuluu-next-vxne.21.1.",
+   "identity": "november"
   },
   {
     "family": "config",
