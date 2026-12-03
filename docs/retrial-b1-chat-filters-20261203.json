@@ -1,0 +1,77 @@
+{
+ "batch": "B1",
+ "plan": "docs/retrial-plan-20261203.md",
+ "worker": "survey-4ce9-w27",
+ "date": "2026-12-03",
+ "build": {
+  "commit": "3c93ec22",
+  "includes_fce35a5d": true,
+  "exe": "target/debug/kuluu",
+  "exe_sha256": "dbbfd6ef152af4ea24fdfa8c52ba0d57eb02560ccb36981d24a6c3d9eee8a5d7"
+ },
+ "method": "Kuluu-only re-capture on leased characters 7 (Shadecheck, client A) vs stored reference observations; Minimum graphics 30 FPS; OCR of log-window screenshots (agent chat_line events are pre-filter). No lock, Lua overlays limited to a NO_MOVE unkillable Huge Hornet 17215515 (server memory only), no packet injection. Reference not launched.",
+ "fixtures": "Char 7 restored from before.sql (chars row, char_spells removed); char 8 chars row restored. Leases released.",
+ "rows": [
+  {
+   "bead": "vxne.4",
+   "scenario": "Config > Effects: source and target relation toggles suppress battle effects",
+   "row_id": null,
+   "proposed": "still-different",
+   "observed": "Control cell (all Effects rows OFF, engaged with Huge Hornet 17215515, Banish) captured in 18 frames (artifacts/survey-4ce9-w27/kuluu/Bctl_*.png, Bctl_sheet.png): target effect visible. The All-ON plus You->monster cell was not captured (menu driver covers Chat Filters only). No new evidence that the engaged-state defect vxne.4.4 is fixed; effect_filter.rs battle_only still keys on self bt_target_id != 0.",
+   "reason": "needs-fix",
+   "completeness": "partial"
+  },
+  {
+   "bead": "fljh",
+   "scenario": "Chat Filters 'Special actions started on/by you' and 'Special action effects on/by you' ON hide the starts-casting and casts/recovers lines; error lines stay",
+   "row_id": null,
+   "proposed": "still-different",
+   "observed": "Kuluu with rows 12 and 13 ON, own Cure II cast: 'starts casting Cure II', 'casts Cure II', 'recovers 0 HP' all still drawn (kuluu/S1_on_all.png, OCR of log window). The stored reference hides them, so Kuluu differs. kuluu-render/src/chat_filter.rs battle_row_bit consumes only modes 20,21,29,28,25,26,33,32; rows 12,13 and 32-41 (modes 40,41,65,52,43) have no consumer.",
+   "reason": "needs-fix"
+  },
+  {
+   "bead": "fljh",
+   "scenario": "Config > Chat Filters: other-player battle lines hide with Attacks by others and Attacks evaded by others ON (Kuluu observer)",
+   "row_id": null,
+   "proposed": "still-different",
+   "observed": "No new Kuluu capture: client B (observer/second fighter) could not launch. run-client.py exited 75 after 906 s: host load 16.57 above ceiling 16 (infrastructure, temporary). Source: kuluu-render/src/chat_filter.rs battle_row_bit consumes only modes 20,21,29,28,25,26,33,32; rows 12,13 and 32-41 (modes 40,41,65,52,43) have no consumer. Stored w78 Kuluu result stands.",
+   "reason": "needs-fix",
+   "completeness": "no-new-capture"
+  },
+  {
+   "bead": "fljh",
+   "scenario": "Chat Filters 'Special action effects on/by you' (row 13) ON alone hides the own Provoke line during a fight",
+   "row_id": null,
+   "proposed": "still-different",
+   "observed": "Kuluu with row 13 ON alone during a fight: 'Shadecheck uses Provoke on the Huge Hornet.' events 1, drawn 1 (ana2_S3.json). With row 13 OFF: events 1, drawn 1 (ana2_S3d.json). Row 13 hides nothing; stored reference hides the line.",
+   "reason": "needs-fix"
+  },
+  {
+   "bead": "fljh",
+   "scenario": "Chat Filters foes rows 32-35 and others special rows 36-37 toggled alone while observing another player's fight: rows 32-36 hide no sampled line, row 37 hides the other player's Provoke",
+   "row_id": null,
+   "proposed": "still-different",
+   "observed": "No new Kuluu capture: client B (observer/second fighter) could not launch. run-client.py exited 75 after 906 s: host load 16.57 above ceiling 16 (infrastructure, temporary). Source: kuluu-render/src/chat_filter.rs battle_row_bit consumes only modes 20,21,29,28,25,26,33,32; rows 12,13 and 32-41 (modes 40,41,65,52,43) have no consumer. Stored w99 results stand: Kuluu hides none of rows 32-36 (matches) but row 37 does not hide the Provoke (differs).",
+   "reason": "needs-fix",
+   "completeness": "no-new-capture"
+  },
+  {
+   "bead": "fljh",
+   "scenario": "Chat Filters others rows 38-41 toggled alone while observing another player's fight hide its hits, its misses, monster misses on it and monster hits on it",
+   "row_id": null,
+   "proposed": "still-different",
+   "observed": "No new Kuluu capture: client B (observer/second fighter) could not launch. run-client.py exited 75 after 906 s: host load 16.57 above ceiling 16 (infrastructure, temporary). Source: kuluu-render/src/chat_filter.rs battle_row_bit consumes only modes 20,21,29,28,25,26,33,32; rows 12,13 and 32-41 (modes 40,41,65,52,43) have no consumer.",
+   "reason": "needs-fix",
+   "completeness": "no-new-capture"
+  },
+  {
+   "bead": "fljh",
+   "scenario": "Chat Filters row 36 hides another player's starts-casting line",
+   "row_id": null,
+   "proposed": "still-different",
+   "observed": "No new Kuluu capture: client B (observer/second fighter) could not launch. run-client.py exited 75 after 906 s: host load 16.57 above ceiling 16 (infrastructure, temporary). Source: kuluu-render/src/chat_filter.rs battle_row_bit consumes only modes 20,21,29,28,25,26,33,32; rows 12,13 and 32-41 (modes 40,41,65,52,43) have no consumer.",
+   "reason": "needs-fix",
+   "completeness": "no-new-capture"
+  }
+ ]
+}
