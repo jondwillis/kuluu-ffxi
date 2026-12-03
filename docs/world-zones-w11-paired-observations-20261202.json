@@ -1,0 +1,40 @@
+{
+ "schema_version": 1,
+ "worker": "survey-f8a8-w11",
+ "date": "2026-12-02",
+ "scope": "Paired river-surface trial at Zeruhn Mines (kuluu-next-fk50.15.3), re-run of survey-485f-w34 on a main-branch build, plus a West Ronfaure sun-disk probe (kuluu-next-67jg census gap).",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini M1, macOS arm64); xi-trial server through the loopback relay; host load 30 to 100 during the build, 29 at capture, so frame cadence was about 4 to 5 per second for both clients",
+  "game": "30261102_0 (FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb)",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, reference/xi-on-anything/build app (runtime 0.2.40), scripts/run-reference.py --reference-profile baseline --accept-agreement; manifest reference/xi-on-anything/build/milestone-evidence/launches/baseline-y0e2wj06/runtime/reference-profile.json; control port 54411; flags fps-divisor 2, nameplates off, draw-distance 1x1, lod game, empty texture and DAT overrides",
+  "kuluu": "target/debug/kuluu built on this host at 2026-12-02 16:03 from main (HEAD at launch 523ecf30; cargo reported sources changed during the build, so the tree was main plus concurrent edits from other sessions, not the unmerged water branch named in w34), sha256 3892f7add010aa2c10647b4b1a302c2841203a5bdbb47586a1cedbba9542f3b5; scripts/run-client.py minimal-ui profile (Reference fidelity, Minimum, no AA, Vanilla filtering, 30 FPS, UI scale 1, 1280x720), menu profile baseline, window hidden, key-drive port 55411, muted",
+  "accounts": "pool pair sv4ref1114 (Surveyfour, charid 15, reference) and sv4nat1114 (Surveyfoun, charid 16, Kuluu)",
+  "leases": "pair sv4ref1114/sv4nat1114, reference-port:54411, kuluu-keydrive-port:55411; all released",
+  "frames": "artifacts/survey-f8a8/w11 (git-ignored): ref-arrival.png, kul-arrival.png, w1/r000-r023.png, w1/log.json, w1/ac.json, cmp-w1.png, cmp-wr0.png, cmp-wr1.png"
+ },
+ "fixture": {
+  "before": "artifacts/survey-f8a8/w11/before-chars.txt: charid 15 zone 230 prev 231 rot 95 pos 146.996,-2.000,116.000; charid 16 zone 100 prev 230 rot 125 pos 146.644,0.000,116.000",
+  "staged": "UPDATE chars SET pos_zone=172, pos_prevzone=172, pos_rot=0, pos_x=-107.3, pos_y=-1.32, pos_z=18.3 for charid 15 and 16 (both at the same spot, so each client also draws the other character); later GM !pos -406 -17.03 -214 100 on both",
+  "restore": "UPDATE of pos_zone, pos_prevzone, pos_rot, pos_x, pos_y, pos_z back to the before values; read back equal. No other table was changed. Both clients exited with /shutdown."
+ },
+ "scenarios": [
+  {
+   "id": "R1",
+   "title": "Zeruhn Mines river sheets (effe/kaw1) from the west bank bridge, camera facing the gate",
+   "inputs": "Login at (-107.3, -1.32, 18.3) zone 172, heading 0, no input, default chase camera; 24 frames per client at about 5 per second (key-drive screenshot and reference capture, concurrent)",
+   "reference": "Dark brown streaked water either side of the bridge. Autocorrelation of the right-bank water patch (x 880-1270, y 340-560 at 1280x720) peaks at lag 2.2 s (0.479 against 0.37 baseline); mean luma 34.8. Vana 10:44.",
+   "kuluu": "Same streaked texture and tone. The same patch peaks at lag 2.2 s (0.577 against 0.50 baseline); mean luma 32.1. Vana 10:51. Predicted kw V period is 2.08 s (0.48 UV/s), so both clients follow the DAT rate.",
+   "result": "matched",
+   "limits": "Frame cadence about 5 per second limits the period to plus or minus 0.2 s. The slow kwh U layer is not separable from the 4x harmonic. The far-tile fade band (80 to 100 yalms) was not measured: turning the view along the river needs a matched camera yaw that the reference does not expose, and w34 found moving along the river changes the walkable layer."
+  },
+  {
+   "id": "S1",
+   "title": "West Ronfaure sun disk and lens flare, camera tilted up",
+   "inputs": "GM !pos -406 -17.03 -214 100 on both clients (Kuluu via typed chat, reference via chat_send), Up arrow held 1.5 s on the reference and key-drive camera pitch -0.8 (clamped to -0.289) on Kuluu",
+   "reference": "Heavy overcast (natural weather), sky is grey cloud between tree canopy; no sun disk, no flare.",
+   "kuluu": "Same overcast sky, same canopy framing; no sun disk, no flare.",
+   "result": "unobserved",
+   "reason": "A sun disk needs clear weather and an unblocked line to the sun. !setweather changes server state and belongs on the lock server (xi-survey), so the case waits for a lock-server bundle with weather control. The two clients agree on the overcast case only."
+  }
+ ]
+}

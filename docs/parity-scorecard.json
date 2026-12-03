@@ -25900,6 +25900,15 @@
    "evidence": "docs/effects-particle-w9-paired-observations-20261202.json; artifacts/survey-f8a8-w9/enb_r_sheet.png, artifacts/survey-f8a8-w9/enb_k_sheet.png",
    "reason": "Both clients show orbiting sparkles, rising light columns, a ground ring, upper swirl rings and the closing ice star in the same order and rough proportion. The 0x06 spawn radius value was not isolated.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines river sheets (effe/kaw1): flow period and appearance from the bridge",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.3",
+   "evidence": "docs/world-zones-w11-paired-observations-20261202.json scenario R1; artifacts/survey-f8a8/w11/cmp-w1.png, artifacts/survey-f8a8/w11/w1/ac.json",
+   "reason": "Both clients show the same dark streaked water beside the bridge and scroll with a 2.2 s period at about 5 frames per second (predicted 2.08 s from the DAT rate). Mean luma 34.8 reference, 32.1 Kuluu. The far-tile fade band was not measured.",
+   "identity": "november"
   }
  ]
 }

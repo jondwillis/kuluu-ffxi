@@ -8226,7 +8226,7 @@
    "owner_bead": "kuluu-next-fk50.15.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: lava matched at one pose; static water rule recorded (docs/water-surface-research-20261202.md); paired waterfall/river trial queued on kuluu-next-fk50.102",
+   "state": "partial 2026-12-02 (survey-f8a8-w11): lava matched at one pose; waterfall different (needs-fix kuluu-next-fk50.15.6); Zeruhn Mines river flow period and look matched on a main build. Open: river far-tile fade band, La Theine spray, ponds (residual gap below). Static rule: docs/water-surface-research-20261202.md",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "yes: zones with waterfalls/rivers/lava exist on LSB",
@@ -8238,16 +8238,36 @@
     "survey_2026_12_01": "open: waterfall scored earlier (row 'North Gustaberg waterfall surface'); the census river and pond coordinates are not walkable water (wo 2026-12-01) and lava is unmapped (DAT 305). Next: find a river tile by scanning North Gustaberg ROM/0/123.DAT kawa placements for a position, then pair a frame sheet; map Ifrit's Cauldron DAT before a lava trial.",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [alias, trial, cost None]: Partial alias (lava and waterfall). River remainder on xi-trial: Zeruhn Mines (172) fishing area 'River', centre (-100.31, -1.0, 20.17), radius 20: '!pos -100.3 -1 20.2 172'. Fallback: Sauromugue Champaign (123) 'Gremini Falls' at (428, 20, 278). Capture at a fixed pose on both clients. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. The lava row is now matched (it postdates the survey note 'lava is unmapped'). The river lead comes from vendor/server sql/fishing_area.sql area centres. Confirm the water surface in the zone DAT before the trial.",
     "static_pass_h26": "2026-12-02 survey-485f-h26: Zeruhn Mines river effe/kaw1 (zone 172). Stand at !pos -107.3 -1.32 18.3 172, face east, and take a 1 s burst plus a still 10 s later to measure scroll per layer. Then face north to see the 80-100 yalm fade. Recipe is in artifacts/survey-485f/h26/spec.md. Source-derived and unobserved.",
-    "static_pass_h38": "2026-12-02 survey-485f-h38: Route xi-trial pair, group C: repeat Zeruhn Mines river (h26 s2) on a main-branch Kuluu build; record HEAD and executable hash. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed."
+    "static_pass_h38": "2026-12-02 survey-485f-h38: Route xi-trial pair, group C: repeat Zeruhn Mines river (h26 s2) on a main-branch Kuluu build; record HEAD and executable hash. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed. | Done 2026-12-02 survey-f8a8-w11 (main build, sha 3892f7ad): river scroll and look paired."
    },
    "evidence": "docs/distortion-river-paired-observations-20261202.json",
    "scorecard_rows": [
     "world-render: Lava surface sheets at Ifrit's Cauldron: orange tint (op 0x16 channel order) and glow cracks over the pit",
     "world-render: Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose",
-    "world-render: North Gustaberg waterfall surface: white translucent scrolling water at the fall spot"
+    "world-render: North Gustaberg waterfall surface: white translucent scrolling water at the fall spot",
+    "world-render: Zeruhn Mines river sheets (effe/kaw1): flow period and appearance from the bridge"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class b mechanism (zone-static auto-run generators kind 5 with linked MMB 0x0B; scroll ops 0x27/0x28 per 1/60 s tick; fade op 0x2E), same as the matched waterfall and lava, but scroll rate, scale and fade numbers are unmeasured. Use kuluu-next-fk50.15.3 recipe case 2 (North Gustaberg tk01..03 near (-220..-300, 101, 456..470)) and case 3 (La Theine wta2 to wta4); camera pose mismatch is kuluu-next-fk50.15.6.",
-   "observation_2026_12_02": "survey-e1c4-yr static: water is generator-only UV scroll per element, ToD alpha track on falls and mist, fade band 0x2e, no specular; Kuluu matches statically except per-generator scroll offset (K2) and untested ToD alpha. | survey-e1c4-yy (cc2b43f9): water S1-S13 not run (needs relocations, 12:00/22:00 and rain); unscored note: Kuluu shows a ripple ring around the character in Selbina water, reference frame did not, depths differed"
+   "observation_2026_12_02": "survey-e1c4-yr static: water is generator-only UV scroll per element, ToD alpha track on falls and mist, fade band 0x2e, no specular; Kuluu matches statically except per-generator scroll offset (K2) and untested ToD alpha. | survey-e1c4-yy (cc2b43f9): water S1-S13 not run (needs relocations, 12:00/22:00 and rain); unscored note: Kuluu shows a ripple ring around the character in Selbina water, reference frame did not, depths differed",
+   "observation_2026_12_02_w11": "River matched: both clients scroll the kaw1 sheets with a 2.2 s period (DAT prediction 2.08 s), mean luma 34.8 reference vs 32.1 Kuluu, 24 frames each at about 5 per second. docs/world-zones-w11-paired-observations-20261202.json scenario R1."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines river far-tile fade band (op 0x2E near 80, far 100 yalms) and La Theine waterfall spray",
+   "basis": "Residual of the Waterfalls, rivers and lava surfaces gap after the paired river flow and look trial (survey-f8a8-w11).",
+   "existing_row": "world-render: Zeruhn Mines river sheets (effe/kaw1): flow period and appearance from the bridge",
+   "reachability": "Client-local on xi-trial. River fade: stand on the bridge, turn the view along the river (z axis) in both clients with equal yaw, count visible tiles at 40-yalm steps. Spray: !pos 369.8 51.4 296.8 102.",
+   "owner_bead": "kuluu-next-fk50.15.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: needs a matched camera yaw along the river. The reference exposes no camera yaw getter, so read the d3d8 view matrix as survey-485f-w15 did, or turn the character by DB heading before login.",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local",
+    "discovered": "2026-12-02 survey-f8a8-w11 (split)"
+   },
+   "residual_of": "Waterfalls, rivers and lava surfaces",
+   "scorecard_rows": []
   },
   {
    "family": "zone",
@@ -12838,7 +12858,8 @@
    "observation_2026_12_02": "survey-e1c4-yi static: flare from DAT weather sheets, depth-buffer box W/16xH/16 (64 samples), full-screen glare g=max(0,1-2r/3)*0.5*count/1024 Kuluu lacks, no horizon gate (Kuluu altitude>0), off-screen top glow is the sun1 dome. Rows wait for the paired trial (fk50.101). | survey-e1c4-yy lock trial (docs/sun-flare-water-paired-observations-20261202.json, cc2b43f9): sun-a cloud-covered sun matched; sun-c low sun glare (ref overlay 11,11,11,255) seen but pitch and clock unmatched, re-trial; scenarios 1-11 otherwise unobserved (load, pitch cap 18.75 deg, clock skew 10-20 min after !addtime)",
    "scorecard_rows": [
     "world-render: sun flare: Selbina dock, sun about 31 deg up in the west behind the sky cloud layer: no disc, no flare and no full-screen glare in either client"
-   ]
+   ],
+   "observation_2026_12_02_w11": "survey-f8a8-w11: West Ronfaure at Vana 13:26 was heavy overcast on both clients, so no sun disk or flare existed to compare; the case needs clear weather from the lock server (fk50.101, bundle 8nbt). docs/world-zones-w11-paired-observations-20261202.json scenario S1."
   },
   {
    "family": "input",
