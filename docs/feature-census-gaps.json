@@ -18166,7 +18166,7 @@
    "owner_bead": "kuluu-next-f6s0.27.73",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-5ef9-w4 2026-12-03: needs kuluu-next-f6s0.27.73 removed: the needs named the gap's own owner Bead kuluu-next-f6s0.27.73, an observation task; the nyzul-salvage-instance recipe on xi-trial already runs. The remaining work is finding the trigger for time-limit lines, a cell use and a floor transfer. | Earlier: open: After !instance 7300 nothing printed in either client. Find a trigger for the time-limit lines, a cell use and a floor t",
+   "state": "scored: different needs-fix (kuluu-next-yxn4.96) 2026-12-03 (survey-5ef9-w17); 3 matched rows.",
    "residual_of": "content: Salvage: instance HUD, cells and floor progress beyond entry",
    "basis": "Residual of census gap \"Salvage: instance HUD, cells and floor progress beyond entry\" (split 2026-12-02 survey-f8a8-w47)",
    "triage": {
@@ -18178,7 +18178,55 @@
     "route_survey_5ef9_w14": "xi-trial shared, no lock: !instance 7300 (zone 73) after !changejob RDM 75; Incus Cell 5365 use -> 7232; floor trigger !pos 420 0 -340 73 -> 7448; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md"
    },
    "reason": "After !instance 7300 nothing printed in either client. Find a trigger for the time-limit lines, a cell use and a floor transfer, then record both clients.",
-   "observation_2026_12_02_w47": "Entry icons paired (w47). Nothing else prints after entry."
+   "observation_2026_12_02_w47": "Entry icons paired (w47). Nothing else prints after entry.",
+   "scorecard_rows": [
+    "content: Salvage: Incus Cell use prints the restriction-removed line",
+    "content: Salvage: floor trigger before stage completion prints 'The device doesn't respond...'",
+    "content: Salvage: floor transfer device menu (Use the device? Yes/No) and floor 2 arrival",
+    "content: Salvage: instance failure line 7428 'The mission has failed. Leaving area.'"
+   ]
+  },
+  {
+   "family": "content",
+   "owner_bead": "kuluu-next-f6s0.27.73",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Salvage: 100-minute time-limit countdown lines 7432/7433 and the floor 2 Socket and Slot lines",
+   "basis": "Residual after survey-5ef9-w17 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "content: Salvage: time limit, cells and floor progress after entry",
+   "reachability": "xi-trial nyzul-salvage-instance recipe; hold the instance to the 10- and 5-minute and final-second warnings (about 90 minutes of pair time), or shorten the limit with a lock-server overlay; visit the floor 2 Socket and Slot NPCs.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w17); not yet trialled.",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md.",
+    "route_survey_5ef9_w14": "xi-trial shared, no lock: !instance 7300 (zone 73) after !changejob RDM 75; Incus Cell 5365 use -> 7232; floor trigger !pos 420 0 -340 73 -> 7448; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md",
+    "staging": "Enter Salvage in both clients; wait for countdown lines; talk to Socket/Slot on floor 2."
+   }
+  },
+  {
+   "family": "content",
+   "owner_bead": "kuluu-next-f6s0.27.73",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Salvage: cell uses other than Incus (Castellanus, Undulatus, Cumulus, Radiatus, Nimbus and others)",
+   "basis": "Residual after survey-5ef9-w17 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "content: Salvage: time limit, cells and floor progress after entry",
+   "reachability": "xi-trial: give the other cell items, use each in the instance in both clients.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w17); not yet trialled.",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md.",
+    "route_survey_5ef9_w14": "xi-trial shared, no lock: !instance 7300 (zone 73) after !changejob RDM 75; Incus Cell 5365 use -> 7232; floor trigger !pos 420 0 -340 73 -> 7448; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md",
+    "staging": "!additem each cell; use inside the instance."
+   }
   },
   {
    "family": "content",
@@ -18274,8 +18322,32 @@
     "route_survey_5ef9_w14": "xi-trial shared, no lock: Waughroon Shrine (144) Beyond Infinity, KI 2053 + quest 3/137, BC_Entrance -339.6 104.3 -260.3; save keyitems/quests first; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md"
    },
    "scenario": "Trust dismissal messages and model despawn on battlefield entry",
-   "state": "open: survey-5ef9-w4 2026-12-03: needs kuluu-next-f6s0.51 removed: the needs named the owner observation Bead kuluu-next-f6s0.51; lane xi-trial needs only a Trust cipher character and a battlefield entry. | Earlier: open",
-   "basis": "Not attempted. Orb battlefields need Burning Circle trade staging in both clients; mission battles need event menus; the zone must also allow Trusts. Record a reachable battle first."
+   "state": "scored: partial 2026-12-03 (survey-5ef9-w17): model/party row removal matched; Burning Circle menu different (kuluu-next-yxn4.97).",
+   "basis": "Not attempted. Orb battlefields need Burning Circle trade staging in both clients; mission battles need event menus; the zone must also allow Trusts. Record a reachable battle first.",
+   "scorecard_rows": [
+    "trust: Trust model and party row removed on battlefield entry (Beyond Infinity, Waughroon Shrine)",
+    "npc: Burning Circle entry menu rows (Beyond Infinity)"
+   ]
+  },
+  {
+   "family": "trust",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Trust battlefield entry: Kuluu chat lines on entry (no dismissal line, level restriction, Soul Gem, time limit) and Trust count after exit",
+   "basis": "Residual after survey-5ef9-w17 paired part scored 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "trust: Trust dismissal messages and model despawn on battlefield entry",
+   "reachability": "xi-trial Waughroon Shrine Beyond Infinity with a Trust out; attach the Kuluu agent socket before the menu choice; character alive (the earlier run died to Atori-Tutori and a GM revive did not clear the dead state).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w17); not yet trialled.",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "discovered": "2026-12-03 survey-19ec-tr1 split",
+    "provider": "reachable-with-staging",
+    "lane": "xi-trial",
+    "route_survey_5ef9_w14": "xi-trial shared, no lock: Waughroon Shrine (144) Beyond Infinity, KI 2053 + quest 3/137, BC_Entrance -339.6 104.3 -260.3; save keyitems/quests first; route docs/salvage-trust-routes-survey-5ef9-w14-20261203.md",
+    "staging": "Summon Shantotto, enter Beyond Infinity, capture chat in both clients; leave and count Trusts."
+   }
   },
   {
    "family": "trust",
