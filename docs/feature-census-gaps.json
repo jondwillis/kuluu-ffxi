@@ -1038,11 +1038,12 @@
    "owner_bead": "kuluu-next-ctw2.3",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-485f-w37) reference slider is live and read back (0x3e 25/13/0) but the dusk fog change was below clock drift, inconclusive; Models Displayed crowd not run. Earlier: partial: rows and order paired 2026-12-01 (survey-485f-w20); Clipping Plane effect read from the reference draw log 2026-12-01 (survey-485f-w22): fog end scales by (v+25)/50, start 0, colour unchanged; Kuluu a626c108 consumes the slider and hazes far terrain at Min, but its fog has no readback and per-area fog is not split; Character Models Displayed unobserved Slider ranges paired 2026-12-03 (survey-f8a8-w31): reference readback Models 25-50 and Clipping 0-25, step 1, defaults 50 and 25 (docs/reference-readback-results-20261202.md); Kuluu page definitions declare the same, not observed live.",
+   "state": "partial: 2026-12-03 (survey-f8a8-w96) Clipping Plane paired: reference 25/12/0 and Kuluu Min vs 25 both drop distant buildings at Min (row matched). Models Displayed limit 25 vs 50 not exercisable (only about 3 models in frame; Kuluu has no consumer); crowd membership stays with the open residual. | partial: 2026-12-02 (survey-485f-w37) reference slider is live and read back (0x3e 25/13/0) but the dusk fog change was below clock drift, inconclusive; Models Displayed crowd not run. Earlier: partial: rows and order paired 2026-12-01 (survey-485f-w20); Clipping Plane effect read from the reference draw log 2026-12-01 (survey-485f-w22): fog end scales by (v+25)/50, start 0, colour unchanged; Kuluu a626c108 consumes the slider and hazes far terrain at Min, but its fog has no readback and per-area fog is not split; Character Models Displayed unobserved Slider ranges paired 2026-12-03 (survey-f8a8-w31): reference readback Models 25-50 and Clipping 0-25, step 1, defaults 50 and 25 (docs/reference-readback-results-20261202.md); Kuluu page definitions declare the same, not observed live.",
    "scorecard_rows": [
-    "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
+    "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider",
+    "config: Config > Misc. 2: Clipping Plane Min versus 25 removes distant buildings in Lower Jeuno"
    ],
-   "evidence": "w22 2026-12-01: docs/survey-485f-w22-fog-lights-lock-observations-20261201.json cases clipping_plane_fog_end, per_area_fog_classes",
+   "evidence": "w22 2026-12-01: docs/survey-485f-w22-fog-lights-lock-observations-20261201.json cases clipping_plane_fog_end, per_area_fog_classes | docs/config-clipping-models-w96-20261203.json",
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Clipping Plane option 0x3e range 0-25, default 25. Its listener sets scale (v+25)*0.02, and one reader scales zone fog near and far. Class a. The slider needs Enter first to enter edit mode, then Left/Right step it live and Enter/Esc commit; w20 probably skipped Enter. Recipe: xi-trial, West Ronfaure -400,-17.03,-214, heading 0. Misc. 2 > Clipping: Enter, Left x25, Enter. Expect far trees between the trunks to vanish, as in the stored 2026-11-20 reference; Right x25 restores. The halving above env distance 500 is an inference.",
    "triage": {
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 2]: Lease a trial char; !zone 100 then !pos -400 -17.03 -214 (West Ronfaure, heading 0, tree line ahead). Config > Misc. 2 > Clipping Plane: Enter (enter slider edit), Left x25, Enter. Capture before/after; observable: distant trees and terrain cull nearer. Character Models half covered by gap 466 recipe. Evidence: Existing row 'config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider' (different, vxne.6) covers the control only, not the renderer effect. Control port: no config getter, so record slider position by key count; Config list remembers last page.",
@@ -11749,7 +11750,7 @@
    "related_rows": [
     "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
    ],
-   "evidence": "docs/config-field-consumer-trials-20261120.json says named crowd membership remains open. | h7 2026-12-01: Row covers the slider only.",
+   "evidence": "docs/config-field-consumer-trials-20261120.json says named crowd membership remains open. | h7 2026-12-01: Row covers the slider only. | w96 2026-12-03: limit 25 vs 50 on the reference showed no omission with about 3 models in frame (docs/config-clipping-models-w96-20261203.json)",
    "triage": {
     "fixture_group": "crowd-fixture",
     "reachable_on_xi_trial": "unknown: needs many actors; city NPC crowds may suffice",

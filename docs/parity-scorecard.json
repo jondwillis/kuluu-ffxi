@@ -28342,6 +28342,15 @@
    "identity": "november",
    "reason": "Reference with Lv. 1 and Lv. 2 ON prints no browse or leave line for a buyer in the bazaar; Kuluu with Lv. 2 ON still prints the browse line.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Clipping Plane Min versus 25 removes distant buildings in Lower Jeuno",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.6",
+   "evidence": "docs/config-clipping-models-w96-20261203.json; artifacts/survey-f8a8/w96/ref_clip_0.png, ref_clip_25_16014.png, k_clip_min.png, k_clip_25.png",
+   "identity": "november",
+   "reason": "Both clients drop far geometry at Min and show it at 25 in the same view; clocks and window sizes differ, within tolerance."
   }
  ]
 }

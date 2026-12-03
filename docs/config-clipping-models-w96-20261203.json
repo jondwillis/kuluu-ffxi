@@ -1,0 +1,29 @@
+{
+ "schema": "w96 clipping paired observation",
+ "worker": "survey-f8a8-w96",
+ "date": "2026-12-03",
+ "identity": {
+  "host": "JonathaMini8044",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de",
+  "reference_profile": "baseline (launch baseline-r66qxamu)",
+  "kuluu_binary_sha1": "b8097124319503a12762758f34930627a4beb82e",
+  "kuluu_graphics_profile": "saved",
+  "windows": "reference 1280x720, Kuluu 1280x800; clocks unmatched",
+  "server": "xi-trial",
+  "zone": "Lower Jeuno -76.524,-113.286"
+ },
+ "cases": {
+  "reference_clipping": "Config > Misc. 2 Clipping Plane (option 0x3e) 25 vs 12 vs 0 in Lower Jeuno, same camera: far geometry progressively removed; clearly gone at 0 (frames ref_clip_25_16014, ref_clip_12, ref_clip_0).",
+  "kuluu_clipping": "Misc. 2 Clipping Plane slider Min vs 25 (Enter grabs slider, Left x26): distant buildings behind the left arch present at 25 and absent at Min, same view (k_clip_25.png, k_clip_min.png). Direction and visibility match the reference.",
+  "models_displayed_reference": "limit 25 vs 50 (readback 0x3c), model counter 27 either way, only about 3 models in frame: no visible omission; counter unaffected by limit.",
+  "models_displayed_kuluu": "Min vs Max identical models (no character_models consumer in source).",
+  "restore": "reference charanum 50 distance 25 read back 0x3c=50, 0x3e=25; Kuluu Clipping Plane back to 25; chars 9 and 10 positions restored to before.sql zone 234; accounts_sessions rows for 1006/1007 empty."
+ },
+ "unrun": [
+  "kuluu-next-vxne.6.5 Weapon Effect",
+  "kuluu-next-vxne.20 Party Icon Display",
+  "kuluu-next-vxne.9.1 Damage Display"
+ ],
+ "frames": "artifacts/survey-f8a8/w96 (git-ignored)"
+}
