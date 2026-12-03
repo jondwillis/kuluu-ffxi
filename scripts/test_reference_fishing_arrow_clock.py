@@ -1,4 +1,4 @@
-import json, sys, unittest
+import json, re, sys, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -88,21 +88,69 @@ class ArrowClock(unittest.TestCase):
         self.assertEqual(out["packets"][0]["mode"], 3)
         self.assertTrue(ac.fight_over(out["packets"]))
 
-    def test_run_fight_over_control_port(self):
-        hook = {"k": "pkt", "seq": 100, "t": "9.0", "dir": "in", "id": 0x115, "hex": ""}
-        records = [hook] + ring()
+    def test_recorded_listener_line_detects_0x115(self):
+        # Recorded by the w32 listener: packet id 277, the s2c fishing hook.
+        line = {"k": "pkt", "seq": 4, "f": 430, "t": "7074004.818268",
+                "hex": "150d8e02e803040080000500c80064001e00000000000000", "dir": "in", "id": 277}
+        pk = ac.summarize([line])["packets"]
+        self.assertEqual(277, 0x115)
+        self.assertTrue(any(p["dir"] == "in" and p["id"] == 0x115 for p in pk))
+
+    def test_run_fight_ignores_stale_packets_from_earlier_casts(self):
+        stale = {"k": "pkt", "seq": 408, "t": "5.0", "dir": "out", "id": 0x110,
+                 "hex": "00" * 14 + "04" + "00" * 17}
+        hook = {"k": "pkt", "seq": 500, "t": "9.0", "dir": "in", "id": 0x115, "hex": ""}
+        state = {"fished": False, "polls": 0}
 
         def reply(code):
             if "read_uint32(s[1])" in code:
                 return {"installed": True, "sig": SIG, "clock": "1.0"}
             if "/fish" in code:
+                state["fished"] = True
+                return {"sent": True}
+            if code == "return string.format('%.6f', xi.clock())":
+                return "11.000000"
+            if "removed = T ~= nil" in code:
+                return {"removed": True}
+            since = int(re.search(r"r\.seq > (\d+)", code).group(1))
+            state["polls"] += state["fished"]
+            recs = [stale] + ([hook] if state["polls"] >= 3 else [])
+            return {"installed": True, "clock": "50.0", "frame": 1, "total": max(r["seq"] for r in recs),
+                    "records": [r for r in recs if r["seq"] > since]}
+
+        port, seen = serve(reply)
+        t = [0.0]
+
+        def now():
+            t[0] += 0.5
+            return t[0]
+
+        raw = ac.run_fight(ac.Control(port), PIN, ac.parse_plan("c200"), 150, ("numpad6", "numpad4"),
+                           attempts=1, sleep=lambda x: None, now=now, after=1.0, fight_wait=3.0)
+        self.assertEqual(sum("/fish" in c for c in seen), 1)
+        self.assertTrue(any(r.get("id") == 0x115 for r in raw["records"]))
+
+    def test_run_fight_over_control_port(self):
+        hook = {"k": "pkt", "seq": 100, "t": "9.0", "dir": "in", "id": 0x115, "hex": ""}
+        records = ring()
+        fished = []
+
+        def reply(code):
+            if "read_uint32(s[1])" in code:
+                return {"installed": True, "sig": SIG, "clock": "1.0"}
+            if "/fish" in code:
+                records.append(hook)
+                fished.append(1)
                 return {"sent": True}
             if code == "return string.format('%.6f', xi.clock())":
                 return "11.000000"
             if "removed = T ~= nil" in code:
                 return {"removed": True}
             recs = [r for r in records if r["k"] == "pkt"] if "(false or" in code else records
-            return {"installed": True, "clock": "50.0", "frame": 1, "total": len(recs), "records": recs}
+            since = int(re.search(r"r\.seq > (\d+)", code).group(1))
+            total = max(r["seq"] for r in records)
+            return {"installed": True, "clock": "50.0", "frame": 1, "total": total,
+                    "records": [r for r in recs if r["seq"] > since]}
 
         port, seen = serve(reply)
         t = [0.0]

@@ -345,10 +345,12 @@ def run_fight(ctl, pin, plan, hold_ms, keys, attempts=6, hook_wait=45.0, fight_w
     try:
         hooked_at = None
         for _ in range(attempts):
+            # Ignore packets from earlier casts or fights: a stale c2s mode 4 would end every wait at once.
+            since = read_raw(ctl, packets_only=True)["total"]
             ctl.lua(FISH)
             t0 = now()
             while now() - t0 < hook_wait:
-                pk = summarize(read_raw(ctl, packets_only=True)["records"])["packets"]
+                pk = summarize(read_raw(ctl, since, packets_only=True)["records"])["packets"]
                 if any(p["dir"] == "in" and p["id"] == 0x115 for p in pk):
                     hooked_at = now()
                     break
@@ -362,7 +364,7 @@ def run_fight(ctl, pin, plan, hold_ms, keys, attempts=6, hook_wait=45.0, fight_w
             raise ArrowClockError(f"no s2c 0x115 after {attempts} casts")
         ended = None
         while now() - hooked_at < fight_wait:
-            pk = summarize(read_raw(ctl, packets_only=True)["records"])["packets"]
+            pk = summarize(read_raw(ctl, since, packets_only=True)["records"])["packets"]
             if ended is None and fight_over(pk):
                 ended = now()
             if ended is not None and now() - ended >= after:
