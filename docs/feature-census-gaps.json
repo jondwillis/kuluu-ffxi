@@ -4848,7 +4848,8 @@
     "kuluu_state": "partial: generic event menu path; Legion Points row in currencies.rs",
     "provider": "reachable-with-staging",
     "client_contract": "Labels ROM/165/77.DAT 98-107 'Hall of An/Ki/Im/Muru/Mul: 18/36 combatants' come from the menu-label table, suggesting a client-built list driven by the capacity parameter (inference). Event 8008 parameter 3 carries the capacity bitmask; selection result returns through c2s 0x05B with no server continuation upstream.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe_w22": "hall-capacity-mayuyu (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    },
    "evidence": "docs/trial-instance-content-paired-observations-20261201.json",
    "scorecard_rows": [
@@ -4990,7 +4991,8 @@
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "split_recommended": "Nyzul and Salvage reachable, Einherjar behind EINHERJAR_ENABLED, Limbus no provider",
     "survey_2026_12_01": "partial: Nyzul and Salvage entry scored by survey-c8a2-ws. Einherjar (EINHERJAR_ENABLED false) and Limbus (no entry scripts) are not reachable with GM commands. Next: synthetic provider (docs/synthetic-provider.md) with an EINHERJAR_ENABLED overlay and a Limbus entry fixture. Comment added to kuluu-next-f6s0.27.",
-    "survey_2026_12_01_h8": "split: Nyzul !instance 7704 and Salvage !instance 7300/7400/7500/7600 are xi-trial; Einherjar is lock-server (fixture einherjar-runtime-enable, bundle kuluu-next-4y3c); Limbus not producible. Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01)."
+    "survey_2026_12_01_h8": "split: Nyzul !instance 7704 and Salvage !instance 7300/7400/7500/7600 are xi-trial; Einherjar is lock-server (fixture einherjar-runtime-enable, bundle kuluu-next-4y3c); Limbus not producible. Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01).",
+    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    },
    "evidence": "Broad bundle; Square Enix June 2025 update for renewed Limbus. Recommend splitting into one row per instance.",
    "scorecard_rows": [
@@ -6137,7 +6139,8 @@
     "survey_2026_12_01": "open (reference race list, Galka stats and single-world list observed; the control port cannot type text into the reference name or pass fields, and no second world exists; next route: focused-window text input (CUA or a key-window launch) for creation, char_world_passes row for a valid pass, synthetic multi-world lobby)",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: Reuse survey_2026_12_01 route: CUA key-window text input for creation; Gold World Pass via docs/trial-staging-recipes-20261201.json#recipes/gold-world-pass. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Needs focused-window text input for the reference name field and a second world; existing survey route stands.",
     "static_pass_h28": "2026-12-02 survey-485f-h28: per-gap recipe in artifacts/survey-485f/h28/spec.md. It uses the scripts/lobby_provider.py fixtures (multi-character, two-worlds, race-change, lobby-error; --login-error/--select-error), which have not yet been smoke-tested live. Xi-trial recipes are in docs/trial-staging-recipes-20261201.json. PlayOnline handles need --pol-status stdio (kuluu-next-f6s0.32.1.1). No exclusion candidates. Source-derived and unobserved.",
-    "static_pass_h39": "2026-12-02 survey-485f-h39 [lobby provider plus xi-trial]: Group A (lobby provider, loopback); recipes in artifacts/survey-485f/h28/spec.md; launch order in h39 group A. Pass rows use recipe gold-world-pass (group B). Creation on a second world is unreachable: 0x21 forwards to the one-world LSB; needs a provider that answers 0x21/0x22 for a fake world. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
+    "static_pass_h39": "2026-12-02 survey-485f-h39 [lobby provider plus xi-trial]: Group A (lobby provider, loopback); recipes in artifacts/survey-485f/h28/spec.md; launch order in h39 group A. Pass rows use recipe gold-world-pass (group B). Creation on a second world is unreachable: 0x21 forwards to the one-world LSB; needs a provider that answers 0x21/0x22 for a fake world. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved.",
+    "staging_recipe_w22": "lobby-rename-flag (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    },
    "evidence": "lobby: Create Character first stage row covers race/gender stage only. Pinned error text ROM/165/70.DAT 8-9, 42-43 references Gold World Pass.",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: lobby 0x22 reads the pass at +0x50, 0x21 registers it, errors 316/317/339. Other races are reachable; a second world needs a multi-world lobby shim; the Pass needs a char_world_passes row.",
@@ -10169,7 +10172,8 @@
     "kuluu_state": "absent",
     "provider": "reachable-with-staging",
     "client_contract": "Same as the previous entry. Source: https://www.playonline.com/ff11us/intro/optional/wd_transfer01.html",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe_w22": "lobby-rename-flag (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    },
    "evidence": "docs/lobby-session-paired-observations-20261201.json",
    "duplicate_note": "Same owner (kuluu-next-f6s0.32.6). Its reachability says 'The roster state is identical to the forced-rename gap'; the forced-rename gap already stages the yellow roster entry, chfwin prompt, name entry and result.",
@@ -11556,7 +11560,8 @@
     "client_contract": "The setting ranges 25-50 in steps of 1. A per-pass counter is compared with the threshold on one model branch; some actors at or above it are exempt and other branches bypass it (docs/config-field-consumer-trials-20261120.json, vxne.15). Which actor classes count and the drop order are unknown; getConfig in the 2026-11-02 generated code is 0x10194e20.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 6]: Needs a crowd above 26 actors: Lower Jeuno NPC area plus !spawnmob/!mobhere additions. Config > Misc. Character Models Displayed slider steps; record which actors drop. Evidence: crowd-fixture.",
-    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved."
+    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved.",
+    "staging_recipe_w22": "crowd-fixture (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    },
    "scorecard_rows": [
     "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
@@ -12565,7 +12570,8 @@
     "survey_2026_12_01": "open: blocker EINHERJAR_ENABLED defaults to false and /server/settings has no override; _260 gate ignores trades. Next: synthetic provider overlay enabling Einherjar, with a Smoldering Lamp, level 60+ and ToAU Immortal Sentries completed.",
     "survey_2026_12_01_h8": "lock-server: fixture einherjar-runtime-enable, bundle kuluu-next-4y3c; !exec xi.einherjar.settings.EINHERJAR_ENABLED = true, level 60+, !addmission and !completemission toau immortal_sentries, !additem 5413, trade at _260 (events 2 then 3). Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01).",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Follow the h8 recipe: EINHERJAR_ENABLED, level 60+, ToAU immortal_sentries, !additem 5413, trade at _260. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8 recipe and fixture einherjar-runtime-enable, bundle kuluu-next-4y3c.",
-    "static_pass_h37": "2026-12-02 survey-485f-h37 [trial]: shared xi-trial pair, einherjar-runtime-enable, tracked by 4y3c. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
+    "static_pass_h37": "2026-12-02 survey-485f-h37 [trial]: shared xi-trial pair, einherjar-runtime-enable, tracked by 4y3c. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved.",
+    "staging_recipe_w22": "einherjar-lock (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane lock-server"
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 78 Entry Gate 17097343 event 2 (chamber menu 8054-8056, rules 8086-8116); zone actor 2147483632 event 3 (entry 8057-8059, refusals 8069/8073/8081). Fixture einherjar-runtime-enable. Missing row for the chamber menu and refusals.",
    "observation_2026_12_02": "2026-12-02 survey-e1c4: owner moved to Einherjar epic kuluu-next-f6s0.27.69"
@@ -13110,7 +13116,8 @@
     "kuluu_state": "absent (the roster parse does not read renamef)",
     "provider": "reachable-with-staging",
     "client_contract": "Prompt string ROM/97/36.DAT XISTRING 218 and layout chfwin (from the gap basis). The yellow roster colour comes from the Square Enix World Transfer page and is unobserved.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "staging_recipe_w22": "lobby-rename-flag (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    },
    "evidence": "docs/lobby-session-paired-observations-20261201.json",
    "scorecard_rows": [
@@ -14486,7 +14493,8 @@
     "survey_2026_12_01": "open: blocker deployed battlefield.lua lists Trove 24/25 as Incomplete, no battlefield scripts, no ENABLE_AMAN_TROVE. Next: synthetic provider with upstream aman_trove scripts overlaid. Comment added to kuluu-next-f6s0.27.22.",
     "survey_2026_12_01_h8": "not producible on the pinned image: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum, no Trove text ids; needs a derived image on a newer LSB tree. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01).",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the pinned image. It would need a derived LSB image with Trove scripts (h8). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum and no Trove text ids in LSB 73e01519. It is not producible on the pinned server image. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed).",
-    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 9mxi; stock image has no Trove scripts, derived image needed for entry and exit. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved."
+    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 9mxi; stock image has no Trove scripts, derived image needed for entry and exit. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved.",
+    "staging_recipe_w22": "aman-trove-lock (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane lock-server"
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: generic battlefield events; countdown via 0x075. Not producible: LSB 73e01519 has no aman_trove scripts.",
    "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu. | 9mxi hold 1 (zz21, fd489b11): rows content: A.M.A.N. Trove: spoils tier lines 7989-7992; content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001; remaining cases in the not_run list, hold 2 running (zz29)",
@@ -14514,7 +14522,8 @@
     "survey_2026_12_01": "open: same blocker as entry; next the synthetic provider overlay and paired capture of messageSpecial 7989-7992, OPEN_CRATE_GLOW and the vanish animation.",
     "survey_2026_12_01_h8": "not producible on the pinned image: same blockers as entry; tier lines 7989-7992 recorded for the derived-image run. Recipe: Bead comment on kuluu-next-f6s0.27.22 (survey-485f-h8, 2026-12-01).",
     "static_pass_h19": "survey-485f-h19 2026-12-01 [exclude, lock, cost None]: Exclusion candidate for the pinned image. It would need a derived LSB image with Trove scripts (h8). Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: no aman_trove scripts, no MARS_ORB/VENUS_ORB enum and no Trove text ids in LSB 73e01519. It is not producible on the pinned server image. Decision (survey-485f): not excluded; the client-visible part stays in scope (staging or lock-server overlay needed).",
-    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 9mxi; text half via new kuluu-next-f6s0.27.22.1, rest needs derived image. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved. New Bead kuluu-next-f6s0.27.22.1 tracked by 9mxi."
+    "static_pass_h37": "2026-12-02 survey-485f-h37 [lock]: 9mxi; text half via new kuluu-next-f6s0.27.22.1, rest needs derived image. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved. New Bead kuluu-next-f6s0.27.22.1 tracked by 9mxi.",
+    "staging_recipe_w22": "aman-trove-lock (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane lock-server"
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Horlais (139) zone text 7989-8000 (chest, gil, hint lines) is server text in no event. Not producible on LSB 73e01519.",
    "observation_2026_12_02": "survey-e1c4-zz19 static 2026-12-02: deployed image lacks Trove battlefields; dialog 0x0E dropped and 0x038 unhandled in Kuluu. | 9mxi hold 1 (zz21, fd489b11): rows content: A.M.A.N. Trove: spoils tier lines 7989-7992; content: A.M.A.N. Trove: gil bonus and hint lines 7993-8001; remaining cases in the not_run list, hold 2 running (zz29)",
@@ -14725,7 +14734,8 @@
     "fixture_group": "job-combat-gm",
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
     "provider": "reachable-with-staging",
-    "survey_2026_12_01_r2": "route a; kuluu-next-f6s0.51"
+    "survey_2026_12_01_r2": "route a; kuluu-next-f6s0.51",
+    "staging_recipe_w22": "trust-dismiss-gm (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    },
    "related_rows": [
     "trust: Trust dismissal on leader pass"
@@ -16698,7 +16708,8 @@
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
-    "discovered": "2026-12-02 survey-e1c4 split"
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    }
   },
   {
@@ -16713,7 +16724,8 @@
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
-    "discovered": "2026-12-02 survey-e1c4 split"
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    }
   },
   {
@@ -16728,7 +16740,8 @@
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
-    "discovered": "2026-12-02 survey-e1c4 split"
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "staging_recipe_w22": "limbus-no-provider (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane lock-server"
    }
   },
   {
@@ -16759,7 +16772,8 @@
    "triage": {
     "fixture_group": "job-combat-gm",
     "provider": "reachable-with-staging",
-    "discovered": "2026-12-02 survey-e1c4 split"
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "staging_recipe_w22": "trust-dismiss-gm (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    },
    "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): trusts cannot be called in Bastok Markets, so none can be out at a city Mog House door; battlefield entry not attempted. Resume: outdoor BCNM with item grant or GM battlefield start; a Mog House door in a zone that allows trusts."
   },
@@ -16775,7 +16789,8 @@
    "triage": {
     "fixture_group": "job-combat-gm",
     "provider": "reachable-with-staging",
-    "discovered": "2026-12-02 survey-e1c4 split"
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "staging_recipe_w22": "trust-dismiss-gm (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    },
    "scorecard_rows": [
     "party: Party invite to a player who has an alter ego out or a leftover one-member party: 'You cannot invite that person at this time.'",
@@ -16798,7 +16813,8 @@
     "fixture_group": "alliance-three-client",
     "provider": "reachable-with-staging",
     "staging": "Four leased characters: A+B party, C+D party. A invites C to the alliance after C leads a party (LSB 0x06e_group_solicit_req.cpp); any town zone, all four adjacent. Compare A's view of C and D nameplate colour in both clients. Party half already matched (survey-8409-k). Related recipe: f6s0.26.3 alliance rows.",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "staging_recipe_w22": "alliance-three-client (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial (positions only; parties are formed in the client)"
    }
   },
   {
@@ -16962,7 +16978,8 @@
     "fixture_group": "alliance-three-client",
     "provider": "reachable-with-staging",
     "staging": "Alliance needs a second party: three leased characters minimum (A+B party, C leading a second party joined to the alliance, per LSB 0x06e_group_solicit_req.cpp). Toggle Config > Misc. 3 Party Icon Display (option 194) and compare the alliance panel rows with party buffs applied via 0x076 (e.g. cast Protect on C). Can share the session with the alliance nameplate gap.",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "staging_recipe_w22": "alliance-three-client (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial (positions only; parties are formed in the client)"
    }
   },
   {
@@ -17270,7 +17287,8 @@
     "provider": "reachable-with-staging",
     "staging": "Lock server or xi-trial with a SQL-staged pass: Port San d'Oria dealer Ambleon (event 710), one leased account, a pass row in char_world_passes (1000 gil via !addgil), recipe gold-world-pass in docs/trial-staging-recipes-20261201.json. Source: kuluu-next-f6s0.32.5. Pre-image the char_world_passes row, create a character with the pass, then retry with the used pass; lobby errors 316/317/339.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "lock_recipe": "docs/trial-staging-recipes-20261201.json gold-world-pass; lock bundle kuluu-next-2xn8 (tracks kuluu-next-f6s0.32.5)"
+    "lock_recipe": "docs/trial-staging-recipes-20261201.json gold-world-pass; lock bundle kuluu-next-2xn8 (tracks kuluu-next-f6s0.32.5)",
+    "staging_recipe_w22": "gwp-onetime-nopass (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    }
   },
   {
@@ -17290,7 +17308,8 @@
     "provider": "reachable-with-staging",
     "staging": "Lock server or xi-trial with a SQL-staged pass: Port San d'Oria dealer Ambleon (event 710), one leased account, a pass row in char_world_passes (1000 gil via !addgil), recipe gold-world-pass in docs/trial-staging-recipes-20261201.json. Source: kuluu-next-f6s0.32.5. Kuluu side only: talk to Ambleon with no valid pass and capture the no-pass reply and price quote; reference pair uses the same account state.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "lock_recipe": "docs/trial-staging-recipes-20261201.json gold-world-pass; lock bundle kuluu-next-2xn8 (tracks kuluu-next-f6s0.32.5)"
+    "lock_recipe": "docs/trial-staging-recipes-20261201.json gold-world-pass; lock bundle kuluu-next-2xn8 (tracks kuluu-next-f6s0.32.5)",
+    "staging_recipe_w22": "gwp-onetime-nopass (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    }
   },
   {
@@ -17312,7 +17331,8 @@
     "fixture_group": "chat-two-client",
     "provider": "reachable-with-staging",
     "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. B sends a Linkshell line (/l); on A open a menu covering the log, hide the log window; record whether spoolmsg opens.",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    }
   },
   {
@@ -17331,7 +17351,8 @@
     "fixture_group": "chat-two-client",
     "provider": "reachable-with-staging",
     "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. Config chat windows set to two; B sends say, party and linkshell lines; record splmsg2 on the second window.",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    }
   },
   {
@@ -17350,7 +17371,8 @@
     "fixture_group": "chat-two-client",
     "provider": "reachable-with-staging",
     "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. After a line shows, leave A idle and time the window shrink in both clients with per-frame timestamps.",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    }
   },
   {

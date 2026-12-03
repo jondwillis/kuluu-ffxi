@@ -1,0 +1,416 @@
+{
+ "bead": "survey-f8a8-w22",
+ "date": "2026-12-02",
+ "common": {
+  "procedure": "Common procedure: docs/trial-staging-recipes-20261201.json common.procedure (lease accounts, log out, scripts/trial-staging/dump.sh before-dump, stage with sql.sh, restore with gen_restore.py).",
+  "provenance": "Schema read-only from xi-trial-database-1 (SHOW COLUMNS / information_schema, 2026-12-02) and scripts read from xi-trial-map-1 /server/scripts. No SQL was written to any live database. Columns and ids are interop contracts only.",
+  "lock_routes": {
+   "kuluu-next-4y3c": [
+    "kuluu-next-f6s0.27.69 (Einherjar)",
+    "kuluu-next-f6s0.27.22 (A.M.A.N. Trove)",
+    "kuluu-next-f6s0.27.74 (Limbus)"
+   ],
+   "kuluu-next-vw15": [
+    "kuluu-next-f6s0.30.6 (airship attendants, lock recipe in kuluu-next-f6s0.30.6.1)"
+   ],
+   "kuluu-next-2xn8": [
+    "kuluu-next-f6s0.32 (other worlds)"
+   ]
+  }
+ },
+ "recipes": {
+  "hall-capacity-mayuyu": {
+   "gaps": [
+    226
+   ],
+   "owners": [
+    "kuluu-next-f6s0.27"
+   ],
+   "lane": "xi-trial",
+   "clients": "1 per side (reference and Kuluu run alone, no second client)",
+   "start": "Rolanberry Fields (zone 110), Mayuyu at 240 24.399 468",
+   "gm": [
+    "!zone 110",
+    "!pos 240 24.399 468",
+    "!addkeyitem 1458 <name>  (LEGION_TOME_PAGE_MINIMUS, capacity +1)",
+    "!addkeyitem 1453 <name>  (LEGION_TOME_PAGE_MAXIMUS, capacity +2)",
+    "!addtitle 729 <name>  (LEGENDARY_LEGIONNAIRE, the legendary flag)",
+    "!delkeyitem / !addkeyitem between cases"
+   ],
+   "steps": [
+    "Both clients: stage the case with the GM commands (key items are in the chars.keyitems blob, so no SQL), then talk to Mayuyu (event 8008, params 0, legendary, capacity 0..3).",
+    "Cases in order: C0 no tome page; C1 Minimus only; C2 Maximus only; C3 both; then C3 plus title 729.",
+    "For each case record the hall rows, the 18/36 combatant labels, and the result of choosing a hall and of Cancel (c2s 0x05B)."
+   ],
+   "observe": [
+    "Visible hall/capacity rows per case",
+    "Reply to a selection (LSB has no continuation)",
+    "Legion Pass result text"
+   ],
+   "restore": "!delkeyitem 1458/1453 and clear title, or replay the dump restore (chars.keyitems, chars.titles are UPDATE columns).",
+   "gap_scenarios": [
+    "Hall capacity selection for five named halls"
+   ]
+  },
+  "nyzul-salvage-instance": {
+   "gaps": [
+    230,
+    668,
+    669
+   ],
+   "owners": [
+    "kuluu-next-f6s0.27",
+    "kuluu-next-f6s0.27.72",
+    "kuluu-next-f6s0.27.73"
+   ],
+   "lane": "xi-trial",
+   "clients": "1 per side. Instances are per player, so reference and Kuluu can run at the same time on separate accounts.",
+   "start": "Any zone outside an instance; !instance moves the player in (LSB globals/instance.lua: 7704 Nyzul Isle Investigation into zone 77, 7300 Salvage I Zhayolm Remnants)",
+   "gm": [
+    "!changejob RDM 75  (Nyzul cap 75; Salvage tuple has no level gate)",
+    "!instance 7704   (Nyzul entry; refused when already inside an instance)",
+    "!instance 7300   (Salvage I)",
+    "Floor 2+: read zones/Nyzul_Isle/instances/nyzul_isle_investigation.lua first; the free-floor path ends the objective with instance:setProgress(15). Try '!exec player:getInstance():setProgress(15)' (unverified), then click the Rune of Transfer.",
+    "Leave: !zone 230 (an instance fails when its time limit ends)"
+   ],
+   "steps": [
+    "Take the before-dump for the character, !changejob, then !instance 7704 in both clients.",
+    "Record arrival lines: TIME_TO_COMPLETE 7323 (zone text), objective line OFFSET 7380 + stage, WELCOME_TO_FLOOR 7504, plus any HUD or timer. LSB sends no 0x075 countdown for these instances (static), so an empty HUD is expected on both.",
+    "Complete the objective with the !exec above, step onto the Rune of Transfer, record the floor 2 transfer lines and objective text; repeat once more.",
+    "Salvage: !zone out, !instance 7300 and record entry lines, cells and floor progress."
+   ],
+   "observe": [
+    "Entry, objective and transfer zone text",
+    "HUD, timer and cell display",
+    "Floor 2 and 3 behaviour"
+   ],
+   "restore": "!zone 230, then replay the dump restore. No shared server state changes.",
+   "gap_scenarios": [
+    "Nyzul Isle entry and floor 1 transfer lines, and Salvage instance entry",
+    "Nyzul Isle: floor objective display and floors beyond floor 1",
+    "Salvage: instance HUD, cells and floor progress beyond entry"
+   ]
+  },
+  "einherjar-lock": {
+   "gaps": [
+    495
+   ],
+   "owners": [
+    "kuluu-next-f6s0.27.69"
+   ],
+   "lane": "lock-server",
+   "clients": "2 per side (reservation holder and participant). Run sides one after the other with one pair plus one headless partner.",
+   "start": "Hazhalm Testing Grounds (zone 78), Entry Gate _260",
+   "gm": [
+    "!exec xi.einherjar.settings.EINHERJAR_ENABLED = true   (global runtime flip; default is false, so lock server only)",
+    "!changejob WAR 60 (level gate 60)",
+    "!addmission toau immortal_sentries <name> then !completemission toau immortal_sentries <name> (ToAU gate; check names with !checkmission)",
+    "!additem 5413 <name>  (Smoldering Lamp)",
+    "!additem 5414 <name>  (Glowing Lamp, for the participant after a reservation)"
+   ],
+   "steps": [
+    "Take server:lock first. Flip the setting, stage both characters, !zone 78.",
+    "Holder trades the Smoldering Lamp to _260 (event 2, reservation). Record the reservation menu and the new lamp.",
+    "Participant trades the Glowing Lamp to _260 (event 3, entry). Record chamber menu mask, rank, KO-expel and re-entry texts and refusals (REQUIREMENTS_UNMET, ENTRY_PROHIBITED, CHAMBER_OCCUPIED).",
+    "Reset the flag to false before releasing the lock."
+   ],
+   "observe": [
+    "Events 2 and 3 parameters and menu",
+    "Refusal lines",
+    "Lamp item help"
+   ],
+   "restore": "!exec xi.einherjar.settings.EINHERJAR_ENABLED = false; replay the dump restore; release server:lock.",
+   "gap_scenarios": [
+    "Einherjar: enter Wings I-III through a reservation and Glowing Lamp admission"
+   ]
+  },
+  "aman-trove-lock": {
+   "gaps": [
+    559,
+    560
+   ],
+   "owners": [
+    "kuluu-next-f6s0.27.22"
+   ],
+   "lane": "lock-server",
+   "clients": "1 per side, plus 2 partners if the battlefield needs a party (one pair plus partners, sides run in sequence)",
+   "start": "Lower Jeuno (Greyson, events 20082-20085); battlefields 24/25, 89/90, 120/121",
+   "gm": [
+    "The xi-trial and xi-survey images have no aman_trove script and no ENABLE_AMAN_TROVE setting (searched /server/scripts and /server/settings 2026-12-02). Overlay upstream aman_trove.lua and aman_trove_mars.lua into the lock server first.",
+    "!additem 9275 <name> (Mars Orb), !additem 9276 <name> (Venus Orb)"
+   ],
+   "steps": [
+    "Take server:lock, deploy the overlay, set the setting, then enter with the orb.",
+    "Record entry and exit ('Leave the battlefield?'), tier lines 7989-7992, chest open and vanish animation, reward and gil bonus 7993, failure."
+   ],
+   "observe": [
+    "Entry/exit events",
+    "Tier lines and chest visuals",
+    "Reward and failure text"
+   ],
+   "restore": "Remove the overlay and the setting; replay the dump restore; release server:lock.",
+   "gap_scenarios": [
+    "A.M.A.N. Trove: enter a battlefield and choose whether to exit",
+    "A.M.A.N. Trove: chest feedback, appearance, rewards and failure"
+   ]
+  },
+  "limbus-no-provider": {
+   "gaps": [
+    670
+   ],
+   "owners": [
+    "kuluu-next-f6s0.27.74"
+   ],
+   "lane": "lock-server",
+   "clients": "2 or more per side for renewed multi-player Limbus",
+   "start": "none",
+   "gm": [
+    "No provider: LSB has no Limbus battlefields or NPCs on this image (survey 2026-12-01). It needs the synthetic provider overlay of bundle kuluu-next-4y3c."
+   ],
+   "steps": [
+    "Wait for the overlay Bead under kuluu-next-4y3c; then stage by its recipe."
+   ],
+   "observe": [
+    "Instance entry, time limit, floor progress"
+   ],
+   "restore": "Per the overlay Bead.",
+   "gap_scenarios": [
+    "Limbus: instance entry, time limit and floor progress, including renewed multi-player Limbus"
+   ]
+  },
+  "lobby-rename-flag": {
+   "gaps": [
+    514,
+    410,
+    270
+   ],
+   "owners": [
+    "kuluu-next-f6s0.32.6",
+    "kuluu-next-f6s0.32"
+   ],
+   "lane": "xi-trial",
+   "clients": "1 per side. 270 character creation needs one more disposable account with a free roster slot.",
+   "start": "Lobby character list (no zone)",
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid, character logged out\nSELECT * FROM char_flags WHERE charid=@c; -- pre-image (also in dump.sh)\nINSERT INTO char_flags (charid,rename) VALUES (@c,1) ON DUPLICATE KEY UPDATE rename=1;\nCOMMIT;\n",
+   "steps": [
+    "Schema check 2026-12-02: xi-trial char_flags has the column rename tinyint(1) (the earlier 'infeasible' entry for forced rename is outdated).",
+    "Dump, run the SQL, then log in to the lobby in each client. Record the roster name colour (yellow), the prompt (ROM/97/36.DAT string 218), name entry and the lobby 0x28 result (errors 313, 314).",
+    "410 uses the same roster state; record the roster entry and the name-collision flow from it.",
+    "270 other races: create one disposable character per race on a fresh account in each client (record the creation screens and the error code line 'FFXI-3N' cases); other worlds have no provider on LSB (one world), so that part stays with lock bundle kuluu-next-2xn8."
+   ],
+   "observe": [
+    "Roster colour and prompt",
+    "Name entry rules and errors",
+    "Result after rename"
+   ],
+   "restore": "Log out. Rename changes chars.charname, so replay the dump restore with gen_restore.py (it UPDATEs chars incl. charname). Created characters: for each table T with a charid column (information_schema.columns) run DELETE FROM T WHERE charid=<new>; then delete the chars row.",
+   "gap_scenarios": [
+    "Forced character rename at login (You need to change this character's name.)",
+    "World Transfer: resolve a destination name collision from the yellow roster entry",
+    "Character creation on another race, other worlds and Gold World Pass"
+   ]
+  },
+  "gwp-onetime-nopass": {
+   "gaps": [
+    697,
+    698
+   ],
+   "owners": [
+    "kuluu-next-f6s0.32.5"
+   ],
+   "lane": "xi-trial",
+   "clients": "698: 1 per side. 697: dealer client plus one more disposable account with no characters (lobby error 339 rejects non-first characters).",
+   "start": "Port San d'Oria (zone 232), Ambleon (event 710)",
+   "gm": [
+    "!zone 232",
+    "!givegil 1000 <name>  (pass costs 1000 gil)"
+   ],
+   "sql": "SET autocommit=0; START TRANSACTION;\nSET @i = 0; -- REPLACE: dealer charid, logged out\nSET @base = 9000000000 + @i * 100;\nSELECT * FROM char_world_passes WHERE inviter=@i OR invitee=@i OR code BETWEEN @base AND @base+9; -- pre-image, save it\nDELETE FROM char_world_passes WHERE inviter=@i OR invitee=@i OR code BETWEEN @base AND @base+9; -- 698: no pass at all\nUPDATE char_inventory SET quantity=5000 WHERE charid=@i AND location=0 AND slot=0 AND itemId=65535;\n-- 697 only: one unused valid pass, then the creation account types its code\nINSERT INTO char_world_passes (code,inviter,expiry,invitee,joined,invitee_claims,inviter_claims) VALUES (@base+4,@i,UNIX_TIMESTAMP()+604800,NULL,0,0,0);\nCOMMIT;\n",
+   "steps": [
+    "698 (Kuluu side, reference pair same state): run only the DELETE and gil lines, talk to Ambleon, answer No then Yes; capture reply types, price quote and the no-pass line.",
+    "697: stage code @base+4. On the creation account open character creation and type the 10-digit code (lobby 0x22 reads it at offset 0x50, 0x21 registers). First use succeeds; the row then has invitee set.",
+    "Create a second character with the same code and with an expired code (UPDATE char_world_passes SET expiry=UNIX_TIMESTAMP()-60 WHERE code=@base+4) and an unknown code. Expect lobby 316, 317 and 339 (static; labelled unverified).",
+    "Full dealer, expiry and milestone variants: recipe gold-world-pass in docs/trial-staging-recipes-20261201.json."
+   ],
+   "observe": [
+    "Dealer replies with and without a pass",
+    "Lobby error dialog per case",
+    "Row state after use"
+   ],
+   "restore": "DELETE FROM char_world_passes WHERE code BETWEEN @base AND @base+9, re-INSERT the saved pre-image, DELETE the created characters from every charid table, replay the dump restore for @i.",
+   "gap_scenarios": [
+    "Gold World Pass one-time use at character creation",
+    "Gold World Pass: Kuluu no-pass branch"
+   ]
+  },
+  "alliance-three-client": {
+   "gaps": [
+    674,
+    682
+   ],
+   "owners": [
+    "kuluu-next-f6s0.36.1",
+    "kuluu-next-vxne.20"
+   ],
+   "lane": "xi-trial (positions only; parties are formed in the client)",
+   "clients": "2 subject clients (the reference alliance leader and the Kuluu subject) plus 2 to 4 headless Kuluu partners (cheap, no window). This is the 3-client group.",
+   "start": "Southern San d'Oria (zone 230) near 159-167, -2, 156-160 (reuse artifacts/survey-e1c4/wb/fixture/stage1.sql with new charids)",
+   "gm": [
+    "!zone 230 then !pos 159 -2 156 etc. (3 to 9 yalms apart)",
+    "682: !changejob WHM 75 on a partner and cast Protect on the peer, or !addeffect <id> on the peer for a 0x076 party buff"
+   ],
+   "sql": "-- Positions only. Replace the charids; rows come from docs/alliance-three-client-paired-observations-20261201.json fixture.\nUPDATE chars SET pos_zone=230,pos_prevzone=230,pos_x=159,pos_y=-2,pos_z=156,pos_rot=64 WHERE charid=@A;\nUPDATE chars SET pos_zone=230,pos_prevzone=230,pos_x=163,pos_y=-2,pos_z=156,pos_rot=64 WHERE charid=@B;\nUPDATE chars SET pos_zone=230,pos_prevzone=230,pos_x=167,pos_y=-2,pos_z=156,pos_rot=64 WHERE charid=@C;\n",
+   "steps": [
+    "Dump all 4 to 6 chars (dump.sh). Alliance state lives in accounts_parties; the restore must DELETE FROM accounts_parties WHERE charid IN (...).",
+    "Kuluu cannot form an alliance (docs/alliance-three-client-paired-observations-20261201.json), so the reference client is the alliance leader. Party A: reference leader plus partner. Party B: Kuluu subject (leader) plus partner.",
+    "Reference leader sends the alliance invite to the Kuluu leader; the Kuluu side accepts by typing '/join' in the chat line (Enter, text, Enter). Partners stay logged in or the party rows vanish.",
+    "674: in each client, look at a member of the other party (Target, then the nameplate colour); compare with a plain PC. 682: toggle Config > Misc. 3 Party Icon Display (option 194) and compare the alliance panel rows with a buff on the peer.",
+    "Repeat with roles swapped only if the first run shows a difference."
+   ],
+   "observe": [
+    "Nameplate colour of the other-party member",
+    "Alliance panel rows and party icons with option 194 ON/OFF"
+   ],
+   "restore": "Log all out. Replay the dump restore including accounts_parties DELETE. Re-dump and diff before.sql (wb run was byte identical on the second apply).",
+   "gap_scenarios": [
+    "Alliance member of another party: name colour in the world nameplate",
+    "Config > Misc. 3: Party Icon Display for an alliance peer"
+   ]
+  },
+  "speaker-window-chat": {
+   "gaps": [
+    699,
+    700,
+    701
+   ],
+   "owners": [
+    "kuluu-next-0v2r"
+   ],
+   "lane": "xi-trial",
+   "clients": "3: subject reference, subject Kuluu (both can listen to the same speaker), and 1 speaker (a headless Kuluu partner is enough). Needs a second pair account for the speaker.",
+   "start": "Southern San d'Oria (zone 230), all three within 10 yalms",
+   "gm": [
+    "!givels Surveyls <name> for A and B (linkshell id 5 'Surveyls' exists on xi-trial); equip the pearl in the ear slot from the Equipment menu",
+    "!zone 230, !pos to one spot"
+   ],
+   "steps": [
+    "Config: set the chat windows per scenario (one window for 699, two for 700); verify baseline profile.",
+    "699: speaker sends '/l <text>'; on the subject open a menu that covers the log, hide the log window, record whether the speaker message window (spoolmsg) opens.",
+    "700: Config chat windows = two; speaker sends '/s', '/p' (after /pcmd add and /join) and '/l' lines; record splmsg2 on the second window.",
+    "701: after one line shows, leave the subject idle and record the window shrink with per-frame timestamps in both clients (scripts/ capture tools, see the reference-client skill)."
+   ],
+   "observe": [
+    "Window open/close per channel",
+    "Second-window routing",
+    "Idle shrink time"
+   ],
+   "restore": "Log out; the speaker party row clears on logout; replay the dump restore (char_inventory pearl, accounts_sessions linkshell fields).",
+   "gap_scenarios": [
+    "Speaker message window for a Linkshell line",
+    "Speaker message window (splmsg2) on a second log window",
+    "Speaker message window idle shrink"
+   ]
+  },
+  "crowd-fixture": {
+   "gaps": [
+    467
+   ],
+   "owners": [
+    "kuluu-next-ctw2.3"
+   ],
+   "lane": "xi-trial",
+   "clients": "1 subject per side plus 5 to 6 headless partners (and Trusts). Needs a second pair of accounts. Not cheap: lease about 6 extra accounts.",
+   "start": "Southern San d'Oria (zone 230) at the stage1.sql spot; all within 45 yalms (LSB caps the PC spawn list at 32 in that range)",
+   "gm": [
+    "Partners: !addalltrusts <name>; summon 5 Trusts each (Magic > Trust)",
+    "!zone 230, !pos 163 -2 156 with 1 yalm spacing"
+   ],
+   "sql": "-- Position partners; replace the charids.\nUPDATE chars SET pos_zone=230,pos_prevzone=230,pos_x=163,pos_y=-2,pos_z=156,pos_rot=64 WHERE charid IN (@P1,@P2,@P3,@P4,@P5,@P6);\n",
+   "steps": [
+    "Whether Trusts count toward the threshold is unknown; first measure it. Run 6 headless partners with 5 Trusts each (36 bodies) in the zone, then the subject.",
+    "In each client set Config > Misc. Character Models Displayed to 25, 30, 40, 50 and count the drawn named actors; run the reference side first, then the Kuluu side with the same partners in place.",
+    "If Trusts do not count, a crowd above 26 needs 27 PCs and stays infeasible (see infeasible entry in docs/trial-staging-recipes-20261201.json)."
+   ],
+   "observe": [
+    "Drawn named actors per threshold",
+    "Which actor classes count",
+    "Drop order"
+   ],
+   "restore": "Log out all; replay the dump restore for every char (UPDATE chars positions).",
+   "gap_scenarios": [
+    "Config > Misc. Character Models Displayed threshold changes named crowd membership"
+   ]
+  },
+  "trust-dismiss-gm": {
+   "gaps": [
+    568,
+    672,
+    673
+   ],
+   "owners": [
+    "kuluu-next-f6s0.51"
+   ],
+   "lane": "xi-trial",
+   "clients": "568: 2 per side (leader and member; the member can be a headless partner). 672: 1 per side. 673 is already scored.",
+   "start": "Southern San d'Oria (zone 230); Mog House door: !pos 162.8 -2 163 and hold A (docs/mog-house-host-role-swap-paired-observations-20261202.json)",
+   "gm": [
+    "!addalltrusts <name>",
+    "Magic > Trust > Shantotto II to summon",
+    "!zone 230"
+   ],
+   "steps": [
+    "568: leader A summons a Trust, B joins A's party (invite from the Trust-free side; LSB refuses an invite while the inviter has a Trust: 'You are not authorized to perform that action.'). A passes leadership with /pcmd leader B; record the Trust line and the party rows.",
+    "672 Mog House: summon a Trust, walk into the Mog House door (!pos 162.8 -2 163, hold A), record the dismissal line and the party row in both clients.",
+    "672 battlefield: pick a battlefield in /server/scripts/battlefields whose entry only needs a GM-settable key item or mission, summon a Trust, enter, and record the same lines. If none qualifies, record it blocked with the cause."
+   ],
+   "observe": [
+    "Dismissal line, party row, Trust model removal timing"
+   ],
+   "restore": "Log out; replay the dump restore (accounts_parties is cleared by logout; DELETE it explicitly for both charids).",
+   "gap_scenarios": [
+    "Trust dismissal on leader pass",
+    "Trust dismissal on battlefield entry and Mog House entry",
+    "Trust: party invite refusal lines while alter egos are present"
+   ]
+  },
+  "pointer-existing": {
+   "gaps": [
+    159,
+    160,
+    681,
+    213,
+    342,
+    286,
+    574,
+    399,
+    400
+   ],
+   "owners": [
+    "kuluu-next-zm81.13",
+    "kuluu-next-zm81.14",
+    "kuluu-next-vxne.6.5",
+    "kuluu-next-f6s0.27.2",
+    "kuluu-next-f6s0.24.11.1",
+    "kuluu-next-f6s0.32.5"
+   ],
+   "lane": "xi-trial",
+   "clients": "see the named recipe",
+   "start": "see the named recipe",
+   "steps": [
+    "Existing recipes in docs/trial-staging-recipes-20261201.json: mog-house-orchestrion (159, 160, 681; for the paging case add enough sheet music, !additem more than one list page), relic-weapon-glow (213, 342), allegiance-nameplates (286; also lock_recipe in the gap), event-storage-armor-items (574), gold-world-pass (399, 400)."
+   ],
+   "restore": "see the named recipe",
+   "gap_scenarios": [
+    "Mog House music and possible entry cue",
+    "Mog House Orchestrion: select music and play it for visiting players (first song-list page)",
+    "Orchestrion song list paging beyond the first page",
+    "Config > Misc. 3: Weapon Effect ON/OFF changes weapon glow during idle and action visuals",
+    "Relic/Empyrean weapon glow (Weapon Effect)",
+    "Conflict/Ballista team colours in nameplates",
+    "Taulenne: zone out before the armor-set deposit event finishes",
+    "Gold World Pass issuance and outstanding-pass inspection",
+    "Gold World Pass rewards: inviter and invitee milestone choices, claim order, repeat refusal and inventory capacity"
+   ]
+  }
+ }
+}
