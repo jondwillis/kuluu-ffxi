@@ -1,0 +1,136 @@
+{
+ "identity": {
+  "date": "2026-12-02",
+  "worker": "survey-f8a8-w44",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-9mxi",
+  "server": "lock server xi-survey; evidence is synthetic provider, not LSB-produced behaviour. zone_settings.zoneip set to 192.168.107.6 and chars 17 and 18 moved by SQL for the hold; lock release resets the baseline.",
+  "reference": "/Volumes/Kuluu/src/xi-ref-vpad (commit 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2), --reference-profile baseline, game 30261102_0, control port 54700; effective settings from the launch manifest reference-profile.json (FFXI_FX_* all 0)",
+  "kuluu": "target/debug/kuluu sha256 3892f7ad (built after 79d73375 and 1dccc7a4; repo HEAD 299f90a2), --menu-profile baseline, minimal-ui, Minimum graphics, 30 FPS, key-drive port 54701",
+  "characters": "Reference Surveyfivr (char 17), Kuluu Surveyfivn (char 18). Hume male, GM level 5. Original positions char 17 zone 230 (11.0, 1.7, -30.5), char 18 zone 231 (0, 0, 0).",
+  "evidence_dir": "artifacts/survey-f8a8-w44/ (gitignored): ref/ and kuluu/ frames",
+  "limits": "Not run: Mog Cowboy (zone 100; its three existing rows already pair every producible step, prize selection and award stay not producible), Moozo-Koozo (scored by ev2 and yxn4.29), Venture Roll vrScen 4, 6 and 8, a second Venture Roll zone, Ancestry presets with event 479 race params and trade, Alangriche events 421 to 429 and 450, Keturah events 547 to 550, Grimslight with non-zero params, Greyson voucher menu (fixture params are all zero). Kuluu processed input about one step slower than the reference in the long Alangriche and Keturah flows."
+ },
+ "scenarios": [
+  {
+   "id": "erudite-prize-list-num7",
+   "member_bead": "kuluu-next-yxn4.70",
+   "result": "matched",
+   "reference_and_kuluu": "Both clients list 12 prize rows ending with Back. Row 5 reads 'Purchase 12 pinches of pungent powder III for 10 points?' in both. Back returns to the 'Ask about which? (100 pt.)' question with the cursor on row 2.",
+   "scorecard_rows": [
+    "npc: Erudite Moogle prize list keeps 12 rows with raw row ids ({Num:7}) and Back returns to the question"
+   ],
+   "frames": "ref/e1-e8; kuluu/e1-e8"
+  },
+  {
+   "id": "ancestry-zero-params",
+   "member_bead": "kuluu-next-f6s0.28.22",
+   "result": "matched",
+   "reference_and_kuluu": "Both clients print 'Welcome to the Race Change service, kupo!' then 'Please check the official website for more details regarding our service.' and end the event.",
+   "scorecard_rows": [
+    "npc: Ancestry Moogle: events 479 and 480 with zero params print the welcome and website-hint lines"
+   ],
+   "frames": "ref/a1-a6; kuluu/a1-a6"
+  },
+  {
+   "id": "ancestry-inspection",
+   "member_bead": "kuluu-next-f6s0.28.22",
+   "result": "matched",
+   "reference_and_kuluu": "With 480 on cooldown (p0 236, p5 5, p6 1) both clients print the thanks and trade-offer lines, 'Let me see if you have any.' and the ineligible-items line, then ask 'Have the moogle check?' with Yes, please and No, thank you. Yes prints 'Let's get down to business, kupo.' then 'That should cover it!'. No ends the event. The synthetic server sends no item list, so 12258 to 12261 are not compared.",
+   "scorecard_rows": [
+    "npc: Ancestry Moogle: cooldown inspection prompt 'Have the moogle check?', Yes and No paths"
+   ],
+   "frames": "ref/b1-b8,c1-c3; kuluu/b1-b8,c1-c3"
+  },
+  {
+   "id": "greyson-zero-params",
+   "member_bead": "kuluu-next-f6s0.27.22.1",
+   "result": "matched",
+   "reference_and_kuluu": "Three Talks print the refusal line 'Hm? Forgive me, but you'll need to come back...'. The fourth Talk starts the 'Hello, it is a pleasure to meet you' explanation of 24 pages ending 'I'm also more than happy to explain...'. Both clients print the same pages in the same order. No voucher menu appears with zero params.",
+   "scorecard_rows": [
+    "npc: Greyson: events 20082 to 20085 with zero params print the Records of Eminence refusal and the A.M.A.N. voucher explanation pages"
+   ],
+   "frames": "ref/g1-g4,h1-h23; kuluu/g1-g4,h1-h23"
+  },
+  {
+   "id": "venture-die-lost",
+   "member_bead": "kuluu-next-f6s0.27.13.6",
+   "result": "matched",
+   "reference_and_kuluu": "With vrScen 3 both clients print the talk lines, show Join table (300 gil), Leave, Read manual, and after Join print 'Someone has dropped the die down the drain! You can no longer continue playing.'.",
+   "scorecard_rows": [
+    "npc: Venture Roll: die lost at the join prints 'Someone has dropped the die down the drain!'"
+   ],
+   "frames": "ref/v1-v4; kuluu/v1-v4"
+  },
+  {
+   "id": "venture-draw",
+   "member_bead": "kuluu-next-f6s0.27.13.2",
+   "result": "different",
+   "reference_and_kuluu": "With vrScen 7 both clients print 'The game has ended in a draw!' and the same totals and BUST line, but Kuluu leaves the seat names empty (\"'s final total is 8!\", ' has gone BUST!') where the reference prints Longnameone and Seat Two to Four. Same defect as the winner row: 0x05D name strings and 0xB4 sub 04 are absent (f6s0.27.13.2).",
+   "scorecard_rows": [
+    "npc: Venture Roll: draw ending prints seat totals and 'The game has ended in a draw!'"
+   ],
+   "frames": "ref/w1-w5,x1-x9; kuluu/w1-w5,x1-x9"
+  },
+  {
+   "id": "venture-countdown-clock",
+   "member_bead": "kuluu-next-f6s0.27.13.4",
+   "result": "different",
+   "reference_and_kuluu": "The reference shows a boxed countdown clock (0:57) at the top-left of the screen while the primary roll and Double up? query are open. Kuluu shows none. This is the 0xB4 sub 0A/0B/0C event timer window tracked in f6s0.27.13.4. Kuluu also did not show the 'primary roll is N!' lines in the visible log in this run (same missing seat-name path).",
+   "scorecard_rows": [
+    "npc: Venture Roll: game countdown clock shown top-left from the start reply"
+   ],
+   "frames": "ref/w4; kuluu/w4,w5"
+  },
+  {
+   "id": "grimslight-900",
+   "member_bead": "kuluu-next-f6s0.27.18.2",
+   "result": "matched",
+   "reference_and_kuluu": "Both clients print the single line 'You are unable to procure anything.' for each Talk. No menu opens with zero params. Other parameter branches (item procurement) were not run.",
+   "scorecard_rows": [
+    "npc: Escha - Zi'Tah Grimslight event 900 with zero params prints 'You are unable to procure anything.'"
+   ],
+   "frames": "ref/gm1,gm2; kuluu/gm1,gm2"
+  },
+  {
+   "id": "keturah-546-pages",
+   "member_bead": "kuluu-next-f6s0.27.4",
+   "result": "matched",
+   "reference_and_kuluu": "Both clients print the same 9 pages in the same order after 'Hey you! Yeah, I'm talking to you.' through 'VCS officials have been spending the past few weeks burying chests...'. Events 547 to 550 were not run.",
+   "scorecard_rows": [
+    "activities: Chocobo Hot and Cold: Keturah event 546 pitch pages up to 'VCS officials have been spending...'"
+   ],
+   "frames": "ref/kt1f,ku1-ku12; kuluu/kt1f,ku1-ku12"
+  },
+  {
+   "id": "keturah-keyword-colour",
+   "member_bead": "kuluu-next-yxn4.84",
+   "result": "different",
+   "reference_and_kuluu": "In Keturah's line 'the all new, completely original Chocobo Hot and Cold Game' the reference draws 'new' and 'original' in magenta. Kuluu draws the whole line in the base colour. Same missing text-colour run handling as the item-name highlight in yxn4.84.",
+   "scorecard_rows": [
+    "npc: Event text: highlighted keyword runs ('new', 'original') draw in the reference highlight colour"
+   ],
+   "frames": "ref/kt1f-r; kuluu/kt1f-k"
+  },
+  {
+   "id": "alangriche-420",
+   "member_bead": "kuluu-next-f6s0.27.8.5",
+   "result": "matched",
+   "reference_and_kuluu": "Both clients print 'Welcome to the Chocobo Racing Association's (CRA) San d'Oria branch.' and 'This service desk is here to accommodate our beginning and intermediate racers.'. The reference opens 'What do you say?' with Tell me more, Sign me up and Not today. Tell me more prints the same history pages in both ('Why not!?' to 'And that's why I'm here...') and then Kuluu opens 'What would you like to know?'. The Kuluu 'What do you say?' frame was not captured because Kuluu lagged one step. Events 421 to 429 and 450 were not run.",
+   "scorecard_rows": [
+    "activities: Chocobo race desk: Alangriche event 420 welcome, 'What do you say?' choice and Tell me more history pages"
+   ],
+   "frames": "ref/ch1,cs1e2,cy10,cw; kuluu/ch1,cs1e2,cz,cy10"
+  },
+  {
+   "id": "alangriche-announce-colour",
+   "member_bead": "kuluu-next-iaz9",
+   "result": "different",
+   "reference_and_kuluu": "Both clients print 'Attention, racers. Signups for the following race are now open:' and the race lines. The reference draws them in a dimmed grey-lilac. Kuluu draws them in the base white. Chat line colour per channel is tracked in iaz9.",
+   "scorecard_rows": [
+    "chat: Chocobo race signup announcements (mode 161) draw in the reference dimmed colour"
+   ],
+   "frames": "ref/ch1-r; kuluu/ch1-k"
+  }
+ ]
+}

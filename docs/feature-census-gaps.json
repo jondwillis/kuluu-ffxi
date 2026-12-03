@@ -2621,7 +2621,7 @@
    "owner_bead": "kuluu-next-f6s0.27.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research only (d825e027); paired trial kuluu-next-f6s0.27.8.5 open",
+   "state": "partial: survey-f8a8-w44 2026-12-02 (9mxi, docs/9mxi-lock-bundle-paired-observations-w44-20261202.json): event 420 lines paired; events 421 to 429 and 450 and the 0x073/0x074 race packets not run (kuluu-next-f6s0.27.8.5)",
    "triage": {
     "fixture_group": "chocobo-racing-synthetic",
     "reachable_on_xi_trial": "partial: generic racing scripts and Alangriche actor are present; matching admission handler is unqualified.",
@@ -2638,7 +2638,11 @@
    "evidence": "No scorecard row covers this workflow. Local registry publishes Alangriche but no matching handler was found; pinned events 420–429 and 450 contain racing dialogue. Registration, entry and runtime behavior remain unverified. See kuluu-next-f6s0.27.8.",
    "static_triage_2026_12_01": "class a+b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): registration is event dialogue (Alangriche 17063941 events 420-429/450, fixture alangriche-talk-420-429-450); the race uses s2c 0x074 (0x100ec2d0) read by event opcode 0xBF (0x100bbd80) in broadcast event 210. Needs a 0x074 fixture: kuluu-next-f6s0.27.8.1. | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): s2c 0x074 (0x100ec2d0) racecard: Mode 1 reset/params, 2 entrant records, 3 names, 4 callback; fixtures cr074-race/-ent/-name/-end on kuluu-next-f6s0.27.8.1. Grade-name table and racecard strings unresolved.",
    "observation_2026_12_02": "survey-e1c4-zz5 static research docs/chocobo-races-research-20261202.md (d825e027): zone 70 desks events 420-499, race desk 427 menus and option protocol, 0xBF sub widths bug in Kuluu, 0x069 results source; 'Private Race' only in line 9248; Beads kuluu-next-f6s0.27.8.2 kuluu-next-f6s0.27.8.3 kuluu-next-f6s0.27.8.4 kuluu-next-f6s0.27.8.5 (bundle 9mxi)",
-   "needs": "kuluu-next-9mxi"
+   "needs": "kuluu-next-f6s0.27.8.5",
+   "scorecard_rows": [
+    "activities: Chocobo race desk: Alangriche event 420 welcome, 'What do you say?' choice and Tell me more history pages",
+    "chat: Chocobo race signup announcements (mode 161) draw in the reference dimmed colour"
+   ]
   },
   {
    "family": "activities",
@@ -9593,7 +9597,8 @@
    "scorecard_rows": [
     "npc: Venture Roll: Game Table talk lines, menu and manual (Lower Jeuno)",
     "npc: Venture Roll: primary roll, double up, hold fast and results lines name each seat",
-    "npc: Venture Roll: join refusals (table full, not enough gil)"
+    "npc: Venture Roll: join refusals (table full, not enough gil)",
+    "npc: Venture Roll: die lost at the join prints 'Someone has dropped the die down the drain!'"
    ],
    "needs": "kuluu-next-9mxi"
   },
@@ -9625,7 +9630,9 @@
    "scorecard_rows": [
     "npc: NPC dialogue line text and continue marker",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
-    "npc: Lucky Roll: Play states the roll and the shared running total"
+    "npc: Lucky Roll: Play states the roll and the shared running total",
+    "npc: Venture Roll: draw ending prints seat totals and 'The game has ended in a draw!'",
+    "npc: Venture Roll: game countdown clock shown top-left from the start reply"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; generic event menus (event DAT 6065, actors 17780925-17780927, events 10073-10075, dialog DAT 6665 9606-9634).",
    "needs": "kuluu-next-9mxi"
@@ -10873,7 +10880,8 @@
     "npc: Affi (Escha Zi'Tah) event 9700 introduction lines",
     "npc: Affi event 9701 main menu rows",
     "content: Geas Fete: success lines (Zi'Tah ??? key item accepted)",
-    "content: Geas Fete: refusal without the key item"
+    "content: Geas Fete: refusal without the key item",
+    "npc: Escha - Zi'Tah Grimslight event 900 with zero params prints 'You are unable to procure anything.'"
    ],
    "needs": "kuluu-next-9mxi"
   },
@@ -13703,7 +13711,7 @@
    "owner_bead": "kuluu-next-f6s0.28.17",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: scored 2026-12-02 synS 7 (question, prize list window, hover pane, confirm line, confirm prompt); synS 6, 8-11 (insufficient points, stars, refusals) and the Back row not observed",
+   "state": "partial: scored 2026-12-02 synS 7 (question, prize list window, hover pane, confirm line, confirm prompt, 12 rows with raw ids, Back); synS 6, 8-11 (insufficient points, stars, refusals) not observed",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html; see kuluu-next-f6s0.28.17 for fixture and trial prerequisites. Paired visit found actor unlisted nearby; read-only server status was DISAPPEAR. See kuluu-next-f6s0.28.17.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -13724,7 +13732,8 @@
     "npc: Erudite Moogle prize list: standard bottom-left menu window (synthetic provider, not LSB-produced behaviour)",
     "npc: Erudite Moogle prize list: item-description hover pane (synthetic provider, not LSB-produced behaviour)",
     "npc: Erudite Moogle confirm line 'Purchase 12 pinches of pungent powder for 10 points?': item name highlighted (synthetic provider, not LSB-produced behaviour)",
-    "npc: Erudite Moogle confirm menu with an item id 0 slot: prompt 'Purchase 0 ?' (synthetic provider, not LSB-produced behaviour)"
+    "npc: Erudite Moogle confirm menu with an item id 0 slot: prompt 'Purchase 0 ?' (synthetic provider, not LSB-produced behaviour)",
+    "npc: Erudite Moogle prize list keeps 12 rows with raw row ids ({Num:7}) and Back returns to the question"
    ],
    "needs": "kuluu-next-9mxi"
   },
@@ -14189,7 +14198,7 @@
    "owner_bead": "kuluu-next-f6s0.28.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static event decode recorded (docs/ancestry-moogle-research-20261202.md); paired trial queued on kuluu-next-f6s0.32.7.1",
+   "state": "partial: survey-f8a8-w44 2026-12-02 (9mxi, docs/9mxi-lock-bundle-paired-observations-w44-20261202.json): welcome, thanks, trade-offer lines and the inspection prompt with Yes and No paired; the item list 12258 to 12261 needs a provider with an update reply (kuluu-next-f6s0.28.22); race, face, size and camera rows need the event VM work (kuluu-next-f6s0.32.7.1)",
    "evidence": "Official discovery lead only. Pinned executable and Kuluu outcomes remain unobserved.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -14204,7 +14213,11 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture ancestry-moogle-talk-479-480 (7 presets). Inspection event is not separately identified; sweep presets and record which opens the inspection list. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class b: inspection inside events 832/479/579, lines 12254-12257, 12260, 12261; 12258/12259 (item list) probably server-sent. Live trial needed.",
-   "needs": "kuluu-next-9mxi"
+   "needs": "kuluu-next-f6s0.28.22",
+   "scorecard_rows": [
+    "npc: Ancestry Moogle: events 479 and 480 with zero params print the welcome and website-hint lines",
+    "npc: Ancestry Moogle: cooldown inspection prompt 'Have the moogle check?', Yes and No paths"
+   ]
   },
   {
    "family": "npc",
@@ -14809,7 +14822,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "open 2026-11-29",
+   "state": "partial: survey-f8a8-w44 2026-12-02 (9mxi, docs/9mxi-lock-bundle-paired-observations-w44-20261202.json): refusal and 24-page explanation paired; the voucher and orb exchange menu needs non-zero event params in fixture greyson-talk-20082-20085 (kuluu-next-f6s0.27.22.2)",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream Lower Jeuno Greyson events 20082-20085 with a 45-day character age gate; needs upstream scripts on the trial image.",
    "triage": {
@@ -14823,7 +14836,11 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Reuse fixture greyson-talk-20082-20085 for event start; the exchange half follows 558/559. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8: greyson-talk-20082-20085 starts the events; the exchange needs upstream Greyson.lua.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixture greyson-talk-20082-20085 starts the events; exchange result not producible without a Greyson handler. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Lower Jeuno 17781000 events 20082-20085 (11039-11111). Fixture greyson-talk-20082-20085. Missing row for the Greyson voucher menu."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Lower Jeuno 17781000 events 20082-20085 (11039-11111). Fixture greyson-talk-20082-20085. Missing row for the Greyson voucher menu.",
+   "scorecard_rows": [
+    "npc: Greyson: events 20082 to 20085 with zero params print the Records of Eminence refusal and the A.M.A.N. voucher explanation pages"
+   ],
+   "needs": "kuluu-next-f6s0.27.22.2"
   },
   {
    "family": "status",
