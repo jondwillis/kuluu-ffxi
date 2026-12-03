@@ -19110,7 +19110,7 @@
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 4,
    "confidence": "exists",
-   "state": "open (survey-fx9 2026-12-02): split from the 0x1A colour gap; needs a lock-server monster spawn | survey-f8a8-w102 2026-12-03: static: animation 271, effect file 0xAF0+271; the only natural caster on xi-trial is Waraxe_Beak (zone 77, scripted NM spawntype 128, spell list 55). GM mob spawns are outside the xi-trial rules, so it needs an injected 0x028 Breakga cast from a mob in the synthetic batch kuluu-next-ak76 (or a lock-server spawn). | survey-f8a8-w103 2026-12-03: not reached; no s2c 0x028 Breakga fixture exists | survey-4ce9 2026-12-03: alternative route is a !spawnmob caster in lock bundle kuluu-next-obdg.2; castSpell untested, so needs stays ak76",
+   "state": "open (survey-fx9 2026-12-02): split from the 0x1A colour gap; needs a lock-server monster spawn | survey-f8a8-w102 2026-12-03: static: animation 271, effect file 0xAF0+271; the only natural caster on xi-trial is Waraxe_Beak (zone 77, scripted NM spawntype 128, spell list 55). GM mob spawns are outside the xi-trial rules, so it needs an injected 0x028 Breakga cast from a mob in the synthetic batch kuluu-next-ak76 (or a lock-server spawn). | survey-f8a8-w103 2026-12-03: not reached; no s2c 0x028 Breakga fixture exists | survey-4ce9 2026-12-03: alternative route is a !spawnmob caster in lock bundle kuluu-next-obdg.2; castSpell untested, so needs stays ak76 | survey-4ce9-w17 2026-12-03: fixture breakga-0x028-mob-cast built (Bead kuluu-next-okwg); render it with --field 40:32=<mob id> --field 150:32=<player id>; needs a spawned mob in view",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lock-server",
@@ -19754,7 +19754,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: split survey-f8a8-w103 2026-12-03; needs a c2s 0x0C5 reply fixture and Faith Points staging",
+   "state": "open: split survey-f8a8-w103 2026-12-03; needs a c2s 0x0C5 reply fixture and Faith Points staging | survey-4ce9-w17 2026-12-03: fixture trust-ascension-celestite-0x08f-after-register built (Bead kuluu-next-0ott); LSB sends no reply to c2s 0x0C5, so the reply is synthetic; Faith Points staged by SQL on char_points.alter_ego_points",
    "reason": "Register Celestite inside the Mog House, record c2s 0x0C5 and the server reply, Faith Points and slot expansion on both clients.",
    "residual_of": "status: Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House",
    "needs": "kuluu-next-ak76"
@@ -19768,7 +19768,7 @@
    "owner_bead": "kuluu-next-f6s0.21.4",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open: split survey-f8a8-w103 2026-12-03; reward selection (Coordinator Moogle event 404) and a full hold were not run",
+   "state": "open: split survey-f8a8-w103 2026-12-03; reward selection (Coordinator Moogle event 404) and a full hold were not run | survey-4ce9-w17 2026-12-03: fixture roe-activelog-0x111-vanabout-removed-slot43 built (Bead kuluu-next-n3wy); LSB answers c2s 0x10D with s2c 0x111 then 0x110 but never for slots 43-62, so the 0x111 is synthetic",
    "reason": "Hold Yes to completion and record c2s 0x10D; open the Coordinator Moogle reward menu on both clients.",
    "residual_of": "quests-roe: Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
    "needs": "kuluu-next-ak76"
@@ -19826,7 +19826,7 @@
    "owner_bead": "kuluu-next-bobe",
    "priority": 3,
    "confidence": "exists",
-   "state": "open | 2026-12-03 survey-4ce9-w12: reference header glyph varies per BallistaInfo 0-7 (not \"?\"); Kuluu Target window did not open from set_cursor_target or Tab.",
+   "state": "open | 2026-12-03 survey-4ce9-w12: reference header glyph varies per BallistaInfo 0-7 (not \"?\"); Kuluu Target window did not open from set_cursor_target or Tab. | survey-4ce9-w17 2026-12-03: T7 self fixture header-icon-0x037-self-t7 built (Bead kuluu-next-bauw); Kuluu id-target tooling gap filed as kuluu-next-7ooz",
    "residual_of": "world-render: Target window header icon: Ballista BallistaInfo 0-7 shield and wyvern/griffon replacing the new-adventurer flag",
    "needs": "kuluu-next-ak76",
    "reachability": "synthetic-provider: nameplate-0x00d-remote-alleg6-bi0..bi7; select the remote by id"

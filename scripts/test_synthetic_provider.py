@@ -2578,5 +2578,102 @@ class DoorAndStyleLockFixtures(unittest.TestCase):
             self.assertEqual(data[1] >> 1, 2)
 
 
+class W17Fixtures(unittest.TestCase):
+    """Breakga mob cast, Trust Ascension registration reply, Vana'Bout removal reply, header icon T7 (kuluu-next-ak76)."""
+
+    def packet(self, fixture_id):
+        return provider.encode_packet(provider.fixture(provider.load_registry(), fixture_id)['packet'])
+
+    @staticmethod
+    def unpack(data, offset, width):
+        """Read bits low bit first, like unpackBitsBE in LSB src/common/utils.cpp."""
+        return sum((data[(offset + i) >> 3] >> ((offset + i) & 7) & 1) << i for i in range(width))
+
+    def test_breakga_0x028_follows_the_lsb_pack_order(self):
+        data = self.packet('breakga-0x028-mob-cast')
+        self.assertEqual(len(data), 36)
+        self.assertEqual(int.from_bytes(data[0:2], 'little'), 0x028 | 9 << 9)
+        self.assertEqual(data[4], 35, 'workSize = ceil(273 / 8)')
+        u = lambda offset, width: self.unpack(data, offset, width)
+        self.assertEqual(u(72, 6), 1, 'target count')
+        self.assertEqual(u(82, 4), 4, 'cmd_no magic finish')
+        self.assertEqual(u(86, 32), 365, 'Breakga')
+        self.assertEqual(u(182, 4), 1, 'result count')
+        self.assertEqual(u(186, 3), 0, 'resolution hit')
+        self.assertEqual(u(191, 12), 271, 'spell animation')
+        self.assertEqual(u(230, 10), 236, 'message')
+        self.assertEqual(u(271, 1) | u(272, 1), 0, 'no proc or reaction block')
+
+    def test_render_field_patches_caster_and_target_bits(self):
+        recipe = provider.fixture(provider.load_registry(), 'breakga-0x028-mob-cast')['packet']
+        fields = [provider.parse_field('40:32=0x1000e'), provider.parse_field('150:32=0x1000f')]
+        data = provider.render_packet(recipe, [], fields=fields)
+        self.assertEqual(self.unpack(data, 40, 32), 0x1000e)
+        self.assertEqual(self.unpack(data, 150, 32), 0x1000f)
+        self.assertEqual(self.unpack(data, 86, 32), 365, 'neighbouring fields stay')
+        self.assertEqual(self.unpack(data, 182, 4), 1)
+        for bad in ('40=1', '40:3=8', '40:0=0', '-1:8=1'):
+            with self.assertRaises(SystemExit):
+                provider.parse_field(bad)
+        with self.assertRaises(SystemExit):
+            provider.render_packet(recipe, [], fields=[(280, 32, 1)])
+        with self.assertRaises(SystemExit):
+            provider.render_packet(recipe, [], fields=[(8, 8, 1)])
+
+    def test_trust_ascension_reply_changes_only_the_equipped_list(self):
+        base = self.packet('trust-ascension-celestite-0x08f')
+        after = self.packet('trust-ascension-celestite-0x08f-after-register')
+        self.assertEqual(len(after), 176)
+        self.assertEqual(after[66:68], bytes([2, 4]))
+        self.assertEqual(after[:66], base[:66])
+        self.assertEqual(after[68:], base[68:])
+        item = provider.fixture(provider.load_registry(), 'trust-ascension-celestite-0x08f-after-register')
+        self.assertIn('char_points SET alter_ego_points', item['staging']['sql'])
+        self.assertIn('alter_ego_points', (ROOT / 'build/lsb-server/sql/char_points.sql').read_text())
+
+    def test_vanabout_removal_reply_clears_slot_43_only(self):
+        base = self.packet('roe-activelog-0x111-slots-43-62')
+        after = self.packet('roe-activelog-0x111-vanabout-removed-slot43')
+        self.assertEqual(len(after), 260)
+        self.assertEqual(int.from_bytes(base[4 + 43 * 4:8 + 43 * 4], 'little') & 0xFFF, 2987)
+        self.assertEqual(after[4 + 43 * 4:8 + 43 * 4], bytes(4))
+        self.assertEqual(after[:4 + 43 * 4], base[:4 + 43 * 4])
+        self.assertEqual(after[8 + 43 * 4:], base[8 + 43 * 4:])
+        # LSB answers c2s 0x10D with s2c 0x111, then 0x110.
+        text = (LSB_SOURCE / 'src/map/packets/c2s/0x10d_roe_remove.cpp').read_text()
+        self.assertIn('DelEminenceRecord', text)
+        self.assertIn('GP_SERV_COMMAND_UNITY', text)
+
+    def test_header_icon_t7_sets_gm_icon_and_new_adventurer_bits(self):
+        registry = provider.load_registry()
+        recipe = provider.fixture(registry, 'header-icon-0x037-self-t7')['packet']
+        data = provider.render_packet(recipe, [provider.parse_patch('0x24:u32=0x1000e')])
+        self.assertEqual(int.from_bytes(data[0:2], 'little'), 0x037 | 24 << 9)
+        self.assertEqual(int.from_bytes(data[0x24:0x28], 'little'), 0x1000e)
+        self.assertEqual(int.from_bytes(data[0x2C:0x30], 'little') >> 31, 1)
+        self.assertEqual(data[0x38] >> 3 & 1, 1)
+        self.assertEqual(data[0x38] >> 2 & 1, 0, 'silence (GM-hide) bit stays clear')
+        capture = bytearray(96)
+        capture[0:2] = data[0:2]
+        capture[0x2C:0x30] = (0x00000123).to_bytes(4, 'little')
+        capture[0x38:0x3C] = (0x01000010).to_bytes(4, 'little')
+        out = provider.render_packet(recipe, [], bytes(capture))
+        self.assertEqual(int.from_bytes(out[0x2C:0x30], 'little'), 0x80000123)
+        self.assertEqual(int.from_bytes(out[0x38:0x3C], 'little'), 0x01000018)
+        header = (LSB_SOURCE / 'src/map/packets/char_status.cpp').read_text()
+        self.assertIn('uint32_t GmIconFlag : 1;', header)
+        self.assertIn('uint32_t NewCharacterFlag : 1;', header)
+
+    def test_new_fixtures_are_labelled_and_in_bundle(self):
+        registry = provider.load_registry()
+        census = {g['scenario'] for g in json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())['gaps']}
+        for fixture_id in ('breakga-0x028-mob-cast', 'trust-ascension-celestite-0x08f-after-register',
+                           'roe-activelog-0x111-vanabout-removed-slot43', 'header-icon-0x037-self-t7'):
+            item = provider.fixture(registry, fixture_id)
+            self.assertEqual(item['lock_bundle'], 'kuluu-next-ak76')
+            self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+            self.assertTrue(set(item['census_gaps']) <= census, fixture_id)
+
+
 if __name__ == '__main__':
     unittest.main()

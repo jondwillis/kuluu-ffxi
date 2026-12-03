@@ -160,6 +160,8 @@ A static fixture cannot hold ids that the server assigns at login. `render <fixt
 - `--id <ServerId> --index <ActIndex> [--pos X Y Z --dir D]` fill a 0x00D self or remote update.
 - `--set OFFSET:TYPE=VALUE` overwrites one field. `--bit OFFSET:BIT=0|1` changes one bit and keeps the others.
   Type `cstr` writes ASCII text and one zero byte, for example `--set 30:cstr=Name` for the 0x02A string argument.
+- `--field BITOFFSET:WIDTH=VALUE` overwrites a bit-packed field, for example the caster id of the 0x028 action (`40:32=<id>`) and the first target id (`150:32=<id>`) in `breakga-0x028-mob-cast`.
+  Bits count from bit 0 of byte 0 and fill each byte from the low bit, like `packBitsBE` in the LSB source.
 - `--base <hex>` starts from a captured packet instead of the recipe. Only recipe fields with `"probe": true` apply, then `--set` and `--bit`.
   A probe field with `"mask"` changes only the masked bits.
 - `--name <name>` names the output. Use one name per character, for example `<fixture>--<character>`.

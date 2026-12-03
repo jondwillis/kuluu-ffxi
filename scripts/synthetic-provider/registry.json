@@ -25189,6 +25189,179 @@
       "trials": [],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "breakga-0x028-mob-cast",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Breakga (spell 365) effect, cast by a monster"
+      ],
+      "owner_bead": "kuluu-next-okwg",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x028",
+        "name": "GP_SERV_COMMAND_BATTLE2 (magic finish, one target, one result)",
+        "size": 36,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "bytes",
+            "name": "bit-packed action body: workSize 35, caster, 1 target, cmd_no 4 (magic finish), cmd_arg 365, target, 1 result (resolution 0, animation 271, param 7, message 236)",
+            "value": "230150020101505b0000000000004000004040808700e000003b000000000000"
+          }
+        ]
+      },
+      "layout_source": "LSB 73e01519 src/map/packets/s2c/0x028_battle2.cpp GP_SERV_COMMAND_BATTLE2::pack (build/lsb-server): workSize byte at 4, then bit-packed from bit 40 low bit first (packBitsBE in src/common/utils.cpp): caster id 32, target count 6, res_sum 4, cmd_no 4, cmd_arg 32, recast 32, then per target id 32 and result count 4, then per result resolution 3, kind 2, animation 12, info 5, hitDistortion 2, knockback 3, param 17, message 10, modifier 31, proc flag 1, reaction flag 1. Cross-read with the Kuluu decoder ffxi-proto/src/melee.rs (CATEGORY_MAGIC_FINISH 4, result bit order). Spell id 365 and animation 271 from docs census gap 760 (survey-f8a8-w102 static read). Message 236 is xi.msg.basic.MAGIC_ENFEEB_IS in LSB scripts/enum/msg.lua; param 7 is the Petrification effect id as trial input.",
+      "values_note": "Caster id 16928769 and target id 16777217 are placeholders: patch them per viewer with render --field 40:32=<mob ServerId> --field 150:32=<player ServerId>. The caster must be a spawned mob in view (use an existing mob or injected actor). Param 7, message 236, recast 0, info 0 and the other result bits are trial values; Breakga on LSB would send its own.",
+      "probe_variant": "Result block has no proc or reaction block. Only the spell animation 271 is the point of the row; the status message is arbitrary.",
+      "staging": {
+        "note": "Stand near a spawned mob in any zone. Render: python3 scripts/synthetic_provider.py render breakga-0x028-mob-cast --field 40:32=<mob ServerId> --field 150:32=<own ServerId> --name breakga-0x028-mob-cast--<character>, then type the printed !inject line in each client.",
+        "restore": "None; the packet is a one-shot client action."
+      },
+      "limits": "A recipe packet with unpatched placeholder ids is dropped by the client when it knows neither actor. Cast timing, the start-of-cast action (0x028 category 8) and status results are not produced.",
+      "expected_reference": "The Breakga effect (animation 271, effect file 0xAF0+271) plays on the player cast by the mob in both clients.",
+      "cleanup": "None.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "trust-ascension-celestite-0x08f-after-register",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Trust Ascension: Faith Points, Celestite registration and slot expansion"
+      ],
+      "owner_bead": "kuluu-next-0ott",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x08F",
+        "name": "GP_SERV_PACKET_ALTER_EGO_EQUIPMENT",
+        "size": 176,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "bytes",
+            "name": "Owned bitmask bytes 0-3",
+            "value": "7e000000"
+          },
+          {
+            "offset": 56,
+            "type": "bytes",
+            "name": "Category k=1 (tank) Kind[10]",
+            "value": "01010000000000000000"
+          },
+          {
+            "offset": 66,
+            "type": "bytes",
+            "name": "Category k=1 (tank) Equipped[10] after registering Celestite (Evasion) in slot 0",
+            "value": "02040000000000000000"
+          }
+        ]
+      },
+      "layout_source": "Pinned handler 0x100e5290 copies 0x2b dwords (packet 4..175) to [0x104e0f48]+0x2d67c, calls callback +0x2d728 and sets flag 0x20 at +0x40e65 (checked by 0x10117ad0, accessor 0x10117af0). Owned: 256-bit mask at packet 4..0x23; fe_inven 0x10117e60 via 0x10118110 lists bit n (n>=1) as item 29424+n (ROM/217/21.DAT 'Celestite (...)'). Types 0-5 map through 0x10117b10 to categories k=1-6 at packet 0x24+20k: Kind u8[10] then Equipped u8[10]; 0x10118150 marks a Celestite equipped when its index appears in Equipped[0..9] (row colour 0x80509050). Type help 0x101179d0 returns 75.DAT 1106-1111. No LSB header exists; LSB c2s 0x0C5/0x0C6 are stubs. xi-on-anything 4cb22de1 (build 2026-11-02, game 30261102_0); read 2026-12-01 by survey-e1c4-wc Reply fixture: LSB 73e01519 has no c2s 0x0C5 handler and sends no reply, so this is a synthetic s2c 0x08F identical to trust-ascension-celestite-0x08f except Equipped[0] 1 -> 2 (item 29426, Celestite (Evasion)). Kuluu c2s build: kuluu-next-f6s0.27.2.5.2 (bytes 5..14 = full Equipped list). Faith Points: LSB 0x08e_alter_ego_points.cpp reads char_points.alter_ego_points (sql/char_points.sql).",
+      "values_note": "Same as trust-ascension-celestite-0x08f, but Equipped[0..1] = 2, 4: the registration of Celestite (Evasion) in slot 0 of the tank type as the reply to c2s 0x0C5. Faith Points staged to 50 by SQL before login.",
+      "staging": {
+        "note": "Mog House (any residential area; 70.DAT 178 'That command cannot be used outside of your Mog House.' refuses edits elsewhere). Preconditions on the leased trial character: main job level 99; GM !addkeyitem 3361 (Cipher Bracelet) and !addkeyitem 3375 (Celestite Case), ROM/175/35.DAT. Before: Status shows row 13 'Trust Ascension' (76.DAT 201, help 75.DAT 1099). Inject on the Status menu before opening Trust Ascension (LSB sends no 0x08F, so nothing overwrites it). Then Status > Trust Ascension > Celestite row (fe_equip: six types, help 75.DAT 1100-1105) > tank type > fe_inven. Faith Points: stage char_points.alter_ego_points with the SQL above while both characters are offline; LSB sends it in s2c 0x08E at login and on spend. Sequence: inject trust-ascension-celestite-0x08f, pick a Celestite for slot 0 (client sends c2s 0x0C5, record it), then inject this reply and reopen the Celestite row.",
+        "restore": "GM !delkeyitem 3375 and !delkeyitem 3361; restore the saved main job level; zone or relog so the client discards the injected table. Or inject trust-ascension-equipment-0x08f-zero.",
+        "sql": "UPDATE char_points SET alter_ego_points=50 WHERE charid IN (<ref charid>,<nat charid>)  -- both characters offline; read back with SELECT alter_ego_points FROM char_points"
+      },
+      "limits": "The reply is injected by hand after the c2s 0x0C5 is recorded; LSB neither sends it nor stores the registration. Slot expansion display is not decoded.",
+      "expected_reference": "fe_inven for the tank type lists Celestite (Evasion) and Celestite (Defense) drawn green 0x80509050 (Equipped[0..1] = 2, 4).",
+      "cleanup": "GM !delkeyitem 3375 and !delkeyitem 3361; restore the saved main job level; zone or relog so the client discards the injected table. Or inject trust-ascension-equipment-0x08f-zero. Restore char_points.alter_ego_points (lock release resets the baseline).",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "roe-activelog-0x111-vanabout-removed-slot43",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Vana’Bout: personal reward selection and full-hold removal (c2s 0x10D)"
+      ],
+      "owner_bead": "kuluu-next-n3wy",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x111",
+        "name": "GP_SERV_COMMAND_ROE_ACTIVELOG",
+        "size": 260,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "bytes",
+            "name": "records[64] u32 after removal of slot 43 (record 2987 cleared)",
+            "value": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ac2b0000ae3b0000af4b0000b05b0000b36b0000b77b0000000000000000000000000000f81b0000051c0000111c0000121c0000171c0000211c0000221c000000000000000000000000000000000000"
+          }
+        ]
+      },
+      "layout_source": "Pinned handler 0x100990e0 copies 64 u32 words (packet 4..259), sets RoE flag bit 2 in 0x1048199c and calls the list callback, which rebuilds the open list live. Word = record id (0xE000+id in ROM/307/16.DAT, file 55672) | count<<12. Lists: Current = slots 63, 42, then 0-29 (slot 42 drawn blue 0x805050a0, completable 0x80909040, active 0x80509050); Vana'Bout (77.DAT 520) = slots 43-62, 43-52 removable with hold dialog 77.DAT 525, 53-62 no action. xi-on-anything 4cb22de1 (build 2026-11-02, game 30261102_0); read 2026-12-01 by survey-e1c4-wc Reply contract: LSB 73e01519 src/map/packets/c2s/0x10d_roe_remove.cpp process() calls roeutils::DelEminenceRecord (roe.cpp), which pushes s2c 0x111 with the shifted log, then pushes s2c 0x110 (GP_SERV_COMMAND_UNITY). LSB tracks 30 slots only and never Vana'Bout slots 43-62, so the 0x111 here is a synthetic stand-in: slots-43-62 with slot 43 (record 2987, count 1) cleared and no shift. Whether the retail server shifts rows is unobserved.",
+      "values_note": "Slots 44-49 and 53-59 as in roe-activelog-0x111-slots-43-62; slot 43 is zero. All values are trial values.",
+      "staging": {
+        "note": "Any zone, idle. Inject roe-activelog-0x111-slots-43-62, open Quests > Records of Eminence > Vana’Bout, hold Yes on the first row (77.DAT 525 prompt) so the client sends c2s 0x10D (record it), then inject this fixture; inject vanabout-plaudits-0x110 as the second reply packet. Compare the list rebuild.",
+        "restore": "Inject roe-activelog-0x111-empty, or zone or relog so the server resends its own 0x111."
+      },
+      "limits": "Client list only. The c2s 0x10D is answered by hand; LSB does not know the record.",
+      "trials": [],
+      "expected_reference": "The Vana’Bout list rebuilds without 'Thanks and Come Again! (VB)': 13 rows.",
+      "cleanup": "Inject roe-activelog-0x111-empty, or zone or relog.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "header-icon-0x037-self-t7",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Target header icon for remote BallistaInfo 0-7: Kuluu header capture with id-based target selection"
+      ],
+      "owner_bead": "kuluu-next-bauw",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x037",
+        "name": "GP_SERV_COMMAND_SERVERSTATUS (self status, GM icon and new-adventurer bits)",
+        "size": 96,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "bytes",
+            "name": "status icons: 32 empty slots (0xFF)",
+            "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          },
+          {
+            "offset": 36,
+            "type": "u32",
+            "name": "UniqueNo of the live self (placeholder, render --set 0x24:u32=<id>)",
+            "value": 0
+          },
+          {
+            "offset": 44,
+            "type": "u32",
+            "name": "flags1 pkt 0x2C bit 31 = GmIconFlag (probe, masked)",
+            "value": 2147483648,
+            "probe": true,
+            "mask": 2147483648
+          },
+          {
+            "offset": 56,
+            "type": "u32",
+            "name": "flags3 pkt 0x38 bit 3 = NewCharacterFlag (probe, masked)",
+            "value": 8,
+            "probe": true,
+            "mask": 8
+          }
+        ]
+      },
+      "layout_source": "LSB 73e01519 src/map/packets/char_status.cpp (build/lsb-server): flags1 starts at 0x2C with GmIconFlag as bit 31 (hard-coded false by LSB), flags3 starts at 0x38 with NewCharacterFlag as bit 3, MentorFlag bit 4, SilenceFlag bit 2 (set with GM-hide). Self id at 0x24, status icons u8[32] at 0x04: same base as fixture ballista-0x037-self-gatebreach-on-team3 (pinned reading in its layout_source). docs/gap-731-header-icon-runsheet-20261203.md names this self case (T7).",
+      "values_note": "GM icon and new-adventurer bits set, nothing else. Preferred use: capture the live 0x037 of each character and overlay only these probe bits: render header-icon-0x037-self-t7 --base <hex> --set 0x24:u32=<ServerId> --name header-icon-0x037-self-t7--<character>. Without --base the zeroed recipe clears every other status field until the next server 0x037. Silence (0x38 bit 2) is not set, so this is the GM-icon route, not the full GM-hide state.",
+      "probe_variant": "GmIconFlag and NewCharacterFlag only; every other byte comes from the capture.",
+      "staging": {
+        "note": "Inject on the character that is the subject of T7, then open its own Target window (select self) and read the header icon.",
+        "restore": "The next server 0x037 restores the values; any status change triggers one."
+      },
+      "limits": "Client state of the local player until the next server 0x037. Whether the reference reads this bit for the self header is the open question of gap 797.",
+      "expected_reference": "Header glyph per the precedence table of kuluu-next-bobe (0xA2 or ? for T7).",
+      "cleanup": "The next server 0x037 restores the values (any status change).",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
     }
   ],
   "gaps": [
@@ -25470,7 +25643,8 @@
       "trial_fixtures": [
         "trust-ascension-celestite-0x08f",
         "trust-ascension-equipment-0x08f-zero",
-        "trust-ascension-points-0x08e"
+        "trust-ascension-points-0x08e",
+        "trust-ascension-celestite-0x08f-after-register"
       ]
     },
     {
@@ -25978,7 +26152,8 @@
         "roe-plaudits-0x110",
         "roe-activelog-0x111-slots-43-62",
         "roe-plaudits-0x110-zero",
-        "roe-activelog-0x111-empty"
+        "roe-activelog-0x111-empty",
+        "roe-activelog-0x111-vanabout-removed-slot43"
       ]
     },
     {

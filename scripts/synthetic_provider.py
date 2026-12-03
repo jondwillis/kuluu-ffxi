@@ -523,6 +523,32 @@ def parse_bit(text):
     return offset, bit, value
 
 
+def parse_field(text):
+    """Parse BITOFFSET:WIDTH=VALUE into (bit offset, width, value) for a packed action field.
+
+    The bit offset counts from bit 0 of byte 0. Bits fill each byte from the least significant bit and a
+    value runs low bit first, like `packBitsBE` in the LSB 0x028 action packet.
+    """
+    try:
+        place, value = text.split('=', 1)
+        offset, width = (int(part, 0) for part in place.split(':', 1))
+        value = int(value, 0)
+    except ValueError:
+        raise SystemExit(f'bad --field {text!r}; use BITOFFSET:WIDTH=VALUE, for example 40:32=0x1000e')
+    if offset < 0 or not 1 <= width <= 64 or not 0 <= value < 1 << width:
+        raise SystemExit(f'bad --field {text!r}; WIDTH is 1..64 and VALUE must fit in it')
+    return offset, width, value
+
+
+def pack_bits(data, offset, width, value):
+    """Write `width` bits of `value` at bit `offset` of `data`, low bit first within each byte."""
+    if offset < 32 or offset + width > len(data) * 8:
+        raise SystemExit(f'--field at bit {offset} width {width} does not fit in {len(data)} bytes')
+    for i in range(width):
+        pos = offset + i
+        data[pos >> 3] = data[pos >> 3] & ~(1 << (pos & 7)) & 0xFF | (value >> i & 1) << (pos & 7)
+
+
 def parse_base(text, recipe):
     """Decode a captured packet in hex and check that it has the opcode of the recipe.
 
@@ -560,7 +586,7 @@ def overlay_probe_fields(data, recipe):
         data[offset:offset + len(raw)] = raw
 
 
-def render_packet(recipe, patches, base=None, bits=()):
+def render_packet(recipe, patches, base=None, bits=(), fields=()):
     """Encode a fixture recipe, then overwrite fields at run time.
 
     A static fixture cannot hold ids that the server assigns at login. This patches the encoded bytes.
@@ -580,6 +606,8 @@ def render_packet(recipe, patches, base=None, bits=()):
         if not 4 <= offset < len(data):
             raise SystemExit(f'--bit at {offset} does not fit in {len(data)} bytes')
         data[offset] = data[offset] & ~(1 << bit) & 0xFF | value << bit
+    for offset, width, value in fields:
+        pack_bits(data, offset, width, value)
     return bytes(data)
 
 
@@ -608,7 +636,8 @@ def cmd_render(args):
         pos = tuple(args.pos) if args.pos else None
         patches = self_patches(args.id, args.index, pos, args.dir) + patches
     base = parse_base(args.base, item['packet']) if args.base else None
-    packet = render_packet(item['packet'], patches, base, [parse_bit(text) for text in args.bit])
+    packet = render_packet(item['packet'], patches, base, [parse_bit(text) for text in args.bit],
+                           [parse_field(text) for text in args.field])
     name = args.name or f"{item['id']}-rendered"
     out = Path(args.out) if args.out else STAGE / 'packets' / f'{name}.bin'
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -1443,6 +1472,7 @@ def main():
     render.add_argument('--dir', type=lambda v: int(v, 0), default=0, help='direction byte at offset 11')
     render.add_argument('--set', action='append', default=[], help='OFFSET:TYPE=VALUE patch, repeatable; TYPE cstr writes ASCII text and a zero byte')
     render.add_argument('--bit', action='append', default=[], help='OFFSET:BIT=0|1 single-bit patch, repeatable')
+    render.add_argument('--field', action='append', default=[], help='BITOFFSET:WIDTH=VALUE packed-field patch for bit-packed packets such as 0x028, repeatable')
     render.add_argument('--base', help='captured packet in hex; replaces the recipe, then probe fields and patches apply')
     render.add_argument('--name', help='output name under the staged packet directory (default FIXTURE-rendered)')
     render.add_argument('--out', help='write to this absolute path instead')
