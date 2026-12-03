@@ -29251,6 +29251,94 @@
    "bead": "kuluu-next-f6s0.64",
    "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203.json trial 796-master-levels; artifacts/mixed2-w1/m796-locked-ref.png, m796-locked-nat.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Flarelet use: 0x1A aura tint and intensity",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_flarelet.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both open with a white flash at the same offset; the reference then holds a saturated blue flame aura, Kuluu a dimmer purple-blue haze. Attribution to op 0x1A not isolated."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spriggan Spark use: dust burst and screen-wide streaks",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.11",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_spriggan.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu adds full-width horizontal purple and white bands over the same plume; the reference has sparse purple dust and the plume only."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Komanezumi use: star sparkle density and size",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_komanezumi.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same stage order; reference stars are larger, denser and brighter. Outside 0.9:1 on emphasis; attributed to the colour/variance path pending isolation."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Blink self-cast effect phase",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.6",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_blink.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Swirl onset matches (1.8 s after finish 0x028); reference bubble has bright rings, a white burst at 2.4 s and ends ~4 s; Kuluu is thinner, has no burst and is empty by 3.0 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Stoneskin self-cast effect phase",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.6",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_stoneskin.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same stage order and timing; Kuluu draws one large shard where the reference draws several, and the swirl is more orange."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Protect self-cast stages",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.12",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_protect.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Stage order and timing match (orb 1.3 s, hexagon 2.0-2.5 s); the reference orb flash is bright white-blue, Kuluu a soft glow."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Shell self-cast hexagram scale",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.12",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_shell.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference circle starts wider than the character at 1.3 s and shrinks into 2-3 overlapping circles by 1.6 s; Kuluu shows one body-sized circle at near-constant size (fits linear sampling of an eased scale track; curve not fitted)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Marine Bliss use: first effect after the finish packet",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.9",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/marine_stats.json (5 uses per client: onset median 1.65 s ref vs 1.57 s Kuluu, overlapping 0.5 s spread; the predicted one-tick 17 ms offset is inside tolerance)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Falling Star self-use: rock height and landing flash",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_star2_full.png, sheet_star3.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference crystal stays above the head and lands with a white flash; Kuluu's falls to knees/feet, half under the floor, with no flash (key 0 replaces the spawn offset instead of adding it)."
   }
  ]
 }
