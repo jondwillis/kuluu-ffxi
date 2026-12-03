@@ -13776,8 +13776,28 @@
    },
    "scorecard_rows": [
     "delivery: Delivery send list greying of Ex and unsendable rows",
-    "delivery: Delivery send list marks an Alt Rare item (Seal of Genbu)"
+    "delivery: Delivery send list marks an Alt Rare item (Seal of Genbu)",
+    "delivery: Delivery send list marks an Alt item without Rare ('A' Egg) for a recipient on another account"
    ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Delivery send list: Ex-only item (Wing Egg) stays white and NODELIVERY-only item (Bonbori) is grey",
+   "basis": "Residual: w24 static rule (kuluu-next-i0cp) predicts these untested branches; 2026-12-03.",
+   "existing_row": null,
+   "residual_of": "delivery: Delivery send list marks items that can be delivered to another character",
+   "reachability": "xi-trial: !additem 117 and 180 on a leased character; open Delivery Send with a recipient on another account.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w24); not yet trialled.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Wing Egg (117, 0xD040) and Bonbori (180, 0x3040) in inventory; open Delivery Send to another-account recipient in both clients.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
   },
   {
    "family": "delivery",

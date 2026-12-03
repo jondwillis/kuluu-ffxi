@@ -29622,7 +29622,7 @@
    "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ (git-ignored)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference greys Seal of Genbu (flags 0xB054); Kuluu shows it white. Rule not yet established (survey-5ef9-w16)."
+   "reason": "Reference greys Seal of Genbu (0xB054): Alt with a recipient on another account. Kuluu shows it white. Rule recorded on kuluu-next-i0cp from the recomp (survey-5ef9-w16, w24)."
   },
   {
    "family": "content",
@@ -29679,6 +29679,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu adds a third '.' row after None and Beyond Infinity (survey-5ef9-w17)."
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send list marks an Alt item without Rare ('A' Egg) for a recipient on another account",
+   "status": "different",
+   "bead": "kuluu-next-i0cp",
+   "evidence": "docs/delivery-fixture-paired-observations-survey-5ef9-w16-20261203.json; artifacts/survey-5ef9-w16/ref-55-genbu.png, ref-56-bronze.png, kul-56-bronze.png; docs/item-badge-research-20261202.md (w24 send-list rule)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference greys 'A' Egg (0x3050, Alt) in ref-55/ref-56 (the w16 read used ref-53, where the cursor covers the row); Kuluu shows it white (survey-5ef9-w24 re-read)."
   }
  ]
 }
