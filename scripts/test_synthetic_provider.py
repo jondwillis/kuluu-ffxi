@@ -932,6 +932,63 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
                                                '723,1,17,0,0,0,0,0', '723,1,17,0,0,0,0,0'], done.stderr)
 
 
+class LockBundleStagingRoutes(unittest.TestCase):
+    """Staging routes for the four gaps the mixed run sheet called not producible (survey-f8a8-w83)."""
+
+    FX = 'scripts/synthetic-provider/fixtures/'
+
+    def text(self, path):
+        return (ROOT / self.FX / path).read_text()
+
+    def test_petra_count_fixtures_set_only_the_0x0e6_petra_field(self):
+        registry = provider.load_registry()
+        for count in (3, 0):
+            item = provider.fixture(registry, f'ballista-0x0e6-mode2-petra{count}')
+            fields = {f['name']: f for f in item['packet']['fields']}
+            self.assertEqual(fields['PetraCount']['offset'], 8)
+            self.assertEqual(fields['PetraCount']['value'], count)
+            self.assertEqual(len(item['packet']['fields']), 2)
+            self.assertEqual(item['lock_bundle'], 'kuluu-next-ak76')
+            self.assertEqual(len(provider.encode_packet(item['packet'])), 40)
+        gaps = {g['scenario']: g for g in registry['gaps']}
+        for scenario in ('Ballista: Scout location with and without a Petra', 'Ballista: Sprint location with and without a Petra'):
+            self.assertIn('ballista-0x0e6-mode2-petra3', gaps[scenario]['also_fixtures'])
+            self.assertIn('ballista-0x0e6-mode2-petra0', gaps[scenario]['also_fixtures'])
+
+    def test_settlement_routes_are_off_by_default_and_tagged(self):
+        smithy = self.text('smithy-moogle-talk-1057/Smithy_Moogle.lua')
+        cowboy = self.text('mog-cowboy-talk-71-78/Moogle.lua')
+        for text, var in ((smithy, 'synSettle'), (cowboy, 'synAward')):
+            self.assertIn(f"player:getLocalVar('{var}')", text)
+            self.assertIn('[synthetic provider] ', text)
+            self.assertIn('npcUtil.giveItem', text)
+        for needle in ('local IRIS = 9949', 'player:tradeComplete()', 'player:delItem(IRIS, 1)', "'synYes'"):
+            self.assertIn(needle, smithy)
+        for needle in ('local CARD = 2677', 'player:delItem(CARD, cost)', 'option < 100', 'player:startEvent(72,'):
+            self.assertIn(needle, cowboy)
+
+    def test_geas_fete_payout_uses_the_currency_path_in_every_zone(self):
+        for name in ('Zi_qm.lua', 'Ru_qm_tribulens.lua', 'Reis_qm.lua'):
+            text = self.text('geas-fete-qm-affi-register-9200-9708/' + name)
+            for needle in ("player:addCurrency('escha_silt', silt)", "player:addCurrency('escha_beads', beads)",
+                           "player:getCurrency('escha_silt')", 'elseif reward == 2 then'):
+                self.assertIn(needle, text, name)
+
+    def test_four_gaps_name_their_bundle(self):
+        census = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())
+        wanted = {
+            'Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards': 'kuluu-next-9mxi',
+            'Mog Cowboy: exchange bovine brands for rewards': 'kuluu-next-9mxi',
+            'Smithy Moogle: ordinary Talk, eligibility, valid and invalid trade and Moogle Iris settlement': 'kuluu-next-9mxi',
+            'Ballista: Scout location with and without a Petra': 'kuluu-next-ak76',
+        }
+        for gap in census['gaps']:
+            if gap['scenario'] in wanted:
+                self.assertEqual(gap.get('needs'), wanted.pop(gap['scenario']))
+                self.assertIn('route_w83', gap['triage'])
+        self.assertFalse(wanted)
+
+
 class TransportAndEinherjarFixtures(unittest.TestCase):
     """Transport clock and Einherjar gm-command fixtures (survey-485f-h8)."""
 

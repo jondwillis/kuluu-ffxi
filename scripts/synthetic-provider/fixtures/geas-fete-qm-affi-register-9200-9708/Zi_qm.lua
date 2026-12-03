@@ -20,9 +20,10 @@
 --   gfPost    0 = after a success send disappear line, time limit 30, monster appears, spawn mob gfMob (default 17957298)
 --             1 = no after-event lines
 --   gfReward  1 = also send the reward lines (silt 100 total 1100, beads 5 total 25) after the success lines
+--             2 = pay out: addCurrency escha_silt gfSilt (default 100) and escha_beads gfBeads (default 5), lines carry the real totals
 --   gfMob     actor id of the monster to spawn (0 = 17957298; ignored when no such mob exists)
--- The 0x118 Currencies 2 totals are not pushed: set char_points.escha_silt and escha_beads with
--- `synthetic_provider.py sql` and reopen Status > Currencies 2.
+-- With gfReward 1 the 0x118 Currencies 2 totals are not changed: set them with `!addcurrency escha_silt N` or
+-- `synthetic_provider.py sql` and reopen Status > Currencies 2. gfReward 2 changes the stored totals itself.
 -----------------------------------
 ---@type TNpcEntity
 local entity = {}
@@ -104,9 +105,25 @@ entity.onEventFinish = function(player, csid, option, npc)
             mob:spawn()
         end
     end
-    if lv(player, 'gfReward') == 1 then
+    local reward = lv(player, 'gfReward')
+    if reward == 1 then
         player:messageSpecial(7713 + OFF, 100, 1100)
         player:messageSpecial(7715 + OFF, 5, 25)
+    elseif reward == 2 then
+        -- Real payout through the server currency path (addCurrency, the call of the image's bead_pouch item).
+        -- The amounts are probes (gfSilt default 100, gfBeads default 5), not retail values.
+        local silt = lv(player, 'gfSilt')
+        if silt == 0 then
+            silt = 100
+        end
+        local beads = lv(player, 'gfBeads')
+        if beads == 0 then
+            beads = 5
+        end
+        player:addCurrency('escha_silt', silt)
+        player:addCurrency('escha_beads', beads)
+        player:messageSpecial(7713 + OFF, silt, player:getCurrency('escha_silt'))
+        player:messageSpecial(7715 + OFF, beads, player:getCurrency('escha_beads'))
     end
 end
 

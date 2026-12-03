@@ -67,7 +67,7 @@
         ],
         "note": "About 1.6 yalms south of the actor at floor height 2.0 (the npcs.yaml height 0.2 puts a character below the floor). Target index 230 and Talk."
       },
-      "limits": "No eligibility, weapon validation, Moogle Iris consumption or reward. With synE zero, Talk starts 1057 and Trades advance the cycle. A nonzero synE overrides both actions without advancing the cycle. The Yes branch of 1059 only ends the event.",
+      "limits": "By default no eligibility, weapon validation, Moogle Iris consumption or reward (synSettle 0). With synE zero, Talk starts 1057 and Trades advance the cycle. A nonzero synE overrides both actions without advancing the cycle. The Yes branch of 1059 only ends the event. With synSettle 1 the overlay stages a synthetic settlement (kuluu-next-f6s0.27.31): a Trade of a weapon in the probe valid set with a Moogle Iris in the bag starts 1059 (or 1058 with synPreview 1), any other Trade starts 1058 with p0 0, and a 1059 end with option synYes (default 1) consumes the Trade and one Iris and gives synReward. The valid set, yes value and reward are probes, not retail rules.",
       "trials": [
         {
           "date": "2026-11-30",
@@ -88,7 +88,9 @@
         "Trade any item once per step: step 1 = 1058 p0 0 (11506 and the Iris text), step 2 = 1058 p0 20663 (preview list 11526), step 3 = 1059 p0 20663 (11527, query 11528 default No), step 4 = 1059 p0 21540",
         "To probe step 4 directly, set !exec player:setLocalVar(\"synE\",1059) and !exec player:setLocalVar(\"synP0\",21540) on each character.",
         "Trade an item to actor 17748198 for each confirmation branch. Record the named weapon, default choice and both exits.",
-        "Clear the override with !exec player:setLocalVar(\"synE\",0) and !exec player:setLocalVar(\"synP0\",0)."
+        "Clear the override with !exec player:setLocalVar(\"synE\",0) and !exec player:setLocalVar(\"synP0\",0).",
+        "Settlement route: !additem 9949 2 and !additem 20663 on the character, then !exec player:setLocalVar('synSettle',1). Trade 20663 (valid, with Iris), then a Hume M Boots trade (invalid), then 20663 after !delitem 9949 (no Iris). Each event end prints the option the client returned.",
+        "If the Yes option is not 1, read it from the printed line and set !exec player:setLocalVar('synYes',N), then repeat the valid trade to see the item and Iris change. !exec player:setLocalVar('synSettle',0) clears the route."
       ]
     },
     {
@@ -2148,6 +2150,102 @@
       },
       "limits": "Client response outside a Ballista zone. The client prints the line on receipt; it does not check Petra possession (that is server-side).",
       "expected_reference": "'There are no Rooks nearby.' (ROM/165/72.DAT entry 223, log mode 0x79).",
+      "lock_bundle": "kuluu-next-ak76",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "ballista-0x0e6-mode2-petra3",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista: Scout location with and without a Petra",
+        "Ballista: Sprint location with and without a Petra"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0E6",
+        "name": "GP_SERV_COMMAND_BALLISTA (Mode 2 SCOREBOARD, Petra only)",
+        "size": 40,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "Flags(=1)|Mode<<6 (Mode 2)",
+            "value": 129
+          },
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "PetraCount",
+            "value": 3
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), s2c 0x0E6 handler at 0x100a21c0, survey-aabd-r1 2026-12-01: the handler ignores the packet unless the low 6 bits of the u16 at offset 4 equal 1. Mode = bits 6-15. Field offsets agree with the LSB header (vendor/server/src/map/packets/s2c/0x0e6_ballista.h), which is a layout lead only. Draw rule and expectations: survey-e1c4-xt 2026-12-02 on kuluu-next-f6s0.27.2.2. PetraCount is the i32 at offset 8 (client +0x27c); survey-f8a8-w83 2026-12-03 from docs/ballista-brenner-match-research-20261202.md section 2.3-2.4.",
+      "values_note": "PetraCount 3, every other field 0. Arbitrary trial value; the Petra possession the server would hold is a server rule, the client only stores the count.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (the Ballista text zone). Run !setallegiance 3, inject petra3, then run the checks, then inject petra0 and repeat. Allegiance resets on zone and load: do not zone between the two injections. The `<petra>` token and the Sprint and Scout command gate read the client count only while the Conflict predicate (0x101cd920(1,1), unidentified) holds, so also repeat the checks with !setallegiance 0 as the control.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Client response only. Whether the Conflict predicate holds in Jugner Forest and what the gate code 0x17 does to the Sprint and Scout menu entries are unobserved. The scoreboard HUD may also draw 'x N' under allegiance 2-4; record it.",
+      "probe_variant": "PetraCount 3 and 0 are arbitrary; any nonzero count sets the gate.",
+      "trial_commands": [
+        "!setallegiance 3, then !inject synthetic/ballista-0x0e6-mode2-petra3.bin in each client",
+        "type /echo <petra> and record the line (expected '3' for petra3 and '0' for petra0 when the predicate holds)",
+        "open the Ballista ability list and try Sprint and Scout; record availability and any refusal line (expected for petra3: Sprint refused, system line 7389 text 'can no longer use Sprint')",
+        "with petra3 active inject ballista-0x0e6-mode3-rook, then with petra0 inject it again, and record the Scout line in both",
+        "!setallegiance 1 to restore"
+      ],
+      "expected_reference": "Static only (docs/ballista-brenner-match-research-20261202.md 2.3-2.4): <petra> prints the count; command gate 0x1012c5ea returns code 0x17 for PetraCount > 0 outside allegiance 5/6. Unobserved.",
+      "lock_bundle": "kuluu-next-ak76",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "ballista-0x0e6-mode2-petra0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista: Scout location with and without a Petra",
+        "Ballista: Sprint location with and without a Petra"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0E6",
+        "name": "GP_SERV_COMMAND_BALLISTA (Mode 2 SCOREBOARD, Petra only)",
+        "size": 40,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "Flags(=1)|Mode<<6 (Mode 2)",
+            "value": 129
+          },
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "PetraCount",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), s2c 0x0E6 handler at 0x100a21c0, survey-aabd-r1 2026-12-01: the handler ignores the packet unless the low 6 bits of the u16 at offset 4 equal 1. Mode = bits 6-15. Field offsets agree with the LSB header (vendor/server/src/map/packets/s2c/0x0e6_ballista.h), which is a layout lead only. Draw rule and expectations: survey-e1c4-xt 2026-12-02 on kuluu-next-f6s0.27.2.2. PetraCount is the i32 at offset 8 (client +0x27c); survey-f8a8-w83 2026-12-03 from docs/ballista-brenner-match-research-20261202.md section 2.3-2.4.",
+      "values_note": "PetraCount 0, every other field 0. Arbitrary trial value; the Petra possession the server would hold is a server rule, the client only stores the count.",
+      "staging": {
+        "zone": 104,
+        "note": "Jugner Forest (the Ballista text zone). Run !setallegiance 3, inject petra3, then run the checks, then inject petra0 and repeat. Allegiance resets on zone and load: do not zone between the two injections. The `<petra>` token and the Sprint and Scout command gate read the client count only while the Conflict predicate (0x101cd920(1,1), unidentified) holds, so also repeat the checks with !setallegiance 0 as the control.",
+        "restore": "!setallegiance 1"
+      },
+      "limits": "Client response only. Whether the Conflict predicate holds in Jugner Forest and what the gate code 0x17 does to the Sprint and Scout menu entries are unobserved. The scoreboard HUD may also draw 'x N' under allegiance 2-4; record it.",
+      "probe_variant": "PetraCount 3 and 0 are arbitrary; any nonzero count sets the gate.",
+      "trial_commands": [
+        "!setallegiance 3, then !inject synthetic/ballista-0x0e6-mode2-petra0.bin in each client",
+        "type /echo <petra> and record the line (expected '3' for petra3 and '0' for petra0 when the predicate holds)",
+        "open the Ballista ability list and try Sprint and Scout; record availability and any refusal line (expected for petra3: Sprint refused, system line 7389 text 'can no longer use Sprint')",
+        "with petra3 active inject ballista-0x0e6-mode3-rook, then with petra0 inject it again, and record the Scout line in both",
+        "!setallegiance 1 to restore"
+      ],
+      "expected_reference": "Static only (docs/ballista-brenner-match-research-20261202.md 2.3-2.4): <petra> prints the count; command gate 0x1012c5ea returns code 0x17 for PetraCount > 0 outside allegiance 5/6. Unobserved.",
       "lock_bundle": "kuluu-next-ak76",
       "provenance": "synthetic provider (not LSB-produced behaviour)"
     },
@@ -6053,10 +6151,13 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "No brand count or reward. No cow or calf entities: herding and the Cattlepult are not producible by an overlay.",
+      "limits": "No brand count or reward. No cow or calf entities: herding and the Cattlepult are not producible by an overlay. With synAward 1 (kuluu-next-f6s0.28.18) Talk starts 72 with p0 = the Bovine Brand Card count (item 2677) and a 72 end with option >= 100 removes synCost cards (default 1) and gives synPrize (default 4096); the printed option is the prize result the first hold reads. Cost and prize are probes, not retail rules.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case. Steps 7-11 are arbitrary probes from the static reading in kuluu-next-f6s0.27.34: p2 = scent doses, p0 = bovine brand count on 72, p3-p7 = per-kind catch counts on 76.",
-      "lock_bundle": "kuluu-next-9mxi"
+      "lock_bundle": "kuluu-next-9mxi",
+      "trial_commands": [
+        "Award route: !additem 2677 12, then !exec player:setLocalVar('synAward',1) and Talk. Pick a prize and answer Giddy-up; the overlay prints 'Event 72 ended with option N.' and exchanges cards for the prize. !exec player:setLocalVar('synAward',0) clears it."
+      ]
     },
     {
       "id": "ancestry-moogle-talk-479-480",
@@ -17273,7 +17374,9 @@
         "Success: Talk ??? 17957437 (proffer menu, pick a row, Yes): option words 0x1.. then lines 7709, 7702, 7711 and the monster. Refusal: !exec player:setLocalVar('gfRefuse',2) before the Yes, expect the menu to reopen after 7689",
         "Sparse menu: !exec player:setLocalVar('gfMask',5). Rewards: !exec player:setLocalVar('gfReward',1) before the Yes",
         "Affi: !exec player:setLocalVar('vsXSilt',30) then Talk Affi 17957449 and buy a key item for the 7483 refusal; the default state has silt 200000",
-        "Register: !exec player:setLocalVar('rdS',1) then Talk 17957450"
+        "Register: !exec player:setLocalVar('rdS',1) then Talk 17957450",
+        "Payout: !exec player:setLocalVar('gfReward',2) before the Yes. After the success lines the overlay pays out through addCurrency escha_silt (gfSilt, default 100) and escha_beads (gfBeads, default 5) and prints 7713 and 7715 with the real totals. Reopen Status > Currencies 2 to read the stored totals; !addcurrency escha_silt N stages a starting balance.",
+        "Mob kill payout is not staged: the amounts are fixture probes, the retail amounts are unknown."
       ]
     },
     {
@@ -24752,9 +24855,12 @@
       "owner_bead": "kuluu-next-f6s0.27.2.2",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "packet-injection",
-      "route": "Inject 0x0E6 mode 3 (u16@4 = 193) with nonzero RookUniqueNo for the bearing line and with 0 for the no-Rook line. Zone text 7389/7390 (Petra toggle) needs a Ballista zone and is not staged.",
+      "route": "Petra possession is client state from 0x0E6 mode 2 PetraCount (+0x27c). !setallegiance 3, inject ballista-0x0e6-mode2-petra3, check /echo <petra>, the Sprint and Scout entries and the mode 3 Scout line, then inject ballista-0x0e6-mode2-petra0 and repeat. Inject 0x0E6 mode 3 (u16@4 = 193) with nonzero RookUniqueNo for the bearing line and with 0 for the no-Rook line. Zone text 7389/7390 (Petra toggle) goes through zone-msg-ballista-104-7389/7390 in Jugner Forest.",
       "fixture": "ballista-0x0e6-mode3-rook",
       "also_fixtures": [
+        "ballista-0x0e6-mode2-petra3",
+        "ballista-0x0e6-mode2-petra0",
+        "ballista-0x0e6-mode3-no-rook",
         "zone-msg-ballista-104-7389",
         "zone-msg-ballista-104-7390"
       ]
@@ -24765,9 +24871,12 @@
       "owner_bead": "kuluu-next-f6s0.27.2.2",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "packet-injection",
-      "route": "Inject 0x0E6 mode 3 (u16@4 = 193) with nonzero RookUniqueNo for the bearing line and with 0 for the no-Rook line. Zone text 7389/7390 (Petra toggle) needs a Ballista zone and is not staged.",
+      "route": "Petra possession is client state from 0x0E6 mode 2 PetraCount (+0x27c). !setallegiance 3, inject ballista-0x0e6-mode2-petra3, check /echo <petra>, the Sprint and Scout entries and the mode 3 Scout line, then inject ballista-0x0e6-mode2-petra0 and repeat. Inject 0x0E6 mode 3 (u16@4 = 193) with nonzero RookUniqueNo for the bearing line and with 0 for the no-Rook line. Zone text 7389/7390 (Petra toggle) goes through zone-msg-ballista-104-7389/7390 in Jugner Forest.",
       "fixture": "ballista-0x0e6-mode3-rook",
       "also_fixtures": [
+        "ballista-0x0e6-mode2-petra3",
+        "ballista-0x0e6-mode2-petra0",
+        "ballista-0x0e6-mode3-no-rook",
         "zone-msg-ballista-104-7389",
         "zone-msg-ballista-104-7390"
       ]
