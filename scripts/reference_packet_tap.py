@@ -8,28 +8,33 @@ The reference's xi.clock() is CLOCK_MONOTONIC, which counts sleep; time.monotoni
 not. The control JSON keeps only six significant digits, so times travel as strings.
 The tool measures the offset around one control round trip and reports its error bound.
 
-  reference_packet_tap.py --port 54300 install [--ids 0x028,0x02A]
+  reference_packet_tap.py --port 54300 install [--ids 0x028,0x02A [--payload]]
   reference_packet_tap.py --port 54300 read [--clear] [--out tap.json]
   reference_packet_tap.py --port 54300 remove
 
 Install is idempotent. `read` is cheap: one control call returns the whole ring (at most 4096
 records), so the 50 to 70 ms per-call cost of polling xi.packets does not enter the timestamps.
 The stamp is taken in the packet_in handler, not when the packet reached the socket.
+`--payload` is opt-in and needs `--ids`. It adds `hex`, the lowercase full inbound payload, to the
+selected records only. It shrinks the ring to 512 records, so keep the id list narrow.
 """
 import argparse, json, socket, sys, time
 
 TAP = "kuluu_packet_tap"
+MAX_RECORDS = 4096
+MAX_PAYLOAD_RECORDS = 512
+HEX_LINE = "  if type(e.data) == 'string' then r.hex = (e.data:gsub('.', function(c) return string.format('%02x', c:byte()) end)) end\n"
 
 INSTALL = r"""
 local T = rawget(_G, '@TAP@')
 if T and T.remove then T.remove() end
-T = { ring = {}, n = 0, frame = 0, ids = @IDS@, max = 4096 }
+T = { ring = {}, n = 0, frame = 0, ids = @IDS@, max = @MAX@ }
 _G.@TAP@ = T
 T.h1 = xi.events.on('packet_in', function(e)
   if T.ids and not T.ids[e.id] then return end
   T.n = T.n + 1
   local r = { seq = T.n, t = string.format('%.6f', xi.clock()), frame = string.format('%d', T.frame), id = e.id, size = e.size or #(e.data or '') }
-  T.ring[#T.ring + 1] = r
+@HEX@  T.ring[#T.ring + 1] = r
   if #T.ring > T.max then table.remove(T.ring, 1) end
 end, '@TAP@.in')
 T.h2 = xi.events.on('frame', function() T.frame = T.frame + 1 end, '@TAP@.frame')
@@ -82,6 +87,15 @@ def lua_ids(ids):
     return "nil" if not ids else "{" + ",".join(f"[{i}]=true" for i in ids) + "}"
 
 
+def install_code(ids, payload=False):
+    """Return the install Lua; refuse `payload` without a non-empty id filter."""
+    if payload and not ids:
+        raise ValueError("--payload requires --ids")
+    code = INSTALL.replace("@TAP@", TAP).replace("@IDS@", lua_ids(ids))
+    code = code.replace("@MAX@", str(MAX_PAYLOAD_RECORDS if payload else MAX_RECORDS))
+    return code.replace("@HEX@", HEX_LINE if payload else "")
+
+
 def clock_offset(ctl, rounds=9):
     """Return (offset, error): xi_clock - time.monotonic(), from the tightest of several round trips."""
     best = None
@@ -112,15 +126,21 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("install")
     p.add_argument("--ids", default="", help="comma list of packet ids to keep (default: all)")
+    p.add_argument("--payload", action="store_true", help="also store full payload hex (needs --ids)")
     p = sub.add_parser("read")
     p.add_argument("--clear", action="store_true")
     p.add_argument("--out")
     sub.add_parser("remove")
     args = ap.parse_args(argv)
-    ctl = Control(args.port)
     if args.cmd == "install":
         ids = [int(x, 0) for x in args.ids.split(",") if x]
-        print(json.dumps(ctl.lua(INSTALL.replace("@TAP@", TAP).replace("@IDS@", lua_ids(ids)))))
+        try:
+            code = install_code(ids, args.payload)
+        except ValueError as err:
+            ap.error(str(err))
+    ctl = Control(args.port)
+    if args.cmd == "install":
+        print(json.dumps(ctl.lua(code)))
     elif args.cmd == "read":
         offset, err = clock_offset(ctl)
         doc = ctl.lua(READ.replace("@TAP@", TAP).replace("@CLEAR@", "true" if args.clear else "false"))
