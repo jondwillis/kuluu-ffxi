@@ -200,9 +200,12 @@ pub fn chat_and_query_frame(dialog: &DialogState) -> bool {
 const PANEL_WIDTH_PX: f32 = 420.0;
 const CURSOR_MARKER: &str = "▸";
 const CONTINUE_MARKER: &str = "▶";
-/// Pooled option rows spawned once and shown/hidden per menu. FFXI talk menus
-/// stay well under this; longer lists are clamped (and logged) at the input.
-pub const MAX_OPTION_ROWS: u32 = 16;
+/// Pooled option rows spawned once and shown/hidden per menu. The widest known
+/// menu is the Orchestrion song list (19 rows); the dialog data addresses up to
+/// 64 row positions, so the pool and the cursor clamp stop there. Longer lists
+/// are clamped at the input.
+pub const MAX_OPTION_ROWS: u32 = 64;
+const _: () = assert!(MAX_OPTION_ROWS >= 19);
 
 pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
@@ -337,7 +340,8 @@ pub fn update_dialog_panel_system(
     // the generic dialog panel so a settling Mog-menu frame can't double-render.
     let scope = scope.map(|scope| *scope).unwrap_or_default();
     let hud_hidden = hud_hidden.is_some_and(|hidden| hidden.any());
-    let event_map_open = super::map_screen::map_open(&mode) && map.is_some_and(|map| map.event_view);
+    let event_map_open =
+        super::map_screen::map_open(&mode) && map.is_some_and(|map| map.event_view);
     let dialog = snap.dialog.as_ref().filter(|dialog| {
         !event_map_open
             && snap.delivery_box.is_none()
