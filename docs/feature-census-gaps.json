@@ -5024,7 +5024,7 @@
    "owner_bead": "kuluu-next-f6s0.27.23",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: species change and instinct equip observed on the reference only (Kuluu lacks the Customization window); Pankration not producible",
+   "state": "partial: species change and instinct equip observed on the reference only (Kuluu lacks the Customization window); Pankration not producible | 2026-12-03 survey-4ce9-w12: split. Species change and instinct pairing needs the Customization window (kuluu-next-f6s0.27.23.2, which depends on the 0x102 sender .23.1); Pankration participation is a retail-only residual.",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "partial: ENABLE_MONSTROSITY = 1; commands/monstrosity.lua, addallmonstrosity.lua; Feretory zone and Teyrnon.lua. Pankration participation unverified.",
@@ -5059,7 +5059,8 @@
     "kuluu-next-fk50.4"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Species change and instinct equip use the dedicated path (opener 0x10145260; mp_cstm, mp_mncst, mp_kncst; packets 0x102, 0x044, 0x063), already observed in the reference (row 'content: Monstrosity: species change and instinct equip in the Customization menu'). Remaining: Faculties 'Type' and 'Refine by cost' filters, unobserved. Pankration was removed from retail and has no provider (class c).",
-   "observation_2026_12_02": "survey-e1c4-zs static research docs/monstrosity-research-20261202.md (292df5b3): predicate, MON menu variants, species look, party name; Pankration participation has no client UI in this build; Beads kuluu-next-f6s0.27.23.5 kuluu-next-f6s0.27.23.6 kuluu-next-f6s0.27.23.7 kuluu-next-f6s0.27.23.8 kuluu-next-f6s0.27.23.9 kuluu-next-f6s0.27.23.10 kuluu-next-f6s0.27.23.11 kuluu-next-f6s0.27.23.12, trial kuluu-next-f6s0.27.23.13; no rows until paired | survey-e1c4-zy paired bf9ec90e: menus, naming, faculties, status, abilities, self menu, Feretory NPCs and passage scored; defeat prompt (reference recorded: K.O. 'Retry in the same area?'), party-list name, remote monipulator look and Pankration UI remain unpaired"
+   "observation_2026_12_02": "survey-e1c4-zs static research docs/monstrosity-research-20261202.md (292df5b3): predicate, MON menu variants, species look, party name; Pankration participation has no client UI in this build; Beads kuluu-next-f6s0.27.23.5 kuluu-next-f6s0.27.23.6 kuluu-next-f6s0.27.23.7 kuluu-next-f6s0.27.23.8 kuluu-next-f6s0.27.23.9 kuluu-next-f6s0.27.23.10 kuluu-next-f6s0.27.23.11 kuluu-next-f6s0.27.23.12, trial kuluu-next-f6s0.27.23.13; no rows until paired | survey-e1c4-zy paired bf9ec90e: menus, naming, faculties, status, abilities, self menu, Feretory NPCs and passage scored; defeat prompt (reference recorded: K.O. 'Retry in the same area?'), party-list name, remote monipulator look and Pankration UI remain unpaired",
+   "needs": "kuluu-next-f6s0.27.23.2"
   },
   {
    "family": "content",
@@ -7192,7 +7193,7 @@
    "owner_bead": "kuluu-next-yxn4.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: split 2026-12-02 (survey-ev2): the event 674/675 menu and page legs are paired and scored in gap 'NPC title selection: random-title menu row and event 674/675 pages on the provider overlay'. Open: the nearby 0x027 announcement lines (8990/8994 via title-announce-0x027-* fixtures, payer plus observer client) and the server-only daily random draw. Static decode: docs/title-changer-event-research-20261202.md.",
+   "state": "scored 2026-12-03 (survey-4ce9-w12): nearby 0x027 announcement lines 8990/8994 paired on the synthetic provider (different, needs-fix kuluu-next-mdpy); the server-only daily random draw is the residual gap.",
    "triage": {
     "fixture_group": "event-dialogue",
     "reachable_on_xi_trial": "unknown: local provider masks the random-title choice and emitted no bard announcement (docs/npc-title-selection-observations-20261122.json).",
@@ -7206,9 +7207,11 @@
     "static_pass_h30": "2026-12-02 survey-485f-h30: in the kuluu-next-9mxi hold plan (artifacts/survey-485f/h30/hold-plan.md, order on the 9mxi Bead). Fixtures are in scripts/synthetic-provider/registry.json. Source-derived and unobserved. Lines 8990/8994 come from s2c 0x027; fixtures title-announce-0x027-8990/-8994/-8994-hidden were added by kuluu-next-ce2h (d2502df5, survey-485f-h32), and are unobserved live. survey-res1: ce2h closed; delivery path 0x027 recorded, fixtures verified by test_title_announcement_0x027_fields; the live check runs in the 9mxi hold.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock event overlay kuluu-next-9mxi]: Fixtures title-npc-talk-674-675 and title-announce-0x027-*. Daily random branch is masked by the overlay: unreachable without a real title_changer handler across the JST rollover. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
-   "evidence": "Matched title-changer row covers peer chat during a paid change.",
+   "evidence": "Matched title-changer row covers peer chat during a paid change. | docs/lock-bundle-mixed-paired-observations-20261203.json title announce 0x027.",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Moozo-Koozo 17719498 events 674/675, fee menu 8988 includes 'Let the bard decide your title.'; announcement candidate 8994 is referenced only by Urbiolaine 17719643 event 3529; the daily random title is server state. Fixture title-npc-talk-674-675. Missing row for the random row and announcement.",
-   "needs": "kuluu-next-9mxi"
+   "scorecard_rows": [
+    "npc: Moozo-Koozo title announce 0x027: message 8990 speaker prefix and 8994 title token (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "npc",
@@ -7421,7 +7424,7 @@
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-03 (survey-4ce9-w12): messageSystem 8, 35, 257-259 paired and matched on the synthetic provider; the login-time 0x04D message is the residual gap.",
    "triage": {
     "fixture_group": "session-account-service",
     "reachable_on_xi_trial": "unknown: needs a server-side announcement or shutdown broadcast.",
@@ -7433,13 +7436,13 @@
     "survey_2026_12_01": "open (no LSB broadcast hook; the only server stop seen was a map watchdog crash, which gave no warning text; next route: synthetic-provider packet injection of the 0x04D server message and message ids 8 and 35 on the private stack)",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Registry route gm-command. Messages 8 and 35 and 257-259 come from GM exec player:messageSystem(id,30) on the lock server; the login message is the 0x04D SERVER_MESSAGE fragment. Trial Bead kuluu-next-f6s0.32.3.2 in lock bundle kuluu-next-2xn8."
    },
-   "evidence": "No row. | h7 2026-12-01: Rows cover client-side shutdown lines.",
+   "evidence": "No row. | h7 2026-12-01: Rows cover client-side shutdown lines. | docs/lock-bundle-mixed-paired-observations-20261203.json maintenance messages.",
    "scorecard_rows": [
     "chat: Server system message header and colour",
-    "slash-commands: /servmes with no argument, solo outdoors"
+    "slash-commands: /servmes with no argument, solo outdoors",
+    "session: Maintenance system messages 8, 35, 257, 258 and 259 via messageSystem (synthetic provider, not LSB-produced behaviour)"
    ],
-   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: ROM/27/76.DAT has no maintenance line; its shutdown family is 7, 8 and 35. s2c 0x017 kinds 6 and 7 print the SystemMessage banner; login text comes through 0x04D servmes. Warning text is server data shown through these generic paths.",
-   "needs": "kuluu-next-2xn8"
+   "resolution_reason": "survey-e1c4-xa static, pin 4cb22de, game 30261102_0: ROM/27/76.DAT has no maintenance line; its shutdown family is 7, 8 and 35. s2c 0x017 kinds 6 and 7 print the SystemMessage banner; login text comes through 0x04D servmes. Warning text is server data shown through these generic paths."
   },
   {
    "family": "slash-commands",
@@ -7874,7 +7877,7 @@
    "owner_bead": "kuluu-next-f6s0.20.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): menu and explanation paired and matched with zero Kinetic Units; cost and teleport need a provider that handles crystals and warps (kuluu-next-f6s0.20.12) | 2026-12-03 survey-4ce9: cost and teleport wait for the Kinetic Unit cost and warp overlay kuluu-next-0616.",
+   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): menu and explanation paired and matched with zero Kinetic Units; cost and teleport need a provider that handles crystals and warps (kuluu-next-f6s0.20.12) | 2026-12-03 survey-4ce9: cost and teleport wait for the Kinetic Unit cost and warp overlay kuluu-next-0616. | 2026-12-03 survey-4ce9-w12: fixture built (commit 4a252b0c); the live run is in the kuluu-next-4y3c hold, so needs moved from kuluu-next-0616 to 4y3c.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: Proto-Waypoint actors listed in npcs.yaml (mhaura, norg, rabao, rulude_gardens, selbina) but no Proto-Waypoint lua script under /server/scripts/zones.",
@@ -7914,7 +7917,7 @@
     "transport: Proto-Waypoint in Selbina: destination menu and explanation text (events 10012, 10013)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Selbina actor 17793139, events 10012/10013, ROM/25/57.DAT 7834-7848; same event mechanism as Waypoints.",
-   "needs": "kuluu-next-0616"
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "transport",
@@ -9674,7 +9677,7 @@
    "owner_bead": "kuluu-next-f6s0.27.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research only (49948dfe); paired trial kuluu-next-f6s0.27.13.6 open",
+   "state": "scored 2026-12-03 (survey-4ce9-w12): Game Table zone 245 menu rows and vrScen 1-3 refusals paired and matched; vrScen 4-8 remain in the gap \"Venture Roll: double up, hold fast, bust and collect the table payout\".",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "no: Game_Table.lua onTrigger is \"-- TODO: Implement Venture Roll\".",
@@ -9697,9 +9700,9 @@
     "npc: Venture Roll: Game Table talk lines, menu and manual (Lower Jeuno)",
     "npc: Venture Roll: primary roll, double up, hold fast and results lines name each seat",
     "npc: Venture Roll: join refusals (table full, not enough gil)",
-    "npc: Venture Roll: die lost at the join prints 'Someone has dropped the die down the drain!'"
-   ],
-   "needs": "kuluu-next-9mxi"
+    "npc: Venture Roll: die lost at the join prints 'Someone has dropped the die down the drain!'",
+    "npc: Venture Roll: Game Table zone 245 menu rows and join refusals, vrScen 1-3 (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -9710,7 +9713,7 @@
    "owner_bead": "kuluu-next-f6s0.27.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | 2026-12-03 survey-4ce9-w12: vrScen 4-8 (wait/Esc, double up, hold, bust, collect) not run in the 2026-12-03 hold; still waiting.",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "no: Game_Table.lua onTrigger is \"-- TODO: Implement Venture Roll\".",
@@ -14563,7 +14566,7 @@
    "owner_bead": "kuluu-next-f6s0.27.40",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | 2026-12-03 survey-4ce9-w12: event 1033 is runnable under kuluu-next-4y3c; events 1034-1039 are the residual gap.",
    "evidence": "Paired synthetic Temenos event 1033 with zero arguments: reference showed 0 Temenos Units and empty item names; Kuluu displayed literal parameter markers on a binary with unrecorded source identity. Both presented Proceed? Yes/No, default No, and No closed. No ordinary furnace transaction was observed. See kuluu-next-f6s0.27.40 and artifacts/ancestry-retrial94/limbus. Qualify valid parameters and a current source-proven Kuluu build before deciding a row. A later nonzero synthetic probe rendered both item names and 42 in both clients, but only the reference showed an output item card. The tested Kuluu source remains unqualified, and the parameters are not an actual recipe. See kuluu-next-f6s0.27.40.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -15080,7 +15083,7 @@
    "reachability": "LSB trial/private with GM setup",
    "state": "scored 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
-   "evidence": "s2c 0x075 carries a countdown, up to six named progress rows, help ids and a fence; LSB sends the fence from !naga (Escha Ru’Aun) and the countdown from battlefields. Kuluu has no decoder. | docs/objective-utility-0x075-observations-20261201.json (reference injection trial, survey-d4e1-w3).",
+   "evidence": "s2c 0x075 carries a countdown, up to six named progress rows, help ids and a fence; LSB sends the fence from !naga (Escha Ru’Aun) and the countdown from battlefields. Kuluu has no decoder. | docs/objective-utility-0x075-observations-20261201.json (reference injection trial, survey-d4e1-w3). | docs/lock-bundle-mixed-paired-observations-20261203.json objective-countdown-hms and objective-phase-help-rows: Kuluu draws no 0x075 HUD (needs-fix kuluu-next-ucg3.20, raised to P2).",
    "triage": {
     "fixture_group": "escha-provider",
     "static_pass": "2026-11-29 survey-503c; live paired trial required"
@@ -15092,7 +15095,9 @@
     "status: Objective help in the top Help strip (0x075 help ids)",
     "status: Objective area fence (0x075 fence fields): light pillars and removal",
     "status: Objective utility clear packet closes countdown and rows but keeps help",
-    "status: Objective utility state clears on zone change"
+    "status: Objective utility state clears on zone change",
+    "status: Objective utility countdown from 0x075 shows h:mm:ss (677:52:44) (synthetic provider, not LSB-produced behaviour)",
+    "status: Objective utility phase help strip and Phase Gauge row from 0x075 (synthetic provider, not LSB-produced behaviour)"
    ]
   },
   {
@@ -17377,7 +17382,7 @@
    "owner_bead": "kuluu-next-f6s0.27.74",
    "priority": 3,
    "confidence": "exists",
-   "state": "open | 2026-12-03 survey-4ce9: waits for the Limbus instance entry provider kuluu-next-4bg1 (4y3c runsheet 20261203).",
+   "state": "open | 2026-12-03 survey-4ce9: waits for the Limbus instance entry provider kuluu-next-4bg1 (4y3c runsheet 20261203). | 2026-12-03 survey-4ce9-w12: fixture built (commit 4a252b0c); live run in the kuluu-next-4y3c hold; single-player entry only. Renewed multi-player entry split to a retail-only gap.",
    "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
    "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -17388,7 +17393,7 @@
     "route_w36": "Section 671. No Limbus provider on LSB; needs the synthetic provider overlay of lock bundle kuluu-next-4y3c (2 clients per side for renewed multi-player). Full route: docs/open-gap-routes-20261202-w36.md.",
     "needs": "kuluu-next-4y3c"
    },
-   "needs": "kuluu-next-4bg1"
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "trust",
@@ -18023,7 +18028,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-03 (survey-4ce9-w12): unlock plus message 324 lines paired and matched (mode 121); the Status master-level panel is the residual gap.",
    "reason": "Set master-level state through the 0x061 fixture and record the sync notification and restriction lines on both clients.",
    "residual_of": "party: Master Level Sync notification text and Level Sync line colours",
    "triage": {
@@ -18034,7 +18039,9 @@
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83) gap 294: lock bundle kuluu-next-jo28",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Registry fixtures master-level-unlocked-0x061, master-level-locked-0x061, master-level-highlight-0x061 and std-message-324-master-level-sync. Trial Bead kuluu-next-f6s0.27.2.22 in lock bundle kuluu-next-jo28."
    },
-   "needs": "kuluu-next-jo28"
+   "scorecard_rows": [
+    "party: Master Level Sync: master-level-unlocked-0x061 with std message 324, party of two (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "craft",
@@ -18480,7 +18487,7 @@
    "owner_bead": "kuluu-next-bobe",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-02 (survey-lock2 B1, reconfirmed in the lock3 audit): BallistaInfo 0-7 on a remote; scorecard_rows hold the result",
+   "state": "scored 2026-12-02 (survey-lock2 B1, reconfirmed in the lock3 audit): BallistaInfo 0-7 on a remote; scorecard_rows hold the result | 2026-12-03 survey-4ce9-w12: contradiction recorded in the row reason after the survey-4ce9-w1 recheck; the open Kuluu half is the residual gap.",
    "scorecard_rows": [
     "hud: Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)"
    ]
@@ -19768,6 +19775,83 @@
    "reason": "Inject marker-gate-0x00e models 2424 and 2422 and an in-place 2423 to 2424 change; record sparkle colour and targeting on both clients.",
    "residual_of": "world-render: Temenos Limbus: display the updated color for ??? markers",
    "needs": "kuluu-next-ak76"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC title selection: daily random title draw across the JST rollover",
+   "owner_bead": "kuluu-next-yxn4.29",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open | 2026-12-03 survey-4ce9-w12: residual of the announcement gap; the draw is server state masked by the event overlay (static_pass_h39).",
+   "residual_of": "npc: NPC title selection: nearby announcement and daily random selection",
+   "reachability": "unknown: needs a real title_changer handler across the rollover or a rollover fixture; no known provider.",
+   "reason": "Server-only daily random draw: no client packet carries the rule."
+  },
+  {
+   "family": "session",
+   "scenario": "Server maintenance notice: login-time 0x04D SERVER_MESSAGE shown after login",
+   "owner_bead": "kuluu-next-f6s0.32.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open | 2026-12-03 survey-4ce9-w12: not injectable on the lock server (no fixture or login setting); needs the fixture Bead.",
+   "residual_of": "session: Server maintenance or shutdown warning messages",
+   "needs": "kuluu-next-f6s0.32.3.3",
+   "reachability": "synthetic-provider: needs the login-time fixture"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Master Levels panel with master-level state set by 0x061 (locked and highlight variants)",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open | 2026-12-03 survey-4ce9-w12: Status panel not captured because menu navigation by keys was not reached in the hold.",
+   "residual_of": "party: Master Level Sync with master-level state set (0x061)",
+   "needs": "kuluu-next-jo28",
+   "reachability": "synthetic-provider: fixtures master-level-unlocked/locked/highlight-0x061; key navigation to Status > Master Levels"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Target header icon for remote BallistaInfo 0-7: Kuluu header capture with id-based target selection",
+   "owner_bead": "kuluu-next-bobe",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open | 2026-12-03 survey-4ce9-w12: reference header glyph varies per BallistaInfo 0-7 (not \"?\"); Kuluu Target window did not open from set_cursor_target or Tab.",
+   "residual_of": "world-render: Target window header icon: Ballista BallistaInfo 0-7 shield and wyvern/griffon replacing the new-adventurer flag",
+   "needs": "kuluu-next-ak76",
+   "reachability": "synthetic-provider: nameplate-0x00d-remote-alleg6-bi0..bi7; select the remote by id"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus: renewed multi-player entry and renewed-entry rules",
+   "owner_bead": "kuluu-next-f6s0.27.74",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "retail-only",
+   "residual_of": "content: Limbus: instance entry, time limit and floor progress, including renewed multi-player Limbus",
+   "reason": "The deployed LSB image has no Limbus battlefield, so no server flow produces renewed multi-player entry. Unknown input: the June 2025 renewed Limbus entry flow, meaning the entry NPC event ids and parameters, the party-size and re-entry rule messages, and the 0x075 time-limit and floor packets for a multi-member party. A retail capture of a party entering renewed Limbus would supply it. The synthetic provider cannot stand in because the message ids and event layout are not known.",
+   "reachability": "retail-only"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus furnace events 1034-1039: reinforce, create and trade outcomes with real parameters",
+   "owner_bead": "kuluu-next-f6s0.27.40",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open | 2026-12-03 survey-4ce9-w12: parameter meanings of events 1034-1039 are unknown, so no synthetic body can produce a valid recipe or reinforcement. Unknown input: the argument layout (item ids, unit counts, matter) of each event. Next task: read the layout from the pinned event handlers and the DAT text, then build fixtures.",
+   "residual_of": "content: Limbus furnace: craft and reinforce equipment with area units and matter",
+   "reachability": "synthetic-provider: fixture limbus-furnace-temenos-1033-1039 exists with unqualified parameters",
+   "needs": "kuluu-next-4y3c"
+  },
+  {
+   "family": "content",
+   "scenario": "Pankration participation: cage entry, match registration and match flow",
+   "owner_bead": "kuluu-next-f6s0.27.24",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "retail-only",
+   "residual_of": "content: Monstrosity: species change, instincts and Pankration participation",
+   "reason": "LSB has no Pankration cage or match flow (soul plate and reflector exdata and Zandjarl only). Unknown input: the server flow and packets for Pankration participation, meaning registration, match start, results and the messages the client prints. A retail Pankration capture would supply it.",
+   "reachability": "retail-only"
   }
  ]
 }
