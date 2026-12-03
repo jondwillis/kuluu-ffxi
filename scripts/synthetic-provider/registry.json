@@ -23642,6 +23642,402 @@
       "limits": "Client response only. The map server does not know the actor; it never sends a turn of its own. Whether a pure facing change starts the turn routine is the probe.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-w7xb"
+    },
+    {
+      "id": "zone-msg-hotcold-104-8646",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 8646)",
+            "value": 41414
+          }
+        ]
+      },
+      "layout_source": "Pinned game 30261102_0. Dialog DAT file id 6524 (ROM/24/41.DAT, sha256 d2027ef2b84c63e3ac2cababd2eb7a259535acc53e993de3a7a34d8beb57611d) entry 8646: \"There is treasure somewhere in the vicinity of this marker...\" Read with the zone-dialog XOR table layout of ffxi-dat/src/dmsg.rs. 0x02A layout as zone-msg-brenner-44-7522 (UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Research docs/chocobo-dig-zone-text-research-20261202.md (survey-f8a8-w23).",
+      "values_note": "Zone 104 (Jugner Forest) message 8646; UniqueNo, ActIndex and num[] are zero. The line has no number parameter.",
+      "staging": {
+        "zone": 104,
+        "note": "!zone 104 (Jugner Forest), then inject on each client. The same block exists in zones 102, 103, 108, 109, 117, 118 and 119 at other ids; see the research doc."
+      },
+      "limits": "Text line only. The map marker (global actor event 901, opcodes 0x89 and 0x8B) and the server distance logic are not covered.",
+      "expected_reference": "Chat line as quoted in layout_source; log mode and prompt not yet observed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "zone-msg-hotcold-104-8647",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 8647)",
+            "value": 41415
+          }
+        ]
+      },
+      "layout_source": "Pinned game 30261102_0. Dialog DAT file id 6524 (ROM/24/41.DAT, sha256 d2027ef2b84c63e3ac2cababd2eb7a259535acc53e993de3a7a34d8beb57611d) entry 8647: \"K-KWEHHH!!! (You're right on top of it!)\" Read with the zone-dialog XOR table layout of ffxi-dat/src/dmsg.rs. 0x02A layout as zone-msg-brenner-44-7522 (UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Research docs/chocobo-dig-zone-text-research-20261202.md (survey-f8a8-w23).",
+      "values_note": "Zone 104 (Jugner Forest) message 8647; UniqueNo, ActIndex and num[] are zero. The line has no number parameter.",
+      "staging": {
+        "zone": 104,
+        "note": "!zone 104 (Jugner Forest), then inject on each client. The same block exists in zones 102, 103, 108, 109, 117, 118 and 119 at other ids; see the research doc."
+      },
+      "limits": "Text line only. The map marker (global actor event 901, opcodes 0x89 and 0x8B) and the server distance logic are not covered.",
+      "expected_reference": "Chat line as quoted in layout_source; log mode and prompt not yet observed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "zone-msg-hotcold-104-8648",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 8648)",
+            "value": 41416
+          }
+        ]
+      },
+      "layout_source": "Pinned game 30261102_0. Dialog DAT file id 6524 (ROM/24/41.DAT, sha256 d2027ef2b84c63e3ac2cababd2eb7a259535acc53e993de3a7a34d8beb57611d) entry 8648: \"Kwehhh!? (The treasure is close!)\" Read with the zone-dialog XOR table layout of ffxi-dat/src/dmsg.rs. 0x02A layout as zone-msg-brenner-44-7522 (UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Research docs/chocobo-dig-zone-text-research-20261202.md (survey-f8a8-w23).",
+      "values_note": "Zone 104 (Jugner Forest) message 8648; UniqueNo, ActIndex and num[] are zero. The line has no number parameter.",
+      "staging": {
+        "zone": 104,
+        "note": "!zone 104 (Jugner Forest), then inject on each client. The same block exists in zones 102, 103, 108, 109, 117, 118 and 119 at other ids; see the research doc."
+      },
+      "limits": "Text line only. The map marker (global actor event 901, opcodes 0x89 and 0x8B) and the server distance logic are not covered.",
+      "expected_reference": "Chat line as quoted in layout_source; log mode and prompt not yet observed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "zone-msg-hotcold-104-8649",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 8649)",
+            "value": 41417
+          }
+        ]
+      },
+      "layout_source": "Pinned game 30261102_0. Dialog DAT file id 6524 (ROM/24/41.DAT, sha256 d2027ef2b84c63e3ac2cababd2eb7a259535acc53e993de3a7a34d8beb57611d) entry 8649: \"Kweh!?\" Read with the zone-dialog XOR table layout of ffxi-dat/src/dmsg.rs. 0x02A layout as zone-msg-brenner-44-7522 (UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Research docs/chocobo-dig-zone-text-research-20261202.md (survey-f8a8-w23).",
+      "values_note": "Zone 104 (Jugner Forest) message 8649; UniqueNo, ActIndex and num[] are zero. The line has no number parameter.",
+      "staging": {
+        "zone": 104,
+        "note": "!zone 104 (Jugner Forest), then inject on each client. The same block exists in zones 102, 103, 108, 109, 117, 118 and 119 at other ids; see the research doc."
+      },
+      "limits": "Text line only. The map marker (global actor event 901, opcodes 0x89 and 0x8B) and the server distance logic are not covered.",
+      "expected_reference": "Chat line as quoted in layout_source; log mode and prompt not yet observed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "zone-msg-hotcold-104-8650",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 8650)",
+            "value": 41418
+          }
+        ]
+      },
+      "layout_source": "Pinned game 30261102_0. Dialog DAT file id 6524 (ROM/24/41.DAT, sha256 d2027ef2b84c63e3ac2cababd2eb7a259535acc53e993de3a7a34d8beb57611d) entry 8650: \"Kweh.\" Read with the zone-dialog XOR table layout of ffxi-dat/src/dmsg.rs. 0x02A layout as zone-msg-brenner-44-7522 (UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Research docs/chocobo-dig-zone-text-research-20261202.md (survey-f8a8-w23).",
+      "values_note": "Zone 104 (Jugner Forest) message 8650; UniqueNo, ActIndex and num[] are zero. The line has no number parameter.",
+      "staging": {
+        "zone": 104,
+        "note": "!zone 104 (Jugner Forest), then inject on each client. The same block exists in zones 102, 103, 108, 109, 117, 118 and 119 at other ids; see the research doc."
+      },
+      "limits": "Text line only. The map marker (global actor event 901, opcodes 0x89 and 0x8B) and the server distance logic are not covered.",
+      "expected_reference": "Chat line as quoted in layout_source; log mode and prompt not yet observed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "zone-msg-hotcold-104-8651",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 8651)",
+            "value": 41419
+          }
+        ]
+      },
+      "layout_source": "Pinned game 30261102_0. Dialog DAT file id 6524 (ROM/24/41.DAT, sha256 d2027ef2b84c63e3ac2cababd2eb7a259535acc53e993de3a7a34d8beb57611d) entry 8651: \"...\" Read with the zone-dialog XOR table layout of ffxi-dat/src/dmsg.rs. 0x02A layout as zone-msg-brenner-44-7522 (UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Research docs/chocobo-dig-zone-text-research-20261202.md (survey-f8a8-w23).",
+      "values_note": "Zone 104 (Jugner Forest) message 8651; UniqueNo, ActIndex and num[] are zero. The line has no number parameter.",
+      "staging": {
+        "zone": 104,
+        "note": "!zone 104 (Jugner Forest), then inject on each client. The same block exists in zones 102, 103, 108, 109, 117, 118 and 119 at other ids; see the research doc."
+      },
+      "limits": "Text line only. The map marker (global actor event 901, opcodes 0x89 and 0x8B) and the server distance logic are not covered.",
+      "expected_reference": "Chat line as quoted in layout_source; log mode and prompt not yet observed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "zone-msg-hotcold-104-8652",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 8652)",
+            "value": 41420
+          }
+        ]
+      },
+      "layout_source": "Pinned game 30261102_0. Dialog DAT file id 6524 (ROM/24/41.DAT, sha256 d2027ef2b84c63e3ac2cababd2eb7a259535acc53e993de3a7a34d8beb57611d) entry 8652: \"Kweh! Kweh! Kwehhh! (You've found a treasure chest!)\" Read with the zone-dialog XOR table layout of ffxi-dat/src/dmsg.rs. 0x02A layout as zone-msg-brenner-44-7522 (UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Research docs/chocobo-dig-zone-text-research-20261202.md (survey-f8a8-w23).",
+      "values_note": "Zone 104 (Jugner Forest) message 8652; UniqueNo, ActIndex and num[] are zero. The line has no number parameter.",
+      "staging": {
+        "zone": 104,
+        "note": "!zone 104 (Jugner Forest), then inject on each client. The same block exists in zones 102, 103, 108, 109, 117, 118 and 119 at other ids; see the research doc."
+      },
+      "limits": "Text line only. The map marker (global actor event 901, opcodes 0x89 and 0x8B) and the server distance logic are not covered.",
+      "expected_reference": "Chat line as quoted in layout_source; log mode and prompt not yet observed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "zone-msg-hotcold-104-8653",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 8653)",
+            "value": 41421
+          }
+        ]
+      },
+      "layout_source": "Pinned game 30261102_0. Dialog DAT file id 6524 (ROM/24/41.DAT, sha256 d2027ef2b84c63e3ac2cababd2eb7a259535acc53e993de3a7a34d8beb57611d) entry 8653: \"You cannot open that treasure chest.\" Read with the zone-dialog XOR table layout of ffxi-dat/src/dmsg.rs. 0x02A layout as zone-msg-brenner-44-7522 (UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Research docs/chocobo-dig-zone-text-research-20261202.md (survey-f8a8-w23).",
+      "values_note": "Zone 104 (Jugner Forest) message 8653; UniqueNo, ActIndex and num[] are zero. The line has no number parameter.",
+      "staging": {
+        "zone": 104,
+        "note": "!zone 104 (Jugner Forest), then inject on each client. The same block exists in zones 102, 103, 108, 109, 117, 118 and 119 at other ids; see the research doc."
+      },
+      "limits": "Text line only. The map marker (global actor event 901, opcodes 0x89 and 0x8B) and the server distance logic are not covered.",
+      "expected_reference": "Chat line as quoted in layout_source; log mode and prompt not yet observed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "zone-msg-hotcold-104-8654",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 8654)",
+            "value": 41422
+          }
+        ]
+      },
+      "layout_source": "Pinned game 30261102_0. Dialog DAT file id 6524 (ROM/24/41.DAT, sha256 d2027ef2b84c63e3ac2cababd2eb7a259535acc53e993de3a7a34d8beb57611d) entry 8654: \"Your chocobo seems a little fatigued.\" Read with the zone-dialog XOR table layout of ffxi-dat/src/dmsg.rs. 0x02A layout as zone-msg-brenner-44-7522 (UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Research docs/chocobo-dig-zone-text-research-20261202.md (survey-f8a8-w23).",
+      "values_note": "Zone 104 (Jugner Forest) message 8654; UniqueNo, ActIndex and num[] are zero. The line has no number parameter.",
+      "staging": {
+        "zone": 104,
+        "note": "!zone 104 (Jugner Forest), then inject on each client. The same block exists in zones 102, 103, 108, 109, 117, 118 and 119 at other ids; see the research doc."
+      },
+      "limits": "Text line only. The map marker (global actor event 901, opcodes 0x89 and 0x8B) and the server distance logic are not covered.",
+      "expected_reference": "Chat line as quoted in layout_source; log mode and prompt not yet observed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "zone-msg-hotcold-104-8655",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 8655)",
+            "value": 41423
+          }
+        ]
+      },
+      "layout_source": "Pinned game 30261102_0. Dialog DAT file id 6524 (ROM/24/41.DAT, sha256 d2027ef2b84c63e3ac2cababd2eb7a259535acc53e993de3a7a34d8beb57611d) entry 8655: \"Your chocobo refuses to dig any more. Perhaps you should try another day.\" Read with the zone-dialog XOR table layout of ffxi-dat/src/dmsg.rs. 0x02A layout as zone-msg-brenner-44-7522 (UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Research docs/chocobo-dig-zone-text-research-20261202.md (survey-f8a8-w23).",
+      "values_note": "Zone 104 (Jugner Forest) message 8655; UniqueNo, ActIndex and num[] are zero. The line has no number parameter.",
+      "staging": {
+        "zone": 104,
+        "note": "!zone 104 (Jugner Forest), then inject on each client. The same block exists in zones 102, 103, 108, 109, 117, 118 and 119 at other ids; see the research doc."
+      },
+      "limits": "Text line only. The map marker (global actor event 901, opcodes 0x89 and 0x8B) and the server distance logic are not covered.",
+      "expected_reference": "Chat line as quoted in layout_source; log mode and prompt not yet observed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "zone-msg-hotcold-104-8656",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 8656)",
+            "value": 41424
+          }
+        ]
+      },
+      "layout_source": "Pinned game 30261102_0. Dialog DAT file id 6524 (ROM/24/41.DAT, sha256 d2027ef2b84c63e3ac2cababd2eb7a259535acc53e993de3a7a34d8beb57611d) entry 8656: \"You cannot retrieve the treasure chest just yet. Try again in a few moments.\" Read with the zone-dialog XOR table layout of ffxi-dat/src/dmsg.rs. 0x02A layout as zone-msg-brenner-44-7522 (UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Research docs/chocobo-dig-zone-text-research-20261202.md (survey-f8a8-w23).",
+      "values_note": "Zone 104 (Jugner Forest) message 8656; UniqueNo, ActIndex and num[] are zero. The line has no number parameter.",
+      "staging": {
+        "zone": 104,
+        "note": "!zone 104 (Jugner Forest), then inject on each client. The same block exists in zones 102, 103, 108, 109, 117, 118 and 119 at other ids; see the research doc."
+      },
+      "limits": "Text line only. The map marker (global actor event 901, opcodes 0x89 and 0x8B) and the server distance logic are not covered.",
+      "expected_reference": "Chat line as quoted in layout_source; log mode and prompt not yet observed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "zone-msg-hotcold-104-8657",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone 104 message 8657)",
+            "value": 41425
+          }
+        ]
+      },
+      "layout_source": "Pinned game 30261102_0. Dialog DAT file id 6524 (ROM/24/41.DAT, sha256 d2027ef2b84c63e3ac2cababd2eb7a259535acc53e993de3a7a34d8beb57611d) entry 8657: \"KWEHHHHHH!!! (You've hit the jackpot!)\" Read with the zone-dialog XOR table layout of ffxi-dat/src/dmsg.rs. 0x02A layout as zone-msg-brenner-44-7522 (UniqueNo 4, num[4] i32 at 8, ActIndex 24, MesNum 26). Research docs/chocobo-dig-zone-text-research-20261202.md (survey-f8a8-w23).",
+      "values_note": "Zone 104 (Jugner Forest) message 8657; UniqueNo, ActIndex and num[] are zero. The line has no number parameter.",
+      "staging": {
+        "zone": 104,
+        "note": "!zone 104 (Jugner Forest), then inject on each client. The same block exists in zones 102, 103, 108, 109, 117, 118 and 119 at other ids; see the research doc."
+      },
+      "limits": "Text line only. The map marker (global actor event 901, opcodes 0x89 and 0x8B) and the server distance logic are not covered.",
+      "expected_reference": "Chat line as quoted in layout_source; log mode and prompt not yet observed.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
     }
   ],
   "gaps": [
@@ -24186,9 +24582,32 @@
       "family": "activities",
       "owner_bead": "kuluu-next-f6s0.27.4",
       "fixture_group": "chocobo-raising-synthetic",
-      "fixture_kind": "event-overlay",
+      "fixture_kind": "event-overlay+packet-injection",
       "fixture": "keturah-talk-546-550",
-      "route": "Overlay on Keturah cycling events 546-550. The field marker and dig feedback are not producible."
+      "route": "Overlay on Keturah cycling events 546-550 for the menus. For the field text, !zone 104 and inject zone-msg-hotcold-104-8646 to 8657 (zone 104 messages; other Hot and Cold zones use other ids, see docs/chocobo-dig-zone-text-research-20261202.md). The marker (event 901, opcodes 0x89/0x8B) and the distance logic are not producible on LSB.",
+      "also_fixtures": [
+        "zone-msg-hotcold-104-8646",
+        "zone-msg-hotcold-104-8647",
+        "zone-msg-hotcold-104-8648",
+        "zone-msg-hotcold-104-8649",
+        "zone-msg-hotcold-104-8650",
+        "zone-msg-hotcold-104-8651",
+        "zone-msg-hotcold-104-8652",
+        "zone-msg-hotcold-104-8653",
+        "zone-msg-hotcold-104-8654",
+        "zone-msg-hotcold-104-8655",
+        "zone-msg-hotcold-104-8656",
+        "zone-msg-hotcold-104-8657"
+      ],
+      "trial_fixtures": [
+        "keturah-talk-546-550",
+        "zone-msg-hotcold-104-8646",
+        "zone-msg-hotcold-104-8647",
+        "zone-msg-hotcold-104-8648",
+        "zone-msg-hotcold-104-8649",
+        "zone-msg-hotcold-104-8650",
+        "zone-msg-hotcold-104-8651"
+      ]
     },
     {
       "scenario": "Adventuring Fellow: earn Fellow Points and exchange them for fellow items",

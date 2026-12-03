@@ -291,6 +291,17 @@ class BallistaBrennerTrialFixtures(unittest.TestCase):
         packet = self.packet('zone-msg-brenner-44-7602')
         self.assertEqual((int.from_bytes(packet[8:12], 'little'), int.from_bytes(packet[12:16], 'little')), (2, 300))
 
+    def test_hot_and_cold_zone_text(self):
+        registry = provider.load_registry()
+        gap = next(g for g in registry['gaps'] if g['scenario'].startswith('Chocobo Hot and Cold: field marker'))
+        for mid in range(8646, 8658):
+            fixture_id = f'zone-msg-hotcold-104-{mid}'
+            packet = self.packet(fixture_id)
+            self.assertEqual((packet[0], len(packet)), (0x2A, 64))
+            self.assertEqual(int.from_bytes(packet[26:28], 'little'), 0x8000 + mid)
+            self.assertIn(fixture_id, gap['also_fixtures'])
+            self.assertEqual(provider.fixture(registry, fixture_id)['lock_bundle'], 'kuluu-next-9mxi')
+
     def test_battle_messages_0x029(self):
         for mid in (124, 133, 399, 65):
             for kind, tar in (('self', 14), ('other', 13)):
