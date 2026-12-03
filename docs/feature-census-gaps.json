@@ -2572,7 +2572,7 @@
    "owner_bead": "kuluu-next-f6s0.27.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research only (282a936a); paired trial kuluu-next-f6s0.27.6.1 open",
+   "state": "partial: static research only (282a936a); paired trial kuluu-next-f6s0.27.6.1 open | 2026-12-03 survey-5ef9-w10: Kuluu stops at the quill numeric entry (yxn4.7); toteboard also needs kuluu-next-f6s0.27.46",
    "triage": {
     "fixture_group": "chocobo-racing",
     "reachable_on_xi_trial": "yes (scripts present): globals/hobbies/chocobo_racing/betting.lua, toteboard.lua, chocobucks.lua; ENABLE_CHOCOBO_RACING = true.",
@@ -2614,7 +2614,8 @@
     "npc: Chocobet open counter: toteboard odds and countdowns"
    ],
    "static_triage_2026_12_01": "class a: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): event opcode 0xB4 sub 0x0F/0x10 opens/closes layout chocobor (0x1020aa40/0x1020aae0), sub 0x11/0x12 racecard; c2s 0x09B kind 1 and s2c 0x073 reply (0x100ec280). Clerks 17064070-17064094 zone 70 events 212-337. Ticket purchase and redeem are event dialogue. Related rows: Chocobet open counter menu, entrant list card, toteboard odds. Needs a 0x073 fixture: kuluu-next-f6s0.27.8.1 (bundle kuluu-next-9mxi). | survey-e1c4-xv static, pin 4cb22de, game 30261102_0 (full comment on owner Bead 2026-12-01): Clerks 17064070-17064094 run one event (212..337) holding both windows: B4 11 opens the racecard, B4 0F the odds board, operands Work_Zone[9]/[7]. c2s 0x09B (Param, Kind 1 board/2 racecard). s2c 0x073 (0x100ec280) Ident u32@8 race/grade, 28 u16 odds in quinella order with 4 colour tiers; headers ROM/97/38.DAT 100-102. Opcode 0xBF reads s2c 0x069, not 0x074. Fixture hex chocobet-odds-0x073 on kuluu-next-f6s0.27.8.1; stage an event overlay on clerk 17064070 event 212 and inject after the window opens. Kuluu has no 0x073/0x074 decode and skips B4 0F/10/11/12.",
-   "observation_2026_12_02": "survey-e1c4-zp static research docs/chocobet-research-20261202.md (282a936a): event 212 menu/purchase and 221 redeem decoded; Kuluu stops at the quill numeric input 0x71/0x11 (owner yxn4.7); paired trial kuluu-next-f6s0.27.6.1 (lock); no rows until paired"
+   "observation_2026_12_02": "survey-e1c4-zp static research docs/chocobet-research-20261202.md (282a936a): event 212 menu/purchase and 221 redeem decoded; Kuluu stops at the quill numeric input 0x71/0x11 (owner yxn4.7); paired trial kuluu-next-f6s0.27.6.1 (lock); no rows until paired",
+   "needs": "kuluu-next-yxn4.7"
   },
   {
    "family": "activities",
@@ -2703,7 +2704,8 @@
     "npc: Chocobo raising: egg and chick scene model",
     "npc: Chocobo raising: naming flow word lists and completion",
     "npc: Chocobo raising: VCS debug chocobo growth-stage control (event 0x9D 07)"
-   ]
+   ],
+   "needs": "kuluu-next-f6s0.27.7.4"
   },
   {
    "family": "activities",
@@ -2722,7 +2724,8 @@
     "reachable_on_xi_trial": "yes",
     "staging": "Raised chocobo via GM debug menu; compare condition view, care plan and schedule rows.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "needs": "kuluu-next-f6s0.27.7.4"
   },
   {
    "family": "activities",
@@ -2741,7 +2744,8 @@
     "reachable_on_xi_trial": "yes",
     "staging": "Disposable raised chocobo; restore char_chocobos after the run.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "needs": "kuluu-next-f6s0.27.7.4"
   },
   {
    "family": "activities",
@@ -2760,7 +2764,8 @@
     "reachable_on_xi_trial": "yes",
     "staging": "Raised chocobo; reopen the trainer menu twice per client.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "needs": "kuluu-next-f6s0.27.7.4"
   },
   {
    "family": "activities",
@@ -7013,7 +7018,8 @@
     "reachable_on_xi_trial": "lock server or synthetic provider",
     "staging": "NPC entity update with the allegiance byte set.",
     "triaged": "survey-5ef9-w5 2026-12-03"
-   }
+   },
+   "needs": "kuluu-next-f6s0.27.2.23"
   },
   {
    "family": "nameplate",
@@ -13079,7 +13085,8 @@
     "npc: Michaela synthetic event 405 engraving confirmation",
     "activities: Michaela (Chocobo Circuit 70) events 404/405: trophy stand greeting, menu and explanation lines (synthetic provider)"
    ],
-   "resolution_reason": "survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Michaela 17064140 events 404/405 contain no 0xB4 or 0xBF instruction; generic event dialogue; fixture michaela-talk-404-405."
+   "resolution_reason": "survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Michaela 17064140 events 404/405 contain no 0xB4 or 0xBF instruction; generic event dialogue; fixture michaela-talk-404-405.",
+   "needs": "kuluu-next-f6s0.27.78"
   },
   {
    "family": "activities",
@@ -17572,7 +17579,8 @@
     "discovered": "2026-12-02 survey-485f-h72 (FM-C5)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-8nbt"
   },
   {
    "family": "menus-level-2",
@@ -17903,7 +17911,8 @@
     "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "reason": "After !instance 7300 nothing printed in either client. Find a trigger for the time-limit lines, a cell use and a floor transfer, then record both clients.",
-   "observation_2026_12_02_w47": "Entry icons paired (w47). Nothing else prints after entry."
+   "observation_2026_12_02_w47": "Entry icons paired (w47). Nothing else prints after entry.",
+   "needs": "kuluu-next-f6s0.27.79"
   },
   {
    "family": "content",
@@ -17996,7 +18005,8 @@
    },
    "scenario": "Trust dismissal messages and model despawn on battlefield entry",
    "state": "open: survey-5ef9-w4 2026-12-03: needs kuluu-next-f6s0.51 removed: the needs named the owner observation Bead kuluu-next-f6s0.51; lane xi-trial needs only a Trust cipher character and a battlefield entry. | Earlier: open",
-   "basis": "Not attempted. Orb battlefields need Burning Circle trade staging in both clients; mission battles need event menus; the zone must also allow Trusts. Record a reachable battle first."
+   "basis": "Not attempted. Orb battlefields need Burning Circle trade staging in both clients; mission battles need event menus; the zone must also allow Trusts. Record a reachable battle first.",
+   "needs": "kuluu-next-f6s0.65"
   },
   {
    "family": "trust",
@@ -19490,7 +19500,7 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "open | 2026-12-03 survey-5ef9-w10: rod break and other-race part runnable on xi-trial now (runsheet docs/xi-trial-groups-runsheet-survey-5ef9-20261203.md); monster and fsh7-9 need provider kuluu-next-f6s0.29.19 — split on the next pair",
    "reason": "Collect rare results and a second race; Hume M 62 matched, 60 differs.",
    "residual_of": "craft: Release delay after the fight resolves (3.25 s) with packet timestamps",
    "triage": {
