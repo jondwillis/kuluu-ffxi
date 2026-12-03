@@ -4455,7 +4455,7 @@
    "owner_bead": "kuluu-next-vxne.6.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: 2026-12-03 (survey-962a) split from the paired idle and engaged part; no weapon skill was run with Weapon Effect ON and OFF in either client. Reachable on xi-trial with the relic-weapon-glow recipe and a mob in West Ronfaure (w97 found the reference could not target a Forest Hare: 'Unable to see').",
+   "state": "open: 2026-12-03 (survey-962a) split from the paired idle and engaged part; no weapon skill was run with Weapon Effect ON and OFF in either client. Reachable on xi-trial with the relic-weapon-glow recipe and a mob in West Ronfaure (w97 found the reference could not target a Forest Hare: 'Unable to see'). | survey-4ce9 2026-12-03: needs a spawned mob; routed to lock bundle kuluu-next-obdg.2 (runsheet docs/lock-bundle-obdg2-runsheet-20261203.md)",
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: weapons with glow need relic/empyrean items via !additem",
@@ -4497,7 +4497,8 @@
    "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: not observed; zone 230 has no mobs and a !fafnir spawn killed a bystander. Needs xi-survey under server:lock, or an outdoor zone with a weak mob, both chars given a glowing weapon (Spharai staged on the reference char only).",
    "observation_2026_12_02": "survey-e1c4-ya 2026-12-01 lock trial: MNK 99 Spharai (18264, 19746) drawn and engaged in the reference shows no visible glow with Weapon Effect ON; Config toggle not driven; dynamic mob spawned at level 255 (set minLevel/maxLevel first). Next: a mythic/empyrean weapon with visible glow. | survey-e1c4-zg static docs/weapon-effect-research-20261202.md: gate at draw start only, every actor, ungated sheathe; trial kuluu-next-vxne.6.12 for observer scope, sub hand, WS, re-arm. | survey-e1c4-zj vxne.6.12 trial (docs/weapon-effect-scope-paired-observations-20261202.json, 3d78a369): A re-confirmed, C matched, E sub-hand different; B Kuluu half, D observer, F re-arm, G fishing unobserved (vxne.6.12 stays open)",
    "observation_2026_12_03": "w97 2026-12-03 (survey-f8a8-w97): re-trial with Fermion Sword on WAR 99, West Ronfaure: ON engaged glow in the reference and hilt only in Kuluu; OFF while drawn keeps the reference loop; redraw with OFF no glow in either; see docs/config-weapon-effect-w97-20261203.json. NIN sub hand and weapon skill not rerun.",
-   "residual_of": "Config > Misc. 3: Weapon Effect ON/OFF gates the drawn and engaged weapon glow, including OFF while drawn (paired part)"
+   "residual_of": "Config > Misc. 3: Weapon Effect ON/OFF gates the drawn and engaged weapon glow, including OFF while drawn (paired part)",
+   "needs": "kuluu-next-obdg.2"
   },
   {
    "family": "config",
@@ -19100,7 +19101,7 @@
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 4,
    "confidence": "exists",
-   "state": "open (survey-fx9 2026-12-02): split from the 0x1A colour gap; needs a lock-server monster spawn | survey-f8a8-w102 2026-12-03: static: animation 271, effect file 0xAF0+271; the only natural caster on xi-trial is Waraxe_Beak (zone 77, scripted NM spawntype 128, spell list 55). GM mob spawns are outside the xi-trial rules, so it needs an injected 0x028 Breakga cast from a mob in the synthetic batch kuluu-next-ak76 (or a lock-server spawn). | survey-f8a8-w103 2026-12-03: not reached; no s2c 0x028 Breakga fixture exists",
+   "state": "open (survey-fx9 2026-12-02): split from the 0x1A colour gap; needs a lock-server monster spawn | survey-f8a8-w102 2026-12-03: static: animation 271, effect file 0xAF0+271; the only natural caster on xi-trial is Waraxe_Beak (zone 77, scripted NM spawntype 128, spell list 55). GM mob spawns are outside the xi-trial rules, so it needs an injected 0x028 Breakga cast from a mob in the synthetic batch kuluu-next-ak76 (or a lock-server spawn). | survey-f8a8-w103 2026-12-03: not reached; no s2c 0x028 Breakga fixture exists | survey-4ce9 2026-12-03: alternative route is a !spawnmob caster in lock bundle kuluu-next-obdg.2; castSpell untested, so needs stays ak76",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lock-server",
@@ -19289,14 +19290,15 @@
    "owner_bead": "kuluu-next-fk50.31",
    "priority": 3,
    "confidence": "likely",
-   "state": "open: residual of the distortion gap, split 2026-12-03 survey-19ec-ds2; no rendered mob fixture on xi-trial, and four single-frame reference draw logs during Chakra caught no ring-class copy",
+   "state": "open: residual of the distortion gap, split 2026-12-03 survey-19ec-ds2; no rendered mob fixture on xi-trial, and four single-frame reference draw logs during Chakra caught no ring-class copy | survey-4ce9 2026-12-03: needs a spawned mob; routed to lock bundle kuluu-next-obdg.2 (runsheet docs/lock-bundle-obdg2-runsheet-20261203.md)",
    "residual_of": "world-render: Screen-space distortion drawn by visual effects",
    "basis": "Residual of the distortion gap; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json",
    "triage": {
     "fixture_group": "effects-distortion",
     "provider": "reachable-with-staging",
     "staging": "Cast Slow 56, Silence 59 (0x22) and Paralyze 58, Bind 258 (0x00100000) on a rendered mob, or take a longer Chakra draw-log series: touch draws.txt.go every second from the cast for 6 s and keep each file. Kuluu has no draw log, so compare frames."
-   }
+   },
+   "needs": "kuluu-next-obdg.2"
   },
   {
    "family": "content",
