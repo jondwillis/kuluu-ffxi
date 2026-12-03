@@ -2861,9 +2861,9 @@
     "npc: Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)",
     "npc: Script 0x5D music volume fade before the next event song (Port San d'Oria cs 17: fade to 0 over 100 frames, then song 159)",
     "npc: Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)",
-    "Event song onset and restore timing at matched dialog pacing: restore starts at the same point after the last dialog and the onset-to-restore span agrees (cs 70, cs 22, cs 17, cs 33)",
-    "Event script 0x5C song change: old track fade-out, gap and new-track level (cs 22, cs 70, cs 17, cs 33, cs 104)",
-    "Lower Jeuno cs 104 end-of-event music restore at the current time of day (110, 127, 110)"
+    "npc: Event song onset and restore timing at matched dialog pacing: restore starts at the same point after the last dialog and the onset-to-restore span agrees (cs 70, cs 22, cs 17, cs 33)",
+    "npc: Event script 0x5C song change: old track fade-out, gap and new-track level (cs 22, cs 70, cs 17, cs 33, cs 104)",
+    "npc: Lower Jeuno cs 104 end-of-event music restore at the current time of day (110, 127, 110)"
    ],
    "observation_2026_12_02": "survey-e1c4-zi static docs/event-music-research-20261202.md: 8 slots, four writers, no client restore, one transition task; Beads zm81.24 (0x9A), .25 (B0/B1), .26 (0x060), trial .27.",
    "residual": "kuluu-next-zm81.31"
