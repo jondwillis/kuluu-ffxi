@@ -1963,7 +1963,9 @@
       "id": "ballista-0x0e6-mode3-rook",
       "kind": "packet-injection",
       "census_gaps": [
-        "Ballista: Scout, Sprint and Rook location with and without a Petra"
+        "Ballista: Scout, Sprint and Rook location with and without a Petra",
+        "Ballista: Scout location with and without a Petra",
+        "Ballista: Sprint location with and without a Petra"
       ],
       "owner_bead": "kuluu-next-f6s0.27.2",
       "packet": {
@@ -2030,7 +2032,9 @@
       "id": "ballista-0x0e6-mode3-no-rook",
       "kind": "packet-injection",
       "census_gaps": [
-        "Ballista: Scout, Sprint and Rook location with and without a Petra"
+        "Ballista: Scout, Sprint and Rook location with and without a Petra",
+        "Ballista: Scout location with and without a Petra",
+        "Ballista: Sprint location with and without a Petra"
       ],
       "owner_bead": "kuluu-next-f6s0.27.2",
       "packet": {
@@ -5421,7 +5425,8 @@
       "id": "rabao-segment-exchange-2001",
       "kind": "event-overlay",
       "census_gaps": [
-        "Odyssey: collect the additional Mog Segment award at the Otherworldly Vortex"
+        "Odyssey: collect the additional Mog Segment award at the Otherworldly Vortex",
+        "Odyssey: purchase and use a Moogle Amplifier and observe reinforcement points from one Gaol foray"
       ],
       "owner_bead": "kuluu-next-f6s0.28.14.1",
       "zone": {
@@ -19008,7 +19013,9 @@
       "kind": "packet-injection",
       "census_gaps": [
         "Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
-        "Ballista: Scout, Sprint and Rook location with and without a Petra"
+        "Ballista: Scout, Sprint and Rook location with and without a Petra",
+        "Ballista: Scout location with and without a Petra",
+        "Ballista: Sprint location with and without a Petra"
       ],
       "owner_bead": "kuluu-next-f6s0.27.2.16",
       "packet": {
@@ -19042,7 +19049,9 @@
       "kind": "packet-injection",
       "census_gaps": [
         "Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
-        "Ballista: Scout, Sprint and Rook location with and without a Petra"
+        "Ballista: Scout, Sprint and Rook location with and without a Petra",
+        "Ballista: Scout location with and without a Petra",
+        "Ballista: Sprint location with and without a Petra"
       ],
       "owner_bead": "kuluu-next-f6s0.27.2.16",
       "packet": {
@@ -23129,7 +23138,8 @@
       "id": "odyssey-gaol-amplifier-line-7259",
       "kind": "gm-command",
       "census_gaps": [
-        "Odyssey: qualify for the next enhanced amplifier after three consecutive reinforcement-point battles"
+        "Odyssey: qualify for the next enhanced amplifier after three consecutive reinforcement-point battles",
+        "Odyssey: purchase and use a Moogle Amplifier and observe reinforcement points from one Gaol foray"
       ],
       "owner_bead": "kuluu-next-f6s0.27.10",
       "commands": [
@@ -23986,8 +23996,13 @@
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27.10",
       "fixture_group": "unsupported-content-provider",
-      "fixture_kind": "not-yet-producible",
-      "reason": "No packet contract or event identified (Rabao fid 6667 vocabulary only)."
+      "fixture_kind": "event-overlay",
+      "fixture": "rabao-segment-exchange-2001",
+      "also_fixtures": [
+        "odyssey-gaol-amplifier-line-7259"
+      ],
+      "route": "Rabao Pilgrim Moogle overlay starts the pinned menu events 2000-2010 (amplifier menu 12208 and 12239 lines, fid 6667). Stage the Moogle Amplifier as status effect 629 with !addeffect and print the Gaol qualification line with odyssey-gaol-amplifier-line-7259 (Sheol/Gaol zone text 7259, overlay_id 1025). Lock bundles kuluu-next-9mxi and kuluu-next-4y3c.",
+      "limits": "Text and menus only. Purchase reply, segment deduction, reinforcement points and the three-battle counter are server state. Retail-only after the text trial: the counter and the enhanced item id."
     },
     {
       "scenario": "Odyssey: qualify for the next enhanced amplifier after three consecutive reinforcement-point battles",
@@ -23999,9 +24014,22 @@
       "fixture": "odyssey-gaol-amplifier-line-7259"
     },
     {
-      "scenario": "Ballista: Scout, Sprint and Rook location with and without a Petra",
+      "scenario": "Ballista: Scout location with and without a Petra",
       "family": "instances",
-      "owner_bead": "kuluu-next-f6s0.27.2",
+      "owner_bead": "kuluu-next-f6s0.27.2.2",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "packet-injection",
+      "route": "Inject 0x0E6 mode 3 (u16@4 = 193) with nonzero RookUniqueNo for the bearing line and with 0 for the no-Rook line. Zone text 7389/7390 (Petra toggle) needs a Ballista zone and is not staged.",
+      "fixture": "ballista-0x0e6-mode3-rook",
+      "also_fixtures": [
+        "zone-msg-ballista-104-7389",
+        "zone-msg-ballista-104-7390"
+      ]
+    },
+    {
+      "scenario": "Ballista: Sprint location with and without a Petra",
+      "family": "instances",
+      "owner_bead": "kuluu-next-f6s0.27.2.2",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "packet-injection",
       "route": "Inject 0x0E6 mode 3 (u16@4 = 193) with nonzero RookUniqueNo for the bearing line and with 0 for the no-Rook line. Zone text 7389/7390 (Petra toggle) needs a Ballista zone and is not staged.",
@@ -24178,8 +24206,16 @@
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27.2",
       "fixture_group": "fellow-provider",
-      "fixture_kind": "not-yet-producible",
-      "reason": "Summon goes through the signal pearl item and a summoned-fellow entity (0x00E replay); no fellow-specific refusal text and no eligible-area list exist in the pinned DATs. An overlay cannot produce it: summoning is item-use and spawn logic on the map server, not an NPC event. Smallest alternative: a 0x00E fellow spawn packet recipe (layout from the pinned reader) in the unsupported-content-provider group, plus GM allegiance staging for the Allied Tag refusal."
+      "fixture_kind": "packet-injection",
+      "fixture": "fellow-0x00e-spawn-zone102",
+      "also_fixtures": [
+        "zone-msg-fellow-refusal-102-6403",
+        "zone-msg-fellow-refusal-102-6633",
+        "zone-msg-fellow-refusal-102-8004",
+        "zone-msg-fellow-refusal-102-12385"
+      ],
+      "route": "Zone 102 visit: inject the 0x00E fellow spawn for the summoned-fellow entity, then the 0x02A refusal lines 6403, 6633, 8004 and 12385. Use !setallegiance for the Allied Tag state. Lock bundle kuluu-next-43ya, member kuluu-next-f6s0.27.2.7.",
+      "limits": "Signal pearl item use and the server decision are not simulated. The Allied Tag refusal line id is not in the pinned DATs; the retail capture of that refusal stays open."
     },
     {
       "scenario": "Chocobo Racing: combine same-type race trophies into one display",
@@ -24760,6 +24796,79 @@
         "turnclip-0x00e-dir0"
       ],
       "route": "Lock server, Bastok Markets (!zone 235). Type the three !inject lines from `synthetic_provider.py inject-command turnclip-0x00e-spawn-2712 turnclip-0x00e-dir32 turnclip-0x00e-dir0` one at a time with 3 s between them, in each client. Record frames of the actor (36 fps) through each turn. Half-clip rule: @tl0 plays the first half of its clip and @tr0 the second half. Covers the mode nibble only; the loop byte with bit 7 (ROM/192/98.DAT main, file 58829) has no trigger yet."
+    },
+    {
+      "scenario": "Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.60",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "event-overlay+packet-injection",
+      "fixture": "besieged-0x05e-region-info",
+      "fixtures": [
+        "besieged-0x05e-region-info",
+        "zone-msg-besieged-48-7773",
+        "zone-msg-besieged-48-7774",
+        "zone-msg-besieged-48-7777",
+        "zone-msg-besieged-48-7799",
+        "zone-msg-besieged-48-7816"
+      ],
+      "route": "Fixtures listed in census_gaps of each registry entry; see the lock bundle named in each fixture."
+    },
+    {
+      "scenario": "Maze Monger runes and vouchers",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.58",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "event-overlay+packet-injection",
+      "fixture": "maze-picker-chatnachoq-20030",
+      "fixtures": [
+        "maze-picker-chatnachoq-20030",
+        "maze-picker-shopfront-20001",
+        "maze-0x0ad-vouchers-runes"
+      ],
+      "route": "Fixtures listed in census_gaps of each registry entry; see the lock bundle named in each fixture."
+    },
+    {
+      "scenario": "Odyssey, Sortie and Domain Invasion gauges",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.64",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "packet-injection",
+      "fixture": "objective-countdown-hms",
+      "fixtures": [
+        "objective-countdown-hms",
+        "objective-phase-help-rows",
+        "di-fence-blue-naga"
+      ],
+      "route": "Fixtures listed in census_gaps of each registry entry; see the lock bundle named in each fixture."
+    },
+    {
+      "scenario": "Besieged: siege start, victory and defeat cutscenes with the music change in Al Zahbi",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.60",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "event-overlay+packet-injection",
+      "fixture": "besieged-cutscenes-alzahbi",
+      "fixtures": [
+        "besieged-cutscenes-alzahbi",
+        "music-0x05f-day-142",
+        "music-0x05f-night-142",
+        "music-0x05f-slot8-ignored"
+      ],
+      "route": "Fixtures listed in census_gaps of each registry entry; see the lock bundle named in each fixture."
+    },
+    {
+      "scenario": "Check window: Ballista chevron count and the \"checks your Ballista data\" line",
+      "family": "status",
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "packet-injection",
+      "fixture": "ballista-0x0c9-general-chevrons",
+      "fixtures": [
+        "ballista-0x0c9-general-chevrons",
+        "ballista-0x0c9-general-chevrons-flags0"
+      ],
+      "route": "Fixtures listed in census_gaps of each registry entry; see the lock bundle named in each fixture."
     }
   ]
 }
