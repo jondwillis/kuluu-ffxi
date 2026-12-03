@@ -27443,6 +27443,24 @@
    "reason": "The banner and sparkles look the same. The reference shows them about 9 s after the command (the attains-level chat line also arrives late). Kuluu shows them within about 1 s. Cause unknown. Three runs agree.",
    "identity": "november",
    "reason_class": "needs-fix"
-  }
+  },
+ {
+  "family": "config",
+  "scenario": "Config > Chat Filters: Tell spam and Shout/Yell spam rows send bits 11 and 12 of chatfilters_2",
+  "status": "matched",
+  "bead": "kuluu-next-1yjl.20",
+  "evidence": "docs/chat-filter-spam-rows-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu main c833cc80 binary sha256 7ccd783d minimal-ui 30 FPS; chars Surveysixr/Surveysixn, Southern San d'Oria, xi-trial, 2026-12-02; artifacts/survey-19ec-cf1/",
+  "identity": "november",
+  "reason": "Reference Tell spam ON gives chatfilters_2 +2048, Shout/Yell spam ON +4096 (1644544 with both); Kuluu with both ON reads 1644544."
+ },
+ {
+  "family": "config",
+  "scenario": "Config > Chat Filters: with Tell spam and Shout/Yell spam ON, ordinary shout and tell lines still print",
+  "status": "matched",
+  "bead": "kuluu-next-1yjl.20",
+  "evidence": "docs/chat-filter-spam-rows-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu main c833cc80 binary sha256 7ccd783d minimal-ui 30 FPS; chars Surveysixr/Surveysixn, Southern San d'Oria, xi-trial, 2026-12-02; artifacts/survey-19ec-cf1/",
+  "identity": "november",
+  "reason": "Both receivers print the sender's shout and tell lines with the spam rows ON. LSB sets no spam marker and the client never reads the spam bits; flagged-spam suppression is the Term Filter path (kuluu-next-vxne.39). The tell line format differs and is tracked by kuluu-next-iaz9."
+ }
  ]
 }

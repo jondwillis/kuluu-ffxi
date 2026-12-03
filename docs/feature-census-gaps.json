@@ -2710,7 +2710,7 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-02 survey-19ec-cf1: both spam rows send bits 11/12 equally and leave ordinary shout and tell lines visible in both clients (docs/chat-filter-spam-rows-paired-observations-20261202.json); flagged-spam suppression has no trigger on LSB and is the Term Filter path (kuluu-next-vxne.39). Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "partial: ENABLE_MOG_GARDEN = 1; Mog_Garden/npcs has only Ephemeral_Moogle_Garden, Green_Thumb_Moogle, Mog_Dinghy, Porter_Moogle scripts; Pond/Coppice/Mineral and furrow actors need verification.",

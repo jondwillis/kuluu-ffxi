@@ -1,0 +1,15 @@
+{
+ "session": "survey-19ec-cf1",
+ "date": "2026-12-02",
+ "bead": "kuluu-next-1yjl.20",
+ "identity": "reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, run-reference.py baseline, XI_CONTROL_PORT 54830; Kuluu main c833cc80 binary target/debug/kuluu sha256 7ccd783d (no Rust change since its build), run-client.py minimal-ui 30 FPS baseline menus, key drive 55830; xi-trial pair sv6ref1114/sv6nat1114 (Surveysixr id 20 reference, Surveysixn id 21 Kuluu), Southern San d'Oria, same position",
+ "fixture": "artifacts/survey-19ec-cf1/before.sql; restore.sql applied; chatfilters_1/2 read 0/1638400 on both chars after; accounts_sessions empty. Reference Tell and Shout/Yell spam rows set back to OFF through Config.",
+ "inputs": "Config > Chat Filters row 48 (Tell messages deemed spam) ON, row 49 (Shout/Yell messages deemed spam) ON, Config closed; then the other client sent /shout and /t lines.",
+ "result": {
+  "wire": "Reference Tell spam ON: chatfilters_2 1638400 -> 1640448 (+2048, bit 11); Shout/Yell spam ON: -> 1644544 (+4096, bit 12). Kuluu with both rows ON: 1638400 -> 1644544. Equal.",
+  "lines": "With both spam rows ON the reference receiver prints 'spamtest shout one', 'two' and the tell 'spamtest tell one' (chat_log modes 10 and 12 and the log bar); the Kuluu receiver prints 'spamtest shout three' and the tell in the log bar. Neither suppresses an ordinary line. LSB sets no spam marker, and static research shows the client never tests bits 41/42, so suppression of flagged lines has no trigger here; client-side spam matching is the Term Filter path (kuluu-next-vxne.39).",
+  "difference_noted": "Kuluu shows the incoming tell as '>>Name : text'; the reference bar shows 'Name>> text' (already tracked by kuluu-next-iaz9)."
+ },
+ "frames": "artifacts/survey-19ec-cf1/ref/ (s48_on, s49_on, rx1, rx2) and kuluu/ (k_s49_on, k_rx_shout_c, k_rx_tell_c); git-ignored",
+ "not_reached": "Unity (no Unity character), Hold seconds at other resize levels, Window routing for Tell/Party/Linkshell, System Lv and battle categories beyond earlier docs."
+}
