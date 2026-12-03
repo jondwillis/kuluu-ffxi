@@ -151,7 +151,7 @@ Reveal the actors first: `!exec for i=17924128,17924150 do local n=GetNPCByID(i)
 | 696 Ballista Scout | ak76 | `ballista-0x0e6-mode3-rook`, `-mode3-no-rook`, `zone-msg-ballista-104-7389`, `-7390` | 1. Inject mode 3 with a Rook (bearing line). 2. Inject with Rook 0. 3. Inject 7389 and 7390 (Petra obtained and lost lines). 4. Petra (w83): zone 104, `!setallegiance 3`, inject `ballista-0x0e6-mode2-petra3`, type `/echo <petra>`, try Sprint and Scout, inject the mode 3 Rook fixture again, then inject `ballista-0x0e6-mode2-petra0` and repeat. Control with `!setallegiance 0` | Chat and HUD screenshot | Same bearing and no-Rook lines. Petra count line and Sprint and Scout availability are unobserved. Conflict predicate unknown | `!setallegiance 1` |
 | 502 Temenos ??? | ak76 | `temenos-qqq-0x00e`; `marker-gate-0x00e-*`, zone 37 `!pos 588 0.5 57.5 37` | 1. `!zone 37`, second `!pos`. 2. Inject the 0x00E (actor 16929269). 3. Vary the animation byte with `render --set` | Still frame, saved graphics | Same ??? colour per animation byte | `!zone 230` |
 | 311 Maintenance | 2xn8 | GM only | 1. `!exec player:messageSystem(8,30)`. 2. `(35,30)`. 3. `(257)`, `(258)`, `(259)`. 4. Inject the 0x04D SERVER_MESSAGE setting. Space each 3 s | Chat screenshot per line | Same text and colour. Login-time notice is in G272 | none |
-| 766 Style Lock unlock | ak76 | Fixture `style-lock-0x11b-unlock-0` after `kuluu-next-vxne.45`. Until then: the wearer has an alternate body equipped. Render a 0x11B by hand: `render --base <hex> --set 4:u8=0` with the layout from `kuluu-next-vxne.44` | 1. Equip a Style Lock body on the wearer. 2. Inject s2c 0x11B byte +4 = 0. 3. Read Config Misc. 3. 4. Look at the wearer from the observer client | Screenshot per step, saved graphics | Same readback and look. Packet form: s2c 0x11B | Inject byte +4 = 1 to restore |
+| 766 Style Lock unlock | ak76 | `style-lock-0x11b-unlock-0` and `style-lock-0x11b-lock-1` (`kuluu-next-vxne.45`, size 8, byte +4). Section 7 has the full steps | 1. Set Style Lock Static with the Robe, equip another body on the wearer. 2. Capture Config Misc. 3 and both looks. 3. `inject-command style-lock-0x11b-unlock-0` on the wearer client only. 4. Capture again, wait 95 s. 5. Inject `-lock-1` | Screenshot per step, saved graphics; c2s packet log | Same readback and look. Packet is invented input: size 8 is a probe | Inject `style-lock-0x11b-lock-1` |
 
 ### Zones 70, 100, 102, 191, 283, 291, 16 (3D and timing)
 
@@ -164,7 +164,7 @@ Reveal the actors first: `!exec for i=17924128,17924150 do local n=GetNPCByID(i)
 | 617 wata sway | sgqb | Zone 102 `!pos 364.07 67.65 306.87 102` (wta2, heading 11); `!pos 379.45 51.86 294.24 102` (wta4, heading 139); `!pos 405.37 70.68 318.05 102` (wat7, heading 96) | 1. `!pos` to each pose, 3 s wait. 2. `camera_view.py` on both clients. 3. 30 fps burst 10 s per pose. 4. Weather 0, 6 (Wind) at Vana 07:52 and 23:00 (`!addtime`, `!setweather`) | `capture_windows.py` 30 fps, saved graphics | Spray drawn and sway equal, or not drawn in both | `!setweather 0`, `!addtime 0` |
 | 642 Generator kinds | sgqb | 0x2C poses: zone 191 `!pos -426.21 4.1 -4.3 191` (171), `-236.07 4.0 527.13 191` (11), `-472.81 4.43 192.19 191` (192). Yughott mist: `!pos 435 -38 -24 142`. Cure on self for 0x5C | 1. Visit each pose, camera step, 30 fps burst. 2. In 142 view the mist. 3. Cast Cure on self, capture the heal number | 30 fps burst, saved graphics | Kuluu has no 0x2C parser, so a missing effect is a known `needs-fix` row. Record the pose and the parser state | `!zone 230` |
 | 619 0x2E fade | sgqb | Zone 283 Silver Knife (near 10, far 40); zone 291 rp01 (near -583.1 -38.2 -101.1, far 129.9). Flag-set route after `kuluu-next-dwfc.5.16` | 1. Walk away from the emitter in steps of 10 yalms, 30 fps burst per step. 2. Both clients. Prior pairing saw no fade. | 30 fps, saved graphics | Same fade or same absence. Mark open until the action is identified | `!zone 230` |
-| 719 Effect stop 0x2D | sgqb | Zone 16, door `_0g1` (npcid 16843054, index 302). Row from `kuluu-next-dwfc.4.16`. Until then SQL by hand: `INSERT INTO npc_list` for zone 16 with the `_0g1` model and name | 1. `!zone 16`, second `!pos` near the door. 2. `!exec GetNPCByID(16843054):openDoor(20)`. 3. Start capture at t0 + 19 s. 4. Stop at t0 + 27 s. Both clients | 30 fps, saved graphics | Same tail: emission stops, live particles play out. Kuluu resolves no door sub-directory routine, expected `needs-fix` | `lock release` resets |
+| 719 Effect stop 0x2D | sgqb | Zone 16, door `_0g1` (npcid 16843054, index 302). `promyvion-door-0g1-open-close-exec`; fallback `promyvion-door-0g1-0x00e-open-8`, `-close-9` (`kuluu-next-dwfc.4.16`). The image publishes the door in `promyvion_holla/npcs.yaml` (content `cop`), so no SQL is needed. Section 7 has the full steps | 1. `!zone 16`, second `!pos -279.97 0.54 274 16`. 2. `!exec GetNPCByID(16843054):openDoor(20)`. 3. Start capture at t0 + 19 s. 4. Stop at t0 + 27 s. Both clients | 30 fps, saved graphics | Same tail: emission stops, live particles play out. Kuluu resolves no door sub-directory routine, expected `needs-fix` | `lock release` resets |
 
 ## 3. L2 lobby scenarios (G272, bundle 2xn8)
 
@@ -189,9 +189,8 @@ Expected: the same percentage and colour per loss step. Restore: stop the proxy,
 
 ## 5. Gap sections for the three resource-Bead gaps
 
-- G766: needs a 0x11B packet. Size and layout: read `kuluu-next-vxne.44` and the static triage `survey-e1c4-xi`. Observe the
-  Config Misc. 3 readback and the wearer and observer looks.
-- G719: needs the zone 16 `_0g1` row. Reference `docs/feature-census-gaps.json` index 719 `route_rs3` for model DAT, npcid and index.
+- G766: fixtures landed (`kuluu-next-vxne.45`). Steps in section 7.
+- G719: fixtures landed (`kuluu-next-dwfc.4.16`). The `_0g1` row needs no SQL: the image publishes it. Steps in section 7.
 - G619: needs the action that plays ROM9/6/116 (fid 693, sb01). Until `kuluu-next-dwfc.5.16` lands, only the zone emitters run.
 
 ## 6. After the hold
@@ -201,3 +200,22 @@ Expected: the same percentage and colour per loss step. Restore: stop the proxy,
 3. `python3 scripts/lease.py release` for each lease you took. Never use `--all`.
 4. Write `docs/lock-bundle-mixed-paired-observations-<date>.json`. Record per gap: status, reason class and the evidence paths.
 5. Comment on each bundle Bead and each owner Bead with the result path.
+
+## 7. Fixture steps for G766 and G719 (added by survey-f8a8-w86)
+
+Both steps run under bundle Beads that track their resource Beads: G766 under `kuluu-next-ak76`, G719 under `kuluu-next-sgqb`.
+Take the lease and lock as in section 1. Both clients use the baseline profile, saved graphics, 30 FPS, matched settings.
+
+### G766 Style Lock unlock, s2c 0x11B (bundle ak76)
+
+- Staging: any town. Wearer (client A) and observer (client B) stand 3 yalms apart. Wearer: Config Misc. 3 Style Lock = Static with the Robe worn, then equip a different body.
+- Inputs: (1) capture wearer Config Misc. 3 and the look from both clients. (2) On the wearer client type `python3 scripts/synthetic_provider.py inject-command style-lock-0x11b-unlock-0`. (3) Capture again. (4) Wait 95 s on the observer client, capture. (5) Inject `style-lock-0x11b-lock-1` to restore. Repeat with the clients swapped.
+- Captures, both clients: Config Misc. 3 screenshot, wearer and observer screenshot per step, c2s packet log (any reply to the injection).
+- Scoring rule: matched when both clients show the same Config readback (Normal after step 2, Static after step 5) and the same wearer and observer looks at each step. A difference gets a reason class. Packet size 8 and the lack of a server update to the observer are fixture limits: do not score them as client differences.
+
+### G719 Effect stop 0x2D, door _0g1 (bundle sgqb)
+
+- Staging: `!zone 16`, `!pos -279.97 0.54 274 16`, second `!pos` in zone. Check `!exec player:printToPlayer(tostring(GetNPCByID(16843054)))` does not print nil. If it prints nil, use the packet fallback.
+- Inputs: (1) idle in view of the door for 10 s. (2) Both clients: `!exec GetNPCByID(16843054):openDoor(20)` within 1 s of each other (t0). (3) At t0 + 19 s start a 30 fps burst on both. (4) The server sends animation 9 at t0 + 20 s. (5) Stop at t0 + 27 s. Fallback: inject `promyvion-door-0g1-0x00e-open-8`, wait 20 s, inject `-close-9`.
+- Captures, both clients: 30 fps burst t0 + 19 s to t0 + 27 s, the 0x00E packet log times, the audio of the close (se02 at about +0.83 s).
+- Scoring rule: matched when both clients stop spawning new particles at animation 9 and let live ones finish, or both draw none. Kuluu is expected to draw no swirl because it does not resolve the nested door routines: record `different` with reason class `needs-fix`.

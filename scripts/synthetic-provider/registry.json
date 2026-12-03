@@ -24472,6 +24472,301 @@
       "trials": [],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "promyvion-door-0g1-open-close-exec",
+      "kind": "gm-command",
+      "census_gaps": [
+        "Effect stop (0x2D) on a live generator or haze field"
+      ],
+      "owner_bead": "kuluu-next-dwfc.4.9",
+      "commands": [
+        "!zone 16",
+        "!pos -279.97 0.54 274 16 (then repeat !pos once in zone)",
+        "!exec player:printToPlayer(tostring(GetNPCByID(16843054)))  (must not print nil)",
+        "!exec GetNPCByID(16843054):openDoor(20)  (animation 8 at t0, animation 9 at t0 + 20 s)"
+      ],
+      "layout_source": "Zone 16 door _0g1: the LSB image data/zones/promyvion_holla/npcs.yaml (image 3177d4f6, LSB 73e01519) publishes actor 16843054 (script _0g1, display_name warp_01, at -279.966 0.538 280.030, look type door, door_id 828846175, entity_flags 6147, animation close_door, content cop); settings RESTRICT_CONTENT = 0 and ENABLE_COP = 1 load it, so no npc_list row or SQL is needed. Index 302 = 16843054 - 0x1000000 - 16 * 0x1000. door_id 828846175 = bytes 5F 30 67 31 = '_0g1'. Animation ids 8 open_door and 9 close_door: image data/enums/animation.yaml. Client side: 0x00E door look.size 2 at packet 0x30 and DoorId at packet 0x34, ffxi-proto/src/decode/entity.rs (LookData::DOOR_ID_BODY_OFFSET 0x30 body). Door NPC identity, model DAT ROM3/0/15.DAT (sha256 51189598ecf3855fdc801afa0e8a2b05700fcc73e2c1b836fa97e68f31f21663) and routines /d_ho/door/_0g1/{open,clos}: static triage route_rs3 of the census gap (survey-rs3, pin 4cb22de1, game 30261102_0). Server door animation: LSB CLuaBaseEntity::openDoor (image 73e01519) sets animation 8, then 9 after the delay; used here only as the trigger.",
+      "staging": {
+        "zone": 16,
+        "pos": [
+          -279.97,
+          0.54,
+          274.0,
+          64
+        ],
+        "note": "Promyvion-Holla (zone 16). Door at (-279.966, 0.538, 280.030). Place both characters about 6 yalms south at (-279.97, 0.54, 274.0), facing +Z (heading 64). After a cross-zone !pos issue a second in-zone !pos to fix the height. No SQL or overlay is staged: the image publishes the door itself. Check first with !exec player:printToPlayer(tostring(GetNPCByID(16843054))): nil means the door row is not loaded and the packet route is the only one."
+      },
+      "values_note": "Open delay 20 s: the capture window t0 + 19 s to t0 + 27 s covers the close (animation 9) and the particle tail. Type the command in both clients within 1 s of each other; capture from the same relative time.",
+      "probe_variant": "Whether the stop (0x2D) in /d_ho/door/_0g1/clos (wk0s) lets live particles play out, as the effects audit expects, in both clients. Close with no earlier open (animation 9 only) is a second probe.",
+      "expected_reference": "After animation 8 the swirl appears about 0.83 s later and the loop bursts about 1.4 s after that. From animation 9 no new maru or eis2 particle spawns; live particles finish their life with no hard cut; close sound se02 plays at about +0.83 s (route_rs3).",
+      "limits": "Client response to the door state only. The door sits at its unverified yaml position, which neither database holds a retail value for. Expected Kuluu result is needs-fix: zone_doors.rs loads only direct-child Schedulers of _0g1, so ws0s, wk0s and the generators in the nested directory do not resolve.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-sgqb"
+    },
+    {
+      "id": "promyvion-door-0g1-0x00e-open-8",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Effect stop (0x2D) on a live generator or haze field"
+      ],
+      "owner_bead": "kuluu-next-dwfc.4.9",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (_0g1)",
+            "value": 16843054
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex 302",
+            "value": 302
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position, 0x02 status, 0x04 general, 0x10 look)",
+            "value": 23
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -279.966
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.538
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 280.03
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "animation 8 = open_door",
+            "value": 8
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size 2 = door",
+            "value": 2
+          },
+          {
+            "offset": 52,
+            "type": "bytes",
+            "name": "DoorId '_0g1' (packet 0x34)",
+            "value": "5f306731"
+          }
+        ]
+      },
+      "layout_source": "Zone 16 door _0g1: the LSB image data/zones/promyvion_holla/npcs.yaml (image 3177d4f6, LSB 73e01519) publishes actor 16843054 (script _0g1, display_name warp_01, at -279.966 0.538 280.030, look type door, door_id 828846175, entity_flags 6147, animation close_door, content cop); settings RESTRICT_CONTENT = 0 and ENABLE_COP = 1 load it, so no npc_list row or SQL is needed. Index 302 = 16843054 - 0x1000000 - 16 * 0x1000. door_id 828846175 = bytes 5F 30 67 31 = '_0g1'. Animation ids 8 open_door and 9 close_door: image data/enums/animation.yaml. Client side: 0x00E door look.size 2 at packet 0x30 and DoorId at packet 0x34, ffxi-proto/src/decode/entity.rs (LookData::DOOR_ID_BODY_OFFSET 0x30 body). Door NPC identity, model DAT ROM3/0/15.DAT (sha256 51189598ecf3855fdc801afa0e8a2b05700fcc73e2c1b836fa97e68f31f21663) and routines /d_ho/door/_0g1/{open,clos}: static triage route_rs3 of the census gap (survey-rs3, pin 4cb22de1, game 30261102_0). Server door animation: LSB CLuaBaseEntity::openDoor (image 73e01519) sets animation 8, then 9 after the delay; used here only as the trigger.",
+      "values_note": "Animation 8 (open_door) on the real door actor.",
+      "probe_variant": "Fallback to the openDoor command: a client-side open without server state.",
+      "expected_reference": "Same as the exec route after animation 8: swirl and loop bursts start.",
+      "staging": {
+        "zone": 16,
+        "pos": [
+          -279.97,
+          0.54,
+          274.0,
+          64
+        ],
+        "note": "Promyvion-Holla (zone 16). Door at (-279.966, 0.538, 280.030). Place both characters about 6 yalms south at (-279.97, 0.54, 274.0), facing +Z (heading 64). After a cross-zone !pos issue a second in-zone !pos to fix the height. No SQL or overlay is staged: the image publishes the door itself. Check first with !exec player:printToPlayer(tostring(GetNPCByID(16843054))): nil means the door row is not loaded and the packet route is the only one."
+      },
+      "limits": "Fallback route. The map server keeps its own door state and never sees these packets; the first injection also shows the door to a client that has not received it. The server animation of the real door is not changed. Use only if the openDoor route fails.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-sgqb"
+    },
+    {
+      "id": "promyvion-door-0g1-0x00e-close-9",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Effect stop (0x2D) on a live generator or haze field"
+      ],
+      "owner_bead": "kuluu-next-dwfc.4.9",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo (_0g1)",
+            "value": 16843054
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex 302",
+            "value": 302
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position, 0x02 status, 0x04 general, 0x10 look)",
+            "value": 23
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -279.966
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": 0.538
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": 280.03
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "animation 9 = close_door",
+            "value": 9
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size 2 = door",
+            "value": 2
+          },
+          {
+            "offset": 52,
+            "type": "bytes",
+            "name": "DoorId '_0g1' (packet 0x34)",
+            "value": "5f306731"
+          }
+        ]
+      },
+      "layout_source": "Zone 16 door _0g1: the LSB image data/zones/promyvion_holla/npcs.yaml (image 3177d4f6, LSB 73e01519) publishes actor 16843054 (script _0g1, display_name warp_01, at -279.966 0.538 280.030, look type door, door_id 828846175, entity_flags 6147, animation close_door, content cop); settings RESTRICT_CONTENT = 0 and ENABLE_COP = 1 load it, so no npc_list row or SQL is needed. Index 302 = 16843054 - 0x1000000 - 16 * 0x1000. door_id 828846175 = bytes 5F 30 67 31 = '_0g1'. Animation ids 8 open_door and 9 close_door: image data/enums/animation.yaml. Client side: 0x00E door look.size 2 at packet 0x30 and DoorId at packet 0x34, ffxi-proto/src/decode/entity.rs (LookData::DOOR_ID_BODY_OFFSET 0x30 body). Door NPC identity, model DAT ROM3/0/15.DAT (sha256 51189598ecf3855fdc801afa0e8a2b05700fcc73e2c1b836fa97e68f31f21663) and routines /d_ho/door/_0g1/{open,clos}: static triage route_rs3 of the census gap (survey-rs3, pin 4cb22de1, game 30261102_0). Server door animation: LSB CLuaBaseEntity::openDoor (image 73e01519) sets animation 8, then 9 after the delay; used here only as the trigger.",
+      "values_note": "Animation 9 (close_door) on the real door actor. Inject about 20 s after the open fixture.",
+      "probe_variant": "Fallback to the openDoor command: the close step that runs wk0s with 0x2D.",
+      "expected_reference": "Same as the exec route after animation 9: no new particles, live ones finish.",
+      "staging": {
+        "zone": 16,
+        "pos": [
+          -279.97,
+          0.54,
+          274.0,
+          64
+        ],
+        "note": "Promyvion-Holla (zone 16). Door at (-279.966, 0.538, 280.030). Place both characters about 6 yalms south at (-279.97, 0.54, 274.0), facing +Z (heading 64). After a cross-zone !pos issue a second in-zone !pos to fix the height. No SQL or overlay is staged: the image publishes the door itself. Check first with !exec player:printToPlayer(tostring(GetNPCByID(16843054))): nil means the door row is not loaded and the packet route is the only one."
+      },
+      "limits": "Fallback route. The map server keeps its own door state and never sees these packets; the first injection also shows the door to a client that has not received it. The server animation of the real door is not changed. Use only if the openDoor route fails.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-sgqb"
+    },
+    {
+      "id": "style-lock-0x11b-unlock-0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Style Lock: server-initiated automatic unlock after an equipment-removal attack (s2c 0x11B)"
+      ],
+      "owner_bead": "kuluu-next-vxne.44",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x11B",
+        "name": "option reply, byte +4 sets option 0xbf (Style Lock: 0 Normal, 1 Static)",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Style Lock state (0 Normal, 1 Static)",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Reference 4cb22de1 (game 30261102_0), evidence only, survey-e1c4-xi 2026-12-02 (comment on kuluu-next-vxne.25) and read again here: handler 0x100e6040 (generated/all/funcs_015.c f_100e6040) loads the callback pointer at 0x104b2930 and, if set, calls it with byte [packet + 4] and returns 1; it reads no other byte and checks no size. The callback 0x101a96d0 (registered 0x101a85f2) sets option 0xbf to 0 or 1. Size 8 mirrors the 8-byte c2s 0x11B captured in docs/option-command-observations.json ('/jobmasterdisp ... 01 00 01 00 for on, 00 00 00 00 for off'); the s2c size is not otherwise established, so treat it as a probe. The image has no s2c 0x11B writer (LSB 73e01519 has only s2c 0x11C, vendor/server/src/map/packets/s2c/0x11c_lockstyle_error.cpp), so this packet is invented input. 0x11B is above 0xFF: the tool's four zero padding bytes carry the ninth opcode bit (docs/synthetic-provider.md, Packet delivery).",
+      "values_note": "Byte +4 = 0: Style Lock Normal (the automatic unlock after an equipment-removal attack).",
+      "probe_variant": "Inject on the wearer client only; the packet reaches only the commanding character, so the observer is not told. The observer look follows the wearer updates the server sends afterwards, and the server sends none.",
+      "expected_reference": "Config Misc. 3 Style Lock reads Normal; the wearer own look shows the real equipped body.",
+      "staging": {
+        "zone": 230,
+        "note": "Any zone, both characters in view of each other. Wearer: set Config Misc. 3 Style Lock = Static with the Robe equipped (any worn body), then equip a different body so the Robe look stays. Capture the wearer Config Misc. 3 readback and both looks. Inject the unlock fixture on the wearer client only. Re-read Config Misc. 3 and re-capture both looks, including a 95 s wait on the observer (docs/style-lock-paired-observations-sl1-20261203.json, observer timing). Then inject the lock fixture to restore Static."
+      },
+      "limits": "Client response only. Whether the client then re-sends its state (0x101a96a0) or a 0x053/0x011B back to the server is a probe: record the c2s packet log of both clients. The injection changes the option byte, not the server record, so the next zone change may restore the stored value.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "style-lock-0x11b-lock-1",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Style Lock: server-initiated automatic unlock after an equipment-removal attack (s2c 0x11B)"
+      ],
+      "owner_bead": "kuluu-next-vxne.44",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x11B",
+        "name": "option reply, byte +4 sets option 0xbf (Style Lock: 0 Normal, 1 Static)",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Style Lock state (0 Normal, 1 Static)",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "Reference 4cb22de1 (game 30261102_0), evidence only, survey-e1c4-xi 2026-12-02 (comment on kuluu-next-vxne.25) and read again here: handler 0x100e6040 (generated/all/funcs_015.c f_100e6040) loads the callback pointer at 0x104b2930 and, if set, calls it with byte [packet + 4] and returns 1; it reads no other byte and checks no size. The callback 0x101a96d0 (registered 0x101a85f2) sets option 0xbf to 0 or 1. Size 8 mirrors the 8-byte c2s 0x11B captured in docs/option-command-observations.json ('/jobmasterdisp ... 01 00 01 00 for on, 00 00 00 00 for off'); the s2c size is not otherwise established, so treat it as a probe. The image has no s2c 0x11B writer (LSB 73e01519 has only s2c 0x11C, vendor/server/src/map/packets/s2c/0x11c_lockstyle_error.cpp), so this packet is invented input. 0x11B is above 0xFF: the tool's four zero padding bytes carry the ninth opcode bit (docs/synthetic-provider.md, Packet delivery).",
+      "values_note": "Byte +4 = 1: Style Lock Static (restores the lock).",
+      "probe_variant": "Inject on the wearer client only; the packet reaches only the commanding character, so the observer is not told. The observer look follows the wearer updates the server sends afterwards, and the server sends none.",
+      "expected_reference": "Config Misc. 3 Style Lock reads Static again.",
+      "staging": {
+        "zone": 230,
+        "note": "Any zone, both characters in view of each other. Wearer: set Config Misc. 3 Style Lock = Static with the Robe equipped (any worn body), then equip a different body so the Robe look stays. Capture the wearer Config Misc. 3 readback and both looks. Inject the unlock fixture on the wearer client only. Re-read Config Misc. 3 and re-capture both looks, including a 95 s wait on the observer (docs/style-lock-paired-observations-sl1-20261203.json, observer timing). Then inject the lock fixture to restore Static."
+      },
+      "limits": "Client response only. Whether the client then re-sends its state (0x101a96a0) or a 0x053/0x011B back to the server is a probe: record the c2s packet log of both clients. The injection changes the option byte, not the server record, so the next zone change may restore the stored value.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-ak76"
     }
   ],
   "gaps": [
@@ -25844,6 +26139,33 @@
       "fixture": "fishing-0x115-fight-known",
       "also_fixtures": [
         "fishing-0x115-fight-golden-intuition100"
+      ]
+    },
+    {
+      "scenario": "Effect stop (0x2D) on a live generator or haze field",
+      "family": "world-render",
+      "owner_bead": "kuluu-next-dwfc.4.9",
+      "fixture_group": "effects-particle",
+      "fixture_kind": "gm-command",
+      "route": "Lock bundle kuluu-next-sgqb. Zone 16, !exec GetNPCByID(16843054):openDoor(20); burst-capture 30 fps from t0 + 19 s to t0 + 27 s in both clients. The image already publishes the door (no SQL). Packet fallback: promyvion-door-0g1-0x00e-open-8 then -close-9.",
+      "limits": "Client response to a door state change; door position is the image yaml, not a retail value.",
+      "fixture": "promyvion-door-0g1-open-close-exec",
+      "also_fixtures": [
+        "promyvion-door-0g1-0x00e-open-8",
+        "promyvion-door-0g1-0x00e-close-9"
+      ]
+    },
+    {
+      "scenario": "Style Lock: server-initiated automatic unlock after an equipment-removal attack (s2c 0x11B)",
+      "family": "config",
+      "owner_bead": "kuluu-next-vxne.44",
+      "fixture_group": "style-lock",
+      "fixture_kind": "packet-injection",
+      "route": "Lock bundle kuluu-next-ak76. Static wearer with an alternate body; inject style-lock-0x11b-unlock-0 on the wearer client; record Config Misc. 3 readback and both looks in both clients; inject style-lock-0x11b-lock-1 to restore.",
+      "limits": "Packet size 8 is a probe; the observer is not told because the packet reaches only the commanding character.",
+      "fixture": "style-lock-0x11b-unlock-0",
+      "also_fixtures": [
+        "style-lock-0x11b-lock-1"
       ]
     }
   ]

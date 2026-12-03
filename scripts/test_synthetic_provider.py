@@ -2275,5 +2275,64 @@ class FishingFixtures(unittest.TestCase):
         self.assertIn('ignored', provider.fixture(registry, 'fishing-0x115-fight-known')['limits'])
 
 
+class DoorAndStyleLockFixtures(unittest.TestCase):
+    """Promyvion-Holla _0g1 door and s2c 0x11B Style Lock fixtures (kuluu-next-dwfc.4.16, kuluu-next-vxne.45)."""
+
+    DOOR_GAP = 'Effect stop (0x2D) on a live generator or haze field'
+    LOCK_GAP = 'Style Lock: server-initiated automatic unlock after an equipment-removal attack (s2c 0x11B)'
+    DOOR_PACKETS = {'promyvion-door-0g1-0x00e-open-8': 8, 'promyvion-door-0g1-0x00e-close-9': 9}
+    LOCK_PACKETS = {'style-lock-0x11b-unlock-0': 0, 'style-lock-0x11b-lock-1': 1}
+
+    def packet(self, fixture_id):
+        return provider.encode_packet(provider.fixture(provider.load_registry(), fixture_id)['packet'])
+
+    def test_gaps_route_to_labelled_fixtures_and_bundles(self):
+        registry = provider.load_registry()
+        census = {g['scenario']: g for g in json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())['gaps']}
+        gaps = {g['scenario']: g for g in registry['gaps']}
+        for scenario, bundle, ids in (
+                (self.DOOR_GAP, 'kuluu-next-sgqb', ['promyvion-door-0g1-open-close-exec', *self.DOOR_PACKETS]),
+                (self.LOCK_GAP, 'kuluu-next-ak76', list(self.LOCK_PACKETS))):
+            self.assertEqual(census[scenario]['needs'], bundle)
+            self.assertEqual([gaps[scenario]['fixture'], *gaps[scenario]['also_fixtures']], ids)
+            for fixture_id in ids:
+                item = provider.fixture(registry, fixture_id)
+                self.assertEqual(item['census_gaps'], [scenario])
+                self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+                self.assertEqual(item['lock_bundle'], bundle)
+                self.assertTrue(item['layout_source'] and item['probe_variant'] and item['expected_reference'])
+
+    def test_door_packets_address_the_published_door_actor(self):
+        for fixture_id, animation in self.DOOR_PACKETS.items():
+            data = self.packet(fixture_id)
+            actor = int.from_bytes(data[4:8], 'little')
+            self.assertEqual(actor, 16843054)
+            self.assertEqual(int.from_bytes(data[8:10], 'little'), actor - 0x1000000 - 16 * 0x1000)
+            self.assertEqual(data[31], animation)
+            self.assertEqual(int.from_bytes(data[0x30:0x32], 'little'), 2)
+            self.assertEqual(data[0x34:0x38], b'_0g1')
+            self.assertEqual(int.from_bytes(data[0x34:0x38], 'little'), 828846175)
+
+    def test_door_exec_commands_parse_as_lua(self):
+        lua = require_lua(self)
+        item = provider.fixture(provider.load_registry(), 'promyvion-door-0g1-open-close-exec')
+        snippets = [c[len('!exec '):].split('  (')[0] for c in item['commands'] if c.startswith('!exec ')]
+        self.assertEqual(len(snippets), 2)
+        self.assertIn('GetNPCByID(16843054):openDoor(20)', snippets)
+        check = ''.join(f'assert(loadstring({json.dumps(s)})) ' for s in snippets)
+        done = subprocess.run([*lua, '-e', check], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def test_style_lock_packet_is_the_8_byte_0x11b_with_state_at_4(self):
+        for fixture_id, state in self.LOCK_PACKETS.items():
+            data = self.packet(fixture_id)
+            self.assertEqual(len(data), 8)
+            self.assertEqual(data[0], 0x1B)
+            self.assertEqual(data[1] & 1, 1, 'opcode bit 8')
+            self.assertEqual(data[4], state)
+            self.assertEqual(data[5:], bytes(3))
+            self.assertEqual(data[1] >> 1, 2)
+
+
 if __name__ == '__main__':
     unittest.main()
