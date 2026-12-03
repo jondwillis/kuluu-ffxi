@@ -275,6 +275,19 @@ Rules:
 - Send each line once. A GM line (`!additem 6457 3`) goes through the same `chat_send`.
 - Shut down with `chat_send` `/shutdown`; then confirm `accounts_sessions` has no row for the account.
 
+### Filtered chat lines and log windows
+
+Verified live 2026-12-02 (kuluu-next-7aba, pin 4cb22de plus patches, game 30261102_0, xi-trial, char 17).
+Control `chat_log` is already after the Config > Chat Filters battle rows. A filtered line never reaches `text_in`.
+Together, rows 14 to 17 (Attacks by you through Damage you take) gate modes 20, 21, 28 and 29. They were toggled as one group.
+A new row value applies when you leave the Chat Filters screen, not when you press Enter on the row.
+
+`scripts/reference-patches/chat-line-windows.patch` adds the log windows of each line.
+On that build each `chat_log` line also has `windows` (`[1]`, `[2]`, `[1,2]` or `[]`) and `split`.
+`split` is true while the second log window shows. Log 2 accepts chat modes while hidden, so read `windows` with `split`.
+Call `{"cmd":"chat_log","args":{"since":N,"limit":500}}`. In Lua, call `xi.chat.line_windows()` inside a `text_in` handler.
+It returns nil outside that handler and on builds without known routing. [The patch README](../../../scripts/reference-patches/README.md#chat-line-log-windows) lists what the check omits.
+
 ### Chat line and picker input
 
 `keys` and `key` inject DirectInput state only. The chat line reads characters as WM_CHAR and Tab or Backspace as WM_KEYDOWN.

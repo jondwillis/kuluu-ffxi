@@ -1,0 +1,204 @@
+From 813fd3286cd9c1948229e7e3435040977b18b6db Mon Sep 17 00:00:00 2001
+From: Jon Willis <jondwillis@gmail.com>
+Date: Wed, 2 Dec 2026 20:59:52 -0800
+Subject: [PATCH] Report the log windows of each chat line to addons and the
+ control port
+
+xi.chat.line_windows() answers, inside text_in, which log windows the
+game's routing test accepts the line for, and whether the second log is
+shown. control.lua stores both on chat_log lines.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ host/addons/hooks.c         | 54 ++++++++++++++++++++++++++++++++++++-
+ host/addons/host.h          |  3 +++
+ host/addons/lua/control.lua | 14 +++++++---
+ host/addons/lua_xi.c        | 23 ++++++++++++++--
+ meta/builds.json            |  1 +
+ 5 files changed, 88 insertions(+), 7 deletions(-)
+
+diff --git a/host/addons/hooks.c b/host/addons/hooks.c
+index 886e99f..e4c150f 100644
+--- a/host/addons/hooks.c
++++ b/host/addons/hooks.c
+@@ -353,7 +353,54 @@ static void wrap_write_line(Guest* g)
+ }
+ #endif
+ 
++/* The log windows of the line text_in is being raised for (bit 0: the first, bit 1: the second), or
++ * -1 outside text_in or where this build's routing is unknown. */
++static int g_line_windows = -1, g_line_split;
++
++int xi_chat_line_windows(int* split)
++{
++    if (split)
++        *split = g_line_split;
++    return g_line_windows;
++}
++
+ #if defined(FFXI_WRAP_CHAT_ADD)
++/* Where chat_add puts a line, from its mode block ([0] the mode, [1] flags): modes 0x96 and 0x97 go
++ * to neither log. Otherwise it adds the line to each log handler (the first, the second) that its
++ * fifth argument allows (0: both). That log keeps the line where the game's routing test accepts it:
++ * chat_route, bool __thiscall (the expanded 0x3C-byte mode block by value, the handler's kind from its
++ * vtable +0x58). The test reads only the block's first two bytes, which chat_add copies from the
++ * caller's. *split: the second log is shown (its handler's +0x4D), so the Log Window pages apply. */
++static int line_windows(uint32_t block, uint32_t only, int* split)
++{
++    *split = 0;
++#if defined(FFXI_CHAT_ROUTE) && FFXI_MODERN
++    static const uint32_t LOGS[2] = { FFXI_MODERN_LOG_INST, FFXI_MODERN_LOG2_INST };
++    if (!xi_addon_count() || !xi_mapped(block, 2))
++        return -1;
++    uint8_t mode = rd8(block), flags = rd8(block + 1);
++    uint32_t h2 = rd32(LOGS[1]);
++    *split = h2 && xi_mapped(h2 + 0x4D, 1) && rd8(h2 + 0x4D);
++    if (mode == 0x96 || mode == 0x97)
++        return 0;
++    int out = 0;
++    for (int i = 0; i < 2; ++i)
++    {
++        uint32_t h = rd32(LOGS[i]);
++        if (!h || !xi_mapped(h, 4) || (only && only != h))
++            continue;
++        uint32_t args[16] = { (uint32_t)mode | (uint32_t)flags << 8 };
++        args[15] = guest_thiscall(rd32(rd32(h) + 0x58), h, 0, NULL);
++        if ((uint8_t)guest_thiscall(FFXI_CHAT_ROUTE, 0, 16, args))
++            out |= 1 << i;
++    }
++    return out;
++#else
++    (void)block, (void)only;
++    return -1;
++#endif
++}
++
+ static void wrap_chat_add(Guest* g)
+ {
+     uint32_t text = rt_arg(g, 0), block = rt_arg(g, 1);
+@@ -364,7 +411,12 @@ static void wrap_chat_add(Guest* g)
+     }
+     int mode = rd8(block), mode_mod = mode;
+     uint32_t buf = 0;
+-    switch (text_in(mode, text, &mode_mod, &buf))
++    /* an addon's line written from text_in nests here: the outer line's windows are put back */
++    int windows = g_line_windows, split = g_line_split;
++    g_line_windows = line_windows(block, rt_arg(g, 4), &g_line_split);
++    int what = text_in(mode, text, &mode_mod, &buf);
++    g_line_windows = windows, g_line_split = split;
++    switch (what)
+     {
+     case LINE_BLOCKED:
+         rt_return(g, 1, 0x14); /* as the method's own exits for a line it drops */
+diff --git a/host/addons/host.h b/host/addons/host.h
+index 1d1f56e..e0fef8e 100644
+--- a/host/addons/host.h
++++ b/host/addons/host.h
+@@ -115,6 +115,9 @@ void xi_raise_kind(XiEvent* e, int kind);
+ void xi_chat_queue_game(int mode, const char* line);
+ /* Whether text_in sees the game's own lines (chat, battle and system messages), not only the host's. */
+ int xi_chat_game_lines(void);
++/* In text_in for a game line: the log windows it goes to (bit 0: the first, bit 1: the second); -1
++ * elsewhere, or where this build's routing is unknown. *split: the second log is shown. */
++int xi_chat_line_windows(int* split);
+ 
+ void xi_hooks_init(void);
+ void xi_hooks_frame(void);            /* chat lines and commands queued for the game */
+diff --git a/host/addons/lua/control.lua b/host/addons/lua/control.lua
+index e2b190f..b2b4f5b 100644
+--- a/host/addons/lua/control.lua
++++ b/host/addons/lua/control.lua
+@@ -14,7 +14,9 @@ key holds, frame captures, waits). Commands:
+   state                      sign-in state, the player, zone, position, target, menu, chat input
+   chat_send {line}           a line as if typed: /commands, //commands; other text is said (/say)
+   chat_log {since, limit}    chat lines after sequence number `since`: what the chat log shows
+-                             (UTF-8, codes removed)
++                             (UTF-8, codes removed); `windows` lists the log windows a line goes
++                             to ({1}, {2}, {1,2}, {}), and `split` is true while the second log
++                             is shown, where the build's routing is known
+   chat_input {text, open}    the chat input line: read it, or set its text
+   keys {keys, hold_ms, gap_ms}  key presses in order: "enter", "down", "numpad5", "ctrl+t",
+                              "wait:500" (ms); down for hold_ms, then up, gap_ms between
+@@ -196,9 +198,10 @@ local function plain(raw)
+     return (s:gsub('[%z\1-\8\11-\31\127]', ''))
+ end
+ 
+-local function add_line(mode, text, sender)
++local function add_line(mode, text, sender, windows, split)
+     log_seq = log_seq + 1
+-    log[#log + 1] = { seq = log_seq, mode = mode, text = text, sender = sender }
++    log[#log + 1] = { seq = log_seq, mode = mode, text = text, sender = sender, windows = windows,
++                      split = split }
+     if #log > LOG_MAX then table.remove(log, 1) end
+ end
+ 
+@@ -206,7 +209,10 @@ end
+ -- lines (xi.chat.game_lines) adds the chat the server sends (0x017: kind, attributes, zone,
+ -- sender[15], message); the game's other lines (/echo, its system messages) are missing there.
+ xi.events.on('text_in', function(e)
+-    if not e.blocked then add_line(e.mode_modified or e.mode, plain(e.modified or e.data or '')) end
++    if e.blocked then return end
++    local windows, split
++    if xi.chat.line_windows then windows, split = xi.chat.line_windows() end
++    add_line(e.mode_modified or e.mode, plain(e.modified or e.data or ''), nil, windows, split)
+ end)
+ 
+ xi.events.on('packet_in', function(e)
+diff --git a/host/addons/lua_xi.c b/host/addons/lua_xi.c
+index a2f3d8e..4b74c9e 100644
+--- a/host/addons/lua_xi.c
++++ b/host/addons/lua_xi.c
+@@ -3,7 +3,7 @@
+  *   xi.memory  find, read_* / write_*, alloc / free, module: addresses in and out are the host
+  *              addresses Lua can ffi.cast (a number below 2^32 is taken as a guest address)
+  *   xi.chat    write (to the chat log), run (a line as if typed, next frame), input line, game_lines
+- *              (whether text_in sees the game's own lines)
++ *              (whether text_in sees the game's own lines), line_windows (a text_in line's log windows)
+  *   xi.ui      text objects, primitives, textures, screen size; the ImGui manager (Ashita's)
+  *   xi.packets inject, last
+  *   xi.input   binds, key state, the virtual gamepad (FFXI_VPAD=1)
+@@ -481,9 +481,28 @@ static int c_game_lines(lua_State* L)
+     return 1;
+ }
+ 
++/* In a text_in handler: the log windows the line goes to, as a list of 1 and 2, and whether the second
++ * log is shown; nil outside text_in or where this build's routing is unknown. */
++static int c_line_windows(lua_State* L)
++{
++    int split = 0, w = xi_chat_line_windows(&split);
++    if (w < 0)
++        return 0;
++    lua_newtable(L);
++    int n = 0;
++    for (int i = 0; i < 2; ++i)
++        if (w & (1 << i))
++        {
++            lua_pushnumber(L, i + 1);
++            lua_rawseti(L, -2, ++n);
++        }
++    lua_pushboolean(L, split);
++    return 2;
++}
++
+ static const luaL_Reg CHAT[] = {
+     { "write", c_write }, { "run", c_run }, { "input", c_input }, { "set_input", c_set_input }, { "exec", c_exec },
+-    { "alias", c_alias }, { "game_lines", c_game_lines }, { NULL, NULL },
++    { "alias", c_alias }, { "game_lines", c_game_lines }, { "line_windows", c_line_windows }, { NULL, NULL },
+ };
+ 
+ /* --- xi.ui ------------------------------------------------------------------------------------ */
+diff --git a/meta/builds.json b/meta/builds.json
+index e1fcc91..dcd0dbb 100644
+--- a/meta/builds.json
++++ b/meta/builds.json
+@@ -1591,6 +1591,7 @@
+       },
+       "addresses": {
+         "chars_ptr": "0x104e0920",
++        "chat_route": "0x1012ae10",
+         "present_site": "0x100035cb",
+         "cexi_item_ranges": "0x10373198",
+         "cexi_gear_groups": "0x1035e878",
+-- 
+2.48.1
+

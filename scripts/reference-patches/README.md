@@ -106,3 +106,22 @@ Check: 5,033 strings and 423 double-byte cases, built from the dictionary's own 
 Apply it in an isolated clone of the pin. Copy `build/` and `generated/` from the submodule, then run `build/venv/bin/python tools/build_posix.py app --game <install>`.
 Launch with `scripts/run-reference.py --reference-root <clone>`. The launcher has no marker for this patch yet.
 The dictionary must be in the viewer folder the host mounts (`data\dic\vulgar2.dic`) and Config > Global must show Chat Language Filter ON.
+
+## Chat line log windows
+
+`chat-line-windows.patch` (sha256 `7c0c9737...2f976e16`, see Bead `kuluu-next-7aba`) tells addons and the control port which log windows each chat line goes to.
+It is commit `813fd32` on branch `kuluu/chat-line-windows-20261203`, on top of `34d136d` (the gamepad and quit-source-log patches).
+It does not apply at the plain pin. Apply `virtual-gamepad.patch`, `quit-source-log.patch`, then this patch.
+The source and Mac mini build are in `/Volumes/Kuluu/src/xi-ref-chatwin`.
+
+- `meta/builds.json` gains the 2026-11-02 address of the game's log routing test. `generated/build.h` names it `FFXI_CHAT_ROUTE`.
+- The chat-add wrapper asks each log handler's routing test about the line before `text_in` runs. Nested lines keep their own result.
+- Lua `xi.chat.line_windows()` returns a list of window numbers (`{1}`, `{2}`, `{1,2}` or `{}`) and `split`, or nil outside `text_in`.
+- `split` is true while the second log window shows. Log 2 accepts chat modes while hidden, so a `{1,2}` line with `split` false shows only in window 1.
+- Control `chat_log` lines gain `windows` and `split` where the build's routing is known.
+- It does not cover the window-open check, or the lines that chat add drops for its own flag mask. Those lines can still list a window.
+
+Copy `build/` and `generated/` from the submodule, then run `build/venv/bin/python tools/build_posix.py app --game <install>`.
+Launch with `scripts/run-reference.py --reference-root <clone>`. The launcher has no marker for this patch.
+Smoke test on xi-trial: with Config > Chat Filters rows 14 to 17 OFF, battle modes 20, 21, 28 and 29 read `[1]` with `split` false.
+Say and linkshell lines read `[1,2]` with `split` false. Turning the rows ON in the same fight removed those four modes after the Chat Filters screen closed.
