@@ -15287,7 +15287,8 @@
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)",
+    "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Event door' (survey-f8a8-w24)"
    },
    "scorecard_rows": []
   },
@@ -15304,7 +15305,8 @@
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)"
+    "discovered": "2026-12-02 survey-485f-h64 (EN-C2)",
+    "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Weather 0x77/0x78 residual' (survey-f8a8-w24)"
    },
    "scorecard_rows": [
     "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
@@ -16030,7 +16032,8 @@
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h68 (FM-C1)"
+    "discovered": "2026-12-02 survey-485f-h68 (FM-C1)",
+    "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Camera attach modes' (survey-f8a8-w24)"
    },
    "scorecard_rows": []
   },
@@ -16259,7 +16262,8 @@
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
-    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)"
+    "discovered": "2026-12-02 survey-485f-h70 (FM-C4)",
+    "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Title screen loop' (survey-f8a8-w24)"
    },
    "scorecard_rows": [],
    "resource_done": "title idle driver scripts/title_idle_capture.py built and verified 2026-12-02 (survey-res4); paired recordings and clip identification still open"
@@ -17131,7 +17135,8 @@
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "route_w24": "docs/solo-event-scene-routes-20261202.md section '7F 38' (survey-f8a8-w24)"
    }
   },
   {
@@ -17150,7 +17155,8 @@
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "route_w24": "docs/solo-event-scene-routes-20261202.md section '7F 34 00' (survey-f8a8-w24)"
    }
   },
   {
@@ -17169,7 +17175,8 @@
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Prompt-less line' (survey-f8a8-w24)"
    }
   },
   {
@@ -17188,7 +17195,8 @@
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Chat-log segments' (survey-f8a8-w24)"
    }
   },
   {
