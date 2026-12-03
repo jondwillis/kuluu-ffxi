@@ -25584,7 +25584,7 @@
    "scenario": "Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard",
    "status": "different",
    "bead": "kuluu-next-dwfc.6.4",
-   "evidence": "docs/effects-cutscene-paired-observations-20261202.json",
+   "evidence": "docs/effects-cutscene-paired-observations-20261202.json; docs/lock-bundle-4y3c-chunk2-paired-observations-20261203.json (W2, re-trial 2026-12-03: still different)",
    "reason_class": "needs-fix",
    "reason": "Reference shows blizzard fog during the event and restores natural weather after; Kuluu shows no event weather.",
    "identity": "november"
@@ -29197,6 +29197,26 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference opens and plays music142 and music178; Kuluu fails to decode both (invalid block size 0) and plays nothing."
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign battle physician mob overlay (Jugner Forest [S] 17113422) cast-action lines and campaign battle zone messages",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.61",
+   "evidence": "docs/lock-bundle-4y3c-chunk2-paired-observations-20261203.json (M1)",
+   "reason_class": null,
+   "reason": "Both clients show the same Stoneskin and Cure IV action lines and the six campaign battle lines in the same order and text, including the missing space after the choice token. Synthetic overlay stand-in, not Campaign rules.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Beaucedine Glacier event 151 dialogue advances without input",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.93",
+   "evidence": "docs/lock-bundle-4y3c-chunk2-paired-observations-20261203.json (W2)",
+   "reason_class": "needs-fix",
+   "reason": "Reference auto-advances each line of cutscene 151; Kuluu waits for Enter on each line, so the scene runs about 3 min instead of about 65 s.",
+   "identity": "november"
   }
  ]
 }

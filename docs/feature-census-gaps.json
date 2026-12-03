@@ -5240,7 +5240,7 @@
    "owner_bead": "kuluu-next-f6s0.27.63",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w46 2026-12-02 (4y3c): rift events 6000 to 6002 paired and matched; the pyxis and reward lines remain (kuluu-next-f6s0.27.63)",
+   "state": "partial: chunk 2 Q1 (2026-12-03) zero-parameter event 6003 silent in both clients (matched, nothing to measure); reward, cruor and reveal lines need a parameterized 6003 fixture (kuluu-next-4y3c.1). partial: survey-f8a8-w46 2026-12-02 (4y3c): rift events 6000 to 6002 paired and matched; the pyxis and reward lines remain (kuluu-next-f6s0.27.63)",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: ENABLE_VOIDWATCH = 1 but settings comment \"(Not Implemented)\"; scorecard Voidwatch entry excluded for the same reason.",
@@ -5278,7 +5278,7 @@
     "content: Voidwatch Planar Rift events 6000, 6001 and 6002: menu and text lines"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; rift and pyxis are event actors (Qufim events 6000-6005, ROM/24/63.DAT 11544-11672).",
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-4y3c.1"
   },
   {
    "family": "craft",
@@ -12783,7 +12783,7 @@
    "owner_bead": "kuluu-next-f6s0.27.61",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "alias 2026-12-03: paired sample survey-4ce9-w26 chunk 2 M1 matched. partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "The official update describes Campaign physicians healing and enhancing friendly troops nearby. Identify admission, visible targeting, effect messages and state changes on the pinned client before classifying the feature.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded.",
    "triage": {
@@ -12812,10 +12812,11 @@
     "trust: Trust combat: trust engages, casts and speaks during a fight",
     "world-render: Spell casting animation and aura: white magic (Cure)",
     "combat: Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)",
-    "status: Status icons with countdown appear for ailments and enhancements"
+    "status: Status icons with countdown appear for ailments and enhancements",
+    "content: Campaign battle physician mob overlay (Jugner Forest [S] 17113422) cast-action lines and campaign battle zone messages"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; physicians are generic 0x00E entities using 0x028 actions.",
-   "needs": "kuluu-next-4y3c"
+   "alias_sample": "content: Campaign battle physician mob overlay (Jugner Forest [S] 17113422) cast-action lines and campaign battle zone messages"
   },
   {
    "family": "content",
@@ -12825,7 +12826,7 @@
    "owner_bead": "kuluu-next-f6s0.27.61",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: chunk 2 M2 (2026-12-03) fixture failure: mob 17109673 has no at: spawn position in east_ronfaure_s mobs.yaml; repair under kuluu-next-4y3c.2. partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "reason": "The official update says each Allied Forces general gained abilities. Observe the general-specific action, target, messages and battle-state result on the pinned client; record which generals the fixture can reach.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. The update does not enumerate abilities or establish pinned behavior; no paired observation is recorded.",
    "triage": {
@@ -12857,7 +12858,7 @@
     "combat: Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; generals are generic 0x00E entities using 0x028 actions.",
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-4y3c.2"
   },
   {
    "family": "content",
@@ -15721,7 +15722,7 @@
    "owner_bead": "kuluu-next-dwfc.6.4",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: scored 2026-12-02 (survey-485f-w60): Beaucedine event 151 differs (blizzard and restore absent in Kuluu); Qufim event 1 not usable because natural weather there is thunder | Earlier: open | survey-scene1 2026-12-02: remaining Qufim and restore-under-fixed-weather branch needs !setweather; attached to lock bundle kuluu-next-4y3c (tracks dwfc.6.4)",
+   "state": "scored 2026-12-03: Beaucedine event 151 re-trial (chunk 2 W2) still different, owner kuluu-next-dwfc.6.4; Qufim cs 1 inconclusive (no override authored). Dialogue auto-advance difference recorded under kuluu-next-yxn4.93. partial: scored 2026-12-02 (survey-485f-w60): Beaucedine event 151 differs (blizzard and restore absent in Kuluu); Qufim event 1 not usable because natural weather there is thunder | Earlier: open | survey-scene1 2026-12-02: remaining Qufim and restore-under-fixed-weather branch needs !setweather; attached to lock bundle kuluu-next-4y3c (tracks dwfc.6.4)",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "client-local",
@@ -15729,9 +15730,9 @@
     "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Weather 0x77/0x78 residual' (survey-f8a8-w24)"
    },
    "scorecard_rows": [
-    "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
-   ],
-   "needs": "kuluu-next-4y3c"
+    "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard",
+    "npc: Beaucedine Glacier event 151 dialogue advances without input"
+   ]
   },
   {
    "family": "world-render",
