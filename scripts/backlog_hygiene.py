@@ -139,7 +139,8 @@ def main(argv=None):
     for issue in claims:
         print(f"  {issue['id']}  {issue.get('assignee')}  {issue['updated_at']}  {issue['title'][:70]}")
         if args.apply:
-            run("bd", "update", issue["id"], "--status", "open", "--assignee", "")
+            # The claim has no owner lease and no recent update, so it is abandoned.
+            run("bd", "update", issue["id"], "--status", "open", "--assignee", "", "--force")
             run("bd", "note", issue["id"],
                 f"Claim by {issue.get('assignee')} reset to open by backlog_hygiene.py: "
                 f"no update since {issue['updated_at']} and no active lease.")
