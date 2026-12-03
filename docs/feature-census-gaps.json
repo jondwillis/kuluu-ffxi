@@ -15391,7 +15391,7 @@
    "owner_bead": "kuluu-next-dwfc.8.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-485f-w51): 62-18 yalm walk captured in both clients; switch distance not determined (placement not isolated, camera pitch differs); canopy density difference scored under '_' foliage | Earlier: open",
+   "state": "partial: 2026-12-02 (survey-f8a8-w54): isolated site A (zone 100 _ron_w10_m, near 30 mid 50) walked 62-18 yalm in 4-yalm steps plus 1-yalm sweeps in both clients with matched camera; drawn level not readable from images, reference metric steps near eye 50 and 30 fit static bands, Kuluu unresolved; needs reference FFXI_LODLOG readout and a Kuluu level readout, see docs/lod-switch-paired-observations-w54-20261202.json | partial: 2026-12-02 (survey-485f-w51): 62-18 yalm walk captured in both clients; switch distance not determined (placement not isolated, camera pitch differs); canopy density difference scored under '_' foliage | Earlier: open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
@@ -15399,7 +15399,8 @@
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'LOD switch distance, Indoor bit' (survey-f8a8-w26)",
     "route_w52": "docs/lod-indoor-static-routes-20261202.md section '1. LOD switch sites': isolated placements A zone 100, B zone 101, C zone 238 with start poses (survey-f8a8-w52)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-dwfc.8.10"
   },
   {
    "family": "world-render",
