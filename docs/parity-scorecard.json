@@ -27973,6 +27973,26 @@
    "evidence": "Paired 2026-12-03 (survey-19ec-ds2), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, fixture restored), Zeruhn Mines bridge !pos -107.3 -1.32 18.3 172, matched camera (pitch -0.2, look-rot 64, focal 350), reference pin 4cb22de baseline profile with FFXI_DRAWLOG, Kuluu target/debug/kuluu sha256 7ccd783d saved profile Reference Minimum 30 FPS, game 30261102_0; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json; frames under artifacts/survey-19ec-ds2/ (git-ignored). case C1; sheet_chr.png, sheet_chk.png.",
    "reason": "Same stages in the same order in both clips. The reference draw logs (four single-frame samples) did not catch a ring-class copy, so the mechanism stays unobserved; the visible result matches.",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer motion of a received no-argument /aim from a reference Galka performer without a ranged weapon: reference none, Kuluu plays the aim arm pose",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-residual-am1-paired-observations-20261203.json (survey-19ec-am1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial Bastok Mines, reference Galka Trialdr performer, Kuluu Trialgk and reference Trialgr observers)",
+   "reason": "The Kuluu arm motion is a received emote: entity_emoted id 96 starts it, two sends 15 s apart each repeat it for about 4 s, and the idle control and /doubt show none. The reference observer gets the same 0x05A packet and draws no motion. Kuluu should refuse the aim emote when the reference refuses it.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer chat line for a received no-argument /aim without a ranged weapon: reference 'Failed to execute command.', Kuluu 'readies his weapon.'",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/aim-observer-residual-am1-paired-observations-20261203.json (survey-19ec-am1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial Bastok Mines, reference Galka Trialdr performer, Kuluu Trialgk and reference Trialgr observers)",
+   "reason": "Three sends: the reference observer prints 'Failed to execute command.' (mode 121) each time and no emote line; the Kuluu observer prints 'Trialdr readies his weapon.' each time.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

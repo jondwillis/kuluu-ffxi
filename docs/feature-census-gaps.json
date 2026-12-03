@@ -11255,7 +11255,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial: tp4 and tp7 pairs in Bastok Mines, performer in zone before the reference observer logs in",
-   "state": "open: split 2026-12-03 survey-19ec-em1",
+   "state": "scored: survey-19ec-am1 2026-12-03. The Kuluu arm motion is a received emote (entity_emoted id 96 starts it; two sends after 15 s idle repeat it; idle control and /doubt show none), not a leftover. The reference observer receives the same 0x05A packet, prints 'Failed to execute command.' and draws nothing. Two needs-fix rows under kuluu-next-1yjl.13. Open: with-bow case, and which side's empty ranged slot triggers the failure. Evidence docs/aim-observer-residual-am1-paired-observations-20261203.json",
    "reason": "Send /aim from a reference Galka performer twice with 15 s of idle before each send, and log the Kuluu agent socket for received emote events. Compare with a Kuluu idle control.",
    "residual_of": "Observer view of emote motions beyond /bow and /cheer",
    "triage": {
@@ -11263,7 +11263,10 @@
     "provider": "reachable",
     "discovered": "2026-12-03 survey-19ec-em1 (split)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "communication: Observer motion of a received no-argument /aim from a reference Galka performer without a ranged weapon: reference none, Kuluu plays the aim arm pose",
+    "communication: Observer chat line for a received no-argument /aim without a ranged weapon: reference 'Failed to execute command.', Kuluu 'readies his weapon.'"
+   ]
   },
   {
    "family": "communication",

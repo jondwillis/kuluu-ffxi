@@ -1,0 +1,81 @@
+{
+ "schema": "observer-aim-residual-v1",
+ "date": "2026-12-03",
+ "actor": "survey-19ec-am1",
+ "owner": "kuluu-next-1yjl.13",
+ "identity": "november",
+ "fixture": "xi-trial Bastok Mines. Performer: reference Galka Trialdr (tp4ref, char 46, NIN/THF 99, no ranged weapon). Observers: Kuluu Trialgk (tp7nat, char 53) and reference Trialgr (tp7ref, char 52), both at the performer's spot. Reference pin 4cb22de baseline profile, game 30261102_0; Kuluu target/debug/kuluu, isolated HOME, Minimum 30 FPS. No fixture state changed.",
+ "method": "Each send came 15 s after the previous trial with no emote between. Agent-socket collector logged every Kuluu event with t_mono. Kuluu frames from capture_keydrive.py at 12 fps. Reference observer frames from capture_windows.py at 20 fps and its chat_log. Idle control: same 12 s capture with no send. Positive control: /doubt.",
+ "results": {
+  "kuluu_events": "Each reference /aim produced agent event entity_emoted actor 46 emote_id 96 param 65535 mode 0 plus chat line 'Trialdr readies his weapon.'. 7 aim events in the session (aim1, aim2, 2 more during the reference-observer run, and 3 more). /doubt produced emote_id 34 and 'Trialdr looks doubtful.'.",
+  "kuluu_motion_max_gray_diff_per_second_from_send": {
+   "window": "seconds -3..8 relative to send",
+   "idle_control": [
+    6.2,
+    5.3,
+    6.2,
+    5.6,
+    6.2,
+    5.3,
+    6.3,
+    5.6,
+    6.3,
+    5.5,
+    6.4,
+    5.4
+   ],
+   "aim1": [
+    5.1,
+    5.2,
+    5.2,
+    5.2,
+    5.3,
+    11.0,
+    15.8,
+    18.7,
+    18.7,
+    15.0,
+    4.8,
+    5.4
+   ],
+   "aim2": [
+    4.0,
+    4.2,
+    4.0,
+    4.2,
+    4.1,
+    13.9,
+    15.8,
+    18.5,
+    15.6,
+    14.2,
+    4.2,
+    4.4
+   ],
+   "doubt": [
+    6.2,
+    4.1,
+    6.2,
+    3.7,
+    6.3,
+    4.1,
+    6.3,
+    3.7,
+    6.3,
+    3.5,
+    6.4,
+    4.0
+   ],
+   "note": "Baseline sway is about 4 to 6. The aim windows rise to 15 to 19 from the second after the entity_emoted event (event 2.46 s and 2.17 s after send) and fall back to baseline 7 s after send. The idle control and /doubt stay at baseline."
+  },
+  "kuluu_pose": "montage_aim1.png, montage_aim2.png: the performer turns a quarter toward the camera, holds an arm out then raises it overhead for about 4 s, then returns. Same in both sends.",
+  "reference_observer": "chat_log mode 121 'Failed to execute command.' once per received /aim (seq 6, 7, 9) with no 'readies his weapon.' line; no arm motion in r_aim1, r_aim2 montage (max diff 2.6 to 5.1 against drifting camera; /doubt control peaks 5.1 with a visible gesture). packet tap (ref_tap_aim.json): one 0x05A packet received per /aim.",
+  "reference_performer": "/aim prints 'Failed to execute command.' (mode 121) locally on every send; /doubt prints 'looks doubtful.'"
+ },
+ "decision": "Received emote, not a leftover. Motion starts at the entity_emoted event, repeats identically on two sends 15 s apart with idle before each, and is absent in the idle control and after /doubt. The Kuluu observer plays the aim emote (id 96) and prints the text; the reference observer receives the same 0x05A packet, prints the failure line and draws nothing. Kuluu needs-fix under kuluu-next-1yjl.13.",
+ "open_residuals": [
+  "Whether the reference failure depends on the performer's or the observer's empty ranged slot is not separated (both fixtures have none). The with-bow case stays open.",
+  "Earlier Kuluu observer slap arm extension (em1) may also be a received emote; not tested here."
+ ],
+ "artifacts": "artifacts/survey-19ec-am1/ (idle, aim1, aim2, ctl_doubt Kuluu frames; r_aim1, r_aim2, r_doubt reference observer frames; events.jsonl; ref_tap_aim.json; montages). Git-ignored."
+}
