@@ -1,0 +1,134 @@
+{
+ "bundle": "kuluu-next-4y3c",
+ "runsheet": "docs/lock-bundle-4y3c-runsheet-20261203.md (Chunk 2)",
+ "actor": "survey-4ce9-w26",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "game_hash": "30261102_0",
+  "reference_pin": "4cb22de1 (baseline profile; default silent launch, no instrumented audio; 1280x720)",
+  "lsb": "73e01519",
+  "kuluu_commit": "5dd2771fabe514c8922bc71346992a6929f3558d (main); exe built from 5019e07e, no Kuluu source change since",
+  "kuluu_exe_sha256": "dbbfd6ef152af4ea24fdfa8c52ba0d57eb02560ccb36981d24a6c3d9eee8a5d7",
+  "settings": "reference baseline profile (run-reference.py --reference-profile baseline --reference-root reference/xi-on-anything); Kuluu run-client.py minimal-ui Reference Minimum 30 FPS --menu-profile baseline, FFXI_KEY_DRIVE and FFXI_AGENT_LISTEN=/tmp/k26.sock, RUST_LOG=info",
+  "characters": {
+   "reference": "Surveyref (charid 9, lock-server copy xssvref1111)",
+   "kuluu": "Surveynat (charid 10, lock-server copy xssvnat1111)"
+  },
+  "staging": "no currency staging needed; map force-recreated once via synthetic_provider.compose; Udp InDatagrams 6 -> 7 after one datagram",
+  "provenance": "all observations are synthetic-provider overlays or GM-driven server state, not LSB-produced behaviour"
+ },
+ "members": [
+  {
+   "id": "Q1 voidwatch-riftworn-pyxis-6003",
+   "gaps": [
+    235
+   ],
+   "owner_members": [
+    ".27.63"
+   ],
+   "scenario": "Voidwatch: Riftworn Pyxis status reveal position and menu lines (fixture voidwatch-riftworn-pyxis-6003)",
+   "inputs": [
+    "!zone 126; !pos 150 -20 147 126 (pyxis actor 17293811 index 499 at 150.1,150)",
+    "!exec GetNPCByID(17293811):setStatus(2) then setStatus(0) after the zone-in (the pyxis is published without status; it only renders after an in-zone status update)",
+    "reference: /targetnpc (Planar Rift moved away by !pos re-zone) then Enter; Kuluu: Tab until key-drive world_input target.id = 17293811 then Enter"
+   ],
+   "reference": "Event started (player status 4), no text window, no menu rows, no chat lines; event ended within 3 s; pyxis chest model unchanged and stays at 150.1,150; no reveal or position change observed (state menu empty). Frames artifacts/survey-4ce9-w26/ref/q1-k.png q1-m1.png",
+   "kuluu": "cutscene session opened and closed in 0.3 ms (exit ScriptEnded), input_mode back to world; no text, no menu rows, chest unchanged. Frames artifacts/survey-4ce9-w26/kuluu/q1-k7.png. The w46 Kuluu 0,0,0 reveal position did not reproduce: no reveal occurs with the zero-parameter event 6003.",
+   "verdict": "matched",
+   "proposed_reason_class": null,
+   "reasoning": "Both clients run the zero-parameter event silently with no menu lines and no model change. The status-reveal position is unobservable with this fixture (all parameters zero), so rewards, cruor and reveal rows stay unmeasured; the gap stays partial.",
+   "note": "Planar Rift 17293808 was touched earlier only by Talk (ref lines: You feel a mysterious energy... However, your presence does not seem to elicit a reaction.) - not scored here."
+  },
+  {
+   "id": "W1 cutscene-weather-override-qufim",
+   "gaps": [
+    599
+   ],
+   "owner_members": [
+    "dwfc.6.4"
+   ],
+   "scenario": "Cutscene weather override with opcode 0x77 and restore with 0x78 (Qufim, !setweather 0, !cs 1)",
+   "inputs": [
+    "saved weather: Kuluu 0x00A LOGIN at zone-in carried weather_number 1 (suny), not thunder as the sheet assumed",
+    "!setweather 0 (both clients: Set weather to NONE; Kuluu 0x057 weather_number 0), !zone 126 each",
+    "reference !cs 1 (3 s and 6 s frames, after frame), then Kuluu !cs 1 (1 s, 3 s, end frames and log)"
+   ],
+   "reference": "cs 1 fades the screen to black about 3-6 s after the command and returns to the same view and the same clear sky; player status stayed 0 (no status 4 event hold); no frame difference in sky before vs after. Frames ref/w1-ref-during1.png during2.png after2.png. My Enter polls opened a tell line in the reference chat (harness slip, no effect on the scene).",
+   "kuluu": "cutscene session opened (event_id 655361, program from ZoneMasterBlock) and ran about 16 s with armoured NPC models and a close camera, closed ScriptEnded; no 0x057 or weather log line at cs start or end; sky unchanged; the player ends with the camera above and behind a rock rather than the pre-scene view. Frames kuluu/w1-k-pre.png during1.png after.png after2.png.",
+   "verdict": "different",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Weather rows: no visible override or restore in either client with weather 0, so the 0x77 operand effect is not exercised and weather gap 599 stays open; Kuluu has no weather change log at cs start or end. Separate presentation difference: the reference shows a short fade-to-black scene while Kuluu plays a 16 s scene with NPC models and a different end camera, which belongs to the cutscene rows (dwfc.5.1, yxn4.90), not this gap. W2 uses a non-clear weather to exercise 0x77."
+  },
+  {
+   "id": "W2 cutscene-weather-override-beaucedine",
+   "gaps": [
+    599
+   ],
+   "owner_members": [
+    "dwfc.6.4"
+   ],
+   "scenario": "Cutscene weather override with opcode 0x77 and restore with 0x78 (Beaucedine Glacier, !setweather 0 then !cs 151)",
+   "inputs": [
+    "!zone 111 on both; saved natural weather: 0x00A LOGIN weather_number 12 (the sheet value 12 is already the natural weather, so the baseline was set to 0 to make an override visible)",
+    "!setweather 0 (both clients show Set weather to NONE; Kuluu 0x057 weather_number 0)",
+    "reference !cs 151 and frames every 3-10 s for 130 s; Kuluu !cs 151 and frames at 8, 25, 45, 60, 75, 90, 110, 130 s, then Enter to advance dialog",
+    "!setweather 12 to restore the natural weather"
+   ],
+   "reference": "Before: overcast, light snow. During the scene (about 65 s, dialog lines auto-advance, ??? : The light from that mirror... / The Mirror of Blighted Gloom shall be mine...): heavy white-out blizzard fog at 60 s (ref/w2-ref-e60.png). After (75 s on): the sky and particles return to the pre-scene clear state (ref/w2-ref-e130.png): override at 0x77 and restore at 0x78 both visible.",
+   "kuluu": "No blizzard fog at any frame (kuluu/w2-k-e45.png e90.png): the sky stays at the weather 0 look with sparse snow; the log shows no weather change after the 0x057 weather 0 and none at cs start or end. Dialog lines (My strength has yet to fully return...) wait for Enter (input_mode dialog from 25 s) instead of auto-advancing; the scene ran about 3 min with manual Enter and ended ScriptEnded.",
+   "verdict": "different",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "The reference overrides the weather during the cutscene and restores it afterwards; Kuluu never applies the override (matches the known absence of a weather consumer for 0x77/0x78 under dwfc.6.4). The dialog pacing difference (auto-advance vs wait for Enter) is a separate cutscene row and is recorded here as an observation only."
+  },
+  {
+   "id": "M1 campaign-physician-jugner-s-17113422",
+   "gaps": [
+    498
+   ],
+   "owner_members": [
+    "f6s0.27.61.1",
+    "f6s0.27.61.4"
+   ],
+   "scenario": "Campaign physician mob overlay (castSpell 4/46/57 on a passive mob) and campaign-battle-lines-82 zone messages (stand-in only, not Campaign rules)",
+   "inputs": [
+    "!zone 82 on both",
+    "reference !despawnmob 17113422 (Despawned Goblin_Field_Doctor), !mobhere 17113422 (first attempt gave no reply and no spawn; repeated once: Mob state changed to: Spawned)",
+    "observe about 110 s",
+    "six !exec player:messageSpecial lines in order 7302 7304 7305 7293(0,12,0) 7294(1,7,1) 7303, reference then Kuluu, 3.5 s apart",
+    "!despawnmob 17113422"
+   ],
+   "reference": "Mob acted: Goblin Field Doctor starts casting Stoneskin, starts casting Cure IV, casts Stoneskin (gains the effect of Stoneskin), casts Cure IV (Surveyref recovers 0 HP). Only two actions in about 110 s, not the 12 the overlay allows; no Protect IV or Haste. Battle lines (mode 142): A Campaign battle has begun. / The Beastman Confederate forces have retreated! / The Allied Forces of Altana have retreated... / San d'OrianArmy Unit 12 leaves. Result: Victory / BastokanArmy freelance 7 leaves. Result: Defeat... / The Campaign battle has ended.",
+   "kuluu": "Same server actions (0x028 action packets, 0x038, effect DAT 2804 with dropped generator opcodes). Chat shows 'The Goblin Field Doctor gains the effect of Stoneskin.' / 'starts casting Cure IV.' / 'casts Cure IV.' / 'Surveyref recovers 0 HP.' in the Say tab (yellow). The six battle lines render in the same order with the same text, including the missing space after the choice token (San d'OrianArmy). Frames kuluu/m1-k-1.png, m1-k-bl6.png; reference ref/m1-r-bl.png.",
+   "verdict": "matched",
+   "proposed_reason_class": null,
+   "reasoning": "The overlay mob acted (not silent), two actions only, and both clients show the same message text and order for the actions and for the six campaign lines. Scope: generic NPC cast-action message rows and zone-message text only, not Campaign rules. Fixture notes, not client differences: the overlay cycle stopped after two actions, the first !mobhere was ignored, Stoneskin is not in the overlay list, and the mob (placed at the player position) was not visibly rendered. Channel (reference mode 142 shown in Window 2 vs Kuluu Say tab) is an unresolved presentation note."
+  }
+ ],
+ "not_reached": [
+  {
+   "id": "W3 weather-table-2",
+   "gaps": [],
+   "reason": "Overlaps kuluu-next-8nbt, held by another session (route table: Weather table 2 | 7m8.22 | E | lock 8nbt). Not reached."
+  },
+  {
+   "id": "M2 campaign-general-east-ronfaure-s-17109673",
+   "gaps": [
+    499
+   ],
+   "reason": "Fixture failure, stopped per rule. Zone 81 mobs.yaml entry 17109673 (template Achtelle) has no `at:` spawn position, so the mob is not instantiated: !despawnmob and !mobhere 17109673 both reply 'Invalid mobID.'; fallback !mobskill 1737 17109673 printed nothing. The mob overlay script mounts but never runs. No client comparison was possible. Evidence: ref/m2-r-fail.png."
+  }
+ ],
+ "fixture_corrections": [
+  "Voidwatch pyxis 17293811 and 17293812 are published without a status line, so they do not render until an in-zone `!exec GetNPCByID(17293811):setStatus(2)` then `setStatus(0)` (setStatus(0) alone is a no-op after a re-zone).",
+  "Planar Rift 17293808 sits at the same spot as pyxis 17293811 (150.0,150 vs 150.1,150) and wins the nearest-NPC pick; `!exec ...:setPos` on it takes effect on the client only after a re-zone (`!pos` into the same zone).",
+  "Reference: `target` control action returns a constant junk index and does not select; use `/targetnpc` (nearest NPC, includes mobs) then Enter. Kuluu: `/target <name>` finds nothing for the pyxis; use Tab and read world_input target.id.",
+  "Reference status/menu check: `menu` readback is `playermo` after the command menu, `rem4li2` for event text; event 6003 shows neither.",
+  "M2: actor 17109673 (Achtelle) is an unplaced entry in /server/data/zones/east_ronfaure_s/mobs.yaml (no `at:` line, unlike 17109674 Bravo_NV24), so the registry recipe `!mobhere 17109673` fails with 'Invalid mobID.'. Choose a placed mob (one with `at:`) and attach the Achtelle overlay script to it, or add a spawn position in the fixture.",
+  "M1: the first `!mobhere 17113422` right after `!despawnmob` gave no reply and spawned nothing; repeating it spawned the mob. Wait or repeat once.",
+  "M1: the overlay did not run 12 actions at 8 s; two actions occurred in about 110 s (Stoneskin, Cure IV). Stoneskin is not in the overlay step list, so the mob's default spell AI also acted.",
+  "W1/W2: the sheet assumed natural Qufim weather thunder and a W2 override value 12 contrasting with the zone; observed natural weather is 1 (suny) in zone 126 and 12 (snow) in zone 111, so use `!setweather 0` before `!cs` to make an override visible. Weather was restored to 1 (zone 126) and 12 (zone 111) at cleanup.",
+  "Reference: the chat input line keeps a stale '/tell Surveynat ' after Enter-polling; press Escape before the next GM line."
+ ],
+ "cleanup": "Weather restored (zone 111 snow 12, zone 126 sunshine 1); mob 17113422 and 17109673 despawned; no shims enabled (status all off); reference exited via /shutdown; Kuluu client stopped by its own PID 99425; synthetic_provider lock release verified database checksum; lease.py release --all, list shows none for w26."
+}
