@@ -11349,8 +11349,7 @@
     "config: Config > Chat Filters Say ON, Shout ON and Emotes Hold keep the other player's lines visible in single and multi-window logs",
     "config: Chat Filters Say and Shout OFF keep the other player's and own Say/Shout lines in the single log window",
     "config: Chat Filters Say, Shout and Tell Hold open no held-speaker panel; the other player's lines stay in the normal log bar",
-    "config: Chat Filters Hold keeps another player's lines in the collapsed log bar about 10 s, twice the OFF time, with no row cap"
-,
+    "config: Chat Filters Hold keeps another player's lines in the collapsed log bar about 10 s, twice the OFF time, with no row cap",
     "config: Chat Filters Unity chooser cycles OFF and Hold only, and Unity OFF and Hold both still show another member's /unity line",
     "config: Unity chat line text color in the log bar"
    ],
@@ -16048,7 +16047,7 @@
    "owner_bead": "kuluu-next-dwfc.4.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open (split 2026-12-03 survey-19ec from the Light Shot pairing by survey-19ec-cor1; Light Shot sheathed/engaged scored)",
+   "state": "open (split 2026-12-03 survey-19ec from the Light Shot pairing by survey-19ec-cor1; Light Shot sheathed/engaged scored) | survey-f8a8-w57 2026-12-02: La Theine staging reached engaged COR 99 but the reference refused to target a field mob (Unable to see); Hot Shot not fired, stays open",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
@@ -16298,7 +16297,7 @@
    "owner_bead": "kuluu-next-dwfc.5.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: scored 2026-12-02 (survey-485f-w61) model-less body (ruby robe, MId 0) equips and leaves the body look unchanged in both clients; decennial dress (MId 332) refused for a Hume male so selector table 2 is unreached | Earlier: open; survey-485f-w58 could not stage the body pieces (inventory full); no frames | Earlier: open",
+   "state": "partial: scored 2026-12-02 (survey-485f-w61) model-less body (ruby robe, MId 0) equips and leaves the body look unchanged in both clients; decennial dress (MId 332) refused for a Hume male so selector table 2 is unreached | Earlier: open; survey-485f-w58 could not stage the body pieces (inventory full); no frames | Earlier: open | survey-f8a8-w57 2026-12-02: equipped pink dress paired matched when idle; no item identified that selects table 2, so the selector stays unreached",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",
@@ -17962,7 +17961,7 @@
    "owner_bead": "kuluu-next-dwfc.5.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23 | survey-f8a8-w37 2026-12-02: Blink 0x23 and Ice Spikes not reached (map-server restart blocked re-entry); no moving-target case run | survey-fx9 2026-12-02: a moving enemy target is now reachable (La Theine recipe in kuluu-next-xxef; party the pair, cast on a wandering mob); not run in this batch.",
+   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23 | survey-f8a8-w37 2026-12-02: Blink 0x23 and Ice Spikes not reached (map-server restart blocked re-entry); no moving-target case run | survey-fx9 2026-12-02: a moving enemy target is now reachable (La Theine recipe in kuluu-next-xxef; party the pair, cast on a wandering mob); not run in this batch. | survey-f8a8-w57 2026-12-02: Konron Hassen with a moving caster (numpad8 reference, w Kuluu) paired; no proxy difference visible; the 0x16/0x23 target-moving cases stay open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
