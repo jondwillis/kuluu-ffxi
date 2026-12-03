@@ -1,0 +1,251 @@
+# Lock bundle kuluu-next-4y3c run sheet, next hold after w98
+
+Author: survey-4ce9-w4, 2026-12-03. File-only preparation. Nothing here was run: no client, lease, lock, server or GM command.
+This sheet replaces the member selection of `docs/lock-bundle-4y3c-runsheet-20261202.md`. Keep that file for the generic "Before the hold" steps, the "Capture rule", the zone coordinates of the earlier legs and the cleanup list.
+All results carry the label `synthetic provider (not LSB-produced behaviour)`.
+
+Pins: reference `4cb22de1` (baseline profile), game `30261102_0`, LSB `73e01519`. Shim image `xi-survey-shim:73e01519` is built on this host (image `e813ab95d43c`).
+
+## What earlier holds already covered
+
+| Hold | Covered |
+| --- | --- |
+| w46 | Al Zahbi cs 5-11 text, Planar Rift 6000-6002, Proto-Waypoint menu, Reive text lines and gauge, Qufim `!setweather 0` + `!cs 1` |
+| w53 | W. Adoulin Task Delegators, Forri-Porri, Ornery Dhole, Temenos furnace 1033-1039, Temenos coffers #1/#2 |
+| w60, w77 | fishing casts, hook timer 300, Chenon ranking, Besieged Level 12 (zone 65 overlay), Escutcheon replay |
+| w63 | Einherjar reservation, lockout, lamp entry, event 5 presets, coffers #3/#4 and Apollyon #1 (silent) |
+| w81, w98 | Escutcheon on-site synthesis (W6), Fish Ranking entry (W2), fight arrow scoring and golden arrows (W5) |
+
+Do not rerun those. Rerun a leg only where this sheet says so.
+
+## Census scope
+
+Open or partial gaps in `docs/feature-census-gaps.json` whose `needs` names `kuluu-next-4y3c` or a tracked member (index is the position in the `gaps` array):
+
+| Gap | Scenario (short) | Owner / member Bead | State | Run in this hold |
+| --- | --- | --- | --- | --- |
+| 222 | Besieged: announcements, Imperial Standing, morale gauge, battle HUD | .27.60, .27.60.1, .27.65 | partial, static | Yes: steps A1-A3 |
+| 505 | Besieged: Level 12 Region Info level field | .27.60 | open | Yes: A1 |
+| 571 | Besieged: siege cutscenes with music change | .27.60, .27.57 | partial (text matched, view differs dwfc.5.1, music not observed) | Yes: A4-A5 (cs 12, 13 and music) |
+| 223 | Campaign: Allied Notes, results, ops | .27.61, .27.61.5 | partial | Yes: A2 |
+| 498, 499 | Campaign: physician and general NPC actions | .27.61.1 | partial (alias sample needed) | Yes: M1, M2 |
+| 224 | Delve, Skirmish, Coalition assignments | .27.59, .27.59.2 | partial | Yes: B1 (Colonization mode 3 and journal) |
+| 228 | Maze Monger runes and vouchers | .27.58, .27.58.7 | partial | Yes: reference only, L1 |
+| 234 | Reive momentum gauge | .27.62 | partial (gauge differs, needs-fix) | No: waits on the Kuluu gauge fix |
+| 235 | Voidwatch: rift, pyxis rewards, lines | .27.63 | partial | Yes: Q1 (pyxis position only) |
+| 330 | Proto-Waypoints: cost and teleport | .20.12 | partial | No: needs new resource `kuluu-next-0616` |
+| 373 | Odyssey: next enhanced amplifier | .27.10 | partial (alias) | No: belongs to bundle jo28, retail-only remainder |
+| 555 | Limbus furnace: craft and reinforce | .27.40 | partial (alias) | No: reward logic not producible; w53 samples exist |
+| 556 | Limbus: notorious monsters | .27.42 | partial (alias) | Yes: M3 (stand-in only) |
+| 599 | Weather opcodes 0x77 and 0x78 | dwfc.6.4 | partial | Yes: W1, W2 |
+| 770 | Einherjar: chamber music, re-entry, condition text, teleport line channel | .27.69.2 | open | Yes: E1 |
+| 780 | Fight arrow input window | dwfc.2.9 (dwfc.2.2) | open | Yes: F1 |
+| 472 | Models Displayed threshold with a crowd | gqop | partial | Yes: C1 |
+
+Scored already, needs still names the bundle (no run): 504, 689, 694, 695, 751. Excluded: 501 (`fk50.44`, crowd is its resource, same step C1).
+Owner-tracked gaps with empty `needs`: 664 weather table 2 (7m8.22, run in W3), 682 Limbus instance entry (.27.74, not ready), 753 fishing rod results (.29.4, optional F2), 791 Trust Ascension residual (.27.2.5, not ready).
+
+## Member status
+
+Tracked members: 38 existing. Ready 21, ready optional 1, not ready 11, closed 3, umbrella or epic 2. Two new resource Beads (`kuluu-next-0616`, `kuluu-next-4bg1`) are linked with `tracks` and raise the tracked total to 40.
+
+Ready (21): `kuluu-next-f6s0.27.65`, `.27.60`, `.27.60.1`, `.27.61`, `.27.61.5`, `.27.59`, `.27.59.2`, `.27.57`, `.27.63`, `.27.61.1`, `.27.42`, `.27.69.2`, `.27.69.3`, `.27.69.4`, `.27.58`, `.27.58.7`, `kuluu-next-gqop`, `kuluu-next-dwfc.6.4`, `kuluu-next-7m8.22`, `kuluu-next-dwfc.2.9`, `kuluu-next-dwfc.2.2`.
+Ready optional (1): `kuluu-next-f6s0.29.4` (rod results depend on luck; step F2).
+Not ready (11): `.20.12`, `.27.74`, `.27.41`, `.27.22`, `.27.10`, `.27.23`, `.27.2.5`, `.27.40`, `.27.62`, `kuluu-next-dwfc.2.3`, `.29.8`. See "Not ready".
+Closed (3): `dwfc.2.6`, `.29.11`, `.29.17`. Umbrella or epic (2): `.27`, `.27.69` (close from the member results).
+
+The acceptance criterion (three members with paired results) is met by A (.27.60/.27.61/.27.59), W (dwfc.6.4) and E (.27.69.2) alone.
+
+## Static checks done for this sheet
+
+- `python3 -m py_compile` on `scripts/synthetic_provider.py`, `scripts/test_synthetic_provider.py`, `scripts/reference_fishing_arrow_clock.py`, `scripts/audio-event-log.py`: all compile.
+- `python3 scripts/test_synthetic_provider.py`: 194 tests OK. `python3 -m unittest scripts.test_reference_fishing_arrow_clock`: 6 OK.
+- Lua: no `luac` on the host. All 90 `.lua` files under `scripts/synthetic-provider/fixtures` parse with `luajit -bl` run from the shim image (`docker run --rm --network none`, fixtures mounted read-only). The two Lua templates rendered by `reference_fishing_arrow_clock.py` (install, read) parse the same way. Parse only: runtime behaviour of the arrow clock template is unverified.
+- Every overlay file named below exists. Every registry fixture named below exists. `einherjar-qm2-events-5-18-19` keeps its two files under `overlays` (`qm2.lua`, `blank.lua`).
+- The shim sources `scripts/synthetic-provider/lsb/synthetic_region_info.cpp` and `synthetic_fish_fight.cpp` compiled into the image (survey-962a). The Region Info shim has not run live.
+- GM line lengths, bytes (limit 130; w98 showed 129 is rejected, 115 passes, so keep new lines at or under 115):
+
+| Line | Bytes |
+| --- | --- |
+| `inject-command camp-0x071-z00 camp-0x071-z13 --delay 10` (the old sheet's combined line) | 132, too long. Use the two single lines below. |
+| `inject-command camp-0x071-z00 --delay 10` / `camp-0x071-z13` / `camp-0x071-hdr` | 86 each |
+| `inject-command music-0x05f-night-142 --delay 10` | 93 |
+| `!inject synthetic/camp-0x071-z00.bin` (also z13, hdr) | 36 |
+| `!inject synthetic/reive-momentum-row-candidate-0x075.bin` (longest `!inject`) | 56 |
+| `!exec xi.einherjar.settings.EINHERJAR_ENABLED = true` / `= false` | 52 / 53 |
+| `!exec GetNPCByID(17097390):setPos(500,-226.8,6,0)` (qm2 director) | 49 |
+| `!exec player:messageSpecial(7293, 0, 12, 0)` | 43 |
+| `!exec for i=1,3 do local f=player:addItem({id=4469,quantity=1}) f:setExData({size=80,weight=60,isRanked=false}) end` (not used in this hold) | 115 |
+
+## Before the hold
+
+Run the generic steps 1-10 of the 20261202 sheet, with these changes (w98 lessons):
+
+1. `export BEADS_ACTOR=<actor>` in every shell, including the one that runs `shim enable` and `shim disable`; they fail without it.
+2. Acquire with the shim image: `XI_SURVEY_SHIM_IMAGE=xi-survey-shim:73e01519 python3 scripts/synthetic_provider.py lock acquire --ttl 4h --note kuluu-next-4y3c`. A MacBook session must use `local lock acquire`; the map UDP port of the lock server was unreachable from MacBookPro (lb1).
+3. After staging, recreate the map: `docker compose -p xi-survey up -d --force-recreate map`. `restart map` did not load the overlays in w98. Check `docker logs xi-survey-map-1` for `Cannot open file`.
+4. Place Einherjar and any other staged characters while offline: `python3 scripts/synthetic_provider.py place <char> <fixture>`. `place` refuses an online character.
+5. Reference clients that must read audio: launch `scripts/run-reference.py --reference-profile baseline --silent-audio` on the instrumented root `/Volumes/Kuluu/src/xi-ref-audio` with `FFXI_SOUND_LOG=1` (logs each `.bgw` open); normalise with `scripts/audio-event-log.py`. Kuluu: `--sound`, private `audio.json` master 0.0, `RUST_LOG=info,audio=info`. Method precedent: `docs/cutscene-music-paired-observations-20261201.json`. The default reference launch has dummy audio and shows no music.
+6. After you SIGTERM your own Kuluu, the map keeps the session about 60 s. Wait for `Clearing map server session` in the map log (or no `accounts_sessions` row for the character) before relaunch, or the client stays `not_in_zone`.
+7. Kuluu chat: open with Space (or `/` then Backspace), type the text, Enter. A text of `/` alone leaves `/!cmd`. Reference: `target {index}` then Enter once before the first Talk. Reference arrow keys: numpad4/6 through `keys`, hold 120-200 ms; arrow keys do not score. Golden chevrons are gold (R>200, G>120, B<80).
+8. Chat lines at or under 115 bytes. `!pos` re-zones and clears local vars: set `synMazeProbe` and similar vars after the `!pos`.
+
+Credentials, launch lines and the capture rule are unchanged.
+
+## Order of work
+
+Zone order minimises travel: 48 -> 256 -> 261 -> 126 -> 111 -> 82 -> 81 -> 37 -> 78 -> 245 -> 248. The shim legs run first because they hold for the first two zones; disable them before the Selbina fishing leg.
+
+| # | Zone | Legs | Members |
+| --- | --- | --- | --- |
+| 1 | 48 Al Zahbi | A1-A5, then C1 last | .27.65, .27.60, .27.60.1, .27.61, .27.61.5, .27.57, gqop |
+| 2 | 256 W. Adoulin | B1 (shim still on, then `shim disable`) | .27.59, .27.59.2 |
+| 3 | 261 Ceizak | B2 optional | .27.59 |
+| 4 | 126 Qufim | Q1, W1 | .27.63, dwfc.6.4 |
+| 5 | 111 Beaucedine | W2 | dwfc.6.4 |
+| 6 | any outdoor zone with sky | W3 | 7m8.22 |
+| 7 | 82, 81 | M1, M2 | .27.61.1 |
+| 8 | 37 Temenos | M3 | .27.42 |
+| 9 | 78 Hazhalm | E1 | .27.69.2, .3, .4 |
+| 10 | 245 Lower Jeuno | L1 (reference only) | .27.58, .27.58.7 |
+| 11 | 248 Selbina | F1, F2 | dwfc.2.9, dwfc.2.2, .29.4 |
+
+Estimated hold: about 3 h 30 min with one pair. Cut order if time runs short: F2, B2, W3, M3, L1.
+Zone 111 and the weather legs change shared weather: restore with `!setweather` to the saved value before leaving each zone.
+
+## Legs
+
+### A. Al Zahbi (48): Besieged, Campaign, music
+
+Start: `!zone 48`. Stand idle out of battle. Record the Vana'diel clock; day or night does not matter for the shim legs.
+
+**A1. Besieged 0x05E (shim)** (.27.65, .27.60, .27.60.1, gaps 222 and 505)
+1. `python3 scripts/synthetic_provider.py shim enable besieged-0x05e-region-info`, then `shim status`.
+2. Reference: open Region Info with `/bmap` (c2s 0x05A), choose the Besieged page. Kuluu: open Region Info, Besieged page.
+3. Expected (static, from the fixture): reference shows Arrapago level 12 and Imperial Standing 123456; the Conquest block is zero while the shim is on. Kuluu is expected to lack the Besieged page; record what is drawn. Do not predict the result in evidence.
+4. Capture: reference `xi.packets.last(false, 0x5E)` and a screenshot; Kuluu event log and a screenshot. Check that the reference Imperial Standing box (packet 0xB0 `%10d`) reads the 0x05E value.
+5. `shim disable`, reopen Region Info: LSB zero state returns (criterion 3 of `.27.65`).
+Scores: family `content`; `docs/besieged-paired-observations-<date>.json`.
+
+**A2. Campaign 0x071 mode 2 and Allied Notes** (.27.61, .27.61.5, gap 223)
+1. Open Region Info > Campaign once and close it (registers the persistent callback).
+2. Reopen the Campaign map and keep it open. Type `!inject synthetic/camp-0x071-z00.bin`, then `!inject synthetic/camp-0x071-z13.bin`. If the map must stay unfocused, print the timed line for one fixture at a time: `python3 scripts/synthetic_provider.py inject-command camp-0x071-z00 --delay 10` (86 bytes), type it, then open the map within 10 s. Repeat for `camp-0x071-z13`. `camp-0x071-hdr` refreshes only the header.
+3. Read the map, results and allied pages. Stage `!addcurrency allied_notes 1234` and open the currencies menu.
+4. Expected: reference shows the injected areas and nations. Kuluu has no decoder (`.61.2`) and shows nothing from the packet; record the frames.
+Scores: families `content`, `menus`; `docs/campaign-paired-observations-<date>.json`.
+
+**A3. Imperial Standing and announcements** (.27.60.1)
+1. `!addcurrency imperial_standing 12345`; open the currencies menu and the Imperial Standing box in both clients.
+2. Zone text lines for Al Zahbi (7773-7822) with the fixtures `zone-msg-besieged-48-7773`, `-7774`, `-7777`, `-7799`, `-7816`: one `!inject synthetic/<id>.bin` per line (under 56 bytes). Record text, colour mode and chat row.
+
+**A4. Siege cutscenes** (.27.60, gap 571)
+1. w46 matched cs 5-11 text. Run only the remaining ids: `!setmusic 0 142`, then `!cs 12`, then `!cs 13`, one per run; zone out and back between runs.
+2. Record text and the scene view. The view difference is tracked by dwfc.5.1; do not rescore it.
+
+**A5. Music slot 0x05F** (.27.57, gap 571 music part)
+Use the audio launch of step 5 in "Before the hold".
+1. `!inject synthetic/music-0x05f-slot8-ignored.bin` (no change expected).
+2. `!inject synthetic/music-0x05f-day-142.bin`, wait 10 s, record the `.bgw` open line in each client (track, time since the inject).
+3. `!inject synthetic/music-0x05f-night-142.bin`, same.
+4. Zone out and back to restore.
+Scores: family `audio`; `docs/besieged-paired-observations-<date>.json` or a separate audio file.
+
+**C1. Crowd** (gqop, gaps 472 and 501) run last in zone 48
+1. Read the position in each Kuluu client from the control port status call.
+2. `python3 scripts/synthetic_provider.py crowd --count 48 --center X Y Z`; it prints `spawn:` and `despawn:` lines (see "Crowd fixture" in `docs/synthetic-provider.md`).
+3. Type the `spawn:` line. Confirm 40 or more Crowd names show (acceptance of gqop). Open questions to answer: `!exec` loop delivery, spawn without 0x00E, direction sign.
+4. If the crowd shows, set Config > Misc. Character Models Displayed to 25, 38 and 50 in each client and count bodies at each value; control: same values in an empty zone. Then type `despawn:` or zone out.
+Live check never ran; if the crowd does not appear, record the failing step on gqop and stop.
+
+### B. Western Adoulin (256) and Ceizak (261)
+
+**B1.** (.27.59, .27.59.2, gap 224) The Adoulin menus already matched in w53. Remaining: the colonization data.
+1. `shim enable colonization-0x071-mode3` (run it before leaving Al Zahbi if both shims are wanted on at once; each shim answers c2s 0x05A in any zone).
+2. `!zone 256`; open Region Info, the Colonization page. Expected (from the fixture): ranks, zones and Bayld 123456. Stage `!addcurrency bayld 123456`.
+3. Open the Coalition journal in both clients. Kuluu lacks the journal until `zdd.26.3`; record it.
+4. `shim disable`; reopen: LSB defaults return.
+
+**B2. optional** (.27.59): `!zone 261`, Talk to `delve-fracture-ceizak-5501` (probe fixture). Record menu rows.
+
+### Q and W. Qufim (126), Beaucedine (111) and weather
+
+**Q1.** (.27.63, gap 235) `!zone 126`. Talk to the Riftworn Pyxis 6003 (`voidwatch-riftworn-pyxis-6003`). Record the status-reveal position in each client (w46: Kuluu showed 0,0,0, unresolved) and the menu lines. Rewards and cruor lines are not producible; keep them open.
+
+**W1.** (dwfc.6.4, gap 599) Natural Qufim weather is thunder, so the 0x77 operand shows no change. Save the current weather first (`!getweather` if available, else note the zone default).
+1. `!setweather 0`, `!zone 126`, `!cs 1`. Capture frames before, during and after the event, in both clients.
+2. Expected (static): the reference restores the zone weather at 0x78; Kuluu does not. w46 saw no frame difference, so also read Kuluu's weather transition log (it logged a 14 minute transition for `!setweather 0`).
+
+**W2.** (dwfc.6.4) `!setweather 12`, `!zone 111`, `!cs 151`. Record weather during and after the scene. Restore with `!setweather` to the saved value.
+
+**W3.** (7m8.22, gap 664) Weather table 2 selection: one weather per run. In each client `!setweather <id>` for one weather, record the sky and fog; repeat for a second weather. Use a zone with a known table 2 entry (`docs/world-render-gap-routes-20261202.md` "Weather table 2"). Reference-first; the Kuluu half is the existing sky renderer.
+
+### M. Mob overlays (82, 81, 37)
+
+All three overlays are untested live: `castSpell` and `useMobAbility` on a passive NO_AGGRO mob, and mobs with no skill list (Achtelle, Agoge). They are stand-ins, not Campaign or Limbus rules.
+For each, both clients: `!zone <id>`; one client `!despawnmob <mob id>`, then `!mobhere <mob id>`. The mob acts every 8 s on the nearest player, 12 actions at most. Capture log, target line, message and animation. Fallback `!mobskill <skill id> <mob id>`. End with `!despawnmob <mob id>`.
+- **M1** zone 82, `campaign-physician-jugner-s-17113422`, mob 17113422 (castSpell 4/46/57). Gap 498. Then `campaign-battle-lines-82`: one `!exec player:messageSpecial(...)` per command in the listed order (text only).
+- **M2** zone 81, `campaign-general-east-ronfaure-s-17109673`, mob 17109673 (mob skills 1737, 1735). Gap 499.
+- **M3** zone 37, `limbus-nm-temenos-agoge-16929222`, mob 16929222 (skills 2, 3). Gap 556 (.27.42). Real notorious monster selection is not producible.
+Record a verdict on each overlay: acted or did not act. A silent mob is a valid result. Score generic NPC action rows only, and say so.
+
+### E. Hazhalm Testing Grounds (78): Einherjar
+
+(.27.69.2, .27.69.3, .27.69.4, gap 770) w63 matched reservation, lockout and lamp entry. This leg covers the residuals: teleport line channel (Kuluu `say` vs reference modes 151 and 190), chamber music, re-entry and battle condition text, key item names (line 8059) and the Kuluu cancel value of event 5.
+Setup, per character, in order (offline `place` not needed):
+1. `!exec xi.einherjar.settings.EINHERJAR_ENABLED = true`.
+2. `!changejob WAR 60`; `!addmission toau immortal_sentries`; `!completemission toau immortal_sentries`.
+3. `!additem 5413 1`; keep one free slot for 5414.
+4. `!zone 78`, `!pos 486 -227.6 -20 78` (Entry Gate `_260`, actor 17097343).
+Steps:
+1. Trade the Smoldering Lamp (event 2), pick a chamber option 65-74, then trade the Glowing Lamp (event 3, option 1). At event 3 with p0 39 record the key item name line 8059 (.27.69.3: key ids 882-890 and 1261 are missing from the Kuluu table; expect a name difference).
+2. Record the teleport line channel and mode; with the audio launch, record the chamber music `.bgw` open. If the chamber instance does not load, say so; music and condition text stay open.
+3. `einherjar-fewer-than-six-lines` (`!exec player:messageSpecial(8078, 3)`, `(8078, 1)`, `(8079)`) only if not already matched (gap 614 is scored; skip).
+4. qm2 at `!pos 500.2 -226.8 8.6 78`, preset with event 5 (presets 4-7). Press Escape on the picker. Reference: `xi.packets.last(true, 0x5b)` u32 at offset 8, expect `0x40000000`. Kuluu: no c2s capture route exists; record "not reached" for the Kuluu cancel value (.27.69.4) and keep it open.
+5. Reset: `!exec xi.einherjar.settings.EINHERJAR_ENABLED = false`.
+A headless partner covers the participant role if the entry needs a second member.
+
+### L. Lower Jeuno (245): Maze Monger, reference only
+
+(.27.58, .27.58.7, gap 228) Kuluu has no 0x0AD view and no picker (`.58.1`-`.58.5`); the Kuluu half is a `different` row at best.
+1. `!zone 245`, `!pos -52.5 5.9 -108 245`.
+2. `!inject synthetic/maze-0x0ad-vouchers-runes.bin` (vouchers 28736, 28737; runes 28800-28802, 28808).
+3. Talk to Maze Mongers Shopfront (actor 17780944, event 20001) in the reference. Resume list from the gap: R01 view-only (OQ1), rotation key (comma untested), blocked-cell error sound, lock-server unlock lists and event view.
+4. Chatnachoq 20030 and 20070 are settled (no picker, no FATAL). Do not rerun.
+
+### F. Selbina (248): fishing
+
+Setup from the w98 notes: bank `!pos 44.5 1.04142 -44.5 248` rotation 64; Willow Fishing Rod 17391 in range, Little Worm 17396 in ammo (several stacks), fishing skill as needed; the character must be placed offline-first only if the Faulpie overlay is wanted (not in this hold).
+Enable `shim enable fishing-0x115-fight-serve-known` (shim enable needs BEADS_ACTOR); the previous region-info shims are disabled by now.
+
+**F1. Arrow input window** (dwfc.2.9, dwfc.2.2, gap 780)
+1. Launch the reference once on a control port P you own. Run `python3 scripts/reference_fishing_arrow_clock.py --port P fight --scenario 'w5-arrow-window fishing-0x115-fight-serve-known' --out docs/fishing-arrow-clock-observations-20261203.json`. The tool installs a Lua frame listener, injects planned presses with `xi.input.inject`, stamps all with `xi.clock`, casts until a 0x115 arrives, and removes the listener.
+2. Accept: `counts.arrows >= 5` and every arrow has `onset_t` and `end_t`; pressed arrows have `down_t` and a resolved time or `end_reason` expired.
+3. If install fails on Lua syntax or addresses, fix the template first (the code-word check refuses a wrong pin). If `intended_matches_outcome` is false for `c` presses, rerun with swapped `--dir-keys`.
+4. Record window ticks against shown seconds and the latest scoring delay in scenario `w5-arrow-window`. Reference only; the Kuluu window is static knowledge.
+Untested: the Lua template never ran live. Treat the first run as a check of the tool.
+
+**F2. optional** (.29.4, gap 753) Other rod results. Casts hit only by luck. Cast 5 times on each client; record any rod break, line break or monster. Do not wait for them.
+End: `shim disable`.
+
+## Not ready
+
+| Member | Gap | Missing resource | Bead |
+| --- | --- | --- | --- |
+| .20.12 Proto-Waypoint cost and warp | 330 | Overlay that charges Kinetic Units (`char_points.kinetic_unit`), decodes the 10012 params and warps | `kuluu-next-0616` (new, filed 2026-12-03, linked `tracks`) |
+| .27.74 Limbus entry, time limit, floors | 682 | Instance or battlefield provider | `kuluu-next-4bg1` (new, filed 2026-12-03, linked `tracks`) |
+| .27.41 Limbus matter chest | 557 | Server route for coffer open (`GP_CLI_COMMAND_BATTLEFIELD_REQ`) | `kuluu-next-f6s0.27.41.1` (existing, P2) |
+| .27.22 A.M.A.N. Trove | 565, 566, 572 | Trove overlay and Greyson param presets (Greyson fixture has all-zero params) | `kuluu-next-f6s0.27.22.2` (existing) |
+| .27.10 Odyssey | 373 | `instance_list` columns unverified (`DESCRIBE instance_list` first), LSB instance load in 298/279 unverified, retail-only trigger and counter | bundle `kuluu-next-jo28` carries the Odyssey fixtures; no new Bead |
+| .27.23 Monstrosity | 230 | Reference-only observations done; Kuluu lacks the feature and no gap names the bundle | none needed |
+| .27.2.5 Trust Ascension | 791 | c2s 0x0C5 reply fixture and Celestite registration | `kuluu-next-f6s0.27.2.5.2` (existing) |
+| .27.40 Limbus furnace outcomes | 555 | No reward logic in overlays; w53 pairs exist, coordinator may name an `alias_sample` | none |
+| .27.62 Reive gauge | 234 | Waits on the Kuluu gauge widget (needs-fix, design in the Bead); text lines already matched | `kuluu-next-f6s0.27.62` itself |
+| dwfc.2.3 hook timer | 751 | Scored; waits on the Kuluu u16 timer fix | none |
+| .29.8 Escutcheon | 689 | Scored; natural assignment remains synthetic | none |
+
+## Cleanup
+
+1. `!despawnmob` any mob; `!exec xi.einherjar.settings.EINHERJAR_ENABLED = false`; `!setweather` back to the saved value; `shim disable` for every enabled shim; `despawn:` the crowd or zone out.
+2. Shut down both clients and the headless partner.
+3. `python3 scripts/synthetic_provider.py lock release` (database restored, checksum verified, overlays and shim configs removed, lease freed). Then `python3 scripts/lease.py release`.
+4. Comment each member Bead with its result path. The coordinator scores rows; do not edit `docs/parity-scorecard.json` or `docs/feature-census-gaps.json`.
