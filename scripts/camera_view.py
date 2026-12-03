@@ -29,7 +29,8 @@ from reference_packet_tap import Control  # noqa: E402
 TAU = 2 * math.pi
 RESET_PITCH = -0.359  # zone-in and !pos view (docs/mouse-cam-view-and-mouse-control-observations.json)
 ARROW_RAD_PER_FRAME = 0.0558  # Arrow Left/Right orbit rate, same document
-PITCH_RAD_PER_PX = 0.00613  # right-drag up 120 px moved the pitch by 0.736 rad (Type 1)
+PITCH_RAD_PER_PX = 0.0075  # live w37: 40 to 65 px moved 0.0075 to 0.0099 rad per px; the closed loop corrects the rest
+KEY_LATENCY_FRAMES = 4  # a held arrow keeps turning about this many frames after key-up (measured live, w37)
 STEP_PX = 12  # pointer travel per frame; the yaw limiter shows the rig rate-limits
 SETTLE_FRAMES = 30
 PITCH_TOL, YAW_TOL = 0.03, 0.05
@@ -55,14 +56,14 @@ local function motion(dx, dy)
   P.x, P.y = P.x + dx, P.y + dy
   u32[0], u32[4], u32[5], u32[6] = 0x400, ffi.C.SDL_GetWindowID(win), 1, 4
   f32[7], f32[8], f32[9], f32[10] = P.x, P.y, dx, dy
-  return ffi.C.SDL_PushEvent(e)
+  return ffi.C.SDL_PushEvent(ffi.cast('void*', e))
 end
 local function button(type, down)
   ffi.fill(e, 128)
   u32[0], u32[4], u32[5] = type, ffi.C.SDL_GetWindowID(win), 1
   e[24], e[25], e[26] = 3, down, 1
   f32[7], f32[8] = P.x, P.y
-  return ffi.C.SDL_PushEvent(e)
+  return ffi.C.SDL_PushEvent(ffi.cast('void*', e))
 end
 local act = '@ACTION@'
 if act == 'down' then
@@ -143,13 +144,15 @@ def drag_dy(ctl, total_dy):
 
 def turn_yaw(ctl, delta, key_for_positive):
     """Hold an arrow key for the frames that turn the view by delta radians (positive = look rotation up)."""
-    frames = round(abs(delta) / ARROW_RAD_PER_FRAME)
-    if frames == 0:
+    total = round(abs(delta) / ARROW_RAD_PER_FRAME)
+    if total < 1:
         return 0
+    frames = max(total - KEY_LATENCY_FRAMES, 0)  # a bare tap turns about 2 frames (0.11 rad), live w37
     key = key_for_positive if delta > 0 else {"left": "right", "right": "left"}[key_for_positive]
     ctl.call("key", key=key, down=True)
     try:
-        ctl.wait(frames)
+        if frames:
+            ctl.wait(frames)
     finally:
         ctl.call("key", key=key, down=False)
     return frames
