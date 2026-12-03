@@ -483,7 +483,8 @@ class ContentFixtures(unittest.TestCase):
                   for o in f.get('overlays', [f['overlay']] if 'overlay' in f else [])]
         self.assertEqual(len(mounts), len(set(mounts)), 'two overlays mount the same script path')
         for mount in mounts:
-            self.assertTrue(mount.startswith(('/server/scripts/zones/', '/server/scripts/commands/'))
+            self.assertTrue(mount.startswith(('/server/scripts/zones/', '/server/scripts/commands/', '/server/scripts/battlefields/',
+                                           '/server/scripts/globals/', '/server/scripts/actions/mobskills/'))
                             and mount.endswith('.lua'), mount)
 
     def test_overlays_parse_as_lua(self):
@@ -1423,13 +1424,16 @@ class TransportAndEinherjarFixtures(unittest.TestCase):
             for scenario in item['census_gaps']:
                 self.assertEqual(gaps[scenario]['fixture'], fixture_id)
 
-    def test_trove_gaps_stay_not_producible_with_a_reason(self):
+    def test_trove_gaps_route_to_the_content_overlays(self):
         registry = provider.load_registry()
         trove = [g for g in registry['gaps'] if g['scenario'].startswith('A.M.A.N. Trove')]
         self.assertEqual(len(trove), 2)
         for gap in trove:
-            self.assertEqual(gap['fixture_kind'], 'not-yet-producible')
-            self.assertIn('aman_trove', gap['reason'])
+            self.assertEqual(gap['fixture_kind'], 'content-overlay')
+            self.assertEqual(gap['fixture'], 'aman-trove-horlais-139')
+            self.assertNotIn('reason', gap)
+            for fixture_id in gap['also_fixtures']:
+                provider.fixture(registry, fixture_id)
 
     def test_attendant_events_and_ids_match_the_lsb_scripts(self):
         registry = provider.load_registry()
@@ -1455,6 +1459,152 @@ class TransportAndEinherjarFixtures(unittest.TestCase):
         item = provider.fixture(provider.load_registry(), 'einherjar-runtime-enable')
         self.assertIn('xi.einherjar.settings.EINHERJAR_ENABLED = true', item['commands'][0])
         self.assertEqual(item['staging']['zone'], 78)
+
+
+class LimbusCofferAndTroveFixtures(unittest.TestCase):
+    """Tally coffer route (kuluu-next-f6s0.27.41.1) and A.M.A.N. Trove content overlay (kuluu-next-f6s0.27.22.2)."""
+
+    FIXTURES = ROOT / 'scripts/synthetic-provider/fixtures'
+
+    def coffer(self, rel, vars_, steps, npc_id):
+        lua = require_lua(self)
+        script = self.FIXTURES / rel
+        mock = (
+            f"local V={vars_} local out={{}} xi={{msg={{channel={{SYSTEM_3=1}}}}}} "
+            "npcUtil={giveItem=function(_,i) out[#out+1]='give '..i[1][1]..'x'..i[1][2] end} "
+            "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,"
+            "startEvent=function(_,...) out[#out+1]='start '..table.concat({...},',') end,"
+            "printToPlayer=function(_,m) out[#out+1]=m end,"
+            "messageSpecial=function(_,...) out[#out+1]='msg '..table.concat({...},',') end} "
+            f"local npc={{getID=function() return {npc_id} end}} local e=dofile('{script}') {steps} "
+            "print(table.concat(out,'|'))")
+        done = subprocess.run([*lua, '-e', mock], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip().split('|')
+
+    def test_coffer_default_still_cycles_the_original_event(self):
+        rel = 'limbus-coffer-temenos-1029/Temenos_Coffer_#3.lua'
+        self.assertEqual(self.coffer(rel, '{}', 'e.onTrigger(player,npc) e.onEventFinish(player,1029,0,npc)', 16929364),
+                         ['start 1029,0,0,0,0,0,0,0,0'])
+
+    def test_coffer_tally_states_open_pay_and_refuse(self):
+        rel = 'limbus-coffer-temenos-1029/Temenos_Coffer_#3.lua'
+        talk = 'e.onTrigger(player,npc) e.onEventFinish(player,1029,0,npc) e.onTrigger(player,npc)'
+        base = self.coffer(rel, '{synTally=1}', talk, 16929364)
+        self.assertEqual(base[:2], ['start 1029,0,0,0,0,0,0,0,0', 'give 9999x1'])
+        self.assertIn('already opened', base[2])
+        better = self.coffer(rel, '{synTally=2}', 'e.onTrigger(player,npc) e.onEventFinish(player,1029,0,npc)', 16929364)
+        self.assertEqual(better[1:], ['give 9999x5', 'msg 7296,28,0'])
+        none = self.coffer(rel, '{synTally=3}', 'e.onTrigger(player,npc) e.onEventFinish(player,1029,0,npc)', 16929364)
+        self.assertEqual(none, ['msg 7325'])
+        again = self.coffer(rel, '{synTally=1}', talk + ' player:setLocalVar("synReset",1) e.onTrigger(player,npc)', 16929364)
+        self.assertEqual(again.count('start 1029,0,0,0,0,0,0,0,0'), 2)
+
+    def test_apollyon_coffer_uses_murky_matter_and_its_own_text(self):
+        rel = 'limbus-coffer-apollyon-124-127/Apollyon_Coffer_#1.lua'
+        got = self.coffer(rel, '{synTally=2,synQty=3}', 'e.onTrigger(player,npc) e.onEventFinish(player,124,0,npc)', 16933563)
+        self.assertEqual(got, ['start 124,0,0,0,0,0,0,0,0', 'give 10000x3', 'msg 7304,28,0'])
+        self.assertEqual(self.coffer(rel, '{synTally=3}', 'e.onTrigger(player,npc)', 16933563), ['msg 7333'])
+
+    def test_coffer_registry_fixtures_carry_the_tally_route(self):
+        registry = provider.load_registry()
+        for fixture_id in ('limbus-coffer-temenos-1027', 'limbus-coffer-temenos-1028', 'limbus-coffer-temenos-1029',
+                           'limbus-coffer-temenos-1030', 'limbus-coffer-apollyon-124-127'):
+            item = provider.fixture(registry, fixture_id)
+            self.assertEqual(item['tally_route']['bead'], 'kuluu-next-f6s0.27.41.1')
+            self.assertIn('Limbus matter coffer open path and reward feedback under different tally states', item['census_gaps'])
+
+    def test_trove_fixtures_cover_all_six_arenas_with_matching_files(self):
+        registry = provider.load_registry()
+        ids = {'aman-trove-horlais-139': (24, 25, 139), 'aman-trove-waughroon-144': (89, 90, 144),
+               'aman-trove-balga-146': (120, 121, 146)}
+        indices = {24: 24, 25: 25, 89: 25, 90: 26, 120: 24, 121: 25}
+        for fixture_id, (mars, venus, zone) in ids.items():
+            item = provider.fixture(registry, fixture_id)
+            self.assertEqual((item['kind'], item['zone']['id'], item['lock_bundle']), ('content-overlay', zone, 'kuluu-next-4y3c'))
+            text = '\n'.join((provider.PROVIDER / o['file']).read_text() for o in item['overlays'])
+            for bid in (mars, venus):
+                self.assertIn(f'xi.amanTrove.newContent(xi.zone.', text)
+                self.assertRegex(text, rf', {bid}, {indices[bid]}, xi\.item\.(MARS|VENUS)_ORB,')
+            for o in item['overlays']:
+                self.assertTrue((provider.PROVIDER / o['file']).is_file(), o['file'])
+        module = (self.FIXTURES / 'aman-trove-horlais-139/aman_trove.lua').read_text()
+        for bid in ('[24]', '[25]', '[89]', '[90]', '[120]', '[121]'):
+            self.assertIn(bid, module)
+        for cid in ('17347045', '17347100', '17367708', '17367763', '17375747', '17375802'):
+            self.assertIn(cid, module)
+
+    def test_trove_module_drives_chest_open_mimic_and_coffer(self):
+        lua = require_lua(self)
+        module = self.FIXTURES / 'aman-trove-horlais-139/aman_trove.lua'
+        harness = f"""
+local out = {{}}
+local function log(...) local t = {{}} for i = 1, select('#', ...) do t[i] = tostring((select(i, ...))) end out[#out+1] = table.concat(t, ' ') end
+package.preload['scripts/globals/battlefield'] = function() return true end
+xi = {{ msg={{channel={{SYSTEM_3=1}}}}, entityUpdate={{ENTITY_UPDATE=2}}, updateType={{UPDATE_ALL_MOB=15}},
+  animationString={{OPEN_CRATE_GLOW='open',STATUS_DISAPPEAR='kesu'}}, status={{NORMAL=0,UPDATE=1,DISAPPEAR=2}},
+  allegiance={{PLAYER=1,MOB=0}}, behavior={{NO_ASSIST=1}}, mobMod={{NO_MOVE=1}}, title={{MIMIC_MASHER=1031}},
+  battlefield={{status={{WON=2}}, contents={{[24]={{delayToExit=4}}}}}} }}
+bit = {{ bor=function(a,b) return a+b end }}
+utils = {{ minutes=function(n) return n*60000 end }}
+math.randomInt = function(a,b) return a end
+Battlefield = {{ new=function(_, d) log('new', d.battlefieldId, d.index, d.timeLimit, d.requiredItems[1]) return d end }}
+function DespawnMob(id) log('despawn', id) end
+local coffer = {{ getTargID=function() return 77 end, setStatus=function(_,s) log('coffer status', s) end,
+  setUntargetable=function() end, resetLocalVars=function() end, entityAnimationPacket=function(_,a) log('coffer', a) end,
+  timer=function() end, _v={{}} }}
+coffer.getLocalVar=function(_,k) return coffer._v[k] or 0 end coffer.setLocalVar=function(_,k,v) coffer._v[k]=v end
+function GetNPCByID(id) log('coffer id', id) return coffer end
+npcUtil = {{ showCrate=function(c) log('show') end, openCrate=function(c, cb) if c:getLocalVar('opened') == 0 then c:setLocalVar('opened',1) cb() c:entityAnimationPacket('open') end end }}
+local function entity(id, name, vars)
+  local e = {{ _v = vars or {{}} }}
+  e.getID=function() return id end e.getName=function() return name end e.isSpawned=function() return true end
+  e.getLocalVar=function(_,k) return e._v[k] or 0 end e.setLocalVar=function(_,k,v) e._v[k]=v end
+  e.getBattlefield=function() return e.bf end
+  for _, m in ipairs({{'setModelId','setAnimationSub','setAggressive','setStatus','setAllegiance','setUnkillable','hideHP','setMobMod','updateClaim','updateEnmity','useMobAbility','lookAt','entityAnimationPacket','timer'}}) do
+    e[m]=function(_, ...) log(name, m, ...) end end
+  e.getBehavior=function() return 0 end e.setBehavior=function() end e.getPos=function() return {{x=0}} end
+  return e
+end
+local chestA, chestB = entity(17347035, 'Chest_OPlenty'), entity(17347036, 'Chest_OPlenty')
+local bfv = {{}}
+local players = {{}}
+local bf = {{ getID=function() return 24 end, getArea=function() return 1 end,
+  getMobs=function() return {{chestA, chestB}} end, getPlayers=function() return players end,
+  getLocalVar=function(_,k) return bfv[k] or 0 end, setLocalVar=function(_,k,v) bfv[k]=v end,
+  insertEntity=function() log('insert') end, setStatus=function(_,s) log('bf status', s) end }}
+chestA.bf, chestB.bf, coffer.getBattlefield = bf, bf, function() return bf end
+local pv = {{}}
+local player = {{ getBattlefield=function() return bf end, getLocalVar=function(_,k) return pv[k] or 0 end,
+  setLocalVar=function(_,k,v) pv[k]=v end, messageSpecial=function(_,...) log('msg', ...) end,
+  printToPlayer=function(_,m) log(m) end, addTreasure=function(_,i) log('treasure', i) end,
+  addGil=function(_,g) log('gil', g) end, getPos=function() return {{}} end,
+  sendEntityUpdateToPlayer=function(_, m) log('update', m:getName()) end }}
+players[1] = player
+dofile('{module}')
+local content = xi.amanTrove.newContent(139, 24, 24, 9275, 7547, 7548)
+xi.amanTrove.setupBattlefield(bf)
+log('mimic', bfv.MimicId)
+pv.synTier = 3
+xi.amanTrove.onChestTrigger(player, chestB)
+xi.amanTrove.onChestTrigger(player, chestA)
+pv.synTier = 4 pv.synGil = 1
+xi.amanTrove.onCofferTrigger(player, coffer)
+print(table.concat(out, '|'))
+"""
+        done = subprocess.run([*lua, '-e', harness], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        got = done.stdout.strip().split('|')
+        self.assertIn('new 24 24 1800000 9275', got)
+        self.assertIn('mimic 17347035', got)
+        self.assertIn('msg 7990', got)
+        self.assertIn('msg 7989', got)
+        self.assertIn('Chest_OPlenty setModelId 258', got)
+        self.assertTrue(any(line.startswith('Chest_OPlenty useMobAbility 4167') for line in got))
+        self.assertIn('gil 5000000', got)
+        self.assertIn('msg 7993 5000000', got)
+        self.assertLess(got.index('treasure 4120'), got.index('treasure 4116'), 'best tier first')
+        self.assertIn('bf status 2', got)
 
 
 class MobOverlayFixtures(unittest.TestCase):

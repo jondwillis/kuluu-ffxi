@@ -27,7 +27,8 @@
     "packet-serve": "A packet recipe that a map-server shim sends as the answer to a client request. The derived shim image holds the module; `shim enable <id>` selects the fixture and `shim disable` restores LSB. `!inject` also accepts the same packet file.",
     "lobby-shim": "A lobby-server shim in the derived shim image. `shim enable <id> --code N` makes the character select answer with loginErrors code N; `shim disable` restores LSB.",
     "settings-overlay": "Environment variables for the map service that set scalar LSB settings (XI_<FILE>_<KEY>). Staged only when the lock hold names the fixture with `lock acquire --settings <id>`; table settings and fixed date windows need an overlay instead.",
-    "fault-proxy": "No fixture packets. scripts/fault_proxy.py sits between both clients and a private lock backend and applies a loss, delay or blackhole schedule. Needs the proxy-port lease."
+    "fault-proxy": "No fixture packets. scripts/fault_proxy.py sits between both clients and a private lock backend and applies a loss, delay or blackhole schedule. Needs the proxy-port lease.",
+    "content-overlay": "Several Lua files bind-mounted into one content scenario: battlefield definitions, mob and NPC scripts, a shared global module and mob skills. Used where an event-overlay cannot start the content. Registered scripts load with the map server, so a hold that stages this fixture needs the map restart named in its recipe. Each file states its gates; GM local variables force the branches that are random in the content."
   },
   "fixtures": [
     {
@@ -4585,7 +4586,8 @@
       "id": "limbus-coffer-temenos-1027",
       "kind": "event-overlay",
       "census_gaps": [
-        "Limbus: inspect and open matter treasure chests under different tally states"
+        "Limbus: inspect and open matter treasure chests under different tally states",
+        "Limbus matter coffer open path and reward feedback under different tally states"
       ],
       "owner_bead": "kuluu-next-f6s0.27.41",
       "zone": {
@@ -4604,7 +4606,8 @@
       },
       "events": {
         "trigger": "1027 on Talk",
-        "params": "all zero"
+        "params": "all zero",
+        "tally_route": "Default 1027-1030 or 124 on Talk, all zero (cycle). With synTally 1 or 2: Talk starts the same event once per character and actor; event end gives matter and its Obtained line (synTally 2 adds the zone text timing line). With synTally 3: no event, zone text unlock line."
       },
       "layout_source": "Coffer actor 16929362 block with event 1027 (plus wildcard 65535) in ROM3/0/103.DAT (SHA256 6f7476fe29755783399fb74ac30b9b62685e37e8f11b6b543117276c7325fddf, game 30261102_0), from kuluu-next-f6s0.27.41 comment of survey-unch94, 2026-11-29. Structurally present candidate events; not proof they are the matter chest mechanism.",
       "staging": {
@@ -4617,16 +4620,36 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "No tally, reward or refusal state. Candidate events only.",
+      "limits": "Default: no tally, reward or refusal state. With synTally (kuluu-next-f6s0.27.41.1): a server route answers Talk with the open event, a matter item and tally-dependent zone text; no eligibility, four-week delay, party rule or persistence is implemented. Candidate events only.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Whether these events are the matter chest mechanism is unverified.",
-      "lock_bundle": "kuluu-next-4y3c"
+      "lock_bundle": "kuluu-next-4y3c",
+      "tally_route": {
+        "bead": "kuluu-next-f6s0.27.41.1",
+        "gm_variables": {
+          "synTally": "0 default cycle; 1 base tally; 2 improved tally; 3 no unique data (no event)",
+          "synQty": "matter quantity; default 1 (tally 1) or 5 (tally 2)",
+          "synReset": "1 lets the character open this coffer again"
+        },
+        "matter_item": 9999,
+        "zone_text": {
+          "unlock": 7325,
+          "timing": 7296
+        },
+        "text_source": "ROM3/2/47.DAT, SHA256 21dda16c50203694d1da94aab68c0db6e0bb02f3c93f76c3dfeb7121ff132bcc, game 30261102_0, read 2026-12-03 by survey-5ef9-w7 (XOR 0x80 table, entry numbers as recorded in the Bead f6s0.27.41 comments)",
+        "note": "The coffer events are a 31-byte open-motion skeleton with no text reference, so the tally acts only through server lines: the Obtained line of the matter item and the zone timing or unlock text. Quantities, the item and the 28 in the timing line are probes, not retail values."
+      },
+      "trial_commands": [
+        "!exec player:setLocalVar('synTally',1)  -- then Talk the coffer; repeat with 2 and 3",
+        "!exec player:setLocalVar('synReset',1)  -- reopen the same coffer on the same character"
+      ]
     },
     {
       "id": "limbus-coffer-temenos-1028",
       "kind": "event-overlay",
       "census_gaps": [
-        "Limbus: inspect and open matter treasure chests under different tally states"
+        "Limbus: inspect and open matter treasure chests under different tally states",
+        "Limbus matter coffer open path and reward feedback under different tally states"
       ],
       "owner_bead": "kuluu-next-f6s0.27.41",
       "zone": {
@@ -4645,7 +4668,8 @@
       },
       "events": {
         "trigger": "1028 on Talk",
-        "params": "all zero"
+        "params": "all zero",
+        "tally_route": "Default 1027-1030 or 124 on Talk, all zero (cycle). With synTally 1 or 2: Talk starts the same event once per character and actor; event end gives matter and its Obtained line (synTally 2 adds the zone text timing line). With synTally 3: no event, zone text unlock line."
       },
       "layout_source": "Coffer actor 16929363 block with event 1028 (plus wildcard 65535) in ROM3/0/103.DAT (SHA256 6f7476fe29755783399fb74ac30b9b62685e37e8f11b6b543117276c7325fddf, game 30261102_0), from kuluu-next-f6s0.27.41 comment of survey-unch94, 2026-11-29. Structurally present candidate events; not proof they are the matter chest mechanism.",
       "staging": {
@@ -4658,16 +4682,36 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "No tally, reward or refusal state. Candidate events only.",
+      "limits": "Default: no tally, reward or refusal state. With synTally (kuluu-next-f6s0.27.41.1): a server route answers Talk with the open event, a matter item and tally-dependent zone text; no eligibility, four-week delay, party rule or persistence is implemented. Candidate events only.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Whether these events are the matter chest mechanism is unverified.",
-      "lock_bundle": "kuluu-next-4y3c"
+      "lock_bundle": "kuluu-next-4y3c",
+      "tally_route": {
+        "bead": "kuluu-next-f6s0.27.41.1",
+        "gm_variables": {
+          "synTally": "0 default cycle; 1 base tally; 2 improved tally; 3 no unique data (no event)",
+          "synQty": "matter quantity; default 1 (tally 1) or 5 (tally 2)",
+          "synReset": "1 lets the character open this coffer again"
+        },
+        "matter_item": 9999,
+        "zone_text": {
+          "unlock": 7325,
+          "timing": 7296
+        },
+        "text_source": "ROM3/2/47.DAT, SHA256 21dda16c50203694d1da94aab68c0db6e0bb02f3c93f76c3dfeb7121ff132bcc, game 30261102_0, read 2026-12-03 by survey-5ef9-w7 (XOR 0x80 table, entry numbers as recorded in the Bead f6s0.27.41 comments)",
+        "note": "The coffer events are a 31-byte open-motion skeleton with no text reference, so the tally acts only through server lines: the Obtained line of the matter item and the zone timing or unlock text. Quantities, the item and the 28 in the timing line are probes, not retail values."
+      },
+      "trial_commands": [
+        "!exec player:setLocalVar('synTally',1)  -- then Talk the coffer; repeat with 2 and 3",
+        "!exec player:setLocalVar('synReset',1)  -- reopen the same coffer on the same character"
+      ]
     },
     {
       "id": "limbus-coffer-temenos-1029",
       "kind": "event-overlay",
       "census_gaps": [
-        "Limbus: inspect and open matter treasure chests under different tally states"
+        "Limbus: inspect and open matter treasure chests under different tally states",
+        "Limbus matter coffer open path and reward feedback under different tally states"
       ],
       "owner_bead": "kuluu-next-f6s0.27.41",
       "zone": {
@@ -4686,7 +4730,8 @@
       },
       "events": {
         "trigger": "1029 on Talk",
-        "params": "all zero"
+        "params": "all zero",
+        "tally_route": "Default 1027-1030 or 124 on Talk, all zero (cycle). With synTally 1 or 2: Talk starts the same event once per character and actor; event end gives matter and its Obtained line (synTally 2 adds the zone text timing line). With synTally 3: no event, zone text unlock line."
       },
       "layout_source": "Coffer actor 16929364 block with event 1029 (plus wildcard 65535) in ROM3/0/103.DAT (SHA256 6f7476fe29755783399fb74ac30b9b62685e37e8f11b6b543117276c7325fddf, game 30261102_0), from kuluu-next-f6s0.27.41 comment of survey-unch94, 2026-11-29. Structurally present candidate events; not proof they are the matter chest mechanism.",
       "staging": {
@@ -4699,16 +4744,36 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "No tally, reward or refusal state. Candidate events only.",
+      "limits": "Default: no tally, reward or refusal state. With synTally (kuluu-next-f6s0.27.41.1): a server route answers Talk with the open event, a matter item and tally-dependent zone text; no eligibility, four-week delay, party rule or persistence is implemented. Candidate events only.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Whether these events are the matter chest mechanism is unverified.",
-      "lock_bundle": "kuluu-next-4y3c"
+      "lock_bundle": "kuluu-next-4y3c",
+      "tally_route": {
+        "bead": "kuluu-next-f6s0.27.41.1",
+        "gm_variables": {
+          "synTally": "0 default cycle; 1 base tally; 2 improved tally; 3 no unique data (no event)",
+          "synQty": "matter quantity; default 1 (tally 1) or 5 (tally 2)",
+          "synReset": "1 lets the character open this coffer again"
+        },
+        "matter_item": 9999,
+        "zone_text": {
+          "unlock": 7325,
+          "timing": 7296
+        },
+        "text_source": "ROM3/2/47.DAT, SHA256 21dda16c50203694d1da94aab68c0db6e0bb02f3c93f76c3dfeb7121ff132bcc, game 30261102_0, read 2026-12-03 by survey-5ef9-w7 (XOR 0x80 table, entry numbers as recorded in the Bead f6s0.27.41 comments)",
+        "note": "The coffer events are a 31-byte open-motion skeleton with no text reference, so the tally acts only through server lines: the Obtained line of the matter item and the zone timing or unlock text. Quantities, the item and the 28 in the timing line are probes, not retail values."
+      },
+      "trial_commands": [
+        "!exec player:setLocalVar('synTally',1)  -- then Talk the coffer; repeat with 2 and 3",
+        "!exec player:setLocalVar('synReset',1)  -- reopen the same coffer on the same character"
+      ]
     },
     {
       "id": "limbus-coffer-temenos-1030",
       "kind": "event-overlay",
       "census_gaps": [
-        "Limbus: inspect and open matter treasure chests under different tally states"
+        "Limbus: inspect and open matter treasure chests under different tally states",
+        "Limbus matter coffer open path and reward feedback under different tally states"
       ],
       "owner_bead": "kuluu-next-f6s0.27.41",
       "zone": {
@@ -4727,7 +4792,8 @@
       },
       "events": {
         "trigger": "1030 on Talk",
-        "params": "all zero"
+        "params": "all zero",
+        "tally_route": "Default 1027-1030 or 124 on Talk, all zero (cycle). With synTally 1 or 2: Talk starts the same event once per character and actor; event end gives matter and its Obtained line (synTally 2 adds the zone text timing line). With synTally 3: no event, zone text unlock line."
       },
       "layout_source": "Coffer actor 16929365 block with event 1030 (plus wildcard 65535) in ROM3/0/103.DAT (SHA256 6f7476fe29755783399fb74ac30b9b62685e37e8f11b6b543117276c7325fddf, game 30261102_0), from kuluu-next-f6s0.27.41 comment of survey-unch94, 2026-11-29. Structurally present candidate events; not proof they are the matter chest mechanism.",
       "staging": {
@@ -4740,16 +4806,36 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "No tally, reward or refusal state. Candidate events only.",
+      "limits": "Default: no tally, reward or refusal state. With synTally (kuluu-next-f6s0.27.41.1): a server route answers Talk with the open event, a matter item and tally-dependent zone text; no eligibility, four-week delay, party rule or persistence is implemented. Candidate events only.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Whether these events are the matter chest mechanism is unverified.",
-      "lock_bundle": "kuluu-next-4y3c"
+      "lock_bundle": "kuluu-next-4y3c",
+      "tally_route": {
+        "bead": "kuluu-next-f6s0.27.41.1",
+        "gm_variables": {
+          "synTally": "0 default cycle; 1 base tally; 2 improved tally; 3 no unique data (no event)",
+          "synQty": "matter quantity; default 1 (tally 1) or 5 (tally 2)",
+          "synReset": "1 lets the character open this coffer again"
+        },
+        "matter_item": 9999,
+        "zone_text": {
+          "unlock": 7325,
+          "timing": 7296
+        },
+        "text_source": "ROM3/2/47.DAT, SHA256 21dda16c50203694d1da94aab68c0db6e0bb02f3c93f76c3dfeb7121ff132bcc, game 30261102_0, read 2026-12-03 by survey-5ef9-w7 (XOR 0x80 table, entry numbers as recorded in the Bead f6s0.27.41 comments)",
+        "note": "The coffer events are a 31-byte open-motion skeleton with no text reference, so the tally acts only through server lines: the Obtained line of the matter item and the zone timing or unlock text. Quantities, the item and the 28 in the timing line are probes, not retail values."
+      },
+      "trial_commands": [
+        "!exec player:setLocalVar('synTally',1)  -- then Talk the coffer; repeat with 2 and 3",
+        "!exec player:setLocalVar('synReset',1)  -- reopen the same coffer on the same character"
+      ]
     },
     {
       "id": "limbus-coffer-apollyon-124-127",
       "kind": "event-overlay",
       "census_gaps": [
-        "Limbus: inspect and open matter treasure chests under different tally states"
+        "Limbus: inspect and open matter treasure chests under different tally states",
+        "Limbus matter coffer open path and reward feedback under different tally states"
       ],
       "owner_bead": "kuluu-next-f6s0.27.41",
       "zone": {
@@ -4768,7 +4854,8 @@
       },
       "events": {
         "trigger": "Coffer #1 124 on Talk (second overlay not mounted)",
-        "params": "all zero"
+        "params": "all zero",
+        "tally_route": "Default 1027-1030 or 124 on Talk, all zero (cycle). With synTally 1 or 2: Talk starts the same event once per character and actor; event end gives matter and its Obtained line (synTally 2 adds the zone text timing line). With synTally 3: no event, zone text unlock line."
       },
       "layout_source": "Apollyon coffer blocks with event ids 124, 125, 126, 127 in ROM3/0/104.DAT (SHA256 8d20cc8a59092ed59bf7a9328e412ac4c5ee8dfca530c999fb837c077cc5cf04, game 30261102_0), from the kuluu-next-f6s0.27.41 comment of survey-unch94, 2026-11-29. Only coffer #1 is mounted; the other three actors have their own script names and are not staged.",
       "staging": {
@@ -4781,10 +4868,29 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "Candidate event only; no tally or reward.",
+      "limits": "Default: no tally, reward or refusal state. With synTally (kuluu-next-f6s0.27.41.1): a server route answers Talk with the open event, a matter item and tally-dependent zone text; no eligibility, four-week delay, party rule or persistence is implemented. Candidate events only.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "probe_variant": "Whether event 124 is the matter chest mechanism is unverified.",
-      "lock_bundle": "kuluu-next-4y3c"
+      "lock_bundle": "kuluu-next-4y3c",
+      "tally_route": {
+        "bead": "kuluu-next-f6s0.27.41.1",
+        "gm_variables": {
+          "synTally": "0 default cycle; 1 base tally; 2 improved tally; 3 no unique data (no event)",
+          "synQty": "matter quantity; default 1 (tally 1) or 5 (tally 2)",
+          "synReset": "1 lets the character open this coffer again"
+        },
+        "matter_item": 10000,
+        "zone_text": {
+          "unlock": 7333,
+          "timing": 7304
+        },
+        "text_source": "ROM3/2/48.DAT, SHA256 21ddee978ce31bf84de3ac8d5515c9f458ca448d5980fba59fddca6333dd1f78, game 30261102_0, read 2026-12-03 by survey-5ef9-w7 (XOR 0x80 table, entry numbers as recorded in the Bead f6s0.27.41 comments)",
+        "note": "The coffer events are a 31-byte open-motion skeleton with no text reference, so the tally acts only through server lines: the Obtained line of the matter item and the zone timing or unlock text. Quantities, the item and the 28 in the timing line are probes, not retail values."
+      },
+      "trial_commands": [
+        "!exec player:setLocalVar('synTally',1)  -- then Talk the coffer; repeat with 2 and 3",
+        "!exec player:setLocalVar('synReset',1)  -- reopen the same coffer on the same character"
+      ]
     },
     {
       "id": "alangriche-talk-420-429-450",
@@ -25628,6 +25734,206 @@
       "limits": "Injected to the typing client only. Kuluu has no 0x038 decoder or 0x2C parser (dwfc.5.6), so no eruption is expected there.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-sgqb"
+    },
+    {
+      "id": "aman-trove-horlais-139",
+      "kind": "content-overlay",
+      "census_gaps": [
+        "A.M.A.N. Trove: enter a battlefield and choose whether to exit",
+        "A.M.A.N. Trove: chest feedback, appearance, rewards and failure"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.22.2",
+      "zone": {
+        "id": 139,
+        "name": "Horlais Peak"
+      },
+      "actor": {
+        "id": "17347120",
+        "name": "BC_Entrance (Burning Circle entry)",
+        "script": "BC_Entrance",
+        "source": "vendor/server data/zones npcs.yaml (actor lead only); exits 17347121-123 are Burning_Circle"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/aman-trove-horlais-139/aman_trove_mars.lua",
+          "mount": "/server/scripts/battlefields/Horlais_Peak/aman_trove_mars.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-horlais-139/aman_trove_venus.lua",
+          "mount": "/server/scripts/battlefields/Horlais_Peak/aman_trove_venus.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-horlais-139/Chest_OPlenty.lua",
+          "mount": "/server/scripts/zones/Horlais_Peak/mobs/Chest_OPlenty.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-horlais-139/Coffer_OPlenty.lua",
+          "mount": "/server/scripts/zones/Horlais_Peak/mobs/Coffer_OPlenty.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-horlais-139/Terminal_Coffer.lua",
+          "mount": "/server/scripts/zones/Horlais_Peak/npcs/Terminal_Coffer.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-horlais-139/aman_trove.lua",
+          "mount": "/server/scripts/globals/aman_trove.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-horlais-139/ka-thwack.lua",
+          "mount": "/server/scripts/actions/mobskills/ka-thwack.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Battlefields (24 Mars, 25 Venus; menu rows 24 and 25). Orb trade to the entry circle starts event 32000; exit circle starts 32003; win starts 32001. Chest Talk is c2s 0x01A with no event.",
+        "params": "No event parameter is set by the overlay; the shipped Battlefield framework sets param 4 (menu mask). Text ids are literals from the pinned zone dialog."
+      },
+      "layout_source": "Menu indices, battlefield ids and text offsets from docs/aman-trove-research-20261202.md: zone dialog ROM/24/76.DAT (SHA256 794879f1b620f5b79edbdbdf0063519e734fdba6e7cc60282498f34bab90f7c3, game 30261102_0), tier lines 7989-7992 (impossible, loud, thud, noise; Waughroon -232, Balga -278), gil bonus 7993, hints 7994-8001, entry lines 7547/7548/7610 and menu 7611. Terminal Coffer and chest actor ids from the NPC name lists ROM/26/76.DAT, 81 and 83 recorded in that document. The image already ships Chest_OPlenty and Coffer_OPlenty mob data, Terminal_Coffer and BC_Entrance/Burning_Circle actors, items 9275/9276, OPEN_CRATE_GLOW and STATUS_DISAPPEAR, and MIMIC_MASHER; it lacks the battlefield scripts, bcnm_records rows, the Ka-thwack mob_skills row and skill script. The overlay logic is original Kuluu trial code written from the observable contract; upstream LSB aman_trove.lua was read as a staging hint only. survey-5ef9-w7 2026-12-03, offline: syntax and mock checks only.",
+      "staging": {
+        "zone": 139,
+        "pos": [
+          -500.0,
+          158.29,
+          -212.5,
+          117
+        ],
+        "note": "Near the entry Burning Circle 17347120; adjust to within 3 yalms. Give the orb first (!additem 9275 or 9276), then trade it to the circle."
+      },
+      "sql_staging": [
+        "INSERT IGNORE INTO bcnm_records VALUES (24,139,'aman_trove_mars','nobody',0,1800),(25,139,'aman_trove_venus','nobody',0,1800),(89,144,'aman_trove_mars','nobody',0,1800),(90,144,'aman_trove_venus','nobody',0,1800),(120,146,'aman_trove_mars','nobody',0,1800),(121,146,'aman_trove_venus','nobody',0,1800)",
+        "INSERT IGNORE INTO mob_skills VALUES (4167,1798,'ka-thwack',0,0.0,14.0,2000,1000,3,4,0,0,0,0,0)"
+      ],
+      "limits": "Trial logic, not retail rules: tier odds, spoils items, gil bonus amount, vanish timings, mimic choice and the Venus title are probes. GM variables force tiers (synTier), the gil bonus (synGil), hints (synHint), the gold or rainbow upgrade (synUpgrade 3 or 4) and the mimic (battlefield MimicId). The Greyson orb exchange is a separate fixture. Sound cue (dialog 0E 00) and the model 2426 look are observed, not produced. Loaded files run in every hold that stages them; a Lua error would show in the map log.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Staging values are probes: synTier, synGil, synHint, synUpgrade and MimicId choose branches that are random in the content.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "aman-trove-waughroon-144",
+      "kind": "content-overlay",
+      "census_gaps": [
+        "A.M.A.N. Trove: enter a battlefield and choose whether to exit",
+        "A.M.A.N. Trove: chest feedback, appearance, rewards and failure"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.22.2",
+      "zone": {
+        "id": 144,
+        "name": "Waughroon Shrine"
+      },
+      "actor": {
+        "id": "17367784",
+        "name": "BC_Entrance (Burning Circle entry)",
+        "script": "BC_Entrance",
+        "source": "vendor/server data/zones npcs.yaml (actor lead only); exits 17367785-787 are Burning_Circle"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/aman-trove-waughroon-144/aman_trove_mars.lua",
+          "mount": "/server/scripts/battlefields/Waughroon_Shrine/aman_trove_mars.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-waughroon-144/aman_trove_venus.lua",
+          "mount": "/server/scripts/battlefields/Waughroon_Shrine/aman_trove_venus.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-waughroon-144/Chest_OPlenty.lua",
+          "mount": "/server/scripts/zones/Waughroon_Shrine/mobs/Chest_OPlenty.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-waughroon-144/Coffer_OPlenty.lua",
+          "mount": "/server/scripts/zones/Waughroon_Shrine/mobs/Coffer_OPlenty.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-waughroon-144/Terminal_Coffer.lua",
+          "mount": "/server/scripts/zones/Waughroon_Shrine/npcs/Terminal_Coffer.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Battlefields (89 Mars, 90 Venus; menu rows 25 and 26). Orb trade to the entry circle starts event 32000; exit circle starts 32003; win starts 32001. Chest Talk is c2s 0x01A with no event.",
+        "params": "No event parameter is set by the overlay; the shipped Battlefield framework sets param 4 (menu mask). Text ids are literals from the pinned zone dialog."
+      },
+      "layout_source": "Menu indices, battlefield ids and text offsets from docs/aman-trove-research-20261202.md: zone dialog ROM/24/81.DAT (SHA256 41d23e8185beb4c8660418cdb267bcef8b3db50cb0e8604845fb2a3b546d49dc, game 30261102_0), tier lines 7989-7992 (impossible, loud, thud, noise; Waughroon -232, Balga -278), gil bonus 7993, hints 7994-8001, entry lines 7547/7548/7610 and menu 7611. Terminal Coffer and chest actor ids from the NPC name lists ROM/26/76.DAT, 81 and 83 recorded in that document. The image already ships Chest_OPlenty and Coffer_OPlenty mob data, Terminal_Coffer and BC_Entrance/Burning_Circle actors, items 9275/9276, OPEN_CRATE_GLOW and STATUS_DISAPPEAR, and MIMIC_MASHER; it lacks the battlefield scripts, bcnm_records rows, the Ka-thwack mob_skills row and skill script. The overlay logic is original Kuluu trial code written from the observable contract; upstream LSB aman_trove.lua was read as a staging hint only. survey-5ef9-w7 2026-12-03, offline: syntax and mock checks only.",
+      "staging": {
+        "zone": 144,
+        "pos": [
+          -337.0,
+          104.3,
+          -260.3,
+          64
+        ],
+        "note": "Near the entry Burning Circle 17367784; adjust to within 3 yalms. Give the orb first (!additem 9275 or 9276), then trade it to the circle."
+      },
+      "sql_staging": [
+        "INSERT IGNORE INTO bcnm_records VALUES (24,139,'aman_trove_mars','nobody',0,1800),(25,139,'aman_trove_venus','nobody',0,1800),(89,144,'aman_trove_mars','nobody',0,1800),(90,144,'aman_trove_venus','nobody',0,1800),(120,146,'aman_trove_mars','nobody',0,1800),(121,146,'aman_trove_venus','nobody',0,1800)",
+        "INSERT IGNORE INTO mob_skills VALUES (4167,1798,'ka-thwack',0,0.0,14.0,2000,1000,3,4,0,0,0,0,0)"
+      ],
+      "limits": "Trial logic, not retail rules: tier odds, spoils items, gil bonus amount, vanish timings, mimic choice and the Venus title are probes. GM variables force tiers (synTier), the gil bonus (synGil), hints (synHint), the gold or rainbow upgrade (synUpgrade 3 or 4) and the mimic (battlefield MimicId). The Greyson orb exchange is a separate fixture. Sound cue (dialog 0E 00) and the model 2426 look are observed, not produced. Loaded files run in every hold that stages them; a Lua error would show in the map log.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Staging values are probes: synTier, synGil, synHint, synUpgrade and MimicId choose branches that are random in the content.",
+      "lock_bundle": "kuluu-next-4y3c"
+    },
+    {
+      "id": "aman-trove-balga-146",
+      "kind": "content-overlay",
+      "census_gaps": [
+        "A.M.A.N. Trove: enter a battlefield and choose whether to exit",
+        "A.M.A.N. Trove: chest feedback, appearance, rewards and failure"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.22.2",
+      "zone": {
+        "id": 146,
+        "name": "Balga's Dais"
+      },
+      "actor": {
+        "id": "17375822",
+        "name": "BC_Entrance (Burning Circle entry)",
+        "script": "BC_Entrance",
+        "source": "vendor/server data/zones npcs.yaml (actor lead only); exits 17375823-825 are Burning_Circle"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/aman-trove-balga-146/aman_trove_mars.lua",
+          "mount": "/server/scripts/battlefields/Balgas_Dais/aman_trove_mars.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-balga-146/aman_trove_venus.lua",
+          "mount": "/server/scripts/battlefields/Balgas_Dais/aman_trove_venus.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-balga-146/Chest_OPlenty.lua",
+          "mount": "/server/scripts/zones/Balgas_Dais/mobs/Chest_OPlenty.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-balga-146/Coffer_OPlenty.lua",
+          "mount": "/server/scripts/zones/Balgas_Dais/mobs/Coffer_OPlenty.lua"
+        },
+        {
+          "file": "fixtures/aman-trove-balga-146/Terminal_Coffer.lua",
+          "mount": "/server/scripts/zones/Balgas_Dais/npcs/Terminal_Coffer.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Battlefields (120 Mars, 121 Venus; menu rows 24 and 25). Orb trade to the entry circle starts event 32000; exit circle starts 32003; win starts 32001. Chest Talk is c2s 0x01A with no event.",
+        "params": "No event parameter is set by the overlay; the shipped Battlefield framework sets param 4 (menu mask). Text ids are literals from the pinned zone dialog."
+      },
+      "layout_source": "Menu indices, battlefield ids and text offsets from docs/aman-trove-research-20261202.md: zone dialog ROM/24/83.DAT (SHA256 78ebcdbeffc975a083a559e92a3816e9c39cd508c96a9424f84815b45237ad0b, game 30261102_0), tier lines 7989-7992 (impossible, loud, thud, noise; Waughroon -232, Balga -278), gil bonus 7993, hints 7994-8001, entry lines 7547/7548/7610 and menu 7611. Terminal Coffer and chest actor ids from the NPC name lists ROM/26/76.DAT, 81 and 83 recorded in that document. The image already ships Chest_OPlenty and Coffer_OPlenty mob data, Terminal_Coffer and BC_Entrance/Burning_Circle actors, items 9275/9276, OPEN_CRATE_GLOW and STATUS_DISAPPEAR, and MIMIC_MASHER; it lacks the battlefield scripts, bcnm_records rows, the Ka-thwack mob_skills row and skill script. The overlay logic is original Kuluu trial code written from the observable contract; upstream LSB aman_trove.lua was read as a staging hint only. survey-5ef9-w7 2026-12-03, offline: syntax and mock checks only.",
+      "staging": {
+        "zone": 146,
+        "pos": [
+          301.4,
+          -124.1,
+          341.3,
+          64
+        ],
+        "note": "Near the entry Burning Circle 17375822; adjust to within 3 yalms. Give the orb first (!additem 9275 or 9276), then trade it to the circle."
+      },
+      "sql_staging": [
+        "INSERT IGNORE INTO bcnm_records VALUES (24,139,'aman_trove_mars','nobody',0,1800),(25,139,'aman_trove_venus','nobody',0,1800),(89,144,'aman_trove_mars','nobody',0,1800),(90,144,'aman_trove_venus','nobody',0,1800),(120,146,'aman_trove_mars','nobody',0,1800),(121,146,'aman_trove_venus','nobody',0,1800)",
+        "INSERT IGNORE INTO mob_skills VALUES (4167,1798,'ka-thwack',0,0.0,14.0,2000,1000,3,4,0,0,0,0,0)"
+      ],
+      "limits": "Trial logic, not retail rules: tier odds, spoils items, gil bonus amount, vanish timings, mimic choice and the Venus title are probes. GM variables force tiers (synTier), the gil bonus (synGil), hints (synHint), the gold or rainbow upgrade (synUpgrade 3 or 4) and the mimic (battlefield MimicId). The Greyson orb exchange is a separate fixture. Sound cue (dialog 0E 00) and the model 2426 look are observed, not produced. Loaded files run in every hold that stages them; a Lua error would show in the map log.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "probe_variant": "Staging values are probes: synTier, synGil, synHint, synUpgrade and MimicId choose branches that are random in the content.",
+      "lock_bundle": "kuluu-next-4y3c"
     }
   ],
   "gaps": [
@@ -26548,7 +26854,7 @@
       "owner_bead": "kuluu-next-f6s0.27.41",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on coffers starting events 1027-1030 / 124-127.",
+      "route": "Overlay on coffers starting events 1027-1030 / 124-127. Tally route (kuluu-next-f6s0.27.41.1): synTally 1 to 3 on the character.",
       "fixture": "limbus-coffer-temenos-1027",
       "also_fixtures": [
         "limbus-coffer-temenos-1028",
@@ -26701,20 +27007,27 @@
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27.22",
       "fixture_group": "trial-instance-content",
-      "fixture_kind": "not-yet-producible",
-      "reason": "The pinned image (LSB 73e01519) has no aman_trove script, no Mars or Venus Orb item enum and no Trove text ids in the Horlais Peak, Waughroon Shrine or Balga's Dais IDs.lua. An overlay alone cannot start it; it needs a derived image on a newer LSB tree."
+      "fixture_kind": "content-overlay",
+      "fixture": "aman-trove-horlais-139",
+      "also_fixtures": [
+        "aman-trove-waughroon-144",
+        "aman-trove-balga-146"
+      ],
+      "route": "Content overlay (kuluu-next-f6s0.27.22.2): orb trade to the entry circle, entry menu, entry lines, 0x075 box, exit prompt and time-up."
     },
     {
       "scenario": "A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
       "family": "content",
       "owner_bead": "kuluu-next-f6s0.27.22",
       "fixture_group": "trial-instance-content",
-      "fixture_kind": "not-yet-producible",
-      "route": "Text half only: in zone 139 send the tier, gil-bonus and hint lines with !exec player:messageSpecial (fixture aman-trove-tier-lines-139, paired 2026-12-02 by survey-e1c4-zz21). Chest appearance, animation, rewards and failure stay not producible (reason).",
-      "reason": "The pinned image (LSB 73e01519) has no aman_trove script, no Mars or Venus Orb item enum and no Trove text ids in the Horlais Peak, Waughroon Shrine or Balga's Dais IDs.lua. An overlay alone cannot start it; it needs a derived image on a newer LSB tree.",
+      "fixture_kind": "content-overlay",
+      "route": "Content overlay (kuluu-next-f6s0.27.22.2): Burning Circle battlefields 24/25, 89/90 and 120/121 with chest, mimic, Terminal Coffer, tier line and gil bonus scripts, plus SQL staging rows. The tier-line text half stays on aman-trove-tier-lines-139.",
       "also_fixtures": [
-        "aman-trove-tier-lines-139"
-      ]
+        "aman-trove-tier-lines-139",
+        "aman-trove-waughroon-144",
+        "aman-trove-balga-146"
+      ],
+      "fixture": "aman-trove-horlais-139"
     },
     {
       "scenario": "Valentine's Day: town decorations and Valentione NPCs appear when the server spawns them",
@@ -27049,6 +27362,21 @@
       "fixture": "limbus-entry-temenos-1000-1031",
       "also_fixtures": [
         "limbus-timelimit-0x075"
+      ]
+    },
+    {
+      "scenario": "Limbus matter coffer open path and reward feedback under different tally states",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.41.1",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Same overlays as the base coffer gap with synTally 1, 2 and 3: open event, matter Obtained line and zone timing or unlock text.",
+      "fixture": "limbus-coffer-temenos-1029",
+      "also_fixtures": [
+        "limbus-coffer-temenos-1027",
+        "limbus-coffer-temenos-1028",
+        "limbus-coffer-temenos-1030",
+        "limbus-coffer-apollyon-124-127"
       ]
     }
   ]
