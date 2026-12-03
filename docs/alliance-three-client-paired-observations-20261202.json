@@ -1,0 +1,117 @@
+{
+ "title": "Four-character alliance paired observations: ally nameplate and Target colour, full Map and Compass allied markers, Party Icon Display with an alliance peer (survey-al1)",
+ "date": "2026-12-02",
+ "worker": "survey-al1",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "launcher baseline via scripts/run-reference.py --accept-agreement, 1280x720, runtime build/reference-november (launch dir baseline-wgla8w11)",
+   "app_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "control_port": 54821,
+   "note": "reference_readback.py reported commit feca21f for this app, a known table mismatch noted on earlier evidence; Config values were read from rendered Config pages"
+  },
+  "kuluu": {
+   "executable": "target/debug/kuluu",
+   "binary_sha256": "6ccead6b94e96516418d27e83621db36bfff152ca4cf2d57e4f3b93663c68a65",
+   "built": "2026-12-02 12:35 local, built by another session; repo HEAD at the trial c1537029",
+   "graphics": "run-client.py minimal-ui, fps cap 15, menu profile baseline",
+   "key_drive_port": 55821
+  },
+  "server": "xi-trial (shared LSB containers); xi-trial-map-1 restarted during the session and dropped every client, which ended the trial"
+ },
+ "fixture": {
+  "zone": "Southern San d'Oria (230), map page M-5",
+  "characters": "Party A: Surveyfour (reference client, party and alliance leader, charid 15) and Surveyfoun (Kuluu window, charid 16). Party B: Surveysixr (Kuluu hidden window, party leader, charid 20) and Surveysixn (Kuluu hidden window, charid 21). Leases: pairs sv4ref1114/sv4nat1114 and sv6ref1114/sv6nat1114.",
+  "formation": "Reference /pcmd add Surveyfoun, Kuluu party_respond accept; Surveysixr party_invite Surveysixn, accept; reference /acmd add Surveysixr, Kuluu party_respond accept on the leader. Kuluu received party_table_reset with party_no 0 and 1 and alliance leader mark on Surveyfour, so Kuluu accepts and lists an alliance.",
+  "staging": "GM !pos on all four, positions 5 to 25 yalms apart; !addeffect 40 on Surveysixr (Protect), 41 on Surveysixn (Shell), 42 on Surveyfoun and Surveyfour (Regen), 1800 s.",
+  "restore": "No SQL change. Only chars position fields changed through !pos (all four stay in zone 230); party and alliance rows ended with the logouts; effects are session state. Party Icon Display left ON in the reference isolated launch runtime, which was removed with the launch."
+ },
+ "cases": [
+  {
+   "id": "nameplate-ally-colour",
+   "scenario": "Nameplate colour of an other-party alliance member against a non-party PC",
+   "reference": "Surveysixn/Surveysixr label is (131,195,255) before the alliance (spawn flags 1) and unchanged after it (flags 9, also after the allied members were moved to refresh). Own-party Surveyfoun label pale cyan (171,220,220), flags 13. Self label blue.",
+   "kuluu": "Allied label (145,191,191) after the alliance, non-party (98,145,191) before; own-party Surveyfour (146,192,192). The allied member takes the own-party colour.",
+   "verdict": "different, needs-fix",
+   "bead": "kuluu-next-8kco",
+   "frames": [
+    "artifacts/survey-al1/s1c_r.png",
+    "s1c_k.png",
+    "a2_r.png",
+    "a2_k.png",
+    "a3_rc.png",
+    "a1_lab.png",
+    "s1c_lab.png"
+   ],
+   "measure": "mean of the 12 brightest label pixels, ref 1280x720, Kuluu 2560x1440"
+  },
+  {
+   "id": "target-ally-colour",
+   "scenario": "Target window name colour for a held other-party alliance member",
+   "reference": "F11 holds Surveysixr (allied leader): name (130,193,255). F2 holds own-party Surveyfoun: (193,255,255).",
+   "kuluu": "Tab holds Surveysixr: (171,225,226). F2 holds own-party Surveyfour: (171,225,225). F11 does nothing in Kuluu (existing row kuluu-next-m3lx).",
+   "verdict": "different, needs-fix",
+   "bead": "kuluu-next-8kco",
+   "frames": [
+    "artifacts/survey-al1/pi_on_f2_r_s.png",
+    "pi_on_f11.png",
+    "t4_k.png",
+    "t2_k.png"
+   ]
+  },
+  {
+   "id": "map-ally-markers",
+   "scenario": "Full Map markers for allied-party members",
+   "reference": "Own-party Surveyfoun red round dot that follows the member; two allied-party pins, small blue-grey and elongated, at fixed positions between the first and later opens (members not moved); self yellow-green arrow. Opened with /map.",
+   "kuluu": "Own-party member red round dot; the two allied members cyan round dots; self yellow dot or orange pin. Opened with Enter and '/map'. Kuluu map was captured while its open transition was still fading in the later frames.",
+   "verdict": "presence matched; glyph and colour different, needs-fix",
+   "bead": "kuluu-next-ido5",
+   "frames": [
+    "artifacts/survey-al1/m1_r.png",
+    "m6_r.png",
+    "m3_k.png",
+    "m6_k.png"
+   ],
+   "unresolved": "allied pin positions against live !pos positions (possible server position snapshot), update timing, leave-alliance and zone cleanup, off-floor behaviour; Kuluu also drew a cyan dot at Surveyfoun's pre-move position in m6 (stale self dot, not scored)"
+  },
+  {
+   "id": "compass-ally-dots",
+   "scenario": "Compass radar dots for own-party and allied members",
+   "reference": "Three pink dots (own party plus two allied) and green NPC dots, members within 10 yalms.",
+   "kuluu": "Three pink dots and green NPC dots in the same layout class.",
+   "verdict": "matched",
+   "bead": "kuluu-next-rvly.5",
+   "frames": [
+    "artifacts/survey-al1/c3_comp.png"
+   ]
+  },
+  {
+   "id": "party-icon-alliance-peer",
+   "scenario": "Party Icon Display ON with a held other-party alliance member",
+   "reference": "Config > Misc. 3 Party Icon Display was OFF on the fresh launch and set ON through the page. F2 own-party member: lower-left panel with name and effect icon. F11 allied leader (Protect): no lower-left panel.",
+   "kuluu": "Party Icon Display already ON. Tab holds the allied leader: a lower-left name label Surveysixr, no icons; own-party target also name only (existing rows under kuluu-next-vxne.31).",
+   "verdict": "different, needs-fix",
+   "bead": "kuluu-next-nuba",
+   "frames": [
+    "artifacts/survey-al1/cfg5c.png",
+    "pi_on_f2_r_s.png",
+    "pi_on_f11.png",
+    "kc5_kc.png",
+    "kon_f2_bl.png",
+    "kon_tab_bl.png"
+   ]
+  }
+ ],
+ "leads": [
+  "Self label: Kuluu draws the own character name white-grey (192,192,192) in the solo frame b0_k and in party frames; the reference draws it blue (131,195,255). Scorecard row 'Party member name colour in both roles' (matched) records self blue in both clients. Re-trial the self label; commented on kuluu-next-f6s0.36.1.",
+  "Party Icon Display default: reference fresh launch OFF, Kuluu ON. Not scored; check on clean profiles (comment on kuluu-next-vxne.20).",
+  "Reference alliance list at the upper right drew rows with overlapping text and no 'Party B' title in these frames (existing row f6s0.26.3)."
+ ],
+ "not_run": [
+  "Party Icon Display OFF with the allied target, both clients (Kuluu key sequence went to the Log Out row and the client returned to the sign-in screen, then the shared map server restarted).",
+  "Leaving the alliance, zone change, and marker position or update-timing pairs on the Map.",
+  "Kuluu minimap (Compass is the Kuluu radar) beyond the dot tint."
+ ],
+ "cleanup": "Reference quit by SIGTERM after the server timeout dialog, two hidden Kuluu windows stopped by SIGTERM, the third (own window) stopped after its accidental logout. Leases released."
+}

@@ -1613,9 +1613,9 @@
    "owner_bead": "kuluu-next-rvly.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: full-Map and Compass static rules recorded (docs/alliance-map-marker-research-20261202.md, zz42 29df6e49, 9f01d69e); paired alliance trial kuluu-next-rvly.5 open",
+   "state": "scored 2026-12-02 (survey-al1): allied markers present and apart from the own-party dot on both clients (matched), glyph and colour different (needs-fix, kuluu-next-ido5), Compass dots matched; positions against live positions, update timing and cleanup split into the residual gap | Earlier: partial: full-Map and Compass static rules recorded (docs/alliance-map-marker-research-20261202.md, zz42 29df6e49, 9f01d69e); paired alliance trial kuluu-next-rvly.5 open",
    "reason": "Settle visibility and presentation for allied-party members on each map surface. Do not infer alliance behavior from same-party dots.",
-   "evidence": "No paired pinned-reference observation covers allied-party dots. Kuluu's shared overlay labels Party markers as an unverified baseline inference. The official manual says Map displays the current area but does not specify alliance-dot behavior: https://support.na.square-enix.com/document/manual/20/FFXI_manual_vc09_AE5.pdf.",
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json cases map-ally-markers and compass-ally-dots; artifacts/survey-al1 (m1_r, m6_r, m3_k, m6_k, c3_comp)",
    "triage": {
     "fixture_group": "alliance-three-client",
     "reachable_on_xi_trial": "yes: alliance formation by /acmd add and /join is matched on the trial server",
@@ -1628,7 +1628,12 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [alliance three-client]: Group F runs 1-2: SQL-staged alliance, members more than 20 yalms apart, reference then Kuluu subject. Kuluu has no /acmd, so SQL staging is required; check that 0x0C8/0x0DD alliance rows reach PartyMember. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): map open 0x101fb060 -> 0x101f93c0 walks the full alliance list (world positions, skip self, same zone and map page); party marker kind 5, ally kind 6, one group of 10 party-first, overflow allies in a 4th group; snapshot at open (no refresh path found). Ally icon/colour and radar dot code unresolved. Recipe: xi-trial, three leased chars in a two-party alliance >20 yalms apart on an open street; open Map, cycle marker groups, Markers list; move ally and reopen; compare radar dots; leave and repeat. Existing map rows cover same-party only.",
-   "observation_2026_12_02": "2026-12-02 survey-e1c4: mechanism Beads kuluu-next-rvly.31 (0x0D2/0x0A0 snapshot), .32 (zone and region filter), .33 (own vs allied sprites) | 2026-12-02 survey-e1c4: Compass static rule: one tint for party and alliance, no 0x0A0, range/fade on kuluu-next-d9g and rvly.27"
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: mechanism Beads kuluu-next-rvly.31 (0x0D2/0x0A0 snapshot), .32 (zone and region filter), .33 (own vs allied sprites) | 2026-12-02 survey-e1c4: Compass static rule: one tint for party and alliance, no 0x0A0, range/fade on kuluu-next-d9g and rvly.27",
+   "scorecard_rows": [
+    "map: Full Map draws a marker for each allied-party member and tells it from the own-party dot",
+    "map: Full Map allied-party marker glyph and colour",
+    "map: Compass radar draws allied-party member dots in the same tint as own-party dots"
+   ]
   },
   {
    "family": "map",
@@ -17002,7 +17007,7 @@
    "owner_bead": "kuluu-next-f6s0.36.1",
    "priority": 2,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-al1): reference keeps the non-party blue for an other-party alliance member and shows the Target window name blue; Kuluu uses the own-party cyan in both; two different needs-fix rows (kuluu-next-8kco) | Earlier: open",
    "reason": "Observe the nameplate colour of an other-party alliance member from both clients on the alliance-three-client fixture, against non-party PC blue and own-party cyan.",
    "residual_of": "nameplate: Party member name colour in nameplates (own party)",
    "triage": {
@@ -17012,7 +17017,12 @@
     "discovered": "2026-12-02 survey-485f-h90",
     "staging_recipe_w22": "alliance-three-client (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial (positions only; parties are formed in the client)",
     "route_w36": "Section 675. Recipe alliance-three-client (w22): 4 characters, reference leader R+P1, Kuluu leader K+P2 (headless partners), R invites K, compare each side's view of the other party's member. xi-trial, positions only. Full route: docs/open-gap-routes-20261202-w36.md."
-   }
+   },
+   "scorecard_rows": [
+    "nameplate: Alliance member of another party: name colour in the world nameplate",
+    "nameplate: Alliance member of another party: Target window name colour"
+   ],
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json cases nameplate-ally-colour and target-ally-colour; artifacts/survey-al1 (a2, t4, pi_on_f11)"
   },
   {
    "family": "craft",
@@ -17172,7 +17182,7 @@
    "owner_bead": "kuluu-next-vxne.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-al1): ON with a held allied leader: reference draws no lower-left member panel, Kuluu draws a name label; one different needs-fix row (kuluu-next-nuba); OFF not captured, split into a residual | Earlier: open",
    "reason": "Hold an other-party alliance member as target with Party Icon Display ON and OFF; record the member panel on both clients. Needs four characters in an alliance.",
    "residual_of": "config: Config > Misc. 3: Party Icon Display ON/OFF effect (own-party peer)",
    "triage": {
@@ -17182,7 +17192,11 @@
     "discovered": "2026-12-02 survey-485f-h90",
     "staging_recipe_w22": "alliance-three-client (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial (positions only; parties are formed in the client)",
     "route_w36": "Section 683. Same alliance fixture as 675 (recipe alliance-three-client, w22), toggle option 194 with a 0x076 buff on the peer. Injected alternate: kuluu-next-vxne.20.1 under lock bundle ak76. Full route: docs/open-gap-routes-20261202-w36.md."
-   }
+   },
+   "scorecard_rows": [
+    "config: Party Icon Display ON with a held other-party alliance member: no lower-left member panel"
+   ],
+   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case party-icon-alliance-peer; artifacts/survey-al1 (cfg5c, pi_on_f2, pi_on_f11, kc5, kon_f2, kon_tab)"
   },
   {
    "family": "config",
@@ -18292,6 +18306,46 @@
     "discovered": "2026-12-02 survey-f8a8-w28"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "map",
+   "scenario": "Map: allied-party member marker position, update timing and cleanup on the full Map",
+   "basis": "Original census assertion about alliance-position markers; the pinned reference comparison is unresolved.",
+   "existing_row": null,
+   "reachability": "LSB upstream (checked 2026-11-29): alliance via /acmd add and /join is matched on trial. Needs 3 leased characters in one mapped zone.",
+   "owner_bead": "kuluu-next-rvly.5",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Reference allied pins stayed at their first positions while the allied members were not moved. Reconcile pin positions with live positions after moving a member, reopen the Map, then leave the alliance and change zone, on both clients.",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable-with-staging",
+    "staging": "Reuse the four-character fixture in docs/alliance-three-client-paired-observations-20261202.json: reference alliance leader, Kuluu observer, a second party; use !pos to move an allied member between two /map opens, then /acmd kick and !zone.",
+    "discovered": "2026-12-02 survey-al1"
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): map open 0x101fb060 -> 0x101f93c0 walks the full alliance list (world positions, skip self, same zone and map page); party marker kind 5, ally kind 6, one group of 10 party-first, overflow allies in a 4th group; snapshot at open (no refresh path found). Ally icon/colour and radar dot code unresolved. Recipe: xi-trial, three leased chars in a two-party alliance >20 yalms apart on an open street; open Map, cycle marker groups, Markers list; move ally and reopen; compare radar dots; leave and repeat. Existing map rows cover same-party only.",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: mechanism Beads kuluu-next-rvly.31 (0x0D2/0x0A0 snapshot), .32 (zone and region filter), .33 (own vs allied sprites) | 2026-12-02 survey-e1c4: Compass static rule: one tint for party and alliance, no 0x0A0, range/fade on kuluu-next-d9g and rvly.27",
+   "residual_of": "map: Map: allied-party member position on full Map and minimap"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Party Icon Display OFF with a held alliance peer",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": null,
+   "reachability": "LSB upstream: party buffs via 0x076, two leased characters in one party. Option 194 (ON=1) is read by party-list draw 0x10229950.",
+   "owner_bead": "kuluu-next-vxne.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Set Party Icon Display OFF with an allied leader held and record the lower-left label on both clients; the reference draws none with ON, Kuluu draws a name label.",
+   "residual_of": "config: Config > Misc. 3: Party Icon Display for an alliance peer",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable-with-staging",
+    "staging": "Same fixture as the ON case. Reach Config > Misc. 3 in Kuluu with minus, Right, Down x6, Enter (menu must be closed first), then Escape, Down, Enter, Down x4, Right, Enter. A step outside the menu lands on Log Out.",
+    "discovered": "2026-12-02 survey-al1"
+   }
   }
  ]
 }
