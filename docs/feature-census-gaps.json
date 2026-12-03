@@ -12974,7 +12974,8 @@
     "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, trial, cost None]: Keep the existing staging: identify the effect, then cast it on the baseline profile. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. Needs a distortion-bearing effect identified first (fk50.31).",
     "static_pass_h26": "2026-12-02 survey-485f-h26: recipe R-distortion in artifacts/survey-485f/h26/spec.md. Use the West Ronfaure gate brazier 0x22 haze (zone 100) with a draw log. Spell cases are Slow and Silence (0x22), and Paralyze and Bind (0x00100000 mesh). Kuluu does not draw zone-static 0x22 haze; see new Bead kuluu-next-fk50.99. Source-derived and unobserved. The trial must first confirm that the reference draws 0x22 at all under the baseline host.",
     "static_pass_h38": "2026-12-02 survey-485f-h38: Route lock bundle 8nbt (fk50.31 attached), group B2: night West Ronfaure bonfire and braziers, Heat Wave control, spells on a mob that renders. Day half already on xi-trial. Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed.",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Screen distortion' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Screen distortion' (survey-f8a8-w26)",
+    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "evidence": "docs/distortion-river-paired-observations-20261202.json",
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a (likely): effect class 0x00100000, draw 0x10043320; reference d3d8.c CopyRects skips scaled targets, so visibility on the host is uncertain (owner kuluu-next-fk50.31).",
@@ -16095,7 +16096,8 @@
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h68 (FM-C1)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Skirt selector table 2' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Skirt selector table 2' (survey-f8a8-w26)",
+    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "scorecard_rows": []
   },
@@ -16170,7 +16172,8 @@
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h69 (FM-C2)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Kinds 0x23 0x2C 0x5A 0x5C' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Kinds 0x23 0x2C 0x5A 0x5C' (survey-f8a8-w26)",
+    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "scorecard_rows": [],
    "needs": "kuluu-next-sgqb"
@@ -16220,7 +16223,8 @@
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h71 (FM-C3)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Eased keyframe tracks' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Eased keyframe tracks' (survey-f8a8-w26)",
+    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "scorecard_rows": [],
    "needs": "kuluu-next-jabk"
@@ -16239,7 +16243,8 @@
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h71 (FM-C3)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Position-track spawn offset' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Position-track spawn offset' (survey-f8a8-w26)",
+    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "scorecard_rows": [
     "world-render: Position-track generators: East Ronfaure sakn gyj2 jumping fish"
@@ -16314,7 +16319,8 @@
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section '0x3D random block delay' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section '0x3D random block delay' (survey-f8a8-w26)",
+    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "scorecard_rows": [],
    "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py"
@@ -16351,7 +16357,8 @@
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Motion loop count' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Motion loop count' (survey-f8a8-w26)",
+    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "scorecard_rows": [],
    "resource_done": "fixture turnclip-0x00e-spawn-2712/-dir32/-dir0 in scripts/synthetic-provider/registry.json built 2026-12-02 (survey-res5): injected Bastok Markets NPC with model 2712 (ROM9/1/112.DAT @tl0 mode 1, @tr0 mode 2) turned both ways; encoding unit-tested, not run in a client. Paired trial still open; the reference trigger for @tl0/@tr0 is untraced"
@@ -17473,7 +17480,8 @@
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-fx1 (split)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'UV scroll multi-element' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'UV scroll multi-element' (survey-f8a8-w26)",
+    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "residual_of": "world-render: UV scroll on a generator with several elements",
    "needs": "kuluu-next-jabk"
@@ -17492,7 +17500,8 @@
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-fx1 (split)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section '0x1A colour spread' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section '0x1A colour spread' (survey-f8a8-w26)",
+    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "residual_of": "world-render: Particle colour from ops 0x17, 0x1A and 0x0B (signed random spread, u8 wrap, alpha drift)",
    "observation_2026_12_02_w9": "Curilla (902): reference large white-gold flash with the trust fading in; Kuluu small glow."
@@ -17548,7 +17557,8 @@
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-fx1 (split)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Spawn spread 0x06' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Spawn spread 0x06' (survey-f8a8-w26)",
+    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "residual_of": "world-render: Tilted spawn spread ring (0x07 authored rotation) and 0x06 base radius"
   },
@@ -17566,7 +17576,8 @@
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h70 (FM-C4)",
-    "route_w26": "docs/world-render-gap-routes-20261202.md section '0x15/0x16/0x23 proxy' (survey-f8a8-w26)"
+    "route_w26": "docs/world-render-gap-routes-20261202.md section '0x15/0x16/0x23 proxy' (survey-f8a8-w26)",
+    "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "scorecard_rows": []
   },

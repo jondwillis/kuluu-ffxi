@@ -1,0 +1,759 @@
+{
+ "bead": "survey-f8a8-w34",
+ "date": "2026-12-02",
+ "common": {
+  "procedure": "Common procedure: docs/trial-staging-recipes-20261201.json common.procedure (lease accounts with scripts/lease.py, log out, scripts/trial-staging/dump.sh before-dump, stage, restore with gen_restore.py). Take no server:lock; every recipe runs on xi-trial with GM commands on the leased chars only.",
+  "provenance": "w26 plan A and B (docs/world-render-gap-routes-20261202.md) checked on 2026-12-02. spell_list, item_basic, item_usable, item_equipment, abilities, char_* read with SELECT only through scripts/trial-staging/sql.sh. GM command parameters read from /server/scripts/commands in xi-trial-map-1. Effect DATs read in Python from the retail install (VTABLE/FTABLE id to path, 16-byte chunk walk, generator section opcodes and scheduler stage opcodes): a heuristic scan, not the Rust parser; results agree with h80 for Curaga 0x16, Fira 0x15, Marine Bliss, Shisai Kaboku and file 3310. Content tags (WOTG, SOA, TOAU, ROTZ, ABYSSEA) were not verified against server settings.",
+  "gap_ids": "Gap ids are 0-based indexes into docs/feature-census-gaps.json gaps (same as w22).",
+  "id_conventions": "Spell effect file 0xAF0 + animation (animation is NOT the spell id for 93, 95, 137, 296 to 300, 401, 402, 578, 613, 655, 696, 274, 365, 832, 828); ability file 0x113C + animation; item file 0x1330 + animation under 100, else 0xDCA5 + animation. Spell job levels read from spell_list.jobs byte (job id - 1)."
+ },
+ "corrections": [
+  "Cura II 474 and Cura III 475 use animation 298, the same file as Cura 93. They add no second 0x1A sample.",
+  "Warp 261 teleports the character to the home point and has no gap. Removed from plan A.",
+  "Regen 108, Refresh 109: no gap needs them. Removed.",
+  "Spell jobs: Curaga 7, Cura 93, Esuna 95, Sneak 137 are WHM only (RDM level 0). Bar-thunder 64, Enblizzard 101, Blaze Spikes 249, Ice Spikes 250 are RDM only. Hunter's Prelude 401 and Archer's Prelude 402 are BRD (31, 71). Wild Carrot 578, Reactor Cool 613, Triumphant Roar 655 and Orcish Counterstance 696 are BLU (30, 74, 71, 98) and need the Blue Magic set menu. Plan A therefore needs four job passes, not RDM or WHM alone.",
+  "Position-track gap (639): h80 says no reachable spell carries a position track. The scan finds position-track ops in Bar-thunder (th00 to th02), Blaze Spikes (g002), both Preludes (g009, g010) and Wild Carrot (nj00, nj01). Wild Carrot and Preludes are not RDM or WHM, as w26 implied.",
+  "Wing Gorget 13144 is equipment with no item_usable row. It plays no effect. Removed from the 0x23 list.",
+  "Konron Hassen 4183 and Goshikitenge 5725 have no generator kind 0x23 and no stage 0x23. They carry stage 0x15 plus position tracks. Generator kind 0x23 exists only in file 5024 (g012), loaded by a Heavens Tower event, not by an item. The only plan-B item with stage 0x23 is Instant Warp 4181 (also Blink, Ice Spikes, Preludes, Wild Carrot, Reactor Cool, Triumphant Roar, Foe Requiem).",
+  "0x15 proxy needs no target: Konron Hassen 4183, Goshikitenge 5725 and Komanezumi 6268 carry stage 0x15 and are self-use items. Only Fira and Aera (enemy-only) wait on rpig.",
+  "Screen distortion (509): Reactor Cool 613 and Triumphant Roar 655 carry no distortion generator (they carry stage 0x22). Distortion generators (kind 0x22) are in Aquaveil g002, Sneak dis0, both Preludes g001, Orcish Counterstance ds00, Marine Bliss yug0 and Mikage dst0 to dst2.",
+  "Level-up file 3310 is a file id, not an item id. Item 3310 is Barrier Module II. The level-up route is !changejob NIN 98 then !givexp.",
+  "Skirt dress (632): Decennial Dress 10252 has race mask 0xD4 (Hume F, Elvaan F, Tarutaru F, Mithra), so the Hume male refusal is the race limit and the 'Hume female or Elvaan' advice is right. Characters on the trial server: Mithra pair 44/45, Elvaan F 48/49, Taru F 50/51. No Hume F character exists. Chars 37 and 38 are not in docs/trial-characters.json.",
+  "Instant Warp 4181: Bastok gate glyphs 4187 to 4190 use animation 80, the same file, so they are not a second motion-loop sample.",
+  "Inventory: chars 44 and 45 hold 30 rows with a cap of 30, so !additem fails. Stage SQL frees slots 18 to 29 first.",
+  "Item list: Marine Bliss and Shisai Kaboku files 56593 and 56595 are ROM/263/43 and ROM/263/97 (matches h80); Marine Bliss anim 108 is above 99, so its file uses 0xDCA5, not 0x1330."
+ ],
+ "recipes": {
+  "plan-a-rdm99-ronfaure": {
+   "lane": "xi-trial",
+   "clients": "2 (reference arm char 40 / Kuluu arm char 41, one account each); run the reference arm first with the baseline profile",
+   "chars": "Lease pair tp1 (accounts tp1ref1202 and tp1nat1202, chars 40 and 41, Hume M NIN/THF 99, Bastok Mines) through scripts/lease.py; stop on 'held by'. Any free reference/kuluu pair at 99 works; then replace the charids in the dump line.",
+   "gm_spacing_s": 2,
+   "capture": "Per cast: five repeats, capture start offset by 0.2 s each repeat (about 3 fps reference, 1.5 to 2 fps Kuluu); jabk (scripts/motion_pair.py) for easing and UV scroll.",
+   "gaps": [
+    638,
+    639,
+    703,
+    707,
+    708,
+    636,
+    509
+   ],
+   "owners": [
+    "kuluu-next-dwfc.5.12",
+    "kuluu-next-dwfc.5.13",
+    "kuluu-next-dwfc.4.6",
+    "kuluu-next-dwfc.5.4",
+    "kuluu-next-dwfc.5.11",
+    "kuluu-next-dwfc.5.6",
+    "kuluu-next-fk50.31"
+   ],
+   "job": "RDM 99 (sub unchanged)",
+   "dump": {
+    "command": "sh scripts/trial-staging/dump.sh BEFORE.sql '40,41' '1024,1025'",
+    "tables_touched": [
+     "chars",
+     "char_stats",
+     "char_jobs",
+     "char_exp",
+     "char_spells",
+     "char_skills",
+     "char_points",
+     "char_inventory",
+     "char_equip",
+     "char_job_points"
+    ],
+    "note": "dump.sh dumps every charid table plus accounts_sessions; these are the tables the GM commands below change. Restore with gen_restore.py after both clients log out."
+   },
+   "gm": [
+    "!changejob RDM 99",
+    "!mp 2000",
+    "!pos 147 -49.7 116 100",
+    "!addspell 1",
+    "!addspell 43",
+    "!addspell 48",
+    "!addspell 53",
+    "!addspell 54",
+    "!addspell 55",
+    "!addspell 64",
+    "!addspell 101",
+    "!addspell 249",
+    "!addspell 250",
+    "(each !addspell on its own line, at least 2 s apart; repeat every 5 casts: !mp 2000)"
+   ],
+   "spells": [
+    {
+     "id": 1,
+     "name": "Cure",
+     "job_lv": "RDM 3",
+     "file": 2801,
+     "dat": "ROM/10/9.DAT",
+     "use": "self; 0x06 rn00; also the 0x5C damv/curv/misv number generators (file 27) on the heal message",
+     "gap": "636 (0x5C), 707"
+    },
+    {
+     "id": 43,
+     "name": "Protect",
+     "job_lv": "RDM 7",
+     "file": 2843,
+     "dat": "ROM/10/51.DAT",
+     "use": "self; eased tracks prot bar0, bar1, hou0 (h80)",
+     "gap": "638"
+    },
+    {
+     "id": 48,
+     "name": "Shell",
+     "job_lv": "RDM 17",
+     "file": 2848,
+     "dat": "ROM/10/56.DAT",
+     "use": "self; eased tracks mah2, yur0; 0x06 yur0; Shell 0x4F covered by dwfc.5.7 already",
+     "gap": "638, 707"
+    },
+    {
+     "id": 53,
+     "name": "Blink",
+     "job_lv": "RDM 23",
+     "file": 2853,
+     "dat": "ROM/10/61.DAT",
+     "use": "self; UV scroll multi-element; stage 0x23 proxy; 0x06 g006",
+     "gap": "703, 708, 707"
+    },
+    {
+     "id": 54,
+     "name": "Stoneskin",
+     "job_lv": "RDM 34",
+     "file": 2854,
+     "dat": "ROM/10/62.DAT",
+     "use": "self; UV scroll; 0x06 g007",
+     "gap": "703, 707"
+    },
+    {
+     "id": 55,
+     "name": "Aquaveil",
+     "job_lv": "RDM 12",
+     "file": 2855,
+     "dat": "ROM/10/63.DAT",
+     "use": "self; distortion generator g002 (kind 0x22)",
+     "gap": "509"
+    },
+    {
+     "id": 64,
+     "name": "Bar-thunder",
+     "job_lv": "RDM 25",
+     "file": 2864,
+     "dat": "ROM/10/72.DAT",
+     "use": "self; position tracks th00, th01, th02 (sec2 and sec3)",
+     "gap": "639"
+    },
+    {
+     "id": 101,
+     "name": "Enblizzard",
+     "job_lv": "RDM 22",
+     "file": 2901,
+     "dat": "ROM/10/109.DAT",
+     "use": "self; 0x06 spread g000, g003, g006",
+     "gap": "707"
+    },
+    {
+     "id": 249,
+     "name": "Blaze Spikes",
+     "job_lv": "RDM 20",
+     "file": 3049,
+     "dat": "ROM/11/122.DAT",
+     "use": "self; position track g002; 0x06 g003, g006",
+     "gap": "639, 707"
+    },
+    {
+     "id": 250,
+     "name": "Ice Spikes",
+     "job_lv": "RDM 40",
+     "file": 3050,
+     "dat": "ROM/11/123.DAT",
+     "use": "self; stage 0x23 proxy; 0x06 g004, g006",
+     "gap": "708, 707"
+    }
+   ],
+   "steps": [
+    "Both clients: log in on Bastok Mines char, run the gm list in order, 2 s apart. Wait for MP and recast before each cast.",
+    "Cast order: Protect, Shell, Blink, Stoneskin, Aquaveil, Bar-thunder, Enblizzard, Blaze Spikes, Ice Spikes, Cure (all self-target, no target needed). Five repeats each as in capture.",
+    "Reference arm first with the launcher baseline profile; verify effective settings before capture."
+   ],
+   "expected": {
+    "Protect, Shell": "same shape and fade timing; the reference eases the size, colour and position, Kuluu is linear (different expected until fixed)",
+    "Blink, Stoneskin": "UV scroll direction and rate per element; Blink stage 0x23 proxy keeps the effect at its start position while the character moves (run during cast end is not possible: cast, then move; judge by the lingering element)",
+    "Aquaveil": "distortion (haze) around the body",
+    "Bar-thunder, Blaze Spikes": "spawn offset by the position track, not collapsed near the generator origin",
+    "Enblizzard, Ice Spikes, Blaze Spikes": "0x06 spawn ring radius",
+    "Cure": "heal number rises above the target (0x5C curv) in the reference; Kuluu rejects kind 0x5C"
+   },
+   "restore": "Log both chars out. python3 scripts/trial-staging/gen_restore.py BEFORE.sql '40,41' '1024,1025' > restore.sql; sh scripts/trial-staging/sql.sh < restore.sql. char_spells, char_stats and char_jobs return to the dump rows.",
+   "dropped": "Regen 108, Refresh 109, Warp 261 (no gap needs them; Warp teleports the character out of the fixture), Sneak 137 (WHM only, moved to plan-a-whm99-ronfaure), Cura 93 and Esuna 95 (WHM only)."
+  },
+  "plan-a-whm99-ronfaure": {
+   "lane": "xi-trial",
+   "clients": "2 (reference arm char 40 / Kuluu arm char 41, one account each); run the reference arm first with the baseline profile",
+   "chars": "Lease pair tp1 (accounts tp1ref1202 and tp1nat1202, chars 40 and 41, Hume M NIN/THF 99, Bastok Mines) through scripts/lease.py; stop on 'held by'. Any free reference/kuluu pair at 99 works; then replace the charids in the dump line.",
+   "gm_spacing_s": 2,
+   "capture": "Per cast: five repeats, capture start offset by 0.2 s each repeat (about 3 fps reference, 1.5 to 2 fps Kuluu); jabk (scripts/motion_pair.py) for easing and UV scroll.",
+   "gaps": [
+    704,
+    708,
+    638,
+    509
+   ],
+   "owners": [
+    "kuluu-next-dwfc.4.7",
+    "kuluu-next-dwfc.5.11",
+    "kuluu-next-dwfc.5.12",
+    "kuluu-next-fk50.31"
+   ],
+   "job": "WHM 99 (after the RDM pass; same lease, same dump)",
+   "dump": {
+    "command": "sh scripts/trial-staging/dump.sh BEFORE.sql '40,41' '1024,1025'",
+    "tables_touched": [
+     "chars",
+     "char_stats",
+     "char_jobs",
+     "char_exp",
+     "char_spells",
+     "char_skills",
+     "char_points",
+     "char_inventory",
+     "char_equip",
+     "char_job_points"
+    ],
+    "note": "dump.sh dumps every charid table plus accounts_sessions; these are the tables the GM commands below change. Restore with gen_restore.py after both clients log out."
+   },
+   "gm": [
+    "!changejob WHM 99",
+    "!mp 2000",
+    "!pos 147 -49.7 116 100",
+    "!addspell 7",
+    "!addspell 93",
+    "!addspell 95",
+    "!addspell 137"
+   ],
+   "spells": [
+    {
+     "id": 7,
+     "name": "Curaga",
+     "job_lv": "WHM 16",
+     "file": 2807,
+     "dat": "ROM/10/15.DAT",
+     "use": "self (validTargets 3: self and party); stage 0x16 proxy; 0x06 jus2; eased juj tracks",
+     "gap": "708, 638"
+    },
+    {
+     "id": 93,
+     "name": "Cura",
+     "job_lv": "WHM 40",
+     "file": 3098,
+     "dat": "ROM/221/61.DAT",
+     "use": "self; op 0x1A in kr00, kr01, kr02, pk03, rr00, rr01, tay1; content tag WOTG (server gate unverified)",
+     "gap": "704"
+    },
+    {
+     "id": 95,
+     "name": "Esuna",
+     "job_lv": "WHM 61",
+     "file": 3100,
+     "dat": "ROM/221/63.DAT",
+     "use": "self; op 0x1A in kr00, kr03, kr04, pk03; content tag WOTG",
+     "gap": "704"
+    },
+    {
+     "id": 137,
+     "name": "Sneak",
+     "job_lv": "WHM 20",
+     "file": 3299,
+     "dat": "ROM/13/24.DAT",
+     "use": "self (validTargets 3); distortion generator dis0; eased sile tracks. Animation is 499, not 137",
+     "gap": "509, 638"
+    }
+   ],
+   "steps": [
+    "Cast Curaga, Cura, Esuna, Sneak on self, five repeats each. If a cast is refused because of the content tag, record the refusal text and continue."
+   ],
+   "expected": {
+    "Cura, Esuna": "particle colours spread by a signed random value around the base colour (0x1A); compare colour variance across frames",
+    "Curaga": "effect stays at start position through the 0x16 proxy",
+    "Sneak": "haze (distortion) near the feet"
+   },
+   "restore": "As plan-a-rdm99-ronfaure (same lease and dump).",
+   "dropped": "Cura II 474 and Cura III 475: they use animation 298, the same file 3098 as Cura, so they add nothing."
+  },
+  "plan-a-brd99-ronfaure": {
+   "lane": "xi-trial",
+   "clients": "2 (reference arm char 40 / Kuluu arm char 41, one account each); run the reference arm first with the baseline profile",
+   "chars": "Lease pair tp1 (accounts tp1ref1202 and tp1nat1202, chars 40 and 41, Hume M NIN/THF 99, Bastok Mines) through scripts/lease.py; stop on 'held by'. Any free reference/kuluu pair at 99 works; then replace the charids in the dump line.",
+   "gm_spacing_s": 2,
+   "capture": "Per cast: five repeats, capture start offset by 0.2 s each repeat (about 3 fps reference, 1.5 to 2 fps Kuluu); jabk (scripts/motion_pair.py) for easing and UV scroll.",
+   "gaps": [
+    639,
+    708,
+    509,
+    707
+   ],
+   "owners": [
+    "kuluu-next-dwfc.5.13",
+    "kuluu-next-dwfc.5.11",
+    "kuluu-next-fk50.31",
+    "kuluu-next-dwfc.5.4"
+   ],
+   "job": "BRD 99",
+   "dump": {
+    "command": "sh scripts/trial-staging/dump.sh BEFORE.sql '40,41' '1024,1025'",
+    "tables_touched": [
+     "chars",
+     "char_stats",
+     "char_jobs",
+     "char_exp",
+     "char_spells",
+     "char_skills",
+     "char_points",
+     "char_inventory",
+     "char_equip",
+     "char_job_points"
+    ],
+    "note": "dump.sh dumps every charid table plus accounts_sessions; these are the tables the GM commands below change. Restore with gen_restore.py after both clients log out."
+   },
+   "gm": [
+    "!changejob BRD 99",
+    "!mp 2000",
+    "!pos 147 -49.7 116 100",
+    "!addspell 401",
+    "!addspell 402"
+   ],
+   "spells": [
+    {
+     "id": 401,
+     "name": "Hunter's Prelude",
+     "job_lv": "BRD 31",
+     "file": 3200,
+     "dat": "ROM/12/75.DAT",
+     "use": "self (validTargets 129: self and party). Animation 400. Position tracks g009, g010; stage 0x23; distortion g001; 0x06 g001",
+     "gap": "639, 708, 509, 707"
+    },
+    {
+     "id": 402,
+     "name": "Archer's Prelude",
+     "job_lv": "BRD 71",
+     "file": 3201,
+     "dat": "ROM/12/76.DAT",
+     "use": "self. Animation 401. Same tracks as 401",
+     "gap": "639, 708, 509, 707"
+    }
+   ],
+   "steps": [
+    "Cast each Prelude on self five times. Songs need no instrument for a self cast on the trial server; if the client refuses, equip any instrument item and retry."
+   ],
+   "expected": {
+    "Preludes": "notes spawn offset by the position track; effect keeps its start position (0x23); haze g001"
+   },
+   "restore": "As plan-a-rdm99-ronfaure.",
+   "dropped": ""
+  },
+  "plan-a-blu99-ronfaure": {
+   "lane": "xi-trial",
+   "clients": "2 (reference arm char 40 / Kuluu arm char 41, one account each); run the reference arm first with the baseline profile",
+   "chars": "Lease pair tp1 (accounts tp1ref1202 and tp1nat1202, chars 40 and 41, Hume M NIN/THF 99, Bastok Mines) through scripts/lease.py; stop on 'held by'. Any free reference/kuluu pair at 99 works; then replace the charids in the dump line.",
+   "gm_spacing_s": 2,
+   "capture": "Per cast: five repeats, capture start offset by 0.2 s each repeat (about 3 fps reference, 1.5 to 2 fps Kuluu); jabk (scripts/motion_pair.py) for easing and UV scroll.",
+   "gaps": [
+    639,
+    708,
+    509,
+    707
+   ],
+   "owners": [
+    "kuluu-next-dwfc.5.13",
+    "kuluu-next-dwfc.5.11",
+    "kuluu-next-fk50.31",
+    "kuluu-next-dwfc.5.4"
+   ],
+   "job": "BLU 99",
+   "dump": {
+    "command": "sh scripts/trial-staging/dump.sh BEFORE.sql '40,41' '1024,1025'",
+    "tables_touched": [
+     "chars",
+     "char_stats",
+     "char_jobs",
+     "char_exp",
+     "char_spells",
+     "char_skills",
+     "char_points",
+     "char_inventory",
+     "char_equip",
+     "char_job_points"
+    ],
+    "note": "dump.sh dumps every charid table plus accounts_sessions; these are the tables the GM commands below change. Restore with gen_restore.py after both clients log out."
+   },
+   "gm": [
+    "!changejob BLU 99",
+    "!mp 2000",
+    "!pos 147 -49.7 116 100",
+    "!addspell 578",
+    "!addspell 613",
+    "!addspell 655",
+    "!addspell 696"
+   ],
+   "manual_step": "After !addspell, open the Blue Magic set menu in the client and set the four spells (point costs are shown by the client; Orcish Counterstance may need other spells removed). Blue spells cannot be cast until set.",
+   "spells": [
+    {
+     "id": 578,
+     "name": "Wild Carrot",
+     "job_lv": "BLU 30",
+     "file": 3440,
+     "dat": "ROM/161/53.DAT",
+     "use": "self (validTargets 3). Animation 640. Position tracks nj00, nj01; stage 0x23",
+     "gap": "639, 708"
+    },
+    {
+     "id": 613,
+     "name": "Reactor Cool",
+     "job_lv": "BLU 74",
+     "file": 3542,
+     "dat": "ROM/162/28.DAT",
+     "use": "self. Animation 742. Stages 0x22 and 0x23. It carries NO distortion generator",
+     "gap": "708"
+    },
+    {
+     "id": 655,
+     "name": "Triumphant Roar",
+     "job_lv": "BLU 71",
+     "file": 3589,
+     "dat": "ROM/223/114.DAT",
+     "use": "self. Animation 789. Stages 0x22 and 0x23. No distortion generator",
+     "gap": "708"
+    },
+    {
+     "id": 696,
+     "name": "Orcish Counterstance",
+     "job_lv": "BLU 98",
+     "file": 3651,
+     "dat": "ROM/269/92.DAT",
+     "use": "self. Animation 851. Distortion generator ds00; stage 0x22; 0x06 ds00, md01, sh00 to sh02",
+     "gap": "509, 708, 707"
+    }
+   ],
+   "steps": [
+    "Set the spells, then cast each on self five times."
+   ],
+   "expected": {
+    "Wild Carrot": "position-track spawn offset",
+    "Reactor Cool, Triumphant Roar": "effect stays at the start position through the 0x22 and 0x23 proxies",
+    "Orcish Counterstance": "distortion haze plus spawn rings"
+   },
+   "restore": "As plan-a-rdm99-ronfaure. char_spells also keeps the blue set; the dump row restores it.",
+   "dropped": ""
+  },
+  "plan-b-item-effects-mithra99": {
+   "lane": "xi-trial",
+   "clients": "2 (reference arm char 44 / Kuluu arm char 45)",
+   "chars": "Lease pair tp3 (accounts tp3ref1202 and tp3nat1202, chars 44 and 45, Mithra NIN/THF 99, Bastok Mines). Mithra is accepted by the decennial dress (race mask 0xD4 bit 7). Elvaan F pair tp5 (48/49, race 4) or Taru F pair tp6 (50/51, race 6) also fit. Stop on 'held by'.",
+   "gm_spacing_s": 2,
+   "gaps": [
+    643,
+    645,
+    704,
+    708,
+    509
+   ],
+   "owners": [
+    "kuluu-next-dwfc.5.9",
+    "kuluu-next-dwfc.5.10",
+    "kuluu-next-dwfc.4.7",
+    "kuluu-next-dwfc.5.11",
+    "kuluu-next-fk50.31"
+   ],
+   "job": "NIN 99 (as staged); no job change",
+   "dump": {
+    "command": "sh scripts/trial-staging/dump.sh BEFORE.sql '44,45' '1028,1029'",
+    "tables_touched": [
+     "chars",
+     "char_stats",
+     "char_jobs",
+     "char_exp",
+     "char_spells",
+     "char_skills",
+     "char_points",
+     "char_inventory",
+     "char_equip",
+     "char_job_points"
+    ],
+    "note": "dump.sh dumps every charid table plus accounts_sessions; these are the tables the GM commands below change. Restore with gen_restore.py after both clients log out.",
+    "pre_stage_sql": {
+     "why": "The inventory holds 30 rows with gil in slot 0, the cap is 30 (char_storage.inventory), and !additem answered 'inventory full' for w58 and w61. Free slots 18 to 29 before login, characters logged out, after the before-dump.",
+     "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid (run once per charid, 44 then 45), character logged out\nDELETE FROM char_inventory WHERE charid=@c AND location=0 AND slot BETWEEN 18 AND 29;\nCOMMIT;\n",
+     "check": "char_equip holds no rows for chars 44 and 45, so no equipped slot is removed. Restore returns the 12 rows."
+    }
+   },
+   "gm": [
+    "!zone 100",
+    "!pos 147 -49.7 116 100",
+    "!additem 5882",
+    "!additem 5881",
+    "!additem 4181",
+    "!additem 4183",
+    "!additem 5725",
+    "!additem 6190",
+    "!additem 6268",
+    "!additem 6457"
+   ],
+   "items": [
+    {
+     "id": 5882,
+     "name": "Marine Bliss",
+     "anim": 108,
+     "file": 56593,
+     "dat": "ROM/263/43.DAT",
+     "use": "self; 0x3D/0x3E random block (wate main); also distortion yug0",
+     "gap": "643, 509"
+    },
+    {
+     "id": 5881,
+     "name": "Shisai Kaboku",
+     "anim": 110,
+     "file": 56595,
+     "dat": "ROM/263/97.DAT",
+     "use": "self; 0x3D/0x3E random block (senk main, rnd1)",
+     "gap": "643"
+    },
+    {
+     "id": 4181,
+     "name": "Scroll of Instant Warp",
+     "anim": 80,
+     "file": 4992,
+     "dat": "ROM/155/120.DAT",
+     "use": "self, 10 s activation then warp to the home point; motion loop (it_d s000) and stage 0x23",
+     "gap": "645, 708",
+     "note": "The warp moves the character out of West Ronfaure; return with the !pos line. Bastok gate glyphs 4187 to 4190 share animation 80 and file 4992, so they are not a second motion-loop sample. The other candidate files (3954 to 3956, 4281) are reached by no spell or ability on this server."
+    },
+    {
+     "id": 4183,
+     "name": "Konron Hassen",
+     "anim": 47,
+     "file": 4959,
+     "dat": "ROM/119/89.DAT",
+     "use": "self; stage 0x15 (actor position proxy) and position tracks",
+     "gap": "708, 639"
+    },
+    {
+     "id": 5725,
+     "name": "Goshikitenge",
+     "anim": 105,
+     "file": 56590,
+     "dat": "ROM/204/2.DAT",
+     "use": "self; stage 0x15 and position tracks",
+     "gap": "708, 639"
+    },
+    {
+     "id": 6190,
+     "name": "Spriggan Spark",
+     "anim": 114,
+     "file": 56599,
+     "dat": "ROM/307/113.DAT",
+     "use": "self; op 0x1A",
+     "gap": "704"
+    },
+    {
+     "id": 6268,
+     "name": "Komanezumi",
+     "anim": 118,
+     "file": 56603,
+     "dat": "ROM/317/127.DAT",
+     "use": "self; stage 0x15 and op 0x1A",
+     "gap": "704, 708"
+    },
+    {
+     "id": 6457,
+     "name": "Flarelet",
+     "anim": 121,
+     "file": 56606,
+     "dat": "ROM/349/90.DAT",
+     "use": "self; op 0x1A",
+     "gap": "704"
+    }
+   ],
+   "steps": [
+    "Use each item from the Items menu on self, five repeats where the stack allows (additem quantity 5: !additem <id> 5; one slot each).",
+    "0x3D: capture frame-stepped from item use and log the packet arrival time (qjb7 blocks Kuluu frame stamping until it lands).",
+    "Instant Warp: capture the cast pose for 12 s before the warp; then !pos back."
+   ],
+   "expected": {
+    "Marine Bliss, Shisai Kaboku": "the first random member starts after the opening delay; reference starts one frame earlier than Kuluu",
+    "Instant Warp": "motion loops the authored count; Kuluu holds the pose",
+    "Konron Hassen, Goshikitenge, Komanezumi": "0x15 proxy: effect stays at its start while the caster moves (move right after use)",
+    "Spriggan Spark, Flarelet, Komanezumi": "0x1A colour variance"
+   },
+   "restore": "Log both out; gen_restore.py BEFORE.sql '44,45' '1028,1029' > restore.sql; sh scripts/trial-staging/sql.sh < restore.sql. This returns the 12 deleted inventory rows and removes the added items.",
+   "dropped": "Wing Gorget 13144: it has no item_usable row (item_basic type 6 equipment, level 49, job mask 193), so it plays no effect."
+  },
+  "plan-b-abilities-and-levelup-mithra99": {
+   "lane": "xi-trial",
+   "clients": "2 (reference arm char 44 / Kuluu arm char 45)",
+   "chars": "Lease pair tp3 (accounts tp3ref1202 and tp3nat1202, chars 44 and 45, Mithra NIN/THF 99, Bastok Mines). Mithra is accepted by the decennial dress (race mask 0xD4 bit 7). Elvaan F pair tp5 (48/49, race 4) or Taru F pair tp6 (50/51, race 6) also fit. Stop on 'held by'.",
+   "gm_spacing_s": 2,
+   "gaps": [
+    704,
+    708,
+    509
+   ],
+   "owners": [
+    "kuluu-next-dwfc.4.7",
+    "kuluu-next-dwfc.5.11",
+    "kuluu-next-fk50.31"
+   ],
+   "job": "Passes: BRD 99, RNG 99, NIN 99, SMN 99, then NIN 98 for the level-up",
+   "dump": {
+    "command": "sh scripts/trial-staging/dump.sh BEFORE.sql '44,45' '1028,1029'",
+    "tables_touched": [
+     "chars",
+     "char_stats",
+     "char_jobs",
+     "char_exp",
+     "char_spells",
+     "char_skills",
+     "char_points",
+     "char_inventory",
+     "char_equip",
+     "char_job_points"
+    ],
+    "note": "dump.sh dumps every charid table plus accounts_sessions; these are the tables the GM commands below change. Restore with gen_restore.py after both clients log out.",
+    "pre_stage_sql": {
+     "why": "The inventory holds 30 rows with gil in slot 0, the cap is 30 (char_storage.inventory), and !additem answered 'inventory full' for w58 and w61. Free slots 18 to 29 before login, characters logged out, after the before-dump.",
+     "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid (run once per charid, 44 then 45), character logged out\nDELETE FROM char_inventory WHERE charid=@c AND location=0 AND slot BETWEEN 18 AND 29;\nCOMMIT;\n",
+     "check": "char_equip holds no rows for chars 44 and 45, so no equipped slot is removed. Restore returns the 12 rows."
+    }
+   },
+   "gm": [
+    "!changejob BRD 99",
+    "(use Clarion Call 332)",
+    "!changejob RNG 99",
+    "(use Overkill 333)",
+    "!changejob NIN 99",
+    "(use Mikage 335)",
+    "!changejob SMN 99",
+    "(use Astral Conduit 337)",
+    "!changejob NIN 98",
+    "!givexp 100000"
+   ],
+   "abilities": [
+    {
+     "id": 332,
+     "name": "Clarion Call",
+     "job": "BRD 96",
+     "anim": 280,
+     "file": 4692,
+     "dat": "ROM/287/84.DAT",
+     "use": "self; op 0x1A; stage 0x22",
+     "gap": "704, 708"
+    },
+    {
+     "id": 333,
+     "name": "Overkill",
+     "job": "RNG 96",
+     "anim": 281,
+     "file": 4693,
+     "dat": "ROM/287/72.DAT",
+     "use": "self; op 0x1A",
+     "gap": "704"
+    },
+    {
+     "id": 335,
+     "name": "Mikage",
+     "job": "NIN 96",
+     "anim": 283,
+     "file": 4695,
+     "dat": "ROM/287/41.DAT",
+     "use": "self; op 0x1A; stage 0x22; distortion dst0 to dst2",
+     "gap": "704, 708, 509"
+    },
+    {
+     "id": 337,
+     "name": "Astral Conduit",
+     "job": "SMN 96",
+     "anim": 285,
+     "file": 4697,
+     "dat": "ROM/287/42.DAT",
+     "use": "self; op 0x1A; stage 0x22",
+     "gap": "704, 708"
+    }
+   ],
+   "levelup": {
+    "file": 3310,
+    "dat": "ROM/13/35.DAT",
+    "stage": "0x22 first, then g0s0 and g000",
+    "steps": "At NIN 98 run !givexp 100000 once; the reply prints the new level. If it stays 98, repeat. Start running before the experience message and keep running; the link from the level-up message to file 3310 is untraced, so confirm the effect plays.",
+    "expected": "reference leaves the effect at the start position; Kuluu attaches it to the moving character"
+   },
+   "steps": [
+    "Abilities are learned by job and level; if an ability is missing from the menu after !changejob, relog once and record it.",
+    "All four carry content tag SOA; a refusal is a result, record it and continue."
+   ],
+   "restore": "As plan-b-item-effects-mithra99 (same lease, same dump). char_exp returns to its dump row.",
+   "dropped": ""
+  },
+  "plan-b-skirt-dress-mithra99": {
+   "lane": "xi-trial",
+   "clients": "2 (reference arm char 44 / Kuluu arm char 45)",
+   "chars": "Lease pair tp3 (accounts tp3ref1202 and tp3nat1202, chars 44 and 45, Mithra NIN/THF 99, Bastok Mines). Mithra is accepted by the decennial dress (race mask 0xD4 bit 7). Elvaan F pair tp5 (48/49, race 4) or Taru F pair tp6 (50/51, race 6) also fit. Stop on 'held by'.",
+   "gm_spacing_s": 2,
+   "gaps": [
+    632
+   ],
+   "owners": [
+    "kuluu-next-dwfc.5.2"
+   ],
+   "job": "NIN 99 (dress is level 1, all jobs, jobs mask 4194303)",
+   "dump": {
+    "command": "sh scripts/trial-staging/dump.sh BEFORE.sql '44,45' '1028,1029'",
+    "tables_touched": [
+     "chars",
+     "char_stats",
+     "char_jobs",
+     "char_exp",
+     "char_spells",
+     "char_skills",
+     "char_points",
+     "char_inventory",
+     "char_equip",
+     "char_job_points"
+    ],
+    "note": "dump.sh dumps every charid table plus accounts_sessions; these are the tables the GM commands below change. Restore with gen_restore.py after both clients log out.",
+    "pre_stage_sql": {
+     "why": "The inventory holds 30 rows with gil in slot 0, the cap is 30 (char_storage.inventory), and !additem answered 'inventory full' for w58 and w61. Free slots 18 to 29 before login, characters logged out, after the before-dump.",
+     "sql": "SET autocommit=0; START TRANSACTION;\nSET @c = 0; -- REPLACE: leased charid (run once per charid, 44 then 45), character logged out\nDELETE FROM char_inventory WHERE charid=@c AND location=0 AND slot BETWEEN 18 AND 29;\nCOMMIT;\n",
+     "check": "char_equip holds no rows for chars 44 and 45, so no equipped slot is removed. Restore returns the 12 rows."
+    }
+   },
+   "gm": [
+    "!additem 10252",
+    "!additem 10251",
+    "!additem 23833"
+   ],
+   "dress": {
+    "id": 10252,
+    "name": "Decennial Dress",
+    "MId": 332,
+    "slot": "body (32)",
+    "level": 1,
+    "race_mask": "0xD4 = Hume F, Elvaan F, Tarutaru F, Mithra (bits 2, 4, 6, 7)",
+    "race_provenance": "Client item DAT ROM/118/109.DAT, retail-2026 layout, block at id 10252, equipment tail word at +0x14, read in Python on 2026-12-02 (static, install untouched). The server item_equipment table has no race column.",
+    "control": "10251 (same MId, race mask 0x12A = Hume M, Elvaan M, Tarutaru M, Galka) is refused for a Mithra and accepted for a male; 23833 ruby robe MId 0 is the no-model control.",
+    "why_w61_failed": "Hume male, race 1: mask bit 1 is clear for 10252."
+   },
+   "steps": [
+    "Equip 10252 (Equipment menu) in both clients; capture idle, run and walk frames at the same camera from the front and the side.",
+    "Then equip 23833 and compare."
+   ],
+   "expected": {
+    "10252": "the Mithra wears the skirt body; the selector table 2 is reached only if the skirt selector byte (+0x881) takes value 2, which is untraced (w58)",
+    "23833": "no visible body change (already observed)"
+   },
+   "open_question": "No item is known to select table 2. If the dress shows no table-2 path, record it as an observation, not as closure.",
+   "restore": "As plan-b-item-effects-mithra99.",
+   "dropped": ""
+  }
+ }
+}
