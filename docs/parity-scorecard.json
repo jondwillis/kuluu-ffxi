@@ -27899,6 +27899,15 @@
    "evidence": "artifacts/survey-f8a8-w62/ride/{up1,down3}/samples.json (git-ignored); 2026-12-02 survey-f8a8-w62; reference /Volumes/Kuluu/src/xi-ref-vpad baseline; Kuluu --graphics-profile saved; chars 9/10 on xi-trial",
    "identity": "november",
    "reason": "Up ride: reference starts 6.75 s and travels 7.09 s (4.67 yalm/s); Kuluu starts 7.01 s and travels 7.85 s (4.22 yalm/s). Down ride: reference starts 6.34 s and travels 8.11 s (4.09 yalm/s); Kuluu starts 6.46 s and travels 7.90 s (4.20 yalm/s). Both clients end on the same decks (z -32.1169 and 1.0276). Spread between runs of one client exceeds the client difference."
+  },
+  {
+   "family": "trust",
+   "scenario": "Trust call refused in a Mog House door city (Western Adoulin, Bastok Markets): 'You cannot call forth alter egos here.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.51",
+   "evidence": "Paired 2026-12-03 (survey-19ec-tr1), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), ref pin 4cb22de baseline (port 54390), Kuluu target/debug/kuluu minimal-ui 30 FPS key-drive 55880, game 30261102_0; docs/trust-distortion-paired-observations-tr1-20261203.json case T1",
+   "reason": "Both clients print the same refusal line and start no cast, no Trust model and no party row. Reference line also observed in Bastok Markets (zz81).",
+   "identity": "november"
   }
  ]
 }

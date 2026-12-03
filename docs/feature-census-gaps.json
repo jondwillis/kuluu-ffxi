@@ -13139,7 +13139,7 @@
    "owner_bead": "kuluu-next-fk50.31",
    "priority": 3,
    "confidence": "likely",
-   "state": "partial: 2026-12-02 w34 observed the reference draws the 0x22 class on the baseline host (Aquaveil control) but not at the day gate braziers (matched), and draws it at the night West Ronfaure bonfire (different, needs-fix kuluu-next-fk50.99); spells Slow, Silence (0x22) and Paralyze, Bind (0x00100000) not cast (fixture mob did not render); night lamps and gate braziers at night, and the Heat Wave negative control, not observed | survey-f8a8-w37 2026-12-02: Sneak (dis0) paired, same purple bubble stage in both, no visible haze difference; Aquaveil g002 paired only through the cast phase (reference ends on a white pillar the Kuluu capture window missed). Distortion still unresolved; Bar-thunder and the 0x22 mob cases not run survey-f8a8-w51 2026-12-02: Marine Bliss item use paired; reference draws a translucent blue sphere that Kuluu lacks (row owned by kuluu-next-fk50.31). The distortion pass itself stays unisolated.",
+   "state": "open: survey-19ec 2026-12-03 removed the tr1 Barfira row: the Kuluu capture (artifacts/survey-19ec-tr1/bfc_k) starts after the cast effect ended and the cameras differ, so no paired frame exists. Reference shell frame: artifacts/survey-19ec-tr1/bfc_r (orange/blue shell around the camera with apparent model doubling). Next: matched-camera Barfira self-cast with both captures spanning the cast, plus a reference draw log at 0x10043027/0x1004350E. | partial: 2026-12-02 w34 observed the reference draws the 0x22 class on the baseline host (Aquaveil control) but not at the day gate braziers (matched), and draws it at the night West Ronfaure bonfire (different, needs-fix kuluu-next-fk50.99); spells Slow, Silence (0x22) and Paralyze, Bind (0x00100000) not cast (fixture mob did not render); night lamps and gate braziers at night, and the Heat Wave negative control, not observed | survey-f8a8-w37 2026-12-02: Sneak (dis0) paired, same purple bubble stage in both, no visible haze difference; Aquaveil g002 paired only through the cast phase (reference ends on a white pillar the Kuluu capture window missed). Distortion still unresolved; Bar-thunder and the 0x22 mob cases not run survey-f8a8-w51 2026-12-02: Marine Bliss item use paired; reference draws a translucent blue sphere that Kuluu lacks (row owned by kuluu-next-fk50.31). The distortion pass itself stays unisolated. | survey-19ec-tr1 2026-12-03: Barfira self-cast paired (spells Barfire and other Bar spells not castable in the reference); reference showed a blue shell with streaks and no visible refraction, Kuluu a bubble shell; cameras differ so the row is undecided. Slow, Silence, Paralyze, Bind on a rendered mob, Chakra ring and a draw log still not run.",
    "triage": {
     "fixture_group": "effects-distortion",
     "reachable_on_xi_trial": "unknown: depends on which effect uses the distortion model",
@@ -17139,7 +17139,7 @@
    "owner_bead": "kuluu-next-f6s0.51",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-03 survey-19ec-tr1: Trust refusal in Mog House door cities paired (Western Adoulin and Bastok Markets, same line in both clients); dismissal on Mog House entry and on battlefield entry split to residuals",
    "residual_of": "trust: trust: Trust dismissal on leader pass",
    "basis": "Residual of census gap 567 'Trust dismissal on leader pass, battlefield entry and Mog House entry, and the alter-ego-present invite refusal lines' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -17149,7 +17149,46 @@
     "staging_recipe_w22": "trust-dismiss-gm (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 673. Recipe trust-dismiss-gm (w22). Trusts are refused in cities, so Mog House needs a trust-allowed zone with a Mog House door (unverified); battlefield needs a key-item-only outdoor battle. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
    },
-   "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): trusts cannot be called in Bastok Markets, so none can be out at a city Mog House door; battlefield entry not attempted. Resume: outdoor BCNM with item grant or GM battlefield start; a Mog House door in a zone that allows trusts."
+   "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): trusts cannot be called in Bastok Markets, so none can be out at a city Mog House door; battlefield entry not attempted. Resume: outdoor BCNM with item grant or GM battlefield start; a Mog House door in a zone that allows trusts.",
+   "scorecard_rows": [
+    "trust: Trust call refused in a Mog House door city (Western Adoulin, Bastok Markets): 'You cannot call forth alter egos here.'"
+   ],
+   "reason": "Closed: the observable part (refusal in door cities) is matched; the dismissal itself is split.",
+   "resolution_evidence": "docs/trust-distortion-paired-observations-tr1-20261203.json"
+  },
+  {
+   "family": "trust",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "trust: Trust dismissal on battlefield entry and Mog House entry",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "discovered": "2026-12-03 survey-19ec-tr1 split",
+    "provider": "needs-lock-server-overlay",
+    "lane": "xi-survey"
+   },
+   "scenario": "Trust dismissal messages and model despawn on Mog House entry with a Trust out",
+   "state": "open",
+   "basis": "Every Mog House door zone is a city and xi-trial refuses Trust magic there; zoning dismisses Trusts. Needs a lock-server Lua overlay on scripts/globals/trust.lua that skips the zone check, then entry through the door in both clients.",
+   "needs": "kuluu-next-f6s0.51"
+  },
+  {
+   "family": "trust",
+   "owner_bead": "kuluu-next-f6s0.51",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "trust: Trust dismissal on battlefield entry and Mog House entry",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "discovered": "2026-12-03 survey-19ec-tr1 split",
+    "provider": "reachable-with-staging",
+    "lane": "xi-trial"
+   },
+   "scenario": "Trust dismissal messages and model despawn on battlefield entry",
+   "state": "open",
+   "basis": "Not attempted. Orb battlefields need Burning Circle trade staging in both clients; mission battles need event menus; the zone must also allow Trusts. Record a reachable battle first.",
+   "needs": "kuluu-next-f6s0.51"
   },
   {
    "family": "trust",
