@@ -13,8 +13,8 @@ Earlier holds that settled parts of this bundle: `docs/ak76-lock1..4-paired-obse
 | Item | Value |
 | --- | --- |
 | Open census gaps with `needs` = `kuluu-next-ak76` | 13 (gap 823 Style Lock is also tagged but already scored by w103; skip it) |
-| READY | 12 (748 and 749 added by `kuluu-next-wlvu`): gaps 748, 749, 228, 304, 305, 804 (219 half), 809, 843, 844, 845, 846, 860 (allegiance 8/9 and D3 half) |
-| NOT READY | 1: gap 697 (`kuluu-next-21nq`). Section 7 |
+| READY | 13 (748 and 749 added by `kuluu-next-wlvu`, 697 by `kuluu-next-21nq`): gaps 697 (no block yet; see section 7), 748, 749, 228, 304, 305, 804 (219 half), 809, 843, 844, 845, 846, 860 (allegiance 8/9 and D3 half) |
+| NOT READY | 0. Gap 697 became READY when `kuluu-next-21nq` closed. Section 7 |
 | Held back inside READY gaps | gap 804 line 227 (`kuluu-next-f6s0.27.2.21`); gap 860 D5 (`kuluu-next-hyg2`); gap 845 reward selection (event 404, bundle `kuluu-next-57fz`) |
 | Lock hold | about 4 h. Request `--ttl 5h`. Block times in section 5 |
 | Blocks | P0, B1 Mog House, B2 zone 230, B3 zone 104, B4 zone 37, B5 network proxy (last, needs a client relaunch), P9 |
@@ -41,7 +41,7 @@ Gaps found with `python3 -c` on `docs/feature-census-gaps.json` (`needs` contain
 | 843 | Network indicator under jitter, upstream loss, blackholes and zone change | `ucg3.19.3` | B5 | READY |
 | 748 | Ballista: Scout location with and without a Petra | `f6s0.27.2.2` | B3 (748/749 Sprint fixture) | READY |
 | 749 | Ballista: Sprint location with and without a Petra | `f6s0.27.2.2` (`f6s0.27.2.15`) | B3 (748/749 Sprint fixture) | READY |
-| 697 | Motion stage loop count and half-clip mode | `dwfc.5.10` | none | NOT READY |
+| 697 | Motion stage loop count and half-clip mode | `dwfc.5.10` | none (zone 235, about 5 min) | READY |
 
 Settled already, do not repeat: Style Lock 0x11B (gap 823, w103); Scout line by Petra and allegiance (w103 `ballista-scout-petra`); Brenner Flamme state and zone-44 lines (gaps 402, 403, 780, 781, 783 scored; Bead `f6s0.27.12.1` has no open gap, so no Brenner block); Temenos 2423 colour, 1336 change and status 2/3/7 gate (w103 `temenos-marker-gate`); RoE slot 42 (w103); Trust AEP menus and 0x08F type editor (w103); Vana'Bout detail, hold prompt and fixed VBD row (w103); network loss 0.2 to 0.9 and delay 200 and 1000 ms (w103 `network-loss-delay`). Mog Tablet gaps (577, 578, 783) do not need this bundle.
 
@@ -270,7 +270,7 @@ If time runs out, drop in this order: N2.5, B4 steps 4 and 5, K1, C1.3, V1.2.
 
 | Gap or part | Missing piece | Bead |
 | --- | --- | --- |
-| 697 Motion stage loop count | Kuluu draws no actor from the injected 0x00E (w103 `turnclip-probe`), so no pairing. Cause unknown: model 2712, ActIndex 1000 or a zone filter | `kuluu-next-21nq` (created) |
+| 697 Motion stage loop count | Resolved. Kuluu draws the actor: model 2712 is the green-vest hume that w103 read as Horatius. The zero-filled dir32 changed the reference model, and the name was at 0x38. Both fixtures are fixed. Run in Bastok Markets at the fixture staging point: spawn, dir32, dir0, 3 s apart, camera close on the doorway actor | `kuluu-next-21nq` (closed) |
 | 804 line 227 | No carrier gives the name parameter; 0x053 leaves residue | `kuluu-next-f6s0.27.2.21` (existing) |
 | 860 D5 | No NPC away sub-value fixture and no named wire field | `kuluu-next-hyg2` (created) |
 | 845 reward selection | Event 404 fixture runs in bundle `kuluu-next-57fz` | `kuluu-next-57fz` |

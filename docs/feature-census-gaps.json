@@ -17818,7 +17818,7 @@
    "owner_bead": "kuluu-next-dwfc.5.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger survey-f8a8-w51 2026-12-02: Instant Warp on the Mithra sv pair again showed the same held pose in both clients, no loop seen; still not isolated. | survey-f8a8-w102 2026-12-03: no xi-trial trigger for the ROM9/1 @tl0/@tr0 loop stages found; the paired trial waits on the turnclip fixture run in the synthetic injection batch kuluu-next-ak76 (the old needs kuluu-next-vtd2 is closed). | survey-f8a8-w103 2026-12-03: turnclip-0x00e-spawn-2712 plus dir32/dir0 in Bastok Markets: the reference draws the actor and turns it smoothly at about 8.3-9 s, no separate loop visible; Kuluu draws no injected actor, so no pairing (docs/lock-bundle-ak76-paired-observations-w103-20261203.json turnclip-probe)",
+   "state": "open: survey-fx4 2026-12-02 Instant Warp 4181 on separated characters, both captured frame-stamped (36 fps): both show the same held-scroll pose for the whole 12 s cast, vortex at about 12.5 s, zone-out at about 14 s. No loop is visible, so the byte rule is neither confirmed nor refuted. Needs a ROM9/1 turn-in-place or loop-byte trigger survey-f8a8-w51 2026-12-02: Instant Warp on the Mithra sv pair again showed the same held pose in both clients, no loop seen; still not isolated. | survey-f8a8-w102 2026-12-03: no xi-trial trigger for the ROM9/1 @tl0/@tr0 loop stages found; the paired trial waits on the turnclip fixture run in the synthetic injection batch kuluu-next-ak76 (the old needs kuluu-next-vtd2 is closed). | survey-f8a8-w103 2026-12-03: turnclip-0x00e-spawn-2712 plus dir32/dir0 in Bastok Markets: the reference draws the actor and turns it smoothly at about 8.3-9 s, no separate loop visible; Kuluu draws no injected actor, so no pairing (docs/lock-bundle-ak76-paired-observations-w103-20261203.json turnclip-probe) | survey-5ef9-w44 2026-12-03 (kuluu-next-21nq, closed): Kuluu did draw the injected actor. Model 2712 is the green-vest hume at the doorway, read as Horatius in w103 (Horatius 17739778 stands at the staging point). The reference drew the same hume labelled 'NPC' until the zero-filled dir32 changed its model (ref f000070/f000080/f000120). Fixtures fixed: name at 0x34, dir32/dir0 repeat hpp and model 2712. Re-run the turnclip trial in ak76.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -17828,7 +17828,7 @@
    },
    "scorecard_rows": [],
    "resource_done": "fixture turnclip-0x00e-spawn-2712/-dir32/-dir0 in scripts/synthetic-provider/registry.json built 2026-12-02 (survey-res5): injected Bastok Markets NPC with model 2712 (ROM9/1/112.DAT @tl0 mode 1, @tr0 mode 2) turned both ways; encoding unit-tested, not run in a client. Paired trial still open; the reference trigger for @tl0/@tr0 is untraced",
-   "needs": "kuluu-next-21nq"
+   "needs": "kuluu-next-ak76"
   },
   {
    "family": "combat",

@@ -121,7 +121,8 @@
    "inputs": "Bastok Markets (235) at (-158.4, -4.839, -117.0), camera look-rot 15. Inject turnclip-0x00e-spawn-2712 (twice, the first during zone load), then a 13 s burst capture at 30 fps (artifacts/survey-f8a8/w103/turn/) with turnclip-0x00e-dir32 at about 2.5 s and turnclip-0x00e-dir0 at about 7.5 s.",
    "reference": "Entity list holds id 17740776 index 1000 'NPC' at (-155, -114). In the burst the model 2712 actor (large beastman) appears at about 2.6 s with the label 'NPC' and Horatius is no longer drawn; after dir0 the actor rotates at about 8.3-9.0 s. No separate turn clip or loop is visible at this distance.",
    "kuluu": "No injected actor is drawn and no label; Horatius stays in view for the whole burst.",
-   "results": "not scored: Kuluu draws no actor, so the loop count and half-clip cannot be compared. Next: check whether Kuluu creates an actor from an injected 0x00E for model 2712 (kul.log), then repeat with a closer camera."
+   "results": "not scored: Kuluu draws no actor, so the loop count and half-clip cannot be compared. Next: check whether Kuluu creates an actor from an injected 0x00E for model 2712 (kul.log), then repeat with a closer camera.",
+   "correction": "kuluu-next-21nq (survey-5ef9-w44, offline): both clients drew the injected actor. Model 2712 is the green-vest hume at the doorway; Horatius (17739778) stands at the staging point under the player. The reference labelled it 'NPC' (ref f000000..f000070). Kuluu drew it with no label (kuluu g00_spawn, f000090) and logged its dispatch at 17:30:38. The zero-filled dir32 made the reference drop it (f000080) and draw a different large model (f000120), so the 8.3-9 s turn belongs to that model. Fixtures fixed; re-run in ak76."
   }
  ],
  "not_run": [
