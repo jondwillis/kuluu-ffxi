@@ -20404,7 +20404,7 @@
    "scenario": "Objective utility progress rows (0x075 Mode 0xFFFF/0xFFFE): six named bars, replaced by the next packet",
    "status": "different",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 02, 03, 06 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 02, 03, 06 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it; re-observed docs/lock-bundle-mixed2-paired-observations-20261203.json trial 232-objective-hud (Kuluu still draws neither)",
    "reason_class": "needs-fix",
    "identity": "november",
    "reason": "Reference draws up to six named progress bars; a later packet replaces the earlier rows; a negative row shows its name without a bar; Mode 0xFFFE draws the bar only when Progress >= 0. Kuluu drops s2c 0x075, so nothing is drawn."
@@ -20424,7 +20424,7 @@
    "scenario": "Objective help in the top Help strip (0x075 help ids)",
    "status": "different",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 09, 10, 11, 18 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 09, 10, 11, 18 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it; re-observed docs/lock-bundle-mixed2-paired-observations-20261203.json trial 232-objective-hud (Kuluu still draws neither)",
    "reason_class": "needs-fix",
    "identity": "november",
    "reason": "Reference shows 'title | description' (description id + 19) once in the shared top Help strip; it stays shown until a help packet with both ids 0. Kuluu drops s2c 0x075, so nothing is drawn."
@@ -25181,7 +25181,7 @@
    "scenario": "Erudite Moogle prize list: standard bottom-left menu window (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-yxn4.82",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r, kuluu/e4-k",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r, kuluu/e4-k; re-observed synS 9 docs/lock-bundle-mixed2-paired-observations-20261203.json (literal 'blank' header row, no help pane)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws the prize list and the confirm menu in a centred titled window with the title 'blank'; the reference uses the bottom-left menu window with no title."
@@ -25191,7 +25191,7 @@
    "scenario": "Erudite Moogle prize list: item-description hover pane (synthetic provider, not LSB-produced behaviour)",
    "status": "missing",
    "bead": "kuluu-next-yxn4.71",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-zz67-20261202.json Erudite synS 7; ref/e6-r; re-observed synS 9 docs/lock-bundle-mixed2-paired-observations-20261203.json (literal 'blank' header row, no help pane)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows the item description pane for the hovered prize row; Kuluu has none (menu row descriptors not modelled)."
@@ -29216,6 +29216,40 @@
    "evidence": "docs/lock-bundle-4y3c-chunk2-paired-observations-20261203.json (W2)",
    "reason_class": "needs-fix",
    "reason": "Reference auto-advances each line of cutscene 151; Kuluu waits for Enter on each line, so the scene runs about 3 min instead of about 65 s.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle synS 6, 8 and 10 chat lines and the 3-row main query (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.1",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203.json trial 536 synS 6/8/9/10; artifacts/mixed2-w1/b536-s10-ref.png, b536-s10-nat.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle synS 9 prize list: rows and order (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.1",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203.json trial 536 synS 9; artifacts/mixed2-w1/b536-s9-prizes-ref.png, b536-s9-prizes-nat.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Master Levels with 0x061 unlocked: Master Levels window and left-panel M.Level, Exemplar Points and Next M.Level lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.64",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203.json trial 796-master-levels; artifacts/mixed2-w1/m796-unlocked-ref.png, m796-unlocked-nat.png, m796-unlocked-panel-nat.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens a Master Levels window on Enter and adds M.Level 10 / Exemplar Points 1,234 / Next M.Level 5,000 to the left panel; Kuluu enables the row but opens nothing and keeps Level/EXP/NEXT only.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Master Levels with 0x061 locked: row focus and help text, no window (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.64",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203.json trial 796-master-levels; artifacts/mixed2-w1/m796-locked-ref.png, m796-locked-nat.png",
    "identity": "november"
   }
  ]

@@ -5244,7 +5244,7 @@
    "owner_bead": "kuluu-next-f6s0.27.64",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "partial: static research only (2293a0bb); paired fixture trial in lock bundle kuluu-next-jo28",
+   "state": "scored: generic 0x075 objective HUD paired (2026-12-01 to 2026-12-03 lock holds; rows and help re-observed 2026-12-03 survey-5ef9-w1, docs/lock-bundle-mixed2-paired-observations-20261203.json). Retail routing of Odyssey/Sortie/DI gauges through 0x075 is inference from ROM/333/16.DAT.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Pilgrim Moogle/Otherworldly Vortex, Ruspix or Gama-Shama scripts; Zurim.lua (Norg) only redemption.",
@@ -5272,7 +5272,16 @@
    "evidence": "Pinned build has the currencies: ROM/165/75.DAT help 1041-1042 (Domain Points, NPC Zurim), 1086 (Gallimaufry, Sortie, NPCs Ruspix/Gama-Shama), 1087 (Moogle Segments, Pilgrim Moogle); labels ROM/165/77.DAT 513-514, 518-519. No \"gauge\" artefact identified. Overlaps gaps 101-103 (Odyssey) and 134 (Domain Invasion).",
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class a: 0x075 (0x10098e90) is the only gauge path; ROM/333/16 has only Objectives and Phase 1-6 titles, none for Odyssey, Sortie or DI. Odyssey/Sortie use of 0x075 is inference; a live 0x075 capture decides it. Fixtures objective-*, di-*; bundle kuluu-next-jo28.",
    "observation_2026_12_02": "survey-e1c4-zv static research docs/content-gauges-research-20261202.md (2293a0bb): no Odyssey/Sortie/DI-specific gauge in the pin; gauges are shared 0x075 countdown/rows/scoreboard/fence plus 0x118 balances; owners ucg3.18, ucg3.20, kuluu-next-ucg3.20.1; paired recipe in lock bundle kuluu-next-jo28; whether retail sends 0x075 in Sheol/Sortie stays open (no provider)",
-   "needs": "kuluu-next-jo28"
+   "scorecard_rows": [
+    "status: Objective utility progress rows (0x075 Mode 0xFFFF/0xFFFE): six named bars, replaced by the next packet",
+    "status: Objective utility scoreboard (0x075 Mode 0x1000): score line and two named bars",
+    "status: Objective help in the top Help strip (0x075 help ids)",
+    "status: Objective area fence (0x075 fence fields): light pillars and removal",
+    "status: Objective utility clear packet closes countdown and rows but keeps help",
+    "status: Objective utility state clears on zone change",
+    "status: Objective utility countdown from 0x075 shows h:mm:ss (677:52:44) (synthetic provider, not LSB-produced behaviour)",
+    "status: Objective utility phase help strip and Phase Gauge row from 0x075 (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -10739,7 +10748,7 @@
    "owner_bead": "kuluu-next-f6s0.27.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static research only (15ab0df9); paired trial kuluu-next-f6s0.27.15.2 open",
+   "state": "scored: Call for Feliz prompt and battle level report (2026-12-02 9mxi hold) and Call for Feliz? prompt rows/cursor (2026-12-03 survey-5ef9-w1, docs/lock-bundle-mixed2-paired-observations-20261203.json); residual: combat-style choice and acknowledgement",
    "triage": {
     "fixture_group": "fellow-provider",
     "reachable_on_xi_trial": "unknown: Rendezvous Point actors in npcs.yaml (Northern San d'Oria, Port Bastok, Whitegate) but no fellow scripts per kuluu-next-f6s0.27.2.",
@@ -10759,10 +10768,24 @@
    "static_triage_2026_12_01": "class b: survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): zone 231 events 779-781, dialog 6651; fixture rendezvous-point-talk-779-781 (bundle kuluu-next-43ya). The fellow layout has no client reference.",
    "observation_2026_12_02": "survey-e1c4-zz8 static research docs/adventuring-fellow-research-20261202.md (15ab0df9): generic event path, option (sub<<8)|menu protocol, p2 hide masks, two-step level report, five cities mapped; Beads kuluu-next-f6s0.27.15.1 kuluu-next-f6s0.27.15.2 kuluu-next-f6s0.27.15.3 (bundle 43ya) | 9mxi hold 1 (zz21, fd489b11): rows npc: Rendezvous Point: 'What do you say?' menu placement, 3-row scroll and signal-pearl row colour; npc: Rendezvous Point: Call for Feliz prompt and battle level report returns to the top menu; remaining cases in the not_run list, hold 2 running (zz29)",
    "scorecard_rows": [
-    "npc: Rendezvous Point: 'What do you say?' menu placement, 3-row scroll and signal-pearl row colour",
-    "npc: Rendezvous Point: Call for Feliz prompt and battle level report returns to the top menu"
-   ],
-   "needs": "kuluu-next-43ya"
+    "npc: Rendezvous Point: Call for Feliz prompt and battle level report returns to the top menu",
+    "npc: Rendezvous Point: 'What do you say?' menu placement, 3-row scroll and signal-pearl row colour"
+   ]
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: choose a combat style (13744-13755) and its acknowledgement (13756-13767), and the post-Yes 'What do you say?' query",
+   "owner_bead": "kuluu-next-f6s0.27.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual of 2026-12-03 survey-5ef9-w1. After Yes on Call for Feliz? the reference opened 'What do you say?'; Kuluu faded to black (scheduler 30904, ActorHide) and ended the event after ~8 s. Not repeated with a longer wait; the 2026-12-02 hold reached the level report in Kuluu, so confirm before filing a defect.",
+   "residual_of": "Adventuring Fellow: choose a combat style and ask the fellow to report its level and style",
+   "needs": "kuluu-next-43ya",
+   "reachability": "synthetic-provider (event-overlay): fixture rendezvous-point-talk-779-781, update menu 7 reply p6 = level | style<<8; may need synUA 1",
+   "triage": {
+    "fixture_group": "fellow-provider",
+    "provider": "event-overlay"
+   }
   },
   {
    "family": "content",
@@ -14384,7 +14407,7 @@
    "owner_bead": "kuluu-next-f6s0.28.17",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial: scored 2026-12-02 synS 7 (question, prize list window, hover pane, confirm line, confirm prompt, 12 rows with raw ids, Back); synS 6, 8-11 (insufficient points, stars, refusals) not observed",
+   "state": "scored: synS 7 (2026-12-02) and synS 6, 8, 9, 10 (2026-12-03 survey-5ef9-w1, docs/lock-bundle-mixed2-paired-observations-20261203.json); residual: synS 11, purchase/refusal rows, first-visit lines",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html; see kuluu-next-f6s0.28.17 for fixture and trial prerequisites. Paired visit found actor unlisted nearby; read-only server status was DISAPPEAR. See kuluu-next-f6s0.28.17.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -14404,11 +14427,25 @@
     "npc: Erudite Moogle: 'Ask about which? (100 pt.)' question with 4 choices and default on the first row (synthetic provider, not LSB-produced behaviour)",
     "npc: Erudite Moogle prize list: standard bottom-left menu window (synthetic provider, not LSB-produced behaviour)",
     "npc: Erudite Moogle prize list: item-description hover pane (synthetic provider, not LSB-produced behaviour)",
-    "npc: Erudite Moogle confirm line 'Purchase 12 pinches of pungent powder for 10 points?': item name highlighted (synthetic provider, not LSB-produced behaviour)",
-    "npc: Erudite Moogle confirm menu with an item id 0 slot: prompt 'Purchase 0 ?' (synthetic provider, not LSB-produced behaviour)",
-    "npc: Erudite Moogle prize list keeps 12 rows with raw row ids ({Num:7}) and Back returns to the question"
-   ],
-   "needs": "kuluu-next-9mxi"
+    "npc: Erudite Moogle prize list keeps 12 rows with raw row ids ({Num:7}) and Back returns to the question",
+    "npc: Erudite Moogle synS 6, 8 and 10 chat lines and the 3-row main query (synthetic provider, not LSB-produced behaviour)",
+    "npc: Erudite Moogle synS 9 prize list: rows and order (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "vendor",
+   "scenario": "Erudite Moogle: synS 11, synS 9 purchase and refusal on list rows 0, 1 and 8, and synS 6 first-visit lines 16746-16763",
+   "owner_bead": "kuluu-next-f6s0.28.17",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open: residual of 2026-12-03 survey-5ef9-w1 lock-copy hold (not run)",
+   "residual_of": "Erudite Moogle: exchange Elite Adventurer points for rewards",
+   "needs": "kuluu-next-9mxi",
+   "reachability": "synthetic-provider: fixture erudite-moogle-talk-3637-3638 on actor 17719720 (lock bundle kuluu-next-9mxi)",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay"
+   }
   },
   {
    "family": "activities",
@@ -20317,10 +20354,24 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open | 2026-12-03 survey-4ce9-w12: Status panel not captured because menu navigation by keys was not reached in the hold.",
+   "state": "scored: locked and unlocked paired 2026-12-03 survey-5ef9-w1 (docs/lock-bundle-mixed2-paired-observations-20261203.json); residual: highlight variant and party of two",
    "residual_of": "party: Master Level Sync with master-level state set (0x061)",
+   "reachability": "synthetic-provider: fixtures master-level-unlocked/locked/highlight-0x061; key navigation to Status > Master Levels",
+   "scorecard_rows": [
+    "status: Status > Master Levels with 0x061 locked: row focus and help text, no window (synthetic provider, not LSB-produced behaviour)",
+    "status: Status > Master Levels with 0x061 unlocked: Master Levels window and left-panel M.Level, Exemplar Points and Next M.Level lines (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Master Levels: highlight-0x061 variant with a party of two, focused row checked per frame",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: residual of 2026-12-03 survey-5ef9-w1 (highlight frames unusable: cursor drift; one character per side)",
+   "residual_of": "Status > Master Levels panel with master-level state set by 0x061 (locked and highlight variants)",
    "needs": "kuluu-next-jo28",
-   "reachability": "synthetic-provider: fixtures master-level-unlocked/locked/highlight-0x061; key navigation to Status > Master Levels"
+   "reachability": "synthetic-provider: fixture master-level-highlight-0x061; reference cursor skips disabled rows, so check the focused row in each frame"
   },
   {
    "family": "world-render",
