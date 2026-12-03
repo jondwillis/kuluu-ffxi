@@ -27290,6 +27290,159 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference hides the drawn swords at the start of the action and returns them about 3.5 s later, after the shot and recoil. Kuluu hides them at about the same start but returns them after about 1.8 s, while the card flash still plays. Capture rates were 22 fps (reference) and 9 fps (Kuluu), so times are good to about 0.2 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Flarelet item use: blue-white orb at head height",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.flarelet; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both draw one blue-white orb at head height with the same shape and duration. Kuluu is slightly dimmer and more purple.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spriggan Spark item use: hand sparks and smoke streak",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.spriggan; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Reference: small pink-white sparks at the hand and a dark smoke streak. Kuluu: a wide horizontal smeared band at waist height. Colour and shape differ.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Komanezumi item use: dense multicolour glitter",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.komanezumi; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Reference: dense bright glitter, orange then cyan. Kuluu: sparse faint sparkles.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Marine Bliss item use: translucent blue sphere",
+   "status": "different",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.marine; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Reference: a translucent blue sphere around the caster. Kuluu: vertical blue streaks and no sphere. The distortion pass is not drawn.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shisai Kaboku item use: black stick, glow orbs and golden burst",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.9",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.shisai; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Reference: black stick object, glow orbs, then a golden burst. Kuluu: only faint blue sparkles.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Konron Hassen item use: teal then golden pillar with glow",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.konron; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show a teal then golden pillar and glow. Kuluu pillar is dimmer and later. The stage 0x15 position proxy was not isolated (caster stationary).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Goshikitenge item use: black hammer, sky fireworks and yellow pillar",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.gosh; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show the hammer object, the sky fireworks sequence and a yellow pillar. Kuluu lacks the yellow ground flare. Timing offset about 1 s. The stage 0x15 proxy was not isolated.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Clarion Call (BRD 99): flash and rings",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.clarion; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Reference: a large white-gold flash with orbs and golden rings. Kuluu: a pink-lilac bubble ring with thin gold rings and no big flash.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Astral Conduit (SMN 99): orb, flash and rings",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.astral; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show a purple orb and an orange glow. Reference adds a white star flash and a hexagon. Kuluu draws large pink pentagon rings and no white flash.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Overkill (RNG 99): blue sphere and green ring",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.overkill; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show a blue sphere with rings, then a green ring.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mikage (NIN 99): rings, flash and green haze",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.mikage; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show orange rings and red pattern discs. Reference adds a white-green flash and a green haze that Kuluu lacks.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Barthunder cast: yellow sphere and blue lightning burst",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.barthunder; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show the cast sparkles, a yellow sphere, then a blue lightning burst. Kuluu starts about 1 s later.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Enblizzard cast: ice star burst",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.enblizzard; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show the cast sparkles, a white ring flash, then a blue ice star. Kuluu is smaller and more translucent.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Blaze Spikes cast: fire engulfing the caster",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.blaze; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Reference: large flames engulf the caster. Kuluu: two hand orbs, a fireball and red rings, with much less flame.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ice Spikes cast: ice spikes around the caster",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.ice; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "Both show cast sparkles, a ring of tall ice spikes that shrinks to a white sparkle. Kuluu spikes are paler.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "GM !givexp level-up to 99: banner arrival after the command",
+   "status": "different",
+   "bead": "kuluu-next-o9ra",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.levelup; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
+   "reason": "The banner and sparkles look the same. The reference shows them about 9 s after the command (the attains-level chat line also arrives late). Kuluu shows them within about 1 s. Cause unknown. Three runs agree.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
