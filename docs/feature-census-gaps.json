@@ -16961,7 +16961,7 @@
    "owner_bead": "kuluu-next-f6s0.27.73",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 survey-f8a8-w47",
    "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
    "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -16970,7 +16970,32 @@
     "discovered": "2026-12-02 survey-e1c4 split",
     "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
-   }
+   },
+   "scorecard_rows": [
+    "content: Salvage: five restriction status icons on entry",
+    "content: Salvage instance entry (!instance 7300, Zhayolm Remnants): no extra event error lines"
+   ],
+   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; remainder moved to residual gap \"Salvage: time limit, cells and floor progress after entry\""
+  },
+  {
+   "family": "content",
+   "scenario": "Salvage: time limit, cells and floor progress after entry",
+   "owner_bead": "kuluu-next-f6s0.27.73",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: After !instance 7300 nothing printed in either client. Find a trigger for the time-limit lines, a cell use and a floor t",
+   "residual_of": "content: Salvage: instance HUD, cells and floor progress beyond entry",
+   "basis": "Residual of census gap \"Salvage: instance HUD, cells and floor progress beyond entry\" (split 2026-12-02 survey-f8a8-w47)",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
+   },
+   "needs": "kuluu-next-f6s0.27.73",
+   "reason": "After !instance 7300 nothing printed in either client. Find a trigger for the time-limit lines, a cell use and a floor transfer, then record both clients.",
+   "observation_2026_12_02_w47": "Entry icons paired (w47). Nothing else prints after entry."
   },
   {
    "family": "content",

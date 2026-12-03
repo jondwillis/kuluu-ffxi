@@ -25865,6 +25865,60 @@
    "identity": "november"
   },
   {
+   "family": "content",
+   "scenario": "Abyssea: Visitant and Atma icons persist at 5 minutes with no timer number",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.71",
+   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; reference 4cb22de baseline, game 30261102_0; Kuluu main 8cb83b8e debug build, Minimum 30 FPS; xi-trial, Surveyref/Surveynat 2026-12-02 survey-f8a8-w47; ref/c300.png vs kuluu/c300.png",
+   "reason": "Both clients show the Visitant icon then the Atma icon at the top-left and still show them 321 s after a 30 minute confirm. Neither draws a countdown number, also after /statustimer on. Icon row order and corner match; horizontal inset differs by a margin only. The timer readout in the Status window stays unpaired.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Atma of the Lion effect text, price line and infusion result line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.48",
+   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; reference 4cb22de baseline, game 30261102_0; Kuluu main 8cb83b8e debug build, Minimum 30 FPS; xi-trial, Surveyref/Surveynat 2026-12-02 survey-f8a8-w47; ref/d7.png vs kuluu/d7.png",
+   "reason": "Both print the three effect lines, '100 cruor is required to infuse the Atma of the Lion.', Confirm/Cancel, then '<name> expends 100 cruor and is now infused with an Atma of the Lion!'. A second status icon appears next to the Visitant icon in both.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Atma Infusionist second talk menu after an infusion",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.48",
+   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; reference 4cb22de baseline, game 30261102_0; Kuluu main 8cb83b8e debug build, Minimum 30 FPS; xi-trial, Surveyref/Surveynat 2026-12-02 survey-f8a8-w47; ref/e1c.png vs kuluu/e1c.png",
+   "reason": "After an infusion both clients reopen the Infusionist dialog with the same greeting and the rows You may not, Tell me about atma, Infuse me with atma. Kuluu also lists more rows (Examine infused atma, Purge atma, Select from recent history) that sit below the reference three-row scroll window; row text beyond the first three was not scrolled to in the reference, so it is not compared.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: Rune of Transfer first talk issues the runic disc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.72",
+   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; reference 4cb22de baseline, game 30261102_0; Kuluu main 8cb83b8e debug build, Minimum 30 FPS; xi-trial, Surveyref/Surveynat 2026-12-02 survey-f8a8-w47; ref/n3.png vs kuluu/n3.png",
+   "reason": "Both print 'New user confirmed.', 'Issuing runic disc.' and 'Obtained key item: Runic disc.' on the first talk.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: Rune of Transfer floor select menu on floor 1",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.72",
+   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; reference 4cb22de baseline, game 30261102_0; Kuluu main 8cb83b8e debug build, Minimum 30 FPS; xi-trial, Surveyref/Surveynat 2026-12-02 survey-f8a8-w47; ref/n4.png, n5.png vs kuluu/n4.png, n5.png",
+   "reason": "Both print 'Runic disc confirmed. Please select a floor number.', then offer 'Select a floor.' with None and 1. Window shapes differ (reference bottom-left list, Kuluu centered titled window), inside the same family tolerance as other event menus.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Salvage: five restriction status icons on entry",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.73",
+   "evidence": "docs/trial-instance-content-paired-observations-w47-20261202.json; reference 4cb22de baseline, game 30261102_0; Kuluu main 8cb83b8e debug build, Minimum 30 FPS; xi-trial, Surveyref/Surveynat 2026-12-02 survey-f8a8-w47; ref/s1.png vs kuluu/s1.png",
+   "reason": "After !instance 7300 both clients show five status icons at the top-left in the same order. Neither prints a time limit or objective line. The extra Kuluu cutscene error lines are the existing different row.",
+   "identity": "november"
+  },
+  {
    "family": "hud",
    "scenario": "Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)",
    "status": "different",
