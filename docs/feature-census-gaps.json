@@ -15840,13 +15840,13 @@
    "basis": "Residual of 'Greyson: A.M.A.N. Trove orb and voucher exchange' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "npc: Greyson: A.M.A.N. Trove orb and voucher exchange",
-   "reachability": "Needs non-zero event params in fixture greyson-talk-20082-20085 (kuluu-next-f6s0.27.22.2).",
-   "state": "open: needs kuluu-next-f6s0.27.22.3 (param decode and preset) 2026-12-03 survey-5ef9; 9mxi runsheet found the fixture params all zero. | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.22.2 to lock bundle kuluu-next-9mxi; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waits for the fixture params in kuluu-next-f6s0.27.22.2.",
-   "needs": "kuluu-next-f6s0.27.22.3",
+   "reachability": "Reachable on the lock server through fixture greyson-talk-20082-20085 presets synS 1-6 (event 20084 p0 vouchers held, p1 vouchers bought this month, p2 gil; event 20085 p0 total). Param table: docs/aman-trove-research-20261202.md 'Greyson event parameters' (kuluu-next-f6s0.27.22.3). A lock hold in bundle kuluu-next-9mxi runs the pair.",
+   "state": "open: needs lock bundle kuluu-next-9mxi 2026-12-03 (survey-5ef9-w29); params decoded and presets added, no paired observation yet. | open: needs kuluu-next-f6s0.27.22.3 (param decode and preset) 2026-12-03 survey-5ef9; 9mxi runsheet found the fixture params all zero. | open: needs repointed 2026-12-03 (survey-5ef9-w21) from kuluu-next-f6s0.27.22.2 to lock bundle kuluu-next-9mxi; the member Bead is a trial or fixture task tracked by the bundle. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waits for the fixture params in kuluu-next-f6s0.27.22.2.",
+   "needs": "kuluu-next-9mxi",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "event-overlay",
-    "reachable_on_xi_trial": "yes once f6s0.27.22.2 lands",
+    "reachable_on_xi_trial": "no: the event overlay mounts on the lock server; presets synS 1-6 landed (kuluu-next-f6s0.27.22.3)",
     "staging": "Synthetic event 20082 to 20085 with exchange params; compare menu rows and replies.",
     "triaged": "survey-5ef9-w5 2026-12-03"
    }

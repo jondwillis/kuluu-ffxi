@@ -6585,7 +6585,8 @@
       "id": "greyson-talk-20082-20085",
       "kind": "event-overlay",
       "census_gaps": [
-        "Greyson: A.M.A.N. Trove orb and voucher exchange"
+        "Greyson: A.M.A.N. Trove orb and voucher exchange",
+        "Greyson: voucher and orb exchange menu with non-zero event params (fixture greyson-talk-20082-20085)"
       ],
       "owner_bead": "kuluu-next-f6s0.27.22",
       "zone": {
@@ -6603,10 +6604,10 @@
         "mount": "/server/scripts/zones/Lower_Jeuno/npcs/Greyson.lua"
       },
       "events": {
-        "trigger": "20082-20085 on successive Talks",
-        "params": "all zero"
+        "trigger": "synS 0: 20082-20085 on successive Talks with zero params. synS 1-6: the preset event and params below on every Talk.",
+        "params": "20082 (Records of Eminence refusal 11039) and 20083 (first-meeting intro) read no param. 20084 menu 11068: p0 vouchers held (orb list 11069, Mars needs >= 6, Venus >= 10; buy rows fail with 11111 above 9999), p1 vouchers bought this month (buy rows refuse with 11075 at >= 5; 'remaining' = 5 - p1), p2 gil (one voucher 100000; buy-all 100000 x (5 - p1); else 11074). End option Work_Zone[1]: 1 Mars, 2 Venus, 3 one voucher, 4 buy-all, 0 otherwise. 20085: p0 total vouchers received (11110). Presets synS 1 {12,0,1500000} all succeed; 2 {7,1,1000000} Mars ok, Venus short; 3 {3,5,50000} orbs short, month limit; 4 {0,2,50000} gil short; 5 {9999,0,1500000} carry limit; 6 20085 {12}."
       },
-      "layout_source": "Greyson 17781000 (NPC list ROM/27/54.DAT idx 261) events 20082-20085. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
+      "layout_source": "Greyson 17781000 (NPC list ROM/27/54.DAT idx 261) events 20082-20085. Param layout decoded statically from event DAT ROM/21/54.DAT (SHA256 94a10cf70dffa1de440dfe728ed7d327520842626bd0643bd18908c0ce3b3956, block 231) and dialog ROM/25/54.DAT (SHA256 ed04190977b5eb3a266dbf5ab4f257491ea15e5c05c198840f586420b973375b, lines 11039-11111), game 30261102_0, by survey-5ef9-w29 (kuluu-next-f6s0.27.22.3); table with bytecode offsets in docs/aman-trove-research-20261202.md section 'Greyson event parameters'. The image ships no script for this actor.",
       "staging": {
         "zone": 245,
         "pos": [
@@ -6619,7 +6620,7 @@
       },
       "limits": "No orb or voucher state.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case; any nonzero value is an arbitrary probe, not a retail value.",
+      "probe_variant": "Zero parameters are the base case. Preset values are probes chosen to reach each client-side branch of 20084; they are not retail values.",
       "lock_bundle": "kuluu-next-9mxi"
     },
     {
