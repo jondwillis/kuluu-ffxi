@@ -12111,7 +12111,7 @@
    "scenario": "Config > Effects: source and target relation toggles suppress battle effects",
    "status": "different",
    "bead": "kuluu-next-vxne.4",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_eff.png); docs/config-client-local-paired-observations-20261128.json case effects-scope; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case A2_relation_toggles; docs/config-effects-scope-party-damage-paired-observations-20261202.json",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_eff.png); docs/config-client-local-paired-observations-20261128.json case effects-scope; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case A2_relation_toggles; docs/config-effects-scope-party-damage-paired-observations-20261202.json; docs/retrial-b1-chat-filters-20261203.json (re-trial 2026-12-03 build 3c93ec22: still different, partial)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Re-trial 2026-12-02 (w35 binary): the out-of-battle You->you scope now matches. Still different: with All effects ON and You->monster ON while engaged the reference removes the target effect and Kuluu keeps it (vxne.4.4). Party->monster partner sparks and Screen shaking are not paired."
@@ -22739,7 +22739,7 @@
    "scenario": "Chat Filters 'Special actions started on/by you' and 'Special action effects on/by you' ON hide the starts-casting and casts/recovers lines; error lines stay",
    "status": "different",
    "bead": "kuluu-next-fljh",
-   "evidence": "docs/chat-filters-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (baseline-kvrj4kbk), Kuluu main ca9ac92e binary sha256 98ed9689 (built by w35, minimal-ui 30 FPS baseline menus); chars Lobbyrone/Lobbykone, South Gustaberg, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w36/",
+   "evidence": "docs/chat-filters-paired-observations-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (baseline-kvrj4kbk), Kuluu main ca9ac92e binary sha256 98ed9689 (built by w35, minimal-ui 30 FPS baseline menus); chars Lobbyrone/Lobbykone, South Gustaberg, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w36/; docs/retrial-b1-chat-filters-20261203.json (re-trial 2026-12-03 build 3c93ec22: still different)",
    "reason_class": "needs-fix",
    "reason": "Reference Cure II cast: both lines hidden, 'Unable to cast spells at this time.' (mode 122) prints. Kuluu with both rows ON still prints 'starts casting Cure II', 'casts Cure II.' and 'recovers 0 HP.'.",
    "identity": "november"
@@ -28309,7 +28309,7 @@
    "bead": "kuluu-next-fljh",
    "reason_class": "needs-fix",
    "reason": "Reference: row 13 ON removes the own 'uses Provoke' line (mode 65; the Kuluu peer drew both Provokes, chat_log has none); row OFF shows it; own hits, misses and monster lines stay. Kuluu: row 13 ON still draws the own Provoke 2 of 2.",
-   "evidence": "docs/config-chat-filters-paired-observations-w78-20261203.json (survey-f8a8-w78 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile baseline-118nc9_b; Kuluu target/debug/kuluu sha256 6eeafc36581f2bbf0690b10cef1e9d6b890a75e9a8549e527b4315f44d151a9e, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8-w78/{ref,kuluu,ocr} (phases R13, K13b)"
+   "evidence": "docs/config-chat-filters-paired-observations-w78-20261203.json (survey-f8a8-w78 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile baseline-118nc9_b; Kuluu target/debug/kuluu sha256 6eeafc36581f2bbf0690b10cef1e9d6b890a75e9a8549e527b4315f44d151a9e, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8-w78/{ref,kuluu,ocr} (phases R13, K13b); docs/retrial-b1-chat-filters-20261203.json (re-trial 2026-12-03 build 3c93ec22: still different)"
   },
   {
    "family": "config",
