@@ -5126,7 +5126,7 @@
    "owner_bead": "kuluu-next-f6s0.27.23",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: species change and instinct equip observed on the reference only (Kuluu lacks the Customization window); Pankration not producible | 2026-12-03 survey-4ce9-w12: split. Species change and instinct pairing needs the Customization window (kuluu-next-f6s0.27.23.2, which depends on the 0x102 sender .23.1); Pankration participation is a retail-only residual.",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): Feretory form, nameplate, Pankration shop, Maccus/Aengus/Suibhne menus and the Kuluu-absent Customization, naming, Faculties, status and ability surfaces classified through its 14 scorecard_rows (matched, different or missing needs-fix). Pankration participation is already the retail-only residual. Residual: species change and instinct equip pairing once Kuluu has the Customization window. | Earlier: partial: species change and instinct equip observed on the reference only (Kuluu lacks the Customization window); Pankration not producible | 2026-12-03 survey-4ce9-w12: split. Species change and instinct pairing needs the Customization window (kuluu-next-f6s0.27.23.2, which depends on the 0x102 sender .23.1); Pankration participation is a retail-only residual.",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "partial: ENABLE_MONSTROSITY = 1; commands/monstrosity.lua, addallmonstrosity.lua; Feretory zone and Teyrnon.lua. Pankration participation unverified.",
@@ -5161,8 +5161,27 @@
     "kuluu-next-fk50.4"
    ],
    "static_triage_2026_12_01": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Species change and instinct equip use the dedicated path (opener 0x10145260; mp_cstm, mp_mncst, mp_kncst; packets 0x102, 0x044, 0x063), already observed in the reference (row 'content: Monstrosity: species change and instinct equip in the Customization menu'). Remaining: Faculties 'Type' and 'Refine by cost' filters, unobserved. Pankration was removed from retail and has no provider (class c).",
-   "observation_2026_12_02": "survey-e1c4-zs static research docs/monstrosity-research-20261202.md (292df5b3): predicate, MON menu variants, species look, party name; Pankration participation has no client UI in this build; Beads kuluu-next-f6s0.27.23.5 kuluu-next-f6s0.27.23.6 kuluu-next-f6s0.27.23.7 kuluu-next-f6s0.27.23.8 kuluu-next-f6s0.27.23.9 kuluu-next-f6s0.27.23.10 kuluu-next-f6s0.27.23.11 kuluu-next-f6s0.27.23.12, trial kuluu-next-f6s0.27.23.13; no rows until paired | survey-e1c4-zy paired bf9ec90e: menus, naming, faculties, status, abilities, self menu, Feretory NPCs and passage scored; defeat prompt (reference recorded: K.O. 'Retry in the same area?'), party-list name, remote monipulator look and Pankration UI remain unpaired",
-   "needs": "kuluu-next-f6s0.27.23.2"
+   "observation_2026_12_02": "survey-e1c4-zs static research docs/monstrosity-research-20261202.md (292df5b3): predicate, MON menu variants, species look, party name; Pankration participation has no client UI in this build; Beads kuluu-next-f6s0.27.23.5 kuluu-next-f6s0.27.23.6 kuluu-next-f6s0.27.23.7 kuluu-next-f6s0.27.23.8 kuluu-next-f6s0.27.23.9 kuluu-next-f6s0.27.23.10 kuluu-next-f6s0.27.23.11 kuluu-next-f6s0.27.23.12, trial kuluu-next-f6s0.27.23.13; no rows until paired | survey-e1c4-zy paired bf9ec90e: menus, naming, faculties, status, abilities, self menu, Feretory NPCs and passage scored; defeat prompt (reference recorded: K.O. 'Retry in the same area?'), party-list name, remote monipulator look and Pankration UI remain unpaired"
+  },
+  {
+   "family": "content",
+   "owner_bead": "kuluu-next-f6s0.27.23",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Monstrosity: species change and instinct equip paired in the Customization window",
+   "basis": "Residual of 'Monstrosity: species change, instincts and Pankration participation' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "content: Monstrosity: species change, instincts and Pankration participation",
+   "reachability": "LSB: c2s 0x102 EXTENDED_JOB mon_data in the Feretory; replies s2c 0x044 and 0x063. Kuluu needs the Customization window (kuluu-next-f6s0.27.23.2, which depends on the 0x102 sender .23.1).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); species and instinct equip observed on the reference only; waits for kuluu-next-f6s0.27.23.2.",
+   "needs": "kuluu-next-f6s0.27.23.2",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes once f6s0.27.23.2 lands",
+    "staging": "Monipulator in the Feretory; change species and equip an instinct in each client; compare menu and resulting model.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
   },
   {
    "family": "content",
@@ -6324,7 +6343,7 @@
    "owner_bead": "kuluu-next-f6s0.32",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: other races (Hume/Elvaan/Tarutaru/Galka) and the Galka stage run to confirm paired 2026-12-02 (zz31 84a96981); creation world stage with two worlds not captured (name text lost on retry); creation on a second world not producible on single-world xi-trial; valid Gold World Pass entry needs char_world_passes staging",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): Hume, Elvaan, Tarutaru and Galka race entries and the Galka stage run to final confirm paired through its two scorecard_rows (zz31 84a96981; both different needs-fix). Residuals: creation world stage with two worlds and creation on a second world. A valid Gold World Pass entry is the existing residual 'Gold World Pass one-time use at character creation'. | Earlier: partial: other races (Hume/Elvaan/Tarutaru/Galka) and the Galka stage run to confirm paired 2026-12-02 (zz31 84a96981); creation world stage with two worlds not captured (name text lost on retry); creation on a second world not producible on single-world xi-trial; valid Gold World Pass entry needs char_world_passes staging",
    "triage": {
     "fixture_group": "lobby-roster",
     "reachable_on_xi_trial": "partial: other races yes; other worlds need a multi-world lobby; Gold World Pass needs issued pass.",
@@ -6349,6 +6368,45 @@
   },
   {
    "family": "lobby",
+   "owner_bead": "kuluu-next-f6s0.32",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Create Character world stage with two worlds listed",
+   "basis": "Residual of 'Character creation on another race, other worlds and Gold World Pass' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "lobby: Character creation on another race, other worlds and Gold World Pass",
+   "reachability": "lobby_provider.py two-worlds fixture lists two worlds; name text was lost on retry, so type the name before the world stage.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not captured in zz31 (name text lost on retry).",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "provider": "synthetic-provider",
+    "reachable_on_xi_trial": "yes (lobby provider)",
+    "staging": "scripts/lobby_provider.py two-worlds fixture; focused-window name input; capture the world stage in both clients.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
+  },
+  {
+   "family": "lobby",
+   "owner_bead": "kuluu-next-f6s0.32",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Create Character on a second world",
+   "basis": "Residual of 'Character creation on another race, other worlds and Gold World Pass' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "lobby: Character creation on another race, other worlds and Gold World Pass",
+   "reachability": "xi-trial has one world; request 0x21 forwards to it. Needs a provider that answers 0x21 and 0x22 for a fake world (kuluu-next-q8gx).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not producible on the single-world xi-trial; waits for kuluu-next-q8gx.",
+   "needs": "kuluu-next-q8gx",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "provider": "synthetic-provider",
+    "reachable_on_xi_trial": "no until a synthetic lobby provider answers 0x21/0x22",
+    "staging": "Synthetic lobby provider with a second world accepting creation.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
+  },
+  {
+   "family": "lobby",
    "scenario": "Character list with several characters: switch character and world",
    "basis": "docs/feature-census-entry.json unverified",
    "existing_row": "lobby: Character list: 16-slot grid and character count lines",
@@ -6356,7 +6414,7 @@
    "owner_bead": "kuluu-next-f6s0.32",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: selection and camera pan scored; two-world roster paired 2026-12-02 (zz31 84a96981, world name and registered count missing in Kuluu); switching world from the roster open",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): selection, camera pan and the two-world roster paired through its three scorecard_rows (zz31 84a96981; selection and pan matched; world name and registered count missing in Kuluu, different needs-fix). Residual: switching world from the roster. | Earlier: partial: selection and camera pan scored; two-world roster paired 2026-12-02 (zz31 84a96981, world name and registered count missing in Kuluu); switching world from the roster open",
    "triage": {
     "fixture_group": "lobby-roster",
     "reachable_on_xi_trial": "yes for several characters; world switch needs a second world.",
@@ -6378,6 +6436,26 @@
    ],
    "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a (world list), c (world switch: 0x2B transfer dormant, no input sets view +0x2C). s2c 0x23 world list at 0x1011703d; roster entry world id +0x06, name +0x1C; row drawer 0x10243020. Recipe under server:lock: lease proxy-port:54310; python3 scripts/lobby_provider.py run --fixture scripts/lobby-provider/two-worlds.json --listen 54310,54311,54312,54313 --upstream 59431,59430,59001,59002; reference --server-ports 54310,54311,54312, Kuluu --server-ports 54310,54311,54312,54313; open character select and step Down; expect two worlds and per-row world names.",
    "observation_2026_12_02": " | zz31 84a96981: two-worlds provider roster: reference shows world per character and 'registered: 2', Kuluu neither."
+  },
+  {
+   "family": "lobby",
+   "owner_bead": "kuluu-next-f6s0.32",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Character list: switch world from the roster",
+   "basis": "Residual of 'Character list with several characters: switch character and world' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "lobby: Character list with several characters: switch character and world",
+   "reachability": "The reference has no world switch control on the roster (h28); a synthetic multi-world lobby provider is required to observe either client (kuluu-next-q8gx).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); waits for kuluu-next-q8gx.",
+   "needs": "kuluu-next-q8gx",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "provider": "synthetic-provider",
+    "reachable_on_xi_trial": "no until a synthetic lobby provider exists",
+    "staging": "Two-world roster; attempt the switch in both clients.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
   },
   {
    "family": "lobby",
@@ -6787,7 +6865,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: xi-trial colour rows paired 97f90558; lock-server steps paired 2026-12-02 (survey-lock1 G2/G3: FlammeFlg glyph, BallistaInfo 0..7, codes 0x20/0x21/0x28/7, seeking: all different except 7). Open: GM flag precedence, target-window colour, minimap colour, codes 0x22..0x27 and 0x29..0x2B, NPC allegiance",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): remote and own team colours, default allegiance, nation crest glyph and party precedence paired through its five scorecard_rows (xi-trial 97f90558 and lock-server survey-lock1 G2/G3; two matched, three different needs-fix). Residuals: GM flag precedence; target-window and minimap colour; codes 0x22..0x27 and 0x29..0x2B; NPC allegiance. | Earlier: partial: xi-trial colour rows paired 97f90558; lock-server steps paired 2026-12-02 (survey-lock1 G2/G3: FlammeFlg glyph, BallistaInfo 0..7, codes 0x20/0x21/0x28/7, seeking: all different except 7). Open: GM flag precedence, target-window colour, minimap colour, codes 0x22..0x27 and 0x29..0x2B, NPC allegiance",
    "triage": {
     "fixture_group": "trial-allegiance-staging",
     "reachable_on_xi_trial": "partial: Ballista/Brenner registration is excluded (no scripts); !setallegiance exists in /server/scripts/commands and may set the team allegiance",
@@ -6830,6 +6908,83 @@
     "nameplate: Conflict: party member with a team allegiance takes the party colour",
     "nameplate: Conflict: own nameplate colour under allegiance 2..6"
    ]
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Nameplate GM flag precedence over team allegiance colour",
+   "basis": "Residual of 'Conflict/Ballista team colours in nameplates' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
+   "reachability": "!setallegiance plus a GM flag on the same character on xi-trial; compare the nameplate colour in both clients.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled.",
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "reachable-with-staging",
+    "reachable_on_xi_trial": "yes",
+    "staging": "!setallegiance 2..6 then toggle the GM flag; restore allegiance 1.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Conflict team colour in the target window and minimap",
+   "basis": "Residual of 'Conflict/Ballista team colours in nameplates' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
+   "reachability": "!setallegiance 2..6 on the observed character; target it and open the minimap in both clients.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled.",
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "reachable-with-staging",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Target the allegiance-set character; capture target window and minimap dots.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Ballista team codes 0x22..0x27 and 0x29..0x2B in nameplates",
+   "basis": "Residual of 'Conflict/Ballista team colours in nameplates' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
+   "reachability": "No LSB wire source; lock-server provider recipe in docs/provider-gap-staging-recipes-20261202.md section \"Gap 286\" (lock bundle kuluu-next-ak76).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); codes 0x20/0x21/0x28/7 already paired; remaining codes unobserved.; needs the runnable lock-bundle Bead kuluu-next-f6s0.27.2.11",
+   "needs": "kuluu-next-f6s0.27.2.11",
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "lock-server",
+    "reachable_on_xi_trial": "lock server",
+    "staging": "Lock-server team code writes per code; compare nameplate colour and glyph.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
+  },
+  {
+   "family": "nameplate",
+   "owner_bead": "kuluu-next-f6s0.27.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "NPC allegiance team colour in nameplates",
+   "basis": "Residual of 'Conflict/Ballista team colours in nameplates' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "nameplate: Conflict/Ballista team colours in nameplates",
+   "reachability": "Set an NPC allegiance byte through the lock-server provider or a synthetic update; compare the NPC nameplate colour.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled.",
+   "triage": {
+    "fixture_group": "trial-allegiance-staging",
+    "provider": "synthetic-provider",
+    "reachable_on_xi_trial": "lock server or synthetic provider",
+    "staging": "NPC entity update with the allegiance byte set.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
   },
   {
    "family": "nameplate",
@@ -7776,7 +7931,7 @@
    "owner_bead": "kuluu-next-f6s0.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-f8a8-w58) cursor opened on the reference by /ma \"Geo-Regen\" <st> but no sloped ground reached; gts-12 still open | Earlier: partial: paired 2026-12-02 (survey-485f-w42): gts-13 persistence scored (reference persists, Kuluu does not) and gts-7 scored on Kuluu; slope snap gts-12 still open (no slope reached, marker legible only as a large ring) | Earlier: partial: paired 2026-12-02 (gts-1..6, 8..11 scored); slope snap gts-12, increment change while open gts-7, persistence gts-13 open | survey-f8a8-w61 2026-12-02: not attempted this session; gts-12 still open",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): bare echo and alias, argument parse, tap, hold, Alt, Tab, range clamp, camera direction and cast offset paired through its nine scorecard_rows (one matched, eight different or missing needs-fix; gts-1..11 and gts-13 scored 2026-12-02). Residual: slope snap (gts-12). | Earlier: partial: 2026-12-02 (survey-f8a8-w58) cursor opened on the reference by /ma \"Geo-Regen\" <st> but no sloped ground reached; gts-12 still open | Earlier: partial: paired 2026-12-02 (survey-485f-w42): gts-13 persistence scored (reference persists, Kuluu does not) and gts-7 scored on Kuluu; slope snap gts-12 still open (no slope reached, marker legible only as a large ring) | Earlier: partial: paired 2026-12-02 (gts-1..6, 8..11 scored); slope snap gts-12, increment change while open gts-7, persistence gts-13 open | survey-f8a8-w61 2026-12-02: not attempted this session; gts-12 still open",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "reachable_on_xi_trial": "yes: ground-target spells (e.g. GEO Geo-spells) via !changejob GEO 99",
@@ -7804,6 +7959,25 @@
    "static_triage_2026_12_01": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: class a. Handler 0x1007ec90 clamps 1..100 into config 0xc4 (default 10). Consumer 0x1015aff0 moves the ground point by dir x increment x frame delta x 0.01, camera-relative, snapped to terrain. Ground mode is gated by spell-record bit 0x20, set only on spells 798-827 (Geo-Regen..Geo-Gravity); the earlier trials (Dia <st>, Geo-Regen <me>) never entered it. Recipe on xi-trial: !changejob GEO 99; setMP 2000; /groundtargetst 1; /ma \"Geo-Regen\" <st>; hold Right 2 s, capture every 0.5 s; Escape; repeat at 100; expect about 100x displacement.",
    "observation_2026_12_02": "2026-12-01 survey-e1c4-xk: row 'targeting: /groundtargetst ground cursor for /ma \"Geo-Regen\" <st>' missing, kuluu-next-f6s0.37. Next: find the ground-cursor move binding, then compare 1 and 100 displacement. | 2026-12-02 survey-e1c4-ys static: docs/groundtargetst-research-20261202.md (Ctrl/Alt+arrow binding, step = increment x ticks x 0.01 yalm, /gtst alias, atoi parse, cnf.dat slot 0xc4); paired trial queued on kuluu-next-f6s0.37.6",
    "observation_2026_12_01": "survey-e1c4-xu 2026-12-01, reference only (pin 4cb22de, game 30261102_0, baseline, Surveytwor West Ronfaure; artifacts/survey-e1c4-xu/): Not run: needs a GEO character with a ground-cursor binding; no capture."
+  },
+  {
+   "family": "targeting",
+   "owner_bead": "kuluu-next-f6s0.37",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Ground-target point snaps to sloped ground (gts-12)",
+   "basis": "Residual of '/groundtargetst: movement increment and its effect on an active ground target' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "targeting: /groundtargetst: movement increment and its effect on an active ground target",
+   "reachability": "Client-local: open the cursor with /ma \"Geo-Regen\" <st> on a sloped surface and move the point; earlier runs reached no slope and the marker read only as a large ring.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); no sloped ground reached in survey-f8a8-w58 or survey-485f-w42.",
+   "triage": {
+    "fixture_group": "solo-gm-targeting",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes (needs a zone with a visible slope)",
+    "staging": "Slope in view, cursor open, Ctrl+arrows across it; compare marker height.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
   },
   {
    "family": "targeting",
@@ -10776,7 +10950,7 @@
    "owner_bead": "kuluu-next-1yjl.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-03 survey-19ec-soc6: pose pairing half observed on the tp8 pair (Lobbyrone and Lobbykone were in use by survey-f8a8-w50): a reference performer's /bell c4 draws a crouch of about 3 s on a Kuluu listener, the same pose as /kneel; the Kuluu performer seen by a reference listener was not obtained (static performer even for the /kneel control). Residual gap split below. Audio rows unchanged. | Earlier: partial: delivery to a Kuluu listener observed 2026-12-02 (survey-485f-w54, level 99 performer needed); audio and /bellsw not captured | Earlier: partial: scored 2026-12-01 listener and performer sounds with bellsw on/off for C4 and C5, both clients (different, needs-fix) | 2026-12-02 survey-f8a8-w16: pose pairing not captured; both Lobbyrone and Lobbykone (level 99) logged in with a Dream Bell equipped by SQL, but the pair were not placed within view of each other (GM relocation did not take effect) and host load delayed launches. Staging needs both characters at one position in zone 230. Stale text \"needs zm81.1\" no longer applies; zm81.1 is closed.",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): pitch encoding, performer pose, listener sound and performer sound with /bellsw off paired through its four scorecard_rows (all different needs-fix; listener pose half observed on tp8, reference listener pose is the existing residual 'Dream Bell pose on a reference listener'). | Earlier: partial 2026-12-03 survey-19ec-soc6: pose pairing half observed on the tp8 pair (Lobbyrone and Lobbykone were in use by survey-f8a8-w50): a reference performer's /bell c4 draws a crouch of about 3 s on a Kuluu listener, the same pose as /kneel; the Kuluu performer seen by a reference listener was not obtained (static performer even for the /kneel control). Residual gap split below. Audio rows unchanged. | Earlier: partial: delivery to a Kuluu listener observed 2026-12-02 (survey-485f-w54, level 99 performer needed); audio and /bellsw not captured | Earlier: partial: scored 2026-12-01 listener and performer sounds with bellsw on/off for C4 and C5, both clients (different, needs-fix) | 2026-12-02 survey-f8a8-w16: pose pairing not captured; both Lobbyrone and Lobbykone (level 99) logged in with a Dream Bell equipped by SQL, but the pair were not placed within view of each other (GM relocation did not take effect) and host load delayed launches. Staging needs both characters at one position in zone 230. Stale text \"needs zm81.1\" no longer applies; zm81.1 is closed.",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: Dream Bell handling not located in server scripts (no dream_bell item script)",
@@ -13294,7 +13468,7 @@
    "owner_bead": "kuluu-next-f6s0.28",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-5ef9-w4 2026-12-03: needs kuluu-next-558 removed: kuluu-next-558 is the observation Bead for these same surfaces (a verify task with no Kuluu change to wait for); the trial is the work, so it does not block it. Trial route: two same-account characters, Rare/Ex/Alt items, open each card in both clients. | Earlier: partial: 2026-12-02 (survey-f8a8-w58) Items-menu detail card paired: Alt-only matched; order (Alt, Rare, Ex) and augmented-item Alt gate different, needs-fix kuluu-next-zdd.116. Auction, Check, Delivery, Shop and Equipment cards and the delivery send list still unpaired (kuluu-next-558) | Earlier: partial: static rule and surface paths recorded (docs/item-badge-research-20261202.md, zz35 be97ac0f, zz38 424092c6); paired trial on kuluu-next-558 open",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): Items menu detail card badges paired through its three scorecard_rows (Alt-only matched; Alt/Rare/Ex order and augmented-item Alt gate different needs-fix kuluu-next-zdd.116). Residuals: the other cards and the delivery send list. | Earlier: partial: survey-5ef9-w4 2026-12-03: needs kuluu-next-558 removed: kuluu-next-558 is the observation Bead for these same surfaces (a verify task with no Kuluu change to wait for); the trial is the work, so it does not block it. Trial route: two same-account characters, Rare/Ex/Alt items, open each card in both clients. | Earlier: partial: 2026-12-02 (survey-f8a8-w58) Items-menu detail card paired: Alt-only matched; order (Alt, Rare, Ex) and augmented-item Alt gate different, needs-fix kuluu-next-zdd.116. Auction, Check, Delivery, Shop and Equipment cards and the delivery send list still unpaired (kuluu-next-558) | Earlier: partial: static rule and surface paths recorded (docs/item-badge-research-20261202.md, zz35 be97ac0f, zz38 424092c6); paired trial on kuluu-next-558 open",
    "reason": "The update adds an icon for items deliverable to another character on the same account. Identify each reference surface, compare eligible and ineligible items, and inspect the item state after opening and cancelling delivery.",
    "evidence": "Official retail feature lead only. No pinned reference observation or paired current-source Kuluu capture is recorded.",
    "triage": {
@@ -13316,6 +13490,44 @@
     "delivery: Items menu detail card: Alt, Rare, Ex badge order on a Rare, Ex, Alt item (Jeunoan tree)",
     "delivery: Items menu detail card: badges on an augmented Ex item (Regular Maze Monger ball)"
    ]
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Rare, Ex and Alt badges on the Auction, Check, Delivery, Shop and Equipment detail cards",
+   "basis": "Residual of 'Mark items that can be delivered to another character on the same account' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "delivery: Mark items that can be delivered to another character on the same account",
+   "reachability": "Two same-account characters with Rare/Ex/Alt items; open each card in both clients (verify Bead kuluu-next-558).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; Items-menu card already paired.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Rare, Ex, Alt items in inventory; open each card type and compare badge order.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
+  },
+  {
+   "family": "delivery",
+   "owner_bead": "kuluu-next-558",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Delivery send list marks items that can be delivered to another character",
+   "basis": "Residual of 'Mark items that can be delivered to another character on the same account' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "delivery: Mark items that can be delivered to another character on the same account",
+   "reachability": "Two same-account characters; open the delivery send list with Alt and non-Alt items in both clients.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled.",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Alt and non-Alt items in the delivery box; compare list marks.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
   },
   {
    "family": "map",
@@ -13386,7 +13598,7 @@
    "owner_bead": "kuluu-next-67jg",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-f8a8-w58) Selbina west Vana 16:58 at a matched camera: reference glow above the cliff line, Kuluu none (row needs-fix kuluu-next-fk50.94); no disc or flare element visible in either, elements and occlusion stay on kuluu-next-fk50.101 | Earlier: partial: static rule recorded (docs/sun-lens-flare-research-20261202.md); paired lock trial queued on kuluu-next-fk50.101",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): no disc, flare or glare in either client with the sun behind cloud (matched) and the Selbina west sun-glow above the cliff line (different needs-fix kuluu-next-fk50.94) paired through its two scorecard_rows. Residual: flare elements, visibility and occlusion by scenery. | Earlier: partial: 2026-12-02 (survey-f8a8-w58) Selbina west Vana 16:58 at a matched camera: reference glow above the cliff line, Kuluu none (row needs-fix kuluu-next-fk50.94); no disc or flare element visible in either, elements and occlusion stay on kuluu-next-fk50.101 | Earlier: partial: static rule recorded (docs/sun-lens-flare-research-20261202.md); paired lock trial queued on kuluu-next-fk50.101",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "reachable_on_xi_trial": "yes: any outdoor zone, daytime via !addtime (lease server:lock on the lock server)",
@@ -13410,6 +13622,25 @@
    "observation_2026_12_02_w11": "survey-f8a8-w11: West Ronfaure at Vana 13:26 was heavy overcast on both clients, so no sun disk or flare existed to compare; the case needs clear weather from the lock server (fk50.101, bundle 8nbt). docs/world-zones-w11-paired-observations-20261202.json scenario S1."
   },
   {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-fk50.101",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Sun disk and lens flare elements, visibility and occlusion by scenery at a centred sun",
+   "basis": "Residual of 'Sun disk and lens flare: elements, visibility and occlusion by scenery' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "world-render: Sun disk and lens flare: elements, visibility and occlusion by scenery",
+   "reachability": "Lock server (xi-survey) with !addtime and !setweather: Selbina dock suny noon, sun centred, near an edge, 25/50/100% occluded (docs/sun-lens-flare-research-20261202.md).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); elements and occlusion stay on kuluu-next-fk50.101; no disc or flare drawn in either client at the sampled poses.",
+   "triage": {
+    "fixture_group": "outdoor-daytime-sky",
+    "provider": "lock-server",
+    "reachable_on_xi_trial": "lock server",
+    "staging": "Eleven scenarios in docs/sun-lens-flare-research-20261202.md.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
+  },
+  {
    "family": "input",
    "scenario": "Mouse pointer graphic and visibility over the game window",
    "basis": "FFXiMain.dll 30261102_0 imports LoadCursorFromFileA/SetCursor and carries menu_cursor_* and oncursor_window_frame_* settings, so the game sets its own pointer; no scorecard row compares the pointer image, its contextual change or hiding. Found by the native-composition discovery audit (CursorPlugin lead).",
@@ -13418,7 +13649,7 @@
    "owner_bead": "kuluu-next-lg9.18",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: paired 2026-12-02 (survey-485f-w42): hide-on-keyboard, hide windows, snap glide, hover ring, drags, scroll grip and lobby pointer observed on the reference by injected SDL events and internal capture; Kuluu draws no sprite in any state; OS arrow visibility not observable on either client (internal capture omits it, desktop unusable), focus loss paired (survey-cl3: reference sprite unchanged by focus events, Kuluu none) and item drag to open world observed on the reference, drop-target carried icon not run | Earlier: partial: in-frame sprite scored 2026-12-01; OS arrow visibility and hide-on-keyboard not paired",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): in-frame pointer sprite states (hide-on-keyboard, hide over windows, snap glide, hover ring, drags, scroll grip, lobby pointer, focus loss) paired through its scorecard row (different needs-fix kuluu-next-lg9.18: Kuluu draws no sprite). Residuals: OS arrow visibility and the drop-target carried icon. | Earlier: partial: paired 2026-12-02 (survey-485f-w42): hide-on-keyboard, hide windows, snap glide, hover ring, drags, scroll grip and lobby pointer observed on the reference by injected SDL events and internal capture; Kuluu draws no sprite in any state; OS arrow visibility not observable on either client (internal capture omits it, desktop unusable), focus loss paired (survey-cl3: reference sprite unchanged by focus events, Kuluu none) and item drag to open world observed on the reference, drop-target carried icon not run | Earlier: partial: in-frame sprite scored 2026-12-01; OS arrow visibility and hide-on-keyboard not paired",
    "triage": {
     "fixture_group": "mouse-pointer",
     "reachable_on_xi_trial": "yes: any zone",
@@ -13438,6 +13669,44 @@
    ],
    "static_triage_2026_12_01": "survey-e1c4-xj static, pin 4cb22de, game 30261102_0: class a. Pointer .ani loader 0x100091b0, selector 0x100097f0, hide 0x10009780. The reference port stubs SetCursor (runtime/portable/user32.c, d3d8.c), so its host arrow is not authoritative. Recipe: both windows visible, capture with screencapture -C; hover the world, press a movement key, recapture; check host arrow presence and keyboard hide. Owner kuluu-next-lg9.18.",
    "observation_2026_12_02": "2026-12-01 survey-e1c4-xo: OS arrow not observable on the shared desktop (no Accessibility or Quartz access, windows stacked). Needs screencapture -C on an isolated desktop. | 2026-12-02 survey-e1c4-yt static: docs/mouse-pointer-research-20261202.md (seven sprite types, OS cursor hidden in original via SetCursor(NULL), host stub leaves SDL arrow visible, idle-state keyboard hide, Hide Windows hides sprite, no auto-hide); paired trial queued on kuluu-next-lg9.18.1"
+  },
+  {
+   "family": "input",
+   "owner_bead": "kuluu-next-lg9.18",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "OS arrow visibility over the game window on both clients",
+   "basis": "Residual of 'Mouse pointer graphic and visibility over the game window' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "input: Mouse pointer graphic and visibility over the game window",
+   "reachability": "Internal capture omits the OS cursor; use a macOS screen capture that includes the cursor on the game window region with both clients focused.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not observable by internal capture.",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes (screen capture with cursor)",
+    "staging": "Cursor over the window in play, in menus and unfocused; capture with the cursor included.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
+  },
+  {
+   "family": "input",
+   "owner_bead": "kuluu-next-lg9.18",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Carried item icon at the drop target when an item is dragged to the open world",
+   "basis": "Residual of 'Mouse pointer graphic and visibility over the game window' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "input: Mouse pointer graphic and visibility over the game window",
+   "reachability": "Drag an inventory item out of the Items menu onto the world in both clients; reference drag observed, drop-target icon not run.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); reference drag observed; carried icon at the drop target not run.",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Items menu drag to a world position; capture the pointer.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
   },
   {
    "family": "world-render",
@@ -14812,7 +15081,7 @@
    "owner_bead": "kuluu-next-f6s0.27.41",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: w63 (survey-f8a8-w63) Talk on Temenos #3/#4 and Apollyon #1 silent in both clients (matched); open path needs a server route, Bead kuluu-next-f6s0.27.41.1. | Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): Talk on Shami's Trove Crate/Chest and on Temenos #3/#4 and Apollyon #1 coffers paired through two content scorecard_rows (both matched: silent or chest-open animation, same in both clients). Residual: the coffer open path under tally states. | Earlier: partial: w63 (survey-f8a8-w63) Talk on Temenos #3/#4 and Apollyon #1 silent in both clients (matched); open path needs a server route, Bead kuluu-next-f6s0.27.41.1. | Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Official discovery lead only. Reference and Kuluu behavior and fixture prerequisites remain unobserved. Local YAML registers four model-969 coffers in each zone; pinned DAT actor blocks identify candidate event ranges 1027–1030 and 124–127. Their purpose and relation to matter are not established. See kuluu-next-f6s0.27.41 for resource hashes. Pinned zone text describes unlocking coffers and delayed notorious-monster tally effects; operator blocks reference those entries. The eight coffer event bodies share an open motion and do not directly reference those text IDs. No live menu, eligibility or reward path is established. See kuluu-next-f6s0.27.41. A synthetic event 1027 emitted an open-motion cue in Kuluu, but sampled frames missed the transition in both clients; no animation parity or matter/reward verdict is supported. See kuluu-next-f6s0.27.41.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -14839,15 +15108,30 @@
     "survey_2026_12_01_h15": "Bundle kuluu-next-4y3c member kuluu-next-f6s0.27.41 (held by survey-uncharted95)."
    },
    "scorecard_rows": [
-    "npc: NPC dialogue line text and continue marker",
-    "npc: One dialogue line shown at a time",
-    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
-    "npc: Event choice menus keep the chat log drawn while open",
     "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)",
     "content: Limbus Temenos Coffer #3 and #4 and Apollyon Coffer #1 Talk: Talk sent, no dialogue, log line or menu in either client (synthetic provider, not LSB-produced behaviour)"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; chests are event actors (Temenos 1027-1030, Apollyon 124-127).",
-   "needs": "kuluu-next-f6s0.27.41.1"
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; chests are event actors (Temenos 1027-1030, Apollyon 124-127)."
+  },
+  {
+   "family": "content",
+   "owner_bead": "kuluu-next-f6s0.27.41",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Limbus matter coffer open path and reward feedback under different tally states",
+   "basis": "Residual of 'Limbus: inspect and open matter treasure chests under different tally states' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "content: Limbus: inspect and open matter treasure chests under different tally states",
+   "reachability": "Needs the server route for the battlefield coffer open request and reward events (kuluu-next-f6s0.27.41.1).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); waits for the server route kuluu-next-f6s0.27.41.1.",
+   "needs": "kuluu-next-f6s0.27.41.1",
+   "triage": {
+    "fixture_group": "unsupported-content-provider",
+    "provider": "synthetic-provider",
+    "reachable_on_xi_trial": "yes once f6s0.27.41.1 lands",
+    "staging": "Temenos or Apollyon coffer with matter tallies at several states; open in both clients and compare feedback.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
   },
   {
    "family": "communication",
@@ -15219,7 +15503,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "partial: survey-f8a8-w44 2026-12-02 (9mxi, docs/9mxi-lock-bundle-paired-observations-w44-20261202.json): refusal and 24-page explanation paired; the voucher and orb exchange menu needs non-zero event params in fixture greyson-talk-20082-20085 (kuluu-next-f6s0.27.22.2)",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): refusal and 24-page explanation pages for events 20082 to 20085 with zero params paired through its scorecard row (matched; 9mxi bundle w44). Residual: voucher and orb exchange menu with non-zero event params. | Earlier: partial: survey-f8a8-w44 2026-12-02 (9mxi, docs/9mxi-lock-bundle-paired-observations-w44-20261202.json): refusal and 24-page explanation paired; the voucher and orb exchange menu needs non-zero event params in fixture greyson-talk-20082-20085 (kuluu-next-f6s0.27.22.2)",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream Lower Jeuno Greyson events 20082-20085 with a 45-day character age gate; needs upstream scripts on the trial image.",
    "triage": {
@@ -15236,8 +15520,27 @@
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: Lower Jeuno 17781000 events 20082-20085 (11039-11111). Fixture greyson-talk-20082-20085. Missing row for the Greyson voucher menu.",
    "scorecard_rows": [
     "npc: Greyson: events 20082 to 20085 with zero params print the Records of Eminence refusal and the A.M.A.N. voucher explanation pages"
-   ],
-   "needs": "kuluu-next-f6s0.27.22.2"
+   ]
+  },
+  {
+   "family": "npc",
+   "owner_bead": "kuluu-next-f6s0.27.22",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Greyson: voucher and orb exchange menu with non-zero event params (fixture greyson-talk-20082-20085)",
+   "basis": "Residual of 'Greyson: A.M.A.N. Trove orb and voucher exchange' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "npc: Greyson: A.M.A.N. Trove orb and voucher exchange",
+   "reachability": "Needs non-zero event params in fixture greyson-talk-20082-20085 (kuluu-next-f6s0.27.22.2).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); waits for the fixture params in kuluu-next-f6s0.27.22.2.",
+   "needs": "kuluu-next-f6s0.27.22.2",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "event-overlay",
+    "reachable_on_xi_trial": "yes once f6s0.27.22.2 lands",
+    "staging": "Synthetic event 20082 to 20085 with exchange params; compare menu rows and replies.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
   },
   {
    "family": "status",
@@ -15808,7 +16111,7 @@
    "owner_bead": "kuluu-next-fk50.53",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: scored 2026-12-02 (survey-f8a8-w67): Zeruhn Mines (bit set) hour-constant lighting paired and matched; La Theine (bit clear) hour variation unpaired, see residual gap | Earlier: partial: scored 2026-12-02 (survey-485f-w53): Mog House and Chateau d'Oraguille floor shading paired and matched; the indoor bit itself was not read | Earlier: open",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): Zeruhn Mines (indoor bit set) hour-constant lighting paired and matched through its scorecard row; the La Theine bit-clear hour variation is the existing residual 'Outdoor zone lighting follows the Vana hour in direction and proportion'. | Earlier: partial: scored 2026-12-02 (survey-f8a8-w67): Zeruhn Mines (bit set) hour-constant lighting paired and matched; La Theine (bit clear) hour variation unpaired, see residual gap | Earlier: partial: scored 2026-12-02 (survey-485f-w53): Mog House and Chateau d'Oraguille floor shading paired and matched; the indoor bit itself was not read | Earlier: open",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local",
