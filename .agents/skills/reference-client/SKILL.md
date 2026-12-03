@@ -235,6 +235,21 @@ The pinned control adapter accepts modifier chords through `game_keys`, such as 
 Its existing `keys` command also accepts `keys:["ctrl+a"]` with bounded hold and gap durations.
 Use the owned control connection and observe the result after each input.
 
+### Camera pitch and yaw
+
+`scripts/camera_view.py` sets the same camera view on both clients (kuluu-next-xjqd).
+The reference turns with Arrow Left and Right (0.0558 rad per frame) through the `key` command.
+Pitch uses a synthetic right-button drag, pushed as SDL3 events through the `lua` command.
+Reference pitch 0 is the horizon and the zone-in view is -0.359. Look rotation is a `!pos` rotation byte.
+
+```
+camera_view.py reference --port P --pitch 0 --look-rot 64 --start-rot R   # R is the !pos rotation
+camera_view.py kuluu --port K --pitch 0 --look-rot 64                      # key-drive port
+```
+
+Launch the reference with `FFXI_MOTIONLOG=<file>` and pass `--motionlog` for closed-loop correction and a measured result.
+`!pos` resets the camera, so run the tool after it. The reference route is not yet verified live; see the Bead.
+
 ### Chat line and picker input
 
 `keys` and `key` inject DirectInput state only. The chat line reads characters as WM_CHAR and Tab or Backspace as WM_KEYDOWN.
