@@ -16175,7 +16175,7 @@
    "owner_bead": "kuluu-next-dwfc.4.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open (split 2026-12-02 survey-962a from the w67 hold): the slot-2 timescale stage was not run. Reachable solo on xi-trial with the dwfc.4.13 COR staging; burst-capture at 60 fps or higher to resolve the stage timescale.",
+   "state": "scored 2026-12-03 (survey-f8a8-w79, docs/hotshot-slot2-timescale-paired-w79-20261203.json): Hot Shot slot-2 stage paired 3 runs per client, different/needs-fix (reference gun appears about 0.55 s after the swords vanish, 15 routine frames at 30 FPS; Kuluu about 0.05 s) | Earlier: open (split 2026-12-02 survey-962a from the w67 hold): the slot-2 timescale stage was not run. Reachable solo on xi-trial with the dwfc.4.13 COR staging; burst-capture at 60 fps or higher to resolve the stage timescale.",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
@@ -16183,7 +16183,9 @@
     "staging": "See parent gap staging; inventories of sv5 chars were full: !exec player:changeContainerSize(0, 50) before !additem."
    },
    "residual_of": "Weapon part hide stage (0x75): Hot Shot WS duration-0 permanence (residual of the Light Shot pairing)",
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "combat: Hot Shot weaponskill: the gun appears about 0.5 s after the swords hide (0x75 slot-2 stage, 15 routine frames at the reference time scale)"
+   ]
   },
   {
    "family": "audio",

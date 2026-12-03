@@ -28237,6 +28237,16 @@
    "evidence": "Paired 2026-12-03 (survey-f8a8-w77), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (Surveytwor charid 11 reference, Surveytwon charid 12 Kuluu), reference reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu at 764c2b94 --menu-profile baseline, game 30261102_0. docs/lock-bundle-4y3c-paired-observations-w77-20261202.json; artifacts/survey-f8a8-w77/w4r_*.png (reference), kul_events.jsonl.",
    "reason": "A Mamool Ja Savant overlay mob set to level 12 gives the same /check text on both clients ('seems too weak to be worthwhile. It seems to have low evasion and defense.'). Battle lines (Blink, Haste, gains the effect) appear on both. The overlay is a generic mob, so Besieged-specific rules and the Region Info level field are not covered (residual gap).",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Hot Shot weaponskill: the gun appears about 0.5 s after the swords hide (0x75 slot-2 stage, 15 routine frames at the reference time scale)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.13",
+   "evidence": "Paired 2026-12-03 (survey-f8a8-w79), xi-trial pair jwref1102/jwnat1102 (chars 7 reference, 8 Kuluu), reference/xi-on-anything pin 4cb22de baseline profile, Kuluu target/debug/kuluu (2026-12-02 build) saved graphics profile, game 30261102_0; docs/hotshot-slot2-timescale-paired-w79-20261203.json; frames under artifacts/survey-f8a8-w79/ (git-ignored). 3 runs per client, window capture requested at 60 fps (reference achieved 29-30 fps because baseline paces the game at 30, Kuluu 44-45 fps).",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows the gun 0.47 to 0.60 s (mean 0.55 s) after the swords vanish, as 15 routine frames at 30 FPS. Kuluu shows the gun 0.04 to 0.08 s after (mean 0.05 s), within 1 to 2 frames. Needs-fix on kuluu-next-dwfc.4.13: hide the slot at stage start and show at expiry for a timed value-0 stage.",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,105 @@
+{
+ "survey": "survey-f8a8-w79",
+ "date": "2026-12-03",
+ "bead": "kuluu-next-dwfc.4.13",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "game": "30261102_0 (build/game-installs/30261102_0)",
+  "reference": "reference/xi-on-anything, pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, no local changes (git status clean), baseline profile via scripts/run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline; profile manifest launches/baseline-fndv6xgd/runtime/reference-profile.json: all FFXI_FX_* off, --fps-divisor 2 (30 FPS pacing), nameplates off, draw distance 1x1, lod game, empty texture and DAT override dirs, audio no-device; control port 54350, FFXI_MOTIONLOG set",
+  "kuluu": "target/debug/kuluu (built 2026-12-02 20:24, sha256 prefix 6eeafc36581f; no source change to kuluu/ or kuluu-render/ after that build), repo HEAD c2a7457c at the trial, --graphics-profile saved with ~/Library/Application Support/kuluu/graphics.json (Fidelity Enhanced, AA off, Aniso4x, draw_distance_scale 1.0, vsync off, fps_cap 0), KULUU_UNFOCUSED_CONTINUOUS=1, key-drive port 54352",
+  "server": "xi-trial (LSB); pair jwref1102/jwnat1102, chars 7 Shadecheck (reference) and 8 Shadenative (Kuluu), both COR 99/NIN 49 staged with dwfc.4.13 route",
+  "capture": "scripts/capture_windows.py both windows at --fps 60 --scale 0.5. Achieved: reference 29.1-30.2 fps (the baseline paces the game at 30 FPS, so 33 ms is its frame step), Kuluu 44-45 fps (host at high load; 60 fps was requested, max gap 45-74 ms). Frame times are t_mono from timestamps.json.",
+  "evidence_dir": "artifacts/survey-f8a8-w79/ (git-ignored): cap/t2..t4, t*-ref-fine.png, t*-kul-fine.png"
+ },
+ "scenario": "La Theine Plateau (102), each char engaged (status 1 by server player:engage) on its own pinned Mad Sheep (ref idx 266, Kuluu idx 267) 9 yalms away, side camera look-rot 192; setTP 3000; Hot Shot (WS 208) fired once per run: reference chat_send '/ws \"Hot Shot\" <t>', Kuluu agent action weaponskill 208, sent in the same call (send times differ by under 0.1 ms). Observable: the slot-2 stage (0x75 slot 2, value 0, duration 15 routine frames x time scale) of ROM/76/118.DAT main, measured as the gap from the main/sub swords vanishing (slots 0 and 1 duration-0 hides at routine frame 0) to the gun first appearing (slot 2 shown at expiry).",
+ "runs": [
+  {
+   "run": "t2",
+   "reference": {
+    "swords_hidden_between_s": [
+     1.47,
+     1.53
+    ],
+    "gun_first_visible_s": [
+     1.93,
+     2.0
+    ],
+    "gap_s": "0.40-0.53 (mid 0.47)"
+   },
+   "kuluu": {
+    "swords_hidden_between_s": [
+     0.94,
+     0.98
+    ],
+    "gun_first_visible_s": [
+     1.02,
+     1.06
+    ],
+    "gap_s": "0.04-0.12 (mid 0.08)"
+   }
+  },
+  {
+   "run": "t3",
+   "reference": {
+    "swords_hidden_between_s": [
+     0.93,
+     0.97
+    ],
+    "gun_first_visible_s": [
+     1.5,
+     1.55
+    ],
+    "gap_s": "0.53-0.62 (mid 0.58)"
+   },
+   "kuluu": {
+    "swords_hidden_between_s": [
+     1.18,
+     1.22
+    ],
+    "gun_first_visible_s": [
+     1.22,
+     1.26
+    ],
+    "gap_s": "0.00-0.08 (mid 0.04)"
+   }
+  },
+  {
+   "run": "t4",
+   "reference": {
+    "swords_hidden_between_s": [
+     1.1,
+     1.17
+    ],
+    "gun_first_visible_s": [
+     1.7,
+     1.77
+    ],
+    "gap_s": "0.53-0.67 (mid 0.60)"
+   },
+   "kuluu": {
+    "swords_hidden_between_s": [
+     0.98,
+     1.02
+    ],
+    "gun_first_visible_s": [
+     1.02,
+     1.06
+    ],
+    "gap_s": "0.00-0.08 (mid 0.04)"
+   }
+  }
+ ],
+ "times_note": "Times are seconds after my send; they include client and server latency that varies by run (reference hide 0.95-1.50 s, Kuluu 0.96-1.20 s), so only the in-routine gap is compared. Resolution is one frame: 33 ms reference, 22 ms Kuluu.",
+ "summary": {
+  "reference_gap_s": "mean 0.55, range 0.47-0.60 over 3 runs; consistent with 15 routine frames at the baseline 30 FPS (0.5 s), time scale 1.0 as shown by the timing",
+  "kuluu_gap_s": "mean 0.05, range 0.04-0.08 over 3 runs; the gun appears within 1-2 frames of the swords vanishing",
+  "spread": "reference mid-gap spread 0.13 s (mostly frame quantization), Kuluu 0.04 s",
+  "result": "different (needs-fix)"
+ },
+ "timing_spec": "In the reference the gun (slot 2) is hidden at routine start and shown 15 routine frames x time scale later, about 0.5 s at the baseline 30 FPS pacing and time scale 1. Kuluu shows the gun at the same moment the swords hide. Fix: apply the timed 0x75 stage as hide at stage start and show at expiry for value 0, with duration measured in routine frames at the reference rate; paired check: gap from sword hide to gun first visible within about 0.1 s of 0.5 s.",
+ "limits": "Window capture at 0.5 scale; hide of the Kuluu sword overlaps the sheathing arm animation so Kuluu hide has +/-0.04 s. The routine time scale was the default; a non-default time scale was not driven (no shipped source for one was identified), so the value is inferred from the 0.5 s gap at the baseline default. Sheathed Hot Shot is not possible (WS needs engage). Duration-0 permanence not re-observed here (w67 already: swords return in both clients). Enhancement overlays in Kuluu: saved profile Enhanced fidelity; the effect does not depend on it. The other PC was visible in each client's far field. The server engage path was used instead of typed /attack.",
+ "fixture": {
+  "changes": "container size 80, COR99/NIN49 jobs, skills, WS, items 16534 x2, 17343 x99, 21272 (Kuluu char already held one), equipment main/sub/range/ammo, positions in zone 102, TP; two Mad Sheep pinned (unkillable, NO_MOVE) then released",
+  "restore": "artifacts/survey-f8a8-w79/before.sql via scripts/trial-staging/gen_restore.py; a fresh dump after the restore is byte-identical to before.sql. The reference exited only after SIGTERM (its /shutdown unloaded addons and hung), leaving a stale accounts_sessions row for account 1004 that was deleted; Kuluu exited normally."
+ }
+}
