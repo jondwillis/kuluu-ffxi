@@ -28170,6 +28170,24 @@
    "evidence": "Paired 2026-12-02 (survey-f8a8-w67), lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu), reference /Volumes/Kuluu/src/xi-ref-vpad baseline profile (pin 4cb22de plus patches), Kuluu target/debug/kuluu saved graphics profile, game 30261102_0; docs/lock-hold-w67-paired-observations-20261202.json; frames under artifacts/survey-f8a8-w67/ (git-ignored). case G2 (Zeruhn Mines 172, !pos -107.3 -1.32 18.3 172, look-rot 0, pitch within 0.06 rad); ref/g2-172-*, kuluu/g2-172-*, sheet-g2.png.",
    "reason": "Both clients show the same dark bridge and cave at all three hours; mean floor-rail colour moves by 2 levels in the reference and 0 in Kuluu. Kuluu is about 12 percent darker overall. Neither client's indoor bit was read directly.",
    "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Selbina ferry boarding inside area 485 departs at the end of the docked window and zones to Ship bound for Mhaura",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w72), shared xi-trial LSB server (GM !pos and !addkeyitem 101 on leased characters), accounts svref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu), reference /Volumes/Kuluu/src/xi-ref-vpad baseline profile (pin 4cb22de plus vpad patches), Kuluu target/debug/kuluu at 5570749c, game 30261102_0. docs/residual-routes-paired-w72-20261202.json; artifacts/survey-f8a8-w72/ship_dock/ (ref_samples.jsonl, kuluu_events.jsonl, sheet1.png), ship_ride1/, ship/ (git-ignored)",
+   "identity": "november",
+   "reason": "Both characters stood inside cuboid 485 through the docked window (Vana 06:40 start). Reference entered zone 221 at unix +308 s into the sample run, Kuluu 306 s, within about 5 s; neither fired an event on entry to the cuboid, both fired at departure after Humilitie said 'All aboard!'."
+  },
+  {
+   "family": "transport",
+   "scenario": "Selbina ferry ride from Ship bound for Mhaura (221) arrives in Mhaura (249) after about 900 s",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w72), shared xi-trial LSB server (GM !pos and !addkeyitem 101 on leased characters), accounts svref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu), reference /Volumes/Kuluu/src/xi-ref-vpad baseline profile (pin 4cb22de plus vpad patches), Kuluu target/debug/kuluu at 5570749c, game 30261102_0. docs/residual-routes-paired-w72-20261202.json; artifacts/survey-f8a8-w72/ship_dock/ (ref_samples.jsonl, kuluu_events.jsonl, sheet1.png), ship_ride1/, ship/ (git-ignored)",
+   "identity": "november",
+   "reason": "Reference ride 900 s (zone 221 at 1796282406 to zone 249 at 1796283306), Kuluu 903 s (1796282401 to 1796283304). Both arrive at Mhaura with the Dieh Yamilsiah line. Kuluu prints the docking line twice; that line count is tracked by kuluu-next-0qi7."
   }
  ]
 }

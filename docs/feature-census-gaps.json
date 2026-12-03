@@ -8368,7 +8368,7 @@
    "owner_bead": "kuluu-next-fk50.15.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w66 2026-12-02: camera matched in both clients at every eye distance 55-110 yalm in 5-yalm steps (lanes A/B/C, pitch 0 view along the river, eye y recorded; y floor clamp kept the eye above the water sheet), luminance profiles along the river equal within a constant offset with no step at 80-100 yalm; the band stays unobservable in baseline (tile edge-on, cave dark, own avatar blocks the view). Fade band unpaired (needs: kuluu-next-fk50.15.3 plus a lit viewpoint such as the North Gustaberg river tk01..03, unsurveyed) | Earlier: partial: survey-f8a8-w62 2026-12-02: Zeruhn poses at z 125 sit in rock, the camera cannot be matched and the river beyond about 78 yalm is dark; fade band still unpaired (needs: kuluu-next-fk50.15.3 plus a lit bright-cave pose with pitch 0) | Earlier: partial: survey-19ec-wf1 2026-12-02: Zeruhn ramp z -55 to -10 is walkable in both clients but the camera cannot reach pitch 0 there (rock ceiling, lit stretch out of view); La Theine wta4 and wat7 poses show no spray in either client at night or in rain, emitters off screen. Unscored; docs/world-zones-wf1-water-paired-observations-20261202.json | Earlier: partial: survey-f8a8-w48 2026-12-02: repeated at z 18, 78, 108, 128 with matched yaw; still too dark to count tile edges, poses beyond 78 yalms sit inside rock; unscored | Earlier: open: needs a matched camera yaw along the river. The reference exposes no camera yaw getter, so read the d3d8 view matrix as survey-485f-w15 did, or turn the character by DB heading before login. | survey-vt1 2026-12-02: matched yaw reached (DB heading 64 plus scripts/camera_view.py pitch 0 on both; same down-river view), but the cave is too dark at 80-100 yalms to count tile edges in either client, and Kuluu (saved profile, 2560x1600) differs from the reference (1280x720) in aspect. Unscored. Next: stand where the river is lit, or compare luminance profiles along the river axis at a matched 16:9 window. | Route ready on xi-trial (survey-f8a8-w68): lit North Gustaberg river tiles with op 0x2E band (near 60, far 100) at !pos -300 40 390 106, -280 103.75 440 106; see docs/residual-routes-w68-20261202.md",
+   "state": "partial: survey-f8a8-w72 2026-12-02: North Gustaberg A1 !pos -300 40 390 106 reached in daytime (Vana 07:19) with matched camera at pitch -0.25 and 0 (eye -300.03 38.40 386.00 in the motion log); both clients show the same rock and bridge and no river tile, so the Gustaberg route is not a paired surface from A1. A2 !pos -280 103.75 440 106 on the river bed faces a rock wall at pitch -0.3, also no tile. Fade band still unpaired; Gustaberg is not scored. Record at docs/residual-routes-paired-w72-20261202.json | Earlier: partial: survey-f8a8-w66 2026-12-02: camera matched in both clients at every eye distance 55-110 yalm in 5-yalm steps (lanes A/B/C, pitch 0 view along the river, eye y recorded; y floor clamp kept the eye above the water sheet), luminance profiles along the river equal within a constant offset with no step at 80-100 yalm; the band stays unobservable in baseline (tile edge-on, cave dark, own avatar blocks the view). Fade band unpaired (needs: kuluu-next-fk50.15.3 plus a lit viewpoint such as the North Gustaberg river tk01..03, unsurveyed) | Earlier: partial: survey-f8a8-w62 2026-12-02: Zeruhn poses at z 125 sit in rock, the camera cannot be matched and the river beyond about 78 yalm is dark; fade band still unpaired (needs: kuluu-next-fk50.15.3 plus a lit bright-cave pose with pitch 0) | Earlier: partial: survey-19ec-wf1 2026-12-02: Zeruhn ramp z -55 to -10 is walkable in both clients but the camera cannot reach pitch 0 there (rock ceiling, lit stretch out of view); La Theine wta4 and wat7 poses show no spray in either client at night or in rain, emitters off screen. Unscored; docs/world-zones-wf1-water-paired-observations-20261202.json | Earlier: partial: survey-f8a8-w48 2026-12-02: repeated at z 18, 78, 108, 128 with matched yaw; still too dark to count tile edges, poses beyond 78 yalms sit inside rock; unscored | Earlier: open: needs a matched camera yaw along the river. The reference exposes no camera yaw getter, so read the d3d8 view matrix as survey-485f-w15 did, or turn the character by DB heading before login. | survey-vt1 2026-12-02: matched yaw reached (DB heading 64 plus scripts/camera_view.py pitch 0 on both; same down-river view), but the cave is too dark at 80-100 yalms to count tile edges in either client, and Kuluu (saved profile, 2560x1600) differs from the reference (1280x720) in aspect. Unscored. Next: stand where the river is lit, or compare luminance profiles along the river axis at a matched 16:9 window. | Route ready on xi-trial (survey-f8a8-w68): lit North Gustaberg river tiles with op 0x2E band (near 60, far 100) at !pos -300 40 390 106, -280 103.75 440 106; see docs/residual-routes-w68-20261202.md",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local",
@@ -16893,14 +16893,36 @@
    "owner_bead": "kuluu-next-f6s0.30.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w66 2026-12-02: Selbina dock window 06:37:36 UTC (Vana 06:40) reached in both clients, Humilitie announced the ship and the ship entity (id 17793088, type ship) sat at the dock slot (9.294, -69.775, 0) in both; it parks at (-401.468, -123.873, 0) between windows. Neither client renders a ship model at the dock, and walking and !pos into the boarding cuboid (area 485) fired no event, so boarding, departure, ride and kind 0x3E playback are unpaired (needs: kuluu-next-f6s0.30.1 plus a way to board, for example a retail-faithful approach path) | Earlier: open: survey-f8a8-w62 2026-12-02 not run; ferry dock window not reached (needs: kuluu-next-f6s0.30.1) | Route ready on xi-trial (survey-f8a8-w68): boarding fires at departure for passengers inside cuboid 485, not on entry; stay inside through departure; see docs/residual-routes-w68-20261202.md",
+   "state": "scored 2026-12-02 (survey-f8a8-w72): Selbina dock window, boarding at departure inside cuboid 485 and ride to Mhaura paired and matched; remainder in the residual gap below",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h72 (FM-C5)",
     "route_w36": "Section 657. xi-trial, no lock. Selbina ferry to Mhaura: key item 101, board at the dock in the Vana 06:40-08:00 window (3.2 real min of each 19.2 min cycle), zone 221 ship, sample ship position and heading from 0x00E at 1 Hz in both clients to zone 249. Full route: docs/open-gap-routes-20261202-w36.md."
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "transport: Selbina ferry boarding inside area 485 departs at the end of the docked window and zones to Ship bound for Mhaura",
+    "transport: Selbina ferry ride from Ship bound for Mhaura (221) arrives in Mhaura (249) after about 900 s"
+   ]
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry and airship route spline playback (kind 0x3E): in-cutscene interpolation, airship and cabin rows",
+   "basis": "Residual of the Ferry and airship route spline playback gap after the paired Selbina boarding and ride (survey-f8a8-w72).",
+   "existing_row": null,
+   "reachability": "reachable",
+   "owner_bead": "kuluu-next-f6s0.30.1",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open: survey-f8a8-w72 2026-12-02: boarding and ride timeline paired; the 0x3E spline interpolation inside the departure and arrival cutscenes, airship routes and cabin and route-chart rows are not paired (needs: kuluu-next-f6s0.30.1)",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-485f-h72 (FM-C5)",
+    "route_w36": "Section 657. xi-trial, no lock. Selbina ferry to Mhaura: key item 101, board at the dock in the Vana 06:40-08:00 window (3.2 real min of each 19.2 min cycle), zone 221 ship, sample ship position and heading from 0x00E at 1 Hz in both clients to zone 249. Full route: docs/open-gap-routes-20261202-w36.md."
+   },
+   "scorecard_rows": [],
+   "residual_of": "Ferry and airship route spline playback (kind 0x3E)"
   },
   {
    "family": "hud",

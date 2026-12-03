@@ -1,0 +1,60 @@
+{
+ "survey": "survey-f8a8-w72",
+ "date": "2026-12-02",
+ "host": "JonathaMini8044.lan (Mac mini)",
+ "game": "30261102_0",
+ "reference_pin": "4cb22de plus two vpad patches (/Volumes/Kuluu/src/xi-ref-vpad), baseline profile",
+ "kuluu_commit": "5570749c",
+ "local_changes": "none to client source",
+ "settings": "reference baseline profile; Kuluu saved graphics profile, key-drive port 54321, reference control port 54320",
+ "server": "shared xi-trial LSB, no lock server, no !addtime",
+ "characters": {
+  "reference": "Surveyref charid 9 acc svref1111",
+  "kuluu": "Surveynat charid 10 acc svnat1111"
+ },
+ "ferry": {
+  "gap": "kuluu-next-f6s0.30.1",
+  "scenario": "Selbina ferry boarding and ride",
+  "results": {
+   "departure_to_zone_221": "reference unix 1796282403-406, Kuluu 1796282401",
+   "ride_221_to_249": "reference 900 s, Kuluu 903 s",
+   "humilitie_lines": "Kuluu prints ready-to-board at 1796282158 and All aboard at 1796282350",
+   "reference_ship_entity": "ship id 17793088 at dock slot (9, -70) from 1796282141, parked at (-401, -124) after departure",
+   "scores": [
+    "transport: Selbina ferry boarding inside area 485 departs at the end of the docked window and zones to Ship bound for Mhaura",
+    "transport: Selbina ferry ride from Ship bound for Mhaura (221) arrives in Mhaura (249) after about 900 s"
+   ]
+  },
+  "fixture": "key item 101 added to both characters; both moved through zones 248, 221, 249, 106"
+ },
+ "gustaberg": {
+  "gap": "kuluu-next-fk50.15.3",
+  "result": "unpaired",
+  "A1": {
+   "pos": "-300 40 390 106",
+   "vana_time": "07:19 daytime",
+   "eye": [
+    -300.0281,
+    38.3955,
+    386.0001
+   ],
+   "observation": "camera matched; rock and bridge visible, no river tile in either client"
+  },
+  "A2": {
+   "pos": "-280 103.75 440 106",
+   "eye": [
+    -280.0281,
+    101.2479,
+    436.0001
+   ],
+   "observation": "matched camera faces a rock wall at pitch -0.3, no tile"
+  },
+  "A3": "not run; day window ended",
+  "fade_band": "not observed"
+ },
+ "cleanup": {
+  "reference": "/shutdown unloaded the addon and left the process; SIGTERM to owned pid 65461 only",
+  "kuluu": "/shutdown through the agent socket was not honoured; SIGTERM to owned pid 64368 only",
+  "fixture": "gen_restore.py before.sql for charids 9,10 and accids 1006,1007; accounts_sessions rows deleted; fresh dump identical to before.sql"
+ }
+}
