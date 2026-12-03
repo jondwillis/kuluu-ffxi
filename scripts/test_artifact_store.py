@@ -113,6 +113,18 @@ class ArtifactStore(unittest.TestCase):
         self.assertTrue(os.access(local / 'script.sh', os.X_OK))
         self.assertTrue((local / 'link').is_symlink())
 
+    def test_interrupted_copy_resumes_from_its_partial_directory(self):
+        source = self.make()
+        partial = Path(self.tiers[0]['root']) / 'case.partial'
+        (partial / 'sub').mkdir(parents=True)
+        marker = partial / 'sub' / 'data'
+        marker.write_bytes(b'x' * 2048)
+        mtime = (source / 'sub' / 'data').stat().st_mtime
+        os.utime(marker, (mtime, mtime))
+        inode = marker.stat().st_ino
+        store.offload('case', 'first')
+        self.assertEqual((Path(self.tiers[0]['root']) / 'case' / 'sub' / 'data').stat().st_ino, inode)
+
     def test_adopt_indexes_an_existing_link(self):
         remote = Path(self.tiers[1]['mount']) / 'old' / 'case'
         (remote / 'sub').mkdir(parents=True)
