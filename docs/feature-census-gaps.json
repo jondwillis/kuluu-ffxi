@@ -15399,7 +15399,8 @@
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'LOD switch distance, Indoor bit' (survey-f8a8-w26)",
     "route_w52": "docs/lod-indoor-static-routes-20261202.md section '1. LOD switch sites': isolated placements A zone 100, B zone 101, C zone 238 with start poses (survey-f8a8-w52)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-dwfc.8.10"
   },
   {
    "family": "world-render",
