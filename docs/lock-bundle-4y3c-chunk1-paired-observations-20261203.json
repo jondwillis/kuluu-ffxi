@@ -1,0 +1,155 @@
+{
+ "bundle": "kuluu-next-4y3c",
+ "runsheet": "docs/lock-bundle-4y3c-runsheet-20261203.md (Remaining chunks, Chunk 1)",
+ "actor": "survey-4ce9-w21",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "game_hash": "30261102_0",
+  "reference_pin": "4cb22de1 (baseline profile; instrumented audio root xi-ref-audio, --silent-audio, FFXI_SOUND_LOG=1; 1280x720)",
+  "lsb": "73e01519",
+  "shim_image": "xi-survey-shim:73e01519",
+  "kuluu_commit": "5019e07e2663a710129acd03a924a4bb4c27c194 (exe built before 91556368; no Kuluu source change since)",
+  "kuluu_exe_sha256": "dbbfd6ef152af4ea24fdfa8c52ba0d57eb02560ccb36981d24a6c3d9eee8a5d7",
+  "settings": "reference baseline profile silent audio; Kuluu run-client.py minimal-ui Reference Minimum 30 FPS, --menu-profile baseline, --sound with private audio.json master 0.0, RUST_LOG=info,audio=info",
+  "characters": {
+   "reference": "Shadecheck (charid 7, lock-server copy of leased jwref1102)",
+   "kuluu": "Shadenative (charid 8, lock-server copy of leased jwnat1102)"
+  },
+  "staging": "char_points allied_notes=1234 imperial_standing=12345 bayld=123456 set by SQL on both chars before login; map force-recreated once; Udp InDatagrams 6 -> 7 after one datagram",
+  "provenance": "all observations are synthetic-provider packets or shim data, not LSB-produced behaviour"
+ },
+ "members": [
+  {
+   "id": "R3 allied-notes-currency-row",
+   "gaps": [
+    805
+   ],
+   "owner_members": [
+    ".27.61",
+    ".27.61.5"
+   ],
+   "scenario": "Campaign: Allied Notes row in the currencies menu with staged allied_notes",
+   "inputs": [
+    "char_points allied_notes=1234 imperial_standing=12345 staged by SQL before login",
+    "!zone 48",
+    "- (main menu), Status > Currencies, Down x58 to Imperial Standing, Down x16 more to Allied Notes"
+   ],
+   "reference": "Currencies page 1: Imperial Standing 12345; Allied Notes 1234, help line Currency earned from participating in Campaign as a member of the Allied Armies during the Shadowreign era. Preceded by Jettons ... Primacy Plans Stored rows at 0.",
+   "kuluu": "Same rows, same order, Imperial Standing 12345, Allied Notes 1234, identical help line.",
+   "verdict": "matched",
+   "proposed_reason_class": null,
+   "note": "Chrome differs in font and box styling only (within tolerance). Value reached Kuluu via 0x118 at login, not via !addcurrency in-session. Frames artifacts/survey-4ce9-w21/{ref,kuluu}/is1.png an1.png"
+  },
+  {
+   "id": "R2 campaign-0x071-partial-and-header-paths",
+   "gaps": [
+    804
+   ],
+   "owner_members": [
+    ".27.61",
+    ".27.61.5",
+    ".27.61.2"
+   ],
+   "scenario": "Campaign Region Info: 0x071 mode 2 partial (offset+13<26) and header-update paths",
+   "inputs": [
+    "/campaignmap, Escape (ref hold 400 ms), /campaignmap again (callback registered)",
+    "!inject synthetic/camp-0x071-z00.bin (ZoneOffset 0), then camp-0x071-hdr (offset 26, AlliedNotes 54321), then camp-0x071-z13 (offset 13), each typed on reference then Kuluu 3 s apart, shots 4 s after"
+   ],
+   "reference": "After z00 only: map unchanged (base map, grey ? markers, header Now obtaining information from server.; no Controlled Areas box, no Allied Notes box) although xi.packets.last(false,0x71) shows z00 arrived (byte 10 = 0 then 26 after hdr). After hdr: Controlled Areas box San dOria 7 Bastok 6 Windurst 5 Beastmen 8 appears, Allied Notes box shows 54321, markers recolour (blue, red, yellow, purple, grey). After z13: more markers recoloured, Allied Notes 12345. Hence the partial packet does not fire the callback and the offset-26 header packet does.",
+   "kuluu": "Packets received (map_client recv sub_opcodes 0x071) but nothing drawn in any of the three steps: only base map and header text Now obtaining information from server.; no boxes, no markers, no Allied Notes box.",
+   "verdict": "different",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Kuluu has no 0x071 decoder (owner .27.61.2); reference behaviour is observable and specified: z00 silent, header at offset 26 fires population and Allied Notes, z13 updates.",
+   "note": "Reference Campaign map shows base ? markers and front names before any injection (LSB zero state). Frames artifacts/survey-4ce9-w21/{ref,kuluu}/{cm1,z00,hdr,z13}.png"
+  },
+  {
+   "id": "A4b",
+   "gaps": [
+    "571"
+   ],
+   "inputs": "!zone 48 clean run; !setmusic 0 142 (day slot only; clock was night); !cs 13 then !cs 12, injected via GM line per client",
+   "reference": {
+    "cs13": "chat modes 151,190,190, no speaker: 'The beastmen have entered the Hall of Binding! / The Astral Candescence has been taken.'; music111 opened at cs start; last frame black; no scene camera at first frame (shot shows normal world view)",
+    "cs12": "chat modes 150,152,152, speaker Syaid: 'Our enemies have retreated behind the Balrahn Line. The Imperial Army is victorious...'; music179 opened mid-cs, music178 restored after"
+   },
+   "kuluu": {
+    "cs13": "session event_id=524301 (hold 2 saw 786445), ScriptEnded after 25 s; 0x05F slot0-3 track 111 'Blackout' at start, slots 0-3 track 0 at end; last frame black; first frame shows scene camera with large orange object near camera",
+    "cs12": "session event_id=524300, ScriptEnded after 34 s; slot0 track 179 mid-cs then 178 restored; chat shot still showed cs13 text, cs12 text not captured in shot",
+    "other": "bgm 178 decode failed: invalid block size 0 on zone 48 entry (Al Zahbi zone song)"
+   },
+   "verdict": "music sequence matched for cs13 (111) and cs12 (179 -> 178); text matched for cs13; cs12 Kuluu chat text and Kuluu camera framing not matched in capture",
+   "reason_class": "undecided",
+   "reasoning": "Music and text agree within tolerance. First-frame camera differs (Kuluu scene camera with orange foreground object; reference shows no scene camera). Cannot say whether this is reference timing or Kuluu defect without frame-synchronised capture. Kuluu bgm 178 decode failure is a separate needs-fix.",
+   "note": "Kuluu input_mode stays world during a cutscene; poll must watch the log for 'cutscene session closed'."
+  },
+  {
+   "id": "A5",
+   "gaps": [
+    "571 music"
+   ],
+   "inputs": "!inject music-0x05f-slot8-ignored (19:06:05 UTC), -day-142 (19:06:19), -night-142 (19:06:33), 10 s apart, zone 48; Vana'diel clock was day by then (earlier hold was night)",
+   "reference": "slot8: no .bgw open. day-142: music142 opened 19:06:21 (2 s after inject, replacing music178). night-142: no open (day period).",
+   "kuluu": "slot8: 0x05F MUSIC packet slot=8 logged, no audio change. day-142: packet slot=0 track 142, transition (0,178)->(0,142) at 19:06:22 (3 s after inject). night-142: packet slot=1 track 142 updated slot table only, no transition. WARN: bgm 142 decode failed: invalid block size 0 (also bgm 178 on zone entry), so no audio would play.",
+   "verdict": "slot selection matched: slot 8 ignored, day slot switches in day, night slot does not switch in day. Kuluu cannot decode the Besieged song 142 or 178 (invalid block size 0), so audible playback differs.",
+   "reason_class": "needs-fix",
+   "reasoning": "Switching logic matches. Decode failure is a Kuluu audio defect (reference opens and plays music142). Night-period switch not exercised (clock was day); earlier night run showed reference stayed on 178 after setmusic day slot, consistent with period-dependent slots.",
+   "note": "Packet-to-playback delay: reference 2 s, Kuluu 3 s, within the 3 s GM line spacing."
+  },
+  {
+   "id": "C1",
+   "gaps": [
+    "472"
+   ],
+   "inputs": "crowd --count 48 --center 40 -61 0 (position from both control ports); !exec spawn line typed per client in zone 48 at 19:08 UTC; Reference Config > Misc. Character Models Displayed slider 50 -> 25 -> 38 attempt -> 50",
+   "reference": "all crowd names/models appear after the spawn line (no 0x00E needed). Slider at 25 drew the same bodies as at 50 in the same frame; the 38 step could not be confirmed (slider fill looked unchanged), restored to 50.",
+   "kuluu": "48 x 0x00d arrived in 3 packets (19+19+10 subs) from one !exec loop; Crowd names and bodies draw (more bodies in frame than reference at spawn, reference had not finished loading models). Models Displayed was not changed in Kuluu: static finding says slider has no render consumer.",
+   "verdict": "Crowd fixture works: exec loop delivers 48 packets in one go, client draws spawns without 0x00E. Reference limit did not hide any body in this frame, so threshold effect not observed; Kuluu slider effect not measured.",
+   "reason_class": "undecided",
+   "reasoning": "Reference body count did not change at 25 with 48 PCs spread in view; bodies are limited by per-pass count rather than the slider here, or the crowd was beyond what the slider gates. Cannot score Kuluu having no limit until a count is shown. Open questions on the fixture are answered: loop delivery yes, 0x00E not needed.",
+   "note": "Direction sign not examined. Body counts only from front-view screenshots; part of the spiral is behind the camera."
+  },
+  {
+   "id": "R1",
+   "gaps": [
+    "802"
+   ],
+   "inputs": "shim enable besieged-0x05e-region-info; /bmap both (zone 48); shim disable; !zone 256 on both; /bmap again. /bmap is the Kuluu command too (runsheet name /besiegedmap is not a Kuluu command).",
+   "reference": "zone 48 with shim: Orders Intercept Enemy; Mamool Ja Savages Lv5 Advancing; Troll Mercenaries Lv7 Attacking; Undead Swarm Lv12 Retreating; Imperial Standing 123456. After shim disable and !zone 256: Orders Defend Al Zahbi; all three forces Lv 1 Defending; Imperial Standing 12345 (staged value). Shim data is gone after the zone change.",
+   "kuluu": "before and after zone: page opens with the headings Orders: and Battle Status: only, empty Imperial Standing box; no rows, levels, markers or labels in either state.",
+   "verdict": "different: reference shows the LSB zero state after a zone change; Kuluu never shows Besieged data (no 0x05E decoder), so the zero state cannot be compared.",
+   "reason_class": "needs-fix",
+   "reasoning": "Resolves hold-2 step A1.5: the reference returns to the LSB zero state (Lv 1 Defending, Defend Al Zahbi, standing 12345) once a zone change follows shim disable. Kuluu rows stay empty in both states; owner .27.65 / .27.60.",
+   "note": "Imperial Standing value in the reference follows 0xB0; 12345 matches the SQL staging."
+  },
+  {
+   "id": "B1",
+   "gaps": [
+    "224"
+   ],
+   "inputs": "zone 256; shim enable colonization-0x071-mode3; /colmap on both; shim disable; /colmap again. Bayld 123456 came from SQL staging (no !addcurrency run). Coalition journal not opened.",
+   "reference": "Colonization page: Coalition Rank box with six rows (Pioneers', Peacekeepers', Couriers', Scouts', Inventors', Mummers') all 1; Bayld box 123456; area labels Yahse Hunting Grounds, Western/Eastern Adoulin, Rala Waterways, The Sacred City of Adoulin; player marker. After shim disable and reopen the page is the same except the Western Adoulin label reads brighter; the shim effect is not visible in the reference.",
+   "kuluu": "Colonization page opens with the map only; Bayld box has a heading but no value; no Coalition Rank box; no labels or markers. Same before and after shim disable.",
+   "verdict": "different: Kuluu lacks the Coalition Rank box, the Bayld value, labels and markers. The shim's own effect on the reference was not distinguishable from the stock state, so which fields come from 0x071 mode 3 is unresolved.",
+   "reason_class": "needs-fix",
+   "reasoning": "Missing populated page content is a feature gap (owner .27.59, .27.59.2). Mode-3 data attribution needs a reference packet capture (xi.packets.last 0x071) in a later trial.",
+   "note": "Coalition journal (zdd.26.3) not run: Kuluu has none per the sheet. B2 not reached."
+  }
+ ],
+ "not_reached": [
+  "B2 optional Ceizak 261 (delve-fracture-ceizak-5501): not run to keep the lock window; Coalition journal step of B1 not opened"
+ ],
+ "fixture_corrections": [
+  "Map recreate: docker compose -p xi-survey ... fails (no configuration file); use cd scripts && python3 -c \"import synthetic_provider as s; s.compose(\\\"up\\\",\\\"-d\\\",\\\"--force-recreate\\\",\\\"map\\\")\".",
+  "Udp InDatagrams check from the sheet works as written ($2 of the last Udp: line in /proc/net/snmp; 6 -> 7).",
+  "Kuluu Besieged command is /bmap or /besiegemap; the runsheet name /besiegedmap is not a command. Colonization is /colmap, Campaign /cmap.",
+  "Main menu key: reference minus, Kuluu -; Escape needs 400 ms hold in the reference.",
+  "!setmusic 0 142 sets the day slot only; at night the reference stays on 178. A5 day/night injects only differ when the clock matches the period.",
+  "cs 13 Kuluu event_id 524301, cs 12 524300 (hold 2 recorded 786445 for cs 13).",
+  "Leased pool gave jw pair, so staging was SQL char_points before login rather than !addcurrency.",
+  "Kuluu poll for cutscene end: input_mode stays world; watch log for cutscene session closed.",
+  "R1: shim data clears in the reference after shim disable plus !zone (not on /bmap reopen alone)."
+ ],
+ "cleanup": "shims disabled; clients stopped by own PIDs (85118, 83723, 83535 exited); lock released, DB checksum verified; leases jwref1102, jwnat1102, ports 54410 and 54411 and server:lock released",
+ "not_reached_reason": "time budget; B2 is optional"
+}
