@@ -2840,7 +2840,7 @@
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: four zone-master events paired 2026-12-01 (survey-485f-w18); ids, order and restore match, 0x5D fade and Kuluu hang differ; cs 104 end-of-event restore and day/night variants open; cs70 event-song onset and last-dialog-to-restore tail are confounded by the w18 Enter cadence (first reference cs70 half incomplete, no Kuluu dialog-close log): rerun with matched dialog pacing before scoring",
+   "state": "scored 2026-12-02 (survey-19ec-mu1): paired rerun at matched Enter pacing, cs 70 (twice), 22, 17, 33, 104; tracks, order, restore timing and last-dialog-to-restore match; event song fade shape differs (kuluu-next-zm81.30), 0x5D ramp differs (kuluu-next-4srj), Kuluu stuck hold not reproduced (kuluu-next-x9qz); cs 104 other time-of-day branch residual kuluu-next-zm81.31 (lock bundle kuluu-next-vw15); evidence docs/cutscene-music-paired-rerun-20261202.json",
    "triage": {
     "fixture_group": "audio-silent-log",
     "reachable_on_xi_trial": "yes: event scripts with music opcodes exist; !cs plays a cutscene",
@@ -2852,7 +2852,7 @@
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 3]: Trial: !zone 231 then !cs 70; capture music track changes and dialog pacing with the h18 matched pacing table. Evidence: artifacts/survey-485f/h18/findings.json pacing table; !cs is GM-level available on leased chars.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [xi-trial solo]: Group H: !cs 70/22/17/33 with the h18 pacing table; cs 104 day and night variants need !addtime (bundle kuluu-next-vw15 hold). Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
-   "evidence": "w18 2026-12-01: docs/cutscene-music-paired-observations-20261201.json",
+   "evidence": "w18 2026-12-01: docs/cutscene-music-paired-observations-20261201.json; 2026-12-02 rerun: docs/cutscene-music-paired-rerun-20261202.json",
    "owner_history": [
     "kuluu-next-7m8.21"
    ],
@@ -2860,9 +2860,13 @@
    "scorecard_rows": [
     "npc: Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)",
     "npc: Script 0x5D music volume fade before the next event song (Port San d'Oria cs 17: fade to 0 over 100 frames, then song 159)",
-    "npc: Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)"
+    "npc: Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)",
+    "Event song onset and restore timing at matched dialog pacing: restore starts at the same point after the last dialog and the onset-to-restore span agrees (cs 70, cs 22, cs 17, cs 33)",
+    "Event script 0x5C song change: old track fade-out, gap and new-track level (cs 22, cs 70, cs 17, cs 33, cs 104)",
+    "Lower Jeuno cs 104 end-of-event music restore at the current time of day (110, 127, 110)"
    ],
-   "observation_2026_12_02": "survey-e1c4-zi static docs/event-music-research-20261202.md: 8 slots, four writers, no client restore, one transition task; Beads zm81.24 (0x9A), .25 (B0/B1), .26 (0x060), trial .27."
+   "observation_2026_12_02": "survey-e1c4-zi static docs/event-music-research-20261202.md: 8 slots, four writers, no client restore, one transition task; Beads zm81.24 (0x9A), .25 (B0/B1), .26 (0x060), trial .27.",
+   "residual": "kuluu-next-zm81.31"
   },
   {
    "family": "audio",

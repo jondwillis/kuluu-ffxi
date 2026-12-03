@@ -21404,8 +21404,8 @@
    "scenario": "Zone-master cutscene music: event song replaces the town song and the zone song returns at event end (Port San d'Oria cs 17 and cs 22, Northern San d'Oria cs 70, Lower Jeuno cs 33; track ids and order)",
    "status": "matched",
    "bead": "kuluu-next-zm81",
-   "evidence": "docs/cutscene-music-paired-observations-20261201.json cases port_san_doria_cs22, port_san_doria_cs17, lower_jeuno_cs33, northern_san_doria_cs70; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/",
-   "reason": "Same tracks in the same order in both clients: 107, 126, 107 (cs 22, cs 70 first run); 107, 126, 159, 107 (cs 17); 239, 127, 110 (cs 33, both restore 110 not the zone-start 239). Restore lands at event end: reference 0.3-0.5 s after status returns to 0, Kuluu 0.02-0.03 s before the session closes. cs 70 and the first cs 22 and cs 17 Kuluu runs did not finish (see stuck row).",
+   "evidence": "docs/cutscene-music-paired-observations-20261201.json cases port_san_doria_cs22, port_san_doria_cs17, lower_jeuno_cs33, northern_san_doria_cs70; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/; docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
+   "reason": "Same tracks in the same order in both clients: 107, 126, 107 (cs 22, cs 70 first run); 107, 126, 159, 107 (cs 17); 239, 127, 110 (cs 33, both restore 110 not the zone-start 239). Restore lands at event end: reference 0.3-0.5 s after status returns to 0, Kuluu 0.02-0.03 s before the session closes. Rerun 2026-12-02 with matched Enter pacing: cs 70 (twice), cs 22, cs 17, cs 33 all finish in both clients with the same track lists, and cs 70 now has a complete reference half.",
    "identity": "november-instrumented-audio"
   },
   {
@@ -21413,9 +21413,9 @@
    "scenario": "Script 0x5D music volume fade before the next event song (Port San d'Oria cs 17: fade to 0 over 100 frames, then song 159)",
    "status": "different",
    "bead": "kuluu-next-4srj",
-   "evidence": "docs/cutscene-music-paired-observations-20261201.json case music_volume_fade_0x5d; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/",
+   "evidence": "docs/cutscene-music-paired-observations-20261201.json case music_volume_fade_0x5d; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/; docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
    "reason_class": "needs-fix",
-   "reason": "Reference ramps song 126 from -652 to -10000 (hundredths dB) over 1.73 s, holds silence 1.26 s, then song 159 starts at full 4.26 s after the fade began. Kuluu logs the 0x5D (volume 0, fade_frames 100) then the 159 change 2.11 s later with no ramp event; source applies the slot gain at once. Needs a faithful ramp (fade_frames 60 per second) and the song start after the fade. Kuluu audible ramp not measured (no volume log).",
+   "reason": "Reference ramps song 126 from -652 to -10000 (hundredths dB) over 1.73 s, holds silence 1.26 s, then song 159 starts at full 4.26 s after the fade began. Kuluu logs the 0x5D (volume 0, fade_frames 100) then the 159 change 2.11 s later with no ramp event; source applies the slot gain at once. Needs a faithful ramp (fade_frames 60 per second) and the song start after the fade. Kuluu audible ramp not measured (no volume log). Rerun 2026-12-02 cs 17: Kuluu logs 0x5D volume 0 fade_frames 100 at 39.29 s and song 159 at 42.23 s (2.9 s later); the reference script gap before the 0x5C fade is also 3.0 s (0x5D ramp start 36.84, 0x5C fade start 39.82), so only the ramp is missing.",
    "identity": "november-instrumented-audio"
   },
   {
@@ -21423,9 +21423,37 @@
    "scenario": "Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)",
    "status": "different",
    "bead": "kuluu-next-x9qz",
-   "evidence": "docs/cutscene-music-paired-observations-20261201.json case kuluu_cutscene_stuck_move_hold; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/",
+   "evidence": "docs/cutscene-music-paired-observations-20261201.json case kuluu_cutscene_stuck_move_hold; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/; docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
    "reason_class": "needs-fix",
-   "reason": "In 3 of 8 Kuluu runs the event stayed open 60 to 100+ s with no dialog and the event song stuck (cs 70 log: MOVE hold 179.82 s); the reference finished the same events in 25 to 65 s. The other five Kuluu runs completed in 21 to 66 s. Related: the SMOVE arrival-budget bug kuluu-next-f6s0.18.11.8.4 can cause the same stuck-event symptom (E-C2 audit, 2026-12-02). Also related: the 0x1F early-start bug kuluu-next-f6s0.18.11.8.2 (E-C3 audit). Also possible: 0x51 zone-routine stop modeled as an actor stop, so a later 0x54 keeps waiting (kuluu-next-dwfc.3.8, E-C4).",
+   "reason": "In 3 of 8 Kuluu runs the event stayed open 60 to 100+ s with no dialog and the event song stuck (cs 70 log: MOVE hold 179.82 s); the reference finished the same events in 25 to 65 s. The other five Kuluu runs completed in 21 to 66 s. Related: the SMOVE arrival-budget bug kuluu-next-f6s0.18.11.8.4 can cause the same stuck-event symptom (E-C2 audit, 2026-12-02). Also related: the 0x1F early-start bug kuluu-next-f6s0.18.11.8.2 (E-C3 audit). Also possible: 0x51 zone-routine stop modeled as an actor stop, so a later 0x54 keeps waiting (kuluu-next-dwfc.3.8, E-C4). Rerun 2026-12-02 at matched pacing: no Kuluu run stayed open (0 of 7), so the stuck hold did not reproduce; completed events end 0.6 to 3.2 s earlier than the reference measured from the 0x5C onset to the restore fade start (cs 70 -1.3 and -2.6, cs 22 -0.6, cs 17 +0.7, cs 33 -3.2, cs 104 +1.0 s over 19 to 63 s). The row stays different until the stuck hold is explained.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event song onset and restore timing at matched dialog pacing: restore starts at the same point after the last dialog and the onset-to-restore span agrees (cs 70, cs 22, cs 17, cs 33)",
+   "status": "matched",
+   "bead": "kuluu-next-zm81",
+   "evidence": "docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
+   "reason": "The Kuluu 0x5C restore lands within 0.1 s of the reference fade start in cs 70 (22.84 vs 22.8 s) and cs 22 (27.42 vs 27.34 s); last dialog close to restore fade start is 4.0 vs 3.9 s (cs 70) and 3.0 vs 2.9 s (cs 22). The onset-to-restore span differs by -3.2 to +1.0 s (at most 8 percent) with no fixed sign. The event song starts 1.5 s before the first dialog in the reference and 1.7 to 2.0 s before it in Kuluu (0.5 s poll). Within the 0.9 tolerance.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event script 0x5C song change: old track fade-out, gap and new-track level (cs 22, cs 70, cs 17, cs 33, cs 104)",
+   "status": "different",
+   "bead": "kuluu-next-zm81.30",
+   "evidence": "docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
+   "reason_class": "needs-fix",
+   "reason": "On every event song change the reference ramps the old track down over about 1.03 s (-621 to -4595 hundredths dB), stops it, and starts the new track 0.19 s later at full level with no fade-in. Kuluu code fades out over 1.5 s and fades in 1.5 s (AudioFade, not measured audibly). Same shape gap as the zone change row kuluu-next-zm81.20.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lower Jeuno cs 104 end-of-event music restore at the current time of day (110, 127, 110)",
+   "status": "matched",
+   "bead": "kuluu-next-zm81",
+   "evidence": "docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
+   "reason": "Both clients play 110, 127, 110, restore 110 at the end of the event, and neither runs the 0x5D 180-frame fade on this path; the onset-to-restore span is 30.0 s in the reference and 31.0 s in Kuluu. Time of day was not recorded. The other time-of-day branch is open in kuluu-next-zm81.31 (lock bundle kuluu-next-vw15).",
    "identity": "november-instrumented-audio"
   },
   {
