@@ -11652,7 +11652,7 @@
     "route_f8a8_w23": "survey-f8a8-w23 2026-12-02: Zone text decoded from the pinned zone dialog DATs (game 30261102_0). Jugner Forest (zone 104) messages 8646 to 8657; eight zones carry the block. Fixtures zone-msg-hotcold-104-8646 to 8657 inject the lines (lock bundle kuluu-next-9mxi). Marker event 901 and distance logic stay unproducible on LSB. See docs/chocobo-dig-zone-text-research-20261202.md."
    },
    "resolution_reason": "survey-e1c4-xe static, pin 4cb22de, game 30261102_0: Field marker is global-actor event 901 with event opcodes 0x89 (map open) and 0x8B (marker), which Kuluu's VM already emits; dig feedback and hunt end are zone messages 8647-8657. No LSB provider.",
-   "needs": "kuluu-next-9mxi"
+   "needs": "kuluu-next-f6s0.27.4.1"
   },
   {
    "family": "content",
