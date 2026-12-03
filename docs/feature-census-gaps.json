@@ -17245,6 +17245,27 @@
   },
   {
    "family": "npc",
+   "scenario": "Event message 7F 34 NN then bare 7F 31 (zone 230 event 75 'Hmm.', zone 236 event 70 'Incoming ship!')",
+   "basis": "E-C1 citation audit: bare 7F 31 after a timed 7F 34 NN adds no wait; the line ends after NN seconds",
+   "existing_row": null,
+   "reachability": "zone 230 !exec player:startEvent(75) then Enter through to the Hmm. line; zone 236 !exec player:startEvent(70)",
+   "owner_bead": "kuluu-next-f6s0.18.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-02 (survey-scene3): paired on both events; differs, needs-fix kuluu-next-f6s0.18.56",
+   "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-scene3"
+   },
+   "scorecard_rows": [
+    "npc: Event message 7F 34 01 then bare 7F 31: the line ends after one second without input"
+   ],
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json"
+  },
+  {
+   "family": "npc",
    "scenario": "Event dialogue prompt-less lines advance without input",
    "basis": "E-C1 citation audit docs/reference-citation-events-dialog-contracts.json: Kuluu auto-advance claims cite research only; docs/event-dialogue-pacing-observations.json saw only 7F 31 lines",
    "existing_row": null,
@@ -17797,14 +17818,15 @@
    "owner_bead": "kuluu-next-dwfc.8.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: survey-scene3 2026-12-02 ran zone 236 event 71 (the only 0x4F in a reachable Port Bastok block, value 19): it is the Bastok-Jeuno airship departure scene; the writing actor 17743971 is spawned in neither client, so no door pose or gate bit is observable. The other 0x4F events (zones 2, 4, 50, 53, 54 ships; 232 ev 700; 240 ev 10002; 246 ev 10010 to 10013; 248 to 250) were not run",
    "residual_of": "world-render: Door opened by an event: animation, render gate and state after the event ends",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "staging": "Static: find an event with opcode 0x4F or a gated door; then run it on xi-trial in both clients.",
     "discovered": "2026-12-02 survey-scene2"
-   }
+   },
+   "needs": "kuluu-next-dwfc.8.5.1"
   },
   {
    "family": "world-render",
@@ -17815,7 +17837,7 @@
    "owner_bead": "kuluu-next-dwfc.5.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "scored 2026-12-02 (survey-f8a8-w27): paired; differs, needs-fix kuluu-next-dwfc.5.1",
+   "state": "scored 2026-12-02 (survey-f8a8-w27): paired; differs, needs-fix kuluu-next-dwfc.5.1 | survey-scene3 2026-12-02: independent rerun agrees (reference interior inn shot, Kuluu exterior); after the third Mayakov line (e040) Kuluu received no further cue or dialog through 150 s of Enter, so the mode-6 chunks e094/e098/e161 were not reached; see residual",
    "residual_of": "world-render: Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
    "triage": {
     "fixture_group": "solo-event-scene",
@@ -17830,6 +17852,24 @@
   },
   {
    "family": "world-render",
+   "scenario": "Camera route attach mode 6 shots (e094, e098, e161) after the third Mayakov line of zone 80 event 175",
+   "basis": "split from the survey-scene3 rerun 2026-12-02: reference plays the whole Mayakov scene; Kuluu stops cue and dialog output after e040",
+   "existing_row": null,
+   "reachability": "Zone 80 !cs 175 80 72; Kuluu event stalls after the e040 line, so the mode-6 camera chunks never run in Kuluu. Needs: the Kuluu stall after e040 fixed first",
+   "owner_bead": "kuluu-next-dwfc.5.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "needs": "kuluu-next-dwfc.5.1.1",
+   "residual_of": "world-render: Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-scene3"
+   }
+  },
+  {
+   "family": "world-render",
    "scenario": "Camera route attach mode 2 (zone 230 event 955, camera k020)",
    "basis": "split from the paired scene trial 2026-12-02 survey-scene2",
    "existing_row": null,
@@ -17837,13 +17877,35 @@
    "owner_bead": "kuluu-next-dwfc.5.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w27 2026-12-02 reference lost its connection (FFXI-3001) before the run; retry on a fresh reference session",
+   "state": "scored 2026-12-02 (survey-scene3): paired; differs, needs-fix kuluu-next-dwfc.5.1",
    "residual_of": "world-render: Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "staging": "One leased pair, zone 230; no lock server.",
     "discovered": "2026-12-02 survey-scene2"
+   },
+   "scorecard_rows": [
+    "world-render: Southern San d'Oria !cs 955 (Amaura, camera k020 scene): scene camera shots"
+   ],
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Camera route attach mode 15 (ROM/231/62.DAT chunk rtes)",
+   "basis": "split from the survey-scene3 pass 2026-12-02: the install has one mode-15 camera and no shipped event, spell or ability reaches it",
+   "existing_row": null,
+   "reachability": "No trigger: scheduler rtes is named by no event opcode in any zone event DAT (289734 hits scanned) and file 57182 loads only in zone 89 event 28, which names other routines",
+   "owner_bead": "kuluu-next-dwfc.5.1",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open: no trigger found",
+   "needs": "kuluu-next-dwfc.5.1.2",
+   "residual_of": "world-render: Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-scene3"
    }
   },
   {
@@ -17855,14 +17917,18 @@
    "owner_bead": "kuluu-next-dwfc.5.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-scene3): cause is not an attach mode. Static: camera chunk w300 in ROM/231/55.DAT has attach word 0x0 (mode 0, the world-space path Kuluu already uses), and the chunks of events 175 and 955 that Kuluu draws wrongly (e030 to e050, k010) also carry mode 0 or are outside modes 2, 3, 6 and 15. Forcing world space therefore changes nothing. The black frame and the wrong framing come from another cause; recorded on kuluu-next-dwfc.5.1",
    "residual_of": "world-render: Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "staging": "Static first, then one paired capture at fixed 30 FPS with capture_windows.py (screenshot calls delayed Kuluu by about 2.3 s each).",
     "discovered": "2026-12-02 survey-scene2"
-   }
+   },
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "scorecard_rows": [
+    "world-render: Southern San d'Oria [S] !cs 155 opening: scene camera shots"
+   ]
   },
   {
    "family": "communication",

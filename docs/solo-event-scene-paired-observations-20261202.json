@@ -60,5 +60,62 @@
   }
  ],
  "fixtures": "both characters: key item 8 deleted, returned to zone 234; Rhapsodies not started (events released); reference chose Set Home Point at Crying Wind in Bastok Mines, so home point is the Bastok Mines guard spot (same zone as before); Signet may have been granted to the reference character via the exploratory 32761 pass (timed buff).",
- "released": "clients shut down; leases account:tp2ref1202, account:tp2nat1202, reference-port:54312 released at session end"
+ "released": "clients shut down; leases account:tp2ref1202, account:tp2nat1202, reference-port:54312 released at session end",
+ "supplement_survey_scene3": {
+  "date": "2026-12-02",
+  "actor": "survey-scene3",
+  "beads": [
+   "kuluu-next-dwfc.5.1",
+   "kuluu-next-dwfc.8.5",
+   "kuluu-next-f6s0.18.54",
+   "kuluu-next-dwfc.5.1.1",
+   "kuluu-next-dwfc.5.1.2",
+   "kuluu-next-dwfc.8.5.1"
+  ],
+  "identities": {
+   "reference": "reference/xi-on-anything pin 4cb22de1a999 build/reference-november, game 30261102_0, --reference-profile baseline, control port 54312, Trialbr (lease account:tp2ref1202)",
+   "kuluu": "target/debug/kuluu dated 2026-12-02 12:35, not rebuilt, run-client.py minimal-ui profile about 30 FPS, Trialbk (lease account:tp2nat1202)",
+   "server": "stock LSB xi-trial; GM !zone, !pos, !cs, !exec player:startEvent, !release on the two leased characters only",
+   "host": "host_capacity.py load 12.97 to 13.72 on 10 CPUs during the timing trials (limit 15), 11.26 at the end",
+   "capture": "capture_windows.py ref=pid kul=pid at 30 fps, t_mono-stamped, under artifacts/scene3/<run>/ (untracked); polls from the control port (0.05 to 0.1 s) and agent socket (monotonic)"
+  },
+  "trials": [
+   {
+    "id": "camera-175-stall",
+    "locator": "zone 80 !cs 175 80 72 (second run of w27's route)",
+    "reference": "fade at about 6 s, then the Mayakov inn interior: doorway, stair, table shots; many lines advance with Enter; scene ends and control returns (menu playermo)",
+    "kuluu": "cues fo60, e050, fi60, e020, e030, e040 and three lines; then no cue, dialog or cutscene_ended for 150 s of Enter presses; camera stays on a dark exterior frame (guards and a mast against the sky). Kuluu capture_windows frames stalled in the 85 s Enter run while the agent screenshot kept updating, so framing was scored from agent screenshots",
+    "result": "different; mode-6 chunks e094, e098, e161 never reached in Kuluu (residual gap, kuluu-next-dwfc.5.1.1)"
+   },
+   {
+    "id": "camera-955",
+    "locator": "zone 230 !pos -84.4 -6.9 91.1, target Amaura (index 31), !cs 955 649992904 0 0 0 156286100 19935 0 4",
+    "reference": "already inside a face-on close-up of Amaura at the first frames, same close-up through about 5 s, re-framed (closer, brighter) at about 6 s, line at 6.0 s",
+    "kuluu": "cutscene_started 0.08 s, fdo1 2.2 s, k010 and fdi1 3.4 s, Amaura line 5.4 s; one dark over-the-shoulder frame with the player's head in front of Amaura for the whole scene, no change at k010; room much darker than the reference",
+    "result": "different (needs-fix kuluu-next-dwfc.5.1). k020 (mode 2) is not named by a Kuluu cue before the first dialog"
+   },
+   {
+    "id": "camera-155-cause",
+    "locator": "static scan of ROM/231/55.DAT and ROM/231/64.DAT camera chunks (kind 0x06, attach word at chunk +16)",
+    "finding": "w300 attach 0x0 (mode 0); the event 175 routines e030, e040, e050, e020 attach 0x0; only e060, e061, e068, e069, e167 (3) and e093, e094, e098, e099, e161 (6) carry modes 3 and 6",
+    "result": "the zone 80 !cs 155 black frame is not an attach-mode effect; forcing world space changes nothing because mode 0 is already world space"
+   },
+   {
+    "id": "7F34-NN-bare31",
+    "locator": "zone 236 !exec player:startEvent(70) (msg 7435 'Incoming ship! Everyone off the bridge!' 7F 34 01 7F 31); zone 230 !exec player:startEvent(75), Enter through to msg 'Hmm.' (7F 34 01 7F 31)",
+    "reference": "event 70: line logged 1.04 s after exec, menu rem4li2 closed 1.96 s (about 0.9 s), no input. event 75 'Hmm.': line 57.62 s into the run, menu closed 58.55 s (about 0.9 s) with no input; the next line needs Enter",
+    "kuluu": "event 70: event_dialog auto_advance null, cutscene_ended 3.0 s after the line (5.01 s against 2.03 s) with no input. event 75 'Hmm.': event_dialog auto_advance null; 'Enter to continue' still open after more than 50 s with no input (screenshot k3c.png)",
+    "result": "different: reference ends the line after one second; Kuluu waits 3 s at scene end (event 70) or indefinitely (event 75). Same defect as 7F 34 00 (kuluu-next-f6s0.18.56)"
+   },
+   {
+    "id": "door-0x4F",
+    "locator": "zone 236 !exec player:startEvent(71) (0x4F at ip 23, operand index 1 so status 19; actor 17743971 index 99; routines s020, fdo2)",
+    "reference": "runs the Bastok-Jeuno airship departure; zone becomes 224; no door entity near the character",
+    "kuluu": "Mount cue status_event 19 on entity 17743971, entity not in the scene; same airship departure",
+    "result": "not observable: the writing actor is spawned in neither client. Residual open (kuluu-next-dwfc.8.5.1)"
+   }
+  ],
+  "fixtures": "both characters returned to zone 234 with !zone; no inventory, key item or char var changed; GM position changes only. Reference first launch showed the account still logged in after a kill and needed Enter through the lobby; controller port relaunched on 54312.",
+  "released": "clients shut down (pids 93506 reference, 90889 Kuluu), leases account:tp2ref1202, account:tp2nat1202, reference-port:54312 released"
+ }
 }
