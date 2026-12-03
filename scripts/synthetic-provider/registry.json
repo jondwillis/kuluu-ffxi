@@ -25432,6 +25432,174 @@
       "trials": [],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "dangruf-kan1-0x038",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Generator kinds 0x23, 0x2C, 0x5A and 0x5C (including ROM/0/27.DAT dam0/cur0/mis0)"
+      ],
+      "owner_bead": "kuluu-next-sgqb",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x038",
+        "name": "GP_SERV_COMMAND_ENTITY_ANIMATION",
+        "size": 20,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "Caster id (NPC 17559913)",
+            "value": 17559913
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "Target id (NPC 17559913)",
+            "value": 17559913
+          },
+          {
+            "offset": 12,
+            "type": "bytes",
+            "name": "FourCC kan1",
+            "value": "6b616e31"
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "Caster index",
+            "value": 361
+          },
+          {
+            "offset": 18,
+            "type": "u16",
+            "name": "Target index",
+            "value": 361
+          }
+        ]
+      },
+      "layout_source": "Byte layout and handler: docs/sgqb-spray-gate-research-20261203.md section 'kan scheduler trigger' (commit 30eefd4f, survey-4ce9-w29). Client handler f_1009dee0 at reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 reads caster index at +0x10, target index at +0x12, ids at +0x04 and +0x08, FourCC at +0x0C. Fallback of B16 in docs/lock-bundle-mixed2-runsheet-20261203.md.",
+      "staging": {
+        "zone": 191,
+        "note": "Dangruf Wadi (zone 191). Stand at the kan1 pose of the B16 row, camera on the wave, then type the inject line (synthetic/dangruf-kan1-0x038.bin). Prefer !exec GetNPCByID(17559913):entityAnimationPacket('kan1') when it works. Wait 50 s before the next kan."
+      },
+      "values_note": "Caster = target = blank NPC 17559913 (0x010BF169, index 0x169) at (-426.233, 9.974, 17.601). LSB never sends kan1; retail sending is inferred (medium-high), not captured.",
+      "expected_reference": "kan1 scheduler starts: wave (0x2C) at about t0 + 15 s for about 8 s; routine ends about t0 + 47 s, if the reference resolves kan1 for this NPC (scope reach unresolved).",
+      "limits": "Injected to the typing client only. Kuluu has no 0x038 decoder or 0x2C parser (dwfc.5.6), so no eruption is expected there.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-sgqb"
+    },
+    {
+      "id": "dangruf-kan2-0x038",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Generator kinds 0x23, 0x2C, 0x5A and 0x5C (including ROM/0/27.DAT dam0/cur0/mis0)"
+      ],
+      "owner_bead": "kuluu-next-sgqb",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x038",
+        "name": "GP_SERV_COMMAND_ENTITY_ANIMATION",
+        "size": 20,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "Caster id (NPC 17559914)",
+            "value": 17559914
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "Target id (NPC 17559914)",
+            "value": 17559914
+          },
+          {
+            "offset": 12,
+            "type": "bytes",
+            "name": "FourCC kan2",
+            "value": "6b616e32"
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "Caster index",
+            "value": 362
+          },
+          {
+            "offset": 18,
+            "type": "u16",
+            "name": "Target index",
+            "value": 362
+          }
+        ]
+      },
+      "layout_source": "Byte layout and handler: docs/sgqb-spray-gate-research-20261203.md section 'kan scheduler trigger' (commit 30eefd4f, survey-4ce9-w29). Client handler f_1009dee0 at reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 reads caster index at +0x10, target index at +0x12, ids at +0x04 and +0x08, FourCC at +0x0C. Fallback of B16 in docs/lock-bundle-mixed2-runsheet-20261203.md.",
+      "staging": {
+        "zone": 191,
+        "note": "Dangruf Wadi (zone 191). Stand at the kan2 pose of the B16 row, camera on the wave, then type the inject line (synthetic/dangruf-kan2-0x038.bin). Prefer !exec GetNPCByID(17559914):entityAnimationPacket('kan2') when it works. Wait 50 s before the next kan."
+      },
+      "values_note": "Caster = target = blank NPC 17559914 (0x010BF16A, index 0x16A) at (-226.173, 9.983, 537.698). LSB never sends kan2; retail sending is inferred (medium-high), not captured.",
+      "expected_reference": "kan2 scheduler starts: wave (0x2C) at about t0 + 15 s for about 8 s; routine ends about t0 + 47 s, if the reference resolves kan2 for this NPC (scope reach unresolved).",
+      "limits": "Injected to the typing client only. Kuluu has no 0x038 decoder or 0x2C parser (dwfc.5.6), so no eruption is expected there.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-sgqb"
+    },
+    {
+      "id": "dangruf-kan3-0x038",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Generator kinds 0x23, 0x2C, 0x5A and 0x5C (including ROM/0/27.DAT dam0/cur0/mis0)"
+      ],
+      "owner_bead": "kuluu-next-sgqb",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x038",
+        "name": "GP_SERV_COMMAND_ENTITY_ANIMATION",
+        "size": 20,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "Caster id (NPC 17559915)",
+            "value": 17559915
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "Target id (NPC 17559915)",
+            "value": 17559915
+          },
+          {
+            "offset": 12,
+            "type": "bytes",
+            "name": "FourCC kan3",
+            "value": "6b616e33"
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "Caster index",
+            "value": 363
+          },
+          {
+            "offset": 18,
+            "type": "u16",
+            "name": "Target index",
+            "value": 363
+          }
+        ]
+      },
+      "layout_source": "Byte layout and handler: docs/sgqb-spray-gate-research-20261203.md section 'kan scheduler trigger' (commit 30eefd4f, survey-4ce9-w29). Client handler f_1009dee0 at reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 reads caster index at +0x10, target index at +0x12, ids at +0x04 and +0x08, FourCC at +0x0C. Fallback of B16 in docs/lock-bundle-mixed2-runsheet-20261203.md.",
+      "staging": {
+        "zone": 191,
+        "note": "Dangruf Wadi (zone 191). Stand at the kan3 pose of the B16 row, camera on the wave, then type the inject line (synthetic/dangruf-kan3-0x038.bin). Prefer !exec GetNPCByID(17559915):entityAnimationPacket('kan3') when it works. Wait 50 s before the next kan."
+      },
+      "values_note": "Caster = target = blank NPC 17559915 (0x010BF16B, index 0x16B) at (-466.657, 9.954, 218.02). LSB never sends kan3; retail sending is inferred (medium-high), not captured.",
+      "expected_reference": "kan3 scheduler starts: wave (0x2C) at about t0 + 15 s for about 8 s; routine ends about t0 + 47 s, if the reference resolves kan3 for this NPC (scope reach unresolved).",
+      "limits": "Injected to the typing client only. Kuluu has no 0x038 decoder or 0x2C parser (dwfc.5.6), so no eruption is expected there.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-sgqb"
     }
   ],
   "gaps": [

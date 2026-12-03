@@ -301,6 +301,31 @@ class InvitationTimeoutFixtures(unittest.TestCase):
         self.assertEqual(int.from_bytes(packet[28:30], 'little'), 1)
 
 
+class DangrufKanTriggerFixtures(unittest.TestCase):
+    """B16 fallback of kuluu-next-sgqb: s2c 0x038 kan1..kan3 from Dangruf Wadi NPCs."""
+
+    def packet(self, fixture_id):
+        return provider.encode_packet(provider.fixture(provider.load_registry(), fixture_id)['packet'])
+
+    def test_kan1_bytes_match_the_research_layout(self):
+        expected = bytes.fromhex('380A0000' '69F10B01' '69F10B01' '6B616E31' '69016901')
+        self.assertEqual(self.packet('dangruf-kan1-0x038'), expected)
+
+    def test_kan2_and_kan3_swap_fourcc_and_ids(self):
+        for n, npc in ((2, 17559914), (3, 17559915)):
+            data = self.packet(f'dangruf-kan{n}-0x038')
+            self.assertEqual(len(data), 20)
+            self.assertEqual(struct.unpack_from('<HHII', data, 0), (0x0A38, 0, npc, npc))
+            self.assertEqual(data[12:16], f'kan{n}'.encode())
+            self.assertEqual(struct.unpack_from('<HH', data, 16), (0x168 + n, 0x168 + n))
+
+    def test_inject_lines_are_short(self):
+        ids = [f'dangruf-kan{n}-0x038' for n in (1, 2, 3)]
+        lines = provider.inject_command(provider.load_registry(), ids)
+        self.assertEqual(len(lines), 3)
+        self.assertTrue(all(len(line) < 130 for line in lines))
+
+
 class BallistaBrennerTrialFixtures(unittest.TestCase):
     """Fixtures for scenarios S5 and S7-S10 of kuluu-next-f6s0.27.2.16 (survey-e1c4-zz30)."""
 
