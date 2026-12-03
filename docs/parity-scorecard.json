@@ -27973,6 +27973,46 @@
    "evidence": "Paired 2026-12-03 (survey-19ec-ds2), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, fixture restored), Zeruhn Mines bridge !pos -107.3 -1.32 18.3 172, matched camera (pitch -0.2, look-rot 64, focal 350), reference pin 4cb22de baseline profile with FFXI_DRAWLOG, Kuluu target/debug/kuluu sha256 7ccd783d saved profile Reference Minimum 30 FPS, game 30261102_0; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json; frames under artifacts/survey-19ec-ds2/ (git-ignored). case C1; sheet_chr.png, sheet_chk.png.",
    "reason": "Same stages in the same order in both clips. The reference draw logs (four single-frame samples) did not catch a ring-class copy, so the mechanism stays unobserved; the visible result matches.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar Smoldering Lamp trade event 2: prompt 8054, three-row menu 8055 (Cancel default) and chamber list 8056 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario einherjar-reservation-menus (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar reservation success lines: Gathering data, recorded on glowing lamp, 3-minute claim note, Obtained Glowing lamp (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario einherjar-reservation-success (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar reservation lockout refusal 8062 text (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario einherjar-lockout-8062 (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar Glowing Lamp trade event 3: 'Preparing teleport' line, 'Proceed to chamber?' menu rows and fade into the chamber (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario einherjar-lamp-entry (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Limbus Temenos Coffer #3 and #4 and Apollyon Coffer #1 Talk: Talk sent, no dialogue, log line or menu in either client (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.41",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w63-20261202.json scenario limbus-coffers-silent (survey-f8a8-w63; lock server xi-survey, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0; frames artifacts/survey-f8a8-w63/ref, artifacts/survey-f8a8-w63/kuluu; effective settings not dumped)",
+   "identity": "november"
   }
  ]
 }

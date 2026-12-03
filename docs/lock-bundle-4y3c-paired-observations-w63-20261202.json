@@ -1,0 +1,74 @@
+{
+ "identity": {
+  "date": "2026-12-02",
+  "worker": "survey-f8a8-w63",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-4y3c",
+  "server": "lock server xi-survey, image 3177d4f6 / LSB 73e01519; evidence is synthetic provider (not LSB-produced behaviour).",
+  "reference": "/Volumes/Kuluu/src/xi-ref-vpad (commit 34d136d = pin 4cb22de1 plus host log naming and opt-in vpad, game 30261102_0), baseline profile, control port 54660",
+  "kuluu": "target/debug/kuluu, --menu-profile baseline, isolated minimal-ui settings, key-drive port 54661",
+  "characters": "Reference Surveythrr (sv3ref1114, charid 13), Kuluu Surveythrn (sv3nat1114, charid 14).",
+  "evidence_dir": "artifacts/survey-f8a8-w63/ (ref and kuluu screenshots r*/k*, events.jsonl, launch logs)",
+  "limits": "Effective enhancement, font and texture settings were not dumped; baseline profile was selected at launch only. Not run: .69.3 key item names (line 8059), re-entry and battle condition text, chamber music, reservation expiry, Kuluu live event 5 cancel value (static test only). Reference held chamber 1 and Kuluu chamber 2, so chamber names differ by server state. EINHERJAR_ENABLED reset to false and lock release restored the baseline database (checksum verified)."
+ },
+ "scenarios": [
+  {
+   "id": "einherjar-reservation-menus",
+   "member_bead": "kuluu-next-f6s0.27.69.2",
+   "result": "matched",
+   "reference_and_kuluu": "Smoldering Lamp trade at _260 event 2: prompt 8054, three-row menu 8055 (Confirm destination, Cancel recording default, Confirm entry conditions) and chamber list 8056 match in text and row order (frames r2/k2, r3/k3).",
+   "scorecard_rows": [
+    "Einherjar Smoldering Lamp trade event 2: prompt 8054, three-row menu 8055 (Cancel default) and chamber list 8056 (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "frames": "ref/r2,r3; kuluu/k2,k3"
+  },
+  {
+   "id": "einherjar-reservation-success",
+   "member_bead": "kuluu-next-f6s0.27.69.2",
+   "result": "matched",
+   "reference_and_kuluu": "Success lines match in text and colour. Kuluu also showed refusal 8067 (chamber occupied) because the reference held chamber 1 first; server state, not a client difference.",
+   "scorecard_rows": [
+    "Einherjar reservation success lines: Gathering data, recorded on glowing lamp, 3-minute claim note, Obtained Glowing lamp (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "frames": "ref/r4-r6; kuluu/k4-k6"
+  },
+  {
+   "id": "einherjar-lockout-8062",
+   "member_bead": "kuluu-next-f6s0.27.69.2",
+   "result": "matched",
+   "reference_and_kuluu": "Lockout refusal 8062 'Chamber reservation is prohibited for 35 more Vana'dielian days.' matches in text in both clients (reference log mode 142). A clean lone Smoldering trade in the reference emits only 8062, as in Kuluu.",
+   "scorecard_rows": [
+    "Einherjar reservation lockout refusal 8062 text (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "frames": "ref/p4-r..p7-r; kuluu/p4-k..p7-k"
+  },
+  {
+   "id": "einherjar-lamp-entry",
+   "member_bead": "kuluu-next-f6s0.27.69.2",
+   "result": "matched",
+   "reference_and_kuluu": "Glowing Lamp trade event 3: 'Preparing teleport to Hazhalm Testing Grounds' line, prompt 'Proceed to chamber?' with five rows (Yes, Not yet default, entry, re-entry, battle conditions) and the fade into the chamber match. Residual: Kuluu logs the teleport line as chat channel say, the reference as log modes 151 then 190; chamber music 0x8F not observed. Landing positions differ with the chamber (reference 447.763,-7.953,-216.346; Kuluu 206,6,-196.1).",
+   "scorecard_rows": [
+    "Einherjar Glowing Lamp trade event 3: 'Preparing teleport' line, 'Proceed to chamber?' menu rows and fade into the chamber (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "frames": "ref/c3-r,c4-r*; kuluu/c3-k,c4-k"
+  },
+  {
+   "id": "einherjar-event5-picker-recheck",
+   "member_bead": "kuluu-next-f6s0.27.69.4",
+   "result": "matched",
+   "reference_and_kuluu": "qm2 presets 4-7 re-observed: rows match Kuluu dialog data (preset 4 one Nothing row; 5 Nothing plus potion, ether, wing; 6 eight rows; 7 Nothing plus ether). Window layout differs (Kuluu centred titled '???', reference bottom-left with scroll) and stays needs-fix yxn4.82. Reference cancel sends c2s 0x5b EndPara 0x40000000; the Kuluu live value was not observed (kuluu-session test pins 0x4000_0000).",
+   "scorecard_rows": [],
+   "frames": "ref/a1-r..a4-r; kuluu/a1-k"
+  },
+  {
+   "id": "limbus-coffers-silent",
+   "member_bead": "kuluu-next-f6s0.27.41",
+   "result": "matched",
+   "reference_and_kuluu": "Talk on Temenos Coffer #3 (index 596), #4 (597) and Apollyon Coffer #1 (index 699): c2s 0x1A sent in the reference (actor id and index) and Kuluu (action talk); both clients silent (no dialogue, log line or menu). With w53's Coffer #2 result no coffer opens in either client. The image has no Limbus coffer scripts, tally or reward route, so the open path cannot be paired; Bead kuluu-next-f6s0.27.41.1 names the missing server route and is set as the gap's needs.",
+   "scorecard_rows": [
+    "Limbus Temenos Coffer #3 and #4 and Apollyon Coffer #1 Talk: Talk sent, no dialogue, log line or menu in either client (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "frames": "ref/c4-r*; kuluu/c4-k"
+  }
+ ]
+}

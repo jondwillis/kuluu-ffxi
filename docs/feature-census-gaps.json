@@ -12738,7 +12738,7 @@
    "owner_bead": "kuluu-next-f6s0.27.69",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static rule recorded (docs/einherjar-entry-research-20261202.md, zz47 b2bf0fa2); lamp help line needs-fix kuluu-next-f6s0.27.69.1; paired trial kuluu-next-f6s0.27.69.2 in lock bundle kuluu-next-4y3c",
+   "state": "scored 2026-12-02 (survey-f8a8-w63): reservation menus, success lines, lockout 8062 and lamp-entry prompt matched; residual gap split for chamber music, re-entry and battle condition text, teleport line channel and expiry. | Earlier: partial",
    "reason": "The official update describes entry for participants by trading a Glowing Lamp, except the reservation holder. Observe admission, item consumption, refusal and party entry on the pinned client; Valgrind feather rules remain a separate case.",
    "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded.",
    "triage": {
@@ -12756,7 +12756,13 @@
     "staging_recipe_w22": "einherjar-lock (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane lock-server"
    },
    "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 78 Entry Gate 17097343 event 2 (chamber menu 8054-8056, rules 8086-8116); zone actor 2147483632 event 3 (entry 8057-8059, refusals 8069/8073/8081). Fixture einherjar-runtime-enable. Missing row for the chamber menu and refusals.",
-   "observation_2026_12_02": "2026-12-02 survey-e1c4: owner moved to Einherjar epic kuluu-next-f6s0.27.69"
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: owner moved to Einherjar epic kuluu-next-f6s0.27.69",
+   "scorecard_rows": [
+    "content: Einherjar Smoldering Lamp trade event 2: prompt 8054, three-row menu 8055 (Cancel default) and chamber list 8056 (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar reservation success lines: Gathering data, recorded on glowing lamp, 3-minute claim note, Obtained Glowing lamp (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar reservation lockout refusal 8062 text (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar Glowing Lamp trade event 3: 'Preparing teleport' line, 'Proceed to chamber?' menu rows and fade into the chamber (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "world-render",
@@ -14487,7 +14493,7 @@
    "owner_bead": "kuluu-next-f6s0.27.41",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: w63 (survey-f8a8-w63) Talk on Temenos #3/#4 and Apollyon #1 silent in both clients (matched); open path needs a server route, Bead kuluu-next-f6s0.27.41.1. | Earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
    "evidence": "Official discovery lead only. Reference and Kuluu behavior and fixture prerequisites remain unobserved. Local YAML registers four model-969 coffers in each zone; pinned DAT actor blocks identify candidate event ranges 1027–1030 and 124–127. Their purpose and relation to matter are not established. See kuluu-next-f6s0.27.41 for resource hashes. Pinned zone text describes unlocking coffers and delayed notorious-monster tally effects; operator blocks reference those entries. The eight coffer event bodies share an open motion and do not directly reference those text IDs. No live menu, eligibility or reward path is established. See kuluu-next-f6s0.27.41. A synthetic event 1027 emitted an open-motion cue in Kuluu, but sampled frames missed the transition in both clients; no animation parity or matter/reward verdict is supported. See kuluu-next-f6s0.27.41.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -14518,10 +14524,11 @@
     "npc: One dialogue line shown at a time",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Event choice menus keep the chat log drawn while open",
-    "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)"
+    "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)",
+    "content: Limbus Temenos Coffer #3 and #4 and Apollyon Coffer #1 Talk: Talk sent, no dialogue, log line or menu in either client (synthetic provider, not LSB-produced behaviour)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; chests are event actors (Temenos 1027-1030, Apollyon 124-127).",
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-f6s0.27.41.1"
   },
   {
    "family": "communication",
@@ -15857,7 +15864,7 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "scored 2026-12-02 (survey-e1c4-zz71): rows matched; window needs-fix yxn4.82. Unreached: Kuluu cancel reply value (reference 0x40000000), tracked on f6s0.27.69.4. | Earlier: open",
+   "state": "scored 2026-12-02 (survey-e1c4-zz71); w63 re-observed presets 4-7 rows and the reference cancel value 0x40000000 (EndPara). Unreached: Kuluu live cancel value (static test kuluu-session/src/session/tests.rs pins it), tracked on f6s0.27.69.4. | Earlier: scored 2026-12-02 (survey-e1c4-zz71): rows matched; window needs-fix yxn4.82. Unreached: Kuluu cancel reply value (reference 0x40000000), tracked on f6s0.27.69.4. | Earlier: open",
    "scorecard_rows": [
     "content: Einherjar event 5 temporary item picker: 'Nothing.' plus rows with count above 0, count-0 hiding, cursor row 0 and the pick reply (synthetic provider, not LSB-produced behaviour)",
     "content: Einherjar event 5 temporary item picker: bottom-left menu window with 3 visible rows and a scroll bar (synthetic provider, not LSB-produced behaviour)"
@@ -18865,6 +18872,37 @@
     "provider": "reachable-with-staging",
     "staging": "Cast Slow 56, Silence 59 (0x22) and Paralyze 58, Bind 258 (0x00100000) on a rendered mob, or take a longer Chakra draw-log series: touch draws.txt.go every second from the cast for 6 s and keep each file. Kuluu has no draw log, so compare frames."
    }
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar: chamber music, re-entry and battle condition text, teleport line channel and reservation expiry after Glowing Lamp entry",
+   "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
+   "existing_row": null,
+   "reachability": "reachable-with-staging (LSB upstream 76de4fbc, checked 2026-11-29): globals/einherjar implemented; set EINHERJAR_ENABLED true (settings or runtime !exec), level >= 60 and TOAU Immortal Sentries; _260 Smoldering Lamp trade -> event 2 reservation (Glowing Lamp), Glowing Lamp trade -> event 3 entry.",
+   "owner_bead": "kuluu-next-f6s0.27.69",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "w63 observed: Kuluu logs the 'Preparing teleport' line as chat channel say while the reference logs modes 151 then 190; chamber music 0x8F not observed; rows Confirm re-entry/battle conditions not opened; 3-minute expiry not run.",
+   "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded.",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "reachable_on_xi_trial": "partial: Hazhalm_Testing_Grounds/npcs/_260.lua references GLOWING_LAMP; globals/einherjar/.",
+    "staging": "Reservation holder plus participant with Glowing Lamp.",
+    "kuluu_state": "partial: generic event/chat path only (kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, chat_panel.rs)",
+    "provider": "reachable-with-staging",
+    "client_contract": "Reservation event 2 and entry event 3 at Entry Gate _260 carry mercenary rank, KO-expel minutes, re-entry hours, chamber menu mask and lamp item ids; refusals are zone text (REQUIREMENTS_UNMET, ENTRY_PROHIBITED, CHAMBER_OCCUPIED, GLOWING_LAMP_OBTAINED).",
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: blocker EINHERJAR_ENABLED defaults to false and /server/settings has no override; _260 gate ignores trades. Next: synthetic provider overlay enabling Einherjar, with a Smoldering Lamp, level 60+ and ToAU Immortal Sentries completed.",
+    "survey_2026_12_01_h8": "lock-server: fixture einherjar-runtime-enable, bundle kuluu-next-4y3c; !exec xi.einherjar.settings.EINHERJAR_ENABLED = true, level 60+, !addmission and !completemission toau immortal_sentries, !additem 5413, trade at _260 (events 2 then 3). Recipe: Bead comment on kuluu-next-f6s0.27 (survey-485f-h8, 2026-12-01).",
+    "static_pass_h19": "survey-485f-h19 2026-12-01 [keep, lock, cost None]: Follow the h8 recipe: EINHERJAR_ENABLED, level 60+, ToAU immortal_sentries, !additem 5413, trade at _260. Evidence: survey-485f-h19 2026-12-01, static only (LSB vendor/server 73e01519, pinned recomp build/reference-november, FFXiMain 30261102_0); no client launched. h8 recipe and fixture einherjar-runtime-enable, bundle kuluu-next-4y3c.",
+    "static_pass_h37": "2026-12-02 survey-485f-h37 [trial]: shared xi-trial pair, einherjar-runtime-enable, tracked by 4y3c. Owner and bundle membership rechecked, no new membership needed. Recipe in artifacts/survey-485f/h37/spec.md. Static only, source-derived and unobserved.",
+    "staging_recipe_w22": "einherjar-lock (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane lock-server"
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: zone 78 Entry Gate 17097343 event 2 (chamber menu 8054-8056, rules 8086-8116); zone actor 2147483632 event 3 (entry 8057-8059, refusals 8069/8073/8081). Fixture einherjar-runtime-enable. Missing row for the chamber menu and refusals.",
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: owner moved to Einherjar epic kuluu-next-f6s0.27.69",
+   "residual_of": "Einherjar: enter Wings I-III through a reservation and Glowing Lamp admission",
+   "needs": "kuluu-next-f6s0.27.69.2"
   }
  ]
 }
