@@ -1,0 +1,175 @@
+{
+ "survey": "survey-5ef9-w6",
+ "date": "2026-12-03",
+ "fixture_group": "config-client-local",
+ "beads": [
+  "kuluu-next-vxne.9.5",
+  "kuluu-next-vxne.9.4",
+  "kuluu-next-vxne.37",
+  "kuluu-next-vxne.48"
+ ],
+ "host": "MacBookPro.lan (M1 Max, 10 CPUs, macOS 27, load 12-20 during the run); trial server xi-trial; reference build read from the Mac mini share /Volumes/Kuluu/src/xi-ref-w101",
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 build /Volumes/Kuluu/src/xi-ref-w101 at commit 34d136dbe9c63980bd62beb0a050abebc569ffe9 (idle-activity-dic-mask patch, virtual-gamepad patch, quit-source-log patch); app executable sha256 6766ce510f9206324443e64edab40163ef7256420780741b8e4b678cda2c9248; baseline profile (run-reference.py default), game 30261102_0 through the private namespace artifacts/survey-unch94-filter/namespace/game with Viewer 1.18.00n vulgar2.dic sha256 d0f945deb34902c76297bb237878933123e435333265a2c2491b5d7f22df4e69; launched with --virtual-gamepad --controller-trial-seed --padmode-xinput 0 (commit 226a4b33 option)",
+  "kuluu": "target/debug/kuluu sha256 56dab6d0385fa32aa4cb4f762b13e9fc0519121c6c52ca788224b09a8d957b5f (mtime 2026-12-03 12:32, shared prebuilt, not rebuilt); repo HEAD at launch 7cf2c6e6 (working tree dirty with other sessions' edits); the commit that built the binary is not recorded; run-client.py --graphics-profile saved with an isolated HOME (artifacts/survey-5ef9-w6/khome, Reference Minimum 30 FPS graphics.json from survey-19ec-ud3, client-config.json auto_disconnect 0 = 10 min for char 14)",
+  "server": "xi-trial; pair sv3ref1114 (char 13 Surveythrr, reference) and sv3nat1114 (char 14 Surveythrn, Kuluu), both GM level 5, moved to Southern San d'Oria (-52 -2.5 -9) by !pos, event 615 (Ailevia dialogue) started by !exec startEvent",
+  "ports": "reference control 54480, Kuluu key-drive 55480, agent socket /tmp/kuluu-w6.sock"
+ },
+ "settings": {
+  "reference": "Config > Global Auto-Disconnect set to 10 min through the Config UI (main menu minus key, page 2 Config, Global, option 10, red underline read back in a 1280 px frame); Chat Language Filter ON (default) except during the retroactivity toggle",
+  "kuluu": "auto_disconnect 0 (10 min) from client-config.json; chat_language_filter default ON (not written)"
+ },
+ "setup_notes": [
+  "Pair sv2ref1114/sv2nat1114 was handed out by lease.py but its accounts (accid 1008, 1009) are missing from the xi-trial accounts table (LOGIN_ATTEMPT: invalid username or password). Released and replaced by account:sv3ref1114 and account:sv3nat1114 by explicit lease. docs/trial-characters.json still lists sv2; another worker will hit the same failure.",
+  "A first Kuluu launch after a PID kill hit the documented stale map session: zone-in flood drained with no CHAR_PC (total_subs 0) and the window stayed at the launcher. Relaunch after the session row cleared worked.",
+  "Reference Config navigation: the main menu opens with minus; right selects page 2; the page 2 and Config cursors are remembered, so count rows from the remembered row.",
+  "Both characters were restored: chars 13 and 14 position columns reset to zone 102 from artifacts/survey-5ef9-w6/before-chars-13-14.sql; accounts_sessions rows for accid 1010 and 1011 deleted; no other table changed."
+ ],
+ "trials": [
+  {
+   "id": "gamepad-idle",
+   "gap": "Auto-Disconnect gamepad input resets the idle timer",
+   "inputs": "Both clients 10 min. Reference virtual pad attached by the owning control connection (xinput 0). Reference last input (lshift key then GM line) T0=1796334050.9; pad south down/up then left_x 20000/0 at T0+242 (pad south down 1796334292.98). Kuluu rerun (clean): key-drive pad connect then south press/release and left_x 0.6/0 at 1796335432.6.",
+   "reference": "warning 'Auto-disconnect in 60 seconds.' at 1796334836.9 = press+543.9 s (no warning at press-based T0+540 = 13:49:50; none until the reset window); 'Executing auto-disconnect.' at 1796334896.5 = press+603.5 s; ending dialog 'There was no input within set time...' shown until OK (frame r17.png)",
+   "kuluu": "rerun: auto-disconnect warning logged 22:12:53.14Z = pad+540.5 s, executing 22:13:53.12Z = pad+600.5 s (target idle_disconnect log, kuluu2.log). First attempt confounded: warning at 13:56:08 implied a reset at 13:47:08 that no injected input explains (cursor motion from the desktop pointer is counted by Kuluu, see vxne.36), so it is not used.",
+   "control": "no xinput 1 control run here; the earlier w101 virtual pad run with the default seed (xinput 1) did not reset, which matches the vxne.48 root cause",
+   "frames": [
+    "artifacts/survey-5ef9-w6/r16c.png",
+    "artifacts/survey-5ef9-w6/r17.png"
+   ],
+   "logs": [
+    "artifacts/survey-5ef9-w6/idle6.log",
+    "artifacts/survey-5ef9-w6/kpad.log",
+    "artifacts/survey-5ef9-w6/kuluu2.log"
+   ]
+  },
+  {
+   "id": "lf-retroactivity",
+   "gap": "Chat Language Filter toggle retroactivity",
+   "inputs": "Reference receiver in Southern San d'Oria, Kuluu char as sender through the agent socket (say). Filter ON: 'test hello test' then 'test fuck test'. Config toggled to OFF (underline read back), sent 'test fuck again'. Config toggled back to ON, sent 'test fuck third'.",
+   "reference": "chat_log seq7 'test hello test'; seq8 mode 9 'urveythrn: test ???? test' (shown masked in the log frame lf1.png); after OFF: seq9 'test fuck again' plain; after ON again: seq10 'test ???? third'. Re-read after each toggle: seq8 stays masked and seq9 stays plain (log text is written at receive time, not rewritten). The log window shrinks to the last line, so old lines could not be inspected visually.",
+   "kuluu": "receiver Surveythrn with default ON: reference char say 'test fuck kuluu' arrives unmasked (agent chat_line). No mask exists, so retroactivity has no Kuluu counterpart yet.",
+   "frames": [
+    "artifacts/survey-5ef9-w6/lf1.png",
+    "artifacts/survey-5ef9-w6/lf3c.png",
+    "artifacts/survey-5ef9-w6/lf5c.png"
+   ]
+  },
+  {
+   "id": "search-comment-surface",
+   "gap": "Chat Language Filter masked surfaces beyond chat",
+   "inputs": "Kuluu char sets search comment line 1 'test fuck comment' (agent set_search_comment_line + register_search_comment; DB seacom_message confirmed). Reference: /sea all, select Surveythrn, read the comment lines printed to the log. Repeated with the filter OFF.",
+   "reference": "filter ON: log mode 204 'Surveythrn (? ? ?):' then 'test ???? comment' (frame s4.png); filter OFF: 'test fuck comment' (frame s7.png). Same word as the chat trials, so the search comment surface is masked at display.",
+   "kuluu": "not observed live. Source read: ffxi_proto search results decode only a comment type tag (comment_type), no comment text, and no search comment viewer exists; the masked surface is absent.",
+   "frames": [
+    "artifacts/survey-5ef9-w6/s4.png",
+    "artifacts/survey-5ef9-w6/s7.png"
+   ]
+  },
+  {
+   "id": "event-pause",
+   "gap": "Auto-Disconnect pauses in cutscene and event states",
+   "inputs": "10 min on both. Event 615 (Ailevia dialogue, waits for confirm) started by server GM exec, not by client input, 180 s after the last input, held until a server release. Reference: last input T0r=1796335709.7 (Config commit and escape), event 1796335891.7 to 1796336702 (13.5 min, released with GM exec release -> '{Event skipped.'). Kuluu: Escape key at T0k=1796336397.9, event_start 1796336583.98, event_ended 1796336703.0.",
+   "reference": "no warning at T0r+540 (14:17:29) or for the 7.5 min after it while the event stayed open: the idle timer pauses in an event. After the release no warning came for another 716 s (to 14:36:58, T0r+1709 s): resume timing not resolved (either the pause persisted after a server-side release, or the deadline restart is later than 716 s with no input).",
+   "kuluu": "warning logged 22:28:57.97Z = T0k+540.06 s, executing 22:29:57.97Z, with the event open from T0k+183 to T0k+303: no pause.",
+   "frames": [
+    "artifacts/survey-5ef9-w6/e1.png",
+    "artifacts/survey-5ef9-w6/e3.png"
+   ],
+   "logs": [
+    "artifacts/survey-5ef9-w6/event6.log",
+    "artifacts/survey-5ef9-w6/event7.log",
+    "artifacts/survey-5ef9-w6/kuluu3.log"
+   ]
+  }
+ ],
+ "observations_unscored": [
+  "Kuluu key-drive tap of lshift sent at 14:12:56, three seconds after a Kuluu warning, did not cancel the expiry (executing at 14:13:53). The harness response was not recorded, so it may be a key-drive modifier-tap limitation rather than a Kuluu rule. Escape at T0k reset correctly in the later run."
+ ],
+ "scoring": [
+  {
+   "gap_scenario": "Config > Global: Auto-Disconnect gamepad input resets the idle timer",
+   "result": "matched",
+   "rows": [
+    "config: Auto-Disconnect: gamepad button and stick events restart the full idle period"
+   ],
+   "reason_class": null,
+   "paired_part": "Reference with the XInput-off pad route and Kuluu key-drive pad both restart the full 10 min period: warning at press+543.9 s and press+540.5 s, execute at +603.5 s and +600.5 s (within the 3 s poll granularity).",
+   "residual_branches": [
+    "reference default controller seed (XInput on): pad does not reset (w101 run, vxne.48 root cause): reference-defect, not a Kuluu difference",
+    "axis noise thresholds and a real hardware pad not run"
+   ],
+   "needs": "score the row matched; xinput-1 control run optional",
+   "evidence": [
+    "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json",
+    "artifacts/survey-5ef9-w6/idle6.log",
+    "artifacts/survey-5ef9-w6/kuluu2.log"
+   ],
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
+   "result": "different",
+   "rows": [
+    "config: Auto-Disconnect: an NPC event dialog pauses the idle expiry"
+   ],
+   "reason_class": "needs-fix",
+   "paired_part": "Event 615 held open on both clients: the reference gave no warning for 7.5 min past the unpaused warning time, Kuluu warned at exactly +540 s.",
+   "residual_branches": [
+    "non-dialog cutscene (movie or camera event)",
+    "resume timing after the event: reference gave no warning for 716 s after a server-side release, so restart versus continue is unresolved",
+    "resume after a client-ended event needs an input that itself restarts the period",
+    "zoning pause (modes 0x70, 0xe0, 0x80)"
+   ],
+   "needs": "a client-ended event to measure resume; a cutscene event id for the non-dialog branch",
+   "evidence": [
+    "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json",
+    "artifacts/survey-5ef9-w6/event6.log",
+    "artifacts/survey-5ef9-w6/event7.log",
+    "artifacts/survey-5ef9-w6/kuluu3.log"
+   ],
+   "new_kuluu_defect": "Auto-Disconnect does not pause while an NPC event dialog is open. Owner kuluu/src/view_native/idle_disconnect.rs evaluate(): the pause gate is only stage != InZone. Repro: 10 min, last input T0, server-start event 615 in Southern San d'Oria at T0+180 (!exec GetPlayerByName(name):startEvent(615)), no input; Kuluu logs 'auto-disconnect warning' at T0+540 with the dialog open (22:28:57.97Z) while the reference gives no warning for 7.5 min past that time. Expected: gate the timer on the active event state (event_start/event_dialog open) before the warning and expiry checks, alongside the KO gate of kuluu-next-no2u; resume timing needs a further reference trial."
+  },
+  {
+   "gap_scenario": "Config > Global: Chat Language Filter toggle retroactivity",
+   "result": "partial",
+   "rows": [
+    "config: Chat Language Filter toggle changes only lines received afterwards"
+   ],
+   "reason_class": null,
+   "paired_part": "Reference half only: a line written masked while ON stays masked after OFF, a line written plain while OFF stays plain after ON; text is fixed at log write. Kuluu applies no mask, so its received lines were plain on ON.",
+   "residual_branches": [
+    "Kuluu half after vxne.37 lands",
+    "visual check of old lines in an expanded log window (the log shrinks to the last line)"
+   ],
+   "needs": "vxne.37 mask implementation, then repeat the toggle trial on Kuluu",
+   "evidence": [
+    "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json",
+    "artifacts/survey-5ef9-w6/lf1.png"
+   ],
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
+   "result": "partial",
+   "rows": [
+    "config: Chat Language Filter ON masks a dictionary term in another player's search comment"
+   ],
+   "reason_class": "needs-fix",
+   "paired_part": "Reference half: search comment masked when ON (test ???? comment), plain when OFF. Kuluu half is a source read only: no search comment text request or viewer, so the surface is absent.",
+   "residual_branches": [
+    "message viewer From/Title/Message (not run, needs a delivery-box mail fixture)",
+    "whole-line modes 13-16 and 28 (not run; mode names unknown)",
+    "prohibited word lists from other players (lock bundle kuluu-next-ak76)",
+    "Kuluu live search viewing after a comment-text request exists"
+   ],
+   "needs": "Kuluu search comment viewer before a paired live row; mail fixture for the message viewer",
+   "evidence": [
+    "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json",
+    "artifacts/survey-5ef9-w6/s4.png",
+    "artifacts/survey-5ef9-w6/s7.png"
+   ],
+   "new_kuluu_defect": "Kuluu shows no search comment of other players: search results decode comment_type only (ffxi-proto/src/search.rs) and no comment text request or viewer exists, so the vxne.37 mask has no search surface. Reference: /sea all, select a player with a comment: the log prints '<name> (? ? ?):' then the comment, masked with ON ('test ???? comment') and plain with OFF. Add the comment-text retrieval and display, then apply the shared ChatProfanityMask."
+  }
+ ]
+}
