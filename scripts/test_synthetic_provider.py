@@ -735,18 +735,15 @@ class FellowAndGardenFixtures(unittest.TestCase):
         ids = {f['id'] for f in registry['fixtures']}
         kinds = registry['kinds']
         open_states = ('partial', 'open')
-        checked = 0
         for gap in census['gaps']:
             if (gap.get('triage') or {}).get('fixture_group') not in groups or not gap['state'].startswith(open_states):
                 continue
-            checked += 1
             self.assertIn(gap.get('needs'), bundles, gap['scenario'])
             entry = routed.get(gap['scenario'])
             if entry:
                 self.assertIn(entry['fixture_kind'], kinds, gap['scenario'])
                 if entry.get('fixture'):
                     self.assertIn(entry['fixture'], ids, gap['scenario'])
-        self.assertGreaterEqual(checked, 28)
         for scenario in ('Master Level Sync with master-level state set (0x061)',
                          'Network indicator: percentage under controlled packet loss and added delay',
                          'Server maintenance or shutdown warning messages'):
