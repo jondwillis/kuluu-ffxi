@@ -23381,6 +23381,261 @@
       },
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-ak76"
+    },
+    {
+      "id": "turnclip-0x00e-spawn-2712",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17740776
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1000
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look)",
+            "value": 31
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "dir (256 steps per turn)",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -155.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": -4.839
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -114.0
+          },
+          {
+            "offset": 30,
+            "type": "u8",
+            "name": "hpp",
+            "value": 100
+          },
+          {
+            "offset": 32,
+            "type": "u8",
+            "name": "status",
+            "value": 0
+          },
+          {
+            "offset": 48,
+            "type": "u16",
+            "name": "look.size (kind = size & 7)",
+            "value": 0
+          },
+          {
+            "offset": 50,
+            "type": "u16",
+            "name": "model id (ROM9/1/112.DAT = file 53007)",
+            "value": 2712
+          },
+          {
+            "offset": 56,
+            "type": "cstr",
+            "name": "Name",
+            "value": "Turner"
+          }
+        ]
+      },
+      "values_note": "Model 2712, dir 0, status 0. To use the model of a real NPC, run render with --set 50:u16=1534 (ROM4/2/6.DAT, Naja Salaheem in the Nyzul Isle instance).",
+      "probe_variant": "Whether the client creates an idle NPC from a model that no open-zone NPC in the LSB database uses.",
+      "expected_reference": "The actor appears and plays idl0 (the model has idl0, wlk0 and dft0 plus a 'turn' directory).",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)"
+      ],
+      "owner_bead": "kuluu-next-dwfc.5.10",
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10, dir u8 @11, x/z/y f32 @12/16/20, hpp @30, status @32, look.size u16 @48, model u16 @50, name @56; same layout as fixture sparkle-0x00e-2423-anim1. Model 2712 is NPC DAT ROM9/1/112.DAT (file id 53007, sha256 1b2758ed6e4858ae...): its 'turn' directory holds @tl0 (Motion stage loop byte 1, mode 1, first half) and @tr0 (loop byte 1, mode 2, second half); scripts/turn_clip_models.py lists the 137 such models. Actor id and ActIndex 1000 are above every Bastok Markets npcs.yaml index (highest 441), so the injected actor never collides with a server actor. Position is 4 yalms from Horatius (npcs.yaml 17739778 at -158.392 -4.839 -117.061).",
+      "staging": {
+        "zone": 235,
+        "pos": [
+          -158.4,
+          -4.839,
+          -117.0,
+          15
+        ],
+        "note": "Bastok Markets (zone 235), next to Horatius, facing the injected actor at (-155, -4.839, -114). Inject the three fixtures in order: spawn, dir32, dir0, with a pause of at least 3 s between them. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The map server does not know the actor; it never sends a turn of its own. Whether a pure facing change starts the turn routine is the probe.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-w7xb"
+    },
+    {
+      "id": "turnclip-0x00e-dir32",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17740776
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1000
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look)",
+            "value": 1
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "dir (256 steps per turn)",
+            "value": 32
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -155.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": -4.839
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -114.0
+          }
+        ]
+      },
+      "values_note": "Position update only (SendFlg 0x01), dir 0 to 32: an eighth of a turn in one rotation sense.",
+      "probe_variant": "Whether a position update that changes only the facing of a stationary NPC starts @tl0 or @tr0, and which one.",
+      "expected_reference": "Static rule only (dwfc.5.10, handler 0x1005CB23, evidence only): a Motion stage with mode nibble 1 plays the first half of its clip and mode 2 the second half, once (loop byte 1). The consumer that picks @tl0 or @tr0 on a facing change is not located in the generated C; the trial decides it.",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)"
+      ],
+      "owner_bead": "kuluu-next-dwfc.5.10",
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10, dir u8 @11, x/z/y f32 @12/16/20, hpp @30, status @32, look.size u16 @48, model u16 @50, name @56; same layout as fixture sparkle-0x00e-2423-anim1. Model 2712 is NPC DAT ROM9/1/112.DAT (file id 53007, sha256 1b2758ed6e4858ae...): its 'turn' directory holds @tl0 (Motion stage loop byte 1, mode 1, first half) and @tr0 (loop byte 1, mode 2, second half); scripts/turn_clip_models.py lists the 137 such models. Actor id and ActIndex 1000 are above every Bastok Markets npcs.yaml index (highest 441), so the injected actor never collides with a server actor. Position is 4 yalms from Horatius (npcs.yaml 17739778 at -158.392 -4.839 -117.061).",
+      "staging": {
+        "zone": 235,
+        "pos": [
+          -158.4,
+          -4.839,
+          -117.0,
+          15
+        ],
+        "note": "Bastok Markets (zone 235), next to Horatius, facing the injected actor at (-155, -4.839, -114). Inject the three fixtures in order: spawn, dir32, dir0, with a pause of at least 3 s between them. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The map server does not know the actor; it never sends a turn of its own. Whether a pure facing change starts the turn routine is the probe.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-w7xb"
+    },
+    {
+      "id": "turnclip-0x00e-dir0",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00E",
+        "name": "GP_SERV_COMMAND_NPC_UPDATE",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17740776
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1000
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (0x01 position, 0x02 status, 0x04 general, 0x08 name, 0x10 look)",
+            "value": 1
+          },
+          {
+            "offset": 11,
+            "type": "u8",
+            "name": "dir (256 steps per turn)",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "f32",
+            "name": "x",
+            "value": -155.0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "z (height)",
+            "value": -4.839
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "y",
+            "value": -114.0
+          }
+        ]
+      },
+      "values_note": "Position update only, dir 32 back to 0: the opposite rotation sense to turnclip-0x00e-dir32.",
+      "probe_variant": "Same as dir32; the opposite sense selects the other routine if the pick follows the turn direction.",
+      "expected_reference": "The routine that dir32 did not play, if the pick follows the turn direction.",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)"
+      ],
+      "owner_bead": "kuluu-next-dwfc.5.10",
+      "layout_source": "s2c 0x00E layout from the Kuluu decoder ffxi-proto/src/decode/entity.rs (packet offset = body offset + 4): UniqueNo u32 @4, ActIndex u16 @8, SendFlg u8 @10, dir u8 @11, x/z/y f32 @12/16/20, hpp @30, status @32, look.size u16 @48, model u16 @50, name @56; same layout as fixture sparkle-0x00e-2423-anim1. Model 2712 is NPC DAT ROM9/1/112.DAT (file id 53007, sha256 1b2758ed6e4858ae...): its 'turn' directory holds @tl0 (Motion stage loop byte 1, mode 1, first half) and @tr0 (loop byte 1, mode 2, second half); scripts/turn_clip_models.py lists the 137 such models. Actor id and ActIndex 1000 are above every Bastok Markets npcs.yaml index (highest 441), so the injected actor never collides with a server actor. Position is 4 yalms from Horatius (npcs.yaml 17739778 at -158.392 -4.839 -117.061).",
+      "staging": {
+        "zone": 235,
+        "pos": [
+          -158.4,
+          -4.839,
+          -117.0,
+          15
+        ],
+        "note": "Bastok Markets (zone 235), next to Horatius, facing the injected actor at (-155, -4.839, -114). Inject the three fixtures in order: spawn, dir32, dir0, with a pause of at least 3 s between them. Each !inject reaches only the commanding character."
+      },
+      "limits": "Client response only. The map server does not know the actor; it never sends a turn of its own. Whether a pure facing change starts the turn routine is the probe.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-w7xb"
     }
   ],
   "gaps": [
@@ -24528,6 +24783,19 @@
       "fixture_group": "craft-synthesis",
       "fixture_kind": "gm-command",
       "route": "Replay on Faulpie (zone 230, actor 17719379, event DAT ROM/21/39.DAT, dialog ROM/25/39.DAT lines 16588-16589) with !cs 3581 851 1 1 0 0 0 0 1 (bundle kuluu-next-9mxi). Existing replay: docs/escutcheon-proximity-observations-20261122.json. Route from docs/retail-only-candidates-research-zz79-20261202.md; request index and customer selector values are not enumerated. No fixture entry yet."
+    },
+    {
+      "scenario": "Motion stage loop count and half-clip mode (for example ROM/192/98.DAT main)",
+      "family": "combat",
+      "owner_bead": "kuluu-next-dwfc.5.10",
+      "fixture_group": "effects-particle",
+      "fixture_kind": "packet-injection",
+      "fixtures": [
+        "turnclip-0x00e-spawn-2712",
+        "turnclip-0x00e-dir32",
+        "turnclip-0x00e-dir0"
+      ],
+      "route": "Lock server, Bastok Markets (!zone 235). Type the three !inject lines from `synthetic_provider.py inject-command turnclip-0x00e-spawn-2712 turnclip-0x00e-dir32 turnclip-0x00e-dir0` one at a time with 3 s between them, in each client. Record frames of the actor (36 fps) through each turn. Half-clip rule: @tl0 plays the first half of its clip and @tr0 the second half. Covers the mode nibble only; the loop byte with bit 7 (ROM/192/98.DAT main, file 58829) has no trigger yet."
     },
     {
       "scenario": "Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD",
