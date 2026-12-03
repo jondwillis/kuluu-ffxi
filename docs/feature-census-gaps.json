@@ -16060,14 +16060,14 @@
   },
   {
    "family": "world-render",
-   "scenario": "Particle distance fade (op 0x2E) with and without flag bit 0: culled versus held at zero alpha",
+   "scenario": "Particle distance fade (op 0x2E) kill flag, route R1: Korroloka Tunnel smoke sk06 at 2.6 to 21.7 yalms (paired part)",
    "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: distance fade branch on flag bit 0 is not compared; FM-C2: Kuluu drops the sec3 0x2E kill bit (103 records, for example ROM9/6/116.DAT sb01), owned by dwfc.5.5",
    "existing_row": null,
-   "reachability": "Solo, lock bundle kuluu-next-sgqb: R1 Korroloka Tunnel (173) smoke sk06 at (-29.0, 0.95, -29.35), flag set, near 8 far 12, start !pos -31 1.2 -31 173 and step west along z -35; R2 Kazham (250) windows br00/br01 (flag set, singleton) beside br02/br03 (flag clear) at (-3, -8, -99.5..-114.5), near 30 far 40, Vana'diel night 19:20-05:05. File 693 (ROM9/6/116 sb01) is map 593's model DAT and is not reachable on LSB.",
+   "reachability": "solo on xi-trial: !pos -31 1.2 -31 173, step west along z -35 (done)",
    "owner_bead": "kuluu-next-dwfc.5.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w48 2026-12-02: Silver Knife 283 chandelier paired at 6 and 12 yalms (alike, room ends before the 40 yalm far distance); Reisenjima 291 rp01 draws no visible object at 8 to 40 yalms in either client; fade and kill flag still unobserved; needs a larger walkable line or cast target (kuluu-next-sgqb) | Earlier: partial: survey-485f-w58 found La Theine zone 0x2E emitters carry bit 0 clear and draw nothing visible in the reference; the flag-set branch is in spell effect DATs and was not walked | Earlier: open | survey-f8a8-w15 2026-12-02: not a clock or weather gate; the flag-set branch is in spell-effect DATs and needs a cast target at distance, so a lock server clock does not reach it.",
+   "state": "scored: survey-f8a8-w93 2026-12-03 paired route R1 (Korroloka Tunnel 173, sk06, flag set, near 8 far 12) at 2.6, 8.2, 12.4, 17.0 and 21.7 yalms on xi-trial: neither client draws a visible puff, same floor within 0.02 yalm; matched at that tier (docs/distance-fade-r1-korroloka-paired-w93-20261203.json). Fade band and kill flag stay unobserved; split into residual gaps for R2 Kazham and for the re-entry check. | Earlier: partial: survey-f8a8-w48 2026-12-02: Silver Knife 283 chandelier paired at 6 and 12 yalms (alike, room ends before the 40 yalm far distance); Reisenjima 291 rp01 draws no visible object at 8 to 40 yalms in either client; fade and kill flag still unobserved; needs a larger walkable line or cast target (kuluu-next-sgqb) | Earlier: partial: survey-485f-w58 found La Theine zone 0x2E emitters carry bit 0 clear and draw nothing visible in the reference; the flag-set branch is in spell effect DATs and was not walked | Earlier: open | survey-f8a8-w15 2026-12-02: not a clock or weather gate; the flag-set branch is in spell-effect DATs and needs a cast target at distance, so a lock server clock does not reach it.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -16076,9 +16076,48 @@
     "static_w87": "survey-f8a8-w87 2026-12-03 (kuluu-next-dwfc.5.16), static only, game 30261102_0, pin 4cb22de: no spell, ability, weapon skill or mob skill plays file 693. It is the map model of map number 593 (loader rule N+100 below 600, else N+83191, VA 0x10179e0b), an event-only Adoulin interior that LSB never sends. All 103 flag-set 0x2E records are zone-static (maps/zones 593, 283, 173, 181, 291, 250, 202, 77). The kill sets remaining life to 1.0 (0x1004b15e); the element idle skips the countdown when max life is 0 (0x10044af7), so the flag is a no-op on singletons and only expires finite-life elements beyond far, where sec1 0x0A already stops emission. Visible difference only on re-entry before old elements expire (needs-fix, dwfc.5.5). docs/distance-fade-kill-flag-static-research-20261203.md; runsheet docs/lock-bundle-mixed-runsheet-20261202.md row 619."
    },
    "scorecard_rows": [
-    "world-render: Silver Knife tavern chandelier lights at 6 and 12 yalms: draw alike"
-   ],
+    "world-render: Silver Knife tavern chandelier lights at 6 and 12 yalms: draw alike",
+    "world-render: Korroloka Tunnel smoke emitter sk06 (0x2E flag set, near 8 far 12) at 2.6, 8.2, 12.4, 17.0 and 21.7 yalms: draws no visible puff in either client"
+   ]
+  },
+  {
+   "family": "world-render",
+   "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: distance fade branch on flag bit 0 is not compared; FM-C2: Kuluu drops the sec3 0x2E kill bit (103 records, for example ROM9/6/116.DAT sb01), owned by dwfc.5.5",
+   "existing_row": null,
+   "owner_bead": "kuluu-next-dwfc.5.5",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "Particle distance fade (op 0x2E) kill flag, route R1: Korroloka Tunnel smoke sk06 at 2.6 to 21.7 yalms (paired part)",
+   "evidence": "docs/distance-fade-r1-korroloka-paired-w93-20261203.json",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-03 survey-f8a8-w93",
+    "static_w87": "survey-f8a8-w87 2026-12-03 (kuluu-next-dwfc.5.16), static only, game 30261102_0, pin 4cb22de: no spell, ability, weapon skill or mob skill plays file 693. It is the map model of map number 593 (loader rule N+100 below 600, else N+83191, VA 0x10179e0b), an event-only Adoulin interior that LSB never sends. All 103 flag-set 0x2E records are zone-static (maps/zones 593, 283, 173, 181, 291, 250, 202, 77). The kill sets remaining life to 1.0 (0x1004b15e); the element idle skips the countdown when max life is 0 (0x10044af7), so the flag is a no-op on singletons and only expires finite-life elements beyond far, where sec1 0x0A already stops emission. Visible difference only on re-entry before old elements expire (needs-fix, dwfc.5.5). docs/distance-fade-kill-flag-static-research-20261203.md; runsheet docs/lock-bundle-mixed-runsheet-20261202.md row 619."
+   },
+   "scenario": "Particle distance fade (op 0x2E) route R2: Kazham windows br00 and br01 (flag set, singleton) beside br02 and br03 (flag clear) fade alike between 30 and 40 yalms",
+   "reachability": "Lock bundle kuluu-next-sgqb: zone 250 at Vana'diel night 19:20 to 05:05 (!addtime on the lock server); windows at (-3, -8, -99.5 to -114.5); floor y -5.5 over x 0..30; verify the pose with world input.",
+   "state": "open: residual of the R1 gap scored by survey-f8a8-w93 2026-12-03; R2 needs the server clock for night and was not run.",
    "needs": "kuluu-next-sgqb"
+  },
+  {
+   "family": "world-render",
+   "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: distance fade branch on flag bit 0 is not compared; FM-C2: Kuluu drops the sec3 0x2E kill bit (103 records, for example ROM9/6/116.DAT sb01), owned by dwfc.5.5",
+   "existing_row": null,
+   "owner_bead": "kuluu-next-dwfc.5.5",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "Particle distance fade (op 0x2E) kill flag, route R1: Korroloka Tunnel smoke sk06 at 2.6 to 21.7 yalms (paired part)",
+   "evidence": "docs/distance-fade-r1-korroloka-paired-w93-20261203.json",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local",
+    "discovered": "2026-12-03 survey-f8a8-w93",
+    "static_w87": "survey-f8a8-w87 2026-12-03 (kuluu-next-dwfc.5.16), static only, game 30261102_0, pin 4cb22de: no spell, ability, weapon skill or mob skill plays file 693. It is the map model of map number 593 (loader rule N+100 below 600, else N+83191, VA 0x10179e0b), an event-only Adoulin interior that LSB never sends. All 103 flag-set 0x2E records are zone-static (maps/zones 593, 283, 173, 181, 291, 250, 202, 77). The kill sets remaining life to 1.0 (0x1004b15e); the element idle skips the countdown when max life is 0 (0x10044af7), so the flag is a no-op on singletons and only expires finite-life elements beyond far, where sec1 0x0A already stops emission. Visible difference only on re-entry before old elements expire (needs-fix, dwfc.5.5). docs/distance-fade-kill-flag-static-research-20261203.md; runsheet docs/lock-bundle-mixed-runsheet-20261202.md row 619."
+   },
+   "scenario": "Particle distance fade (op 0x2E) kill flag re-entry: a finite-life flag-set emitter, back inside far within about 2 s of leaving it, shows the old elements or none",
+   "reachability": "No visible finite-life flag-set emitter is reachable yet: R1 sk06 draws nothing in either client, map 593 is not sent by LSB, zone 283 is too small for its far distance (40 yalms), zone 181 (Celestial Nexus 1rg1 to 1rg4, near 60 to 100, far 120) is a battle instance.",
+   "state": "open: residual of the R1 gap scored by survey-f8a8-w93 2026-12-03; the re-entry check from 14 back to 10 yalms was not run because sk06 shows no puff to hold or drop (needs-fix on dwfc.5.5 stays the expected difference per static research)."
   },
   {
    "confidence": "exists",

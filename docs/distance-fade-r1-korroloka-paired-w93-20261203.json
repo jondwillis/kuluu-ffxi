@@ -1,0 +1,65 @@
+{
+ "survey": "survey-f8a8-w93",
+ "date": "2026-12-03",
+ "gap": "Particle distance fade (op 0x2E) with and without flag bit 0",
+ "route": "R1 of docs/distance-fade-kill-flag-static-research-20261203.md: Korroloka Tunnel (173) smoke sk06 at (-29.0, 0.95, -29.35), flag set, finite life, near 8, far 12",
+ "host": "JonathaMini8044.lan (Mac mini)",
+ "game": "30261102_0",
+ "reference_pin": "4cb22de (reference/xi-on-anything, run-reference.py --reference-profile baseline --accept-agreement, window 1280x720 class)",
+ "kuluu": "target/debug/kuluu built 2026-12-03 02:23, no kuluu, kuluu-session or ffxi-dat source change since 2026-12-02 20:11; run-client.py --graphics-profile saved, FFXI_WINDOW_SIZE 1280x720, KULUU_UNFOCUSED_CONTINUOUS=1",
+ "local_changes": "none to client source",
+ "server": "shared xi-trial, natural time and weather (Vana 12:08 to 16:13 over the session), no !addtime or !setweather",
+ "characters": {
+  "reference": "Surveyref charid 9 acc svref1111",
+  "kuluu": "Surveynat charid 10 acc svnat1111"
+ },
+ "leases": "pair svref1111/svnat1111, reference-port:54375, kuluu-keydrive-port:54371; released",
+ "frames": "artifacts/survey-f8a8/w93 (git-ignored): s31c, s35, s40, s45, s50 ref.png and kul.png pairs; sheet.png; b31 burst",
+ "camera": "scripts/camera_view.py on both clients after each !pos; pitch -0.2 requested, look rotation = bearing to the emitter plus 12 bytes so that the avatar does not cover the emitter. Reference pitch settles near -0.19 to -0.27, Kuluu chase pitch 0.19.",
+ "poses": [
+  {
+   "pos": "!pos -31 1.2 -31 173 (2.6 yalm horizontal)",
+   "floor_y": "ref 1.5, Kuluu 1.5",
+   "eye_ref_xyz_up": "-34.13, 0.34, -33.48",
+   "eye_kuluu_xyz_up": "-34.09, 0.18, -33.55",
+   "result": "No smoke puff in either client (tried look offsets 0, -25 and +12 bytes and a 4 s burst; the std-dev image of the burst shows only waterfall, water, avatar and chat)"
+  },
+  {
+   "pos": "!pos -35 1.2 -35 173 (8.2 yalm)",
+   "floor_y": "ref 0.9495, Kuluu 0.934",
+   "eye_ref_xyz_up": "-38.56, 1.14, -36.83",
+   "eye_kuluu_xyz_up": "-38.58, 0.98, -36.78",
+   "result": "No puff in either client; same pool, plants and Seeker Bats"
+  },
+  {
+   "pos": "!pos -40 1.2 -35 173 (12.4 yalm)",
+   "floor_y": "ref 0.5, Kuluu 0.5",
+   "eye_ref_xyz_up": "-42.98, 1.34, -35.33",
+   "eye_kuluu_xyz_up": "-43.94, 1.42, -35.71",
+   "result": "No puff in either client"
+  },
+  {
+   "pos": "!pos -45 1.2 -35 173 (17.0 yalm)",
+   "floor_y": "ref 0.0991, Kuluu 0.0979",
+   "eye_ref_xyz_up": "-48.00, 1.67, -35.00",
+   "eye_kuluu_xyz_up": "-49.00, 1.82, -35.18",
+   "result": "No puff in either client"
+  },
+  {
+   "pos": "!pos -50 1.2 -35 173 (21.7 yalm)",
+   "floor_y": "ref 0.5948, Kuluu 0.5885",
+   "eye_ref_xyz_up": "-52.99, 1.19, -34.79",
+   "eye_kuluu_xyz_up": "-54.00, 1.33, -34.87",
+   "result": "No puff in either client"
+  }
+ ],
+ "floor": "The walkable floor at all five poses agrees between the clients within 0.02 yalm.",
+ "eye_note": "The reference chase camera sits about 3.0 yalms behind the avatar at x -40 to -50 and 3.7 at x -35; Kuluu keeps 4.0. The eyes differ by up to 1.0 yalm in x and 0.15 in height. At 8 to 22 yalms to the emitter this does not change a fade band of 8 to 12 by more than the 0.9 tolerance, and no puff was visible to compare.",
+ "conclusion": "Neither client draws a visible smoke puff at the sk06 emitter at 2.6 to 21.7 yalms. The row 'draws no visible puff in either client' is matched. The fade band between near 8 and far 12, and the kill flag re-entry difference, stay unobserved because the emitter shows nothing to fade. R2 (Kazham windows, night) and the re-entry check are residual gaps.",
+ "side_effects": "Avatars were killed by a Goblin Bounty Hunter and Seeker Bats twice and raised with !raise 3 from the other leased character. !immortal (no argument) acted on the reference cursor target, a Goblin Bounty Hunter (immortal on, then off again), so its state is as found. A GM-denied attempt to despawn mobs was not run. !hide toggled GMHidden on both characters and was toggled off.",
+ "kuluu_note": "Right after !raise the Kuluu avatar kept its lying pose until the next !pos. Not scored here.",
+ "fixture": {
+  "before": "charid 9: zone 234 prev 100 rot 190 pos 660,0.765,306; charid 10: zone 234 prev 230 rot 0 pos -280,103.75,440; char_stats hp 37 mp 30 for both",
+  "restore": "UPDATE chars to those values, hp 37 mp 30, delete accounts_sessions rows for accid 1006 and 1007; read back equal; GMHidden char_vars absent"
+ }
+}

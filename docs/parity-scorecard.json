@@ -28323,6 +28323,15 @@
    "reason_class": "needs-fix",
    "reason": "Reference: monster hits on the other player (mode 40) go to Window 2 only; monster misses on it (41), its Provoke (65), readies (110) and the fall (44) stay in Window 1. Kuluu draws all third-party hits and misses in both windows.",
    "evidence": "docs/config-chat-filters-paired-observations-w78-20261203.json (survey-f8a8-w78 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile baseline-118nc9_b; Kuluu target/debug/kuluu sha256 6eeafc36581f2bbf0690b10cef1e9d6b890a75e9a8549e527b4315f44d151a9e, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8-w78/{ref,kuluu,ocr} (routing case R1)"
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "Korroloka Tunnel smoke emitter sk06 (0x2E flag set, near 8 far 12) at 2.6, 8.2, 12.4, 17.0 and 21.7 yalms: draws no visible puff in either client",
+   "bead": "kuluu-next-dwfc.5.5",
+   "evidence": "docs/distance-fade-r1-korroloka-paired-w93-20261203.json (survey-f8a8-w93 2026-12-03); reference pin 4cb22de baseline profile, game 30261102_0; Kuluu target/debug/kuluu saved graphics; chars Surveyref 9 / Surveynat 10, xi-trial zone 173; artifacts/survey-f8a8/w93",
+   "reason": "Both clients draw no smoke puff at the sk06 emitter from 2.6 to 21.7 yalms, with the same floor (within 0.02 yalm) and scenery. The fade band between near 8 and far 12 and the kill-flag re-entry stay unobserved because there is nothing visible to fade; see the residual gaps."
   }
  ]
 }
