@@ -1,0 +1,45 @@
+{
+  "worker": "survey-4ce9-w2",
+  "date": "2026-12-03",
+  "beads": ["kuluu-next-vxne.9.4", "kuluu-next-1yjl.20"],
+  "identity": {
+    "host": "JonathaMini8044.lan (xi-trial server)",
+    "game": "30261102_0",
+    "reference": "xi-ref-chatwin 813fd32 (pin 4cb22de), baseline profile",
+    "kuluu_commit": "ac63338f",
+    "fixture": "chars 9/10 Surveyref/Surveynat, accounts svref1111/svnat1111 (1006/1007)",
+    "local_changes": "none to source; GM staging only"
+  },
+  "scenario": "Both clients near each other in one zone. Huge Hornet (ref idx 13) engaged Surveynat; !mobskill 648 sent from the reference with the hornet targeted. Chat Filters row N maps to chatfilters_1 bit N-6. Kuluu chat_line events are pre-filter, so drawn lines were confirmed by log-window screenshots.",
+  "gaps": {
+    "lang_filter_yell_shout": {
+      "verdict": "different",
+      "reason_class": "needs-fix",
+      "owner": "kuluu-next-vxne.9.4",
+      "kuluu": "/shout and /yell with a dictionary term arrive and draw with no mask.",
+      "reference": "Masked as ????? with sender kept; reference half taken from w101 (docs/config-autodisconnect-langfilter-w101-20261203.json), not re-observed here.",
+      "followup": "kuluu-next-vxne.37"
+    },
+    "chat_filters_foes_rows_30_36": {
+      "verdict": "different",
+      "reason_class": "needs-fix",
+      "owner": "kuluu-next-1yjl.20",
+      "reference": "Row 36 (Special actions started on/by others) hides the foe readies line (mode 110, non-party state) when OFF, confirmed 2/2. Rows 30-35 hid nothing for the skill sequence (readies 110/105, uses 112/107, hit/miss 40/41, 32/33).",
+      "kuluu": "ChatFilterPolicy consumes only battle modes 20,21,25,26,28,29,32,33. Foe readies line draws under every row setting (kk30..kk36 screenshots).",
+      "residuals": ["chatfilters_1 bits 0-1 not staged", "semantic target of each foes row not isolated", "party-state rows were sampled before a reference SIGBUS; later samples are non-party state"],
+      "related": ["fljh", "vxne.14"]
+    },
+    "log_window_routing": {
+      "verdict": "different (partial)",
+      "reason_class": "needs-fix",
+      "owner": "kuluu-next-1yjl.20",
+      "reference": "Config > Log routes per mode. With Window 1 For Others resist ON, Window 2 resist OFF: mode 69 'No effect on' -> window [1]; misses (41) -> [1]; hits (40) -> [2]; readies (110) -> [2]; uses (112) -> [2]; mode 122 system/error -> [2] (Window 2 System all ON); mode 157 command echo -> [1]/[2] per sysA.json. Log > Default (Yes) resets routing: hits then go to [1].",
+      "kuluu": "One log window; resist, hit, miss, ready and use lines all draw in it (rsc_4 screenshot). Kuluu Config > Log routing not probed.",
+      "residuals": ["For Self resist routing", "Window 1 System rows flipped vs Window 2", "Kuluu Config > Log page contents"]
+    },
+    "other_two_client_social": {"verdict": "not produced", "why": "time spent on gaps 1-3; next_batch residuals not run"}
+  },
+  "incidents": ["Reference SIGBUS during the first Kuluu loop; relaunched, party dropped, menu cursor memory reset.", "Kuluu rowcur off-by-one in first run (kf*, tkr*); invalid data discarded, redo kk* valid."],
+  "restore": "Fixture restored from before.sql via gen_restore.py; fresh dump byte-identical; accounts_sessions rows for chars 9/10 deleted; reference Log set to Default; both clients shut down by owned PID; leases released.",
+  "local_artifacts": "artifacts/survey-4ce9-w2/ (gitignored)"
+}
