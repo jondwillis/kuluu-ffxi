@@ -1,0 +1,73 @@
+{
+ "schema": "event-narration-7f34-paired-observations/1",
+ "bead": "kuluu-next-f6s0.18.54",
+ "date": "2026-12-02",
+ "actor": "survey-f8a8-w17",
+ "identities": {
+  "reference": "stored evidence docs/event-prompt-codes-paired-observations-20261202.json (zz56): pin 4cb22de1a999, game 30261102_0, baseline profile, zone 234 event 1 via !exec player:startEvent(1); not re-run in this session",
+  "kuluu": {
+   "binary": "target/debug/kuluu",
+   "sha256_prefix": "3892f7add010aa2c",
+   "built": "2026-12-02 16:03",
+   "repo_head": "191a1f89",
+   "graphics": "run-client.py default Minimum profile, about 29 FPS",
+   "character": "Surveyfoun charid 16, account lease sv4nat1114",
+   "server": "stock LSB xi-trial",
+   "evidence": "artifacts/w17/kuluu/*.jsonl and png (untracked)"
+  }
+ },
+ "method": "Agent-socket event stream with monotonic timestamps from the exec send; key-drive screenshots. No key input during timing runs. Two timing runs (K7f34, K7f34d) agree to 0.1 s.",
+ "kuluu_line_starts_s": [
+  11.6,
+  17.2,
+  24.8,
+  32.4,
+  38.0,
+  46.44,
+  54.03,
+  61.93,
+  67.53
+ ],
+ "kuluu_intervals_s": [
+  5.6,
+  7.6,
+  7.6,
+  5.6,
+  8.44,
+  7.59,
+  7.9,
+  5.6
+ ],
+ "reference_line_starts_s": [
+  11.49,
+  17.31,
+  25.07,
+  32.96,
+  38.68,
+  47.32,
+  55.06,
+  63.56,
+  69.34
+ ],
+ "reference_intervals_s": [
+  5.82,
+  7.76,
+  7.89,
+  5.73,
+  8.63,
+  7.74,
+  8.5,
+  5.78
+ ],
+ "result": {
+  "pacing": "matched: every line auto-advances unprompted; interval deltas 0.13 to 0.60 s; total 55.9 s vs 57.9 s",
+  "presentation": "different, needs-fix kuluu-next-f6s0.18.60: boxed centred blue window vs unboxed left white text"
+ },
+ "notes": "The cutscene continues after line 9 into Hani and Deidogg choice dialogs that need Enter; the event was drained with Enter and the scene ended before release. Related: kuluu-next-f6s0.18.47 (cumulative lead).",
+ "fixture": {
+  "character": "charid 16",
+  "saved": "scratchpad/w17-before16.txt",
+  "changes": "zones bit 234 cleared, GM zone and startEvent moved the character to zone 234",
+  "restored": "zones, pos, home, gmlevel columns reset; diff against saved row is empty"
+ }
+}

@@ -17080,7 +17080,7 @@
    "owner_bead": "kuluu-next-f6s0.18.54",
    "priority": 3,
    "confidence": "exists",
-   "state": "open | survey-scene1 2026-12-02: Banktrial (stored67a) launched but sits in a Mog House, so !zone/!exec did not run; no Kuluu data. Reference timing already stored in docs/event-prompt-codes-paired-observations-20261202.json",
+   "state": "scored 2026-12-02 (survey-f8a8-w17): pacing matched, presentation differs (needs-fix kuluu-next-f6s0.18.60)",
    "reason": "Run a 7F 34 message on Kuluu and compare it with the stored reference timing and prompt.",
    "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
    "triage": {
@@ -17088,7 +17088,12 @@
     "provider": "xi-trial",
     "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
     "discovered": "2026-12-02 survey-485f-h90"
-   }
+   },
+   "scorecard_rows": [
+    "npc: Event message 7F 34 NN narration: lines auto-advance without input at the NN-second pace",
+    "npc: Event message 7F 34 NN narration: unboxed left subtitle presentation"
+   ],
+   "evidence": "docs/event-narration-7f34-paired-observations-20261202.json"
   },
   {
    "family": "npc",
