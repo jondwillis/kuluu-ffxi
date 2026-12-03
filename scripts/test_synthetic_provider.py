@@ -529,7 +529,8 @@ class ContentFixtures(unittest.TestCase):
         self.assertIn('SYNTHETIC PROVIDER OVERLAY', text)
         for needle in ('local EVENT = 3581', 'local DIADONOUR = 17187500', 'local DIADONOUR_ZONE = 100',
                        'xi.crafting.guildMasterOnTrigger', 'xi.crafting.guildMasterOnTrade',
-                       'xi.crafting.guildMasterOnEventFinish', 'xi.roe.onRecordTrigger', 'idx >= 10'):
+                       'xi.crafting.guildMasterOnEventFinish', 'xi.roe.onRecordTrigger', 'idx >= 10',
+                       'params.itemid or params.itemID', 'setEminenceProgress(57'):
             self.assertIn(needle, text)
         gaps = {g['scenario']: g for g in registry['gaps']}
         for scenario in item['census_gaps']:
@@ -548,13 +549,16 @@ class ContentFixtures(unittest.TestCase):
             "local player={getCharVar=function(_,k) return V[k] or 0 end,setCharVar=function(_,k,v) V[k]=v end,"
             "startEvent=function(_,...) out[#out+1]=table.concat({...},',') end,"
             "printToPlayer=function(_,m) out[#out+1]=m end,getZoneID=function() return 100 end,"
-            "checkDistance=function() return 10 end} "
+            "checkDistance=function() return 10 end,hasEminenceRecord=function() return false end,"
+            "setEminenceProgress=function(_,id,p,g) out[#out+1]='roe'..id..','..p..','..g end} "
             f"local e=dofile('{script}') e.onTrigger(player,{{}}) "
-            "xi.roe.onRecordTrigger(player,1,{itemID=851}) e.onTrigger(player,{}) "
-            "print(table.concat(out,'|'),V.synEscState,V.synEscIdx)")
+            "xi.roe.onRecordTrigger(player,57,{itemid=851}) "
+            "local first=V.synEscState V.synEscState=1 xi.roe.onRecordTrigger(player,57,{itemID=851}) "
+            "local second=V.synEscState e.onTrigger(player,{}) "
+            "print(table.concat(out,'|'),first,second,V.synEscState,V.synEscIdx)")
         done = subprocess.run([lua, '-e', mock_lua], capture_output=True, text=True)
-        self.assertTrue(done.stdout.startswith('3581,851,1,1,0,0,0,0,1|[synthetic provider] Order done.'), done.stderr + done.stdout)
-        self.assertTrue(done.stdout.strip().endswith('0\t0'), done.stdout)
+        self.assertTrue(done.stdout.startswith('roe57,0,30|3581,851,1,1,0,0,0,0,1|[synthetic provider] Synthesis record seen for item 851.|[synthetic provider] Order done.'), done.stderr + done.stdout)
+        self.assertTrue(done.stdout.strip().endswith('2\t2\t0\t0'), done.stdout)
 
 
 class SeasonalEventFixtures(unittest.TestCase):

@@ -7,6 +7,10 @@
 -- holds the order in character variables. It also wraps xi.roe.onRecordTrigger once, so a successful
 -- synthesis of the ordered item marks the order done inside or outside a fixed radius of Diadonour
 -- (West Ronfaure, zone 100, actor 17187500). Every printed line starts with "[synthetic provider]".
+-- Hook route (xi-trial image, LSB 73e01519, read-only): the map server calls xi.roe.onRecordTrigger for
+-- a synthesis only for a record the player has active with trigger xi.roeTrigger.SUCCESSFUL_SYNTHESIS
+-- (records 57 and 108-115). The ordered item is in no 108-115 record, so the overlay activates record 57
+-- (Total Successful Synthesis Attempts) at order start. Params carry the item as params.itemid.
 -- Request indices 1-9 are customer orders. Indices 10-12 are the proximity-exempt control.
 -- No retail rule is claimed: the radius, the slot of the request index and the printed lines are probes.
 --
@@ -38,11 +42,15 @@ if not xi.synEscutcheonWrapped then
     local base = xi.roe.onRecordTrigger
 
     xi.roe.onRecordTrigger = function(player, recordID, params)
+        local crafted = params and (params.itemid or params.itemID)
+        if crafted and player:getCharVar('synEscState') == 1 then
+            say(player, 'Synthesis record seen for item ' .. tostring(crafted) .. '.')
+        end
+
         if
-            params and
-            params.itemID and
+            crafted and
             player:getCharVar('synEscState') == 1 and
-            params.itemID == player:getCharVar('synEscItem')
+            crafted == player:getCharVar('synEscItem')
         then
             local idx = player:getCharVar('synEscIdx')
             local radius = player:getCharVar('synEscRadius')
@@ -102,6 +110,10 @@ entity.onTrigger = function(player, npc)
     local p = { item, 0, 1, 0, 0, 0, 0, 1 }
     p[slot] = idx
     player:setCharVar('synEscState', 1)
+    if not player:hasEminenceRecord(57) then
+        player:setEminenceProgress(57, 0, 30)
+    end
+
     player:startEvent(EVENT, p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8])
 end
 

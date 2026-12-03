@@ -300,7 +300,11 @@ Setup:
 2. `python3 scripts/synthetic_provider.py sql "DELETE FROM fishing_contest_entries"`.
 3. `docker compose -p xi-survey restart map`. The contest row loads when Selbina starts, so the restart is required.
    Wait for the login probe (about 150 s). Check `docker logs xi-survey-map-1` for `Cannot open file`. Log in both characters again.
-4. In Selbina: `!setgil 5000`, then `!addfish 4469 80 60` three times. Then one ranked fish: `!addfish 4469 80 60 1` (the fourth argument is the ranked flag). Use the fish id from the saved SELECT if it differs. Size is the first number and weight the second.
+4. In Selbina: `!setgil 5000`. Do not use `!addfish`: in w77 the map server crashed at it (see "addfish crash" below). Stage the fish with `!exec`, which passes a numeric item id, as the Chenon script does. Keep each chat line under 130 bytes (a 140-byte 0x0B5 was rejected in w77).
+   Three unranked: `!exec for i=1,3 do local f=player:addItem({id=4469,quantity=1}) if f then f:setExData({size=80,weight=60,isRanked=false}) end end`.
+   One ranked: `!exec local f=player:addItem({id=4469,quantity=1}) if f then f:setExData({size=80,weight=60,isRanked=true}) end`.
+   Use the fish id from the saved SELECT if it differs. If the map server dies again, stop the leg, record the last parsed packet, and do not retry.
+   Check with `!exec local f=player:getItemCount(4469) print(f)`; the map log prints it.
 5. `!pos -13.5 -8.287 11.5 248`.
 
 Inputs, one client at a time:
@@ -315,6 +319,8 @@ Inputs, one client at a time:
 Expected observations: reference shows the entry prompt, the 500 gil confirmation and the refusal. Kuluu trade to Chenon is unobserved: record whether the trade menu opens, whether event 10007 starts, and any cancel. Do not guess the Kuluu result.
 
 Cleanup: `lock release` resets `fishing_contest`, `fishing_contest_entries`, `char_fishing_contest_history` and the inventory. Write the pre-image SELECT of `fishing_contest` into the notes first.
+
+addfish crash (static, survey-f8a8-w80, 2026-12-03). The w77 map log (`docker logs xi-survey-map-1`, tombstone 08:46:37) shows the last parsed packet 0x00B5, a stack that ends in `MapApplication::run`, and no Lua error line from `cmdhandler::call`. So the fault is outside the Lua error path, in the packet or command thread. The image holds Lua but not the C++ source, so the cause is not proven. The likely trigger is the command itself: `scripts/commands/addfish.lua` declares `parameters = 'siii'`, so the item id arrives as the string "4469". The script passes that string unchanged into `player:addItem({ id = itemToGet, ... })` and then into `setExData`. Chenon's `giveFish` passes a number for the same two calls and has no known fault. `!additem` converts with `tonumber` first. The exec lines above use a number and reproduce the Chenon call pair. A second contributor in w77: a 140-byte 0x0B5 chat packet was rejected 2 minutes earlier, so the command line may have been over the 136-byte chat limit; keep lines short.
 
 ### W3. Hook delay: timer above 255 (dwfc.2.3)
 
@@ -378,7 +384,18 @@ Cleanup: `!despawnmob 17043472`. `lock release` removes the overlay.
 
 Fixtures: `fishing-0x115-fight-known` and `fishing-0x115-fight-golden-intuition100`. Synthetic provider packets, not LSB-produced behaviour.
 Layout (body offsets after the 4-byte header, LSB 76de4fbc `0x115_fish.h`): u16 stamina 0, delay 2, regeneration 4 (128 = zero), rate 6, success damage 8, miss heal 10, time limit seconds 12, u8 flags 14 (bit 0 size, bit 1 cue), u32 intuition 16. Known values: stamina 1000, delay 4, regen 128, rate 5, damage 200, heal 100, time 30, flags 0, intuition 0 (golden variant 100).
-Fight-start answer (static, recomp 4cb22de1, not yet run): the client 0x115 handler does not check status or server state. It builds the fight record only when none exists, and a later 0x115 is ignored. The fight loop scores only in status 56 or 57 after the client itself sent CheckHook, so the client needs a hook countdown, not the 0x115.
+Fight-start answer (static, recomp 4cb22de1): the client 0x115 handler does not check status or server state. It builds the fight record only when none exists, and a later 0x115 is ignored. The fight loop scores only in status 56 or 57 after the client itself sent CheckHook, so the client needs a hook countdown, not the 0x115.
+w77 correction (survey-f8a8-w80, from the w77 reference tap `w5_ref_f1.json`): the injected 0x115 landed 1.6 s after status 56. The client then sent c2s 0x110 mode 2 (CheckHook) at 13.5 s, the server 0x115 followed 40 ms later (stamina 1854, delay 15, regeneration 123, rate 3, damage 570, heal 140, time 30, intuition 33), and status 57 came 0.4 s after that. The warning (mode 5 para 6) came 22.8 s and the time-out (mode 3 para 300) 29.4 s after the server 0x115. So the reference fight clock and fight state started at the server record, and the early injected record did not take effect there. Whether the fight start clears an early record, or the first-wins check reads other state, is not proven. Do not rely on the first-wins claim on the reference. Kuluu applied the injected record and then replaced it with the server record, so an early injection fails on both clients.
+Corrected procedure, one client at a time, reference first. Score against the real server 0x115, not an injected one:
+1. Setup as in W3. Start the packet tap on the reference and the event collector on Kuluu. Do not inject. Skip `inject-command`.
+2. Type `/fish` and wait for the hook. At the server 0x115 read stamina, delay, regeneration, rate, damage, heal, time and intuition from the tap (Kuluu: the `fish_hooked` event). These are the record for this fight. Expected gauge: 100 percent at start, correct arrow lowers stamina by damage (twice when golden), wrong arrow raises it by max(heal, 1) (a quarter of heal when golden).
+3. Press one direction per arrow with the control port: `game_keys` or `keys` with `["left"]` or `["right"]`, hold 100 to 150 ms (3 to 4 frames at 30 FPS), one call per press. The first frame with a direction decides the arrow. Never send both directions in one batch. Release with `game_release_keys` after a hold that is interrupted.
+4. Read the gauge before and after each press (reference screenshot or `game_state`; Kuluu event log). A fall of damage means correct; a rise of heal means wrong; no change means no arrow was showing or the key did not register.
+5. First validate the key route on the reference: press `left`, then `right`, in turn for 20 s. If the gauge never moves, try the SDL key route through the `lua` command (the chat note in the reference-client skill: `keys` and `key` set DirectInput state, SDL events are separate) and record which route moved the gauge. Do not score before one route is proven.
+6. Fight A (press nothing): expect mode 5 para 6 at (time minus 7) s and mode 3 para 300 at time seconds after the server 0x115 (w77 reference: 22.8 s and 29.4 s for time 30). Compare dwfc.2.5.
+7. Golden: the golden variant needs intuition at or above two draws of 1 to 50, so it cannot be set without a record the client takes first. Run it only if an early record can be made to win: an injection must land after the c2s 0x110 mode 2 and before the server 0x115 (a 40 ms window), which needs the server 0x115 held back. No shim holds it today. Record "golden not run" and file a shim request on dwfc.2.6.
+8. If injection is retried, first prove the order on the reference: send the injected 0x115 with a timer set from the CheckHook line, not from `/fish`. Record whether stamina 1000 or 1854 appears at the gauge start.
+The older procedure below stays for reference. It did not work in w77.
 Procedure, one client at a time, reference first:
 1. Setup as in W3 (Selbina bank, rod, worm). Start the packet tap on the reference, the event collector on Kuluu.
 2. Print the line: `python3 scripts/synthetic_provider.py inject-command fishing-0x115-fight-known`. Check `render` output first if values are changed.
@@ -399,12 +416,16 @@ Probes, not retail rules: the 50 yalm radius, the request-index slot (`synEscSlo
 
 Per client, reference first, then Kuluu:
 1. `!zone 230`, `!pos -177.0 -1.0 9.891 230`, face Faulpie. `!exec player:setCharVar('synEscIdx', 1)`. Talk: event 3581 starts without `!cs`. Record the lines, the choice and the close.
-2. Take the ordered item materials with `!additem` (item in `synEscItem`, default 851) and `!setskill` for the craft. `!zone 100`, then `!pos` within 10 yalms of Diadonour (-263.472, -71.999, 414.459).
+2. (Order start activates RoE record 57 itself.) Take the ordered item materials with `!additem` (item in `synEscItem`, default 851) and `!setskill` for the craft. `!zone 100`, then `!pos` within 10 yalms of Diadonour (-263.472, -71.999, 414.459).
 3. Synthesise the ordered item inside the radius. Expect one `[synthetic provider] Order done. Synthesis at the customer...` line and `synEscState` 2. Check with `!exec print(player:getCharVar('synEscState'))` if needed.
 4. `!exec player:setCharVar('synEscState', 1)`, move beyond the radius (or set `synEscRadius` to 5), and synthesise again. Expect the reminder line and state 3.
 5. Return to Faulpie and Talk: the delivery line prints and the order clears.
 6. Control: `!exec player:setCharVar('synEscIdx', 10)` (10 to 12 are proximity-exempt), repeat steps 1 to 3 from any distance. Expect state 2.
-7. If no order line appears after a synthesis, the `params.itemID` path of the roe trigger did not reach the hook. Record that and stop the leg; do not guess.
+7. If no order line appears after a synthesis, check in this order and record each answer; do not guess:
+   a. `!exec print(player:hasEminenceRecord(57))` must print true after step 1. The map server calls the roe hook for a synthesis only for an active record with trigger SUCCESSFUL_SYNTHESIS. The w77 hold had none, so even a probe on `onRecordTrigger` printed nothing.
+   b. A `[synthetic provider] Synthesis record seen for item N.` line must follow a successful synthesis. If it does not, the hook did not run; take record 57 in the client RoE menu or with `!exec player:setEminenceProgress(57, 0, 30)`.
+   c. If the line shows a different N than `synEscItem`, set `synEscItem` to N.
+   d. To test the wrapper without a synthesis: `!exec xi.roe.onRecordTrigger(player, 57, { itemid = 851 })` must print the two lines.
 
 Retail-only check: the order is server state. No retail account is used. This fixture is the only route.
 

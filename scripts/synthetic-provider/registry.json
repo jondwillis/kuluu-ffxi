@@ -211,7 +211,7 @@
         "params": "p1 = synEscItem (default 851), p2 = request index (slot set by synEscSlot, default 2), p3 = 1, p8 = 1, others 0. This is the replay shape of docs/escutcheon-proximity-observations-20261122.json; which slot holds the request index is not decoded.",
         "completion": "The overlay wraps xi.roe.onRecordTrigger once. A synthesis of the item in synEscItem while synEscState is 1 sets state 2 (index 10-12, or inside the radius of Diadonour, actor 17187500, zone 100) or 3 (elsewhere) and prints a line tagged [synthetic provider] with the player's own message channel."
       },
-      "layout_source": "Event 3581 for actor 17719379 in ROM/21/39.DAT file 6050, branch map and replay parameters in docs/escutcheon-proximity-observations-20261122.json (game 30261102_0, recomp 4cb22de1). Server API names read from the xi-trial-map-1 image (LSB 73e01519): xi.crafting.guildMaster* handlers, xi.roe.onRecordTrigger with params.itemID, player:checkDistance, GetNPCByID, player:printToPlayer. Diadonour position from data/zones/west_ronfaure/npcs.yaml.",
+      "layout_source": "Event 3581 for actor 17719379 in ROM/21/39.DAT file 6050, branch map and replay parameters in docs/escutcheon-proximity-observations-20261122.json (game 30261102_0, recomp 4cb22de1). Server API names read from the xi-trial-map-1 image (LSB 73e01519): xi.crafting.guildMaster* handlers, xi.roe.onRecordTrigger (params key is itemid; the hook runs only for an active SUCCESSFUL_SYNTHESIS record, so the overlay activates record 57; corrected survey-f8a8-w80), player:checkDistance, GetNPCByID, player:printToPlayer. Diadonour position from data/zones/west_ronfaure/npcs.yaml.",
       "staging": {
         "zone": 230,
         "pos": [
