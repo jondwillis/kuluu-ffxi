@@ -4415,7 +4415,7 @@
    "scenario": "Region Info > Colonization map with Coalition Rank and Bayld boxes",
    "status": "different",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ; menu reference: artifacts/parity-survey-61fc/w9/notes.md, pairs/ri12.png and ri11.png",
+   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ; menu reference: artifacts/parity-survey-61fc/w9/notes.md, pairs/ri12.png and ri11.png | 2026-12-03 docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member B1: reconfirmed with Bayld 123456 staged: reference draws the six Coalition Rank rows, Bayld value, area labels and player marker; Kuluu draws the map only.",
    "reason_class": "needs-fix",
    "reason": "Kuluu now opens Colonization but omits Coalition Rank entries and the Bayld value shown in the reference fixture. Compare exact values and framing with a matched fixture.",
    "identity": "november"
@@ -29130,6 +29130,73 @@
    "reason_class": "needs-fix",
    "reason": "Reference routes 69/41 to Window 1 and 40/110/112/122 to Window 2, reset by Log > Default; Kuluu has one log window.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign: Allied Notes row in the currencies menu with staged allied_notes",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.61.5",
+   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member R3",
+   "identity": "november",
+   "reason": "Same rows, order, values (Imperial Standing 12345, Allied Notes 1234) and help line; chrome differs only in font and box styling, within tolerance."
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign Region Info: 0x071 mode 2 partial packet (offset 13) is silent and the offset-26 header packet redraws boxes and markers",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.61.2",
+   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member R2",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: z00 alone draws nothing; offset-26 header draws Controlled Areas, Allied Notes 54321 and recoloured markers; later z13 recolours more. Kuluu receives the packets and draws nothing because it has no 0x071 mode 2 decoder."
+  },
+  {
+   "family": "content",
+   "scenario": "Besieged Region Info returns to the LSB zero state (Defend Al Zahbi, forces Lv 1 Defending) after the 0x05E shim is disabled and the zone changes",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.15",
+   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member R1",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the zero state after shim disable plus !zone 256; Kuluu Besieged page shows only the Orders and Battle Status headings in both states (no 0x05E decoder)."
+  },
+  {
+   "family": "content",
+   "scenario": "Al Zahbi siege cutscenes 12 and 13: music change (cs 13 plays 111; cs 12 plays 179 then restores 178)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.60",
+   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member A4b",
+   "identity": "november",
+   "reason": "Track sequence and switch points agree in both clients (Kuluu by 0x05F slot log, reference by .bgw open log)."
+  },
+  {
+   "family": "content",
+   "scenario": "Al Zahbi siege cutscenes 12 and 13: scene view at the first frame",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.1",
+   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member A4b",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu first frame shows a scene camera with a large orange object near the camera; the reference first frame shows the normal world view. Same camera-route mechanism as the cutscenes 5 to 11 scene-view row."
+  },
+  {
+   "family": "content",
+   "scenario": "Besieged 0x05F music slots in Al Zahbi by day: slot 8 ignored, day slot switches, night slot does not switch",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.60",
+   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member A5",
+   "identity": "november",
+   "reason": "Slot selection agrees; packet-to-transition delay reference 2 s, Kuluu 3 s, inside the 3 s GM spacing."
+  },
+  {
+   "family": "audio",
+   "scenario": "Besieged and Al Zahbi music tracks 142 and 178 play",
+   "status": "different",
+   "bead": "kuluu-next-zm81.33",
+   "evidence": "docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member A5",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens and plays music142 and music178; Kuluu fails to decode both (invalid block size 0) and plays nothing."
   }
  ]
 }
