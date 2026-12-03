@@ -1,0 +1,65 @@
+{
+ "bead": "kuluu-next-vxne.39",
+ "gap": 209,
+ "identities": {
+  "reference": "patched build /Users/jon/src/xi-ref-userdir commit 5c2bf16 (pin 4cb22de + ffxiuser-dir.patch), exe sha256 5cf346a8ae7e3be5e273a73e019984dcd47c8748825fbcef3a2cec9f27be9e89, game 30261102_0, scripts/run-reference.py --reference-profile baseline --ffxiuser-dir /tmp/kuluu-ffxiuser (log: [recomp] ffxiuser -> /private/tmp/kuluu-ffxiuser), 1280x720, control port 54800, char Trialar (40), live_verified false",
+  "kuluu": "target/debug/kuluu, scripts/run-client.py default minimal-ui profile (menu-profile enhanced), key-drive 55800, char Trialak (41); prohibited.txt copied to the isolated HOME Library/Application Support/kuluu/ffxiuser/. Kuluu allowed.txt is not read.",
+  "host": "MacBookPro.lan macOS 27, xi-trial server, Bastok Mines, 2026-12-02/03, actor survey-19ec-tf2"
+ },
+ "lists": {
+  "prohibited.txt": "kuluutermx\\n(i)kuluufold\\n(n)kuluutextonly\\n (UTF-8, no BOM, LF)",
+  "allowed.txt": "kuluutermx ok\\n"
+ },
+ "cases": [
+  {
+   "id": "on-needs-allowed",
+   "scenario": "Term Filter On with prohibited.txt present and allowed.txt absent",
+   "reference": "Prints 'Unable to find allowed.txt. Create \\ffxiuser in allowed.txt to activate the Term Filter.' (pink, mode 123). No prohibited.txt line. Filtering then does not drop lines (six shout/say lines shown). Static spec said allowed.txt loads only after prohibited.txt and was optional; observed it is required.",
+   "kuluu": "Reads only prohibited.txt; no allowed.txt line.",
+   "verdict": "different",
+   "frames": [
+    "artifacts/survey-19ec-tf2/A_on_apply_ref.png"
+   ]
+  },
+  {
+   "id": "on-drops-filtered-shouts",
+   "scenario": "On, both lists present. Kuluu client sends /shout lines; reference observes",
+   "reference": "Dropped: shout 'test kuluutermx test', 'test KULUUFOLD test' and 'test kuluufold test' (the (i) entry), 'test kuluutextonly test' ((n) entry). Shown: 'test kuluutermx ok test' (allowed.txt wins), say 'test kuluutermx test' (say not filtered), shout 'test plainword test'. chat_log seq 30-32 only. Option 0xce read 1; lists loaded: 4 prohibited entries, 2 allowed.",
+   "kuluu": "Reference sends the same lines; Kuluu with On applied and prohibited.txt present shows all seven (screenshots K_on_*.png). No filtering.",
+   "verdict": "different",
+   "frames": [
+    "artifacts/survey-19ec-tf2/A_on_shout_ref.png",
+    "artifacts/survey-19ec-tf2/K_on_strip.png"
+   ]
+  },
+  {
+   "id": "dno-replaces-filtered-shouts",
+   "scenario": "Display Name Only, same lines",
+   "reference": "Filtered shouts (termx, KULUUFOLD, kuluufold, kuluutextonly) print 'Trialak :  ***This message has been deleted.***' (info icon, mode 10); the allowed line, say and plainword lines print normally.",
+   "kuluu": "Shows 'Trialar : test kuluutermx test' unchanged; DNO loads no list.",
+   "verdict": "different",
+   "frames": [
+    "artifacts/survey-19ec-tf2/A_dno_ref.png",
+    "artifacts/survey-19ec-tf2/K_dno_c.png"
+   ]
+  },
+  {
+   "id": "off-shows-all",
+   "scenario": "Off, same lines",
+   "reference": "All seven lines shown (chat_log seq 41-47).",
+   "kuluu": "Not captured in Kuluu with Off and the lists present (Kuluu showed every line in On and DNO, so Off is expected to match); no scorecard row recorded.",
+   "verdict": "reference-only",
+   "frames": [
+    "artifacts/survey-19ec-tf2/A_off_shout_ref.png"
+   ]
+  },
+  {
+   "id": "yell-note",
+   "scenario": "/y yell line",
+   "reference": "Not delivered to the observer in Bastok Mines under either filter state, so yell was not observed.",
+   "kuluu": "n/a",
+   "verdict": "unobserved"
+  }
+ ],
+ "note": "Kuluu /s sends say, not shout: use /shout. Slash-line trial order was reference-observer (Kuluu sends) then Kuluu-observer (reference sends)."
+}

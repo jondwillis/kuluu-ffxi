@@ -4257,7 +4257,9 @@
    ],
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xce Off 0 (default)/On 1/Display Name Only 2. Loads prohibited.txt then allowed.txt from \\ffxiuser (UTF-8, <=0x23f0 bytes); on failure reverts to Off with the message. Filters incoming shout, yell and Assist J/E only, skips GM lines. On drops the line; DNO shows 'Name : ***This message has been deleted.***'. Recipe needs a host mounting guest C:\\ffxiuser with prohibited.txt='TERM'; shout, yell and say 'test TERM test'.",
    "observation_2026_12_02": "survey-e1c4-ye 2026-12-01: blocked on the reference side: \\ffxiuser/prohibited.txt is not mounted by the recomp VFS; adapter request kuluu-next-vxne.39.",
-   "needs": "kuluu-next-vxne.39"
+   "observation_2026_12_03": "survey-19ec-tf2 2026-12-03: observed with the patched reference (--ffxiuser-dir). On drops shouts matching prohibited.txt entries ((i) and (n) forms), allowed.txt wins, say is unfiltered; Display Name Only prints 'Name :  ***This message has been deleted.***'; On also needs allowed.txt. Kuluu filters nothing. Three needs-fix rows (owner kuluu-next-vxne.42); yell and Kuluu Off capture residual. Evidence docs/term-filter-paired-observations-20261203.json.",
+   "state_2026_12_03": "scored 2026-12-03: filtering effect rows recorded as different/needs-fix; residual: yell kind unobserved (not delivered in Bastok Mines), Kuluu Off with lists not captured",
+   "needs": "kuluu-next-vxne.42"
   },
   {
    "family": "config",

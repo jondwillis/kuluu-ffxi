@@ -27151,6 +27151,36 @@
    "reason_class": "needs-fix",
    "reason": "Reference draws a Reive Momentum gauge after the 0x075 row; Kuluu draws nothing. Kuluu lacks the widget (f6s0.27.62).",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Term Filter On with prohibited.txt and allowed.txt present drops shout and assist lines containing listed terms, honours (i) and (n) entries, lets allowed.txt entries through and leaves say unfiltered",
+   "status": "different",
+   "bead": "kuluu-next-vxne.42",
+   "evidence": "docs/term-filter-paired-observations-20261203.json; artifacts/survey-19ec-tf2; reference patched build 5c2bf16 baseline profile with --ffxiuser-dir, Kuluu target/debug/kuluu minimal-ui profile; november identity",
+   "identity": "november",
+   "reason": "The reference dropped four of seven lines (plain, (i) folded both cases, (n) text-only) and showed the allowed, say and plain lines. Kuluu showed all seven: it reads prohibited.txt bytes and has no matcher. Owner kuluu-next-vxne.42.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Term Filter Display Name Only replaces filtered shout lines with 'Name :  ***This message has been deleted.***'",
+   "status": "different",
+   "bead": "kuluu-next-vxne.42",
+   "evidence": "docs/term-filter-paired-observations-20261203.json; artifacts/survey-19ec-tf2; reference patched build 5c2bf16 baseline profile with --ffxiuser-dir, Kuluu target/debug/kuluu minimal-ui profile; november identity",
+   "identity": "november",
+   "reason": "The reference replaced the filtered lines; Kuluu showed them unchanged and loads no list for this choice. Owner kuluu-next-vxne.42.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Term Filter On needs allowed.txt as well as prohibited.txt; a missing allowed.txt prints 'Unable to find allowed.txt.' and its \\ffxiuser line",
+   "status": "different",
+   "bead": "kuluu-next-vxne.42",
+   "evidence": "docs/term-filter-paired-observations-20261203.json; artifacts/survey-19ec-tf2; reference patched build 5c2bf16 baseline profile with --ffxiuser-dir, Kuluu target/debug/kuluu minimal-ui profile; november identity",
+   "identity": "november",
+   "reason": "The reference printed the allowed.txt line with prohibited.txt present; Kuluu checks only prohibited.txt. Corrects the earlier static note that allowed.txt was optional. Owner kuluu-next-vxne.42.",
+   "reason_class": "needs-fix"
   }
  ]
 }
