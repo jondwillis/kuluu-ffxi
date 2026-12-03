@@ -1,0 +1,289 @@
+{
+ "bead": "kuluu-next-bobe",
+ "gap": 731,
+ "date": "2026-12-03",
+ "actor": "survey-4ce9-w10",
+ "summary": "Paired trial on xi-trial. The reference header matched the static precedence prediction in every captured state. Kuluu draws only the red ? for new adventurer, so T4,T5,T6a,T6b,T8,T9,T10b differ (needs-fix, D1/D2 in the bead). T1,T2,T3,T10a,T11 matched. T7 and the synthetic-only cases were not run (routed to ak76).",
+ "identities": {
+  "host": "Mac mini JonathaMini8044.lan (load 10-30 on 8 CPUs during the run)",
+  "game": "30261102_0 (FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb per reference/baseline.json)",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, scripts/run-reference.py --reference-profile baseline --accept-agreement; manifests launches/baseline-r8x49du9 (R) and baseline-h6uy2up5 (S) under reference/xi-on-anything/build/milestone-evidence; live_verified false",
+  "kuluu_commit": "5019e07e2663a710129acd03a924a4bb4c27c194 (main HEAD after sync was 91556368; target/debug/kuluu already current, cargo Finished in 0.8 s)",
+  "kuluu_exe_sha256": "dbbfd6ef152af4ea24fdfa8c52ba0d57eb02560ccb36981d24a6c3d9eee8a5d7",
+  "server": "xi-trial shared LSB containers (LSB 73e01519), per-character flags only, no server lock",
+  "kuluu_launch": "scripts/run-client.py --executable target/debug/kuluu --menu-profile baseline, minimal-ui graphics (Reference Minimum 30 FPS), KULUU_WINDOW_HIDDEN=1 FFXI_WINDOW_SIZE=1280x720, key-drive 54371",
+  "reference_settings": "baseline profile, 1280x720 windowed, dummy audio; Target window at bottom right of the frame; no enhancement, texture pack or addon beyond the launcher control addon",
+  "packet_tap": "custom Lua tap on R (artifacts/survey-4ce9-w10/drv/tap2.py): last 0x00D per charid and last 0x037 as hex in tap2-<state>.json; tap-<state>.json are the stock arrival-count tap. tap2-T10b.json holds the end state of T10 only"
+ },
+ "fixture": {
+  "R": "reference Shadecheck (charid 7, account jwref1102, control port 54370)",
+  "K": "Kuluu Shadenative (charid 8, account jwnat1102, key-drive 54371)",
+  "S": "REFERENCE client Surveyfivr (charid 17, account sv5ref1114, control port 54372). Deviation from the run sheet: S was planned as a minimal Kuluu client, but the host-capacity gate never admitted a third Kuluu client (exit 75 after 900 s at load 17-33 above the 16 ceiling). A reference S was admitted, so /anonymous, /away and /mentor ran in the reference client.",
+  "zone": "Bastok Mines 234. R,K,S at !pos 75/77/76 -16 -137.1 for T1-T10; R,K moved to !pos 52/53 0.9 -106 for T11 (Zopago, index 144). The zone geometry at the first position rendered as empty grey; nameplates and Target windows were unaffected.",
+  "T0_db_rows": "artifacts/survey-4ce9-w10/t0_rows_final.txt: charid 7,8,17 gmlevel 5, mentor 0, settings 0/0/134217728 (0x8000000 = DisplayHeadOffFlg bit), char_flags all zero, playtime 131-132 h (below the 240 h auto-clear)",
+  "leases": "pair pool gave jwref1102 + jwnat1102; the kuluu-pool call returned the already-held jwnat1102, so S was leased by explicit account sv5ref1114; reference ports 54370 and 54372"
+ },
+ "ordered_inputs_log": "artifacts/survey-4ce9-w10/inputs.log (timestamped)",
+ "states": [
+  {
+   "state": "T1",
+   "description": "S clean, both viewers target S",
+   "inputs": [
+    "R,K /target Surveyfivr"
+   ],
+   "expected_header_glyph": "none",
+   "reference_glyph": "none",
+   "kuluu_glyph": "none",
+   "verdict": "matched",
+   "reason_class": null,
+   "reference_matches_static_prediction": true,
+   "server_flags_seen_by_R_packet_tap": "f1=00028200 f3=00800100 (no flags; linkshell bit only)",
+   "frames": {
+    "reference": "artifacts/survey-4ce9-w10/ref/bobe-T1-R.png",
+    "kuluu": "artifacts/survey-4ce9-w10/kuluu/bobe-T1-K.png",
+    "side_by_side_crop": "artifacts/survey-4ce9-w10/sheet-T1.png"
+   }
+  },
+  {
+   "state": "T2",
+   "description": "new adventurer",
+   "inputs": [
+    "S: !exec player:setNewPlayer(true)"
+   ],
+   "expected_header_glyph": "? (0xA1)",
+   "reference_glyph": "red ? at header top-right",
+   "kuluu_glyph": "red ? at header top-right",
+   "verdict": "matched",
+   "reason_class": null,
+   "reference_matches_static_prediction": true,
+   "server_flags_seen_by_R_packet_tap": "Flags3 b23 newadv=1, f3=00800100",
+   "frames": {
+    "reference": "artifacts/survey-4ce9-w10/ref/bobe-T2-R.png",
+    "kuluu": "artifacts/survey-4ce9-w10/kuluu/bobe-T2-K.png",
+    "side_by_side_crop": "artifacts/survey-4ce9-w10/sheet-T2.png"
+   }
+  },
+  {
+   "state": "T3",
+   "description": "new + /anonymous on",
+   "inputs": [
+    "S: /anonymous on"
+   ],
+   "expected_header_glyph": "? (anon has no glyph)",
+   "reference_glyph": "red ?; name text turns blue",
+   "kuluu_glyph": "red ?; name text turns blue",
+   "verdict": "matched",
+   "reason_class": null,
+   "reference_matches_static_prediction": true,
+   "server_flags_seen_by_R_packet_tap": "Flags1 b12 anon=1, f1=00029200, newadv=1",
+   "frames": {
+    "reference": "artifacts/survey-4ce9-w10/ref/bobe-T3-R.png",
+    "kuluu": "artifacts/survey-4ce9-w10/kuluu/bobe-T3-K.png",
+    "side_by_side_crop": "artifacts/survey-4ce9-w10/sheet-T3.png"
+   }
+  },
+  {
+   "state": "T4",
+   "description": "new + mentor",
+   "inputs": [
+    "S: /anonymous off",
+    "S: !setmentor 1",
+    "S: /mentor on"
+   ],
+   "expected_header_glyph": "mentor (0xA2)",
+   "reference_glyph": "mentor globe M glyph",
+   "kuluu_glyph": "red ?",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "reference_matches_static_prediction": true,
+   "server_flags_seen_by_R_packet_tap": "Flags3 b24 mentor=1 f3=01800100, newadv=1",
+   "frames": {
+    "reference": "artifacts/survey-4ce9-w10/ref/bobe-T4-R.png",
+    "kuluu": "artifacts/survey-4ce9-w10/kuluu/bobe-T4-K.png",
+    "side_by_side_crop": "artifacts/survey-4ce9-w10/sheet-T4.png"
+   }
+  },
+  {
+   "state": "T5",
+   "description": "new + away",
+   "inputs": [
+    "S: /mentor off",
+    "S: /away"
+   ],
+   "expected_header_glyph": "away (0x90)",
+   "reference_glyph": "away speech-bubble-dots glyph",
+   "kuluu_glyph": "red ?",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "reference_matches_static_prediction": true,
+   "server_flags_seen_by_R_packet_tap": "Flags1 b14 away=1 f1=0002c200, newadv=1",
+   "frames": {
+    "reference": "artifacts/survey-4ce9-w10/ref/bobe-T5-R.png",
+    "kuluu": "artifacts/survey-4ce9-w10/kuluu/bobe-T5-K.png",
+    "side_by_side_crop": "artifacts/survey-4ce9-w10/sheet-T5.png"
+   }
+  },
+  {
+   "state": "T6a",
+   "description": "new + GM visible level 7 (!togglegm)",
+   "inputs": [
+    "S: /online",
+    "S: !togglegm"
+   ],
+   "expected_header_glyph": "GM level 7 glyph (0x99)",
+   "reference_glyph": "GM glyph (grey sphere with red mark); name text pink",
+   "kuluu_glyph": "red ?",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "reference_matches_static_prediction": true,
+   "server_flags_seen_by_R_packet_tap": "Flags1 b24-26 gm level=7 f1=07028200, newadv=1; Flags2 b28 hide=0",
+   "frames": {
+    "reference": "artifacts/survey-4ce9-w10/ref/bobe-T6a-R.png",
+    "kuluu": "artifacts/survey-4ce9-w10/kuluu/bobe-T6a-K.png",
+    "side_by_side_crop": "artifacts/survey-4ce9-w10/sheet-T6a.png"
+   }
+  },
+  {
+   "state": "T6b",
+   "description": "new + GM visible level 3",
+   "inputs": [
+    "S: !exec player:setVisibleGMLevel(3)"
+   ],
+   "expected_header_glyph": "GM level 3 glyph (0x95)",
+   "reference_glyph": "GM glyph (blue sphere); name text light blue",
+   "kuluu_glyph": "red ?",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "reference_matches_static_prediction": true,
+   "server_flags_seen_by_R_packet_tap": "gm level=3 f1=03028200, newadv=1",
+   "frames": {
+    "reference": "artifacts/survey-4ce9-w10/ref/bobe-T6b-R.png",
+    "kuluu": "artifacts/survey-4ce9-w10/kuluu/bobe-T6b-K.png",
+    "side_by_side_crop": "artifacts/survey-4ce9-w10/sheet-T6b.png"
+   }
+  },
+  {
+   "state": "T8",
+   "description": "away + GM level 7",
+   "inputs": [
+    "S: !exec player:setVisibleGMLevel(7)",
+    "S: /away"
+   ],
+   "expected_header_glyph": "away (0x90)",
+   "reference_glyph": "away glyph (GM glyph not shown)",
+   "kuluu_glyph": "red ?",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "reference_matches_static_prediction": true,
+   "server_flags_seen_by_R_packet_tap": "away=1 gm=7 f1=0702c200 newadv=1",
+   "frames": {
+    "reference": "artifacts/survey-4ce9-w10/ref/bobe-T8-R.png",
+    "kuluu": "artifacts/survey-4ce9-w10/kuluu/bobe-T8-K.png",
+    "side_by_side_crop": "artifacts/survey-4ce9-w10/sheet-T8.png"
+   },
+   "deviation": "!togglegm would have turned the visible level off (T6b left it at 3), so level 7 was set with setVisibleGMLevel(7)"
+  },
+  {
+   "state": "T9",
+   "description": "away + GM 7 + anon + mentor + new (all but GM-hide)",
+   "inputs": [
+    "S: /anonymous on",
+    "S: !setmentor 1",
+    "S: /mentor on"
+   ],
+   "expected_header_glyph": "away (0x90)",
+   "reference_glyph": "away glyph; name text pink (GM colour over anon blue)",
+   "kuluu_glyph": "red ?",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "reference_matches_static_prediction": true,
+   "server_flags_seen_by_R_packet_tap": "f1=0702d200 f3=01800100: anon=1 away=1 gm=7 mentor=1 newadv=1 hide=0",
+   "frames": {
+    "reference": "artifacts/survey-4ce9-w10/ref/bobe-T9-R.png",
+    "kuluu": "artifacts/survey-4ce9-w10/kuluu/bobe-T9-K.png",
+    "side_by_side_crop": "artifacts/survey-4ce9-w10/sheet-T9.png"
+   }
+  },
+  {
+   "state": "T10a",
+   "description": "self target with new adventurer (0x037 path)",
+   "inputs": [
+    "S: setVisibleGMLevel(0), /online, /anonymous off, /mentor off",
+    "R: !exec player:setNewPlayer(true); R /target <me>",
+    "K: !exec player:setNewPlayer(true); K /target Shadenative"
+   ],
+   "expected_header_glyph": "? (0xA1)",
+   "reference_glyph": "red ? on own header (Shadecheck)",
+   "kuluu_glyph": "red ? on own header (Shadenative)",
+   "verdict": "matched",
+   "reason_class": null,
+   "reference_matches_static_prediction": true,
+   "server_flags_seen_by_R_packet_tap": "viewer own state not decoded per frame",
+   "frames": {
+    "reference": "artifacts/survey-4ce9-w10/ref/bobe-T10a-R.png",
+    "kuluu": "artifacts/survey-4ce9-w10/kuluu/bobe-T10a-K2-K.png",
+    "side_by_side_crop": "artifacts/survey-4ce9-w10/sheet-T10a-K2.png"
+   },
+   "deviation": "K '/target <me>' did not change the Kuluu target (header still showed S, frame kuluu/bobe-T10a-K.png, sheet-T10a.png); '/target Shadenative' (own name) selected self. Separate Kuluu finding: /target <me> is not resolved."
+  },
+  {
+   "state": "T10b",
+   "description": "self target new + away",
+   "inputs": [
+    "R /away",
+    "K /away"
+   ],
+   "expected_header_glyph": "away (0x90)",
+   "reference_glyph": "away glyph on own header",
+   "kuluu_glyph": "red ?",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "reference_matches_static_prediction": true,
+   "server_flags_seen_by_R_packet_tap": "R 0x037 pkt 0x28 b7 away=1 (00640980); K away confirmed in R tap: K 0x00D f1=0000c200 away=1",
+   "frames": {
+    "reference": "artifacts/survey-4ce9-w10/ref/bobe-T10b-R.png",
+    "kuluu": "artifacts/survey-4ce9-w10/kuluu/bobe-T10b-K.png",
+    "side_by_side_crop": "artifacts/survey-4ce9-w10/sheet-T10b.png"
+   }
+  },
+  {
+   "state": "T11",
+   "description": "town NPC target (Zopago, Bastok Mines index 144)",
+   "inputs": [
+    "R,K /online",
+    "R,K !pos 52 0.9 -106 234",
+    "K /target Zopago",
+    "R control-port target index 144"
+   ],
+   "expected_header_glyph": "none",
+   "reference_glyph": "none",
+   "kuluu_glyph": "none",
+   "verdict": "matched",
+   "reason_class": null,
+   "reference_matches_static_prediction": true,
+   "server_flags_seen_by_R_packet_tap": "0x00E never writes the flags",
+   "frames": {
+    "reference": "artifacts/survey-4ce9-w10/ref/bobe-T11-R.png",
+    "kuluu": "artifacts/survey-4ce9-w10/kuluu/bobe-T11-K.png",
+    "side_by_side_crop": "artifacts/survey-4ce9-w10/sheet-T11.png"
+   },
+   "deviation": "R '/target Zopago' via chat_send did not select the NPC twice; control-port target index 144 was used for R. Viewers still had new adventurer on."
+  }
+ ],
+ "reference_vs_static_prediction": "All 12 captured rows matched the bead's precedence prediction: mentor beats new (T4), away beats mentor/GM/anon (T5,T8,T9), GM glyph by level (7 grey sphere, 3 blue sphere), anon has no glyph (T3 only turns the name blue), town NPC shows none (T11).",
+ "not_run": [
+  "T7 new+GM-hide (Flags2 b28, synthetic only, routed to ak76)",
+  "0x33 bit1, bazaar under ?, seeking, auto-party, allegiance 8/9 and besieged, marker 11, NPC away sub-values (synthetic only)",
+  "Q1 server refresh replacing injected state (needs lock server)"
+ ],
+ "residual_branches": [
+  "Kuluu NPC and GM nameplate states (D3, D5) and the 0xA9 Ballista override not observed in the Kuluu header",
+  "D6 icon offset: both glyphs sit top-right above the name; Kuluu icon is slightly right and higher; undecided until measured",
+  "Kuluu /target <me> does not retarget self (T10a)"
+ ],
+ "cleanup": {
+  "restore": "S: /anonymous off, /online, /mentor off, !setmentor 0, setVisibleGMLevel(0), setNewPlayer(true) (T0 value). R,K: /online, setVisibleGMLevel(0), setNewPlayer(true) equals T0. All three clients /shutdown, owned processes verified gone.",
+  "final_db_rows": "artifacts/survey-4ce9-w10/final_rows.txt: charid 7,8,17 gmlevel 5 mentor 0 settings 0/0/134217728, char_flags all zero, equal to T0",
+  "leases_released": "released all: jwref1102, jwnat1102, sv5ref1114, reference-port 54370 and 54372"
+ }
+}
