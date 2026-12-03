@@ -757,6 +757,69 @@ class SeasonalEventFixtures(unittest.TestCase):
                     self.assertRegex(key, r'^XI_[A-Z]+_[A-Z0-9_]+$')
 
 
+class LoginServerMessageFixtures(unittest.TestCase):
+    """Login-time s2c 0x04D server message fixtures (kuluu-next-f6s0.32.3.3)."""
+
+    IDS = ('login-servmes-0x04d-one-fragment', 'login-servmes-0x04d-two-fragments')
+
+    @staticmethod
+    def fragments(message):
+        """Split a message as LSB 0x04d_fragments_servmes.cpp does: 236 data bytes for each fragment."""
+        total = len(message.encode()) + 1
+        count, offset = 0, 0
+        while offset < total:
+            offset += min(236, total - offset)
+            count += 1
+        return count
+
+    def test_fixtures_are_settings_overlays_in_the_lobby_bundle(self):
+        registry = provider.load_registry()
+        for fixture_id in self.IDS:
+            item = provider.fixture(registry, fixture_id)
+            self.assertEqual(item['kind'], 'settings-overlay')
+            self.assertEqual(item['lock_bundle'], 'kuluu-next-2xn8')
+            self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+            self.assertEqual(list(item['settings']), ['XI_MAIN_SERVER_MESSAGE'])
+            self.assertIn('0x04B', item['layout_source'])
+            self.assertIn('kuluu-session/src/server_message.rs', item['layout_source'])
+
+    def test_messages_fit_compose_and_the_settings_loader(self):
+        registry = provider.load_registry()
+        for fixture_id in self.IDS:
+            message = provider.fixture(registry, fixture_id)['settings']['XI_MAIN_SERVER_MESSAGE']
+            self.assertTrue(message.isascii())
+            self.assertFalse(set(message) & set('"$\\\n\r'), fixture_id)
+            with self.assertRaises(ValueError):
+                float(message)
+
+    def test_fragment_counts_match_the_recorded_values(self):
+        registry = provider.load_registry()
+        expected = {self.IDS[0]: 1, self.IDS[1]: 2}
+        for fixture_id, count in expected.items():
+            item = provider.fixture(registry, fixture_id)
+            message = item['settings']['XI_MAIN_SERVER_MESSAGE']
+            self.assertEqual(self.fragments(message), count, fixture_id)
+            self.assertEqual(item['events']['fragments'], count)
+            self.assertEqual(item['events']['bytes_with_terminator'], len(message.encode()) + 1)
+
+    def test_settings_stage_only_when_selected_and_the_gap_lists_them(self):
+        registry = provider.load_registry()
+        saved = os.environ.pop('XI_SURVEY_SETTINGS', None)
+        try:
+            self.assertEqual(provider.settings_lines(registry), [])
+            os.environ['XI_SURVEY_SETTINGS'] = self.IDS[1]
+            lines = provider.settings_lines(registry)
+            self.assertEqual(len(lines), 2)
+            self.assertTrue(lines[1].startswith('      XI_MAIN_SERVER_MESSAGE: "Synthetic notice'))
+        finally:
+            os.environ.pop('XI_SURVEY_SETTINGS', None)
+            if saved is not None:
+                os.environ['XI_SURVEY_SETTINGS'] = saved
+        gap = next(g for g in registry['gaps'] if g['owner_bead'] == 'kuluu-next-f6s0.32.3.2')
+        for fixture_id in self.IDS:
+            self.assertIn(fixture_id, gap['also_fixtures'])
+
+
 class FellowAndGardenFixtures(unittest.TestCase):
     """Fellow and Mog Garden provider fixtures (survey-485f-h3)."""
 

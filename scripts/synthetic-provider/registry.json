@@ -12851,6 +12851,66 @@
       "lock_bundle": "kuluu-next-57fz"
     },
     {
+      "id": "login-servmes-0x04d-one-fragment",
+      "kind": "settings-overlay",
+      "census_gaps": [
+        "Server maintenance or shutdown warning messages"
+      ],
+      "owner_bead": "kuluu-next-f6s0.32.3.3",
+      "settings": {
+        "XI_MAIN_SERVER_MESSAGE": "Synthetic notice: the server will be taken down for maintenance in 30 minutes. Please log out in time."
+      },
+      "commands": [
+        "python3 scripts/synthetic_provider.py lock acquire --settings login-servmes-0x04d-one-fragment --ttl 4h --note kuluu-next-2xn8",
+        "docker exec xi-survey-map-1 printenv XI_MAIN_SERVER_MESSAGE   # expect the notice text on the lock server",
+        "Launch both clients to the map (character select to zone-in) after the hold starts; the server sends the notice when each client requests it during zone-in, once for each login",
+        "Zone change and /servmes later in the same session fetch it again; compare the first login print and, separately, /servmes"
+      ],
+      "layout_source": "Delivery: the client asks with c2s 0x04B (GP_CLI_COMMAND_FRAGMENTS, Command 1, value1 1 = server message, value2 language) and the map server answers with s2c 0x04D (GP_SERV_COMMAND_FRAGMENTS::SERVMES) built from xi.server.getServerMessage, which returns xi.settings.main.SERVER_MESSAGE for English. Sources: LSB 73e01519 src/map/packets/c2s/0x04b_fragments.cpp, src/map/packets/s2c/0x04d_fragments_servmes.h and .cpp, scripts/globals/server.lua, settings/default/main.lua, src/common/settings.cpp (XI_<FILE>_<KEY> override, non-numeric values stay strings). Body after the 4-byte packet header: u8 Command (1 first fragment, 2 later), i8 Result 1, u8 value1 1, u8 value2 language, i32 timestamp, i32 size_total (text length + 1 terminator), i32 offset, i32 data_size (at most 236), then the bytes. The Kuluu decoder kuluu-session/src/server_message.rs reassembles the same 20-byte header. The recomp handler was not read: the packet is encoded by the unmodified LSB server, so no layout is taken from recomp output.",
+      "events": {
+        "message": "Synthetic notice: the server will be taken down for maintenance in 30 minutes. Please log out in time.",
+        "bytes_with_terminator": 103,
+        "fragments": 1
+      },
+      "staging": {
+        "note": "Any character and zone. The text prints at login after the welcome line, so the clients must be launched after lock acquire names this fixture; a character already online shows nothing new until its next login."
+      },
+      "limits": "One fragment. Colour, line wrapping and chat mode of the login message are compared; the text is staged, not retail. The reference may print it before or after other login lines; compare order against an unstaged login of the same build.",
+      "probe_variant": "The wording is arbitrary trial text, not a retail or LSB maintenance notice. Plain ASCII without quote, dollar, backslash or newline characters, so the compose environment line stays literal. The text must not be a number or the loader parses it as a double.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-2xn8"
+    },
+    {
+      "id": "login-servmes-0x04d-two-fragments",
+      "kind": "settings-overlay",
+      "census_gaps": [
+        "Server maintenance or shutdown warning messages"
+      ],
+      "owner_bead": "kuluu-next-f6s0.32.3.3",
+      "settings": {
+        "XI_MAIN_SERVER_MESSAGE": "Synthetic notice, part one: the server will be taken down for maintenance in 30 minutes. Please finish what you are doing and log out in time. Synthetic notice, part two: this text is longer than one 0x04D fragment, so the client must ask for the rest of it. Synthetic notice, part three: the end of this message is the word FINISHED."
+      },
+      "commands": [
+        "python3 scripts/synthetic_provider.py lock acquire --settings login-servmes-0x04d-two-fragments --ttl 4h --note kuluu-next-2xn8",
+        "docker exec xi-survey-map-1 printenv XI_MAIN_SERVER_MESSAGE   # expect the notice text on the lock server",
+        "Launch both clients to the map (character select to zone-in) after the hold starts; the server sends the notice when each client requests it during zone-in, once for each login",
+        "Zone change and /servmes later in the same session fetch it again; compare the first login print and, separately, /servmes"
+      ],
+      "layout_source": "Delivery: the client asks with c2s 0x04B (GP_CLI_COMMAND_FRAGMENTS, Command 1, value1 1 = server message, value2 language) and the map server answers with s2c 0x04D (GP_SERV_COMMAND_FRAGMENTS::SERVMES) built from xi.server.getServerMessage, which returns xi.settings.main.SERVER_MESSAGE for English. Sources: LSB 73e01519 src/map/packets/c2s/0x04b_fragments.cpp, src/map/packets/s2c/0x04d_fragments_servmes.h and .cpp, scripts/globals/server.lua, settings/default/main.lua, src/common/settings.cpp (XI_<FILE>_<KEY> override, non-numeric values stay strings). Body after the 4-byte packet header: u8 Command (1 first fragment, 2 later), i8 Result 1, u8 value1 1, u8 value2 language, i32 timestamp, i32 size_total (text length + 1 terminator), i32 offset, i32 data_size (at most 236), then the bytes. The Kuluu decoder kuluu-session/src/server_message.rs reassembles the same 20-byte header. The recomp handler was not read: the packet is encoded by the unmodified LSB server, so no layout is taken from recomp output.",
+      "events": {
+        "message": "Synthetic notice, part one: the server will be taken down for maintenance in 30 minutes. Please finish what you are doing and log out in time. Synthetic notice, part two: this text is longer than one 0x04D fragment, so the client must ask for the rest of it. Synthetic notice, part three: the end of this message is the word FINISHED.",
+        "bytes_with_terminator": 335,
+        "fragments": 2
+      },
+      "staging": {
+        "note": "Any character and zone. The text prints at login after the welcome line, so the clients must be launched after lock acquire names this fixture; a character already online shows nothing new until its next login."
+      },
+      "limits": "Two fragments (237 to 472 bytes with terminator). Tests that both clients request the second fragment at offset 236 and print the joined text once. Do not select both settings fixtures in one hold: they set the same variable.",
+      "probe_variant": "The wording is arbitrary trial text, not a retail or LSB maintenance notice. Plain ASCII without quote, dollar, backslash or newline characters, so the compose environment line stays literal. The text must not be a number or the loader parses it as a double.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-2xn8"
+    },
+    {
       "id": "festive-moogle-pell-redeem",
       "kind": "gm-command",
       "census_gaps": [
@@ -26398,8 +26458,12 @@
       "owner_bead": "kuluu-next-f6s0.32.3.2",
       "fixture_group": "session-account-service",
       "fixture_kind": "gm-command",
-      "route": "Lock server GM commands '!exec player:messageSystem(8,30)', '(35,30)' and '(257)' to '(259)' print the maintenance and shutdown lines; the login-time server message is the 0x04D SERVER_MESSAGE fragment set through the map or login setting. Paired capture in lock bundle kuluu-next-2xn8 (system-message-probes in docs/lobby-session-paired-observations-20261128.json is the earlier GM-exec trial).",
-      "limits": "Text and colour only. A real timed shutdown broadcast and the disconnect after it are server behaviour; LSB has no timed announcement script."
+      "route": "Lock server GM commands '!exec player:messageSystem(8,30)', '(35,30)' and '(257)' to '(259)' print the maintenance and shutdown lines; the login-time server message is the 0x04D SERVER_MESSAGE fragment set through the map or login setting. Paired capture in lock bundle kuluu-next-2xn8 (system-message-probes in docs/lobby-session-paired-observations-20261128.json is the earlier GM-exec trial). Login-time message: lock acquire --settings login-servmes-0x04d-one-fragment (or -two-fragments) sets XI_MAIN_SERVER_MESSAGE; the clients then request it with c2s 0x04B at zone-in (kuluu-next-f6s0.32.3.3).",
+      "limits": "Text and colour only. A real timed shutdown broadcast and the disconnect after it are server behaviour; LSB has no timed announcement script.",
+      "also_fixtures": [
+        "login-servmes-0x04d-one-fragment",
+        "login-servmes-0x04d-two-fragments"
+      ]
     },
     {
       "scenario": "Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",

@@ -95,6 +95,10 @@ It is opt-in per hold: `lock acquire --settings harvest-festival-2005-settings`,
 For Harvest Festival, check both map container variables with the registry command before pairing.
 Verify activation on the first treat trade to Phamelise through her dialogue and the Costume effect.
 
+The login server message is the same route. The client sends c2s 0x04B at zone-in and the map server answers with s2c 0x04D fragments of `xi.settings.main.SERVER_MESSAGE`.
+`login-servmes-0x04d-one-fragment` and `login-servmes-0x04d-two-fragments` set `XI_MAIN_SERVER_MESSAGE` (one fragment, then two).
+Name one of them in `lock acquire --settings`, then launch both clients. Each login prints the notice once. Do not select both.
+
 ## Recipe
 
 ```sh
