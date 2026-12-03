@@ -7600,7 +7600,7 @@
    "owner_bead": "kuluu-next-f6s0.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: paired 2026-12-02 (survey-485f-w42): gts-13 persistence scored (reference persists, Kuluu does not) and gts-7 scored on Kuluu; slope snap gts-12 still open (no slope reached, marker legible only as a large ring) | Earlier: partial: paired 2026-12-02 (gts-1..6, 8..11 scored); slope snap gts-12, increment change while open gts-7, persistence gts-13 open",
+   "state": "partial: 2026-12-02 (survey-f8a8-w58) cursor opened on the reference by /ma \"Geo-Regen\" <st> but no sloped ground reached; gts-12 still open | Earlier: partial: paired 2026-12-02 (survey-485f-w42): gts-13 persistence scored (reference persists, Kuluu does not) and gts-7 scored on Kuluu; slope snap gts-12 still open (no slope reached, marker legible only as a large ring) | Earlier: partial: paired 2026-12-02 (gts-1..6, 8..11 scored); slope snap gts-12, increment change while open gts-7, persistence gts-13 open",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "reachable_on_xi_trial": "yes: ground-target spells (e.g. GEO Geo-spells) via !changejob GEO 99",
@@ -12972,7 +12972,7 @@
    "owner_bead": "kuluu-next-f6s0.28",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static rule and surface paths recorded (docs/item-badge-research-20261202.md, zz35 be97ac0f, zz38 424092c6); paired trial on kuluu-next-558 open",
+   "state": "partial: 2026-12-02 (survey-f8a8-w58) Items-menu detail card paired: Alt-only matched; order (Alt, Rare, Ex) and augmented-item Alt gate different, needs-fix kuluu-next-zdd.116. Auction, Check, Delivery, Shop and Equipment cards and the delivery send list still unpaired (kuluu-next-558) | Earlier: partial: static rule and surface paths recorded (docs/item-badge-research-20261202.md, zz35 be97ac0f, zz38 424092c6); paired trial on kuluu-next-558 open",
    "reason": "The update adds an icon for items deliverable to another character on the same account. Identify each reference surface, compare eligible and ineligible items, and inspect the item state after opening and cancelling delivery.",
    "evidence": "Official retail feature lead only. No pinned reference observation or paired current-source Kuluu capture is recorded.",
    "triage": {
@@ -12988,7 +12988,13 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [client-local xi-trial]: Launch group I of h33 (two same-account characters). Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: client item-detail badge (reference shows All-Rare-Ex); code address not found. Related rows: Level Sync equipment detail card badge order, 'items: Rare and Ex tags in the item description'.",
-   "observation_2026_12_02": " | zz35 be97ac0f: badge builder 0x1013e050; Alt = DAT flag 0x0010, drawn left of Aug/Rare/Ex/Tmp, skipped with Tmp and for augmented 0x0800 items lacking 0x0001; Kuluu order/gates differ (zdd.116); delivery/bazaar path open (kuluu-next-558.1). | zz38 424092c6: delivery, post1 and bazaar hover all reach the shared iteminfo card through setter 0x1013f600 (Tmp never applies there); post2 has no item card; Kuluu inline badges in Delivery are a placement guess."
+   "observation_2026_12_02": " | zz35 be97ac0f: badge builder 0x1013e050; Alt = DAT flag 0x0010, drawn left of Aug/Rare/Ex/Tmp, skipped with Tmp and for augmented 0x0800 items lacking 0x0001; Kuluu order/gates differ (zdd.116); delivery/bazaar path open (kuluu-next-558.1). | zz38 424092c6: delivery, post1 and bazaar hover all reach the shared iteminfo card through setter 0x1013f600 (Tmp never applies there); post2 has no item card; Kuluu inline badges in Delivery are a placement guess.",
+   "scorecard_rows": [
+    "delivery: Items menu detail card: Alt badge alone on an Alt-only item ('A' egg)",
+    "delivery: Items menu detail card: Alt, Rare, Ex badge order on a Rare, Ex, Alt item (Jeunoan tree)",
+    "delivery: Items menu detail card: badges on an augmented Ex item (Regular Maze Monger ball)"
+   ],
+   "needs": "kuluu-next-558"
   },
   {
    "family": "map",
@@ -13059,7 +13065,7 @@
    "owner_bead": "kuluu-next-67jg",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static rule recorded (docs/sun-lens-flare-research-20261202.md); paired lock trial queued on kuluu-next-fk50.101",
+   "state": "partial: 2026-12-02 (survey-f8a8-w58) Selbina west Vana 16:58 at a matched camera: reference glow above the cliff line, Kuluu none (row needs-fix kuluu-next-fk50.94); no disc or flare element visible in either, elements and occlusion stay on kuluu-next-fk50.101 | Earlier: partial: static rule recorded (docs/sun-lens-flare-research-20261202.md); paired lock trial queued on kuluu-next-fk50.101",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "reachable_on_xi_trial": "yes: any outdoor zone, daytime via !addtime (lease server:lock on the lock server)",
@@ -13077,7 +13083,8 @@
    "static_triage_2026_12_01": "survey-e1c4-wp static recomp triage (pin 4cb22de, game 30261102_0): class a: 'suny' immediate 0x796e7573 used in 0x10168af0, 0x102442e0, 0x102470a0, 0x1018bd70, 0x1023ad30. Midday trial in a lock bundle (!addtime).",
    "observation_2026_12_02": "survey-e1c4-yi static: flare from DAT weather sheets, depth-buffer box W/16xH/16 (64 samples), full-screen glare g=max(0,1-2r/3)*0.5*count/1024 Kuluu lacks, no horizon gate (Kuluu altitude>0), off-screen top glow is the sun1 dome. Rows wait for the paired trial (fk50.101). | survey-e1c4-yy lock trial (docs/sun-flare-water-paired-observations-20261202.json, cc2b43f9): sun-a cloud-covered sun matched; sun-c low sun glare (ref overlay 11,11,11,255) seen but pitch and clock unmatched, re-trial; scenarios 1-11 otherwise unobserved (load, pitch cap 18.75 deg, clock skew 10-20 min after !addtime)",
    "scorecard_rows": [
-    "world-render: sun flare: Selbina dock, sun about 31 deg up in the west behind the sky cloud layer: no disc, no flare and no full-screen glare in either client"
+    "world-render: sun flare: Selbina dock, sun about 31 deg up in the west behind the sky cloud layer: no disc, no flare and no full-screen glare in either client",
+    "world-render: Sun-side sky glow with the sun just above the cliff line (Selbina west, Vana 16:58, matched camera)"
    ],
    "observation_2026_12_02_w11": "survey-f8a8-w11: West Ronfaure at Vana 13:26 was heavy overcast on both clients, so no sun disk or flare existed to compare; the case needs clear weather from the lock server (fk50.101, bundle 8nbt). docs/world-zones-w11-paired-observations-20261202.json scenario S1."
   },
@@ -17979,14 +17986,17 @@
    "owner_bead": "kuluu-next-dwfc.8.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: needs a trace or pixel-flow measure of each cloud layer; evidence docs/outdoor-sky-cloud-drift-paired-observations-20261202.json",
+   "state": "partial: 2026-12-02 (survey-f8a8-w58) rate and direction paired at Selbina: same rightward direction, reference about 2 to 3 times faster, needs-fix kuluu-next-dwfc.8.6. Layer identity and the time base remain untraced | Earlier: open: needs a trace or pixel-flow measure of each cloud layer; evidence docs/outdoor-sky-cloud-drift-paired-observations-20261202.json",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h64 (EN-C2)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Sun eased colour, Sun lens flare, Cloud UV scroll' (survey-f8a8-w26)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Cloud canopy UV flow rate and direction at a matched sky view (Selbina, 40 s phase correlation)"
+   ],
+   "needs": "kuluu-next-dwfc.8.6"
   },
   {
    "family": "world-render",
