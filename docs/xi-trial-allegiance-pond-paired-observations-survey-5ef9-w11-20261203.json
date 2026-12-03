@@ -1,0 +1,245 @@
+{
+ "actor": "survey-5ef9-w11",
+ "date": "2026-12-03",
+ "beads": [
+  "kuluu-next-f6s0.27.2",
+  "kuluu-next-fk50.15.3"
+ ],
+ "recipe": "docs/xi-trial-groups-runsheet-survey-5ef9-20261203.md sections 1 and 2",
+ "identities": {
+  "host": "MacBookPro.lan (macOS Darwin 27.0.0); trial server xi-trial (shared, no server:lock); load 7.6 to 8.5 on 10 CPUs at launch",
+  "game": "30261102_0 (build/game-installs/30261102_0)",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (reference/xi-on-anything HEAD)",
+   "profile": "run-reference.py --reference-profile baseline --accept-agreement, control port 54460; launch log shows nameplates as the game draws them scale 1x1, frame-rate divisor 2 (30 fps), audio no-device, 1280x720. The launch directory baseline-r1najlgx was removed on exit, so reference-profile.json was not retained. Config > Advanced not opened.",
+   "build": "build/reference-november (reference/baseline.json FFXiMain.dll d809ebe3...)"
+  },
+  "kuluu": {
+   "executable": "/Users/jon/src/kuluu/target/debug/kuluu (prebuilt, mtime 2026-12-03 12:32, not rebuilt; another worker ran the same file concurrently)",
+   "sha256": "56dab6d0385fa32aa4cb4f762b13e9fc0519121c6c52ca788224b09a8d957b5f",
+   "git_commit": "54ff784a055f48709eb144c2bb9ffdfb9cfe05b1 (repository HEAD at launch; the binary predates the working tree, which had uncommitted edits in ffxi-event and kuluu-session, so the exact source commit of the build is not proven)",
+   "profile": "run-client.py --menu-profile baseline --graphics-profile minimal-ui (Reference Minimum, 30 FPS, UI Scale 1.0), key-drive 127.0.0.1:55460, agent socket /tmp/kuluu-w11.sock"
+  },
+  "characters": "Shadecheck (charid 7, account jwref1102, reference client) and Shadenative (charid 8, account jwnat1102, Kuluu client); Hume, gmlevel 5; leased as a pair for kuluu-next-f6s0.27.2 (survey-5ef9-w11)",
+  "frames_dir": "artifacts/survey-5ef9-w11/ (git-ignored; frames not committed)",
+  "restore": "BEFORE.sql dump (charid 7,8, accid 1004,1005) restored with gen_restore.py; chars now pos_zone 234 52/0.872/-106 and 53/0.872/-106 as before, gmlevel 5 unchanged, no accounts_sessions rows. Allegiance 1 and visible GM level 0 set on both before shutdown (chat lines confirmed 'allegiance to Player')."
+ },
+ "input_notes": {
+  "staging": "GM lines typed through reference control chat_send (reference) and agent-socket chat kind 0 (Kuluu), each once, 2.5 s apart. Fixture started in Bastok Mines (234); both moved to Southern San d'Oria (230) with '!pos -0.5 -4.5 2 230' (reference) and '!pos 1.9 -4.5 2 230' (Kuluu, 2.4 yalms east), then a second in-zone !pos each. Both characters stood in view of each other; names white with '?' marker at allegiance 1 (frame t0).",
+  "visible_gm": "Initial visible GM level was 0 (white names). '!togglegm' gave the level-7 badge and colour (no chat reply in the reference log); '!exec player:setVisibleGMLevel(3)' gave the level-3 blue badge; '!exec player:setVisibleGMLevel(0)' restored.",
+  "targeting": "Reference: control keys tab; the cycle was Lanqueron, Shadenative, Auction Counter, so two Tabs from the cycle start select the remote character ('/target <name>' set nothing). Kuluu: key-drive Tab selected id 7 (the reference character), confirmed by world_input target.id."
+ },
+ "trials": [
+  {
+   "id": "T298",
+   "gap": "nameplate: Nameplate GM flag precedence over team allegiance colour",
+   "inputs": "Allegiance Kuluu char 2, reference char 3 (!setallegiance n <own name>). Then both visible GM level 7 (!togglegm). Then control at allegiance 1 with level 7 (both clients). Then team 2/3 again with level 3. Then control at allegiance 1 with level 3.",
+   "frames": {
+    "team_only_2_3": [
+     "artifacts/survey-5ef9-w11/g298-s2-k2r3-ref.png",
+     "artifacts/survey-5ef9-w11/g298-s2-k2r3-kul.png"
+    ],
+    "gm7_with_team": [
+     "artifacts/survey-5ef9-w11/g298-s3-gm-toggle-ref.png",
+     "artifacts/survey-5ef9-w11/g298-s3-gm-toggle-kul.png"
+    ],
+    "gm7_allegiance1_control": [
+     "artifacts/survey-5ef9-w11/g298-s3c-gm-allegiance1-control-ref.png",
+     "artifacts/survey-5ef9-w11/g298-s3c-gm-allegiance1-control-kul.png"
+    ],
+    "gm3_with_team": [
+     "artifacts/survey-5ef9-w11/g298-s4-gmlvl3-team-ref.png",
+     "artifacts/survey-5ef9-w11/g298-s4-gmlvl3-team-kul.png"
+    ],
+    "gm3_allegiance1_control": [
+     "artifacts/survey-5ef9-w11/g298-s4c-gmlvl3-allegiance1-control-ref.png",
+     "artifacts/survey-5ef9-w11/g298-s4c-gmlvl3-allegiance1-control-kul.png"
+    ]
+   },
+   "result": "different",
+   "observed": {
+    "reference": "Team colour and nation crest win over the GM flag for both the remote plate and the own plate: with GM level 7 and with level 3, allegiance 2 reads red with red crest, allegiance 3 reads yellow (own plate) or blue (remote) with crest, and no GM badge appears. At allegiance 1 the same GM flag draws a GM badge and GM colour (level 7 pink with dark badge, level 3 blue badge and blue name) on both plates, so the flag was active.",
+    "kuluu": "The remote plate shows the GM badge and GM colour over the team value: allegiance 3 with level 7 gives a dark GM badge and pink name instead of the blue team name; allegiance 3 with level 3 gives the blue level-3 badge. The own plate shows no GM badge or colour at all: at allegiance 1 with level 7 or 3 it stays a white name with the '?' marker, while the reference own plate shows the GM badge."
+   }
+  },
+  {
+   "id": "T299",
+   "gap": "nameplate: Conflict team colour in the target window and minimap",
+   "inputs": "Pairs (Kuluu char, reference char) = (2,3),(3,4),(4,5),(5,6),(6,2). Each client targeted the other character and kept the target across the allegiance changes. Target window and minimap cropped at each pair. Then the Kuluu character moved 8 yalms east of the reference character (!pos 7.5 -4.5 2) at (2,3), and again at allegiance 1 as control.",
+   "frames": {
+    "tab_step": [
+     "artifacts/survey-5ef9-w11/g299-t1-team-k2r3-ref.png",
+     "artifacts/survey-5ef9-w11/g299-t1-team-k2r3-kul.png"
+    ],
+    "pairs": [
+     [
+      "artifacts/survey-5ef9-w11/g299-t-k2r3-ref.png",
+      "artifacts/survey-5ef9-w11/g299-t-k2r3-kul.png"
+     ],
+     [
+      "artifacts/survey-5ef9-w11/g299-t-k3r4-ref.png",
+      "artifacts/survey-5ef9-w11/g299-t-k3r4-kul.png"
+     ],
+     [
+      "artifacts/survey-5ef9-w11/g299-t-k4r5-ref.png",
+      "artifacts/survey-5ef9-w11/g299-t-k4r5-kul.png"
+     ],
+     [
+      "artifacts/survey-5ef9-w11/g299-t-k5r6-ref.png",
+      "artifacts/survey-5ef9-w11/g299-t-k5r6-kul.png"
+     ],
+     [
+      "artifacts/survey-5ef9-w11/g299-t-k6r2-ref.png",
+      "artifacts/survey-5ef9-w11/g299-t-k6r2-kul.png"
+     ]
+    ],
+    "minimap_8_yalms": [
+     "artifacts/survey-5ef9-w11/g299-m-8y-k2r3-ref.png",
+     "artifacts/survey-5ef9-w11/g299-m-8y-k2r3-kul.png"
+    ],
+    "minimap_8_yalms_allegiance1": [
+     "artifacts/survey-5ef9-w11/g299-m-8y-a1-control-ref.png",
+     "artifacts/survey-5ef9-w11/g299-m-8y-a1-control-kul.png"
+    ]
+   },
+   "result": "matched",
+   "observed": {
+    "target_window": "The target name draws in the team colour in both clients for values 2..6 (red, blue, yellow, blue/teal, green); hue matched by eye, RGB not measured. The reference also draws a nation crest next to the 'Target' label (red lion, gear, tree, bird, green lion); Kuluu draws the '?' marker for every value.",
+    "minimap": "Both clients draw the other character as a blue dot at the right bearing and distance (east is up in the reference frames, west is down in the Kuluu frame) and the dot stays the same blue for allegiance 1 and 2..6. Neither colours the dot by team. Kuluu drew fewer green NPC dots than the reference in the same view (1 against 3); that is outside this gap."
+   }
+  },
+  {
+   "id": "T-pond",
+   "gap": "world-render: Still pond water surface: La Theine pond (!pos 13.1 20.8 104.6 102)",
+   "inputs": "'!pos 13.1 20.8 104.6 102' plus a second in-zone !pos on both characters; chase cameras set to pitch about 0 (Kuluu key-drive camera, reference right-drag). Then a probe at '!pos 13.1 20.8 -104.6 102' (negated z).",
+   "environment": "Vana time 15:20 to 16:20, rain in both clients (HUD rain icon). The sheet precondition (07:00 to 17:00, no rain) failed and !setweather is not allowed on xi-trial. Vana dusk (17:00) fell within minutes, so no wait was attempted.",
+   "frames": {
+    "gap_pose_default": [
+     "artifacts/survey-5ef9-w11/p0-default-ref.png",
+     "artifacts/survey-5ef9-w11/p0-default-kul.png"
+    ],
+    "gap_pose_pitch0": [
+     "artifacts/survey-5ef9-w11/p1-pitch0-rot0-ref.png",
+     "artifacts/survey-5ef9-w11/p1-pitch0-rot0-kul.png"
+    ],
+    "negz_probe": [
+     "artifacts/survey-5ef9-w11/p2-negz-ref.png",
+     "artifacts/survey-5ef9-w11/p2-negz-kul.png"
+    ]
+   },
+   "result": "not-run",
+   "observed": {
+    "gap_pose": "Both clients report ground height 31.70 at the pose (requested y 20.8). The avatar stands on dry rock at the bottom of a basin with grass and trees on the rim. A horizon view in Kuluu (four yaws) and in the reference (after dragging the camera down to the horizon) shows no water in either client. No pond surface is framed.",
+    "negz_probe": "At z -104.6 the reference holds y 20.8 and floats over a grey fog plane; Kuluu drops to the floor (y -1.51, z -106.7) on a grass slope. This is the floorless-pose problem already tracked as kuluu-next-9wsn and kuluu-next-73is; no equal eye exists."
+   }
+  }
+ ],
+ "scoring": [
+  {
+   "gap_scenario": "Nameplate GM flag precedence over team allegiance colour",
+   "result": "different",
+   "rows": [
+    {
+     "text": "nameplate: GM flag against team colour on a remote PC (allegiance 2..6, visible GM level 7 and 3)",
+     "status": "different",
+     "proposed": true
+    },
+    {
+     "text": "nameplate: Own nameplate GM badge and colour from the visible GM level",
+     "status": "different",
+     "proposed": true
+    }
+   ],
+   "reason_class": "needs-fix",
+   "paired_part": "Remote plate: Kuluu char at allegiance 2 and reference char at 3, visible GM level 7 and 3 on both, with allegiance-1 controls at both levels. Own plate at allegiance 1 and at 2/3 under both GM levels.",
+   "residual_branches": [
+    "Allegiance values 4, 5 and 6 under a GM flag (only 2 and 3 staged)",
+    "GM levels 4, 5 and 6 (only 7 and 3 staged)",
+    "Packet-level confirmation of the flags (no 0x00D tap taken); the reference side reads as team colour winning, matching conflict-nameplate-colour-research-20261202.md finding F3 selector order",
+    "Own-plate GM draw may come from a flags packet Kuluu does not read for self; not traced"
+   ],
+   "needs": [],
+   "evidence": [
+    "docs/xi-trial-allegiance-pond-paired-observations-survey-5ef9-w11-20261203.json",
+    "artifacts/survey-5ef9-w11/g298-* (git-ignored)"
+   ],
+   "new_kuluu_defect": {
+    "title": "Nameplate: team colour and crest must win over GM colour for PCs, and the own plate must draw the GM flag",
+    "description": "Reference (baseline, pin 4cb22de1, xi-trial): for a remote PC and for the own plate, a team allegiance 2..6 colour and nation crest are drawn even when the character has a visible GM level (7 or 3); the GM badge and colour appear only at allegiance 1. Kuluu: (a) a remote PC with allegiance 3 and visible GM level 7 or 3 draws the GM badge and GM colour instead of the team colour; (b) the own plate never draws the GM badge or colour, at allegiance 1 or otherwise, while the reference draws it at allegiance 1. Fix the selector order in kuluu-render/src/nameplate_color.rs (team above GM for PCs) and publish the self visible GM level to the own plate. Repro: !setallegiance 3 <name> on the observed character, !togglegm or !exec player:setVisibleGMLevel(3) on it, compare frames. Frames in artifacts/survey-5ef9-w11/g298-s3* and g298-s4*. Related: kuluu-next-f6s0.27.2.8 (own plate colour), .10 (crest glyph)."
+   }
+  },
+  {
+   "gap_scenario": "Conflict team colour in the target window and minimap",
+   "result": "matched",
+   "rows": [
+    {
+     "text": "nameplate: Conflict team colour in the target window name (allegiance 2..6)",
+     "status": "matched",
+     "proposed": true
+    },
+    {
+     "text": "nameplate: Conflict team colour in the minimap (PC dot is not team coloured)",
+     "status": "matched",
+     "proposed": true
+    },
+    {
+     "text": "nameplate: Conflict: nation crest glyph on team nameplates",
+     "status": "different",
+     "existing": true,
+     "note": "Existing row (kuluu-next-f6s0.27.2.10, needs-fix). The same crest-versus-'?' difference shows beside the 'Target' label; add this as evidence to the existing row."
+    }
+   ],
+   "reason_class": null,
+   "paired_part": "Target window name colour for values 2..6 on the remote character in both directions; minimap PC dot at 2.4 and 8 yalms, allegiance 1 and 2..6.",
+   "residual_branches": [
+    "Targeting the own character",
+    "Party colour in the target window (existing party row)",
+    "Codes 0x22..0x27 and 0x29..0x2B (provider needed)",
+    "Minimap NPC dot count and ellipse scale differ between clients (not a team-colour question)"
+   ],
+   "needs": [],
+   "evidence": [
+    "artifacts/survey-5ef9-w11/g299-* (git-ignored)"
+   ],
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "Still pond water surface: La Theine pond (!pos 13.1 20.8 104.6 102)",
+   "result": "not-run",
+   "rows": [
+    {
+     "text": "world-render: Still pond water surface: La Theine pond at !pos 13.1 20.8 104.6 102: colour, scroll and opacity",
+     "status": "unpaired",
+     "proposed": true
+    }
+   ],
+   "reason_class": null,
+   "paired_part": "None. The pose frames a dry basin floor in both clients; no pond surface is visible.",
+   "residual_branches": [
+    "Find a pond position with a floor, or a free-height eye matched in both clients (kuluu-next-9wsn, kuluu-next-73is)",
+    "Repeat in daytime without rain; no weather control on xi-trial, so wait for natural clear weather between Vana 07:00 and 17:00"
+   ],
+   "needs": [
+    "kuluu-next-73is",
+    "kuluu-next-9wsn"
+   ],
+   "evidence": [
+    "artifacts/survey-5ef9-w11/p0-*, p1-*, p2-* (git-ignored)"
+   ],
+   "new_kuluu_defect": null
+  },
+  {
+   "gap_scenario": "NPC allegiance team colour in nameplates",
+   "result": "not-run",
+   "rows": [],
+   "reason_class": null,
+   "paired_part": "Skipped by instruction (gap 301, needs kuluu-next-ak76).",
+   "residual_branches": [],
+   "needs": [
+    "kuluu-next-ak76"
+   ],
+   "evidence": [],
+   "new_kuluu_defect": null
+  }
+ ]
+}
