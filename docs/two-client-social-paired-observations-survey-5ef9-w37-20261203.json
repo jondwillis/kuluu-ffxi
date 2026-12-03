@@ -1,0 +1,21 @@
+{
+ "worker": "survey-5ef9-w37",
+ "date": "2026-12-03",
+ "bead": "kuluu-next-1yjl.20",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "shared xi-trial",
+  "characters": {"reference": "Surveyref (charid 9, account svref1111)", "kuluu": "Surveynat (charid 10, account svnat1111)"},
+  "reference_build": "build/reference-november (standard), not launched"
+ },
+ "setup_log": [
+  "Leased pair svref1111/svnat1111 (lease acquired without wait).",
+  "Pre-launch check found two orphaned reference clients still logged in as svref1111 (the leased reference account): PID 5829 (build/reference-november, started 14:20, data-port socket 58430 established, no control listener) and PID 69784 (xi-ref-chatwin, started 14:47, the w33 leftover at the character list, sockets to 58430 and 58001).",
+  "xi-trial-map-1 logged 'map_decipher_packet: bad packet from <192.168.97.1> (charid 9)' roughly every 2.5 s through 22:49:07 UTC (116 charid 9 lines in 60 min). Those lines are consistent with a leftover client or duplicate session on charid 9 sending packets under a stale session key, not with host load.",
+  "Stopped before launch: the orphan PIDs belong to earlier workers, the run rules allow stopping only own PIDs, and a second login on svref1111 would reproduce the FFXI-4001/3001 drop."
+ ],
+ "needs": "A coordinator or human must end PID 5829 and PID 69784, then clear stale accounts_sessions rows for accounts 1006/1007 before a re-run of the two-client-social group.",
+ "scoring": [],
+ "rows_added": [],
+ "residuals_added": []
+}
