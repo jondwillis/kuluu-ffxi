@@ -13106,7 +13106,7 @@
    "owner_bead": "kuluu-next-6fme",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: static rule and Kuluu comparison recorded (rows on 6fme.1); melee hits and kill paired 2026-12-02 (survey-485f-w64, zero motor output in both); weapon skill, spell and force-feedback-off comparison open (no nonzero source reached) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); live envelope with a connected pad, 0x5F action list and sequence-track source open",
+   "state": "partial: call-tag vibration paired 2026-12-02 (survey-f8a8-w14; row different, needs-fix); force-feedback-off reference observed, Kuluu side open; weapon skill, spell and effect-source rumble open (no reachable source) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); melee hits and kill paired 2026-12-02 (survey-485f-w64, zero motor output in both); weapon skill, spell and force-feedback-off comparison open (no nonzero source reached) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); live envelope with a connected pad, 0x5F action list and sequence-track source open",
    "triage": {
     "fixture_group": "gamepad",
     "reachable_on_xi_trial": "yes: any zone; weapon skills and large spells on a training mob. Host forwarding of XInputSetState is unverified.",
@@ -16938,7 +16938,7 @@
    "owner_bead": "kuluu-next-vxne.8.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-f8a8-w14): row \"input: pad R1 opens the Software Keyboard when Config > Misc. 4 is Full\" different, needs-fix (vxne.8.9); Compact is greyed in the reference | Earlier: open",
    "reason": "Enter text with a gamepad under Off, Full and Compact; record the keyboard window layout on both clients. Needs a gamepad input route in both clients.",
    "residual_of": "config: Config > Misc. 4: Software Keyboard Off, Full and Compact with keyboard text entry",
    "triage": {

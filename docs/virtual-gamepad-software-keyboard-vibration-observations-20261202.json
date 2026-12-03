@@ -1,0 +1,50 @@
+{
+  "session": "survey-f8a8-w14",
+  "date": "2026-12-02",
+  "identity": {
+    "host": "Mac mini (JonathaMini8044.lan)",
+    "reference": "xi-on-anything pin 4cb22de, game 30261102_0, baseline profile, patched clone xi-ref-vpad (virtual-gamepad.patch), app sha256 2f2139e713ed0a6a",
+    "reference_settings": "--controller-trial-seed; padmode000 1,1,0,0,0,1 (force feedback on); 1,0,0,0,0,1 for the force-feedback-off launch; --rumble-log",
+    "kuluu": "target/debug/kuluu sha256 3892f7add010, built 2026-12-02 16:03, minimal-ui 30 FPS 1280x720, key-drive gamepad seam; main not exactly HEAD",
+    "characters": "Surveythrr and Surveythrn, La Theine Plateau; no fixture edits"
+  },
+  "evidence_dir": "artifacts/survey-f8a8-w14 (untracked screenshots and rumble logs)",
+  "observations": [
+    {
+      "id": "pad-software-keyboard",
+      "reference": "With Config > Misc. 4 Software Keyboard set to Full, pad R1 (pad function 12) opens menu keypadus; the on-screen keyboard takes pad text entry. Compact is greyed. Screenshots ref/sk1-sk3.png.",
+      "kuluu": "No software keyboard. R1 opens nothing; the key-drive R1 press only wrote a screenshot (side effect of the seam, not a feature).",
+      "status": "different",
+      "reason_class": "needs-fix",
+      "beads": ["kuluu-next-vxne.8.9", "kuluu-next-vxne.8.10", "kuluu-next-vxne.8.3"]
+    },
+    {
+      "id": "call-tag-vibration",
+      "reference": "Party chat <call> and <callN> pulse the pad: 2 s two-burst pattern at motor 18748 (about 29%). <scallN> never pulses. <ncallN> pulses only for the local sender or a sender within 4 yalms. Say and self-chat tags gave no pulse. Log ref/call_trial.txt.",
+      "kuluu": "No call-tag source and no rumble readback (key-drive rumble query is a stub returning no events).",
+      "status": "different",
+      "reason_class": "needs-fix",
+      "beads": ["kuluu-next-6fme.1", "kuluu-next-wuti"]
+    },
+    {
+      "id": "force-feedback-off",
+      "reference": "With padmode field 2 off the game makes no XInputSetState calls at all; the rumble log stayed empty under the same call-tag trial (ref/call_ffoff.txt).",
+      "kuluu": "Comparison open: Kuluu gates vibration on the Kuluu-only GraphicsSettings.vibration and cannot report output.",
+      "status": "open",
+      "reason_class": "undecided",
+      "beads": ["kuluu-next-6fme.1"]
+    },
+    {
+      "id": "confirm-cancel-swap",
+      "reference": "Swap observed in earlier work.",
+      "kuluu": "Unreachable: the Config > Gamepad row does nothing, so no swap UI.",
+      "status": "open",
+      "reason_class": "undecided"
+    }
+  ],
+  "unreached": [
+    "Weapon skill, spell and effect-source vibration: the character cannot cast Titan (/ma command error) and job or spell changes need fixture edits.",
+    "Kuluu rumble readback: stub awaits kuluu-next-wuti."
+  ],
+  "kuluu_dwfc_7_8": "Already matched by survey-f8a8-w13 (docs/stick-held-through-event-paired-observations-20261202.json); not repeated."
+}
