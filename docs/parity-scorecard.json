@@ -26789,6 +26789,118 @@
     "reason_class": "needs-fix",
     "reason": "Both show a light pillar over a blue ring, then a round flash with rings, then nothing, and the target takes damage. The reference pillar is lime-green and its flash fills a large part of the frame with a white-yellow sphere. The Kuluu pillar is orange-gold and its flash is a smaller halo with thin rings. Camera distance differs (target about 4 yalms in the reference, about 5 in Kuluu), so flash size has lower confidence than the pillar tint.",
     "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Visitant status icon has no remaining-time label under it",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.71",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/cmp_t1.png, r_t0.png, k_t0.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "At confirm and 100 s later both clients draw the Visitant icon with no time label, while the other effects in the bar carry labels (reference 23m and 39m, Kuluu 20m). Same information and emphasis.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Atma Infusionist infusion confirm and result line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.48",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_a5.png, r_a6c.png, k_a5.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Both list Atma of the Lion, print the three effect lines (Triple Attack+: Major, Physical damage taken -: Minor, Lightning elemental attack +: Major), the line '100 cruor is required to infuse the Atma of the Lion.', Confirm and Cancel, then 'expends 100 cruor and is now infused with an Atma of the Lion!' (mode 142). Kuluu's tail of the result line was read only through a truncated scene summary.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Atma status icon after infusion",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.48",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_a6c.png, k_a5.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Both clients show a purple Atma icon beside the Visitant icon a few seconds after the result line.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea and Nyzul: NPC page text shown in a centred dialog window versus the reference log-only pages",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.82",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_a2.png, k_a3.png, k_n5.png, r_a2.png, r_a3.png, r_n3.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason_class": "undecided",
+   "reason": "Same text and order. Reference prints Atma effect, cost and Rune pages in the chat log with a continue arrow and shows only the choice menu bottom-left. Kuluu opens a centred titled window with 'Enter to continue' for each page and for the choice menus. Question: is a windowed page presentation inside the 0.9 tolerance, given the same text, order and keys? Not decided here.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: Rune of Transfer first click issues the runic disc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.72",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n2.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Both print 'New user confirmed. Issuing runic disc.' and 'Obtained key item: Runic disc.' (mode 142).",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: Rune of Transfer floor select menu and transfer confirm",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.72",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n3.png, r_n4.png, r_n6.png, k_n5.png, k_n7.png, k_n8.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Both print 'Runic disc confirmed. Please select a floor number.', then 'Select a floor.' with rows None. and 1., then 'Commencing transfer to Floor 1.' and the Yes/No 'Travel to Floor 1?'.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: Rune of Transfer activated menu 'Travel to the next floor?'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.72",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_m2.png, k_m1.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Both show Not yet., Exit the Assault area., Travel to the next floor. in that order after 'Floor 1 objective complete. Rune of Transfer activated.'.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: floor objective line after transfer",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.72",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_m4.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Floor 2 prints 'Objective: Eliminate specified enemies.' in both. Floor 1 shows 'all enemies' versus 'specified enemy' because the server picks the objective at random per run.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: no objective HUD or countdown on floors 1 and 2",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.72",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n7.png, r_m4.png, k_n10.png, k_m4.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason": "Neither client draws an objective panel or an instance timer; only the Vana'diel clock. LSB sends no countdown packet for this instance.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: 'Transfer complete. Welcome to Floor N.' line after a floor transfer",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.72.1",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_n7.png, r_m4.png, k_n10.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Transfer complete. Welcome to Floor 1.' and 'Floor 2.' (mode 146). Kuluu prints 'Data up to and including Floor 1 has been recorded on your Zeruhn report.' and 'Floor 2 ... recorded on your Palborough Mines logs.' in its place and no welcome line. A message id resolves to the wrong string on zone 77.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: 'Floor 1 objective complete. Rune of Transfer activated.' leading glyph",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.72",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/r_m1.png, kuluu-events.log (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason_class": "undecided",
+   "reason": "Text matches. The reference log shows a stray glyph in front of 'loor' (control bytes at the start of the string); Kuluu prints a clean 'Floor 1 ...'. Question: does the original client draw a glyph there, or is this a reference translation defect to investigate before settling?",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Kuluu chat log: 'Map markers: save failed' lines while idle",
+   "status": "different",
+   "bead": "kuluu-next-bx7b",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_s2.png, k_n10.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'Map markers: save failed (rename markers.json.tmp ... No such file or directory)' into the chat log every few seconds. The reference prints nothing. Kuluu defect, hides game lines.",
+   "identity": "november"
   }
  ]
 }

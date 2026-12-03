@@ -16876,7 +16876,7 @@
    "owner_bead": "kuluu-next-f6s0.27.71",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02",
    "residual_of": "content: content: Abyssea: per-kill light tier lines (!addlights)",
    "basis": "Residual of census gap 218 'Abyssea: visitant time HUD, lights and Atma' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -16887,7 +16887,11 @@
    },
    "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): reference half only: arrival lines, hidden 5-minute window, no Visitant icon before stones; Surveyor index 614 asks for traverser stones. Staged !addallatma, KI 1439-1441, 1271-1272, cruor. Resume: trade stones at the Surveyor (target by entity index), record icon and timer on both clients.",
    "observation_2026_12_02_w5": "survey-f8a8-w5 (docs/abyssea-visitant-atma-paired-observations-20261202.json): Surveyor Visitant request paired through Confirm. Item-name word missing on Kuluu (needs-fix, kuluu-next-f6s0.27.75). Open: Kuluu icon, status timer, /heal line (reference quit early).",
-   "observation_2026_12_02_w5_run2": "Run 2: icon paired (matched row); item word and /heal on lines differ (beads f6s0.27.75, f6s0.27.76). Open: status-window timer readout."
+   "observation_2026_12_02_w5_run2": "Run 2: icon paired (matched row); item word and /heal on lines differ (beads f6s0.27.75, f6s0.27.76). Open: status-window timer readout.",
+   "scorecard_rows": [
+    "content: Abyssea: Visitant status icon has no remaining-time label under it"
+   ],
+   "observation_2026_12_02_ic1": "survey-ic1 2026-12-02 (docs/instance-nyzul-atma-paired-observations-20261203.json): Visitant icon and time display paired on both clients (icon matched earlier, no timer label on either now). Open differences keep their own Beads: item word f6s0.27.75, /heal f6s0.27.76."
   },
   {
    "family": "content",
@@ -16895,7 +16899,7 @@
    "owner_bead": "kuluu-next-f6s0.27.48",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02",
    "residual_of": "content: content: Abyssea: per-kill light tier lines (!addlights)",
    "basis": "Residual of census gap 218 'Abyssea: visitant time HUD, lights and Atma' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -16906,7 +16910,12 @@
    },
    "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): Atma Infusionist index 616 located; menu not reached. Resume after the Visitant step.",
    "observation_2026_12_02_w5": "survey-f8a8-w5: not reached; reference client exited before the Infusionist menu. Resume at index 616 with the fixture already staged.",
-   "observation_2026_12_02_w5_run2": "Run 2: first menu paired (matched row). Atma list window and interact range are undecided rows. Open: completing an infusion and its lines."
+   "observation_2026_12_02_w5_run2": "Run 2: first menu paired (matched row). Atma list window and interact range are undecided rows. Open: completing an infusion and its lines.",
+   "scorecard_rows": [
+    "content: Abyssea: Atma Infusionist infusion confirm and result line",
+    "content: Abyssea: Atma status icon after infusion"
+   ],
+   "observation_2026_12_02_ic1": "survey-ic1 2026-12-02 (docs/instance-nyzul-atma-paired-observations-20261203.json): Atma infusion run on both clients (Atma of the Lion). List window and range differences already owned by yxn4.82 and f6s0.27.77. Purge and reinfuse not run."
   },
   {
    "family": "content",
@@ -16914,7 +16923,7 @@
    "owner_bead": "kuluu-next-f6s0.27.72",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02",
    "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
    "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
    "triage": {
@@ -16923,7 +16932,17 @@
     "discovered": "2026-12-02 survey-e1c4 split",
     "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 669. Recipe nyzul-salvage-instance (w22) plus script facts: floor 1 free floor, 9 s timer then setProgress(15) activates the Rune of Transfer; floor 2+ with !exec player:getInstance():setProgress(15) (unverified). xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
-   }
+   },
+   "scorecard_rows": [
+    "content: Nyzul Isle: Rune of Transfer first click issues the runic disc",
+    "content: Nyzul Isle: Rune of Transfer floor select menu and transfer confirm",
+    "content: Nyzul Isle: Rune of Transfer activated menu 'Travel to the next floor?'",
+    "content: Nyzul Isle: floor objective line after transfer",
+    "content: Nyzul Isle: no objective HUD or countdown on floors 1 and 2",
+    "content: Nyzul Isle: 'Transfer complete. Welcome to Floor N.' line after a floor transfer",
+    "content: Kuluu chat log: 'Map markers: save failed' lines while idle"
+   ],
+   "observation_2026_12_02_ic1": "survey-ic1 2026-12-02 (docs/instance-nyzul-atma-paired-observations-20261203.json): Nyzul floors 1 and 2 paired: Rune menus, objective lines and no HUD match; the welcome line differs (needs-fix f6s0.27.72.1). Floors 3+ and boss floors not run. Two undecided rows stay open on the scorecard (centred dialog pages; stray glyph on the objective-complete line)."
   },
   {
    "family": "content",
