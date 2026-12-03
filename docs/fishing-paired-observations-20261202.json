@@ -1,0 +1,77 @@
+{
+ "title": "Fishing paired observations: bite timer, early reel, fight clock, release delay, /logout in fight, disconnect, shadow with rod",
+ "date": "2026-12-02",
+ "actor": "survey-fish1",
+ "identity": {
+  "summary": "ref pin 4cb22de baseline profile (run-reference baseline-brnkjny5), game 30261102_0, runtime build/reference-november; Kuluu target/idx-survey-w35/debug/kuluu (main fd76dfae), run-client minimal-ui 30 FPS; xi-trial; Selbina bank (44.5,1.04142,-44.5) rot 64; Willow rod 17391 + Little Worm 17396; chars 13 Surveythrr (ref) and 14 Surveythrn (Kuluu), both Hume M; survey-fish1 2026-12-02, MacBookPro",
+  "host": "MacBookPro.lan",
+  "fixture": "sv3 pair (acc 1010/1011) leased; before dump artifacts/survey-fish1/fixture/before.sql, restore artifacts/survey-fish1/fixture/restore2.sql, after.sql equals before.sql except a transient foreign tmp_ table; skill row 20.0 added, bait qty 60 during run; restored. bd memory survey-fish1-fixture / survey-fish1-restored",
+  "method": "Reference: control port state poll about 20 Hz for status, chat_log, scripts/reference_packet_tap.py clock offset with a local packet_in tap (artifacts/survey-fish1/rtap.py) recording s2c 0x037 status and timer bytes, 0x115 body and 0x036 times. Kuluu: agent-socket events (collector artifacts/survey-fish1/agentcol.py) plus key-drive. c2s 0x110 sends are not observable on either side (reference tap is incoming only; Kuluu logs no sends), so send times are inferred from the server response.",
+  "reference_packet_tap_verdict": "Helps for s2c 0x037 and 0x115 arrival times (frame-stamped, shared monotonic clock). Does not see c2s 0x110. A local extension keeps body bytes (0x037 status at +0x30, timer u16 at +0x4A). Server sent timer 9 in every status 56 (b46 field 0)."
+ },
+ "cases": [
+  {
+   "id": "T1",
+   "gap": "Hook delay timing from s2c 0x037",
+   "reference": "0x037 status 56 carries timer 9 (u16 at +0x4A) every cast. 56 to 0x115 arrival 9.46-9.66 s (n=4); no-bite 62 at 9.76-10.77 s (median 10.06, n=22)",
+   "kuluu": "hook_delay 9 every cast. 56 to first fight line 9.1-9.51 s (n=5); no-bite 62 at 9.14-9.69 s (median 9.4, n=12)",
+   "verdict": "matched within 0.25 s on the fight response; no-bite status 62 is about 0.6 s later in the reference, which is server turnaround for the miss path, not a client countdown (Kuluu fight-response and miss differ by 0.3 s too). u8 versus u16 width not separable: the server never sends a timer above 255. Residual gap filed."
+  },
+  {
+   "id": "W",
+   "gap": "Early reel and cancel in the bite wait",
+   "reference": "Enter at 1.0 s: status 62 at 3.79 s after 56 (acts when the 3 s lockout ends). Enter at 5.0 s: 62 at +1.33 s after the press. Esc at 5.0 s: 62 at +1.34 s. Frames none (status trace artifacts/survey-fish1/ref/p2.jsonl)",
+   "kuluu": "Enter at 1 s, Enter at 5 s, Esc at 5 s: no effect, wait runs to the normal 9.1-9.7 s end (kuluu/p2.jsonl). FishingMachine::input returns unless State::Fighting.",
+   "verdict": "different, needs-fix kuluu-next-dwfc.2.4"
+  },
+  {
+   "id": "F1",
+   "gap": "Fight timeout",
+   "reference": "0x115 arrival to timeout message 30.74 s, to status 62 31.2-31.3 s (n=3 incl. one earlier). Time limit field 30",
+   "kuluu": "first fight line to timeout line 30.1-30.7 s (n=5)",
+   "verdict": "matched within 0.3 s"
+  },
+  {
+   "id": "F2",
+   "gap": "Fight warning",
+   "reference": "0x115 to warning message (3 packets) 24.74 s (n=1)",
+   "kuluu": "first fight line to warning line 23.15-23.94 s (mean 23.5, n=5)",
+   "verdict": "different about 1.2 s early, one reference sample; needs-fix kuluu-next-dwfc.2.5 asks for more reference samples"
+  },
+  {
+   "id": "F3",
+   "gap": "Fight texts",
+   "reference": "pulling line, good/bad/terrible feeling, 'You give up and reel in your line.' (Esc 3 s), 'Your line breaks.' (Enter 3 s, status 60), warning and 'You lost your catch.' (timeout)",
+   "kuluu": "same strings for the same inputs",
+   "verdict": "matched"
+  },
+  {
+   "id": "R1",
+   "gap": "Release delay after the result",
+   "reference": "62 to idle: no bite 3.58-3.85 s (n=19), give up 3.17 s, timeout 3.86-4.27 s (n=3). 60 (line break) to idle 5.31 s (n=2: 5.31, 5.31)",
+   "kuluu": "62 to idle: no bite 3.57-3.94 (n=12+), fight 62 3.56-3.98 (n=8); 60 to idle 3.50 s (n=2)",
+   "verdict": "62 results matched within 0.5 s (the 3.25 s constant plus server turnaround reproduces them); status 60 differs 5.3 versus 3.5 s, needs-fix kuluu-next-dwfc.2.5. Same race (Hume M) on both."
+  },
+  {
+   "id": "L1",
+   "gap": "/logout during the fight",
+   "reference": "typed 3+ s into the fight: 'You cannot use that command at this time.' (mode 123); fight continues to its normal end",
+   "kuluu": "typed in the fight (cmd without Escape): disconnected 'server logout state=1' about 3 s after fight start; bait consumed",
+   "verdict": "different, needs-fix kuluu-next-yxn4.86 (comment added). A first Kuluu attempt was invalid: the typing helper sent Escape first, which gave the fight up."
+  },
+  {
+   "id": "D1",
+   "gap": "Disconnect (client killed with SIGKILL) in each phase",
+   "reference": "killed 3 s into the wait, 3 s into the fight, and 1.2 s into the release result: after relogin arrival is idle (status 0) in Selbina with no gauge and /fish casts (56 reached each time)",
+   "kuluu": "killed 3 s into the wait and 3 s into the fight: relogin arrival idle in Selbina and /fish casts. Release phase not run on Kuluu (a relogin block of about 12-15 min per kill)",
+   "verdict": "wait and fight matched; release phase reference only, residual gap. Extra observation: the server refuses the character for about 12-15 min after a kill; the reference shows 'Error code: FFXI-3201 Same character is already logged in. Please wait a few minutes before trying to reconnect.' (frame artifacts/survey-fish1/ref/ref_login_block.png); Kuluu returned silently to the sign-in screen with no message (kuluu/kuluu_login_block.png). Packet-level absence of old-session 0x110 not captured (no send tap)."
+  },
+  {
+   "id": "S1",
+   "gap": "Ground shadow with the rod out (kuluu-next-7w8w)",
+   "reference": "while cast, the shadow includes the rod as a long thin line rising from the shadow's hand (ref/shadow_rod.png). Idle: rod not drawn, shadow is the body only (ref/shadow_idle.png)",
+   "kuluu": "while cast, shadow has body and arm only, no rod (kuluu/shadow_rod.png); idle matches (kuluu/shadow_idle.png). Kuluu also draws a 'Waiting for a bite' panel the reference does not (known row).",
+   "verdict": "different, needs-fix kuluu-next-7w8w. Weapon-drawn case not run (cannot engage while fishing). Config Shadows not changed: both at launch baseline."
+  }
+ ]
+}
