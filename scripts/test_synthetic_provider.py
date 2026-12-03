@@ -17,6 +17,8 @@ from unittest import mock
 from contextlib import redirect_stdout
 
 ROOT = Path(__file__).resolve().parents[1]
+# The pinned LSB checkout that build-image uses; vendor/server has no git history.
+LSB_SOURCE = Path(os.environ.get('XI_LSB_SOURCE') or ROOT / 'build/lsb-server')
 spec = importlib.util.spec_from_file_location('synthetic_provider', ROOT / 'scripts/synthetic_provider.py')
 provider = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(provider)
@@ -1091,12 +1093,12 @@ class TransportAndEinherjarFixtures(unittest.TestCase):
     """Transport clock and Einherjar gm-command fixtures (survey-485f-h8)."""
 
     IDS = ('einherjar-runtime-enable', 'airship-berth-clock-jeuno', 'transport-timekeeper-clock')
-    LSB = ROOT / 'vendor/server'
+    LSB = LSB_SOURCE
 
     def lsb(self, path):
         done = subprocess.run(['git', '-C', str(self.LSB), 'show', f'HEAD:{path}'], capture_output=True, text=True)
         if done.returncode:
-            self.skipTest('vendor/server LSB tree not present')
+            self.skipTest('LSB checkout not present (build/lsb-server or XI_LSB_SOURCE)')
         return done.stdout
 
     def test_fixtures_are_labelled_gm_commands_in_a_bundle(self):
@@ -1322,7 +1324,7 @@ class ShimFixtures(unittest.TestCase):
         self.assertEqual((item['size'], item['result'], item['code_offset']), (0x24, 4, 0x20))
 
     def test_lobby_patch_applies_to_the_pinned_source(self):
-        shown = subprocess.run(['git', '-C', str(ROOT / 'vendor/server'), 'show',
+        shown = subprocess.run(['git', '-C', str(LSB_SOURCE), 'show',
                                 f'{provider.LSB_REVISION}:src/login/data_session.cpp'], capture_output=True)
         if shown.returncode != 0:
             self.skipTest('pinned LSB source is not available')

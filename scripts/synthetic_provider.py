@@ -774,14 +774,20 @@ def shim_status(args):
 def build_image(args):
     """Build the shim image: LSB at the pinned revision plus the patches in scripts/synthetic-provider/lsb.
 
-    The image is built from vendor/server (read only; a clone in a temporary directory takes the
-    changes). The build runs the full LSB compile and takes long on an emulated amd64 host.
+    The source is the git checkout named by XI_LSB_SOURCE. It defaults to build/lsb-server, a git-ignored
+    shallow fetch of LandSandBoat/server at LSB_REVISION. vendor/server is a tracked partial copy without
+    git history or Docker files, so it cannot build. A clone in a temporary directory takes the changes.
+    The build runs the full LSB compile and takes long on an emulated amd64 host.
     """
     import tempfile
     tag = args.tag
+    origin = Path(os.environ.get('XI_LSB_SOURCE') or ROOT / 'build/lsb-server')
+    if not (origin / 'docker/ubuntu.Dockerfile').exists():
+        raise SystemExit(f'{origin} is not an LSB checkout; fetch {LSB_REVISION} from '
+                         'https://github.com/LandSandBoat/server into it, or set XI_LSB_SOURCE')
     with tempfile.TemporaryDirectory(prefix='xi-survey-build-') as work:
         source = Path(work) / 'server'
-        run_cmd(['git', 'clone', '-q', str(ROOT / 'vendor/server'), str(source)], check=True)
+        run_cmd(['git', 'clone', '-q', str(origin), str(source)], check=True)
         run_cmd(['git', '-C', str(source), 'checkout', '-q', LSB_REVISION], check=True)
         for patch in LSB_PATCHES:
             run_cmd(['git', '-C', str(source), 'apply', str(PROVIDER / patch)], check=True)

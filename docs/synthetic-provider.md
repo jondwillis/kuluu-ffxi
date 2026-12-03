@@ -258,6 +258,9 @@ python3 scripts/synthetic_provider.py shim status
 python3 scripts/synthetic_provider.py shim disable                                # or lock release
 ```
 
+- `build-image` needs a real LSB git checkout at `LSB_REVISION` in `build/lsb-server` (git-ignored) or `XI_LSB_SOURCE`.
+  `vendor/server` is a tracked partial copy without history or Docker files and cannot build.
+  Fetch: `git init build/lsb-server`, then `git fetch --depth 1 https://github.com/LandSandBoat/server.git 73e015192696e3208d0e3af46215db8fc79fb49c` and `git checkout FETCH_HEAD`.
 - `besieged-0x05e-region-info` and `colonization-0x071-mode3` replace the matching LSB packet in the 0x05A reply. The other stays stock.
 - A `fish-fight` fixture gives the body of every server 0x115 its fields. The server keeps its hook timing and catch, and takes the same values into its hooked-fish record.
 - The shim image differs from the pinned digest by these patches only. Record the tag with the evidence. It is untested until a lock trial builds it.
