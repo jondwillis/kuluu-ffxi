@@ -1,0 +1,89 @@
+{
+ "survey": "survey-19ec-ud3",
+ "date": "2026-12-03 (UTC; local 2026-12-02 PST evening)",
+ "bead": "kuluu-next-udw2",
+ "related": [
+  "kuluu-next-vxne.9.4",
+  "kuluu-next-vxne.9.5",
+  "kuluu-next-vxne.36",
+  "kuluu-next-vxne.37"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 plus scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e8680c56ceb30d9d6b4cf8a9072f05720f2fa13636f57efc6359dd849604); build /Users/jon/src/xi-ref-idlemask commit 74bae67, runtime 0.2.40, executable sha256 ac1a9ef7730587d8e2d57be3eb35b2382221c33dc863eab1d13b84d8b6fa1c3f; baseline profile (reference-profile.json baseline-ux8chb4q, live_verified false, Config > Global read back in-game); game 30261102_0 in a private namespace (artifacts/survey-unch94-filter/namespace) with Viewer 1.18.00n vulgar2.dic sha256 d0f945deb34902c76297bb237878933123e435333265a2c2491b5d7f22df4e69",
+  "kuluu": "target/debug/kuluu sha256 7ccd783df02281857de037e2cf12768472cfff05e6f8dac33266c0225d616cf7 (built 2026-12-02 18:49; repo HEAD 69dd08d2); run-client.py --graphics-profile saved in an isolated HOME with Reference Minimum 30 FPS graphics.json; auto_disconnect 0 (10 min) for char 16 in client-config.json",
+  "server": "xi-trial; characters Surveyfour (char 15, reference) and Surveyfoun (char 16, Kuluu), Southern San d'Oria, party and linkshell Surveyls members"
+ },
+ "language_filter": {
+  "reference_receiver_ON": {
+   "say": "test ???? test (mode 9)",
+   "tell": "test ???? test (mode 12)",
+   "emote": "test ???? test (mode 15)",
+   "shout_or_yell": "test ???? test (mode 10)",
+   "party": "test ???? test (mode 13)",
+   "linkshell": "test ???? test (mode 14)",
+   "control": "'test hello test' unchanged on say, party, linkshell; sender prefix intact in every case"
+  },
+  "reference_receiver_OFF": "test fuck test plain on say 17, tell 18, emote 19, shout or yell 20, party 25, linkshell 34 (artifacts/survey-19ec-ud3/idle.log seq list; ref chat_log)",
+  "kuluu_receiver_ON_default": "say, tell, emote, linkshell: 'test fuck test'; party: 'test fuck party'; all unmasked (agent1.events)",
+  "kuluu_receiver_OFF": "say, tell, emote, linkshell plain (agent.events); value set through client-config.json, not read back from the page",
+  "not_run": [
+   "yell and shout separately (one of two back-to-back lines arrived)",
+   "Kuluu party OFF",
+   "toggle retroactivity",
+   "search comment and message viewer"
+  ],
+  "outcome": "reference masks on every tried channel; Kuluu never masks (needs-fix kuluu-next-vxne.37); OFF matches"
+ },
+ "idle": {
+  "timeline_s_from_T0": {
+   "T0": "20:57:25 PST, last input (Escape) on both clients",
+   "reference": {
+    "motion_SDL_x5": 180,
+    "warning_seen": 540,
+    "left_click_SDL": 571,
+    "warning_2": 1112,
+    "key_up_orphan_SDL": 1050,
+    "execute": 1171,
+    "dialog": "stays until Enter; exit code 0 after Enter"
+   },
+   "kuluu": {
+    "cursor_moves_x3": 181,
+    "no_warning_by": 540,
+    "left_click": 572,
+    "key_up_orphan": 1050,
+    "warning": 1111,
+    "execute": 1171,
+    "process_exit": 1181
+   }
+  },
+  "reading": {
+   "motion": "reference no reset; Kuluu reset",
+   "click": "both reset, warning click+541/540 s, execute click+600 s",
+   "key_release_alone": "neither deferred; orphan key-up, unscored",
+   "dialog": "reference waited for OK; Kuluu exited after 10 s"
+  },
+  "idle_timer_in_kuluu": "exists (kuluu/src/view_native/idle_disconnect.rs); counts key presses, button events, wheel, cursor motion and pad events",
+  "not_run": [
+   "wheel",
+   "gamepad",
+   "held key then release",
+   "OFF control",
+   "pause states",
+   "Kuluu click after the warning"
+  ]
+ },
+ "artifacts": [
+  "artifacts/survey-19ec-ud3/idle.log",
+  "artifacts/survey-19ec-ud3/idle_run.py",
+  "artifacts/survey-19ec-ud3/inj.py",
+  "artifacts/survey-19ec-ud3/agent1.events",
+  "artifacts/survey-19ec-ud3/agent.events",
+  "artifacts/survey-19ec-ud3/kuluu1.log",
+  "artifacts/survey-19ec-ud3/m5.png",
+  "artifacts/survey-19ec-ud3/m6.png",
+  "artifacts/survey-19ec-ud3/m8.png",
+  "artifacts/survey-19ec-ud3/m10.png",
+  "artifacts/survey-19ec-ud3/ref_end.png"
+ ],
+ "restoration": "both clients shut down (reference via OK then /shutdown, Kuluu via /shutdown); leases released; reference Config is per launch"
+}
