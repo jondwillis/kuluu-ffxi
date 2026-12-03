@@ -26034,8 +26034,201 @@
    "bead": "kuluu-next-1yjl.13",
    "evidence": "docs/two-client-social-assist-cde-20261202.json#cases.emote_motion_galka; artifacts/survey-social3 (ref 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35/debug/kuluu sha a1077cedd42f, xi-trial, Bastok Markets 235)",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the local avatar Hume-sized with server race 5; the reference tracks the same character as a distinct entity. Reference own-view of a race-5 character was not captured; fixture pairs tp4 (Galka) and tp6 (Tarutaru) can supply it.",
+   "reason": "Kuluu draws the local avatar Hume-sized with server race 5; the reference tracks the same character as a distinct entity. Reference own-view of a race-5 character was not captured; fixture pairs tp4 (Galka) and tp6 (Tarutaru) can supply it. survey-emote1 2026-12-02: race 6 and 8 characters draw correctly in Kuluu (see the matched row for those races), so the defect may be specific to race 5; the reference race 5 own view is still uncaptured.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message 7F 34 00 then bare 7F 31: the line ends without input",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Zone 234 event 32761 home point line: the reference ends the line and event with no input; Kuluu keeps the dialog open for the whole 14 s watch (auto_advance null)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message ending 7F 38 NN MM (crystal line): closes after its raw-tick timer and ignores Enter",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Event 30035 crystal line: the reference closes it about 3.5 to 3.7 s after it opens, with or without Enter at 1.4 to 2.6 s. Kuluu holds the dialog open for 22 s with no input (auto_advance null). Kuluu Enter handling on this line was not run."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event line with no prompt code: passes to the next menu without input",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.54",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "n/a",
+   "reason": "Zone 234 event 8700 help line: the reference shows the line and the home point menu 0.17 s apart (poll step); Kuluu shows the line and the menu 0.03 s apart (auto_advance 0). Neither waits for Enter."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue chat log: each 7F 36 segment is logged when it appears",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.56",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Event 6013: the reference logs part A at 0.95 s and appends part B at 2.99 s as its own segment; Kuluu logs both parts in one chat line at 1.27 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event door (Port Bastok Departures Exit, event 141): door opens during the event and the character walks through",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.5",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "n/a",
+   "reason": "Both clients swing the leaves open about 2 s after the Yes answer and end the character at x -57.754."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event door (Port Bastok Departures Exit, event 141): door state after the event ends",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.9",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference door is closed again after the event; Kuluu leaves the door leaves open in screenshots through 65 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Southern San d'Oria [S] !cs 155 opening: scene camera shots",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.1",
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference fades, then shows an establishing plaza shot until the Lilisette line at 11.2 s; Kuluu goes black with only the dialog box until its Lilisette line. Cause is not isolated; the Bead covers camera route attach modes and the owner must confirm the black frame stems from them."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /bow by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.galka_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason": "Both observers show torso lean with the same timeline at 20+ fps. Kuluu is darker; lighting is scored separately."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /cheer by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.galka_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason": "Both observers show both arms raised with the same timeline at 20+ fps. Kuluu is darker; lighting is scored separately."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /wave by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.galka_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason": "Both observers show arm raised and swung with the same timeline at 20+ fps. Kuluu is darker; lighting is scored separately."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /clap by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.galka_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason": "Both observers show hands together with the same timeline at 20+ fps. Kuluu is darker; lighting is scored separately."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /point by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.galka_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason": "Both observers show arm out with the same timeline at 20+ fps. Kuluu is darker; lighting is scored separately."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /kneel by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.galka_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason": "Both observers show crouch from 1.3 to 4.8 s with the same timeline at 20+ fps. Kuluu is darker; lighting is scored separately."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /bow by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "different",
+   "bead": "kuluu-next-ovc4",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Kuluu observer shows torso lean. The reference observer draws the Taru unchanged and does not redraw it after a move, while the performer's own reference view animates. Cause unknown. Question for the user: is a frozen remote Tarutaru F in the reference a translation defect (Kuluu animating is then right) or retail behaviour Kuluu must reproduce? Kuluu-next-ovc4 investigates."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /cheer by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "different",
+   "bead": "kuluu-next-ovc4",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Kuluu observer shows both arms raised. The reference observer draws the Taru unchanged and does not redraw it after a move, while the performer's own reference view animates. Cause unknown. Question for the user: is a frozen remote Tarutaru F in the reference a translation defect (Kuluu animating is then right) or retail behaviour Kuluu must reproduce? Kuluu-next-ovc4 investigates."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /wave by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "different",
+   "bead": "kuluu-next-ovc4",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Kuluu observer shows arm raised and swung. The reference observer draws the Taru unchanged and does not redraw it after a move, while the performer's own reference view animates. Cause unknown. Question for the user: is a frozen remote Tarutaru F in the reference a translation defect (Kuluu animating is then right) or retail behaviour Kuluu must reproduce? Kuluu-next-ovc4 investigates."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /clap by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "different",
+   "bead": "kuluu-next-ovc4",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Kuluu observer shows hands together. The reference observer draws the Taru unchanged and does not redraw it after a move, while the performer's own reference view animates. Cause unknown. Question for the user: is a frozen remote Tarutaru F in the reference a translation defect (Kuluu animating is then right) or retail behaviour Kuluu must reproduce? Kuluu-next-ovc4 investigates."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /point by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "different",
+   "bead": "kuluu-next-ovc4",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Kuluu observer shows arm out. The reference observer draws the Taru unchanged and does not redraw it after a move, while the performer's own reference view animates. Cause unknown. Question for the user: is a frozen remote Tarutaru F in the reference a translation defect (Kuluu animating is then right) or retail behaviour Kuluu must reproduce? Kuluu-next-ovc4 investigates."
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /kneel by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+   "status": "different",
+   "bead": "kuluu-next-ovc4",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Kuluu observer shows crouch from 1.3 to 4.8 s. The reference observer draws the Taru unchanged and does not redraw it after a move, while the performer's own reference view animates. Cause unknown. Question for the user: is a frozen remote Tarutaru F in the reference a translation defect (Kuluu animating is then right) or retail behaviour Kuluu must reproduce? Kuluu-next-ovc4 investigates."
+  },
+  {
+   "family": "communication",
+   "scenario": "Local avatar race: a character whose server look race is Galka (8) or Tarutaru F (6) draws as that race on its own client",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.local_avatar_race (artifacts/survey-emote1/kuluu/k0.png, k2.png; ref/r0.png, r2.png)",
+   "identity": "november",
+   "reason": "Both clients draw a Galka and a Tarutaru F as their own avatar. The race 5 (Tarutaru M) row stays needs-fix."
   }
  ]
 }

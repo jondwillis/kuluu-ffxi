@@ -1,0 +1,64 @@
+{
+ "schema": "solo-event-scene-paired-observations/1",
+ "date": "2026-12-02",
+ "actor": "survey-scene2",
+ "beads": [
+  "kuluu-next-f6s0.18.54",
+  "kuluu-next-dwfc.8.5",
+  "kuluu-next-dwfc.5.1"
+ ],
+ "identities": {
+  "reference": "reference/xi-on-anything pin 4cb22de1a999 (build/reference-november), game 30261102_0, --reference-profile baseline, control port 54312, character Trialbr charid 42 (account lease tp2ref1202)",
+  "kuluu": "target/debug/kuluu built before 2026-12-02 evening (not rebuilt), run-client.py default Minimum profile about 30 FPS, character Trialbk charid 43 (account lease tp2nat1202)",
+  "server": "stock LSB xi-trial; GM !exec player:startEvent/!cs/!zone/!addkeyitem on leased characters only",
+  "host": "JonathaMini8044 via host_capacity.py; load 6 to 11 on 10 CPUs during trial (limit 15); times are polls (reference 0.05 to 0.2 s resolution; Kuluu agent-socket monotonic)",
+  "driver": "artifacts/scene2/h.py (untracked): reference control port state/chat_log/keys/capture; Kuluu agent socket and key-drive screenshot. Evidence files artifacts/scene2/*.json and png (untracked)"
+ },
+ "trials": [
+  {
+   "id": "7F34-00",
+   "locator": "zone 234 event 32761 Crying Wind I.M., choose 'I'd like to set my home point here.' (msg 11251 'I will set your home point here.', 7F 34 00 7F 31)",
+   "reference": "after the choice the line is logged at once (mode 150, 152 x2) and the menu returns to none; no further input needed; the event ended and the world view returned (screenshot r_guard_after.png)",
+   "kuluu": "event_dialog 'I will set your home point here.' with auto_advance null; stayed open for the 14 s watch with no input",
+   "result": "different: reference line ends without input, Kuluu waits for Enter"
+  },
+  {
+   "id": "7F38",
+   "locator": "zone 234 !exec player:startEvent(30035), answer 'Yes (View cutscene)' to the Rhapsodies query; msg 'The crystal resonates deep within your soul!' ends 7F 38 C8 00 (200 ticks)",
+   "reference": "line at 5.66 s (0.4 s after Enter), menu rem4li2 until 9.36 s: about 3.5 to 3.7 s with no input; second run with Enter pressed 3 times at 1.4, 2.2 and 2.6 s into the line: line still closed at 3.66 s after it opened. Enter does not skip. Log modes 151 and 190 x2.",
+   "kuluu": "event_dialog with auto_advance null; open for the full 22 s watch; one say chat_line",
+   "result": "different: reference closes after the raw-tick timer and ignores Enter; Kuluu waits for Enter (Enter handling on Kuluu not run; it waits indefinitely)",
+   "route_note": "The Unity_Master NPC has no coordinates on xi-trial (!gotoid refuses), so the scene is reached by startEvent(30035) and the query Yes. Event 30035 runs the first owner block in the zone: the Rhapsodies prompt appears first."
+  },
+  {
+   "id": "promptless",
+   "locator": "zone 234 !exec player:startEvent(8700) (Home Point help line, no 7F code)",
+   "reference": "help line logged at 2.31 s (modes 151, 190 x2); menu 'What will you do?' at 2.48 s (0.17 s, one poll step); no wait window",
+   "kuluu": "chat_line at 0.92 s; event_dialog auto_advance 0 at 0.92 s; menu dialog 0.03 s later at 0.95 s",
+   "result": "matched: the line passes to the menu without input"
+  },
+  {
+   "id": "chat-log-segments",
+   "locator": "zone 234 event 6013 (Bountibox, msg 16145 part A 7F 36 02 part B 7F 31) and 7F 34 00 above",
+   "reference": "log line A at 0.95 s (mode 150 whole text, mode 152 x2 segments) and segment B appended at 2.99 s (about 2 s later); visible log shows A and B as two rows with a marker glyph at the end",
+   "kuluu": "one say chat_line at 1.27 s holding both parts joined by a newline, plus one dialog with both parts",
+   "result": "different: Kuluu logs both parts at once; reference logs each segment when it appears"
+  },
+  {
+   "id": "event-door",
+   "locator": "zone 236 Port Bastok Departures Exit (actor 17743957 index 85) event 141 with key item 8, !pos -62 0.5 -8, target door, talk, Pay 200 gil Yes",
+   "reference": "leaves swing open about 2 s after Yes while the character walks out to x -57.754; after the event a turn back shows the door closed (rd_after.png)",
+   "kuluu": "cue Mount status_event 8 on the door; character reaches x -57.754 and the event ends within about 2 s; the door leaves stay open in screenshots through 65 s (kd_sheet.png)",
+   "result": "opening and walk-through matched; state after the event differs: reference closed, Kuluu stays open"
+  },
+  {
+   "id": "camera-155",
+   "locator": "zone 80 Southern San d'Oria [S] !cs 155 (scheduler dat 57175 w300 and 57176 fi60 cues in Kuluu)",
+   "reference": "fade to black about 2.4 s, then an establishing shot of the plaza fountain behind a tree (rc_sheet.png) until the Lilisette line at 11.2 s",
+   "kuluu": "world goes black at the first cue and stays black with only the dialog box until the Lilisette line at about 15.6 s (kc_sheet.png). Screenshot calls cost about 2.3 s each, so Kuluu times are not scored.",
+   "result": "different: Kuluu draws no scene shots; cause (attach modes against another failure) not isolated; modes 6 (event 175) and 2 (zone 230 event 955) not run"
+  }
+ ],
+ "fixtures": "both characters: key item 8 deleted, returned to zone 234; Rhapsodies not started (events released); reference chose Set Home Point at Crying Wind in Bastok Mines, so home point is the Bastok Mines guard spot (same zone as before); Signet may have been granted to the reference character via the exploratory 32761 pass (timed buff).",
+ "released": "clients shut down; leases account:tp2ref1202, account:tp2nat1202, reference-port:54312 released at session end"
+}

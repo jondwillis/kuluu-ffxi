@@ -15284,14 +15284,18 @@
    "owner_bead": "kuluu-next-dwfc.8.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open; survey-485f-w66 2026-12-02 unreached: not started (wrap-up) | Earlier: open; survey-485f-w59 2026-12-02 unreached, no event-door route without shared-state changes identified | survey-scene1 2026-12-02: not run; pair pool exhausted, host load 36",
+   "state": "scored 2026-12-02 (survey-scene2): paired on zone 236 event 141; opening matched, state after the event differs (needs-fix kuluu-next-dwfc.8.9); the render gate and other 0x4F values split to a residual",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h64 (EN-C2)",
     "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Event door' (survey-f8a8-w24)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Event door (Port Bastok Departures Exit, event 141): door opens during the event and the character walks through",
+    "world-render: Event door (Port Bastok Departures Exit, event 141): door state after the event ends"
+   ],
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json"
   },
   {
    "family": "world-render",
@@ -16029,14 +16033,17 @@
    "owner_bead": "kuluu-next-dwfc.5.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-scene2): paired on zone 80 event 155 (differs, needs-fix kuluu-next-dwfc.5.1); modes 6 and 2 and the cause split to residuals",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h68 (FM-C1)",
     "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Camera attach modes' (survey-f8a8-w24)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Southern San d'Oria [S] !cs 155 opening: scene camera shots"
+   ],
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json"
   },
   {
    "family": "movement",
@@ -17127,7 +17134,7 @@
    "owner_bead": "kuluu-next-f6s0.18.54",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-scene2): paired; differs, needs-fix kuluu-next-f6s0.18.56",
    "reason": "Run an event message with 7F 38 on both clients and record the prompt and advance behaviour.",
    "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
    "triage": {
@@ -17136,7 +17143,11 @@
     "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
     "discovered": "2026-12-02 survey-485f-h90",
     "route_w24": "docs/solo-event-scene-routes-20261202.md section '7F 38' (survey-f8a8-w24)"
-   }
+   },
+   "scorecard_rows": [
+    "npc: Event message ending 7F 38 NN MM (crystal line): closes after its raw-tick timer and ignores Enter"
+   ],
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json"
   },
   {
    "family": "npc",
@@ -17147,7 +17158,7 @@
    "owner_bead": "kuluu-next-f6s0.18.54",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-scene2): paired; differs, needs-fix kuluu-next-f6s0.18.56",
    "reason": "Run an event message with 7F 34 00 on both clients and record the prompt and advance behaviour.",
    "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
    "triage": {
@@ -17156,7 +17167,11 @@
     "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
     "discovered": "2026-12-02 survey-485f-h90",
     "route_w24": "docs/solo-event-scene-routes-20261202.md section '7F 34 00' (survey-f8a8-w24)"
-   }
+   },
+   "scorecard_rows": [
+    "npc: Event message 7F 34 00 then bare 7F 31: the line ends without input"
+   ],
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json"
   },
   {
    "family": "npc",
@@ -17167,7 +17182,7 @@
    "owner_bead": "kuluu-next-f6s0.18.54",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-scene2): paired; matched",
    "reason": "Run a prompt-less line on both clients and record whether it advances without Enter and after how long.",
    "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
    "triage": {
@@ -17176,7 +17191,11 @@
     "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
     "discovered": "2026-12-02 survey-485f-h90",
     "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Prompt-less line' (survey-f8a8-w24)"
-   }
+   },
+   "scorecard_rows": [
+    "npc: Event line with no prompt code: passes to the next menu without input"
+   ],
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json"
   },
   {
    "family": "npc",
@@ -17187,7 +17206,7 @@
    "owner_bead": "kuluu-next-f6s0.18.54",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-scene2): paired on events 6013, 8700 and 32761; segment log timing differs, needs-fix kuluu-next-f6s0.18.56",
    "reason": "Compare how each prompt segment is written to the chat log on both clients.",
    "residual_of": "npc: Event dialogue timed prompts 7F 35 and 7F 36",
    "triage": {
@@ -17196,7 +17215,11 @@
     "staging": "Static-only prerequisite: find the event DAT text using this prompt variant (ffxi-dat search; Bastok mines subtitles per docs/event-mines-opening-live-observations.json are a candidate), then one leased character triggers that scene on xi-trial and times auto-advance in both clients. Source: kuluu-next-f6s0.18.54, docs/event-dialogue-pacing-observations.json (only 7F 31 seen so far). ",
     "discovered": "2026-12-02 survey-485f-h90",
     "route_w24": "docs/solo-event-scene-routes-20261202.md section 'Chat-log segments' (survey-f8a8-w24)"
-   }
+   },
+   "scorecard_rows": [
+    "npc: Event dialogue chat log: each 7F 36 segment is logged when it appears"
+   ],
+   "evidence": "docs/solo-event-scene-paired-observations-20261202.json"
   },
   {
    "family": "party",
@@ -17654,20 +17677,145 @@
   },
   {
    "family": "communication",
-   "scenario": "Observer emote motions for Galka and Tarutaru performers and the Tarutaru local avatar",
+   "scenario": "Observer emote motions for a Galka performer (/bow /cheer /wave /clap /point /kneel) and the Galka and Tarutaru F local avatar",
    "basis": "docs/two-client-social-assist-cde-20261202.json#cases.emote_motion_galka",
    "existing_row": null,
    "reachability": "LSB trial: char_look.race fixture or the tp4 (Galka) and tp6 (Tarutaru) pairs in Bastok Mines",
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 survey-social3 Galka renders in both observers; 10 fps capture shows no Kuluu observer bow motion, reference observer framing missing; Kuluu local avatar with race 5 draws Hume-sized (row added)",
+   "state": "scored 2026-12-02",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-social3 (split)"
    },
    "residual_of": "Observer view of emote motions beyond /bow and /cheer",
+   "scorecard_rows": [
+    "communication: Observer view of /bow by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+    "communication: Observer view of /cheer by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+    "communication: Observer view of /wave by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+    "communication: Observer view of /clap by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+    "communication: Observer view of /point by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+    "communication: Observer view of /kneel by a Galka performer: reference and Kuluu observers at 6.5 yalms, front view",
+    "communication: Local avatar race: a character whose server look race is Galka (8) or Tarutaru F (6) draws as that race on its own client"
+   ],
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json: Galka performer seen by reference and Kuluu observers at 20+ fps matches for six emotes; Kuluu local avatar draws race 6 and 8 correctly. survey-emote1."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event door: values other than status 8 and 9 and the entity +0x120 render-bit gate",
+   "basis": "split from the paired scene trial 2026-12-02 survey-scene2",
+   "existing_row": null,
+   "reachability": "Needs an event that writes 0x4F or a door entity with the gate bit set; the Port Bastok event 141 only exercises 0x4C and 0x4D.",
+   "owner_bead": "kuluu-next-dwfc.8.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "world-render: Door opened by an event: animation, render gate and state after the event ends",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "staging": "Static: find an event with opcode 0x4F or a gated door; then run it on xi-trial in both clients.",
+    "discovered": "2026-12-02 survey-scene2"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Camera route attach mode 6 (zone 80 event 175)",
+   "basis": "split from the paired scene trial 2026-12-02 survey-scene2",
+   "existing_row": null,
+   "reachability": "Route B in docs/solo-event-scene-routes-20261202.md: !zone 80, trigger NPC index 684, !cs 175 80 72; capture both clients with fixed sampling.",
+   "owner_bead": "kuluu-next-dwfc.5.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "world-render: Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "staging": "One leased pair, zone 80; no lock server. Capture with capture_windows.py rather than per-frame screenshots.",
+    "discovered": "2026-12-02 survey-scene2"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Camera route attach mode 2 (zone 230 event 955, camera k020)",
+   "basis": "split from the paired scene trial 2026-12-02 survey-scene2",
+   "existing_row": null,
+   "reachability": "!zone 230, !pos -84.4 -6.9 91.1, target Amaura, !cs 955 649992904 0 0 0 156286100 19935 0 4 (routes doc).",
+   "owner_bead": "kuluu-next-dwfc.5.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "world-render: Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "staging": "One leased pair, zone 230; no lock server.",
+    "discovered": "2026-12-02 survey-scene2"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 80 !cs 155: which camera route draws the opening shot and whether Kuluu's black frame comes from its attach mode",
+   "basis": "split from the paired scene trial 2026-12-02 survey-scene2",
+   "existing_row": null,
+   "reachability": "Read the chunk modes for the w300 tag in ROM/231/55.DAT (dat 57175) statically and replay Kuluu with the route forced to world space; compare against the reference plaza shot.",
+   "owner_bead": "kuluu-next-dwfc.5.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "world-render: Camera route attach modes 2, 3, 6 and 15 in shipped cutscenes",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial",
+    "staging": "Static first, then one paired capture at fixed 30 FPS with capture_windows.py (screenshot calls delayed Kuluu by about 2.3 s each).",
+    "discovered": "2026-12-02 survey-scene2"
+   }
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer emote motions for a Tarutaru F performer (/bow /cheer /wave /clap /point /kneel)",
+   "basis": "docs/observer-emotes-paired-observations-20261202.json",
+   "owner_bead": "kuluu-next-ovc4",
+   "priority": 2,
+   "confidence": "exists",
+   "reachability": "LSB trial: tp4 (Galka) and tp6 (Tarutaru F) pairs in Bastok Mines",
+   "state": "scored 2026-12-02",
+   "reason": "Six rows scored different, undecided: the reference observer draws a remote Tarutaru F frozen; Kuluu animates. Cause tracked in kuluu-next-ovc4.",
+   "residual_of": "Observer view of emote motions beyond /bow and /cheer",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-emote1 (split)"
+   },
+   "scorecard_rows": [
+    "communication: Observer view of /bow by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view of /cheer by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view of /wave by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view of /clap by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view of /point by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Observer view of /kneel by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms"
+   ],
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer emote motions still unobserved by race: /dance and /dance1-4 for Galka and Tarutaru F, Tarutaru M and Mithra remote in the reference, Kuluu performer seen by a reference observer for Galka and Tarutaru",
+   "basis": "docs/observer-emotes-paired-observations-20261202.json",
+   "owner_bead": "kuluu-next-1yjl.13",
+   "priority": 2,
+   "confidence": "exists",
+   "reachability": "LSB trial: tp4 (Galka) and tp6 (Tarutaru F) pairs in Bastok Mines",
+   "state": "partial: 2026-12-02 survey-emote1 /dance showed only a small sway in both clients for Galka and Taru and stays inconclusive; the other branches were not run",
+   "reason": "Run a close-up /dance cycle for Galka, then the Kuluu-performer direction for Galka and Tarutaru F, then a Tarutaru M and Mithra remote seen by the reference.",
+   "residual_of": "Observer view of emote motions beyond /bow and /cheer",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging",
+    "discovered": "2026-12-02 survey-emote1 (split)"
+   },
    "scorecard_rows": []
   }
  ]
