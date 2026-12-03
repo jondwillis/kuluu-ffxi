@@ -16114,7 +16114,7 @@
   },
   {
    "family": "combat",
-   "scenario": "Weapon part hide stage (0x75): Hot Shot WS duration-0 permanence and slot-2 timescale stage (residual of the Light Shot pairing)",
+   "scenario": "Weapon part hide stage (0x75): Hot Shot WS duration-0 permanence (residual of the Light Shot pairing)",
    "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: reference hides permanently on duration 0, hides on any nonzero value and triggers the weapon-effect redraw paths (0x1005BE14)",
    "existing_row": null,
    "reachability": "Solo on xi-trial: Hot Shot WS (id 208) with the dwfc.4.13 COR staging, case C (setTP 3000, /ws \"Hot Shot\" <t>), engaged and sheathed; burst-capture 0-5 s at matched camera",
@@ -16132,6 +16132,25 @@
    "scorecard_rows": [
     "combat: Hot Shot weaponskill: both hand weapons hide when the action starts, the gun shows, and the weapons return afterwards (0x75 duration-0 hides)"
    ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon part hide stage (0x75): Hot Shot WS slot-2 timescale stage",
+   "basis": "FX-C3 effects audit docs/reference-citation-effects-scheduler-contracts.json: reference hides permanently on duration 0, hides on any nonzero value and triggers the weapon-effect redraw paths (0x1005BE14)",
+   "existing_row": null,
+   "reachability": "Solo on xi-trial: Hot Shot WS (id 208) with the dwfc.4.13 COR staging, case C (setTP 3000, /ws \"Hot Shot\" <t>), engaged and sheathed; burst-capture 0-5 s at matched camera",
+   "owner_bead": "kuluu-next-dwfc.4.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open (split 2026-12-02 survey-962a from the w67 hold): the slot-2 timescale stage was not run. Reachable solo on xi-trial with the dwfc.4.13 COR staging; burst-capture at 60 fps or higher to resolve the stage timescale.",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local",
+    "discovered": "2026-12-03 survey-19ec split",
+    "staging": "See parent gap staging; inventories of sv5 chars were full: !exec player:changeContainerSize(0, 50) before !additem."
+   },
+   "residual_of": "Weapon part hide stage (0x75): Hot Shot WS duration-0 permanence (residual of the Light Shot pairing)",
+   "scorecard_rows": []
   },
   {
    "family": "audio",
@@ -17315,7 +17334,7 @@
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): no bundle yet; propose adding kuluu-next-f6s0.29.8 to kuluu-next-4y3c",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Registry route gm-command replay on Faulpie (zone 230, event 3581). Natural order assignment is server order state with no LSB logic; the replay shows only the client side. Bead kuluu-next-f6s0.29.8 in lock bundle kuluu-next-4y3c."
    },
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-f6s0.29.17"
   },
   {
    "family": "craft",
@@ -17337,7 +17356,7 @@
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): no bundle yet; propose adding kuluu-next-f6s0.29.8 to kuluu-next-4y3c",
     "route_f8a8_w21": "survey-f8a8-w21 2026-12-02: Same replay as the assignment gap, then synthesis inside and outside the customer radius with !addtime-free staging (!setskill, !additem). Bead kuluu-next-f6s0.29.8 in lock bundle kuluu-next-4y3c."
    },
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-f6s0.29.17"
   },
   {
    "family": "npc",
@@ -18651,7 +18670,7 @@
     "discovered": "2026-12-02 survey-fish1",
     "staging": "Lock server with a 0x115 overlay (known stamina, delay, rate); press the shown direction, then the wrong one; video of the gauge."
    },
-   "needs": "kuluu-next-4y3c"
+   "needs": "kuluu-next-dwfc.2.6"
   },
   {
    "family": "craft",
@@ -19137,7 +19156,8 @@
     "needs": "matched weather via !setweather on the lock server and a camera pose both clients reach"
    },
    "residual_of": "Indoor lighting when the zone environment record sets the indoor bit",
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "needs": "kuluu-next-8nbt"
   }
  ]
 }
