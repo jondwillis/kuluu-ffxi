@@ -15983,7 +15983,10 @@
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
+    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)",
+    "reachable_on_xi_trial": "yes (2026-12-02 survey-rs2 static scan of all scheduler DATs, game 30261102_0, pin 4cb22de): COR Light Shot (ability 131, COR Lv40, ROM/164/62.DAT fid 4535, routine main) and Hot Shot WS (id 208, Marksmanship 5, ROM/76/118.DAT all races) open with three 0x75 stages: slot 1 hide dur 0 if_engaged 1; slot 0 hide dur 0 if_engaged 1; slot 2 value 0 dur 15. Light Shot works sheathed and drawn, so it exercises the engaged gate both ways. Curing Waltz (ROM/191/60.DAT HumeM) is a third candidate but Kuluu has no category-14 dispatch.",
+    "staging": "xi-trial pair lease; dump fixture first. Each char: !changejob COR 99, !changesjob NIN 49, !capallskills, !addallweaponskills, !additem 16534 x2, 21272, 17343 99, 2182 12; equip Onion Sword main+sub, Troll Gun, Bronze Bullet. East Ronfaure (101) field mob, 1280x720 close side camera, Effects default. Cases: (A) sheathed /ja \"Light Shot\" <t>; (B) /attack, drawn, reset recast, /ja \"Light Shot\" <t>; (C) setTP(3000), /ws \"Hot Shot\" <t>. Burst-capture 0-5 s; record main/sub hide frame and return, gun visible window, idle return. Reference expectation: engaged main+sub hide at frame 0 and stay hidden until the idle restart; sheathed weapons stay; the gun appears after 15 routine frames and stays (timed value 0 hides at start and shows at expiry). Kuluu today ignores the dur-0 hides and shows the gun only during frames 0-15 (needs-fix, deltas 3 and 7).",
+    "kuluu_state": "kuluu-render/src/scheduler_runtime.rs applies 0x75 only inside [frame, frame+dur) with hidden = value==1, slots 0-4, slot 2 hidden by default; duration-0 stages have no lasting effect and the timed value-0 branch is inverted."
    },
    "scorecard_rows": [
     "combat: Bard song: instrument shown in hand during the song (0x75 duration-0 show slot 2, Cornette)"
