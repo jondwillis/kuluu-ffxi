@@ -20335,16 +20335,16 @@
    "basis": "Residual of 'Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)' after survey-5ef9-w6 paired rows (2026-12-03).",
    "existing_row": null,
    "residual_of": "config: Config > Global: Chat Language Filter masked surfaces beyond chat (search comment, message viewer, whole-line modes)",
-   "reachability": "No LSB route on xi-trial: delivery_box has no title or message column and accounts_messages is unused by the server. Only the sender name is settable; see docs/trial-server-gm-notes.md.",
-   "state": "open: unreachable on xi-trial for Title and Message (survey-5ef9-w34, 2026-12-03). Needs a different server or a retail-like mail source.",
+   "reachability": "retail-only: the viewer shows a PlayOnline message, not delivery mail or a game packet. Opener: Friend List flistmai item 2 or flmes item 3 -> msglist (f_102021f0) -> item action f_10202380 -> read job f_100f7730 -> callback f_102023f0. From/Title/Message come from the PlayOnline message service (polcore slots 278/275/280, header +0x10 sender, body split at 0x07 by slot 271). LSB has no PlayOnline service; see docs/message-viewer-source-research-20261203.md.",
+   "state": "retail-only: survey-5ef9-w36 2026-12-03 (kuluu-next-vxne.50): no game-server opcode feeds f_102023f0; data is PlayOnline mail, so no synthetic packet fixture. The pinned reference also stubs slot 271, so its callback gets status 0x10 and prints nothing even with retail data; a pair needs an original-polcore split too.",
    "triage": {
-    "fixture_group": "config-client-local",
-    "reachable_on_xi_trial": "no",
-    "staging": "Title and Message cannot be staged on LSB. Optional From probe: one delivery_box row with sender 'fuck' (recipe in docs/trial-server-gm-notes.md, Delivery rows and the message viewer).",
-    "provider": "client-local",
+    "fixture_group": "retail-only-content",
+    "reachable_on_xi_trial": "no: PlayOnline message service only; LSB stores no title or message and has no PlayOnline service",
+    "staging": "Needs a retail PlayOnline message to the character (Friend List > messages). The reference needs slot 271 split (not the port stub) to print Title and Message. Optional From probe on LSB: see docs/trial-server-gm-notes.md.",
+    "provider": "retail",
     "survey_2026_12_03_ud3": "split from the live paired trial in rows config: Auto-Disconnect / Chat Language Filter; see docs/survey-19ec-ud3-config-idle-filter-observations-20261203.json"
    },
-   "needs": "kuluu-next-vxne.50"
+   "reason": "Only a retail PlayOnline session supplies From, Title and Message (PlayOnline message service, polcore slots 278/275/280); the job runs only when slot 836 returns 1 (0x100f2060). No LSB table or game packet carries them. Evidence: docs/message-viewer-source-research-20261203.md (recomp 4cb22de, FFXiMain 30261102_0)."
   },
   {
    "family": "config",
