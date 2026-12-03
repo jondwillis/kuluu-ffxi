@@ -4,7 +4,7 @@
  "actor": "survey-emote1",
  "owners": {
   "emotes": "kuluu-next-1yjl.13",
-  "taru_remote": "kuluu-next-ovc4"
+  "taru_remote": "kuluu-next-ovc4 (closed by survey-emote2)"
  },
  "identity": {
   "host": "MacBookPro.lan (Darwin 27)",
@@ -32,12 +32,26 @@
   "taru_f_performer": {
    "inputs": "Reference Trialfr (Tarutaru F) performs the same emotes. Reference Trialdr (Galka) and Kuluu Trialdk (Galka) observe at about 6.5 yalms. A second pass also captured the performer's own reference window (pid 50191).",
    "capture": "artifacts/survey-emote1/cap/taru_<emote>, taruB_{cheer,kneel,wave} (with perf label), taruC_wave; cap/mont_taru.png (bow, cheer, clap, kneel at 1, 2, 3 s), cap/mont_taruB.png (wave), cap/kneel_perf_zoom.png and cap/perf_cheer_zoom.png (performer own view), cap/kneel_ref_zoom.png (observer view)",
-   "result": "different: the reference observer draws the Tarutaru F in one unchanged pose through every emote, while the reference performer's own view shows the kneel and arm motion and the chat of the observer prints each emote line. The reference observer also did not redraw the Taru after a 3.4 yalm setPos (cap r7, r8, r9: same screen position; the observer's entity list reports the new position, distance 3.6). The Kuluu observer animates each emote (crouch for kneel, arms for cheer and wave). Reverse role (Galka performer) is correct in both clients, so the fault follows the Tarutaru remote entity in the reference. Cause unknown: translation defect, fixture artifact or retail behaviour (bead kuluu-next-ovc4).",
+   "result": "superseded 2026-12-02 survey-emote2: the freeze was a reference render latch, not a Tarutaru property; see taru_f_clean_setup and reference_remote_latch. different: the reference observer draws the Tarutaru F in one unchanged pose through every emote, while the reference performer's own view shows the kneel and arm motion and the chat of the observer prints each emote line. The reference observer also did not redraw the Taru after a 3.4 yalm setPos (cap r7, r8, r9: same screen position; the observer's entity list reports the new position, distance 3.6). The Kuluu observer animates each emote (crouch for kneel, arms for cheer and wave). Reverse role (Galka performer) is correct in both clients, so the fault follows the Tarutaru remote entity in the reference. Cause unknown: translation defect, fixture artifact or retail behaviour (bead kuluu-next-ovc4).",
    "unobserved": "Taru M, Mithra remote in the reference, Hume remote at the same spot, /dance (inconclusive in both)"
   },
   "local_avatar_race": {
    "result": "Kuluu local avatar of Trialfk (race 6) draws Tarutaru F and of Trialdk (race 8) draws Galka (artifacts/survey-emote1/kuluu/k0.png, k2.png), matching the reference own-view of Trialfr and Trialdr (ref/r0.png, r2.png). The earlier needs-fix row for race 5 (Tarutaru M) is untouched and still open.",
    "unobserved": "race 5 own view in the reference"
+  },
+  "taru_f_clean_setup": {
+   "actor": "survey-emote2",
+   "inputs": "Reference Trialfr (Tarutaru F, tp6ref1202) performer logged in first and placed at (92,-123.5); reference Trialdr (Galka, tp4ref1202) observer logged in afterwards at (84,-125.6) rot 216 (performer fully on screen). /bow /cheer /wave /clap /point /kneel sent from the performer, observer window captured by pid at 24 fps.",
+   "capture": "artifacts/survey-emote2/cap/T1_<emote> (untracked), cap/mont_taru_clean.png (top row reference observer at 3 s, bottom row Kuluu observer from survey-emote1 taru_* / taruB_wave)",
+   "result": "The reference observer animates the remote Tarutaru F for all six emotes (kneel crouches from about 2.2 s; the others raise or move the arms; a first fresh-observer pass G1/G3 cheer also animated), the same gesture classes the Kuluu observer showed. Experiments (a) fresh observer after performer in zone: animates; (d) Galka observer of Taru F: that is this setup; (e) char_look rows of Trialfr/Trialfk and Galka Trialdr/Trialdk are identical in shape (face 0, size 1, equipment 0, only race differs 6 or 8), so no appearance-data artifact. Not run: (b) walking performer (the control keys did not move the performer; the Kuluu key-drive route was not built), (c) Taru M (no pair provisioned).",
+   "limits": "Gesture class at 4x crop; bow, clap and point are small arm motions. Kuluu frames are from the survey-emote1 run (different time of day, darker); timing was not re-paired."
+  },
+  "reference_remote_latch": {
+   "actor": "survey-emote2",
+   "inputs": "Observer Trialdr (Galka) at (84,-125.6) rot 0 (screen-left = +y, forward = +x). Performer at (92,-123.5) fully visible, then GM setPos to (88,-118.8), which draws the model partly cut by the left screen edge, then setPos back to (92,-123.5) or (90,-122.1). Four seconds between moves.",
+   "result": "Run A (Taru F performer, observer logged in before the first move): after the move to (88,-118.8) the model stays there with no animation through setPos back, /cheer and a 25 s capture; the observer entity list reports the returned position. Run B (Galka performer): same latch at (88,-118.8). Run C and D (fresh observer logins): a Galka performer moved to a right-edge spot (92,-132.6), a far-left fully visible spot (96,-117.6), then back, redrew each time; (88,-118.8) latched again. Run E (observer turned with rot 216 so (88,-118.8) is mid-screen): no latch, return redrew. A relogged observer drew the performer at the correct position and animated emotes.",
+   "inference": "The latch depends on the camera view (model partly clipped at the left edge), not on race, world coordinates or appearance rows. Unresolved: the exact trigger (frustum clip versus name-tag clip) and whether the original code does this.",
+   "capture": "artifacts/survey-emote2/ref/o2..o12, g0..g4, h12, k12, m12, n012, n345 (untracked)"
   }
  }
 }

@@ -26201,62 +26201,56 @@
   {
    "family": "communication",
    "scenario": "Observer view of /bow by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
-   "status": "different",
-   "bead": "kuluu-next-ovc4",
-   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Kuluu side reuses survey-emote1 Kuluu a1077cedd42f captures)",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Kuluu observer shows torso lean. The reference observer draws the Taru unchanged and does not redraw it after a move, while the performer's own reference view animates. Cause unknown. Question for the user: is a frozen remote Tarutaru F in the reference a translation defect (Kuluu animating is then right) or retail behaviour Kuluu must reproduce? Kuluu-next-ovc4 investigates."
+   "reason": "With a clean setup (the Tarutaru F performer in zone, the Galka observer freshly logged in, no partial screen-edge clip) the reference observer animates /bow (torso lean), the same gesture class as the Kuluu observer; the 2026-12-02 'frozen Taru' was a reference render latch that is not race specific (see 'communication: Reference remote player stops redrawing after a screen-edge clip'). Gestures at 4x crop are coarse: kneel crouch is unambiguous, the others are arm pose class."
   },
   {
    "family": "communication",
    "scenario": "Observer view of /cheer by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
-   "status": "different",
-   "bead": "kuluu-next-ovc4",
-   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Kuluu side reuses survey-emote1 Kuluu a1077cedd42f captures)",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Kuluu observer shows both arms raised. The reference observer draws the Taru unchanged and does not redraw it after a move, while the performer's own reference view animates. Cause unknown. Question for the user: is a frozen remote Tarutaru F in the reference a translation defect (Kuluu animating is then right) or retail behaviour Kuluu must reproduce? Kuluu-next-ovc4 investigates."
+   "reason": "With a clean setup (the Tarutaru F performer in zone, the Galka observer freshly logged in, no partial screen-edge clip) the reference observer animates /cheer (both arms raised), the same gesture class as the Kuluu observer; the 2026-12-02 'frozen Taru' was a reference render latch that is not race specific (see 'communication: Reference remote player stops redrawing after a screen-edge clip'). Gestures at 4x crop are coarse: kneel crouch is unambiguous, the others are arm pose class."
   },
   {
    "family": "communication",
    "scenario": "Observer view of /wave by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
-   "status": "different",
-   "bead": "kuluu-next-ovc4",
-   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Kuluu side reuses survey-emote1 Kuluu a1077cedd42f captures)",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Kuluu observer shows arm raised and swung. The reference observer draws the Taru unchanged and does not redraw it after a move, while the performer's own reference view animates. Cause unknown. Question for the user: is a frozen remote Tarutaru F in the reference a translation defect (Kuluu animating is then right) or retail behaviour Kuluu must reproduce? Kuluu-next-ovc4 investigates."
+   "reason": "With a clean setup (the Tarutaru F performer in zone, the Galka observer freshly logged in, no partial screen-edge clip) the reference observer animates /wave (arm raised and swung), the same gesture class as the Kuluu observer; the 2026-12-02 'frozen Taru' was a reference render latch that is not race specific (see 'communication: Reference remote player stops redrawing after a screen-edge clip'). Gestures at 4x crop are coarse: kneel crouch is unambiguous, the others are arm pose class."
   },
   {
    "family": "communication",
    "scenario": "Observer view of /clap by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
-   "status": "different",
-   "bead": "kuluu-next-ovc4",
-   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Kuluu side reuses survey-emote1 Kuluu a1077cedd42f captures)",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Kuluu observer shows hands together. The reference observer draws the Taru unchanged and does not redraw it after a move, while the performer's own reference view animates. Cause unknown. Question for the user: is a frozen remote Tarutaru F in the reference a translation defect (Kuluu animating is then right) or retail behaviour Kuluu must reproduce? Kuluu-next-ovc4 investigates."
+   "reason": "With a clean setup (the Tarutaru F performer in zone, the Galka observer freshly logged in, no partial screen-edge clip) the reference observer animates /clap (hands together), the same gesture class as the Kuluu observer; the 2026-12-02 'frozen Taru' was a reference render latch that is not race specific (see 'communication: Reference remote player stops redrawing after a screen-edge clip'). Gestures at 4x crop are coarse: kneel crouch is unambiguous, the others are arm pose class."
   },
   {
    "family": "communication",
    "scenario": "Observer view of /point by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
-   "status": "different",
-   "bead": "kuluu-next-ovc4",
-   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Kuluu side reuses survey-emote1 Kuluu a1077cedd42f captures)",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Kuluu observer shows arm out. The reference observer draws the Taru unchanged and does not redraw it after a move, while the performer's own reference view animates. Cause unknown. Question for the user: is a frozen remote Tarutaru F in the reference a translation defect (Kuluu animating is then right) or retail behaviour Kuluu must reproduce? Kuluu-next-ovc4 investigates."
+   "reason": "With a clean setup (the Tarutaru F performer in zone, the Galka observer freshly logged in, no partial screen-edge clip) the reference observer animates /point (arm out), the same gesture class as the Kuluu observer; the 2026-12-02 'frozen Taru' was a reference render latch that is not race specific (see 'communication: Reference remote player stops redrawing after a screen-edge clip'). Gestures at 4x crop are coarse: kneel crouch is unambiguous, the others are arm pose class."
   },
   {
    "family": "communication",
    "scenario": "Observer view of /kneel by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
-   "status": "different",
-   "bead": "kuluu-next-ovc4",
-   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer (survey-emote1, ref 4cb22de baseline, game 30261102_0, Kuluu a1077cedd42f, xi-trial, Bastok Mines)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Kuluu side reuses survey-emote1 Kuluu a1077cedd42f captures)",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Kuluu observer shows crouch from 1.3 to 4.8 s. The reference observer draws the Taru unchanged and does not redraw it after a move, while the performer's own reference view animates. Cause unknown. Question for the user: is a frozen remote Tarutaru F in the reference a translation defect (Kuluu animating is then right) or retail behaviour Kuluu must reproduce? Kuluu-next-ovc4 investigates."
+   "reason": "With a clean setup (the Tarutaru F performer in zone, the Galka observer freshly logged in, no partial screen-edge clip) the reference observer animates /kneel (crouch), the same gesture class as the Kuluu observer; the 2026-12-02 'frozen Taru' was a reference render latch that is not race specific (see 'communication: Reference remote player stops redrawing after a screen-edge clip'). Gestures at 4x crop are coarse: kneel crouch is unambiguous, the others are arm pose class."
   },
   {
    "family": "communication",
@@ -26374,6 +26368,132 @@
    "bead": "kuluu-next-dwfc.5.13",
    "evidence": "docs/effects-particle-paired-observations-20261202.json fx6_trial_20261202.cases.barthunder_self; artifacts/survey-fx6/b2_a.png, b2_c.png",
    "reason": "Reference ends with a pale-yellow bubble then three small discs at offset positions. Kuluu adds a dark-blue radial ray burst and omits the offset discs. Link to position-track offset is likely, not proven."
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: bite wait timer from the s2c 0x037 status-56 timer (9 s on xi-trial) to the fight response",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.3",
+   "evidence": "docs/fishing-paired-observations-20261202.json case T1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Fight response arrives 9.46-9.66 s after status 56 in the reference and 9.1-9.5 s in Kuluu (within 0.25 s). u16 width not separable: server timer stays under 256.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: Enter or Esc during the bite wait ends the cast",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.4",
+   "evidence": "docs/fishing-paired-observations-20261202.json case W; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Reference ends the cast (status 62) 3.8 s after 56 for Enter at 1 s, and about 1.3 s after an Enter or Esc at 5 s. Kuluu ignores both and the wait runs to its normal end.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: time limit expiry sends the timeout result at about 30.7 s after the 0x115",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/fishing-paired-observations-20261202.json case F1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Reference 30.74 s to timeout message; Kuluu 30.1-30.7 s.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: the 'You don't know how much longer' warning moment",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-20261202.json case F2; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Reference warning 24.74 s after the 0x115 (one sample); Kuluu 23.15-23.94 s. About 1.2 s earlier in Kuluu; more reference samples requested.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: give-up, line-break and lost-catch lines",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/fishing-paired-observations-20261202.json case F3; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Same strings for Esc, Enter and timeout in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a no-bite, give-up or timeout result (status 62)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-paired-observations-20261202.json case R1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Reference 3.2-4.3 s from status 62 to idle, Kuluu 3.6-4.0 s; the 3.25 s constant plus server turnaround stays inside 0.5 s.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a line break (status 60)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-paired-observations-20261202.json case R1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Reference 5.31 s from status 60 to idle (two samples), Kuluu 3.50 s. Release follows the result motion, not a constant.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /logout during the fight is refused ('You cannot use that command at this time.')",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.86",
+   "evidence": "docs/fishing-paired-observations-20261202.json case L1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Reference refuses with the mode-123 line and the fight continues; Kuluu logs out about 3 s later ('server logout state=1').",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cleanup: client killed during the wait or the fight arrives idle after relogin and casts again",
+   "status": "matched",
+   "bead": "kuluu-next-dqg",
+   "evidence": "docs/fishing-paired-observations-20261202.json case D1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Both clients arrive in Selbina with status 0, no gauge, and /fish reaches status 56.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: player ground shadow includes the cast rod",
+   "status": "different",
+   "bead": "kuluu-next-7w8w",
+   "evidence": "docs/fishing-paired-observations-20261202.json case S1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "reason": "Reference shadow shows the rod as a thin line while cast; Kuluu shadow omits it. Idle shadows match (no rod drawn).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Reference remote player stops redrawing (position and animation) after a setPos that leaves it partly clipped by the left screen edge; Kuluu keeps redrawing",
+   "status": "different",
+   "bead": "kuluu-next-ovc4",
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.reference_remote_latch (survey-emote2, ref 4cb22de baseline, game 30261102_0, xi-trial, Bastok Mines; Galka and Tarutaru F performers; Kuluu side not trialed at the clipped position)",
+   "identity": "november",
+   "reason_class": "intentional",
+   "intent": "reference-defect",
+   "reason": "Observed 2026-12-02 survey-emote2. A reference observer that sees a remote player moved by GM setPos so the model is partly cut off by the left screen edge keeps drawing that model at the clipped position and pose through later setPos moves and emotes, until the observer relogs. Reproduced twice with a Tarutaru F performer and twice with a Galka performer (not race specific); the same coordinates fully on screen, a far-left spot fully on screen, and a right-edge spot do not latch. The observer's entity list reports the new position and the emote chat line prints, and a fresh login draws the correct position, so the data reached the client and the render state is wrong. Retail animates other players' emotes, so a permanent latch is not a feature; Kuluu redrawing each frame is the correct behaviour and must not copy it. Whether the original code or the translation causes it is unresolved (no function-level read done); kuluu-next-ovc4 keeps that as an optional upstream note. Kuluu was not paired at the clipped position; its remote entities follow server positions each frame."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: system message 219 Chevrons earned from 0x053 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.20",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S10b (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Reference prints leftover buffer bytes for the short fixture; Kuluu prints zeros or an empty name. Recheck with full-length parameters before classing."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: system message 227 checks your Ballista data from 0x053 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.20",
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S10c (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Reference prints leftover buffer bytes for the short fixture; Kuluu prints zeros or an empty name. Recheck with full-length parameters before classing."
   },
   {
    "family": "movement",

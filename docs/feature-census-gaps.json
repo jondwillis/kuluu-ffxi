@@ -9309,7 +9309,7 @@
    "owner_bead": "kuluu-next-f6s0.27.12.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 survey-e1c4 zz60: score widget re-run, still missing in Kuluu; mode2-flammes-none and team0/team1 not run. Earlier: partial: mode 2 score widget and allegiance icon paired (85831b37); Flamme seize, burner and team/suppressed variants remain",
+   "state": "scored 2026-12-02 (survey-ak2): Brenner Flamme state paired in zone 44 under allegiance 5/6; both clients observed, Kuluu differences carry needs-fix rows | Earlier: partial: 2026-12-02 survey-e1c4 zz60: score widget re-run, still missing in Kuluu; mode2-flammes-none and team0/team1 not run. Earlier: partial: mode 2 score widget and allegiance icon paired (85831b37); Flamme seize, burner and team/suppressed variants remain",
    "triage": {
     "fixture_group": "brenner-provider",
     "reachable_on_xi_trial": "no: needs an active two-team Brenner match; enum/brenner.lua only.",
@@ -9336,16 +9336,26 @@
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 8]: Lock server: Brenner synthetic fixtures (brenner-provider) for Flamme seize, burner lighting and Complete defense. Evidence: No LSB Brenner content.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Registry fixtures brenner-0x0e6-mode2-* and zone-msg-brenner-44-74xx are in ak76; allegiance 5/6 then restore 1. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
-   "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited.",
+   "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited. Paired: docs/ak76-lock2-paired-observations-20261202.json D1 (flammes, flammes-none, team0, team1, suppressed: reference widget and burner pips, Kuluu none); docs/ak76-lock3-paired-observations-20261202.json B1 and docs/ak76-lock4-paired-observations-20261202.json B1 (zone 44 texts 7440, 7468-7484, 7602); docs/ak76-conflict-text-paired-observations-20261202.json S6 (scoreboard Flamme glyphs).",
    "owner_history": [
     "kuluu-next-f6s0.27.12"
    ],
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a (HUD) + b (text). Scoreboard HUD 0x10220a90 gated at 0x10220a20 on own-entity flag 0x1d0 bit 0x400, set by 0x1008e290 when allegiance (s2c 0x037 u32@0x34>>21) is in 2..0x63 and not 0x28..0x2B. s2c 0x0E6 handler 0x100a21c0 accepts flags (u16@4&0x3F)=1, modes 1 (two u32 globals), 2 (petra, score, scoreboard, match points/set, flammes on own entity; needs zone-ready), 3 (Scout reply). LSB has no 0x0E6 sender: no-provider. Draw branches on allegiance 5/6 for Flamme rows; zone-44 text 7440, 7468-7482, 7567-7568 via 0x02A. Recipe: xi-survey bundle ak76, Bead kuluu-next-f6s0.27.12.1: !zone 44, !setallegiance 5, inject brenner-0x0e6-flammes-team0/-team1/-suppressed and the zone-msg fixtures. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): Brenner adds a Flamme row under allegiance 5/6; Petra row always draws. Own half (Flammes >> 16*own) with own = Scoreboard[0] clamped 0..2; burner count from low-half bits 2,5,8,11,14; burner i lit at bit 3i. Any Scoreboard[1]&7 suppresses the HUD under 5/6. Recipe: !setallegiance 5, inject none/flammes/team0/team1/suppressed.",
    "scorecard_rows": [
-    "instances: Brenner: s2c 0x0E6 mode 2 score widget and allegiance nameplate icon"
+    "instances: Brenner: s2c 0x0E6 mode 2 score widget and allegiance nameplate icon",
+    "hud: Brenner: Flamme burner widget from 0x0E6 mode 2 under allegiance 5 (synthetic provider)",
+    "instances: Ballista: mode 2 scoreboard with Flamme glyphs and Flamme count (synthetic provider)",
+    "nameplate: Conflict: FlammeFlg Flamme-holder glyph on a remote plate via 0x067 (synthetic provider)",
+    "instances: Brenner: zone texts 7468, 7469 and 7480 under allegiance 5 (synthetic provider)",
+    "instances: Brenner: zone text 7440 match-start line keeps the word \"opposing\" (synthetic provider)",
+    "instances: Brenner: zone texts 7470 and 7484 keep the leading name placeholder spaces (synthetic provider)",
+    "instances: Brenner: zone texts 7473-7475, 7478, 7479, 7482 and 7483 under allegiance 5 (synthetic provider)",
+    "instances: Brenner: zone texts 7471, 7476, 7477 and 7481 keep their leading placeholder spaces (synthetic provider)",
+    "instances: Brenner: zone text 7472 captured-the-Flamme line shows the capturing player's name (synthetic provider)",
+    "instances: Brenner: zone text 7602 Petra consumption with an empty chocobo name (synthetic provider)",
+    "instances: Brenner: zone texts 7488-7490, 7522, 7523 and 7586 (synthetic provider)"
    ],
-   "observation_2026_12_02": "survey-e1c4-zz14 ak76 hold (85831b37) | 2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): score widget re-run, still missing in Kuluu; mode2-flammes-none and team0/team1 not run",
-   "needs": "kuluu-next-ak76"
+   "observation_2026_12_02": "survey-e1c4-zz14 ak76 hold (85831b37) | 2026-12-02 survey-e1c4: docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): score widget re-run, still missing in Kuluu; mode2-flammes-none and team0/team1 not run | survey-ak2 verified lock2 D1, lock3 B1, lock4 B1 and conflict-text S6 against the rows"
   },
   {
    "family": "instances",
@@ -14883,15 +14893,15 @@
   },
   {
    "family": "status",
-   "scenario": "Check window: Ballista chevron count and the \"checks your Ballista data\" line",
+   "scenario": "Check window: Ballista chevron row and chevron chat line from 0x0C9",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
    "reachability": "synthetic-provider (packet-injection): fixture ballista-0x0c9-general-chevrons",
-   "state": "partial: static contract recorded (kuluu-next-f6s0.27.2 comment by survey-aabd-r1; pinned 4cb22de1, check window draw 0x10135380); synthetic 0x0C9 trial kuluu-next-f6s0.27.2.6 in lock bundle kuluu-next-ak76 (survey-485f 2026-12-02 bookkeeping) | Earlier: open 2026-11-29",
+   "state": "scored 2026-12-02 (survey-ak2): narrowed to the 0x0C9 chevron row and chat line; 219/227 carrier split to a residual gap | Earlier: partial: static contract recorded (kuluu-next-f6s0.27.2 comment by survey-aabd-r1; pinned 4cb22de1, check window draw 0x10135380); synthetic 0x0C9 trial kuluu-next-f6s0.27.2.6 in lock bundle kuluu-next-ak76 (survey-485f 2026-12-02 bookkeeping) | Earlier: open 2026-11-29",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
-   "evidence": "The 0x0C9 inspect packet carries BallistaChevronCount/Flags (LSB header) and ROM/27/76.DAT 227 holds the line; no provider qualified.",
+   "evidence": "The 0x0C9 inspect packet carries BallistaChevronCount/Flags (LSB header) and ROM/27/76.DAT 227 holds the line; no provider qualified. Paired: docs/ak76-lock2-paired-observations-20261202.json C1 (reference chevron row 'x 12' and mode 121 line; Kuluu no row) and docs/ak76-lock3-paired-observations-20261202.json B2 (Kuluu no chat line with log visible).",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "static_pass": "2026-11-29 survey-503c; live paired trial required",
@@ -14911,7 +14921,10 @@
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock packet injection kuluu-next-ak76]: Fixture ballista-0x0c9-general-chevrons has lock_bundle None (flags0 variant is in ak76); set it when the registry is next edited. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
    "static_triage_2026_12_01": "survey-e1c4-ws static recomp re-verification (pin 4cb22de, game 30261102_0; LSB vendor/server 9e162b84 checked for provider presence only): class a. 0x0C9 handler 0x100e5c30 stores u32@0x2C, ChevronFlags bit0 (u8@0x30) and BallistaFlags u16@0x32 for the Check window draw; bit1 with nonzero MesNo (u32@0x34) prints MesNo with five params via shared printer 0x100a1ab0. LSB 0x0C9 hard-codes these to 0: no-provider. Recipe: Bead kuluu-next-f6s0.27.2.6: !setallegiance 2 both, A /check B, inject ballista-0x0c9-general-chevrons with UniqNo/ActIndex filled, capture. | survey-e1c4-xt static, pin 4cb22de, game 30261102_0 (comments on owner Bead 2026-12-01): 0x0C9 handler 0x100e5c30 drops records unless UniqNo/ActIndex match the pending check. ChevronCount u32@44, byte 48 bit0 icon, u16@50 target allegiance; draw 0x10135380 replaces the linkshell line with icon + 'x <count>' when both allegiances are 2..6. Byte 48 bit1 with MesNo prints 76.DAT 219 'Chevrons earned'. Entry 227 is server-sent. Kuluu equip_inspect.rs stops at offset 40 and check_view.rs has no chevron row.",
-   "needs": "kuluu-next-ak76"
+   "scorecard_rows": [
+    "check: Check window: Ballista chevron row from 0x0C9 (synthetic provider)",
+    "instances: Check window: Ballista chevron chat line (mode 121) after 0x0C9 (synthetic provider)"
+   ]
   },
   {
    "family": "status",
@@ -15890,7 +15903,8 @@
    "triage": {
     "fixture_group": "party-two-client",
     "provider": "client-local",
-    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
+    "discovered": "2026-12-02 survey-485f-h67 (FX-C3)",
+    "route_w36": "Section 621. xi-trial, 2 accounts in one party, zone 93 Ruhotz Silvermines (field zones have no mob spawns on xi-trial; SELECT 2026-12-02). A engages Sapphirine_Quadav 17158192-17158197, B stands unengaged at 30 then 60 yalms. Read music from the reference .bgw open log (--silent-audio, FFXI_SOUND_LOG=1) and the Kuluu audio log. Expect slot 3 within 45 yalms, solo control slot 2. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "scorecard_rows": []
   },
@@ -16460,13 +16474,17 @@
    "owner_bead": "kuluu-next-dwfc.2.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-fish1): paired: server timer 9 s; fight response 9.46-9.66 s ref vs 9.1-9.5 s Kuluu, matched; early reel differs (needs-fix kuluu-next-dwfc.2.4); u16 width residual filed | Earlier: open",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "craft: Fishing: bite wait timer from the s2c 0x037 status-56 timer (9 s on xi-trial) to the fight response",
+    "craft: Fishing: Enter or Esc during the bite wait ends the cast"
+   ],
+   "evidence": "docs/fishing-paired-observations-20261202.json"
   },
   {
    "family": "craft",
@@ -16477,13 +16495,18 @@
    "owner_bead": "kuluu-next-dwfc.2.2",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-fish1): paired: timeout and texts matched; warning about 1.2 s early (needs-fix kuluu-next-dwfc.2.5); arrow scoring arithmetic residual filed | Earlier: open",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "craft: Fishing fight: time limit expiry sends the timeout result at about 30.7 s after the 0x115",
+    "craft: Fishing fight: the 'You don't know how much longer' warning moment",
+    "craft: Fishing fight: give-up, line-break and lost-catch lines"
+   ],
+   "evidence": "docs/fishing-paired-observations-20261202.json"
   },
   {
    "family": "craft",
@@ -16513,13 +16536,17 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-fish1): paired: status-62 results matched within 0.5 s; line break (60) release 5.3 s vs 3.5 s needs-fix kuluu-next-dwfc.2.5; other results and races residual filed | Earlier: open",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial",
     "discovered": "2026-12-02 survey-485f-h73 (FI-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "craft: Fishing: release delay after a no-bite, give-up or timeout result (status 62)",
+    "craft: Fishing: release delay after a line break (status 60)"
+   ],
+   "evidence": "docs/fishing-paired-observations-20261202.json"
   },
   {
    "family": "craft",
@@ -16592,7 +16619,8 @@
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
-    "discovered": "2026-12-02 survey-485f-h72 (FM-C5)"
+    "discovered": "2026-12-02 survey-485f-h72 (FM-C5)",
+    "route_w36": "Section 657. xi-trial, no lock. Selbina ferry to Mhaura: key item 101, board at the dock in the Vana 06:40-08:00 window (3.2 real min of each 19.2 min cycle), zone 221 ship, sample ship position and heading from 0x00E at 1 Hz in both clients to zone 249. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "scorecard_rows": []
   },
@@ -16755,7 +16783,8 @@
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable",
-    "discovered": "2026-12-02 survey-e1c4 split"
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "route_w36": "Section 667. xi-trial, 1 pair. Zone 132 Conflux Surveyor index 614, request 30 min Visitant, record the status-effect list timer at 0, 60 and 300 s in both clients. Fixture staging in docs/abyssea-visitant-atma-paired-observations-20261202.json (run2). Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): reference half only: arrival lines, hidden 5-minute window, no Visitant icon before stones; Surveyor index 614 asks for traverser stones. Staged !addallatma, KI 1439-1441, 1271-1272, cruor. Resume: trade stones at the Surveyor (target by entity index), record icon and timer on both clients.",
    "observation_2026_12_02_w5": "survey-f8a8-w5 (docs/abyssea-visitant-atma-paired-observations-20261202.json): Surveyor Visitant request paired through Confirm. Item-name word missing on Kuluu (needs-fix, kuluu-next-f6s0.27.75). Open: Kuluu icon, status timer, /heal line (reference quit early).",
@@ -16773,7 +16802,8 @@
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable",
-    "discovered": "2026-12-02 survey-e1c4 split"
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "route_w36": "Section 668. xi-trial, 1 pair, after the Visitant step. Atma Infusionist index 616: infuse, purge, reinfuse; record ATMA_INFUSED line, price and effect 287 rows. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): Atma Infusionist index 616 located; menu not reached. Resume after the Visitant step.",
    "observation_2026_12_02_w5": "survey-f8a8-w5: not reached; reference client exited before the Infusionist menu. Resume at index 616 with the fixture already staged.",
@@ -16792,7 +16822,8 @@
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-e1c4 split",
-    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 669. Recipe nyzul-salvage-instance (w22) plus script facts: floor 1 free floor, 9 s timer then setProgress(15) activates the Rune of Transfer; floor 2+ with !exec player:getInstance():setProgress(15) (unverified). xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -16808,7 +16839,8 @@
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-e1c4 split",
-    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "nyzul-salvage-instance (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 670. Recipe nyzul-salvage-instance (w22): !instance 7300, record entry lines, cells and floor progress. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -16824,7 +16856,9 @@
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-e1c4 split",
-    "staging_recipe_w22": "limbus-no-provider (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane lock-server"
+    "staging_recipe_w22": "limbus-no-provider (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane lock-server",
+    "route_w36": "Section 671. No Limbus provider on LSB; needs the synthetic provider overlay of lock bundle kuluu-next-4y3c (2 clients per side for renewed multi-player). Full route: docs/open-gap-routes-20261202-w36.md.",
+    "needs": "kuluu-next-4y3c"
    }
   },
   {
@@ -16839,7 +16873,8 @@
    "triage": {
     "fixture_group": "job-combat-gm",
     "provider": "reachable",
-    "discovered": "2026-12-02 survey-e1c4 split"
+    "discovered": "2026-12-02 survey-e1c4 split",
+    "route_w36": "Section 672. Flagged unproducible on LSB: the server refuses an invite or join while a trust is out, in both directions (zz81 evidence), and the dismissal is a server despawn. Needs a server that lets a trust holder join; ak76 injection tests packet handling only. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): unreachable on xi-trial; joining a trust-holding party is refused, so no dismissal on join happens; after /refa all the party forms. Resume: a third client, or a server that lets a PC join a trust-holding party."
   },
@@ -16856,7 +16891,8 @@
     "fixture_group": "job-combat-gm",
     "provider": "reachable-with-staging",
     "discovered": "2026-12-02 survey-e1c4 split",
-    "staging_recipe_w22": "trust-dismiss-gm (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "trust-dismiss-gm (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 673. Recipe trust-dismiss-gm (w22). Trusts are refused in cities, so Mog House needs a trust-allowed zone with a Mog House door (unverified); battlefield needs a key-item-only outdoor battle. xi-trial, 1 client per side. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "observation_2026_12_02": "zz81 (docs/trust-abyssea-paired-observations-zz81-20261202.json (zz81, b2f607c0)): trusts cannot be called in Bastok Markets, so none can be out at a city Mog House door; battlefield entry not attempted. Resume: outdoor BCNM with item grant or GM battlefield start; a Mog House door in a zone that allows trusts."
   },
@@ -16897,7 +16933,8 @@
     "provider": "reachable-with-staging",
     "staging": "Four leased characters: A+B party, C+D party. A invites C to the alliance after C leads a party (LSB 0x06e_group_solicit_req.cpp); any town zone, all four adjacent. Compare A's view of C and D nameplate colour in both clients. Party half already matched (survey-8409-k). Related recipe: f6s0.26.3 alliance rows.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "staging_recipe_w22": "alliance-three-client (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial (positions only; parties are formed in the client)"
+    "staging_recipe_w22": "alliance-three-client (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial (positions only; parties are formed in the client)",
+    "route_w36": "Section 675. Recipe alliance-three-client (w22): 4 characters, reference leader R+P1, Kuluu leader K+P2 (headless partners), R invites K, compare each side's view of the other party's member. xi-trial, positions only. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -16975,7 +17012,7 @@
    "owner_bead": "kuluu-next-f6s0.29.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open | survey-fish1 2026-12-02: attached to lock bundle kuluu-next-4y3c (tracks link on kuluu-next-f6s0.29.11); server:lock held by another worker",
    "reason": "Enter a qualifying catch with Chenon and record the entry menu, confirmation and lines on both clients.",
    "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules",
    "triage": {
@@ -16984,7 +17021,8 @@
     "staging": "Lock server (fishing_contest is one global row), Selbina, one leased character with fishing skill. SQL per docs/trial-staging-recipes-20261201.json recipe fishing-bait-and-contest: save fishing_contest row, set status=2 (ACCEPTING), !addfish a contest fish with size and weight, trade to Chenon. Trade the fish; capture acceptance line. Trade an already ranked fish for refusal.",
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/trial-staging-recipes-20261201.json fishing-bait-and-contest; lock bundle kuluu-next-vw15 (tracks kuluu-next-f6s0.29.11)"
-   }
+   },
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "craft",
@@ -16995,7 +17033,7 @@
    "owner_bead": "kuluu-next-f6s0.29.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open | survey-fish1 2026-12-02: attached to lock bundle kuluu-next-4y3c (tracks link on kuluu-next-f6s0.29.11); server:lock held by another worker",
    "reason": "Open the ranking list at Chenon and record its rows and paging on both clients.",
    "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules",
    "triage": {
@@ -17004,7 +17042,8 @@
     "staging": "Lock server (fishing_contest is one global row), Selbina, one leased character with fishing skill. SQL per docs/trial-staging-recipes-20261201.json recipe fishing-bait-and-contest: save fishing_contest row, set status=2 (ACCEPTING), !addfish a contest fish with size and weight, trade to Chenon. Seed fishing_contest_entries with 100 rows (or a nonempty set), set status=4 (PRESENTING); open Ranking Results (s2c 0x04D fragments) and capture the 100-row list window.",
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/trial-staging-recipes-20261201.json fishing-bait-and-contest; lock bundle kuluu-next-vw15 (tracks kuluu-next-f6s0.29.11)"
-   }
+   },
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "craft",
@@ -17015,7 +17054,7 @@
    "owner_bead": "kuluu-next-f6s0.29.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open | survey-fish1 2026-12-02: attached to lock bundle kuluu-next-4y3c (tracks link on kuluu-next-f6s0.29.11); server:lock held by another worker",
    "reason": "Open the award history at Chenon and record its rows on both clients.",
    "residual_of": "craft: Fish Ranking contest: Chenon introduction and current rules",
    "triage": {
@@ -17024,7 +17063,8 @@
     "staging": "Lock server (fishing_contest is one global row), Selbina, one leased character with fishing skill. SQL per docs/trial-staging-recipes-20261201.json recipe fishing-bait-and-contest: save fishing_contest row, set status=2 (ACCEPTING), !addfish a contest fish with size and weight, trade to Chenon. Open Award History at Chenon after seeding a past contest row; restore fishing_contest rows from the pre-image dump after the run.",
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/trial-staging-recipes-20261201.json fishing-bait-and-contest; lock bundle kuluu-next-vw15 (tracks kuluu-next-f6s0.29.11)"
-   }
+   },
+   "needs": "kuluu-next-4y3c"
   },
   {
    "family": "audio",
@@ -17042,7 +17082,8 @@
     "fixture_group": "mog-house-furnished",
     "provider": "reachable-with-staging",
     "staging": "Mog House: '!additem' Orchestrion and enough sheet music to exceed one list page, place the Orchestrion, open the song list and page forward in both clients. xi-trial, no lock. Source: recipe mog-house-orchestrion in docs/trial-staging-recipes-20261201.json; kuluu-next-zm81.14.",
-    "discovered": "2026-12-02 survey-485f-h90"
+    "discovered": "2026-12-02 survey-485f-h90",
+    "route_w36": "Section 682. xi-trial, owner only. !additem 426, sheet-music key items 2152-2154, 2341, 2342, 2564, 2790-2792, 3136, 3191, 3226-3228, 3268, 3329-3332, 3344, 3350, 3360, place in Mog House, page the event-6776 list (16 rows, Previous/Next, 4 pages) and wrap the cursor in both clients. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -17062,7 +17103,8 @@
     "provider": "reachable-with-staging",
     "staging": "Alliance needs a second party: three leased characters minimum (A+B party, C leading a second party joined to the alliance, per LSB 0x06e_group_solicit_req.cpp). Toggle Config > Misc. 3 Party Icon Display (option 194) and compare the alliance panel rows with party buffs applied via 0x076 (e.g. cast Protect on C). Can share the session with the alliance nameplate gap.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "staging_recipe_w22": "alliance-three-client (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial (positions only; parties are formed in the client)"
+    "staging_recipe_w22": "alliance-three-client (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial (positions only; parties are formed in the client)",
+    "route_w36": "Section 683. Same alliance fixture as 675 (recipe alliance-three-client, w22), toggle option 194 with a 0x076 buff on the peer. Injected alternate: kuluu-next-vxne.20.1 under lock bundle ak76. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -17141,7 +17183,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: 2026-12-02 survey-ak2: the mode 3 Rook and no-Rook packet is paired under the parent row. A Petra-dependent Scout gate was not observed: no fixture or trial varies Petra possession for Scout.",
    "reason": "Trial the flagged 0x0E6 Scout packet with and without a Petra and record the text on both clients.",
    "residual_of": "instances: Ballista: Rook proximity chat lines",
    "triage": {
@@ -17162,7 +17204,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: 2026-12-02 survey-ak2: ak76-lock1 G4 and lock4 not_run show Sprint unreachable on the level 1 trial character; the Petra-held gate (code 0x17) was not reached on either client.",
    "reason": "Trial the flagged 0x0E6 Sprint packet with and without a Petra and record the text on both clients.",
    "residual_of": "instances: Ballista: Rook proximity chat lines",
    "triage": {
@@ -17172,7 +17214,7 @@
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/provider-gap-staging-recipes-20261202.md (h83): registry fixtures in lock bundle kuluu-next-ak76"
    },
-   "needs": "kuluu-next-ak76"
+   "needs": "kuluu-next-f6s0.27.2.15"
   },
   {
    "family": "npc",
@@ -17346,7 +17388,7 @@
    "owner_bead": "kuluu-next-dqg",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-fish1): paired: reference refuses /logout in the fight, Kuluu logs out about 3 s later; needs-fix kuluu-next-yxn4.86 | Earlier: open",
    "reason": "Run /logout in the fight phase on Kuluu with enough bait; the reference refuses it.",
    "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase",
    "triage": {
@@ -17354,7 +17396,11 @@
     "provider": "xi-trial",
     "staging": "Fishing rod, bait and a catchable spot (Selbina dock or Port Windurst) via recipe fishing-bait-and-contest in docs/trial-staging-recipes-20261201.json; one leased character on the Kuluu client. Source: kuluu-next-dqg, FI-C1 audit. Hook a fish, enter the fight phase, /logout, then relog and check rod, bait and state.",
     "discovered": "2026-12-02 survey-485f-h90"
-   }
+   },
+   "scorecard_rows": [
+    "craft: Fishing: /logout during the fight is refused ('You cannot use that command at this time.')"
+   ],
+   "evidence": "docs/fishing-paired-observations-20261202.json"
   },
   {
    "family": "craft",
@@ -17365,7 +17411,7 @@
    "owner_bead": "kuluu-next-dqg",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-fish1): paired for wait and fight (matched); release phase run on the reference only, residual filed | Earlier: open",
    "reason": "Drop the connection during wait and fight on both clients; record the arrival state after relogin.",
    "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase",
    "triage": {
@@ -17373,7 +17419,11 @@
     "provider": "xi-trial",
     "staging": "Fishing rod, bait and a catchable spot (Selbina dock or Port Windurst) via recipe fishing-bait-and-contest in docs/trial-staging-recipes-20261201.json; one leased character on the Kuluu client. Source: kuluu-next-dqg, FI-C1 audit. Cast, wait, bite, fight, release: kill the client network (drop the socket, not /logout) in each phase and relog; record rod and bait state and server action. Same fixture and session as other kuluu-next-dqg phase rows.",
     "discovered": "2026-12-02 survey-485f-h90"
-   }
+   },
+   "scorecard_rows": [
+    "craft: Fishing cleanup: client killed during the wait or the fight arrives idle after relogin and casts again"
+   ],
+   "evidence": "docs/fishing-paired-observations-20261202.json"
   },
   {
    "family": "status",
@@ -17415,7 +17465,8 @@
     "staging": "Lock server or xi-trial with a SQL-staged pass: Port San d'Oria dealer Ambleon (event 710), one leased account, a pass row in char_world_passes (1000 gil via !addgil), recipe gold-world-pass in docs/trial-staging-recipes-20261201.json. Source: kuluu-next-f6s0.32.5. Pre-image the char_world_passes row, create a character with the pass, then retry with the used pass; lobby errors 316/317/339.",
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/trial-staging-recipes-20261201.json gold-world-pass; lock bundle kuluu-next-2xn8 (tracks kuluu-next-f6s0.32.5)",
-    "staging_recipe_w22": "gwp-onetime-nopass (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "gwp-onetime-nopass (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 699. Recipe gwp-onetime-nopass (w22) plus a character-less disposable account (accounts INSERT as in scripts/provision_trial_pair.py clone_sql, no chars row). Stage a char_world_passes row, create a character with the code in both clients, retry with a second account. xi-trial; lobby limits may need bundle 2xn8. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -17436,7 +17487,8 @@
     "staging": "Lock server or xi-trial with a SQL-staged pass: Port San d'Oria dealer Ambleon (event 710), one leased account, a pass row in char_world_passes (1000 gil via !addgil), recipe gold-world-pass in docs/trial-staging-recipes-20261201.json. Source: kuluu-next-f6s0.32.5. Kuluu side only: talk to Ambleon with no valid pass and capture the no-pass reply and price quote; reference pair uses the same account state.",
     "discovered": "2026-12-02 survey-485f-h90",
     "lock_recipe": "docs/trial-staging-recipes-20261201.json gold-world-pass; lock bundle kuluu-next-2xn8 (tracks kuluu-next-f6s0.32.5)",
-    "staging_recipe_w22": "gwp-onetime-nopass (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "gwp-onetime-nopass (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 700. Already paired in docs/gold-world-pass-remainder-paired-observations-20261202.json (scenario no-pass-branch-ambleon, same text in both clients); looks closable by scoring. Recipe gwp-onetime-nopass (w22) if a re-run is wanted. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -17479,7 +17531,8 @@
     "provider": "reachable-with-staging",
     "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. Config chat windows set to two; B sends say, party and linkshell lines; record splmsg2 on the second window.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 702. Recipe speaker-window-chat (w22) and docs/speaker-message-window-research-20261202.md scenarios 6-7: Hold on Say, log window 2 enabled, speaker floods; record the splmsg2 panel and the full-log close. Kuluu has no panel (records missing). xi-trial, 3 clients. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -17499,7 +17552,8 @@
     "provider": "reachable-with-staging",
     "staging": "Two leased characters (A and B), any town zone, Linkshell shared via '!additem' linkshell and equip. Config chat windows set per scenario, baseline profile verified. Source: kuluu-next-0v2r, recipe on gap 'Speaker message windows: Tell and Party'. After a line shows, leave A idle and time the window shrink in both clients with per-frame timestamps.",
     "discovered": "2026-12-02 survey-485f-h90",
-    "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
+    "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
+    "route_w36": "Section 703. Recipe speaker-window-chat (w22) and speaker-message-window-research scenarios 3 and 9: one held line, subject idle, per-frame timestamps of panel close and log shrink at minimum and maximum Resize Time. xi-trial, 3 clients. Full route: docs/open-gap-routes-20261202-w36.md."
    }
   },
   {
@@ -17682,7 +17736,10 @@
    "confidence": "exists",
    "state": "open",
    "residual_of": "hud: Conflict: Target window header icon for remote BallistaInfo 0-7 (synthetic provider)",
-   "scorecard_rows": []
+   "scorecard_rows": [],
+   "triage": {
+    "route_w36": "Section 713. xi-trial, no lock (all flags are per-character). Subject S plus viewers R and K: !exec player:setNewPlayer, !setmentor 1, !togglegm, /away, /anon over the matrix in the doc; targets S, a town NPC and self (/target <me>). Record header icon and name colour. Full route: docs/open-gap-routes-20261202-w36.md."
+   }
   },
   {
    "family": "instances",
@@ -17827,7 +17884,8 @@
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial",
     "staging": "Static: find an event with opcode 0x4F or a gated door; then run it on xi-trial in both clients.",
-    "discovered": "2026-12-02 survey-scene2"
+    "discovered": "2026-12-02 survey-scene2",
+    "route_w36": "Section 721. Locators for the untried 0x4F candidates: zone 246 events 10010-10013 actor 17784936 (ROM/21/55.DAT block 1), zone 232 event 700 actor 17727598 (ROM/21/41.DAT block 87), zone 240 event 10002 actor 17760420 (ROM/21/49.DAT block 1). Skip any whose actor is not spawned in both clients. Full route: docs/open-gap-routes-20261202-w36.md."
    },
    "needs": "kuluu-next-dwfc.8.5.1"
   },
@@ -17937,12 +17995,11 @@
    "family": "communication",
    "scenario": "Observer emote motions for a Tarutaru F performer (/bow /cheer /wave /clap /point /kneel)",
    "basis": "docs/observer-emotes-paired-observations-20261202.json",
-   "owner_bead": "kuluu-next-ovc4",
+   "owner_bead": "kuluu-next-1yjl.13",
    "priority": 2,
    "confidence": "exists",
    "reachability": "LSB trial: tp4 (Galka) and tp6 (Tarutaru F) pairs in Bastok Mines",
-   "state": "partial: 2026-12-02 survey-emote1 six emote rows scored different with reason class undecided (the reference observer draws a remote Tarutaru F frozen, Kuluu animates); stays open until kuluu-next-ovc4 names the cause and the rows are classified",
-   "reason": "Decide whether the frozen remote Tarutaru F is a reference defect or retail behaviour (kuluu-next-ovc4), then classify the six rows.",
+   "state": "scored 2026-12-02 survey-emote2: six Taru F observer emote rows matched in a clean reference setup; the earlier frozen Taru was a race-independent reference render latch (screen-edge clip), scored as an intentional reference-defect row",
    "residual_of": "Observer view of emote motions beyond /bow and /cheer",
    "triage": {
     "fixture_group": "two-client-social",
@@ -17955,9 +18012,10 @@
     "communication: Observer view of /wave by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
     "communication: Observer view of /clap by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
     "communication: Observer view of /point by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
-    "communication: Observer view of /kneel by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms"
+    "communication: Observer view of /kneel by a Tarutaru F performer: reference and Kuluu observers at 6.5 yalms",
+    "communication: Reference remote player stops redrawing (position and animation) after a setPos that leaves it partly clipped by the left screen edge; Kuluu keeps redrawing"
    ],
-   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_performer"
+   "evidence": "docs/observer-emotes-paired-observations-20261202.json#cases.taru_f_clean_setup and #cases.reference_remote_latch"
   },
   {
    "family": "communication",
@@ -18016,6 +18074,101 @@
    },
    "residual_of": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
    "evidence": "docs/convex-wall-fountain-paired-observations-20261202.json unresolved"
+  },
+  {
+   "family": "craft",
+   "scenario": "Hook delay: s2c 0x037 status 56 timer above 255 or with the high byte set",
+   "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-dwfc.2.3",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Inject a status 56 with timer 300 and compare when each client sends CheckHook (u16 versus u8 read).",
+   "residual_of": "craft: Hook delay timing from s2c 0x037 (u16 timer at +0x4A on entry to status 0x32 or 0x38)",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "synthetic-provider",
+    "discovered": "2026-12-02 survey-fish1",
+    "staging": "Lock bundle kuluu-next-4y3c: synthetic 0x037 overlay with timer bytes 0x2C 0x01 at +0x4A; observe 300 s versus 44 s wait."
+   },
+   "needs": "kuluu-next-4y3c"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty",
+   "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-dwfc.2.2",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Drive arrow inputs against a known 0x115 and compare the gauge on both clients.",
+   "residual_of": "craft: Fight scoring, warning and timeout on the November pin (4cb22de, game 30261102_0)",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "lock-server",
+    "discovered": "2026-12-02 survey-fish1",
+    "staging": "Lock server with a 0x115 overlay (known stamina, delay, rate); press the shown direction, then the wrong one; video of the gauge."
+   },
+   "needs": "kuluu-next-4y3c"
+  },
+  {
+   "family": "craft",
+   "scenario": "Release delay for rod break, monster and fsh7-9 results and other races",
+   "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Collect rare results and a second race; Hume M 62 matched, 60 differs.",
+   "residual_of": "craft: Release delay after the fight resolves (3.25 s) with packet timestamps",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-fish1",
+    "staging": "xi-trial: more fights with a leased non-Hume character; rare results need a provider to force them."
+   }
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing cleanup: disconnect during the release phase on Kuluu",
+   "basis": "survey-fish1 fishing pair 2026-12-02, docs/fishing-paired-observations-20261202.json",
+   "existing_row": null,
+   "reachability": "reachable-with-staging",
+   "owner_bead": "kuluu-next-dqg",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Kill the Kuluu client in status 62, wait out the relogin block (12-15 min), relog and recast; reference done.",
+   "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial",
+    "discovered": "2026-12-02 survey-fish1",
+    "staging": "One leased Kuluu char; kill own pid at status 62 plus 1.2 s; relogin after the server block ends; fixture as survey-fish1."
+   }
+  },
+  {
+   "family": "status",
+   "scenario": "Check window: Ballista system messages 219 (Chevrons earned) and 227 (checks your Ballista data) with a full carrier",
+   "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
+   "owner_bead": "kuluu-next-f6s0.27.2.20",
+   "priority": 3,
+   "confidence": "exists",
+   "reachability": "synthetic-provider (packet-injection): fixture ballista-0x0c9-general-chevrons",
+   "state": "open",
+   "reason": "0x053 injection of 219 and 227 was paired (conflict-text S10b, S10c) but the reference printed uninitialised bytes from short fixtures. Real carrier of 219/227 is unidentified. Needs full-length fixtures.",
+   "triage": {
+    "fixture_group": "unsupported-content-provider",
+    "survey_ak2": "2026-12-02 split from the chevron gap; observations in docs/ak76-conflict-text-paired-observations-20261202.json S10b/S10c are undecided rows, not a score"
+   },
+   "residual_of": "status: Check window: Ballista chevron row and chevron chat line from 0x0C9",
+   "needs": "kuluu-next-f6s0.27.2.20"
   },
   {
    "family": "movement",
