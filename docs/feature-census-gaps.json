@@ -16125,11 +16125,11 @@
    "scenario": "La Theine waterfall spray (effe/wata) sway",
    "basis": "FX-C2 effects audit docs/reference-citation-effects-particle2-contracts.json: the sway uses the 0x29-0x2B oscillation ops",
    "existing_row": null,
-   "reachability": "Solo: stand at a fixed pose facing a La Theine Plateau waterfall; capture 10 s at about 10 fps in both clients",
+   "reachability": "LSB trial shared server, La Theine Plateau (zone 102), any time and weather (no gate; docs/sgqb-spray-gate-research-20261203.md)",
    "owner_bead": "kuluu-next-dwfc.4.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w48 2026-12-02: wta4 base pose paired, no spray in either client at Vana 07:52; wta2 ledge shot unmatched (reference still loading); sway untested | Earlier: partial: survey-485f-w58 2026-12-02 paired capture at the wta2 emitter: neither client draws spray in daylight Wind weather, so sway is not comparable; a time or weather gate would need lock-server | Earlier: open | survey-f8a8-w15 2026-12-02 lock server: reference at wta2 ledge and wat7, weather 0/2/6/7/11/15 daytime and 0/6 at Vana 23:00, no spray drawn; no clock or weather gate found at these poses, camera pitch and wta4 base unreached (docs/vana-time-gm-lock-paired-observations-20261202.json). Still needs a pitchable reference camera.",
+   "state": "partial: survey-f8a8-w48 2026-12-02: wta4 base pose paired, no spray in either client at Vana 07:52; wta2 ledge shot unmatched (reference still loading); sway untested | Earlier: partial: survey-485f-w58 2026-12-02 paired capture at the wta2 emitter: neither client draws spray in daylight Wind weather, so sway is not comparable; a time or weather gate would need lock-server | Earlier: open | survey-f8a8-w15 2026-12-02 lock server: reference at wta2 ledge and wat7, weather 0/2/6/7/11/15 daytime and 0/6 at Vana 23:00, no spray drawn; no clock or weather gate found at these poses, camera pitch and wta4 base unreached (docs/vana-time-gm-lock-paired-observations-20261202.json). Still needs a pitchable reference camera. | 2026-12-03 survey-4ce9-w25 (docs/sgqb-spray-gate-research-20261203.md, 42b6e059): no time, weather, event or scheduler gate; only a 30-yalm camera cull. Shared-server reachable: start at !pos 379.45 51.86 294.24 102 139, camera within 25 yalms, 30 fps 10 s frame diff. Also compare density: the DAT holds effe/wata twice; the reference builds both, Kuluu drops exact duplicate generators.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -16138,8 +16138,7 @@
    },
    "scorecard_rows": [
     "world-render: La Theine wta4 base pose: no waterfall spray in either client"
-   ],
-   "needs": "kuluu-next-sgqb"
+   ]
   },
   {
    "family": "combat",
@@ -20055,6 +20054,18 @@
    "residual_of": "content: Delve, Skirmish and Coalition assignments (Adoulin)",
    "needs": "kuluu-next-4y3c",
    "reachability": "synthetic-provider coalition-task-delegator-2007, delve-forri-porri-7600",
+   "scorecard_rows": []
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone DAT with a duplicated effect directory (La Theine effe/wata twice in ROM/0/115.DAT): the reference runs both generator copies, Kuluu drops exact duplicates (particle density)",
+   "basis": "static research 2026-12-03 survey-4ce9-w25, docs/sgqb-spray-gate-research-20261203.md (recomp f_10047ce0 at pin 4cb22de1; Kuluu generator dedup)",
+   "owner_bead": "kuluu-next-dwfc.4.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reachability": "LSB trial shared server, La Theine Plateau (zone 102), any time and weather (no gate; docs/sgqb-spray-gate-research-20261203.md)",
+   "related_rows": [],
    "scorecard_rows": []
   }
  ]
