@@ -23253,11 +23253,10 @@
   {
    "family": "config",
    "scenario": "Config > Chat Filters: party-member and monster-on-party battle lines hide with Attacks by party and Damage taken by party ON",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fljh",
-   "evidence": "docs/chat-filters-damage-matrix-paired-observations-20261202.json (B-party-rows)",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the lines; Kuluu shows them (battle rows are not applied or sent in the tested binary) Kuluu binary fe313e89 predates 664d67ce (1yjl.65) and e36c3ff0 (1yjl.64); re-trial after those land in a survey build.",
+   "evidence": "docs/config-chat-filters-paired-observations-w50-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (xi-ref-vpad, reference observations reused from docs/chat-filters-damage-matrix-paired-observations-20261202.json B-party-rows and docs/weapon-skill-damage-battle-filters-paired-observations-20261202.json B-party-evade-row22, same pin and baseline; reference baseline fight re-captured this run with rows OFF); Kuluu binary target/debug/kuluu sha256 7a04a4a9 built 2026-12-02 19:07 after fce35a5d (kuluu-next-fljh), minimal-ui 30 FPS baseline menu profile; chars Lobbyrone (reference) and Lobbykone (Kuluu), South Gustaberg, xi-trial, 2026-12-02 (survey-f8a8-w50); artifacts/survey-f8a8-w50/",
+   "reason": "Kuluu observer with rows 20-23 ON received 94 partner hit lines, 49 monster misses on the partner and 14 monster hits on the partner and drew none of them in a 90 s fight; the party line and the monster's special lines still printed. The reference hides the same lines (stored B-party-rows).",
    "identity": "november"
   },
   {
@@ -24246,11 +24245,10 @@
   {
    "family": "config",
    "scenario": "Config > Chat Filters: Attacks evaded by party ON hides a monster's misses on a party member for the observing member",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fljh",
-   "evidence": "docs/weapon-skill-damage-battle-filters-paired-observations-20261202.json cases B-party-evade-row22, B-kuluu-observer-rows21-22",
-   "reason_class": "needs-fix",
-   "reason": "Reference observer with row 22 ON printed no monster miss on the partner over two fights; Kuluu observer with rows 21 and 22 ON still printed 'The Wild Sheep misses Surveysixr'.",
+   "evidence": "docs/config-chat-filters-paired-observations-w50-20261202.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (xi-ref-vpad, reference observations reused from docs/chat-filters-damage-matrix-paired-observations-20261202.json B-party-rows and docs/weapon-skill-damage-battle-filters-paired-observations-20261202.json B-party-evade-row22, same pin and baseline; reference baseline fight re-captured this run with rows OFF); Kuluu binary target/debug/kuluu sha256 7a04a4a9 built 2026-12-02 19:07 after fce35a5d (kuluu-next-fljh), minimal-ui 30 FPS baseline menu profile; chars Lobbyrone (reference) and Lobbykone (Kuluu), South Gustaberg, xi-trial, 2026-12-02 (survey-f8a8-w50); artifacts/survey-f8a8-w50/",
+   "reason": "Kuluu observer with rows 20-23 ON (superset of rows 21-22) received 49 monster misses on the partner (log_mode 33) and drew none; the reference observer hides them with row 22 ON. Row 22 not isolated on Kuluu.",
    "identity": "november"
   },
   {
@@ -27151,6 +27149,44 @@
    "reason_class": "needs-fix",
    "reason": "Reference draws a Reive Momentum gauge after the 0x075 row; Kuluu draws nothing. Kuluu lacks the widget (f6s0.27.62).",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "Silver Knife tavern chandelier lights at 6 and 12 yalms: draw alike",
+   "bead": "kuluu-next-dwfc.5.5",
+   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 283",
+   "reason": "Both clients draw the chandelier flames and wall candle lights at both distances. The 40 yalm far distance cannot be walked inside the room, so the kill flag is untested."
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "identity": "november",
+   "scenario": "La Theine wta4 base pose: no waterfall spray in either client",
+   "bead": "kuluu-next-dwfc.4.4",
+   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 102",
+   "reason": "Same terrain and sky; neither draws spray at Vana 07:52 in daylight."
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "identity": "november",
+   "scenario": "Reisenjima river rp01 pose: water surface colour",
+   "bead": "kuluu-next-fk50.15.3",
+   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 291",
+   "reason": "Reference water is dark blue and clear with the bank visible below; Kuluu water is opaque grey with streaks, at 8 and 20 yalms from the emitter with matched camera.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "status": "different",
+   "identity": "november",
+   "scenario": "East Ronfaure riverbed pose (381,-38,45): fish swimming past the feet",
+   "bead": "kuluu-next-dwfc.5.13",
+   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 101",
+   "reason": "Reference shows a pale fish crossing the feet within 8 s and again later; Kuluu draws only ripples over 32 s.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "config",

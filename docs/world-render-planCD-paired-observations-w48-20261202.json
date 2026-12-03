@@ -1,0 +1,24 @@
+{
+ "schema_version": 1,
+ "worker": "survey-f8a8-w48",
+ "date": "2026-12-02",
+ "scope": "Plan C and D zone sites on xi-trial, continuation of w45. Run: Silver Knife 283, Reisenjima 291, Zeruhn Mines 172, La Theine 102 wta4 base, East Ronfaure 101. Not run: LOD walk, Palborough lift, Selbina ferry, indoor bit.",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini M1)",
+  "game": "30261102_0",
+  "reference": "pin 4cb22de, /Volumes/Kuluu/src/xi-ref-vpad baseline profile (scripts/run-reference.py --reference-profile baseline), control port 54452, FFXI_MOTIONLOG set",
+  "kuluu": "target/debug/kuluu via scripts/run-client.py --graphics-profile minimal-ui (Reference Minimum, 30 FPS, isolated settings); the saved Enhanced profile was not used",
+  "characters": "Surveysixr (reference, charid 20) and Surveysixn (Kuluu, charid 21), leased pair sv6ref1114/sv6nat1114",
+  "camera": "scripts/camera_view.py on both clients after each !pos (reference with --motionlog); Kuluu chase distance differs from the reference, so subject size differs",
+  "time": "Vana 05:15 to 09:07 (day) for outdoor sites; Silver Knife is an indoor room",
+  "capture": "scripts/capture_windows.py, 0.5 scale; frames under artifacts/survey-f8a8-w48/shots/ (git-ignored)"
+ },
+ "scenarios": {
+  "283 Silver Knife chandelier (sd03 sdr1 0x0B flag-1 emitters at -40,-4.2,31.2..32.7)": "Stands at !pos -40 -4.4 38 (6 yalms) and -40 -4.4 44 (12 yalms), pitch clamped at the same maximum in both clients. Both draw the chandelier and wall candle lights. The room ends near 12 yalms (z 50 and 56 stand outside the room in void), so the far distance 40 cannot be walked. Fade between near 10 and far 40 not isolated: shots/sheet-t4.png, sheet-d44_d50_d56.png",
+  "291 Reisenjima rp01 (0x0B flag 1, near 29.9 far 129.9) at -583.1,-38.2,-101.1": "Stand -577.31 -40.2 -99.55 (8 yalms), then 20 and 40 yalms along the line away. rp01 draws no distinguishable object at any step in either client. At 40 yalms the pose is over empty space. Fade not observable. Water look differs: reference water is dark and clear, Kuluu water is grey and streaky at 8 and 20 yalms: shots/sheet-e8.png, sheet-e20_e40.png",
+  "172 Zeruhn Mines river far-tile fade": "Poses z 18.3, 78.3, 108.3, 128.3 at x -107.3 y -1.32 yaw 64. Cave too dark to count tile edges in either client; from 78 yalms the pose sits inside rock. Same result as survey-vt1; not scored: shots/sheet-z0_z60_z90_z110.png",
+  "102 La Theine wta4 base (379.45 51.86 294.24, look 139)": "Both clients show the same grass and rock, no waterfall or spray, at Vana 07:52. The second pose (wta2 ledge) was captured while the reference still streamed data and its camera pose did not match: shots/sheet-lt1_lt2.png",
+  "101 East Ronfaure !pos 381 -38 45": "Matched camera (pitch 0, look rot 64). Same riverbed. In the reference a pale fish shape swims past the feet within 8 s and again at about 9:03 to 9:06 Vana (shots/er-seq/ref-seq.png, er-seq2/ref-seq.png). Kuluu shows only ripples in 32 s of capture (kul-seq.png). Which effect (4bl1 or 3os1) draws the fish is not identified."
+ },
+ "fixture": "Pre-run state saved in artifacts/survey-f8a8-w48/fixture-before.txt; restored by UPDATE and read back to the same values (zone 230, positions 166,-2,150 and 156,-2,162). Leases released. The reference was stopped by SIGTERM once and relaunched after a FFXI-3201 stale reservation wait of about 5 minutes."
+}

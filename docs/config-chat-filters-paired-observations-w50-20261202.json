@@ -1,0 +1,30 @@
+{
+ "bead": "kuluu-next-1yjl.20",
+ "actor": "survey-f8a8-w50",
+ "date": "2026-12-02",
+ "fixture_group": "two-client-social",
+ "identity": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (xi-ref-vpad, reference observations reused from docs/chat-filters-damage-matrix-paired-observations-20261202.json B-party-rows and docs/weapon-skill-damage-battle-filters-paired-observations-20261202.json B-party-evade-row22, same pin and baseline; reference baseline fight re-captured this run with rows OFF); Kuluu binary target/debug/kuluu sha256 7a04a4a9 built 2026-12-02 19:07 after fce35a5d (kuluu-next-fljh), minimal-ui 30 FPS baseline menu profile; chars Lobbyrone (reference) and Lobbykone (Kuluu), South Gustaberg, xi-trial, 2026-12-02 (survey-f8a8-w50); artifacts/survey-f8a8-w50/",
+ "setup": "Lobbyrone (reference, WAR 99 via !changejob) and Lobbykone (Kuluu) in one party in South Gustaberg. Tunnel Worm 17215503 (targid 15) made unkillable with DEF+300, EVA+100, NO_MOVE, NO_AGGRO and placed 2.5 yalms in front of the reference character. The reference engaged it with !exec player:engage(15). Kuluu config route: Minus key text, Right, Config, Chat Filters, Right; rows toggled with Enter.",
+ "A_kuluu_observer_party_rows_ON": {
+  "inputs": "Kuluu Config > Chat Filters rows Attacks by party, Missed attacks by party, Attacks evaded by party, Damage taken by party ON (list rows 20-23). Reference character fights the worm for about 90 s; Kuluu is observer. Reference chat_log has the post-filter lines with its own rows OFF.",
+  "reference_baseline_rows_OFF": "reference chat_log modes 20 (own hit, critical), 21 (own miss), 28 (worm hit on self), 29 (worm miss on self) print (artifacts/survey-f8a8-w50/ref_f2.json).",
+  "kuluu_received_before_filter": "events.jsonl chat_line counts in the fight: log_mode 25 (partner hit) 94, log_mode 33 (monster miss on partner) 49, log_mode 32 (monster hit on partner) 14; mode 26 none.",
+  "kuluu_displayed": "Screenshots kuluu/f2a, f2b, f31-f33 and f4 during the fight show none of those lines. A party line 'KFLT_ON_1' sent by the reference in mid-fight and the monster's battle-channel lines 'The Tunnel Worm readies Full-force Blow.' and 'uses Full-force Blow, but misses Lobbyrone.' (special rows OFF) printed, so the window was drawing.",
+  "stored_reference": "Reference hides the same categories with the rows ON (B-party-rows; B-party-evade-row22).",
+  "result": "matched for the party hit, party miss-target and monster-on-party lines. Row 22 was not isolated: all four rows were ON.",
+  "limit": "The OFF control on Kuluu was not captured: both sessions dropped (see incident). Kuluu OFF display was taken from kuluu-next-fljh tests and the stored w41 run."
+ },
+ "incident": "At 03:48 UTC (2026-12-03) the map server logged 'bad packet' decipher errors for charids 26 and 28 at the same moment and cleared both sessions; both clients returned to launcher/login. Infrastructure failure, not a client observation. The reference was relaunched only to remove the worm mods (setUnkillable false, DEF/EVA mods deleted, NO_MOVE/NO_AGGRO 0; DEF 5 EVA 4 read back) and then shut down with /shutdown; the first reference process (PID 35938) was ended with kill after its session had dropped. An earlier reference process lost its control port after a long !exec chat line and was force-ended too.",
+ "not_paired": {
+  "own_rows_14_17": "Not run (session loss).",
+  "others_rows_38_40_and_foes_rows_30_35": "Not run. Other-player rows need Kuluu as observer with a third actor; rows stay on the existing different rows (kuluu-next-fljh).",
+  "allies_npc_alter_ego": "Not run. Needs an alliance (/acmd) or NPC fight; open.",
+  "specials_started_effects": "Existing rows stay different (kuluu-next-fljh); not consumed by the fljh policy.",
+  "hold_and_off_on_channels": "Not run beyond w41/w46 results.",
+  "log_window_routing_third_party_battle": "Not run; needs the multi-window setup and a third-party fight. Open under kuluu-next-1yjl.20.",
+  "system_lv_countdown": "The reference has no /countdown command; countdown(n) draws a box only on !exec and Kuluu draws nothing (existing row hud: Server countdown box). Not re-run.",
+  "bazaar_notices_lot_results_synthesis": "Needs a second actor in bazaar, treasure pool or synthesis; not staged. Open.",
+  "spam_filters": "Client-local via prohibited.txt and allowed.txt; Tell is never matched. Needs the ffxiuser-dir patch and overlaps Term Filter (kuluu-next-vxne.39); open."
+ },
+ "fixture_restore": "Both chars dumped before (before.sql), restored with scripts/trial-staging/gen_restore.py DELETE/INSERT plus chars UPDATE after both sessions cleared, and a fresh dump matches before.sql byte for byte (final3.sql); accounts_sessions has no rows for accids 1021 and 1022. A first restore made while the map server still held the session was overwritten by the session flush and was redone."
+}
