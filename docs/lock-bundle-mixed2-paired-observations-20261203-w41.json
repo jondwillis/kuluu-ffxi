@@ -1,0 +1,130 @@
+{
+ "bundle": "mixed2 (kuluu-next-ak76, 9mxi, 43ya, jo28, sgqb, 2xn8, yzry)",
+ "runsheet": "docs/lock-bundle-mixed2-runsheet-20261203.md (hold leg A: zones 230 and 231; 409 residual, 414, 415, 583)",
+ "actor": "survey-4ce9-w41",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "game_hash": "30261102_0",
+  "reference_pin": "4cb22de1 (baseline profile)",
+  "lsb": "73e01519",
+  "kuluu_commit": "74c153b6 binary built 2026-12-03 13:41, not rebuilt",
+  "kuluu_exe_sha256": "8ce68124f37255880d807115e17564b91db6b65d038595206c2e145a35f79d39",
+  "settings": "reference via scripts/run-reference.py; Kuluu via scripts/run-client.py; reference control port 54540, Kuluu key drive 54541, agent socket /tmp/k41.sock; frames under artifacts/survey-4ce9-w41/ (not committed)",
+  "characters": {
+   "reference": "Shadecheck charid 7 (account jwref1102)",
+   "kuluu": "Shadenative charid 8 (account jwnat1102)"
+  }
+ },
+ "members": [
+  {
+   "id": "409 residual mystrix-preset-7-and-trade",
+   "gaps": [
+    "Gobbie Mystery Box: trade items for tally and redeem a dial key"
+   ],
+   "scenario": "Mystrix talk preset 7 second line, then trade presets synT 1 to 6 in zone 230.",
+   "inputs": [
+    "synS=7 talk with Mystrix on both clients",
+    "synT 1..6, each trade through the trade window, Return keys sent identically to both"
+   ],
+   "reference": "Preset 7 prints its second line; trade presets 1 to 6 print the tally text.",
+   "kuluu": "Preset 7 second line differs from the reference. Trade presets 1 to 6 match in text.",
+   "verdict": "Preset 7 second line differs; trade presets 1 to 6 matched in text",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Text of trade presets matches within tolerance. The preset 7 second-line difference needs a decision on the cause (message selection versus fixture).",
+   "frames": [
+    "artifacts/survey-4ce9-w41/pair-*.png (409 captures)"
+   ],
+   "note": "Kuluu trade event stays pending after agent end_event; the tally line then goes missing. Use identical Return keys on both. Reference trade list shifted after the Onion Sword was consumed, so an Antidote was added on both."
+  },
+  {
+   "id": "414 combat-style choice",
+   "gaps": [
+    "Adventuring Fellow: choose a combat style and ask the fellow to report its level and style"
+   ],
+   "scenario": "Rendezvous Point (actor 17723650) in zone 231: talk, Yes, battle, then level and style (twice).",
+   "inputs": [
+    "synS=1 talk with the Rendezvous Point",
+    "Yes, Down x3 + Return (battle), Down + Return (level and style), repeated"
+   ],
+   "reference": "Speaker shows as Beatrice. Replies \"I am currently level 30. My combat style is attacker.\" in a bottom-left scroller list. Ending reply \"Then I'll be leaving. See you around.\"",
+   "kuluu": "Same reply text and menu order. Speaker shows \"???\" instead of Beatrice. Menu appears as a top-centre list.",
+   "verdict": "Text matches; Kuluu shows \"???\" for the speaker name and a different menu placement",
+   "proposed_reason_class": "needs-fix",
+   "reasoning": "Speaker name is information absent in Kuluu. Menu placement is a presentation difference within tolerance. Opening prompt \"Call for Beatrice? Yes / Not now\" shown on both for rpScen 1 to 8.",
+   "frames": [
+    "artifacts/survey-4ce9-w41/pair-a7.png",
+    "artifacts/survey-4ce9-w41/pair-a8.png",
+    "artifacts/survey-4ce9-w41/pair-a9.png",
+    "artifacts/survey-4ce9-w41/pair-s*.png",
+    "artifacts/survey-4ce9-w41/pair-y*.png"
+   ],
+   "note": "rpScen 1 to 8 was run twice (Talk, then Talk and Yes). Every frame showed only \"You called?\" or the same prompt, and the reference menu cursor memory desynchronised the key sequences. Scenario-specific text was not separated, so G38 is inconclusive."
+  },
+  {
+   "id": "415 headwear and fashion",
+   "gaps": [
+    "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point"
+   ],
+   "scenario": "Appearances > Combat styles, Headwear (change, keep), Fashion (Body, None, not sure).",
+   "inputs": [
+    "not run"
+   ],
+   "reference": "not observed",
+   "kuluu": "not observed",
+   "verdict": "not reached",
+   "proposed_reason_class": "undecided",
+   "reasoning": "Run stopped after the rpScen steps desynchronised. The appearance flow needs fresh talk state on both clients.",
+   "frames": [],
+   "note": "Packets 0x5b and 0x5c not captured."
+  },
+  {
+   "id": "583 valentione-spawn-230",
+   "gaps": [
+    "Valentine's Day: town decorations and Valentione NPCs appear when the server spawns them"
+   ],
+   "scenario": "zone 230, !pos -150 -2 60, !synvalentione, then dyn, then off.",
+   "inputs": [
+    "!synvalentione",
+    "!synvalentione dyn",
+    "!synvalentione off"
+   ],
+   "reference": "\"Showed 6 published actors and 0 dynamic.\" Entity list shows one Valentione Single (17719657). No decoration visible. dyn: \"1 dynamic\" and a red lantern decoration over the stairs. off: \"Hid 6 published actors and 0 dynamic.\"; entity and decoration remained in the last frame.",
+   "kuluu": "Same system messages for published and dyn states. Same lantern decoration after dyn. After off the message reports \"2 dynamic\" and the lantern stays.",
+   "verdict": "Decoration visible after dyn on both clients; published actors not visible on either; Kuluu off message differs (\"2 dynamic\" vs \"0 dynamic\")",
+   "proposed_reason_class": "undecided",
+   "reasoning": "The dyn decoration matches. The published Valentione NPCs could not be seen on either client from the staging point, and the off-state mismatch may come from stale actors.",
+   "frames": [
+    "artifacts/survey-4ce9-w41/pair-v1.png",
+    "artifacts/survey-4ce9-w41/pair-v2.png",
+    "artifacts/survey-4ce9-w41/pair-v3.png"
+   ],
+   "note": "Kuluu Tab targeting never selected a Valentione NPC. Kuluu NPC names were not enumerated."
+  }
+ ],
+ "not_reached": [
+  {
+   "id": "415 headwear and fashion",
+   "gaps": [
+    "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point"
+   ],
+   "reason": "Appearances, Headwear and Fashion steps not run after rpScen steps desynchronised."
+  },
+  {
+   "id": "414 rpScen 1 to 8",
+   "gaps": [
+    "Adventuring Fellow: choose a combat style and ask the fellow to report its level and style"
+   ],
+   "reason": "rpScen scenarios gave no distinguishing frames in two passes; reference menu cursor memory desynchronised keys."
+  }
+ ],
+ "fixture_corrections": [
+  "!zone 230 from zone 231 works; wait 25 s before !pos.",
+  "Kuluu Tab does not select Mystrix or Valentione NPCs; use agent action talk with id and index.",
+  "Kuluu trade event needs identical Return keys; agent end_event drops the tally line.",
+  "Reference trade list shifts after an item is consumed; add a spare item on both.",
+  "Reference menu cursors are remembered; Kuluu starts at the top. Send Up x N before Return.",
+  "Reference ents list showed only one of six published Valentione actors."
+ ],
+ "cleanup": "synS, rpScen and synT reset to 0; !synvalentione off sent; clients exited (PIDs 78793 and 81219); lock released with \"checksum verified\"; leases released (jwref1102, jwnat1102, reference-port:54540, kuluu-port:54541)."
+}
