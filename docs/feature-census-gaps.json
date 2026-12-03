@@ -4387,14 +4387,14 @@
   },
   {
    "family": "config",
-   "scenario": "Config > Misc. 3: Weapon Effect ON/OFF changes weapon glow during idle and action visuals",
+   "scenario": "Config > Misc. 3: Weapon Effect ON/OFF gates the drawn and engaged weapon glow, including OFF while drawn (paired part)",
    "basis": "docs/feature-census-october-config-effects.json",
    "existing_row": "config: Config page Misc. opens with reference fields",
    "reachability": "LSB upstream: !additem a relic/empyrean weapon (e.g. Mjollnir) and equip. Option 190 (ON=0) gates starting the '!w01'/'!w11'/'!f01' actor schedulers.",
    "owner_bead": "kuluu-next-vxne.6.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-485f-w45): Fermion Sword idle drawn ON/OFF/ON paired (toggles made while sheathed): reference blade at ON, Kuluu hilt only (different); OFF matched; Fast Blade and toggle-while-drawn not run; see docs/logwindow-homepoint-weaponeffect-paired-observations-20261202.json | Earlier: partial: w44 2026-12-02 (survey-485f-w44): reference Naegling drawn with Weapon Effect ON and OFF captured at 1280x720 without a distinguishable glow (one faint haze frame, possibly motion blur); weapon-skill case and Kuluu half not observed; see docs/weapon-effect-distortion-logwindow-paired-observations-20261202.json | Earlier: partial: w35 2026-12-02: with Fermion Sword on WAR 99; Naegling and the weapon-skill case not tried; reference OFF-while-drawn observed directly. | earlier: open; w32 2026-12-01: reference Spharai 75 and 99 drawn (MNK 99, engaged) showed no glow or particle with Weapon Effect ON in the baseline Minimum capture, so nothing to gate; Excalibur 75, Mandau 99, Conqueror 99 and weapon-skill frames not tried; Kuluu has no consumer (source); not scored",
+   "state": "scored 2026-12-03 (survey-962a): idle drawn, engaged, OFF before draw, OFF while drawn and redraw paired by survey-485f-w45 and survey-f8a8-w97 (docs/config-weapon-effect-w97-20261203.json); rows owned by kuluu-next-vxne.6.9. Weapon-skill action visuals split to a residual. | partial: 2026-12-02 (survey-485f-w45): Fermion Sword idle drawn ON/OFF/ON paired (toggles made while sheathed): reference blade at ON, Kuluu hilt only (different); OFF matched; Fast Blade and toggle-while-drawn not run; see docs/logwindow-homepoint-weaponeffect-paired-observations-20261202.json | Earlier: partial: w44 2026-12-02 (survey-485f-w44): reference Naegling drawn with Weapon Effect ON and OFF captured at 1280x720 without a distinguishable glow (one faint haze frame, possibly motion blur); weapon-skill case and Kuluu half not observed; see docs/weapon-effect-distortion-logwindow-paired-observations-20261202.json | Earlier: partial: w35 2026-12-02: with Fermion Sword on WAR 99; Naegling and the weapon-skill case not tried; reference OFF-while-drawn observed directly. | earlier: open; w32 2026-12-01: reference Spharai 75 and 99 drawn (MNK 99, engaged) showed no glow or particle with Weapon Effect ON in the baseline Minimum capture, so nothing to gate; Excalibur 75, Mandau 99, Conqueror 99 and weapon-skill frames not tried; Kuluu has no consumer (source); not scored",
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: weapons with glow need relic/empyrean items via !additem",
@@ -4436,12 +4436,65 @@
    "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: not observed; zone 230 has no mobs and a !fafnir spawn killed a bystander. Needs xi-survey under server:lock, or an outdoor zone with a weak mob, both chars given a glowing weapon (Spharai staged on the reference char only).",
    "observation_2026_12_02": "survey-e1c4-ya 2026-12-01 lock trial: MNK 99 Spharai (18264, 19746) drawn and engaged in the reference shows no visible glow with Weapon Effect ON; Config toggle not driven; dynamic mob spawned at level 255 (set minLevel/maxLevel first). Next: a mythic/empyrean weapon with visible glow. | survey-e1c4-zg static docs/weapon-effect-research-20261202.md: gate at draw start only, every actor, ungated sheathe; trial kuluu-next-vxne.6.12 for observer scope, sub hand, WS, re-arm. | survey-e1c4-zj vxne.6.12 trial (docs/weapon-effect-scope-paired-observations-20261202.json, 3d78a369): A re-confirmed, C matched, E sub-hand different; B Kuluu half, D observer, F re-arm, G fishing unobserved (vxne.6.12 stays open)",
    "scorecard_rows": [
-    "config: Config > Misc. 3 Weapon Effect ON: a weapon with a drawn-weapon effect routine (Fermion Sword 20694, WAR 99) shows a draw flash then a looping blade glow while engaged, and the glow ends on sheathe",
+    "config: Config > Misc. 3 Weapon Effect OFF before draw: drawing and sheathing an effect weapon shows no flash and no glow",
     "config: Config > Misc. 3 Weapon Effect OFF takes effect at the next draw: a loop already running continues until sheathe, a redraw with OFF shows no glow, and switching ON again does not restart the glow until the next draw",
     "config: Config > Misc. 3 Weapon Effect ON with a drawn-weapon-effect weapon in the sub hand (NIN, Bronze Sword main, Fermion Sword sub): only the sub-hand blade flashes and glows on draw",
-    "config: Config > Misc. 3 Weapon Effect OFF before draw: drawing and sheathing an effect weapon shows no flash and no glow"
+    "config: Config > Misc. 3 Weapon Effect ON: a weapon with a drawn-weapon effect routine (Fermion Sword 20694, WAR 99) shows a draw flash then a looping blade glow while engaged, and the glow ends on sheathe"
    ],
    "observation_2026_12_03": "w97 2026-12-03 (survey-f8a8-w97): re-trial with Fermion Sword on WAR 99, West Ronfaure: ON engaged glow in the reference and hilt only in Kuluu; OFF while drawn keeps the reference loop; redraw with OFF no glow in either; see docs/config-weapon-effect-w97-20261203.json. NIN sub hand and weapon skill not rerun."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Weapon Effect ON/OFF during weapon-skill action visuals (Fast Blade with a glowing weapon)",
+   "basis": "docs/feature-census-october-config-effects.json",
+   "existing_row": "config: Config page Misc. opens with reference fields",
+   "reachability": "LSB upstream: !additem a relic/empyrean weapon (e.g. Mjollnir) and equip. Option 190 (ON=0) gates starting the '!w01'/'!w11'/'!f01' actor schedulers.",
+   "owner_bead": "kuluu-next-vxne.6.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open: 2026-12-03 (survey-962a) split from the paired idle and engaged part; no weapon skill was run with Weapon Effect ON and OFF in either client. Reachable on xi-trial with the relic-weapon-glow recipe and a mob in West Ronfaure (w97 found the reference could not target a Forest Hare: 'Unable to see').",
+   "triage": {
+    "fixture_group": "config-world-visuals",
+    "reachable_on_xi_trial": "yes: weapons with glow need relic/empyrean items via !additem",
+    "staging": "Equip a glowing weapon; Config > Misc. 3 Weapon Effect ON/OFF; idle and weapon skill; compare. Recipe: relic-weapon-glow (docs/trial-staging-recipes-20261201.json, see triage.staging_recipe).",
+    "kuluu_state": "absent: misc3.rs field only",
+    "provider": "reachable-with-staging",
+    "client_contract": "Consumers 0x100d5fe0 and 0x100d6060 handle the per-hand pending bits in actor field +0x840. With ON they start scheduler !w01 (main hand), !w11 (sub hand) or !f01; with OFF they clear the pending bit without starting it. A glow that is already running is not stopped on this path (static; whether the toggle affects other players' weapons is inference).",
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: blocked on staging. The trial DB has no mob rows outside instance zones and !spawnmob rejects ids from other zones, so no drawn-weapon state can be reached. Next route: add a field mob to the trial DB (mob_groups, mob_spawn_points, mob_pools for zone 111) which needs a map restart owned by the coordinator, or an instance that spawns mobs (Nyzul, Ilrusi assault); then run ON, OFF, OFF-while-drawn.",
+    "staging_recipe": {
+     "recipe_path": "docs/trial-staging-recipes-20261201.json#recipes/relic-weapon-glow (local copy artifacts/survey-e1c4/recipes/relic-weapon-glow/)",
+     "server_class": "xi-trial (own leased chars only)",
+     "characters": "one leased char per client side, e.g. pair 22/23 (sv7) or 15/16 (sv4)",
+     "trial_steps": [
+      "Log both leased chars out; take full before-dump (common/dump.sh); run stage.sql with @c set.",
+      "Log in; !changejob MNK 99; equip Spharai (18264) in main hand via Equipment menu. Control run: unequip and use a plain weapon.",
+      "Config > Misc. 3 Weapon Effect ON: record 10 s idle, engage a mob 5 s, use a weapon skill; capture frames at fixed camera.",
+      "Config Weapon Effect OFF: repeat. Repeat with Spharai 99 (19746) and Excalibur 75 (18276) to learn which tiers glow."
+     ],
+     "gm_commands": [
+      "!changejob MNK 99 (Spharai is hand-to-hand; use !changejob PLD 99 for Excalibur 18276)",
+      "!gotoid / !pos to an outdoor spot with a weak mob in reach, e.g. West Ronfaure; !spawnmob optional"
+     ],
+     "expect_observations": [
+      "Glow present or absent per item tier and per Weapon Effect state, idle versus engaged versus weapon skill",
+      "Frame timestamps of glow start/stop, colour, any '!w01'/'!w11' scheduler-driven change"
+     ],
+     "restore": "Log out; replay common restore for @c (DELETE/INSERT children, UPDATE chars). Items added by stage.sql disappear because char_inventory is replaced from the dump.",
+     "common_tools": "scripts/trial-staging/{dump.sh,sql.sh,gen_restore.py}; scripts/fixture_restore_sql.py",
+     "survey": "survey-e1c4-wd 2026-12-01; SQL column names checked against LSB image sql/*.sql, not executed"
+    },
+    "survey_2026_12_01_wj": "survey-e1c4-wj 2026-12-01: not run, host capacity (clients queued 1807 s, exit 75). Staging now possible: GM '!mobhere' pulls a field mob; leased pair needs gmlevel 5. See docs/fishing-visuals-paired-observations-20261201.json method_notes.",
+    "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 4]: Trial: staging recipe relic-weapon-glow plus !mobhere; Config > Misc. 3 > Weapon Effect ON/OFF; capture idle and weapon-skill visuals. Evidence: Staging recipe exists.",
+    "static_pass_h31": "2026-12-02 survey-485f-h31: decisive recipe in artifacts/survey-485f/h31/spec.md. Spharai and Excalibur have no weapon-model effect routines. Use Fermion Sword 20694 (WAR 99), Girru 18786 or Naegling 21621. Implementation Bead: kuluu-next-vxne.6.9. Source-derived and unobserved.",
+    "static_pass_h38": "2026-12-02 survey-485f-h38: Route xi-trial pair, group A step 4: Fermion Sword 20694 (WAR 99), not Spharai (h31 s1); Kuluu has no consumer (vxne.6.9). Recipes in artifacts/survey-485f/h38/spec.md. Static only; not observed."
+   },
+   "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'. | docs/config-world-visuals-paired-observations-20261201.json",
+   "static_triage_2026_12_01": "survey-e1c4-wq static recomp research (pin 4cb22de, game 30261102_0): slot 0xbe 0=ON (default) 1=OFF gates start of main, sub and separate weapon effects in the drawn state for all actors; OFF clears the pending start bit, so OFF->ON does not restart the glow until re-equip, redraw or zone. Recipe: relic-glow recipe plus OFF while drawn, ON after OFF without re-equip, and another player's weapon.",
+   "observation_2026_12_01": "survey-e1c4-xx 2026-12-01: not observed; zone 230 has no mobs and a !fafnir spawn killed a bystander. Needs xi-survey under server:lock, or an outdoor zone with a weak mob, both chars given a glowing weapon (Spharai staged on the reference char only).",
+   "observation_2026_12_02": "survey-e1c4-ya 2026-12-01 lock trial: MNK 99 Spharai (18264, 19746) drawn and engaged in the reference shows no visible glow with Weapon Effect ON; Config toggle not driven; dynamic mob spawned at level 255 (set minLevel/maxLevel first). Next: a mythic/empyrean weapon with visible glow. | survey-e1c4-zg static docs/weapon-effect-research-20261202.md: gate at draw start only, every actor, ungated sheathe; trial kuluu-next-vxne.6.12 for observer scope, sub hand, WS, re-arm. | survey-e1c4-zj vxne.6.12 trial (docs/weapon-effect-scope-paired-observations-20261202.json, 3d78a369): A re-confirmed, C matched, E sub-hand different; B Kuluu half, D observer, F re-arm, G fishing unobserved (vxne.6.12 stays open)",
+   "observation_2026_12_03": "w97 2026-12-03 (survey-f8a8-w97): re-trial with Fermion Sword on WAR 99, West Ronfaure: ON engaged glow in the reference and hilt only in Kuluu; OFF while drawn keeps the reference loop; redraw with OFF no glow in either; see docs/config-weapon-effect-w97-20261203.json. NIN sub hand and weapon skill not rerun.",
+   "residual_of": "Config > Misc. 3: Weapon Effect ON/OFF gates the drawn and engaged weapon glow, including OFF while drawn (paired part)"
   },
   {
    "family": "config",
