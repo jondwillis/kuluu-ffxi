@@ -26647,6 +26647,36 @@
     "reason_class": "needs-fix",
     "reason": "Reference with ON: own-party F2 shows the lower-left name and icon panel, allied F11 shows nothing there. Kuluu draws a lower-left name label for the held allied member and no icons. Fix in kuluu-next-nuba; own-party icons stay with kuluu-next-vxne.31.",
     "identity": "november"
+  },
+  {
+    "family": "world-render",
+    "scenario": "Foe Requiem cast on an enemy: target-stage rings and burst (Mad Sheep vs Goblin Thug)",
+    "status": "different",
+    "bead": "kuluu-next-dwfc.4.5",
+    "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.foe_requiem; ref/foe_ref_sheet.png, kul/foe_kul3_sheet.png, cmp3.png. Reference sampled at about 1 frame per second, Kuluu at 5 per second.",
+    "reason_class": "needs-fix",
+    "reason": "Caster stage matches: white and coloured notes, then staff-line rings around the caster. At the target the reference shows staff rings and one large white flash with purple and green star flares, then nothing. Kuluu shows small white notes on the target and then a pale halo ring that stays for the rest of the capture; no white flash was seen. The child-generator burst is not isolated. Confidence medium because the reference flash appears in one sampled frame.",
+    "identity": "november"
+  },
+  {
+    "family": "world-render",
+    "scenario": "Sleepga II cast on an enemy: light pillar tint and target swirl",
+    "status": "different",
+    "bead": "kuluu-next-dwfc.4.7",
+    "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.sleepga_ii; ref/sleepga2_ref_sheet.png, kul/sleepga2_kul_sheet.png, cmp4.png.",
+    "reason_class": "needs-fix",
+    "reason": "Stage order matches: blue beams at the caster, a light pillar over a blue ring, a purple and green swirl, then Z marks and the sleep message. The pillar is pale yellow-green in the reference and orange-gold in Kuluu, same shape. Rain and dim light in both clients. Colour spread (op 0x1A) is the nearest suspect.",
+    "identity": "november"
+  },
+  {
+    "family": "world-render",
+    "scenario": "Aera cast on an enemy: light pillar tint and detonation flash",
+    "status": "different",
+    "bead": "kuluu-next-dwfc.4.7",
+    "evidence": "Paired 2026-12-02 (survey-fx9), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, party of two so one claim), La Theine Plateau (102) at Vana 06:20-10:23 in rain, reference pin 4cb22de baseline via scripts/run-reference.py --window 1280x720 --ui 1280x720 (port 54660), Kuluu target/debug/kuluu via scripts/run-client.py --graphics-profile saved, game 30261102_0; frames artifacts/survey-fx9/{ref,kul}/<case>/ and *_sheet.png (git-ignored); docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202.cases.aera; ref/aera_ref_sheet.png, kul/aera_kul_sheet.png.",
+    "reason_class": "needs-fix",
+    "reason": "Both show a light pillar over a blue ring, then a round flash with rings, then nothing, and the target takes damage. The reference pillar is lime-green and its flash fills a large part of the frame with a white-yellow sphere. The Kuluu pillar is orange-gold and its flash is a smaller halo with thin rings. Camera distance differs (target about 4 yalms in the reference, about 5 in Kuluu), so flash size has lower confidence than the pillar tint.",
+    "identity": "november"
   }
  ]
 }

@@ -17661,14 +17661,17 @@
    "owner_bead": "kuluu-next-dwfc.4.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open (survey-f8a8-w9 2026-12-02): static candidate Foe Requiem g003 sec4 op-1 children g006, g005 (ROM/12/43.DAT); the song targets an enemy and xi-trial has no mob in reachable zones, so it needs a lock-server spawn. docs/effects-particle-w9-paired-observations-20261202.json | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
+   "state": "scored 2026-12-02 survey-fx9: Foe Requiem cast on La Theine mobs paired; different, needs-fix (kuluu-next-dwfc.4.5). Child generators g006 and g005 are not isolated from the target burst; recipe in kuluu-next-xxef and docs/effects-particle-paired-observations-20261202.json fx9_trial_20261202. Earlier: survey-f8a8-w9 static candidate Foe Requiem g003 sec4 op-1 children g006, g005 (ROM/12/43.DAT).",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-fx1 (split)",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Parent-death child burst' (survey-f8a8-w26)"
    },
-   "residual_of": "world-render: Child generator effects (creation op 0x44) and the burst when the parent dies"
+   "residual_of": "world-render: Child generator effects (creation op 0x44) and the burst when the parent dies",
+   "scorecard_rows": [
+    "world-render: Foe Requiem cast on an enemy: target-stage rings and burst (Mad Sheep vs Goblin Thug)"
+   ]
   },
   {
    "family": "world-render",
@@ -17702,7 +17705,7 @@
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-02 (survey-f8a8-w9): Curilla summon paired; visible burst differs (needs-fix kuluu-next-dwfc.4.14, docs/effects-particle-w9-paired-observations-20261202.json). Cause not isolated to 0x1A; other 0x1A spells not run. | survey-f8a8-w10 2026-12-02: Carbuncle, Fenrir, Ifrit, Leviathan self-cast paired (docs/effects-particle-w10-paired-observations-20261202.json): cast aura and ring match, arrival burst missing and avatar appears early in Kuluu; different/needs-fix (kuluu-next-ptu4.29, kuluu-next-dwfc.4.14). Sleepga II, Breakga, Aera are enemy-target only: need a lock-server spawn. | survey-f8a8-w37 2026-12-02 sv3 pair: Cura (0x1A kr/pk/rr) paired, matched at stage order; Esuna (0x1A kr00/kr03/kr04/pk03) paired, DIFFERENT: reference ends in a large white flash with star flares, Kuluu shows ring discs and dark glyph shapes and no flash (needs-fix kuluu-next-dwfc.4.7, docs/effects-plan-a-paired-observations-20261202.json); Curaga matched",
+   "state": "partial 2026-12-02 (survey-f8a8-w9): Curilla summon paired; visible burst differs (needs-fix kuluu-next-dwfc.4.14, docs/effects-particle-w9-paired-observations-20261202.json). Cause not isolated to 0x1A; other 0x1A spells not run. | survey-f8a8-w10 2026-12-02: Carbuncle, Fenrir, Ifrit, Leviathan self-cast paired (docs/effects-particle-w10-paired-observations-20261202.json): cast aura and ring match, arrival burst missing and avatar appears early in Kuluu; different/needs-fix (kuluu-next-ptu4.29, kuluu-next-dwfc.4.14). | survey-f8a8-w37 2026-12-02 sv3 pair: Cura (0x1A kr/pk/rr) paired, matched at stage order; Esuna (0x1A kr00/kr03/kr04/pk03) paired, DIFFERENT: reference ends in a large white flash with star flares, Kuluu shows ring discs and dark glyph shapes and no flash (needs-fix kuluu-next-dwfc.4.7, docs/effects-plan-a-paired-observations-20261202.json); Curaga matched | survey-fx9 2026-12-02: Sleepga II and Aera cast on La Theine mobs and paired; both different, needs-fix (pillar tint lime-green vs orange-gold, Aera flash size; kuluu-next-dwfc.4.7). Breakga split: its job mask is empty on xi-trial so no player can cast it (residual gap).",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17711,7 +17714,11 @@
     "recipe_w34": "docs/trial-staging-recipes-20261202-w34.json (survey-f8a8-w34)"
    },
    "residual_of": "world-render: Particle colour from ops 0x17, 0x1A and 0x0B (signed random spread, u8 wrap, alpha drift)",
-   "observation_2026_12_02_w9": "Curilla (902): reference large white-gold flash with the trust fading in; Kuluu small glow."
+   "observation_2026_12_02_w9": "Curilla (902): reference large white-gold flash with the trust fading in; Kuluu small glow.",
+   "scorecard_rows": [
+    "world-render: Sleepga II cast on an enemy: light pillar tint and target swirl",
+    "world-render: Aera cast on an enemy: light pillar tint and detonation flash"
+   ]
   },
   {
    "family": "combat",
@@ -17725,7 +17732,7 @@
    "owner_bead": "kuluu-next-dwfc.4.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-02 survey-hit1 (kuluu-next-1uho): Kuluu non-crit capture paired with w50 ref A_melee1; matched. docs/effects-particle-paired-observations-20261202.json cases.A_player_normal_hit_hit1_g010 | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
+   "state": "scored 2026-12-02 survey-hit1 (kuluu-next-1uho): Kuluu non-crit capture paired with w50 ref A_melee1; matched. docs/effects-particle-paired-observations-20261202.json cases.A_player_normal_hit_hit1_g010",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17743,7 +17750,7 @@
    "owner_bead": "kuluu-next-dwfc.4.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: no 0x2D element isolated in w50; identify a routine ending with 0x2D statically then paired tail capture | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
+   "state": "open: no 0x2D element isolated in w50; identify a routine ending with 0x2D statically then paired tail capture | survey-fx9 2026-12-02: no mob is needed; the 0x2D routines are zone routines (w35), so the enemy-target recipe does not apply.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17762,7 +17769,7 @@
    "owner_bead": "kuluu-next-dwfc.5.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-02 (survey-f8a8-w9): Enblizzard (g003 base 0.2) paired, stage order matches; numeric radius not observable by eye. Foe Requiem (base 0.5) needs an enemy target (lock-server spawn). docs/effects-particle-w9-paired-observations-20261202.json | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target.",
+   "state": "partial 2026-12-02 (survey-f8a8-w9): Enblizzard (g003 base 0.2) paired, stage order matches; numeric radius not observable by eye. Foe Requiem (base 0.5) paired 2026-12-02 (survey-fx9) on La Theine mobs: ring size is not measurable by eye at 1 to 5 frames per second; open for a measured frame comparison. docs/effects-particle-w9-paired-observations-20261202.json",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
@@ -17781,7 +17788,7 @@
    "owner_bead": "kuluu-next-dwfc.5.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23 | survey-fx7 2026-12-02: no wild mob exists in any open zone (all spawn points instanced); local lock server with Fafnir (Dragons_Aery) was tried and not comparable (dark cave, uncontrollable dragon, camera inside model); see fx7_trial_20261202. Needs a controllable mob target. | survey-f8a8-w37 2026-12-02: Blink 0x23 and Ice Spikes not reached (map-server restart blocked re-entry); no moving-target case run",
+   "state": "open: survey-fx2 covered only 0x22 level-up; 0x15 caster cannot move while casting, so use a moving target for 0x16/0x23 | survey-f8a8-w37 2026-12-02: Blink 0x23 and Ice Spikes not reached (map-server restart blocked re-entry); no moving-target case run | survey-fx9 2026-12-02: a moving enemy target is now reachable (La Theine recipe in kuluu-next-xxef; party the pair, cast on a wandering mob); not run in this batch.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -18367,6 +18374,23 @@
     "staging": "Same fixture as the ON case. Reach Config > Misc. 3 in Kuluu with minus, Right, Down x6, Enter (menu must be closed first), then Escape, Down, Enter, Down x4, Right, Enter. A step outside the menu lands on Log Out.",
     "discovered": "2026-12-02 survey-al1"
    }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Breakga (spell 365) effect, cast by a monster",
+   "basis": "survey-fx9 2026-12-02: xi-trial spell_list job mask for Breakga is empty, so a player cannot cast it (reference: 'Surveytwor cannot cast Breakga'). The effect needs a monster caster.",
+   "existing_row": null,
+   "reachability": "Lock server: spawn a monster that casts Breakga (mob_spell_lists) near the pair and burst-capture the cast in both clients",
+   "owner_bead": "kuluu-next-dwfc.4.7",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open (survey-fx9 2026-12-02): split from the 0x1A colour gap; needs a lock-server monster spawn",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "lock-server",
+    "discovered": "2026-12-02 survey-fx9"
+   },
+   "residual_of": "world-render: Particle colour from op 0x1A (signed random rgb spread)"
   }
  ]
 }
