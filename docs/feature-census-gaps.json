@@ -19807,10 +19807,10 @@
    "owner_bead": "kuluu-next-yxn4.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "open | 2026-12-03 survey-4ce9-w12: residual of the announcement gap; the draw is server state masked by the event overlay (static_pass_h39).",
+   "state": "excluded 2026-12-03 (survey-5ef9): server-only rule | open | 2026-12-03 survey-4ce9-w12: residual of the announcement gap; the draw is server state masked by the event overlay (static_pass_h39).",
    "residual_of": "npc: NPC title selection: nearby announcement and daily random selection",
    "reachability": "unknown: needs a real title_changer handler across the rollover or a rollover fixture; no known provider.",
-   "reason": "Server-only daily random draw: no client packet carries the rule.",
+   "reason": "Server-only rule. The daily title draw is server state; no client packet carries the draw itself, and the client only renders the title list the server sends in events 674/675. Those pages, the title slot and announcement lines 8990/8994 are already paired on the overlay (parent gap). LSB has no daily draw branch. Reopen only with a retail capture spanning the JST rollover that shows a client-side difference.",
    "triage": {
     "fixture_group": "event-dialogue",
     "provider": "no-provider",
