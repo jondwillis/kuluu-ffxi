@@ -26593,19 +26593,18 @@
    "scenario": "Fishing fight: time limit expiry sends the timeout result at about 30.7 s after the 0x115",
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.2",
-   "evidence": "docs/fishing-paired-observations-20261202.json case F1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "evidence": "docs/fishing-paired-observations-20261202.json case F1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02; re-trial docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-warning-timeout (reference 29.95-30.61 s, Kuluu 30.04-30.29 s)",
    "reason": "Reference 30.74 s to timeout message; Kuluu 30.1-30.7 s.",
    "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Fishing fight: the 'You don't know how much longer' warning moment",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-20261202.json case F2; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
-   "reason": "Reference warning 24.74 s after the 0x115 (one sample); Kuluu 23.15-23.94 s. About 1.2 s earlier in Kuluu; more reference samples requested.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-warning-timeout; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03; shim fishing-0x115-fight-serve-known; earlier pair: docs/fishing-paired-observations-20261202.json case F2 (survey-fish1)",
+   "reason": "Re-trial with four reference samples: warning 22.95-23.57 s after the 0x115; Kuluu 23.08-23.45 s. The single 24.74 s reference sample of survey-fish1 was not repeated.",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -28554,6 +28553,109 @@
    "reason_class": "needs-fix",
    "evidence": "docs/config-chat-filters-foes-w99-20261203.json (survey-f8a8-w99 2026-12-03); reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 8606244af3f0904f9401fcf8a4968cf85b77b15cf7bdaf685d2ba5221de84fd5, Minimum 30 FPS; chars Surveyref 9 / Surveynat 10, South Gustaberg, xi-trial; artifacts/survey-f8a8/w99",
    "reason": "Reference: monster misses on the other player (mode 41) and the other player's 'casts Cure' (43) and 'recovers HP' lines go to Window 2 only; hits, readies and defeat stay in Window 1. Kuluu draws the misses, casts and recovers in both windows."
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon: synthesis of the ordered item at the customer completes the order and prints the result and progress lines (synthetic provider, record 57)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.8",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w6-synthesis-at-customer; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03; overlay f6s0.29.17, record 57 staged by place (f6s0.29.18)",
+   "reason": "Same wrapper, progress, result, reminder, delivery and observer synthesis lines on both clients; RoE name, skill name and cursor reset are scored on their own rows and Beads.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis request c2s 0x096 lists the materials in ascending item id whatever the grid order",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.10",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w6-synthesis-material-order; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends 635, 859, 4509 for every grid order; Kuluu sends grid order and the server refuses the recipe (result 3).",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:×)' mark",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.123",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-trade-menu; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason_class": "needs-fix",
+   "reason": "Reference adds a centred size and weight line, with (Ranking:×) for a ranked fish; Kuluu shows the name and flavour text only.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chenon Fish Ranking: trade of a qualifying fish opens event 10007 with its points and the examination lines (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.11",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-examination; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason": "Same event params [0,0,0,0,0,80,0,0] and the same four opening lines.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chenon Fish Ranking: entry registration after the examination: overwrite query, register choice, 500 gil fee and registration lines (synthetic provider)",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.50",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-registration; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the overwrite query, register and fee choices and the registration line; Kuluu cancels event 10007 at opcode 0xB3 offset 1874.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chenon Fish Ranking: Confirm an entry and Withdraw an entry branches (synthetic provider)",
+   "status": "missing",
+   "bead": "kuluu-next-yxn4.50",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-confirm-withdraw; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows both menu branches and their lines; Kuluu cancels event 10006 at opcode 0xB3 offset 0 before the menu.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chenon Fish Ranking: trade of an already ranked fish prints the refusal lines (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.11",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w2-entry-ranked-refusal; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason": "Same event params [0,0,0,0,1,0,0,0] and the same three lines.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: the fight gauge starts full from the 0x115 stamina (synthetic provider shim)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-fight-start; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03; shim fishing-0x115-fight-serve-known",
+   "reason": "Both clients receive stamina 1000, damage 200, heal 100, time 30 and start with a full gauge.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: a correct arrow press lowers fish stamina by the arrow damage and a wrong press raises it by the arrow heal (synthetic provider shim)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-arrow-scoring; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03; shim fishing-0x115-fight-serve-known",
+   "reason": "Reference gauge -25/26 px (about -200) and +10..13 px (about +100) per press; Kuluu fish_hp -200 and +100.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: arrows answer numpad 4 and 6 in the baseline keybinds; the arrow keys do not score",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-arrow-keys; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03",
+   "reason": "Numpad 4/6 score and Left/Right arrow keys leave the gauge unchanged on both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: golden arrows double the damage of a correct press and quarter the heal of a wrong press at intuition 100 (synthetic provider shim)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.2",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-golden-arrows; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03; shim fishing-0x115-fight-serve-golden-intuition100",
+   "reason": "Reference gold arrows -51 px (about -400) and +2..4 px (about +25); Kuluu golden arrows -400 and +25.",
+   "identity": "november"
   },
   {
    "family": "config",

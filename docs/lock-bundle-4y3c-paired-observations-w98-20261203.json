@@ -1,0 +1,147 @@
+{
+ "identity": {
+  "date": "2026-12-03",
+  "worker": "survey-f8a8-w98",
+  "host": "JonathaMini8044.lan",
+  "lock_bundle": "kuluu-next-4y3c",
+  "server": "lock server xi-survey; W6 Faulpie overlay (f6s0.29.17) and place record 57 (f6s0.29.18); W2 SQL contest staging plus !exec exdata fish; W5 image xi-survey-shim:73e01519 with shim fixtures fishing-0x115-fight-serve-known and fishing-0x115-fight-serve-golden-intuition100 (dwfc.2.7). Every result here is synthetic provider evidence.",
+  "reference": "reference/xi-on-anything pin 4cb22de, game 30261102_0, baseline profile, control port 54380; lua packet ring ftap.py (packet_in/packet_out with xi.clock stamps)",
+  "kuluu": "target/debug/kuluu built 2026-12-03 02:23 (main near 2c88a3e4), run-client.py menu profile baseline, Minimum 30 FPS, key-drive port 54381, agent socket /tmp/kuluu-w98.sock",
+  "characters": "Reference Shadecheck (jwref1102, charid 7), Kuluu Shadenative (jwnat1102, charid 8)",
+  "evidence_dir": "artifacts/survey-f8a8/w98/ (git-ignored: ref/*.png, ref/chatlog-w2.json, ref/chatlog-w6.json, ref/w5-r-*-fight.json, kuluu/*.png, kuluu/events*.jsonl, kuluu/w5-k-*-fight.json, kuluu/w6-synthesis-packets.log, driver scripts)",
+  "limits": "W5 reference gauge read from frames (fill colour (255,150-157,147-157), 128 px full, about 7.8 stamina per px; deltas within 1-2 px). Reference presses go through the control port with about 0.6 s latency; some presses after a short arrow did not score (residual gap). Golden reference fight shows one rise of about +13 px after a correct press with no arrow change seen in the frames. Neither client was driven to a catch at stamina 0 (no confirm pressed). W2 server values 2097152 and -1 points are server-side odd values, shown alike on the reference; Kuluu could not reach them."
+ },
+ "scenarios": [
+  {
+   "id": "w6-synthesis-at-customer",
+   "member_bead": "kuluu-next-f6s0.29.8",
+   "result": "match",
+   "reference_and_kuluu": "Order idx 1 from Faulpie (event 3581 by Talk, no !cs). Synthesis of ram leather (4103+635+859+4509) at Diadonour, West Ronfaure: both clients print '[synthetic provider] Synthesis record seen for item 851.', '... Order done. Synthesis at the customer or exempt from proximity.', 'Records of Eminence: ...', 'Progress: 1/30.' and 'You synthesized a square of ram leather.'. Radius 1 run prints the reminder line on both; Talk then prints 'Delivery: order accepted away from the customer.' Control idx 10 order lines ('Deliver 10 squares of ram leather ...') and 'Delivery: order accepted.' match. Each client shows the other character's synthesis line ('Shadenative synthesized a square of ram leather.').",
+   "differences": "RoE record name and channel ('Records of Eminence: Total Successful Synthesis Attempts.' versus the Kuluu placeholder in yellow battle text; existing kuluu-next-0x8c.5 rows). Kuluu skill line 'Leathercraft' versus reference 'leatherworking' (kuluu-next-ynvc). Kuluu synthesis list cursor reset (kuluu-next-zdd.23.5.6). Destination text already scored under kuluu-next-f6s0.29.7.",
+   "scorecard_rows": [
+    "craft: Crafting Escutcheon: synthesis of the ordered item at the customer completes the order and prints the result and progress lines (synthetic provider, record 57)"
+   ],
+   "frames": "ref/chatlog-w6.json, ref w6-*; kuluu w6-*.png, kuluu/events.jsonl"
+  },
+  {
+   "id": "w6-synthesis-material-order",
+   "member_bead": "kuluu-next-f6s0.29.8",
+   "result": "different",
+   "reference_and_kuluu": "Reference grid orders tea/water/skin and water/skin/tea both send c2s 0x096 ItemNo 635, 859, 4509 and succeed; a tea plus potion probe sends 635 then 4112, so the key is item id. Kuluu grid order skin/tea/water sends (859,15),(635,11),(4509,17) and gets s2c 0x06F result 3 'Synthesis canceled. That combination of materials cannot be synthesized.'",
+   "scorecard_rows": [
+    "craft: Synthesis request c2s 0x096 lists the materials in ascending item id whatever the grid order"
+   ],
+   "frames": "ref w6-grid3.png, w6-gridb4.png, w6-sort2.png; kuluu w6-kgrid12.png, kuluu/w6-synthesis-packets.log"
+  },
+  {
+   "id": "w2-entry-trade-menu",
+   "member_bead": "kuluu-next-f6s0.29.11",
+   "result": "different",
+   "reference_and_kuluu": "Trade menu to Chenon opens on both clients with the same layout. Reference item description of the contest fish shows '<80[Im]/60[Pz]>' and, for a ranked fish, '(Ranking:×)'; Kuluu shows only the name and flavour text. Kuluu list also resets to the top after an item is placed (kuluu-next-zdd.23.5.6 class).",
+   "scorecard_rows": [
+    "items: Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:×)' mark"
+   ],
+   "frames": "ref w2-r-trade5-ranked.png, w2-r-trade6-unranked.png; kuluu w2-k-pick-ranked.png, w2-k-pick1.png"
+  },
+  {
+   "id": "w2-entry-examination",
+   "member_bead": "kuluu-next-f6s0.29.11",
+   "result": "match",
+   "reference_and_kuluu": "Trade of an unranked giant catfish (4469, size 80, weight 60) starts event 10007 with params [0,0,0,0,0,80,0,0] on both clients. Lines 1-4 match: 'So you would like to participate in Fish Ranking, would you? Let me examine this fish. Please wait a moment.', '...', 'Great! Your fish meets the requirements.', 'Your fish comes to 80 points under the current rules.'",
+   "scorecard_rows": [
+    "npc: Chenon Fish Ranking: trade of a qualifying fish opens event 10007 with its points and the examination lines (synthetic provider)"
+   ],
+   "frames": "ref w2-r-entry-e1..e4.png, ref/chatlog-w2.json; kuluu w2-k-entry-e1..e3.png, kuluu/events-w2-snapshot.jsonl"
+  },
+  {
+   "id": "w2-entry-registration",
+   "member_bead": "kuluu-next-f6s0.29.11",
+   "result": "different",
+   "reference_and_kuluu": "Reference continues: 'Overwrite your current high score of 2097152 points?', 'Register your new high score?' Yes./No. (No closes silently, fish and gil kept); Yes: 'There is a registration fee of 500 gil.', 'Pay up?' Sure./No, thanks.; Sure: 'Registration complete! I'll label your entry and return it to you now.', 'Obtained: Giant catfish.', gil 5000 to 4500, entry row score 80. Kuluu prints 'Cutscene error: event 10007 in zone 248 stalled at 0xB3 (offset 1874, unsupported opcode); cancelled.'; gil stays 5000, no entry.",
+   "scorecard_rows": [
+    "npc: Chenon Fish Ranking: entry registration after the examination: overwrite query, register choice, 500 gil fee and registration lines (synthetic provider)"
+   ],
+   "frames": "ref w2-r-yes-*.png, w2-r-fee-q.png, w2-r-pay-*.png, w2-r-no1.png; kuluu w2-k-entry-e3.png, w2-k-ok.png"
+  },
+  {
+   "id": "w2-entry-confirm-withdraw",
+   "member_bead": "kuluu-next-f6s0.29.11",
+   "result": "different",
+   "reference_and_kuluu": "Reference Talk menu 'Confirm an entry.': 'I am preparing your entry information now... Due to the high volume of applications, this may take a while.', 'Check your entries?' Yes: 'You currently have an entry worth -1 points registered.'. 'Withdraw an entry.': 'I see you wish to withdraw your entry. ...', 'Withdraw this entry?' Yes: 'Your entry has been withdrawn.'. Kuluu Talk cancels event 10006 at 0xB3 offset 0, so neither branch is reachable.",
+   "scorecard_rows": [
+    "npc: Chenon Fish Ranking: Confirm an entry and Withdraw an entry branches (synthetic provider)"
+   ],
+   "frames": "ref w2-r-confirm*.png, w2-r-withdraw*.png; kuluu w2-talk-t-k.png"
+  },
+  {
+   "id": "w2-entry-ranked-refusal",
+   "member_bead": "kuluu-next-f6s0.29.11",
+   "result": "match",
+   "reference_and_kuluu": "Trade of an already ranked fish: event 10007 params [0,0,0,0,1,0,0,0] on both; lines 'So you would like ...', '...', 'I'm terribly sorry, but this fish doesn't meet the requirements for entry. Please try again!' on both.",
+   "scorecard_rows": [
+    "npc: Chenon Fish Ranking: trade of an already ranked fish prints the refusal lines (synthetic provider)"
+   ],
+   "frames": "ref w2-r-ranked-*.png; kuluu w2-k-ranked-*.png"
+  },
+  {
+   "id": "w5-fight-start",
+   "member_bead": "kuluu-next-dwfc.2.6",
+   "result": "match",
+   "reference_and_kuluu": "Shim fixture fishing-0x115-fight-serve-known: reference s2c 0x115 (ring) stamina 1000, arrow delay 4, regen 128, move rate 5, arrow damage 200, arrow heal 100, time 30, flags 0, intuition 0, 34-200 ms after the c2s 0x110 CheckHook; Kuluu fish_hooked params carry the same values. Both gauges start full.",
+   "scorecard_rows": [
+    "craft: Fishing fight: the fight gauge starts full from the 0x115 stamina (synthetic provider shim)"
+   ],
+   "frames": "ref w5-r-fk3-*.png, ref/w5-r-fk3-fight.json; kuluu/w5-k-fk2-fight.json"
+  },
+  {
+   "id": "w5-arrow-scoring",
+   "member_bead": "kuluu-next-dwfc.2.2",
+   "result": "match",
+   "reference_and_kuluu": "Normal arrows, damage 200, heal 100. Reference w5-r-fk3 (numpad, hold 200 ms): correct presses -25/26 px each (713>687, 700>675, 687>662, 675>649, 649>623, 636>611, 611>589), wrong presses +10..13 px (687>700, 675>687, 662>675, 623>636); 11 of 15 presses scored; fk2 6 of 12 with the same deltas; f1 one correct -200. Kuluu w5-k-fk2: all 12 presses scored, correct -200 and wrong +100 on fish_hp. Arrows on both clients appear about 1.5-2 s apart.",
+   "scorecard_rows": [
+    "craft: Fishing fight: a correct arrow press lowers fish stamina by the arrow damage and a wrong press raises it by the arrow heal (synthetic provider shim)"
+   ],
+   "frames": "ref w5-r-fk2-*.png, w5-r-fk3-*.png and their fight.json; kuluu/w5-k-fk2-fight.json"
+  },
+  {
+   "id": "w5-arrow-keys",
+   "member_bead": "kuluu-next-dwfc.2.8",
+   "result": "match",
+   "reference_and_kuluu": "Reference: numpad4/numpad6 through control-port keys (DirectInput, hold 120-200 ms) score; Left/Right arrow keys do not (w5-r-fk4, 14 presses, gauge static). Kuluu baseline profile: numpad4/numpad6 score; arrow keys do not (w5-k-fk1).",
+   "scorecard_rows": [
+    "craft: Fishing fight: arrows answer numpad 4 and 6 in the baseline keybinds; the arrow keys do not score"
+   ],
+   "frames": "ref/w5-r-fk4-fight.json; kuluu/w5-k-fk1-fight.json"
+  },
+  {
+   "id": "w5-golden-arrows",
+   "member_bead": "kuluu-next-dwfc.2.2",
+   "result": "match",
+   "reference_and_kuluu": "Shim fixture fishing-0x115-fight-serve-golden-intuition100 (intuition 100): reference gold chevrons; correct -51 px (about -400) three times (713>662, 664>613, 632>586>0), wrong +2..4 px (about +25) twice. Kuluu w5-k-fg1: arrows golden:true, correct -400 (1000>600, 625>225, 250>0), wrong +25 (600>625, 225>250).",
+   "unresolved": "Reference fg2 shows one rise of about +13 px (617>630) after a press sent as correct on a left arrow; the arrow was probably replaced before the press landed. Not scored.",
+   "scorecard_rows": [
+    "craft: Fishing fight: golden arrows double the damage of a correct press and quarter the heal of a wrong press at intuition 100 (synthetic provider shim)"
+   ],
+   "frames": "ref w5-r-fg2-*.png, ref/w5-r-fg2-fight.json; kuluu/w5-k-fg1-fight.json"
+  },
+  {
+   "id": "w5-warning-timeout",
+   "member_bead": "kuluu-next-dwfc.2.5",
+   "result": "match",
+   "reference_and_kuluu": "Reference c2s 0x110 warning (mode 5, para 6) after the 0x115: 23.12, 23.03, 22.95, 23.57 s; timeout (mode 3, para 300): 29.99, 29.95, 30.09, 30.61 s, then 'You lost your catch.'. Kuluu warning chat line after fish_hooked: 23.16, 23.08, 23.45 s; 'You lost your catch.' 30.04, 30.23, 30.29 s. Fight time field 30 on both.",
+   "scorecard_rows": [
+    "craft: Fishing fight: the 'You don't know how much longer' warning moment",
+    "craft: Fishing fight: time limit expiry sends the timeout result at about 30.7 s after the 0x115"
+   ],
+   "frames": "ref/w5-r-{f1,fk2,fk3,fg2}-fight.json ring; kuluu/w5-k-{fk1,fk2,fg1}-fight.json chat"
+  },
+  {
+   "id": "w5-arrow-window",
+   "member_bead": "kuluu-next-dwfc.2.2",
+   "result": "unresolved",
+   "reference_and_kuluu": "Reference arrows show in one frame at 0.3-0.7 s sampling; presses sent about 0.7 s after the arrow frame scored in 11 of 15 (fk3) and 6 of 12 (fk2) cases. Kuluu arrows stay 0.5-1.5 s without a press and clear within 0.1 s of a press; every Kuluu press scored. The reference arrow window and press latency are not measured.",
+   "scorecard_rows": [],
+   "frames": "ref/w5-r-fk2-fight.json, w5-r-fk3-fight.json; kuluu/w5-k-fk1-fight.json"
+  }
+ ]
+}

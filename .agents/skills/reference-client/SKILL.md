@@ -329,6 +329,11 @@ The patch accepts the Kuluu key-drive names (Bevy's: `left_trigger` is the shoul
 Record patched build identity and host changes separately from the pinned game identity.
 Paired gameplay observations remain necessary for default mappings and confirm/cancel swapping.
 
+### Fishing fight arrows
+
+To answer a fight arrow, send `numpad4` or `numpad6` with `keys` and hold it for 120-200 ms.
+The Left and Right arrow keys do not change the fish gauge. `kuluu-next-dwfc.2.8` holds the evidence.
+
 The default pinned reference has no guest `\ffxiuser` folder, so Config > Term Filter On always reports the missing list.
 `scripts/reference-patches/ffxiuser-dir.patch` adds `--ffxiuser-dir`. Pass `--ffxiuser-dir <folder>` to the launcher with that build as `--reference-root`.
 The folder holds the test `prohibited.txt`. Its format is on Bead `kuluu-next-vxne.39`.

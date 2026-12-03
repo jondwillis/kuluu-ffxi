@@ -2276,7 +2276,7 @@ class CrowdPackets(unittest.TestCase):
 class FishingFixtures(unittest.TestCase):
     """Fishing 0x115 fight and 0x037 hook-timer fixtures of kuluu-next-dwfc.2.6 (survey-f8a8-w75)."""
 
-    FIGHT_GAP = 'Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty'
+    FIGHT_GAP = 'Fight arrow scoring on the November pin: stamina arithmetic and wrong-direction penalty with a known 0x115'
     HOOK_GAP = 'Hook delay: s2c 0x037 status 56 timer above 255 or with the high byte set'
 
     def packet(self, fixture_id):

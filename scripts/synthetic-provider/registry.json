@@ -24200,7 +24200,7 @@
       "id": "fishing-0x115-fight-known",
       "kind": "packet-injection",
       "census_gaps": [
-        "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty"
+        "Fight arrow scoring on the November pin: stamina arithmetic and wrong-direction penalty with a known 0x115"
       ],
       "owner_bead": "kuluu-next-dwfc.2.6",
       "packet": {
@@ -24284,7 +24284,7 @@
       "id": "fishing-0x115-fight-golden-intuition100",
       "kind": "packet-injection",
       "census_gaps": [
-        "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty"
+        "Fight arrow scoring on the November pin: stamina arithmetic and wrong-direction penalty with a known 0x115"
       ],
       "owner_bead": "kuluu-next-dwfc.2.6",
       "packet": {
@@ -24368,7 +24368,7 @@
       "id": "fishing-0x115-fight-serve-known",
       "kind": "packet-serve",
       "census_gaps": [
-        "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty"
+        "Fight arrow scoring on the November pin: stamina arithmetic and wrong-direction penalty with a known 0x115"
       ],
       "owner_bead": "kuluu-next-dwfc.2.7",
       "shim": "fish-fight",
@@ -24458,7 +24458,7 @@
       "id": "fishing-0x115-fight-serve-golden-intuition100",
       "kind": "packet-serve",
       "census_gaps": [
-        "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty"
+        "Fight arrow scoring on the November pin: stamina arithmetic and wrong-direction penalty with a known 0x115"
       ],
       "owner_bead": "kuluu-next-dwfc.2.7",
       "shim": "fish-fight",
@@ -26312,7 +26312,7 @@
       ]
     },
     {
-      "scenario": "Fight arrow scoring on the November pin: stamina arithmetic, golden arrows, wrong-direction penalty",
+      "scenario": "Fight arrow scoring on the November pin: stamina arithmetic and wrong-direction penalty with a known 0x115",
       "family": "craft",
       "owner_bead": "kuluu-next-dwfc.2.2",
       "fixture_group": "fishing",
