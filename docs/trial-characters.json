@@ -38,7 +38,13 @@
     {"account": "tp5ref1202", "accid": 1032, "characters": [{"name": "Trialer", "charid": 48}], "credentials": "tp5-ref-login.json", "side": "reference", "pair": "tp5nat1202", "fixture": "Elvaan F NIN/THF 99, Bastok Mines (clone of char 10)"},
     {"account": "tp5nat1202", "accid": 1033, "characters": [{"name": "Trialek", "charid": 49}], "credentials": "tp5-nat-login.json", "side": "kuluu", "pair": "tp5ref1202", "fixture": "Elvaan F NIN/THF 99, Bastok Mines (clone of char 10)"},
     {"account": "tp6ref1202", "accid": 1034, "characters": [{"name": "Trialfr", "charid": 50}], "credentials": "tp6-ref-login.json", "side": "reference", "pair": "tp6nat1202", "fixture": "Tarutaru F NIN/THF 99, Bastok Mines (clone of char 10)"},
-    {"account": "tp6nat1202", "accid": 1035, "characters": [{"name": "Trialfk", "charid": 51}], "credentials": "tp6-nat-login.json", "side": "kuluu", "pair": "tp6ref1202", "fixture": "Tarutaru F NIN/THF 99, Bastok Mines (clone of char 10)"}
+    {"account": "tp6nat1202", "accid": 1035, "characters": [{"name": "Trialfk", "charid": 51}], "credentials": "tp6-nat-login.json", "side": "kuluu", "pair": "tp6ref1202", "fixture": "Tarutaru F NIN/THF 99, Bastok Mines (clone of char 10)"},
+    {"account": "tp7ref1202", "accid": 1036, "characters": [{"name": "Trialgr", "charid": 52}], "credentials": "tp7-ref-login.json", "side": "reference", "pair": "tp7nat1202", "fixture": "race 5 for observer-emote and race-coverage trials (survey-19ec)"},
+    {"account": "tp7nat1202", "accid": 1037, "characters": [{"name": "Trialgk", "charid": 53}], "credentials": "tp7-nat-login.json", "side": "kuluu", "pair": "tp7ref1202", "fixture": "race 5 for observer-emote and race-coverage trials (survey-19ec)"},
+    {"account": "tp8ref1202", "accid": 1038, "characters": [{"name": "Trialhr", "charid": 54}], "credentials": "tp8-ref-login.json", "side": "reference", "pair": "tp8nat1202", "fixture": "race 2 for observer-emote and race-coverage trials (survey-19ec)"},
+    {"account": "tp8nat1202", "accid": 1039, "characters": [{"name": "Trialhk", "charid": 55}], "credentials": "tp8-nat-login.json", "side": "kuluu", "pair": "tp8ref1202", "fixture": "race 2 for observer-emote and race-coverage trials (survey-19ec)"},
+    {"account": "tp9ref1202", "accid": 1040, "characters": [{"name": "Trialir", "charid": 56}], "credentials": "tp9-ref-login.json", "side": "reference", "pair": "tp9nat1202", "fixture": "race 3 for observer-emote and race-coverage trials (survey-19ec)"},
+    {"account": "tp9nat1202", "accid": 1041, "characters": [{"name": "Trialik", "charid": 57}], "credentials": "tp9-nat-login.json", "side": "kuluu", "pair": "tp9ref1202", "fixture": "race 3 for observer-emote and race-coverage trials (survey-19ec)"}
   ],
   "excluded": [
     {"account": "verilight", "accid": 1000, "reason": "No agent credential file; treat as owned by the user."}
