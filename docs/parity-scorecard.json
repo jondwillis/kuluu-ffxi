@@ -27607,6 +27607,52 @@
    "identity": "november",
    "reason": "Reference only: Lower Jeuno, !inject synthetic/maze-0x0ad-vouchers-runes.bin, Maze Mongers Shopfront event 20001 prints 'You are about to order a maze with your specified settings.' then 'Proceed? (You have accumulated 5 C.C. points.)'. Kuluu half not run; the picker lists were not reached.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cure self-cast: heal number over the caster",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w57), xi-trial pair jwref1102/jwnat1102 (chars 7 Shadecheck reference, 8 Shadenative Kuluu), zone 102 La Theine Plateau, reference pin 4cb22de baseline (port 54550, FFXI_FX_* 0), Kuluu target/debug/kuluu saved profile (key-drive 54551), game 30261102_0, captured at 30 fps by pid; docs/effects-leftovers-paired-observations-w57-20261202.json",
+   "reason": "Reference draws the cyan heal number (32) over the caster as the effect ends. Kuluu draws no number in the sampled frames of the same cast phase.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Aquaveil self-cast: cast hands, ring, purple haze and sparkle phase",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w57), xi-trial pair jwref1102/jwnat1102 (chars 7 Shadecheck reference, 8 Shadenative Kuluu), zone 102 La Theine Plateau, reference pin 4cb22de baseline (port 54550, FFXI_FX_* 0), Kuluu target/debug/kuluu saved profile (key-drive 54551), game 30261102_0, captured at 30 fps by pid; docs/effects-leftovers-paired-observations-w57-20261202.json",
+   "reason": "Both show hand sparks, a ground ring, a purple haze with sparkles, then fade at the same order and proportion.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Blink self-cast: orb ring then bubble ring phase",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.4.6",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w57), xi-trial pair jwref1102/jwnat1102 (chars 7 Shadecheck reference, 8 Shadenative Kuluu), zone 102 La Theine Plateau, reference pin 4cb22de baseline (port 54550, FFXI_FX_* 0), Kuluu target/debug/kuluu saved profile (key-drive 54551), game 30261102_0, captured at 30 fps by pid; docs/effects-leftovers-paired-observations-w57-20261202.json",
+   "reason": "Both show hand sparks and orbs, a ground ring, a white burst, then small bubbles; Kuluu orbs appear a little earlier.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Equipped dress on a Hume model: body shows the pink dress when idle",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.2",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w57), xi-trial pair jwref1102/jwnat1102 (chars 7 Shadecheck reference, 8 Shadenative Kuluu), zone 102 La Theine Plateau, reference pin 4cb22de baseline (port 54550, FFXI_FX_* 0), Kuluu target/debug/kuluu saved profile (key-drive 54551), game 30261102_0, captured at 30 fps by pid; docs/effects-leftovers-paired-observations-w57-20261202.json",
+   "reason": "Both draw the same pink dress and skirt with the same colour and silhouette while idle and while the model moves.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Item use (Konron Hassen) by a moving caster: effect pose and pillar",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.11",
+   "evidence": "Paired 2026-12-02 (survey-f8a8-w57), xi-trial pair jwref1102/jwnat1102 (chars 7 Shadecheck reference, 8 Shadenative Kuluu), zone 102 La Theine Plateau, reference pin 4cb22de baseline (port 54550, FFXI_FX_* 0), Kuluu target/debug/kuluu saved profile (key-drive 54551), game 30261102_0, captured at 30 fps by pid; docs/effects-leftovers-paired-observations-w57-20261202.json",
+   "reason": "With the caster moved by numpad8 (reference) and w (Kuluu) before the cast, both draw the same cast pose and effect; no position-proxy difference is visible.",
+   "identity": "november"
   }
  ]
 }

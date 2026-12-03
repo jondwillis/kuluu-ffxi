@@ -1,0 +1,32 @@
+{
+ "bead": "kuluu-next-dwfc.4.7",
+ "session": "survey-f8a8-w57",
+ "date": "2026-12-02",
+ "identity": {
+  "host": "Mac mini, xi-trial server shared",
+  "game": "30261102_0",
+  "reference": "xi-on-anything pin 4cb22de at /Volumes/Kuluu/src/xi-ref-vpad, baseline profile, FFXI_FX_* 0, frame-rate divisor 2 (30 fps), virtual gamepad patch, port 54550",
+  "kuluu": "target/debug/kuluu saved graphics profile, key-drive port 54551, agent socket /tmp/kuluu-w57.sock",
+  "accounts": "jwref1102 char 7 Shadecheck (reference), jwnat1102 char 8 Shadenative (Kuluu)",
+  "capture": "scripts/capture_windows.py --fps 30 --scale 0.5 by pid"
+ },
+ "movement_route": "Reference control keys command with [\"numpad8\"] and hold_ms (arrow keys do not move). Kuluu key-drive {\"key\":\"w\",\"down\":true} then up (ArrowUp does nothing).",
+ "fixture_changes": [
+  "char_look.race 1 to 7 and back not used; chars changed to RDM, COR/NIN, spells, skills, items, positions via GM commands",
+  "Restored with scripts/trial-staging/gen_restore.py from artifacts/w57/BEFORE.sql; a fresh dump differs only in no rows after deleting the two accounts_sessions rows left by a forced client exit"
+ ],
+ "cases": {
+  "cure_heal_number": "different: reference shows 32 over caster, Kuluu none in sampled frames",
+  "aquaveil": "matched",
+  "blink": "matched",
+  "stoneskin": "already scored in gap 607 (different, dwfc.4.6); re-observed, Kuluu draws cyan spiral rings against the reference striped white-teal column",
+  "dress": "matched (idle pink dress)",
+  "konron_moving_caster": "matched at visible tier"
+ },
+ "not_paired": [
+  "Hot Shot WS (gap 'Weapon part hide stage (0x75): Hot Shot ...'): reference target command failed on a La Theine field mob (Unable to see the Mad Sheep); not fired",
+  "PC skirt selector table 2: no item identified that selects it for Hume; survey-request needed",
+  "0x16/0x23 with a moving target, position-track nonzero offset and Breakga by monster: not reached (no mob edits allowed)",
+  "Cure heal number was seen once per client; frame sampling, not a repeat set"
+ ]
+}
