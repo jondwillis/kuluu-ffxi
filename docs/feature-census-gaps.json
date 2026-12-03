@@ -8240,7 +8240,7 @@
    "owner_bead": "kuluu-next-45l.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: South San d'Oria lamp dusk and dawn fade timing scored 2026-12-02 (survey-485f-w30); lit-glass brightness differs (kuluu-next-ycuz); North San d'Oria lamp not framed, not observed. Earlier: w22 logged zone 231 and 100 lamp-lit chunk lights at night but no lamp-switch time series",
+   "state": "partial: South San d'Oria lamp dusk and dawn fade timing scored 2026-12-02 (survey-485f-w30); lit-glass brightness differs (kuluu-next-ycuz); North San d'Oria lamp not framed, not observed. Earlier: w22 logged zone 231 and 100 lamp-lit chunk lights at night but no lamp-switch time series | survey-vt1 2026-12-02: !pos -207.5 -7.2 102.4 231 puts the camera in a wall nook beside the other character, no lamp in view in either client; pick a lamp from the zone DAT before the next dusk trial (Vana 18:00 is about every 57.6 real minutes).",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time",
@@ -8305,7 +8305,7 @@
    "owner_bead": "kuluu-next-fk50.15.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: needs a matched camera yaw along the river. The reference exposes no camera yaw getter, so read the d3d8 view matrix as survey-485f-w15 did, or turn the character by DB heading before login.",
+   "state": "open: needs a matched camera yaw along the river. The reference exposes no camera yaw getter, so read the d3d8 view matrix as survey-485f-w15 did, or turn the character by DB heading before login. | survey-vt1 2026-12-02: matched yaw reached (DB heading 64 plus scripts/camera_view.py pitch 0 on both; same down-river view), but the cave is too dark at 80-100 yalms to count tile edges in either client, and Kuluu (saved profile, 2560x1600) differs from the reference (1280x720) in aspect. Unscored. Next: stand where the river is lit, or compare luminance profiles along the river axis at a matched 16:9 window.",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local",
