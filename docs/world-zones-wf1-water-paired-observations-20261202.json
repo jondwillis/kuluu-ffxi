@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "worker": "survey-19ec-wf1",
+ "date": "2026-12-02",
+ "scope": "Scouting trial for kuluu-next-fk50.15.3 residual: Zeruhn Mines river far-tile fade band and La Theine spray. No row scored.",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "game": "30261102_0",
+  "reference": "pin 4cb22de, baseline profile, 1280x720 window and UI, control port 54910, FFXI_MOTIONLOG on",
+  "kuluu": "target/debug/kuluu built 2026-12-02 18:49 (not rebuilt; hub sync refused because of other sessions' dirty files), saved graphics profile, FFXI_WINDOW_SIZE=1280x720 (screenshots came out 2560x1440, same 16:9), hidden window, key-drive 55910, isolated HOME artifacts/survey-19ec-wf1/home",
+  "pair": "tp1ref1202/tp1nat1202 (Trialar charid 40, Trialak charid 41)",
+  "frames": "artifacts/survey-19ec-wf1 (git-ignored): s0-s3, z30, z10, p0, l0-l2, d1, d2"
+ },
+ "fixture": {
+  "before": "charid 40 zone 234 prev 230 rot 128 pos 75,-16,-137.1; charid 41 zone 234 prev 230 rot 237 pos 77.439,-16,-128.011",
+  "staged": "UPDATE chars to zone 172 (-107.3,-1.32,18.3 rot 64) for both before login",
+  "restore": "UPDATE back to the before values; read back equal. Both clients exited with /shutdown; accounts_sessions held no row afterwards."
+ },
+ "findings": [
+  "Zeruhn Mines: !pos -107.3 -1.3 -55 172 and !pos -100.3 -8 -55 172 are walkable in both clients and land on the same ground (height 5.28 and 5.5, shallow-water ripple ring drawn in both). !pos -107.3 -1.3 -30 172 and -10 land on height 5.32 and 5.25 in Kuluu. The ground along x -107 from z -55 to -10 is a ramp inside a trench.",
+  "On that ramp the chase camera cannot reach pitch 0. camera_view.py asked for pitch 0 and look-rot 192 (+z); Kuluu read back chase_pitch -0.29 to -0.33 and the reference ended near -0.07. Both frames then show rock ceiling and a black far field: the river and the lit stretch (z 5 to 65) are not in view. The 80 to 100 yalm band cannot be placed on the lit stretch from z -55 to -10.",
+  "Zeruhn Mines bridge pose and frame (s0): reference and Kuluu show the same bridge, river and black tunnel mouth. The Kuluu camera sits lower, so the framing differs even at the default zone-in view. The far end is black in both.",
+  "Palborough Mines fallback: !zone 143 arrives at (7, 59) in a timber-lined corridor in both clients, floor under a water tile not found. Not pursued.",
+  "La Theine Plateau wta4 (!pos 379.45 51.86 294.24 102, look-rot 139, pitch -0.1) and wat7 (!pos 405.37 70.68 318.05 102, look-rot 96, pitch 0): camera matched within 0.03 rad in both clients. At Vana 22:30 and 22:54 (clear night) and at Vana 07:20 and 07:36 (natural rain) neither client draws spray at either pose. The poses show rock, grass and flowers only. This shows the emitters are not in view from the poses; it does not establish that spray is absent from both clients.",
+  "Both characters stand on the same spot, so each client draws two name tags. The tool kgm in artifacts/survey-19ec-wf1/h.py sends GM lines to Kuluu as typed /s lines because slash_line.py kuluu rejects lines that start with !."
+ ],
+ "unscored": [
+  "Zeruhn Mines far-tile fade band: no pose found where the 80 to 100 yalm band falls on lit river. Next: capture from the bridge at matched pitch and compare a luminance profile along the river axis, or place the eye on the river deck north of z 60 so the lit stretch lies behind it and the band falls on lamp-lit tiles at z -20 to -40 looking -z.",
+  "La Theine spray: poses show no water. Next: find the sprite quads' screen position from the wat1 emitter, stand 3 to 6 yalms from it on flat floor, and capture a burst in clear day weather (lock bundle kuluu-next-8nbt for time or weather control)."
+ ],
+ "cleanup": "Characters restored, clients exited, leases released."
+}
