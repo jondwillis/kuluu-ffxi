@@ -1,0 +1,75 @@
+{
+ "bead": "kuluu-next-zm81.14",
+ "date": "2026-12-03",
+ "gap": "Orchestrion song list paging beyond the first page",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "host": "MacBookPro.lan",
+  "server": "xi-trial",
+  "reference_launch": "scripts/run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --accept-agreement, control port 54300, character Trialar (charid 40, account tp1ref1202); effective settings not dumped beyond launcher profile and Config pages read on screen",
+  "kuluu": "target/debug/kuluu (repo HEAD 69dd08d2 at start, tree not rebuilt), scripts/run-client.py --graphics-profile minimal-ui (Minimum graphics, 30 FPS), isolated HOME artifacts/survey-19ec-sp2/home, key-drive 127.0.0.1:55800, character Trialak (charid 41, account tp1nat1202)",
+  "actor": "survey-19ec-sp2"
+ },
+ "fixture": {
+  "staging": "Chars 40 and 41 (account pair tp1). Orchestrion (426) inserted into the Mog Safe of char 40 by SQL, placed through reference Main Menu > Mog House > Layout > Layout > Mog Safe > Orchestrion (extra 004000000000020003...), row copied to char 41 by SQL (location 1 slot 5, same extra). chars.moghouse set to the owner charid and pos_zone 230 so each login starts in its own Mog House 1F. Key items 2152-2154, 2341, 2342, 2564, 2790-2792, 3136, 3191, 3226-3228, 3268, 3329-3332, 3344, 3350, 3360 given with !addkeyitem on both chars (gmlevel 5, GM visibility off, as in docs/indoor-orchestrion-recipe-paired-observations-20261202.json). Layout also gave key item Moghancement: Lightning to char 40.",
+  "restore": "artifacts/survey-19ec-sp2/db/restore.sql (gen_restore.py from before.sql); dump after restore equals before.sql line for line; no item 426 on chars 40 or 41.",
+  "side_effects": "One stray !pos with a 4th argument 0 sent char 40 to zone 0 (the 4th argument is the zone); recovered by SQL update and relogin."
+ },
+ "inputs": "Both clients talk to Symphonic Curator (index 146, 1-2 yalms away) by target + Enter, Enter to continue, Down + Enter on Orchestrion, then Down one row at a time with a screenshot after each press (21 presses in Kuluu and the reference). Reference then Enter on Next page twice, Down through each page, Previous page, Up at the first row. Finish: Enter on Don't change at all, Up + Enter on None for now.",
+ "observed": {
+  "reference": {
+   "window": "Change to what song? is a 3-row window with a scroll bar at the bottom left; the cursor sits on the third row and the list scrolls under it.",
+   "page1": "Don't change at all; 16 tracks: Mog House, Vana'diel March, The Kingdom of San d'Oria, Chateau d'Oraguille, Ronfaure, The Republic of Bastok, Metalworks, Gustaberg, The Federation of Windurst, Heavens Tower, Sarutabaruta, The Sacred City of Adoulin, The Pioneers, Kazham, The Sanctuary of Zi'Tah, Tu'Lia; then Next page (no Previous page on page 1). Down at the last row stays (no wrap).",
+   "page2": "Opens with the cursor on Don't change at all. 16 tracks: Awakening, Belief, A Realm of Emptiness, Distant Worlds, Forever Today, ???, Awakening (FFRK Ver.), ???, The Celestial Capital - Al'Taieu, The Grand Duchy of Jeuno, Ru'Lude Gardens, Devils' Delight, Griffons Never Die, Thunder of the March, Stargazing, Autumn Footfalls; then Previous page, Next page.",
+   "page3": "16 tracks: Echoes of a Zephyr, The Cosmic Wheel, The Destiny Destroyers, Hume Male, Hume Female, Elvaan Male, Elvaan Female, Tarutaru Male, Tarutaru Female, Mithra, Galka, Jeuno - Starlight Celebration -, Dash de Chocobo, Circuit de Chocobo, Run Chocobo Run!, Choc-a-bye Baby; then Previous page, Next page.",
+   "page4": "Bustle of the Capital, Jeweled Boughs, Bandits' Market, Illusions in the Mist, Fighters of the Crystal, then 11 rows of Track: ???; then Previous page only (no Next page).",
+   "navigation": "Previous page from page 4 opens page 3 at Don't change at all. Up at the first row stays (no wrap). Don't change at all returns to the instrument query; None for now ends the event.",
+   "frames": "artifacts/survey-19ec-sp2/r_pgd01.png ... r_pgd21.png (page 1), rp/p2_*, rp/p3_*, rp/p4_*, rp/w0-w2 (not tracked); montages mr_pg.png, mrp2.png, mrp3.png, mrp4.png, mw.png"
+  },
+  "kuluu": {
+   "window": "A 16-row panel titled Symphonic Curator shows the whole list at once, centred; the cursor moves through the rows.",
+   "page1": "Don't change at all and 15 tracks, Mog House through The Sanctuary of Zi'Tah. No Tu'Lia row and no Next page row. The cursor stops on Zi'Tah after 15 Down presses and stays there for 6 more (no wrap, no further row). Up at the first row stays.",
+   "pages_2_to_4": "Unreachable.",
+   "navigation": "Don't change at all returns to the instrument query, as in the reference.",
+   "frames": "artifacts/survey-19ec-sp2/k_pgd01.png ... k_pgd21.png, k_kw0.png, k_kw1.png; montages mk_pg.png, mkw.png"
+  }
+ },
+ "scenarios": {
+  "page1_first_15_tracks": {
+   "status": "matched",
+   "note": "Names and order of the first 15 tracks equal."
+  },
+  "no_wrap_at_ends": {
+   "status": "matched",
+   "note": "Up at the first row and Down at the last row stay put on both clients."
+  },
+  "dont_change_returns_to_instrument_query": {
+   "status": "matched"
+  },
+  "page1_16th_track_and_next_page": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-zm81.32"
+  },
+  "pages_2_to_4_reachable": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-zm81.32",
+   "note": "Kuluu has no page rows, so its pages 2-4 content is unobserved (residual gap)."
+  },
+  "window_height": {
+   "status": "different",
+   "reason_class": "undecided",
+   "question": "Is a 16-row choice panel without scrolling an acceptable Kuluu layout for a 3-row scrolling reference window, or must the choice list show the reference's row count?"
+  }
+ },
+ "scorecard_rows": [
+  "audio: Orchestrion song list page 1: Don't change at all and the first 15 track names, order and default cursor",
+  "audio: Orchestrion song list: Up at the first row and Down at the last row do not wrap",
+  "audio: Orchestrion song list: Don't change at all returns to the instrument query",
+  "audio: Orchestrion song list page 1: the 16th track (Tu'Lia) and the Next page row",
+  "audio: Orchestrion song list: Next page and Previous page open pages 2 to 4 (16 tracks per page, page 4 has 5 named tracks and 11 locked rows)",
+  "audio: Orchestrion song list window: the reference shows 3 rows with a scroll bar, Kuluu a 16-row panel"
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "title": "Alliance peer on the full Map and Party Icon Display OFF, paired trial (survey-19ec-al1)",
+ "date": "2026-12-03",
+ "worker": "survey-19ec-al1",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "launcher baseline via scripts/run-reference.py --accept-agreement, 1280x720, runtime build/reference-november (launches baseline-62phtxxr and a second baseline launch); live_verified false; Config values read from rendered Config pages (reference_readback refuses this app: table mismatch commit feca21f)",
+   "control_port": 54320
+  },
+  "kuluu": {
+   "executable": "target/debug/kuluu",
+   "binary_sha256_prefix": "7ccd783df0228185",
+   "repo_head": "4e8cdf75",
+   "graphics": "run-client.py minimal-ui, 30 FPS, isolated HOME artifacts/survey-19ec-al1/home-N",
+   "key_drive_ports": [
+    55820,
+    55830,
+    55840,
+    55850
+   ]
+  },
+  "server": "xi-trial"
+ },
+ "fixture": {
+  "zone": "Bastok Mines (234), map page L-9/K-8, positions by !pos (Kuluu (x,y,z) = !pos args 1,3,2)",
+  "characters": "Reference Trialbr (charid 42, pair tp2) and Kuluu Trialbk (43); alliance peer Trialck (45, tp3nat) for the reference trial; Trialdk (47, tp4nat) as party partner; later the reference client Trialbr was the alliance peer for Kuluu Trialbk. Leases tp2ref/tp2nat, tp3nat, tp4nat, reference-port 54320, key-drive ports 55820 to 55850.",
+  "formation": "Parties of two formed first (/pcmd add, accept in range), then the partner left, which leaves one-member parties that stay in the alliance. Alliance by reference /acmd add on the peer leader, accept with party_respond. Kuluu has no alliance invite ('/alliancecmd: not supported yet'), so the reference client is the inviter. Invites need the members within range. Map of the Bastok area (key item 386) given by !addkeyitem; both Bastok Mines maps were absent ('You do not possess a map').",
+  "restore": "Key item 386 deleted from Trialbr and Trialbk; Trialck keeps it (offline when deleting). chars positions: Trialbr set to 117,0.994,-74.155; Trialck and Trialdk set by SQL to 75,-16,-137.1; Trialbk set by !pos and saved at logout. Parties and alliance ended with the logouts. Reference and Kuluu settings are launch-local."
+ },
+ "cases": [
+  {
+   "id": "map-ally-visibility",
+   "reference": "Opening /map with an allied peer in zone 5 to 50 yalms away shows only the own dot. Entering the Markers list (Enter on Markers) lists the peer by name and draws a teal square at the peer's position. The small blue-grey glyph at a fixed map spot seen in earlier frames is map art: it is present with no alliance and does not move.",
+   "kuluu": "A cyan teardrop marker is drawn on open without any Markers entry.",
+   "verdict": "different, needs-fix",
+   "bead": "kuluu-next-rvly.34",
+   "frames": [
+    "artifacts/survey-19ec-al1/s/rm4c.png",
+    "rm7c.png",
+    "rm9.png",
+    "rm11a.png",
+    "rm11b.png",
+    "km2.png"
+   ]
+  },
+  {
+   "id": "map-ally-position",
+   "reference": "With the Map re-opened and the Markers list entered, the teal square sits at screen offset 4.0 px per yalm (1280x720) from the own dot: peer +5,+2 yalms drew at +21,-9 px (659.8,352.9); peer +20,+15 drew at (719.8,302.9) against a predicted (719,301).",
+   "kuluu": "Peer +5,+2 yalms drew at 662.6,351.8 (normalised to 1280x720); peer +20,+15 at 722.6,299.8. Within 3 px of the reference.",
+   "verdict": "matched",
+   "frames": [
+    "rm9.png",
+    "rm11b.png",
+    "km2.png",
+    "km3_3.png"
+   ],
+   "measure": "teal/cyan pixel centroid, scripts in /tmp (al1find, al1kfind)"
+  },
+  {
+   "id": "map-ally-update",
+   "reference": "The marker did not move over 20 s after the peer moved 15 yalms while the Map stayed open. Closing and reopening moved it to the new position. The position is a snapshot at open.",
+   "kuluu": "The marker moved while the Map stayed open: absent from about 0.75 s to 3.5 s after the server move, then at the new position (3.75 s).",
+   "verdict": "different, needs-fix",
+   "bead": "kuluu-next-rvly.34",
+   "frames": [
+    "artifacts/survey-19ec-al1/s/rm10_3.png",
+    "rm10_20.png",
+    "rm11b.png",
+    "kt/f00.png..f15.png"
+   ]
+  },
+  {
+   "id": "map-ally-cleanup-leave",
+   "reference": "After /acmd kick, reopening the Map and entering Markers shows an empty list and no marker.",
+   "kuluu": "After the peer left the alliance the marker was gone within about 6 s with the Map open, and the Party B row left the list.",
+   "verdict": "matched on the outcome (no marker after leaving); the live removal follows the update difference",
+   "frames": [
+    "artifacts/survey-19ec-al1/s/rm12.png",
+    "km4.png"
+   ]
+  },
+  {
+   "id": "party-icon-off-alliance-peer",
+   "reference": "Party Icon Display was ON in this launch (underline under ON on the rendered Config page). With F11 on the allied peer, ON and OFF both draw only the lower-right Target window, no lower-left panel, no name.",
+   "kuluu": "Party Icon Display ON and OFF (set on the Misc. 3 page, OFF underlined) both draw the lower-left name label 'Trialbr' with the allied peer held by Tab.",
+   "verdict": "different, needs-fix",
+   "bead": "kuluu-next-nuba",
+   "frames": [
+    "artifacts/survey-19ec-al1/s/pi_off_f11.png",
+    "pi_off_f11b.png",
+    "cfg5.png",
+    "cfg6.png",
+    "kon_tab.png",
+    "koff_tab.png",
+    "kc9.png"
+   ],
+   "note": "Kuluu key '-' opens the main menu; 'minus' does not. The peer had no effect icon in the Kuluu trial: !addeffect without a name applied Protect to the caller, so effect icons on an alliance peer stay unobserved in Kuluu. In the reference trial the peer had Protect."
+  }
+ ],
+ "lead": "Reference Party Icon Display default is ON in this launch, OFF in the earlier launch of survey-al1: check clean launch defaults.",
+ "not_run": [
+  "Zone change cleanup of the allied marker, both clients",
+  "Marker removal while the Map stays open in the reference",
+  "Minimap beyond the Compass dots already scored",
+  "Own-party marker visibility before Markers entry"
+ ]
+}

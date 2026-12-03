@@ -17391,8 +17391,8 @@
    "owner_bead": "kuluu-next-zm81.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
-   "reason": "Page the song list on both clients with a fully unlocked instrument list and compare page size, order and cursor wrap.",
+   "state": "scored 2026-12-03 survey-19ec-sp2: reference pages the 6776 list over 4 pages (16 tracks each, Previous and Next page rows, no cursor wrap); Kuluu shows one page of 15 tracks with no page rows. Three rows matched, two needs-fix (kuluu-next-zm81.32), one undecided (window height). Pages 2-4 on Kuluu split to a residual gap. Evidence docs/orchestrion-song-paging-paired-observations-20261203.json",
+   "reason": "Closed for page 1 and the reference pages; Kuluu pages 2-4 wait on kuluu-next-zm81.32.",
    "residual_of": "audio: Mog House Orchestrion: select music and play it for visiting players (first song-list page)",
    "triage": {
     "fixture_group": "mog-house-furnished",
@@ -17400,7 +17400,35 @@
     "staging": "Mog House: '!additem' Orchestrion and enough sheet music to exceed one list page, place the Orchestrion, open the song list and page forward in both clients. xi-trial, no lock. Source: recipe mog-house-orchestrion in docs/trial-staging-recipes-20261201.json; kuluu-next-zm81.14.",
     "discovered": "2026-12-02 survey-485f-h90",
     "route_w36": "Section 682. xi-trial, owner only. !additem 426, sheet-music key items 2152-2154, 2341, 2342, 2564, 2790-2792, 3136, 3191, 3226-3228, 3268, 3329-3332, 3344, 3350, 3360, place in Mog House, page the event-6776 list (16 rows, Previous/Next, 4 pages) and wrap the cursor in both clients. Full route: docs/open-gap-routes-20261202-w36.md."
-   }
+   },
+   "scorecard_rows": [
+    "audio: Orchestrion song list page 1: Don't change at all and the first 15 track names, order and default cursor",
+    "audio: Orchestrion song list: Up at the first row and Down at the last row do not wrap",
+    "audio: Orchestrion song list: Don't change at all returns to the instrument query",
+    "audio: Orchestrion song list page 1: the 16th track (Tu'Lia) and the Next page row",
+    "audio: Orchestrion song list: Next page and Previous page open pages 2 to 4 (16 tracks per page, page 4 has 5 named tracks and 11 locked rows)",
+    "audio: Orchestrion song list window: the reference shows 3 rows with a scroll bar, Kuluu a 16-row panel"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list pages 2 to 4 on Kuluu: track names, locked rows and page navigation",
+   "basis": "Square Enix Starlight Celebration documentation: https://www.playonline.com/pcd2/topics/ff11us/detail/14409/detail.html",
+   "existing_row": null,
+   "reachability": "LSB scripts/globals/symphonic_curator.lua plus charutils.cpp:7749 isOrchestrionPlaced; moghouse.lua offers songs only for Spinet and Nanaa statues when no Orchestrion is placed; visitor playback is unverified",
+   "owner_bead": "kuluu-next-zm81.14",
+   "priority": 3,
+   "confidence": "exists",
+   "reason": "Kuluu cannot reach pages 2-4 until it shows the Next page and Previous page rows. Pair the page 2-4 contents against the reference list in docs/orchestrion-song-paging-paired-observations-20261203.json.",
+   "residual_of": "Orchestrion song list paging beyond the first page",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "reachable-with-staging",
+    "staging": "Mog House with a placed Orchestrion and the sheet-music key items; staging steps in docs/orchestrion-song-paging-paired-observations-20261203.json (fixture). xi-trial, one pair.",
+    "discovered": "2026-12-03 survey-19ec-sp2 (split)"
+   },
+   "state": "open",
+   "needs": "kuluu-next-zm81.32"
   },
   {
    "family": "config",
@@ -17898,8 +17926,8 @@
    "owner_bead": "kuluu-next-0v2r",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
-   "reason": "Re-check on matched Window 1 settings at the default Resize Time: reference 10 to 7 rows over 40-100 s against Kuluu about 5 s to 0 rows (survey-e1c4-yn, settings not matched).",
+   "state": "scored 2026-12-03 survey-19ec-sp2: Window 1 at the default Resize Time matches (about 6 s per row on both clients, matched); Window 2 at the default differs (reference first loss about 50 s then 30 s per row, Kuluu 3 s then 4-5 s per row; needs-fix, kuluu-next-0v2r.3). The earlier survey-e1c4-yn gap came from Say lines routed to Window 2. Slider dependence of Window 2 split to a residual gap. Evidence docs/log-window-idle-shrink-default-paired-observations-20261203.json",
+   "reason": "Closed for the default Resize Time: Window 1 matched, Window 2 needs-fix on kuluu-next-0v2r.3; the held-line panel was not part of this trial.",
    "residual_of": "Speaker message window idle shrink",
    "triage": {
     "fixture_group": "chat-two-client",
@@ -17908,7 +17936,30 @@
     "discovered": "2026-12-02 survey-ch1",
     "staging_recipe_w22": "speaker-window-chat (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial",
     "route_w36": "Section 703. Recipe speaker-window-chat (w22) and speaker-message-window-research scenarios 3 and 9: one held line, subject idle, per-frame timestamps of panel close and log shrink at minimum and maximum Resize Time. xi-trial, 3 clients. Full route: docs/open-gap-routes-20261202-w36.md."
-   }
+   },
+   "scorecard_rows": [
+    "chat: Window 1 idle shrink at the default Resize Time: about one row per 6 s on both clients, hidden at zero rows",
+    "chat: Window 2 idle shrink at the default Resize Time: first row lost about 50 s after the last line, then one row per 30 s on the reference; about 3 s then 4-5 s per row in Kuluu"
+   ]
+  },
+  {
+   "family": "chat",
+   "scenario": "Window 2 idle shrink versus the Window 2 Resize Time slider value",
+   "basis": "Layouts spoolmsg and splmsg2 (registry handlers 0x1057938c, 0x10579390). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; lines with attribute 2 go to slot 0x48 of both windows. 10163070 clears both when fulllog opens. The trigger condition is not settled from code alone. kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
+   "existing_row": null,
+   "reachability": "reachable: two chars",
+   "owner_bead": "kuluu-next-0v2r",
+   "priority": 3,
+   "confidence": "verify existence",
+   "reason": "Reference Window 2 shrank at the same 50 s then 30 s cadence at the default and after a Left x30 edit of its Resize Time slider; the edit was not confirmed on screen (selected slider draws fully lit). Repeat with a readable value (set to maximum with a changed Window 2 help or by reading the Window 2 page after leaving the row) at minimum and maximum in the reference, then Kuluu.",
+   "residual_of": "Speaker message window idle shrink at the default Resize Time",
+   "triage": {
+    "fixture_group": "chat-two-client",
+    "provider": "reachable-with-staging",
+    "staging": "Same fixture as the closed trial: Multi-window Vertical, /s lines from a second client, per-frame timestamps; see docs/log-window-idle-shrink-default-paired-observations-20261203.json. xi-trial, one pair.",
+    "discovered": "2026-12-03 survey-19ec-sp2 (split)"
+   },
+   "state": "open"
   },
   {
    "family": "world-render",
@@ -18664,7 +18715,7 @@
    "owner_bead": "kuluu-next-rvly.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-03 (survey-19ec-al1): position matched; visibility on open and update while open different (needs-fix, kuluu-next-rvly.34); leave-alliance cleanup matched; zone-change cleanup split into a residual",
    "reason": "Reference allied pins stayed at their first positions while the allied members were not moved. Reconcile pin positions with live positions after moving a member, reopen the Map, then leave the alliance and change zone, on both clients.",
    "triage": {
     "fixture_group": "alliance-three-client",
@@ -18674,7 +18725,14 @@
    },
    "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): map open 0x101fb060 -> 0x101f93c0 walks the full alliance list (world positions, skip self, same zone and map page); party marker kind 5, ally kind 6, one group of 10 party-first, overflow allies in a 4th group; snapshot at open (no refresh path found). Ally icon/colour and radar dot code unresolved. Recipe: xi-trial, three leased chars in a two-party alliance >20 yalms apart on an open street; open Map, cycle marker groups, Markers list; move ally and reopen; compare radar dots; leave and repeat. Existing map rows cover same-party only.",
    "observation_2026_12_02": "2026-12-02 survey-e1c4: mechanism Beads kuluu-next-rvly.31 (0x0D2/0x0A0 snapshot), .32 (zone and region filter), .33 (own vs allied sprites) | 2026-12-02 survey-e1c4: Compass static rule: one tint for party and alliance, no 0x0A0, range/fade on kuluu-next-d9g and rvly.27",
-   "residual_of": "map: Map: allied-party member position on full Map and minimap"
+   "residual_of": "map: Map: allied-party member position on full Map and minimap",
+   "scorecard_rows": [
+    "map: Full Map: allied-party marker position against the peer's live position at open",
+    "map: Full Map: allied-party marker visibility until the Markers list is entered",
+    "map: Full Map: allied-party marker update while the Map stays open",
+    "map: Full Map: allied-party marker after the peer leaves the alliance"
+   ],
+   "evidence": "docs/alliance-map-party-icon-trial-20261203.json"
   },
   {
    "family": "config",
@@ -18685,7 +18743,7 @@
    "owner_bead": "kuluu-next-vxne.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-03 (survey-19ec-al1): reference draws no lower-left label with OFF or ON, Kuluu draws a name label in both (needs-fix, kuluu-next-nuba)",
    "reason": "Set Party Icon Display OFF with an allied leader held and record the lower-left label on both clients; the reference draws none with ON, Kuluu draws a name label.",
    "residual_of": "config: Config > Misc. 3: Party Icon Display for an alliance peer",
    "triage": {
@@ -18693,7 +18751,11 @@
     "provider": "reachable-with-staging",
     "staging": "Same fixture as the ON case. Reach Config > Misc. 3 in Kuluu with minus, Right, Down x6, Enter (menu must be closed first), then Escape, Down, Enter, Down x4, Right, Enter. A step outside the menu lands on Log Out.",
     "discovered": "2026-12-02 survey-al1"
-   }
+   },
+   "scorecard_rows": [
+    "config: Config > Misc. 3: Party Icon Display OFF with a held other-party alliance member"
+   ],
+   "evidence": "docs/alliance-map-party-icon-trial-20261203.json"
   },
   {
    "family": "world-render",
@@ -18943,6 +19005,24 @@
    },
    "scorecard_rows": [],
    "needs": "kuluu-next-ak76"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: allied-party marker cleanup when the peer changes zone",
+   "basis": "Split from the alliance-three-client Map gap (survey-19ec-al1); not run in the 2026-12-03 trial.",
+   "existing_row": null,
+   "reachability": "xi-trial: reuse the fixture in docs/alliance-map-party-icon-trial-20261203.json; peer zones out with !zone while allied.",
+   "owner_bead": "kuluu-next-rvly.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "reason": "Zone the allied peer to another zone, reopen the Map, enter Markers, on both clients. Static research (kuluu-next-rvly.32) says the zone filter applies.",
+   "residual_of": "map: Map: allied-party member marker position, update timing and cleanup on the full Map",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable-with-staging",
+    "staging": "Two clients: observer plus the peer; form one-member parties via a temporary third client (see the evidence doc fixture note); Kuluu cannot send alliance invites, so the reference client is the inviter."
+   }
   }
  ]
 }

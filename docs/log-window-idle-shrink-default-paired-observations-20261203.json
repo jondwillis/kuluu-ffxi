@@ -1,0 +1,50 @@
+{
+ "bead": "kuluu-next-0v2r",
+ "date": "2026-12-03",
+ "gap": "Speaker message window idle shrink at the default Resize Time",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "host": "MacBookPro.lan",
+  "server": "xi-trial",
+  "reference_launch": "scripts/run-reference.py --reference-profile baseline --window 1280x720 --ui 1280x720 --accept-agreement, control port 54300, character Trialar (charid 40, account tp1ref1202); effective settings not dumped beyond launcher profile and Config pages read on screen",
+  "kuluu": "target/debug/kuluu (repo HEAD 69dd08d2 at start, tree not rebuilt), scripts/run-client.py --graphics-profile minimal-ui (Minimum graphics, 30 FPS), isolated HOME artifacts/survey-19ec-sp2/home, key-drive 127.0.0.1:55800, character Trialak (charid 41, account tp1nat1202)",
+  "actor": "survey-19ec-sp2"
+ },
+ "settings": "Both clients: Config > Windows > Shared Multi-window Vertical; Window 1 and Window 2 pages compared on screen: Reactive window sizing ON, Maximum lines 10, Minimum lines 0, Window Width full, Resize Time slider at the same small fill (default). No Chat Filter Hold, so no speaker panel was involved. Zone Bastok Mines, both chars within 9 yalms.",
+ "method": "scripts: artifacts/survey-19ec-sp2/trial.py. Twelve lines two seconds apart, alternating: odd lines typed in Kuluu (key-drive), even lines sent by the reference chat_send. Run d1/d2/d3 use /s (Say, routes to Window 2); run w1 uses /echo (routes to Window 1). Reference frames each 1 s (d1), 6 s (d2) or 2 s (d3, w1) via control-port screenshot; Kuluu frames each 1 s via key-drive screenshot. Frame times are monotonic seconds from the first line. Last line at about t=25 s in every run.",
+ "scenarios": {
+  "w1_window1_default": {
+   "reference": "Window 1 (bottom, labelled Window1:Say) rows vanish one at a time from t=30 s: Area line gone by 36, welcome lines by 48, own echo lines L4 (54), L6 (60), L8 (66), L10 (72), L12 (78), then 'Failed to execute command' lines, empty by 96 s. About 6 s per row, first loss within about 5 s of the last line, hidden at zero rows.",
+   "kuluu": "Window 1 holds 6 echo rows at t=25-31, then 4 (37), 3 (44), 3 (50), 2 (56-62), 0 (68). About 5-6 s per row, first loss within about 6 s, hidden at zero rows.",
+   "status": "matched",
+   "frames": "artifacts/survey-19ec-sp2/w1/ (r0000..., k0000..., log.json), montages mw1r.png and mw1k.png"
+  },
+  "d1_d2_window2_default": {
+   "reference": "Window 2 (Say lines) holds 10 rows until 47-53 s after the last line (d1 frame t=72 still L3-L12, t=76 L4-L12; d2 t=72 L3, t=78 L4), then loses one row about every 30 s (d1 steps near 76, 108, 136, 168 s; d2 near 78, 108, 138 s). d2 sampled the reference every 6 s, so screenshot load does not set the cadence. After 180 s of idle in d1, the next run started with 4 rows still shown.",
+   "kuluu": "Window 2 holds 10 rows to t=28 (3 s after the last line), then loses one row about every 4-5 s: 9 rows at 32, 8 at 36, 7 at 40, 6 at 48, 5 at 52, 4 at 56 (d1 k-frames).",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-0v2r.3",
+   "frames": "artifacts/survey-19ec-sp2/d1/, d2/ (r*.png, k*.png, log.json), montages mr_a/b/c.png, mk_a.png, m2r.png"
+  },
+  "d3_window2_after_slider_attempt": {
+   "reference": "Config > Windows > Window 2 > Resize Time was driven Left x30 (then Right x8, Left x8). The page draws a selected slider fully lit, so the new value could not be read. Run d3 shows the same cadence: 10 rows to t=72-78 s, first loss near 78 s, one row per about 30 s.",
+   "kuluu": "not repeated",
+   "status": "unpaired",
+   "note": "Whether the reference Window 2 shrink follows its Resize Time slider is open (residual gap)."
+  }
+ },
+ "scorecard_rows": [
+  "chat: Window 1 idle shrink at the default Resize Time: about one row per 6 s on both clients, hidden at zero rows",
+  "chat: Window 2 idle shrink at the default Resize Time: first row lost about 50 s after the last line, then one row per 30 s on the reference; about 3 s then 4-5 s per row in Kuluu"
+ ],
+ "unresolved": [
+  "Does the reference Window 2 idle shrink follow the Window 2 Resize Time slider? The d3 slider edit was not confirmed on screen.",
+  "The held-line speaker panel at the default Resize Time was not exercised (no Hold filter in this trial); panel lifetime is covered by docs/speaker-panel-paired-observations-20261202.json."
+ ],
+ "fixture": {
+  "saved": "artifacts/survey-19ec-sp2/db/before.sql (chars 40, 41, accounts 1024, 1025)",
+  "restore": "db/restore.sql from gen_restore.py; after3.sql equals before.sql line for line"
+ }
+}
