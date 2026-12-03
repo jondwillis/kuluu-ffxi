@@ -2657,7 +2657,7 @@
    "owner_bead": "kuluu-next-f6s0.27.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: menus, trade, hatch, scene model, naming and debug route paired 2026-12-02 (zz33 752702d9); condition, care, schedule, give-up, retire, report clock and cursor open in kuluu-next-f6s0.27.7.9",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): menus, egg trade, hatch, scene model, naming and the debug growth-stage route paired through its eight scorecard_rows (zz33 752702d9; matched or different needs-fix). Residuals: condition, care plan and schedule; give-up and retire; report clock and cursor. | Earlier: partial: menus, trade, hatch, scene model, naming and debug route paired 2026-12-02 (zz33 752702d9); condition, care, schedule, give-up, retire, report clock and cursor open in kuluu-next-f6s0.27.7.9",
    "triage": {
     "fixture_group": "chocobo-raising",
     "reachable_on_xi_trial": "yes (scripts present): ENABLE_CHOCOBO_RAISING = true; VCS trainers (e.g. Southern_San_dOria/npcs/Hantileon.lua -> xi.chocoboRaising.*).",
@@ -2704,6 +2704,63 @@
     "npc: Chocobo raising: naming flow word lists and completion",
     "npc: Chocobo raising: VCS debug chocobo growth-stage control (event 0x9D 07)"
    ]
+  },
+  {
+   "family": "activities",
+   "owner_bead": "kuluu-next-f6s0.27.7.9",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Chocobo raising: condition, care plan and schedule windows",
+   "basis": "Residual of 'Chocobo raising: stable, care plan and chick growth' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
+   "reachability": "xi-trial with ENABLE_CHOCOBO_RAISING: recipe chocobo-raising-forget (docs/trial-staging-recipes-20261201.json); open the stable clerk plan window and the condition view in both clients.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9.",
+   "triage": {
+    "fixture_group": "chocobo-raising",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Raised chocobo via GM debug menu; compare condition view, care plan and schedule rows.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
+  },
+  {
+   "family": "activities",
+   "owner_bead": "kuluu-next-f6s0.27.7.9",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Chocobo raising: give-up and retire choices",
+   "basis": "Residual of 'Chocobo raising: stable, care plan and chick growth' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
+   "reachability": "xi-trial: choose give-up and retire from the trainer menu on a disposable raised chocobo (char_chocobos restore replays).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9.",
+   "triage": {
+    "fixture_group": "chocobo-raising",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Disposable raised chocobo; restore char_chocobos after the run.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
+  },
+  {
+   "family": "activities",
+   "owner_bead": "kuluu-next-f6s0.27.7.9",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Chocobo raising: report clock and menu cursor memory",
+   "basis": "Residual of 'Chocobo raising: stable, care plan and chick growth' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
+   "reachability": "xi-trial: open the report from the trainer menu, compare the clock text and the cursor row when the menu reopens.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9.",
+   "triage": {
+    "fixture_group": "chocobo-raising",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Raised chocobo; reopen the trainer menu twice per client.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
   },
   {
    "family": "activities",
@@ -4247,7 +4304,7 @@
    "owner_bead": "kuluu-next-vxne.9.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: default Off and help lines matched for all three choices; On without prohibited.txt prints the missing-file line (rows config: Term Filter); the name-replacement effect with a populated prohibited.txt is open | 2026-12-02 survey-f8a8-w16: FFXI_RECOMP_TRACE=1 logs CreateFileA failed for \\ffxiuser/prohibited.txt; the guest path is C:\\ffxiuser, which the reference VFS does not mount on macOS (it mounts the game dir, viewer dir, game\\USER and patch.ver). Blocked on kuluu-next-vxne.39; needs: kuluu-next-vxne.39",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): default Off, the three help lines and the On-without-prohibited.txt missing-file line paired through its two scorecard_rows (matched; missing-file line different needs-fix). Residual: name replacement with a populated prohibited.txt. | Earlier: partial: default Off and help lines matched for all three choices; On without prohibited.txt prints the missing-file line (rows config: Term Filter); the name-replacement effect with a populated prohibited.txt is open | 2026-12-02 survey-f8a8-w16: FFXI_RECOMP_TRACE=1 logs CreateFileA failed for \\ffxiuser/prohibited.txt; the guest path is C:\\ffxiuser, which the reference VFS does not mount on macOS (it mounts the game dir, viewer dir, game\\USER and patch.ver). Blocked on kuluu-next-vxne.39; needs: kuluu-next-vxne.39",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: needs names to filter",
@@ -4270,8 +4327,27 @@
    "static_triage_2026_12_01": "survey-e1c4-xb static, pin 4cb22de, game 30261102_0: Option 0xce Off 0 (default)/On 1/Display Name Only 2. Loads prohibited.txt then allowed.txt from \\ffxiuser (UTF-8, <=0x23f0 bytes); on failure reverts to Off with the message. Filters incoming shout, yell and Assist J/E only, skips GM lines. On drops the line; DNO shows 'Name : ***This message has been deleted.***'. Recipe needs a host mounting guest C:\\ffxiuser with prohibited.txt='TERM'; shout, yell and say 'test TERM test'.",
    "observation_2026_12_02": "survey-e1c4-ye 2026-12-01: blocked on the reference side: \\ffxiuser/prohibited.txt is not mounted by the recomp VFS; adapter request kuluu-next-vxne.39.",
    "observation_2026_12_03": "survey-19ec-tf2 2026-12-03: observed with the patched reference (--ffxiuser-dir). On drops shouts matching prohibited.txt entries ((i) and (n) forms), allowed.txt wins, say is unfiltered; Display Name Only prints 'Name :  ***This message has been deleted.***'; On also needs allowed.txt. Kuluu filters nothing. Three needs-fix rows (owner kuluu-next-vxne.42); yell and Kuluu Off capture residual. Evidence docs/term-filter-paired-observations-20261203.json.",
-   "state_2026_12_03": "scored 2026-12-03: filtering effect rows recorded as different/needs-fix; residual: yell kind unobserved (not delivered in Bastok Mines), Kuluu Off with lists not captured",
-   "needs": "kuluu-next-vxne.42"
+   "state_2026_12_03": "scored 2026-12-03: filtering effect rows recorded as different/needs-fix; residual: yell kind unobserved (not delivered in Bastok Mines), Kuluu Off with lists not captured"
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.9.3",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Term Filter On with a populated prohibited.txt replaces displayed names (Display Name Only keeps chat)",
+   "basis": "Residual of 'Config > Misc. 4: Term Filter On/Display Name Only/Off changes displayed names' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Misc. 4: Term Filter On/Display Name Only/Off changes displayed names",
+   "reachability": "Client-local: the reference VFS mapping for a test prohibited.txt exists (kuluu-next-vxne.39, closed); Kuluu needs the dictionary loader (kuluu-next-vxne.42) before a paired run shows replaced names.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); waits for the Kuluu loader kuluu-next-vxne.42.",
+   "needs": "kuluu-next-vxne.42",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes once vxne.42 lands",
+    "staging": "Mapped test prohibited.txt; NPC or item names containing a listed term; compare each of the three choices.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
   },
   {
    "family": "config",
@@ -4555,7 +4631,7 @@
    "owner_bead": "kuluu-next-vxne.21",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-ep1, static + stored November live evidence) the reference suppresses edge pan only for Keyboard Size Compact 2 (predicate 0x1025f680, [0x10663924]+0x44 == 2); it pans with Compact 1, Type 2, Chase Cam, any axis inversion (same direction) and at corners. Compact 2 row matched; Inverted row needs-fix; Compact 1/Type 2/Chase Cam and corner rows wait for a Kuluu capture; fix kuluu-next-vxne.21.1. Still open: eye-unit pitch pairing and focus-return resume (kuluu-next-vxne.33) | Earlier: partial: 2026-12-02 (survey-cl3) cause found: Kuluu pans only with the Standard keybinds preset and Normal third-person axes (isolated profile defaults are Compact 2 and Inverted, so earlier no-pan runs were gated, not a regression); with both set it pans about 1.7 rad/s yaw and clamps pitch (top 0.40 to -1.14, bottom -1.06 to 0.96); reference gives no pan under injected SDL motion, so Compact 2 and Inverted-axis reference behavior and reference pitch stay open under vxne.33 | Earlier: partial: 2026-12-02 (survey-cl2) Edge Panning ON on Kuluu (idx-survey-w35, fe313e89, window verified frontmost) did not pan under key-drive cursor events or real CGEvent cursor warps at the right, top and bottom edges, so eye-unit pitch is unobserved; cause unknown, recheck on current main | Earlier: partial: 2026-12-02 (survey-485f-w37) an unfocused Kuluu client does not pan under key-drive cursor events, so eye-unit pitch was not observed; reference pitch and focus-return not run. Earlier: partial: yaw matched; top and bottom pitch rates and focus-return resume not observed on the reference (no pointer command on the pinned control port; survey-485f-w20 2026-12-01)",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): Screen Edge Panning ON/OFF, Compact 2, inverted axes, Compact 1/Type 2/Chase Cam and corner behavior paired through its five scorecard_rows (two matched, three different needs-fix vxne.21.1). Residual: eye-unit pitch pairing and focus-return resume. | Earlier: partial: 2026-12-02 (survey-ep1, static + stored November live evidence) the reference suppresses edge pan only for Keyboard Size Compact 2 (predicate 0x1025f680, [0x10663924]+0x44 == 2); it pans with Compact 1, Type 2, Chase Cam, any axis inversion (same direction) and at corners. Compact 2 row matched; Inverted row needs-fix; Compact 1/Type 2/Chase Cam and corner rows wait for a Kuluu capture; fix kuluu-next-vxne.21.1. Still open: eye-unit pitch pairing and focus-return resume (kuluu-next-vxne.33) | Earlier: partial: 2026-12-02 (survey-cl3) cause found: Kuluu pans only with the Standard keybinds preset and Normal third-person axes (isolated profile defaults are Compact 2 and Inverted, so earlier no-pan runs were gated, not a regression); with both set it pans about 1.7 rad/s yaw and clamps pitch (top 0.40 to -1.14, bottom -1.06 to 0.96); reference gives no pan under injected SDL motion, so Compact 2 and Inverted-axis reference behavior and reference pitch stay open under vxne.33 | Earlier: partial: 2026-12-02 (survey-cl2) Edge Panning ON on Kuluu (idx-survey-w35, fe313e89, window verified frontmost) did not pan under key-drive cursor events or real CGEvent cursor warps at the right, top and bottom edges, so eye-unit pitch is unobserved; cause unknown, recheck on current main | Earlier: partial: 2026-12-02 (survey-485f-w37) an unfocused Kuluu client does not pan under key-drive cursor events, so eye-unit pitch was not observed; reference pitch and focus-return not run. Earlier: partial: yaw matched; top and bottom pitch rates and focus-return resume not observed on the reference (no pointer command on the pinned control port; survey-485f-w20 2026-12-01)",
    "scorecard_rows": [
     "config: Config > Mouse/Cam.: Screen Edge Panning ON/OFF behavior",
     "config: Config > Mouse/Cam.: Screen Edge Panning with Compact 2 keyboard size",
@@ -4572,6 +4648,25 @@
     "provider": "client-local"
    },
    "observation_2026_12_02": "za static: docs/screen-edge-panning-research-20261202.md (eye-height top/bottom, corners, inversion-independent, focus resume predicted); pointer-drive recipe via CGEvent and --focus on kuluu-next-vxne.33 | survey-e1c4-zu (35f25869, docs/screen-edge-config-memory-reference-observations-20261202.json): pitch rates, focus-return resume and Compact 2/Type 2 not observed on the Mac mini (no Accessibility permission for synthetic pointer events); follow-up kuluu-next-vxne.33 holds the resume path"
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.33",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Screen Edge Panning eye-unit pitch rates and focus-return resume",
+   "basis": "Residual of 'Config > Mouse/Cam.: Screen Edge Panning rotates the camera when the pointer reaches the window edge' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Config > Mouse/Cam.: Screen Edge Panning rotates the camera when the pointer reaches the window edge",
+   "reachability": "Client-local; reference pitch rates and focus-return need injected pointer motion and a window focus change on both clients (reference trial Bead kuluu-next-vxne.33).",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; reference pitch and focus-return unobserved.",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Pointer at top and bottom edges per client; refocus the window and observe resume.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
   },
   {
    "family": "config",
@@ -13542,7 +13637,7 @@
    "owner_bead": "kuluu-next-6fme",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 2026-12-02 (survey-cl2) Kuluu force-feedback-off, weapon skill and spell comparisons have no observable until the rumble readback lands (needs kuluu-next-wuti) | Earlier: partial: call-tag vibration paired 2026-12-02 (survey-f8a8-w14; row different, needs-fix); force-feedback-off reference observed, Kuluu side open; weapon skill, spell and effect-source rumble open (no reachable source) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); melee hits and kill paired 2026-12-02 (survey-485f-w64, zero motor output in both); weapon skill, spell and force-feedback-off comparison open (no nonzero source reached) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); live envelope with a connected pad, 0x5F action list and sequence-track source open",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): call-tag vibration, Screen shaking filter, output scale and melee/kill silence paired through its four scorecard_rows (three different needs-fix, one matched). Residual: Kuluu force-feedback-off, weapon skill and spell rumble comparisons. | Earlier: partial: 2026-12-02 (survey-cl2) Kuluu force-feedback-off, weapon skill and spell comparisons have no observable until the rumble readback lands (needs kuluu-next-wuti) | Earlier: partial: call-tag vibration paired 2026-12-02 (survey-f8a8-w14; row different, needs-fix); force-feedback-off reference observed, Kuluu side open; weapon skill, spell and effect-source rumble open (no reachable source) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); melee hits and kill paired 2026-12-02 (survey-485f-w64, zero motor output in both); weapon skill, spell and force-feedback-off comparison open (no nonzero source reached) | Earlier: partial: static rule and Kuluu comparison recorded (rows on 6fme.1); live envelope with a connected pad, 0x5F action list and sequence-track source open",
    "triage": {
     "fixture_group": "gamepad",
     "reachable_on_xi_trial": "yes: any zone; weapon skills and large spells on a training mob. Host forwarding of XInputSetState is unverified.",
@@ -13563,8 +13658,27 @@
     "input: Config > Effects Screen shaking filter also stops controller vibration",
     "input: Controller motors stay still during melee hits given and taken and a kill on a field mob"
    ],
-   "observation_2026_12_02": "survey-e1c4-yh static research docs/controller-vibration-research-20261202.md; setting is padmode000 field 2 (no in-game row, default on); host forwards via SDL_RumbleGamepad; live needs a pad (poll guest 0x10456de0). | survey-e1c4-zc: rumble witness is input_rumble behind FFXI_RUMBLELOG (route on p3ap); Kuluu readback needs wuti.",
-   "needs": "kuluu-next-wuti"
+   "observation_2026_12_02": "survey-e1c4-yh static research docs/controller-vibration-research-20261202.md; setting is padmode000 field 2 (no in-game row, default on); host forwards via SDL_RumbleGamepad; live needs a pad (poll guest 0x10456de0). | survey-e1c4-zc: rumble witness is input_rumble behind FFXI_RUMBLELOG (route on p3ap); Kuluu readback needs wuti."
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-6fme",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Controller vibration: force-feedback-off, weapon skill and spell rumble comparison",
+   "basis": "Residual of 'Controller vibration during effects and its on/off setting' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
+   "existing_row": null,
+   "residual_of": "config: Controller vibration during effects and its on/off setting",
+   "reachability": "Kuluu side has no observable until the key-drive rumble readback lands (kuluu-next-wuti); reference force-feedback-off already observed.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); waits for the Kuluu rumble readback kuluu-next-wuti.",
+   "needs": "kuluu-next-wuti",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes once wuti lands",
+    "staging": "Weapon skill and spell on a field mob with force feedback on and off; read rumble requests per client.",
+    "triaged": "survey-5ef9-w5 2026-12-03"
+   }
   },
   {
    "family": "vendor",
