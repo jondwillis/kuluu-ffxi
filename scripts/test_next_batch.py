@@ -70,26 +70,32 @@ class NextBatch(unittest.TestCase):
                 gap('staged', 'staged', provider='reachable-with-staging'),
                 gap('urgent', 'urgent', priority=1, provider='no-provider'),
                 gap('elsewhere', 'other', owner='k-b.1')]
-        grouped = next_batch.gap_batches(gaps)
+        reachable, _, _ = next_batch.split_gaps(gaps)
+        grouped = next_batch.gap_batches(reachable)
         self.assertEqual([name for name, _ in grouped], ['urgent', 'solo', 'other', 'staged', 'blocked'])
         self.assertEqual([g['scenario'] for g in grouped[1][1]], ['easy', 'easier'])
-        scoped = next_batch.gap_batches(gaps, 'k-b')
-        self.assertEqual([name for name, _ in scoped], ['other'])
+        scoped, _, _ = next_batch.split_gaps(gaps, 'k-b')
+        self.assertEqual([name for name, _ in next_batch.gap_batches(scoped)], ['other'])
 
-    def test_gaps_order_by_nearness_to_closure_within_a_priority(self):
-        def gap(name, group, **extra):
-            return {'family': 'f', 'scenario': name, 'state': 'open', 'priority': 3, 'owner_bead': 'k-a.1',
+    def test_residual_gaps_come_first_and_waiting_or_held_gaps_leave_the_groups(self):
+        def gap(name, group, owner='k-a.1', **extra):
+            return {'family': 'f', 'scenario': name, 'state': 'open', 'priority': 3, 'owner_bead': owner,
                     'triage': {'fixture_group': group, 'provider': 'reachable'}, **extra}
         gaps = [gap('plain', 'mixed'), gap('waits', 'mixed', needs='k-tool'),
                 gap('branch', 'mixed', residual_of='f: parent'), gap('built', 'mixed', needs='k-done', priority='P3'),
-                gap('stuck', 'stuck', needs='k-tool'), gap('whole', 'whole')]
-        states = {'k-tool': 'open', 'k-done': 'closed'}
-        grouped = next_batch.gap_batches(gaps, states=states)
-        self.assertEqual([name for name, _ in grouped], ['mixed', 'whole', 'stuck'])
-        self.assertEqual([g['scenario'] for g in grouped[0][1]], ['branch', 'built', 'plain', 'waits'])
-        self.assertEqual(next_batch.gap_tag(gaps[1], states), '[needs k-tool] ')
-        self.assertEqual(next_batch.gap_tag(gaps[2], states), '[residual] ')
-        self.assertEqual(next_batch.gap_tag(gaps[3], states), '')
+                gap('stuck', 'stuck', needs='k-tool'), gap('whole', 'whole'),
+                gap('theirs', 'whole', owner='k-held'), gap('mine', 'whole', owner='k-mine')]
+        records = {'k-tool': {'status': 'open'}, 'k-done': {'status': 'closed'},
+                   'k-held': {'status': 'in_progress', 'assignee': 'survey-2'},
+                   'k-mine': {'status': 'in_progress', 'assignee': 'survey-1'}}
+        reachable, blocked, held = next_batch.split_gaps(gaps, records=records, actor='survey-1')
+        self.assertEqual([g['scenario'] for g in blocked], ['waits', 'stuck'])
+        self.assertEqual([g['scenario'] for g in held], ['theirs'])
+        grouped = next_batch.gap_batches(reachable)
+        self.assertEqual([name for name, _ in grouped], ['mixed', 'whole'])
+        self.assertEqual([g['scenario'] for g in grouped[0][1]], ['branch', 'built', 'plain'])
+        self.assertEqual(next_batch.gap_tag(gaps[2]), '[residual] ')
+        self.assertEqual(next_batch.gap_tag(gaps[0]), '')
 
     def test_resources_list_the_open_beads_that_gaps_wait_for(self):
         def gap(name, **extra):
@@ -151,6 +157,7 @@ class NextBatch(unittest.TestCase):
         ready = [bead('k-b', labels=['lock-bundle'], title='Vana 16:00 Selbina'), bead('k-b.1')]
         out = io.StringIO()
         with mock.patch.object(next_batch, 'ready_beads', return_value=ready), \
+                mock.patch.object(next_batch.scorecard, 'bead_records', return_value={}), \
                 mock.patch.object(next_batch, 'lock_state', return_value=({'owner': 'w1'}, 1)), \
                 contextlib.redirect_stdout(out):
             next_batch.main(['--mode', 'survey'])
@@ -159,6 +166,7 @@ class NextBatch(unittest.TestCase):
         self.assertIn('server:lock lease (held by w1, 1 waiting)', text)
         self.assertIn('Bundle k-b: 1 ready scenarios', text)
         self.assertIn('k-b.1', text)
+        self.assertIn('Reachable open census gaps:', text)
 
 
 if __name__ == '__main__':

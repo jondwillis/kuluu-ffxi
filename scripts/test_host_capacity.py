@@ -81,6 +81,18 @@ class Admission(unittest.TestCase):
         self.assertEqual(capacity.paired_slots(state(load1=20)), 0)
         self.assertEqual(capacity.paired_slots(state(available_mb=2500)), 1)
 
+    def test_hook_denies_only_client_workers_when_no_slot_is_free(self):
+        client = {"description": "[standard] trial", "prompt": "Launch with scripts/run-client.py"}
+        reader = {"description": "[light] sweep", "prompt": "Read the census gaps."}
+        full = state(load1=20)
+        self.assertEqual(capacity.hook_decision(client, state())[0], False)
+        self.assertEqual(capacity.hook_decision(reader, full)[0], False)
+        deny, text = capacity.hook_decision(client, full)
+        self.assertTrue(deny)
+        self.assertIn("queue-ok", text)
+        queued = dict(client, description="[standard] trial queue-ok")
+        self.assertEqual(capacity.hook_decision(queued, full)[0], False)
+
     def test_summary_names_load_and_memory_only(self):
         text = capacity.summary(state(kuluu=2, reference=1, pending_load=0.8))
         self.assertIn("2 Kuluu + 1 reference clients; load 1.0 plus 0.8 from recent launches", text)

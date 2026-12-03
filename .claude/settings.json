@@ -69,6 +69,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.agents/hooks/worker_actor.py\"",
+            "timeout": 5
+          }
+        ]
       }
     ]
   }
